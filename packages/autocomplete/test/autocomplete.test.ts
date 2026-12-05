@@ -111,6 +111,19 @@ test("an async source: one query in flight, the last options stay up while it an
   expect(people.aborted).toContain("adx");
 });
 
+test("keepEmpty keeps a list nothing matches open, and Enter closes it without touching the text", () => {
+  const { view, type, press } = editor((ctx) => {
+    const t = ctx.trigger("/");
+    return t && { from: t.from, queryFrom: t.queryFrom, options: BLOCKS, validFor: /^\w*$/, keepEmpty: true };
+  });
+  type("/zz");
+  expect(completionStatus(view.state)).toBe("active");
+  expect(labels(view.state)).toEqual([]);
+  press("Enter");
+  expect(completionStatus(view.state)).toBeNull();
+  expect(text(view)).toBe("/zz");
+});
+
 test("every source is asked, even after one answers nothing", () => {
   const mention: CompletionSource = (ctx) => {
     const t = ctx.trigger("@");

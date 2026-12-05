@@ -41,7 +41,8 @@ const slashSource: CompletionSource = (ctx) => {
     const node = LINEAR_BLOCKS.find((i) => i.label === b.label)?.node;
     return !node || node in nodes;
   });
-  return { from: found.from, queryFrom: found.queryFrom, options: offered, validFor: /^\S*$/ };
+  // Linear keeps the menu up with "No results found" rather than closing it.
+  return { from: found.from, queryFrom: found.queryFrom, options: offered, validFor: /^\S*$/, keepEmpty: true };
 };
 
 type Status = "backlog" | "todo" | "progress" | "done";
@@ -145,7 +146,8 @@ const issueSource: CompletionSource<IssueCompletion> = async (ctx) => {
   };
 };
 
-const extension = defineAutocomplete({ sources: [slashSource, userSource(people), issueSource] });
+/** The `/` and `@` completions. An editor that has them in its own extensions, ahead of its Enter, picks with Enter rather than sending; `LinearMenus` adding them again changes nothing. */
+export const linearCompletions = defineAutocomplete({ sources: [slashSource, userSource(people), issueSource] });
 
 /** An issue's row: its status, its identifier in a fixed column, and its title. */
 function IssueRow({ completion }: { completion: IssueCompletion }) {
@@ -162,7 +164,7 @@ function IssueRow({ completion }: { completion: IssueCompletion }) {
 
 /** Linear's `/` and `@` menus over one autocomplete: blocks with their keys, and users and issues from a slow search. */
 export function LinearMenus() {
-  useExtension(extension);
+  useExtension(linearCompletions);
   return (
     <>
       <AutocompleteMenu

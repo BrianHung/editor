@@ -25,7 +25,6 @@ import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
 import { BlockMenu, BubbleToolbar, type Choice, CodeBlockButton, LinkButton, MarkButtons, QuoteButton } from "@/components/ui/formatting-toolbar";
 import { openLink } from "@/components/ui/page-editor";
 import type { SlashItem } from "@/components/ui/slash-menu";
-import { SlashMenu } from "@/components/ui/slash-menu";
 
 /** A heading's glyph, H with its level below: type, not an icon. */
 function HeadingGlyph({ level, className }: { level: number; className?: string }) {
@@ -102,21 +101,6 @@ const linearKeys = withPriority(
 export function LinearKeys() {
   useExtension(linearKeys);
   return null;
-}
-
-/** The `/` menu, Linear's: its blocks, as tall as Linear lets it grow. */
-export function LinearSlashMenu() {
-  return (
-    <SlashMenu
-      items={LINEAR_BLOCKS}
-      empty={
-        <span className="flex h-[22px] items-center gap-2 text-[13px] text-editor-menu-foreground">
-          No results found <span className="text-editor-menu-muted">Dismiss</span>
-        </span>
-      }
-      className="max-h-[min(var(--available-height),495px)]"
-    />
-  );
 }
 
 const TEXT: Choice[] = [

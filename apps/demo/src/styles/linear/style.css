@@ -72,8 +72,9 @@
   --editor-composer-text-inset: 0;
   --editor-send-background: lch(47.918 59.303 288.421);
   --editor-send-foreground: lch(100 5 288.421);
-  --editor-send-disabled-background: light-dark(lch(94.854 0.5 282), lch(13.861 1.139 272));
-  --editor-send-disabled-foreground: light-dark(lch(39.176 1.25 282), lch(63.304 1.425 272));
+  /* Empty, the button is only its arrow, in the text's color. */
+  --editor-send-disabled-background: transparent;
+  --editor-send-disabled-foreground: light-dark(lch(20 1 282), lch(63.304 1.425 272));
   --editor-send-radius: 9999px;
   --editor-send-size: 24px;
   --editor-send-width: 24px;

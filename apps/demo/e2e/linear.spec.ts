@@ -16,14 +16,24 @@ test("Linear: / opens its blocks below the caret, and marks the query", async ({
   const menu = page.getByRole("listbox", { name: "Blocks" });
   await expect(menu).toBeVisible();
   await expect(menu.getByRole("option")).toHaveText([/Numbered list/]);
-  await expect(box.locator('[data-trigger-query="slash"]')).toHaveText("/numb");
+  await expect(box.locator("[data-autocomplete-query]")).toHaveText("/numb");
   const caret = await box.boundingBox();
   const at = await menu.boundingBox();
   expect(at?.y ?? 0).toBeGreaterThan(caret?.y ?? 0);
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   await expect(box).toHaveText("/numb");
-  await expect(box.locator("[data-trigger-query]")).toHaveCount(0);
+  await expect(box.locator("[data-autocomplete-query]")).toHaveCount(0);
+});
+
+test("Linear: Enter in the comment box's menu picks the block and sends nothing", async ({ page }) => {
+  const { scene, box } = await comment(page);
+  const before = await scene.locator("article").count();
+  await page.keyboard.type("/numb");
+  await expect(page.getByRole("listbox", { name: "Blocks" }).getByRole("option")).toHaveText([/Numbered list/]);
+  await page.keyboard.press("Enter");
+  await expect(box.locator("ol")).toHaveCount(1);
+  await expect(scene.locator("article")).toHaveCount(before);
 });
 
 test("Linear: Enter with no results keeps the text and sends nothing", async ({ page }) => {
