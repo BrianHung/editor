@@ -1,0 +1,185 @@
+{
+  "name": "@brianhung/editor-extensions",
+  "version": "2.0.0-alpha.0",
+  "description": "Nodes, marks and behaviour for @brianhung/editor-core, one extension per feature, with Notion's keys.",
+  "keywords": [
+    "prosemirror",
+    "editor",
+    "rich-text",
+    "notion",
+    "extensions"
+  ],
+  "license": "MIT",
+  "author": "Brian Hung",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BrianHung/editor.git",
+    "directory": "packages/extensions"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "@brianhung/editor-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./base-keymap": {
+      "@brianhung/editor-source": "./src/base-keymap/index.ts",
+      "types": "./dist/base-keymap/index.d.ts",
+      "default": "./dist/base-keymap/index.js"
+    },
+    "./basic": {
+      "@brianhung/editor-source": "./src/basic/index.ts",
+      "types": "./dist/basic/index.d.ts",
+      "default": "./dist/basic/index.js"
+    },
+    "./block-keys": {
+      "@brianhung/editor-source": "./src/block-keys/index.ts",
+      "types": "./dist/block-keys/index.d.ts",
+      "default": "./dist/block-keys/index.js"
+    },
+    "./blockquote": {
+      "@brianhung/editor-source": "./src/blockquote/index.ts",
+      "types": "./dist/blockquote/index.d.ts",
+      "default": "./dist/blockquote/index.js"
+    },
+    "./bold": {
+      "@brianhung/editor-source": "./src/bold/index.ts",
+      "types": "./dist/bold/index.d.ts",
+      "default": "./dist/bold/index.js"
+    },
+    "./callout": {
+      "@brianhung/editor-source": "./src/callout/index.ts",
+      "types": "./dist/callout/index.d.ts",
+      "default": "./dist/callout/index.js"
+    },
+    "./checklist": {
+      "@brianhung/editor-source": "./src/checklist/index.ts",
+      "types": "./dist/checklist/index.d.ts",
+      "default": "./dist/checklist/index.js"
+    },
+    "./code": {
+      "@brianhung/editor-source": "./src/code/index.ts",
+      "types": "./dist/code/index.d.ts",
+      "default": "./dist/code/index.js"
+    },
+    "./code-block": {
+      "@brianhung/editor-source": "./src/code-block/index.ts",
+      "types": "./dist/code-block/index.d.ts",
+      "default": "./dist/code-block/index.js"
+    },
+    "./doc": {
+      "@brianhung/editor-source": "./src/doc/index.ts",
+      "types": "./dist/doc/index.d.ts",
+      "default": "./dist/doc/index.js"
+    },
+    "./hard-break": {
+      "@brianhung/editor-source": "./src/hard-break/index.ts",
+      "types": "./dist/hard-break/index.d.ts",
+      "default": "./dist/hard-break/index.js"
+    },
+    "./heading": {
+      "@brianhung/editor-source": "./src/heading/index.ts",
+      "types": "./dist/heading/index.d.ts",
+      "default": "./dist/heading/index.js"
+    },
+    "./history": {
+      "@brianhung/editor-source": "./src/history/index.ts",
+      "types": "./dist/history/index.d.ts",
+      "default": "./dist/history/index.js"
+    },
+    "./horizontal-rule": {
+      "@brianhung/editor-source": "./src/horizontal-rule/index.ts",
+      "types": "./dist/horizontal-rule/index.d.ts",
+      "default": "./dist/horizontal-rule/index.js"
+    },
+    "./italic": {
+      "@brianhung/editor-source": "./src/italic/index.ts",
+      "types": "./dist/italic/index.d.ts",
+      "default": "./dist/italic/index.js"
+    },
+    "./link": {
+      "@brianhung/editor-source": "./src/link/index.ts",
+      "types": "./dist/link/index.d.ts",
+      "default": "./dist/link/index.js"
+    },
+    "./list": {
+      "@brianhung/editor-source": "./src/list/index.ts",
+      "types": "./dist/list/index.d.ts",
+      "default": "./dist/list/index.js"
+    },
+    "./paragraph": {
+      "@brianhung/editor-source": "./src/paragraph/index.ts",
+      "types": "./dist/paragraph/index.d.ts",
+      "default": "./dist/paragraph/index.js"
+    },
+    "./placeholder": {
+      "@brianhung/editor-source": "./src/placeholder/index.ts",
+      "types": "./dist/placeholder/index.d.ts",
+      "default": "./dist/placeholder/index.js"
+    },
+    "./selection-sync": {
+      "@brianhung/editor-source": "./src/selection-sync/index.ts",
+      "types": "./dist/selection-sync/index.d.ts",
+      "default": "./dist/selection-sync/index.js"
+    },
+    "./strike": {
+      "@brianhung/editor-source": "./src/strike/index.ts",
+      "types": "./dist/strike/index.d.ts",
+      "default": "./dist/strike/index.js"
+    },
+    "./table": {
+      "@brianhung/editor-source": "./src/table/index.ts",
+      "types": "./dist/table/index.d.ts",
+      "default": "./dist/table/index.js"
+    },
+    "./text": {
+      "@brianhung/editor-source": "./src/text/index.ts",
+      "types": "./dist/text/index.d.ts",
+      "default": "./dist/text/index.js"
+    },
+    "./toggle-list": {
+      "@brianhung/editor-source": "./src/toggle-list/index.ts",
+      "types": "./dist/toggle-list/index.d.ts",
+      "default": "./dist/toggle-list/index.js"
+    },
+    "./trigger": {
+      "@brianhung/editor-source": "./src/trigger/index.ts",
+      "types": "./dist/trigger/index.d.ts",
+      "default": "./dist/trigger/index.js"
+    },
+    "./underline": {
+      "@brianhung/editor-source": "./src/underline/index.ts",
+      "types": "./dist/underline/index.d.ts",
+      "default": "./dist/underline/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@brianhung/editor-core": "2.0.0-alpha.0",
+    "prosemirror-commands": "^1.7.1",
+    "prosemirror-history": "^1.5.0",
+    "prosemirror-inputrules": "^1.5.1",
+    "prosemirror-keymap": "^1.2.3",
+    "prosemirror-model": "^1.25.7",
+    "prosemirror-schema-list": "^1.5.1",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-tables": "^1.8.5",
+    "prosemirror-view": "^1.41.7"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

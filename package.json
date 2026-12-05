@@ -1,0 +1,26 @@
+{
+  "name": "editor-monorepo",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BrianHung/editor.git"
+  },
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w demo",
+    "build": "npm run build -w @brianhung/editor-core && npm run build -w @brianhung/editor-extensions && npm run build -w @brianhung/editor && npm run build -w demo",
+    "test": "npm test -w @brianhung/editor-core -w @brianhung/editor-extensions -w @brianhung/editor",
+    "test:e2e": "npm run test:e2e -w demo",
+    "typecheck": "npm run typecheck --workspaces",
+    "format": "biome format --write .",
+    "check": "biome check ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.5",
+    "typescript": "^5.9.3"
+  }
+}

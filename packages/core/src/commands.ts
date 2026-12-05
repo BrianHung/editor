@@ -1,0 +1,113 @@
+import { setBlockType as pmSetBlockType, toggleMark as pmToggleMark, wrapIn as pmWrapIn, lift } from "prosemirror-commands";
+import type { Attrs, MarkType, Node, NodeType, Schema } from "prosemirror-model";
+import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
+
+/*
+ * Commands by type name, so an extension can say "toggle bold" without holding the schema: the
+ * name is looked up in whatever schema the editor ended up with, and a command for a type the
+ * editor doesn't have simply doesn't apply.
+ */
+
+const nodeType = (schema: Schema, type: string | NodeType) => (typeof type === "string" ? schema.nodes[type] : type);
+const markType = (schema: Schema, type: string | MarkType) => (typeof type === "string" ? schema.marks[type] : type);
+
+/** Toggle a mark on the selection (or the stored marks at the cursor). */
+export const toggleMark =
+  (type: string | MarkType, attrs?: Attrs | null): Command =>
+  (state, dispatch) => {
+    const mark = markType(state.schema, type);
+    return !!mark && pmToggleMark(mark, attrs)(state, dispatch);
+  };
+
+/** Make the selected textblocks this type. */
+export const setBlockType =
+  (type: string | NodeType, attrs?: Attrs | null): Command =>
+  (state, dispatch) => {
+    const node = nodeType(state.schema, type);
+    return !!node && pmSetBlockType(node, attrs)(state, dispatch);
+  };
+
+/** Make the selected textblocks this type, or a paragraph when they already are. */
+export const toggleBlockType =
+  (type: string | NodeType, attrs?: Attrs | null): Command =>
+  (state, dispatch) => {
+    const node = nodeType(state.schema, type);
+    if (!node) return false;
+    if (isBlockActive(state, node, attrs ?? undefined)) return setBlockType("paragraph")(state, dispatch);
+    return pmSetBlockType(node, attrs)(state, dispatch);
+  };
+
+/** Wrap the selected blocks in this type (a quote). */
+export const wrapIn =
+  (type: string | NodeType, attrs?: Attrs | null): Command =>
+  (state, dispatch) => {
+    const node = nodeType(state.schema, type);
+    return !!node && pmWrapIn(node, attrs)(state, dispatch);
+  };
+
+/** Wrap the selection in this type, or lift it out when it is already inside one. */
+export const toggleWrap =
+  (type: string | NodeType, attrs?: Attrs | null): Command =>
+  (state, dispatch) => {
+    const node = nodeType(state.schema, type);
+    if (!node) return false;
+    return isInside(state, node) ? lift(state, dispatch) : pmWrapIn(node, attrs)(state, dispatch);
+  };
+
+/** Insert a node at the selection, and select it when it has no content of its own. */
+export const insertNode =
+  (type: string | NodeType | Node, attrs?: Attrs | null): Command =>
+  (state, dispatch) => {
+    const node = typeof type === "object" && "nodeSize" in type ? type : nodeType(state.schema, type)?.createAndFill(attrs);
+    if (!node) return false;
+    if (dispatch) {
+      const tr = state.tr.replaceSelectionWith(node);
+      const at = tr.selection.from;
+      if (node.isAtom && tr.doc.nodeAt(at - node.nodeSize)?.eq(node)) tr.setSelection(NodeSelection.create(tr.doc, at - node.nodeSize));
+      dispatch(tr.scrollIntoView());
+    }
+    return true;
+  };
+
+/** Put the cursor at a position. */
+export const setCursor =
+  (pos: number): Command =>
+  (state, dispatch) => {
+    dispatch?.(state.tr.setSelection(TextSelection.near(state.doc.resolve(Math.max(0, Math.min(pos, state.doc.content.size))))));
+    return true;
+  };
+
+/** Whether a mark is on the whole selection, or stored at the cursor. */
+export function isMarkActive(state: EditorState, type: string | MarkType, attrs?: Attrs): boolean {
+  const mark = markType(state.schema, type);
+  if (!mark) return false;
+  const { from, to, empty, $from } = state.selection;
+  const matches = (marks: readonly { type: MarkType; attrs: Attrs }[]) =>
+    marks.some((m) => m.type === mark && (!attrs || Object.entries(attrs).every(([k, v]) => m.attrs[k] === v)));
+  if (empty) return matches(state.storedMarks ?? $from.marks());
+  return state.doc.rangeHasMark(from, to, mark) && (!attrs || matches(state.doc.resolve(from + 1).marks()));
+}
+
+/** Whether every selected textblock is this type (with these attrs). */
+export function isBlockActive(state: EditorState, type: string | NodeType, attrs?: Attrs): boolean {
+  const node = nodeType(state.schema, type);
+  if (!node) return false;
+  let all = true;
+  let any = false;
+  state.doc.nodesBetween(state.selection.from, state.selection.to, (n) => {
+    if (!n.isTextblock) return true;
+    any = true;
+    if (n.type !== node || (attrs && !Object.entries(attrs).every(([k, v]) => n.attrs[k] === v))) all = false;
+    return false;
+  });
+  return any && all;
+}
+
+/** Whether the selection is inside a node of this type (a quote, a list). */
+export function isInside(state: EditorState, type: string | NodeType): boolean {
+  const node = nodeType(state.schema, type);
+  if (!node) return false;
+  const { $from } = state.selection;
+  for (let d = $from.depth; d > 0; d--) if ($from.node(d).type === node) return true;
+  return false;
+}
