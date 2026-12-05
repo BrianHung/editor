@@ -144,7 +144,7 @@ function BlockMenu({
           }}
         >
           {items.map((choice) => (
-            <EditorMenuRadioItem key={choice.label} value={choice.label} icon={<choice.icon className="size-4" />}>
+            <EditorMenuRadioItem key={choice.label} value={choice.label} closeOnClick icon={<choice.icon className="size-4" />}>
               {choice.label}
             </EditorMenuRadioItem>
           ))}
