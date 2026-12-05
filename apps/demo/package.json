@@ -19,6 +19,7 @@
     "@editor-components/emoji": "^1.0.0-alpha.0",
     "@editor-components/extensions": "^1.0.0-alpha.0",
     "@editor-components/find": "^1.0.0-alpha.0",
+    "@editor-components/image": "^1.0.0-alpha.0",
     "@editor-components/math": "^1.0.0-alpha.0",
     "@editor-components/autocomplete": "^1.0.0-alpha.0",
     "@editor-components/mentions": "^1.0.0-alpha.0",

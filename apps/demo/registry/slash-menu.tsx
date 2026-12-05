@@ -12,9 +12,10 @@ import {
   wrapInCallout,
 } from "@editor-components/extensions";
 import { SuggestionMenu, useEditorState, useSuggestionMenu } from "@editor-components/react";
+import { insertImage } from "@editor-components/image";
 import { insertMathBlock, insertMathInline } from "@editor-components/math";
 import { insertTable } from "@editor-components/table";
-import { Code, Heading1, Heading2, Heading3, List, ListChecks, ListOrdered, Minus, Quote, Radical, Sigma, StickyNote, Table, Type } from "lucide-react";
+import { Code, Heading1, Image, Heading2, Heading3, List, ListChecks, ListOrdered, Minus, Quote, Radical, Sigma, StickyNote, Table, Type } from "lucide-react";
 import type { Command } from "prosemirror-state";
 import { type ComponentType, Fragment, type ReactNode, useMemo } from "react";
 import { SuggestionPopover, suggestionItem } from "@/components/ui/suggestion-popover";
@@ -36,7 +37,7 @@ export interface SlashItem {
   node?: string;
 }
 
-/** The basic blocks: text, headings, lists, to-dos, quote, code, callout, divider, equations and a table. */
+/** The basic blocks: text, headings, lists, to-dos, quote, code, callout, divider, equations, a table and an image. */
 export const basicBlocks: SlashItem[] = [
   {
     label: "Text",
@@ -172,6 +173,15 @@ export const basicBlocks: SlashItem[] = [
     keywords: "grid",
     command: insertTable({ rows: 3, columns: 3 }),
     node: "table",
+  },
+  {
+    label: "Image",
+    group: "Media",
+    description: "Upload or embed with a link.",
+    icon: Image,
+    keywords: "picture photo img figure",
+    command: insertImage(),
+    node: "image_block",
   },
 ];
 

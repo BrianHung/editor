@@ -395,3 +395,142 @@
   text-align: start;
   overflow-wrap: anywhere;
 }
+
+/* Images, from @editor-components/image and its view */
+:where([data-slot="editor-content"]) :where([data-image-block]) {
+  display: grid;
+  /* One column as wide as the image, so the caption under it is too. */
+  grid-template-columns: minmax(0, max-content);
+  justify-content: center;
+  margin-block: 0.25rem;
+}
+:where([data-slot="editor-content"]) :where([data-image-block][data-align="left"]) {
+  justify-content: start;
+}
+:where([data-slot="editor-content"]) :where([data-image-block][data-align="right"]) {
+  justify-content: end;
+}
+:where([data-slot="editor-content"]) :where([data-image-block]):where([data-align="full"], [data-empty]) {
+  grid-template-columns: 100%;
+}
+:where([data-slot="editor-content"]) :where([data-slot="image-frame"]) {
+  position: relative;
+  width: var(--image-width, auto);
+  max-width: 100%;
+  cursor: default;
+}
+:where([data-slot="editor-content"]) :where([data-image-block] > img, [data-slot="image-frame"] > img) {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--editor-image-radius);
+}
+:where([data-slot="editor-content"]) :where([data-image-block][data-selected] [data-slot="image-frame"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--editor-image-radius);
+  background: var(--editor-image-selected-overlay);
+  pointer-events: none;
+}
+:where([data-slot="editor-content"]) :where([data-image-block] figcaption) {
+  /* As wide as the image: it takes no room of its own in the column. */
+  width: 0;
+  min-width: 100%;
+  padding: 6px 0 6px 2px;
+  color: var(--editor-image-caption-foreground);
+  font-size: var(--editor-image-caption-size);
+  line-height: 1.4;
+}
+:where([data-slot="editor-content"]) :where([data-image-block][data-caption="hidden"] figcaption) {
+  display: none;
+}
+:where([data-slot="editor-content"]) :where([data-slot="image-resize"]) {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  width: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+:where([data-slot="editor-content"]) :where([data-slot="image-resize"][data-side="left"]) {
+  left: 0;
+}
+:where([data-slot="editor-content"]) :where([data-slot="image-resize"][data-side="right"]) {
+  right: 0;
+}
+:where([data-slot="editor-content"]) :where([data-slot="image-resize"])::after {
+  content: "";
+  width: 6px;
+  height: min(48px, 50%);
+  border: 1px solid var(--editor-image-handle-border);
+  border-radius: 20px;
+  background: var(--editor-image-handle-background);
+}
+:where([data-slot="editor-content"]) :where([data-image-block]):where([data-selected], [data-resizing]) :where([data-slot="image-resize"]) {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  :where([data-slot="editor-content"]) :where([data-slot="image-frame"]:hover [data-slot="image-resize"]) {
+    opacity: 1;
+  }
+}
+:where([data-slot="editor-content"]) :where([data-image-block][data-image-uploading] img, [data-image-uploading] > img) {
+  opacity: 0.5;
+}
+:where([data-slot="editor-content"]) :where(div[data-image-uploading]) {
+  display: flex;
+  justify-content: center;
+  margin-block: 0.25rem;
+}
+:where([data-slot="editor-content"]) :where(div[data-image-uploading] > img) {
+  max-width: 100%;
+  border-radius: var(--editor-image-radius);
+}
+/* No image yet: a wide button, with an icon, that opens the picker. */
+:where([data-slot="editor-content"]) :where([data-slot="image-placeholder"]) {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 12px 36px 12px 12px;
+  border-radius: var(--editor-image-placeholder-radius);
+  background: var(--editor-image-placeholder-background);
+  color: var(--editor-image-placeholder-foreground);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  cursor: pointer;
+}
+:where([data-slot="editor-content"]) :where([data-slot="image-placeholder"]):where(:hover, [aria-expanded="true"]) {
+  background: var(--editor-image-placeholder-hover-background);
+}
+:where([data-slot="editor-content"]) :where([data-slot="image-placeholder"])::before {
+  content: "";
+  flex: none;
+  width: 25px;
+  height: 25px;
+  margin-inline-end: 0.75rem;
+  background: currentColor;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2' ry='2'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+:where([data-slot="editor-content"]) :where([data-slot="image-placeholder"]):focus-visible {
+  outline: 2px solid var(--editor-accent);
+  outline-offset: 2px;
+}
+/* In a line: as tall as the text. */
+:where([data-slot="editor-content"]) :where(img[data-image-inline]) {
+  display: inline;
+  height: 1.2em;
+  width: auto;
+  vertical-align: -0.2em;
+  border-radius: 2px;
+}
+:where([data-slot="editor-content"]) :where(img[data-image-inline].ProseMirror-selectednode) {
+  outline: 2px solid var(--editor-accent);
+}

@@ -10,7 +10,7 @@ const demo = fileURLToPath(new URL("..", import.meta.url));
 const root = join(demo, "../..");
 const json = (file) => JSON.parse(readFileSync(file, "utf8"));
 const versions = Object.fromEntries(
-  ["core", "extensions", "code-block", "code-highlights", "table", "math", "mentions", "find", "emoji", "react"]
+  ["core", "extensions", "code-block", "code-highlights", "table", "math", "image", "mentions", "find", "emoji", "react"]
     .map((dir) => json(join(root, "packages", dir, "package.json")))
     .map((p) => [p.name, p.version]),
 );
