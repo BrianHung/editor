@@ -59,3 +59,16 @@ test("a duplicated list item and its paragraph get new ids", () => {
   expect(all).toHaveLength(5);
   expect(new Set(all).size).toBe(5);
 });
+
+test("the default ids are 12 random hex characters, made without randomUUID (missing on plain-http pages)", () => {
+  const randomUUID = crypto.randomUUID;
+  Object.defineProperty(crypto, "randomUUID", { value: undefined, configurable: true });
+  try {
+    let state = createState(union(defineBasicExtension(), defineBlockIds()), { content: "<p>One</p>" });
+    state = apply(state, state.tr.insertText("!", 1));
+    const [id] = ids(state);
+    expect(id).toMatch(/^[0-9a-f]{12}$/);
+  } finally {
+    Object.defineProperty(crypto, "randomUUID", { value: randomUUID, configurable: true });
+  }
+});

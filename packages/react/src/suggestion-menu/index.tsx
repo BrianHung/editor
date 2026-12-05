@@ -36,6 +36,7 @@ function useMenu(part: string): MenuValue {
   return value;
 }
 
+/** Props for `SuggestionMenu.Root`: `useSuggestionMenu`'s options. */
 export interface RootProps<T> extends UseSuggestionMenuOptions<T> {
   children?: ReactNode;
 }
@@ -64,6 +65,7 @@ const HOVER = { shouldFocusOnHover: true } as object;
 /** Where `Empty` leaves what it shows, for the listbox's empty state. */
 const EmptyContext = createContext<{ props: { current: EmptyProps | null }; setShown: (shown: boolean) => void } | null>(null);
 
+/** Props for `SuggestionMenu.List`. */
 // biome-ignore lint/suspicious/noExplicitAny: the items' type is the Root's, which JSX can't pass down.
 export interface ListProps<T = any>
   extends Omit<
@@ -133,6 +135,7 @@ export function List<T = any>({ children, onMouseDown, ...props }: ListProps<T>)
   );
 }
 
+/** Props for `SuggestionMenu.Item`. */
 export interface ItemProps<T = unknown> extends Omit<ListBoxItemProps, "id" | "value" | "textValue" | "render"> {
   item: T;
   /** The text a screen reader reads for it, when its content isn't plain text. Defaults to `itemToString`. */
@@ -157,6 +160,7 @@ export function Item<T>({ item, textValue, ...props }: ItemProps<T>) {
   );
 }
 
+/** Props for `SuggestionMenu.Group`. */
 export interface GroupProps extends Omit<ListBoxSectionProps<object>, "items" | "dependencies"> {}
 
 /** Options under a heading (`GroupLabel`): `role="group"`, named by its label. */
@@ -174,6 +178,7 @@ export function Separator(props: Omit<AriaSeparatorProps, "elementType">) {
   return <AriaSeparator data-slot="suggestion-menu-separator" {...props} />;
 }
 
+/** Props for `SuggestionMenu.Empty`. */
 export interface EmptyProps extends ComponentPropsWithoutRef<"div"> {}
 
 /** Shown when nothing matches the query: the listbox's empty state. */

@@ -3,6 +3,7 @@ import type { Command, EditorState } from "prosemirror-state";
 import { TextSelection } from "prosemirror-state";
 import { normalizeLanguage } from "./languages";
 
+/** One level of indent in code: two spaces. */
 export const INDENT = "  ";
 
 /** Make the selected blocks code, in `language` (none by default). */

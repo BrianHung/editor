@@ -25,14 +25,14 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 
 | Extension | Shortcuts |
 |---|---|
-| Heading | `#`–`######` then space |
+| Heading | `#`–`###` then space (up to `levels`, at most 6); ⌘⌥1–⌘⌥3 |
 | Lists | `-`, `1.` then space; Tab and Shift+Tab nest |
-| To-do | `[]` then space; ⌘Enter toggles |
+| To-do | `[]` then space; ⌘Enter or a click on the box toggles, in an editable editor |
 | Toggle list | `>` then space; ⌘Enter folds |
 | Quote | `"` then space |
 | Code block | ```` ``` ````; Tab indents selected lines |
 | Divider | `---` |
-| Bold, italic, underline, strike, code | ⌘B, ⌘I, ⌘U, ⌘⇧S, ⌘E; `**`, `*` or `_`, `~~`, `` ` `` |
+| Bold, italic, underline, strike, code | ⌘B, ⌘I, ⌘U, ⌘⇧S or ⌘⇧X, ⌘E; `**`, `*` or `_`, `~~`, `` ` `` |
 | Link | ⌘K opens the link editor; a URL pasted over a selection links it; only http, https, mailto, tel and relative links are kept |
 | Trigger | Tracks a menu opened by a character such as `/` or `@` |
 

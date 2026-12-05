@@ -1,6 +1,7 @@
 import { defineInputRule, defineKeymap, defineMarks, toggleMark, union } from "@editor-components/core";
 import { markRule } from "../utils/rules";
 
+/** Toggle inline code on the selection. */
 export const toggleCode = () => toggleMark("code");
 
 /** Inline code: ⌘E (Notion's), `` `text` `` as you type, and `toggleCode()`. Other marks stay off it. */

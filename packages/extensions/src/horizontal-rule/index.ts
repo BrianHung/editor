@@ -1,6 +1,7 @@
 import { defineInputRule, defineNodes, insertNode, union } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 
+/** Insert a horizontal rule at the selection. */
 export const insertHorizontalRule = () => insertNode("horizontal_rule");
 
 /** A divider: `---` on an empty line puts one above it, the cursor staying on the line, as in Notion. */

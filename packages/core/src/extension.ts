@@ -9,6 +9,7 @@ import type { NodeViewConstructor } from "prosemirror-view";
  * Inside one priority, extensions run in the order they were given.
  */
 export const Priority = { lowest: 0, low: 1, default: 2, high: 3, highest: 4 } as const;
+/** One of `Priority`'s levels. */
 export type Priority = (typeof Priority)[keyof typeof Priority];
 
 /** The context a plugin or rule is made in: the schema the editor ended up with. */
@@ -16,6 +17,7 @@ export interface ExtensionContext {
   schema: Schema;
 }
 
+/** One piece of an extension: a node, mark, attribute, plugin, keymap, input rule, node view or component. */
 export type Facet =
   | { kind: "node"; name: string; spec: NodeSpec }
   | { kind: "mark"; name: string; spec: MarkSpec }

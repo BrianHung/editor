@@ -20,9 +20,13 @@ const toggleList = (name: "bullet_list" | "ordered_list"): Command =>
     return isInside(s, type) ? lift : wrapInList(type);
   });
 
+/** Wrap the selection in a bulleted list, or lift it out of one. */
 export const toggleBulletList = () => toggleList("bullet_list");
+/** Wrap the selection in a numbered list, or lift it out of one. */
 export const toggleOrderedList = () => toggleList("ordered_list");
+/** Nest the list item at the selection one level deeper (Tab). */
 export const sinkListItem = () => sink;
+/** Move the list item at the selection one level out (Shift+Tab). */
 export const liftListItem = () => lift;
 
 /**

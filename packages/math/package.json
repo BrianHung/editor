@@ -19,6 +19,9 @@
     "directory": "packages/math"
   },
   "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
   "files": [
     "dist"
   ],

@@ -4,6 +4,7 @@ import type { EditorView } from "prosemirror-view";
 import { useCallback } from "react";
 import { useEditorEmojiStore } from "./store";
 
+/** Options for `useEmojiMenu`. */
 export interface UseEmojiMenuOptions {
   /** The trigger's name in `defineTrigger({ chars })`. Defaults to `"emoji"`. */
   kind?: string;

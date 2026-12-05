@@ -2,6 +2,7 @@ import { CODE_LANGUAGES, closeCodeLanguageMenu, codeLanguageMenu, languageLabel,
 import { useEditorState, useEditorView } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
 
+/** A language a code block can be in: its id and the name shown for it. */
 export interface CodeLanguage {
   id: string;
   label: string;

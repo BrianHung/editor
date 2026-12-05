@@ -12,6 +12,7 @@ export interface EmojiMatch {
   shortcode: string;
 }
 
+/** Options for `searchEmoji`. */
 export interface SearchEmojiOptions {
   /** How many to return. Defaults to 8. */
   limit?: number;

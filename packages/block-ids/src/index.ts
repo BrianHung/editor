@@ -2,6 +2,7 @@ import { defineNodeAttr, definePlugin, type Extension, union } from "@editor-com
 import type { Node, NodeType, ResolvedPos, Schema } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 
+/** Which blocks get ids, and how ids are made. */
 export interface BlockIdsOptions {
   /**
    * The node types that get an id: names, or a test of each type. Defaults to every textblock and
@@ -17,11 +18,13 @@ export const BLOCK_ID = "id";
 
 const isDefaultBlock = (type: NodeType) => type.isBlock && !type.isLeaf && type !== type.schema.topNodeType;
 
-const randomId = () => crypto.randomUUID().replaceAll("-", "").slice(0, 12);
+/** 12 random hex characters. `getRandomValues`, unlike `randomUUID`, works on plain-http pages too. */
+const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
 /** The types that carry ids, by schema, so the helpers can tell a block id from another `id` attribute. */
 const idTypes = new WeakMap<Schema, Set<NodeType>>();
 
+/** The block-ids plugin's key. */
 export const blockIdsKey = new PluginKey<boolean>("blockIds");
 
 /**

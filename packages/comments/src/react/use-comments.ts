@@ -8,6 +8,7 @@ export interface CommentWithAnchor extends Comment {
   anchor: () => VirtualAnchor | null;
 }
 
+/** What `useComments` returns. */
 export interface UseComments {
   /** Every comment, in the order they were added, orphaned ones included. */
   comments: readonly CommentWithAnchor[];

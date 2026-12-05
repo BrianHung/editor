@@ -88,3 +88,24 @@ test("the cursor in a link shows it; Tab moves focus in; ⌘K edits; Enter norma
   expect(view.dom.querySelector("a")?.getAttribute("href")).toBe("https://example.org");
   expect(document.activeElement).toBe(view.dom);
 });
+
+test("a script link from stored JSON shows no link to open", async () => {
+  const doc = {
+    type: "doc",
+    content: [{ type: "paragraph", content: [{ type: "text", text: "click", marks: [{ type: "link", attrs: { href: "javascript:alert(1)" } }] }] }],
+  };
+  render(
+    <Editor.Root extension={extension} defaultContent={doc}>
+      <Probe />
+      <Editor.Content />
+      <Popover />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  await act(async () => {
+    view.dom.focus();
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
+  });
+  expect(screen.getByRole("button", { name: "Edit link" })).toBeTruthy();
+  expect(screen.queryByRole("link")).toBe(null);
+});

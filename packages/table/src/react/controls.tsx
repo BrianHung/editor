@@ -1,10 +1,9 @@
-import { useEditorState, useEditorView } from "@editor-components/react";
+import { useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import {
   type ComponentPropsWithoutRef,
   createContext,
   type CSSProperties,
-  type KeyboardEvent,
   type ReactNode,
   useCallback,
   useContext,
@@ -158,7 +157,7 @@ export function useTableControls(): UseTableControls {
   );
   const openMenu = useCallback(
     (pos: number, line: TableLine, count: number, anchor: Element) => {
-      if (!view || !selectTableLine(pos, line)(view.state, view.dispatch)) return;
+      if (!view?.editable || !selectTableLine(pos, line)(view.state, view.dispatch)) return;
       menuOpen.current = true;
       setMenu({ pos, line, count, anchor });
     },
@@ -175,7 +174,7 @@ export function useTableControls(): UseTableControls {
   );
   const append = useCallback(
     (axis: TableAxis) => {
-      if (view && hovered) appendTableLine(hovered.pos, axis)(view.state, view.dispatch);
+      if (view?.editable && hovered) appendTableLine(hovered.pos, axis)(view.state, view.dispatch);
     },
     [view, hovered],
   );
@@ -193,12 +192,18 @@ function useControls(part: string) {
 /**
  * Controls over the editor's tables, from `useTableControls()`: a grip on the hovered row's left
  * edge and the hovered column's top edge, which selects the line and opens its menu, and "+" bars
- * under and beside the table. Put `Grip` and `Add` inside; they are drawn over the page, in
- * `document.body`. The menu is yours: a menu (Base UI's, or any) open while `controls.menu` is,
- * anchored to its `anchor`, whose items call `controls.act`.
+ * under and beside the table. Put `Grip` and `Add` inside; they are drawn over the page, in the
+ * `PortalContainer` (`document.body` by default), once mounted in the browser. The menu is yours: a
+ * menu (Base UI's, or any) open while `controls.menu` is, anchored to its `anchor`, whose items
+ * call `controls.act`.
  */
 export function Root({ controls, children }: { controls: UseTableControls; children?: ReactNode }) {
-  return <Context.Provider value={controls}>{createPortal(children, document.body)}</Context.Provider>;
+  const container = usePortalContainer();
+  // Nothing is hovered on the server, and `document` isn't there: portal only after mounting.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
+  return <Context.Provider value={controls}>{createPortal(children, container ?? document.body)}</Context.Provider>;
 }
 
 const fixed = (style: CSSProperties): CSSProperties => ({ position: "fixed", ...style });

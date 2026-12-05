@@ -32,6 +32,7 @@ export function parseContent(schema: Schema, content: Content): Node {
   return schema.nodeFromJSON(content);
 }
 
+/** Options for `createState`. */
 export interface CreateStateOptions {
   /** What it holds. An empty document by default. */
   content?: Content;

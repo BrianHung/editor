@@ -28,17 +28,20 @@ export function createEditorStore(state: EditorState): EditorStore & { set(state
 }
 
 /**
- * What the parts inside a Root share. It changes only when the view mounts, so a part re-renders
+ * What the parts inside a Root share. It changes only when the view mounts or `editable` changes, so a part re-renders
  * for a new state only through `useEditorState`, and only when what it reads changed.
  */
 export interface EditorContextValue {
   store: EditorStore;
   /** ProseMirror's view, once it is mounted. */
   view: EditorView | null;
+  /** Whether the text can be edited, as the Root's `editable` says. */
+  editable: boolean;
   /** Add an extension's plugins while the editor runs; returns how to take them away. */
   addExtension: (extension: Extension) => () => void;
 }
 
+/** The nearest `Editor.Root`'s store and view. */
 export const EditorContext = createContext<EditorContextValue | null>(null);
 
 /** The store and view from the nearest `Editor.Root`. */

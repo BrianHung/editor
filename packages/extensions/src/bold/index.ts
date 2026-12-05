@@ -1,6 +1,7 @@
 import { defineInputRule, defineKeymap, defineMarks, toggleMark, union } from "@editor-components/core";
 import { markRule } from "../utils/rules";
 
+/** Toggle bold on the selection. */
 export const toggleBold = () => toggleMark("strong");
 
 /** Bold (`strong`): ⌘B, `**text**` as you type, and `toggleBold()`. */

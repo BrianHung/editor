@@ -67,6 +67,7 @@ export function setMenuKeys(view: EditorView, handler: (key: string) => void): (
   };
 }
 
+/** Options for `defineTrigger`. */
 export interface TriggerOptions {
   /** Which text opens which menu: `{ "/": "slash", "@": "mention", "[[": "page" }`. The longest match wins. */
   chars: Record<string, string>;

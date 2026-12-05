@@ -6,6 +6,7 @@ import type { EditorView } from "prosemirror-view";
 import { type ComponentType, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { EditorContext, createEditorStore } from "../context";
 
+/** Props for `Editor.Root`. */
 export interface EditorRootProps {
   /**
    * What the editor is made of: its nodes, marks, keys and plugins. Read once, when the Root
@@ -93,7 +94,7 @@ export function EditorRoot({ extension: initial, defaultContent, onDocChange, on
     setState(next);
   }, [added, resolved, keys]);
 
-  const context = useMemo(() => ({ store, view, addExtension }), [store, view, addExtension]);
+  const context = useMemo(() => ({ store, view, editable, addExtension }), [store, view, editable, addExtension]);
   return (
     <EditorContext.Provider value={context}>
       <ProseMirror

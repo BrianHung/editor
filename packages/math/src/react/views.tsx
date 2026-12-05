@@ -13,6 +13,7 @@ export interface MathLabels {
   invalidInline: string;
 }
 
+/** The English labels. */
 export const defaultMathLabels: MathLabels = {
   emptyInline: "New equation",
   emptyBlock: "Add a TeX equation",

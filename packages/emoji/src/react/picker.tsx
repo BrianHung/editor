@@ -5,6 +5,7 @@ import type { EditorView } from "prosemirror-view";
 import { forwardRef } from "react";
 import { useEditorEmojiStore } from "./store";
 
+/** Props for `EmojiPicker.Root`. */
 export interface EmojiPickerProps extends Omit<EmojiPickerRootProps, "onSelect" | "frequent"> {
   /**
    * A "Frequently used" section first, of the emoji picked most and most recently here, in the `:`

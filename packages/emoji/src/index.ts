@@ -9,6 +9,7 @@ export { type EmojiMatch, type SearchEmojiOptions, searchEmoji } from "./search"
 export { getEmojiStore, supplyEmojiStore } from "./store";
 export { createEmojiStore, type EmojiRecord, type EmojiSelection, type EmojiStore, type EmojiStoreOptions, type SkinToneValue } from "@emoji-components/core";
 
+/** Options for `defineEmoji`. */
 export interface EmojiOptions {
   /**
    * The emoji data, from `createEmojiStore()`. Leave it out in React: the menu and picker give the

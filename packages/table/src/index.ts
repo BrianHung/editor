@@ -65,10 +65,15 @@ const tabAddingRows: Command = (state, dispatch) => {
 
 export { appendTableLine, selectTableLine, type TableAxis, type TableLine, type TableLineAction, tableLineAction } from "./lines";
 
+/** Add a row after the selected cell's row. */
 export const addTableRowAfter = () => addRowAfter;
+/** Add a column after the selected cell's column. */
 export const addTableColumnAfter = () => addColumnAfter;
+/** Delete the selected rows. */
 export const deleteTableRow = () => deleteRow;
+/** Delete the selected columns. */
 export const deleteTableColumn = () => deleteColumn;
+/** Delete the table the selection is in. */
 export const deleteTable = () => pmDeleteTable;
 
 /**

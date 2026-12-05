@@ -12,6 +12,8 @@ export interface VirtualAnchor {
 
 /** The screen box of a document range, or null where the view has no layout (tests, hidden). */
 export function rectOf(view: EditorView, from: number, to = from): DOMRect | null {
+  // A popover may measure its anchor after the editor has gone.
+  if (view.isDestroyed) return null;
   try {
     const a = view.coordsAtPos(from);
     const b = to === from ? a : view.coordsAtPos(to, -1);
@@ -36,6 +38,7 @@ export function lineAnchor(view: EditorView, pos: number): VirtualAnchor {
   return {
     getBoundingClientRect: () => {
       const caret = rectOf(view, pos) ?? new DOMRect();
+      if (view.isDestroyed) return caret;
       const $pos = view.state.doc.resolve(Math.min(pos, view.state.doc.content.size));
       const dom = $pos.depth > 0 ? view.nodeDOM($pos.before()) : null;
       if (!(dom instanceof Element)) return caret;

@@ -7,6 +7,7 @@ export { insertMention, selectMentionBefore } from "./commands";
 export { pageLinkRule, type ResolvePage } from "./rules";
 export { defaultMentionKinds, type MentionAttrs, type MentionKind, mentionSpec } from "./schema";
 
+/** Options for `defineMentions`. */
 export interface MentionsOptions {
   /** How each kind reads as plain text. Defaults to `@` before people and nothing before pages. */
   kinds?: Record<string, MentionKind>;

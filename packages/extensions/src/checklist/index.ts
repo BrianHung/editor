@@ -20,12 +20,13 @@ const tick: Command = (state, dispatch) => {
   return true;
 };
 
-/** A click on a to-do's box ticks it. */
+/** A click on a to-do's box ticks it, in an editor that can be edited. */
 const clickToTick = () =>
   new Plugin({
     props: {
       handleClickOn(view, _pos, node, nodePos, event) {
-        if (node.type.name !== "checklist_item" || !(event.target instanceof HTMLElement) || !event.target.closest("[data-checklist-box]")) return false;
+        if (!view.editable || node.type.name !== "checklist_item" || !(event.target instanceof HTMLElement) || !event.target.closest("[data-checklist-box]"))
+          return false;
         view.dispatch(view.state.tr.setNodeMarkup(nodePos, undefined, { ...node.attrs, checked: !node.attrs.checked }));
         return true;
       },
@@ -34,6 +35,7 @@ const clickToTick = () =>
 
 /** Tick or untick the to-do the cursor is in (⌘Enter). */
 export const toggleChecked = () => tick;
+/** Make the selected textblocks to-dos. */
 export const setChecklist = () => setBlockType("checklist_item");
 
 /**
