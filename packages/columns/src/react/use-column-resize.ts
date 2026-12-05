@@ -1,0 +1,171 @@
+import { columnWidths, MIN_COLUMN_WIDTH, previewColumnWidths, setColumnWidths } from "@editor-components/columns";
+import { useEditable, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import type { EditorView } from "prosemirror-view";
+import { type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+/** Marks the resize handle, so the pointer moving onto it from the gap keeps it. */
+export const COLUMN_RESIZE_PART = "data-column-resize";
+const inHandle = (target: EventTarget | null) => target instanceof Element && !!target.closest(`[${COLUMN_RESIZE_PART}]`);
+
+/** The gap between two columns of a row: after column `index` of the row at `pos`. */
+export interface ColumnGap {
+  pos: number;
+  index: number;
+}
+
+function columnsOf(view: EditorView, pos: number): HTMLElement[] {
+  const dom = view.nodeDOM(pos);
+  return dom instanceof HTMLElement ? ([...dom.children].filter((el) => el.hasAttribute("data-column")) as HTMLElement[]) : [];
+}
+
+/** The gap under a point, if the point is between two columns. */
+function gapAt(view: EditorView, target: EventTarget | null, x: number): ColumnGap | null {
+  const row = target instanceof Element ? target.closest("[data-column-list]") : null;
+  if (!row || !view.dom.contains(row)) return null;
+  let pos: number;
+  try {
+    pos = view.posAtDOM(row, 0) - 1;
+  } catch {
+    return null;
+  }
+  if (view.state.doc.nodeAt(pos)?.type.name !== "column_list") return null;
+  const columns = columnsOf(view, pos);
+  for (let i = 0; i < columns.length - 1; i++) {
+    const right = columns[i]!.getBoundingClientRect().right;
+    const left = columns[i + 1]!.getBoundingClientRect().left;
+    if (x >= right && x <= left) return { pos, index: i };
+  }
+  return null;
+}
+
+/** The gap's box: between the two columns, as tall as the row. */
+function gapAnchor(view: EditorView, gap: ColumnGap): VirtualAnchor {
+  return {
+    getBoundingClientRect: () => {
+      if (view.isDestroyed) return new DOMRect();
+      const row = view.nodeDOM(gap.pos);
+      const columns = columnsOf(view, gap.pos);
+      const a = columns[gap.index]?.getBoundingClientRect();
+      const b = columns[gap.index + 1]?.getBoundingClientRect();
+      if (!(row instanceof HTMLElement) || !a || !b) return new DOMRect();
+      const box = row.getBoundingClientRect();
+      return new DOMRect(a.right, box.top, b.left - a.right, box.height);
+    },
+    contextElement: view.dom,
+  };
+}
+
+/**
+ * The handle that resizes two columns, shown while the pointer is in the gap between them. Put it
+ * in a popover of your own, open while `open`, over `anchor` (the gap, as tall as the row), and
+ * spread `handleProps` on it. Dragging it moves the share of the row between the two columns,
+ * neither going under `MIN_COLUMN_WIDTH`; the widths show as it moves and are stored, as one
+ * change, when it ends. `resizing` is true meanwhile.
+ *
+ * The handle is for a pointer; it is hidden from screen readers, as columns' widths are layout.
+ */
+export function useColumnResize() {
+  const view = useEditorView();
+  const editable = useEditable();
+  const [gap, setGap] = useState<ColumnGap | null>(null);
+  const [resizing, setResizing] = useState(false);
+  const resizingRef = useRef(false);
+  // A new anchor while resizing, so the handle follows the gap as it moves.
+  const [moves, setMoves] = useState(0);
+
+  useEffect(() => {
+    const dom = view?.dom;
+    if (!dom) return;
+    let frame = 0;
+    const move = (e: MouseEvent) => {
+      if (e.buttons) return;
+      cancelAnimationFrame(frame);
+      const { target, clientX } = e;
+      frame = requestAnimationFrame(() => {
+        if (!view.isDestroyed) setGap((prev) => (resizingRef.current ? prev : same(prev, gapAt(view, target, clientX))));
+      });
+    };
+    const leave = (e: MouseEvent) => {
+      cancelAnimationFrame(frame);
+      if (!inHandle(e.relatedTarget) && !resizingRef.current) setGap(null);
+    };
+    dom.addEventListener("mousemove", move);
+    dom.addEventListener("mouseleave", leave);
+    return () => {
+      cancelAnimationFrame(frame);
+      dom.removeEventListener("mousemove", move);
+      dom.removeEventListener("mouseleave", leave);
+    };
+  }, [view]);
+
+  const onPointerDown = useCallback(
+    (event: ReactPointerEvent<HTMLElement>) => {
+      if (!view || !gap || !editable || event.button !== 0) return;
+      const list = view.state.doc.nodeAt(gap.pos);
+      const columns = columnsOf(view, gap.pos);
+      const row = view.nodeDOM(gap.pos);
+      if (list?.type.name !== "column_list" || !(row instanceof HTMLElement) || columns.length !== list.childCount) return;
+      event.preventDefault();
+      const handle = event.currentTarget;
+      handle.setPointerCapture?.(event.pointerId);
+      const start = columnWidths(list);
+      // The row's width less its gaps: what the shares divide.
+      const gaps = columns.slice(1).reduce((sum, col, i) => sum + col.getBoundingClientRect().left - columns[i]!.getBoundingClientRect().right, 0);
+      const free = row.getBoundingClientRect().width - gaps;
+      const { index, pos } = gap;
+      const pair = start[index]! + start[index + 1]!;
+      const x = event.clientX;
+      let widths = start;
+      resizingRef.current = true;
+      setResizing(true);
+      const move = (e: PointerEvent) => {
+        const left = Math.min(pair - MIN_COLUMN_WIDTH, Math.max(MIN_COLUMN_WIDTH, start[index]! + (free ? (e.clientX - x) / free : 0)));
+        widths = start.map((w, i) => (i === index ? left : i === index + 1 ? pair - left : w));
+        view.dispatch(previewColumnWidths(view.state.tr, pos, widths));
+        setMoves((n) => n + 1);
+      };
+      const end = () => {
+        handle.removeEventListener("pointermove", move);
+        handle.removeEventListener("pointerup", end);
+        handle.removeEventListener("pointercancel", end);
+        resizingRef.current = false;
+        setResizing(false);
+        if (view.isDestroyed) return;
+        view.dispatch(previewColumnWidths(view.state.tr, pos, null));
+        if (widths !== start) setColumnWidths(pos, widths)(view.state, view.dispatch);
+      };
+      handle.addEventListener("pointermove", move);
+      handle.addEventListener("pointerup", end);
+      handle.addEventListener("pointercancel", end);
+    },
+    [view, gap, editable],
+  );
+
+  const onMouseLeave = useCallback(
+    (e: ReactMouseEvent<HTMLElement>) => {
+      if (resizingRef.current) return;
+      const to = e.relatedTarget;
+      // Back into the gap, the editor's own mousemove decides.
+      if (!(to instanceof Node && view?.dom.contains(to))) setGap(null);
+    },
+    [view],
+  );
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `moves` re-anchors the handle while it is dragged.
+  const anchor = useMemo(() => (view && gap ? gapAnchor(view, gap) : null), [view, gap, moves]);
+
+  return {
+    /** Whether to show the handle: the pointer is in a gap, or the handle is dragged. */
+    open: !!view && editable && gap !== null,
+    /** The gap the handle is for. */
+    gap,
+    /** The gap's box, a new object as it moves, to position the handle over. */
+    anchor,
+    resizing,
+    handleProps: { [COLUMN_RESIZE_PART]: "", "data-resizing": resizing ? "" : undefined, "aria-hidden": true as const, onPointerDown, onMouseLeave },
+  };
+}
+
+const same = (a: ColumnGap | null, b: ColumnGap | null) => (a && b && a.pos === b.pos && a.index === b.index ? a : b);
+
+export type UseColumnResize = ReturnType<typeof useColumnResize>;

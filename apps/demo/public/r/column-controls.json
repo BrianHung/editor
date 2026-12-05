@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "column-controls",
+  "title": "Column Controls",
+  "description": "The handle between two columns, on Base UI: a line down the gap that drags to share the row between them. Needs defineColumns.",
+  "dependencies": [
+    "@base-ui/react",
+    "@editor-components/columns@1.0.0-alpha.0",
+    "@editor-components/react@1.0.0-alpha.0"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/column-controls.tsx",
+      "content": "\"use client\";\n\nimport { Popover } from \"@base-ui/react/popover\";\nimport { useColumnResize } from \"@editor-components/columns/react\";\nimport { usePortalContainer } from \"@editor-components/react\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface ColumnControlsProps {\n  className?: string;\n}\n\n/**\n * The handle between two columns: a line down the gap while the pointer is in it, which drags to\n * share the row between them. Needs `defineColumns()`. Its look is the --editor-column-resize-*\n * tokens; dropping a block beside another, which makes the columns, needs only a block handle.\n */\nexport function ColumnControls({ className }: ColumnControlsProps) {\n  const resize = useColumnResize();\n  const container = usePortalContainer();\n  return (\n    <Popover.Root open={resize.open}>\n      <Popover.Portal container={container}>\n        <Popover.Positioner\n          anchor={resize.anchor}\n          side=\"bottom\"\n          // Over the gap, not under it: as tall as the row and as wide as the gap.\n          sideOffset={({ anchor }) => -anchor.height}\n          collisionAvoidance={{ side: \"none\", align: \"none\" }}\n          className=\"z-20\"\n        >\n          <Popover.Popup\n            {...resize.handleProps}\n            initialFocus={false}\n            finalFocus={false}\n            role=\"presentation\"\n            className={cn(\n              \"flex h-(--anchor-height) w-(--anchor-width) cursor-col-resize justify-center outline-none transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0\",\n              className,\n            )}\n          >\n            <span className=\"h-full w-[var(--editor-column-resize-width,4px)] bg-[var(--editor-column-resize-color)]\" />\n          </Popover.Popup>\n        </Popover.Positioner>\n      </Popover.Portal>\n    </Popover.Root>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

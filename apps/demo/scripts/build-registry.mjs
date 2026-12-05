@@ -19,6 +19,7 @@ const versions = Object.fromEntries(
     "math",
     "image",
     "embed",
+    "columns",
     "mentions",
     "find",
     "emoji",

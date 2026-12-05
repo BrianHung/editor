@@ -49,6 +49,8 @@ import { SFArrowRight } from "sf-symbols-lib/monochrome/SFArrowRight";
 import { SFArrowClockwise } from "sf-symbols-lib/monochrome/SFArrowClockwise";
 import { SFArrowLeftAndRight } from "sf-symbols-lib/monochrome/SFArrowLeftAndRight";
 import { SFPhoto } from "sf-symbols-lib/monochrome/SFPhoto";
+import { SFRectangleSplit2x1 } from "sf-symbols-lib/monochrome/SFRectangleSplit2x1";
+import { SFRectangleSplit3x1 } from "sf-symbols-lib/monochrome/SFRectangleSplit3x1";
 import { SFTextAlignleft } from "sf-symbols-lib/monochrome/SFTextAlignleft";
 import { SFTextAligncenter } from "sf-symbols-lib/monochrome/SFTextAligncenter";
 import { SFTextAlignright } from "sf-symbols-lib/monochrome/SFTextAlignright";
@@ -133,6 +135,8 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
   SFRadicandSquareroot: [26.16, 21.88],
   SFRectangleOnRectangle: [31.43, 25.09],
   SFRectangleSplit1x2: [29.95, 22.96],
+  SFRectangleSplit2x1: [29.95, 22.96],
+  SFRectangleSplit3x1: [29.95, 22.96],
   SFRepeat: [26.51, 22.04],
   SFScissors: [34.38, 27.18],
   SFSquareSlash: [28.24, 27.87],
@@ -230,6 +234,8 @@ export const EditorIcons = {
   bookmark: sf(SFGlobe, { weight: 0 }),
   viewOriginal: sf(SFArrowUpRight),
   convert: sf(SFRectangleOnRectangle),
+  columns2: sf(SFRectangleSplit2x1),
+  columns3: sf(SFRectangleSplit3x1),
   // Actions
   plus: sf(SFPlus),
   gripVertical: grip(true),

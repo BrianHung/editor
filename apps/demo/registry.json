@@ -74,7 +74,8 @@
         "@editor-components/table",
         "prosemirror-state",
         "prosemirror-view",
-        "sf-symbols-lib"
+        "sf-symbols-lib",
+        "@editor-components/columns"
       ],
       "registryDependencies": ["https://editor-components.brianhung.me/r/autocomplete-menu.json", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
@@ -334,7 +335,8 @@
         "@editor-components/table",
         "prosemirror-model",
         "prosemirror-view",
-        "@pierre/highlights"
+        "@pierre/highlights",
+        "@editor-components/columns"
       ],
       "registryDependencies": [
         "utils",
@@ -347,7 +349,8 @@
         "https://editor-components.brianhung.me/r/link-popover.json",
         "https://editor-components.brianhung.me/r/math-editor.json",
         "https://editor-components.brianhung.me/r/slash-menu.json",
-        "https://editor-components.brianhung.me/r/table-controls.json"
+        "https://editor-components.brianhung.me/r/table-controls.json",
+        "https://editor-components.brianhung.me/r/column-controls.json"
       ],
       "files": [
         {
@@ -381,6 +384,20 @@
         {
           "path": "registry/message-composer.tsx",
           "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "column-controls",
+      "type": "registry:ui",
+      "title": "Column Controls",
+      "description": "The handle between two columns, on Base UI: a line down the gap that drags to share the row between them. Needs defineColumns.",
+      "dependencies": ["@base-ui/react", "@editor-components/columns", "@editor-components/react"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "registry/column-controls.tsx",
+          "type": "registry:ui"
         }
       ]
     }
