@@ -57,3 +57,22 @@ test("select() selects the block as a node, as a drag and the handle's menu act 
   await act(async () => handle.setMenuOpen(false));
   expect(handle.open).toBe(false);
 });
+
+test("a drag ends even when the button that started it is gone, so the handle comes back", async () => {
+  render(<App />);
+  await act(async () => {});
+  await act(async () => {
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2)));
+    handle.setMenuOpen(true);
+  });
+  const dataTransfer = { clearData() {}, setData() {}, setDragImage() {}, effectAllowed: "" };
+  await act(async () => {
+    handle.dragProps.onDragStart({ dataTransfer, preventDefault() {} } as never);
+  });
+  expect(handle.dragging).toBe(true);
+  // The handle hid, so its own dragend never comes: the drop on the page ends it.
+  await act(async () => {
+    window.dispatchEvent(new Event("drop"));
+  });
+  expect(handle.dragging).toBe(false);
+});

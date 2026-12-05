@@ -161,6 +161,21 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
     setDragging(false);
     setHovered(null);
   }, [view]);
+  // The handle hides while a block is dragged, so the button that started the drag may be gone when
+  // it ends, and its dragend with it. End it after the drop has been handled (bubbling, so ProseMirror
+  // still sees what was dragged), or at the first mouse move after a drag that dropped nowhere.
+  useEffect(() => {
+    if (!dragging) return;
+    const end = () => onDragEnd();
+    window.addEventListener("drop", end);
+    window.addEventListener("dragend", end);
+    window.addEventListener("mousemove", end);
+    return () => {
+      window.removeEventListener("drop", end);
+      window.removeEventListener("dragend", end);
+      window.removeEventListener("mousemove", end);
+    };
+  }, [dragging, onDragEnd]);
 
   const onMouseLeave = useCallback(
     (e: ReactMouseEvent<HTMLElement>) => {
