@@ -1,0 +1,63 @@
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
+import { Editor, useEditorView } from "@editor-components/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import type { EditorView } from "prosemirror-view";
+import { afterEach, expect, test, vi } from "vitest";
+import { defineTableOfContents, TARGET_ATTR } from "../src";
+import { defineTableOfContentsView } from "../src/react";
+
+afterEach(cleanup);
+
+const extension = union(defineBasicExtension(), defineTableOfContents(), defineTableOfContentsView());
+
+let view: EditorView;
+function Probe() {
+  const mounted = useEditorView();
+  if (mounted) view = mounted;
+  return null;
+}
+
+async function mount(content: string) {
+  const result = render(
+    <Editor.Root extension={extension} defaultContent={content}>
+      <Probe />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  return result;
+}
+
+const links = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>("[data-slot=toc-link]")];
+
+test("the block lists the headings as links, indented by depth, and follows edits", async () => {
+  const { container, getByRole } = await mount("<nav data-table-of-contents></nav><h2>Goals</h2><h3>Detail</h3><p>Body</p>");
+  expect(getByRole("navigation", { name: "Table of contents" })).toBeTruthy();
+  expect(links(container).map((a) => [a.textContent, a.style.getPropertyValue("--toc-depth")])).toEqual([
+    ["Goals", "0"],
+    ["Detail", "1"],
+  ]);
+
+  await act(async () => view.dispatch(view.state.tr.insertText("Our ", 2)));
+  expect(links(container)[0]!.textContent).toBe("Our Goals");
+});
+
+test("clicking a link scrolls to its heading and marks it, without selecting the block", async () => {
+  const scroll = vi.fn();
+  window.scrollBy = scroll as typeof window.scrollBy;
+  const { container } = await mount("<nav data-table-of-contents></nav><p>Intro</p><h1>Plan</h1>");
+  await act(async () => {
+    fireEvent.mouseDown(links(container)[0]!);
+    fireEvent.click(links(container)[0]!);
+  });
+  expect(scroll).toHaveBeenCalledTimes(1);
+  expect(view.state.selection.$from.parent.textContent).toBe("Plan");
+  expect(container.querySelector(`[${TARGET_ATTR}]`)?.textContent).toBe("Plan");
+});
+
+test("with no headings it says how to make one", async () => {
+  const { container } = await mount("<nav data-table-of-contents></nav><p>Body</p>");
+  expect(container.querySelector("[data-table-of-contents]")?.hasAttribute("data-empty")).toBe(true);
+  expect(container.querySelector("[data-slot=toc-empty]")?.textContent).toBe("Add headings to create a table of contents.");
+});

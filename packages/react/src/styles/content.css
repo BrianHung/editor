@@ -27,6 +27,14 @@
   font-weight: var(--editor-heading-weight);
   line-height: 1.25;
 }
+/* A heading lands this far below the top when scrolled to (`scrollToHeading`), and is marked until the next edit or selection. */
+:where([data-slot="editor-content"]) :where(h1, h2, h3, h4, h5, h6, [data-toc-target]) {
+  scroll-margin-top: var(--editor-heading-scroll-margin);
+}
+:where([data-slot="editor-content"]) :where([data-toc-target]) {
+  border-radius: 4px;
+  background: var(--editor-toc-target-background);
+}
 :where([data-slot="editor-content"]) :where(h1) {
   font-size: var(--editor-h1-size);
   margin-block-start: 1.4em;
@@ -863,4 +871,10 @@
 }
 :where([data-slot="editor-content"]) :where([data-column][data-column-drop="right"])::after {
   inset-inline-end: calc((var(--editor-column-gap) + var(--editor-column-drop-width)) / -2);
+}
+
+/* A table of contents (@editor-components/toc): its links are drawn by its view, not as the text's. */
+:where([data-slot="editor-content"]) :where([data-table-of-contents]) :where(a) {
+  color: inherit;
+  text-decoration: none;
 }

@@ -75,7 +75,8 @@
         "prosemirror-state",
         "prosemirror-view",
         "sf-symbols-lib",
-        "@editor-components/columns"
+        "@editor-components/columns",
+        "@editor-components/toc"
       ],
       "registryDependencies": ["https://editor-components.brianhung.me/r/autocomplete-menu.json", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
@@ -336,7 +337,9 @@
         "prosemirror-model",
         "prosemirror-view",
         "@pierre/highlights",
-        "@editor-components/columns"
+        "@editor-components/columns",
+        "@editor-components/block-ids",
+        "@editor-components/toc"
       ],
       "registryDependencies": [
         "utils",
@@ -350,7 +353,8 @@
         "https://editor-components.brianhung.me/r/math-editor.json",
         "https://editor-components.brianhung.me/r/slash-menu.json",
         "https://editor-components.brianhung.me/r/table-controls.json",
-        "https://editor-components.brianhung.me/r/column-controls.json"
+        "https://editor-components.brianhung.me/r/column-controls.json",
+        "https://editor-components.brianhung.me/r/table-of-contents.json"
       ],
       "files": [
         {
@@ -397,6 +401,34 @@
       "files": [
         {
           "path": "registry/column-controls.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "table-of-contents",
+      "type": "registry:ui",
+      "title": "Table of Contents",
+      "description": "The table of contents block: a link to each heading, indented by its level, that scrolls to it. Needs defineTableOfContents.",
+      "dependencies": ["@editor-components/react", "@editor-components/toc"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "registry/table-of-contents.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "page-outline",
+      "type": "registry:ui",
+      "title": "Page Outline",
+      "description": "A line for each heading at the page's right edge, the one being read lit; pointing or tabbing opens the list of headings to jump to. Needs defineTableOfContents.",
+      "dependencies": ["@editor-components/react", "@editor-components/toc", "react-dom"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "registry/page-outline.tsx",
           "type": "registry:ui"
         }
       ]

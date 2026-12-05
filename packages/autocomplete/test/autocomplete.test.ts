@@ -54,6 +54,14 @@ test("a trigger opens grouped options; typing filters by label and keyword; Ente
   expect(completionStatus(view.state)).toBeNull();
 });
 
+test("an edit that only sets an attribute elsewhere, like a block id written after typing, keeps the list open", () => {
+  const { view, type, select } = (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash] })), "<h2>Plan</h2><p></p>"));
+  select(view.state.doc.content.size - 1);
+  type("/h");
+  view.dispatch(view.state.tr.setNodeAttribute(0, "level", 3));
+  expect(labels(view.state)).toEqual(["Heading 1", "Heading 2"]);
+});
+
 test("after Escape, deleting the trigger and typing it again opens the list", () => {
   const { view, type, press } = editor(slash);
   type("/");

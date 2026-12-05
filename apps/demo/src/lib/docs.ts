@@ -29,6 +29,7 @@ export const COMPONENTS: DocLink[] = [
   doc("image", "Image"),
   doc("embed", "Embed"),
   doc("columns", "Columns"),
+  doc("table-of-contents", "Table of Contents"),
   doc("code-block", "Code Block"),
   doc("emoji", "Emoji"),
   doc("find", "Find and Replace"),

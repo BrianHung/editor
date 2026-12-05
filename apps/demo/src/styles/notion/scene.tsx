@@ -8,8 +8,10 @@ import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
 import { enter, Priority, union, withPriority } from "@editor-components/core";
 import { defineCallout, toggleToggleList } from "@editor-components/extensions";
 import { type Command, TextSelection } from "prosemirror-state";
+import { useState } from "react";
 import { definePage, PageEditor } from "@/components/page-editor";
 import { EditorIcons } from "@/components/ui/editor-icons";
+import { PageOutline } from "@/components/ui/page-outline";
 import { basicBlocks, type SlashItem } from "@/components/ui/slash-menu";
 import { ld, SceneFrame } from "../kit";
 import { people } from "../people";
@@ -25,7 +27,7 @@ const SIDEBAR_TEXT = ld("#5f5e59", "#9b9b9b");
 const DIVIDER = ld("#f0efed", "rgb(255 255 255 / 0.055)");
 const FONT = "ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', Helvetica, 'Apple Color Emoji', Arial, sans-serif";
 
-const CONTENT = `<p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><h3>This week</h3><div data-checklist data-checked="true"><span data-checklist-box></span><div data-checklist-text>Write the one-pager</div></div><div data-checklist data-checked="false"><span data-checklist-box></span><div data-checklist-text>Ship the gallery</div></div><p>Launch when the error rate stays under <span data-math-inline data-latex="0.1\\%"></span> for a day.</p><p></p>`;
+const CONTENT = `<p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><h3>This week</h3><div data-checklist data-checked="true"><span data-checklist-box></span><div data-checklist-text>Write the one-pager</div></div><div data-checklist data-checked="false"><span data-checklist-box></span><div data-checklist-text>Ship the gallery</div></div><h3>Launch</h3><p>Launch when the error rate stays under <span data-math-inline data-latex="0.1\\%"></span> for a day.</p><p></p>`;
 
 /**
  * A quote is one block: Enter at the end of its last line starts a text block after it, and Shift+Enter
@@ -62,6 +64,7 @@ const COLUMNS = ["2 columns", "3 columns", "4 columns", "5 columns"];
 const GROUP: Record<string, string> = {
   Image: "Media",
   Code: "Media",
+  "Table of contents": "Advanced blocks",
   "Block equation": "Advanced blocks",
   ...Object.fromEntries(COLUMNS.map((label) => [label, "Advanced blocks"])),
   "Inline equation": "Inline",
@@ -85,6 +88,7 @@ const ORDER = [
   "Divider",
   "Image",
   "Code",
+  "Table of contents",
   "Block equation",
   ...COLUMNS,
   "Inline equation",
@@ -103,6 +107,8 @@ const PAGES = [
 ];
 
 export function NotionScene() {
+  // The page's column, where the outline sits at the right edge, below the top bar.
+  const [column, setColumn] = useState<HTMLDivElement | null>(null);
   return (
     <SceneFrame
       label="Notion"
@@ -111,7 +117,7 @@ export function NotionScene() {
       style={{ background: ld("#fff", "#191919"), color: INK, fontFamily: FONT }}
     >
       <Sidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div ref={setColumn} className="relative flex min-w-0 flex-1 flex-col">
         <TopBar />
         <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-8 pb-24 [scrollbar-width:thin] @min-[640px]:px-24 @min-[640px]:pt-12">
           <div className="mx-auto max-w-[708px]">
@@ -123,6 +129,7 @@ export function NotionScene() {
             </h1>
             <PageEditor defaultContent={CONTENT} extension={page} slashMenu={null} toolbar={<NotionToolbar blocks={blocks} />}>
               <NotionMenus blocks={blocks} people={people} />
+              <PageOutline container={column} className="top-[174px] hidden @min-[880px]:block" />
             </PageEditor>
           </div>
         </div>

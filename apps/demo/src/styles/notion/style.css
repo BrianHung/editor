@@ -30,6 +30,22 @@
   --editor-table-add-hover: var(--editor-menu-highlight);
   --editor-table-add-foreground: light-dark(#a19e99, #ada9a3);
   --editor-table-add-icon-size: 12px;
+  /* The table of contents and the outline at the page's right edge, measured in Notion (dark): 14px
+   * rows 30px tall, 24px a level, a 1px underline; scrolled to, a heading lands 64px down. The outline:
+   * lines 2px tall, 16/12/8px wide by level, the one being read lit with a glow; its list a 232px card,
+   * 13px rows 12px a level. The light colours are Notion's greys and blue, not measured. */
+  --editor-toc-foreground: light-dark(#787774, #7d7a75);
+  --editor-toc-font-size: 14px;
+  --editor-toc-indent: 24px;
+  --editor-toc-underline: light-dark(rgb(55 53 47 / 0.16), rgb(255 255 235 / 0.1));
+  --editor-toc-target-background: rgb(35 131 226 / 0.14);
+  --editor-heading-scroll-margin: 64px;
+  --editor-outline-line-active: light-dark(rgb(55 53 47 / 0.8), #d3d3d3);
+  --editor-outline-line-glow: 0 0 3px var(--editor-outline-line-active);
+  --editor-outline-background: light-dark(#fff, #191919);
+  --editor-outline-radius: 14px;
+  --editor-outline-foreground: light-dark(#787774, #ada9a3);
+  --editor-outline-active-foreground: light-dark(#2383e2, #2783de);
   --editor-menu-background: light-dark(#fff, #252525);
   --editor-menu-border: transparent;
   --editor-menu-border-width: 0px;
@@ -348,6 +364,11 @@
   text-decoration-color: light-dark(rgb(55 53 47 / 0.4), rgb(255 255 255 / 0.282));
   text-decoration-thickness: 0.05em;
   text-underline-offset: 10%;
+}
+
+/* A table of contents' links are its own color, not a faded link's. */
+.style-notion [data-slot="editor-content"] [data-table-of-contents] a {
+  opacity: 1;
 }
 
 /* The `/`, `@` or `:` being typed, while its menu is open: a faint chip reaching 5.5px past the

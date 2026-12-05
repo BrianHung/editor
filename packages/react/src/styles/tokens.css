@@ -95,6 +95,18 @@
   --editor-column-resize-color: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
   --editor-column-drop-width: 2px;
   --editor-column-drop-color: var(--editor-accent);
+  /* A table of contents and the page outline, from @editor-components/toc */
+  --editor-toc-font-size: 0.875em;
+  --editor-toc-indent: 1.5rem;
+  --editor-toc-underline: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
+  --editor-toc-target-background: light-dark(rgb(35 131 226 / 0.14), rgb(35 131 226 / 0.2));
+  --editor-heading-scroll-margin: 4rem;
+  --editor-outline-line-glow: none;
+  /* Unset, with fallbacks: --editor-toc-foreground (to --editor-muted) and -hover (to
+     --editor-menu-highlight); --editor-outline-line (to --editor-placeholder, then --editor-muted),
+     -line-active (to --editor-foreground), -background, -shadow and -radius (to the menu's),
+     -foreground (to --editor-muted), -hover-foreground (to --editor-foreground) and
+     -active-foreground (to --editor-accent) */
 
   /* Text colors and highlights, by the names `defineColor` stores; each text color reads at 4.5:1 on the default background */
   --editor-color-gray: light-dark(#6b7280, #9ca3af);

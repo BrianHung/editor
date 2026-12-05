@@ -25,6 +25,7 @@ import { SFItalic } from "sf-symbols-lib/monochrome/SFItalic";
 import { SFLightbulb } from "sf-symbols-lib/monochrome/SFLightbulb";
 import { SFLink } from "sf-symbols-lib/monochrome/SFLink";
 import { SFListBullet } from "sf-symbols-lib/monochrome/SFListBullet";
+import { SFListBulletIndent } from "sf-symbols-lib/monochrome/SFListBulletIndent";
 import { SFListNumber } from "sf-symbols-lib/monochrome/SFListNumber";
 import { SFListTriangle } from "sf-symbols-lib/monochrome/SFListTriangle";
 import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
@@ -120,6 +121,7 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
   SFLightbulb: [17.01, 29.91],
   SFLink: [26.69, 26.59],
   SFListBullet: [25.48, 18.19],
+  SFListBulletIndent: [31.66, 18.19],
   SFListNumber: [25.48, 21.34],
   SFListTriangle: [25.48, 18.99],
   SFMagnifyingglass: [24.77, 24.64],
@@ -238,6 +240,7 @@ export const EditorIcons = {
   convert: sf(SFRectangleOnRectangle),
   columns2: sf(SFRectangleSplit2x1),
   columns3: sf(SFRectangleSplit3x1),
+  tableOfContents: sf(SFListBulletIndent),
   // Actions
   plus: sf(SFPlus),
   gripVertical: GripVertical,

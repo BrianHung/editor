@@ -28,6 +28,8 @@ const versions = Object.fromEntries(
     "toolbar",
     "link-popover",
     "block-handle",
+    "block-ids",
+    "toc",
   ]
     .map((dir) => json(join(root, "packages", dir, "package.json")))
     .map((p) => [p.name, p.version]),

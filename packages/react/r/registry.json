@@ -97,7 +97,8 @@
         "prosemirror-state",
         "prosemirror-view",
         "sf-symbols-lib",
-        "@editor-components/columns@1.0.0-alpha.0"
+        "@editor-components/columns@1.0.0-alpha.0",
+        "@editor-components/toc@1.0.0-alpha.0"
       ],
       "registryDependencies": [
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/autocomplete-menu.json",
@@ -427,7 +428,9 @@
         "prosemirror-model",
         "prosemirror-view",
         "@pierre/highlights",
-        "@editor-components/columns@1.0.0-alpha.0"
+        "@editor-components/columns@1.0.0-alpha.0",
+        "@editor-components/block-ids@1.0.0-alpha.0",
+        "@editor-components/toc@1.0.0-alpha.0"
       ],
       "registryDependencies": [
         "utils",
@@ -441,7 +444,8 @@
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/math-editor.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/slash-menu.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/table-controls.json",
-        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/column-controls.json"
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/column-controls.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/table-of-contents.json"
       ],
       "files": [
         {
@@ -494,6 +498,45 @@
       "files": [
         {
           "path": "registry/column-controls.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "table-of-contents",
+      "type": "registry:ui",
+      "title": "Table of Contents",
+      "description": "The table of contents block: a link to each heading, indented by its level, that scrolls to it. Needs defineTableOfContents.",
+      "dependencies": [
+        "@editor-components/react@1.0.0-alpha.0",
+        "@editor-components/toc@1.0.0-alpha.0"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/table-of-contents.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "page-outline",
+      "type": "registry:ui",
+      "title": "Page Outline",
+      "description": "A line for each heading at the page's right edge, the one being read lit; pointing or tabbing opens the list of headings to jump to. Needs defineTableOfContents.",
+      "dependencies": [
+        "@editor-components/react@1.0.0-alpha.0",
+        "@editor-components/toc@1.0.0-alpha.0",
+        "react-dom"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/page-outline.tsx",
           "type": "registry:ui"
         }
       ]
