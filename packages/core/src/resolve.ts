@@ -1,9 +1,9 @@
 import { inputRules, type InputRule } from "prosemirror-inputrules";
 import { keymap } from "prosemirror-keymap";
-import { type DOMOutputSpec, type MarkSpec, type Node, type NodeSpec, Schema, type TagParseRule } from "prosemirror-model";
+import { type DOMOutputSpec, type MarkSpec, type Node, type NodeSpec, type NodeType, Schema, type TagParseRule } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
-import { type Extension, type Facet, type NodeAttrSpec, Priority } from "./extension";
+import { type Extension, type Facet, type NodeAttrSpec, type NodeAttrTarget, Priority } from "./extension";
 
 /** Every facet in an extension tree, highest priority first, in the order given within a priority. */
 export function flatten(extension: Extension): Facet[] {
@@ -115,10 +115,13 @@ function assertIn(schema: Schema, facets: Facet[]) {
     const missing =
       (facet.kind === "node" && !schema.nodes[facet.name]) ||
       (facet.kind === "mark" && !schema.marks[facet.name]) ||
-      (facet.kind === "nodeAttr" && facet.type !== "*" && !(facet.attr in (schema.nodes[facet.type]?.spec.attrs ?? {})));
+      (facet.kind === "nodeAttr" && typeof facet.type === "string" && facet.type !== "*" && !(facet.attr in (schema.nodes[facet.type]?.spec.attrs ?? {}))) ||
+      (facet.kind === "nodeAttr" &&
+        typeof facet.type === "function" &&
+        Object.values(schema.nodes).some((type) => (facet.type as (t: NodeType) => boolean)(type) && !(facet.attr in (type.spec.attrs ?? {}))));
     if (missing)
       throw new Error(
-        `"${"name" in facet ? facet.name : `${facet.type}.${facet.attr}`}" isn't in this editor's schema, which is fixed when the state is made. Add it to the editor's own extension.`,
+        `"${"name" in facet ? facet.name : `${typeof facet.type === "string" ? facet.type : "(node test)"}.${facet.attr}`}" isn't in this editor's schema, which is fixed when the state is made. Add it to the editor's own extension.`,
       );
   }
 }
@@ -126,7 +129,7 @@ function assertIn(schema: Schema, facets: Facet[]) {
 function schemaOf(facets: Facet[]): Schema {
   const nodes = new Map<string, NodeSpec>();
   const marks = new Map<string, MarkSpec>();
-  const attrs: { type: string; attr: string; spec: NodeAttrSpec }[] = [];
+  const attrs: { type: NodeAttrTarget; attr: string; spec: NodeAttrSpec }[] = [];
   for (const facet of facets) {
     // The first (highest) definition of a name wins, so an app can replace an extension's node.
     if (facet.kind === "node" && !nodes.has(facet.name)) nodes.set(facet.name, facet.spec);
@@ -135,8 +138,12 @@ function schemaOf(facets: Facet[]): Schema {
   }
   if (!nodes.has("doc")) throw new Error("No `doc` node: add defineDoc(), or a `doc` in defineNodes().");
   if (!nodes.has("text")) throw new Error('No text node: add defineText(), or a node spec named "text".');
+  // A test of node types needs the types: build the schema once without the attributes to ask it.
+  const probe = attrs.some((a) => typeof a.type === "function") ? new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) }) : null;
+  const applies = (a: (typeof attrs)[number], name: string, spec: NodeSpec) =>
+    typeof a.type === "function" ? a.type(probe!.nodes[name]!) : a.type === name || (a.type === "*" && !!spec.group?.split(" ").includes("block"));
   for (const [name, spec] of nodes) {
-    const own = attrs.filter((a) => a.type === name || (a.type === "*" && spec.group?.split(" ").includes("block")));
+    const own = attrs.filter((a) => applies(a, name, spec));
     if (own.length) nodes.set(name, withAttrs(spec, own));
   }
   // The top node first: Schema takes the first node as the top unless told otherwise.
