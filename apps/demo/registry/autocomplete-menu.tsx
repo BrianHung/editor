@@ -6,7 +6,7 @@ import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/r
 import { useEditorView, usePortalContainer } from "@editor-components/react";
 import { type ReactNode, useContext } from "react";
 import { menuItem } from "@/components/ui/editor-menu";
-import { MenuBoundary, MenuSide, tokenPx } from "@/components/ui/suggestion-popover";
+import { MenuAnchor, MenuBoundary, MenuSide, tokenPx } from "@/components/ui/suggestion-popover";
 import { cn } from "@/lib/utils";
 
 /** A completion as a menu row shows it: an icon, a shortcut and a preview, beside `Completion`'s label and detail. */
@@ -23,6 +23,8 @@ export interface AutocompleteMenuProps<C extends MenuCompletion> {
   "aria-label": string;
   /** Overrides `MenuSide`. */
   side?: "top" | "bottom";
+  /** What it opens against, when not the query's chip: the whole message box, say. `MenuAnchor` sets it too. */
+  anchor?: Element | null;
   /** A row's content, for completions of your own; by default its icon, label, detail and shortcut. */
   children?: (option: Option<C>) => ReactNode;
   /** While a source is answering with nothing to show yet. */
@@ -72,6 +74,7 @@ export function MenuRow({ option }: { option: Option<MenuCompletion> }) {
 export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   "aria-label": label,
   side,
+  anchor,
   children,
   pending,
   empty,
@@ -83,17 +86,18 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   const container = usePortalContainer();
   const preferred = useContext(MenuSide);
   const boundary = useContext(MenuBoundary);
+  const at = useContext(MenuAnchor);
   const nothing = !list.options.length && !(list.pending ? pending : empty);
   const preview = list.active?.completion.preview;
   return (
     <Popover.Root open={list.open && !nothing} onOpenChange={(next) => !next && list.close()}>
       <Popover.Portal container={container}>
         <Popover.Positioner
-          anchor={list.anchor}
+          anchor={anchor ?? at?.element ?? list.anchor}
           side={side ?? preferred}
           align="start"
-          sideOffset={() => tokenPx(view?.dom, "--editor-menu-trigger-gap", 4)}
-          alignOffset={() => tokenPx(view?.dom, "--editor-menu-trigger-shift", 0)}
+          sideOffset={at?.sideOffset ?? (() => tokenPx(view?.dom, "--editor-menu-trigger-gap", 4))}
+          alignOffset={at?.alignOffset ?? (() => tokenPx(view?.dom, "--editor-menu-trigger-shift", 0))}
           collisionPadding={8}
           collisionBoundary={boundary ?? "clipping-ancestors"}
           collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
