@@ -38,12 +38,26 @@ export function Page() {
 |---|---|
 | `$$x^2$$` | Inline equation |
 | `$$` and a space on an empty line | Block equation, open for editing |
-| ⌘⇧E | The selected text as an inline equation |
-| Click, or Enter on a selected equation | Opens it for editing |
+| ⌘⇧E | The selected text as an inline equation, or a new empty one |
+| Click, Enter on a selected equation, or an arrow key onto an inline one | Opens it, with its TeX selected |
 
-While an equation is open, its draft previews in place; Enter commits (⌘Enter in a block), Escape cancels, and the edit is one undo step. Commands: `insertMathInline`, `insertMathBlock`, `openMath`, `setMathDraft`, `commitMath`, `cancelMath`. The nodes are `math_inline` and `math_block`, with the source in `attrs.latex`.
+While an equation is open:
 
-`@editor-components/math` has no React. The `/react` entry adds the KaTeX views (`data-math-inline`, `data-math-block`, with `data-empty`, `data-editing` and `data-invalid`) and the headless `MathEditor`, or `useMathEditor()` to build your own.
+| Key | Inline | Block |
+|---|---|---|
+| Typing | Previews in place | Previews in place |
+| Enter | Commits, cursor after it | Commits, block selected |
+| Shift-Enter | New line | New line |
+| Escape, or clicking away | Back as it was | Keeps the edit |
+| ← at the start, → at the end | Leaves on that side | |
+
+TeX that doesn't parse can't be committed: `Done` is `aria-disabled` and `Error` shows KaTeX's message. An inline equation left empty is removed. Each edit is one undo step.
+
+Commands: `insertMathInline`, `insertMathBlock`, `openMath`, `setMathDraft`, `commitMath`, `cancelMath`, `closeMath`. The nodes are `math_inline` and `math_block`, with the source in `attrs.latex`.
+
+`@editor-components/math` has no React. The open equation is a plugin state (`mathEditing`) and a node decoration with `data-editing` and the draft in `data-math-draft`, so any node view can preview it. An equation stays open only while it is the selected node.
+
+The `/react` entry adds the KaTeX views and the headless `MathEditor`, or `useMathEditor()` to build your own. The views are `[data-math-inline]` and `[data-math-block]` with `data-empty`, `data-editing` and `data-invalid`; with nothing to render they hold a `[data-slot=math-placeholder]` ("New equation", "Add a TeX equation", "Invalid equation", or for a block KaTeX's message). For other words, wrap the editor in `<MathLabels.Provider value={…}>`.
 
 ## License
 

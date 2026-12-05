@@ -211,14 +211,16 @@
 /* Equations, from @editor-components/math's views */
 :where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]) {
   cursor: pointer;
-  border-radius: var(--editor-radius);
   white-space: normal;
 }
 :where([data-slot="editor-content"]) :where([data-math-inline]) {
-  padding-inline: 0.125em;
+  border-radius: var(--editor-math-inline-radius);
+  padding-inline: 0.25em;
 }
 :where([data-slot="editor-content"]) :where([data-math-block]) {
-  padding: 0.5rem 0.25rem;
+  margin-block: 0.5rem;
+  border-radius: var(--editor-math-block-radius);
+  padding: 0.25rem 0.5rem;
   overflow-x: auto;
   text-align: center;
 }
@@ -230,11 +232,48 @@
 :where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]):where([data-editing], .ProseMirror-selectednode) {
   background: var(--editor-math-selected-background);
 }
-:where([data-slot="editor-content"]) :where([data-math-inline][data-empty])::before {
-  content: "New equation";
-  color: var(--editor-muted);
+/* Nothing to render: a chip in the line, a box for a block, each with an icon. */
+:where([data-slot="editor-content"]) :where([data-math-inline]):where([data-empty], [data-invalid]) {
+  display: inline-flex;
+  align-items: center;
+  background: var(--editor-math-placeholder-background);
+  color: var(--editor-math-placeholder-foreground);
+}
+:where([data-slot="editor-content"]) :where([data-math-inline]):where([data-empty], [data-invalid])::before {
+  content: "";
+  width: 1.1em;
+  height: 1.1em;
+  margin-inline-end: 0.2em;
+  background: currentColor;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h3.28a1 1 0 0 1 .948.684l2.298 7.934a.5.5 0 0 0 .96-.044L13.82 4.771A1 1 0 0 1 14.792 4H21'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+:where([data-slot="editor-content"]) :where([data-math-block][data-empty]) {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 2.25rem 0.75rem 0.75rem;
+  background: var(--editor-math-placeholder-background);
+  color: var(--editor-math-placeholder-foreground);
+  font-size: 0.875rem;
+  text-align: start;
 }
 :where([data-slot="editor-content"]) :where([data-math-block][data-empty])::before {
-  content: "Add a TeX equation";
-  color: var(--editor-muted);
+  content: "";
+  flex: none;
+  width: 25px;
+  height: 25px;
+  margin-inline-end: 0.75rem;
+  background: currentColor;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+:where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]):where([data-invalid]) {
+  background: var(--editor-math-invalid-background);
+  color: var(--editor-math-invalid-foreground);
+}
+:where([data-slot="editor-content"]) :where([data-math-block][data-invalid]) {
+  text-align: start;
+  overflow-wrap: anywhere;
 }

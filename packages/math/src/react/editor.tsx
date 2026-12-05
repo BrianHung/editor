@@ -1,6 +1,6 @@
 import { useEditorState, useEditorView, useFloatingAt } from "@editor-components/react";
 import { type ComponentPropsWithoutRef, createContext, type KeyboardEvent, useCallback, useContext, useEffect, useRef } from "react";
-import { cancelMath, commitMath, mathEditing, setMathDraft } from "@editor-components/math";
+import { cancelMath, closeMath, commitMath, mathEditing, setMathDraft } from "@editor-components/math";
 import { renderMath } from "./render";
 
 /** The open equation and what can be done to it; what `MathEditor`'s parts are built from. */
@@ -9,15 +9,19 @@ export interface UseMathEditor {
   open: boolean;
   /** Its source as typed so far. */
   draft: string;
-  /** It is a block equation, so Enter types a new line and ⌘Enter commits. */
+  /** It is a block equation. */
   block: boolean;
-  /** KaTeX's message when the draft doesn't parse. */
+  /** KaTeX's message when the draft doesn't parse; it can't be committed until it does. */
   error: string | null;
   setDraft: (draft: string) => void;
-  /** Keep the draft, close, and give the text its focus back. */
-  commit: () => void;
-  /** Close as it was, and give the text its focus back. */
+  /** Keep the draft and close, if it parses. Returns whether it closed. */
+  commit: () => boolean;
+  /** Close as it was. */
   cancel: () => void;
+  /** Close the way leaving does (Escape, clicking away): an inline equation as it was, a block keeping the draft. */
+  close: () => void;
+  /** Leave on one side with the arrow keys: keep the draft if it parses, and put the cursor there. */
+  exit: (side: "before" | "after") => void;
 }
 
 /** The equation open for editing in the nearest `<Editor.Root>`, to build your own editor from. */
@@ -28,23 +32,28 @@ export function useMathEditor(): UseMathEditor {
     const open = mathEditing(state);
     return !!open && state.doc.nodeAt(open.pos)?.type.name === "math_block";
   });
+  const draft = editing?.draft ?? "";
+  const error = draft.trim() ? renderMath(draft, block).error : null;
+  // Commands run against the view's current state, and give the text its focus back.
   const run = useCallback(
-    (command: typeof commitMath, focus: boolean) => {
-      if (!view) return;
-      command()(view.state, view.dispatch);
-      if (focus) view.focus();
+    (command: ReturnType<typeof commitMath>, focus = true) => {
+      if (!view) return false;
+      const done = command(view.state, view.dispatch);
+      if (done && focus) view.focus();
+      return done;
     },
     [view],
   );
-  const draft = editing?.draft ?? "";
   return {
     open: !!editing,
     draft,
     block,
-    error: draft.trim() ? renderMath(draft, block).error : null,
-    setDraft: useCallback((next: string) => view && setMathDraft(next)(view.state, view.dispatch), [view]) as (draft: string) => void,
-    commit: useCallback(() => run(commitMath, true), [run]),
-    cancel: useCallback(() => run(cancelMath, true), [run]),
+    error,
+    setDraft: useCallback((next: string) => void (view && setMathDraft(next)(view.state, view.dispatch)), [view]),
+    commit: useCallback(() => !error && run(commitMath()), [run, error]),
+    cancel: useCallback(() => void run(cancelMath()), [run]),
+    close: useCallback(() => void run(closeMath()), [run]),
+    exit: useCallback((side: "before" | "after") => void run(error ? cancelMath(side) : commitMath(side)), [run, error]),
   };
 }
 
@@ -56,11 +65,17 @@ function useMathEditorContext(part: string) {
   return context;
 }
 
+export interface RootProps extends ComponentPropsWithoutRef<"div"> {
+  /** Space between the equation and the popover, in pixels: 8 under an inline one and 0 under a block, by default. */
+  gap?: number;
+}
+
 /**
- * A popover under the open equation, as Notion has one: a box for the TeX source, previewed in place
- * as you type. It renders only while an equation is open. Put `Input` and `Done` inside.
+ * A popover under the open equation with a box for its TeX source, previewed in place as you type.
+ * It renders only while an equation is open; put `Input` and `Done` inside. Clicking away closes it
+ * as Escape does.
  */
-export function Root({ style, children, ...props }: ComponentPropsWithoutRef<"div">) {
+export function Root({ gap, style, children, ...props }: RootProps) {
   const view = useEditorView();
   const editor = useMathEditor();
   const pos = useEditorState((state) => mathEditing(state)?.pos ?? null);
@@ -72,6 +87,7 @@ export function Root({ style, children, ...props }: ComponentPropsWithoutRef<"di
     editor.open,
     "bottom-start",
     pos,
+    gap ?? (editor.block ? 0 : 8),
   );
   if (!editor.open) return null;
   return (
@@ -86,10 +102,12 @@ export function Root({ style, children, ...props }: ComponentPropsWithoutRef<"di
         data-block={editor.block ? "" : undefined}
         data-invalid={editor.error ? "" : undefined}
         style={{ ...floating.style, ...style }}
-        // Clicking elsewhere in the popover keeps it open; leaving it commits, as Notion does.
         onBlur={(e) => {
           props.onBlur?.(e);
-          if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) editor.commit();
+          // Focus moving within the popover keeps it open. Leaving it doesn't take focus back:
+          // it went where the person clicked.
+          if (e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)) return;
+          if (view) closeMath()(view.state, view.dispatch);
         }}
       >
         {children}
@@ -98,39 +116,53 @@ export function Root({ style, children, ...props }: ComponentPropsWithoutRef<"di
   );
 }
 
+/** The TeX source of the equation you'd write a block with: a placeholder for block equations. */
+export const blockPlaceholder = "|x| = \\begin{cases}\n  x, &\\quad x \\geq 0 \\\\\n -x, &\\quad x < 0\n\\end{cases}";
+
 /**
- * The TeX source, focused when the popover opens. Enter commits (⌘Enter in a block equation, where
- * Enter types a new line), Escape cancels.
+ * The TeX source, focused with all of it selected when the popover opens. Enter commits and
+ * Shift-Enter types a new line; Escape closes. In an inline equation, an arrow key with the cursor
+ * already at that end leaves on that side.
  */
-export function Input({ onKeyDown, ...props }: ComponentPropsWithoutRef<"textarea">) {
-  const { draft, block, error, setDraft, commit, cancel } = useMathEditorContext("Input");
+export function Input({ onKeyDown, placeholder, ...props }: ComponentPropsWithoutRef<"textarea">) {
+  const { draft, block, error, setDraft, commit, close, exit } = useMathEditorContext("Input");
   const ref = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
-    const input = ref.current;
-    if (!input) return;
-    input.focus();
-    input.setSelectionRange(input.value.length, input.value.length);
+    ref.current?.focus({ preventScroll: true });
+    ref.current?.select();
   }, []);
   const keyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     onKeyDown?.(e);
     if (e.defaultPrevented || e.nativeEvent.isComposing) return;
+    const input = e.currentTarget;
+    const collapsed = input.selectionStart === input.selectionEnd;
     if (e.key === "Escape") {
       e.preventDefault();
-      cancel();
-    } else if (e.key === "Enter" && (!block || e.metaKey || e.ctrlKey) && !e.shiftKey) {
+      close();
+    } else if (e.key === "Enter" && !e.shiftKey) {
+      // Enter never types a line break; one that doesn't parse stays open with its message.
       e.preventDefault();
       commit();
+    } else if (!block && collapsed && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey) {
+      if (e.key === "ArrowLeft" && input.selectionStart === 0) {
+        e.preventDefault();
+        exit("before");
+      } else if (e.key === "ArrowRight" && input.selectionEnd === input.value.length) {
+        e.preventDefault();
+        exit("after");
+      }
     }
   };
   return (
     <textarea
-      aria-label="TeX"
+      aria-label="Equation (LaTeX)"
       aria-invalid={error ? true : undefined}
       spellCheck={false}
       autoCapitalize="off"
       autoComplete="off"
       autoCorrect="off"
-      rows={block ? 3 : 1}
+      rows={1}
+      placeholder={placeholder ?? (block ? blockPlaceholder : "E = mc^2")}
       {...props}
       ref={ref}
       data-slot="math-editor-input"
@@ -141,15 +173,16 @@ export function Input({ onKeyDown, ...props }: ComponentPropsWithoutRef<"textare
   );
 }
 
-/** Commits the draft. */
+/** Commits the draft; `aria-disabled` while it doesn't parse. */
 export function Done({ children = "Done", onClick, ...props }: ComponentPropsWithoutRef<"button">) {
-  const { commit } = useMathEditorContext("Done");
+  const { commit, error } = useMathEditorContext("Done");
   return (
     <button
       type="button"
+      aria-disabled={error ? true : undefined}
       {...props}
       data-slot="math-editor-done"
-      // Keep focus in the popover, so the click isn't first a blur that commits.
+      // Keep focus in the popover, so the click isn't first a blur that closes it.
       onMouseDown={(e) => e.preventDefault()}
       onClick={(e) => {
         onClick?.(e);

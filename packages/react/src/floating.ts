@@ -18,15 +18,22 @@ export function rectOf(view: EditorView, from: number, to = from): DOMRect | nul
 /**
  * Floating UI at a range of the document: a menu under the `/`, a toolbar over the selection. Sets
  * `--available-height` and `--available-width` on the floating element for its own max sizes.
+ * `gap` is the space between the range and the floating element.
  */
-export function useFloatingAt(rect: () => DOMRect | null, open: boolean, placement: "bottom-start" | "top" = "bottom-start", at: unknown = undefined) {
+export function useFloatingAt(
+  rect: () => DOMRect | null,
+  open: boolean,
+  placement: "bottom-start" | "top" = "bottom-start",
+  at: unknown = undefined,
+  gap = placement === "top" ? 8 : 4,
+) {
   const floating = useFloating({
     open,
     placement,
     strategy: "fixed",
     whileElementsMounted: autoUpdate,
     middleware: [
-      offset(placement === "top" ? 8 : 4),
+      offset(gap),
       flip({ padding: 8 }),
       shift({ padding: 8 }),
       size({
@@ -51,12 +58,13 @@ export function useFloatingAt(rect: () => DOMRect | null, open: boolean, placeme
   useLayoutEffect(() => {
     if (open) update();
   }, [open, update, at]);
-  // Hidden until placed, so it never shows a frame at the corner of the window.
+  // Invisible until placed, so it never shows a frame at the corner of the window. Not
+  // `visibility: hidden`: what's inside must take focus as it mounts (an input focused on open).
   const style: CSSProperties = {
     position: floating.strategy,
     top: floating.y ?? 0,
     left: floating.x ?? 0,
-    visibility: floating.isPositioned ? undefined : "hidden",
+    ...(floating.isPositioned ? {} : { opacity: 0, pointerEvents: "none" }),
   };
   return { ref: floating.refs.setFloating, style, side: floating.placement.split("-")[0], update };
 }

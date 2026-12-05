@@ -1,4 +1,6 @@
-import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
+import type { Node } from "prosemirror-model";
+import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, type Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { Decoration, DecorationSet } from "prosemirror-view";
 
 /**
  * Which equation is open for editing, and its source as typed so far. The draft lives here, not in
@@ -17,21 +19,47 @@ type Meta = { open: MathEditing } | { draft: string } | { close: true };
 
 const key = new PluginKey<MathEditing | null>("math-editing");
 
-const isMath = (state: EditorState, pos: number) => {
-  const name = state.doc.nodeAt(pos)?.type.name;
-  return name === "math_inline" || name === "math_block";
-};
+const isMathNode = (node: Node | null | undefined): node is Node => node?.type.name === "math_inline" || node?.type.name === "math_block";
 
 /** The equation open for editing, if any. */
 export const mathEditing = (state: EditorState): MathEditing | null => key.getState(state) ?? null;
 
-/** Tracks the open equation, and opens one when it is clicked. */
+/**
+ * The attributes the open equation's node decoration carries: `data-editing`, and `data-math-draft`
+ * with the source as typed. A node view gets them as props (react-prosemirror merges a node
+ * decoration's attributes into the view's props), so it previews the draft without reading state.
+ */
+export const MATH_DRAFT_ATTR = "data-math-draft";
+
+/**
+ * Tracks the open equation and marks it with a node decoration; opens an equation when it is
+ * clicked, or when the cursor arrows onto an inline one.
+ */
 export const mathEditingPlugin = () =>
   new Plugin<MathEditing | null>({
     key,
     props: {
-      handleClickOn: (view, _pos, node, nodePos) =>
-        (node.type.name === "math_inline" || node.type.name === "math_block") && openMath(nodePos)(view.state, view.dispatch),
+      handleClickOn: (view, _pos, node, nodePos) => isMathNode(node) && openMath(nodePos)(view.state, view.dispatch),
+      handleKeyDown(view, event) {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return false;
+        if (event.shiftKey || event.altKey || event.metaKey || event.ctrlKey) return false;
+        const { selection } = view.state;
+        if (!(selection instanceof TextSelection) || !selection.empty) return false;
+        // Arrowing onto an equation opens it, as typing into it would.
+        const $cursor = selection.$from;
+        const left = event.key === "ArrowLeft";
+        const node = left ? $cursor.nodeBefore : $cursor.nodeAfter;
+        if (node?.type.name !== "math_inline") return false;
+        return openMath(left ? $cursor.pos - node.nodeSize : $cursor.pos)(view.state, view.dispatch);
+      },
+      decorations(state) {
+        const editing = key.getState(state);
+        const node = editing && state.doc.nodeAt(editing.pos);
+        if (!editing || !node) return null;
+        return DecorationSet.create(state.doc, [
+          Decoration.node(editing.pos, editing.pos + node.nodeSize, { "data-editing": "", [MATH_DRAFT_ATTR]: editing.draft }),
+        ]);
+      },
     },
     state: {
       init: () => null,
@@ -42,7 +70,11 @@ export const mathEditingPlugin = () =>
         if (!editing) return null;
         const pos = tr.mapping.mapResult(editing.pos);
         // The equation went (deleted, or replaced by an edit elsewhere): stop editing it.
-        if (pos.deleted || !isMath(state, pos.pos)) return null;
+        if (pos.deleted || !isMathNode(state.doc.nodeAt(pos.pos))) return null;
+        // An equation is open only while it is the selected node: a click or a key that moves the
+        // selection elsewhere (another equation, the text) closes it.
+        const { selection } = state;
+        if (!(selection instanceof NodeSelection && selection.from === pos.pos)) return null;
         const draft = meta && "draft" in meta ? meta.draft : editing.draft;
         return pos.pos === editing.pos && draft === editing.draft ? editing : { ...editing, pos: pos.pos, draft };
       },
@@ -54,7 +86,7 @@ const withMeta = (tr: Transaction, meta: Meta) => tr.setMeta(key, meta);
 /** Select the equation at `pos` in `tr`'s document and open it for editing, with its source as the draft. */
 export function openMathIn(tr: Transaction, pos: number, isNew = false): Transaction {
   const node = tr.doc.nodeAt(pos);
-  if (!node) throw new RangeError(`No equation at ${pos}.`);
+  if (!isMathNode(node)) throw new RangeError(`No equation at ${pos}.`);
   return withMeta(tr.setSelection(NodeSelection.create(tr.doc, pos)), { open: { pos, draft: node.attrs.latex, isNew } });
 }
 
@@ -62,8 +94,8 @@ export function openMathIn(tr: Transaction, pos: number, isNew = false): Transac
 export const openMath =
   (pos: number): Command =>
   (state, dispatch) => {
-    if (!isMath(state, pos)) return false;
-    dispatch?.(openMathIn(state.tr, pos));
+    if (!isMathNode(state.doc.nodeAt(pos))) return false;
+    dispatch?.(openMathIn(state.tr, pos).scrollIntoView());
     return true;
   };
 
@@ -71,7 +103,7 @@ export const openMath =
 export const openSelectedMath = (): Command => (state, dispatch) =>
   state.selection instanceof NodeSelection ? openMath(state.selection.from)(state, dispatch) : false;
 
-/** Change the open equation's draft (its preview follows); the document is untouched until `commitMath`. */
+/** Change the open equation's draft (its preview follows); the document is untouched until it closes. */
 export const setMathDraft =
   (draft: string): Command =>
   (state, dispatch) => {
@@ -80,35 +112,55 @@ export const setMathDraft =
     return true;
   };
 
-/**
- * Close the open equation, keeping the draft as its source in one undoable change, with the cursor
- * after it. An inline equation left empty is removed, as there is nothing to show; an empty block
- * stays, showing its placeholder.
- */
-export const commitMath = (): Command => (state, dispatch) => {
-  const editing = mathEditing(state);
-  const node = editing && state.doc.nodeAt(editing.pos);
-  if (!editing || !node) return false;
-  if (!dispatch) return true;
-  const latex = editing.draft.trim();
-  const tr = withMeta(state.tr, { close: true });
-  if (!latex && node.isInline) tr.delete(editing.pos, editing.pos + node.nodeSize);
-  else if (latex !== node.attrs.latex) tr.setNodeAttribute(editing.pos, "latex", latex);
-  const after = tr.mapping.map(editing.pos + node.nodeSize);
-  dispatch(tr.setSelection(TextSelection.near(tr.doc.resolve(after))).scrollIntoView());
-  return true;
-};
+/** Where the selection goes when an equation closes. */
+export type MathExit = "before" | "after" | "select";
 
-/** Close the open equation as it was. One just made and still empty is removed. */
-export const cancelMath = (): Command => (state, dispatch) => {
+function close(state: EditorState, keep: boolean, exit: MathExit | undefined, dispatch?: (tr: Transaction) => void) {
   const editing = mathEditing(state);
   const node = editing && state.doc.nodeAt(editing.pos);
-  if (!editing || !node) return false;
+  if (!editing || !isMathNode(node)) return false;
   if (!dispatch) return true;
   const tr = withMeta(state.tr, { close: true });
-  const removed = editing.isNew && !node.attrs.latex;
+  const latex = keep ? editing.draft.trim() : node.attrs.latex;
+  // An inline equation with no source has nothing to show, so it goes; an empty block stays, with
+  // its placeholder, unless it was just made and is cancelled.
+  const removed = !latex && (node.isInline || (!keep && editing.isNew));
   if (removed) tr.delete(editing.pos, editing.pos + node.nodeSize);
-  const after = removed ? editing.pos : editing.pos + node.nodeSize;
-  dispatch(tr.setSelection(TextSelection.near(tr.doc.resolve(tr.mapping.map(after)))).scrollIntoView());
+  else if (latex !== node.attrs.latex) tr.setNodeAttribute(editing.pos, "latex", latex);
+  const where = exit ?? (node.isBlock ? "select" : "after");
+  let selection: Selection;
+  if (where === "select" && !removed) selection = NodeSelection.create(tr.doc, editing.pos);
+  else {
+    const pos = removed || where === "before" ? editing.pos : editing.pos + node.nodeSize;
+    selection = TextSelection.near(tr.doc.resolve(tr.mapping.map(pos, where === "before" ? -1 : 1)), where === "before" ? -1 : 1);
+  }
+  dispatch(tr.setSelection(selection).scrollIntoView());
   return true;
+}
+
+/**
+ * Close the open equation, keeping the draft as its source in one undoable change. By default the
+ * cursor goes after an inline equation and a block stays selected; `exit` says otherwise. An
+ * inline equation left empty is removed.
+ */
+export const commitMath =
+  (exit?: MathExit): Command =>
+  (state, dispatch) =>
+    close(state, true, exit, dispatch);
+
+/** Close the open equation as it was, with the cursor after it (or before). One just made and still empty is removed. */
+export const cancelMath =
+  (exit: "before" | "after" = "after"): Command =>
+  (state, dispatch) =>
+    close(state, false, exit, dispatch);
+
+/**
+ * Close the open equation the way leaving it should (Escape, or clicking away): an inline equation
+ * goes back to what it was, a block keeps the draft and stays selected.
+ */
+export const closeMath = (): Command => (state, dispatch) => {
+  const editing = mathEditing(state);
+  const node = editing && state.doc.nodeAt(editing.pos);
+  if (!node) return false;
+  return node.isBlock ? commitMath("select")(state, dispatch) : cancelMath()(state, dispatch);
 };

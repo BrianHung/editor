@@ -5,7 +5,7 @@ import { MathBlockView, MathInlineView } from "./views";
 export * as MathEditor from "./editor";
 export { type UseMathEditor, useMathEditor } from "./editor";
 export { type Rendered, renderMath } from "./render";
-export { MathBlockView, MathInlineView } from "./views";
+export { defaultMathLabels, MathBlockView, MathInlineView, MathLabels } from "./views";
 
 /**
  * Equations rendered with KaTeX, previewing the draft while one is open. Add with `defineMath()`,
