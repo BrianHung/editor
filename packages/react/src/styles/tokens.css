@@ -22,6 +22,9 @@
   --editor-h3-size: 1.25em;
   --editor-heading-weight: 600;
   --editor-radius: 6px;
+  /* Equations, from @editor-components/math */
+  --editor-math-hover-background: var(--editor-code-background);
+  --editor-math-selected-background: light-dark(rgb(37 99 235 / 0.14), rgb(96 165 250 / 0.2));
 
   /* Menus: `/`, `@`, the bubble toolbar */
   --editor-menu-background: light-dark(#ffffff, #171717);

@@ -13,10 +13,12 @@
   "dependencies": {
     "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/extensions": "^1.0.0-alpha.0",
+    "@editor-components/math": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
     "@editor-components/table": "^1.0.0-alpha.0",
     "@tailwindcss/vite": "^4.3.5",
     "clsx": "^2.1.1",
+    "katex": "^0.16.22",
     "lucide-react": "^1.87.0",
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",

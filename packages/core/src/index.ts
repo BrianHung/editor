@@ -10,12 +10,13 @@ export {
   defineNodeAttr,
   defineNodes,
   defineNodeView,
+  defineComponent,
   definePlugin,
   union,
   withPriority,
 } from "./extension";
 export { type Content, type CreateStateOptions, createState, getHTML, getText, parseContent, sequence, setContent } from "./state";
-export { resolve, type Resolved } from "./resolve";
+export { type Components, resolve, type Resolved } from "./resolve";
 export {
   insertNode,
   isActive,

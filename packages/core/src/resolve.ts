@@ -17,10 +17,15 @@ export function flatten(extension: Extension): Facet[] {
   return out.sort((a, b) => b.priority - a.priority || a.order - b.order).map((x) => x.facet);
 }
 
+/** Components by node or mark name, from `defineComponent`. */
+export type Components = Readonly<Record<string, unknown>>;
+
 /** What an editor is made of, resolved from its extensions: ProseMirror's own schema and plugins. */
 export interface Resolved {
   schema: Schema;
   plugins: Plugin[];
+  /** Framework components that draw nodes and marks; the same objects while their contents are the same. */
+  components: { nodes: Components; marks: Components };
 }
 
 /** What has been made for one schema, so resolving again hands back the same plugins and they keep their state. */
@@ -29,10 +34,13 @@ interface Made {
   /** The combined input-rules and node-views plugins, with what they were made from. */
   rules?: { from: readonly InputRule[]; plugin: Plugin };
   views?: { from: Readonly<Record<string, NodeViewConstructor>>; plugin: Plugin };
+  components?: Resolved["components"];
 }
 const madeFor = new WeakMap<Schema, Made>();
 
 const sameItems = <T>(a: readonly T[], b: readonly T[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+const sameRecord = (a: Components, b: Components) => sameItems(Object.keys(a), Object.keys(b)) && Object.keys(a).every((k) => a[k] === b[k]);
+const NONE: Components = Object.freeze({});
 
 /**
  * The schema and plugins an extension tree makes, for `EditorState.create` or any ProseMirror
@@ -60,6 +68,7 @@ export function resolve(extension: Extension, existing?: Schema): Resolved {
   const plugins: Plugin[] = [];
   const rules: InputRule[] = [];
   const nodeViews: Record<string, NodeViewConstructor> = {};
+  const components = { node: {} as Record<string, unknown>, mark: {} as Record<string, unknown> };
   // The one input-rules plugin goes where the highest rule is, so rules keep their place among plugins.
   let rulesAt = -1;
   for (const facet of facets) {
@@ -69,6 +78,7 @@ export function resolve(extension: Extension, existing?: Schema): Resolved {
       if (rulesAt < 0) rulesAt = plugins.length;
       rules.push(...once(facet, () => [facet.make(ctx)].flat()));
     } else if (facet.kind === "nodeView") nodeViews[facet.name] ??= facet.view;
+    else if (facet.kind === "component") components[facet.target][facet.name] ??= facet.component;
   }
   if (rules.length) {
     if (!made.rules || !sameItems(made.rules.from, rules)) made.rules = { from: rules, plugin: inputRules({ rules }) };
@@ -81,7 +91,11 @@ export function resolve(extension: Extension, existing?: Schema): Resolved {
       made.views = views = { from: nodeViews, plugin: new Plugin({ props: { nodeViews } }) };
     plugins.push(views.plugin);
   }
-  return { schema, plugins: firstOfEachKey(plugins) };
+  // The same objects while nothing changed, so a framework doesn't redraw its node views.
+  const nodes = Object.keys(components.node).length ? components.node : NONE;
+  const marks = Object.keys(components.mark).length ? components.mark : NONE;
+  if (!made.components || !sameRecord(made.components.nodes, nodes) || !sameRecord(made.components.marks, marks)) made.components = { nodes, marks };
+  return { schema, plugins: firstOfEachKey(plugins), components: made.components };
 }
 
 /** Keyed plugins (`history$`, `trigger$`) may be in a state once: keep the first of each. */

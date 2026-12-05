@@ -18,8 +18,8 @@ CSS tokens for the look, and components you copy into your project and own.
      are ProseMirror's (`paragraph`, `strong`, `code_block`), so documents, `prosemirror-markdown` and
      collaboration bindings carry over.
 2. **A light core.** It is under 600 lines:
-   - `union`, `withPriority` and seven facets: node, mark, node attribute, plugin, keymap, input rule
-     and node view. `resolve` turns them into a schema and plugins; `createState` into an `EditorState`.
+   - `union`, `withPriority` and eight facets: node, mark, node attribute, plugin, keymap, input rule,
+     node view and component (a React node view, drawn by react-prosemirror). `resolve` turns them into a schema and plugins; `createState` into an `EditorState`.
    - Each facet is one ProseMirror concept, not a new one. If you know ProseMirror, you know the
      core.
 3. **One editor, different extensions.** A page, a message box, a comment and an issue's
@@ -115,6 +115,7 @@ We leave:
 | `@editor-components/core` | `union`, facets, priority, `resolve`, `createState`, command creators and helpers over a state or view | any JS, ProseMirror only |
 | `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/list`, `/trigger`) | any JS |
 | `@editor-components/table` | Tables, on prosemirror-tables; its own package so only apps with tables install that | any JS |
+| `@editor-components/math` | Inline and block equations in TeX; `/react` adds KaTeX views and the equation editor | any JS, React for `/react` |
 | `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, the headless parts (toolbar, suggestion menu, bubble menu; block handle, table handle, link popover next), and `tokens.css`, `content.css`, `theme.css`, `shadcn.css` | React |
 | `registry/` | Components for the shadcn CLI, written with the token utilities: a Notion-like page, a message box, toolbars and menus | your app |
 | `examples/automerge` | Syncing an editor with Automerge (`@automerge/prosemirror`) as one more extension | example |
@@ -143,7 +144,6 @@ With this library, coauthor uses one editor:
 ## Next
 
 1. More headless parts: block handle (drag and the `⋮⋮` menu), table handle, link popover.
-2. React node views through react-prosemirror's own `nodeViews`, as an extension facet.
 3. Code highlighting, and Markdown in and out, as extensions.
 4. Deploy the gallery with docs pages. `1.0.0-alpha.0` is on npm; the next alpha waits on a review
    of the code.

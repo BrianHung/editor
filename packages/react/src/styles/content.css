@@ -153,3 +153,34 @@
   padding: 0.25rem 0.5rem;
   vertical-align: top;
 }
+
+/* Equations, from @editor-components/math's views */
+:where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]) {
+  cursor: pointer;
+  border-radius: var(--editor-radius);
+  white-space: normal;
+}
+:where([data-slot="editor-content"]) :where([data-math-inline]) {
+  padding-inline: 0.125em;
+}
+:where([data-slot="editor-content"]) :where([data-math-block]) {
+  padding: 0.5rem 0.25rem;
+  overflow-x: auto;
+  text-align: center;
+}
+@media (hover: hover) and (pointer: fine) {
+  :where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]):hover {
+    background: var(--editor-math-hover-background);
+  }
+}
+:where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]):where([data-editing], .ProseMirror-selectednode) {
+  background: var(--editor-math-selected-background);
+}
+:where([data-slot="editor-content"]) :where([data-math-inline][data-empty])::before {
+  content: "New equation";
+  color: var(--editor-muted);
+}
+:where([data-slot="editor-content"]) :where([data-math-block][data-empty])::before {
+  content: "Add a TeX equation";
+  color: var(--editor-muted);
+}

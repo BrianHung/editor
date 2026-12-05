@@ -4,18 +4,23 @@ import { type Content, type Extension, Priority, union, withPriority } from "@ed
 import { defineBasicExtension, definePlaceholder } from "@editor-components/extensions";
 import { defineTrigger } from "@editor-components/extensions/trigger";
 import { Editor } from "@editor-components/react";
+import { defineMath } from "@editor-components/math";
+import { defineMathViews } from "@editor-components/math/react";
 import { defineTable } from "@editor-components/table";
 import type { Node } from "prosemirror-model";
 import type { ReactNode } from "react";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
+import { MathEditor } from "@/components/ui/math-editor";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
-/** A page's extensions: every block, tables, the `/` and `@` triggers, and a placeholder. */
+/** A page's extensions: every block, tables, equations, the `/` and `@` triggers, and a placeholder. */
 export function definePage({ placeholder = "Write, or type '/' for commands…" }: { placeholder?: string } = {}) {
   return union(
     withPriority(defineTrigger({ chars: { "/": "slash", "@": "mention" }, spaced: ["mention"] }), Priority.high),
     defineBasicExtension(),
     defineTable(),
+    defineMath(),
+    defineMathViews(),
     definePlaceholder({ text: (block) => (block.type === "heading" ? `Heading ${block.attrs.level}` : placeholder) }),
   );
 }
@@ -41,6 +46,7 @@ export function PageEditor({ defaultContent, extension = page, onDocChange, clas
       <Editor.Content className={className} aria-label={label} />
       <SlashMenu />
       <BubbleToolbar />
+      <MathEditor />
       {children}
     </Editor.Root>
   );

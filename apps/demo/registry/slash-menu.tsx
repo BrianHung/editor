@@ -12,8 +12,25 @@ import {
   wrapInCallout,
 } from "@editor-components/extensions";
 import { SuggestionMenu, useEditorState } from "@editor-components/react";
+import { insertMathBlock, insertMathInline } from "@editor-components/math";
 import { insertTable } from "@editor-components/table";
-import { Code, Heading1, Heading2, Heading3, List, ListChecks, ListOrdered, type LucideIcon, Minus, Quote, StickyNote, Table, Type } from "lucide-react";
+import {
+  Code,
+  Heading1,
+  Heading2,
+  Heading3,
+  List,
+  ListChecks,
+  ListOrdered,
+  type LucideIcon,
+  Minus,
+  Quote,
+  Radical,
+  Sigma,
+  StickyNote,
+  Table,
+  Type,
+} from "lucide-react";
 import type { Command } from "prosemirror-state";
 import { useMemo } from "react";
 import { cn } from "@/lib/utils";
@@ -64,6 +81,22 @@ export const basicBlocks: SlashItem[] = [
   { label: "Code", description: "Capture a code snippet.", icon: Code, keywords: "codeblock pre", command: setCodeBlock(), node: "code_block" },
   { label: "Callout", description: "Make writing stand out.", icon: StickyNote, keywords: "note aside", command: wrapInCallout(), node: "callout" },
   { label: "Divider", description: "Visually divide blocks.", icon: Minus, keywords: "hr rule line", command: insertHorizontalRule(), node: "horizontal_rule" },
+  {
+    label: "Block equation",
+    description: "Display a standalone equation.",
+    icon: Sigma,
+    keywords: "math tex latex katex",
+    command: insertMathBlock(),
+    node: "math_block",
+  },
+  {
+    label: "Inline equation",
+    description: "Insert an equation in a line.",
+    icon: Radical,
+    keywords: "math tex latex katex",
+    command: insertMathInline(),
+    node: "math_inline",
+  },
   { label: "Table", description: "Add a simple table.", icon: Table, keywords: "grid", command: insertTable({ rows: 3, columns: 3 }), node: "table" },
 ];
 

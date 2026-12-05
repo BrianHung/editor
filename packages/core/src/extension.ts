@@ -23,7 +23,8 @@ export type Facet =
   | { kind: "plugin"; make: (ctx: ExtensionContext) => Plugin | Plugin[] }
   | { kind: "keymap"; keys: Record<string, Command> }
   | { kind: "inputRule"; make: (ctx: ExtensionContext) => InputRule | InputRule[] }
-  | { kind: "nodeView"; name: string; view: NodeViewConstructor };
+  | { kind: "nodeView"; name: string; view: NodeViewConstructor }
+  | { kind: "component"; target: "node" | "mark"; name: string; component: unknown };
 
 /**
  * A piece of an editor: a node, a mark, keys, rules or plugins, or a union of those.
@@ -96,6 +97,15 @@ export function defineInputRule(make: InputRule | InputRule[] | ((ctx: Extension
 /** A node view for a node type. */
 export function defineNodeView(name: string, view: NodeViewConstructor): Extension {
   return leaf({ kind: "nodeView", name, view });
+}
+
+/**
+ * A UI framework's component that draws a node or mark, such as a React node view. The core never
+ * calls it: `resolve` hands it back in `components`, for the framework's editor to render.
+ * `@editor-components/react`'s `defineNodeComponent` and `defineMarkComponent` type it for React.
+ */
+export function defineComponent(target: "node" | "mark", name: string, component: unknown): Extension {
+  return leaf({ kind: "component", target, name, component });
 }
 
 /** Several extensions as one. Their order is kept inside each priority. */

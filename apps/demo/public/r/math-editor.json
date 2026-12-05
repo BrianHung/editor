@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "math-editor",
+  "title": "Math Editor",
+  "description": "A popover for an equation's TeX, previewed in place as you type. Needs defineMath and defineMathViews.",
+  "dependencies": [
+    "@editor-components/math@1.0.0-alpha.0",
+    "@editor-components/react@1.0.0-alpha.0",
+    "katex"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/math-editor.tsx",
+      "content": "\"use client\";\n\nimport { MathEditor as Parts, useMathEditor } from \"@editor-components/math/react\";\nimport { CornerDownLeft } from \"lucide-react\";\nimport { cn } from \"@/lib/utils\";\n\n/**\n * The popover for an equation's TeX, under the equation while it is open, as Notion has it. The\n * equation previews in place as you type. Styled by the --editor-menu-* tokens.\n */\nexport function MathEditor({ className }: { className?: string }) {\n  const { block } = useMathEditor();\n  return (\n    <Parts.Root\n      className={cn(\n        \"z-50 flex w-[min(var(--available-width),28rem)] flex-col gap-1.5 p-(--editor-menu-padding)\",\n        \"rounded-editor-menu border border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-editor-menu\",\n        className,\n      )}\n    >\n      <div className=\"flex items-start gap-1.5\">\n        <Parts.Input\n          placeholder={block ? \"E = mc^2\" : \"x^2\"}\n          className=\"field-sizing-content min-h-8 max-h-48 flex-1 resize-none rounded-editor-menu-item bg-editor-menu-highlight px-2 py-1.5 font-mono text-base outline-none placeholder:text-editor-menu-muted sm:text-sm\"\n        />\n        <Parts.Done className=\"inline-flex h-8 flex-none touch-manipulation select-none items-center gap-1 rounded-editor-menu-item bg-primary px-2.5 font-medium text-primary-foreground text-sm transition-transform duration-100 ease-out active:scale-[0.97]\">\n          Done\n          <span className=\"flex items-center gap-0.5 opacity-70\">\n            {block && <kbd className=\"font-sans\">⌘</kbd>}\n            <CornerDownLeft className=\"size-3.5\" />\n          </span>\n        </Parts.Done>\n      </div>\n      <Parts.Error className=\"px-2 pb-1 text-destructive text-xs\" />\n    </Parts.Root>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -10,7 +10,7 @@ const demo = fileURLToPath(new URL("..", import.meta.url));
 const root = join(demo, "../..");
 const json = (file) => JSON.parse(readFileSync(file, "utf8"));
 const versions = Object.fromEntries(
-  ["core", "extensions", "table", "react"].map((dir) => json(join(root, "packages", dir, "package.json"))).map((p) => [p.name, p.version]),
+  ["core", "extensions", "table", "math", "react"].map((dir) => json(join(root, "packages", dir, "package.json"))).map((p) => [p.name, p.version]),
 );
 const SITE = "https://editor.brianhung.me/r/";
 

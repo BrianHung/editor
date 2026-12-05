@@ -12,6 +12,7 @@
         "@editor-components/react@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/table@1.0.0-alpha.0",
+        "@editor-components/math@1.0.0-alpha.0",
         "lucide-react",
         "prosemirror-state"
       ],
@@ -64,6 +65,26 @@
       ]
     },
     {
+      "name": "math-editor",
+      "type": "registry:ui",
+      "title": "Math Editor",
+      "description": "A popover for an equation's TeX, previewed in place as you type. Needs defineMath and defineMathViews.",
+      "dependencies": [
+        "@editor-components/math@1.0.0-alpha.0",
+        "@editor-components/react@1.0.0-alpha.0",
+        "katex"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/math-editor.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "page-editor",
       "type": "registry:ui",
       "title": "Page Editor",
@@ -73,12 +94,15 @@
         "@editor-components/core@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/table@1.0.0-alpha.0",
+        "@editor-components/math@1.0.0-alpha.0",
+        "katex",
         "prosemirror-model"
       ],
       "registryDependencies": [
         "utils",
         "https://editor.brianhung.me/r/slash-menu.json",
-        "https://editor.brianhung.me/r/formatting-toolbar.json"
+        "https://editor.brianhung.me/r/formatting-toolbar.json",
+        "https://editor.brianhung.me/r/math-editor.json"
       ],
       "files": [
         {

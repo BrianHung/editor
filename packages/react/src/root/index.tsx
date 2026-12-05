@@ -1,9 +1,9 @@
 import { type Content, type Extension, createState, resolve, union } from "@editor-components/core";
-import { ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
+import { type MarkViewComponentProps, type NodeViewComponentProps, ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type ComponentType, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { EditorContext, createEditorStore } from "../context";
 
 export interface EditorRootProps {
@@ -24,6 +24,10 @@ export interface EditorRootProps {
 }
 
 const NONE: readonly Extension[] = [];
+
+// The components `defineNodeComponent` and `defineMarkComponent` typed; core keeps them opaque.
+type NodeViewComponents = Record<string, ComponentType<NodeViewComponentProps>>;
+type MarkViewComponents = Record<string, ComponentType<MarkViewComponentProps>>;
 
 /** Hands the mounted view up to the Root. */
 function ViewBridge({ onView }: { onView: (view: EditorView | null) => void }) {
@@ -78,19 +82,27 @@ export function EditorRoot({ extension: initial, defaultContent, onDocChange, on
     setAdded((list) => [...list, more]);
     return () => setAdded((list) => list.filter((e) => e !== more));
   }, []);
+  // What the base and the added extensions resolve to. Resolving is cached per schema, so the
+  // plugins and components are the same objects until an extension comes or goes.
+  const resolved = useMemo(() => resolve(union(extension, ...added), state.schema), [extension, added, state.schema]);
   useEffect(() => {
     // Nothing added yet: the state already has the base's plugins.
     if (added === NONE) return;
-    const plugins = [...resolve(union(extension, ...added), latest.current.schema).plugins, keys];
-    const next = latest.current.reconfigure({ plugins });
+    const next = latest.current.reconfigure({ plugins: [...resolved.plugins, keys] });
     latest.current = next;
     setState(next);
-  }, [added, extension, keys]);
+  }, [added, resolved, keys]);
 
   const context = useMemo(() => ({ store, view, addExtension }), [store, view, addExtension]);
   return (
     <EditorContext.Provider value={context}>
-      <ProseMirror state={state} dispatchTransaction={dispatchTransaction} editable={() => editable}>
+      <ProseMirror
+        state={state}
+        dispatchTransaction={dispatchTransaction}
+        editable={() => editable}
+        nodeViewComponents={resolved.components.nodes as NodeViewComponents}
+        markViewComponents={resolved.components.marks as MarkViewComponents}
+      >
         <ViewBridge onView={setView} />
         {children}
       </ProseMirror>
