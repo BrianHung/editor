@@ -155,7 +155,7 @@ function Sidebar() {
         Claude
       </div>
       {NAV.map(({ label, icon: Icon }, i) => (
-        <div key={label} className={row} style={i === 0 ? { background: ld("rgb(0 0 0 / 0.075)", "rgb(255 255 255 / 0.15)") } : undefined}>
+        <div key={label} className={row} style={i === 0 ? { background: ld("rgb(0 0 0 / 0.1)", "rgb(255 255 255 / 0.15)") } : undefined}>
           <Icon size={14} />
           {label}
         </div>

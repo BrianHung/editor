@@ -57,8 +57,9 @@
   --editor-toolbar-border: light-dark(#5e5d6021, #797c814d);
   --editor-composer-background: light-dark(#fff, #212428);
   --editor-composer-radius: 8px;
-  --editor-composer-border: light-dark(rgb(29 28 29 / 0.3), #565856);
-  --editor-composer-focus-border: light-dark(rgb(29 28 29 / 0.5), #797c81);
+  /* Light, from Slack's own variables: --dt_color-otl-ter at rest, --dt_color-otl-sec focused. */
+  --editor-composer-border: light-dark(rgb(94 93 96 / 0.13), #565856);
+  --editor-composer-focus-border: light-dark(rgb(94 93 96 / 0.45), #797c81);
   --editor-composer-shadow: none;
   --editor-composer-padding: 0;
   --editor-composer-gap: 0;
@@ -85,13 +86,13 @@
   /* Tooltips: the button's name over its keys, each key in a chip. */
   --editor-tooltip-background: light-dark(#1d1c1d, #212428);
   --editor-tooltip-foreground: light-dark(#fff, #f8f8f8);
-  --editor-tooltip-muted: light-dark(rgb(255 255 255 / 0.7), rgb(248 248 248 / 0.7));
+  --editor-tooltip-muted: light-dark(#cbcccf, rgb(248 248 248 / 0.7));
   --editor-tooltip-key-background: light-dark(rgb(255 255 255 / 0.15), #000);
   --editor-tooltip-radius: 8px;
   /* A 1px glow that sets it off a surface of its own color. */
   --editor-tooltip-outline: light-dark(transparent, #797c81);
-  /* A sent message's mention of @channel, @here or @everyone. */
-  --editor-broadcast-background: light-dark(rgb(242 199 68 / 0.4), rgb(242 199 68 / 0.2));
+  /* A sent message's mention of @channel, @here or @everyone (light: --dt_color-surf-hgl-3). */
+  --editor-broadcast-background: light-dark(rgb(255 198 0 / 0.18), rgb(242 199 68 / 0.2));
   --editor-broadcast-foreground: light-dark(#1d1c1d, #f2c744);
 }
 

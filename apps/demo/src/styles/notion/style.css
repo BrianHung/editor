@@ -15,8 +15,9 @@
   --editor-accent: #2383e2;
   --editor-link: inherit;
   --editor-radius: 4px;
-  --editor-border: light-dark(rgb(55 53 47 / 0.16), rgb(255 255 255 / 0.094));
-  --editor-placeholder: light-dark(rgb(28 19 1 / 0.3), rgb(255 252 235 / 0.306));
+  /* Light, measured in Notion: a table's rules (--c-borPri) and an empty block's placeholder (--ca-texDisTra). */
+  --editor-border: light-dark(#e6e5e3, rgb(255 255 255 / 0.094));
+  --editor-placeholder: light-dark(rgb(21 14 0 / 0.286), rgb(255 252 235 / 0.306));
   /* The menus, measured in Notion: rows 32px tall 1px apart, a 20px icon, 14px labels, 12px
    * shortcuts and headings, a ring and two shadows for a border. */
   --editor-menu-background: light-dark(#fff, #252525);
@@ -81,12 +82,12 @@
   --editor-tooltip-padding-x: 8px;
   --editor-tooltip-padding-y: 5px;
   --editor-tooltip-shadow: rgb(0 0 0 / 0.08) 0 4px 12px -2px, rgb(255 255 255 / 0.05) 0 0 0 1px inset;
-  /* The block handle: + 24px wide, ⋮⋮ 18px, both 24px tall. */
+  /* The block handle: + 24px wide, ⋮⋮ 18px, both 24px tall, in --c-icoTer. */
   --editor-handle-height: 24px;
   --editor-handle-add-width: 24px;
   --editor-handle-drag-width: 18px;
   --editor-handle-icon-size: 18px;
-  --editor-handle-foreground: light-dark(rgb(55 53 47 / 0.35), #7d7a75);
+  --editor-handle-foreground: light-dark(#ada9a3, #7d7a75);
   --editor-handle-offset: 16px;
   /* The code block's language menu: 240px, 8px from its button, a 28px search field in a 48px header. */
   --editor-language-menu-width: 240px;
