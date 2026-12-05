@@ -23,6 +23,17 @@ export const MenuBoundary = createContext<Element | null>(null);
  */
 export const MenuAnchor = createContext<{ element: Element | null; sideOffset?: number; alignOffset?: number } | null>(null);
 
+/**
+ * A length token's value in pixels where the editor sits: the gap a style puts between a trigger's
+ * chip and its menu (`--editor-menu-trigger-gap`), and how far the menu's edge sits from the chip's
+ * (`--editor-menu-trigger-shift`, negative to its left).
+ */
+export function tokenPx(element: Element | null | undefined, token: string, fallback: number): number {
+  if (!element) return fallback;
+  const value = Number.parseFloat(getComputedStyle(element).getPropertyValue(token));
+  return Number.isNaN(value) ? fallback : value;
+}
+
 /** A suggestion menu's option: the same row as `EditorMenu`'s, by the --editor-menu-item-* tokens. */
 export { menuItem as suggestionItem } from "@/components/ui/editor-menu";
 
@@ -96,8 +107,8 @@ export function SuggestionPopover<T>({
             anchor={anchor ?? at?.element ?? menu.anchor}
             side={side ?? preferred}
             align="start"
-            sideOffset={sideOffset ?? at?.sideOffset ?? 4}
-            alignOffset={at?.alignOffset ?? 0}
+            sideOffset={sideOffset ?? at?.sideOffset ?? (() => tokenPx(menu.view?.dom, "--editor-menu-trigger-gap", 4))}
+            alignOffset={at?.alignOffset ?? (() => tokenPx(menu.view?.dom, "--editor-menu-trigger-shift", 0))}
             collisionPadding={8}
             collisionBoundary={boundary ?? "clipping-ancestors"}
             // Below the line or above it, never beside: the list shrinks to the room there is.

@@ -110,7 +110,10 @@ export function defineTrigger({ chars, spaced = [] }: TriggerOptions) {
         decorations(state) {
           const open = openTrigger(state);
           if (!open || state.selection.from <= open.from) return null;
-          return DecorationSet.create(state.doc, [Decoration.inline(open.from, state.selection.from, { "data-trigger-query": open.kind })]);
+          // `data-trigger-empty` while nothing follows the trigger, for a placeholder ("Type to search").
+          const attrs: Record<string, string> = { "data-trigger-query": open.kind };
+          if (open.query === "") attrs["data-trigger-empty"] = "";
+          return DecorationSet.create(state.doc, [Decoration.inline(open.from, state.selection.from, attrs)]);
         },
         handleKeyDown(view, event) {
           if (!key.getState(view.state) || !MENU_KEYS.has(event.key) || event.isComposing) return false;

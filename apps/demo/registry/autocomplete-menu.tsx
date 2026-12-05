@@ -3,10 +3,10 @@
 import { Popover } from "@base-ui/react/popover";
 import type { Completion, Option } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
-import { usePortalContainer } from "@editor-components/react";
+import { useEditorView, usePortalContainer } from "@editor-components/react";
 import { type ReactNode, useContext } from "react";
 import { menuItem } from "@/components/ui/editor-menu";
-import { MenuBoundary, MenuSide } from "@/components/ui/suggestion-popover";
+import { MenuBoundary, MenuSide, tokenPx } from "@/components/ui/suggestion-popover";
 import { cn } from "@/lib/utils";
 
 /** A completion as a menu row shows it: an icon, a shortcut and a preview, beside `Completion`'s label and detail. */
@@ -79,6 +79,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   className,
 }: AutocompleteMenuProps<C>) {
   const list = useAutocomplete<C>();
+  const view = useEditorView();
   const container = usePortalContainer();
   const preferred = useContext(MenuSide);
   const boundary = useContext(MenuBoundary);
@@ -91,7 +92,8 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
           anchor={list.anchor}
           side={side ?? preferred}
           align="start"
-          sideOffset={4}
+          sideOffset={() => tokenPx(view?.dom, "--editor-menu-trigger-gap", 4)}
+          alignOffset={() => tokenPx(view?.dom, "--editor-menu-trigger-shift", 0)}
           collisionPadding={8}
           collisionBoundary={boundary ?? "clipping-ancestors"}
           collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}

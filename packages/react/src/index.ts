@@ -9,6 +9,6 @@ export { type UseBubbleMenuOptions, useBubbleMenu } from "./bubble-menu";
 export * as LinkPopover from "./link-popover";
 export { type UseLinkPopover, useLinkPopover } from "./link-popover/use-link-popover";
 export { defineMarkComponent, defineNodeComponent, type MarkViewComponentProps, type NodeViewComponentProps } from "./components";
-export { lineAnchor, rangeAnchor, rectOf, type VirtualAnchor } from "./anchor";
+export { chipAnchor, lineAnchor, rangeAnchor, rectOf, type VirtualAnchor } from "./anchor";
 export { PortalContainer, usePortalContainer } from "./portal";
 export { BLOCK_HANDLE_PART, type UseBlockHandle, type UseBlockHandleOptions, useBlockHandle } from "./block-handle";

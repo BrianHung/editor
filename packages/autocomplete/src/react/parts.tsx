@@ -1,4 +1,4 @@
-import { lineAnchor, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { chipAnchor, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentPropsWithoutRef, createContext, type ReactNode, useCallback, useContext, useId, useLayoutEffect, useMemo, useRef } from "react";
 import {
@@ -21,17 +21,7 @@ export interface Group<C extends Completion = Completion> {
 
 /** The query's box (the chip the trigger and query are drawn in), or the trigger's line; a list under it lines up with its left edge. */
 function queryAnchor(view: EditorView, from: number): VirtualAnchor {
-  const line = lineAnchor(view, from);
-  return {
-    getBoundingClientRect: () => {
-      const box = line.getBoundingClientRect();
-      const chip = view.isDestroyed ? null : view.dom.querySelector("[data-autocomplete-query]");
-      if (!chip) return box;
-      const rect = chip.getBoundingClientRect();
-      return new DOMRect(rect.left, box.top, rect.width, box.height);
-    },
-    contextElement: view.dom,
-  };
+  return chipAnchor(view, from, "[data-autocomplete-query]");
 }
 
 /**

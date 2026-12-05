@@ -1,7 +1,7 @@
 import { closeTrigger, type OpenTrigger, openTrigger, replaceTrigger, setMenuKeys } from "@editor-components/extensions/trigger";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { lineAnchor, type VirtualAnchor } from "../anchor";
+import { chipAnchor } from "../anchor";
 import { useEditorContext } from "../context";
 import { shallowEqual, useEditorState } from "../hooks";
 
@@ -158,7 +158,8 @@ export function useSuggestionMenu<T>({ kind, items, itemToString = labelOf, item
   }, [view, isOpen, active]);
 
   const from = open?.from ?? null;
-  // The trigger's line, for a popover to sit under or over: Base UI's `anchor`, Floating UI's reference.
-  const anchor = useCallback((): VirtualAnchor | null => (view && from !== null ? lineAnchor(view, from) : null), [view, from]);
+  // The trigger's chip, for a popover to sit under or over: Base UI's `anchor`, Floating UI's
+  // reference. A new object for each trigger, as Base UI keeps the first function it is given.
+  const anchor = useMemo(() => (view && from !== null ? chipAnchor(view, from, "[data-trigger-query]") : null), [view, from]);
   return { view, open, query, items: results, select, close, anchor, listId, active, keyOf, itemToString, pick, listRef, setActive };
 }

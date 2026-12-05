@@ -77,6 +77,9 @@
   --editor-menu-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
   --editor-menu-padding: 0.25rem;
   --editor-menu-width: 20rem;
+  /* From a trigger's chip to its menu, and the menu's edge from the chip's (negative: further left). */
+  --editor-menu-trigger-gap: 4px;
+  --editor-menu-trigger-shift: 0px;
   --editor-menu-font-size: 0.875rem;
   --editor-menu-font-weight: 400;
   /* Unset: --editor-menu-line-height, an option's line height; it inherits the menu's without one */

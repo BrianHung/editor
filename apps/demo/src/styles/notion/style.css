@@ -30,6 +30,8 @@
   --editor-menu-icon-background: light-dark(#fff, #191919);
   --editor-menu-item-radius: 6px;
   --editor-menu-width: 20.25rem;
+  --editor-menu-trigger-gap: 12px;
+  --editor-menu-trigger-shift: -6.5px;
   --editor-toolbar-button-radius: 4px;
   --editor-toolbar-foreground: light-dark(#2c2c2b, rgb(255 255 255 / 0.81));
   --editor-toolbar-hover: light-dark(rgb(55 53 47 / 0.08), rgb(255 255 255 / 0.055));
@@ -207,9 +209,20 @@
   text-underline-offset: 10%;
 }
 
-.style-notion [data-slot="editor-content"] [data-trigger-query="mention"] {
-  border-radius: 4px;
-  background: var(--editor-menu-highlight);
+/* The `/`, `@` or `:` being typed, while its menu is open: a faint chip, its 5.5px outline the same
+ * color, and "Type to search" until there is a query. The menu's edge sits 1px left of the outline
+ * and 6.5px below it. */
+.style-notion [data-slot="editor-content"] [data-trigger-query] {
+  --notion-chip: light-dark(rgb(55 53 47 / 0.03), rgb(252 252 252 / 0.03));
+  border-radius: 0.5px;
+  background: var(--notion-chip);
+  outline: 5.5px solid var(--notion-chip);
+}
+
+.style-notion [data-slot="editor-content"] [data-trigger-query="slash"][data-trigger-empty]::after {
+  content: "Type to search";
+  color: light-dark(rgb(55 53 47 / 0.5), rgb(125 122 117));
+  pointer-events: none;
 }
 
 .style-notion [data-slot="editor-content"] > [data-checklist] {
