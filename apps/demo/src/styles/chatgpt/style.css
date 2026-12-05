@@ -15,6 +15,7 @@
   --editor-mention-font-weight: 500;
   --editor-menu-background: light-dark(#fff, #212121);
   --editor-menu-border: transparent;
+  --editor-menu-border-width: 0px;
   --editor-menu-foreground: light-dark(#0d0d0d, #ededed);
   --editor-menu-muted: light-dark(#8f8f8f, #afafaf);
   --editor-menu-radius: 20px;
@@ -58,12 +59,33 @@
   --editor-menu-item-padding-x: 8px;
   --editor-menu-item-gap: 12px;
   --editor-menu-icon-glyph-size: 20px;
+  --editor-menu-group-label-size: 14px;
+  --editor-menu-separator-margin: 0px;
+  --editor-composer-max-height: 286px;
+  /* The model's panel: lighter than the menus, and a little less round. */
+  --chatgpt-panel-background: light-dark(rgb(255 255 255 / 0.9), #303030);
+  --chatgpt-panel-shadow: var(--editor-composer-shadow);
 }
 
 .dark .style-chatgpt {
   --editor-menu-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
   --editor-toolbar-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
   --editor-composer-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+  --chatgpt-panel-shadow: inset 0 0 1px rgb(255 255 255 / 0.25), 0 8px 16px -4px rgb(0 0 0 / 0.12);
+}
+
+/* With a query, `@` sorts its results under headings that stay at the top as the list scrolls. */
+.style-chatgpt [data-slot="autocomplete-group-label"] {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 8px 4px;
+  line-height: 20px;
+  background: var(--editor-menu-background);
+}
+
+.style-chatgpt [data-slot="autocomplete-group"]:first-child > [data-slot="autocomplete-group-label"] {
+  padding-top: 4px;
 }
 
 /* Once the text has the top row to itself, the box rounds a little more. */

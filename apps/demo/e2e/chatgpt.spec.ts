@@ -4,7 +4,7 @@ async function chatgpt(page: Page) {
   await page.goto("/");
   await page.getByRole("tab", { name: "ChatGPT" }).click();
   const scene = page.getByRole("region", { name: "ChatGPT" });
-  const box = scene.getByLabel("Ask anything");
+  const box = scene.getByLabel("Ask ChatGPT");
   await box.click();
   return { scene, box };
 }
@@ -36,6 +36,10 @@ test("ChatGPT's `@` offers tools and apps as wide as the box: a tool becomes a p
   await expect(menu).toBeVisible();
   const composer = (await scene.locator("[data-slot=message-composer]").boundingBox())!;
   expect(Math.round((await menu.boundingBox())!.width)).toBe(Math.round(composer.width));
+  // With a query, the results sort under headings.
+  await page.keyboard.type("s");
+  await expect(menu.getByRole("group", { name: "Plugins" })).toBeVisible();
+  await page.keyboard.press("Backspace");
   await page.keyboard.type("web");
   await page.keyboard.press("Enter");
   await expect(box).toHaveText("");
@@ -86,4 +90,37 @@ test("ChatGPT's `+` opens the same tools as wide as the box, and the text keeps 
   await menu.getByRole("menuitem", { name: /Web search/ }).click();
   await expect(scene.getByRole("button", { name: "Remove Web search" })).toBeVisible();
   await expect(box).toBeFocused();
+});
+
+test("ChatGPT's model button opens an effort slider under the box; the name above it swaps in the models", async ({ page }) => {
+  const { scene, box } = await chatgpt(page);
+  const button = scene.getByRole("button", { name: "Select ChatGPT model" });
+  await expect(button).toHaveText("Medium");
+  // Its name and keys show under it (Base UI's tooltips are visual; the button keeps its own name).
+  await button.hover();
+  await expect(page.getByText("⌃⇧M")).toBeVisible();
+  await button.click();
+  await expect(button).toHaveText("Thinking effort");
+  const panel = page.getByRole("dialog", { name: "Thinking effort" });
+  const slider = panel.getByRole("slider", { name: "Thinking effort" });
+  await expect(slider).toHaveAttribute("aria-valuetext", "Medium, 2 of 3");
+  await slider.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(slider).toHaveAttribute("aria-valuetext", "High, 3 of 3");
+  // Its right edge is the button's, and it touches the box: under it, or over it where there's no room.
+  const [p, b, c] = await Promise.all([panel.boundingBox(), button.boundingBox(), scene.locator("[data-slot=message-composer]").boundingBox()]);
+  expect(Math.round(p!.x + p!.width)).toBe(Math.round(b!.x + b!.width));
+  expect([Math.round(c!.y + c!.height), Math.round(c!.y - p!.height)]).toContain(Math.round(p!.y));
+
+  await panel.getByRole("button", { name: "Select model" }).click();
+  await expect(panel.getByRole("radio", { name: "GPT-6.2" })).toBeFocused();
+  await panel.getByRole("radio", { name: "GPT-6", exact: true }).click();
+  await expect(panel).toHaveCount(0);
+  await expect(button).toHaveText("High");
+  await expect(box).toBeFocused();
+
+  // `/model` opens it too.
+  await page.keyboard.type("/mod");
+  await page.keyboard.press("Enter");
+  await expect(panel).toBeVisible();
 });
