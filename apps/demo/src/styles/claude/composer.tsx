@@ -133,7 +133,7 @@ const splitHere: Command = (state, dispatch) => {
 
 const defineClaudeMessage = (placeholder: string, onSend: (text: string) => void) =>
   union(
-    withPriority(defineMentions({ kinds: { ...defaultMentionKinds, skill: { prefix: "/" } } }), Priority.high),
+    withPriority(defineMentions({ kinds: { ...defaultMentionKinds, skill: { prefix: "/" } }, backspace: "select" }), Priority.high),
     withPriority(defineNodeComponent("mention", ClaudeMention), Priority.high),
     withPriority(defineKeymap({ "Shift-Enter": splitHere }), Priority.high),
     defineMessage({ placeholder, onSend }),
