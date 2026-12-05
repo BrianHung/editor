@@ -39,8 +39,10 @@ export const mathEditingPlugin = () =>
   new Plugin<MathEditing | null>({
     key,
     props: {
-      handleClickOn: (view, _pos, node, nodePos) => isMathNode(node) && openMath(nodePos)(view.state, view.dispatch),
+      // Only an editor that can be edited opens an equation; a read-only one just shows it.
+      handleClickOn: (view, _pos, node, nodePos) => view.editable && isMathNode(node) && openMath(nodePos)(view.state, view.dispatch),
       handleKeyDown(view, event) {
+        if (!view.editable) return false;
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return false;
         if (event.shiftKey || event.altKey || event.metaKey || event.ctrlKey) return false;
         const { selection } = view.state;

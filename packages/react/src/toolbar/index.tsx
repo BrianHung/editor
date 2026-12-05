@@ -6,6 +6,7 @@ import { type AriaToolbarProps, mergeProps, useObjectRef, useSeparator, useToolb
 import { useEditorContext } from "../context";
 import { useEditorState } from "../hooks";
 
+/** Props for `Toolbar.Root` and `Toolbar.Group`. */
 export interface RootProps extends ComponentPropsWithoutRef<"div"> {
   "aria-orientation"?: "horizontal" | "vertical";
 }
@@ -46,6 +47,7 @@ export const Group = forwardRef<HTMLDivElement, RootProps>(function Group(props,
   return <div data-slot="toolbar-group" {...row} ref={ref} />;
 });
 
+/** Props for `Toolbar.Button`. */
 export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
   /** What it does: any ProseMirror command. Disabled when it wouldn't apply. */
   command: Command;
@@ -55,11 +57,12 @@ export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
 
 /**
  * Runs a command on the view. Pressing it never takes focus or the selection from the text, so
- * the command acts on what is selected. When the command doesn't apply it is `aria-disabled`, not
- * `disabled`, so the arrow keys still reach it, as WAI-ARIA's toolbar pattern recommends.
+ * the command acts on what is selected. When the command doesn't apply, or the editor can't be
+ * edited, it is `aria-disabled`, not `disabled`, so the arrow keys still reach it, as WAI-ARIA's
+ * toolbar pattern recommends.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ command, active, disabled: off, onMouseDown, onClick, ...props }, ref) {
-  const { view } = useEditorContext("Toolbar.Button");
+  const { view, editable } = useEditorContext("Toolbar.Button");
   // Asked on every change; a command that throws when asked counts as not applying.
   const applies = useEditorState((state) => {
     try {
@@ -68,7 +71,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       return false;
     }
   });
-  const disabled = off ?? !applies;
+  const disabled = off ?? (!editable || !applies);
   return (
     <button
       type="button"
@@ -85,7 +88,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       }}
       onClick={(e) => {
         onClick?.(e);
-        if (!view || disabled || e.defaultPrevented) return;
+        if (!view || view.isDestroyed || disabled || e.defaultPrevented) return;
         command(view.state, view.dispatch, view);
         view.focus();
       }}
@@ -93,6 +96,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   );
 });
 
+/** Props for `Toolbar.Mark`. */
 export interface MarkProps extends Omit<ButtonProps, "command" | "active"> {
   /** The mark's name in the schema: `"strong"`, `"em"`, `"code"`. */
   mark: string;
@@ -105,6 +109,7 @@ export const Mark = forwardRef<HTMLButtonElement, MarkProps>(function Mark({ mar
   return <Button {...props} ref={ref} data-mark={mark} command={toggleMark(mark, attrs)} active={active} />;
 });
 
+/** Props for `Toolbar.Block`. */
 export interface BlockProps extends Omit<ButtonProps, "command" | "active"> {
   /** The textblock's name: `"heading"`, `"code_block"`. Pressed again, it turns back into a paragraph. */
   node: string;

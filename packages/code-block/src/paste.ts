@@ -1,13 +1,16 @@
 import { Plugin, PluginKey } from "prosemirror-state";
 import { normalizeLanguage } from "./languages";
 
+/** One key for every copy, so an editor given code blocks twice keeps one paste handler. */
+const key = new PluginKey("code-block-vscode-paste");
+
 /**
  * Code copied from VS Code pastes as a code block in its language. VS Code puts the language on the
  * clipboard as `vscode-editor-data`; pasted inside code, it is plain text as usual.
  */
 export const vscodePastePlugin = () =>
   new Plugin({
-    key: new PluginKey("code-block-vscode-paste"),
+    key,
     props: {
       handlePaste(view, event) {
         const data = event.clipboardData;

@@ -255,3 +255,16 @@ test("a button whose command doesn't apply is aria-disabled, still reachable, an
   });
   expect(undo.hasAttribute("aria-disabled")).toBe(false);
 });
+
+test("toolbar buttons are aria-disabled while the editor can't be edited", async () => {
+  render(
+    <Editor.Root extension={extension} defaultContent="<p>hello</p>" editable={false}>
+      <Toolbar.Root aria-label="Formatting">
+        <Toolbar.Mark mark="strong">Bold</Toolbar.Mark>
+      </Toolbar.Root>
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  expect(screen.getByRole("button", { name: "Bold" }).getAttribute("aria-disabled")).toBe("true");
+});

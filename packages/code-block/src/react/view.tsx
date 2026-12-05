@@ -71,15 +71,20 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader) {
     const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
     useEffect(() => () => clearTimeout(timer.current), []);
     const toggleMenu = useCallback(() => {
-      if (view) toggleCodeLanguageMenu(getPos())(view.state, view.dispatch);
+      // A read-only editor shows the language but doesn't change it.
+      if (view?.editable) toggleCodeLanguageMenu(getPos())(view.state, view.dispatch);
     }, [view, getPos]);
     const copy = useCallback(() => {
       const text = view?.state.doc.nodeAt(getPos())?.textContent ?? "";
-      void navigator.clipboard?.writeText(text).then(() => {
-        setCopied(true);
-        clearTimeout(timer.current);
-        timer.current = setTimeout(() => setCopied(false), 1500);
-      });
+      navigator.clipboard?.writeText(text).then(
+        () => {
+          setCopied(true);
+          clearTimeout(timer.current);
+          timer.current = setTimeout(() => setCopied(false), 1500);
+        },
+        // Refused (no permission, or the page isn't focused): nothing was copied, so nothing shows.
+        () => {},
+      );
     }, [view, getPos]);
     return (
       <pre {...props} ref={ref} data-language={language || undefined} data-menu-open={menuOpen ? "" : undefined}>

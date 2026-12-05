@@ -58,7 +58,7 @@ export function useCommand(): (command: Command) => boolean {
   const { view } = useEditorContext("useCommand");
   return useCallback(
     (command: Command) => {
-      if (!view) return false;
+      if (!view || view.isDestroyed) return false;
       const applied = command(view.state, view.dispatch, view);
       view.focus();
       return applied;
