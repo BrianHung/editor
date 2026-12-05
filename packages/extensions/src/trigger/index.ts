@@ -12,6 +12,8 @@ import type { EditorView } from "prosemirror-view";
 interface TriggerState {
   kind: string;
   from: number;
+  /** How many characters the trigger is: 1 for `/` and `@`, 2 for `[[`. */
+  length: number;
   /** Whether its query may hold a single space (a person's full name). */
   spaced: boolean;
 }
@@ -30,7 +32,8 @@ function queryOf(state: EditorState, t: TriggerState): string | null {
   const { from } = state.selection;
   const $t = state.doc.resolve(t.from);
   if (from <= t.from || state.selection.$from.parent !== $t.parent) return null;
-  const q = state.doc.textBetween(t.from + 1, from, "\n");
+  if (from < t.from + t.length) return null;
+  const q = state.doc.textBetween(t.from + t.length, from, "\n");
   if (q.length > 32 || /\n|\s\s/.test(q) || (!t.spaced && /\s/.test(q))) return null;
   return q;
 }
@@ -42,11 +45,15 @@ function opened(chars: Record<string, string>, spaces: Set<string>, docChanged: 
   const $at = state.selection.$from;
   if ($at.parentOffset < 1 || $at.parent.type.spec.code) return null;
   const text = $at.parent.textBetween(0, $at.parentOffset, "\n", "￼");
-  const kind = chars[text.slice(-1)];
-  if (!kind) return null;
-  const before = text.slice(0, -1);
+  // The longest trigger the text now ends with, so `[[` wins over a `[` of its own.
+  const trigger = Object.keys(chars)
+    .filter((t) => text.endsWith(t))
+    .sort((a, b) => b.length - a.length)[0];
+  if (!trigger) return null;
+  const kind = chars[trigger]!;
+  const before = text.slice(0, -trigger.length);
   if (before.length > 0 && !/[\s(]$/.test(before)) return null;
-  return { kind, from: state.selection.from - 1, spaced: spaces.has(kind) };
+  return { kind, from: state.selection.from - trigger.length, length: trigger.length, spaced: spaces.has(kind) };
 }
 
 /** Where an open menu takes its keys, per editor view. */
@@ -61,7 +68,7 @@ export function setMenuKeys(view: EditorView, handler: (key: string) => void): (
 }
 
 export interface TriggerOptions {
-  /** Which character opens which menu: `{ "/": "slash", "@": "mention" }`. */
+  /** Which text opens which menu: `{ "/": "slash", "@": "mention", "[[": "page" }`. The longest match wins. */
   chars: Record<string, string>;
   /** Menus whose query may hold one space (a full name). */
   spaced?: readonly string[];

@@ -317,6 +317,14 @@ describe("trigger", () => {
     type(" @Ada Lo");
     expect(openTrigger(view.state)?.query).toBe("Ada Lo");
   });
+
+  test("a trigger can be longer than one character: `[[` opens a page menu, a lone `[` doesn't", () => {
+    const { type, view } = (current = setup(union(defineBasicExtension(), defineTrigger({ chars: { "[[": "page" } }))));
+    type("[");
+    expect(openTrigger(view.state)).toBe(null);
+    type("[Road");
+    expect(openTrigger(view.state)).toEqual({ kind: "page", query: "Road", from: 1 });
+  });
 });
 
 describe("placeholder", () => {
