@@ -11,12 +11,6 @@ import type { NodeViewConstructor } from "prosemirror-view";
 export const Priority = { lowest: 0, low: 1, default: 2, high: 3, highest: 4 } as const;
 export type Priority = (typeof Priority)[keyof typeof Priority];
 
-/** What an extension adds, at the type level: the node and mark names it defines. */
-export interface ExtensionTyping {
-  nodes?: string;
-  marks?: string;
-}
-
 /** The context a plugin or rule is made in: the schema the editor ended up with. */
 export interface ExtensionContext {
   schema: Schema;
@@ -35,26 +29,23 @@ export type Facet =
  * A piece of an editor: a node, a mark, keys, rules or plugins, or a union of those.
  * Build one with the `define*` functions and combine them with `union`.
  */
-export interface Extension<T extends ExtensionTyping = ExtensionTyping> {
+export interface Extension {
   readonly facets: readonly Facet[] | null;
   readonly children: readonly Extension[] | null;
   readonly priority: Priority | undefined;
-  /** Types only: what this extension adds. Never set at runtime. */
-  readonly _typing?: T;
 }
 
-const leaf = <T extends ExtensionTyping>(facet: Facet): Extension<T> => ({ facets: [facet], children: null, priority: undefined });
+const leaf = (facet: Facet): Extension => ({ facets: [facet], children: null, priority: undefined });
 
 /** Anything that lists specs by name: a plain record, or ProseMirror's OrderedMap (`schema.spec.nodes`). */
 export type SpecMap<S> = Record<string, S> | { forEach(fn: (name: string, spec: S) => void): void };
 
 const entriesOf = <S>(map: SpecMap<S>): [string, S][] => {
+  if (typeof map.forEach !== "function") return Object.entries(map as Record<string, S>);
   const out: [string, S][] = [];
-  if (typeof (map as { forEach?: unknown }).forEach === "function" && !Array.isArray(map))
-    (map as { forEach(fn: (n: string, s: S) => void): void }).forEach((n, s) => {
-      out.push([n, s]);
-    });
-  else out.push(...Object.entries(map as Record<string, S>));
+  (map as { forEach(fn: (name: string, spec: S) => void): void }).forEach((name, spec) => {
+    out.push([name, spec]);
+  });
   return out;
 };
 
@@ -64,15 +55,11 @@ const entriesOf = <S>(map: SpecMap<S>): [string, S][] => {
  * `tableNodes()`, or another editor's `schema.spec.nodes`. Their order is kept. As in ProseMirror,
  * the node named `doc` is the top node.
  */
-export function defineNodes<K extends string>(specs: Record<K, NodeSpec>): Extension<{ nodes: K }>;
-export function defineNodes(specs: SpecMap<NodeSpec>): Extension;
 export function defineNodes(specs: SpecMap<NodeSpec>): Extension {
   return { facets: entriesOf(specs).map(([name, spec]): Facet => ({ kind: "node", name, spec })), children: null, priority: undefined };
 }
 
 /** Mark types, as ProseMirror's own spec map: `defineMarks({ strong: { … } })`, or `schema.spec.marks`. */
-export function defineMarks<K extends string>(specs: Record<K, MarkSpec>): Extension<{ marks: K }>;
-export function defineMarks(specs: SpecMap<MarkSpec>): Extension;
 export function defineMarks(specs: SpecMap<MarkSpec>): Extension {
   return { facets: entriesOf(specs).map(([name, spec]): Facet => ({ kind: "mark", name, spec })), children: null, priority: undefined };
 }
@@ -111,20 +98,12 @@ export function defineNodeView(name: string, view: NodeViewConstructor): Extensi
   return leaf({ kind: "nodeView", name, view });
 }
 
-// Each helper distributes over the union of the extensions given.
-type NodesOf<X> = X extends Extension<infer T> ? (T extends { nodes: infer N extends string } ? N : never) : never;
-type MarksOf<X> = X extends Extension<infer T> ? (T extends { marks: infer M extends string } ? M : never) : never;
-type UnionTyping<E extends readonly Extension[]> = { nodes: NodesOf<E[number]>; marks: MarksOf<E[number]> };
-
 /** Several extensions as one. Their order is kept inside each priority. */
-export function union<const E extends readonly Extension[]>(...extensions: E): Extension<UnionTyping<E>> {
+export function union(...extensions: readonly Extension[]): Extension {
   return { facets: null, children: extensions, priority: undefined };
 }
 
 /** The same extension at another priority (and everything in it that sets none of its own). */
-export function withPriority<T extends ExtensionTyping>(extension: Extension<T>, priority: Priority): Extension<T> {
+export function withPriority(extension: Extension, priority: Priority): Extension {
   return { ...extension, priority };
 }
-
-/** The typing of an extension: its node and mark names. */
-export type TypingOf<E> = E extends Extension<infer T> ? T : never;

@@ -1,5 +1,5 @@
 export * as Editor from "./index.parts";
-export { useCommand, useEditorState, useEditorView, useExtension } from "./hooks";
+export { shallowEqual, useCommand, useEditorState, useEditorView, useExtension } from "./hooks";
 export { EditorContent, type EditorContentProps } from "./content";
 export { EditorRoot, type EditorRootProps } from "./root";
 export * as SuggestionMenu from "./suggestion-menu";

@@ -23,7 +23,7 @@ export function defineBlockquote({ trigger = ">" }: BlockquoteOptions = {}) {
         toDOM: () => ["blockquote", 0],
       },
     }),
-    defineKeymap({ "Mod-Shift-9": toggleWrap("blockquote") }),
+    defineKeymap({ "Mod-Shift-9": toggleBlockquote() }),
     defineInputRule(({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, schema.nodes.blockquote!)),
   );
 }

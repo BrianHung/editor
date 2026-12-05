@@ -1,12 +1,18 @@
 import { createState, isMarkActive, union } from "@editor-components/core";
+import { closeHistory } from "prosemirror-history";
 import { undoInputRule } from "prosemirror-inputrules";
+import { Slice } from "prosemirror-model";
+import { NodeSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
 import {
   defineBasicExtension,
   defineBlockquote,
   defineDoc,
+  defineHistory,
   defineParagraph,
   definePlaceholder,
+  defineTable,
+  isSafeHref,
   defineText,
   defineTrigger,
   insertTable,
@@ -213,6 +219,101 @@ describe("links", () => {
     select(12);
     expect(run(unsetLink())).toBe(true);
     expect(doc()).toBe('doc(paragraph("read the guide"))');
+  });
+});
+
+describe("hardening", () => {
+  test("Markdown marks are just text inside inline code", () => {
+    const { type, select, doc } = page("<p><code>ab</code></p>");
+    select(2);
+    type("**x**");
+    expect(doc()).toBe('doc(paragraph(code("a**x**b")))');
+  });
+
+  test("`---` as a list item's first line stays text: a divider can't stand there", () => {
+    const { type, doc } = page();
+    type("- ---");
+    expect(doc()).toBe('doc(bullet_list(list_item(paragraph("---"))))');
+  });
+
+  test("links keep web, mail and relative hrefs, and drop script ones, pasted or set", () => {
+    const { view, run, select, doc } = page('<p><a href="javascript:alert(1)">x</a> <a href="/docs">y</a></p>');
+    expect(doc()).toBe('doc(paragraph("x ", link("y")))');
+    select(1, 2);
+    expect(run(setLink("javascript:alert(1)"))).toBe(false);
+    expect(run(setLink("https://example.com"))).toBe(true);
+    expect(view.dom.querySelector("a")?.getAttribute("href")).toBe("https://example.com");
+  });
+
+  test("a script link can't hide its scheme behind characters browsers drop", () => {
+    for (const sneaky of ["java\tscript:alert(1)", "java\nscript:alert(1)", " \u0001javascript:alert(1)"]) expect(isSafeHref(sneaky)).toBe(false);
+    expect(isSafeHref("/docs")).toBe(true);
+    expect(page('<p><a href="java&#9;script:alert(1)">x</a></p>').doc()).toBe('doc(paragraph("x"))');
+  });
+
+  test("Tab over selected lines of code indents each, and Shift+Tab takes one indent off each", () => {
+    const { view, press, select, doc } = page("<pre><code>a\nb\n  c</code></pre>");
+    select(1, view.state.doc.firstChild!.nodeSize - 1);
+    press("Tab");
+    expect(doc()).toBe('doc(code_block("  a\\n  b\\n    c"))');
+    select(1, view.state.doc.firstChild!.nodeSize - 1);
+    press("Shift-Tab");
+    press("Shift-Tab");
+    expect(doc()).toBe('doc(code_block("a\\nb\\nc"))');
+    // A selection that ends just after a line break leaves the next line alone.
+    select(1, 3);
+    press("Tab");
+    expect(doc()).toBe('doc(code_block("  a\\nb\\nc"))');
+  });
+
+  test("insertTable works from a selected block, and Tab's new row is one undo step", () => {
+    const { view, run, press, doc } = page("<p>a</p><hr>");
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 3)));
+    expect(run(insertTable({ rows: 1, columns: 1 }))).toBe(true);
+    expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, table(table_row(table_cell)))');
+    view.dispatch(closeHistory(view.state.tr)); // so the table and its new row are separate undo steps
+    press("Tab");
+    expect(view.state.doc.lastChild!.childCount).toBe(2);
+    expect(view.state.selection.$from.node(-1)).toBe(view.state.doc.lastChild!.lastChild);
+    press("Mod-z");
+    expect(view.state.doc.lastChild!.childCount).toBe(1);
+  });
+
+  test("no link in code: setLink refuses, and a URL pasted over code text is pasted as text", () => {
+    const { view, run, select } = page("<p><code>abc</code></p><pre><code>xyz</code></pre>");
+    select(1, 4);
+    expect(run(setLink("https://example.com"))).toBe(false);
+    select(6, 9);
+    expect(run(setLink("https://example.com"))).toBe(false);
+    const paste = new Event("paste") as ClipboardEvent;
+    Object.defineProperty(paste, "clipboardData", { value: { getData: () => "https://example.com" } });
+    expect(view.someProp("handlePaste", (f) => f(view, paste, Slice.empty))).toBeFalsy();
+  });
+
+  test("toggle lists: every item says whether it is open, and ⌘Enter in a summary folds it", () => {
+    const { view, type, press } = page();
+    type("> summary");
+    const li = () => view.dom.querySelector("ul[data-toggle-list] > li")!;
+    expect(li().getAttribute("aria-expanded")).toBe("true");
+    expect(press("Mod-Enter")).toBe(true);
+    expect(li().getAttribute("aria-expanded")).toBe("false");
+    expect(li().hasAttribute("data-folded")).toBe(true);
+    press("Mod-Enter");
+    expect(li().getAttribute("aria-expanded")).toBe("true");
+  });
+
+  test("extensions with keyed plugins can be given twice (tables, triggers): the first is kept", () => {
+    const twice = union(defineBasicExtension(), defineTable(), defineTrigger({ chars: { "/": "slash" } }), defineTrigger({ chars: { "@": "mention" } }));
+    const { view, type } = (current = setup(twice));
+    type("/");
+    expect(openTrigger(view.state)?.kind).toBe("slash");
+  });
+
+  test("a later extension's options override the basic set's, rather than clash (one history plugin)", () => {
+    const { type, press, doc } = (current = setup(union(defineHistory({ newGroupDelay: 0 }), defineBasicExtension())));
+    type("a");
+    press("Mod-z");
+    expect(doc()).toBe("doc(paragraph)");
   });
 });
 

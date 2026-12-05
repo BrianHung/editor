@@ -14,11 +14,16 @@ are ProseMirror's own. React comes in only for what draws UI, through
 [react-prosemirror](https://github.com/handlewithcarecollective/react-prosemirror). See
 [DESIGN.md](DESIGN.md) for the principles and how this compares with Tiptap, BlockNote and ProseKit.
 
-> In prerelease (`1.0.0-alpha`): the API can change between alphas. The 2021 editor is on `main`.
+> In prerelease (`1.0.0-alpha`): the API can change between alphas. The 2021 editor is in `main`'s
+> history and tagged `archive/v1`.
 
 ```bash
-npm install @editor-components/react @editor-components/extensions
+npm install @editor-components/react @editor-components/core @editor-components/extensions
 ```
+
+`prosemirror-model`, `prosemirror-state`, `prosemirror-view` and `prosemirror-tables` are peer dependencies, so your app
+and these packages share one copy (two copies break `instanceof` checks between them); npm 7 and
+later installs them for you.
 
 ## Usage
 
@@ -40,7 +45,10 @@ export function Page() {
 ```
 
 There is no editor object of ours. `Editor.Root` holds a ProseMirror `EditorState`, and the hooks
-hand out ProseMirror's own state and view. Commands are ProseMirror commands and helpers are plain
+hand out ProseMirror's own state and view. `extension` and `defaultContent` are read when the Root
+mounts; to change a running editor's plugins, use `useExtension`. A component that calls
+`useEditorState(select)` re-renders only when what `select` returns changes (by `Object.is`, or the
+`equal` you pass, such as `shallowEqual`), so a toolbar doesn't render on every keystroke. Commands are ProseMirror commands and helpers are plain
 functions of a state or a view:
 
 ```tsx
@@ -59,12 +67,13 @@ Outside React it is the same, with a view you make:
 
 ```ts
 import { createState, getHTML, isActive, sequence, setContent } from "@editor-components/core";
-import { setLink, toggleBold } from "@editor-components/extensions";
+import { setHeading, setLink, toggleBold } from "@editor-components/extensions";
 
 const view = new EditorView(place, { state: createState(extension, { content: "<p>hi</p>" }) });
 toggleBold()(view.state, view.dispatch);                                // ⌘B does the same
 toggleBold()(view.state);                                               // can it? (no dispatch)
 sequence(toggleBold(), setLink(url))(view.state, view.dispatch);        // one undo step; if one fails, none apply
+sequence(setHeading({ level: 2 }), toggleBold())(view.state);           // can both, the second after the first?
 isActive(view, "heading", { level: 2 });
 setContent("<p>new</p>")(view.state, view.dispatch);                    // undoable
 getHTML(view.state.doc);
@@ -181,9 +190,8 @@ Claude's and ChatGPT's looks, which are tokens only.
 
 An extension is a union of facets: `defineNodes`, `defineMarks`, `defineNodeAttr`,
 `defineKeymap`, `defineInputRule`, `definePlugin` and `defineNodeView`. Commands are exported
-functions that return a ProseMirror `Command`. Nodes and
-marks are ProseMirror's own spec maps, keyed by name, as `new Schema({ nodes })` takes them, and
-the names flow into the types.
+functions that return a ProseMirror `Command`. Nodes and marks are ProseMirror's own spec maps,
+keyed by name, as `new Schema({ nodes })` takes them.
 
 ```ts
 export const toggleHighlight = () => toggleMark("highlight");
@@ -210,7 +218,9 @@ rules from every extension share one plugin, so Backspace takes back any shortcu
 | [`@editor-components/extensions`](packages/extensions) | One extension per feature, each its own entry (`/bold`, `/list`, `/table`, …), with Notion's keys and command creators (`toggleBold()`, `setHeading()`) |
 
 Node and mark names are ProseMirror's own (`paragraph`, `heading`, `strong`, `em`, `code_block`,
-`bullet_list`), so documents and `prosemirror-markdown` carry over.
+`bullet_list`), so documents and `prosemirror-markdown` carry over. Some extensions build on
+others' nodes by name: lists, to-dos and toggles make `paragraph`s and `list_item`s, so pair them
+with `defineParagraph()` and `defineList()` (the basic set has both).
 
 ## What the extensions do
 
@@ -221,7 +231,9 @@ Node and mark names are ProseMirror's own (`paragraph`, `heading`, `strong`, `em
   code (⌘E, `` ` ``) and link. A URL pasted over a selection links it.
 - **Keys, as Notion has them:**
   - Enter continues a list or to-do, and Enter on an empty one ends it.
-  - Tab nests, indents code and adds a table row, and never moves focus out of the page.
+  - Tab nests, indents code (each selected line) and adds a table row, and never moves focus out
+    of the page.
+  - ⌘Enter ticks a to-do and folds a toggle.
   - Backspace turns a heading into text before it joins it up.
   - ⌘A selects the block, then the page.
   - Keys pressed the moment after a click act where you clicked (`defineSelectionSync`).
@@ -236,6 +248,7 @@ npm test            # unit tests, every package
 npm run test:e2e    # the demo in Chromium
 npm run dev         # the demo
 npm run check       # Biome
+npm run verify      # everything: Biome, types, unit tests, the registry up to date, e2e
 ```
 
 ## No lock-in

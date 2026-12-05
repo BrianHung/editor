@@ -1,11 +1,9 @@
 export {
   type Extension,
   type ExtensionContext,
-  type ExtensionTyping,
   type NodeAttrSpec,
   type SpecMap,
   Priority,
-  type TypingOf,
   defineInputRule,
   defineKeymap,
   defineMarks,
@@ -17,7 +15,7 @@ export {
   withPriority,
 } from "./extension";
 export { type Content, type CreateStateOptions, createState, getHTML, getText, parseContent, sequence, setContent } from "./state";
-export { flatten, resolve, type Resolved } from "./resolve";
+export { resolve, type Resolved } from "./resolve";
 export {
   insertNode,
   isActive,

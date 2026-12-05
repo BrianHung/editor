@@ -31,13 +31,17 @@ export const setBlockType =
     return !!node && pmSetBlockType(node, attrs)(state, dispatch);
   };
 
-/** Make the selected textblocks this type, or a paragraph when they already are. */
+/** The plain block: `paragraph`, or else the schema's first textblock that isn't code. */
+const plainBlock = (schema: Schema) => schema.nodes.paragraph ?? Object.values(schema.nodes).find((type) => type.isTextblock && !type.spec.code);
+
+/** Make the selected textblocks this type, or plain paragraphs again when they already are. */
 export const toggleBlockType =
   (type: string | NodeType, attrs?: Attrs | null): Command =>
   (state, dispatch) => {
     const node = nodeType(state.schema, type);
     if (!node) return false;
-    if (isBlockActive(state, node, attrs ?? undefined)) return setBlockType("paragraph")(state, dispatch);
+    const plain = plainBlock(state.schema);
+    if (isBlockActive(state, node, attrs ?? undefined)) return !!plain && pmSetBlockType(plain)(state, dispatch);
     return pmSetBlockType(node, attrs)(state, dispatch);
   };
 
@@ -81,7 +85,10 @@ export const setCursor =
     return true;
   };
 
-/** Whether a mark is on the whole selection, or stored at the cursor. */
+/**
+ * Whether a mark is anywhere in the selection, or stored at the cursor: what `toggleMark` takes off
+ * when it runs.
+ */
 export function isMarkActive(source: StateLike, type: string | MarkType, attrs?: Attrs): boolean {
   const state = stateOf(source);
   const mark = markType(state.schema, type);
@@ -121,8 +128,8 @@ export function isInside(source: StateLike, type: string | NodeType): boolean {
 
 /**
  * Whether a mark or node is active, by name, in a view or a state: `isActive(view, "strong")`,
- * `isActive(view, "heading", { level: 2 })`, `isActive(state, "bullet_list")`. A mark is on the
- * selection; a textblock is every selected block; any other node contains the selection.
+ * `isActive(view, "heading", { level: 2 })`, `isActive(state, "bullet_list")`. A mark is in the
+ * selection; a textblock is every selected block; any other node is selected or holds the selection.
  */
 export function isActive(source: StateLike, name: string, attrs?: Attrs): boolean {
   const state = stateOf(source);
@@ -130,10 +137,12 @@ export function isActive(source: StateLike, name: string, attrs?: Attrs): boolea
   const node = state.schema.nodes[name];
   if (!node) return false;
   if (node.isTextblock) return isBlockActive(state, node, attrs);
-  const { $from } = state.selection;
+  const matches = (n: Node) => n.type === node && (!attrs || Object.entries(attrs).every(([k, v]) => n.attrs[k] === v));
+  const { selection } = state;
+  if (selection instanceof NodeSelection && matches(selection.node)) return true;
+  const { $from } = selection;
   for (let d = $from.depth; d > 0; d--) {
-    const n = $from.node(d);
-    if (n.type === node && (!attrs || Object.entries(attrs).every(([k, v]) => n.attrs[k] === v))) return true;
+    if (matches($from.node(d))) return true;
   }
   return false;
 }

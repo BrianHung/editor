@@ -1,7 +1,7 @@
 import type { Extension } from "@editor-components/core";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { useEditorContext } from "./context";
 
 /*
@@ -11,19 +11,38 @@ import { useEditorContext } from "./context";
 
 const same = <T>(state: T) => state;
 
+/** Two objects with the same keys and `Object.is` values; for selectors that return a few fields. */
+export function shallowEqual<T>(a: T, b: T): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+  const keys = Object.keys(a);
+  if (keys.length !== Object.keys(b).length) return false;
+  return keys.every((k) => Object.is((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));
+}
+
 /**
- * The editor's state, or a value derived from it such as whether bold is on: the component
- * re-renders when the state does, and `select` should be cheap. Pass `equal` to keep the previous
- * value (and its identity) when an object would otherwise be new each time.
+ * The editor's state, or a value derived from it such as whether bold is on. The component
+ * re-renders only when the selected value changes (by `equal`, `Object.is` by default), so a
+ * toolbar button doesn't render on every keystroke. `select` runs on every state change, so keep it
+ * cheap; pass `equal` (`shallowEqual`, say) when it returns a new object each time.
  */
 export function useEditorState(): EditorState;
 export function useEditorState<T>(select: (state: EditorState) => T, equal?: (a: T, b: T) => boolean): T;
 export function useEditorState<T>(select: (state: EditorState) => T = same as (state: EditorState) => T, equal: (a: T, b: T) => boolean = Object.is): T {
-  const { state } = useEditorContext("useEditorState");
-  const last = useRef<{ value: T } | null>(null);
-  const next = select(state);
-  if (!last.current || !equal(last.current.value, next)) last.current = { value: next };
-  return last.current.value;
+  const { store } = useEditorContext("useEditorState");
+  // The last answer, per state and selector, so the snapshot is stable between renders and a value
+  // equal to the last keeps its identity.
+  const last = useRef<{ state: EditorState; select: typeof select; value: T } | null>(null);
+  const snapshot = () => {
+    const state = store.get();
+    const prev = last.current;
+    if (prev && prev.state === state && prev.select === select) return prev.value;
+    const next = select(state);
+    const value = prev && equal(prev.value, next) ? prev.value : next;
+    last.current = { state, select, value };
+    return value;
+  };
+  return useSyncExternalStore(store.subscribe, snapshot, snapshot);
 }
 
 /** ProseMirror's `EditorView`, or null before it mounts. Use it in effects and event handlers. */

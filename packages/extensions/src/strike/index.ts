@@ -12,7 +12,7 @@ export function defineStrike() {
         toDOM: () => ["s", 0],
       },
     }),
-    defineKeymap({ "Mod-Shift-s": toggleMark("strike"), "Mod-Shift-x": toggleMark("strike") }),
+    defineKeymap({ "Mod-Shift-s": toggleStrike(), "Mod-Shift-x": toggleStrike() }),
     defineInputRule(({ schema }) => markRule(/~~([^~\s](?:[^~]*[^~\s])?)~~$/, schema.marks.strike!)),
   );
 }

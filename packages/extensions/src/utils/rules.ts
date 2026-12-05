@@ -21,7 +21,10 @@ export function markRule(pattern: RegExp, type: MarkType): InputRule {
   return new InputRule(pattern, (state, match, start, end) => {
     const $start = state.doc.resolve(start);
     if ($start.parent.type.spec.code) return null;
+    // Inside inline code (which excludes every other mark) the markers are just text.
+    const marks = $start.marks();
+    if (marks.some((m) => m.type !== type && m.type.excludes(type))) return null;
     // The rule fires on the closing marker, which isn't in the document yet; `end` is where it would go.
-    return state.tr.replaceWith(start, end, state.schema.text(match[1]!, [...$start.marks(), type.create()])).removeStoredMark(type);
+    return state.tr.replaceWith(start, end, state.schema.text(match[1]!, type.create().addToSet(marks))).removeStoredMark(type);
   });
 }

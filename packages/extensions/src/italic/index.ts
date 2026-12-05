@@ -12,7 +12,7 @@ export function defineItalic() {
         toDOM: () => ["em", 0],
       },
     }),
-    defineKeymap({ "Mod-i": toggleMark("em") }),
+    defineKeymap({ "Mod-i": toggleItalic() }),
     defineInputRule(({ schema }) => [
       markRule(/(?<![*\w])\*([^*\s](?:[^*]*[^*\s])?)\*$/, schema.marks.em!),
       markRule(/(?<![_\w])_([^_\s](?:[^_]*[^_\s])?)_$/, schema.marks.em!),

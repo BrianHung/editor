@@ -2,6 +2,7 @@ import { closeTrigger, type OpenTrigger, openTrigger, replaceTrigger, setMenuKey
 import type { EditorView } from "prosemirror-view";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useEditorContext } from "../context";
+import { shallowEqual, useEditorState } from "../hooks";
 
 export interface UseSuggestionMenuOptions<T> {
   /** Which trigger opens it, as named in `defineTrigger({ chars })`: `"slash"`, `"mention"`. */
@@ -40,9 +41,11 @@ function filter<T>(items: readonly T[], query: string, text: (item: T) => string
  * `aria-activedescendant` while it is open.
  */
 export function useSuggestionMenu<T>({ kind, items, itemToString = labelOf, onSelect }: UseSuggestionMenuOptions<T>) {
-  const { view, state } = useEditorContext("SuggestionMenu");
-  const found = openTrigger(state);
-  const open: OpenTrigger | null = found && found.kind === kind ? found : null;
+  const { view } = useEditorContext("SuggestionMenu");
+  const open: OpenTrigger | null = useEditorState((state) => {
+    const found = openTrigger(state);
+    return found && found.kind === kind ? found : null;
+  }, shallowEqual);
   const query = open?.query ?? "";
   const isOpen = !!open;
   // Recomputed when the query changes, not on every keystroke elsewhere.
@@ -92,12 +95,10 @@ export function useSuggestionMenu<T>({ kind, items, itemToString = labelOf, onSe
     const dom = view?.dom;
     if (!dom || !isOpen) return;
     dom.setAttribute("aria-controls", `${id}-list`);
-    dom.setAttribute("aria-expanded", "true");
     if (results.length) dom.setAttribute("aria-activedescendant", itemId(highlighted));
     else dom.removeAttribute("aria-activedescendant");
     return () => {
       dom.removeAttribute("aria-controls");
-      dom.removeAttribute("aria-expanded");
       dom.removeAttribute("aria-activedescendant");
     };
   });

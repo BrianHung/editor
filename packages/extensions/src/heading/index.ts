@@ -2,7 +2,7 @@ import { defineInputRule, defineKeymap, defineNodes, setBlockType, toggleBlockTy
 import { textblockRule } from "../utils/rules";
 
 export interface HeadingOptions {
-  /** The levels offered, by `#`s typed and ⌘⌥1…: 1 to 3, as Notion has. */
+  /** How many levels are offered, by `#`s typed and ⌘⌥1…: 3 as Notion has, at most 6. */
   levels?: number;
 }
 
@@ -10,7 +10,8 @@ export const setHeading = (attrs: { level: number } = { level: 1 }) => setBlockT
 export const toggleHeading = (attrs: { level: number } = { level: 1 }) => toggleBlockType("heading", attrs);
 
 /** Headings: `# ` to `### ` as you type, ⌘⌥1 to ⌘⌥3, and `toggleHeading({ level })`. */
-export function defineHeading({ levels = 3 }: HeadingOptions = {}) {
+export function defineHeading(options: HeadingOptions = {}) {
+  const levels = Math.max(1, Math.min(6, options.levels ?? 3));
   const range = Array.from({ length: levels }, (_, i) => i + 1);
   return union(
     defineNodes({
@@ -23,7 +24,7 @@ export function defineHeading({ levels = 3 }: HeadingOptions = {}) {
         toDOM: (node) => [`h${node.attrs.level}`, 0],
       },
     }),
-    defineKeymap(Object.fromEntries(range.map((level) => [`Mod-Alt-${level}`, toggleBlockType("heading", { level })]))),
+    defineKeymap(Object.fromEntries(range.map((level) => [`Mod-Alt-${level}`, toggleHeading({ level })]))),
     defineInputRule(({ schema }) => textblockRule(new RegExp(`^(#{1,${levels}})\\s$`), schema.nodes.heading!, (m) => ({ level: m[1]!.length }))),
   );
 }

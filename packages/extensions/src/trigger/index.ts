@@ -6,7 +6,7 @@ import type { EditorView } from "prosemirror-view";
  * Typed triggers: a character ("/", "@", ":") typed at the start of a block or after a space opens
  * a menu, and the text after it is the menu's query. While a menu is open the arrows, Enter, Tab and
  * Escape go to it; everything else keeps typing. The menu itself is yours: read `openTrigger(state)`
- * and route keys to it with `setMenuKeys`. The React package's `SlashMenu` and `MentionMenu` do both.
+ * and route keys to it with `setMenuKeys`. The React package's `SuggestionMenu` does both.
  */
 
 interface TriggerState {
@@ -114,6 +114,3 @@ export const closeTrigger = (tr: Transaction): Transaction => tr.setMeta(key, nu
 export function replaceTrigger(state: EditorState, open: OpenTrigger): Transaction {
   return closeTrigger(state.tr.delete(open.from, state.selection.from));
 }
-
-export const sameTrigger = (a: OpenTrigger | null, b: OpenTrigger | null) =>
-  a === b || (!!a && !!b && a.kind === b.kind && a.query === b.query && a.from === b.from);

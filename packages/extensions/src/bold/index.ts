@@ -18,7 +18,7 @@ export function defineBold() {
         toDOM: () => ["strong", 0],
       },
     }),
-    defineKeymap({ "Mod-b": toggleMark("strong") }),
+    defineKeymap({ "Mod-b": toggleBold() }),
     defineInputRule(({ schema }) => markRule(/\*\*([^*\s](?:[^*]*[^*\s])?)\*\*$/, schema.marks.strong!)),
   );
 }

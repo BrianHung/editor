@@ -12,9 +12,10 @@ import {
   toggleOrderedList,
   wrapInCallout,
 } from "@editor-components/extensions";
-import { SuggestionMenu } from "@editor-components/react";
+import { SuggestionMenu, useEditorState } from "@editor-components/react";
 import { Code, Heading1, Heading2, Heading3, List, ListChecks, ListOrdered, type LucideIcon, Minus, Quote, StickyNote, Table, Type } from "lucide-react";
 import type { Command } from "prosemirror-state";
+import { useMemo } from "react";
 import { cn } from "@/lib/utils";
 
 export interface SlashItem {
@@ -23,32 +24,61 @@ export interface SlashItem {
   icon: LucideIcon;
   /** Other words it is found by. */
   keywords?: string;
-  /** What it does: any ProseMirror command. One for a block the editor lacks does nothing. */
+  /** What it does: any ProseMirror command. */
   command: Command;
+  /** The node it makes; the item shows only when the editor's schema has it. */
+  node?: string;
 }
 
 /** Notion's basic blocks. */
 export const basicBlocks: SlashItem[] = [
-  { label: "Text", description: "Just start writing with plain text.", icon: Type, keywords: "paragraph", command: setParagraph() },
-  { label: "Heading 1", description: "Big section heading.", icon: Heading1, keywords: "h1 title", command: setHeading({ level: 1 }) },
-  { label: "Heading 2", description: "Medium section heading.", icon: Heading2, keywords: "h2 subtitle", command: setHeading({ level: 2 }) },
-  { label: "Heading 3", description: "Small section heading.", icon: Heading3, keywords: "h3", command: setHeading({ level: 3 }) },
-  { label: "Bulleted list", description: "Create a simple bulleted list.", icon: List, keywords: "ul unordered", command: toggleBulletList() },
-  { label: "Numbered list", description: "Create a list with numbering.", icon: ListOrdered, keywords: "ol ordered", command: toggleOrderedList() },
-  { label: "To-do list", description: "Track tasks with a to-do list.", icon: ListChecks, keywords: "todo checkbox task", command: setChecklist() },
-  { label: "Quote", description: "Capture a quote.", icon: Quote, keywords: "blockquote", command: toggleBlockquote() },
-  { label: "Code", description: "Capture a code snippet.", icon: Code, keywords: "codeblock pre", command: setCodeBlock() },
-  { label: "Callout", description: "Make writing stand out.", icon: StickyNote, keywords: "note aside", command: wrapInCallout() },
-  { label: "Divider", description: "Visually divide blocks.", icon: Minus, keywords: "hr rule line", command: insertHorizontalRule() },
-  { label: "Table", description: "Add a simple table.", icon: Table, keywords: "grid", command: insertTable({ rows: 3, columns: 3 }) },
+  { label: "Text", description: "Just start writing with plain text.", icon: Type, keywords: "paragraph", command: setParagraph(), node: "paragraph" },
+  { label: "Heading 1", description: "Big section heading.", icon: Heading1, keywords: "h1 title", command: setHeading({ level: 1 }), node: "heading" },
+  { label: "Heading 2", description: "Medium section heading.", icon: Heading2, keywords: "h2 subtitle", command: setHeading({ level: 2 }), node: "heading" },
+  { label: "Heading 3", description: "Small section heading.", icon: Heading3, keywords: "h3", command: setHeading({ level: 3 }), node: "heading" },
+  {
+    label: "Bulleted list",
+    description: "Create a simple bulleted list.",
+    icon: List,
+    keywords: "ul unordered",
+    command: toggleBulletList(),
+    node: "bullet_list",
+  },
+  {
+    label: "Numbered list",
+    description: "Create a list with numbering.",
+    icon: ListOrdered,
+    keywords: "ol ordered",
+    command: toggleOrderedList(),
+    node: "ordered_list",
+  },
+  {
+    label: "To-do list",
+    description: "Track tasks with a to-do list.",
+    icon: ListChecks,
+    keywords: "todo checkbox task",
+    command: setChecklist(),
+    node: "checklist_item",
+  },
+  { label: "Quote", description: "Capture a quote.", icon: Quote, keywords: "blockquote", command: toggleBlockquote(), node: "blockquote" },
+  { label: "Code", description: "Capture a code snippet.", icon: Code, keywords: "codeblock pre", command: setCodeBlock(), node: "code_block" },
+  { label: "Callout", description: "Make writing stand out.", icon: StickyNote, keywords: "note aside", command: wrapInCallout(), node: "callout" },
+  { label: "Divider", description: "Visually divide blocks.", icon: Minus, keywords: "hr rule line", command: insertHorizontalRule(), node: "horizontal_rule" },
+  { label: "Table", description: "Add a simple table.", icon: Table, keywords: "grid", command: insertTable({ rows: 3, columns: 3 }), node: "table" },
 ];
 
 const text = (item: SlashItem) => `${item.label} ${item.keywords ?? ""}`;
 
-/** The `/` menu. Needs `defineTrigger({ chars: { "/": "slash" } })` in the editor. Styled by the --editor-menu-* tokens. */
+/**
+ * The `/` menu. Needs `defineTrigger({ chars: { "/": "slash" } })` in the editor. Offers only the
+ * blocks the editor's schema has, so a message box without tables never shows "Table". Styled by
+ * the --editor-menu-* tokens.
+ */
 export function SlashMenu({ items = basicBlocks, className }: { items?: SlashItem[]; className?: string }) {
+  const schema = useEditorState((state) => state.schema);
+  const offered = useMemo(() => items.filter((item) => !item.node || item.node in schema.nodes), [items, schema]);
   return (
-    <SuggestionMenu.Root kind="slash" items={items} itemToString={text} onSelect={(item, view) => item.command(view.state, view.dispatch, view)}>
+    <SuggestionMenu.Root kind="slash" items={offered} itemToString={text} onSelect={(item, view) => item.command(view.state, view.dispatch, view)}>
       <SuggestionMenu.Popup
         className={cn(
           "z-50 flex max-h-[min(var(--available-height),22rem)] w-(--editor-menu-width) flex-col overflow-y-auto overscroll-contain p-(--editor-menu-padding)",

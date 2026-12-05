@@ -1,5 +1,6 @@
-import { defineKeymap, isActive } from "@editor-components/core";
-import { defineBasicExtension, toggleBold } from "@editor-components/extensions";
+import { defineKeymap, isActive, union } from "@editor-components/core";
+import { defineBasicExtension, defineDoc, defineParagraph, defineText, toggleBold } from "@editor-components/extensions";
+import { StrictMode } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -112,4 +113,74 @@ test("useExtension adds an extension while a component is mounted, and takes it 
     view.dispatch(view.state.tr.insertText("!", 3));
   });
   expect(document.querySelector("[data-slot=editor-content]")!.textContent).toBe("hi!");
+});
+
+let renders = 0;
+function Counted() {
+  renders++;
+  const on = useEditorState((state) => isActive(state, "strong"));
+  return <span>{String(on)}</span>;
+}
+
+test("a part re-renders only when what it reads changes, not on every keystroke", async () => {
+  render(
+    <Editor.Root extension={extension} defaultContent="<p>hi</p>">
+      <Probe />
+      <Counted />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  const before = renders;
+  for (const ch of "abc") {
+    await act(async () => {
+      view.dispatch(view.state.tr.insertText(ch, 3));
+    });
+  }
+  expect(renders).toBe(before);
+  await act(async () => {
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 3)));
+  });
+  await act(async () => {
+    toggleBold()(view.state, view.dispatch);
+  });
+  expect(renders).toBe(before + 1);
+});
+
+const other = union(defineDoc(), defineText(), defineParagraph());
+function Swap({ ext, open }: { ext: typeof extension; open: boolean }) {
+  return (
+    <Editor.Root extension={ext} defaultContent="<p>hi</p>">
+      <Probe />
+      {open && <Menu />}
+      <Editor.Content />
+    </Editor.Root>
+  );
+}
+
+test("a new extension prop is not read (the editor keeps its schema and history); useExtension still works", async () => {
+  const { rerender } = render(<Swap ext={extension} open={false} />);
+  await act(async () => {});
+  const first = view;
+  rerender(<Swap ext={other} open={true} />);
+  await act(async () => {});
+  expect(view).toBe(first);
+  expect(view.state.schema.nodes.heading).toBeDefined();
+  // The basic set's keys are still there alongside the menu's: the base is the one first given.
+  expect(view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "b", ctrlKey: true })))).toBe(true);
+  expect(view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })))).toBe(true);
+});
+
+test("in StrictMode, typing, commands and useExtension work", async () => {
+  render(
+    <StrictMode>
+      <Host open={true} />
+    </StrictMode>,
+  );
+  await act(async () => {});
+  await act(async () => {
+    view.dispatch(view.state.tr.insertText("!", 3));
+  });
+  expect(document.querySelector("[data-slot=editor-content]")!.textContent).toBe("hi!");
+  expect(view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })))).toBe(true);
 });

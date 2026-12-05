@@ -7,7 +7,7 @@ export const toggleCode = () => toggleMark("code");
 export function defineCode() {
   return union(
     defineMarks({ code: { excludes: "_", code: true, parseDOM: [{ tag: "code" }], toDOM: () => ["code", 0] } }),
-    defineKeymap({ "Mod-e": toggleMark("code") }),
+    defineKeymap({ "Mod-e": toggleCode() }),
     defineInputRule(({ schema }) => markRule(/`([^`]+)`$/, schema.marks.code!)),
   );
 }

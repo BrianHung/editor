@@ -11,8 +11,10 @@ export function defineHorizontalRule() {
       ({ schema }) =>
         new InputRule(/^---$/, (state, _match, start, end) => {
           const $start = state.doc.resolve(start);
-          if ($start.parent.type.spec.code) return null;
-          return state.tr.delete(start, end).insert($start.before(), schema.nodes.horizontal_rule!.create());
+          const hr = schema.nodes.horizontal_rule!;
+          // Not in code, and only where a divider may stand (not first in a list item).
+          if ($start.parent.type.spec.code || !$start.node(-1).canReplaceWith($start.index(-1), $start.index(-1), hr)) return null;
+          return state.tr.delete(start, end).insert($start.before(), hr.create());
         }),
     ),
   );

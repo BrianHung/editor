@@ -1,6 +1,7 @@
-import type { EditorState } from "prosemirror-state";
+import { type EditorState, TextSelection } from "prosemirror-state";
 import { type ComponentPropsWithoutRef, useEffect, useState } from "react";
 import { useEditorContext } from "../context";
+import { shallowEqual, useEditorState } from "../hooks";
 import { rectOf, useFloatingAt } from "../floating";
 
 export interface BubbleMenuProps extends ComponentPropsWithoutRef<"div"> {
@@ -10,7 +11,7 @@ export interface BubbleMenuProps extends ComponentPropsWithoutRef<"div"> {
 
 const textSelected = (state: EditorState) => {
   const { selection } = state;
-  if (selection.empty || !("$cursor" in selection || selection.constructor.name === "TextSelection")) return false;
+  if (selection.empty || !(selection instanceof TextSelection)) return false;
   if (selection.$from.parent.type.spec.code) return false;
   return state.doc.textBetween(selection.from, selection.to).trim().length > 0;
 };
@@ -21,7 +22,8 @@ const textSelected = (state: EditorState) => {
  * the selection. Put `Toolbar` parts inside.
  */
 export function BubbleMenu({ shouldShow = textSelected, style, children, ...props }: BubbleMenuProps) {
-  const { view, state } = useEditorContext("BubbleMenu");
+  const { view } = useEditorContext("BubbleMenu");
+  const { show, from, to } = useEditorState((state) => ({ show: shouldShow(state), from: state.selection.from, to: state.selection.to }), shallowEqual);
   const [dragging, setDragging] = useState(false);
   const [focused, setFocused] = useState(false);
 
@@ -47,8 +49,7 @@ export function BubbleMenu({ shouldShow = textSelected, style, children, ...prop
     };
   }, [view]);
 
-  const open = !!view && focused && !dragging && view.editable !== false && shouldShow(state);
-  const { from, to } = state.selection;
+  const open = !!view && focused && !dragging && view.editable !== false && show;
   const floating = useFloatingAt(() => (view ? rectOf(view, from, to) : null), open, "top", `${from}-${to}`);
   if (!open) return null;
   return (

@@ -13,7 +13,7 @@ export { defineHeading, type HeadingOptions, setHeading, toggleHeading } from ".
 export { defineHistory, type HistoryOptions, undo, redo } from "./history";
 export { defineHorizontalRule, insertHorizontalRule } from "./horizontal-rule";
 export { defineItalic, toggleItalic } from "./italic";
-export { linkRange, defineLink, setLink, unsetLink } from "./link";
+export { defineLink, isSafeHref, linkRange, setLink, unsetLink } from "./link";
 export { defineList, toggleBulletList, toggleOrderedList, sinkListItem, liftListItem } from "./list";
 export { defineParagraph, setParagraph } from "./paragraph";
 export { definePlaceholder, type PlaceholderOptions } from "./placeholder";
@@ -22,5 +22,5 @@ export { defineStrike, toggleStrike } from "./strike";
 export { defineTable, insertTable, addTableRowAfter, addTableColumnAfter, deleteTableRow, deleteTableColumn, deleteTable } from "./table";
 export { defineText } from "./text";
 export { toggleFold, isFolded, defineToggleList } from "./toggle-list";
-export { setMenuKeys, defineTrigger, openTrigger, closeTrigger, replaceTrigger, sameTrigger, type OpenTrigger, type TriggerOptions } from "./trigger";
+export { setMenuKeys, defineTrigger, openTrigger, closeTrigger, replaceTrigger, type OpenTrigger, type TriggerOptions } from "./trigger";
 export { defineUnderline, toggleUnderline } from "./underline";

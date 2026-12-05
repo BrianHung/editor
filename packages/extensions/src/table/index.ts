@@ -1,5 +1,5 @@
 import { defineKeymap, defineNodes, definePlugin, union } from "@editor-components/core";
-import { type Command, TextSelection } from "prosemirror-state";
+import { type Command, TextSelection, type Transaction } from "prosemirror-state";
 import {
   addColumnAfter,
   addRowAfter,
@@ -14,16 +14,25 @@ import {
 
 const nodes = tableNodes({ tableGroup: "block", cellContent: "inline*", cellAttributes: {} });
 
-/** Insert a table (3×3 by default) in place of an empty block, or after the current one, with the cursor in its first cell. */
+/**
+ * Insert a table (3×3 by default) in place of an empty top-level textblock, or after the block the
+ * selection ends in, with the cursor in its first cell.
+ */
 export const insertTable =
   ({ rows = 3, columns = 3 }: { rows?: number; columns?: number } = {}): Command =>
   (state, dispatch) => {
     const { table, table_row, table_cell } = state.schema.nodes;
-    if (!table || !table_row || !table_cell) return false;
+    if (!table || !table_row || !table_cell || rows < 1 || columns < 1) return false;
+    const $to = state.selection.$to;
+    // The top-level block the selection ends in; at the document's own level (a selected block), the
+    // table goes after the selection.
+    const block = $to.depth > 0 ? $to.node(1) : null;
+    const empty = block?.isTextblock === true && block.content.size === 0;
+    const from = empty ? $to.before(1) : block ? $to.after(1) : state.selection.to;
+    const to = empty ? $to.after(1) : from;
+    const $at = state.doc.resolve(from);
+    if (!$at.parent.canReplaceWith($at.index(), $at.index() + (empty ? 1 : 0), table)) return false;
     if (!dispatch) return true;
-    const $from = state.selection.$from;
-    const block = $from.node(1);
-    const at = block.isTextblock && block.content.size === 0 ? $from.before(1) : $from.after(1);
     const made = table.create(
       null,
       Array.from({ length: rows }, () =>
@@ -33,18 +42,24 @@ export const insertTable =
         ),
       ),
     );
-    const tr = block.isTextblock && block.content.size === 0 ? state.tr.replaceWith(at, $from.after(1), made) : state.tr.insert(at, made);
+    const tr = state.tr.replaceWith(from, to, made);
     // The cursor goes in the first cell, ready to type: table, row and cell each open one position.
-    dispatch(tr.setSelection(TextSelection.create(tr.doc, at + 3)).scrollIntoView());
+    dispatch(tr.setSelection(TextSelection.create(tr.doc, from + 3)).scrollIntoView());
     return true;
   };
 
-/** Tab in a table's last cell adds a row and moves into it. */
-const tabAddingRows: Command = (state, dispatch, view) => {
+/** Tab in a table's last cell adds a row and moves into it, in one step. */
+const tabAddingRows: Command = (state, dispatch) => {
   if (goToNextCell(1)(state, dispatch)) return true;
-  if (!isInTable(state) || !view) return false;
-  if (!addRowAfter(state, dispatch)) return false;
-  goToNextCell(1)(view.state, view.dispatch);
+  if (!isInTable(state)) return false;
+  let added: Transaction | undefined;
+  if (!addRowAfter(state, (tr) => (added = tr)) || !added) return false;
+  if (!dispatch) return true;
+  // The new row's first cell is the next cell from where the cursor was, in the grown table.
+  // Moving between cells only sets the selection, so it carries over onto the added row's step.
+  const tr = added;
+  goToNextCell(1)(state.apply(tr), (move) => tr.setSelection(move.selection));
+  dispatch(tr.scrollIntoView());
   return true;
 };
 
@@ -55,8 +70,8 @@ export const deleteTableColumn = () => deleteColumn;
 export const deleteTable = () => pmDeleteTable;
 
 /**
- * Tables, as Notion has them: cells hold text, the first row reads as the header, Tab and
- * Shift+Tab move between cells and Tab from the last adds a row. No merged cells.
+ * Tables, as Notion has them: cells hold text, Tab and Shift+Tab move between cells, and Tab from
+ * the last adds a row. No header cells and no merged cells.
  */
 export function defineTable() {
   return union(

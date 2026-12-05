@@ -1,4 +1,4 @@
-import { Priority, union, withPriority } from "@editor-components/core";
+import { Priority, sequence, toggleMark, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension, toggleBlockquote, toggleHeading } from "@editor-components/extensions";
 import { defineTrigger } from "@editor-components/extensions/trigger";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -47,6 +47,8 @@ function App({ content = "<p></p>" }: { content?: string }) {
         <Toolbar.Block node="heading" attrs={{ level: 1 }}>
           H1
         </Toolbar.Block>
+        <Toolbar.Button command={sequence(toggleHeading({ level: 2 }), toggleMark("em"))}>H2 italic</Toolbar.Button>
+        <input aria-label="URL" />
       </Toolbar.Root>
       <BubbleMenu shouldShow={(s) => !s.selection.empty}>
         <span>bubble</span>
@@ -123,11 +125,36 @@ test("toolbar buttons show what's on and run commands; the arrows move between t
   });
   expect(view.state.doc.toString()).toBe('doc(heading(strong("hello")))');
   expect(h1.getAttribute("aria-pressed")).toBe("true");
+  // One tab stop: the first button, then whichever was focused last.
+  expect([bold.tabIndex, h1.tabIndex]).toEqual([0, -1]);
   bold.focus();
   fireEvent.keyDown(bold, { key: "ArrowRight" });
   expect(document.activeElement).toBe(h1);
+  expect([bold.tabIndex, h1.tabIndex]).toEqual([-1, 0]);
+  const both = screen.getByRole("button", { name: "H2 italic" });
   fireEvent.keyDown(h1, { key: "ArrowRight" });
+  expect(document.activeElement).toBe(both);
+  fireEvent.keyDown(both, { key: "ArrowRight" });
   expect(document.activeElement).toBe(bold);
+  // A field in the toolbar keeps its own arrow keys.
+  const url = screen.getByRole("textbox", { name: "URL" });
+  url.focus();
+  fireEvent.keyDown(url, { key: "ArrowLeft" });
+  expect(document.activeElement).toBe(url);
+});
+
+test("a button of several commands is enabled when they apply in turn, and runs as one step", async () => {
+  render(<App content="<p>hello</p>" />);
+  await act(async () => {});
+  const both = screen.getByRole("button", { name: "H2 italic" });
+  await act(async () => {
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
+  });
+  expect((both as HTMLButtonElement).disabled).toBe(false);
+  await act(async () => {
+    fireEvent.click(both);
+  });
+  expect(view.state.doc.toString()).toBe('doc(heading(em("hello")))');
 });
 
 test("the bubble menu shows over a selection while the editor has focus", async () => {
@@ -144,4 +171,44 @@ test("the bubble menu shows over a selection while the editor has focus", async 
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
   });
   expect(screen.queryByText("bubble")).toBe(null);
+});
+
+let undoable = false;
+function Flippable() {
+  return (
+    <Editor.Root extension={extension} defaultContent="<p>hi</p>">
+      <Probe />
+      <Editor.Content />
+      <Toolbar.Root aria-label="Edit">
+        <Toolbar.Button command={() => undoable}>Undo</Toolbar.Button>
+        <Toolbar.Mark mark="strong">Bold</Toolbar.Mark>
+        <Toolbar.Button
+          command={() => {
+            throw new Error("asked");
+          }}
+        >
+          Broken
+        </Toolbar.Button>
+      </Toolbar.Root>
+    </Editor.Root>
+  );
+}
+
+test("one tab stop even as buttons turn on and off; a command that throws when asked is disabled", async () => {
+  undoable = false;
+  render(<Flippable />);
+  await act(async () => {});
+  const undo = screen.getByRole("button", { name: "Undo" }) as HTMLButtonElement;
+  const bold = screen.getByRole("button", { name: "Bold" });
+  expect((screen.getByRole("button", { name: "Broken" }) as HTMLButtonElement).disabled).toBe(true);
+  expect(undo.disabled).toBe(true);
+  expect(bold.tabIndex).toBe(0);
+  undoable = true;
+  await act(async () => {
+    view.dispatch(view.state.tr.insertText("!", 3));
+  });
+  expect(undo.disabled).toBe(false);
+  // Tab reaches enabled buttons only; of those, exactly one is the stop.
+  const stops = screen.getAllByRole("button").filter((b) => !(b as HTMLButtonElement).disabled && b.tabIndex === 0);
+  expect(stops).toHaveLength(1);
 });

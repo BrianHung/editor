@@ -11,14 +11,24 @@ import { resolve } from "./resolve";
 /** Content: a ProseMirror node, its JSON, or HTML. */
 export type Content = Node | Record<string, unknown> | string;
 
-/** A document in `schema` from a node, its JSON, or HTML (parsed by the schema's `parseDOM` rules). */
+const isNode = (content: Content): content is Node => typeof (content as Node).nodeSize === "number";
+
+function dom(what: string): Document {
+  if (typeof document === "undefined") throw new Error(`${what} needs a DOM. On the server, pass the document as JSON instead.`);
+  return document;
+}
+
+/**
+ * A document in `schema` from a node, its JSON, or HTML (parsed by the schema's `parseDOM` rules,
+ * so it needs a DOM). A node from another schema is carried over through its JSON.
+ */
 export function parseContent(schema: Schema, content: Content): Node {
   if (typeof content === "string") {
-    const el = document.createElement("div");
+    const el = dom("Parsing HTML").createElement("div");
     el.innerHTML = content;
     return DOMParser.fromSchema(schema).parse(el);
   }
-  if (typeof (content as Node).nodeSize === "number") return content as Node;
+  if (isNode(content)) return content.type.schema === schema ? content : schema.nodeFromJSON(content.toJSON());
   return schema.nodeFromJSON(content);
 }
 
@@ -35,15 +45,23 @@ export interface CreateStateOptions {
  */
 export function createState(extension: Extension, { content, selection }: CreateStateOptions = {}): EditorState {
   const { schema, plugins } = resolve(extension);
-  const state = EditorState.create({ schema, plugins, doc: content === undefined ? undefined : parseContent(schema, content) });
-  if (!selection) return state;
-  return state.apply(state.tr.setSelection(selection === "start" ? Selection.atStart(state.doc) : Selection.atEnd(state.doc)));
+  const doc = content === undefined ? schema.topNodeType.createAndFill()! : parseContent(schema, content);
+  const at = selection === "end" ? Selection.atEnd(doc) : selection === "start" ? Selection.atStart(doc) : undefined;
+  return EditorState.create({ schema, plugins, doc, selection: at });
 }
 
 /**
- * Commands as one: each sees the state the one before left, they make one transaction, so undo
- * takes them back together, and if one doesn't apply, none do.
+ * Commands as one: each sees the document and selection the one before left, they make one
+ * transaction, so undo takes them back together, and if one doesn't apply, none do.
  * `sequence(toggleBold(), setLink(url))(view.state, view.dispatch)`.
+ *
+ * The commands share a transaction through a stand-in state, as Tiptap's chain does, so they must
+ * build on `state.tr` and pass it to `dispatch`, as ProseMirror's own commands do. One that reads
+ * `view.state` after dispatching, or plugin state changed by an earlier command, won't see it.
+ * Asked without `dispatch` (can it run?), the commands still run against the stand-in, so each is
+ * asked of the state the earlier ones leave; nothing is dispatched. So a command in a sequence
+ * must be free of side effects until it dispatches (no `view.focus()` or prompts in it), as a
+ * toolbar asks it on every change.
  */
 export function sequence(...commands: Command[]): Command {
   return (state, dispatch, view) => {
@@ -58,7 +76,7 @@ export function sequence(...commands: Command[]): Command {
         return Reflect.get(target, key);
       },
     });
-    if (!commands.every((command) => command(current, dispatch && (() => {}), view))) return false;
+    if (!commands.every((command) => command(current, () => {}, view))) return false;
     if (dispatch && (tr.docChanged || tr.selectionSet || tr.storedMarksSet)) dispatch(tr);
     return true;
   };
@@ -75,7 +93,7 @@ export function setContent(content: Content): Command {
 
 /** A document as HTML, from its schema's `toDOM`. */
 export function getHTML(doc: Node): string {
-  const el = document.createElement("div");
+  const el = dom("getHTML").createElement("div");
   el.append(DOMSerializer.fromSchema(doc.type.schema).serializeFragment(doc.content));
   return el.innerHTML;
 }

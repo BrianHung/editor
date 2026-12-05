@@ -4,7 +4,7 @@ import { history, undo } from "prosemirror-history";
 import { keymap } from "prosemirror-keymap";
 import { Schema } from "prosemirror-model";
 import { marks, nodes } from "prosemirror-schema-basic";
-import { EditorState, TextSelection } from "prosemirror-state";
+import { type Command, EditorState, NodeSelection, TextSelection } from "prosemirror-state";
 import { tableEditing, tableNodes } from "prosemirror-tables";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
@@ -97,6 +97,16 @@ describe("helpers: sequence, isActive, content in and out", () => {
     view.destroy();
   });
 
+  test("asked without dispatch, sequence asks each command of the state the earlier ones leave", () => {
+    const view = make();
+    const insertX: Command = (state, dispatch) => (dispatch?.(state.tr.insertText("x", 1)), true);
+    const needsX: Command = (state) => state.doc.textContent.startsWith("x");
+    expect(needsX(view.state)).toBe(false);
+    expect(sequence(insertX, needsX)(view.state)).toBe(true);
+    expect(getHTML(view.state.doc)).toBe("<p>hello world</p>");
+    view.destroy();
+  });
+
   test("isActive takes a view or a state, and knows marks, textblocks with attrs, and wrappers", () => {
     const view = make();
     setContent("<blockquote><h2>t</h2></blockquote>")(view.state, view.dispatch);
@@ -105,6 +115,9 @@ describe("helpers: sequence, isActive, content in and out", () => {
     expect(isActive(view.state, "heading", { level: 1 })).toBe(false);
     expect(isActive(view, "blockquote")).toBe(true);
     expect(isActive(view, "nope")).toBe(false);
+    setContent("<p>a</p><hr><p>b</p>")(view.state, view.dispatch);
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 3)));
+    expect(isActive(view, "horizontal_rule")).toBe(true);
     view.destroy();
   });
 

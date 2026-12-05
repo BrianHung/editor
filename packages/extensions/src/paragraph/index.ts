@@ -6,6 +6,6 @@ export const setParagraph = () => setBlockType("paragraph");
 export function defineParagraph() {
   return union(
     withPriority(defineNodes({ paragraph: { content: "inline*", group: "block", parseDOM: [{ tag: "p" }], toDOM: () => ["p", 0] } }), Priority.highest),
-    defineKeymap({ "Mod-Alt-0": setBlockType("paragraph") }),
+    defineKeymap({ "Mod-Alt-0": setParagraph() }),
   );
 }

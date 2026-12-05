@@ -1,10 +1,9 @@
 import { InputRule, undoInputRule } from "prosemirror-inputrules";
-import { TextSelection } from "prosemirror-state";
+import { EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
-import { describe, expect, expectTypeOf, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import {
   Priority,
-  type TypingOf,
   type Content,
   type Extension,
   createState,
@@ -12,9 +11,9 @@ import {
   defineKeymap,
   defineMarks,
   defineNodeAttr,
+  defineNodeView,
   defineNodes,
   definePlugin,
-  flatten,
   isMarkActive,
   resolve,
   setBlockType,
@@ -22,6 +21,7 @@ import {
   union,
   withPriority,
 } from "../src";
+import { flatten } from "../src/resolve";
 
 const doc = () => defineNodes({ doc: { content: "block+" } });
 const text = () => defineNodes({ text: { group: "inline" } });
@@ -183,8 +183,40 @@ describe("plugins", () => {
   });
 });
 
-test("defineNodes and defineMarks carry their names into the types", () => {
-  const e = union(defineNodes({ doc: { content: "block+" }, quote: { content: "text*", group: "block" } }), defineMarks({ bold: {} }));
-  expectTypeOf<TypingOf<typeof e>["nodes"]>().toEqualTypeOf<"doc" | "quote">();
-  expectTypeOf<TypingOf<typeof e>["marks"]>().toEqualTypeOf<"bold">();
+describe("resolving again", () => {
+  const rule = () => defineInputRule(new InputRule(/->$/, "→"));
+
+  test("hands back the same plugins for the same schema, the input rules' and node views' included", () => {
+    const ext = union(
+      basics(),
+      rule(),
+      defineNodeView("heading", () => ({ dom: document.createElement("h1") })),
+    );
+    const first = resolve(ext);
+    expect(resolve(ext, first.schema).plugins).toEqual(first.plugins);
+    expect(resolve(ext, first.schema).plugins.every((p, i) => p === first.plugins[i])).toBe(true);
+  });
+
+  test("of two plugins with one key, the first is kept, so a later extension can override an earlier one's options", () => {
+    const key = new PluginKey("one");
+    const a = new Plugin({ key });
+    const b = new Plugin({ key });
+    const { plugins } = resolve(union(basics(), definePlugin(a), definePlugin(b)));
+    expect(plugins).toContain(a);
+    expect(plugins).not.toContain(b);
+    expect(() => EditorState.create({ schema: resolve(basics()).schema, plugins })).not.toThrow();
+  });
+
+  test("against a running editor's schema, a node or mark it lacks is refused, not left out", () => {
+    const { schema } = resolve(basics());
+    expect(() => resolve(union(basics(), defineMarks({ italic: {} })), schema)).toThrow(/"italic" isn't in this editor's schema/);
+    expect(() => resolve(union(basics(), defineKeymap({ F2: () => true })), schema)).not.toThrow();
+  });
+});
+
+test("content from another schema is carried over through its JSON", () => {
+  const theirs = createState(basics(), { content: "<p>hi</p>" }).doc;
+  const mine = createState(basics(), { content: theirs });
+  expect(mine.doc.type.schema).not.toBe(theirs.type.schema);
+  expect(mine.doc.toJSON()).toEqual(theirs.toJSON());
 });
