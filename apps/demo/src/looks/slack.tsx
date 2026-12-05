@@ -11,6 +11,7 @@ import { SFPaperplaneFill } from "sf-symbols-lib/monochrome/SFPaperplaneFill";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { SFTextformat } from "sf-symbols-lib/monochrome/SFTextformat";
+import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 import { FormattingToolbar, MarkButtons } from "@/components/ui/formatting-toolbar";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { MessageComposer } from "@/components/ui/message-composer";
@@ -137,9 +138,9 @@ function Actions() {
       <button type="button" aria-label="Show formatting" className={icon}>
         <SFTextformat size={16} />
       </button>
-      <button type="button" aria-label="Emoji" className={icon}>
+      <EmojiPickerButton aria-label="Emoji" className={icon}>
         <SFFaceSmiling size={16} />
-      </button>
+      </EmojiPickerButton>
       <button type="button" aria-label="Mention someone" className={icon}>
         <SFAt size={16} />
       </button>

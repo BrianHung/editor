@@ -6,6 +6,7 @@ import { SFFaceSmiling } from "sf-symbols-lib/monochrome/SFFaceSmiling";
 import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
+import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { MessageComposer } from "@/components/ui/message-composer";
 import { PageEditor } from "@/components/ui/page-editor";
@@ -57,15 +58,16 @@ export function LinearScene() {
             <div className={`mt-6 ${BODY}`}>
               <PageEditor defaultContent={DESCRIPTION} label="Issue description" className="[&_p]:m-0">
                 <MentionMenu people={people} />
+                {/* Inside the editor, so a picked emoji goes into the description. */}
+                <div className="mt-[26px] -ml-1.5 flex h-7 items-center gap-1">
+                  <EmojiPickerButton aria-label="Add emoji" side="bottom" className="flex size-7 items-center justify-center rounded-full">
+                    <SFFaceSmiling size={14} />
+                  </EmojiPickerButton>
+                  <span aria-hidden className="flex size-7 items-center justify-center rounded-full">
+                    <SFPaperclip size={14} />
+                  </span>
+                </div>
               </PageEditor>
-            </div>
-            <div className="mt-[26px] -ml-1.5 flex h-7 items-center gap-1" aria-hidden>
-              <span className="flex size-7 items-center justify-center rounded-full">
-                <SFFaceSmiling size={14} />
-              </span>
-              <span className="flex size-7 items-center justify-center rounded-full">
-                <SFPaperclip size={14} />
-              </span>
             </div>
             <div className="mt-[27.7px] -ml-1.5 flex h-6 w-fit items-center gap-1.5 rounded-full pr-3 pl-1.5 font-medium text-[12px]" aria-hidden>
               <SFPlus size={11} /> Add sub-issues

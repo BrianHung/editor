@@ -5,6 +5,7 @@ import { defineCodeHighlights } from "@editor-components/code-highlights";
 import { type Content, type Extension, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension, definePlaceholder } from "@editor-components/extensions";
 import { defineTrigger } from "@editor-components/extensions/trigger";
+import { defineEmoji } from "@editor-components/emoji";
 import { Editor } from "@editor-components/react";
 import { defineMath } from "@editor-components/math";
 import { defineMathViews } from "@editor-components/math/react";
@@ -12,21 +13,23 @@ import { defineTable } from "@editor-components/table";
 import type { Node } from "prosemirror-model";
 import type { ReactNode } from "react";
 import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
+import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 import { MathEditor } from "@/components/ui/math-editor";
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { TableControls } from "@/components/ui/table-controls";
 
-/** A page's extensions: every block, highlighted code with a language menu, tables, equations, the `/` and `@` triggers, and a placeholder. */
+/** A page's extensions: every block, highlighted code with a language menu, tables, equations, `:shortcode:` emoji, the `/`, `@` and `:` triggers, and a placeholder. */
 export function definePage({ placeholder = "Write, or type '/' for commands…" }: { placeholder?: string } = {}) {
   return union(
-    withPriority(defineTrigger({ chars: { "/": "slash", "@": "mention" }, spaced: ["mention"] }), Priority.high),
+    withPriority(defineTrigger({ chars: { "/": "slash", "@": "mention", ":": "emoji" }, spaced: ["mention"] }), Priority.high),
     defineBasicExtension(),
     defineCodeBlockView(),
     defineCodeHighlights({ highlights: () => import("@pierre/highlights") }),
     defineTable(),
     defineMath(),
     defineMathViews(),
+    defineEmoji(),
     definePlaceholder({ text: (block) => (block.type === "heading" ? `Heading ${block.attrs.level}` : placeholder) }),
   );
 }
@@ -41,16 +44,17 @@ export interface PageEditorProps {
   className?: string;
   /** The text's accessible name. */
   label?: string;
-  /** More parts inside the editor: a mention menu, your own toolbar. */
+  /** More parts inside the editor: a mention menu, an `EmojiPickerButton`, your own toolbar. */
   children?: ReactNode;
 }
 
-/** A Notion-like page: the text, a `/` menu, and a toolbar over the selection. */
+/** A Notion-like page: the text, `/` and `:` menus, and a toolbar over the selection. */
 export function PageEditor({ defaultContent, extension = page, onDocChange, className, label = "Page text", children }: PageEditorProps) {
   return (
     <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange}>
       <Editor.Content className={className} aria-label={label} />
       <SlashMenu />
+      <EmojiMenu />
       <BubbleToolbar />
       <MathEditor />
       <CodeLanguageMenu />
