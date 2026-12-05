@@ -14,7 +14,7 @@ async function offset(page: Page, scene: string, typed: string, menu: string) {
   await text.evaluate((el) => (getSelection()?.focusNode?.parentElement ?? el).scrollIntoView({ block: "center" }));
   await page.keyboard.press("End");
   await page.keyboard.type(typed);
-  const chip = text.locator("[data-trigger-query]");
+  const chip = text.locator("[data-trigger-query], [data-autocomplete-query]");
   const list = page.getByRole("listbox", { name: menu });
   await expect(list).toBeVisible();
   // The menu has stopped moving: its box is the same a frame later.
@@ -32,14 +32,14 @@ async function offset(page: Page, scene: string, typed: string, menu: string) {
   return { dx: m.x - c.x, dy: m.y - (c.y + c.height) };
 }
 
-test("Notion: the menu's edge is 1px left of the chip's 5.5px outline and 6.5px below it, for / and @", async ({ page }) => {
+test("Notion: the menu's edge is 1px left of the chip and 6.5px below it, for / and @", async ({ page }) => {
   for (const [typed, menu] of [
     [" /", "Blocks"],
     [" @", "People"],
   ] as const) {
     const { dx, dy } = await offset(page, "Notion", typed, menu);
-    expect(dx).toBeCloseTo(-6.5, 0);
-    expect(dy).toBeCloseTo(12, 0);
+    expect(dx).toBeCloseTo(-1, 0);
+    expect(dy).toBeCloseTo(6.5, 0);
   }
 });
 

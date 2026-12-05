@@ -1,5 +1,4 @@
-import { Priority, defineKeymap, union, withPriority } from "@editor-components/core";
-import type { Command } from "prosemirror-state";
+import { Priority, defineKeymap, withPriority } from "@editor-components/core";
 import {
   insertHorizontalRule,
   setChecklist,
@@ -88,27 +87,15 @@ export const LINEAR_BLOCKS: SlashItem[] = [
   { label: "LaTeX math block", group: "Blocks", icon: SFFunction, keywords: "equation tex katex", command: insertMathBlock(), node: "math_block" },
 ];
 
-/** Backspace after a mention deletes it whole, where the basic set selects it first. */
-const deleteMentionBefore: Command = (state, dispatch) => {
-  const { selection } = state;
-  const before = selection.empty ? selection.$from.nodeBefore : null;
-  if (before?.type.name !== "mention") return false;
-  dispatch?.(state.tr.delete(selection.from - before.nodeSize, selection.from).scrollIntoView());
-  return true;
-};
-
-const linearKeys = union(
-  withPriority(defineKeymap({ Backspace: deleteMentionBefore }), Priority.highest),
-  withPriority(
-    defineKeymap({
-      "Mod-Shift-9": toggleOrderedList(),
-      "Mod-Shift-7": setChecklist(),
-      "Alt-Shift-.": toggleBlockquote(),
-      "Mod-Shift-\\": setCodeBlock(),
-      "Mod-Shift--": insertHorizontalRule(),
-    }),
-    Priority.high,
-  ),
+const linearKeys = withPriority(
+  defineKeymap({
+    "Mod-Shift-9": toggleOrderedList(),
+    "Mod-Shift-7": setChecklist(),
+    "Alt-Shift-.": toggleBlockquote(),
+    "Mod-Shift-\\": setCodeBlock(),
+    "Mod-Shift--": insertHorizontalRule(),
+  }),
+  Priority.high,
 );
 
 /** Linear's keys, where they differ from the basic set's. Commands the schema lacks do nothing. */

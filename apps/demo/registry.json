@@ -32,6 +32,20 @@
       ]
     },
     {
+      "name": "editor-tooltip",
+      "type": "registry:ui",
+      "title": "Editor Tooltip",
+      "description": "A hint over an editor button after the pointer rests on it, with its keys in boxes: Base UI's Tooltip, its delay, side and look from the --editor-tooltip-* tokens.",
+      "dependencies": ["@base-ui/react", "@editor-components/react"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "registry/editor-tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "slash-menu",
       "type": "registry:ui",
       "title": "Slash Menu",
@@ -125,7 +139,8 @@
       "registryDependencies": [
         "utils",
         "https://editor-components.brianhung.me/r/editor-menu.json",
-        "https://editor-components.brianhung.me/r/color-menu.json"
+        "https://editor-components.brianhung.me/r/color-menu.json",
+        "https://editor-components.brianhung.me/r/editor-tooltip.json"
       ],
       "files": [
         {
@@ -151,7 +166,8 @@
       "registryDependencies": [
         "utils",
         "https://editor-components.brianhung.me/r/editor-menu.json",
-        "https://editor-components.brianhung.me/r/color-menu.json"
+        "https://editor-components.brianhung.me/r/color-menu.json",
+        "https://editor-components.brianhung.me/r/editor-tooltip.json"
       ],
       "files": [
         {
@@ -193,8 +209,8 @@
       "type": "registry:ui",
       "title": "Code Language Menu",
       "description": "A Base UI combobox for a code block's language, under its language button. Needs defineCodeBlockView.",
-      "dependencies": ["@base-ui/react", "@editor-components/code-block", "lucide-react"],
-      "registryDependencies": ["utils"],
+      "dependencies": ["@base-ui/react", "@editor-components/code-block", "@editor-components/react", "lucide-react"],
+      "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/suggestion-popover.json"],
       "files": [
         {
           "path": "registry/code-language-menu.tsx",
@@ -279,7 +295,6 @@
         "@editor-components/extensions",
         "@editor-components/mentions",
         "lucide-react",
-        "prosemirror-model",
         "prosemirror-state"
       ],
       "registryDependencies": [

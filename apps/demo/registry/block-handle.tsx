@@ -41,6 +41,7 @@ import {
   EditorSubmenu,
   EditorSubmenuTrigger,
 } from "@/components/ui/editor-menu";
+import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { cn } from "@/lib/utils";
 
 /** Where a dragged block will land: a line in the accent color. */
@@ -85,7 +86,8 @@ const selectText =
 const onBlock = (block: BlockRange, command: Command) => sequence(selectText(block), command);
 
 const handleButton =
-  "flex h-6 w-5 items-center justify-center rounded-editor-toolbar-button text-editor-muted outline-none hover:bg-editor-toolbar-hover focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-editor-toolbar-hover";
+  "flex h-[var(--editor-handle-height,1.5rem)] items-center justify-center rounded-editor-toolbar-button text-[var(--editor-handle-foreground,var(--editor-muted))] outline-none transition-[background] duration-[20ms] ease-in hover:bg-editor-toolbar-hover focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-editor-toolbar-hover";
+const handleIcon = "size-[var(--editor-handle-icon-size,1rem)] flex-none";
 
 export interface BlockHandleProps {
   className?: string;
@@ -140,28 +142,36 @@ export function BlockHandle({ className, slash = true }: BlockHandleProps) {
           anchor={handle.anchor}
           side="left"
           align="center"
-          sideOffset={4}
           // The handle belongs in the block's left margin: never flipped to its right where the margin is narrow.
           collisionAvoidance={{ side: "none", align: "shift", fallbackAxisSide: "none" }}
-          className="z-40"
+          className="z-30"
         >
           <Popover.Popup
             {...handle.handleProps}
             initialFocus={false}
             finalFocus={false}
             role="presentation"
-            className={cn("flex items-center font-editor outline-none", className)}
+            // The gap to the text is the handle's own padding, so the pointer crossing it stays on the handle.
+            className={cn("flex items-center pr-[var(--editor-handle-offset,4px)] font-editor outline-none", className)}
           >
-            <button
-              type="button"
-              aria-label="Add a block below"
-              title="Click to add below, ⌥-click to add above"
-              className={handleButton}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={(e) => add(e.altKey)}
+            <EditorTooltip
+              label={
+                <>
+                  <b>Click</b> to add below{"\n"}
+                  <b>Option-click</b> to add above
+                </>
+              }
             >
-              <Plus aria-hidden className="size-4" />
-            </button>
+              <button
+                type="button"
+                aria-label="Add a block below"
+                className={cn(handleButton, "w-[var(--editor-handle-add-width,1.25rem)]")}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={(e) => add(e.altKey)}
+              >
+                <Plus aria-hidden className={handleIcon} />
+              </button>
+            </EditorTooltip>
             <EditorMenu
               open={handle.menuOpen}
               onOpenChangeComplete={(open: boolean) => {
@@ -177,14 +187,22 @@ export function BlockHandle({ className, slash = true }: BlockHandleProps) {
                 handle.setMenuOpen(open, { keyboard: open ? false : handle.openedFromKeyboard });
               }}
             >
-              <EditorMenuTrigger
-                aria-label="Block options"
-                title="Drag to move, click for options"
-                className={cn(handleButton, "cursor-grab")}
-                {...handle.dragProps}
+              <EditorTooltip
+                label={
+                  <>
+                    <b>Drag</b> to move{"\n"}
+                    <b>Click</b> or ⌘/ to open menu
+                  </>
+                }
               >
-                <GripVertical aria-hidden className="size-4" />
-              </EditorMenuTrigger>
+                <EditorMenuTrigger
+                  aria-label="Block options"
+                  className={cn(handleButton, "w-[var(--editor-handle-drag-width,1.25rem)] cursor-grab")}
+                  {...handle.dragProps}
+                >
+                  <GripVertical aria-hidden className={handleIcon} />
+                </EditorMenuTrigger>
+              </EditorTooltip>
               <EditorMenuContent
                 {...handle.handleProps}
                 aria-label="Block"

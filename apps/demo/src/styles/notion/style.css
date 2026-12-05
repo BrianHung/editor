@@ -16,22 +16,92 @@
   --editor-link: inherit;
   --editor-radius: 4px;
   --editor-border: light-dark(rgb(55 53 47 / 0.16), rgb(255 255 255 / 0.094));
+  --editor-placeholder: light-dark(rgb(28 19 1 / 0.3), rgb(255 252 235 / 0.306));
+  /* The menus, measured in Notion: rows 32px tall 1px apart, a 20px icon, 14px labels, 12px
+   * shortcuts and headings, a ring and two shadows for a border. */
   --editor-menu-background: light-dark(#fff, #252525);
   --editor-menu-border: transparent;
+  --editor-menu-border-width: 0px;
   --editor-menu-radius: 10px;
-  --editor-menu-highlight: light-dark(rgb(55 53 47 / 0.08), rgb(255 255 255 / 0.055));
-  --editor-menu-foreground: light-dark(#2c2c2b, rgb(255 255 255 / 0.81));
-  --editor-menu-muted: light-dark(rgb(55 53 47 / 0.5), rgb(255 255 255 / 0.46));
-  --editor-menu-padding: 0.25rem;
+  --editor-menu-highlight: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
+  --editor-menu-foreground: light-dark(#2c2c2b, #f0efed);
+  --editor-menu-muted: light-dark(#a19e99, #7d7a75);
+  --editor-menu-padding: 4px;
   --editor-menu-font-size: 14px;
+  --editor-menu-line-height: 1.2;
   --editor-menu-icon-size: 2.875rem;
   --editor-menu-icon-radius: 4px;
   --editor-menu-icon-border: light-dark(rgb(55 53 47 / 0.09), rgb(255 255 255 / 0.094));
   --editor-menu-icon-background: light-dark(#fff, #191919);
+  --editor-menu-icon-foreground: light-dark(#383836, #e6e5e3);
+  --editor-menu-item-icon-size: 20px;
+  --editor-menu-item-height: 32px;
+  --editor-menu-item-spacing: 1px;
+  --editor-menu-item-padding-x: 8px;
+  --editor-menu-item-gap: 8px;
   --editor-menu-item-radius: 6px;
-  --editor-menu-width: 20.25rem;
-  --editor-menu-trigger-gap: 12px;
-  --editor-menu-trigger-shift: -6.5px;
+  --editor-menu-width: 324px;
+  --editor-menu-max-height: 448px;
+  --editor-menu-trigger-gap: 6.5px;
+  --editor-menu-trigger-shift: -1px;
+  --editor-menu-group-label-size: 12px;
+  --editor-menu-group-label-weight: 500;
+  --editor-menu-group-label-color: light-dark(#7d7a75, #ada9a3);
+  --editor-menu-group-label-padding: 6px 8px 8px;
+  --editor-menu-separator-color: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
+  --editor-menu-separator-height: 1px;
+  --editor-menu-separator-inset: 8px;
+  --editor-menu-separator-margin: 9px;
+  --editor-menu-separator-margin-after: 7px;
+  --editor-menu-shortcut-display: flex;
+  --editor-menu-shortcut-size: 12px;
+  --editor-menu-detail-size: 12px;
+  --editor-menu-badge-background: light-dark(rgb(0 124 215 / 0.094), rgb(67 155 255 / 0.24));
+  --editor-menu-badge-foreground: #2783de;
+  --editor-menu-skeleton: light-dark(rgb(55 53 47 / 0.06), rgb(255 255 255 / 0.055));
+  --editor-menu-skeleton-height: 35px;
+  /* The highlighted block's preview: a dark card in both modes, over the menu's right edge. */
+  --editor-menu-preview-display: block;
+  --editor-menu-preview-gap: -13px;
+  --editor-menu-preview-width: 156px;
+  --editor-menu-preview-radius: 6px;
+  --editor-menu-preview-border-width: 0px;
+  --editor-menu-preview-padding: 9px 8px;
+  --editor-menu-preview-background: #2c2c2b;
+  --editor-menu-preview-foreground: #f0efed;
+  --editor-menu-preview-shadow: rgb(0 0 0 / 0.08) 0 4px 12px -2px, rgb(255 255 255 / 0.05) 0 0 0 1px inset;
+  /* Tooltips: a dark card in both modes, under the button, after a third of a second. */
+  --editor-tooltip-delay: 330ms;
+  --editor-tooltip-side: bottom;
+  --editor-tooltip-offset: 6px;
+  --editor-tooltip-background: #2c2c2b;
+  --editor-tooltip-foreground: #f0efed;
+  --editor-tooltip-muted: #ada9a3;
+  --editor-tooltip-radius: 6px;
+  --editor-tooltip-padding-x: 8px;
+  --editor-tooltip-padding-y: 5px;
+  --editor-tooltip-shadow: rgb(0 0 0 / 0.08) 0 4px 12px -2px, rgb(255 255 255 / 0.05) 0 0 0 1px inset;
+  /* The block handle: + 24px wide, ⋮⋮ 18px, both 24px tall. */
+  --editor-handle-height: 24px;
+  --editor-handle-add-width: 24px;
+  --editor-handle-drag-width: 18px;
+  --editor-handle-icon-size: 18px;
+  --editor-handle-foreground: light-dark(rgb(55 53 47 / 0.35), #7d7a75);
+  --editor-handle-offset: 16px;
+  /* The code block's language menu: 240px, 8px from its button, a 28px search field in a 48px header. */
+  --editor-language-menu-width: 240px;
+  --editor-language-menu-offset: 8px;
+  --editor-language-search-margin: 12px 12px 8px;
+  --editor-language-search-height: 28px;
+  --editor-language-search-radius: 6px;
+  --editor-language-search-background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
+  --editor-language-search-padding-x: 6px;
+  --editor-language-search-font-size: 14px;
+  --editor-language-search-placeholder: color-mix(in srgb, currentColor 37.5%, transparent);
+  --editor-language-search-focus-shadow: #2383e2 0 0 0 1px inset, #2383e2 0 0 0 1px;
+  --editor-language-item-height: 28px;
+  --editor-language-item-padding-x: 8px;
+  --editor-language-check-size: 20px;
   --editor-toolbar-button-radius: 4px;
   --editor-toolbar-foreground: light-dark(#2c2c2b, rgb(255 255 255 / 0.81));
   --editor-toolbar-hover: light-dark(rgb(55 53 47 / 0.08), rgb(255 255 255 / 0.055));
@@ -44,11 +114,18 @@
   --editor-mention-font-weight: 500;
   --editor-mention-prefix-opacity: 0.6;
   --editor-mention-selected-background: rgb(35 131 226 / 0.14);
-  --editor-menu-shadow: rgb(15 15 15 / 0.05) 0 0 0 1px, rgb(15 15 15 / 0.1) 0 3px 6px, rgb(15 15 15 / 0.2) 0 9px 24px;
+  --editor-menu-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
 }
 
 .dark .style-notion {
-  --editor-menu-shadow: rgb(15 15 15 / 0.1) 0 0 0 1px, rgb(15 15 15 / 0.2) 0 3px 6px, rgb(15 15 15 / 0.4) 0 9px 24px;
+  --editor-menu-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
+}
+
+/* The `@` menu: 330px wide, 28px rows. */
+.style-notion [data-menu="people"] {
+  --editor-menu-width: 330px;
+  --editor-menu-max-height: 493px;
+  --editor-menu-item-height: 28px;
 }
 
 .style-notion [data-slot="editor-content"] {
@@ -145,8 +222,8 @@
   padding: 36px 22px;
   border-radius: 10px;
   background: light-dark(#f7f6f3, rgb(255 255 255 / 0.03));
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 13.6px;
+  line-height: 20.4px;
   tab-size: 2;
 }
 
@@ -209,14 +286,52 @@
   text-underline-offset: 10%;
 }
 
-/* The `/`, `@` or `:` being typed, while its menu is open: a faint chip, its 5.5px outline the same
- * color, and "Type to search" until there is a query. The menu's edge sits 1px left of the outline
- * and 6.5px below it. */
+/* The `/`, `@` or `:` being typed, while its menu is open: a faint chip reaching 5.5px past the
+ * text, and "Type to search" until there is a query. The menu's edge sits 1px left of the chip and
+ * 6.5px below it. Padding on inline text doesn't move the line, and the negative margins keep the
+ * text where it was. Autocomplete's query and its placeholder are two spans, drawn as one chip. */
 .style-notion [data-slot="editor-content"] [data-trigger-query] {
-  --notion-chip: light-dark(rgb(55 53 47 / 0.03), rgb(252 252 252 / 0.03));
-  border-radius: 0.5px;
-  background: var(--notion-chip);
-  outline: 5.5px solid var(--notion-chip);
+  margin: 0 -5.5px;
+  padding: 5.5px;
+  border-radius: 6px;
+  background: light-dark(rgb(55 53 47 / 0.03), rgb(252 252 252 / 0.03));
+}
+
+.style-notion [data-slot="editor-content"] [data-trigger-query="slash"][data-trigger-empty]::after {
+  content: "Type to search";
+  color: light-dark(rgb(55 53 47 / 0.5), rgb(125 122 117));
+  pointer-events: none;
+}
+
+.style-notion [data-slot="editor-content"] .autocomplete-placeholder {
+  color: light-dark(rgb(55 53 47 / 0.5), rgb(125 122 117));
+  pointer-events: none;
+}
+
+.style-notion [data-slot="editor-content"] :is([data-autocomplete-query], .autocomplete-placeholder) {
+  margin: 0 -5.5px;
+  padding: 5.5px;
+  border-radius: 6px;
+  background: light-dark(rgb(55 53 47 / 0.03), rgb(252 252 252 / 0.03));
+  box-decoration-break: clone;
+}
+
+.style-notion [data-slot="editor-content"] [data-autocomplete-query]:has(+ .autocomplete-placeholder) {
+  margin-inline-end: 0;
+  padding-inline-end: 0;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.style-notion [data-slot="editor-content"] [data-autocomplete-query] + .autocomplete-placeholder {
+  margin-inline-start: 0;
+  padding-inline-start: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.style-notion [data-slot="editor-content"] ::selection {
+  background: rgb(35 131 226 / 0.28);
 }
 
 .style-notion [data-slot="editor-content"] [data-trigger-query="slash"][data-trigger-empty]::after {

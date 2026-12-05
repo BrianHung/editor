@@ -5,16 +5,15 @@ import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
-import { defineKeymap, defineNodes, enter, Priority, union, withPriority } from "@editor-components/core";
+import { enter, Priority, union, withPriority } from "@editor-components/core";
 import { defineCallout, toggleToggleList } from "@editor-components/extensions";
-import { deleteMentionBefore, mentionSpec } from "@editor-components/mentions";
 import { ListCollapse } from "lucide-react";
 import { type Command, TextSelection } from "prosemirror-state";
-import { MentionMenu } from "@/components/ui/mention-menu";
 import { definePage, PageEditor } from "@/components/ui/page-editor";
 import { basicBlocks, type SlashItem } from "@/components/ui/slash-menu";
 import { ld, SceneFrame } from "../kit";
 import { people } from "../people";
+import { NotionMenus } from "./menus";
 
 const INK = ld("#2c2c2b", "#f0efed");
 const MUTED = ld("#7d7a75", "#9b9b9b");
@@ -42,14 +41,11 @@ const leaveQuote: Command = (state, dispatch) => {
   return true;
 };
 
-// A mention is one character to the caret: the arrows step over it rather than select it, and one
-// Backspace deletes it.
+// The `/` and `@` menus come from autocomplete (NotionMenus), so the page keeps only the `:` trigger.
+// A mention is one character to the caret: the arrows step over it rather than select it.
 const page = union(
-  withPriority(
-    union(defineNodes({ mention: { ...mentionSpec(), selectable: false } }), defineKeymap({ Backspace: deleteMentionBefore() }), enter.handler(leaveQuote)),
-    Priority.highest,
-  ),
-  definePage(),
+  withPriority(enter.handler(leaveQuote), Priority.highest),
+  definePage({ triggers: { ":": "emoji" }, mentions: { selectable: false } }),
   defineCallout(),
 );
 
@@ -64,19 +60,20 @@ const toggle: SlashItem = {
 };
 
 const GROUP: Record<string, string> = { Code: "Media", "Block equation": "Advanced blocks", "Inline equation": "Inline" };
+// Notion's own order: text and headings, the lists, then the boxes.
 const ORDER = [
   "Text",
-  "To-do list",
   "Heading 1",
   "Heading 2",
   "Heading 3",
-  "Table",
   "Bulleted list",
   "Numbered list",
+  "To-do list",
   "Toggle list",
-  "Quote",
-  "Divider",
   "Callout",
+  "Quote",
+  "Table",
+  "Divider",
   "Code",
   "Block equation",
   "Inline equation",
@@ -113,8 +110,8 @@ export function NotionScene() {
             <h1 className="mt-2 mb-2 px-[2px] font-bold text-[40px] leading-[1.2]" style={{ color: INK }}>
               Launch plan
             </h1>
-            <PageEditor defaultContent={CONTENT} extension={page} slashItems={blocks}>
-              <MentionMenu people={people} group="People" />
+            <PageEditor defaultContent={CONTENT} extension={page} slashMenu={null}>
+              <NotionMenus blocks={blocks} people={people} />
             </PageEditor>
           </div>
         </div>

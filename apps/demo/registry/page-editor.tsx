@@ -7,7 +7,7 @@ import { defineBasicExtension, definePlaceholder } from "@editor-components/exte
 import { openLinkEditor } from "@editor-components/extensions/link";
 import { defineTrigger } from "@editor-components/extensions/trigger";
 import { defineEmoji } from "@editor-components/emoji";
-import { defineMentions } from "@editor-components/mentions";
+import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { defineFind } from "@editor-components/find";
 import { Editor } from "@editor-components/react";
@@ -28,10 +28,25 @@ import { MathEditor } from "@/components/ui/math-editor";
 import { type SlashItem, SlashMenu } from "@/components/ui/slash-menu";
 import { TableControls } from "@/components/ui/table-controls";
 
+export interface PageOptions {
+  placeholder?: string;
+  /**
+   * The menus typing opens, by character. Default `/`, `@` and `:`; leave one out when its menu comes
+   * from elsewhere, as `defineAutocomplete` does.
+   */
+  triggers?: Record<string, string>;
+  /** Options for `defineMentions`: whether a mention can be selected, what Backspace after one does. */
+  mentions?: MentionsOptions;
+}
+
 /** A page's extensions: every block, highlighted code with a language menu, tables, equations, find and replace, `:shortcode:` emoji, mentions, the `/`, `@` and `:` triggers, and a placeholder. */
-export function definePage({ placeholder = "Write, or type '/' for commands…" }: { placeholder?: string } = {}) {
+export function definePage({
+  placeholder = "Write, or type '/' for commands…",
+  triggers = { "/": "slash", "@": "mention", ":": "emoji" },
+  mentions,
+}: PageOptions = {}) {
   return union(
-    withPriority(defineTrigger({ chars: { "/": "slash", "@": "mention", ":": "emoji" }, spaced: ["mention"] }), Priority.high),
+    withPriority(defineTrigger({ chars: triggers, spaced: ["mention"] }), Priority.high),
     defineBasicExtension(),
     defineCodeBlockView(),
     // Code colors are `--editor-code-*` variables, so a style restyles code with CSS.
@@ -41,7 +56,7 @@ export function definePage({ placeholder = "Write, or type '/' for commands…" 
     defineMath(),
     defineMathViews(),
     defineEmoji(),
-    defineMentions(),
+    defineMentions(mentions),
     defineMentionViews(),
     definePlaceholder({ text: (block) => (block.type === "heading" ? `Heading ${block.attrs.level}` : placeholder) }),
   );
@@ -62,7 +77,7 @@ export interface PageEditorProps {
   label?: string;
   /** The toolbar over selected text, instead of `BubbleToolbar`'s default row: a `<BubbleToolbar>` of your own buttons. */
   toolbar?: ReactNode;
-  /** Your own `/` menu, instead of the basic blocks: `<SlashMenu items={…} />`. */
+  /** Your own `/` menu, instead of the basic blocks: `<SlashMenu items={…} />`; `null` for none, when another part opens one. */
   slashMenu?: ReactNode;
   /** The `/` menu's blocks, for the default menu; `basicBlocks` when unset. */
   slashItems?: SlashItem[];
@@ -88,7 +103,7 @@ export function PageEditor({
   return (
     <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange}>
       <Editor.Content className={cn(findHighlights, className)} aria-label={label} />
-      {slashMenu ?? <SlashMenu items={slashItems} />}
+      {slashMenu === undefined ? <SlashMenu items={slashItems} /> : slashMenu}
       <BlockHandle />
       <EmojiMenu />
       {toolbar ?? <BubbleToolbar onLink={openLink} />}
