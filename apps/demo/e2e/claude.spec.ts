@@ -78,8 +78,12 @@ test("Claude: the model picker checks one model and sets effort in a submenu", a
   await scene.getByRole("button", { name: "Model: Opus 5.5 High" }).click();
   const menu = page.getByRole("menu");
   await expect(menu.getByRole("menuitemradio", { name: /Opus 5\.5/ })).toHaveAttribute("aria-checked", "true");
-  await menu.getByRole("menuitem", { name: /Effort/ }).hover();
-  await page.getByRole("menuitemradio", { name: /Medium/ }).click();
+  // From the keys: the submenu opens on ArrowRight with its first choice highlighted.
+  await menu.getByRole("menuitem", { name: /Effort/ }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("menuitemradio", { name: /Medium/ })).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
   await expect(scene.getByRole("button", { name: "Model: Opus 5.5 Medium" })).toBeVisible();
 });
 
