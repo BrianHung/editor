@@ -30,13 +30,23 @@ function blockAtPoint(view: EditorView, x: number, y: number): number | null {
   return range ? range.from : null;
 }
 
-/** The screen box of the block at `pos`: the element ProseMirror drew for it. */
+/**
+ * The screen box of the block at `pos`'s first line, so a handle centred on it lines up with the
+ * text however much padding the block has above it (a heading's space). An atom (a divider, an
+ * image) is its whole box.
+ */
 function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
   return {
     getBoundingClientRect: () => {
       if (view.isDestroyed) return new DOMRect();
       const dom = view.nodeDOM(pos);
-      return dom instanceof Element ? dom.getBoundingClientRect() : new DOMRect();
+      if (!(dom instanceof HTMLElement)) return new DOMRect();
+      const rect = dom.getBoundingClientRect();
+      if (view.state.doc.nodeAt(pos)?.isAtom) return rect;
+      const style = getComputedStyle(dom);
+      const top = rect.top + (Number.parseFloat(style.borderTopWidth) || 0) + (Number.parseFloat(style.paddingTop) || 0);
+      const line = Number.parseFloat(style.lineHeight) || (Number.parseFloat(style.fontSize) || 16) * 1.2;
+      return new DOMRect(rect.left, top, rect.width, Math.min(line, rect.bottom - top));
     },
     contextElement: view.dom,
   };
@@ -165,8 +175,8 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
     open: !!view && editable && block !== null && !dragging,
     /** The blocks the handle is for. */
     block,
-    /** The block's box: put the handle to its left. */
-    anchor: useCallback(() => (view && block ? blockAnchor(view, block.from) : null), [view, block]),
+    /** The block's first line, a new object for each block, so a positioner re-anchors when it changes. */
+    anchor: useMemo(() => (view && block ? blockAnchor(view, block.from) : null), [view, block]),
     menuOpen,
     /** Open or close the menu; pass `{ keyboard: true }` when a key opened it. */
     setMenuOpen,

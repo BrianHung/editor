@@ -135,7 +135,7 @@ export function BlockHandle({ className, slash = true }: BlockHandleProps) {
   return (
     <Popover.Root open={handle.open}>
       <Popover.Portal container={container}>
-        <Popover.Positioner anchor={handle.anchor} side="left" align="start" sideOffset={4} className="z-40">
+        <Popover.Positioner anchor={handle.anchor} side="left" align="center" sideOffset={4} className="z-40">
           <Popover.Popup
             {...handle.handleProps}
             initialFocus={false}
