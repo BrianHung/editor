@@ -52,33 +52,37 @@ test("inline: click selects all the TeX, typing previews, Enter commits; invalid
   await expect(editor.locator("p").first()).toContainText("!.");
 });
 
-test("inline: arrow keys go in and out; clicking in the text closes it and leaves the cursor where clicked", async ({ page }) => {
-  const editor = await card(page);
-  const inline = editor.locator("[data-math-inline]");
-  await editor
-    .locator("p")
-    .first()
-    .click({ position: { x: 5, y: 10 } });
-  await page.keyboard.press(lineEnd);
-  await page.keyboard.press("ArrowLeft");
-  await page.keyboard.press("ArrowLeft");
-  await expect(dialogs(page)).toHaveCount(1);
-  await expect(inline).toHaveAttribute("data-editing", "");
-  await page.keyboard.press("ArrowLeft"); // collapses the selection to the start
-  await page.keyboard.press("ArrowLeft"); // leaves
-  await expect(dialogs(page)).toHaveCount(0);
-  await page.keyboard.type("Q");
-  await expect(editor.locator("p").first()).toContainText("TeX: Q");
+test.describe("on one line", () => {
+  // Wide enough that the sample's first line doesn't wrap before its equation.
+  test.use({ viewport: { width: 1600, height: 900 } });
+  test("inline: arrow keys go in and out; clicking in the text closes it and leaves the cursor where clicked", async ({ page }) => {
+    const editor = await card(page);
+    const inline = editor.locator("[data-math-inline]");
+    await editor
+      .locator("p")
+      .first()
+      .click({ position: { x: 5, y: 10 } });
+    await page.keyboard.press(lineEnd);
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await expect(dialogs(page)).toHaveCount(1);
+    await expect(inline).toHaveAttribute("data-editing", "");
+    await page.keyboard.press("ArrowLeft"); // collapses the selection to the start
+    await page.keyboard.press("ArrowLeft"); // leaves
+    await expect(dialogs(page)).toHaveCount(0);
+    await page.keyboard.type("Q");
+    await expect(editor.locator("p").first()).toContainText("TeX: Q");
 
-  await inline.click();
-  await expect(dialogs(page)).toHaveCount(1);
-  await editor
-    .locator("p")
-    .first()
-    .click({ position: { x: 5, y: 10 } });
-  await expect(dialogs(page)).toHaveCount(0);
-  await page.keyboard.type("Z");
-  await expect(editor.locator("p").first()).toHaveText(/^ZClick an equation/);
+    await inline.click();
+    await expect(dialogs(page)).toHaveCount(1);
+    await editor
+      .locator("p")
+      .first()
+      .click({ position: { x: 5, y: 10 } });
+    await expect(dialogs(page)).toHaveCount(0);
+    await page.keyboard.type("Z");
+    await expect(editor.locator("p").first()).toHaveText(/^ZClick an equation/);
+  });
 });
 
 test("block: Shift-Enter is a new line, Enter commits and leaves it selected, Escape keeps the edit", async ({ page }) => {
