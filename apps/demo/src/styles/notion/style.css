@@ -300,19 +300,6 @@
  * text, and "Type to search" until there is a query. The menu's edge sits 1px left of the chip and
  * 6.5px below it. Padding on inline text doesn't move the line, and the negative margins keep the
  * text where it was. Autocomplete's query and its placeholder are two spans, drawn as one chip. */
-.style-notion [data-slot="editor-content"] [data-trigger-query] {
-  margin: 0 -5.5px;
-  padding: 5.5px;
-  border-radius: 6px;
-  background: light-dark(rgb(55 53 47 / 0.03), rgb(252 252 252 / 0.03));
-}
-
-.style-notion [data-slot="editor-content"] [data-trigger-query="slash"][data-trigger-empty]::after {
-  content: "Type to search";
-  color: light-dark(rgb(55 53 47 / 0.5), rgb(125 122 117));
-  pointer-events: none;
-}
-
 .style-notion [data-slot="editor-content"] .autocomplete-placeholder {
   color: light-dark(rgb(55 53 47 / 0.5), rgb(125 122 117));
   pointer-events: none;
@@ -342,12 +329,6 @@
 
 .style-notion [data-slot="editor-content"] ::selection {
   background: rgb(35 131 226 / 0.28);
-}
-
-.style-notion [data-slot="editor-content"] [data-trigger-query="slash"][data-trigger-empty]::after {
-  content: "Type to search";
-  color: light-dark(rgb(55 53 47 / 0.5), rgb(125 122 117));
-  pointer-events: none;
 }
 
 .style-notion [data-slot="editor-content"] > [data-checklist] {

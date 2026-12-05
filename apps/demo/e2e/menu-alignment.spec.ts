@@ -14,7 +14,7 @@ async function offset(page: Page, scene: string, typed: string, menu: string, ca
   await text.evaluate((el) => (getSelection()?.focusNode?.parentElement ?? el).scrollIntoView({ block: "center" }));
   await page.keyboard.press("End");
   await page.keyboard.type(typed);
-  const chip = text.locator("[data-trigger-query], [data-autocomplete-query]");
+  const chip = text.locator("[data-autocomplete-query]");
   const list = page.getByRole("listbox", { name: menu });
   await expect(list).toBeVisible();
   // The menu has stopped moving: its box is the same a frame later.

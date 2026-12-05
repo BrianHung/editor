@@ -11,13 +11,15 @@ import {
   toggleOrderedList,
   wrapInCallout,
 } from "@editor-components/extensions";
-import { SuggestionMenu, useEditorState, useSuggestionMenu } from "@editor-components/react";
+import { type CompletionResult, type CompletionSource, completionSources, type Option } from "@editor-components/autocomplete";
+import { useExtension } from "@editor-components/react";
 import { insertMathBlock, insertMathInline } from "@editor-components/math";
 import { insertTable } from "@editor-components/table";
 import { Code, Heading1, Heading2, Heading3, List, ListChecks, ListOrdered, Minus, Quote, Radical, Sigma, StickyNote, Table, Type } from "lucide-react";
 import type { Command } from "prosemirror-state";
-import { type ComponentType, Fragment, type ReactNode, useMemo } from "react";
-import { SuggestionPopover, suggestionItem } from "@/components/ui/suggestion-popover";
+import type { EditorView } from "prosemirror-view";
+import { type ComponentType, type ReactNode, useMemo } from "react";
+import { AutocompleteMenu, type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-menu";
 
 export interface SlashItem {
   label: string;
@@ -175,28 +177,109 @@ export const basicBlocks: SlashItem[] = [
   },
 ];
 
-const text = (item: SlashItem) => `${item.label} ${item.keywords ?? ""}`;
-
 const SYMBOLS: Record<string, string> = { Mod: "⌘", Alt: "⌥", Shift: "⇧", Ctrl: "⌃" };
 
-/** `Mod-Alt-1` as a Mac writes it: ⌘⌥1. */
-const keysOf = (shortcut: string) =>
-  shortcut
-    .split("-")
-    .map((key) => SYMBOLS[key] ?? key.toUpperCase())
-    .join("");
+/** `Mod-Alt-1` as the keys a Mac shows, one by one: ⌘ ⌥ 1. */
+export const keysOf = (shortcut: string) => shortcut.split(/-(?!$)/).map((key) => SYMBOLS[key] ?? key.toUpperCase());
 
-/** The items under their groups, the groups in the order their best match comes. */
-function grouped(items: SlashItem[]): [string, SlashItem[]][] {
-  const groups = new Map<string, SlashItem[]>();
-  for (const item of items) groups.set(item.group, [...(groups.get(item.group) ?? []), item]);
-  return [...groups];
+/** A block as a completion: the node it makes, so it's offered only where the schema has one. */
+export interface BlockCompletion extends MenuCompletion {
+  node?: string;
+  /** What the description, under or after the label, says. */
+  description?: string;
+}
+
+/** Removes the `/query`, then runs the block's command. */
+export const runBlock = (command: Command) => (view: EditorView, _: unknown, from: number, to: number) => {
+  view.dispatch(view.state.tr.delete(from, to));
+  command(view.state, view.dispatch, view);
+};
+
+/** A block as a row of the `/` list, under its group; `completion` overrides any of it (the icon's size, a section of its own). */
+export function blockCompletion(item: SlashItem, completion: Partial<BlockCompletion> = {}): BlockCompletion {
+  return {
+    label: item.label,
+    keywords: item.keywords?.split(" "),
+    section: item.group,
+    icon: <item.icon className="size-(--editor-menu-icon-glyph-size)" strokeWidth={1.75} />,
+    shortcut: item.shortcut && keysOf(item.shortcut),
+    description: item.description,
+    node: item.node,
+    apply: runBlock(item.command),
+    ...completion,
+  };
+}
+
+export interface SlashCompletionsOptions {
+  /** Each block as a row; `blockCompletion` by default. */
+  toCompletion?: (item: SlashItem) => BlockCompletion;
+  /** Rows before the blocks while nothing is typed after `/`: a Suggested section. */
+  suggested?: BlockCompletion[];
+  /** Keep the list up when nothing matches, for the menu's `empty`. */
+  keepEmpty?: boolean;
+  /** Shown after `/` while nothing is typed: "Type to search". */
+  placeholder?: string;
 }
 
 /**
- * The `/` menu. Needs `defineTrigger({ chars: { "/": "slash" } })` in the editor. Offers only the
- * blocks the editor's schema has, so a message box without tables never shows "Table". Styled by
- * the --editor-menu-* tokens.
+ * The `/` completions: the blocks the editor's schema has, so a message box without tables never
+ * offers "Table". Picking one removes the `/query` and runs its command.
+ */
+export function slashCompletions(
+  items: SlashItem[],
+  { toCompletion = (item) => blockCompletion(item), suggested = [], keepEmpty, placeholder }: SlashCompletionsOptions = {},
+): CompletionSource<BlockCompletion> {
+  const blocks = items.map(toCompletion);
+  return (ctx) => {
+    const at = ctx.trigger("/");
+    if (!at) return null;
+    const nodes = ctx.state.schema.nodes;
+    const offered = (at.query ? blocks : [...suggested, ...blocks]).filter((b) => !b.node || b.node in nodes);
+    return {
+      from: at.from,
+      queryFrom: at.queryFrom,
+      options: offered,
+      // Asked again when the query starts or empties, for the suggested rows to come and go.
+      validFor: suggested.length ? (query: string) => !query === !at.query : /^\S*$/,
+      keepEmpty,
+      placeholder,
+    } satisfies CompletionResult<BlockCompletion>;
+  };
+}
+
+/** A block's row: its icon on a tile, its label and description, and its keys. */
+function BlockRow({ option }: { option: Option<BlockCompletion> }) {
+  const { icon, description, shortcut } = option.completion;
+  return (
+    <>
+      <span className="flex size-(--editor-menu-icon-size) flex-none items-center justify-center rounded-editor-menu-icon border border-editor-menu-icon-border bg-editor-menu-icon-background text-editor-menu-icon-foreground">
+        {icon}
+      </span>
+      {/* The description goes under the label (block), after it (inline) or nowhere (none), as the style says. */}
+      <span className="min-w-0 flex-1 truncate">
+        <MenuLabel option={option} />
+        {description && (
+          <>
+            {" "}
+            <span className="truncate text-editor-menu-muted text-xs [display:var(--editor-menu-description-display)]">{description}</span>
+          </>
+        )}
+      </span>
+      {shortcut && (
+        <kbd
+          data-slot="shortcut"
+          className="ml-auto flex-none font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted tracking-[0.2em] [display:var(--editor-menu-shortcut-display)]"
+        >
+          {typeof shortcut === "string" ? shortcut : shortcut.join("")}
+        </kbd>
+      )}
+    </>
+  );
+}
+
+/**
+ * The `/` menu of blocks, on `AutocompleteMenu`: it adds `slashCompletions(items)` to the editor
+ * while it is mounted. Styled by the --editor-menu-* tokens.
  */
 export function SlashMenu({
   items = basicBlocks,
@@ -208,56 +291,10 @@ export function SlashMenu({
   empty?: ReactNode;
   className?: string;
 }) {
-  const schema = useEditorState((state) => state.schema);
-  const offered = useMemo(() => items.filter((item) => !item.node || item.node in schema.nodes), [items, schema]);
+  useExtension(useMemo(() => completionSources.of(slashCompletions(items, { keepEmpty: true })), [items]));
   return (
-    <SuggestionPopover
-      menu={useSuggestionMenu({ kind: "slash", items: offered, itemToString: text, onSelect: (item, view) => item.command(view.state, view.dispatch, view) })}
-      aria-label="Blocks"
-      className={className}
-    >
-      {(results: SlashItem[]) => (
-        <>
-          {grouped(results).map(([group, items], i) => (
-            <Fragment key={group}>
-              {i > 0 && (
-                <SuggestionMenu.Separator className="-mx-(--editor-menu-padding) my-(--editor-menu-separator-margin) h-[var(--editor-menu-separator-height,var(--editor-menu-border-width))] bg-editor-menu-separator [display:var(--editor-menu-separator-display)]" />
-              )}
-              <SuggestionMenu.Group id={group}>
-                <SuggestionMenu.GroupLabel className="px-(--editor-menu-item-padding-x) pt-1.5 pb-1 font-(--editor-menu-group-label-weight) text-(length:--editor-menu-group-label-size) text-editor-menu-muted [display:var(--editor-menu-group-label-display)]">
-                  {group}
-                </SuggestionMenu.GroupLabel>
-                {items.map((item) => (
-                  <SuggestionMenu.Item key={item.label} item={item} textValue={item.label} className={suggestionItem}>
-                    <span className="flex size-(--editor-menu-icon-size) flex-none items-center justify-center rounded-editor-menu-icon border border-editor-menu-icon-border bg-editor-menu-icon-background text-editor-menu-icon-foreground">
-                      <item.icon className="size-(--editor-menu-icon-glyph-size)" strokeWidth={1.75} />
-                    </span>
-                    {/* The description goes under the label (block), after it (inline) or nowhere (none), as the style says. */}
-                    <span className="min-w-0 flex-1 truncate">
-                      <span>{item.label}</span>
-                      {item.description && (
-                        <>
-                          {" "}
-                          <span className="truncate text-editor-menu-muted text-xs [display:var(--editor-menu-description-display)]">{item.description}</span>
-                        </>
-                      )}
-                    </span>
-                    {item.shortcut && (
-                      <kbd
-                        data-slot="shortcut"
-                        className="ml-auto flex-none font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted tracking-[0.2em] [display:var(--editor-menu-shortcut-display)]"
-                      >
-                        {keysOf(item.shortcut)}
-                      </kbd>
-                    )}
-                  </SuggestionMenu.Item>
-                ))}
-              </SuggestionMenu.Group>
-            </Fragment>
-          ))}
-          <SuggestionMenu.Empty className="px-(--editor-menu-item-padding-x) py-1.5 text-editor-menu-muted text-sm">{empty}</SuggestionMenu.Empty>
-        </>
-      )}
-    </SuggestionPopover>
+    <AutocompleteMenu<BlockCompletion> aria-label="Blocks" trigger="/" menu="blocks" empty={empty} className={className}>
+      {(option) => <BlockRow option={option} />}
+    </AutocompleteMenu>
   );
 }

@@ -3,8 +3,7 @@ import type { Attrs } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
 import { type ComponentPropsWithoutRef, type ForwardedRef, type KeyboardEvent, forwardRef } from "react";
 import { type AriaToolbarProps, mergeProps, useObjectRef, useSeparator, useToolbar } from "react-aria";
-import { useEditorContext } from "../context";
-import { useEditorState } from "../hooks";
+import { useEditable, useEditorState, useEditorView } from "@editor-components/react";
 
 /** Props for `Toolbar.Root` and `Toolbar.Group`. */
 export interface RootProps extends ComponentPropsWithoutRef<"div"> {
@@ -62,7 +61,8 @@ export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
  * toolbar pattern recommends.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ command, active, disabled: off, onMouseDown, onClick, ...props }, ref) {
-  const { view, editable } = useEditorContext("Toolbar.Button");
+  const view = useEditorView();
+  const editable = useEditable();
   // Asked on every change; a command that throws when asked counts as not applying.
   const applies = useEditorState((state) => {
     try {

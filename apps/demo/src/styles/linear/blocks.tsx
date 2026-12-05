@@ -23,7 +23,7 @@ import { SFMinus } from "sf-symbols-lib/monochrome/SFMinus";
 import { SFQuoteOpening } from "sf-symbols-lib/monochrome/SFQuoteOpening";
 import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
 import { BlockMenu, BubbleToolbar, type Choice, CodeBlockButton, LinkButton, MarkButtons, QuoteButton } from "@/components/ui/formatting-toolbar";
-import { openLink } from "@/components/ui/page-editor";
+import { openLink } from "@/components/page-editor";
 import type { SlashItem } from "@/components/ui/slash-menu";
 
 /** A heading's glyph, H with its level below: type, not an icon. */

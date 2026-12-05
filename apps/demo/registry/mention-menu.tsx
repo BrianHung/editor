@@ -1,9 +1,11 @@
 "use client";
 
-import { insertMention } from "@editor-components/mentions";
-import { SuggestionMenu, useSuggestionMenu } from "@editor-components/react";
+import { type CompletionContext, type CompletionSection, type CompletionSource, completionSources, type Option } from "@editor-components/autocomplete";
+import { type MentionAttrs, insertMention } from "@editor-components/mentions";
+import { useExtension } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { EnterHint, Match, SuggestionPopover, suggestionItem } from "@/components/ui/suggestion-popover";
+import { type ReactNode, useMemo } from "react";
+import { AutocompleteMenu, EnterHint, type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-menu";
 import { cn } from "@/lib/utils";
 
 export interface Person {
@@ -15,79 +17,112 @@ export interface Person {
   detail?: string;
 }
 
-const insert = (person: Person, view: EditorView) => {
-  const { state } = view;
-  if (state.schema.nodes.mention) {
-    insertMention({ id: person.id, kind: "person", label: person.name })(state, view.dispatch);
-    return;
-  }
-  const link = state.schema.marks.link;
-  const name = `@${person.name}`;
-  const tr = state.tr.insertText(`${name} `);
-  if (link) tr.addMark(state.selection.from, state.selection.from + name.length, link.create({ href: `#person:${person.id}` })).removeStoredMark(link);
-  view.dispatch(tr);
-};
+/** A person as a row of the `@` list. */
+export interface PersonCompletion extends MenuCompletion {
+  person?: Person;
+}
 
 /**
- * The `@` menu of people. Needs `defineTrigger({ chars: { "@": "mention" }, spaced: ["mention"] })`.
- * Picking someone inserts a mention of them when the editor has `defineMentions()`, and otherwise
- * writes `@Name`, linked to them when it has links. Replace `onSelect` to do something else.
+ * A completion's `apply` that puts a mention in place of the `@query`, when the editor has
+ * `defineMentions()`; otherwise it writes `@label`, linked to `#kind:id` when the editor has links.
  */
-export function MentionMenu({
-  people,
-  onSelect = insert,
-  group,
-  className,
-}: {
-  people: Person[];
-  onSelect?: (person: Person, view: EditorView) => void;
-  /** A heading over the people: "Users". */
-  group?: string;
-  className?: string;
-}) {
-  const menu = useSuggestionMenu({ kind: "mention", items: people, itemToString: (p: Person) => p.name, onSelect });
-  const row = (person: Person) => (
-    <SuggestionMenu.Item key={person.id} item={person} textValue={person.detail ? `${person.name}, ${person.detail}` : person.name} className={suggestionItem}>
-      {person.avatar ? (
+export const applyMention =
+  (attrs: MentionAttrs) =>
+  (view: EditorView, _: unknown, from: number, to: number): void => {
+    const { state } = view;
+    if (state.schema.nodes.mention) {
+      insertMention(attrs, { from, to })(state, view.dispatch);
+      return;
+    }
+    const link = state.schema.marks.link;
+    const name = `@${attrs.label}`;
+    const tr = state.tr.insertText(`${name} `, from, to);
+    if (link) tr.addMark(from, from + name.length, link.create({ href: `#${attrs.kind}:${attrs.id}` })).removeStoredMark(link);
+    view.dispatch(tr);
+  };
+
+/** The `@` trigger, whose query may hold one space: a full name. */
+export const mentionTrigger = (ctx: CompletionContext) => ctx.trigger("@", { spaced: true });
+
+export interface PeopleCompletionsOptions {
+  /** A heading over the people: "People", "Users". */
+  section?: string | CompletionSection;
+  /** A person's picture in the row, instead of `MentionMenu`'s. */
+  icon?: (person: Person) => ReactNode;
+  /** Keep the list up when no one matches, for the menu's `empty`. */
+  keepEmpty?: boolean;
+}
+
+/** The `@` completions: the people matching what's typed, each a mention of them when picked. */
+export function peopleCompletions(people: readonly Person[], { section, icon, keepEmpty }: PeopleCompletionsOptions = {}): CompletionSource<PersonCompletion> {
+  return (ctx) => {
+    const at = mentionTrigger(ctx);
+    if (!at) return null;
+    return {
+      from: at.from,
+      queryFrom: at.queryFrom,
+      validFor: /^[\w ]*$/,
+      keepEmpty,
+      options: people.map((person) => ({
+        label: person.name,
+        person,
+        section,
+        icon: icon?.(person),
+        apply: applyMention({ id: person.id, kind: "person", label: person.name }),
+      })),
+    };
+  };
+}
+
+/** A person's row: their picture or initial, name, what they do, and Enter where a style shows it. */
+function PersonRow({ option }: { option: Option<PersonCompletion> }) {
+  const { person } = option.completion;
+  return (
+    <>
+      {person?.avatar ? (
         <img src={person.avatar} alt="" className="size-(--editor-menu-avatar-size) flex-none rounded-editor-avatar object-cover" />
       ) : (
         <span
           aria-hidden
           className="flex size-(--editor-menu-avatar-size) flex-none items-center justify-center rounded-editor-avatar bg-editor-avatar-background font-medium text-[0.7rem] text-editor-avatar-foreground"
         >
-          {person.name[0]}
+          {option.completion.label[0]}
         </span>
       )}
-      <span className="truncate font-(--editor-mention-weight)">
-        <Match text={person.name} query={menu.query} />
-      </span>
-      {person.detail && (
+      <MenuLabel option={option} className="truncate font-(--editor-mention-weight)" />
+      {person?.detail && (
         <span className="truncate text-editor-menu-muted group-data-highlighted/item:text-(--editor-menu-highlight-muted)">{person.detail}</span>
       )}
       <EnterHint />
-    </SuggestionMenu.Item>
+    </>
   );
+}
+
+/**
+ * The `@` menu of people, on `AutocompleteMenu`: it adds `peopleCompletions(people)` to the editor
+ * while it is mounted. Picking someone inserts a mention of them when the editor has
+ * `defineMentions()`, and otherwise writes `@Name`, linked to them when it has links.
+ */
+export function MentionMenu({
+  people,
+  group,
+  className,
+}: {
+  people: Person[];
+  /** A heading over the people: "Users". */
+  group?: string;
+  className?: string;
+}) {
+  useExtension(useMemo(() => completionSources.of(peopleCompletions(people, { section: group, keepEmpty: true })), [people, group]));
   return (
-    <SuggestionPopover
-      menu={menu}
+    <AutocompleteMenu<PersonCompletion>
       aria-label="People"
+      trigger="@"
+      menu="people"
+      empty="No one matches"
       className={cn("max-h-[min(var(--available-height),18rem)] w-[min(var(--editor-menu-people-width),var(--available-width))]", className)}
     >
-      {(results: Person[]) => (
-        <>
-          {group && results.length > 0 ? (
-            <SuggestionMenu.Group id={group}>
-              <SuggestionMenu.GroupLabel className="flex items-center px-(--editor-menu-item-padding-x) pt-1.5 pb-1 font-(--editor-menu-group-label-weight) text-(length:--editor-menu-group-label-size) text-editor-menu-muted">
-                {group}
-              </SuggestionMenu.GroupLabel>
-              {results.map(row)}
-            </SuggestionMenu.Group>
-          ) : (
-            results.map(row)
-          )}
-          <SuggestionMenu.Empty className="px-(--editor-menu-item-padding-x) py-1.5 text-editor-menu-muted text-sm">No one matches</SuggestionMenu.Empty>
-        </>
-      )}
-    </SuggestionPopover>
+      {(option) => <PersonRow option={option} />}
+    </AutocompleteMenu>
   );
 }

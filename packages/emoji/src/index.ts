@@ -4,6 +4,7 @@ import { emojiShortcodeRule } from "./rules";
 import { emojiStorePlugin, getEmojiStore } from "./store";
 
 export { insertEmoji } from "./commands";
+export { type EmojiCompletion, type EmojiCompletionsOptions, emojiCompletions } from "./completions";
 export { emojiShortcodeRule } from "./rules";
 export { type EmojiMatch, type SearchEmojiOptions, searchEmoji } from "./search";
 export { getEmojiStore, supplyEmojiStore } from "./store";
@@ -16,17 +17,15 @@ export interface EmojiOptions {
    * editor emoji-components' store. Without one, shortcodes stay as text.
    */
   store?: EmojiStore;
-  /** The `:` menu's name in `defineTrigger({ chars })`, which an emoticon (`:)`) closes. Defaults to `"emoji"`. */
-  trigger?: string;
 }
 
 /**
- * Emoji as plain text: `:smile:` turns into 😄 as its closing colon is typed. Insert one with
- * `insertEmoji` from a `:` menu or a picker; find them with `searchEmoji`.
+ * Emoji as plain text: `:smile:` turns into 😄 as its closing colon is typed. Offer them after `:`
+ * with `emojiCompletions`, insert one with `insertEmoji` from a picker, and find them with `searchEmoji`.
  */
-export function defineEmoji({ store, trigger = "emoji" }: EmojiOptions = {}) {
+export function defineEmoji({ store }: EmojiOptions = {}) {
   return union(
-    definePlugin(emojiStorePlugin(store ?? null, trigger)),
+    definePlugin(emojiStorePlugin(store ?? null)),
     defineInputRule(() => emojiShortcodeRule(getEmojiStore)),
   );
 }

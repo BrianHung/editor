@@ -11,17 +11,18 @@ const registry = fileURLToPath(new URL("./registry/", import.meta.url));
 const src = fileURLToPath(new URL("./src/", import.meta.url));
 
 /**
- * `@/components/ui/<name>` is the registry's component when there is one, as it will be once
- * installed, and the site's own (shadcn's) otherwise. Looked up per import, so a new registry
- * file needs no restart.
+ * `@/components/ui/<name>` (a part) and `@/components/<name>` (a block) are the registry's file when
+ * there is one, as it will be once installed, and the site's own otherwise. Looked up per import,
+ * so a new registry file needs no restart.
  */
 const components: Plugin = {
   name: "registry-components",
   enforce: "pre",
   resolveId(id) {
-    const name = /^@\/components\/ui\/([\w-]+)$/.exec(id)?.[1];
-    if (!name) return;
-    return existsSync(`${registry}${name}.tsx`) ? `${registry}${name}.tsx` : this.resolve(`${src}components/ui/${name}`);
+    const found = /^@\/components\/((?:ui\/)?)([\w-]+)$/.exec(id);
+    if (!found) return;
+    const [, ui, name] = found;
+    return existsSync(`${registry}${name}.tsx`) ? `${registry}${name}.tsx` : this.resolve(`${src}components/${ui}${name}`);
   },
 };
 
@@ -33,7 +34,8 @@ export default defineConfig({
     // The registry's files import each other as they will once installed: `@/components/ui/…`.
     alias: [
       { find: /^@\/registry\//, replacement: registry },
-      { find: /^@\/(?!components\/ui\/)/, replacement: src },
+      { find: /^@\/(?!components\/)/, replacement: src },
+      { find: /^@\/components\//, replacement: `${src}components/` },
     ],
   },
   build: { rollupOptions: { input: pages } },

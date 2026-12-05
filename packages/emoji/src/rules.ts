@@ -1,4 +1,3 @@
-import { closeTrigger } from "@editor-components/extensions/trigger";
 import type { EmojiStore } from "@emoji-components/core";
 import { InputRule } from "prosemirror-inputrules";
 import type { EditorState } from "prosemirror-state";
@@ -20,7 +19,7 @@ export const emojiShortcodeRule = (store: (state: EditorState) => EmojiStore | n
       const emoji = emojis.select(emojis.withSkinTone(record.unified))?.emoji;
       if (!emoji) return null;
       // The rule fires on the closing colon, which isn't in the document yet; `end` is where it would go.
-      return closeTrigger(state.tr.insertText(emoji, start, end));
+      return state.tr.insertText(emoji, start, end);
     },
     { inCodeMark: false },
   );

@@ -3,9 +3,7 @@ import { type BlockRange, blockRange, blockRangeAt } from "@editor-components/ex
 import { NodeSelection, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useState } from "react";
-import type { VirtualAnchor } from "../anchor";
-import { useEditorContext } from "../context";
-import { useEditorState, useExtension } from "../hooks";
+import { useEditable, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
 
 /** Options for `useBlockHandle`. */
 export interface UseBlockHandleOptions {
@@ -66,7 +64,8 @@ function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
  * action the handle has. `openedFromKeyboard` says to put focus back in the text when it closes.
  */
 export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}) {
-  const { view, editable } = useEditorContext("useBlockHandle");
+  const view = useEditorView();
+  const editable = useEditable();
   const [hovered, setHovered] = useState<number | null>(null);
   const [menuOpen, setMenuOpenState] = useState(false);
   const [openedFromKeyboard, setOpenedFromKeyboard] = useState(false);

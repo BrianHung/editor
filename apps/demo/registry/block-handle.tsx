@@ -5,7 +5,8 @@ import { definePlugin, isActive, sequence } from "@editor-components/core";
 import { setChecklist, setCodeBlock, setHeading, setParagraph, toggleBlockquote, toggleBulletList, toggleOrderedList } from "@editor-components/extensions";
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlock } from "@editor-components/extensions/block-actions";
 import { highlightOf, setHighlight, setTextColor, textColorOf } from "@editor-components/extensions/color";
-import { shallowEqual, useBlockHandle, useEditorState, useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
+import { useBlockHandle } from "@editor-components/block-handle/react";
+import { shallowEqual, useEditorState, useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
 import {
   ArrowDown,
   ArrowUp,

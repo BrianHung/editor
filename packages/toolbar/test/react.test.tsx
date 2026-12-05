@@ -1,21 +1,15 @@
-import { Priority, sequence, toggleMark, union, withPriority } from "@editor-components/core";
-import { defineBasicExtension, toggleBlockquote, toggleHeading } from "@editor-components/extensions";
-import { defineTrigger } from "@editor-components/extensions/trigger";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { type Command, TextSelection } from "prosemirror-state";
+import { sequence, toggleMark } from "@editor-components/core";
+import { defineBasicExtension, toggleHeading } from "@editor-components/extensions";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { Fragment } from "react";
 import { afterEach, expect, test } from "vitest";
-import { Editor, SuggestionMenu, Toolbar, useBubbleMenu, useEditorView } from "../src";
+import { Editor, useEditorView } from "@editor-components/react";
+import { Toolbar, useBubbleMenu } from "../src/react";
 
 afterEach(cleanup);
 
-const extension = union(withPriority(defineTrigger({ chars: { "/": "slash", "@": "mention" }, spaced: ["mention"] }), Priority.high), defineBasicExtension());
-const blocks: { label: string; group: string; command: Command }[] = [
-  { label: "Heading 1", group: "Headings", command: toggleHeading({ level: 1 }) },
-  { label: "Heading 2", group: "Headings", command: toggleHeading({ level: 2 }) },
-  { label: "Quote", group: "Blocks", command: toggleBlockquote() },
-];
+const extension = defineBasicExtension();
 
 let view: EditorView;
 function Probe() {
@@ -39,31 +33,6 @@ function App({ content = "<p></p>" }: { content?: string }) {
     <Editor.Root extension={extension} defaultContent={content}>
       <Probe />
       <Editor.Content />
-      <SuggestionMenu.Root kind="slash" items={blocks} onSelect={(item, view) => item.command(view.state, view.dispatch, view)}>
-        <SuggestionMenu.List aria-label="Blocks">
-          {(items: typeof blocks) => (
-            <>
-              {["Headings", "Blocks"].map((group, i) => {
-                const inGroup = items.filter((item) => item.group === group);
-                return inGroup.length ? (
-                  <Fragment key={group}>
-                    {i > 0 && <SuggestionMenu.Separator />}
-                    <SuggestionMenu.Group id={group}>
-                      <SuggestionMenu.GroupLabel>{group}</SuggestionMenu.GroupLabel>
-                      {inGroup.map((item) => (
-                        <SuggestionMenu.Item key={item.label} item={item}>
-                          {item.label}
-                        </SuggestionMenu.Item>
-                      ))}
-                    </SuggestionMenu.Group>
-                  </Fragment>
-                ) : null;
-              })}
-              <SuggestionMenu.Empty>No results</SuggestionMenu.Empty>
-            </>
-          )}
-        </SuggestionMenu.List>
-      </SuggestionMenu.Root>
       <Toolbar.Root aria-label="Formatting">
         <Toolbar.Group aria-label="Text">
           <Toolbar.Mark mark="strong">Bold</Toolbar.Mark>
@@ -79,67 +48,6 @@ function App({ content = "<p></p>" }: { content?: string }) {
     </Editor.Root>
   );
 }
-
-const type = (text: string) =>
-  act(async () => {
-    for (const ch of text) {
-      const { from, to } = view.state.selection;
-      if (!view.someProp("handleTextInput", (f) => f(view, from, to, ch, () => view.state.tr.insertText(ch, from, to))))
-        view.dispatch(view.state.tr.insertText(ch, from, to));
-    }
-  });
-const press = (key: string) =>
-  act(async () => {
-    view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key })));
-  });
-
-const highlighted = () => document.querySelector<HTMLElement>("[role=option][data-highlighted]");
-
-test("`/` opens a listbox the text points into; typing narrows it; the arrows and Enter pick", async () => {
-  render(<App />);
-  await act(async () => {});
-  expect(screen.queryByRole("listbox")).toBe(null);
-  await type("/");
-  const list = screen.getByRole("listbox", { name: "Blocks" });
-  expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Heading 1", "Heading 2", "Quote"]);
-  expect(screen.getByRole("group", { name: "Headings" })).toBeTruthy();
-  expect(within(list).getAllByRole("separator")).toHaveLength(1);
-  const dom = view.dom;
-  expect(dom.getAttribute("role")).toBe("textbox");
-  expect([dom.getAttribute("aria-expanded"), dom.getAttribute("aria-haspopup"), dom.getAttribute("aria-autocomplete")]).toEqual(["true", "listbox", "list"]);
-  expect(dom.getAttribute("aria-controls")).toBe(list.id);
-  expect(highlighted()?.textContent).toBe("Heading 1");
-  expect(dom.getAttribute("aria-activedescendant")).toBe(highlighted()?.id);
-  await type("head");
-  expect(screen.getAllByRole("option")).toHaveLength(2);
-  await press("ArrowDown");
-  expect(highlighted()?.textContent).toBe("Heading 2");
-  expect(dom.getAttribute("aria-activedescendant")).toBe(highlighted()?.id);
-  await press("ArrowDown");
-  expect(highlighted()?.textContent).toBe("Heading 1");
-  await press("End");
-  await press("Enter");
-  expect(screen.queryByRole("listbox")).toBe(null);
-  expect(view.state.doc.toString()).toBe("doc(heading)");
-  expect(view.state.doc.firstChild!.attrs.level).toBe(2);
-  for (const name of ["aria-controls", "aria-expanded", "aria-activedescendant"]) expect(dom.hasAttribute(name)).toBe(false);
-});
-
-test("a click picks; nothing matching shows Empty, and Escape closes", async () => {
-  render(<App />);
-  await act(async () => {});
-  await type("/quo");
-  await act(async () => {
-    fireEvent.click(screen.getByRole("option", { name: "Quote" }));
-  });
-  expect(view.state.doc.toString()).toBe("doc(blockquote(paragraph))");
-  await type("/zzz");
-  expect(screen.getByText("No results")).toBeTruthy();
-  expect(view.dom.hasAttribute("aria-activedescendant")).toBe(false);
-  await press("Escape");
-  expect(screen.queryByRole("listbox")).toBe(null);
-  expect(view.state.doc.textContent).toBe("/zzz");
-});
 
 test("toolbar buttons show what's on and run commands; the arrows move between them", async () => {
   render(<App content="<p>hello</p>" />);

@@ -23,7 +23,7 @@ Run `npx shadcn@latest init` first if your project doesn't use shadcn/ui yet.
 
 <PackageManagers dlx="shadcn@latest add https://cdn.jsdelivr.net/npm/@editor-components/react/r/page-editor.json" />
 
-The command adds `components/ui/page-editor.tsx` with the slash menu, the formatting toolbar and the math editor it uses, and installs `@editor-components/react` and the packages it builds on. Import the tokens and the document's typography into your CSS:
+The command adds `components/page-editor.tsx` with the slash menu, the formatting toolbar and the math editor it uses, and installs `@editor-components/react` and the packages it builds on. Import the tokens and the document's typography into your CSS:
 
 ```css title="app/globals.css"
 @import "tailwindcss";
@@ -37,7 +37,7 @@ The command adds `components/ui/page-editor.tsx` with the slash menu, the format
 `shadcn.css` sets the tokens from your shadcn/ui theme, so the editor follows its light and dark colors.
 
 ```tsx title="App.tsx"
-import { PageEditor } from "@/components/ui/page-editor";
+import { PageEditor } from "@/components/page-editor";
 
 export default function App() {
   return <PageEditor defaultContent="<h1>Launch plan</h1><p></p>" />;
@@ -80,7 +80,7 @@ The components use Tailwind CSS v4, shadcn/ui's color classes, such as `bg-prima
 <Step title="Copy and paste the following code into your project.">
 
 <CodeTabs collapse={10}>
-  <Code title="components/ui/page-editor.tsx" label="page-editor.tsx" code={pageEditor} />
+  <Code title="components/page-editor.tsx" label="page-editor.tsx" code={pageEditor} />
   <Code title="components/ui/slash-menu.tsx" label="slash-menu.tsx" code={slashMenu} />
   <Code title="components/ui/formatting-toolbar.tsx" label="formatting-toolbar.tsx" code={formattingToolbar} />
   <Code title="components/ui/math-editor.tsx" label="math-editor.tsx" code={mathEditor} />
@@ -108,7 +108,8 @@ The parts render no styles. State is exposed as ARIA and `data-*` attributes, so
 "use client";
 
 import { defineBasicExtension } from "@editor-components/extensions";
-import { Editor, Toolbar } from "@editor-components/react";
+import { Editor } from "@editor-components/react";
+import { Toolbar } from "@editor-components/toolbar/react";
 
 const extension = defineBasicExtension();
 

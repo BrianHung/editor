@@ -1,4 +1,3 @@
-import { closeTrigger, openTrigger } from "@editor-components/extensions/trigger";
 import type { EmojiStore } from "@emoji-components/core";
 import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
 
@@ -29,25 +28,14 @@ export function supplyEmojiStore(state: EditorState, store: EmojiStore): boolean
   return true;
 }
 
-/** What a shortcode can hold; anything else after the colon (`:)`, `:-/`) is an emoticon. */
-const SHORTCODE_TEXT = /^[\p{L}\p{M}\p{N}_+\-']*$/u;
-
-/**
- * Holds the store and starts loading its data once the editor is on the page. Closes the `trigger`
- * menu when an emoticon is typed, so the keys after `:)` reach the editor.
- */
-export const emojiStorePlugin = (own: EmojiStore | null, trigger: string) =>
+/** Holds the store and starts loading its data once the editor is on the page. */
+export const emojiStorePlugin = (own: EmojiStore | null) =>
   new Plugin<Slot>({
     key,
     state: {
       // One slot per editor, kept as the state changes.
       init: () => ({ own, supplied: null }),
       apply: (_, slot) => slot,
-    },
-    appendTransaction(trs, _, state) {
-      if (!trs.some((tr) => tr.docChanged)) return null;
-      const open = openTrigger(state);
-      return open?.kind === trigger && !SHORTCODE_TEXT.test(open.query) ? closeTrigger(state.tr) : null;
     },
     view() {
       own?.load().catch(() => {});

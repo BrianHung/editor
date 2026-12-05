@@ -1,6 +1,5 @@
-import { Priority, getText, union, withPriority } from "@editor-components/core";
+import { getText, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
-import { defineTrigger, openTrigger } from "@editor-components/extensions/trigger";
 import { DOMSerializer } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";
 import { defineMentions, deleteMentionBefore, insertMention } from "../src";
@@ -10,11 +9,7 @@ let current: ReturnType<typeof setup> | undefined;
 const pages: Record<string, string> = { Roadmap: "p1" };
 const page = (content?: string) =>
   (current = setup(
-    union(
-      defineBasicExtension(),
-      withPriority(defineTrigger({ chars: { "@": "mention" }, spaced: ["mention"] }), Priority.high),
-      defineMentions({ resolvePage: (title) => (pages[title] ? { id: pages[title], label: title } : null) }),
-    ),
+    union(defineBasicExtension(), defineMentions({ resolvePage: (title) => (pages[title] ? { id: pages[title], label: title } : null) })),
     content,
   ));
 afterEach(() => current?.destroy());
@@ -30,13 +25,11 @@ test("a mention round-trips through HTML and reads as @label for people, the tit
   expect(getText(view.state.doc)).toBe("ask @Ada about Roadmap");
 });
 
-test("picking from the @ menu replaces the trigger and its query with a mention and a space", () => {
+test("insertMention replaces the range it's given (the trigger and its query) with a mention and a space", () => {
   const { type, run, doc, view } = page();
   type("hi @ad");
-  expect(openTrigger(view.state)?.query).toBe("ad");
-  expect(run(insertMention({ id: "u1", kind: "person", label: "Ada Lovelace" }))).toBe(true);
+  expect(run(insertMention({ id: "u1", kind: "person", label: "Ada Lovelace" }, { from: 4, to: 7 }))).toBe(true);
   expect(doc()).toBe('doc(paragraph("hi ", mention, " "))');
-  expect(openTrigger(view.state)).toBeNull();
   type("ok");
   expect(view.state.doc.textContent).toBe("hi @Ada Lovelace ok");
 });
@@ -56,13 +49,9 @@ test("deleteMentionBefore takes a mention out whole, in one press", () => {
   expect(run(deleteMentionBefore())).toBe(false);
 });
 
-test('with backspace: "text", Backspace after a mention turns it back into its text and reopens the menu', () => {
+test('with backspace: "text", Backspace after a mention turns it back into its text, less a letter', () => {
   current = setup(
-    union(
-      defineBasicExtension(),
-      withPriority(defineTrigger({ chars: { "@": "mention" }, spaced: ["mention"] }), Priority.high),
-      defineMentions({ backspace: "text" }),
-    ),
+    union(defineBasicExtension(), defineMentions({ backspace: "text" })),
     '<p>hi <span data-mention data-kind="person" data-id="u1">@Ada Lovelace</span></p>',
   );
   const { view, press, select } = current;
@@ -70,5 +59,4 @@ test('with backspace: "text", Backspace after a mention turns it back into its t
   expect(press("Backspace")).toBe(true);
   expect(view.state.doc.textContent).toBe("hi @Ada Lovelac");
   expect(view.state.doc.firstChild!.childCount).toBe(1);
-  expect(openTrigger(view.state)).toEqual({ kind: "mention", query: "Ada Lovelac", from: 4 });
 });

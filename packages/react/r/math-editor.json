@@ -7,6 +7,7 @@
     "@base-ui/react",
     "@editor-components/math@1.0.0-alpha.0",
     "@editor-components/react@1.0.0-alpha.0",
+    "lucide-react",
     "katex"
   ],
   "registryDependencies": [

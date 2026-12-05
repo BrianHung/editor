@@ -3,7 +3,8 @@
 import { Popover } from "@base-ui/react/popover";
 import { isActive } from "@editor-components/core";
 import { setChecklist, setHeading, setParagraph, toggleBlockquote, toggleBulletList, toggleOrderedList } from "@editor-components/extensions";
-import { Toolbar, useBubbleMenu, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
+import { useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
+import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import {
   Bold,
   ChevronDown,

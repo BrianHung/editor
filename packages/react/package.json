@@ -1,7 +1,7 @@
 {
   "name": "@editor-components/react",
   "version": "1.0.0-alpha.0",
-  "description": "Unstyled, composable rich-text editor for React, on ProseMirror.",
+  "description": "The editor in React: a root, its content, and hooks over ProseMirror's state and view.",
   "keywords": [
     "react",
     "prosemirror",
@@ -51,7 +51,6 @@
   },
   "peerDependencies": {
     "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/extensions": "^1.0.0-alpha.0",
     "@stylexjs/stylex": ">=0.19",
     "prosemirror-model": "^1.25.7",
     "prosemirror-state": "^1.4.4",
@@ -65,9 +64,7 @@
     }
   },
   "dependencies": {
-    "@handlewithcare/react-prosemirror": "^3.0.6",
-    "react-aria": "^3.54.0",
-    "react-aria-components": "^1.23.0"
+    "@handlewithcare/react-prosemirror": "^3.0.6"
   },
   "devDependencies": {
     "@editor-components/core": "^1.0.0-alpha.0",

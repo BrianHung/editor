@@ -4,10 +4,24 @@ import { Popover } from "@base-ui/react/popover";
 import { type Completion, type CompletionSection, type Option, openCompletion } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
-import { Fragment, type ReactNode, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { menuItem } from "@/components/ui/editor-menu";
-import { MenuAnchor, MenuBoundary, MenuSide, tokenPx } from "@/components/ui/suggestion-popover";
+import { type ComponentProps, createContext, Fragment, type ReactNode, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { menuItem, tokenPx } from "@/components/ui/editor-menu";
 import { cn } from "@/lib/utils";
+
+/**
+ * Which side of the query menus open on. A page opens them below the line; a message box sits at
+ * the bottom of its window, so `MessageComposer` opens them above. Either flips when there's no room.
+ */
+export const MenuSide = createContext<"top" | "bottom">("bottom");
+
+/** The region menus stay inside, flipping and shrinking to fit it: a panel, a card. The viewport when unset. */
+export const MenuBoundary = createContext<Element | null>(null);
+
+/**
+ * What menus open against, instead of the query's chip: the whole message box, as Slack's do. The
+ * offsets move the menu from that element's edge (negative overlaps it).
+ */
+export const MenuAnchor = createContext<{ element: Element | null; sideOffset?: number; alignOffset?: number } | null>(null);
 
 /** A completion as a menu row shows it: an icon, a shortcut, a badge and a preview, beside `Completion`'s label and detail. */
 export interface MenuCompletion extends Completion {
@@ -27,10 +41,10 @@ export interface AutocompleteMenuProps<C extends MenuCompletion> {
   /** What a screen reader calls the list: "Blocks", "People". */
   "aria-label": string;
   /**
-   * The character the list's query starts with (`/`, `@`): this menu shows only that list, so one
-   * editor can have a menu per trigger. Without it, it shows whatever list is open.
+   * The characters the list's query starts with (`/`, `@`, or several): this menu shows only those
+   * lists, so one editor can have a menu per trigger. Without it, it shows whatever list is open.
    */
-  trigger?: string;
+  trigger?: string | readonly string[];
   /** Overrides `MenuSide`. */
   side?: "top" | "bottom";
   /** What it opens against, when not the query's chip: the whole message box, say. `MenuAnchor` sets it too. */
@@ -53,6 +67,8 @@ export interface AutocompleteMenuProps<C extends MenuCompletion> {
   /** Names the menu for a style, as `data-menu`: `"blocks"`, `"people"`. */
   menu?: string;
   className?: string;
+  /** Classes for each row, after the menu's own. */
+  itemClassName?: string;
 }
 
 /** A row's shortcut: one string as typed, or each key in its own `<kbd>`, which a style can box. */
@@ -72,6 +88,46 @@ function Shortcut({ keys }: { keys: string | readonly string[] }) {
   );
 }
 
+/** A completion's label with the part the query matched in `<mark>`s, colored by --editor-menu-match-*. */
+export function MenuLabel({ className, ...props }: ComponentProps<typeof Autocomplete.Label>) {
+  return (
+    <Autocomplete.Label
+      {...props}
+      className={cn(
+        "[&_mark]:bg-(--editor-menu-match-background) [&_mark]:font-(--editor-menu-match-weight) [&_mark]:text-(--editor-menu-match-color)",
+        className,
+      )}
+    />
+  );
+}
+
+/** `text` with the first run that matches `query` in a `<mark>`, colored by --editor-menu-match-*: for text that isn't a completion's label. */
+export function Match({ text, query }: { text: string; query: string }) {
+  const at = query ? text.toLowerCase().indexOf(query.toLowerCase()) : -1;
+  if (at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <mark data-slot="match" className="bg-(--editor-menu-match-background) font-(--editor-menu-match-weight) text-(--editor-menu-match-color)">
+        {text.slice(at, at + query.length)}
+      </mark>
+      {text.slice(at + query.length)}
+    </>
+  );
+}
+
+/** "Enter", on the highlighted row only, where a style shows it (--editor-menu-enter-display). */
+export function EnterHint() {
+  return (
+    <kbd
+      aria-hidden
+      className="ml-auto hidden flex-none rounded-[4px] bg-editor-menu-enter-background px-1 font-sans text-[13px] text-editor-menu-enter-foreground leading-[21px] group-data-highlighted/item:[display:var(--editor-menu-enter-display)]"
+    >
+      Enter
+    </kbd>
+  );
+}
+
 /** A row's icon, label (with the match marked), detail, badge and shortcut. */
 export function MenuRow({ option }: { option: Option<MenuCompletion> }) {
   const { icon, detail, shortcut, badge } = option.completion;
@@ -86,10 +142,7 @@ export function MenuRow({ option }: { option: Option<MenuCompletion> }) {
         </span>
       )}
       <span className="flex min-w-0 flex-1 items-center gap-(--editor-menu-description-gap)">
-        <Autocomplete.Label
-          option={option}
-          className="truncate [&_mark]:bg-(--editor-menu-match-background) [&_mark]:font-(--editor-menu-match-weight) [&_mark]:text-(--editor-menu-match-color)"
-        />
+        <MenuLabel option={option} className="truncate" />
         {detail && (
           <span className="flex-none text-[length:var(--editor-menu-detail-size,inherit)] text-editor-menu-muted [display:var(--editor-menu-description-display)]">
             {detail}
@@ -159,6 +212,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   footer,
   menu,
   className,
+  itemClassName,
 }: AutocompleteMenuProps<C>) {
   const list = useAutocomplete<C>();
   const view = useEditorView();
@@ -182,7 +236,9 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   const mine = useEditorState((state) => {
     if (!trigger) return true;
     const from = openCompletion(state)?.from;
-    return from != null && state.doc.textBetween(from, Math.min(from + trigger.length, state.doc.content.size)) === trigger;
+    if (from == null) return false;
+    const text = state.doc.textBetween(from, Math.min(from + 4, state.doc.content.size));
+    return (typeof trigger === "string" ? [trigger] : trigger).some((t) => text.startsWith(t));
   });
   const inSection = !!(pendingSection && list.pending && pending);
   const nothing = !list.options.length && !(list.pending ? pending : empty);
@@ -276,7 +332,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
                             key={`${option.source}-${option.section?.name ?? ""}-${option.completion.label}-${option.completion.detail ?? ""}`}
                             index={index}
                             data-focus-visible={(!pointer && index === list.selected) || undefined}
-                            className={menuItem}
+                            className={cn(menuItem, itemClassName)}
                           >
                             {children ? children(option) : <MenuRow option={option} />}
                           </Autocomplete.Item>

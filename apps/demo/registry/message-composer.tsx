@@ -20,7 +20,6 @@ import {
   defineText,
   defineUnderline,
 } from "@editor-components/extensions";
-import { defineTrigger } from "@editor-components/extensions/trigger";
 import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
@@ -31,7 +30,7 @@ import type { Command } from "prosemirror-state";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { LinkPopover } from "@/components/ui/link-popover";
-import { MenuSide } from "@/components/ui/suggestion-popover";
+import { MenuSide } from "@/components/ui/autocomplete-menu";
 import { cn } from "@/lib/utils";
 
 /** Send the text, if there is any, and empty the box: Enter's command, and the send button's. The document goes along, for a message shown with its marks and mentions. */
@@ -50,26 +49,17 @@ export const send =
 export interface MessageOptions {
   placeholder?: string;
   onSend: (text: string, doc?: Node) => void;
-  /** Whether `:` opens the emoji menu. Default true. */
-  emoji?: boolean;
-  /** More menus opened by typing, beside `@`, `/` and `:`: `{ "#": "channel" }`. */
-  triggers?: Record<string, string>;
   /** Options for `defineMentions`: more kinds (`channel`), what Backspace after one does. */
   mentions?: MentionsOptions;
-  /** Trigger characters left to completion sources of your own (`defineAutocomplete`): `["@", "/"]`. */
-  exclude?: readonly string[];
 }
 
 /**
- * A message box's extensions: the page's, fewer of them (no headings, tables or to-dos), with `@`,
- * `/` and `:` menus, mentions, `:shortcode:` emoji, and Enter to send (Shift+Enter breaks the line).
- * `emoji: false` leaves `:` as text; `mentions` goes to `defineMentions`.
+ * A message box's extensions: the page's, fewer of them (no headings, tables or to-dos), with
+ * mentions, `:shortcode:` emoji, and Enter to send (Shift+Enter breaks the line). The `@`, `/` and
+ * `:` menus add their own completions; `mentions` goes to `defineMentions`.
  */
-export function defineMessage({ placeholder = "Message", onSend, emoji = true, triggers, mentions, exclude = [] }: MessageOptions) {
-  const chars: Record<string, string> = { "@": "mention", "/": "slash", ...(emoji ? { ":": "emoji" } : {}), ...triggers };
-  for (const char of exclude) delete chars[char];
+export function defineMessage({ placeholder = "Message", onSend, mentions }: MessageOptions) {
   return union(
-    withPriority(defineTrigger({ chars, spaced: ["mention"] }), Priority.highest),
     withPriority(defineKeymap({ Enter: send(onSend) }), Priority.high),
     defineDoc(),
     defineText(),
@@ -137,6 +127,8 @@ export interface MessageComposerProps {
   footerClassName?: string;
   /** Which side menus open on: above the box (`top`), for one at the bottom of its window, or below the line (`bottom`). */
   menuSide?: "top" | "bottom";
+  /** Whether `:` offers emoji. Default true. */
+  emoji?: boolean;
   /** Menus: `<MentionMenu people={…} />`. The `:` emoji menu is built in. */
   children?: ReactNode;
 }
@@ -155,6 +147,7 @@ export function MessageComposer({
   contentClassName,
   footerClassName,
   menuSide = "top",
+  emoji = true,
   children,
 }: MessageComposerProps) {
   // Enter sends to the latest onSend, though the extension is made once.
@@ -189,7 +182,7 @@ export function MessageComposer({
       </div>
       <MenuSide.Provider value={menuSide}>
         <LinkPopover />
-        <EmojiMenu />
+        {emoji && <EmojiMenu />}
         {children}
       </MenuSide.Provider>
     </Editor.Root>
