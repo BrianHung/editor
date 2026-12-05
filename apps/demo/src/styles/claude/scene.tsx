@@ -123,7 +123,7 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
           <div className="flex w-full max-w-[672px] flex-col items-center gap-6">
             <h2 className="flex items-center gap-2.5 text-[32px] leading-[1.2] tracking-[-0.013em]" style={{ color: TEXT, fontFamily: SERIF, fontWeight: 360 }}>
               <Spark size={30} />
-              What shall we think through?
+              What can I help you with?
             </h2>
             {composer}
           </div>
