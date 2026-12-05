@@ -68,6 +68,26 @@ test("the toolbar floats over the selection and toggles bold", async ({ page }) 
   await expect(text.locator("strong")).toHaveText("bold");
   await page.keyboard.press("ControlOrMeta+b");
   await expect(text.locator("strong")).toHaveCount(0);
+
+  // From the keyboard: Alt+F10 goes into the toolbar, the arrows along it, Escape back to the text.
+  const toolbar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" });
+  await page.keyboard.press("Alt+F10");
+  const turnInto = toolbar.getByRole("button", { name: /^Turn into/ });
+  await expect(turnInto).toBeFocused();
+  await expect(toolbar.getByRole("group", { name: "Text style" })).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(toolbar.getByRole("button", { name: "Bold" })).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Enter");
+  await page.getByRole("menuitem", { name: "Heading 2" }).click();
+  await expect(text.locator("h2")).toHaveText("make this bold");
+  await expect(text).toBeFocused();
+  await expect(turnInto).toHaveAccessibleName("Turn into: Heading 2");
+  await page.keyboard.press("Alt+F10");
+  await expect(turnInto).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(text).toBeFocused();
+  await expect(toolbar).toBeVisible();
 });
 
 test("the message box is the same editor with fewer extensions: Enter sends, Shift+Enter breaks the line", async ({ page }) => {
@@ -89,13 +109,19 @@ test("the message box is the same editor with fewer extensions: Enter sends, Shi
 test("`/` opens the block menu at the cursor; typing filters, the arrows and Enter pick", async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type("/");
-  const menu = page.getByRole("listbox");
+  const menu = page.getByRole("listbox", { name: "Blocks" });
   await expect(menu).toBeVisible();
   await expect(text).toHaveAttribute("aria-controls", (await menu.getAttribute("id"))!);
+  await expect(text).toHaveAttribute("aria-expanded", "true");
+  await expect(menu.getByRole("group", { name: "Lists" })).toBeVisible();
   await page.keyboard.type("head");
   await expect(menu.getByRole("option")).toHaveCount(3);
   await page.keyboard.press("ArrowDown");
-  await expect(menu.getByRole("option", { selected: true })).toHaveText(/Heading 2/);
+  const highlighted = menu.locator("[role=option][data-highlighted]");
+  await expect(highlighted).toHaveText(/Heading 2/);
+  // Focus stays in the text, which points a screen reader at the highlighted option.
+  await expect(text).toBeFocused();
+  await expect(text).toHaveAttribute("aria-activedescendant", (await highlighted.getAttribute("id"))!);
   await page.keyboard.press("Enter");
   await expect(menu).toHaveCount(0);
   await page.keyboard.type("Notes");

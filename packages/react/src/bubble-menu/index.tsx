@@ -1,13 +1,32 @@
+import { defineKeymap, Priority, withPriority } from "@editor-components/core";
 import { type EditorState, TextSelection } from "prosemirror-state";
-import { type FocusEvent as ReactFocusEvent, useCallback, useEffect, useState } from "react";
+import {
+  type FocusEvent as ReactFocusEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type RefCallback,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { rangeAnchor, type VirtualAnchor } from "../anchor";
 import { useEditorContext } from "../context";
-import { shallowEqual, useEditorState } from "../hooks";
+import { shallowEqual, useEditorState, useExtension } from "../hooks";
 
 export interface UseBubbleMenuOptions {
   /** Whether to show for this selection. By default: some text is selected, outside code. */
   shouldShow?: (state: EditorState) => boolean;
+  /** The keys that move focus from the text into the toolbar, as ProseMirror names them. Default `Alt-F10`, as in most editors. */
+  focusKey?: string;
 }
+
+/**
+ * Marks an element as part of the bubble menu, so focus moving into it doesn't count as leaving:
+ * the toolbar, and any popup it opens in a portal of its own (a "Turn into" menu).
+ */
+export const BUBBLE_MENU_PART = "data-bubble-menu";
+const inBubble = (target: EventTarget | null) => target instanceof Element && !!target.closest(`[${BUBBLE_MENU_PART}]`);
 
 const textSelected = (state: EditorState) => {
   const { selection } = state;
@@ -22,13 +41,24 @@ const textSelected = (state: EditorState) => {
  * selection.
  *
  * Put the toolbar in a popover of your own, open while `open` and anchored to `anchor`, and spread
- * `menuProps` on it, so moving focus into it doesn't count as leaving.
+ * `menuProps` on it, so moving focus into it doesn't count as leaving. Spread `partProps` on any
+ * popup the toolbar opens in its own portal.
+ *
+ * From the keyboard: Alt+F10 (`focusKey`) in the text moves focus to the toolbar's first button, and
+ * Escape in the toolbar puts it back in the text, with the selection as it was.
  */
-export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOptions = {}): {
+export function useBubbleMenu({ shouldShow = textSelected, focusKey = "Alt-F10" }: UseBubbleMenuOptions = {}): {
   open: boolean;
   /** The selection's box. */
   anchor: () => VirtualAnchor | null;
-  menuProps: { "data-slot": "bubble-menu"; onBlur: (e: ReactFocusEvent<HTMLElement>) => void };
+  menuProps: {
+    "data-slot": "bubble-menu";
+    [BUBBLE_MENU_PART]: "";
+    ref: RefCallback<HTMLElement>;
+    onBlur: (e: ReactFocusEvent<HTMLElement>) => void;
+    onKeyDown: (e: ReactKeyboardEvent<HTMLElement>) => void;
+  };
+  partProps: { [BUBBLE_MENU_PART]: "" };
 } {
   const { view } = useEditorContext("useBubbleMenu");
   const { show, from, to } = useEditorState((state) => ({ show: shouldShow(state), from: state.selection.from, to: state.selection.to }), shallowEqual);
@@ -42,7 +72,7 @@ export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOption
     const up = () => setDragging(false);
     const focus = () => setFocused(true);
     const blur = (e: FocusEvent) => {
-      if (!(e.relatedTarget instanceof Element && e.relatedTarget.closest("[data-slot=bubble-menu]"))) setFocused(false);
+      if (!inBubble(e.relatedTarget)) setFocused(false);
     };
     setFocused(dom.contains(document.activeElement));
     dom.addEventListener("pointerdown", down);
@@ -60,13 +90,45 @@ export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOption
   const onBlur = useCallback(
     (e: ReactFocusEvent<HTMLElement>) => {
       const to = e.relatedTarget;
-      if (!(to instanceof Node && (e.currentTarget.contains(to) || view?.dom.contains(to)))) setFocused(false);
+      if (!(to instanceof Node && (e.currentTarget.contains(to) || view?.dom.contains(to) || inBubble(to)))) setFocused(false);
+    },
+    [view],
+  );
+
+  // Into the toolbar from the text; Escape back out.
+  const element = useRef<HTMLElement | null>(null);
+  const ref = useCallback((node: HTMLElement | null) => {
+    element.current = node;
+  }, []);
+  useExtension(
+    useMemo(
+      () =>
+        withPriority(
+          defineKeymap({
+            [focusKey]: () => {
+              const first = element.current?.querySelector<HTMLElement>("button:not([aria-disabled=true]):not(:disabled)");
+              first?.focus();
+              return !!first;
+            },
+          }),
+          Priority.high,
+        ),
+      [focusKey],
+    ),
+  );
+  const onKeyDown = useCallback(
+    (e: ReactKeyboardEvent<HTMLElement>) => {
+      // Only from the toolbar itself: a popup it opened (a menu) closes on Escape first.
+      if (e.key !== "Escape" || e.defaultPrevented || !(e.target instanceof Node && e.currentTarget.contains(e.target))) return;
+      e.preventDefault();
+      view?.focus();
     },
     [view],
   );
   return {
     open: !!view && focused && !dragging && view.editable !== false && show,
     anchor: useCallback(() => (view ? rangeAnchor(view, from, to) : null), [view, from, to]),
-    menuProps: { "data-slot": "bubble-menu", onBlur },
+    menuProps: { "data-slot": "bubble-menu", [BUBBLE_MENU_PART]: "", ref, onBlur, onKeyDown },
+    partProps: { [BUBBLE_MENU_PART]: "" },
   };
 }

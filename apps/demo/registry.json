@@ -56,8 +56,16 @@
       "name": "formatting-toolbar",
       "type": "registry:ui",
       "title": "Formatting Toolbar",
-      "description": "Mark buttons as a toolbar row, or in a Base UI popover over the selection (BubbleToolbar).",
-      "dependencies": ["@base-ui/react", "@editor-components/react", "lucide-react"],
+      "description": "Mark buttons as a toolbar row, or Notion's toolbar over the selection (BubbleToolbar): turn into, marks, link, quote, code block, lists and your actions, in Base UI popovers and menus.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/core",
+        "@editor-components/extensions",
+        "@editor-components/react",
+        "lucide-react",
+        "prosemirror-state",
+        "prosemirror-view"
+      ],
       "registryDependencies": ["utils"],
       "files": [
         {

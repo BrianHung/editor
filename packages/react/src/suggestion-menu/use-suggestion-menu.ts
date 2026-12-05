@@ -35,11 +35,22 @@ function filter<T>(items: readonly T[], query: string, text: (item: T) => string
   return [...starts, ...inside];
 }
 
+/** React Aria's event for moving a virtual-focus collection's focus to its first item, as its `useAutocomplete` sends while typing. */
+const FOCUS_EVENT = "react-aria-focus";
+
+/** The option React Aria has virtually focused: its element id, for `aria-activedescendant`, and its collection key. */
+interface Active {
+  id: string;
+  key: string;
+}
+
 /**
- * A menu opened by a trigger (`/`, `@`): what it shows for the query, which item is highlighted,
- * and picking one. Arrow keys, Enter and Tab come to it from the editor, and focus stays in the
- * text, so typing keeps narrowing it. The editor's element gets `aria-controls` and
- * `aria-activedescendant` while it is open.
+ * A menu opened by a trigger (`/`, `@`): what it shows for the query, and picking one. The list is
+ * React Aria's listbox with virtual focus, wired to the text as React Aria's `useAutocomplete` wires
+ * an input: focus stays in the text, the editor sends the menu's keys to the listbox, and the
+ * listbox's virtual focus comes back as the text's `aria-activedescendant`. While it is open the
+ * text also gets `aria-expanded`, `aria-haspopup="listbox"`, `aria-autocomplete="list"` and
+ * `aria-controls`.
  */
 export function useSuggestionMenu<T>({ kind, items, itemToString = labelOf, onSelect }: UseSuggestionMenuOptions<T>) {
   const { view } = useEditorContext("SuggestionMenu");
@@ -54,15 +65,27 @@ export function useSuggestionMenu<T>({ kind, items, itemToString = labelOf, onSe
     () => (isOpen ? (typeof items === "function" ? [...items(query)] : filter(items, query, itemToString)) : []),
     [isOpen, query, items, itemToString],
   );
-  const [active, setActive] = useState(0);
-  const [shownFor, setShownFor] = useState(query);
-  if (shownFor !== query) {
-    setShownFor(query);
-    setActive(0);
-  }
-  const highlighted = Math.min(active, Math.max(0, results.length - 1));
   const id = useId();
-  const itemId = (index: number) => `${id}-item-${index}`;
+  const listId = `${id}-list`;
+
+  // A stable collection key per item: objects by identity, anything else by its text.
+  const keys = useRef(new WeakMap<object, string>());
+  const next = useRef(0);
+  const keyOf = useCallback(
+    (item: T): string => {
+      if (typeof item !== "object" || item === null) return String(item);
+      let key = keys.current.get(item);
+      if (key === undefined) {
+        key = `${id}-${next.current++}`;
+        keys.current.set(item, key);
+      }
+      return key;
+    },
+    [id],
+  );
+
+  const [active, setActive] = useState<Active | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
 
   const select = (item: T) => {
     const now = view && openTrigger(view.state);
@@ -74,38 +97,56 @@ export function useSuggestionMenu<T>({ kind, items, itemToString = labelOf, onSe
   const close = () => {
     if (view) view.dispatch(closeTrigger(view.state.tr));
   };
+  /** Picks the item with this collection key: the listbox's `onAction`. */
+  const pick = (key: string | number) => {
+    const item = results.find((item) => keyOf(item) === String(key));
+    if (item !== undefined) select(item);
+  };
 
-  // The editor routes the menu's keys here; the latest results and highlight are read through a ref.
-  const latest = useRef({ results, highlighted, select, close });
-  latest.current = { results, highlighted, select, close };
+  // The editor routes the menu's keys here. As `useAutocomplete` does, moving keys go to the
+  // listbox, whose React Aria keyboard handling moves its virtual focus; Enter and Tab pick it.
+  const latest = useRef({ active, pick, close });
+  latest.current = { active, pick, close };
   useEffect(() => {
     if (!isOpen || !view) return;
     return setMenuKeys(view, (key) => {
-      const { results, highlighted, select, close } = latest.current;
-      if (key === "ArrowDown") setActive(results.length ? (highlighted + 1) % results.length : 0);
-      else if (key === "ArrowUp") setActive(results.length ? (highlighted - 1 + results.length) % results.length : 0);
-      else if (key === "Enter" || key === "Tab") {
-        const item = results[highlighted];
-        if (item !== undefined) select(item);
+      const { active, pick, close } = latest.current;
+      if (key === "Enter" || key === "Tab") {
+        if (active && document.getElementById(active.id)) pick(active.key);
         else close();
+        return;
       }
+      listRef.current?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
     });
   }, [view, isOpen]);
+
+  // Typing a query puts the highlight back on the first match, as `useAutocomplete` does for typing forward.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the query changes.
+  useEffect(() => {
+    listRef.current?.dispatchEvent(new CustomEvent(FOCUS_EVENT, { bubbles: true, cancelable: true, detail: { focusStrategy: "first" } }));
+  }, [query]);
+  if (!isOpen && active) setActive(null);
 
   useEffect(() => {
     const dom = view?.dom;
     if (!dom || !isOpen) return;
-    dom.setAttribute("aria-controls", `${id}-list`);
-    if (results.length) dom.setAttribute("aria-activedescendant", itemId(highlighted));
-    else dom.removeAttribute("aria-activedescendant");
+    dom.setAttribute("aria-expanded", "true");
+    dom.setAttribute("aria-haspopup", "listbox");
+    dom.setAttribute("aria-autocomplete", "list");
+    dom.setAttribute("aria-controls", listId);
     return () => {
-      dom.removeAttribute("aria-controls");
-      dom.removeAttribute("aria-activedescendant");
+      for (const name of ["aria-expanded", "aria-haspopup", "aria-autocomplete", "aria-controls", "aria-activedescendant"]) dom.removeAttribute(name);
     };
-  });
+  }, [view, isOpen, listId]);
+  useEffect(() => {
+    const dom = view?.dom;
+    if (!dom || !isOpen) return;
+    if (active) dom.setAttribute("aria-activedescendant", active.id);
+    else dom.removeAttribute("aria-activedescendant");
+  }, [view, isOpen, active]);
 
   const from = open?.from ?? null;
   // The trigger's line, for a popover to sit under or over: Base UI's `anchor`, Floating UI's reference.
   const anchor = useCallback((): VirtualAnchor | null => (view && from !== null ? lineAnchor(view, from) : null), [view, from]);
-  return { view, open, query, items: results, highlighted, setHighlighted: setActive, select, close, anchor, listId: `${id}-list`, itemId };
+  return { view, open, query, items: results, select, close, anchor, listId, active, keyOf, itemToString, pick, listRef, setActive };
 }

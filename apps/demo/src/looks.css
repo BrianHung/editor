@@ -182,6 +182,8 @@
   --editor-menu-item-radius: 6px;
   --editor-menu-font-size: 13px;
   --editor-menu-width: 15rem;
+  --editor-menu-description-display: none;
+  --editor-menu-shortcut-display: block;
   --editor-avatar-background: #5e6ad2;
   --editor-avatar-foreground: #fff;
   --editor-avatar-radius: 9999px;

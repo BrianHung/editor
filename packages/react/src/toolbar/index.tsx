@@ -1,76 +1,52 @@
 import { isActive, toggleBlockType, toggleMark } from "@editor-components/core";
 import type { Attrs } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
-import { type ComponentPropsWithoutRef, type KeyboardEvent, forwardRef, useCallback, useLayoutEffect, useRef } from "react";
+import { type ComponentPropsWithoutRef, type ForwardedRef, type KeyboardEvent, forwardRef } from "react";
+import { type AriaToolbarProps, mergeProps, useObjectRef, useSeparator, useToolbar } from "react-aria";
 import { useEditorContext } from "../context";
 import { useEditorState } from "../hooks";
 
-const BUTTONS = "button:not(:disabled), [role=button]:not([aria-disabled=true])";
+export interface RootProps extends ComponentPropsWithoutRef<"div"> {
+  "aria-orientation"?: "horizontal" | "vertical";
+}
+
+/** Whether a key pressed here belongs to a field (a link's URL) rather than to the toolbar. */
+const inField = (target: EventTarget) =>
+  target instanceof HTMLElement && (target.isContentEditable || target.matches("input, textarea, select, [role=combobox], [role=textbox]"));
 
 /**
- * A row of controls: `role="toolbar"`, one tab stop (the button last focused, or the first), and
- * Left, Right, Home and End move between its buttons, as WAI-ARIA's toolbar pattern has it. Keys
- * pressed in a field inside it (a link's URL) stay with the field.
+ * The toolbar pattern from React Aria's `useToolbar`: `role="toolbar"`, the arrow keys move between
+ * its controls, Tab leaves it, and coming back returns to the control last focused. Inside another
+ * toolbar it is a `role="group"`. Keys pressed in a field inside it stay with the field.
  */
-export const Root = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function Root({ onKeyDown, onFocus, ...props }, ref) {
-  const own = useRef<HTMLDivElement | null>(null);
-  const current = useRef<HTMLElement | null>(null);
-  // Roving tabindex: one button is tabbable, the last focused or else the first. Buttons come and go
-  // and turn on and off as the editor changes, each rendering on its own, so the toolbar watches
-  // its own DOM for that rather than its renders.
-  useLayoutEffect(() => {
-    const root = own.current;
-    if (!root) return;
-    const rove = () => {
-      const buttons = [...root.querySelectorAll<HTMLElement>(BUTTONS)];
-      const stop = current.current && buttons.includes(current.current) ? current.current : buttons[0];
-      for (const button of buttons) button.tabIndex = button === stop ? 0 : -1;
-    };
-    rove();
-    const observer = new MutationObserver(rove);
-    observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["disabled", "aria-disabled"] });
-    return () => observer.disconnect();
-  }, []);
-  const setRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      own.current = node;
-      if (typeof ref === "function") ref(node);
-      else if (ref) ref.current = node;
-    },
-    [ref],
-  );
-  const move = (e: KeyboardEvent<HTMLDivElement>) => {
-    onKeyDown?.(e);
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (e.defaultPrevented || (step === undefined && e.key !== "Home" && e.key !== "End")) return;
-    const buttons = [...e.currentTarget.querySelectorAll<HTMLElement>(BUTTONS)];
-    // Only from a button: an input, a select or a menu inside the toolbar keeps its own keys.
-    const at = buttons.indexOf(e.target as HTMLElement);
-    if (at === -1) return;
-    const next = e.key === "Home" ? 0 : e.key === "End" ? buttons.length - 1 : (at + (step ?? 0) + buttons.length) % buttons.length;
-    buttons[next]?.focus();
-    e.preventDefault();
+function useRow({ "aria-orientation": orientation = "horizontal", onKeyDownCapture, ...props }: RootProps, forwarded: ForwardedRef<HTMLDivElement>) {
+  const ref = useObjectRef(forwarded);
+  const { toolbarProps } = useToolbar({ ...props, orientation } as AriaToolbarProps, ref);
+  const { onKeyDownCapture: rove, ...rest } = toolbarProps;
+  return {
+    ref,
+    props: mergeProps(props, rest, {
+      onKeyDownCapture: (e: KeyboardEvent<HTMLDivElement>) => {
+        onKeyDownCapture?.(e);
+        if (!e.defaultPrevented && !inField(e.target)) rove?.(e);
+      },
+    }),
   };
-  return (
-    <div
-      role="toolbar"
-      aria-orientation="horizontal"
-      data-slot="toolbar"
-      {...props}
-      ref={setRef}
-      onKeyDown={move}
-      onFocus={(e) => {
-        onFocus?.(e);
-        if (e.target !== e.currentTarget && e.target instanceof HTMLElement) {
-          for (const button of e.currentTarget.querySelectorAll<HTMLElement>(BUTTONS)) button.tabIndex = button === e.target ? 0 : -1;
-          current.current = e.target;
-        }
-      }}
-    />
-  );
+}
+
+/** A row of controls: React Aria's toolbar. Give it an `aria-label`. */
+export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(props, forwarded) {
+  const { ref, props: row } = useRow(props, forwarded);
+  return <div data-slot="toolbar" {...row} ref={ref} />;
 });
 
-export interface ButtonProps extends Omit<ComponentPropsWithoutRef<"button">, "onClick"> {
+/** Controls that belong together, inside a `Root`: `role="group"`, named by its `aria-label`. */
+export const Group = forwardRef<HTMLDivElement, RootProps>(function Group(props, forwarded) {
+  const { ref, props: row } = useRow(props, forwarded);
+  return <div data-slot="toolbar-group" {...row} ref={ref} />;
+});
+
+export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
   /** What it does: any ProseMirror command. Disabled when it wouldn't apply. */
   command: Command;
   /** Whether it shows as on (`aria-pressed`, `data-active`). Leave unset for a plain button. */
@@ -79,9 +55,10 @@ export interface ButtonProps extends Omit<ComponentPropsWithoutRef<"button">, "o
 
 /**
  * Runs a command on the view. Pressing it never takes focus or the selection from the text, so
- * the command acts on what is selected.
+ * the command acts on what is selected. When the command doesn't apply it is `aria-disabled`, not
+ * `disabled`, so the arrow keys still reach it, as WAI-ARIA's toolbar pattern recommends.
  */
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ command, active, onMouseDown, ...props }, ref) {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ command, active, disabled: off, onMouseDown, onClick, ...props }, ref) {
   const { view } = useEditorContext("Toolbar.Button");
   // Asked on every change; a command that throws when asked counts as not applying.
   const applies = useEditorState((state) => {
@@ -91,7 +68,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       return false;
     }
   });
-  const disabled = props.disabled ?? !applies;
+  const disabled = off ?? !applies;
   return (
     <button
       type="button"
@@ -100,13 +77,15 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-active={active || undefined}
       {...props}
       ref={ref}
-      disabled={disabled}
+      aria-disabled={disabled || undefined}
+      data-disabled={disabled || undefined}
       onMouseDown={(e) => {
         e.preventDefault();
         onMouseDown?.(e);
       }}
-      onClick={() => {
-        if (!view) return;
+      onClick={(e) => {
+        onClick?.(e);
+        if (!view || disabled || e.defaultPrevented) return;
         command(view.state, view.dispatch, view);
         view.focus();
       }}
@@ -138,7 +117,8 @@ export const Block = forwardRef<HTMLButtonElement, BlockProps>(function Block({ 
   return <Button {...props} ref={ref} data-block={node} command={toggleBlockType(node, attrs)} active={active} />;
 });
 
-/** A line between groups of buttons. */
-export function Separator(props: ComponentPropsWithoutRef<"div">) {
-  return <div role="separator" aria-orientation="vertical" data-slot="toolbar-separator" {...props} />;
+/** A line between groups of buttons: React Aria's `useSeparator`, across the toolbar's direction. */
+export function Separator({ orientation = "vertical", ...props }: ComponentPropsWithoutRef<"div"> & { orientation?: "horizontal" | "vertical" }) {
+  const { separatorProps } = useSeparator({ orientation, elementType: "div" });
+  return <div data-slot="toolbar-separator" {...mergeProps(separatorProps, props)} />;
 }
