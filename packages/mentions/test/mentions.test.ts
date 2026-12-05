@@ -54,3 +54,20 @@ test("[[Title]] becomes a page mention when the title resolves; Backspace select
   press("Backspace");
   expect(doc()).toBe('doc(paragraph("see [[Nowhere]] "))');
 });
+
+test('with backspace: "text", Backspace after a mention turns it back into its text and reopens the menu', () => {
+  current = setup(
+    union(
+      defineBasicExtension(),
+      withPriority(defineTrigger({ chars: { "@": "mention" }, spaced: ["mention"] }), Priority.high),
+      defineMentions({ backspace: "text" }),
+    ),
+    '<p>hi <span data-mention data-kind="person" data-id="u1">@Ada Lovelace</span></p>',
+  );
+  const { view, press, select } = current;
+  select(view.state.doc.content.size - 1);
+  expect(press("Backspace")).toBe(true);
+  expect(view.state.doc.textContent).toBe("hi @Ada Lovelac");
+  expect(view.state.doc.firstChild!.childCount).toBe(1);
+  expect(openTrigger(view.state)).toEqual({ kind: "mention", query: "Ada Lovelac", from: 4 });
+});

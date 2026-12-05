@@ -22,7 +22,7 @@ import {
 } from "@editor-components/extensions";
 import { defineTrigger } from "@editor-components/extensions/trigger";
 import { defineEmoji } from "@editor-components/emoji";
-import { defineMentions } from "@editor-components/mentions";
+import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { Editor, useCommand, useEditorState } from "@editor-components/react";
 import { ArrowUp } from "lucide-react";
@@ -46,13 +46,22 @@ export const send =
     return true;
   };
 
+export interface MessageOptions {
+  placeholder?: string;
+  onSend: (text: string) => void;
+  /** More menus opened by typing, beside `@`, `/` and `:`: `{ "#": "channel" }`. */
+  triggers?: Record<string, string>;
+  /** Options for `defineMentions`: more kinds (`channel`), what Backspace after one does. */
+  mentions?: MentionsOptions;
+}
+
 /**
  * A message box's extensions: the page's, fewer of them (no headings, tables or to-dos), with `@`,
  * `/` and `:` menus, mentions, `:shortcode:` emoji, and Enter to send (Shift+Enter breaks the line).
  */
-export function defineMessage({ placeholder = "Message", onSend }: { placeholder?: string; onSend: (text: string) => void }) {
+export function defineMessage({ placeholder = "Message", onSend, triggers, mentions }: MessageOptions) {
   return union(
-    withPriority(defineTrigger({ chars: { "@": "mention", "/": "slash", ":": "emoji" }, spaced: ["mention"] }), Priority.highest),
+    withPriority(defineTrigger({ chars: { "@": "mention", "/": "slash", ":": "emoji", ...triggers }, spaced: ["mention"] }), Priority.highest),
     withPriority(defineKeymap({ Enter: send(onSend) }), Priority.high),
     defineDoc(),
     defineText(),
@@ -68,7 +77,7 @@ export function defineMessage({ placeholder = "Message", onSend }: { placeholder
     defineCode(),
     defineLink(),
     defineEmoji(),
-    defineMentions(),
+    defineMentions(mentions),
     defineMentionViews(),
     defineHistory(),
     defineSelectionSync(),
@@ -108,6 +117,8 @@ export interface MessageComposerProps {
   actions?: ReactNode;
   /** The send button's content. */
   sendIcon?: ReactNode;
+  /** After the send button: a menu of ways to send (Slack's "Schedule for later"). */
+  sendOptions?: ReactNode;
   className?: string;
   /** Classes for the text, under the header. */
   contentClassName?: string;
@@ -125,6 +136,7 @@ export function MessageComposer({
   header,
   actions,
   sendIcon,
+  sendOptions,
   className,
   contentClassName,
   footerClassName,
@@ -152,7 +164,10 @@ export function MessageComposer({
         />
         <div className={cn("flex items-center gap-2", footerClassName)}>
           <div className="flex min-w-0 flex-1 items-center gap-1">{actions}</div>
-          <SendButton onSend={onSend}>{sendIcon}</SendButton>
+          <div className="flex flex-none items-center">
+            <SendButton onSend={onSend}>{sendIcon}</SendButton>
+            {sendOptions}
+          </div>
         </div>
       </div>
       {/* The box sits at the bottom of its window, so its menus open above it. */}

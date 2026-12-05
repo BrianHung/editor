@@ -6,11 +6,13 @@
   --editor-block-gap: 0;
   --editor-muted: light-dark(#5e5d60, #9a9b9e);
   --editor-code-background: light-dark(rgb(29 28 29 / 0.04), rgb(232 232 232 / 0.04));
-  --editor-code-foreground: light-dark(#c01343, #e8912d);
-  --editor-link: light-dark(#1264a3, #1d9bd1);
+  --editor-code-foreground: light-dark(#bc6000, #cc771f);
+  --editor-font-mono: Monaco, Menlo, Consolas, "Courier New", monospace;
+  --editor-link: light-dark(#1264a3, #2ba5ce);
   --editor-radius: 3px;
   --editor-menu-background: light-dark(#f8f8f8, #212428);
   --editor-menu-border: transparent;
+  --editor-menu-border-width: 0px;
   --editor-menu-radius: 6px;
   --editor-menu-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
   --editor-menu-highlight: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
@@ -25,18 +27,21 @@
   --editor-menu-item-gap: 8px;
   --editor-menu-avatar-size: 20px;
   --editor-menu-emoji-size: 22px;
-  --editor-menu-emoji-width: 29.5rem;
+  --editor-menu-emoji-width: 26.25rem;
+  --editor-menu-emoji-max-height: 13.75rem;
+  --editor-menu-people-width: 26.25rem;
   --editor-menu-match-color: light-dark(currentColor, #dea700);
   --editor-menu-match-background: light-dark(#ffc6002e, #a073002e);
   --editor-menu-enter-display: inline-block;
-  --editor-menu-enter-background: light-dark(rgb(29 28 29 / 0.06), rgb(0 0 0 / 0.25));
+  --editor-menu-enter-background: var(--editor-menu-background);
+  --editor-menu-enter-foreground: light-dark(#1d1c1d, #f8f8f8);
   --editor-menu-font-size: 15px;
   --editor-menu-width: 32rem;
   --editor-mention-weight: 700;
-  --editor-mention-background: rgb(29 155 209 / 0.1);
-  --editor-mention-foreground: light-dark(#1264a3, #1d9bd1);
-  --editor-mention-radius: 3px;
-  --editor-mention-padding: 0 2px;
+  --editor-mention-background: light-dark(rgb(54 197 240 / 0.13), rgb(3 102 150 / 0.25));
+  --editor-mention-foreground: light-dark(#1264a3, #2ba5ce);
+  --editor-mention-radius: 2px;
+  --editor-mention-padding: 1px 2px;
   --editor-mention-font-weight: 400;
   --editor-mention-selected-background: rgb(29 155 209 / 0.2);
   --editor-avatar-radius: 4px;
@@ -47,7 +52,7 @@
   --editor-toolbar-icon-size: 18px;
   --editor-toolbar-gap: 4px;
   --editor-toolbar-foreground: light-dark(#454447, #b9babd);
-  --editor-toolbar-hover: light-dark(rgb(29 28 29 / 0.06), rgb(232 232 232 / 0.06));
+  --editor-toolbar-hover: transparent;
   --editor-toolbar-active: light-dark(#1d1c1d, #f8f8f8);
   --editor-toolbar-border: light-dark(#5e5d6021, #797c814d);
   --editor-composer-background: light-dark(#fff, #212428);
@@ -60,9 +65,70 @@
   --editor-composer-text-inset: 12px;
   --editor-send-background: #007a5a;
   --editor-send-foreground: #fff;
-  --editor-send-radius: 4px;
+  --editor-send-radius: 4px 0 0 4px;
   --editor-send-size: 28px;
   --editor-send-width: 32px;
   --editor-send-disabled-background: transparent;
-  --editor-send-disabled-foreground: light-dark(rgb(29 28 29 / 0.3), rgb(232 232 232 / 0.3));
+  --editor-send-disabled-foreground: light-dark(rgb(29 28 29 / 0.3), rgb(248 248 248 / 0.3));
+}
+
+/* The people menu doesn't mark what matched; the emoji menu does. */
+.style-slack [role="listbox"][aria-label="People"] mark[data-slot="match"] {
+  background: none;
+  color: inherit;
+}
+
+/* Blocks in the text, as Slack's message box draws them. */
+.style-slack [data-slot="message-composer"] {
+  --editor-h1-size: 18px;
+  --editor-h2-size: 15px;
+  --editor-h3-size: 15px;
+  --editor-heading-weight: 900;
+}
+.style-slack [data-slot="message-composer"] :is(h1, h2, h3) {
+  line-height: inherit;
+  margin-block: 0 4px;
+}
+.style-slack [data-slot="message-composer"] [data-slot="editor-content"] > :is(h2, h3):not(:first-child) {
+  margin-block-start: 15px;
+}
+.style-slack [data-slot="message-composer"] h3 {
+  font-weight: 700;
+}
+.style-slack [data-slot="editor-content"] blockquote {
+  position: relative;
+  margin-block: 4px;
+  border: 0;
+  padding-inline-start: 16px;
+}
+.style-slack [data-slot="editor-content"] blockquote::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 4px;
+  border-radius: 8px;
+  background: light-dark(#dddddd, #b9babd);
+}
+.style-slack [data-slot="editor-content"] hr {
+  margin-block: 8px;
+  border-block-start-color: light-dark(rgb(94 93 96 / 0.45), rgb(121 124 129 / 0.5));
+}
+.style-slack [data-slot="editor-content"] :is(pre, code) {
+  border: 1px solid light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13));
+  font-size: 12px;
+}
+.style-slack [data-slot="editor-content"] pre {
+  margin-block: 4px;
+  border-radius: 4px;
+  padding: 8px;
+  line-height: 18px;
+}
+.style-slack [data-slot="editor-content"] code {
+  border-radius: 3px;
+  padding: 2px 3px 1px;
+}
+.style-slack [data-slot="editor-content"] pre code {
+  border: 0;
+  padding: 0;
 }

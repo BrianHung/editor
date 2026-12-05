@@ -101,8 +101,8 @@ test("the message box is the same editor with fewer extensions: Enter sends, Shi
   const slack = await openStyle(page, "Slack");
   const box = slack.getByLabel("Message #general");
   await box.click();
-  await page.keyboard.type("## not a heading here");
-  await expect(box.locator("h2")).toHaveCount(0);
+  await page.keyboard.type("[] not a to-do here");
+  await expect(box.getByRole("checkbox")).toHaveCount(0);
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.press("Backspace");
   await page.keyboard.type("hello");

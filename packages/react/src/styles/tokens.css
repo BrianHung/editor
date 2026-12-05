@@ -62,6 +62,7 @@
   --editor-menu-avatar-size: 1.25rem;
   --editor-menu-emoji-size: 1.15rem;
   --editor-menu-emoji-width: 18rem;
+  --editor-menu-emoji-max-height: 18rem;
   --editor-menu-people-width: var(--editor-menu-width);
   --editor-menu-icon-glyph-size: 1.1rem;
   /* A group's label ("Basic blocks") and the line between groups */
@@ -79,6 +80,7 @@
   /* "Enter" on the highlighted option */
   --editor-menu-enter-display: none;
   --editor-menu-enter-background: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
+  --editor-menu-enter-foreground: var(--editor-menu-muted);
   /* What a menu item shows besides its label: a style turns these on and off */
   --editor-menu-description-display: block;
   --editor-menu-shortcut-display: none;

@@ -40,7 +40,7 @@ function PeopleMenu({ people }: { people: Person[] }) {
 |---|---|
 | `@` and a pick from the menu | A mention of that person, followed by a space |
 | `[[Title]]` | A mention of the page `resolvePage` finds; the text stays when it finds none |
-| Backspace after a mention | Selects it; a second Backspace deletes it |
+| Backspace after a mention | Selects it; a second Backspace deletes it. With `backspace: "text"`, turns it back into its text less the last character and reopens its menu |
 
 ## The node
 
@@ -52,6 +52,7 @@ In HTML it is `<span data-mention data-kind="person" data-id="u1">@Ada</span>`, 
 
 - `insertMention(attrs, range?)` puts a mention in, followed by a space, and closes the trigger menu. It replaces `range` if given, otherwise the open trigger and its query, otherwise the selection.
 - `selectMentionBefore()` selects the mention just before the cursor. `defineMentions` binds it to Backspace.
+- `mentionToText()` turns the mention just before the cursor back into text and reopens its trigger's menu; `backspace: "text"` binds it instead.
 
 For an editor not built with `@editor-components/core`, `mentionSpec(kinds)` is the `NodeSpec` and `pageLinkRule(schema, resolvePage)` the input rule.
 

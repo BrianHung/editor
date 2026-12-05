@@ -1,4 +1,4 @@
-import { closeTrigger, openTrigger } from "@editor-components/extensions/trigger";
+import { closeTrigger, openTrigger, reopenTrigger } from "@editor-components/extensions/trigger";
 import { type Command, NodeSelection, TextSelection } from "prosemirror-state";
 import type { MentionAttrs } from "./schema";
 
@@ -33,5 +33,23 @@ export const selectMentionBefore = (): Command => (state, dispatch) => {
   const before = selection.empty ? selection.$from.nodeBefore : null;
   if (before?.type.name !== "mention") return false;
   if (dispatch) dispatch(state.tr.setSelection(NodeSelection.create(state.doc, selection.from - before.nodeSize)));
+  return true;
+};
+
+/**
+ * Backspace just after a mention turns it back into its text, less the last character, and opens
+ * its menu again on that text (`@Ada Lovelac`), so the next pick replaces it.
+ */
+export const mentionToText = (): Command => (state, dispatch) => {
+  const { selection } = state;
+  const before = selection.empty ? selection.$from.nodeBefore : null;
+  if (before?.type.name !== "mention") return false;
+  if (dispatch) {
+    const from = selection.from - before.nodeSize;
+    const text = (before.type.spec.leafText?.(before) ?? before.attrs.label).slice(0, -1);
+    const tr = state.tr.delete(from, selection.from);
+    if (text) tr.insertText(text, from);
+    dispatch(reopenTrigger(tr, from).scrollIntoView());
+  }
   return true;
 };

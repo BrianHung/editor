@@ -17,7 +17,10 @@ export function EmojiMenu({ className }: { className?: string }) {
       // Nothing to offer yet (`:s`, `:zzz`): no popover, though the trigger is open.
       menu={menu.items.length ? menu : { ...menu, open: null }}
       aria-label="Emoji"
-      className={cn("max-h-[min(var(--available-height),18rem)] w-[min(var(--editor-menu-emoji-width),var(--available-width))]", className)}
+      className={cn(
+        "max-h-[min(var(--available-height),var(--editor-menu-emoji-max-height))] w-[min(var(--editor-menu-emoji-width),var(--available-width))]",
+        className,
+      )}
     >
       {(results: EmojiMatch[]) =>
         results.map((match) => (
