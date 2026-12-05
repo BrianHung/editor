@@ -9,8 +9,8 @@ createRoot(document.getElementById("root")!).render(
       <div className="mb-6 flex flex-col gap-2">
         <h1 className="text-3xl font-semibold tracking-tight">Gallery</h1>
         <p className="max-w-2xl text-base text-muted-foreground">
-          Every surface in every look. Each is a registry component under a look's tokens, so View Code shows the file you install. The scenes place them in an
-          app's own layout.
+          Every surface in every appStyle. Each is a registry component under a appStyle's tokens, so View Code shows the file you install. The scenes place
+          them in an app's own layout.
         </p>
       </div>
       <GalleryPage />

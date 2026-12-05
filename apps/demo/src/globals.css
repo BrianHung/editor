@@ -5,10 +5,14 @@
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/theme.css";
 @import "@editor-components/react/content.css";
-@import "./looks.css";
+@import "./styles/notion/style.css";
+@import "./styles/linear/style.css";
+@import "./styles/slack/style.css";
+@import "./styles/claude/style.css";
+@import "./styles/chatgpt/style.css";
 
 /*
- * No shadcn.css: it resolves the editor's tokens from the site theme once, at :root, so a look
+ * No shadcn.css: it resolves the editor's tokens from the site theme once, at :root, so a style
  * couldn't take its own light and dark. The tokens' defaults follow color-scheme instead.
  */
 

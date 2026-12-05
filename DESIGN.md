@@ -2,7 +2,7 @@
 
 shadcn for ProseMirror, for React: a light core, extensions that are plain TypeScript, unstyled
 React parts on [react-prosemirror](https://github.com/handlewithcarecollective/react-prosemirror),
-CSS tokens for the look, and components you copy into your project and own.
+CSS tokens for the style, and components you copy into your project and own.
 
 ## Principles
 
@@ -32,9 +32,9 @@ CSS tokens for the look, and components you copy into your project and own.
      portal bolted onto ProseMirror's DOM.
 5. **Unstyled parts, tokens, copied styles.** As emoji-components does it:
    - The React package ships behaviour, ARIA and `data-*` state, with no classes.
-   - The look is CSS variables: `tokens.css` sets each with a light and dark default, `content.css`
+   - The style is CSS variables: `tokens.css` sets each with a light and dark default, `content.css`
      styles the text from them with no specificity, `theme.css` makes them Tailwind utilities, and
-     `shadcn.css` takes them from a shadcn theme. A look (Notion, Slack) is a dozen tokens.
+     `shadcn.css` takes them from a shadcn theme. A style is a dozen tokens.
    - Components are in a shadcn registry, written with the token utilities. You copy them into your
      app and change them freely, as with shadcn/ui.
    - We don't position, dismiss or trap focus ourselves. What floats is a hook with `open` and an
@@ -130,7 +130,7 @@ We leave:
 
 The site is the gallery, like emoji.brianhung.me's:
 
-- Every part is shown in every look, with the code. The looks are Notion, Linear, Slack, Claude and
+- Every part is shown in every style, with the code. The styles are Notion, Linear, Slack, Claude and
   ChatGPT, each a set of CSS tokens. We measure each against its product, but don't copy any assets.
 - Each page has a live demo, an "Add with shadcn" command, and the extension's keys.
 

@@ -1,0 +1,66 @@
+.style-claude {
+  --editor-font: Figtree, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --editor-foreground: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+  --editor-font-size: 15px;
+  --editor-line-height: 21px;
+  --editor-muted: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+  --editor-code-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.075));
+  --editor-code-foreground: inherit;
+  --editor-accent: #257de0;
+  --editor-link: light-dark(#1757ac, #6aabf1);
+  --editor-mention-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.075));
+  --editor-mention-foreground: inherit;
+  --editor-mention-radius: 4px;
+  --editor-mention-padding: 0 3px;
+  --editor-mention-font-weight: 500;
+  --editor-border: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
+  --editor-menu-background: light-dark(#fff, #303030);
+  --editor-menu-border: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+  --editor-menu-foreground: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+  --editor-menu-muted: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+  --editor-menu-radius: 14px;
+  --editor-menu-shadow: 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+  --editor-menu-highlight: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.15));
+  --editor-menu-item-radius: 8px;
+  --editor-menu-padding: 6px;
+  --editor-menu-font-size: 14px;
+  --editor-menu-width: 26.25rem;
+  --editor-menu-icon-size: 20px;
+  --editor-menu-icon-background: transparent;
+  --editor-menu-icon-border: transparent;
+  --editor-menu-description-display: none;
+  --editor-toolbar-background: light-dark(#fff, #303030);
+  --editor-toolbar-border: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+  --editor-toolbar-radius: 14px;
+  --editor-toolbar-button-size: 28px;
+  --editor-toolbar-button-radius: 8px;
+  --editor-toolbar-foreground: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+  --editor-toolbar-hover: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+  --editor-toolbar-active: light-dark(rgb(0 0 0 / 0.9), #fff);
+  --editor-composer-background: light-dark(#fff, #303030);
+  --editor-composer-border: transparent;
+  --editor-composer-focus-border: transparent;
+  --editor-composer-radius: 14px;
+  --editor-composer-shadow: 0 4px 20px rgb(0 0 0 / 0.075), 0 0 0 1px rgb(0 0 0 / 0.12);
+  --editor-composer-padding: 8px;
+  --editor-composer-gap: 6px;
+  --editor-composer-text-inset: 8px;
+  --editor-send-background: #d97757;
+  --editor-send-foreground: #fff;
+  --editor-send-radius: 8px;
+  --editor-send-size: 28px;
+  --editor-send-disabled-background: light-dark(rgb(217 119 87 / 0.5), rgb(217 119 87 / 0.4));
+  --editor-send-disabled-foreground: light-dark(#fff, rgb(255 255 255 / 0.6));
+  --editor-menu-item-height: 28px;
+  --editor-menu-item-padding-x: 10px;
+  --editor-menu-item-gap: 8px;
+  --editor-menu-font-weight: 435;
+  --editor-menu-icon-glyph-size: 16px;
+  --editor-menu-shortcut-size: 13px;
+  --editor-menu-separator-margin: 4px;
+}
+
+.dark .style-claude {
+  --editor-menu-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  --editor-composer-shadow: 0 4px 20px rgb(0 0 0 / 0.075), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}

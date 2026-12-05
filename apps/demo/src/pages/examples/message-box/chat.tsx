@@ -1,7 +1,7 @@
 import * as React from "react";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { MessageComposer } from "@/components/ui/message-composer";
-import { people } from "@/looks/people";
+import { people } from "@/styles/people";
 
 export function Chat() {
   const [messages, setMessages] = React.useState<{ id: number; text: string }[]>([{ id: 0, text: "Hi! Type a message, or @gr to mention someone." }]);

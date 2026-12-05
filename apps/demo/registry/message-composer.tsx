@@ -117,7 +117,7 @@ export interface MessageComposerProps {
   children?: ReactNode;
 }
 
-/** A message box: every chat look is this one, in different tokens and slots. */
+/** A message box: every chat style is this one, in different tokens and slots. */
 export function MessageComposer({
   onSend,
   placeholder,
@@ -148,7 +148,7 @@ export function MessageComposer({
         {header}
         <Editor.Content
           aria-label={placeholder ?? "Message"}
-          className={cn("max-h-(--editor-composer-max-height) overflow-y-auto px-(--editor-composer-text-inset)", contentClassName)}
+          className={cn("max-h-(--editor-composer-max-height) min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset)", contentClassName)}
         />
         <div className={cn("flex items-center gap-2", footerClassName)}>
           <div className="flex min-w-0 flex-1 items-center gap-1">{actions}</div>

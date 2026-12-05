@@ -10,8 +10,8 @@ import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { MessageComposer } from "@/components/ui/message-composer";
 import { PageEditor } from "@/components/ui/page-editor";
-import { Avatar, ld, SceneFrame } from "./kit";
-import { people } from "./people";
+import { Avatar, ld, SceneFrame } from "../kit";
+import { people } from "../people";
 
 const C = {
   panel: ld("lch(97.94 0.5 282)", "lch(5.52 0.4 272)"),
@@ -47,7 +47,7 @@ const COMMENTS: Comment[] = [
 export function LinearScene() {
   const [comments, setComments] = useState(COMMENTS);
   return (
-    <SceneFrame label="Linear" look="linear" style={{ background: C.panel, borderColor: C.panelBorder, color: C.text, fontFamily: FONT }}>
+    <SceneFrame label="Linear" styleId="linear" style={{ background: C.panel, borderColor: C.panelBorder, color: C.text, fontFamily: FONT }}>
       <Breadcrumb />
       <div className="flex min-h-0 flex-1">
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-10 [scrollbar-width:none] @min-[640px]:px-[53.5px]">

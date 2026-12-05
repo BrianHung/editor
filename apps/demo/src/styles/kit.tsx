@@ -7,14 +7,6 @@ export const ld = (light: string, dark: string) => `light-dark(${light}, ${dark}
 
 export const SCENE_HEIGHT = 640;
 
-/** What a look's message box takes: the gallery shows each surface in the look's own arrangement. */
-export interface LookComposerProps {
-  placeholder?: string;
-  onSend: (text: string) => void;
-  /** Menus: `<MentionMenu people={…} />`. */
-  children?: React.ReactNode;
-}
-
 /**
  * An app window: a region the size of the product's own, which narrows with the page. Its parts
  * lay out by container width (`@min-[…]:`), and nothing in it transforms, so the editor's menus,
@@ -22,14 +14,14 @@ export interface LookComposerProps {
  */
 export function SceneFrame({
   label,
-  look,
+  styleId,
   height = SCENE_HEIGHT,
   className,
   style,
   children,
 }: {
   label: string;
-  look: string;
+  styleId: string;
   height?: number;
   className?: string;
   style?: React.CSSProperties;
@@ -38,30 +30,30 @@ export function SceneFrame({
   return (
     <section
       aria-label={label}
-      data-look={look}
-      className={cn(`look-${look} @container relative flex w-full flex-col overflow-hidden rounded-xl border shadow-2xl`, className)}
+      data-style={styleId}
+      className={cn(`style-${styleId} @container relative flex w-full flex-col overflow-hidden rounded-xl border shadow-2xl`, className)}
       style={{ height, ...style }}
     >
-      <LookPortal look={look}>{children}</LookPortal>
+      <StylePortal styleId={styleId}>{children}</StylePortal>
     </section>
   );
 }
 
 /**
- * Gives the editor's floating parts inside a portal target with the look's class on it, at the end
- * of the body, so menus get the look's tokens without being clipped by the frame.
+ * Gives the editor's floating parts inside a portal target with the style's class on it, at the end
+ * of the body, so menus get the style's tokens without being clipped by the frame.
  */
-export function LookPortal({ look, children }: { look: string; children: React.ReactNode }) {
+export function StylePortal({ styleId, children }: { styleId: string; children: React.ReactNode }) {
   const [container, setContainer] = React.useState<HTMLElement | null>(null);
   React.useEffect(() => {
     const el = document.createElement("div");
-    el.className = `look-${look}`;
-    el.dataset.look = look;
-    el.dataset.lookPortal = "";
+    el.className = `style-${styleId}`;
+    el.dataset.style = styleId;
+    el.dataset.stylePortal = "";
     document.body.append(el);
     setContainer(el);
     return () => el.remove();
-  }, [look]);
+  }, [styleId]);
   return <PortalContainer.Provider value={container}>{children}</PortalContainer.Provider>;
 }
 

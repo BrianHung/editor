@@ -1,5 +1,4 @@
 import { type ReactNode, useState } from "react";
-import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFBooksVertical } from "sf-symbols-lib/monochrome/SFBooksVertical";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFDocumentOnDocument } from "sf-symbols-lib/monochrome/SFDocumentOnDocument";
@@ -8,26 +7,15 @@ import { SFHandThumbsup } from "sf-symbols-lib/monochrome/SFHandThumbsup";
 import { SFArrowClockwise } from "sf-symbols-lib/monochrome/SFArrowClockwise";
 import { SFSpeakerWave2 } from "sf-symbols-lib/monochrome/SFSpeakerWave2";
 import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
-import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
-import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
-import { SFGlobe } from "sf-symbols-lib/monochrome/SFGlobe";
-import { SFLightbulb } from "sf-symbols-lib/monochrome/SFLightbulb";
-import { SFPhoto } from "sf-symbols-lib/monochrome/SFPhoto";
-import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
 import { SFSidebarLeft } from "sf-symbols-lib/monochrome/SFSidebarLeft";
 import { SFSquareAndArrowUp } from "sf-symbols-lib/monochrome/SFSquareAndArrowUp";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
-import { EditorMenu, EditorMenuContent, EditorMenuItem, EditorMenuSeparator, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { MentionMenu } from "@/components/ui/mention-menu";
-import { MessageComposer } from "@/components/ui/message-composer";
-import { type LookComposerProps, ld, SceneFrame } from "./kit";
-import { people } from "./people";
+import { ld, SceneFrame } from "../kit";
+import { people } from "../people";
+import { TEXT, SECONDARY, HOVER, PAGE } from "./colors";
+import { ChatGPTComposer } from "./composer";
 
-// Measured on chatgpt.com (Dec 2026).
-const TEXT = ld("#0d0d0d", "#ededed");
-const SECONDARY = ld("#5d5d5d", "#afafaf");
-const HOVER = "hover:bg-[light-dark(rgb(0_0_0/0.05),rgb(255_255_255/0.1))]";
-const PAGE = ld("#fff", "#0e0e0e");
 const CHATS = ["Trip ideas for Lisbon", "Explain CRDTs simply", "Rename a git branch", "Sourdough schedule"];
 
 type Message = { id: number; role: "user" | "assistant"; content: ReactNode };
@@ -56,63 +44,6 @@ const CONVERSATION: Message[] = [
   },
 ];
 
-const ICON = `inline-flex size-9 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#0285ff] ${HOVER}`;
-
-/** ChatGPT's message box: a `+` menu as wide as the box, the model, dictation, and send. */
-export function ChatGPTComposer({ placeholder = "Ask anything", onSend, children }: LookComposerProps) {
-  // The menu opens against the whole box, as wide as it, not against the `+`.
-  const [box, setBox] = useState<HTMLDivElement | null>(null);
-  return (
-    <div ref={setBox} className="w-full">
-      <MessageComposer
-        placeholder={placeholder}
-        onSend={onSend}
-        className="min-h-[127px] w-full"
-        sendIcon={<SFArrowUp size={16} />}
-        actions={
-          <span className="flex w-full items-center gap-1" style={{ color: SECONDARY }}>
-            <EditorMenu>
-              <EditorMenuTrigger
-                aria-label="Add photos, files, and tools"
-                className={`${ICON} data-popup-open:bg-[light-dark(rgb(0_0_0/0.05),rgb(255_255_255/0.1))]`}
-              >
-                <SFPlus size={18} />
-              </EditorMenuTrigger>
-              <EditorMenuContent anchor={box} side="top" sideOffset={8} className="w-(--anchor-width)">
-                <EditorMenuItem icon={<SFPaperclip size={18} />} description="Upload from computer">
-                  Add photos & files
-                </EditorMenuItem>
-                <EditorMenuSeparator />
-                <EditorMenuItem icon={<SFPhoto size={18} />} description="Visualize anything">
-                  Create image
-                </EditorMenuItem>
-                <EditorMenuItem icon={<SFLightbulb size={18} />} description="Think longer for better answers">
-                  Thinking
-                </EditorMenuItem>
-                <EditorMenuItem icon={<SFMagnifyingglass size={18} />} description="Get a detailed report">
-                  Deep research
-                </EditorMenuItem>
-                <EditorMenuItem icon={<SFGlobe size={18} />} description="Find real-time news and info">
-                  Web search
-                </EditorMenuItem>
-              </EditorMenuContent>
-            </EditorMenu>
-            <span className="ml-auto px-2 text-[14px]" aria-hidden>
-              <span style={{ color: TEXT }}>GPT</span> Auto
-            </span>
-            <button type="button" aria-label="Dictate" className={ICON}>
-              <SFMicrophone size={16} />
-            </button>
-          </span>
-        }
-      >
-        {children}
-      </MessageComposer>
-    </div>
-  );
-}
-
-/** ChatGPT in a look: the new-chat page, or a conversation with the box docked below it. */
 export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" }) {
   const [messages, setMessages] = useState<Message[]>(view === "chat" ? CONVERSATION : []);
   const composer = (
@@ -121,7 +52,7 @@ export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" }) {
     </ChatGPTComposer>
   );
   return (
-    <SceneFrame label="ChatGPT" look="chatgpt" className="flex-row border-black/10 dark:border-white/10" style={{ background: PAGE, color: TEXT }}>
+    <SceneFrame label="ChatGPT" styleId="chatgpt" className="flex-row border-black/10 dark:border-white/10" style={{ background: PAGE, color: TEXT }}>
       <Sidebar active={view === "chat" ? 2 : -1} />
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex h-[52px] shrink-0 items-center gap-1 px-2">

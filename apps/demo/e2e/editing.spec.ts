@@ -4,8 +4,8 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-/** Show a look's scene: the docs page shows one at a time, under its tab. */
-async function look(page: import("@playwright/test").Page, name: string) {
+/** Show a style's scene: the docs page shows one at a time, under its tab. */
+async function openStyle(page: import("@playwright/test").Page, name: string) {
   await page.getByRole("tab", { name }).click();
   return page.getByRole("region", { name });
 }
@@ -41,8 +41,15 @@ test("to-dos continue on Enter, end on an empty one, and tick on a click", async
   const todos = text.locator("[data-checklist]");
   await expect(todos).toHaveCount(4);
   await expect(text.locator("p").last()).toHaveText("after");
-  await todos.nth(3).locator("[data-checklist-box]").click();
+  const box = todos.nth(3).locator("[data-checklist-box]");
+  await box.click();
   await expect(todos.nth(3)).toHaveAttribute("data-checked", "true");
+  // The text keeps its focus, and every press counts, however quick.
+  await expect(text).toBeFocused();
+  await box.dblclick();
+  await expect(todos.nth(3)).toHaveAttribute("data-checked", "true");
+  await box.click();
+  await expect(todos.nth(3)).toHaveAttribute("data-checked", "false");
 });
 
 test("Tab never leaves the page", async ({ page }) => {
@@ -91,7 +98,7 @@ test("the toolbar floats over the selection and toggles bold", async ({ page }) 
 });
 
 test("the message box is the same editor with fewer extensions: Enter sends, Shift+Enter breaks the line", async ({ page }) => {
-  const slack = await look(page, "Slack");
+  const slack = await openStyle(page, "Slack");
   const box = slack.getByLabel("Message #general");
   await box.click();
   await page.keyboard.type("## not a heading here");
@@ -143,7 +150,7 @@ test("`/` opens the block menu at the cursor; typing filters, the arrows and Ent
 });
 
 test("`@` in a message box mentions someone, then Enter sends", async ({ page }) => {
-  const slack = await look(page, "Slack");
+  const slack = await openStyle(page, "Slack");
   await slack.getByLabel("Message #general").click();
   await page.keyboard.type("thanks @gra");
   await expect(page.getByRole("option")).toHaveCount(1);

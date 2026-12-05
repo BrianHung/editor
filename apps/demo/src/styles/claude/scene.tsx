@@ -1,47 +1,20 @@
 import { type ReactNode, useState } from "react";
-import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFArrowClockwise } from "sf-symbols-lib/monochrome/SFArrowClockwise";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFClock } from "sf-symbols-lib/monochrome/SFClock";
 import { SFDocumentOnDocument } from "sf-symbols-lib/monochrome/SFDocumentOnDocument";
 import { SFFolder } from "sf-symbols-lib/monochrome/SFFolder";
 import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
-import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
 import { SFHandThumbsdown } from "sf-symbols-lib/monochrome/SFHandThumbsdown";
 import { SFHandThumbsup } from "sf-symbols-lib/monochrome/SFHandThumbsup";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
-import { SFGlobe } from "sf-symbols-lib/monochrome/SFGlobe";
-import { SFLightbulb } from "sf-symbols-lib/monochrome/SFLightbulb";
-import { SFBooksVertical } from "sf-symbols-lib/monochrome/SFBooksVertical";
-import { SFPuzzlepiece } from "sf-symbols-lib/monochrome/SFPuzzlepiece";
-import { SFCameraViewfinder } from "sf-symbols-lib/monochrome/SFCameraViewfinder";
-import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
 import { SFSidebarLeft } from "sf-symbols-lib/monochrome/SFSidebarLeft";
-import {
-  EditorMenu,
-  EditorMenuContent,
-  EditorMenuItem,
-  EditorMenuSeparator,
-  EditorMenuTrigger,
-  EditorSubmenu,
-  EditorSubmenuTrigger,
-} from "@/components/ui/editor-menu";
 import { MentionMenu } from "@/components/ui/mention-menu";
-import { MessageComposer } from "@/components/ui/message-composer";
-import { type LookComposerProps, ld, SceneFrame } from "./kit";
-import { people } from "./people";
+import { ld, SceneFrame } from "../kit";
+import { people } from "../people";
+import { TEXT, MUTED, BORDER, HOVER, ACCENT, SERIF } from "./colors";
+import { ClaudeComposer } from "./composer";
 
-// Measured on claude.ai (Dec 2026), light and dark.
-const TEXT = ld("rgb(0 0 0 / 0.9)", "rgb(255 255 255 / 0.93)");
-const SECONDARY = ld("rgb(0 0 0 / 0.6)", "rgb(255 255 255 / 0.57)");
-const MUTED = SECONDARY;
-const BORDER = ld("rgb(0 0 0 / 0.12)", "rgb(255 255 255 / 0.12)");
-const HOVER = "hover:bg-[light-dark(rgb(0_0_0/0.075),rgb(255_255_255/0.075))]";
-const ACCENT = "#d97757";
-/** Claude sets its greeting and replies in Anthropic Serif; Source Serif 4, from Google Fonts, stands in. */
-const SERIF = "'Source Serif 4', ui-serif, Georgia, 'Times New Roman', serif";
-
-/** Claude's mark: a twelve-point spark. */
 function Spark({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden fill={ACCENT}>
@@ -74,55 +47,6 @@ const CONVERSATION: Message[] = [
   },
 ];
 
-const ICON = `inline-flex size-7 items-center justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#2c84db] ${HOVER}`;
-
-/** Claude's message box: a `+` menu of what to add, dictation, and the send button. */
-export function ClaudeComposer({ placeholder = "How can I help you today?", onSend, children }: LookComposerProps) {
-  return (
-    <MessageComposer
-      placeholder={placeholder}
-      onSend={onSend}
-      className="min-h-[103px] w-full"
-      sendIcon={<SFArrowUp size={14} />}
-      actions={
-        <span className="flex w-full items-center gap-1" style={{ color: TEXT }}>
-          <EditorMenu>
-            <EditorMenuTrigger
-              aria-label="Add files, connectors, and more"
-              className={`${ICON} data-popup-open:bg-[light-dark(rgb(0_0_0/0.075),rgb(255_255_255/0.075))]`}
-            >
-              <SFPlus size={14} />
-            </EditorMenuTrigger>
-            <EditorMenuContent className="w-[232px]">
-              <EditorMenuItem icon={<SFPaperclip size={15} />} shortcut="⌘U">
-                Upload or add files
-              </EditorMenuItem>
-              <EditorMenuItem icon={<SFCameraViewfinder size={15} />}>Take a screenshot</EditorMenuItem>
-              <EditorMenuSeparator />
-              <EditorSubmenu>
-                <EditorSubmenuTrigger icon={<SFPuzzlepiece size={15} />}>Connectors</EditorSubmenuTrigger>
-                <EditorMenuContent side="right" align="start" sideOffset={8} className="w-[200px]">
-                  <EditorMenuItem icon={<SFFolder size={15} />}>Drive</EditorMenuItem>
-                  <EditorMenuItem icon={<SFBooksVertical size={15} />}>Docs</EditorMenuItem>
-                </EditorMenuContent>
-              </EditorSubmenu>
-              <EditorMenuSeparator />
-              <EditorMenuItem icon={<SFLightbulb size={15} />}>Research</EditorMenuItem>
-              <EditorMenuItem icon={<SFGlobe size={15} />}>Web search</EditorMenuItem>
-            </EditorMenuContent>
-          </EditorMenu>
-          <button type="button" aria-label="Dictate" className={`ml-auto ${ICON}`}>
-            <SFMicrophone size={15} />
-          </button>
-        </span>
-      }
-    >
-      {children}
-    </MessageComposer>
-  );
-}
-
-/** Claude in a look: the new-chat page with its greeting, or a conversation with the box docked below it. */
 export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
   const [messages, setMessages] = useState<Message[]>(view === "chat" ? CONVERSATION : []);
   const composer = (
@@ -145,7 +69,7 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
     </div>
   );
   return (
-    <SceneFrame label="Claude" look="claude" className="flex-row" style={{ background: ld("#fff", "#191919"), borderColor: BORDER, color: TEXT }}>
+    <SceneFrame label="Claude" styleId="claude" className="flex-row" style={{ background: ld("#fff", "#191919"), borderColor: BORDER, color: TEXT }}>
       <Sidebar />
       {messages.length ? (
         <div className="flex min-w-0 flex-1 flex-col">
@@ -216,7 +140,6 @@ const NAV = [
 ];
 const RECENTS = ["Launch checklist", "Soup for recovering from a cold", "Trip plan for Lisbon", "Rename a git branch"];
 
-/** Claude's sidebar: 32px rows in 14px sans, sections in 12px muted. */
 function Sidebar() {
   const row = `flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[14px] ${HOVER}`;
   return (

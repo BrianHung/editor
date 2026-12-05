@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 /**
  * A menu drawn by the --editor-menu-* tokens, on Base UI's `Menu`: the `+` menu of a message box, a
  * toolbar's "Turn into". Base UI handles the keys (arrows, Home, End, type-ahead, Escape), focus,
- * submenus, and dismissal; the menu portals into the editor's portal container, so a look's tokens
+ * submenus, and dismissal; the menu portals into the editor's portal container, so a style's tokens
  * reach it.
  */
 
@@ -58,7 +58,7 @@ export interface EditorMenuItemProps extends Omit<ComponentProps<typeof Menu.Ite
   className?: string;
   /** Before the label. */
   icon?: ReactNode;
-  /** After the label, in the muted color: "Upload from computer". Shown as the look says (--editor-menu-description-display). */
+  /** After the label, in the muted color: "Upload from computer". Shown as the style says (--editor-menu-description-display). */
   description?: ReactNode;
   /** At the end: a key, `⌘U`. */
   shortcut?: string;

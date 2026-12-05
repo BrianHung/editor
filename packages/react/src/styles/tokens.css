@@ -1,5 +1,5 @@
 /*
- * The editor's look, as component tokens. Every part reads these; set any of them on an ancestor
+ * The editor's style, as component tokens. Every part reads these; set any of them on an ancestor
  * (or :root) to restyle it. Defaults follow the light or dark color scheme.
  */
 :where(:root) {
@@ -79,12 +79,12 @@
   /* "Enter" on the highlighted option */
   --editor-menu-enter-display: none;
   --editor-menu-enter-background: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
-  /* What a menu item shows besides its label: a look turns these on and off */
+  /* What a menu item shows besides its label: a style turns these on and off */
   --editor-menu-description-display: block;
   --editor-menu-shortcut-display: none;
   --editor-menu-separator-display: block;
 
-  /* Toolbars; a floating one is drawn like a menu unless a look says otherwise */
+  /* Toolbars; a floating one is drawn like a menu unless a style says otherwise */
   --editor-toolbar-background: var(--editor-menu-background);
   --editor-toolbar-border: var(--editor-menu-border);
   --editor-toolbar-radius: var(--editor-menu-radius);

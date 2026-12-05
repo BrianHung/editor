@@ -10,9 +10,9 @@ import { MentionMenu } from "@/components/ui/mention-menu";
 import { MessageComposer } from "@/components/ui/message-composer";
 import { MenuBoundary } from "@/components/ui/suggestion-popover";
 import { definePage, PageEditor } from "@/components/ui/page-editor";
-import { LOOKS, type Look, type LookId, lookById, registrySource, sceneSource, tokensSource } from "@/looks";
-import { LookPortal } from "@/looks/kit";
-import { people } from "@/looks/people";
+import { registrySource, STYLES, type Style, type StyleId, styleById, styleSource } from "@/styles";
+import { StylePortal } from "@/styles/kit";
+import { people } from "@/styles/people";
 import { cn } from "@/lib/utils";
 
 function GalleryCard({
@@ -21,7 +21,7 @@ function GalleryCard({
   code,
   file,
   lang = "tsx",
-  look,
+  appStyle,
   children,
   className,
   previewClassName,
@@ -31,7 +31,7 @@ function GalleryCard({
   code: string;
   file: string;
   lang?: Lang;
-  look?: Look;
+  appStyle?: Style;
   children: React.ReactNode;
   className?: string;
   previewClassName?: string;
@@ -51,11 +51,11 @@ function GalleryCard({
       ) : null}
       <CardContent
         ref={setPreview}
-        data-look={look?.id}
-        className={cn("flex min-h-[300px] flex-1 flex-col justify-center p-6", look && `look-${look.id}`, previewClassName)}
-        style={look ? { color: look.surface.color } : undefined}
+        data-style={appStyle?.id}
+        className={cn("flex min-h-[300px] flex-1 flex-col justify-center p-6", appStyle && `style-${appStyle.id}`, previewClassName)}
+        style={appStyle ? { color: appStyle.surface.color } : undefined}
       >
-        <MenuBoundary.Provider value={preview}>{look ? <LookPortal look={look.id}>{children}</LookPortal> : children}</MenuBoundary.Provider>
+        <MenuBoundary.Provider value={preview}>{appStyle ? <StylePortal styleId={appStyle.id}>{children}</StylePortal> : children}</MenuBoundary.Provider>
       </CardContent>
       <CardFooter className="gap-2 border-t px-3 py-2">
         <Button
@@ -102,42 +102,48 @@ const SAMPLES = {
   math: '<p>Click an equation to edit its TeX: <span data-math-inline data-latex="e^{i\\pi} + 1 = 0"></span>.</p><div data-math-block data-latex="\\int_0^1 x^2\\,dx = \\tfrac{1}{3}"></div><p></p>',
 };
 
-const placeholder = (look: Look) =>
-  look.id === "slack" ? "Message #general" : look.id === "linear" ? "Leave a comment..." : look.id === "chatgpt" ? "Ask anything" : "How can I help you today?";
+const placeholder = (appStyle: Style) =>
+  appStyle.id === "slack"
+    ? "Message #general"
+    : appStyle.id === "linear"
+      ? "Leave a comment..."
+      : appStyle.id === "chatgpt"
+        ? "Ask anything"
+        : "How can I help you today?";
 
-const tabFromHash = (): LookId => {
+const tabFromHash = (): StyleId => {
   const id = typeof location === "undefined" ? "" : location.hash.slice(1);
-  return LOOKS.some((l) => l.id === id) ? (id as LookId) : LOOKS[0]!.id;
+  return STYLES.some((l) => l.id === id) ? (id as StyleId) : STYLES[0]!.id;
 };
 
 export function GalleryPage() {
-  const [lookId, setLookId] = React.useState<LookId>(tabFromHash);
-  const look = lookById(lookId);
+  const [styleId, setStyleId] = React.useState<StyleId>(tabFromHash);
+  const appStyle = styleById(styleId);
   React.useEffect(() => {
-    const sync = () => setLookId(tabFromHash());
+    const sync = () => setStyleId(tabFromHash());
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
-  const select = (id: LookId) => {
-    setLookId(id);
+  const select = (id: StyleId) => {
+    setStyleId(id);
     history.replaceState(null, "", `#${id}`);
   };
   const [sent, setSent] = React.useState<string[]>([]);
-  const Composer = look.Composer ?? MessageComposer;
+  const Composer = appStyle.Composer ?? MessageComposer;
 
   return (
     <div className="flex flex-col gap-8">
-      <Tabs label="Look" value={lookId} onChange={select} items={LOOKS.map((l) => ({ value: l.id, label: l.label }))} />
-      <div key={look.id} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {(look.chat ? (["home", "chat"] as const) : (["home"] as const)).map((view) => (
+      <Tabs label="Style" value={styleId} onChange={select} items={STYLES.map((l) => ({ value: l.id, label: l.label }))} />
+      <div key={appStyle.id} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {(appStyle.chat ? (["home", "chat"] as const) : (["home"] as const)).map((view) => (
           <GalleryCard
             key={view}
-            code={sceneSource(look.id)}
-            file={`looks/${look.id}.tsx`}
+            code={styleSource(appStyle.id, "scene.tsx")}
+            file={`styles/${appStyle.id}/scene.tsx`}
             className="md:col-span-2 xl:col-span-3"
             previewClassName="overflow-x-auto p-0 sm:p-8"
           >
-            <look.Scene view={view} />
+            <appStyle.Scene view={view} />
           </GalleryCard>
         ))}
         <GalleryCard
@@ -145,11 +151,11 @@ export function GalleryPage() {
           description="The text, a / menu, a toolbar over the selection, tables and equations."
           code={registrySource("page-editor")}
           file="components/ui/page-editor.tsx"
-          look={look}
+          appStyle={appStyle}
           className="md:row-span-2"
           previewClassName="justify-start md:min-h-[520px]"
         >
-          <PageEditor defaultContent={SAMPLES.page} label={`${look.label} page editor`}>
+          <PageEditor defaultContent={SAMPLES.page} label={`${appStyle.label} page editor`}>
             <MentionMenu people={people} />
           </PageEditor>
         </GalleryCard>
@@ -158,7 +164,7 @@ export function GalleryPage() {
           description="Enter sends, Shift+Enter breaks the line."
           code={registrySource("message-composer")}
           file="components/ui/message-composer.tsx"
-          look={look}
+          appStyle={appStyle}
           previewClassName="justify-end gap-3"
         >
           {sent.map((text, i) => (
@@ -167,7 +173,7 @@ export function GalleryPage() {
               {text}
             </p>
           ))}
-          <Composer placeholder={placeholder(look)} onSend={(text) => setSent((s) => [...s, text])}>
+          <Composer placeholder={placeholder(appStyle)} onSend={(text) => setSent((s) => [...s, text])}>
             <MentionMenu people={people} />
           </Composer>
         </GalleryCard>
@@ -176,11 +182,11 @@ export function GalleryPage() {
           description="Mark buttons, as a row or floating over the selection."
           code={registrySource("formatting-toolbar")}
           file="components/ui/formatting-toolbar.tsx"
-          look={look}
+          appStyle={appStyle}
         >
           <Editor.Root extension={page} defaultContent={SAMPLES.toolbar}>
             <FormattingToolbar className="mb-3 w-fit rounded-editor-menu border border-editor-menu-border bg-editor-menu-background p-(--editor-menu-padding) shadow-editor-menu" />
-            <Editor.Content aria-label={`${look.label} formatting sample`} />
+            <Editor.Content aria-label={`${appStyle.label} formatting sample`} />
           </Editor.Root>
         </GalleryCard>
         <GalleryCard
@@ -188,10 +194,10 @@ export function GalleryPage() {
           description="Blocks to insert, filtered as you type after /."
           code={registrySource("slash-menu")}
           file="components/ui/slash-menu.tsx"
-          look={look}
+          appStyle={appStyle}
           previewClassName="justify-start pb-[340px]"
         >
-          <PageEditor defaultContent={SAMPLES.slash} label={`${look.label} slash menu sample`}>
+          <PageEditor defaultContent={SAMPLES.slash} label={`${appStyle.label} slash menu sample`}>
             <TypeOnMount text="/" />
           </PageEditor>
         </GalleryCard>
@@ -200,10 +206,10 @@ export function GalleryPage() {
           description="People to mention, filtered as you type after @."
           code={registrySource("mention-menu")}
           file="components/ui/mention-menu.tsx"
-          look={look}
+          appStyle={appStyle}
           previewClassName="justify-end pt-[220px]"
         >
-          <Composer placeholder={placeholder(look)} onSend={() => {}}>
+          <Composer placeholder={placeholder(appStyle)} onSend={() => {}}>
             <MentionMenu people={people} />
             <TypeOnMount text="@" />
           </Composer>
@@ -213,24 +219,24 @@ export function GalleryPage() {
           description="An equation's TeX, previewed in place as you type."
           code={registrySource("math-editor")}
           file="components/ui/math-editor.tsx"
-          look={look}
+          appStyle={appStyle}
           previewClassName="justify-start pb-28"
         >
-          <PageEditor defaultContent={SAMPLES.math} label={`${look.label} equations`} />
+          <PageEditor defaultContent={SAMPLES.math} label={`${appStyle.label} equations`} />
         </GalleryCard>
         <GalleryCard
           title="Tokens"
-          description="The look itself: editor-components' tokens on an ancestor."
-          code={tokensSource(look.id)}
-          file="looks.css"
+          description="The appStyle itself: editor-components' tokens on an ancestor."
+          code={styleSource(appStyle.id, "style.css")}
+          file={`styles/${appStyle.id}/style.css`}
           lang="css"
-          look={look}
+          appStyle={appStyle}
           className="md:col-span-2 xl:col-span-3"
           previewClassName="min-h-0 text-[14px]"
         >
           <p>
-            {`.look-${look.id}`} sets <code>--editor-font</code>, <code>--editor-menu-*</code>, <code>--editor-composer-*</code> and the rest, light and dark.
-            Every surface above is the same component under it.
+            {`.style-${appStyle.id}`} sets <code>--editor-font</code>, <code>--editor-menu-*</code>, <code>--editor-composer-*</code> and the rest, light and
+            dark. Every surface above is the same component under it.
           </p>
         </GalleryCard>
       </div>

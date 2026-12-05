@@ -6,7 +6,7 @@ import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
 import { PageEditor } from "@/components/ui/page-editor";
-import { ld, SceneFrame } from "./kit";
+import { ld, SceneFrame } from "../kit";
 
 const INK = ld("#2c2c2b", "#f0efed");
 const MUTED = ld("#7d7a75", "#9b9b9b");
@@ -28,7 +28,7 @@ export function NotionScene() {
   return (
     <SceneFrame
       label="Notion"
-      look="notion"
+      styleId="notion"
       className="flex-row border-[rgb(55_53_47/0.16)] dark:border-white/10"
       style={{ background: ld("#fff", "#191919"), color: INK, fontFamily: FONT }}
     >

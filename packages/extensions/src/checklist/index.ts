@@ -20,15 +20,30 @@ const tick: Command = (state, dispatch) => {
   return true;
 };
 
-/** A click on a to-do's box ticks it, in an editor that can be edited. */
-const clickToTick = () =>
+/**
+ * Pressing a to-do's box ticks it, in an editor that can be edited. It acts on mousedown and keeps
+ * the default from happening, so the text keeps its focus and cursor, and a quick second press
+ * (which ProseMirror would count as a double click) ticks it back.
+ */
+const pressToTick = () =>
   new Plugin({
     props: {
-      handleClickOn(view, _pos, node, nodePos, event) {
-        if (!view.editable || node.type.name !== "checklist_item" || !(event.target instanceof HTMLElement) || !event.target.closest("[data-checklist-box]"))
-          return false;
-        view.dispatch(view.state.tr.setNodeMarkup(nodePos, undefined, { ...node.attrs, checked: !node.attrs.checked }));
-        return true;
+      handleDOMEvents: {
+        mousedown(view, event) {
+          if (!view.editable || event.button !== 0 || !(event.target instanceof Element)) return false;
+          const box = event.target.closest("[data-checklist-box]");
+          if (!box || !view.dom.contains(box)) return false;
+          // The to-do's text is its content, so a position in it resolves to the to-do.
+          const text = box.parentElement?.querySelector("[data-checklist-text]");
+          if (!text) return false;
+          const $pos = view.state.doc.resolve(view.posAtDOM(text, 0));
+          const node = $pos.parent;
+          if (node.type.name !== "checklist_item") return false;
+          const pos = $pos.before();
+          event.preventDefault();
+          view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, checked: !node.attrs.checked }));
+          return true;
+        },
       },
     },
   });
@@ -72,6 +87,6 @@ export function defineChecklist() {
     }),
     defineKeymap({ Enter: enter, "Mod-Enter": tick }),
     defineInputRule(({ schema }) => textblockRule(/^\[( |x)?\]\s$/, schema.nodes.checklist_item!, (m) => ({ checked: m[1] === "x" }))),
-    definePlugin(clickToTick()),
+    definePlugin(pressToTick()),
   );
 }

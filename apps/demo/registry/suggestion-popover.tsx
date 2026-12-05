@@ -35,7 +35,7 @@ export function Match({ text, query }: { text: string; query: string }) {
   );
 }
 
-/** "Enter", on the highlighted option only, where a look shows it (--editor-menu-enter-display). */
+/** "Enter", on the highlighted option only, where a style shows it (--editor-menu-enter-display). */
 export function EnterHint() {
   return (
     <kbd

@@ -1,22 +1,23 @@
 import * as React from "react";
 import { CodeBlock, CopyButton } from "@/components/site/code";
 import { Collapsible, Tabs } from "@/components/site/docs";
-import { LOOKS, type LookId, lookById, registrySource, type SceneView, sceneSource, tokensSource } from "@/looks";
+import { registrySource, type SceneView, STYLES, type StyleId, styleById, styleSource } from "@/styles";
 
-/** The files behind a look: the registry item, the scene that places it, and the look's tokens. */
-export function lookFiles(id: LookId) {
-  const look = lookById(id);
+/** The files behind a appStyle: the registry item, the scene that places it, and the appStyle's tokens. */
+export function styleFiles(id: StyleId) {
+  const appStyle = styleById(id);
   return [
-    { name: `components/ui/${look.item}.tsx`, code: registrySource(look.item), lang: "tsx" as const },
-    { name: `${id}.tsx`, code: sceneSource(id), lang: "tsx" as const },
-    { name: "looks.css", code: tokensSource(id), lang: "css" as const },
+    { name: `components/ui/${appStyle.item}.tsx`, code: registrySource(appStyle.item), lang: "tsx" as const },
+    { name: `styles/${id}/scene.tsx`, code: styleSource(id, "scene.tsx"), lang: "tsx" as const },
+    ...(appStyle.Composer ? [{ name: `styles/${id}/composer.tsx`, code: styleSource(id, "composer.tsx"), lang: "tsx" as const }] : []),
+    { name: `styles/${id}/style.css`, code: styleSource(id, "style.css"), lang: "css" as const },
   ];
 }
 
 export function Hero() {
-  const [id, setId] = React.useState<LookId>("notion");
-  const look = lookById(id);
-  const files = React.useMemo(() => lookFiles(id), [id]);
+  const [id, setId] = React.useState<StyleId>("notion");
+  const appStyle = styleById(id);
+  const files = React.useMemo(() => styleFiles(id), [id]);
   const [fileName, setFileName] = React.useState(files[0]!.name);
   const [view, setView] = React.useState<SceneView>("home");
   const file = files.find((f) => f.name === fileName) ?? files[0]!;
@@ -24,17 +25,17 @@ export function Hero() {
   return (
     <div className="flex flex-col gap-4">
       <Tabs
-        label="Look"
+        label="Style"
         value={id}
         onChange={(next) => {
           setId(next);
-          setFileName(lookFiles(next)[0]!.name);
+          setFileName(styleFiles(next)[0]!.name);
         }}
-        items={LOOKS.map((l) => ({ value: l.id, label: l.label }))}
+        items={STYLES.map((l) => ({ value: l.id, label: l.label }))}
       />
       <div className="overflow-hidden rounded-xl border border-border">
         <div className="flex min-h-[460px] flex-col items-center justify-center gap-4 px-4 py-8 sm:min-h-[580px] sm:px-10 sm:py-10">
-          {look.chat ? (
+          {appStyle.chat ? (
             <Tabs
               label="Page"
               size="sm"
@@ -47,7 +48,7 @@ export function Hero() {
               ]}
             />
           ) : null}
-          <look.Scene key={`${id}:${view}`} view={look.chat ? view : "home"} />
+          <appStyle.Scene key={`${id}:${view}`} view={appStyle.chat ? view : "home"} />
         </div>
         <div className="border-t border-border bg-code">
           <div className="flex h-10 items-center gap-2 pr-1.5 pl-4">

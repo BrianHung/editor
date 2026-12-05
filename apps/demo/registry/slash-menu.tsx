@@ -40,7 +40,7 @@ export interface SlashItem {
   /** The heading it is listed under: "Headings", "Lists". Groups show in the order their first item comes. */
   group: string;
   description?: string;
-  /** The keys that do the same, as ProseMirror writes them (`Mod-Alt-1`); shown as ⌘⌥1 where a look shows shortcuts. */
+  /** The keys that do the same, as ProseMirror writes them (`Mod-Alt-1`); shown as ⌘⌥1 where a style shows shortcuts. */
   shortcut?: string;
   icon: LucideIcon;
   /** Other words it is found by. */
@@ -238,7 +238,7 @@ export function SlashMenu({ items = basicBlocks, className }: { items?: SlashIte
                     <span className="flex size-(--editor-menu-icon-size) flex-none items-center justify-center rounded-editor-menu-icon border border-editor-menu-icon-border bg-editor-menu-icon-background">
                       <item.icon className="size-(--editor-menu-icon-glyph-size)" strokeWidth={1.75} />
                     </span>
-                    {/* The description goes under the label (block), after it (inline) or nowhere (none), as the look says. */}
+                    {/* The description goes under the label (block), after it (inline) or nowhere (none), as the style says. */}
                     <span className="min-w-0 flex-1 truncate">
                       <span>{item.label}</span>
                       {item.description && (

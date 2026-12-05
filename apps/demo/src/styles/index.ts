@@ -1,0 +1,64 @@
+import { version } from "../../../../packages/react/package.json";
+import { ld } from "./kit";
+import type { Style, StyleId } from "./style";
+import { ChatGPTComposer } from "./chatgpt/composer";
+import { ChatGPTScene } from "./chatgpt/scene";
+import { ClaudeComposer } from "./claude/composer";
+import { ClaudeScene } from "./claude/scene";
+import { LinearScene } from "./linear/scene";
+import { NotionScene } from "./notion/scene";
+import { SlackComposer } from "./slack/composer";
+import { SlackScene } from "./slack/scene";
+
+export type { SceneView, Style, StyleComposerProps, StyleId } from "./style";
+
+export const STYLES: Style[] = [
+  { id: "notion", label: "Notion", item: "page-editor", Scene: NotionScene, surface: { background: ld("#fff", "#191919"), color: ld("#2c2c2b", "#f0efed") } },
+  {
+    id: "linear",
+    label: "Linear",
+    item: "page-editor",
+    Scene: LinearScene,
+    surface: { background: ld("lch(97.94 0.5 282)", "lch(5.52 0.4 272)"), color: ld("lch(19.588 1.25 282)", "lch(90.451 1.2 272)") },
+  },
+  {
+    id: "slack",
+    label: "Slack",
+    item: "message-composer",
+    Scene: SlackScene,
+    Composer: SlackComposer,
+    surface: { background: ld("#fff", "#1a1d21"), color: ld("#1d1c1d", "#d1d2d3") },
+  },
+  {
+    id: "claude",
+    label: "Claude",
+    item: "message-composer",
+    Scene: ClaudeScene,
+    Composer: ClaudeComposer,
+    chat: true,
+    surface: { background: ld("#faf9f5", "#262624"), color: ld("#141413", "#faf9f5") },
+  },
+  {
+    id: "chatgpt",
+    label: "ChatGPT",
+    item: "message-composer",
+    Scene: ChatGPTScene,
+    Composer: ChatGPTComposer,
+    chat: true,
+    surface: { background: ld("#fff", "#212121"), color: ld("#0d0d0d", "#fff") },
+  },
+];
+
+export const styleById = (id: string) => STYLES.find((s) => s.id === id) ?? STYLES[0]!;
+
+const registry = import.meta.glob<string>("../../registry/*.tsx", { eager: true, query: "?raw", import: "default" });
+const sources = import.meta.glob<string>("./*/*.{tsx,css}", { eager: true, query: "?raw", import: "default" });
+
+/** A registry item's source, as `npx shadcn add` writes it to components/ui. */
+export const registrySource = (item: string) => registry[`../../registry/${item}.tsx`] ?? "";
+
+/** A style's file: its scene, composer or stylesheet. */
+export const styleSource = (id: StyleId, file: "scene.tsx" | "composer.tsx" | "style.css") => sources[`./${id}/${file}`] ?? "";
+
+/** The registry, served from the npm package by jsDelivr, so installing needs no site of ours. */
+export const REGISTRY = `https://cdn.jsdelivr.net/npm/@editor-components/react@${version}/r`;
