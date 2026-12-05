@@ -3,9 +3,25 @@ import { createRoot } from "react-dom/client";
 import type { MDXComponents, MDXContent } from "mdx/types";
 import { Code } from "./code";
 import { PageHeader } from "./copy-page";
-import { C, CodeBlockTabs, H2, H3, P, PackageManagers, Step, Steps, type CodeProps } from "./docs";
+import {
+  AttrTable,
+  C,
+  CodeBlockTabs,
+  ComponentPreview,
+  DefList,
+  H2,
+  H3,
+  P,
+  PackageManagers,
+  PropsTable,
+  Step,
+  Steps,
+  TabPanel,
+  TabPanels,
+  type CodeProps,
+} from "./docs";
 import { DocsLayout } from "./docs-layout";
-import { SiteShell } from "./shell";
+import { type Page, SiteShell } from "./shell";
 
 const text = (node: React.ReactNode): string =>
   typeof node === "string" || typeof node === "number"
@@ -26,7 +42,7 @@ export type HeadingProps = { id?: string; children: React.ReactNode };
 
 export const components: MDXComponents = {
   h2: ({ id, children }: HeadingProps) => (
-    <H2 id={id ?? slug(children)} className="mt-8 text-xl">
+    <H2 id={id ?? slug(children)} className="mt-8 text-xl first:mt-0">
       {children}
     </H2>
   ),
@@ -44,6 +60,12 @@ export const components: MDXComponents = {
   PackageManagers,
   Steps,
   Step,
+  ComponentPreview,
+  PropsTable,
+  AttrTable,
+  DefList,
+  TabPanels,
+  TabPanel,
 };
 
 type Frontmatter = { title: string; description: string; toc?: boolean };
@@ -52,11 +74,12 @@ export function renderMdxPage(
   { default: Content, frontmatter }: { default: MDXContent; frontmatter: Frontmatter },
   md: string,
   wrapper: React.ComponentType<{ children: React.ReactNode }> = React.Fragment,
+  page: Page = "examples",
 ) {
   const Wrapper = wrapper;
   createRoot(document.getElementById("root")!).render(
-    <SiteShell page="examples">
-      <DocsLayout toc={frontmatter.toc}>
+    <SiteShell page={page}>
+      <DocsLayout toc={frontmatter.toc ?? page === "docs"}>
         <PageHeader title={frontmatter.title} description={frontmatter.description} md={md} />
         <div className="mt-8 flex flex-col gap-4">
           <Wrapper>

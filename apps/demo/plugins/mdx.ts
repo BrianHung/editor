@@ -56,6 +56,8 @@ export function mdx(): Plugin {
     ...plugin,
     enforce: "pre",
     transform(code, id, options) {
+      // `page.mdx?raw` is the source as text, for Vite to load as it is
+      if (id.includes("?")) return;
       return plugin.transform.call(this, id.endsWith(".mdx") ? code.replace(HEADING_ID, "$1 \\{#$2\\}") : code, id, options);
     },
   };

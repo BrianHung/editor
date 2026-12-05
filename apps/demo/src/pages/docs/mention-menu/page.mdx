@@ -1,0 +1,100 @@
+---
+title: Mention Menu
+description: A menu of people, opened by typing @. Picking someone inserts a mention.
+---
+
+import * as api from "@/docs/api";
+import { MentionMenuDemo } from "./demo";
+import demo from "./demo.tsx?raw";
+import mentionMenu from "@/registry/mention-menu.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <MentionMenuDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/mention-menu.json" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="@editor-components/react @editor-components/core @editor-components/extensions @editor-components/mentions @base-ui/react" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/mention-menu.tsx" label="mention-menu.tsx" code={mentionMenu} />
+</CodeTabs>
+
+It uses `suggestion-popover` and `editor-menu`; add them the same way.
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+Then import the stylesheets into your CSS, once:
+
+```css title="app/globals.css"
+@import "tailwindcss";
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/theme.css";
+@import "@editor-components/react/shadcn.css";
+@import "@editor-components/react/content.css";
+```
+
+## Usage
+
+The menu opens on the `@` trigger. `spaced` keeps it open across a space, for a first and last name. `defineMentions()` adds the mention node, and `defineMentionViews()` draws it.
+
+```tsx
+import { Priority, union, withPriority } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
+import { defineTrigger } from "@editor-components/extensions/trigger";
+import { defineMentions } from "@editor-components/mentions";
+import { defineMentionViews } from "@editor-components/mentions/react";
+import { MentionMenu } from "@/components/ui/mention-menu";
+
+const extension = union(
+  withPriority(defineTrigger({ chars: { "@": "mention" }, spaced: ["mention"] }), Priority.high),
+  defineBasicExtension(),
+  defineMentions(),
+  defineMentionViews(),
+);
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <MentionMenu people={[{ id: "ada", name: "Ada Lovelace", detail: "Engineering" }]} />
+</Editor.Root>
+```
+
+A mention is a `[data-mention]` span with `data-kind` and `data-id`, styled by the `--editor-mention-*` tokens. It reads as its text, `@Ada Lovelace`, in plain text and Markdown.
+
+## API Reference
+
+### MentionMenu
+
+<PropsTable rows={api.mentionMenuProps} />
+
+### Person
+
+<PropsTable rows={api.person} />

@@ -134,7 +134,7 @@
   user-select: none;
   -webkit-user-select: none;
 }
-:where([data-slot="code-header"]) :where(button) {
+:where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button) {
   pointer-events: auto;
   height: var(--editor-code-header-height);
   padding: 0 0.375rem;
@@ -148,23 +148,23 @@
   transition: opacity 120ms cubic-bezier(0.23, 1, 0.32, 1);
   touch-action: manipulation;
 }
-:where(pre:hover, pre:focus-within, pre[data-menu-open]) > :where([data-slot="code-header"]) :where(button),
-:where([data-slot="code-header"]) :where(button:focus-visible, [data-copied]) {
+:where(pre:hover, pre:focus-within, pre[data-menu-open]) > :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button),
+:where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button:focus-visible, [data-copied]) {
   opacity: 1;
 }
 @media (hover: none) {
-  :where([data-slot="code-header"]) :where(button) {
+  :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button) {
     opacity: 1;
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  :where([data-slot="code-header"]) :where(button:hover) {
+  :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button:hover) {
     background: var(--editor-code-header-hover);
     color: var(--editor-foreground);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :where([data-slot="code-header"]) :where(button) {
+  :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button) {
     transition: none;
   }
 }

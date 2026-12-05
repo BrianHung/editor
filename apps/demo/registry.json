@@ -49,7 +49,7 @@
       "name": "slash-menu",
       "type": "registry:ui",
       "title": "Slash Menu",
-      "description": "Notion's / menu of blocks, on SuggestionMenu. Needs defineTrigger.",
+      "description": "The / menu of blocks, on SuggestionMenu. Needs defineTrigger.",
       "dependencies": [
         "@editor-components/react",
         "@editor-components/extensions",
@@ -70,7 +70,7 @@
       "name": "mention-menu",
       "type": "registry:ui",
       "title": "Mention Menu",
-      "description": "Slack's @ menu of people, on SuggestionMenu. Needs defineTrigger.",
+      "description": "The @ menu of people, on SuggestionMenu. Needs defineTrigger.",
       "dependencies": ["@editor-components/mentions", "@editor-components/react", "prosemirror-view"],
       "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/suggestion-popover.json"],
       "files": [
@@ -153,7 +153,7 @@
       "name": "formatting-toolbar",
       "type": "registry:ui",
       "title": "Formatting Toolbar",
-      "description": "Mark buttons as a toolbar row, or Notion's toolbar over the selection (BubbleToolbar): turn into, marks, color, link, quote, code block, lists and your actions, in Base UI popovers and menus.",
+      "description": "Mark buttons as a toolbar row, or a toolbar over the selection (BubbleToolbar): turn into, marks, color, link, quote, code block, lists and your actions, in Base UI popovers and menus.",
       "dependencies": [
         "@base-ui/react",
         "@editor-components/core",
@@ -181,7 +181,7 @@
       "type": "registry:ui",
       "title": "Math Editor",
       "description": "A Base UI popover for an equation's TeX, previewed in place as you type. Needs defineMath and defineMathViews.",
-      "dependencies": ["@base-ui/react", "@editor-components/math", "@editor-components/react", "katex"],
+      "dependencies": ["@base-ui/react", "@editor-components/math", "@editor-components/react"],
       "registryDependencies": ["utils"],
       "files": [
         {
@@ -250,20 +250,20 @@
       "name": "page-editor",
       "type": "registry:ui",
       "title": "Page Editor",
-      "description": "A Notion-like page: the text, a / menu, a toolbar over the selection and a handle beside each block, with Notion's keys.",
+      "description": "A page: the text, a / menu, a toolbar over the selection and a handle beside each block.",
       "dependencies": [
         "@editor-components/react",
         "@editor-components/core",
         "@editor-components/extensions",
         "@editor-components/table",
         "@editor-components/math",
-        "katex",
         "prosemirror-model",
         "@editor-components/code-block",
         "@editor-components/code-highlights",
         "@pierre/highlights",
         "@editor-components/find",
-        "@editor-components/mentions"
+        "@editor-components/mentions",
+        "@editor-components/emoji"
       ],
       "registryDependencies": [
         "utils",
@@ -274,7 +274,8 @@
         "https://editor-components.brianhung.me/r/math-editor.json",
         "https://editor-components.brianhung.me/r/code-language-menu.json",
         "https://editor-components.brianhung.me/r/table-controls.json",
-        "https://editor-components.brianhung.me/r/find-bar.json"
+        "https://editor-components.brianhung.me/r/find-bar.json",
+        "https://editor-components.brianhung.me/r/emoji-menu.json"
       ],
       "files": [
         {
@@ -287,7 +288,7 @@
       "name": "message-composer",
       "type": "registry:ui",
       "title": "Message Composer",
-      "description": "A message box: Enter sends, Shift+Enter breaks the line, @ and / menus. Slack's, Claude's and ChatGPT's are this in different tokens.",
+      "description": "A message box: Enter sends, Shift+Enter breaks the line, with @, / and : menus.",
       "dependencies": [
         "@editor-components/react",
         "@editor-components/core",

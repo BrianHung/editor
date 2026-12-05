@@ -1,0 +1,99 @@
+---
+title: Message Composer
+description: A message box. Enter sends, Shift+Enter breaks the line, and typing @, / or a colon opens a menu.
+---
+
+import * as api from "@/docs/api";
+import { MessageComposerDemo } from "./demo";
+import demo from "./demo.tsx?raw";
+import composer from "@/registry/message-composer.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <MessageComposerDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/message-composer.json https://editor-components.brianhung.me/r/mention-menu.json" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="@editor-components/react @editor-components/core @editor-components/extensions @editor-components/mentions @editor-components/emoji emoji-components @base-ui/react lucide-react" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/message-composer.tsx" label="message-composer.tsx" code={composer} />
+</CodeTabs>
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+Then import the stylesheets into your CSS, once:
+
+```css title="app/globals.css"
+@import "tailwindcss";
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/theme.css";
+@import "@editor-components/react/shadcn.css";
+@import "@editor-components/react/content.css";
+```
+
+## Usage
+
+```tsx
+import { MessageComposer } from "@/components/ui/message-composer";
+```
+
+```tsx
+<MessageComposer placeholder="Message" onSend={(text) => post(text)} />
+```
+
+`onSend` gets the text, with line breaks as `\n`, and the box empties. While a menu is open, Enter picks from it instead.
+
+## Examples
+
+### Mentions
+
+```tsx
+<MessageComposer onSend={post}>
+  <MentionMenu people={people} />
+</MessageComposer>
+```
+
+### Actions
+
+`actions` sit left of the send button:
+
+```tsx
+<MessageComposer onSend={post} actions={<EmojiPickerButton><Smile /></EmojiPickerButton>} />
+```
+
+### Your own extensions
+
+`defineMessage()` is the page's extensions without headings, tables or to-dos, with `@`, `/` and `:` triggers and an Enter key that sends. Pass `extension` to use your own.
+
+## API Reference
+
+### MessageComposer
+
+<PropsTable rows={api.messageComposerProps} />

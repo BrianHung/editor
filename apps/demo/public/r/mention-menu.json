@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "mention-menu",
   "title": "Mention Menu",
-  "description": "Slack's @ menu of people, on SuggestionMenu. Needs defineTrigger.",
+  "description": "The @ menu of people, on SuggestionMenu. Needs defineTrigger.",
   "dependencies": [
     "@editor-components/mentions@1.0.0-alpha.0",
     "@editor-components/react@1.0.0-alpha.0",

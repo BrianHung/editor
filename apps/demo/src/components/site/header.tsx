@@ -3,9 +3,9 @@ import { SFLine3Horizontal } from "sf-symbols-lib/monochrome/SFLine3Horizontal";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { EXAMPLES } from "@/lib/examples";
 import { cn } from "@/lib/utils";
 import { GitHubIcon, NpmIcon } from "./brand-icons";
+import { SIDEBAR } from "./docs-layout";
 import type { Page, Theme } from "./shell";
 
 const NAV: [Page, string, string][] = [
@@ -95,17 +95,14 @@ export function SiteHeader({ page, theme, onTheme }: { page: Page; theme: Theme;
 
 const MENU: { label: string; links: { id: string; label: string; href: string }[] }[] = [
   { label: "Menu", links: NAV.map(([id, label, href]) => ({ id, label, href })) },
-  {
-    label: "Examples",
-    links: EXAMPLES.map((e) => ({ id: e.id, label: e.title, href: e.href })),
-  },
+  ...SIDEBAR.map((group) => ({ label: group.label, links: group.links.map((l) => ({ id: l.id, label: l.title, href: l.href })) })),
 ];
 
 function MobileMenu({ page, open, onOpenChange }: { page: Page; open: boolean; onOpenChange: (open: boolean) => void }) {
   const current = typeof location === "undefined" ? "" : location.pathname;
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetTrigger render={<Button variant="ghost" className="-ml-2 h-10 gap-2 px-2 text-[15px] font-medium sm:hidden" />}>
+      <SheetTrigger render={<Button variant="ghost" className="-ml-2 h-10 gap-2 px-2 text-[15px] font-medium lg:hidden" />}>
         <SFLine3Horizontal size={16} />
         Menu
       </SheetTrigger>
@@ -118,13 +115,16 @@ function MobileMenu({ page, open, onOpenChange }: { page: Page; open: boolean; o
             <div key={group.label} className="flex flex-col gap-3">
               <p className="text-sm text-muted-foreground">{group.label}</p>
               {group.links.map((link) => {
-                const active = link.id === page || current === link.href;
+                const active = group.label === "Menu" ? link.id === page : current === link.href;
                 return (
                   <a
                     key={link.id}
                     href={link.href}
                     aria-current={active ? "page" : undefined}
-                    className={cn("text-2xl font-medium tracking-tight", active ? "text-foreground" : "text-foreground/80 hover:text-foreground")}
+                    className={cn(
+                      group.label === "Menu" ? "text-2xl font-medium tracking-tight" : "text-lg font-medium",
+                      active ? "text-foreground" : "text-foreground/80 hover:text-foreground",
+                    )}
                   >
                     {link.label}
                   </a>
