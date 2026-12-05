@@ -61,10 +61,12 @@ const LISTS: Choice[] = [
   { label: "To-do list", icon: ListChecks, node: "checklist_item", command: setChecklist() },
 ];
 
-const button =
+/** A toolbar button, sized and colored by the --editor-toolbar-* tokens. */
+export const toolbarButton =
   "inline-flex h-(--editor-toolbar-button-size) min-w-(--editor-toolbar-button-size) items-center justify-center gap-0.5 rounded-editor-toolbar-button px-1 text-editor-toolbar-foreground outline-none hover:bg-editor-toolbar-hover focus-visible:ring-2 focus-visible:ring-ring aria-disabled:opacity-40 data-active:text-editor-toolbar-active data-popup-open:bg-editor-toolbar-hover";
 const icon = "size-(--editor-toolbar-icon-size)";
-const separator = "mx-0.5 my-1 w-px self-stretch bg-editor-toolbar-border";
+/** A line between groups of toolbar buttons. */
+export const toolbarSeparator = "mx-0.5 my-1 w-px self-stretch bg-editor-toolbar-border";
 const menuItem =
   "flex cursor-default select-none items-center gap-2 rounded-editor-menu-item px-2 py-1 text-(length:--editor-menu-font-size) outline-none data-highlighted:bg-editor-menu-highlight data-highlighted:text-editor-menu-highlight-foreground";
 
@@ -77,7 +79,7 @@ const useMarks = (names: string[]) => {
 /** Buttons for the marks the editor has. Pass `marks` to choose and order them. */
 export function MarkButtons({ marks = MARKS.map((m) => m.mark) }: { marks?: string[] }) {
   return useMarks(marks).map((m) => (
-    <Toolbar.Mark key={m.mark} mark={m.mark} aria-label={m.label} title={`${m.label} ${m.keys}`} className={button}>
+    <Toolbar.Mark key={m.mark} mark={m.mark} aria-label={m.label} title={`${m.label} ${m.keys}`} className={toolbarButton}>
       <m.icon className={icon} strokeWidth={2} />
     </Toolbar.Mark>
   ));
@@ -125,7 +127,7 @@ function BlockMenu({
         if (open) picked.current = null;
       }}
     >
-      <Menu.Trigger aria-label={current ? `${label}: ${current.label}` : label} title={label} className={button}>
+      <Menu.Trigger aria-label={current ? `${label}: ${current.label}` : label} title={label} className={toolbarButton}>
         {trigger(current)}
         <ChevronDown aria-hidden className="size-3 opacity-60" />
       </Menu.Trigger>
@@ -214,14 +216,14 @@ export function BubbleToolbar({ className, marks, onLink, actions }: BubbleToolb
                 partProps={partProps}
                 trigger={(current) => <span className="px-0.5 text-(length:--editor-menu-font-size)">{current?.label ?? "Aa"}</span>}
               />
-              <Toolbar.Separator className={separator} />
+              <Toolbar.Separator className={toolbarSeparator} />
               <Toolbar.Group aria-label="Text style" className="flex items-center gap-(--editor-toolbar-gap)">
                 <MarkButtons marks={marks} />
                 {onLink && has.link && (
                   <Toolbar.Button
                     aria-label="Link"
                     title="Link ⌘K"
-                    className={button}
+                    className={toolbarButton}
                     active={linked}
                     command={(state) => !state.selection.empty}
                     onClick={(e) => {
@@ -234,15 +236,15 @@ export function BubbleToolbar({ className, marks, onLink, actions }: BubbleToolb
                   </Toolbar.Button>
                 )}
               </Toolbar.Group>
-              <Toolbar.Separator className={separator} />
+              <Toolbar.Separator className={toolbarSeparator} />
               <Toolbar.Group aria-label="Blocks" className="flex items-center gap-(--editor-toolbar-gap)">
                 {has.blockquote && (
-                  <Toolbar.Button aria-label="Quote" title="Quote ⌘⇧9" className={button} active={quoted} command={toggleBlockquote()}>
+                  <Toolbar.Button aria-label="Quote" title="Quote ⌘⇧9" className={toolbarButton} active={quoted} command={toggleBlockquote()}>
                     <Quote className={icon} strokeWidth={2} />
                   </Toolbar.Button>
                 )}
                 {has.code_block && (
-                  <Toolbar.Block node="code_block" aria-label="Code block" title="Code block ⌘⌥C" className={button}>
+                  <Toolbar.Block node="code_block" aria-label="Code block" title="Code block ⌘⌥C" className={toolbarButton}>
                     <SquareCode className={icon} strokeWidth={2} />
                   </Toolbar.Block>
                 )}
@@ -255,7 +257,7 @@ export function BubbleToolbar({ className, marks, onLink, actions }: BubbleToolb
               </Toolbar.Group>
               {actions && (
                 <>
-                  <Toolbar.Separator className={separator} />
+                  <Toolbar.Separator className={toolbarSeparator} />
                   <Toolbar.Group aria-label="Actions" className="flex items-center gap-(--editor-toolbar-gap)">
                     {actions}
                   </Toolbar.Group>

@@ -1,12 +1,12 @@
 import type { ComponentType } from "react";
 import { version } from "../../../../packages/react/package.json";
 import tokens from "../looks.css?raw";
-import { ld } from "./kit";
+import { type LookComposerProps, ld } from "./kit";
 import { ChatGPTScene } from "./chatgpt";
 import { ClaudeScene } from "./claude";
 import { LinearScene } from "./linear";
 import { NotionScene } from "./notion";
-import { SlackScene } from "./slack";
+import { SlackComposer, SlackScene } from "./slack";
 
 export type LookId = "notion" | "linear" | "slack" | "claude" | "chatgpt";
 
@@ -19,6 +19,8 @@ export interface Look {
   /** The registry item the scene is built on. */
   item: "page-editor" | "message-composer";
   Scene: ComponentType<{ view?: SceneView }>;
+  /** The product's message box, composed from the registry's parts; the plain `MessageComposer` when unset. */
+  Composer?: ComponentType<LookComposerProps>;
   /** The scene also has a conversation view, beside its new-chat page. */
   chat?: boolean;
   /** The product's own page colors, light and dark, for a surface shown alone. */
@@ -34,7 +36,14 @@ export const LOOKS: Look[] = [
     Scene: LinearScene,
     surface: { background: ld("lch(97.94 0.5 282)", "lch(5.52 0.4 272)"), color: ld("lch(19.588 1.25 282)", "lch(90.451 1.2 272)") },
   },
-  { id: "slack", label: "Slack", item: "message-composer", Scene: SlackScene, surface: { background: ld("#fff", "#1a1d21"), color: ld("#1d1c1d", "#d1d2d3") } },
+  {
+    id: "slack",
+    label: "Slack",
+    item: "message-composer",
+    Scene: SlackScene,
+    Composer: SlackComposer,
+    surface: { background: ld("#fff", "#1a1d21"), color: ld("#1d1c1d", "#d1d2d3") },
+  },
   {
     id: "claude",
     label: "Claude",

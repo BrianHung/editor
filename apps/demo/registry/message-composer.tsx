@@ -18,6 +18,7 @@ import {
   defineSelectionSync,
   defineStrike,
   defineText,
+  defineUnderline,
 } from "@editor-components/extensions";
 import { defineTrigger } from "@editor-components/extensions/trigger";
 import { defineEmoji } from "@editor-components/emoji";
@@ -27,6 +28,7 @@ import type { Command } from "prosemirror-state";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { LinkPopover } from "@/components/ui/link-popover";
+import { MenuSide } from "@/components/ui/suggestion-popover";
 import { cn } from "@/lib/utils";
 
 /** Send the text, if there is any, and empty the box: Enter's command, and the send button's. */
@@ -59,6 +61,7 @@ export function defineMessage({ placeholder = "Message", onSend }: { placeholder
     defineHardBreak(),
     defineBold(),
     defineItalic(),
+    defineUnderline(),
     defineStrike(),
     defineCode(),
     defineLink(),
@@ -81,7 +84,7 @@ function SendButton({ onSend, className, children }: { onSend: (text: string) =>
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => run(send(onSend))}
       className={cn(
-        "inline-flex size-(--editor-send-size) flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground transition-transform duration-100 ease-out active:scale-[0.97] disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground",
+        "inline-flex h-(--editor-send-size) w-(--editor-send-width) flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground transition-transform duration-100 ease-out active:scale-[0.97] disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground",
         className,
       )}
     >
@@ -102,12 +105,27 @@ export interface MessageComposerProps {
   /** The send button's content. */
   sendIcon?: ReactNode;
   className?: string;
+  /** Classes for the text, under the header. */
+  contentClassName?: string;
+  /** Classes for the row of actions and the send button. */
+  footerClassName?: string;
   /** Menus: `<MentionMenu people={…} />`. The `:` emoji menu is built in. */
   children?: ReactNode;
 }
 
 /** A message box: every chat look is this one, in different tokens and slots. */
-export function MessageComposer({ onSend, placeholder, extension, header, actions, sendIcon, className, children }: MessageComposerProps) {
+export function MessageComposer({
+  onSend,
+  placeholder,
+  extension,
+  header,
+  actions,
+  sendIcon,
+  className,
+  contentClassName,
+  footerClassName,
+  children,
+}: MessageComposerProps) {
   // Enter sends to the latest onSend, though the extension is made once.
   const latest = useRef(onSend);
   useEffect(() => {
@@ -126,16 +144,19 @@ export function MessageComposer({ onSend, placeholder, extension, header, action
         {header}
         <Editor.Content
           aria-label={placeholder ?? "Message"}
-          className="max-h-(--editor-composer-max-height) overflow-y-auto px-(--editor-composer-text-inset)"
+          className={cn("max-h-(--editor-composer-max-height) overflow-y-auto px-(--editor-composer-text-inset)", contentClassName)}
         />
-        <div className="flex items-center gap-2">
+        <div className={cn("flex items-center gap-2", footerClassName)}>
           <div className="flex min-w-0 flex-1 items-center gap-1">{actions}</div>
           <SendButton onSend={onSend}>{sendIcon}</SendButton>
         </div>
       </div>
-      <LinkPopover />
-      <EmojiMenu />
-      {children}
+      {/* The box sits at the bottom of its window, so its menus open above it. */}
+      <MenuSide.Provider value="top">
+        <LinkPopover />
+        <EmojiMenu />
+        {children}
+      </MenuSide.Provider>
     </Editor.Root>
   );
 }

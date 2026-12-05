@@ -212,8 +212,8 @@
       "type": "registry:ui",
       "title": "Message Composer",
       "description": "A message box: Enter sends, Shift+Enter breaks the line, @ and / menus. Slack's, Claude's and ChatGPT's are this in different tokens.",
-      "dependencies": ["@editor-components/react", "@editor-components/core", "@editor-components/extensions", "lucide-react", "prosemirror-state"],
-      "registryDependencies": ["utils", "https://editor.brianhung.me/r/link-popover.json"],
+      "dependencies": ["@editor-components/react", "@editor-components/core", "@editor-components/emoji", "@editor-components/extensions", "lucide-react", "prosemirror-state"],
+      "registryDependencies": ["utils", "https://editor.brianhung.me/r/link-popover.json", "https://editor.brianhung.me/r/suggestion-popover.json", "https://editor.brianhung.me/r/emoji-menu.json"],
       "files": [
         {
           "path": "registry/message-composer.tsx",

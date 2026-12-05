@@ -276,13 +276,16 @@
       "dependencies": [
         "@editor-components/react@1.0.0-alpha.0",
         "@editor-components/core@1.0.0-alpha.0",
+        "@editor-components/emoji@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
         "lucide-react",
         "prosemirror-state"
       ],
       "registryDependencies": [
         "utils",
-        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/link-popover.json"
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/link-popover.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/suggestion-popover.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/emoji-menu.json"
       ],
       "files": [
         {

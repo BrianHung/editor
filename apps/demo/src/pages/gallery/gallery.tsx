@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { FormattingToolbar } from "@/components/ui/formatting-toolbar";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { MessageComposer } from "@/components/ui/message-composer";
+import { MenuBoundary } from "@/components/ui/suggestion-popover";
 import { definePage, PageEditor } from "@/components/ui/page-editor";
 import { LOOKS, type Look, type LookId, lookById, registrySource, sceneSource, tokensSource } from "@/looks";
 import { LookPortal } from "@/looks/kit";
@@ -36,6 +37,8 @@ function GalleryCard({
   previewClassName?: string;
 }) {
   const [open, setOpen] = React.useState(false);
+  // Menus opened in a card stay in it, rather than over the cards around it.
+  const [preview, setPreview] = React.useState<HTMLElement | null>(null);
   return (
     <Card className={cn("min-w-0 gap-0 overflow-hidden bg-background", title ? "pt-5" : "pt-0", className)}>
       {title ? (
@@ -47,11 +50,12 @@ function GalleryCard({
         </CardHeader>
       ) : null}
       <CardContent
+        ref={setPreview}
         data-look={look?.id}
         className={cn("flex min-h-[300px] flex-1 flex-col justify-center p-6", look && `look-${look.id}`, previewClassName)}
         style={look ? { color: look.surface.color } : undefined}
       >
-        {look ? <LookPortal look={look.id}>{children}</LookPortal> : children}
+        <MenuBoundary.Provider value={preview}>{look ? <LookPortal look={look.id}>{children}</LookPortal> : children}</MenuBoundary.Provider>
       </CardContent>
       <CardFooter className="gap-2 border-t px-3 py-2">
         <Button
@@ -78,8 +82,11 @@ function GalleryCard({
 /** Types `text` at the end of the document once the editor mounts, so a menu shows open. */
 function TypeOnMount({ text }: { text: string }) {
   const view = useEditorView();
+  // Once per editor, though Strict Mode runs effects twice.
+  const typed = React.useRef<unknown>(null);
   React.useEffect(() => {
-    if (!view) return;
+    if (!view || typed.current === view) return;
+    typed.current = view;
     const { state } = view;
     view.dispatch(state.tr.setSelection(TextSelection.atEnd(state.doc)).insertText(text));
   }, [view, text]);
@@ -116,6 +123,7 @@ export function GalleryPage() {
     history.replaceState(null, "", `#${id}`);
   };
   const [sent, setSent] = React.useState<string[]>([]);
+  const Composer = look.Composer ?? MessageComposer;
 
   return (
     <div className="flex flex-col gap-8">
@@ -159,9 +167,9 @@ export function GalleryPage() {
               {text}
             </p>
           ))}
-          <MessageComposer placeholder={placeholder(look)} onSend={(text) => setSent((s) => [...s, text])}>
+          <Composer placeholder={placeholder(look)} onSend={(text) => setSent((s) => [...s, text])}>
             <MentionMenu people={people} />
-          </MessageComposer>
+          </Composer>
         </GalleryCard>
         <GalleryCard
           title="Formatting toolbar"
@@ -193,12 +201,12 @@ export function GalleryPage() {
           code={registrySource("mention-menu")}
           file="components/ui/mention-menu.tsx"
           look={look}
-          previewClassName="justify-start pb-[220px]"
+          previewClassName="justify-end pt-[220px]"
         >
-          <MessageComposer placeholder={placeholder(look)} onSend={() => {}}>
+          <Composer placeholder={placeholder(look)} onSend={() => {}}>
             <MentionMenu people={people} />
             <TypeOnMount text="@" />
-          </MessageComposer>
+          </Composer>
         </GalleryCard>
         <GalleryCard
           title="Math editor"

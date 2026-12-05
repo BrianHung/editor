@@ -53,6 +53,20 @@
   --editor-menu-icon-background: light-dark(#ffffff, #171717);
   --editor-menu-icon-border: light-dark(#e5e5e5, #2e2e2e);
   --editor-menu-icon-radius: 6px;
+  /* An option's row */
+  --editor-menu-item-height: 1.75rem;
+  --editor-menu-item-padding-x: 0.5rem;
+  --editor-menu-item-gap: 0.5rem;
+  --editor-menu-avatar-size: 1.25rem;
+  --editor-menu-emoji-size: 1.15rem;
+  --editor-menu-emoji-width: 18rem;
+  /* The letters a result matched, and the muted text of a highlighted option */
+  --editor-menu-match-color: inherit;
+  --editor-menu-match-weight: inherit;
+  --editor-menu-highlight-muted: var(--editor-menu-muted);
+  /* "Enter" on the highlighted option */
+  --editor-menu-enter-display: none;
+  --editor-menu-enter-background: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
   /* What a menu item shows besides its label: a look turns these on and off */
   --editor-menu-description-display: block;
   --editor-menu-shortcut-display: none;
@@ -88,6 +102,7 @@
   --editor-send-disabled-foreground: light-dark(#a3a3a3, #737373);
   --editor-send-radius: 9999px;
   --editor-send-size: 2rem;
+  --editor-send-width: var(--editor-send-size);
 
   /* People in the `@` menu */
   --editor-mention-weight: 500;

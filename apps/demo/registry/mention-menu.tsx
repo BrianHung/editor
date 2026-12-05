@@ -2,7 +2,7 @@
 
 import { SuggestionMenu, useSuggestionMenu } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { SuggestionPopover } from "@/components/ui/suggestion-popover";
+import { EnterHint, Match, SuggestionPopover, suggestionItem } from "@/components/ui/suggestion-popover";
 import { cn } from "@/lib/utils";
 
 export interface Person {
@@ -37,12 +37,9 @@ export function MentionMenu({
   onSelect?: (person: Person, view: EditorView) => void;
   className?: string;
 }) {
+  const menu = useSuggestionMenu({ kind: "mention", items: people, itemToString: (p: Person) => p.name, onSelect });
   return (
-    <SuggestionPopover
-      menu={useSuggestionMenu({ kind: "mention", items: people, itemToString: (p: Person) => p.name, onSelect })}
-      aria-label="People"
-      className={cn("max-h-[min(var(--available-height),18rem)]", className)}
-    >
+    <SuggestionPopover menu={menu} aria-label="People" className={cn("max-h-[min(var(--available-height),18rem)]", className)}>
       {(results: Person[]) => (
         <>
           {results.map((person) => (
@@ -50,25 +47,28 @@ export function MentionMenu({
               key={person.id}
               item={person}
               textValue={person.detail ? `${person.name}, ${person.detail}` : person.name}
-              className="group flex cursor-default select-none items-center gap-2 rounded-editor-menu-item px-2 py-1 text-(length:--editor-menu-font-size) data-highlighted:bg-editor-menu-highlight data-highlighted:text-editor-menu-highlight-foreground"
+              className={suggestionItem}
             >
               {person.avatar ? (
-                <img src={person.avatar} alt="" className="size-5 flex-none rounded-editor-avatar object-cover" />
+                <img src={person.avatar} alt="" className="size-(--editor-menu-avatar-size) flex-none rounded-editor-avatar object-cover" />
               ) : (
                 <span
                   aria-hidden
-                  className="flex size-5 flex-none items-center justify-center rounded-editor-avatar bg-editor-avatar-background font-medium text-[0.7rem] text-editor-avatar-foreground"
+                  className="flex size-(--editor-menu-avatar-size) flex-none items-center justify-center rounded-editor-avatar bg-editor-avatar-background font-medium text-[0.7rem] text-editor-avatar-foreground"
                 >
                   {person.name[0]}
                 </span>
               )}
-              <span className="truncate font-(--editor-mention-weight)">{person.name}</span>
+              <span className="truncate font-(--editor-mention-weight)">
+                <Match text={person.name} query={menu.query} />
+              </span>
               {person.detail && (
-                <span className="truncate text-editor-menu-muted group-data-highlighted:text-inherit group-data-highlighted:opacity-80">{person.detail}</span>
+                <span className="truncate text-editor-menu-muted group-data-highlighted/item:text-(--editor-menu-highlight-muted)">{person.detail}</span>
               )}
+              <EnterHint />
             </SuggestionMenu.Item>
           ))}
-          <SuggestionMenu.Empty className="px-2 py-1.5 text-editor-menu-muted text-sm">No one matches</SuggestionMenu.Empty>
+          <SuggestionMenu.Empty className="px-(--editor-menu-item-padding-x) py-1.5 text-editor-menu-muted text-sm">No one matches</SuggestionMenu.Empty>
         </>
       )}
     </SuggestionPopover>

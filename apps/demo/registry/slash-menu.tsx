@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import type { Command } from "prosemirror-state";
 import { Fragment, useMemo } from "react";
-import { SuggestionPopover } from "@/components/ui/suggestion-popover";
+import { SuggestionPopover, suggestionItem } from "@/components/ui/suggestion-popover";
 
 export interface SlashItem {
   label: string;
@@ -230,20 +230,17 @@ export function SlashMenu({ items = basicBlocks, className }: { items?: SlashIte
                 <SuggestionMenu.Separator className="-mx-(--editor-menu-padding) my-1 h-px bg-editor-menu-border [display:var(--editor-menu-separator-display)]" />
               )}
               <SuggestionMenu.Group id={group}>
-                <SuggestionMenu.GroupLabel className="px-2 pt-1.5 pb-1 text-editor-menu-muted text-xs">{group}</SuggestionMenu.GroupLabel>
+                <SuggestionMenu.GroupLabel className="px-(--editor-menu-item-padding-x) pt-1.5 pb-1 text-editor-menu-muted text-xs">
+                  {group}
+                </SuggestionMenu.GroupLabel>
                 {items.map((item) => (
-                  <SuggestionMenu.Item
-                    key={item.label}
-                    item={item}
-                    textValue={item.label}
-                    className="flex cursor-default select-none items-center gap-2.5 rounded-editor-menu-item px-2 py-1 data-highlighted:bg-editor-menu-highlight data-highlighted:text-editor-menu-highlight-foreground"
-                  >
+                  <SuggestionMenu.Item key={item.label} item={item} textValue={item.label} className={suggestionItem}>
                     <span className="flex size-(--editor-menu-icon-size) flex-none items-center justify-center rounded-editor-menu-icon border border-editor-menu-icon-border bg-editor-menu-icon-background">
                       <item.icon className="size-[1.1rem]" strokeWidth={1.75} />
                     </span>
                     {/* The description goes under the label (block), after it (inline) or nowhere (none), as the look says. */}
                     <span className="min-w-0 flex-1 truncate">
-                      <span className="text-(length:--editor-menu-font-size)">{item.label}</span>
+                      <span>{item.label}</span>
                       {item.description && (
                         <>
                           {" "}
@@ -264,7 +261,7 @@ export function SlashMenu({ items = basicBlocks, className }: { items?: SlashIte
               </SuggestionMenu.Group>
             </Fragment>
           ))}
-          <SuggestionMenu.Empty className="px-2 py-1.5 text-editor-menu-muted text-sm">No results</SuggestionMenu.Empty>
+          <SuggestionMenu.Empty className="px-(--editor-menu-item-padding-x) py-1.5 text-editor-menu-muted text-sm">No results</SuggestionMenu.Empty>
         </>
       )}
     </SuggestionPopover>

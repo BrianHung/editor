@@ -7,6 +7,14 @@ export const ld = (light: string, dark: string) => `light-dark(${light}, ${dark}
 
 export const SCENE_HEIGHT = 640;
 
+/** What a look's message box takes: the gallery shows each surface in the look's own arrangement. */
+export interface LookComposerProps {
+  placeholder?: string;
+  onSend: (text: string) => void;
+  /** Menus: `<MentionMenu people={…} />`. */
+  children?: React.ReactNode;
+}
+
 /**
  * An app window: a region the size of the product's own, which narrows with the page. Its parts
  * lay out by container width (`@min-[…]:`), and nothing in it transforms, so the editor's menus,

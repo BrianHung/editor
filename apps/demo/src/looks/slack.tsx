@@ -1,3 +1,7 @@
+import { isActive } from "@editor-components/core";
+import { toggleBlockquote, toggleBulletList, toggleOrderedList } from "@editor-components/extensions";
+import { openLinkEditor } from "@editor-components/extensions/link";
+import { shallowEqual, Toolbar, useEditorState, useEditorView } from "@editor-components/react";
 import { useEffect, useRef, useState } from "react";
 import { SFAt } from "sf-symbols-lib/monochrome/SFAt";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
@@ -10,12 +14,14 @@ import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
 import { SFPaperplaneFill } from "sf-symbols-lib/monochrome/SFPaperplaneFill";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
+import { SFTextQuote } from "sf-symbols-lib/monochrome/SFTextQuote";
+import { SFVideo } from "sf-symbols-lib/monochrome/SFVideo";
 import { SFTextformat } from "sf-symbols-lib/monochrome/SFTextformat";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
-import { FormattingToolbar, MarkButtons } from "@/components/ui/formatting-toolbar";
+import { FormattingToolbar, MarkButtons, toolbarButton } from "@/components/ui/formatting-toolbar";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { MessageComposer } from "@/components/ui/message-composer";
-import { ld, SceneFrame } from "./kit";
+import { type LookComposerProps, ld, SceneFrame } from "./kit";
 import { people } from "./people";
 
 type Message = { id: number; author: string; color: string; time: string; text: string };
@@ -83,69 +89,128 @@ export function SlackScene() {
           </div>
         </div>
         <div className="shrink-0 px-5 pb-5">
-          <MessageComposer
-            placeholder="Message #general"
-            onSend={(text) => setMessages((m) => [...m, { id: Date.now(), author: "Ada Lovelace", color: "#e8912d", time: "now", text }])}
-            className="group/composer focus-within:shadow-[0_1px_3px_rgba(0,0,0,0.08)] [&>[data-slot=editor-content]]:min-h-[38px] [&>[data-slot=editor-content]]:py-2 [&>div:last-child]:h-10 [&>div:last-child]:pr-1.5 [&>div:last-child]:pl-1.5"
-            header={<Formatting />}
-            actions={<Actions />}
-            sendIcon={<SFPaperplaneFill size={15} />}
-          >
+          <SlackComposer onSend={(text) => setMessages((m) => [...m, { id: Date.now(), author: "Ada Lovelace", color: "#e8912d", time: "now", text }])}>
             <MentionMenu people={people} />
-          </MessageComposer>
+          </SlackComposer>
         </div>
       </div>
     </SceneFrame>
   );
 }
 
-const STATIC = "flex size-7 items-center justify-center rounded-[4px]";
-const Divider = () => <span aria-hidden className="mx-1 h-5 w-px" style={{ background: DIVIDER }} />;
+const DIVIDER_LINE = "mx-1 h-5 w-px self-center bg-editor-toolbar-border";
+
+/**
+ * Slack's message box: the formatting row above the text, the actions under it. "Show formatting"
+ * hides and shows the row; every button runs on the text, and the arrow keys move between them.
+ */
+export function SlackComposer({ placeholder = "Message #general", onSend, children }: LookComposerProps) {
+  const [formatting, setFormatting] = useState(true);
+  return (
+    <MessageComposer
+      placeholder={placeholder}
+      onSend={onSend}
+      className="group/composer"
+      contentClassName="min-h-[38.5px] py-2"
+      footerClassName="px-1.5 py-1.5"
+      header={formatting ? <Formatting /> : null}
+      actions={<Actions formatting={formatting} onFormatting={() => setFormatting((on) => !on)} />}
+      sendIcon={<SFPaperplaneFill size={15} />}
+    >
+      {children}
+    </MessageComposer>
+  );
+}
 
 function Formatting() {
+  const view = useEditorView();
+  const lists = useEditorState((state) => ({ ordered: isActive(state, "ordered_list"), bullet: isActive(state, "bullet_list") }), shallowEqual);
+  const quoted = useEditorState((state) => isActive(state, "blockquote"));
+  const linked = useEditorState((state) => isActive(state, "link"));
   return (
     <FormattingToolbar
-      marks={["strong", "em", "strike"]}
-      className="h-[38px] rounded-t-[8px] p-1 opacity-60 group-focus-within/composer:bg-[light-dark(#f8f8f8,transparent)] group-focus-within/composer:opacity-100"
+      marks={["strong", "em", "underline", "strike"]}
+      className="h-[38px] rounded-t-[8px] px-1 pt-1.5 opacity-60 group-focus-within/composer:opacity-100"
     >
-      <Divider />
-      <span aria-hidden className={STATIC}>
-        <SFLink size={15} />
-      </span>
-      <Divider />
-      <span aria-hidden className={STATIC}>
-        <SFListNumber size={15} />
-      </span>
-      <span aria-hidden className={STATIC}>
-        <SFListBullet size={15} />
-      </span>
-      <Divider />
+      <Toolbar.Separator className={DIVIDER_LINE} />
+      <Toolbar.Button
+        aria-label="Link"
+        title="Link ⌘⇧U"
+        className={toolbarButton}
+        active={linked}
+        command={(state) => !state.selection.empty || linked}
+        onClick={(e) => {
+          // The link popover takes focus; the toolbar mustn't give it back to the text.
+          e.preventDefault();
+          if (view) openLinkEditor()(view.state, view.dispatch, view);
+        }}
+      >
+        <SFLink size={16} />
+      </Toolbar.Button>
+      <Toolbar.Separator className={DIVIDER_LINE} />
+      <Toolbar.Button aria-label="Ordered list" title="Ordered list ⌘⇧7" className={toolbarButton} active={lists.ordered} command={toggleOrderedList()}>
+        <SFListNumber size={16} />
+      </Toolbar.Button>
+      <Toolbar.Button aria-label="Bulleted list" title="Bulleted list ⌘⇧8" className={toolbarButton} active={lists.bullet} command={toggleBulletList()}>
+        <SFListBullet size={16} />
+      </Toolbar.Button>
+      <Toolbar.Separator className={DIVIDER_LINE} />
+      <Toolbar.Button aria-label="Blockquote" title="Blockquote ⌘⇧9" className={toolbarButton} active={quoted} command={toggleBlockquote()}>
+        <SFTextQuote size={16} />
+      </Toolbar.Button>
+      <Toolbar.Separator className={DIVIDER_LINE} />
       <MarkButtons marks={["code"]} />
-      <span aria-hidden className={STATIC}>
-        <SFChevronLeftForwardslashChevronRight size={15} />
-      </span>
+      <Toolbar.Block node="code_block" aria-label="Code block" title="Code block ⌘⌥⇧C" className={toolbarButton}>
+        <SFChevronLeftForwardslashChevronRight size={16} />
+      </Toolbar.Block>
     </FormattingToolbar>
   );
 }
 
-function Actions() {
-  const icon = `${STATIC} hover:bg-[light-dark(rgb(29_28_29/0.06),rgb(232_232_232/0.06))]`;
+const ICON =
+  "inline-flex size-7 items-center justify-center rounded-[4px] text-editor-toolbar-foreground outline-none hover:bg-editor-toolbar-hover focus-visible:ring-2 focus-visible:ring-[#1264a3] aria-pressed:text-editor-toolbar-active";
+
+function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatting: () => void }) {
+  const view = useEditorView();
   return (
-    <span className="flex items-center gap-0.5" style={{ color: ld("#454447", "#b9babd") }}>
-      <button type="button" aria-label="Attach" className={`${icon} rounded-full bg-[light-dark(rgb(29_28_29/0.06),rgb(232_232_232/0.06))]`}>
+    <span className="flex items-center gap-1">
+      <button type="button" aria-label="Attach" className={`${ICON} -mr-0.5 rounded-full bg-editor-toolbar-hover`}>
         <SFPlus size={13} />
       </button>
-      <button type="button" aria-label="Show formatting" className={icon}>
+      <button
+        type="button"
+        aria-label="Show formatting"
+        aria-pressed={formatting}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={onFormatting}
+        className={ICON}
+      >
         <SFTextformat size={16} />
       </button>
-      <EmojiPickerButton aria-label="Emoji" className={icon}>
+      <EmojiPickerButton aria-label="Emoji" className={ICON}>
         <SFFaceSmiling size={16} />
       </EmojiPickerButton>
-      <button type="button" aria-label="Mention someone" className={icon}>
+      <button
+        type="button"
+        aria-label="Mention someone"
+        className={ICON}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => {
+          // As Slack does: an @ at the cursor, which opens the menu of people.
+          if (!view) return;
+          const { state } = view;
+          const before = state.selection.$from.nodeBefore?.text?.slice(-1);
+          view.dispatch(state.tr.insertText(before && !/\s/.test(before) ? " @" : "@"));
+          view.focus();
+        }}
+      >
         <SFAt size={16} />
       </button>
-      <span aria-hidden className="mx-1 h-5 w-px" style={{ background: DIVIDER }} />
-      <button type="button" aria-label="Record audio" className={icon}>
+      <span aria-hidden className={DIVIDER_LINE.replace("mx-1", "mx-1.5")} />
+      <button type="button" aria-label="Record video clip" className={ICON}>
+        <SFVideo size={15} />
+      </button>
+      <button type="button" aria-label="Record audio clip" className={ICON}>
         <SFMicrophone size={15} />
       </button>
     </span>
