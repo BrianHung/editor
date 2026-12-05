@@ -63,7 +63,18 @@ const tabAddingRows: Command = (state, dispatch) => {
   return true;
 };
 
-export { appendTableLine, selectTableLine, type TableAxis, type TableLine, type TableLineAction, tableLineAction } from "./lines";
+export {
+  appendTableLine,
+  dragLineCount,
+  emptyTrailingLines,
+  resizeTable,
+  resizeTableIn,
+  selectTableLine,
+  type TableAxis,
+  type TableLine,
+  type TableLineAction,
+  tableLineAction,
+} from "./lines";
 
 /** Add a row after the selected cell's row. */
 export const addTableRowAfter = () => addRowAfter;

@@ -1,10 +1,39 @@
 import { useEditorState, useEditorView } from "@editor-components/react";
+import { closeHistory } from "prosemirror-history";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentPropsWithoutRef, createContext, type ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { appendTableLine, selectTableLine, type TableAxis, type TableLine, type TableLineAction, tableLineAction } from "@editor-components/table";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+  type MouseEvent as ReactMouseEvent,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import {
+  appendTableLine,
+  dragLineCount,
+  emptyTrailingLines,
+  resizeTableIn,
+  selectTableLine,
+  type TableAxis,
+  type TableLine,
+  type TableLineAction,
+  tableLineAction,
+} from "@editor-components/table";
 
 /** How far outside a table the pointer still counts as on it: room for its grips and "+" bars. */
 const REACH = { left: 16, top: 16, right: 28, bottom: 28 };
+/** How far a drag goes per column it adds: Notion's, its new columns' width. Rows go by the last row's height. */
+const COLUMN_STEP = 120;
+/** A row's step when the table isn't laid out (Notion's). */
+const ROW_STEP = 32;
+/** How far the pointer moves on a "+" bar before the press is a drag rather than a click. */
+const DRAG_SLOP = 3;
 
 /** The table under the pointer, and its row and column nearest it, as measured on screen. */
 export interface HoveredTable {
@@ -20,30 +49,43 @@ function measure(view: EditorView, x: number, y: number): HoveredTable | null {
   for (const table of view.dom.querySelectorAll("table")) {
     const rect = table.getBoundingClientRect();
     if (x < rect.left - REACH.left || x > rect.right + REACH.right || y < rect.top - REACH.top || y > rect.bottom + REACH.bottom) continue;
-    const rows = [...table.rows];
-    const cells = rows[0] ? [...rows[0].cells] : [];
-    if (!rows.length || !cells.length) return null;
-    // The first line the point is before the end of; past the last, the last.
-    const nearest = (rects: DOMRect[], at: number, end: "bottom" | "right") => {
-      const i = rects.findIndex((r) => at < r[end]);
-      return i === -1 ? rects.length - 1 : i;
-    };
-    const rowRects = rows.map((r) => r.getBoundingClientRect());
-    const cellRects = cells.map((c) => c.getBoundingClientRect());
-    const row = nearest(rowRects, y, "bottom");
-    const column = nearest(cellRects, x, "right");
-    const $inside = view.state.doc.resolve(view.posAtDOM(cells[0]!, 0));
-    let pos = -1;
-    for (let d = $inside.depth; d > 0; d--) if ($inside.node(d).type.spec.tableRole === "table") pos = $inside.before(d);
-    if (pos < 0) return null;
-    return {
-      pos,
-      rect,
-      row: { index: row, count: rows.length, rect: rowRects[row]! },
-      column: { index: column, count: cells.length, rect: cellRects[column]! },
-    };
+    return measureTable(view, table, x, y);
   }
   return null;
+}
+
+/** The table drawn for the node at `pos`. */
+function tableElement(view: EditorView, pos: number): HTMLTableElement | null {
+  const dom = view.nodeDOM(pos);
+  if (dom instanceof HTMLTableElement) return dom;
+  return dom instanceof HTMLElement ? dom.querySelector("table") : null;
+}
+
+/** A table and its row and column nearest a point, wherever the point is. */
+function measureTable(view: EditorView, table: HTMLTableElement, x: number, y: number): HoveredTable | null {
+  const rect = table.getBoundingClientRect();
+  const rows = [...table.rows];
+  const cells = rows[0] ? [...rows[0].cells] : [];
+  if (!rows.length || !cells.length) return null;
+  // The first line the point is before the end of; past the last, the last.
+  const nearest = (rects: DOMRect[], at: number, end: "bottom" | "right") => {
+    const i = rects.findIndex((r) => at < r[end]);
+    return i === -1 ? rects.length - 1 : i;
+  };
+  const rowRects = rows.map((r) => r.getBoundingClientRect());
+  const cellRects = cells.map((c) => c.getBoundingClientRect());
+  const row = nearest(rowRects, y, "bottom");
+  const column = nearest(cellRects, x, "right");
+  const $inside = view.state.doc.resolve(view.posAtDOM(cells[0]!, 0));
+  let pos = -1;
+  for (let d = $inside.depth; d > 0; d--) if ($inside.node(d).type.spec.tableRole === "table") pos = $inside.before(d);
+  if (pos < 0) return null;
+  return {
+    pos,
+    rect,
+    row: { index: row, count: rows.length, rect: rowRects[row]! },
+    column: { index: column, count: cells.length, rect: cellRects[column]! },
+  };
 }
 
 const sameRect = (a: DOMRect, b: DOMRect) => a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
@@ -71,19 +113,21 @@ export interface TableAnchor {
 /**
  * Where a part of the hovered table's controls goes, as an edge of the table to place it on: a
  * grip on the left edge of the row (axis "row") or the top edge of the column ("column"); a "+"
- * bar along the bottom edge ("row") or the right edge ("column"). Zero-width or zero-height rects,
- * so a part centred on one sits across the edge.
+ * bar along the bottom edge ("row") or the right edge ("column"); the corner, at the bottom right.
+ * Zero-width or zero-height rects, so a part centred on one sits across the edge.
  */
-export function tableAnchor(hovered: HoveredTable, part: "grip" | "add", axis: TableAxis): TableAnchor {
+export function tableAnchor(hovered: HoveredTable, part: "grip" | "add" | "corner", axis: TableAxis = "row"): TableAnchor {
   const { rect, row, column } = hovered;
   const box =
-    part === "grip"
-      ? axis === "row"
-        ? new DOMRect(rect.left, row.rect.top, 0, row.rect.height)
-        : new DOMRect(column.rect.left, rect.top, column.rect.width, 0)
-      : axis === "row"
-        ? new DOMRect(rect.left, rect.bottom, rect.width, 0)
-        : new DOMRect(rect.right, rect.top, 0, rect.height);
+    part === "corner"
+      ? new DOMRect(rect.right, rect.bottom, 0, 0)
+      : part === "grip"
+        ? axis === "row"
+          ? new DOMRect(rect.left, row.rect.top, 0, row.rect.height)
+          : new DOMRect(column.rect.left, rect.top, column.rect.width, 0)
+        : axis === "row"
+          ? new DOMRect(rect.left, rect.bottom, rect.width, 0)
+          : new DOMRect(rect.right, rect.top, 0, rect.height);
   return { getBoundingClientRect: () => box };
 }
 
@@ -109,6 +153,43 @@ export interface UseTableControls {
   act: (action: TableLineAction) => void;
   /** Add a row under the hovered table, or a column at its right. */
   append: (axis: TableAxis) => void;
+  /** Which lines a drag on a "+" bar or the corner is adding or removing, while one is. */
+  dragging: readonly TableAxis[] | null;
+  /**
+   * Pointer handlers that make a part a drag handle for lines of these axes: dragging out adds rows
+   * (or columns) live, dragging back in removes the empty ones at the end, never one with something
+   * in it. The whole drag is one undo step. A press that doesn't move stays a click.
+   */
+  dragProps: (axes: readonly TableAxis[]) => TableDragProps;
+}
+
+/** What `dragProps` gives a part to spread on itself. */
+export interface TableDragProps {
+  onPointerDown: (e: ReactPointerEvent<Element>) => void;
+  onPointerMove: (e: ReactPointerEvent<Element>) => void;
+  onPointerUp: (e: ReactPointerEvent<Element>) => void;
+  onPointerCancel: (e: ReactPointerEvent<Element>) => void;
+  onLostPointerCapture: (e: ReactPointerEvent<Element>) => void;
+  onClickCapture: (e: ReactMouseEvent<Element>) => void;
+}
+
+type Lines = Record<TableAxis, number>;
+
+/** A drag on a "+" bar or the corner, from the press to the release. */
+interface Drag {
+  pointerId: number;
+  x: number;
+  y: number;
+  /** The table's position; lines come and go only at its end, so it stays put. */
+  pos: number;
+  axes: readonly TableAxis[];
+  /** How far the pointer goes per line. */
+  step: Lines;
+  /** How many trailing lines were empty when it started: as many as dragging in may remove. */
+  removable: Lines;
+  /** How many lines the preview has added so far (negative: removed). */
+  applied: Lines;
+  moved: boolean;
 }
 
 /**
@@ -126,12 +207,19 @@ export function useTableControls(): UseTableControls {
   // after an action already sees the menu closed.
   const menuOpen = useRef(false);
 
+  const drag = useRef<Drag | null>(null);
+  // A drag just ended, so the click its release makes isn't one.
+  const dragged = useRef(false);
+  const [dragging, setDragging] = useState<readonly TableAxis[] | null>(null);
+
   useEffect(() => {
     if (!view) return;
     const update = () => {
       if (menuOpen.current) return;
       const p = pointer.current;
-      setHovered(p ? measure(view, p.x, p.y) : null);
+      // While dragging, the controls stay on the dragged table however far the pointer goes.
+      const table = drag.current && tableElement(view, drag.current.pos);
+      setHovered(p ? (table ? measureTable(view, table, p.x, p.y) : measure(view, p.x, p.y)) : null);
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
@@ -139,6 +227,7 @@ export function useTableControls(): UseTableControls {
       update();
     };
     const key = () => {
+      if (drag.current) return;
       pointer.current = null;
       if (!menuOpen.current) setHovered(null);
     };
@@ -156,7 +245,9 @@ export function useTableControls(): UseTableControls {
   // biome-ignore lint/correctness/useExhaustiveDependencies: `doc` is what moves the tables.
   useLayoutEffect(() => {
     const p = pointer.current;
-    if (view && p && !menuOpen.current) setHovered(measure(view, p.x, p.y));
+    if (!view || !p || menuOpen.current) return;
+    const table = drag.current && tableElement(view, drag.current.pos);
+    setHovered(table ? measureTable(view, table, p.x, p.y) : measure(view, p.x, p.y));
   }, [view, doc, setHovered]);
 
   const closeMenu = useCallback(
@@ -190,10 +281,129 @@ export function useTableControls(): UseTableControls {
     },
     [view, hovered],
   );
-  return { hovered, menu, openMenu, closeMenu, act, append };
+
+  /** Bring the drag's table to `target` lines added per axis: a preview out of the history, or the one step in it. */
+  const resize = useCallback(
+    (d: Drag, target: Lines, history: boolean) => {
+      if (!view || view.isDestroyed) return;
+      const tr = view.state.tr;
+      for (const axis of d.axes) d.applied[axis] += resizeTableIn(tr, d.pos, axis, target[axis] - d.applied[axis]);
+      if (tr.docChanged) view.dispatch(history ? closeHistory(tr) : tr.setMeta("addToHistory", false));
+    },
+    [view],
+  );
+
+  /** End the drag: keep what it did as one undo step, or with `commit` false put the table back. */
+  const finish = useCallback(
+    (commit: boolean) => {
+      const d = drag.current;
+      if (!d) return;
+      drag.current = null;
+      setDragging(null);
+      if (!d.moved) return;
+      dragged.current = true;
+      const final = { ...d.applied };
+      // The table as it was, out of the history; then the whole change as one step in it, so undo
+      // takes it back at once and redo brings it back.
+      resize(d, { row: 0, column: 0 }, false);
+      if (commit) resize(d, final, true);
+    },
+    [resize],
+  );
+
+  const dragProps = useCallback(
+    (axes: readonly TableAxis[]): TableDragProps => ({
+      onPointerDown: (e) => {
+        dragged.current = false;
+        // Touch scrolls the page instead (and a tap is still a click); only a mouse or pen drags.
+        if (e.button !== 0 || e.pointerType === "touch" || drag.current || !view?.editable || !hovered) return;
+        const table = view.state.doc.nodeAt(hovered.pos);
+        if (table?.type.spec.tableRole !== "table") return;
+        const rows = tableElement(view, hovered.pos)?.rows;
+        const rowHeight = rows?.[rows.length - 1]?.getBoundingClientRect().height;
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        drag.current = {
+          pointerId: e.pointerId,
+          x: e.clientX,
+          y: e.clientY,
+          pos: hovered.pos,
+          axes,
+          step: { row: rowHeight || ROW_STEP, column: COLUMN_STEP },
+          removable: { row: emptyTrailingLines(table, "row"), column: emptyTrailingLines(table, "column") },
+          applied: { row: 0, column: 0 },
+          moved: false,
+        };
+      },
+      onPointerMove: (e) => {
+        const d = drag.current;
+        if (!d || e.pointerId !== d.pointerId) return;
+        const dx = e.clientX - d.x;
+        const dy = e.clientY - d.y;
+        if (!d.moved) {
+          if (Math.hypot(dx, dy) < DRAG_SLOP) return;
+          d.moved = true;
+          setDragging(d.axes);
+        }
+        const target = { row: 0, column: 0 };
+        for (const axis of d.axes) target[axis] = Math.max(-d.removable[axis], dragLineCount(axis === "row" ? dy : dx, d.step[axis]));
+        if (d.axes.some((axis) => target[axis] !== d.applied[axis])) resize(d, target, false);
+      },
+      onPointerUp: (e) => {
+        if (drag.current?.pointerId === e.pointerId) finish(true);
+      },
+      onPointerCancel: (e) => {
+        if (drag.current?.pointerId === e.pointerId) finish(false);
+      },
+      // After a release the drag is already over; lost any other way (the part went away), it's undone.
+      onLostPointerCapture: (e) => {
+        if (drag.current?.pointerId === e.pointerId) finish(false);
+      },
+      onClickCapture: (e) => {
+        if (!dragged.current) return;
+        dragged.current = false;
+        e.preventDefault();
+        e.stopPropagation();
+      },
+    }),
+    [view, hovered, resize, finish],
+  );
+
+  // Escape puts the table back; unmounting mid-drag does too.
+  useEffect(() => {
+    if (!dragging) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      finish(false);
+    };
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  }, [dragging, finish]);
+  const finishRef = useRef(finish);
+  finishRef.current = finish;
+  useEffect(() => () => finishRef.current(false), []);
+
+  return { hovered, menu, openMenu, closeMenu, act, append, dragging, dragProps };
 }
 
 const Context = createContext<UseTableControls | null>(null);
+
+/** A part's own props with the drag's handlers after any of the same name it was given (a tooltip trigger's, say). */
+function withDrag<P extends object>(props: P, handlers: TableDragProps): P & TableDragProps {
+  const merged: Record<string, unknown> = { ...(props as Record<string, unknown>) };
+  for (const [name, ours] of Object.entries(handlers) as [string, (e: never) => void][]) {
+    const theirs = (props as Record<string, unknown>)[name];
+    merged[name] =
+      typeof theirs === "function"
+        ? (e: never) => {
+            theirs(e);
+            ours(e);
+          }
+        : ours;
+  }
+  return merged as P & TableDragProps;
+}
 
 function useControls(part: string) {
   const context = useContext(Context);
@@ -215,8 +425,8 @@ export function Root({ controls, children }: { controls: UseTableControls; child
 
 /** The grip of the hovered row (axis "row") or column (axis "column"), which opens its menu. */
 export function Grip({ axis, onClick, ...props }: { axis: TableAxis } & ComponentPropsWithoutRef<"button">) {
-  const { hovered: h, menu, openMenu } = useControls("Grip");
-  if (!h) return null;
+  const { hovered: h, menu, openMenu, dragging } = useControls("Grip");
+  if (!h || dragging) return null;
   const line = axis === "row" ? h.row : h.column;
   return (
     <button
@@ -238,17 +448,26 @@ export function Grip({ axis, onClick, ...props }: { axis: TableAxis } & Componen
   );
 }
 
-/** The "+" bar that adds a row under the hovered table (axis "row") or a column at its right ("column"). */
+/**
+ * The "+" bar that adds a row under the hovered table (axis "row") or a column at its right
+ * ("column"); dragged, it adds several, or back in removes the empty ones at the end. `data-near`
+ * while the pointer is in the last column (or the last row, outside the last column), as Notion
+ * shows its bars; `data-dragging` while it's dragged.
+ */
 export function Add({ axis, onClick, ...props }: { axis: TableAxis } & ComponentPropsWithoutRef<"button">) {
-  const { hovered: h, append } = useControls("Add");
+  const { hovered: h, append, dragging, dragProps } = useControls("Add");
   if (!h) return null;
+  const lastColumn = h.column.index === h.column.count - 1;
+  const near = axis === "column" ? lastColumn : h.row.index === h.row.count - 1 && !lastColumn;
   return (
     <button
       type="button"
       aria-label={axis === "row" ? "Add a row" : "Add a column"}
-      {...props}
+      {...withDrag(props, dragProps([axis]))}
       data-slot="table-add"
       data-axis={axis}
+      data-near={near ? "" : undefined}
+      data-dragging={dragging?.includes(axis) ? "" : undefined}
       onMouseDown={(e) => e.preventDefault()}
       onClick={(e) => {
         onClick?.(e);
@@ -256,4 +475,17 @@ export function Add({ axis, onClick, ...props }: { axis: TableAxis } & Component
       }}
     />
   );
+}
+
+const BOTH: readonly TableAxis[] = ["row", "column"];
+
+/**
+ * The hovered table's bottom-right corner, to drag out rows and columns at once (or back in, to
+ * remove the empty ones). Put it at `tableAnchor(controls.hovered, "corner")`. Only a pointer's: the
+ * keyboard adds and deletes lines from the grips' menus, so it's hidden from assistive technology.
+ */
+export function Corner(props: ComponentPropsWithoutRef<"div">) {
+  const { hovered, dragging, dragProps } = useControls("Corner");
+  if (!hovered) return null;
+  return <div aria-hidden {...withDrag(props, dragProps(BOTH))} data-slot="table-corner" data-dragging={dragging?.length === 2 ? "" : undefined} />;
 }

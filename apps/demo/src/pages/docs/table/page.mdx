@@ -30,7 +30,7 @@ Adds `components/ui/table-controls.tsx` and installs the packages it uses.
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/table @base-ui/react lucide-react" />
+<PackageManagers install="@editor-components/table @base-ui/react sf-symbols-lib" />
 
 </Step>
 
@@ -84,7 +84,7 @@ Insert a table with a command, from a button or a slash menu item:
 insertTable({ rows: 3, columns: 3 })(view.state, view.dispatch);
 ```
 
-Point at a table for its controls. A grip on the hovered row or column selects it and opens its menu: insert above or below, duplicate, clear or delete. The + bars add a row or column at the end.
+Point at a table for its controls. A grip on the hovered row or column selects it and opens its menu: insert above or below, duplicate, clear or delete. The + bars add a row or column at the end; drag one out to add several as you go, or back in to remove the empty ones at the end (never a line with something in it), and drag the corner for rows and columns at once. The whole drag is one undo step.
 
 <AttrTable head={["Keys", "Action"]} rows={api.tableKeys} />
 
@@ -94,7 +94,7 @@ The table's keys run before other extensions' Tab, wherever it comes in the unio
 
 ### Your own controls
 
-`useTableControls()` and the `TableControls` parts from `@editor-components/table/react` are unstyled: `[data-slot=table-grip]` and `[data-slot=table-add]`, with `data-axis` and `data-active`.
+`useTableControls()` and the `TableControls` parts from `@editor-components/table/react` are unstyled: `[data-slot=table-grip]`, `[data-slot=table-add]` and `[data-slot=table-corner]`, with `data-axis`, `data-active`, `data-near` (a + bar, while the pointer is in the last column or row) and `data-dragging`.
 
 ```tsx
 import { TableControls, useTableControls } from "@editor-components/table/react";
@@ -107,6 +107,7 @@ function Controls() {
       <TableControls.Grip axis="column" />
       <TableControls.Add axis="row" />
       <TableControls.Add axis="column" />
+      <TableControls.Corner />
     </TableControls.Root>
   );
 }
