@@ -52,13 +52,15 @@
       "description": "A / menu of blocks, on Autocomplete Menu: slashCompletions and blockCompletion for a list of your own.",
       "dependencies": [
         "@editor-components/autocomplete",
+        "@editor-components/embed",
         "@editor-components/extensions",
         "@editor-components/math",
         "@editor-components/react",
         "@editor-components/table",
         "lucide-react",
         "prosemirror-state",
-        "prosemirror-view"
+        "prosemirror-view",
+        "sf-symbols-lib"
       ],
       "registryDependencies": ["https://editor-components.brianhung.me/r/autocomplete-menu.json"],
       "files": [
@@ -128,7 +130,7 @@
       "name": "block-handle",
       "type": "registry:ui",
       "title": "Block Handle",
-      "description": "The + and ⋮⋮ beside the block under the pointer: drag to move with a drop line, or open the block's menu (Turn into, Color, Duplicate, Move, Delete), also with ⌘/ from the text. On useBlockHandle and Base UI.",
+      "description": "The + and \u22ee\u22ee beside the block under the pointer: drag to move with a drop line, or open the block's menu (Turn into, Color, Duplicate, Move, Delete), also with \u2318/ from the text. On useBlockHandle and Base UI.",
       "dependencies": [
         "@base-ui/react",
         "@editor-components/block-handle",
@@ -195,6 +197,32 @@
       ]
     },
     {
+      "name": "embed-controls",
+      "type": "registry:ui",
+      "title": "Embed Controls",
+      "description": "Embeds and bookmarks: the link picker of an empty embed, the toolbar of a selected one, and the Paste as menu for a link pasted on an empty line. Base UI popovers, a toolbar and Autocomplete Menu. Needs defineEmbed and defineEmbedViews.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/autocomplete",
+        "@editor-components/embed",
+        "@editor-components/react",
+        "@editor-components/toolbar",
+        "prosemirror-state",
+        "sf-symbols-lib"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://editor-components.brianhung.me/r/autocomplete-menu.json",
+        "https://editor-components.brianhung.me/r/editor-tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/embed-controls.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "find-bar",
       "type": "registry:ui",
       "title": "Find Bar",
@@ -240,7 +268,7 @@
       "name": "link-popover",
       "type": "registry:ui",
       "title": "Link Popover",
-      "description": "The link at the cursor in a Base UI popover: open, copy, edit or remove it; ⌘K edits. Needs defineLink.",
+      "description": "The link at the cursor in a Base UI popover: open, copy, edit or remove it; \u2318K edits. Needs defineLink.",
       "dependencies": ["@base-ui/react", "@editor-components/link-popover", "lucide-react"],
       "registryDependencies": ["utils"],
       "files": [

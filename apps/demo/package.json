@@ -18,6 +18,7 @@
     "@editor-components/code-block": "^1.0.0-alpha.0",
     "@editor-components/code-highlights": "^1.0.0-alpha.0",
     "@editor-components/core": "^1.0.0-alpha.0",
+    "@editor-components/embed": "^1.0.0-alpha.0",
     "@editor-components/emoji": "^1.0.0-alpha.0",
     "@editor-components/extensions": "^1.0.0-alpha.0",
     "@editor-components/find": "^1.0.0-alpha.0",

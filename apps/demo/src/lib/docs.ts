@@ -25,6 +25,7 @@ export const COMPONENTS: DocLink[] = [
   doc("link-popover", "Link Popover"),
   doc("table", "Table"),
   doc("math", "Math"),
+  doc("embed", "Embed"),
   doc("code-block", "Code Block"),
   doc("emoji", "Emoji"),
   doc("find", "Find and Replace"),

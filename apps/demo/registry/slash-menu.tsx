@@ -13,10 +13,12 @@ import {
 } from "@editor-components/extensions";
 import { type CompletionResult, type CompletionSource, completionSources, type Option } from "@editor-components/autocomplete";
 import { useExtension } from "@editor-components/react";
+import { insertEmbed } from "@editor-components/embed";
 import { insertMathBlock, insertMathInline } from "@editor-components/math";
 import { insertTable } from "@editor-components/table";
 import { Code, Heading1, Heading2, Heading3, List, ListChecks, ListOrdered, Minus, Quote, Radical, Sigma, StickyNote, Table, Type } from "lucide-react";
 import type { Command } from "prosemirror-state";
+import { SFGlobe } from "sf-symbols-lib/monochrome/SFGlobe";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentType, type ReactNode, useMemo } from "react";
 import { AutocompleteMenu, type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-menu";
@@ -38,7 +40,7 @@ export interface SlashItem {
   node?: string;
 }
 
-/** The basic blocks: text, headings, lists, to-dos, quote, code, callout, divider, equations and a table. */
+/** The basic blocks: text, headings, lists, to-dos, quote, code, callout, divider, equations, a table and an embed. */
 export const basicBlocks: SlashItem[] = [
   {
     label: "Text",
@@ -174,6 +176,15 @@ export const basicBlocks: SlashItem[] = [
     keywords: "grid",
     command: insertTable({ rows: 3, columns: 3 }),
     node: "table",
+  },
+  {
+    label: "Embed",
+    group: "Embeds",
+    description: "Embed a video, design, map or song from a link.",
+    icon: SFGlobe,
+    keywords: "iframe video youtube vimeo loom figma codepen maps spotify tweet x",
+    command: insertEmbed(),
+    node: "embed",
   },
 ];
 

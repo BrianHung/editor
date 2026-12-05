@@ -100,6 +100,7 @@ export const registry: [string, string][] = [
   ["link-popover", "The link at the cursor: open, copy, edit or remove it. ⌘K edits."],
   ["table-controls", "Grips on the hovered table's rows and columns, each with a menu, and + bars to add a line."],
   ["math-editor", "A popover for an equation's TeX, previewed in place as you type."],
+  ["embed-controls", "A link picker for an embed, the toolbar of a selected one, and the Paste as menu for a pasted link."],
   ["code-language-menu", "A combobox for a code block's language, under its language button."],
   ["find-bar", "Find and replace in a popover at the editor's top right."],
   ["color-menu", "Text colors and highlights, for a toolbar or a menu of your own."],
@@ -277,6 +278,36 @@ export const mathCommands: [string, string][] = [
   ["commitMath(), cancelMath(), closeMath()", "Keeps the draft, or puts the equation back as it was, and closes it."],
 ];
 
+export const embed: string[][] = [
+  ["A link pasted on an empty line", "A Paste as menu: Embed, Bookmark or URL"],
+  ["`/embed`", "An empty embed, with a field for its link"],
+  ["Click, or an arrow key from the line beside it", "Selects it; its frame then takes the pointer"],
+  ["Dragging a side, or the bottom of a frame without a fixed shape", "Resizes it"],
+  ["⌘⌥M", "Goes to and from the caption"],
+  ["Enter in a caption, or on a selected block", "A new line below it"],
+];
+
+export const embedProviders: string[][] = [
+  ["YouTube", "`watch?v=`, `youtu.be/`, `shorts/`, `live/`; played from youtube-nocookie.com"],
+  ["Vimeo", "`vimeo.com/<id>`, unlisted `vimeo.com/<id>/<hash>`"],
+  ["Loom", "`loom.com/share/<id>`"],
+  ["Figma", "Design, prototype, FigJam and slides links"],
+  ["CodePen", "`codepen.io/<user>/pen/<id>`"],
+  ["Google Maps", "Places, searches and `@lat,lng` links, with no API key"],
+  ["Spotify", "Tracks, albums, playlists, episodes, shows and artists"],
+  ["X", "Posts (`x.com/<user>/status/<id>`), through X's embed page"],
+];
+
+export const embedCommands: [string, string][] = [
+  ["insertEmbed(url?)", "Inserts an embed; without a link, it opens its picker."],
+  ["insertBookmark(url)", "Inserts a bookmark card."],
+  ["setEmbedURL(pos, url)", "Gives an embed another link; fails unless a provider takes it."],
+  ["setEmbedAttrs(pos, attrs)", "Changes an embed's width, height or alignment."],
+  ["pasteAs(kind)", "Turns the link just pasted into an embed or a bookmark, or keeps it."],
+  ["convertEmbed(pos, to)", "Shows an embed as a bookmark, or a bookmark as an embed."],
+  ["toggleEmbedCaption(), removeEmbed(pos)", "Goes to the caption; removes the block."],
+];
+
 export const mathKeys: string[][] = [
   ["Typing", "Previews in place", "Previews in place"],
   ["Enter", "Commits, cursor after it", "Commits, block selected"],
@@ -338,6 +369,7 @@ export const packages: string[][] = [
   ["`@editor-components/react`", "Headless parts and hooks, and the tokens and stylesheets."],
   ["`@editor-components/table`", "Tables, and row and column controls for React."],
   ["`@editor-components/math`", "Inline and block equations, rendered with KaTeX."],
+  ["`@editor-components/embed`", "Embeds in sandboxed frames, and bookmark cards."],
   ["`@editor-components/code-block`", "Code blocks: languages, indenting, a header with a language menu."],
   ["`@editor-components/code-highlights`", "Syntax highlighting for code blocks."],
   ["`@editor-components/mentions`", "Mentions of people and pages."],

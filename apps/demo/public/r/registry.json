@@ -70,13 +70,15 @@
       "description": "A / menu of blocks, on Autocomplete Menu: slashCompletions and blockCompletion for a list of your own.",
       "dependencies": [
         "@editor-components/autocomplete@1.0.0-alpha.0",
+        "@editor-components/embed@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/math@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
         "@editor-components/table@1.0.0-alpha.0",
         "lucide-react",
         "prosemirror-state",
-        "prosemirror-view"
+        "prosemirror-view",
+        "sf-symbols-lib"
       ],
       "registryDependencies": [
         "https://editor-components.brianhung.me/r/autocomplete-menu.json"
@@ -247,6 +249,32 @@
       "files": [
         {
           "path": "registry/math-editor.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "embed-controls",
+      "type": "registry:ui",
+      "title": "Embed Controls",
+      "description": "Embeds and bookmarks: the link picker of an empty embed, the toolbar of a selected one, and the Paste as menu for a link pasted on an empty line. Base UI popovers, a toolbar and Autocomplete Menu. Needs defineEmbed and defineEmbedViews.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/autocomplete@1.0.0-alpha.0",
+        "@editor-components/embed@1.0.0-alpha.0",
+        "@editor-components/react@1.0.0-alpha.0",
+        "@editor-components/toolbar@1.0.0-alpha.0",
+        "prosemirror-state",
+        "sf-symbols-lib"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://editor-components.brianhung.me/r/autocomplete-menu.json",
+        "https://editor-components.brianhung.me/r/editor-tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/embed-controls.tsx",
           "type": "registry:ui"
         }
       ]
