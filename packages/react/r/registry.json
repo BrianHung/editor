@@ -93,6 +93,7 @@
         "@editor-components/math@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
         "@editor-components/table@1.0.0-alpha.0",
+        "@editor-components/toc@1.0.0-alpha.0",
         "prosemirror-state",
         "prosemirror-view"
       ],
@@ -379,11 +380,51 @@
       ]
     },
     {
+      "name": "table-of-contents",
+      "type": "registry:ui",
+      "title": "Table of Contents",
+      "description": "The table of contents block: a link to each heading, indented by its level, that scrolls to it. Needs defineTableOfContents.",
+      "dependencies": [
+        "@editor-components/react@1.0.0-alpha.0",
+        "@editor-components/toc@1.0.0-alpha.0"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/table-of-contents.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "page-outline",
+      "type": "registry:ui",
+      "title": "Page Outline",
+      "description": "A line for each heading at the page's right edge, the one being read lit; pointing or tabbing opens the list of headings to jump to. Needs defineTableOfContents.",
+      "dependencies": [
+        "@editor-components/react@1.0.0-alpha.0",
+        "@editor-components/toc@1.0.0-alpha.0",
+        "react-dom"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/page-outline.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "page-editor",
       "type": "registry:block",
       "title": "Page Editor",
       "description": "A page: the text, a / menu, a toolbar over the selection and a handle beside each block.",
       "dependencies": [
+        "@editor-components/block-ids@1.0.0-alpha.0",
         "@editor-components/code-block@1.0.0-alpha.0",
         "@editor-components/code-highlights@1.0.0-alpha.0",
         "@editor-components/core@1.0.0-alpha.0",
@@ -395,6 +436,7 @@
         "@editor-components/mentions@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
         "@editor-components/table@1.0.0-alpha.0",
+        "@editor-components/toc@1.0.0-alpha.0",
         "prosemirror-model",
         "prosemirror-view",
         "@pierre/highlights"
@@ -410,7 +452,8 @@
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/link-popover.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/math-editor.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/slash-menu.json",
-        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/table-controls.json"
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/table-controls.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/table-of-contents.json"
       ],
       "files": [
         {

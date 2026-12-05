@@ -103,6 +103,8 @@ export const registry: [string, string][] = [
   ["image-controls", "A selected image's toolbar (alignment, size, caption, alt text, replace, delete) and the picker of an empty image block."],
   ["code-language-menu", "A combobox for a code block's language, under its language button."],
   ["find-bar", "Find and replace in a popover at the editor's top right."],
+  ["table-of-contents", "The table of contents block: a link to each heading, indented by its level, that scrolls to it."],
+  ["page-outline", "A line for each heading at the page's right edge; pointing or tabbing opens the list of headings."],
   ["color-menu", "Text colors and highlights, for a toolbar or a menu of your own."],
   ["editor-menu", "A menu in the editor's look: items with an icon, description and shortcut, radio items, submenus."],
   ["autocomplete-menu", "A completion list in a popover under the text it completes; the `/`, `@` and `:` menus are built on it."],
@@ -391,4 +393,34 @@ export const packages: string[][] = [
   ["`@editor-components/comments`", "Comment anchors that map through every change."],
   ["`@editor-components/review`", "The changes between two documents, with accept and reject."],
   ["`@editor-components/block-ids`", "Stable ids on blocks."],
+];
+
+export const tocFunctions: [string, string][] = [
+  ["defineTableOfContents()", "The `table_of_contents` block, the headings as a facet, and the mark on the heading last scrolled to."],
+  ["headings(state)", "The headings: `[{ id, level, text, pos }]`. The same array until a heading changes."],
+  [
+    "scrollToHeading(idOrPos, { behavior? })",
+    "Puts the cursor at a heading's start and scrolls it to the top, marked with `data-toc-target` until the next edit or selection.",
+  ],
+  ["insertTableOfContents(attrs?)", "Puts a table of contents in place of the empty line, or after the block."],
+  ["setTableOfContentsColor(pos, color)", "Gives a table of contents a text color by name, or `null` for the default."],
+  ["isHeading(type)", "Whether a node type is a heading: it has a `level` and is in the `heading` group or named for one."],
+];
+
+export const tocReact: [string, string][] = [
+  ["defineTableOfContentsView(Component?)", "Draws the block with React: `TableOfContentsView`, or your own."],
+  ["useTableOfContents(nodeProps)", "A block's headings, color and labels, and `linkProps(heading)` for each link."],
+  ["useHeadings()", "The headings, redrawn only when one changes."],
+  ["useActiveHeading(headings, { line? })", "The heading being read: the last above a line a third of the way down. Watched with an IntersectionObserver."],
+];
+
+export const pageOutlineProps: PropRow[] = [
+  {
+    name: "container",
+    type: "HTMLElement | null",
+    description: "A positioned box to draw it in, such as the one around the page's scrolling area. By default, where it is.",
+  },
+  { name: "minHeadings", type: "number", default: "`2`", description: "Fewer headings than this, and it shows nothing." },
+  { name: "label", type: "string", default: '`"Outline"`', description: "The outline's name, for screen readers." },
+  { name: "className", type: "string", description: "Its place: it sits at the top right of its box." },
 ];

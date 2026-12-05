@@ -23,6 +23,7 @@ import { SFItalic } from "sf-symbols-lib/monochrome/SFItalic";
 import { SFLightbulb } from "sf-symbols-lib/monochrome/SFLightbulb";
 import { SFLink } from "sf-symbols-lib/monochrome/SFLink";
 import { SFListBullet } from "sf-symbols-lib/monochrome/SFListBullet";
+import { SFListBulletIndent } from "sf-symbols-lib/monochrome/SFListBulletIndent";
 import { SFListNumber } from "sf-symbols-lib/monochrome/SFListNumber";
 import { SFListTriangle } from "sf-symbols-lib/monochrome/SFListTriangle";
 import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
@@ -114,6 +115,7 @@ export const EditorIcons = {
   mathInline: sf(SFRadicandSquareroot, 0.9),
   table: sf(SFTablecells, 0.85),
   image: sf(SFPhoto, 0.85),
+  tableOfContents: sf(SFListBulletIndent, 0.85),
   // Actions
   plus: sf(SFPlus, 0.7),
   gripVertical: sf(SFEllipsis, 0.9, { className: "rotate-90" }),

@@ -16,6 +16,7 @@ import { useExtension } from "@editor-components/react";
 import { insertImage } from "@editor-components/image";
 import { insertMathBlock, insertMathInline } from "@editor-components/math";
 import { insertTable } from "@editor-components/table";
+import { insertTableOfContents } from "@editor-components/toc";
 import type { Command } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useMemo } from "react";
@@ -39,7 +40,7 @@ export interface SlashItem {
   node?: string;
 }
 
-/** The basic blocks: text, headings, lists, to-dos, quote, code, callout, divider, equations, a table and an image. */
+/** The basic blocks: text, headings, lists, to-dos, quote, code, callout, divider, equations, a table, an image and a table of contents. */
 export const basicBlocks: SlashItem[] = [
   {
     label: "Text",
@@ -184,6 +185,15 @@ export const basicBlocks: SlashItem[] = [
     keywords: "picture photo img figure",
     command: insertImage(),
     node: "image_block",
+  },
+  {
+    label: "Table of contents",
+    group: "Blocks",
+    description: "Show an outline of your page.",
+    icon: EditorIcons.tableOfContents,
+    keywords: "toc outline headings",
+    command: insertTableOfContents(),
+    node: "table_of_contents",
   },
 ];
 

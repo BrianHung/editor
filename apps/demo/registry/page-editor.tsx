@@ -1,5 +1,6 @@
 "use client";
 
+import { defineBlockIds } from "@editor-components/block-ids";
 import { defineCodeBlockView } from "@editor-components/code-block/react";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
@@ -16,6 +17,7 @@ import { Editor } from "@editor-components/react";
 import { defineMath } from "@editor-components/math";
 import { defineMathViews } from "@editor-components/math/react";
 import { defineTable } from "@editor-components/table";
+import { defineTableOfContents, isHeading } from "@editor-components/toc";
 import type { Node } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import type { ReactNode } from "react";
@@ -29,6 +31,7 @@ import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 import { LinkPopover } from "@/components/ui/link-popover";
 import { MathEditor } from "@/components/ui/math-editor";
 import { type SlashItem, SlashMenu } from "@/components/ui/slash-menu";
+import { defineTableOfContentsBlock } from "@/components/ui/table-of-contents";
 import { TableControls } from "@/components/ui/table-controls";
 
 export interface PageOptions {
@@ -41,7 +44,7 @@ export interface PageOptions {
 
 /**
  * A page's extensions: every block, highlighted code with a language menu, tables, equations,
- * images, find and replace, `:shortcode:` emoji, mentions and a placeholder. The `/`, `@` and `:` menus add their
+ * images, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder. The `/`, `@` and `:` menus add their
  * own completions.
  */
 export function definePage({ placeholder = "Write, or type '/' for commands…", mentions, images }: PageOptions = {}) {
@@ -59,6 +62,10 @@ export function definePage({ placeholder = "Write, or type '/' for commands…",
     defineEmoji(),
     defineMentions(mentions),
     defineMentionViews(),
+    // Each heading's id, for the table of contents' links.
+    defineBlockIds({ types: isHeading }),
+    defineTableOfContents(),
+    defineTableOfContentsBlock(),
     definePlaceholder({ text: (block) => (block.type === "heading" ? `Heading ${block.attrs.level}` : placeholder) }),
   );
 }
