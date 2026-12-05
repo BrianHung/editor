@@ -17,10 +17,9 @@ Each component is a shadcn/ui registry item. The CLI copies its source into `com
 
 <PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/page-editor.json" />
 
-Then import the tokens and the document's typography into your CSS:
+Then add the tokens and the document's typography to your CSS, below shadcn/ui's own imports:
 
 ```css title="app/globals.css"
-@import "tailwindcss";
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/theme.css";
 @import "@editor-components/react/shadcn.css";
@@ -28,7 +27,7 @@ Then import the tokens and the document's typography into your CSS:
 @import "@editor-components/math/katex.css";
 ```
 
-`shadcn.css` points the tokens at your shadcn/ui theme, so the editor follows its light and dark colors. `katex.css` is for equations; leave it out if you don't use them. [Styling](/docs/styling/) describes each file.
+`shadcn.css` points the tokens at your shadcn/ui theme, so the editor follows its light and dark colors. `katex.css` is for equations; leave it out if you don't use them. [Styling](/docs/styling/) describes each file, and how to style the editor with plain CSS or StyleX instead.
 
 ```tsx title="app/page.tsx"
 import { PageEditor } from "@/components/ui/page-editor";

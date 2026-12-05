@@ -52,16 +52,7 @@ Add the items it imports the same way: `slash-menu`, `formatting-toolbar`, `bloc
 
 </TabPanels>
 
-Then import the stylesheets into your CSS:
-
-```css title="app/globals.css"
-@import "tailwindcss";
-@import "@editor-components/react/tokens.css";
-@import "@editor-components/react/theme.css";
-@import "@editor-components/react/shadcn.css";
-@import "@editor-components/react/content.css";
-@import "@editor-components/math/katex.css";
-```
+Set up the stylesheets once, as in [Installation](/docs/installation/), with `@import "@editor-components/math/katex.css";` for equations. KaTeX comes with `@editor-components/math`.
 
 ## Usage
 
