@@ -17,6 +17,9 @@ export function flatten(extension: Extension): Facet[] {
   return out.sort((a, b) => b.priority - a.priority || a.order - b.order).map((x) => x.facet);
 }
 
+const cache = new WeakMap<Schema, WeakMap<Facet, Plugin[]>>();
+const ruleCacheOf = new WeakMap<Schema, WeakMap<Facet, InputRule[]>>();
+
 /** What an editor is made of, resolved from its extensions. */
 export interface Resolved {
   schema: Schema;
@@ -24,9 +27,13 @@ export interface Resolved {
   commands: Record<string, CommandCreator>;
 }
 
-export function resolve(extension: Extension): Resolved {
+/**
+ * The schema, plugins and commands an extension tree makes. Given a schema, it is used as is (an
+ * editor's schema never changes once made), and the tree's own nodes and marks are not read.
+ */
+export function resolve(extension: Extension, existing?: Schema): Resolved {
   const facets = flatten(extension);
-  const schema = schemaOf(facets);
+  const schema = existing ?? schemaOf(facets);
   const ctx = { schema };
   const plugins: Plugin[] = [];
   const commands: Record<string, CommandCreator> = {};
@@ -34,17 +41,33 @@ export function resolve(extension: Extension): Resolved {
   const nodeViews: Record<string, NodeViewConstructor> = {};
   // The one input-rules plugin goes where the highest rule is, so rules keep their place among plugins.
   let rulesAt = -1;
+  // The same facet over the same schema makes the same plugins, so resolving again (after `use`)
+  // keeps every plugin's state: a re-made history plugin would forget the undo stack.
+  let made = cache.get(schema);
+  if (!made) cache.set(schema, (made = new WeakMap()));
+  const once = (facet: Facet, make: () => Plugin[]) => {
+    let out = made.get(facet);
+    if (!out) made.set(facet, (out = make()));
+    return out;
+  };
+  let rulesMade = ruleCacheOf.get(schema);
+  if (!rulesMade) ruleCacheOf.set(schema, (rulesMade = new WeakMap()));
+  const ruleCache = (facet: Facet, make: () => InputRule[]) => {
+    let out = rulesMade.get(facet);
+    if (!out) rulesMade.set(facet, (out = make()));
+    return out;
+  };
   for (const facet of facets) {
     switch (facet.kind) {
       case "plugin":
-        plugins.push(...[facet.make(ctx)].flat());
+        plugins.push(...once(facet, () => [facet.make(ctx)].flat()));
         break;
       case "keymap":
-        plugins.push(keymap(facet.keys));
+        plugins.push(...once(facet, () => [keymap(facet.keys)]));
         break;
       case "inputRule":
         if (rulesAt < 0) rulesAt = plugins.length;
-        rules.push(...[facet.make(ctx)].flat());
+        rules.push(...ruleCache(facet, () => [facet.make(ctx)].flat()));
         break;
       case "commands":
         for (const [name, make] of Object.entries(facet.commands)) commands[name] ??= make;

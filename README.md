@@ -9,8 +9,10 @@ its Markdown shortcuts, and you combine them with `union`. The schema is assembl
 extensions you pass, so a Notion-like page and a Slack-like message box are the same editor with
 different sets.
 
-The model follows [ProseKit](https://github.com/prosekit/prosekit). The layout and the unstyled,
-composable React parts follow [emoji-components](https://github.com/brianhung/emoji-components).
+It stays plain ProseMirror: any node, mark or plugin from the wild drops in, and the state and view
+are ProseMirror's own. React comes in only for what draws UI, through
+[react-prosemirror](https://github.com/handlewithcarecollective/react-prosemirror). See
+[DESIGN.md](DESIGN.md) for the principles and how this compares with Tiptap, BlockNote and ProseKit.
 
 > **v2 is a rewrite**, in prerelease (`2.0.0-alpha`): the API can change between alphas. The 2021
 > editor is on `main`.
@@ -62,6 +64,27 @@ function BoldButton() {
 }
 ```
 
+Anything ProseMirror drops in as it is:
+
+```ts
+import { nodes, marks } from "prosemirror-schema-basic";
+import { tableNodes, tableEditing } from "prosemirror-tables";
+import { dropCursor } from "prosemirror-dropcursor";
+
+union(defineNodes(nodes), defineNodes(tableNodes({ tableGroup: "block", cellContent: "block+", cellAttributes: {} })), defineMarks(marks), definePlugin([tableEditing(), dropCursor()]));
+```
+
+A component can bring its own extension while it is mounted, as a menu brings its keys:
+
+```tsx
+const menuKeys = defineKeymap({ "Mod-k": openLinkPopover });
+
+function LinkPopover() {
+  useExtension(menuKeys); // added on mount, removed on unmount; the undo history is kept
+  return …;
+}
+```
+
 ## Writing an extension
 
 An extension is a union of facets: `defineNodeSpec`, `defineMarkSpec`, `defineNodeAttr`,
@@ -86,8 +109,8 @@ rules from every extension share one plugin, so Backspace takes back any shortcu
 
 | Package | Description |
 |---|---|
-| [`@brianhung/editor`](packages/react) | React parts and hooks: `Editor.Root`, `Editor.Content`, `useEditor`, `useEditorState` |
-| [`@brianhung/editor-core`](packages/core) | `createEditor`, `union`, the facets, priorities, typed commands. ProseMirror only |
+| [`@brianhung/editor`](packages/react) | React parts and hooks: `Editor.Root`, `Editor.Content`, `useEditor`, `useEditorState`, `useExtension` |
+| [`@brianhung/editor-core`](packages/core) | `createEditor`, `union`, the facets, priorities, `use`, typed commands. ProseMirror only |
 | [`@brianhung/editor-extensions`](packages/extensions) | One extension per feature, each its own entry (`/bold`, `/list`, `/table`, …), with Notion's keys |
 
 Node and mark names are ProseMirror's own (`paragraph`, `heading`, `strong`, `em`, `code_block`,

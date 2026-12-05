@@ -1,9 +1,9 @@
-import { type Editor as EditorInstance, isMarkActive } from "@brianhung/editor-core";
+import { defineKeymap, type Editor as EditorInstance, isMarkActive } from "@brianhung/editor-core";
 import { defineBasicExtension } from "@brianhung/editor-extensions";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { Editor, useEditor, useEditorInstance, useEditorState } from "../src";
+import { Editor, useEditor, useEditorInstance, useEditorState, useExtension } from "../src";
 
 afterEach(cleanup);
 
@@ -75,4 +75,43 @@ test("a part outside Root says where it belongs", () => {
   console.error = () => {};
   expect(() => render(<BoldButton />)).toThrow(/inside <Editor.Root>/);
   console.error = spy;
+});
+
+const f2Seen: string[] = [];
+const f2 = defineKeymap({ F2: () => (f2Seen.push("F2"), true) });
+let hosted: Page | undefined;
+
+function Menu() {
+  useExtension(f2);
+  return null;
+}
+
+function Host({ open }: { open: boolean }) {
+  const made = useEditor({ extension, defaultContent: "<p>hi</p>" });
+  hosted = made;
+  return (
+    <Editor.Root editor={made}>
+      {open && <Menu />}
+      <Editor.Content />
+    </Editor.Root>
+  );
+}
+
+test("useExtension adds an extension while a component is mounted, and takes it away after", async () => {
+  const press = () => {
+    const view = hosted!.view!;
+    return view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })));
+  };
+  const { rerender } = render(<Host open={true} />);
+  await act(async () => {});
+  expect(press()).toBe(true);
+  rerender(<Host open={false} />);
+  await act(async () => {});
+  expect(press()).toBeFalsy();
+  expect(f2Seen).toEqual(["F2"]);
+  // Typing still works after the plugins changed under React.
+  await act(async () => {
+    hosted!.view!.dispatch(hosted!.state.tr.insertText("!", 3));
+  });
+  expect(document.querySelector("[data-slot=editor-content]")!.textContent).toBe("hi!");
 });

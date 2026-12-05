@@ -58,6 +58,33 @@ export function defineNodeSpec<const Name extends string>(spec: NodeSpec & { nam
   return leaf({ kind: "node", name, spec: rest, topNode });
 }
 
+/** Anything that lists specs by name: a plain record, or ProseMirror's OrderedMap (`schema.spec.nodes`). */
+export type SpecMap<S> = Record<string, S> | { forEach(fn: (name: string, spec: S) => void): void };
+
+const entriesOf = <S>(map: SpecMap<S>): [string, S][] => {
+  const out: [string, S][] = [];
+  if (typeof (map as { forEach?: unknown }).forEach === "function" && !Array.isArray(map))
+    (map as { forEach(fn: (n: string, s: S) => void): void }).forEach((n, s) => {
+      out.push([n, s]);
+    });
+  else out.push(...Object.entries(map as Record<string, S>));
+  return out;
+};
+
+/**
+ * Nodes from anywhere, as they are: `prosemirror-schema-basic`'s `nodes`, `tableNodes()` from
+ * prosemirror-tables, or another editor's `schema.spec.nodes`. Their order is kept, and `doc` is
+ * the top node when there is one.
+ */
+export function defineNodes(specs: SpecMap<NodeSpec>): Extension {
+  return { facets: entriesOf(specs).map(([name, spec]): Facet => ({ kind: "node", name, spec, topNode: false })), children: null, priority: undefined };
+}
+
+/** Marks from anywhere, as they are: `prosemirror-schema-basic`'s `marks`, or `schema.spec.marks`. */
+export function defineMarks(specs: SpecMap<MarkSpec>): Extension {
+  return { facets: entriesOf(specs).map(([name, spec]): Facet => ({ kind: "mark", name, spec })), children: null, priority: undefined };
+}
+
 /** A mark type. */
 export function defineMarkSpec<const Name extends string>(spec: MarkSpec & { name: Name }): Extension<{ marks: Name }> {
   const { name, ...rest } = spec;
