@@ -61,6 +61,8 @@ export function SuggestionPopover<T>({
   menu,
   "aria-label": label,
   side,
+  sideOffset,
+  anchor,
   className,
   children,
 }: {
@@ -69,6 +71,10 @@ export function SuggestionPopover<T>({
   "aria-label": string;
   /** Overrides `MenuSide`. */
   side?: "top" | "bottom";
+  /** The gap between the menu and what it opens against. */
+  sideOffset?: number;
+  /** What it opens against, when not the trigger's line: the whole message box, say. */
+  anchor?: Element | null;
   className?: string;
   children: (items: T[]) => ReactNode;
 }) {
@@ -87,10 +93,10 @@ export function SuggestionPopover<T>({
       >
         <Popover.Portal container={container}>
           <Popover.Positioner
-            anchor={at?.element ?? menu.anchor}
+            anchor={anchor ?? at?.element ?? menu.anchor}
             side={side ?? preferred}
             align="start"
-            sideOffset={at?.sideOffset ?? 4}
+            sideOffset={sideOffset ?? at?.sideOffset ?? 4}
             alignOffset={at?.alignOffset ?? 0}
             collisionPadding={8}
             collisionBoundary={boundary ?? "clipping-ancestors"}

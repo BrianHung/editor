@@ -6,6 +6,7 @@
   /* The text */
   --editor-foreground: light-dark(#171717, #fafafa);
   --editor-muted: light-dark(#737373, #a3a3a3);
+  /* Unset, with a fallback: --editor-placeholder, to --editor-muted */
   --editor-accent: light-dark(#2563eb, #60a5fa);
   --editor-link: currentColor;
   --editor-border: light-dark(#e5e5e5, #2e2e2e);
@@ -66,6 +67,11 @@
   --editor-menu-border: light-dark(#e5e5e5, #2e2e2e);
   --editor-menu-highlight: light-dark(#f0f0f0, #2a2a2a);
   --editor-menu-highlight-foreground: currentColor;
+  /*
+   * Unset unless a style sets them, each falling back where it is used (a default here would be
+   * this root's value, not a style's): the pointer's highlight, --editor-menu-hover and
+   * --editor-menu-hover-foreground, to the keys' (--editor-menu-highlight, -foreground).
+   */
   --editor-menu-radius: 8px;
   --editor-menu-item-radius: 6px;
   --editor-menu-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
@@ -73,6 +79,7 @@
   --editor-menu-width: 20rem;
   --editor-menu-font-size: 0.875rem;
   --editor-menu-font-weight: 400;
+  /* Unset: --editor-menu-line-height, an option's line height; it inherits the menu's without one */
   --editor-menu-border-width: 1px;
   --editor-menu-icon-size: 2.5rem;
   --editor-menu-icon-background: light-dark(#ffffff, #171717);
@@ -89,11 +96,15 @@
   --editor-menu-emoji-max-height: 18rem;
   --editor-menu-people-width: var(--editor-menu-width);
   --editor-menu-icon-glyph-size: 1.1rem;
+  /* Unset, with fallbacks: a menu item's icon box, --editor-menu-item-icon-size (to the glyph size),
+     and color, --editor-menu-icon-foreground (to --editor-menu-muted) */
   /* A group's label ("Basic blocks") and the line between groups */
   --editor-menu-group-label-display: block;
   --editor-menu-group-label-size: 0.75rem;
   --editor-menu-group-label-weight: 400;
   --editor-menu-separator-margin: 0.25rem;
+  /* Unset, with fallbacks: --editor-menu-separator-color (to the border) and
+     --editor-menu-separator-height (to the border's width) */
   --editor-menu-shortcut-size: 0.75rem;
   --editor-menu-shortcut-weight: 400;
   --editor-menu-shortcut-gap: 0px;
@@ -132,6 +143,7 @@
   --editor-composer-background: light-dark(#ffffff, #171717);
   --editor-composer-border: light-dark(#e5e5e5, #2e2e2e);
   --editor-composer-focus-border: light-dark(#d4d4d4, #404040);
+  /* Unset, with a fallback: --editor-composer-focus-shadow, to --editor-composer-shadow */
   --editor-composer-radius: 12px;
   --editor-composer-shadow: none;
   --editor-composer-padding: 0.75rem;
@@ -142,6 +154,8 @@
   --editor-send-foreground: light-dark(#fafafa, #171717);
   --editor-send-disabled-background: light-dark(#f5f5f5, #262626);
   --editor-send-disabled-foreground: light-dark(#a3a3a3, #737373);
+  /* `none` hides the send button while there is nothing to send */
+  --editor-send-disabled-display: inline-flex;
   --editor-send-radius: 9999px;
   --editor-send-size: 2rem;
   --editor-send-width: var(--editor-send-size);

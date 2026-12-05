@@ -13,9 +13,18 @@ import { cn } from "@/lib/utils";
  * reach it.
  */
 
-/** An option's row: shared with the suggestion menus, so `/`, `@` and `+` line up. */
+/**
+ * An option's row: shared with the suggestion menus, so `/`, `@` and `+` line up. The pointer's
+ * highlight is --editor-menu-hover, the keys' --editor-menu-highlight (`:focus-visible` in a Base UI
+ * menu, React Aria's `data-focus-visible` in a suggestion menu); they are the same unless a style
+ * tells them apart.
+ */
 export const menuItem =
-  "group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-(--editor-menu-item-gap) rounded-editor-menu-item px-(--editor-menu-item-padding-x) py-1 text-(length:--editor-menu-font-size) outline-none data-disabled:opacity-50 data-highlighted:bg-editor-menu-highlight data-highlighted:text-editor-menu-highlight-foreground data-popup-open:bg-editor-menu-highlight";
+  "group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-(--editor-menu-item-gap) rounded-editor-menu-item px-(--editor-menu-item-padding-x) py-1 text-(length:--editor-menu-font-size) leading-(--editor-menu-line-height) outline-none data-disabled:opacity-50 data-highlighted:bg-editor-menu-hover data-highlighted:text-editor-menu-hover-foreground data-highlighted:focus-visible:bg-editor-menu-highlight data-highlighted:focus-visible:text-editor-menu-highlight-foreground data-highlighted:data-focus-visible:bg-editor-menu-highlight data-highlighted:data-focus-visible:text-editor-menu-highlight-foreground data-popup-open:bg-editor-menu-hover";
+
+/** A muted part of a row (shortcut, chevron), in --editor-menu-highlight-muted while the keys highlight it. */
+const mutedPart =
+  "text-editor-menu-muted group-focus-visible/item:text-(--editor-menu-highlight-muted) group-data-focus-visible/item:text-(--editor-menu-highlight-muted)";
 
 /** The menu's surface, for menus and other popups that should look like one. */
 export const menuSurface =
@@ -81,7 +90,7 @@ function ItemContent({ icon, description, shortcut, children }: Pick<EditorMenuI
       {icon && (
         <span
           aria-hidden
-          className="flex size-(--editor-menu-icon-glyph-size) flex-none items-center justify-center text-editor-menu-muted group-data-highlighted/item:text-inherit"
+          className="flex size-[var(--editor-menu-item-icon-size,var(--editor-menu-icon-glyph-size))] flex-none items-center justify-center text-editor-menu-icon-foreground group-data-highlighted/item:text-inherit"
         >
           {icon}
         </span>
@@ -105,7 +114,7 @@ function Shortcut({ keys }: { keys: string }) {
   return (
     <kbd
       data-slot="shortcut"
-      className="ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted"
+      className={`ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) ${mutedPart}`}
     >
       {[...keys].map((key, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
@@ -121,7 +130,7 @@ export function EditorMenuSeparator({ className, ...props }: ComponentProps<type
     <Menu.Separator
       {...props}
       className={cn(
-        "mx-(--editor-menu-item-padding-x) my-(--editor-menu-separator-margin) h-(--editor-menu-border-width) bg-editor-menu-border",
+        "mx-(--editor-menu-item-padding-x) my-(--editor-menu-separator-margin) h-[var(--editor-menu-separator-height,var(--editor-menu-border-width))] bg-editor-menu-separator",
         className as string,
       )}
     />
@@ -154,7 +163,7 @@ export function EditorSubmenuTrigger({
       <ItemContent icon={icon} description={description}>
         {children}
       </ItemContent>
-      <ChevronRight aria-hidden className="size-3.5 flex-none text-editor-menu-muted" />
+      <ChevronRight aria-hidden className={`size-3.5 flex-none ${mutedPart}`} />
     </Menu.SubmenuTrigger>
   );
 }
@@ -182,5 +191,25 @@ export function EditorMenuRadioItem({
       </Menu.RadioItemIndicator>
       {shortcut && <Shortcut keys={shortcut} />}
     </Menu.RadioItem>
+  );
+}
+
+/** An item that turns something on and off (`menuitemcheckbox`, `aria-checked`), with a check while on. */
+export function EditorMenuCheckboxItem({
+  className,
+  icon,
+  description,
+  children,
+  ...props
+}: Omit<EditorMenuItemProps, "shortcut"> & ComponentProps<typeof Menu.CheckboxItem>) {
+  return (
+    <Menu.CheckboxItem {...props} className={cn(menuItem, className as string)}>
+      <ItemContent icon={icon} description={description}>
+        {children}
+      </ItemContent>
+      <Menu.CheckboxItemIndicator keepMounted={false} className="flex-none">
+        <Check aria-hidden className="size-4" />
+      </Menu.CheckboxItemIndicator>
+    </Menu.CheckboxItem>
   );
 }

@@ -9,11 +9,9 @@ import { SFHandThumbsdown } from "sf-symbols-lib/monochrome/SFHandThumbsdown";
 import { SFHandThumbsup } from "sf-symbols-lib/monochrome/SFHandThumbsup";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFSidebarLeft } from "sf-symbols-lib/monochrome/SFSidebarLeft";
-import { MentionMenu } from "@/components/ui/mention-menu";
 import { ld, SceneFrame } from "../kit";
-import { people } from "../people";
 import { TEXT, MUTED, BORDER, HOVER, ACCENT, SERIF } from "./colors";
-import { ClaudeComposer } from "./composer";
+import { ClaudeComposer, ClaudeReferenceMenu, ClaudeTools } from "./composer";
 
 function Spark({ size }: { size: number }) {
   return (
@@ -49,22 +47,35 @@ const CONVERSATION: Message[] = [
 
 export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
   const [messages, setMessages] = useState<Message[]>(view === "chat" ? CONVERSATION : []);
-  const composer = (
-    <div className="flex w-full flex-col gap-2">
-      <ClaudeComposer
-        placeholder={messages.length ? "Reply to Claude..." : "How can I help you today?"}
-        onSend={(text) => setMessages((m) => [...m, { id: Date.now(), role: "user", content: text }])}
-      >
-        <MentionMenu people={people} />
-      </ClaudeComposer>
-      <div className="flex items-center px-1 text-[14px]" aria-hidden>
-        <span className={`flex h-7 items-center gap-1.5 rounded-lg px-2.5 ${HOVER}`}>
-          Project <SFChevronDown size={9} style={{ color: MUTED }} />
-        </span>
-        <span className={`ml-auto flex h-7 items-center gap-1.5 rounded-lg px-2.5 ${HOVER}`}>
+  const send = (text: string) => setMessages((m) => [...m, { id: Date.now(), role: "user", content: text }]);
+  const model = (size: "small" | "large") => {
+    const button = size === "large" ? `h-7 rounded-[8px] px-2.5 ${HOVER}` : `h-6 rounded-[6px] px-2 ${HOVER}`;
+    return (
+      <span className="flex items-center gap-0.5">
+        <span className={`flex items-center gap-1.5 ${button}`}>
           Opus 5.5 <span style={{ color: MUTED }}>High</span>
         </span>
-        <span className={`flex h-7 items-center rounded-lg px-2.5 ${HOVER}`}>Auto</span>
+        <span className={`flex items-center ${button}`}>Auto</span>
+      </span>
+    );
+  };
+  const composer = messages.length ? (
+    <div className="flex w-full flex-col gap-2">
+      <ClaudeComposer docked placeholder="Reply" onSend={send}>
+        <ClaudeReferenceMenu />
+      </ClaudeComposer>
+      <ClaudeTools model={<span aria-hidden>{model("small")}</span>} />
+    </div>
+  ) : (
+    <div className="flex w-full flex-col gap-2">
+      <ClaudeComposer placeholder="How can I help you today?" onSend={send}>
+        <ClaudeReferenceMenu />
+      </ClaudeComposer>
+      <div className="flex items-center px-1.5 font-[435] text-[14px]" aria-hidden>
+        <span className={`flex h-7 items-center gap-1.5 rounded-[8px] px-2.5 ${HOVER}`}>
+          Project <SFChevronDown size={9} style={{ color: MUTED }} />
+        </span>
+        <span className="ml-auto">{model("large")}</span>
       </div>
     </div>
   );
@@ -78,7 +89,7 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
               Launch checklist
             </span>
             <SFChevronDown size={9} style={{ color: MUTED }} />
-            <span className="ml-auto flex h-8 items-center rounded-lg border-[0.5px] px-3 text-[14px]" style={{ borderColor: BORDER }}>
+            <span className="ml-auto flex h-8 items-center rounded-[8px] border-[0.5px] px-3 text-[14px]" style={{ borderColor: BORDER }}>
               Share
             </span>
           </div>
@@ -101,7 +112,7 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
                     <div className="-ml-1.5 mt-3 flex items-center gap-0.5" style={{ color: MUTED }} aria-hidden>
                       {[SFDocumentOnDocument, SFHandThumbsup, SFHandThumbsdown, SFArrowClockwise].map((Icon, i) => (
                         // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of icons
-                        <span key={i} className="flex size-8 items-center justify-center rounded-md">
+                        <span key={i} className="flex size-8 items-center justify-center rounded-[6px]">
                           <Icon size={14} />
                         </span>
                       ))}
@@ -141,7 +152,7 @@ const NAV = [
 const RECENTS = ["Launch checklist", "Soup for recovering from a cold", "Trip plan for Lisbon", "Rename a git branch"];
 
 function Sidebar() {
-  const row = `flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[14px] ${HOVER}`;
+  const row = `flex h-8 items-center gap-2.5 rounded-[8px] px-2.5 text-[14px] ${HOVER}`;
   return (
     <nav
       aria-hidden

@@ -97,7 +97,7 @@ function SendButton({ onSend, className, children }: { onSend: (text: string) =>
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => run(send(onSend))}
       className={cn(
-        "inline-flex h-(--editor-send-size) w-(--editor-send-width) flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground transition-transform duration-100 ease-out active:scale-[0.97] disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground",
+        "inline-flex h-(--editor-send-size) w-(--editor-send-width) flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground transition-transform duration-100 ease-out active:scale-[0.97] disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground disabled:[display:var(--editor-send-disabled-display)]",
         className,
       )}
     >
@@ -156,7 +156,7 @@ export function MessageComposer({
       <div
         data-slot="message-composer"
         className={cn(
-          "flex flex-col gap-(--editor-composer-gap) rounded-editor-composer border border-editor-composer-border bg-editor-composer-background p-(--editor-composer-padding) shadow-editor-composer focus-within:border-editor-composer-focus-border",
+          "flex flex-col gap-(--editor-composer-gap) rounded-editor-composer border border-editor-composer-border bg-editor-composer-background p-(--editor-composer-padding) shadow-editor-composer focus-within:border-editor-composer-focus-border focus-within:shadow-editor-composer-focus",
           className,
         )}
       >

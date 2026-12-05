@@ -1,0 +1,72 @@
+import { expect, type Page, test } from "@playwright/test";
+
+/** Claude's new-chat page, its box focused. */
+async function claudeBox(page: Page) {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Claude" }).click();
+  const scene = page.getByRole("region", { name: "Claude" });
+  const box = scene.getByLabel("How can I help you today?");
+  await box.click();
+  return { scene, box };
+}
+
+test("Claude: / lists commands and skills; a skill goes in as one chip, which Backspace selects, then deletes", async ({ page }) => {
+  const { box } = await claudeBox(page);
+  await page.keyboard.type("/");
+  const list = page.getByRole("listbox", { name: "Commands and skills" });
+  await expect(list.getByRole("option").first()).toContainText("Add files");
+  await expect(list.getByRole("group")).toHaveCount(0);
+  await page.keyboard.type("pd");
+  await expect(list.getByRole("option")).toHaveText([/^pdf/]);
+  await page.keyboard.press("Enter");
+  const chip = box.locator("[data-mention][data-kind='skill']");
+  await expect(chip).toHaveText("/pdf");
+  await expect(chip).toHaveAttribute("contenteditable", "false");
+  await page.keyboard.press("Backspace"); // the space after it
+  await page.keyboard.press("Backspace");
+  await expect(chip).toHaveAttribute("data-selected", "");
+  await page.keyboard.press("Backspace");
+  await expect(chip).toHaveCount(0);
+});
+
+test("Claude: @ refers to an artifact, listed under its heading over the caret, and inserts a chip", async ({ page }) => {
+  const { box } = await claudeBox(page);
+  await page.keyboard.type("see @");
+  const list = page.getByRole("listbox", { name: "Mention suggestions" });
+  await expect(list.getByRole("group", { name: "Artifacts" })).toBeVisible();
+  await expect(list.getByRole("option").first()).toHaveAttribute("data-highlighted", "true");
+  await page.keyboard.press("ArrowDown");
+  await expect(list.getByRole("option", { name: "Winter mood board" })).toHaveAttribute("data-highlighted", "true");
+  await page.keyboard.press("Enter");
+  await expect(box.locator("[data-mention][data-kind='page']")).toHaveText("Winter mood board");
+  await page.keyboard.type("x");
+  await page.keyboard.press("Escape");
+  await expect(list).toBeHidden();
+});
+
+test("Claude: an empty box has voice mode where send goes; Shift+Enter in a list adds an item", async ({ page }) => {
+  const { scene, box } = await claudeBox(page);
+  await expect(scene.getByRole("button", { name: "Send" })).toBeHidden();
+  await expect(scene.getByRole("button", { name: "Use voice mode" })).toBeVisible();
+  await page.keyboard.type("- one");
+  await expect(scene.getByRole("button", { name: "Send" })).toBeVisible();
+  await expect(scene.getByRole("button", { name: "Use voice mode" })).toBeHidden();
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("two");
+  await expect(box.locator("ul > li")).toHaveText(["one", "two"]);
+});
+
+test("Claude: the + menu's keys highlight in blue, the pointer in gray", async ({ page }) => {
+  const { scene } = await claudeBox(page);
+  await scene.getByRole("button", { name: "Add files, connectors, and more" }).click();
+  const menu = page.getByRole("menu");
+  await expect(menu.getByRole("menuitemcheckbox", { name: "Research" })).toBeVisible();
+  const upload = menu.getByRole("menuitem", { name: /Upload or add files/ });
+  await expect(upload).toBeVisible();
+  await upload.hover({ position: { x: 40, y: 8 } });
+  await upload.hover({ position: { x: 60, y: 12 } });
+  await expect(upload).toHaveCSS("background-color", /rgba\((0, 0, 0, 0\.1|255, 255, 255, 0\.15)\)/);
+  await page.keyboard.press("ArrowDown");
+  const next = menu.getByRole("menuitem", { name: /Add from Google Drive/ });
+  await expect(next).toHaveCSS("background-color", "rgb(36, 118, 214)");
+});

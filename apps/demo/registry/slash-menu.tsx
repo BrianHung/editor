@@ -221,7 +221,7 @@ export function SlashMenu({
           {grouped(results).map(([group, items], i) => (
             <Fragment key={group}>
               {i > 0 && (
-                <SuggestionMenu.Separator className="-mx-(--editor-menu-padding) my-(--editor-menu-separator-margin) h-(--editor-menu-border-width) bg-editor-menu-border [display:var(--editor-menu-separator-display)]" />
+                <SuggestionMenu.Separator className="-mx-(--editor-menu-padding) my-(--editor-menu-separator-margin) h-[var(--editor-menu-separator-height,var(--editor-menu-border-width))] bg-editor-menu-separator [display:var(--editor-menu-separator-display)]" />
               )}
               <SuggestionMenu.Group id={group}>
                 <SuggestionMenu.GroupLabel className="px-(--editor-menu-item-padding-x) pt-1.5 pb-1 font-(--editor-menu-group-label-weight) text-(length:--editor-menu-group-label-size) text-editor-menu-muted [display:var(--editor-menu-group-label-display)]">

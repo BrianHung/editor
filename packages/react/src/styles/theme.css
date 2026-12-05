@@ -19,6 +19,10 @@
   --color-editor-menu-border: var(--editor-menu-border);
   --color-editor-menu-highlight: var(--editor-menu-highlight);
   --color-editor-menu-highlight-foreground: var(--editor-menu-highlight-foreground);
+  --color-editor-menu-hover: var(--editor-menu-hover, var(--editor-menu-highlight));
+  --color-editor-menu-hover-foreground: var(--editor-menu-hover-foreground, var(--editor-menu-highlight-foreground));
+  --color-editor-menu-icon-foreground: var(--editor-menu-icon-foreground, var(--editor-menu-muted));
+  --color-editor-menu-separator: var(--editor-menu-separator-color, var(--editor-menu-border));
   --radius-editor-menu: var(--editor-menu-radius);
   --radius-editor-menu-item: var(--editor-menu-item-radius);
   --color-editor-menu-enter-background: var(--editor-menu-enter-background);
@@ -41,6 +45,7 @@
   --color-editor-composer-focus-border: var(--editor-composer-focus-border);
   --radius-editor-composer: var(--editor-composer-radius);
   --shadow-editor-composer: var(--editor-composer-shadow);
+  --shadow-editor-composer-focus: var(--editor-composer-focus-shadow, var(--editor-composer-shadow));
   --color-editor-send-background: var(--editor-send-background);
   --color-editor-send-foreground: var(--editor-send-foreground);
   --color-editor-send-disabled-background: var(--editor-send-disabled-background);
