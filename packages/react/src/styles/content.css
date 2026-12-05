@@ -812,7 +812,6 @@
   object-fit: cover;
 }
 
-
 /* Columns, from @editor-components/columns: shares of the row in --column-width, the gaps between. */
 :where([data-slot="editor-content"]) :where([data-column-list]) {
   display: flex;

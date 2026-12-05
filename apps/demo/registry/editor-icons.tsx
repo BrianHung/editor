@@ -182,22 +182,24 @@ function sf(Glyph: Glyph, { weight = 0.5, className: own }: { weight?: number; c
   return Icon;
 }
 
+const dots = (vertical: boolean) => [-5, 0, 5].flatMap((along) => [-2.5, 2.5].map((across) => (vertical ? [across, along] : [along, across])));
+
 /**
  * Six dots in two rows of three, the handle people know for dragging. SF Symbols has no such
  * glyph (its ellipsis is three), so it is drawn here; `vertical` stands the rows upright.
  */
-function grip(vertical: boolean): EditorIcon {
-  const dots = [-5, 0, 5].flatMap((along) => [-2.5, 2.5].map((across) => (vertical ? [across, along] : [along, across])));
-  const Icon = ({ className, "aria-hidden": hidden = true }: EditorIconProps) => (
+function Grip({ vertical, className, "aria-hidden": hidden = true }: EditorIconProps & { vertical: boolean }) {
+  return (
+    // biome-ignore lint/a11y/noSvgWithoutTitle: an icon beside a labelled control, hidden from assistive tech by default
     <svg aria-hidden={hidden} viewBox="-12 -12 24 24" fill="currentColor" className={cn(ink, className)}>
-      {dots.map(([x, y]) => (
+      {dots(vertical).map(([x, y]) => (
         <circle key={`${x},${y}`} cx={x} cy={y} r={1.6} />
       ))}
     </svg>
   );
-  Icon.displayName = vertical ? "GripVertical" : "GripHorizontal";
-  return Icon;
 }
+const GripVertical = (props: EditorIconProps) => <Grip vertical {...props} />;
+const GripHorizontal = (props: EditorIconProps) => <Grip vertical={false} {...props} />;
 
 export const EditorIcons = {
   // Marks
@@ -238,8 +240,8 @@ export const EditorIcons = {
   columns3: sf(SFRectangleSplit3x1),
   // Actions
   plus: sf(SFPlus),
-  gripVertical: grip(true),
-  gripHorizontal: grip(false),
+  gripVertical: GripVertical,
+  gripHorizontal: GripHorizontal,
   turnInto: sf(SFRepeat),
   color: sf(SFPaintbrush),
   copy: sf(SFDocumentOnDocument),
