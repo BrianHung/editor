@@ -108,6 +108,26 @@
       ]
     },
     {
+      "name": "find-bar",
+      "type": "registry:ui",
+      "title": "Find Bar",
+      "description": "Find and replace in a Base UI popover at the editor's top right, with options for case, whole words and regular expressions. Needs defineFind.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/find@1.0.0-alpha.0",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/find-bar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "code-language-menu",
       "type": "registry:ui",
       "title": "Code Language Menu",
