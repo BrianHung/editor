@@ -149,8 +149,17 @@ With this library, coauthor uses one editor:
 
 ## Next
 
-1. More headless parts: block handle (drag and the `⋮⋮` menu), table handle, link popover.
-3. Markdown in and out, as an extension.
+1. More headless parts: block handle (drag and the `⋮⋮` menu), link popover.
+2. What a Notion, Linear or Slack surface needs, each a package over plain ProseMirror, with
+   coauthor keeping only the Automerge adapter:
+   - `block-ids`: a stable id on every block, kept unique through split, paste and duplicate.
+   - `comments`: anchors that map through every change, margin threads as headless parts, and
+     storage left to the app (coauthor's adapter turns them into CRDT cursors).
+   - `review`: the changes between two documents shown block by block, with accept and reject;
+     suggested edits on prosemirror-suggest-changes.
+   - `page-links` and `mentions`: inline chips with an id, made from the `[[` and `@` triggers.
+3. Markdown in and out, on remark-prosemirror. Then emoji (from emoji-components), hashtags,
+   text color and highlight, sub- and superscript, alignment, images and embeds, focus mode.
 4. Deploy the gallery with docs pages. `1.0.0-alpha.0` is on npm; the next alpha waits on a review
    of the code.
 5. Coauthor on editor-components. Coauthor now shares one extension list between its page and its
