@@ -119,6 +119,7 @@ We leave:
 | `@editor-components/core` | `union`, facets, priority, `resolve`, `createState`, command creators and helpers over a state or view | any JS, ProseMirror only |
 | `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/list`, `/trigger`) | any JS |
 | `@editor-components/code-block` | Code blocks with a language, VS Code paste; `/react` adds a header with a language menu and Copy. The basic set includes it | any JS, React for `/react` |
+| `@editor-components/code-highlights` | Highlighting with `@pierre/highlights`: a live tokenizer per block, sent only the edit, so only the changed lines get new decorations | any JS |
 | `@editor-components/table` | Tables, on prosemirror-tables; its own package so only apps with tables install that | any JS |
 | `@editor-components/math` | Inline and block equations in TeX; `/react` adds KaTeX views and the equation editor | any JS, React for `/react` |
 | `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, the headless parts (toolbar, suggestion menu, `useBubbleMenu`; block handle, link popover next), and `tokens.css`, `content.css`, `theme.css`, `shadcn.css` | React |
@@ -149,7 +150,7 @@ With this library, coauthor uses one editor:
 ## Next
 
 1. More headless parts: block handle (drag and the `⋮⋮` menu), table handle, link popover.
-3. Code highlighting, and Markdown in and out, as extensions.
+3. Markdown in and out, as an extension.
 4. Deploy the gallery with docs pages. `1.0.0-alpha.0` is on npm; the next alpha waits on a review
    of the code.
 5. Coauthor on editor-components. Coauthor now shares one extension list between its page and its

@@ -1,6 +1,7 @@
 "use client";
 
 import { defineCodeBlockView } from "@editor-components/code-block/react";
+import { defineCodeHighlights } from "@editor-components/code-highlights";
 import { type Content, type Extension, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension, definePlaceholder } from "@editor-components/extensions";
 import { defineTrigger } from "@editor-components/extensions/trigger";
@@ -16,12 +17,13 @@ import { MathEditor } from "@/components/ui/math-editor";
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { TableControls } from "@/components/ui/table-controls";
 
-/** A page's extensions: every block, code with a language menu, tables, equations, the `/` and `@` triggers, and a placeholder. */
+/** A page's extensions: every block, highlighted code with a language menu, tables, equations, the `/` and `@` triggers, and a placeholder. */
 export function definePage({ placeholder = "Write, or type '/' for commands…" }: { placeholder?: string } = {}) {
   return union(
     withPriority(defineTrigger({ chars: { "/": "slash", "@": "mention" }, spaced: ["mention"] }), Priority.high),
     defineBasicExtension(),
     defineCodeBlockView(),
+    defineCodeHighlights({ highlights: () => import("@pierre/highlights") }),
     defineTable(),
     defineMath(),
     defineMathViews(),

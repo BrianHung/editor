@@ -121,7 +121,9 @@
         "@editor-components/math",
         "katex",
         "prosemirror-model",
-        "@editor-components/code-block"
+        "@editor-components/code-block",
+        "@editor-components/code-highlights",
+        "@pierre/highlights"
       ],
       "registryDependencies": [
         "utils",

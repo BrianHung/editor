@@ -160,7 +160,9 @@
         "@editor-components/math@1.0.0-alpha.0",
         "katex",
         "prosemirror-model",
-        "@editor-components/code-block@1.0.0-alpha.0"
+        "@editor-components/code-block@1.0.0-alpha.0",
+        "@editor-components/code-highlights@1.0.0-alpha.0",
+        "@pierre/highlights"
       ],
       "registryDependencies": [
         "utils",

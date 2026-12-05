@@ -27,6 +27,7 @@ export function CodeLanguageMenu({
       value={value}
       onValueChange={(next: CodeLanguage | null) => next && menu.pick(next.id)}
       itemToStringLabel={(l: CodeLanguage) => l.label}
+      itemToStringValue={(l: CodeLanguage) => l.id}
       isItemEqualToValue={(a: CodeLanguage, b: CodeLanguage) => a.id === b.id}
       open={menu.open}
       onOpenChange={(next, { reason }) => {
