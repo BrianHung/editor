@@ -1,6 +1,6 @@
 import { definePlugin } from "@editor-components/core";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
-import type { EditorView } from "prosemirror-view";
+import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 
 /*
  * Typed triggers: a character ("/", "@", ":") typed at the start of a block or after a space opens
@@ -92,6 +92,12 @@ export function defineTrigger({ chars, spaced = [] }: TriggerOptions) {
         },
       },
       props: {
+        // The trigger and its query, while the menu is open: unstyled, `[data-trigger-query=kind]`.
+        decorations(state) {
+          const open = openTrigger(state);
+          if (!open) return null;
+          return DecorationSet.create(state.doc, [Decoration.inline(open.from, state.selection.from, { "data-trigger-query": open.kind })]);
+        },
         handleKeyDown(view, event) {
           if (!key.getState(view.state) || !MENU_KEYS.has(event.key) || event.isComposing) return false;
           if (event.key === "Escape") view.dispatch(view.state.tr.setMeta(key, null));

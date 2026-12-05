@@ -15,6 +15,7 @@ import { defineMath } from "@editor-components/math";
 import { defineMathViews } from "@editor-components/math/react";
 import { defineTable } from "@editor-components/table";
 import type { Node } from "prosemirror-model";
+import type { EditorView } from "prosemirror-view";
 import type { ReactNode } from "react";
 import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
@@ -46,6 +47,9 @@ export function definePage({ placeholder = "Write, or type '/' for commands…" 
 
 const page = definePage();
 
+/** The link popover's field, for the selection: a toolbar's Link button. */
+export const openLink = (view: EditorView) => openLinkEditor()(view.state, view.dispatch, view);
+
 export interface PageEditorProps {
   defaultContent?: Content;
   /** Your own extensions instead of `definePage()`. Read once. */
@@ -54,18 +58,22 @@ export interface PageEditorProps {
   className?: string;
   /** The text's accessible name. */
   label?: string;
-  /** More parts inside the editor: a mention menu, an `EmojiPickerButton`, your own toolbar. */
+  /** The toolbar over selected text, instead of `BubbleToolbar`'s default row: a `<BubbleToolbar>` of your own buttons. */
+  toolbar?: ReactNode;
+  /** Your own `/` menu, instead of the basic blocks: `<SlashMenu items={…} />`. */
+  slashMenu?: ReactNode;
+  /** More parts inside the editor: a mention menu, an `EmojiPickerButton`. */
   children?: ReactNode;
 }
 
 /** A page: the text, `/` and `:` menus, a toolbar over the selection, the link at the cursor (⌘K), and find and replace (⌘F). */
-export function PageEditor({ defaultContent, extension = page, onDocChange, className, label = "Page text", children }: PageEditorProps) {
+export function PageEditor({ defaultContent, extension = page, onDocChange, className, label = "Page text", toolbar, slashMenu, children }: PageEditorProps) {
   return (
     <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange}>
       <Editor.Content className={cn(findHighlights, className)} aria-label={label} />
-      <SlashMenu />
+      {slashMenu ?? <SlashMenu />}
       <EmojiMenu />
-      <BubbleToolbar onLink={(view) => openLinkEditor()(view.state, view.dispatch, view)} />
+      {toolbar ?? <BubbleToolbar onLink={openLink} />}
       <LinkPopover />
       <MathEditor />
       <CodeLanguageMenu />
