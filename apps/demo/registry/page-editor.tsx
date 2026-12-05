@@ -2,6 +2,7 @@
 
 import { defineCodeBlockView } from "@editor-components/code-block/react";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
+import { pierreLanguage } from "@editor-components/code-highlights/languages";
 import { type Content, type Extension, union } from "@editor-components/core";
 import { defineBasicExtension, definePlaceholder } from "@editor-components/extensions";
 import { openLinkEditor } from "@editor-components/extensions/link";
@@ -43,7 +44,7 @@ export function definePage({ placeholder = "Write, or type '/' for commands…",
     defineBasicExtension(),
     defineCodeBlockView(),
     // Code colors are `--editor-code-*` variables, so a style restyles code with CSS.
-    defineCodeHighlights({ highlights: () => import("@pierre/highlights"), options: { theme: cssVariablesTheme } }),
+    defineCodeHighlights({ highlights: () => import("@pierre/highlights"), language: pierreLanguage, options: { theme: cssVariablesTheme } }),
     defineTable(),
     defineFind(),
     defineMath(),

@@ -16,15 +16,26 @@ npm i @editor-components/code-highlights @pierre/highlights
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { defineCodeHighlights } from "@editor-components/code-highlights";
+import { pierreLanguage } from "@editor-components/code-highlights/languages";
 
 const extension = union(
   defineBasicExtension(),
-  // Imported the first time a code block has a language, so the Wasm stays off the first paint.
-  defineCodeHighlights({ highlights: () => import("@pierre/highlights") }),
+  defineCodeHighlights({ highlights: () => import("@pierre/highlights"), language: pierreLanguage }),
 );
 ```
 
-A block is highlighted in its `language`. One with no language, or one Pierre has no lexer for, stays plain. Pass the module itself (`import * as highlights from "@pierre/highlights"`) to highlight from the first render.
+A block is highlighted in its `language`. One with no language, or one Pierre has no lexer for, stays plain.
+
+## Loading
+
+Code is plain until its highlighter arrives, then highlighted once, then kept up to date one edit at a time:
+
+1. `language` loads each language a page uses on its own, about 20 KB of Wasm, and highlights its blocks whole.
+2. `highlights` loads the first time code is edited. It is Pierre's live tokenizer, which re-reads only the lines an edit changes, with every lexer in one module (about 190 KB compressed). Until it is here, colors move with the text they belong to.
+
+A page that is only read never loads `highlights`. Without `language`, `highlights` loads the first time a block has a language and does both. Pass the module itself (`import * as highlights from "@pierre/highlights"`) to highlight from the first render.
+
+`pierreLanguage` imports each of Pierre's languages by name, each in its own chunk. Any function from a name to a language module works, such as one that lists only the languages a site uses.
 
 For an editor not built with `@editor-components/core`, `codeHighlightsPlugin(options)` is the same as a ProseMirror plugin. It highlights any node whose spec has `code: true`.
 
@@ -34,7 +45,7 @@ There are two ways to color code: with a theme object in JavaScript, or with CSS
 
 ### A theme
 
-By default each token gets Pierre Light and Pierre Dark in one `light-dark()` color, so the page's `color-scheme` picks one and switching needs no re-highlight. Both themes come from the `@pierre/highlights` module, so they load with it.
+By default each token gets Pierre Light and Pierre Dark in one `light-dark()` color, so the page's `color-scheme` picks one and switching needs no re-highlight. They load with the first language, or with `highlights`.
 
 Any Pierre or Shiki-compatible theme works. `options` go to Pierre as they are:
 

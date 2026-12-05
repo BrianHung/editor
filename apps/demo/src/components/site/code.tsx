@@ -1,19 +1,37 @@
 import * as React from "react";
-import { codeToHtml, type Lang } from "@pierre/highlights";
-import { pierreDark, pierreLight } from "@pierre/highlights/themes";
+import type { Lang, RegisteredHighlighter } from "@pierre/highlights";
+import { pierreLanguage } from "@editor-components/code-highlights/languages";
 import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
 import { SFDocumentOnDocument } from "sf-symbols-lib/monochrome/SFDocumentOnDocument";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
+// Each language's lexer loads when a sample uses it, so the site never ships Pierre's whole module.
 const decoder = new TextDecoder();
+const highlighters = new Map<string, Promise<RegisteredHighlighter>>();
 const cache = new Map<string, string>();
-function highlight(code: string, lang: Lang) {
+
+function highlighter(lang: string) {
+  let found = highlighters.get(lang);
+  if (!found) {
+    found = Promise.all([
+      import("@pierre/highlights/core"),
+      pierreLanguage(lang),
+      import("@pierre/highlights/themes/pierre-light"),
+      import("@pierre/highlights/themes/pierre-dark"),
+    ]).then(([core, language, light, dark]) => core.createHighlighter({ langs: [language.default], themes: [light.default, dark.default] }));
+    highlighters.set(lang, found);
+  }
+  return found;
+}
+
+async function highlight(code: string, lang: Lang) {
   const key = `${lang}\0${code}`;
   let html = cache.get(key);
   if (html === undefined) {
-    html = decoder.decode(codeToHtml(code, { lang, themes: { light: pierreLight, dark: pierreDark }, defaultColor: "light-dark()" }));
+    const hl = await highlighter(lang);
+    html = decoder.decode(hl.codeToHtml(code, { lang, themes: { light: "pierre-light", dark: "pierre-dark" }, defaultColor: "light-dark()" }).slice());
     cache.set(key, html);
   }
   return html;
@@ -22,16 +40,37 @@ function highlight(code: string, lang: Lang) {
 export type { Lang };
 
 export function CodeBlock({ code, lang = "tsx", className }: { code: string; lang?: Lang; className?: string }) {
-  const html = React.useMemo(() => highlight(code.trim(), lang), [code, lang]);
+  const text = code.trim();
+  const [html, setHtml] = React.useState(() => cache.get(`${lang}\0${text}`));
+  React.useEffect(() => {
+    let live = true;
+    highlight(text, lang).then(
+      (next) => live && setHtml(next),
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [text, lang]);
   // Commands wrap, so a long install URL stays in view on a phone
   const wrap = lang === "bash" || lang === "sh";
+  const classes = cn(
+    "overflow-x-auto font-mono text-[13px] leading-[1.7] [&_code]:font-mono [&_pre]:!bg-transparent [&_pre]:px-4 [&_pre]:py-3.5",
+    wrap && "[&_pre]:whitespace-pre-wrap [&_pre]:[overflow-wrap:anywhere]",
+    className,
+  );
+  // Plain until its language arrives, in the same box, so nothing moves.
+  if (html === undefined)
+    return (
+      <div className={classes}>
+        <pre>
+          <code>{text}</code>
+        </pre>
+      </div>
+    );
   return (
     <div
-      className={cn(
-        "overflow-x-auto font-mono text-[13px] leading-[1.7] [&_code]:font-mono [&_pre]:!bg-transparent [&_pre]:px-4 [&_pre]:py-3.5",
-        wrap && "[&_pre]:whitespace-pre-wrap [&_pre]:[overflow-wrap:anywhere]",
-        className,
-      )}
+      className={classes}
       // biome-ignore lint/security/noDangerouslySetInnerHtml: the highlighter's HTML, of the site's own code
       dangerouslySetInnerHTML={{ __html: html }}
     />

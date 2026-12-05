@@ -15,13 +15,24 @@ export type Highlights = Pick<typeof Pierre, "LiveTokenizer" | "codeToTokens" | 
 /** `codeToTokens`'s options without `lang`, which comes from the block: `theme` for one theme, `themes` for several. */
 export type HighlightsOptions = Omit<CodeToTokensBaseOptions<string>, "lang"> & ThemeOptions<Theme | ThemeFamily | string>;
 
+/** One language's lexer, as `@pierre/highlights/langs/<name>` exports it. */
+export type HighlightsLanguage = Pierre.Language;
+
 /** Options for `defineCodeHighlights`. */
 export interface CodeHighlightsOptions {
   /**
-   * `@pierre/highlights`, or a function that imports it. A function is called the first time a
-   * code block has a language, so its Wasm stays off the first paint.
+   * `@pierre/highlights`, or a function that imports it: the live tokenizer, which re-reads only
+   * the lines an edit changes. A function is called the first time a code block has a language,
+   * or, with `language`, the first time code is edited, so its Wasm stays off the first paint.
    */
   highlights: Highlights | (() => Promise<Highlights>);
+  /**
+   * One language's lexer, for highlighting code before `highlights` loads:
+   * `(name) => import(\`@pierre/highlights/langs/${name}\`)`. Each block is highlighted once its
+   * language arrives (about 20 KB, not the whole module), and `highlights` loads only when code is
+   * edited, so a page that is only read never fetches it.
+   */
+  language?: (name: string) => Promise<HighlightsLanguage | { default: HighlightsLanguage }>;
   /**
    * Themes and other `codeToTokens` options. By default Pierre Light and Pierre Dark in one
    * `light-dark()` color, so the page's `color-scheme` picks one and switching needs no re-highlight.
@@ -30,9 +41,12 @@ export interface CodeHighlightsOptions {
   options?: HighlightsOptions;
 }
 
-/** One code block's tokenizer, and the text and revision it had in this state. */
+/**
+ * One code block as it was last highlighted: its language and text, and its live tokenizer with the
+ * revision it had in this state, or null when it was highlighted whole, before the tokenizer loaded.
+ */
 interface Block {
-  live: LiveTokenizer;
+  live: LiveTokenizer | null;
   language: string;
   text: string;
   revision: number;
@@ -42,10 +56,16 @@ interface HighlightState {
   decorations: DecorationSet;
   /** By the block's position in this state's document. */
   blocks: Map<number, Block>;
+  /** Code was edited before the live tokenizer loaded: it is wanted now. */
+  edited: boolean;
 }
+
+/** What `codeToTokens` gives for one language before the live tokenizer is here. */
+type Tokens = (code: string, language: string) => Pierre.TokensResult;
 
 const key = new PluginKey<HighlightState>("code-highlights");
 const LOADED = "code-highlights-loaded";
+const PAINT = "code-highlights-paint";
 
 // Shiki's `fontStyle` flags.
 const ITALIC = 1;
@@ -114,35 +134,44 @@ function codeBlocks(doc: Node, each: (node: Node, pos: number) => void) {
 }
 
 /** The plugin, for an editor not built with `@editor-components/core`. */
-export function codeHighlightsPlugin({ highlights, options: given }: CodeHighlightsOptions): Plugin<HighlightState> {
+export function codeHighlightsPlugin({ highlights, language: loadLanguage, options: given }: CodeHighlightsOptions): Plugin<HighlightState> {
   let pierre = typeof highlights === "function" ? null : highlights;
   let loading: Promise<Highlights> | null = null;
   let rootStyle: string | undefined;
   let defaults: HighlightsOptions | undefined;
-  /** The options, once Pierre is here: the default themes come with it. */
+  /** Languages asked of `loadLanguage`, and those it gave, ready to highlight a whole block. */
+  const asked = new Set<string>();
+  const painters = new Map<string, Tokens>();
+  /** The options. The default themes come with Pierre, or with the first language. */
   const options = () => given ?? (defaults ??= defaultOptions(pierre!));
 
   const supported = (language: string) => !!pierre && (pierre.isSupportedLanguage(language) || pierre.isRegisteredLanguage(language));
+  const languageOf = (node: Node) => String(node.attrs.language ?? "").toLowerCase();
 
   /** The block's colors, once per theme: a node decoration with `--prosemirror-highlight` and `-bg`. */
-  function root() {
-    if (rootStyle === undefined && pierre) {
-      const { fg, bg, rootStyle: style } = pierre.codeToTokens("", { ...options(), lang: "text" } as Parameters<Highlights["codeToTokens"]>[1]);
+  function root(tokens?: Tokens) {
+    if (rootStyle === undefined) {
+      const result = pierre ? pierre.codeToTokens("", { ...options(), lang: "text" } as Parameters<Highlights["codeToTokens"]>[1]) : tokens?.("", "text");
+      if (!result) return undefined;
+      const { fg, bg, rootStyle: style } = result;
       rootStyle = style || (fg && bg ? `--prosemirror-highlight:${fg};--prosemirror-highlight-bg:${bg}` : "");
     }
     return rootStyle;
   }
+
+  const token = (at: number, item: ThemedToken) => {
+    const style = item.content && tokenStyle(item);
+    return style ? Decoration.inline(at, at + item.content.length, { style, class: "highlights" }, { highlights: "token" }) : null;
+  };
 
   /** Decorations for lines `[from, to)` of a block whose text starts at `start`. */
   function lineDecorations(live: LiveTokenizer, start: number, starts: number[], from: number, to: number) {
     const decorations: Decoration[] = [];
     for (let line = from; line < to; line++) {
       const lineStart = start + starts[line]!;
-      for (const token of live.getLineTokens(line).tokens) {
-        const style = token.content && tokenStyle(token);
-        if (!style) continue;
-        const at = lineStart + token.offset;
-        decorations.push(Decoration.inline(at, at + token.content.length, { style, class: "highlights" }, { highlights: "token" }));
+      for (const item of live.getLineTokens(line).tokens) {
+        const decoration = token(lineStart + item.offset, item);
+        if (decoration) decorations.push(decoration);
       }
     }
     return decorations;
@@ -150,15 +179,15 @@ export function codeHighlightsPlugin({ highlights, options: given }: CodeHighlig
 
   /** The block's tokenizer up to date with `text`, or a new one; null when its language has no lexer. */
   function tokenizer(previous: Block | undefined, node: Node, text: string): { block: Block; fresh: boolean; lines: [number, number][] } | null {
-    const language = String(node.attrs.language ?? "").toLowerCase();
+    const language = languageOf(node);
     if (!language || !supported(language)) return null;
     let current = false;
     try {
-      current = !!previous && previous.language === language && previous.live.revision === previous.revision;
+      current = !!previous?.live && previous.language === language && previous.live.revision === previous.revision;
     } catch {
       // Disposed: this state's tokenizer went with a later one.
     }
-    if (previous && current) {
+    if (previous?.live && current) {
       if (previous.text === text) return { block: previous, fresh: false, lines: [] };
       const update = previous.live.applyEdits([editBetween(previous.text, text)]);
       const lines = update.lineChanges.map((change): [number, number] => [change.newStartLine, change.newEndLine]);
@@ -196,48 +225,90 @@ export function codeHighlightsPlugin({ highlights, options: given }: CodeHighlig
         const lineFrom = start + starts[from]!;
         const lineTo = start + starts[Math.min(to, starts.length - 1)]!;
         remove.push(...decorations.find(lineFrom, lineTo, isTokenSpec).filter((d) => d.from >= lineFrom && d.from < lineTo));
-        add.push(...lineDecorations(result.block.live, start, starts, from, Math.min(to, starts.length - 1)));
+        add.push(...lineDecorations(result.block.live!, start, starts, from, Math.min(to, starts.length - 1)));
       }
     });
-    if (!remove.length && !add.length) return { decorations, blocks };
+    return settle(doc, decorations, blocks, remove, add, false);
+  }
+
+  /**
+   * Before the live tokenizer is here: a block whose language just arrived is highlighted whole,
+   * once; an edited block keeps its colors, mapped through the edit, and asks for the tokenizer.
+   */
+  function paint(doc: Node, decorations: DecorationSet, mapped: Map<number, Block>, painted: string | null, edited: boolean, initial = false): HighlightState {
+    const blocks = new Map<number, Block>();
+    const remove: Decoration[] = [];
+    const add: Decoration[] = [];
+    codeBlocks(doc, (node, pos) => {
+      const text = node.textContent;
+      const language = languageOf(node);
+      const previous = mapped.get(pos);
+      // Only an edit changes a block's text or language, or adds one: every block there at the start has an entry.
+      if (!initial && (previous ? previous.language !== language || previous.text !== text : !!language)) edited = true;
+      const tokens = language && language === painted ? painters.get(language) : undefined;
+      if (tokens) {
+        remove.push(...decorations.find(pos, pos + node.nodeSize).filter((d) => d.from >= pos && d.to <= pos + node.nodeSize));
+        const style = root(tokens);
+        if (style) add.push(Decoration.node(pos, pos + node.nodeSize, { style }, { highlights: "root" }));
+        for (const line of tokens(text, language).tokens) {
+          for (const item of line) {
+            const decoration = token(pos + 1 + item.offset, item);
+            if (decoration) add.push(decoration);
+          }
+        }
+      }
+      blocks.set(pos, { live: null, language, text, revision: 0 });
+    });
+    return settle(doc, decorations, blocks, remove, add, edited);
+  }
+
+  function settle(doc: Node, decorations: DecorationSet, blocks: Map<number, Block>, remove: Decoration[], add: Decoration[], edited: boolean): HighlightState {
+    if (!remove.length && !add.length) return { decorations, blocks, edited };
     // `remove` looks each decoration up in its node's list, so past a few it is cheaper to build
     // the set again from what stays.
-    if (remove.length <= 64) return { decorations: decorations.remove(remove).add(doc, add), blocks };
+    if (remove.length <= 64) return { decorations: decorations.remove(remove).add(doc, add), blocks, edited };
     const gone = new Set(remove);
     const kept = decorations.find().filter((decoration) => !gone.has(decoration));
-    return { decorations: DecorationSet.create(doc, kept.concat(add)), blocks };
+    return { decorations: DecorationSet.create(doc, kept.concat(add)), blocks, edited };
   }
 
   function apply(tr: Transaction, value: HighlightState, state: EditorState): HighlightState {
     const loaded = tr.getMeta(LOADED) === true;
-    if (!tr.docChanged && !loaded) return value;
-    if (!pierre) return value;
+    const painted: string | null = tr.getMeta(PAINT) ?? null;
+    if (!tr.docChanged && !loaded && painted === null) return value;
     const decorations = value.decorations.map(tr.mapping, tr.doc);
     const mapped = new Map<number, Block>();
     for (const [pos, block] of value.blocks) {
       const result = tr.mapping.mapResult(pos, 1);
       if (!result.deleted) mapped.set(result.pos, block);
     }
+    if (!pierre) return paint(state.doc, decorations, mapped, painted, value.edited);
     return update(state.doc, decorations, mapped, loaded);
   }
 
   return new Plugin<HighlightState>({
     key,
     state: {
-      init: (_, state) => (pierre ? update(state.doc, DecorationSet.empty, new Map(), true) : { decorations: DecorationSet.empty, blocks: new Map() }),
+      init: (_, state) =>
+        pierre ? update(state.doc, DecorationSet.empty, new Map(), true) : paint(state.doc, DecorationSet.empty, new Map(), null, false, true),
       apply: (tr, value, _old, state) => apply(tr, value, state),
     },
     props: {
       decorations: (state) => key.getState(state)?.decorations,
     },
     view(view) {
+      const languages = () => {
+        const out = new Set<string>();
+        codeBlocks(view.state.doc, (node) => {
+          const language = languageOf(node);
+          if (language) out.add(language);
+        });
+        return out;
+      };
       const load = () => {
         if (pierre || loading || typeof highlights !== "function") return;
-        let wanted = false;
-        codeBlocks(view.state.doc, (node) => {
-          wanted ||= !!node.attrs.language;
-        });
-        if (!wanted) return;
+        // With `language`, the live tokenizer waits for an edit; without, for any language.
+        if (loadLanguage ? !key.getState(view.state)?.edited : !languages().size) return;
         loading = highlights();
         loading.then(
           (module) => {
@@ -250,21 +321,61 @@ export function codeHighlightsPlugin({ highlights, options: given }: CodeHighlig
           },
         );
       };
+      const first = () => {
+        if (pierre || !loadLanguage) return;
+        for (const language of languages()) {
+          if (asked.has(language)) continue;
+          asked.add(language);
+          painter(language, loadLanguage, given).then(
+            (tokens) => {
+              defaults ??= tokens.options;
+              painters.set(language, tokens.tokens);
+              if (!pierre && !view.isDestroyed) view.dispatch(view.state.tr.setMeta(PAINT, language));
+            },
+            // No lexer by that name, or offline: the block stays plain until the live tokenizer loads.
+            () => {},
+          );
+        }
+      };
+      first();
       load();
       return {
         update(view, previous) {
+          first();
           load();
           // Tokenizers of blocks that went: free their Wasm.
           const before = key.getState(previous)?.blocks;
           const now = new Set([...(key.getState(view.state)?.blocks.values() ?? [])].map((block) => block.live));
-          for (const block of before?.values() ?? []) if (!now.has(block.live)) block.live.dispose();
+          for (const block of before?.values() ?? []) if (block.live && !now.has(block.live)) block.live.dispose();
         },
         destroy() {
-          for (const block of key.getState(view.state)?.blocks.values() ?? []) block.live.dispose();
+          for (const block of key.getState(view.state)?.blocks.values() ?? []) block.live?.dispose();
         },
       };
     },
   });
+}
+
+/** Pierre's whole-block highlighter for one language, and the options it highlights with. */
+async function painter(
+  name: string,
+  load: NonNullable<CodeHighlightsOptions["language"]>,
+  given: HighlightsOptions | undefined,
+): Promise<{ tokens: Tokens; options: HighlightsOptions }> {
+  const [core, module, options] = await Promise.all([import("@pierre/highlights/core"), load(name), given ?? pierreThemes()]);
+  const language = "default" in module ? module.default : module;
+  const themes = (options.theme ? [options.theme] : Object.values(options.themes ?? {})).filter((theme) => typeof theme !== "string");
+  const highlighter = await core.createHighlighter({ langs: [language], themes: themes as (Theme | ThemeFamily)[] });
+  return {
+    options,
+    tokens: (code, lang) => highlighter.codeToTokens(code, { ...options, lang } as Parameters<typeof highlighter.codeToTokens>[1]),
+  };
+}
+
+/** The default themes on their own, for highlighting before the module that has them loads. */
+async function pierreThemes(): Promise<HighlightsOptions> {
+  const [light, dark] = await Promise.all([import("@pierre/highlights/themes/pierre-light"), import("@pierre/highlights/themes/pierre-dark")]);
+  return defaultOptions({ pierreLight: light.default, pierreDark: dark.default } as Highlights);
 }
 
 /** Pierre Light and Pierre Dark in one `light-dark()` color, or the CSS variables for a module without them. */
