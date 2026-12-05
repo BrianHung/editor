@@ -90,7 +90,10 @@ export const registry: [string, string][] = [
   ["page-editor", "A page: the text, a `/` menu, a toolbar over the selection, a handle beside each block, tables, equations, code and find."],
   ["message-composer", "A message box: Enter sends, Shift+Enter breaks the line, with `@`, `/` and `:` menus."],
   ["slash-menu", "The `/` menu of blocks. Offers only the blocks the editor's schema has."],
-  ["mention-menu", "The `@` menu of people. Picking someone inserts a mention of them, or writes `@Name` in an editor without `defineMentions()`."],
+  [
+    "mention-menu",
+    "The `@` menu of people, pages, issues, channels or any kind of your own, under their headings. Picking one inserts a mention of it, or writes `@Label` in an editor without `defineMentions()`.",
+  ],
   ["emoji-menu", "The `:` menu of emoji, matched by shortcode and keyword."],
   ["emoji-picker", "An emoji picker in a popover, opened from a button; it inserts at the selection."],
   [
@@ -195,14 +198,39 @@ export const slashItem: PropRow[] = [
 ];
 
 export const mentionMenuProps: PropRow[] = [
-  { name: "people", type: "Person[]", description: "The people to offer, filtered by what follows `@`." },
-  {
-    name: "onSelect",
-    type: "(person: Person, view: EditorView) => void",
-    description: "Replaces the default, which inserts a mention, or writes `@Name` in an editor without `defineMentions()`.",
-  },
-  { name: "group", type: "string", description: "A heading over the people." },
+  { name: "sections", type: "MentionSection[]", description: "Sections in order, each with its heading and its things, or a search for them." },
+  { name: "entities", type: "Mentionable[]", description: "Things of any kind, grouped by kind under each kind's heading." },
+  { name: "people", type: "Person[]", description: "People, under `group`'s heading if given." },
+  { name: "group", type: "string", description: "A heading over `people`." },
+  { name: "empty", type: "ReactNode", default: '"No results"', description: "Shown when nothing matches." },
   { name: "className", type: "string", description: "Classes for the menu." },
+];
+
+export const mentionSection: PropRow[] = [
+  { name: "name", type: "string", description: "The heading. None for a list without headings." },
+  { name: "items", type: "Mentionable[]", description: "The things to mention, filtered by what follows `@`." },
+  {
+    name: "search",
+    type: "(query: string, signal: AbortSignal) => Promise<Mentionable[]>",
+    description: "Finds them instead, asked again as the query changes; its order is kept.",
+  },
+];
+
+export const mentionable: PropRow[] = [
+  { name: "id", type: "string", description: "Stored in the mention's `attrs.id`." },
+  { name: "kind", type: "string", description: "`person`, `group`, `page`, `issue`, `project`, `channel`, `date`, or a kind of your own." },
+  { name: "label", type: "string", description: "Shown, and stored as the mention's label." },
+  { name: "detail", type: "string", description: "Muted text after the label." },
+  { name: "avatar", type: "string", description: "A person's picture's URL. Their initial shows without one." },
+  {
+    name: "icon",
+    type: "ReactNode",
+    description: "An emoji, which the mention shows too, or a node for the row, such as a status. The kind's icon shows without one.",
+  },
+  { name: "identifier", type: "string", description: "A short reference before the label, such as `ENG-123`." },
+  { name: "status", type: "string", description: "Kept on the mention as `data-status`, for styling." },
+  { name: "url", type: "string", description: "Where it lives, kept on the mention." },
+  { name: "badge", type: "string", description: "A word after the label in a pill: `Agent`." },
 ];
 
 export const person: PropRow[] = [
@@ -441,7 +469,7 @@ export const packages: string[][] = [
   ["`@editor-components/columns`", "Blocks side by side, made by dropping a block beside another, with widths you drag."],
   ["`@editor-components/code-block`", "Code blocks: languages, indenting, a header with a language menu."],
   ["`@editor-components/code-highlights`", "Syntax highlighting for code blocks."],
-  ["`@editor-components/mentions`", "Mentions of people and pages."],
+  ["`@editor-components/mentions`", "Mentions of people, pages, issues, channels and kinds of your own."],
   ["`@editor-components/emoji`", "`:shortcode:` emoji, a menu and a picker."],
   ["`@editor-components/find`", "Find and replace."],
   ["`@editor-components/autocomplete`", "Completions from sources that answer now or later."],

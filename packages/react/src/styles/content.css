@@ -308,6 +308,23 @@
 :where([data-slot="editor-content"]) :where([data-mention-prefix]) {
   opacity: var(--editor-mention-prefix-opacity);
 }
+:where([data-slot="editor-content"]) :where([data-mention-icon]) {
+  display: inline-block;
+  width: var(--editor-mention-icon-size);
+  margin-right: var(--editor-mention-icon-gap);
+  line-height: 1;
+  text-align: center;
+  vertical-align: -0.125em;
+}
+:where([data-slot="editor-content"]) :where([data-mention-icon] img) {
+  width: var(--editor-mention-icon-size);
+  height: var(--editor-mention-icon-size);
+  border-radius: var(--editor-avatar-radius);
+  object-fit: cover;
+}
+:where([data-slot="editor-content"]) :where([data-mention-identifier]) {
+  color: var(--editor-mention-identifier-color);
+}
 :where([data-slot="editor-content"]) :where([data-mention]):where([data-selected], .ProseMirror-selectednode) {
   background: var(--editor-mention-selected-background);
 }

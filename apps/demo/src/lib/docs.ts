@@ -19,7 +19,7 @@ export const COMPONENTS: DocLink[] = [
   doc("page-editor", "Page Editor"),
   doc("message-composer", "Message Composer"),
   doc("slash-menu", "Slash Menu"),
-  doc("mention-menu", "Mention Menu"),
+  doc("mention-menu", "Mentions"),
   doc("formatting-toolbar", "Formatting Toolbar"),
   doc("block-handle", "Block Handle"),
   doc("toggle-heading", "Toggle Heading"),

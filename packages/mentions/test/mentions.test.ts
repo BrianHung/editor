@@ -21,7 +21,7 @@ test("a mention round-trips through HTML and reads as @label for people, the tit
   const out = document.createElement("div");
   out.append(DOMSerializer.fromSchema(view.state.schema).serializeFragment(view.state.doc.content));
   expect(out.innerHTML).toBe(html.replace(/data-mention /g, 'data-mention="" '));
-  expect(view.state.doc.firstChild!.child(1).attrs).toEqual({ id: "u1", kind: "person", label: "Ada" });
+  expect(view.state.doc.firstChild!.child(1).attrs).toMatchObject({ id: "u1", kind: "person", label: "Ada", icon: null });
   expect(getText(view.state.doc)).toBe("ask @Ada about Roadmap");
 });
 
@@ -38,7 +38,7 @@ test("[[Title]] becomes a page mention when the title resolves", () => {
   const { type, doc, view } = page();
   type("see [[Nowhere]] [[Roadmap]]");
   expect(doc()).toBe('doc(paragraph("see [[Nowhere]] ", mention))');
-  expect(view.state.doc.firstChild!.child(1).attrs).toEqual({ id: "p1", kind: "page", label: "Roadmap" });
+  expect(view.state.doc.firstChild!.child(1).attrs).toMatchObject({ id: "p1", kind: "page", label: "Roadmap" });
 });
 
 test("deleteMentionBefore takes a mention out whole, in one press", () => {
@@ -59,4 +59,24 @@ test('with backspace: "text", Backspace after a mention turns it back into its t
   expect(press("Backspace")).toBe(true);
   expect(view.state.doc.textContent).toBe("hi @Ada Lovelac");
   expect(view.state.doc.firstChild!.childCount).toBe(1);
+});
+
+test("any kind round-trips with its icon, identifier, status and url, and reads as prefix, identifier and label", () => {
+  const html =
+    '<p><span data-mention="" data-kind="issue" data-id="i1" data-icon="🐛" data-identifier="ENG-123" data-status="done" data-url="/i/1">ENG-123 Menus open</span> in <span data-mention="" data-kind="channel" data-id="c1">#general</span></p>';
+  const { view } = page(html);
+  const out = document.createElement("div");
+  out.append(DOMSerializer.fromSchema(view.state.schema).serializeFragment(view.state.doc.content));
+  expect(out.innerHTML).toBe(html);
+  expect(view.state.doc.firstChild!.child(0).attrs).toEqual({
+    id: "i1",
+    kind: "issue",
+    label: "Menus open",
+    icon: "🐛",
+    identifier: "ENG-123",
+    status: "done",
+    url: "/i/1",
+  });
+  expect(view.state.doc.firstChild!.child(2).attrs.label).toBe("general");
+  expect(getText(view.state.doc)).toBe("ENG-123 Menus open in #general");
 });

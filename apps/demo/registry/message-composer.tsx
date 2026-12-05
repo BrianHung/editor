@@ -30,7 +30,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { LinkPopover } from "@/components/ui/link-popover";
-import { MenuSide } from "@/components/ui/autocomplete-menu";
+import { MenuClearance, MenuSide } from "@/components/ui/autocomplete-menu";
 import { cn } from "@/lib/utils";
 
 /** Send the text, if there is any, and empty the box: Enter's command, and the send button's. The document goes along, for a message shown with its marks and mentions. */
@@ -129,7 +129,7 @@ export interface MessageComposerProps {
   menuSide?: "top" | "bottom";
   /** Whether `:` offers emoji. Default true. */
   emoji?: boolean;
-  /** Menus: `<MentionMenu people={…} />`. The `:` emoji menu is built in. */
+  /** Menus: `<MentionMenu people={…} />` or `<MentionMenu sections={…} />`. The `:` emoji menu is built in. */
   children?: ReactNode;
 }
 
@@ -156,9 +156,12 @@ export function MessageComposer({
     latest.current = onSend;
   });
   const [made] = useState(() => extension ?? defineMessage({ placeholder, onSend: (text, doc) => latest.current(text, doc) }));
+  // Menus above the text open above the whole box, not over its top edge.
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
   return (
     <Editor.Root extension={made}>
       <div
+        ref={setBox}
         data-slot="message-composer"
         className={cn(
           "flex flex-col gap-(--editor-composer-gap) rounded-editor-composer border border-editor-composer-border bg-editor-composer-background p-(--editor-composer-padding) shadow-editor-composer focus-within:border-editor-composer-focus-border focus-within:shadow-editor-composer-focus",
@@ -181,9 +184,11 @@ export function MessageComposer({
         </div>
       </div>
       <MenuSide.Provider value={menuSide}>
-        <LinkPopover />
-        {emoji && <EmojiMenu />}
-        {children}
+        <MenuClearance.Provider value={menuSide === "top" ? box : null}>
+          <LinkPopover />
+          {emoji && <EmojiMenu />}
+          {children}
+        </MenuClearance.Provider>
       </MenuSide.Provider>
     </Editor.Root>
   );

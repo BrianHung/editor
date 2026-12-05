@@ -66,6 +66,13 @@ import { SFSquareSlash } from "sf-symbols-lib/monochrome/SFSquareSlash";
 import { SFPaperplaneFill } from "sf-symbols-lib/monochrome/SFPaperplaneFill";
 import { SFParagraphsign } from "sf-symbols-lib/monochrome/SFParagraphsign";
 import { SFRectangleSplit1x2 } from "sf-symbols-lib/monochrome/SFRectangleSplit1x2";
+import { SFCalendar } from "sf-symbols-lib/monochrome/SFCalendar";
+import { SFCircleDashed } from "sf-symbols-lib/monochrome/SFCircleDashed";
+import { SFCube } from "sf-symbols-lib/monochrome/SFCube";
+import { SFDocument } from "sf-symbols-lib/monochrome/SFDocument";
+import { SFNumber } from "sf-symbols-lib/monochrome/SFNumber";
+import { SFPerson } from "sf-symbols-lib/monochrome/SFPerson";
+import { SFPerson2 } from "sf-symbols-lib/monochrome/SFPerson2";
 import { cn } from "@/lib/utils";
 
 /**
@@ -106,13 +113,17 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
   SFAsterisk: [22.89, 26.08],
   SFAt: [26.46, 27.74],
   SFBold: [15.05, 18.06],
+  SFCalendar: [25.38, 22.98],
   SFChecklist: [28.35, 25.44],
   SFCheckmark: [21.68, 21.83],
   SFChevronDown: [21.69, 12.96],
   SFChevronLeftForwardslashChevronRight: [35.08, 23.75],
   SFChevronRight: [14.87, 21.32],
   SFChevronUp: [21.69, 12.86],
+  SFCircleDashed: [25.8, 25.46],
+  SFCube: [25.23, 27.92],
   SFCurlybracesSquare: [23.32, 22.96],
+  SFDocument: [21.33, 26.92],
   SFDocumentOnDocument: [25.95, 31.51],
   SFEraser: [25.11, 24.94],
   SFFaceSmiling: [25.8, 25.46],
@@ -127,10 +138,13 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
   SFMagnifyingglass: [24.77, 24.64],
   SFMicrophone: [17.96, 28.66],
   SFMinus: [20.92, 1.94],
+  SFNumber: [22.88, 24.72],
   SFPaintbrush: [26.75, 29.63],
   SFPaperplaneFill: [27.75, 27.37],
   SFParagraphsign: [20.17, 23.68],
   SFPencil: [20.39, 19.98],
+  SFPerson: [22.19, 23.13],
+  SFPerson2: [37.67, 26.22],
   SFPhoto: [29.95, 22.96],
   SFPlayRectangle: [29.95, 22.96],
   SFPlus: [20.92, 20.58],
@@ -285,4 +299,12 @@ export const EditorIcons = {
   sendPlane: sf(SFPaperplaneFill, { weight: 0 }),
   paragraph: sf(SFParagraphsign),
   horizontalRule: sf(SFRectangleSplit1x2),
+  // What a mention points at, by kind
+  person: sf(SFPerson),
+  group: sf(SFPerson2),
+  page: sf(SFDocument),
+  issue: sf(SFCircleDashed),
+  project: sf(SFCube),
+  channel: sf(SFNumber),
+  date: sf(SFCalendar),
 } satisfies Record<string, EditorIcon>;

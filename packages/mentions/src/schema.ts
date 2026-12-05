@@ -1,11 +1,22 @@
 import type { NodeSpec } from "prosemirror-model";
 
-/** What a mention points at: an id in your app, what kind of thing it is, and the text it shows. */
+/**
+ * What a mention points at: an id in your app, what kind of thing it is, and the text it shows. The
+ * kind is any string: a person, a page, an issue, a channel, or a kind of your own.
+ */
 export interface MentionAttrs {
   id: string;
-  /** `"person"`, `"page"`, or a kind of your own. */
-  kind?: "person" | "page" | (string & {});
+  /** `"person"` (the default), `"group"`, `"page"`, `"issue"`, `"project"`, `"channel"`, `"date"`, or a kind of your own. */
+  kind?: "person" | "group" | "page" | "issue" | "project" | "channel" | "date" | (string & {});
   label: string;
+  /** An emoji, or a picture's URL, shown before the label. */
+  icon?: string | null;
+  /** A short reference shown before the label, such as an issue's `ENG-123`. */
+  identifier?: string | null;
+  /** A state for styling, such as an issue's `"done"`. Not shown as text. */
+  status?: string | null;
+  /** Where the mentioned thing lives. */
+  url?: string | null;
 }
 
 /** How a kind of mention reads as plain text: `prefix` comes before its label. */
@@ -13,22 +24,48 @@ export interface MentionKind {
   prefix: string;
 }
 
-/** People read as `@Ada` in plain text, pages as their title. */
-export const defaultMentionKinds: Record<string, MentionKind> = { person: { prefix: "@" }, page: { prefix: "" } };
+/** People, groups and dates read as `@Ada`, channels as `#general`, and everything else as its label. */
+export const defaultMentionKinds: Record<string, MentionKind> = {
+  person: { prefix: "@" },
+  group: { prefix: "@" },
+  date: { prefix: "@" },
+  channel: { prefix: "#" },
+  page: { prefix: "" },
+  issue: { prefix: "" },
+  project: { prefix: "" },
+};
+
+/** The optional attributes, each written to HTML as `data-<name>` when set. */
+const OPTIONAL = ["icon", "identifier", "status", "url"] as const;
 
 /**
- * A mention: an inline atom with `id`, `kind` and `label`. In HTML it is
- * `<span data-mention data-kind data-id>@label</span>`; as plain text, `@label`. The `@` is its
- * kind's prefix.
+ * A mention's plain text: its kind's prefix, its identifier if it has one, and its label
+ * (`@Ada`, `#general`, `ENG-123 Menus open at the caret`).
+ */
+export function mentionText(attrs: MentionAttrs, kinds: Record<string, MentionKind> = defaultMentionKinds): string {
+  const prefix = kinds[attrs.kind ?? "person"]?.prefix ?? "";
+  return `${prefix}${attrs.identifier ? `${attrs.identifier} ` : ""}${attrs.label}`;
+}
+
+/**
+ * A mention: an inline atom with `id`, `kind`, `label`, and optionally `icon`, `identifier`,
+ * `status` and `url`. In HTML it is `<span data-mention data-kind data-id>@label</span>`, with
+ * `data-icon`, `data-identifier`, `data-status` and `data-url` when set; as plain text, `@label`.
+ * The `@` is its kind's prefix.
  */
 export function mentionSpec(kinds: Record<string, MentionKind> = defaultMentionKinds, { selectable = true }: { selectable?: boolean } = {}): NodeSpec {
-  const text = (kind: string, label: string) => `${kinds[kind]?.prefix ?? ""}${label}`;
+  const text = (attrs: MentionAttrs) => mentionText(attrs, kinds);
   return {
     group: "inline",
     inline: true,
     atom: true,
     selectable,
-    attrs: { id: { validate: "string" }, kind: { default: "person", validate: "string" }, label: { default: "", validate: "string" } },
+    attrs: {
+      id: { validate: "string" },
+      kind: { default: "person", validate: "string" },
+      label: { default: "", validate: "string" },
+      ...Object.fromEntries(OPTIONAL.map((name) => [name, { default: null, validate: "string|null" }])),
+    },
     parseDOM: [
       {
         tag: "span[data-mention]",
@@ -36,13 +73,18 @@ export function mentionSpec(kinds: Record<string, MentionKind> = defaultMentionK
           const id = dom.getAttribute("data-id");
           if (id === null) return false;
           const kind = dom.getAttribute("data-kind") || "person";
-          const prefix = kinds[kind]?.prefix ?? "";
+          const optional = Object.fromEntries(OPTIONAL.map((name) => [name, dom.getAttribute(`data-${name}`)]));
+          const before = `${kinds[kind]?.prefix ?? ""}${optional.identifier ? `${optional.identifier} ` : ""}`;
           const shown = dom.textContent ?? "";
-          return { id, kind, label: prefix && shown.startsWith(prefix) ? shown.slice(prefix.length) : shown };
+          return { id, kind, label: before && shown.startsWith(before) ? shown.slice(before.length) : shown, ...optional };
         },
       },
     ],
-    toDOM: (node) => ["span", { "data-mention": "", "data-kind": node.attrs.kind, "data-id": node.attrs.id }, text(node.attrs.kind, node.attrs.label)],
-    leafText: (node) => text(node.attrs.kind, node.attrs.label),
+    toDOM: (node) => {
+      const attrs: Record<string, string> = { "data-mention": "", "data-kind": node.attrs.kind, "data-id": node.attrs.id };
+      for (const name of OPTIONAL) if (node.attrs[name] != null) attrs[`data-${name}`] = node.attrs[name];
+      return ["span", attrs, text(node.attrs as MentionAttrs)];
+    },
+    leafText: (node) => text(node.attrs as MentionAttrs),
   };
 }

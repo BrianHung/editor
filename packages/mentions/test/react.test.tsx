@@ -39,3 +39,20 @@ test("MentionView shows the label with its state as data-*, and data-selected wh
   await act(async () => view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 4))));
   expect(chip.hasAttribute("data-selected")).toBe(true);
 });
+
+test("MentionView shows an issue's icon and identifier before its label", async () => {
+  render(
+    <Editor.Root
+      extension={union(defineBasicExtension(), defineMentions(), defineMentionViews())}
+      defaultContent='<p><span data-mention data-kind="issue" data-id="i1" data-icon="🐛" data-identifier="ENG-1" data-status="done">ENG-1 Fix it</span></p>'
+    >
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  const chip = document.querySelector("[data-mention]")!;
+  expect(chip.textContent).toBe("🐛ENG-1 Fix it");
+  expect(chip.querySelector("[data-mention-identifier]")?.textContent).toBe("ENG-1 ");
+  expect(chip.querySelector("[data-mention-label]")?.textContent).toBe("Fix it");
+  expect(chip.getAttribute("data-status")).toBe("done");
+});

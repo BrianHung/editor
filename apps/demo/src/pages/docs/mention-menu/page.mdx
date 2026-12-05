@@ -1,6 +1,6 @@
 ---
-title: Mention Menu
-description: A menu of people, opened by typing @. Picking someone inserts a mention.
+title: Mentions
+description: A menu of people, pages, issues, channels or anything else, opened by typing @. Picking one inserts a mention of it.
 ---
 
 import * as api from "@/docs/api";
@@ -54,7 +54,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 
-The menu opens on `@` and stays open across a space, for a first and last name. While it is mounted, it adds its completion source to the editor, which turns on `@editor-components/autocomplete`. `defineMentions()` adds the mention node, and `defineMentionViews()` draws it.
+The menu opens on `@` and stays open across a space, for a first and last name. While it is mounted, it adds a completion source per section to the editor, which turns on `@editor-components/autocomplete`. `defineMentions()` adds the mention node, and `defineMentionViews()` draws it.
 
 ```tsx
 import { union } from "@editor-components/core";
@@ -66,20 +66,54 @@ import { MentionMenu } from "@/components/ui/mention-menu";
 const extension = union(defineBasicExtension(), defineMentions(), defineMentionViews());
 ```
 
+Give it sections, each with a heading and the things under it:
+
 ```tsx
 <Editor.Root extension={extension}>
   <Editor.Content />
-  <MentionMenu people={[{ id: "ada", name: "Ada Lovelace", detail: "Engineering" }]} />
+  <MentionMenu
+    sections={[
+      { name: "People", items: [{ id: "ada", kind: "person", label: "Ada Lovelace", detail: "Engineering" }] },
+      { name: "Issues", search: (query, signal) => searchIssues(query, signal) },
+    ]}
+  />
 </Editor.Root>
 ```
 
-A mention is a `[data-mention]` span with `data-kind` and `data-id`, styled by the `--editor-mention-*` tokens. It reads as its text, `@Ada Lovelace`, in plain text and Markdown.
+A section's `items` are filtered as you type; its `search` is asked again as the query changes, with an `AbortSignal` for the answer that is no longer wanted, and shows placeholder rows while it runs. `entities` takes a single list and groups it by kind, under each kind's heading. `people` takes a list of people, as before.
+
+### Kinds
+
+Each row and mention follows its kind:
+
+| Kind | Row | Mention |
+|---|---|---|
+| `person` | Picture or initial, name, detail | `@Ada Lovelace` |
+| `group` | Icon, name | `@design` |
+| `channel` | Icon, name | `#general` |
+| `page`, `project` | Its emoji or the kind's icon, title, detail | Its emoji and title |
+| `issue` | Status, identifier, title | `ENG-123 Menus open at the caret` |
+| `date` | Icon, label | `@Today` |
+
+Any other string is a kind of your own, shown with its icon and label. A mention keeps `id`, `kind` and `label`, and an emoji `icon`, `identifier`, `status` and `url` when it has them. It is a `[data-mention]` span with `data-kind`, `data-id` and `data-status`; inside it, `[data-mention-icon]`, `[data-mention-identifier]` and `[data-mention-label]`. The `--editor-mention-*` tokens style it.
+
+### Sources of your own
+
+`mentionCompletions(items, { section })` and `searchMentions(search, { section })` are the sources the menu makes, for an `AutocompleteMenu` of your own; `MentionRow` draws their rows, and `applyMention(mentionAttrs(item))` inserts one.
 
 ## API Reference
 
 ### MentionMenu
 
 <PropsTable rows={api.mentionMenuProps} />
+
+### MentionSection
+
+<PropsTable rows={api.mentionSection} />
+
+### Mentionable
+
+<PropsTable rows={api.mentionable} />
 
 ### Person
 

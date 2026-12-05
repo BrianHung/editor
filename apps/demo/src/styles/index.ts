@@ -5,20 +5,31 @@ import { ChatGPTComposer } from "./chatgpt/composer";
 import { ChatGPTScene } from "./chatgpt/scene";
 import { ClaudeComposer } from "./claude/composer";
 import { ClaudeScene } from "./claude/scene";
+import { LINEAR_MENTIONS } from "./linear/menus";
 import { LinearScene } from "./linear/scene";
+import { NOTION_MENTIONS } from "./notion/menus";
 import { NotionScene } from "./notion/scene";
+import { people } from "./people";
 import { SlackComposer } from "./slack/composer";
 import { SlackScene } from "./slack/scene";
 
 export type { SceneView, Style, StyleComposerProps, StyleId } from "./style";
 
 export const STYLES: Style[] = [
-  { id: "notion", label: "Notion", item: "page-editor", Scene: NotionScene, surface: { background: ld("#fff", "#191919"), color: ld("#2c2c2b", "#f0efed") } },
+  {
+    id: "notion",
+    label: "Notion",
+    item: "page-editor",
+    Scene: NotionScene,
+    mentions: NOTION_MENTIONS(people),
+    surface: { background: ld("#fff", "#191919"), color: ld("#2c2c2b", "#f0efed") },
+  },
   {
     id: "linear",
     label: "Linear",
     item: "page-editor",
     Scene: LinearScene,
+    mentions: LINEAR_MENTIONS,
     surface: { background: ld("lch(97.94 0.5 282)", "lch(5.52 0.4 272)"), color: ld("lch(19.588 1.25 282)", "lch(90.451 1.2 272)") },
   },
   {

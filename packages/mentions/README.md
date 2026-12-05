@@ -1,6 +1,6 @@
 # @editor-components/mentions
 
-Inline mentions of people and pages for `@editor-components/core`. A mention is an atom with an `id`, a `kind` and a `label`, so it keeps pointing at the same person or page when the text around it changes.
+Inline mentions for `@editor-components/core`: people, pages, issues, channels, or any kind of your own. A mention is an atom with an `id`, a `kind` and a `label`, so it keeps pointing at the same thing when the text around it changes.
 
 ## Installation
 
@@ -46,9 +46,9 @@ const extension = union(
 
 ## The node
 
-`mention`, with `attrs.id`, `attrs.kind` (`"person"` by default, `"page"`, or a kind of your own) and `attrs.label`.
+`mention`, with `attrs.id`, `attrs.kind` (`"person"` by default, or any string: `"group"`, `"page"`, `"issue"`, `"project"`, `"channel"`, `"date"`, a kind of your own) and `attrs.label`. Optionally, `attrs.icon` (an emoji or a picture's URL), `attrs.identifier` (an issue's `ENG-123`), `attrs.status` and `attrs.url`.
 
-In HTML it is `<span data-mention data-kind="person" data-id="u1">@Ada</span>`, and it reads back from the same. As plain text, such as `getText` or copied text, a person reads as `@Ada` and a page as its title. Change the prefixes, or add kinds, with `defineMentions({ kinds: { issue: { prefix: "#" } } })`.
+In HTML it is `<span data-mention data-kind="person" data-id="u1">@Ada</span>`, with `data-icon`, `data-identifier`, `data-status` and `data-url` when set, and it reads back from the same. As plain text, such as `getText` or copied text, a mention reads as its kind's prefix, its identifier and its label: `@Ada`, `#general`, `ENG-123 Menus open at the caret`, a page's title. People, groups and dates take `@`, channels `#`, and other kinds nothing. Change the prefixes, or add kinds, with `defineMentions({ kinds: { ...defaultMentionKinds, ticket: { prefix: "!" } } })`; `mentionText(attrs, kinds)` gives the text.
 
 ## Commands
 
@@ -59,7 +59,7 @@ For an editor not built with `@editor-components/core`, `mentionSpec(kinds)` is 
 
 ## React
 
-`defineMentionViews()` draws each mention with `MentionView`: a `[data-mention]` span that reads as its plain text, `@Ada`, with `data-kind`, `data-id`, and `data-selected` while it is the selected node. The prefix is its own `[data-mention-prefix]` span. It has no classes; style it by those attributes, or with the `--editor-mention-*` tokens in `@editor-components/react`'s `content.css`.
+`defineMentionViews()` draws each mention with `MentionView`: a `[data-mention]` span that reads as its plain text, `@Ada`, with `data-kind`, `data-id`, `data-status` when set, and `data-selected` while it is the selected node. Inside it, the prefix is `[data-mention-prefix]`, the icon `[data-mention-icon]` (an emoji, or an `<img>` for a URL), the identifier `[data-mention-identifier]` and the label `[data-mention-label]`. It has no classes; style it by those attributes, or with the `--editor-mention-*` tokens in `@editor-components/react`'s `content.css`.
 
 ## License
 

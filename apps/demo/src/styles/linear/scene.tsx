@@ -1,3 +1,4 @@
+import { union } from "@editor-components/core";
 import { type ReactNode, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
@@ -11,14 +12,14 @@ import { defineMessage, MessageComposer } from "@/components/message-composer";
 import { definePage, PageEditor } from "@/components/page-editor";
 import { Avatar, ld, SceneFrame } from "../kit";
 import { LinearKeys, LinearToolbar } from "./blocks";
-import { LinearMenus } from "./menus";
+import { LinearMenus, linearMentions } from "./menus";
 
 // The description's and the comment box's `/` and `@` menus are Linear's own (LinearMenus).
-const page = definePage();
+const page = union(definePage(), linearMentions);
 
 const PLACEHOLDER = "Leave a comment…";
 
-const commentBox = (onSend: (text: string) => void) => defineMessage({ placeholder: PLACEHOLDER, onSend });
+const commentBox = (onSend: (text: string) => void) => union(linearMentions, defineMessage({ placeholder: PLACEHOLDER, onSend }));
 
 const C = {
   panel: ld("lch(97.94 0.5 282)", "lch(5.52 0.4 272)"),

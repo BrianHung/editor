@@ -467,3 +467,16 @@
   --editor-code-attribute: light-dark(#669900, #e2777a);
   --editor-code-tag: light-dark(#990055, #e2777a);
 }
+
+/* A page mention: its icon, then its title in the text's color, weight 500, underlined. */
+.style-notion [data-slot="editor-content"] [data-mention][data-kind="page"] {
+  color: var(--editor-foreground);
+  --editor-mention-icon-size: 1.2em;
+  --editor-mention-icon-gap: 0.15em;
+}
+.style-notion [data-slot="editor-content"] [data-mention][data-kind="page"] [data-mention-label] {
+  text-decoration: underline;
+  text-decoration-color: light-dark(rgb(55 53 47 / 0.25), rgb(55 55 55));
+  text-decoration-thickness: 0.8px;
+  text-underline-offset: 0.1em;
+}

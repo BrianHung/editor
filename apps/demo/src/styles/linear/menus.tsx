@@ -1,7 +1,18 @@
-import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
-import { useExtension } from "@editor-components/react";
-import { AutocompleteMenu, type MenuCompletion, MenuRow } from "@/components/ui/autocomplete-menu";
-import { applyMention, mentionTrigger, peopleCompletions } from "@/components/ui/mention-menu";
+import { defineAutocomplete } from "@editor-components/autocomplete";
+import { Priority, withPriority } from "@editor-components/core";
+import { MentionView } from "@editor-components/mentions/react";
+import { defineNodeComponent, type NodeViewComponentProps, useExtension } from "@editor-components/react";
+import { forwardRef } from "react";
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import {
+  type MentionCompletion,
+  type Mentionable,
+  MentionRow,
+  type MentionSearch,
+  type MentionSection,
+  mentionCompletions,
+  searchMentions,
+} from "@/components/ui/mention-menu";
 import { blockCompletion, slashCompletions } from "@/components/ui/slash-menu";
 import { Avatar } from "../kit";
 import { people } from "../people";
@@ -66,49 +77,61 @@ function StatusIcon({ status }: { status: Status }) {
   );
 }
 
-interface IssueCompletion extends MenuCompletion {
-  identifier?: string;
-}
-
 const USERS = { name: "Users", rank: 0 };
 const ISSUES_SECTION = { name: "Issues", rank: 1 };
 
-const userSource = peopleCompletions(people, { section: USERS, icon: (person) => <Avatar name={person.name} size={18} color="#5e6ad2" fontSize={8} /> });
+/** An issue as something to mention: its status, identifier and title. */
+const issueMention = (issue: Issue): Mentionable => ({
+  id: issue.identifier,
+  kind: "issue",
+  label: issue.title,
+  identifier: issue.identifier,
+  status: issue.status,
+  icon: <StatusIcon status={issue.status} />,
+});
 
-const issueSource: CompletionSource<IssueCompletion> = async (ctx) => {
-  const found = mentionTrigger(ctx);
-  if (!found) return null;
-  const issues = await searchIssues(found.query, ctx.signal);
-  return {
-    from: found.from,
-    queryFrom: found.queryFrom,
-    filter: false,
-    options: issues.map((issue) => ({
-      label: issue.title,
-      keywords: [issue.identifier],
-      identifier: issue.identifier,
-      section: ISSUES_SECTION,
-      icon: <StatusIcon status={issue.status} />,
-      apply: applyMention({ id: issue.identifier, kind: "issue", label: issue.identifier }),
-    })),
-  };
-};
+// Linear's user rows have a picture and a name, and no detail.
+const users: Mentionable[] = people.map((person) => ({
+  id: person.id,
+  kind: "person",
+  label: person.name,
+  icon: <Avatar name={person.name} size={18} color="#5e6ad2" fontSize={8} />,
+}));
+const findIssues: MentionSearch = async (query, signal) => (await searchIssues(query, signal)).map(issueMention);
+
+/** Linear's `@` list, for a `MentionMenu`: users, then issues from the search. */
+export const LINEAR_MENTIONS: MentionSection[] = [
+  { name: USERS.name, items: users },
+  { name: ISSUES_SECTION.name, search: findIssues },
+];
+
+const userSource = mentionCompletions(users, { section: USERS });
+const issueSource = searchMentions(findIssues, { section: ISSUES_SECTION });
 
 /** The `/` and `@` completions. */
 const linearCompletions = defineAutocomplete({ sources: [slashSource, userSource, issueSource] });
 
-/** An issue's row: its status, its identifier in a fixed column, and its title. */
-function IssueRow({ completion }: { completion: IssueCompletion }) {
+/**
+ * A mention in the text: an issue is a grey pill of its status, identifier and title; anyone else
+ * is `@Name`.
+ */
+export const LinearMention = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function LinearMention(props, ref) {
+  const { kind, id, identifier, label, status } = props.nodeProps.node.attrs;
+  if (kind !== "issue") return <MentionView {...props} ref={ref} />;
+  const { nodeProps: _, children: __, ...rest } = props;
   return (
-    <>
-      <span aria-hidden className="flex size-5 flex-none items-center justify-center">
-        {completion.icon}
+    <span {...rest} ref={ref} contentEditable={false} data-mention="" data-kind={kind} data-id={id} data-status={status ?? undefined}>
+      <span data-mention-icon="" aria-hidden>
+        <StatusIcon status={status as Status} />
       </span>
-      <span className="w-[53px] flex-none whitespace-nowrap text-editor-menu-muted">{completion.identifier}</span>
-      <span className="min-w-0 flex-1 truncate">{completion.label}</span>
-    </>
+      {identifier && <span data-mention-identifier="">{identifier} </span>}
+      <span data-mention-label="">{label}</span>
+    </span>
   );
-}
+});
+
+/** Issue mentions drawn as Linear draws them. */
+export const linearMentions = withPriority(defineNodeComponent("mention", LinearMention), Priority.high);
 
 /** Linear's `/` and `@` menus over one autocomplete: blocks with their keys, and users and issues from a slow search. */
 export function LinearMenus() {
@@ -125,8 +148,8 @@ export function LinearMenus() {
           </span>
         }
       />
-      <AutocompleteMenu<IssueCompletion> aria-label="People" trigger="@" menu="people">
-        {(option) => (option.completion.identifier ? <IssueRow completion={option.completion} /> : <MenuRow option={option} />)}
+      <AutocompleteMenu<MentionCompletion> aria-label="People" trigger="@" menu="people" className="[--editor-menu-identifier-width:53px]">
+        {(option) => <MentionRow option={option} />}
       </AutocompleteMenu>
     </>
   );

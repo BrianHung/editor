@@ -3,8 +3,8 @@
 import { Popover } from "@base-ui/react/popover";
 import { type Completion, type CompletionSection, type Option, openCompletion } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
-import { useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
-import { type ComponentProps, createContext, Fragment, type ReactNode, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEditorState, useEditorView, usePortalContainer, type VirtualAnchor } from "@editor-components/react";
+import { type ComponentProps, createContext, Fragment, type ReactNode, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { menuItem, tokenPx } from "@/components/ui/editor-menu";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +22,25 @@ export const MenuBoundary = createContext<Element | null>(null);
  * offsets move the menu from that element's edge (negative overlaps it).
  */
 export const MenuAnchor = createContext<{ element: Element | null; sideOffset?: number; alignOffset?: number } | null>(null);
+
+/**
+ * A box menus open clear of: still at the query's chip along the line, but past the box's top or
+ * bottom edge rather than over it. `MessageComposer` sets its box, so a menu above the text sits
+ * above the whole box.
+ */
+export const MenuClearance = createContext<Element | null>(null);
+
+/** The chip's left and width, with `box`'s top and height: a menu on it opens at the chip, clear of the box. */
+function clearOf(chip: VirtualAnchor, box: Element): VirtualAnchor {
+  return {
+    contextElement: chip.contextElement ?? box,
+    getBoundingClientRect() {
+      const c = chip.getBoundingClientRect();
+      const b = box.getBoundingClientRect();
+      return new DOMRect(c.x, b.y, c.width, b.height);
+    },
+  };
+}
 
 /** A completion as a menu row shows it: an icon, a shortcut, a badge and a preview, beside `Completion`'s label and detail. */
 export interface MenuCompletion extends Completion {
@@ -128,6 +147,18 @@ export function EnterHint() {
   );
 }
 
+/** A word after a row's label in a pill: "New", "Agent". */
+export function MenuBadge({ children }: { children: ReactNode }) {
+  return (
+    <span
+      data-slot="badge"
+      className="flex-none rounded-[var(--editor-menu-badge-radius,4px)] bg-[var(--editor-menu-badge-background,var(--editor-menu-highlight))] px-[var(--editor-menu-badge-padding-x,4px)] py-[var(--editor-menu-badge-padding-y,2px)] font-medium text-[length:var(--editor-menu-badge-size,11px)] text-[var(--editor-menu-badge-foreground,var(--editor-accent))] leading-none"
+    >
+      {children}
+    </span>
+  );
+}
+
 /** A row's icon, label (with the match marked), detail, badge and shortcut. */
 export function MenuRow({ option }: { option: Option<MenuCompletion> }) {
   const { icon, detail, shortcut, badge } = option.completion;
@@ -148,14 +179,7 @@ export function MenuRow({ option }: { option: Option<MenuCompletion> }) {
             {detail}
           </span>
         )}
-        {badge && (
-          <span
-            data-slot="badge"
-            className="flex-none rounded-[var(--editor-menu-badge-radius,4px)] bg-[var(--editor-menu-badge-background,var(--editor-menu-highlight))] px-[var(--editor-menu-badge-padding-x,4px)] py-[var(--editor-menu-badge-padding-y,2px)] font-medium text-[length:var(--editor-menu-badge-size,11px)] text-[var(--editor-menu-badge-foreground,var(--editor-accent))] leading-none"
-          >
-            {badge}
-          </span>
-        )}
+        {badge && <MenuBadge>{badge}</MenuBadge>}
       </span>
       {shortcut && <Shortcut keys={shortcut} />}
     </>
@@ -220,6 +244,8 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   const preferred = useContext(MenuSide);
   const boundary = useContext(MenuBoundary);
   const at = useContext(MenuAnchor);
+  const clearance = useContext(MenuClearance);
+  const clear = useMemo(() => (clearance && list.anchor ? clearOf(list.anchor, clearance) : null), [clearance, list.anchor]);
   // The pointer moving in the list highlights rows its way; a key in the text hands them back to the keys.
   const [pointer, setPointer] = useState(false);
   const dom = view?.dom;
@@ -287,7 +313,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
     <Popover.Root open={shown} onOpenChange={(next) => !next && list.close()}>
       <Popover.Portal container={container}>
         <Popover.Positioner
-          anchor={anchor ?? at?.element ?? list.anchor}
+          anchor={anchor ?? at?.element ?? clear ?? list.anchor}
           side={side ?? preferred}
           align="start"
           sideOffset={sideOffset ?? at?.sideOffset ?? (() => tokenPx(view?.dom, "--editor-menu-trigger-gap", 4))}

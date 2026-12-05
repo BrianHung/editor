@@ -95,7 +95,10 @@ test("Linear's @ menu finds issues by identifier, each with its status, identifi
   await expect(issues.first().locator("svg")).toBeVisible();
   await page.keyboard.press("Enter");
   const mention = page.getByRole("region", { name: "Linear" }).getByLabel("Issue description").locator("[data-mention][data-kind=issue]");
-  await expect(mention).toHaveText("ENG-123");
+  // Linear's pill: the status, the identifier, the title.
+  await expect(mention).toHaveText("ENG-123 Menus open at the caret");
+  await expect(mention.locator("[data-mention-icon] svg")).toBeVisible();
+  await expect(mention).toHaveAttribute("data-status", "progress");
 });
 
 test("Linear's / menu: groups split by lines, no headings, keys in boxes", async ({ page }) => {
@@ -105,4 +108,22 @@ test("Linear's / menu: groups split by lines, no headings, keys in boxes", async
   await expect(menu.locator("[data-slot=menu-separator]")).toHaveCount(2);
   await expect(menu.getByText("Headings", { exact: true })).toBeHidden();
   await expect(menu.getByRole("option", { name: "Heading 1" }).locator("kbd kbd")).toHaveText(["⌘", "⌥", "1"]);
+});
+
+test("Mentions: one @ menu lists people, pages and issues under headings; each picks into its own chip", async ({ page }) => {
+  await page.goto("/docs/mention-menu/");
+  const text = page.getByLabel("Mentions demo");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("@");
+  await expect.poll(() => groups(page, "Mentions")).toEqual(["People", "Pages", "Issues"]);
+  await page.keyboard.type("eng-1");
+  await expect(page.getByRole("listbox", { name: "Mentions" }).getByRole("option")).toHaveText([
+    "ENG-123Menus open at the caret",
+    "ENG-131Keyboard focus stays in the text",
+  ]);
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("on @road");
+  await page.keyboard.press("Enter");
+  await expect(text.locator("[data-mention]")).toHaveText(["ENG-123 Menus open at the caret", "🗺️Roadmap"]);
+  expect(await text.locator("[data-mention]").evaluateAll((els) => els.map((el) => el.getAttribute("data-kind")))).toEqual(["issue", "page"]);
 });

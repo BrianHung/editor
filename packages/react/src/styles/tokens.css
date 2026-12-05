@@ -294,6 +294,10 @@
   --editor-mention-font-weight: 500;
   --editor-mention-prefix-opacity: 1;
   --editor-mention-selected-background: light-dark(rgb(35 131 226 / 0.14), rgb(35 131 226 / 0.28));
+  /* A mention's icon (an emoji or picture) and identifier (an issue's ENG-123) */
+  --editor-mention-icon-size: 1.1em;
+  --editor-mention-icon-gap: 0.2em;
+  --editor-mention-identifier-color: var(--editor-muted);
 
   /* People in the `@` menu */
   --editor-mention-weight: 500;
