@@ -48,6 +48,7 @@ export default function Page() {
 | `/content.css` | Typography for the document, at zero specificity |
 | `/theme.css` | Tailwind v4 utilities for the tokens |
 | `/shadcn.css` | The tokens from a shadcn/ui theme |
+| `/tokens.stylex` | The tokens as StyleX variables |
 
 Parts render no styles. State is exposed as ARIA and `data-*` attributes: `data-active` on a pressed toolbar button, `data-highlighted` on a suggestion item.
 
@@ -58,6 +59,54 @@ The accessibility is [React Aria](https://react-spectrum.adobe.com/react-aria/)'
 `useBlockHandle()` follows the block under the pointer, for a handle beside it. It returns `open`, `block`, `anchor`, `menuOpen`, `setMenuOpen`, `openedFromKeyboard`, `select`, `handleProps` and `dragProps`. Dragging moves the block where ProseMirror drops it; add `prosemirror-dropcursor` to show where. ⌘/ opens the block's menu from the text for the block with the cursor, so every action on the handle has a key; `openedFromKeyboard` says to return focus to the text when the menu closes. The handle hides while you type. It needs `defineBlockActions` from `@editor-components/extensions`.
 
 Nothing here floats or positions itself. What floats (the toolbar over a selection, the `/` menu, the link at the cursor) comes as a hook with `open` and an `anchor`, the selection's or the trigger's box, for a popover of your own: Base UI's `Popover` takes it as `anchor`, and so does any Floating UI reference. `useBubbleMenu()` also returns `menuProps` to spread on the popover, so focus moving into it doesn't close it.
+
+## Styling
+
+Every part reads the tokens in `tokens.css`, CSS variables named `--editor-*`, with defaults for light and dark. Set a token on the editor or any ancestor to restyle what is inside it:
+
+```css
+.compact {
+  --editor-font-size: 0.875rem;
+  --editor-menu-radius: 4px;
+  --editor-code-keyword: #7c3aed;
+}
+```
+
+### Tailwind
+
+Import `theme.css` after Tailwind and `tokens.css`. It adds a utility for each token:
+
+```css
+@import "tailwindcss";
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/theme.css";
+```
+
+```tsx
+<Toolbar.Root aria-label="Formatting" className="bg-editor-toolbar-background rounded-editor-toolbar shadow-editor-toolbar" />
+```
+
+### StyleX
+
+`@editor-components/react/tokens.stylex` defines the same variables, with the same defaults, through `stylex.defineVars`. Read a token by its name:
+
+```tsx
+import * as stylex from "@stylexjs/stylex";
+import { tokens } from "@editor-components/react/tokens.stylex";
+
+const styles = stylex.create({
+  toolbar: {
+    backgroundColor: tokens["--editor-toolbar-background"],
+    borderRadius: tokens["--editor-toolbar-radius"],
+  },
+});
+
+<Toolbar.Root aria-label="Formatting" {...stylex.props(styles.toolbar)} />;
+```
+
+Override tokens with `stylex.createTheme(tokens, { ... })`. The file is generated from `tokens.css` and ships as TypeScript source for the StyleX compiler; `tokens.css` is not needed with it.
+
+## Registry
 
 Styled components are in a shadcn registry: `npx shadcn@latest add https://cdn.jsdelivr.net/npm/@editor-components/react/r/page-editor.json`. The items are `page-editor`, `message-composer`, `slash-menu`, `mention-menu`, `suggestion-popover`, `formatting-toolbar`, `link-popover`, `math-editor`, `code-language-menu` and `table-controls`; the floating ones are built on [Base UI](https://base-ui.com).
 
