@@ -18,6 +18,9 @@
     "directory": "packages/code-highlights"
   },
   "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
   "files": [
     "dist"
   ],

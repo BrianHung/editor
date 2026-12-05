@@ -18,6 +18,9 @@
     "directory": "packages/code-block"
   },
   "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
   "files": [
     "dist"
   ],

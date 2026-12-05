@@ -19,6 +19,9 @@
     "directory": "packages/emoji"
   },
   "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
   "files": [
     "dist"
   ],

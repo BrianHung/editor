@@ -18,6 +18,9 @@
     "directory": "packages/comments"
   },
   "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
   "files": [
     "dist"
   ],

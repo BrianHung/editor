@@ -17,6 +17,9 @@
     "directory": "packages/table"
   },
   "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
   "files": [
     "dist"
   ],

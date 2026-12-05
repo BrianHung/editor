@@ -19,6 +19,9 @@
     "directory": "packages/find"
   },
   "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
   "files": [
     "dist"
   ],
@@ -43,7 +46,6 @@
   },
   "peerDependencies": {
     "@editor-components/react": "^1.0.0-alpha.0",
-    "@handlewithcare/react-prosemirror": "^3.0.6",
     "prosemirror-model": "^1.25.7",
     "prosemirror-state": "^1.4.4",
     "prosemirror-view": "^1.41.7",
@@ -52,9 +54,6 @@
   },
   "peerDependenciesMeta": {
     "@editor-components/react": {
-      "optional": true
-    },
-    "@handlewithcare/react-prosemirror": {
       "optional": true
     },
     "react": {
@@ -73,7 +72,6 @@
   "devDependencies": {
     "@editor-components/extensions": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
-    "@handlewithcare/react-prosemirror": "^3.0.6",
     "@testing-library/react": "^16.3.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
