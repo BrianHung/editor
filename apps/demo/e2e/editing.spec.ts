@@ -109,7 +109,7 @@ test("the message box is the same editor with fewer extensions: Enter sends, Shi
   await page.keyboard.press("Shift+Enter");
   await page.keyboard.type("there");
   await page.keyboard.press("Enter");
-  await expect(slack.locator("p.whitespace-pre-wrap").last()).toHaveText("hello\nthere");
+  await expect(slack.locator('[data-slot="message-text"]').last()).toHaveText("hello\nthere", { useInnerText: true });
   await expect(box).toHaveText("");
 });
 
@@ -158,5 +158,5 @@ test("`@` in a message box mentions someone, then Enter sends", async ({ page })
   await page.keyboard.press("Enter");
   await page.keyboard.type("!");
   await page.keyboard.press("Enter");
-  await expect(slack.locator("p.whitespace-pre-wrap").last()).toHaveText("thanks @Grace Hopper !");
+  await expect(slack.locator('[data-slot="message-text"]').last()).toHaveText("thanks @Grace Hopper !");
 });

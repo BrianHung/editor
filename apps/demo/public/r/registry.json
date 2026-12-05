@@ -355,6 +355,7 @@
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/mentions@1.0.0-alpha.0",
         "lucide-react",
+        "prosemirror-model",
         "prosemirror-state"
       ],
       "registryDependencies": [

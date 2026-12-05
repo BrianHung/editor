@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { DOMSerializer, type Node } from "prosemirror-model";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
-import { MentionMenu } from "@/components/ui/mention-menu";
 import { ld, SceneFrame } from "../kit";
 import { people } from "../people";
 import { SlackComposer } from "./composer";
 
-type Message = { id: number; author: string; color: string; time: string; text: string };
+type Message = { id: number; author: string; color: string; time: string; text: string; doc?: Node };
 
 const INITIAL: Message[] = [
   { id: 1, author: "Grace Hopper", color: "#2d9ee0", time: "9:58 AM", text: "standup in 2, who's taking notes?" },
@@ -64,19 +64,35 @@ export function SlackScene() {
                       {m.time}
                     </span>
                   </div>
-                  <p className="whitespace-pre-wrap break-words text-[15px] leading-[22.5px]">{m.text}</p>
+                  <MessageText text={m.text} doc={m.doc} />
                 </div>
               </div>
             ))}
           </div>
         </div>
-        <div className="shrink-0 px-5 pb-5">
-          <SlackComposer onSend={(text) => setMessages((m) => [...m, { id: Date.now(), author: "Ada Lovelace", color: "#e8912d", time: "now", text }])}>
-            <MentionMenu people={people} />
-          </SlackComposer>
+        {/* The hint under the box ("Shift + Return to add a new line") takes the 24px below it. */}
+        <div className="shrink-0 px-5 pb-1">
+          <SlackComposer
+            onSend={(text, doc) => setMessages((m) => [...m, { id: Date.now(), author: "Ada Lovelace", color: "#e8912d", time: "now", text, doc }])}
+          />
         </div>
       </div>
     </SceneFrame>
+  );
+}
+
+/** A message's text: as typed, or as the box drew it (marks, lists, mentions) for one just sent. */
+function MessageText({ text, doc }: { text: string; doc?: Node }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element || !doc) return;
+    element.replaceChildren(DOMSerializer.fromSchema(doc.type.schema).serializeFragment(doc.content, { document: element.ownerDocument }));
+  }, [doc]);
+  return (
+    <div ref={ref} data-slot="message-text" className="whitespace-pre-wrap break-words text-[15px] leading-[22.5px]">
+      {doc ? null : text}
+    </div>
   );
 }
 
