@@ -54,6 +54,16 @@ test("a trigger opens grouped options; typing filters by label and keyword; Ente
   expect(completionStatus(view.state)).toBeNull();
 });
 
+test("after Escape, deleting the trigger and typing it again opens the list", () => {
+  const { view, type, press } = editor(slash);
+  type("/");
+  press("Escape");
+  const end = view.state.selection.from;
+  view.dispatch(view.state.tr.delete(end - 1, end));
+  type("/");
+  expect(labels(view.state)).toContain("Heading 1");
+});
+
 test("a source added with completionSources.of alone turns autocomplete on", () => {
   const { view, type, press } = (current = setup(union(defineBasicExtension(), completionSources.of(slash))));
   type("/h1");

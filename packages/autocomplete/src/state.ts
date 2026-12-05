@@ -42,7 +42,7 @@ export interface Open {
 interface AutocompleteState {
   active: readonly Active[];
   open: Open | null;
-  /** Escape closed a list whose range started here: answers starting here are ignored until the cursor leaves. */
+  /** Escape closed a list whose range started here: answers starting here are ignored until the cursor leaves the word (back to its start or before). */
   dismissed: number | null;
   id: string;
 }
@@ -203,7 +203,8 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         if (value.active.length !== sources.length) value = { ...value, active: sources.map(() => inactive), open: null };
         let active = value.active.map((a) => updateActive(a, kind, tr, state, activateOnTyping));
         let dismissed = value.dismissed === null || kind === "other" ? null : tr.mapping.map(value.dismissed, -1);
-        if (dismissed !== null && (cursor(state) ?? -1) < dismissed) dismissed = null;
+        // The cursor back at the range's start (the trigger deleted) or before it has left the word.
+        if (dismissed !== null && (cursor(state) ?? -1) <= dismissed) dismissed = null;
         let selected: number | null = null;
         if (meta?.type === "start") {
           active = active.map(() => pending(true));
