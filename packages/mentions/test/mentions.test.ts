@@ -4,7 +4,7 @@ import { defineTrigger, openTrigger } from "@editor-components/extensions/trigge
 import { DOMSerializer } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { defineMentions, insertMention } from "../src";
+import { defineMentions, deleteMentionBefore, insertMention } from "../src";
 import { setup } from "./helpers";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -53,4 +53,12 @@ test("[[Title]] becomes a page mention when the title resolves; Backspace select
   expect(view.state.selection).toBeInstanceOf(NodeSelection);
   press("Backspace");
   expect(doc()).toBe('doc(paragraph("see [[Nowhere]] "))');
+});
+
+test("deleteMentionBefore takes a mention out whole, in one press", () => {
+  const { run, select, doc, view } = page('<p>ask <span data-mention data-kind="person" data-id="u1">@Ada</span></p>');
+  select(view.state.doc.content.size - 1);
+  expect(run(deleteMentionBefore())).toBe(true);
+  expect(doc()).toBe('doc(paragraph("ask "))');
+  expect(run(deleteMentionBefore())).toBe(false);
 });

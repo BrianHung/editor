@@ -58,6 +58,35 @@
 :where([data-slot="editor-content"]) :where([data-toggle-list]) {
   list-style: none;
 }
+/* A toggle's arrow is its item's ::before, so a click on it lands on the <li>, which folds it. */
+:where([data-slot="editor-content"]) :where([data-toggle-list] > li) {
+  position: relative;
+}
+:where([data-slot="editor-content"]) :where([data-toggle-list] > li)::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -1.6em;
+  width: 1.6em;
+  height: 1lh;
+  background: currentColor;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 2.05v11.9L14 8z'/%3E%3C/svg%3E") center / 0.8em
+    no-repeat;
+  rotate: 90deg;
+  cursor: pointer;
+  transition: rotate 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+:where([data-slot="editor-content"]) :where([data-toggle-list] > li[aria-expanded="false"])::before {
+  rotate: 0deg;
+}
+:where([data-slot="editor-content"]) :where([data-toggle-list] > li[data-folded] > :not(:first-child)) {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where([data-slot="editor-content"]) :where([data-toggle-list] > li)::before {
+    transition: none;
+  }
+}
 
 :where([data-slot="editor-content"]) :where(blockquote) {
   border-inline-start: 3px solid currentColor;

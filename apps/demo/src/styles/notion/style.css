@@ -9,8 +9,9 @@
   --editor-h3-size: 1.25em;
   --editor-heading-weight: 600;
   --editor-muted: light-dark(rgb(55 53 47 / 0.5), rgb(255 255 255 / 0.28));
-  --editor-code-background: light-dark(rgb(135 131 120 / 0.15), rgb(135 131 120 / 0.15));
-  --editor-code-foreground: light-dark(#eb5757, #ff7369);
+  --editor-font-mono: SFMono-Regular, Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace;
+  --editor-code-background: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+  --editor-code-foreground: #cf5148;
   --editor-accent: #2383e2;
   --editor-link: inherit;
   --editor-radius: 4px;
@@ -112,7 +113,14 @@
   text-align: center;
 }
 
-.style-notion [data-slot="editor-content"] ul > li::before {
+.style-notion [data-slot="editor-content"] [data-toggle-list] > li::before {
+  height: 24px;
+  mask-size: 12.8px;
+  transition-duration: 200ms;
+  transition-timing-function: ease-out;
+}
+
+.style-notion [data-slot="editor-content"] ul:not([data-toggle-list]) > li::before {
   content: "•";
   margin-block-start: -0.5px;
   font:
@@ -120,8 +128,88 @@
     sans-serif;
 }
 
-.style-notion [data-slot="editor-content"] ol > li::before {
+.style-notion [data-slot="editor-content"] ol:not([data-toggle-list]) > li::before {
   content: counter(notion-list) ".";
+}
+
+.style-notion [data-slot="editor-content"] code {
+  padding: 0.2em 0.4em;
+  border-radius: 4px;
+  line-height: normal;
+}
+
+.style-notion [data-slot="editor-content"] > pre {
+  margin: 8px 2px;
+  padding: 36px 22px;
+  border-radius: 10px;
+  background: light-dark(#f7f6f3, rgb(255 255 255 / 0.03));
+  font-size: 14px;
+  line-height: 20px;
+  tab-size: 2;
+}
+
+.style-notion [data-slot="editor-content"] > pre code {
+  padding: 0;
+  line-height: inherit;
+}
+
+.style-notion [data-slot="editor-content"] > blockquote {
+  margin: 8px 2px;
+  padding: 0 0 0 22px;
+}
+
+.style-notion [data-slot="editor-content"] > hr {
+  box-sizing: content-box;
+  height: 1px;
+  margin: 0 2px;
+  padding: 6px 0;
+  border: 0;
+  background: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1)) content-box;
+}
+
+/* Boxed blocks keep their own 8px each side, so two in a row are 16px apart, not a collapsed 8. */
+.style-notion [data-slot="editor-content"] > :is(pre, blockquote, [data-callout]) + :is(pre, blockquote, [data-callout]) {
+  margin-block-start: 16px;
+}
+
+.style-notion [data-slot="editor-content"] > [data-callout] {
+  gap: 0;
+  margin: 8px 2px;
+  padding: 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: light-dark(#f0efed, #383836);
+}
+
+.style-notion [data-slot="editor-content"] [data-callout-icon] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-block-start: 8px;
+  font-size: 21.6px;
+  line-height: 1;
+}
+
+.style-notion [data-slot="editor-content"] [data-callout-body] {
+  flex: 1;
+  min-width: 0;
+  padding: 8px;
+}
+
+.style-notion [data-slot="editor-content"] a {
+  color: inherit;
+  opacity: 0.7;
+  text-decoration-color: light-dark(rgb(55 53 47 / 0.4), rgb(255 255 255 / 0.282));
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: 10%;
+}
+
+.style-notion [data-slot="editor-content"] [data-trigger="mention"] {
+  border-radius: 4px;
+  background: var(--editor-menu-highlight);
 }
 
 .style-notion [data-slot="editor-content"] > [data-checklist] {

@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 import { LinkPopover } from "@/components/ui/link-popover";
 import { MathEditor } from "@/components/ui/math-editor";
-import { SlashMenu } from "@/components/ui/slash-menu";
+import { type SlashItem, SlashMenu } from "@/components/ui/slash-menu";
 import { TableControls } from "@/components/ui/table-controls";
 
 /** A page's extensions: every block, highlighted code with a language menu, tables, equations, find and replace, `:shortcode:` emoji, mentions, the `/`, `@` and `:` triggers, and a placeholder. */
@@ -54,16 +54,18 @@ export interface PageEditorProps {
   className?: string;
   /** The text's accessible name. */
   label?: string;
+  /** The `/` menu's blocks; `basicBlocks` when unset. */
+  slashItems?: SlashItem[];
   /** More parts inside the editor: a mention menu, an `EmojiPickerButton`, your own toolbar. */
   children?: ReactNode;
 }
 
 /** A page: the text, `/` and `:` menus, a toolbar over the selection, the link at the cursor (⌘K), and find and replace (⌘F). */
-export function PageEditor({ defaultContent, extension = page, onDocChange, className, label = "Page text", children }: PageEditorProps) {
+export function PageEditor({ defaultContent, extension = page, onDocChange, className, label = "Page text", slashItems, children }: PageEditorProps) {
   return (
     <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange}>
       <Editor.Content className={cn(findHighlights, className)} aria-label={label} />
-      <SlashMenu />
+      <SlashMenu items={slashItems} />
       <EmojiMenu />
       <BubbleToolbar onLink={(view) => openLinkEditor()(view.state, view.dispatch, view)} />
       <LinkPopover />

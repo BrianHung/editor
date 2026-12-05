@@ -12,8 +12,8 @@ const split = byName((s) => (s.schema.nodes.list_item ? splitListItem(s.schema.n
 const sink = byName((s) => (s.schema.nodes.list_item ? pmSink(s.schema.nodes.list_item) : null));
 const lift = byName((s) => (s.schema.nodes.list_item ? pmLift(s.schema.nodes.list_item) : null));
 
-/** Wrap in a list of this type, or lift out of it when the selection is already in one. */
-const toggleList = (name: "bullet_list" | "ordered_list"): Command =>
+/** Wrap in the list type of this name, or lift out of it when the selection is already in one. */
+export const toggleListOf = (name: string): Command =>
   byName((s) => {
     const type = s.schema.nodes[name];
     if (!type) return null;
@@ -21,9 +21,9 @@ const toggleList = (name: "bullet_list" | "ordered_list"): Command =>
   });
 
 /** Wrap the selection in a bulleted list, or lift it out of one. */
-export const toggleBulletList = () => toggleList("bullet_list");
+export const toggleBulletList = () => toggleListOf("bullet_list");
 /** Wrap the selection in a numbered list, or lift it out of one. */
-export const toggleOrderedList = () => toggleList("ordered_list");
+export const toggleOrderedList = () => toggleListOf("ordered_list");
 /** Nest the list item at the selection one level deeper (Tab). */
 export const sinkListItem = () => sink;
 /** Move the list item at the selection one level out (Shift+Tab). */
@@ -46,7 +46,7 @@ export function defineList() {
       },
     }),
     defineNodes({ list_item: { content: "paragraph block*", defining: true, parseDOM: [{ tag: "li" }], toDOM: () => ["li", 0] } }),
-    defineKeymap({ Enter: split, Tab: sink, "Shift-Tab": lift, "Mod-Shift-8": toggleList("bullet_list"), "Mod-Shift-7": toggleList("ordered_list") }),
+    defineKeymap({ Enter: split, Tab: sink, "Shift-Tab": lift, "Mod-Shift-8": toggleListOf("bullet_list"), "Mod-Shift-7": toggleListOf("ordered_list") }),
     defineInputRule(({ schema }) => [
       wrappingInputRule(/^\s*[-+*]\s$/, schema.nodes.bullet_list!),
       wrappingInputRule(

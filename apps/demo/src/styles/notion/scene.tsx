@@ -5,8 +5,17 @@ import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
-import { PageEditor } from "@/components/ui/page-editor";
+import { defineKeymap, defineNodes, Priority, union, withPriority } from "@editor-components/core";
+import { defineCallout, toggleToggleList } from "@editor-components/extensions";
+import { openTrigger } from "@editor-components/extensions/trigger";
+import { deleteMentionBefore, mentionSpec } from "@editor-components/mentions";
+import { ListCollapse } from "lucide-react";
+import { type Command, TextSelection } from "prosemirror-state";
+import { MentionMenu } from "@/components/ui/mention-menu";
+import { definePage, PageEditor } from "@/components/ui/page-editor";
+import { basicBlocks, type SlashItem } from "@/components/ui/slash-menu";
 import { ld, SceneFrame } from "../kit";
+import { people } from "../people";
 
 const INK = ld("#2c2c2b", "#f0efed");
 const MUTED = ld("#7d7a75", "#9b9b9b");
@@ -16,6 +25,65 @@ const DIVIDER = ld("rgb(55 53 47 / 0.09)", "rgb(255 255 255 / 0.055)");
 const FONT = "ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', Helvetica, 'Apple Color Emoji', Arial, sans-serif";
 
 const CONTENT = `<p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><h3>This week</h3><div data-checklist data-checked="true"><span data-checklist-box></span><div data-checklist-text>Write the one-pager</div></div><div data-checklist data-checked="false"><span data-checklist-box></span><div data-checklist-text>Ship the gallery</div></div><p>Launch when the error rate stays under <span data-math-inline data-latex="0.1\\%"></span> for a day.</p><p></p>`;
+
+/** A quote is one block: Enter at the end of its last line starts a text block after it, and Shift+Enter breaks the line. */
+const leaveQuote: Command = (state, dispatch) => {
+  const { $from, empty } = state.selection;
+  if (!empty || openTrigger(state) || $from.depth < 2 || $from.parentOffset !== $from.parent.content.size || $from.parent.content.size === 0) return false;
+  const quote = $from.node(-1);
+  if (quote.type.name !== "blockquote" || $from.index(-1) !== quote.childCount - 1) return false;
+  if (dispatch) {
+    const after = $from.after(-1);
+    const tr = state.tr.insert(after, state.schema.nodes.paragraph!.create());
+    dispatch(tr.setSelection(TextSelection.create(tr.doc, after + 1)).scrollIntoView());
+  }
+  return true;
+};
+
+// A mention is one character to the caret: the arrows step over it rather than select it, and one
+// Backspace deletes it.
+const page = union(
+  withPriority(
+    union(defineNodes({ mention: { ...mentionSpec(), selectable: false } }), defineKeymap({ Backspace: deleteMentionBefore(), Enter: leaveQuote })),
+    Priority.highest,
+  ),
+  definePage(),
+  defineCallout(),
+);
+
+const toggle: SlashItem = {
+  label: "Toggle list",
+  group: "Basic blocks",
+  description: "Toggles can hide and show content inside.",
+  icon: ListCollapse,
+  keywords: "collapse expand fold",
+  command: toggleToggleList(),
+  node: "toggle_list",
+};
+
+const GROUP: Record<string, string> = { Code: "Media", "Block equation": "Advanced blocks", "Inline equation": "Inline" };
+const ORDER = [
+  "Text",
+  "To-do list",
+  "Heading 1",
+  "Heading 2",
+  "Heading 3",
+  "Table",
+  "Bulleted list",
+  "Numbered list",
+  "Toggle list",
+  "Quote",
+  "Divider",
+  "Callout",
+  "Code",
+  "Block equation",
+  "Inline equation",
+];
+
+/** Notion's `/` menu: its blocks in its order and groups. */
+const blocks = [...basicBlocks, toggle]
+  .map((item) => ({ ...item, group: GROUP[item.label] ?? "Basic blocks" }))
+  .sort((a, b) => ORDER.indexOf(a.label) - ORDER.indexOf(b.label));
 
 const PAGES = [
   { icon: "🚀", title: "Launch plan", active: true },
@@ -43,7 +111,9 @@ export function NotionScene() {
             <h1 className="mt-2 mb-2 px-[2px] font-bold text-[40px] leading-[1.2]" style={{ color: INK }}>
               Launch plan
             </h1>
-            <PageEditor defaultContent={CONTENT} />
+            <PageEditor defaultContent={CONTENT} extension={page} slashItems={blocks}>
+              <MentionMenu people={people} heading="People" />
+            </PageEditor>
           </div>
         </div>
       </div>
