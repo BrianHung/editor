@@ -4,7 +4,7 @@ import { Popover } from "@base-ui/react/popover";
 import type { Completion, Option } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { useEditorView, usePortalContainer } from "@editor-components/react";
-import { type ReactNode, useContext } from "react";
+import { type ReactNode, useContext, useEffect, useState } from "react";
 import { menuItem } from "@/components/ui/editor-menu";
 import { MenuBoundary, MenuSide, tokenPx } from "@/components/ui/suggestion-popover";
 import { cn } from "@/lib/utils";
@@ -23,6 +23,10 @@ export interface AutocompleteMenuProps<C extends MenuCompletion> {
   "aria-label": string;
   /** Overrides `MenuSide`. */
   side?: "top" | "bottom";
+  /** What it opens against, when not the query's chip: the whole message box, say. */
+  anchor?: Element | null;
+  /** The gap between the menu and what it opens against (negative overlaps it); --editor-menu-trigger-gap by default. */
+  sideOffset?: number;
   /** A row's content, for completions of your own; by default its icon, label, detail and shortcut. */
   children?: (option: Option<C>) => ReactNode;
   /** While a source is answering with nothing to show yet. */
@@ -67,11 +71,14 @@ export function MenuRow({ option }: { option: Option<MenuCompletion> }) {
  * The open completion list in a Base UI popover under the query's chip, its left edge on the
  * chip's: sections under their headings, the highlighted row's preview beside it, a pending row
  * while a source answers, and an optional footer. Focus stays in the text. Styled by the
- * --editor-menu-* tokens.
+ * --editor-menu-* tokens. The row the keys highlight is `data-focus-visible` (--editor-menu-highlight),
+ * the one the pointer is on isn't (--editor-menu-hover), as in an `EditorMenu`.
  */
 export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   "aria-label": label,
   side,
+  anchor,
+  sideOffset,
   children,
   pending,
   empty,
@@ -85,14 +92,26 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   const boundary = useContext(MenuBoundary);
   const nothing = !list.options.length && !(list.pending ? pending : empty);
   const preview = list.active?.completion.preview;
+  // The pointer moving in the list highlights rows its way; a key in the text hands them back to the keys.
+  const [pointer, setPointer] = useState(false);
+  const dom = view?.dom;
+  useEffect(() => {
+    if (!dom) return;
+    const keys = () => setPointer(false);
+    dom.addEventListener("keydown", keys);
+    return () => dom.removeEventListener("keydown", keys);
+  }, [dom]);
+  useEffect(() => {
+    if (!list.open) setPointer(false);
+  }, [list.open]);
   return (
     <Popover.Root open={list.open && !nothing} onOpenChange={(next) => !next && list.close()}>
       <Popover.Portal container={container}>
         <Popover.Positioner
-          anchor={list.anchor}
+          anchor={anchor ?? list.anchor}
           side={side ?? preferred}
           align="start"
-          sideOffset={() => tokenPx(view?.dom, "--editor-menu-trigger-gap", 4)}
+          sideOffset={sideOffset ?? (() => tokenPx(view?.dom, "--editor-menu-trigger-gap", 4))}
           alignOffset={() => tokenPx(view?.dom, "--editor-menu-trigger-shift", 0)}
           collisionPadding={8}
           collisionBoundary={boundary ?? "clipping-ancestors"}
@@ -110,6 +129,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
               >
                 <Autocomplete.List
                   aria-label={label}
+                  onMouseMove={(e) => (e.movementX || e.movementY) && setPointer(true)}
                   className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-(--editor-menu-padding) [scrollbar-width:thin]"
                 >
                   {list.groups.map((group, i) => (
@@ -122,13 +142,14 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
                       )}
                       labelProps={{
                         className:
-                          "px-(--editor-menu-item-padding-x) pt-1.5 pb-1 font-(--editor-menu-group-label-weight) text-(length:--editor-menu-group-label-size) text-editor-menu-muted [display:var(--editor-menu-group-label-display)]",
+                          "px-(--editor-menu-item-padding-x) pt-(--editor-menu-group-label-padding-top,0.375rem) pb-1 font-(--editor-menu-group-label-weight) text-(length:--editor-menu-group-label-size) text-editor-menu-muted leading-(--editor-menu-group-label-line-height,inherit) [display:var(--editor-menu-group-label-display)]",
                       }}
                     >
                       {group.options.map(({ option, index }) => (
                         <Autocomplete.Item
                           key={`${option.source}-${option.completion.label}-${option.completion.detail ?? ""}`}
                           index={index}
+                          data-focus-visible={(!pointer && index === list.selected) || undefined}
                           className={menuItem}
                         >
                           {children ? children(option) : <MenuRow option={option} />}
