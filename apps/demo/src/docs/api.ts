@@ -23,7 +23,7 @@ export const math: string[][] = [
 export const entryPoints: string[][] = [
   [
     "@editor-components/react",
-    "`Editor.Root`, `Editor.Content`, `Toolbar.*`, `SuggestionMenu.*`, `useBubbleMenu`, `useSuggestionMenu`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `rangeAnchor`, `lineAnchor`, `shallowEqual`",
+    "`Editor.Root`, `Editor.Content`, `Toolbar.*`, `SuggestionMenu.*`, `LinkPopover.*`, `useBubbleMenu`, `useSuggestionMenu`, `useLinkPopover`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `rangeAnchor`, `lineAnchor`, `shallowEqual`",
   ],
   ["@editor-components/react/tokens.css", "Design tokens (`--editor-*`), light and dark"],
   ["@editor-components/react/content.css", "Typography for the document, at zero specificity"],
@@ -55,6 +55,7 @@ export const parts: [string, string][] = [
   ["Editor.Content", "The editable text. Takes `className` and ARIA props, such as `aria-label`."],
   ["Toolbar.Root, Toolbar.Mark, Toolbar.Block", "A WAI-ARIA toolbar. A pressed button has `aria-pressed` and `data-active`."],
   ["useBubbleMenu()", "Whether a toolbar over the selected text should show, and its `anchor`, for a popover of your own."],
+  ["useLinkPopover()", "The link at the cursor: `open`, `mode` (view or edit, from ⌘K), the href, and submit, remove and close, for a popover of your own."],
   [
     "SuggestionMenu.Root, .List, .Item, .Empty",
     "A listbox opened by a trigger character. Focus stays in the text, which gets `aria-controls` and `aria-activedescendant`. The highlighted item has `data-highlighted`.",
@@ -77,6 +78,7 @@ export const registry: [string, string][] = [
   ["mention-menu", "The `@` menu of people. Picking someone writes `@Name`, linked when the editor has links."],
   ["formatting-toolbar", "Mark buttons as a row, or floating over the selection (`BubbleToolbar`)."],
   ["math-editor", "A popover for an equation's TeX, previewed in place as you type."],
+  ["link-popover", "The link at the cursor: open, copy, edit or remove it. ⌘K edits."],
 ];
 
 export const tokens: string[][] = [

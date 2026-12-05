@@ -13,6 +13,7 @@ import type { Node } from "prosemirror-model";
 import type { ReactNode } from "react";
 import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
+import { LinkPopover } from "@/components/ui/link-popover";
 import { MathEditor } from "@/components/ui/math-editor";
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { TableControls } from "@/components/ui/table-controls";
@@ -45,13 +46,14 @@ export interface PageEditorProps {
   children?: ReactNode;
 }
 
-/** A Notion-like page: the text, a `/` menu, and a toolbar over the selection. */
+/** A Notion-like page: the text, a `/` menu, a toolbar over the selection, and the link at the cursor. */
 export function PageEditor({ defaultContent, extension = page, onDocChange, className, label = "Page text", children }: PageEditorProps) {
   return (
     <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange}>
       <Editor.Content className={className} aria-label={label} />
       <SlashMenu />
       <BubbleToolbar />
+      <LinkPopover />
       <MathEditor />
       <CodeLanguageMenu />
       <TableControls />

@@ -17,7 +17,7 @@ export default defineConfig({
     alias: [
       { find: /^@\/registry\//, replacement: registry },
       {
-        find: /^@\/components\/ui\/(page-editor|slash-menu|formatting-toolbar|mention-menu|message-composer|math-editor|suggestion-popover|code-language-menu|table-controls)$/,
+        find: /^@\/components\/ui\/(page-editor|slash-menu|formatting-toolbar|mention-menu|message-composer|math-editor|suggestion-popover|code-language-menu|table-controls|link-popover)$/,
         replacement: `${registry}$1.tsx`,
       },
       { find: /^@\//, replacement: `${fileURLToPath(new URL("./src", import.meta.url))}/` },

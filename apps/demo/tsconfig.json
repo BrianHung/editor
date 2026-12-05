@@ -15,6 +15,7 @@
       "@/components/ui/suggestion-popover": ["./registry/suggestion-popover.tsx"],
       "@/components/ui/code-language-menu": ["./registry/code-language-menu.tsx"],
       "@/components/ui/table-controls": ["./registry/table-controls.tsx"],
+      "@/components/ui/link-popover": ["./registry/link-popover.tsx"],
       "@/*": ["./src/*"]
     }
   },

@@ -43,7 +43,7 @@ export default function Page() {
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Toolbar.*`, `SuggestionMenu.*`, `useBubbleMenu`, `useSuggestionMenu`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `rangeAnchor`, `lineAnchor`, `shallowEqual` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Toolbar.*`, `SuggestionMenu.*`, `LinkPopover.*`, `useBubbleMenu`, `useSuggestionMenu`, `useLinkPopover`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `rangeAnchor`, `lineAnchor`, `shallowEqual` |
 | `/tokens.css` | Design tokens (`--editor-*`), light and dark |
 | `/content.css` | Typography for the document, at zero specificity |
 | `/theme.css` | Tailwind v4 utilities for the tokens |
@@ -53,9 +53,11 @@ Parts render no styles. State is exposed as ARIA and `data-*` attributes: `data-
 
 `Toolbar` follows the WAI-ARIA toolbar pattern. `SuggestionMenu` is a listbox opened by a trigger character; focus stays in the text, and the editor gets `aria-controls` and `aria-activedescendant`.
 
-Nothing here floats or positions itself. What floats (the toolbar over a selection, the `/` menu) comes as a hook with `open` and an `anchor`, the selection's or the trigger's box, for a popover of your own: Base UI's `Popover` takes it as `anchor`, and so does any Floating UI reference. `useBubbleMenu()` also returns `menuProps` to spread on the popover, so focus moving into it doesn't close it.
+`useLinkPopover()` follows the link at the cursor. It returns `open`, `mode`, `href`, `anchor`, `setHref`, `submit`, `remove`, `edit`, `close` and `popoverProps`. In `"view"` mode the cursor rests in a link and focus stays in the text; Tab or ⌘K moves it into the popover. In `"edit"` mode, opened by ⌘K or `edit()`, the field has focus: Enter submits and Escape returns focus to the text. A submitted href is normalized (`example.com` becomes `https://example.com`), and one that isn't a link, such as `javascript:`, is refused. Pass the result to `LinkPopover.Provider`, and compose `LinkPopover.Input`, `.Open`, `.Edit`, `.Remove` and `.Copy`, built on React Aria's `useTextField`, `useLink` and `useButton`.
 
-Styled components are in a shadcn registry: `npx shadcn@latest add https://cdn.jsdelivr.net/npm/@editor-components/react/r/page-editor.json`. The items are `page-editor`, `message-composer`, `slash-menu`, `mention-menu`, `suggestion-popover`, `formatting-toolbar`, `math-editor`, `code-language-menu` and `table-controls`; the floating ones are built on [Base UI](https://base-ui.com).
+Nothing here floats or positions itself. What floats (the toolbar over a selection, the `/` menu, the link at the cursor) comes as a hook with `open` and an `anchor`, the selection's or the trigger's box, for a popover of your own: Base UI's `Popover` takes it as `anchor`, and so does any Floating UI reference. `useBubbleMenu()` also returns `menuProps` to spread on the popover, so focus moving into it doesn't close it.
+
+Styled components are in a shadcn registry: `npx shadcn@latest add https://cdn.jsdelivr.net/npm/@editor-components/react/r/page-editor.json`. The items are `page-editor`, `message-composer`, `slash-menu`, `mention-menu`, `suggestion-popover`, `formatting-toolbar`, `link-popover`, `math-editor`, `code-language-menu` and `table-controls`; the floating ones are built on [Base UI](https://base-ui.com).
 
 ## License
 

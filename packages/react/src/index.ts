@@ -6,5 +6,7 @@ export * as SuggestionMenu from "./suggestion-menu";
 export { useSuggestionMenu, type UseSuggestionMenuOptions } from "./suggestion-menu/use-suggestion-menu";
 export * as Toolbar from "./toolbar";
 export { type UseBubbleMenuOptions, useBubbleMenu } from "./bubble-menu";
+export * as LinkPopover from "./link-popover";
+export { type UseLinkPopover, useLinkPopover } from "./link-popover/use-link-popover";
 export { defineMarkComponent, defineNodeComponent, type MarkViewComponentProps, type NodeViewComponentProps } from "./components";
 export { lineAnchor, rangeAnchor, rectOf, type VirtualAnchor } from "./anchor";
