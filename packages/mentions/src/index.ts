@@ -1,5 +1,4 @@
-import { Priority, defineInputRule, defineKeymap, defineNodes, union, withPriority } from "@editor-components/core";
-import { selectMentionBefore } from "./commands";
+import { defineInputRule, defineNodes, union } from "@editor-components/core";
 import { pageLinkRule, type ResolvePage } from "./rules";
 import { defaultMentionKinds, type MentionKind, mentionSpec } from "./schema";
 
@@ -16,14 +15,9 @@ export interface MentionsOptions {
 }
 
 /**
- * Mentions of people and pages: the `mention` node, and Backspace after one selecting it before it
- * deletes it. Insert one with `insertMention` from a menu the `@` trigger opens.
+ * Mentions of people and pages: the `mention` node, one character to the cursor, so Backspace
+ * after one deletes it whole. Insert one with `insertMention` from a menu the `@` trigger opens.
  */
 export function defineMentions({ kinds = defaultMentionKinds, resolvePage }: MentionsOptions = {}) {
-  return union(
-    defineNodes({ mention: mentionSpec(kinds) }),
-    ...(resolvePage ? [defineInputRule(({ schema }) => pageLinkRule(schema, resolvePage))] : []),
-    // Above the base keys, whose Backspace would delete the mention outright.
-    withPriority(defineKeymap({ Backspace: selectMentionBefore() }), Priority.high),
-  );
+  return union(defineNodes({ mention: mentionSpec(kinds) }), ...(resolvePage ? [defineInputRule(({ schema }) => pageLinkRule(schema, resolvePage))] : []));
 }

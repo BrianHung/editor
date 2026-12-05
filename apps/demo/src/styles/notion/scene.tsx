@@ -5,6 +5,8 @@ import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
+import { people } from "../people";
+import { MentionMenu } from "@/components/ui/mention-menu";
 import { PageEditor } from "@/components/ui/page-editor";
 import { ld, SceneFrame } from "../kit";
 
@@ -43,7 +45,9 @@ export function NotionScene() {
             <h1 className="mt-2 mb-2 px-[2px] font-bold text-[40px] leading-[1.2]" style={{ color: INK }}>
               Launch plan
             </h1>
-            <PageEditor defaultContent={CONTENT} />
+            <PageEditor defaultContent={CONTENT}>
+              <MentionMenu people={people} />
+            </PageEditor>
           </div>
         </div>
       </div>

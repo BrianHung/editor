@@ -2,7 +2,6 @@ import { Priority, getText, union, withPriority } from "@editor-components/core"
 import { defineBasicExtension } from "@editor-components/extensions";
 import { defineTrigger, openTrigger } from "@editor-components/extensions/trigger";
 import { DOMSerializer } from "prosemirror-model";
-import { NodeSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import { defineMentions, insertMention } from "../src";
 import { setup } from "./helpers";
@@ -42,15 +41,9 @@ test("picking from the @ menu replaces the trigger and its query with a mention 
   expect(view.state.doc.textContent).toBe("hi @Ada Lovelace ok");
 });
 
-test("[[Title]] becomes a page mention when the title resolves; Backspace selects it, then deletes it", () => {
-  const { type, press, select, doc, view } = page();
+test("[[Title]] becomes a page mention when the title resolves", () => {
+  const { type, doc, view } = page();
   type("see [[Nowhere]] [[Roadmap]]");
   expect(doc()).toBe('doc(paragraph("see [[Nowhere]] ", mention))');
   expect(view.state.doc.firstChild!.child(1).attrs).toEqual({ id: "p1", kind: "page", label: "Roadmap" });
-  // Right after the rule, Backspace undoes it; once the cursor has moved, it selects the mention.
-  select(view.state.doc.content.size - 1);
-  expect(press("Backspace")).toBe(true);
-  expect(view.state.selection).toBeInstanceOf(NodeSelection);
-  press("Backspace");
-  expect(doc()).toBe('doc(paragraph("see [[Nowhere]] "))');
 });

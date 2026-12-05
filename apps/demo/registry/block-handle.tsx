@@ -114,6 +114,7 @@ export function BlockHandle({ className, slash = true }: BlockHandleProps) {
   }, shallowEqual);
   // After an action the text has focus; Escape puts it back where the menu was opened from.
   const acted = useRef(false);
+  const popup = useRef<HTMLDivElement>(null);
 
   const run = (command: Command) => {
     if (!view || !block) return;
@@ -155,6 +156,10 @@ export function BlockHandle({ className, slash = true }: BlockHandleProps) {
             </button>
             <EditorMenu
               open={handle.menuOpen}
+              onOpenChangeComplete={(open: boolean) => {
+                // From ⌘/ the first item takes focus, as a menu opened from the keyboard does.
+                if (open && handle.openedFromKeyboard) popup.current?.querySelector<HTMLElement>("[role^=menuitem]")?.focus();
+              }}
               onOpenChange={(open: boolean) => {
                 if (open) {
                   acted.current = false;
@@ -177,6 +182,7 @@ export function BlockHandle({ className, slash = true }: BlockHandleProps) {
                 aria-label="Block"
                 side="left"
                 align="start"
+                ref={popup}
                 finalFocus={() => (acted.current || handle.openedFromKeyboard ? (view?.dom ?? true) : true)}
               >
                 {block && (
