@@ -177,7 +177,7 @@
   float: left;
   height: 0;
   pointer-events: none;
-  color: var(--editor-muted);
+  color: var(--editor-placeholder, var(--editor-muted));
 }
 
 /* To-dos, from defineChecklist */

@@ -36,7 +36,7 @@ export const STYLES: Style[] = [
     Scene: ClaudeScene,
     Composer: ClaudeComposer,
     chat: true,
-    surface: { background: ld("#faf9f5", "#262624"), color: ld("#141413", "#faf9f5") },
+    surface: { background: ld("#fff", "#191919"), color: ld("rgb(0 0 0 / 0.9)", "rgb(255 255 255 / 0.93)") },
   },
   {
     id: "chatgpt",
