@@ -2,6 +2,7 @@
 
 import { defineCodeBlockView } from "@editor-components/code-block/react";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
+import { defineColumns } from "@editor-components/columns";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
 import { type Content, type Extension, union } from "@editor-components/core";
 import { defineBasicExtension, definePlaceholder } from "@editor-components/extensions";
@@ -21,6 +22,7 @@ import type { EditorView } from "prosemirror-view";
 import type { ReactNode } from "react";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
+import { ColumnControls } from "@/components/ui/column-controls";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { FindBar, findHighlights } from "@/components/ui/find-bar";
 import { ImageControls } from "@/components/ui/image-controls";
@@ -41,7 +43,7 @@ export interface PageOptions {
 
 /**
  * A page's extensions: every block, highlighted code with a language menu, tables, equations,
- * images, find and replace, `:shortcode:` emoji, mentions and a placeholder. The `/`, `@` and `:` menus add their
+ * images, columns, find and replace, `:shortcode:` emoji, mentions and a placeholder. The `/`, `@` and `:` menus add their
  * own completions.
  */
 export function definePage({ placeholder = "Write, or type '/' for commands…", mentions, images }: PageOptions = {}) {
@@ -56,6 +58,7 @@ export function definePage({ placeholder = "Write, or type '/' for commands…",
     defineMathViews(),
     defineImage(images),
     defineImageViews(),
+    defineColumns(),
     defineEmoji(),
     defineMentions(mentions),
     defineMentionViews(),
@@ -111,6 +114,7 @@ export function PageEditor({
       <LinkPopover />
       <MathEditor />
       <ImageControls />
+      <ColumnControls />
       <CodeLanguageMenu />
       <TableControls />
       <FindBar />

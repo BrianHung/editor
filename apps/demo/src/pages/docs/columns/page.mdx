@@ -1,0 +1,110 @@
+---
+title: Columns
+description: Blocks side by side. Drop a block beside another, or start a row from the / menu, and drag the gap to set their widths.
+---
+
+import * as api from "@/docs/api";
+import { ColumnsDemo } from "./demo";
+import demo from "./demo.tsx?raw";
+import source from "@/registry/column-controls.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <ColumnsDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/column-controls.json" />
+
+Adds `components/ui/column-controls.tsx` and installs the packages it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="@editor-components/columns @base-ui/react" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/column-controls.tsx" label="column-controls.tsx" code={source} />
+</CodeTabs>
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Headless">
+
+<PackageManagers install="@editor-components/columns" />
+
+The package alone is the nodes, the drop beside a block, the keys and the commands, with no React. `@editor-components/columns/react` adds the `useColumnResize` hook.
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
+import { defineColumns } from "@editor-components/columns";
+import { BlockHandle } from "@/components/ui/block-handle";
+import { ColumnControls } from "@/components/ui/column-controls";
+
+const extension = union(defineBasicExtension(), defineColumns());
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <BlockHandle />
+  <ColumnControls />
+</Editor.Root>
+```
+
+Columns are made by dragging. With a [block handle](/docs/block-handle/), drag a block past another block's side to put the two in a row. The slash menu's 2 to 5 columns items start an empty row.
+
+<AttrTable head={["Input", "Result"]} rows={api.columnsInput} />
+
+<AttrTable head={["Key", "Result"]} rows={api.columnsKeys} />
+
+The nodes are `column_list`, a row of two or more columns, and `column`, which holds blocks. A column's `width` is its share of the row, between 0 and 1, or `null` for an equal share. Columns don't nest. In HTML a row is `<div data-column-list>` and a column `<div data-column data-width="0.5">`.
+
+`content.css` lays them out from the `--editor-column-*` tokens: the gap, the line shown where a dragged block will go (`[data-column-drop="left"]` or `"right"` on that block), and the resize handle. Below 40rem the columns stand one under another.
+
+## Examples
+
+### Your own handle
+
+`useColumnResize()` gives the gap under the pointer, with an `anchor` the size of the gap, and props for the handle you put there.
+
+```tsx
+import { useColumnResize } from "@editor-components/columns/react";
+
+function ResizeHandle() {
+  const resize = useColumnResize();
+  // Show an element over resize.anchor while resize.open, and spread resize.handleProps on it.
+}
+```
+
+## API Reference
+
+### Commands
+
+<DefList rows={api.columnsCommands} />

@@ -101,6 +101,7 @@ export const registry: [string, string][] = [
   ["table-controls", "Grips on the hovered table's rows and columns, each with a menu, and + bars to add a line."],
   ["math-editor", "A popover for an equation's TeX, previewed in place as you type."],
   ["image-controls", "A selected image's toolbar (alignment, size, caption, alt text, replace, delete) and the picker of an empty image block."],
+  ["column-controls", "The handle between two columns, to share the row between them."],
   ["code-language-menu", "A combobox for a code block's language, under its language button."],
   ["find-bar", "Find and replace in a popover at the editor's top right."],
   ["color-menu", "Text colors and highlights, for a toolbar or a menu of your own."],
@@ -318,6 +319,26 @@ export const imageKeys: string[][] = [
   ["Backspace or Delete with the image selected", "Removes it"],
 ];
 
+export const columnsInput: string[][] = [
+  ["/ menu, 2 columns to 5 columns", "A row of empty columns in place of an empty line, the cursor in the first"],
+  ["Dragging a block by its handle past another block's right edge, or well past its left", "A line down that side; dropped, the two blocks side by side"],
+  ["Dragging a block into the gap beside a column, or past the row's edge", "A new column there, the others giving it an equal share"],
+  ["Dragging the line in the gap between two columns", "Shares the row between the two; stored when the drag ends"],
+  ["Moving a column's last block out", "The column goes; a row left with one column gives way to its blocks"],
+];
+
+export const columnsKeys: string[][] = [
+  ["Arrows at a column's first or last line", "To the column before or after, in reading order"],
+  ["Backspace at the start of a column", "Joins its first line to the end of the column before"],
+];
+
+export const columnsCommands: [string, string][] = [
+  ["insertColumns(count?)", "Inserts a row of `count` empty columns (2 by default), with the cursor in the first."],
+  ["wrapInColumns(count?)", "Puts the selected blocks in the first of `count` columns. Not inside columns."],
+  ["placeBeside(from, to, target, side)", "Moves the blocks from `from` to `to` beside the block or column at `target`, on its `left` or `right`."],
+  ["setColumnWidths(pos, widths)", "Sets the shares of the row at `pos`'s columns, scaled to sum to 1."],
+];
+
 export const imageCommands: [string, string][] = [
   ["insertImage(attrs?)", "Inserts an image block, selected; with no `src`, its picker opens."],
   ["insertImageInline({ src, alt })", "Inserts an image in the line."],
@@ -382,6 +403,7 @@ export const packages: string[][] = [
   ["`@editor-components/table`", "Tables, and row and column controls for React."],
   ["`@editor-components/math`", "Inline and block equations, rendered with KaTeX."],
   ["`@editor-components/image`", "Image blocks with captions, resizing and alignment, and images in a line; paste, drop and upload."],
+  ["`@editor-components/columns`", "Blocks side by side, made by dropping a block beside another, with widths you drag."],
   ["`@editor-components/code-block`", "Code blocks: languages, indenting, a header with a language menu."],
   ["`@editor-components/code-highlights`", "Syntax highlighting for code blocks."],
   ["`@editor-components/mentions`", "Mentions of people and pages."],

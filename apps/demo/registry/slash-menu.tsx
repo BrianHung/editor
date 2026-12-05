@@ -13,6 +13,7 @@ import {
 } from "@editor-components/extensions";
 import { type CompletionResult, type CompletionSource, completionSources, type Option } from "@editor-components/autocomplete";
 import { useExtension } from "@editor-components/react";
+import { insertColumns } from "@editor-components/columns";
 import { insertImage } from "@editor-components/image";
 import { insertMathBlock, insertMathInline } from "@editor-components/math";
 import { insertTable } from "@editor-components/table";
@@ -39,7 +40,7 @@ export interface SlashItem {
   node?: string;
 }
 
-/** The basic blocks: text, headings, lists, to-dos, quote, code, callout, divider, equations, a table and an image. */
+/** The basic blocks: text, headings, lists, to-dos, quote, code, callout, divider, equations, a table, an image and columns. */
 export const basicBlocks: SlashItem[] = [
   {
     label: "Text",
@@ -185,6 +186,17 @@ export const basicBlocks: SlashItem[] = [
     command: insertImage(),
     node: "image_block",
   },
+  ...[2, 3, 4, 5].map(
+    (count): SlashItem => ({
+      label: `${count} columns`,
+      group: "Layout",
+      description: `Create ${count} columns of blocks.`,
+      icon: count === 2 ? EditorIcons.columns2 : EditorIcons.columns3,
+      keywords: "columns layout side",
+      command: insertColumns(count),
+      node: "column_list",
+    }),
+  ),
 ];
 
 const SYMBOLS: Record<string, string> = { Mod: "⌘", Alt: "⌥", Shift: "⇧", Ctrl: "⌃" };

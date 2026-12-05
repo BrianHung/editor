@@ -66,6 +66,7 @@
       "description": "A / menu of blocks, on Autocomplete Menu: slashCompletions and blockCompletion for a list of your own.",
       "dependencies": [
         "@editor-components/autocomplete",
+        "@editor-components/columns",
         "@editor-components/extensions",
         "@editor-components/image",
         "@editor-components/math",
@@ -228,6 +229,20 @@
       ]
     },
     {
+      "name": "column-controls",
+      "type": "registry:ui",
+      "title": "Column Controls",
+      "description": "The handle between two columns, on Base UI: a line down the gap that drags to share the row between them. Needs defineColumns.",
+      "dependencies": ["@base-ui/react", "@editor-components/columns", "@editor-components/react"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "registry/column-controls.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "find-bar",
       "type": "registry:ui",
       "title": "Find Bar",
@@ -295,6 +310,7 @@
       "dependencies": [
         "@editor-components/code-block",
         "@editor-components/code-highlights",
+        "@editor-components/columns",
         "@editor-components/core",
         "@editor-components/emoji",
         "@editor-components/extensions",
@@ -312,6 +328,7 @@
         "utils",
         "https://editor-components.brianhung.me/r/block-handle.json",
         "https://editor-components.brianhung.me/r/code-language-menu.json",
+        "https://editor-components.brianhung.me/r/column-controls.json",
         "https://editor-components.brianhung.me/r/emoji-menu.json",
         "https://editor-components.brianhung.me/r/find-bar.json",
         "https://editor-components.brianhung.me/r/formatting-toolbar.json",

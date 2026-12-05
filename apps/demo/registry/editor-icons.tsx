@@ -47,6 +47,8 @@ import { SFArrowRight } from "sf-symbols-lib/monochrome/SFArrowRight";
 import { SFArrowClockwise } from "sf-symbols-lib/monochrome/SFArrowClockwise";
 import { SFArrowLeftAndRight } from "sf-symbols-lib/monochrome/SFArrowLeftAndRight";
 import { SFPhoto } from "sf-symbols-lib/monochrome/SFPhoto";
+import { SFRectangleSplit2x1 } from "sf-symbols-lib/monochrome/SFRectangleSplit2x1";
+import { SFRectangleSplit3x1 } from "sf-symbols-lib/monochrome/SFRectangleSplit3x1";
 import { SFTextAlignleft } from "sf-symbols-lib/monochrome/SFTextAlignleft";
 import { SFTextAligncenter } from "sf-symbols-lib/monochrome/SFTextAligncenter";
 import { SFTextAlignright } from "sf-symbols-lib/monochrome/SFTextAlignright";
@@ -114,6 +116,8 @@ export const EditorIcons = {
   mathInline: sf(SFRadicandSquareroot, 0.9),
   table: sf(SFTablecells, 0.85),
   image: sf(SFPhoto, 0.85),
+  columns2: sf(SFRectangleSplit2x1, 0.85),
+  columns3: sf(SFRectangleSplit3x1, 0.85),
   // Actions
   plus: sf(SFPlus, 0.7),
   gripVertical: sf(SFEllipsis, 0.9, { className: "rotate-90" }),

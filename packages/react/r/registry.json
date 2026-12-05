@@ -88,6 +88,7 @@
       "description": "A / menu of blocks, on Autocomplete Menu: slashCompletions and blockCompletion for a list of your own.",
       "dependencies": [
         "@editor-components/autocomplete@1.0.0-alpha.0",
+        "@editor-components/columns@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/image@1.0.0-alpha.0",
         "@editor-components/math@1.0.0-alpha.0",
@@ -296,6 +297,26 @@
       ]
     },
     {
+      "name": "column-controls",
+      "type": "registry:ui",
+      "title": "Column Controls",
+      "description": "The handle between two columns, on Base UI: a line down the gap that drags to share the row between them. Needs defineColumns.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/columns@1.0.0-alpha.0",
+        "@editor-components/react@1.0.0-alpha.0"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/column-controls.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "find-bar",
       "type": "registry:ui",
       "title": "Find Bar",
@@ -386,6 +407,7 @@
       "dependencies": [
         "@editor-components/code-block@1.0.0-alpha.0",
         "@editor-components/code-highlights@1.0.0-alpha.0",
+        "@editor-components/columns@1.0.0-alpha.0",
         "@editor-components/core@1.0.0-alpha.0",
         "@editor-components/emoji@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
@@ -403,6 +425,7 @@
         "utils",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/block-handle.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/code-language-menu.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/column-controls.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/emoji-menu.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/find-bar.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/formatting-toolbar.json",

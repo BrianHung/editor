@@ -63,6 +63,13 @@
   --editor-image-handle-border: rgb(255 255 255 / 0.9);
   --editor-image-caption-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
   --editor-image-caption-size: 0.875em;
+  /* Columns, from @editor-components/columns */
+  --editor-column-gap: 46px;
+  --editor-column-padding-block: 12px;
+  --editor-column-resize-width: 4px;
+  --editor-column-resize-color: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
+  --editor-column-drop-width: 2px;
+  --editor-column-drop-color: var(--editor-accent);
 
   /* Text colors and highlights, by the names `defineColor` stores; each text color reads at 4.5:1 on the default background */
   --editor-color-gray: light-dark(#6b7280, #9ca3af);
