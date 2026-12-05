@@ -1,7 +1,7 @@
 import type { Compartment, Extension } from "@editor-components/core";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { useEditorContext } from "./context";
 
 /*
@@ -80,7 +80,8 @@ export function useCommand(): (command: Command) => boolean {
  */
 export function useExtension(extension: Extension | null | undefined): void {
   const { addExtension } = useEditorContext("useExtension");
-  useEffect(() => (extension ? addExtension(extension) : undefined), [addExtension, extension]);
+  // Before paint, so the editor has it before the first key can reach it.
+  useLayoutEffect(() => (extension ? addExtension(extension) : undefined), [addExtension, extension]);
 }
 
 /**
@@ -94,5 +95,5 @@ export function useExtension(extension: Extension | null | undefined): void {
  */
 export function useCompartment(compartment: Compartment, extension: Extension): void {
   const { reconfigure } = useEditorContext("useCompartment");
-  useEffect(() => reconfigure(compartment, extension), [reconfigure, compartment, extension]);
+  useLayoutEffect(() => reconfigure(compartment, extension), [reconfigure, compartment, extension]);
 }

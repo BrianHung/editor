@@ -99,7 +99,8 @@ export function EditorRoot({ extension: initial, defaultContent, onDocChange, on
   // What the base and the added extensions resolve to. Resolving is cached per schema, so the
   // plugins and components are the same objects until an extension comes or goes.
   const resolved = useMemo(() => resolve(union(extension, ...added), state.schema, { compartments: contents }), [extension, added, contents, state.schema]);
-  useEffect(() => {
+  // Before paint, as useExtension adds them, so a menu's keys are in the state before a key can come.
+  useLayoutEffect(() => {
     // Nothing added or swapped yet: the state already has the base's plugins.
     if (added === NONE && contents === NO_CONTENTS) return;
     const next = latest.current.reconfigure({ plugins: [...resolved.plugins, keys] });
