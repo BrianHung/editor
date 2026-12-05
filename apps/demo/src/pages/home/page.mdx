@@ -149,11 +149,17 @@ const view = new EditorView(document.body, { state: createState(extension, { con
 isActive(view.state, "strong");
 ```
 
-### Facets
+### Parts
 
-Each facet adds one kind of thing to the editor.
+Each part adds one kind of thing to the editor.
 
-<DefList rows={api.facets} />
+<DefList rows={api.extensionParts} />
+
+### Facets and commands
+
+Extension points that any package can define, and commands that extensions add handlers to.
+
+<DefList rows={api.extensionPoints} />
 
 ### Helpers
 

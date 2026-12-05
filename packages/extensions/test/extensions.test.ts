@@ -382,6 +382,16 @@ describe("trigger", () => {
     expect(view.dom.querySelector("[data-trigger-query]")).toBe(null);
   });
 
+  test("in a list, an open menu takes Enter before the list's Enter handler", () => {
+    const { type, press, view, doc } = (current = setup(union(defineBasicExtension(), defineTrigger({ chars: { "/": "slash" } }))));
+    type("- one /");
+    const keys: string[] = [];
+    setMenuKeys(view, (k) => keys.push(k));
+    press("Enter");
+    expect(keys).toEqual(["Enter"]);
+    expect(doc()).toBe('doc(bullet_list(list_item(paragraph("one /"))))');
+  });
+
   test("only at the start or after a space; a mention's query may hold one space", () => {
     const { type, view } = (current = setup(union(defineBasicExtension(), defineTrigger({ chars: { "@": "mention" }, spaced: ["mention"] }))));
     type("a@b");

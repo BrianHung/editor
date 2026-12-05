@@ -3,18 +3,27 @@ import { keymap } from "prosemirror-keymap";
 import { type DOMOutputSpec, type MarkSpec, type Node, type NodeSpec, type NodeType, Schema, type TagParseRule } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
-import { type Extension, type Facet, type NodeAttrSpec, type NodeAttrTarget, Priority } from "./extension";
+import { type Extension, type FacetInput, type NodeAttrSpec, type NodeAttrTarget, type Part, Priority } from "./extension";
+import { facetsPlugin } from "./facet";
 
-/** Every facet in an extension tree, highest priority first, in the order given within a priority. */
-export function flatten(extension: Extension): Facet[] {
-  const out: { facet: Facet; priority: Priority; order: number }[] = [];
+/**
+ * Every part in an extension tree, highest priority first, in the order given within a priority.
+ * A part that is in the tree more than once (the same extension added twice, or a facet's `enables`)
+ * is kept once, where it is highest.
+ */
+export function flatten(extension: Extension): Part[] {
+  const out: { part: Part; priority: Priority; order: number }[] = [];
   const walk = (ext: Extension, inherited: Priority) => {
     const priority = ext.priority ?? inherited;
-    for (const facet of ext.facets ?? []) out.push({ facet, priority, order: out.length });
+    for (const part of ext.parts ?? []) out.push({ part, priority, order: out.length });
     for (const child of ext.children ?? []) walk(child, priority);
   };
   walk(extension, Priority.default);
-  return out.sort((a, b) => b.priority - a.priority || a.order - b.order).map((x) => x.facet);
+  const seen = new Set<Part>();
+  return out
+    .sort((a, b) => b.priority - a.priority || a.order - b.order)
+    .filter(({ part }) => !seen.has(part) && !!seen.add(part))
+    .map((x) => x.part);
 }
 
 /** Components by node or mark name, from `defineComponent`. */
@@ -30,11 +39,13 @@ export interface Resolved {
 
 /** What has been made for one schema, so resolving again hands back the same plugins and they keep their state. */
 interface Made {
-  byFacet: WeakMap<Facet, readonly unknown[]>;
+  byPart: WeakMap<Part, readonly unknown[]>;
   /** The combined input-rules and node-views plugins, with what they were made from. */
   rules?: { from: readonly InputRule[]; plugin: Plugin };
   views?: { from: Readonly<Record<string, NodeViewConstructor>>; plugin: Plugin };
   components?: Resolved["components"];
+  /** The facets plugin, with the inputs it was made from: a new configuration gets a new one, with fresh values. */
+  facets?: { from: readonly FacetInput[]; plugin: Plugin };
 }
 const madeFor = new WeakMap<Schema, Made>();
 
@@ -54,14 +65,14 @@ const NONE: Components = Object.freeze({});
  * `defineHistory()`s), the later is left out, so `union(defineHistory({ depth: 50 }), basic)` overrides.
  */
 export function resolve(extension: Extension, existing?: Schema): Resolved {
-  const facets = flatten(extension);
-  const schema = existing ?? schemaOf(facets);
-  if (existing) assertIn(existing, facets);
+  const parts = flatten(extension);
+  const schema = existing ?? schemaOf(parts);
+  if (existing) assertIn(existing, parts);
   let made = madeFor.get(schema);
-  if (!made) madeFor.set(schema, (made = { byFacet: new WeakMap() }));
-  const once = <T>(facet: Facet, make: () => T[]): T[] => {
-    let out = made.byFacet.get(facet) as T[] | undefined;
-    if (!out) made.byFacet.set(facet, (out = make()));
+  if (!made) madeFor.set(schema, (made = { byPart: new WeakMap() }));
+  const once = <T>(part: Part, make: () => T[]): T[] => {
+    let out = made.byPart.get(part) as T[] | undefined;
+    if (!out) made.byPart.set(part, (out = make()));
     return out;
   };
   const ctx = { schema };
@@ -69,16 +80,18 @@ export function resolve(extension: Extension, existing?: Schema): Resolved {
   const rules: InputRule[] = [];
   const nodeViews: Record<string, NodeViewConstructor> = {};
   const components = { node: {} as Record<string, unknown>, mark: {} as Record<string, unknown> };
+  const facetInputs: FacetInput[] = [];
   // The one input-rules plugin goes where the highest rule is, so rules keep their place among plugins.
   let rulesAt = -1;
-  for (const facet of facets) {
-    if (facet.kind === "plugin") plugins.push(...once(facet, () => [facet.make(ctx)].flat()));
-    else if (facet.kind === "keymap") plugins.push(...once(facet, () => [keymap(facet.keys)]));
-    else if (facet.kind === "inputRule") {
+  for (const part of parts) {
+    if (part.kind === "plugin") plugins.push(...once(part, () => [part.make(ctx)].flat()));
+    else if (part.kind === "keymap") plugins.push(...once(part, () => [keymap(part.keys)]));
+    else if (part.kind === "inputRule") {
       if (rulesAt < 0) rulesAt = plugins.length;
-      rules.push(...once(facet, () => [facet.make(ctx)].flat()));
-    } else if (facet.kind === "nodeView") nodeViews[facet.name] ??= facet.view;
-    else if (facet.kind === "component") components[facet.target][facet.name] ??= facet.component;
+      rules.push(...once(part, () => [part.make(ctx)].flat()));
+    } else if (part.kind === "nodeView") nodeViews[part.name] ??= part.view;
+    else if (part.kind === "component") components[part.target][part.name] ??= part.component;
+    else if (part.kind === "facet") facetInputs.push(part);
   }
   if (rules.length) {
     if (!made.rules || !sameItems(made.rules.from, rules)) made.rules = { from: rules, plugin: inputRules({ rules }) };
@@ -90,6 +103,11 @@ export function resolve(extension: Extension, existing?: Schema): Resolved {
     if (!views || !sameItems(Object.keys(views.from), names) || names.some((n) => views?.from[n] !== nodeViews[n]))
       made.views = views = { from: nodeViews, plugin: new Plugin({ props: { nodeViews } }) };
     plugins.push(views.plugin);
+  }
+  // Last, so a derived input can read every other plugin's state.
+  if (facetInputs.length) {
+    if (!made.facets || !sameItems(made.facets.from, facetInputs)) made.facets = { from: facetInputs, plugin: facetsPlugin(facetInputs) };
+    plugins.push(made.facets.plugin);
   }
   // The same objects while nothing changed, so a framework doesn't redraw its node views.
   const nodes = Object.keys(components.node).length ? components.node : NONE;
@@ -110,31 +128,31 @@ function firstOfEachKey(plugins: Plugin[]): Plugin[] {
 }
 
 /** A running editor's schema can't grow: say so, rather than quietly leave a node out. */
-function assertIn(schema: Schema, facets: Facet[]) {
-  for (const facet of facets) {
+function assertIn(schema: Schema, parts: Part[]) {
+  for (const part of parts) {
     const missing =
-      (facet.kind === "node" && !schema.nodes[facet.name]) ||
-      (facet.kind === "mark" && !schema.marks[facet.name]) ||
-      (facet.kind === "nodeAttr" && typeof facet.type === "string" && facet.type !== "*" && !(facet.attr in (schema.nodes[facet.type]?.spec.attrs ?? {}))) ||
-      (facet.kind === "nodeAttr" &&
-        typeof facet.type === "function" &&
-        Object.values(schema.nodes).some((type) => (facet.type as (t: NodeType) => boolean)(type) && !(facet.attr in (type.spec.attrs ?? {}))));
+      (part.kind === "node" && !schema.nodes[part.name]) ||
+      (part.kind === "mark" && !schema.marks[part.name]) ||
+      (part.kind === "nodeAttr" && typeof part.type === "string" && part.type !== "*" && !(part.attr in (schema.nodes[part.type]?.spec.attrs ?? {}))) ||
+      (part.kind === "nodeAttr" &&
+        typeof part.type === "function" &&
+        Object.values(schema.nodes).some((type) => (part.type as (t: NodeType) => boolean)(type) && !(part.attr in (type.spec.attrs ?? {}))));
     if (missing)
       throw new Error(
-        `"${"name" in facet ? facet.name : `${typeof facet.type === "string" ? facet.type : "(node test)"}.${facet.attr}`}" isn't in this editor's schema, which is fixed when the state is made. Add it to the editor's own extension.`,
+        `"${"name" in part ? part.name : `${typeof part.type === "string" ? part.type : "(node test)"}.${part.attr}`}" isn't in this editor's schema, which is fixed when the state is made. Add it to the editor's own extension.`,
       );
   }
 }
 
-function schemaOf(facets: Facet[]): Schema {
+function schemaOf(parts: Part[]): Schema {
   const nodes = new Map<string, NodeSpec>();
   const marks = new Map<string, MarkSpec>();
   const attrs: { type: NodeAttrTarget; attr: string; spec: NodeAttrSpec }[] = [];
-  for (const facet of facets) {
+  for (const part of parts) {
     // The first (highest) definition of a name wins, so an app can replace an extension's node.
-    if (facet.kind === "node" && !nodes.has(facet.name)) nodes.set(facet.name, facet.spec);
-    else if (facet.kind === "mark" && !marks.has(facet.name)) marks.set(facet.name, facet.spec);
-    else if (facet.kind === "nodeAttr") attrs.push(facet);
+    if (part.kind === "node" && !nodes.has(part.name)) nodes.set(part.name, part.spec);
+    else if (part.kind === "mark" && !marks.has(part.name)) marks.set(part.name, part.spec);
+    else if (part.kind === "nodeAttr") attrs.push(part);
   }
   if (!nodes.has("doc")) throw new Error("No `doc` node: add defineDoc(), or a `doc` in defineNodes().");
   if (!nodes.has("text")) throw new Error('No text node: add defineText(), or a node spec named "text".');

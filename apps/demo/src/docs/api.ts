@@ -31,7 +31,7 @@ export const entryPoints: string[][] = [
   ["@editor-components/react/shadcn.css", "The tokens from a shadcn/ui theme"],
 ];
 
-export const facets: [string, string][] = [
+export const extensionParts: [string, string][] = [
   ["defineNodes, defineMarks", "Node and mark specs, merged into one schema."],
   ["defineNodeAttr", "An attribute added to nodes another extension defines."],
   ["definePlugin", "A ProseMirror plugin, or a function of the schema that returns plugins."],
@@ -40,9 +40,16 @@ export const facets: [string, string][] = [
   ["defineNodeView", "A node view for a node type."],
 ];
 
+export const extensionPoints: [string, string][] = [
+  ["defineFacet<Input, Output>({ combine, enables })", "An extension point of your own: `facet.of(value)` and `facet.derive(state => value)` add to it."],
+  ["facetValue(state, facet)", "A facet's inputs, combined, in a state."],
+  ["defineCommand(name, { keys, fallback })", "A ProseMirror `Command` whose handlers extensions add with `command.handler(fn)`; they run by priority."],
+  ["enter, deleteBackward, deleteForward, indent, outdent", "Enter, Backspace, Delete, Tab and Shift+Tab, as named commands."],
+];
+
 export const helpers: [string, string][] = [
   ["union(...extensions)", "One extension from several."],
-  ["withPriority(extension, Priority.high)", "Orders an extension's keys and plugins before or after others."],
+  ["withPriority(extension, Priority.high), prec.high(extension)", "Orders an extension's keys and plugins before or after others."],
   ["resolve(extension)", "ProseMirror's `{ schema, plugins }`."],
   ["createState(extension, { content })", "An `EditorState`, from HTML or JSON content."],
   ["isActive(state, name, attrs?)", "Whether a mark or node is active at the selection."],

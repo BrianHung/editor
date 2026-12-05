@@ -5,6 +5,7 @@ import {
   type Completion,
   type CompletionContext,
   type CompletionSource,
+  completionSources,
   completionStatus,
   currentCompletions,
   defineAutocomplete,
@@ -51,6 +52,14 @@ test("a trigger opens grouped options; typing filters by label and keyword; Ente
   // Not after a word: `a/b` is a path, not a trigger.
   type(" a/");
   expect(completionStatus(view.state)).toBeNull();
+});
+
+test("a source added with completionSources.of alone turns autocomplete on", () => {
+  const { view, type, press } = (current = setup(union(defineBasicExtension(), completionSources.of(slash))));
+  type("/h1");
+  expect(labels(view.state)).toEqual(["Heading 1"]);
+  press("Enter");
+  expect(text(view)).toBe("# ");
 });
 
 /** A source that answers when told to, recording what it was asked and what was aborted. */

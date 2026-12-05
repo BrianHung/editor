@@ -1,4 +1,4 @@
-import { Priority, defineKeymap, union, withPriority } from "@editor-components/core";
+import { Priority, defineKeymap, deleteBackward, indent, outdent, union, withPriority } from "@editor-components/core";
 import { type Command, TextSelection } from "prosemirror-state";
 
 /** Tab never moves focus out of the page, so what you type next lands in it. Runs after every other Tab. */
@@ -34,7 +34,8 @@ const selectBlockThenAll: Command = (state, dispatch) => {
 /** Notion's keys for blocks: Tab stays in the page, Backspace unformats before it joins, ⌘A grows. */
 export function defineBlockKeys() {
   return union(
-    defineKeymap({ Backspace: backspaceToParagraph, "Mod-a": selectBlockThenAll }),
-    withPriority(defineKeymap({ Tab: keepFocus, "Shift-Tab": keepFocus }), Priority.lowest),
+    deleteBackward.handler(backspaceToParagraph),
+    defineKeymap({ "Mod-a": selectBlockThenAll }),
+    withPriority(union(indent.handler(keepFocus), outdent.handler(keepFocus)), Priority.lowest),
   );
 }

@@ -1,10 +1,10 @@
-import { defineInputRule, defineKeymap, defineNodes, definePlugin, setBlockType, union } from "@editor-components/core";
+import { defineInputRule, defineKeymap, defineNodes, definePlugin, enter, setBlockType, union } from "@editor-components/core";
 import { splitBlockAs } from "prosemirror-commands";
 import { type Command, Plugin } from "prosemirror-state";
 import { textblockRule } from "../utils/rules";
 
 /** Enter in a to-do starts the next one, unticked; on an empty to-do, ends the list (a paragraph). */
-const enter: Command = (state, dispatch) => {
+const continueTodo: Command = (state, dispatch) => {
   const { $from, empty } = state.selection;
   const type = state.schema.nodes.checklist_item;
   if (!type || $from.parent.type !== type || !empty) return false;
@@ -85,7 +85,8 @@ export function defineChecklist() {
         ],
       },
     }),
-    defineKeymap({ Enter: enter, "Mod-Enter": tick }),
+    enter.handler(continueTodo),
+    defineKeymap({ "Mod-Enter": tick }),
     defineInputRule(({ schema }) => textblockRule(/^\[( |x)?\]\s$/, schema.nodes.checklist_item!, (m) => ({ checked: m[1] === "x" }))),
     definePlugin(pressToTick()),
   );

@@ -5,9 +5,8 @@ import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
-import { defineKeymap, defineNodes, Priority, union, withPriority } from "@editor-components/core";
+import { defineKeymap, defineNodes, enter, Priority, union, withPriority } from "@editor-components/core";
 import { defineCallout, toggleToggleList } from "@editor-components/extensions";
-import { openTrigger } from "@editor-components/extensions/trigger";
 import { deleteMentionBefore, mentionSpec } from "@editor-components/mentions";
 import { ListCollapse } from "lucide-react";
 import { type Command, TextSelection } from "prosemirror-state";
@@ -26,10 +25,13 @@ const FONT = "ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variab
 
 const CONTENT = `<p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><h3>This week</h3><div data-checklist data-checked="true"><span data-checklist-box></span><div data-checklist-text>Write the one-pager</div></div><div data-checklist data-checked="false"><span data-checklist-box></span><div data-checklist-text>Ship the gallery</div></div><p>Launch when the error rate stays under <span data-math-inline data-latex="0.1\\%"></span> for a day.</p><p></p>`;
 
-/** A quote is one block: Enter at the end of its last line starts a text block after it, and Shift+Enter breaks the line. */
+/**
+ * A quote is one block: Enter at the end of its last line starts a text block after it, and Shift+Enter
+ * breaks the line. An open menu takes Enter before any of Enter's handlers run.
+ */
 const leaveQuote: Command = (state, dispatch) => {
   const { $from, empty } = state.selection;
-  if (!empty || openTrigger(state) || $from.depth < 2 || $from.parentOffset !== $from.parent.content.size || $from.parent.content.size === 0) return false;
+  if (!empty || $from.depth < 2 || $from.parentOffset !== $from.parent.content.size || $from.parent.content.size === 0) return false;
   const quote = $from.node(-1);
   if (quote.type.name !== "blockquote" || $from.index(-1) !== quote.childCount - 1) return false;
   if (dispatch) {
@@ -44,7 +46,7 @@ const leaveQuote: Command = (state, dispatch) => {
 // Backspace deletes it.
 const page = union(
   withPriority(
-    union(defineNodes({ mention: { ...mentionSpec(), selectable: false } }), defineKeymap({ Backspace: deleteMentionBefore(), Enter: leaveQuote })),
+    union(defineNodes({ mention: { ...mentionSpec(), selectable: false } }), defineKeymap({ Backspace: deleteMentionBefore() }), enter.handler(leaveQuote)),
     Priority.highest,
   ),
   definePage(),
