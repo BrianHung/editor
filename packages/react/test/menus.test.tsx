@@ -28,9 +28,9 @@ function Probe() {
 function Bubble() {
   const { open, anchor, menuProps } = useBubbleMenu({ shouldShow: (s) => !s.selection.empty });
   return open ? (
-    <span {...menuProps} data-anchored={anchor() ? "" : undefined}>
-      bubble
-    </span>
+    <div {...menuProps} data-anchored={anchor() ? "" : undefined}>
+      bubble <button type="button">Bubble bold</button>
+    </div>
   ) : null;
 }
 
@@ -191,20 +191,31 @@ test("a button of several commands is enabled when they apply in turn, and runs 
   expect(view.state.doc.toString()).toBe('doc(heading(em("hello")))');
 });
 
-test("the bubble menu shows over a selection while the editor has focus", async () => {
+test("the bubble menu shows over a selection while the editor has focus; Alt+F10 goes in and Escape out", async () => {
   render(<App content="<p>hello</p>" />);
   await act(async () => {});
-  expect(screen.queryByText("bubble")).toBe(null);
+  expect(document.querySelector("[data-slot=bubble-menu]")).toBe(null);
   await act(async () => {
     view.dom.focus();
     fireEvent.focus(view.dom);
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
   });
-  expect(screen.getByText("bubble").hasAttribute("data-anchored")).toBe(true);
+  expect(document.querySelector("[data-slot=bubble-menu]")!.hasAttribute("data-anchored")).toBe(true);
+  // Alt+F10 moves into it from the text; Escape goes back.
+  await act(async () => {
+    view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F10", altKey: true })));
+  });
+  const inside = screen.getByRole("button", { name: "Bubble bold" });
+  expect(document.activeElement).toBe(inside);
+  await act(async () => {
+    fireEvent.keyDown(inside, { key: "Escape" });
+  });
+  expect(document.activeElement).toBe(view.dom);
+  expect(view.state.selection.from).toBe(1);
   await act(async () => {
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
   });
-  expect(screen.queryByText("bubble")).toBe(null);
+  expect(document.querySelector("[data-slot=bubble-menu]")).toBe(null);
 });
 
 let undoable = false;

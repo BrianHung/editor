@@ -57,7 +57,10 @@ export const parts: [string, string][] = [
     "Toolbar.Root, .Group, .Button, .Mark, .Block, .Separator",
     "React Aria's toolbar: the arrows move between buttons and Tab leaves. A pressed button has `aria-pressed` and `data-active`; one whose command doesn't apply is `aria-disabled`, and still reachable.",
   ],
-  ["useBubbleMenu()", "Whether a toolbar over the selected text should show, and its `anchor`, for a popover of your own."],
+  [
+    "useBubbleMenu()",
+    "Whether a toolbar over the selected text should show, and its `anchor`, for a popover of your own. Alt+F10 in the text moves focus into it; Escape there returns it.",
+  ],
   [
     "SuggestionMenu.Root, .List, .Group, .GroupLabel, .Item, .Separator, .Empty",
     "React Aria's listbox with virtual focus, opened by a trigger character. Focus stays in the text, which gets `aria-expanded`, `aria-controls` and `aria-activedescendant`. The highlighted item has `data-highlighted`.",
@@ -78,7 +81,10 @@ export const registry: [string, string][] = [
   ["message-composer", "A message box: Enter sends, Shift+Enter breaks the line, with `@` and `/` menus."],
   ["slash-menu", "The `/` menu of blocks. Offers only the blocks the editor's schema has."],
   ["mention-menu", "The `@` menu of people. Picking someone writes `@Name`, linked when the editor has links."],
-  ["formatting-toolbar", "Mark buttons as a row, or floating over the selection (`BubbleToolbar`)."],
+  [
+    "formatting-toolbar",
+    "Mark buttons as a row, or Notion's toolbar over the selection (`BubbleToolbar`): turn into, marks, link, quote, code block, lists, your actions. Alt+F10 moves into it, Escape back.",
+  ],
   ["math-editor", "A popover for an equation's TeX, previewed in place as you type."],
 ];
 
