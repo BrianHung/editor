@@ -4,11 +4,11 @@ import * as highlights from "@pierre/highlights";
 import type { EditorState } from "prosemirror-state";
 import type { Decoration, DecorationSet } from "prosemirror-view";
 import { expect, test } from "vitest";
-import { defineCodeHighlights } from "../src";
+import { cssVariablesTheme, defineCodeHighlights } from "../src";
 
 const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights }));
 
-function stateWith(code: string, language: string) {
+function stateWith(code: string, language: string, withExtension = extension) {
   const content = {
     type: "doc",
     content: [
@@ -16,7 +16,7 @@ function stateWith(code: string, language: string) {
       { type: "code_block", attrs: { language }, content: code ? [{ type: "text", text: code }] : [] },
     ],
   };
-  return createState(extension, { content });
+  return createState(withExtension, { content });
 }
 
 type Deco = Decoration & { type: { attrs: { class?: string; style?: string } } };
@@ -68,4 +68,13 @@ test("a block with no language, or one Pierre has no lexer for, stays plain", ()
   const typed = stateWith("const a = 1;", "typescript");
   const plain = typed.apply(typed.tr.setNodeAttribute(blockStart - 1, "language", ""));
   expect(decorationsOf(plain)).toEqual([]);
+});
+
+test("with the CSS-variables theme, each token reads its --editor-code-* variable, falling back to a color", () => {
+  const css = union(defineBasicExtension(), defineCodeHighlights({ highlights, options: { theme: cssVariablesTheme } }));
+  const state = stateWith('const s = "a"; // b', "typescript", css);
+  const style = (text: string) => tokens(state).find(([from, to]) => state.doc.textBetween(from as number, to as number).trim() === text)?.[2];
+  expect(style("const")).toMatch(/^color:var\(--editor-code-keyword, light-dark\(#[0-9a-f]+, #[0-9a-f]+\)\)$/);
+  expect(style('"a"')).toMatch(/^color:var\(--editor-code-string, /);
+  expect(style("// b")).toMatch(/^color:var\(--editor-code-comment, /);
 });

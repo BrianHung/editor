@@ -163,3 +163,21 @@
 .style-linear [data-slot="editor-content"] :where(pre:not(:has(> [data-slot="code-header"]))) {
   padding-block-start: 12px;
 }
+
+/* Code colors, read with code-highlights' cssVariablesTheme: muted hues on the page's grays. Names stay the text's color. */
+.style-linear {
+  --editor-code-comment: light-dark(#8a8f98, #6b6f76);
+  --editor-code-keyword: light-dark(#8e4ec6, #c49bff);
+  --editor-code-operator: light-dark(#6f7480, #9ea3ad);
+  --editor-code-punctuation: light-dark(#6f7480, #9ea3ad);
+  --editor-code-string: light-dark(#2f8a4e, #7fd19b);
+  --editor-code-regex: light-dark(#c2581a, #f2a55c);
+  --editor-code-number: light-dark(#c2581a, #f2a55c);
+  --editor-code-constant: light-dark(#c2581a, #f2a55c);
+  --editor-code-function: light-dark(#3164d4, #8ab4ff);
+  --editor-code-type: light-dark(#b0730a, #f0c46c);
+  --editor-code-variable: currentColor;
+  --editor-code-property: light-dark(#0e7c86, #6fd3d9);
+  --editor-code-attribute: light-dark(#0e7c86, #6fd3d9);
+  --editor-code-tag: light-dark(#c93c5b, #ff8fa3);
+}

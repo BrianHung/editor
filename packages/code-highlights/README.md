@@ -30,10 +30,62 @@ For an editor not built with `@editor-components/core`, `codeHighlightsPlugin(op
 
 ## Themes
 
-By default each token gets Pierre Light and Pierre Dark in one `light-dark()` color, so the page's `color-scheme` picks one and switching needs no re-highlight. `options` go to Pierre as they are:
+There are two ways to color code: with a theme object in JavaScript, or with CSS variables.
 
-- One theme: `{ options: { theme: pierreDark } }`.
-- Custom properties: `{ options: { themes: { light, dark }, defaultColor: false } }` gives tokens `--hls-light` and `--hls-dark` to choose between in your CSS.
+### A theme
+
+By default each token gets Pierre Light and Pierre Dark in one `light-dark()` color, so the page's `color-scheme` picks one and switching needs no re-highlight. Both themes come from the `@pierre/highlights` module, so they load with it.
+
+Any Pierre or Shiki-compatible theme works. `options` go to Pierre as they are:
+
+```ts
+import { githubDark, githubLight } from "@pierre/highlights";
+
+defineCodeHighlights({ highlights, options: { theme: githubDark } });
+defineCodeHighlights({ highlights, options: { themes: { light: githubLight, dark: githubDark }, defaultColor: "light-dark()" } });
+```
+
+With `defaultColor: false`, tokens get `--hls-light` and `--hls-dark` to choose between in your CSS. A theme is set when the editor is created; changing it means creating the extension again.
+
+### CSS variables
+
+`cssVariablesTheme` colors each token with a variable, `color: var(--editor-code-keyword, <fallback>)`:
+
+```ts
+import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
+
+defineCodeHighlights({ highlights, options: { theme: cssVariablesTheme } });
+```
+
+Set the variables on the editor or any ancestor. A class restyles one editor, with no re-highlight:
+
+```css
+.solarized {
+  --editor-code-keyword: #859900;
+  --editor-code-string: #2aa198;
+  --editor-code-comment: #93a1a1;
+}
+```
+
+| Variable | Colors |
+|---|---|
+| `--editor-code-text` | Code no token matched |
+| `--editor-code-comment` | Comments |
+| `--editor-code-keyword` | Keywords, `this`, preprocessor directives |
+| `--editor-code-operator` | Operators |
+| `--editor-code-punctuation` | Brackets and delimiters |
+| `--editor-code-string` | Strings |
+| `--editor-code-regex` | Regular expressions and escapes |
+| `--editor-code-number` | Numbers and booleans |
+| `--editor-code-constant` | Constants, enum members, symbols |
+| `--editor-code-function` | Functions and methods |
+| `--editor-code-type` | Types, classes, namespaces |
+| `--editor-code-variable` | Variables |
+| `--editor-code-property` | Properties and object keys |
+| `--editor-code-attribute` | Attributes |
+| `--editor-code-tag` | Tags and selectors |
+
+An unset variable falls back to Pierre Light's and Pierre Dark's color, listed in `codeTokens`. `@editor-components/react`'s `tokens.css` sets the same defaults.
 
 ## Styling
 

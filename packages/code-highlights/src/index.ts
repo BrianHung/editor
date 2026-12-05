@@ -1,14 +1,16 @@
 import { definePlugin, type Extension } from "@editor-components/core";
 import type * as Pierre from "@pierre/highlights";
 import type { CodeToTokensBaseOptions, LiveTextEdit, LiveTokenizer, Theme, ThemedToken, ThemeFamily, ThemeOptions } from "@pierre/highlights";
-import pierreDark from "@pierre/highlights/themes/pierre-dark";
-import pierreLight from "@pierre/highlights/themes/pierre-light";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
-/** What the plugin uses of `@pierre/highlights`: pass the module, `import * as highlights from "@pierre/highlights"`. */
-export type Highlights = Pick<typeof Pierre, "LiveTokenizer" | "codeToTokens" | "isSupportedLanguage" | "isRegisteredLanguage">;
+/**
+ * What the plugin uses of `@pierre/highlights`: pass the module, `import * as highlights from "@pierre/highlights"`.
+ * The default themes, Pierre Light and Pierre Dark, come from the module too, so they load with it.
+ */
+export type Highlights = Pick<typeof Pierre, "LiveTokenizer" | "codeToTokens" | "isSupportedLanguage" | "isRegisteredLanguage"> &
+  Partial<Pick<typeof Pierre, "pierreLight" | "pierreDark">>;
 
 /** `codeToTokens`'s options without `lang`, which comes from the block: `theme` for one theme, `themes` for several. */
 export type HighlightsOptions = Omit<CodeToTokensBaseOptions<string>, "lang"> & ThemeOptions<Theme | ThemeFamily | string>;
@@ -23,6 +25,7 @@ export interface CodeHighlightsOptions {
   /**
    * Themes and other `codeToTokens` options. By default Pierre Light and Pierre Dark in one
    * `light-dark()` color, so the page's `color-scheme` picks one and switching needs no re-highlight.
+   * `{ theme: cssVariablesTheme }` colors each token with a `--editor-code-*` variable instead.
    */
   options?: HighlightsOptions;
 }
@@ -111,17 +114,20 @@ function codeBlocks(doc: Node, each: (node: Node, pos: number) => void) {
 }
 
 /** The plugin, for an editor not built with `@editor-components/core`. */
-export function codeHighlightsPlugin({ highlights, options = defaultOptions }: CodeHighlightsOptions): Plugin<HighlightState> {
+export function codeHighlightsPlugin({ highlights, options: given }: CodeHighlightsOptions): Plugin<HighlightState> {
   let pierre = typeof highlights === "function" ? null : highlights;
   let loading: Promise<Highlights> | null = null;
   let rootStyle: string | undefined;
+  let defaults: HighlightsOptions | undefined;
+  /** The options, once Pierre is here: the default themes come with it. */
+  const options = () => given ?? (defaults ??= defaultOptions(pierre!));
 
   const supported = (language: string) => !!pierre && (pierre.isSupportedLanguage(language) || pierre.isRegisteredLanguage(language));
 
   /** The block's colors, once per theme: a node decoration with `--prosemirror-highlight` and `-bg`. */
   function root() {
     if (rootStyle === undefined && pierre) {
-      const { fg, bg, rootStyle: style } = pierre.codeToTokens("", { ...options, lang: "text" } as Parameters<Highlights["codeToTokens"]>[1]);
+      const { fg, bg, rootStyle: style } = pierre.codeToTokens("", { ...options(), lang: "text" } as Parameters<Highlights["codeToTokens"]>[1]);
       rootStyle = style || (fg && bg ? `--prosemirror-highlight:${fg};--prosemirror-highlight-bg:${bg}` : "");
     }
     return rootStyle;
@@ -158,7 +164,7 @@ export function codeHighlightsPlugin({ highlights, options = defaultOptions }: C
       const lines = update.lineChanges.map((change): [number, number] => [change.newStartLine, change.newEndLine]);
       return { block: { ...previous, text, revision: update.revision }, fresh: false, lines };
     }
-    const live = new pierre!.LiveTokenizer({ ...options, lang: language, code: text } as ConstructorParameters<Highlights["LiveTokenizer"]>[0]);
+    const live = new pierre!.LiveTokenizer({ ...options(), lang: language, code: text } as ConstructorParameters<Highlights["LiveTokenizer"]>[0]);
     return { block: { live, language, text, revision: live.revision }, fresh: true, lines: [[0, live.lineCount]] };
   }
 
@@ -261,8 +267,100 @@ export function codeHighlightsPlugin({ highlights, options = defaultOptions }: C
   });
 }
 
-/** Pierre Light and Pierre Dark in one `light-dark()` color. */
-export const defaultOptions: HighlightsOptions = { themes: { light: pierreLight, dark: pierreDark }, defaultColor: "light-dark()" };
+/** Pierre Light and Pierre Dark in one `light-dark()` color, or the CSS variables for a module without them. */
+function defaultOptions({ pierreLight, pierreDark }: Highlights): HighlightsOptions {
+  if (!pierreLight || !pierreDark) return { theme: cssVariablesTheme };
+  return { themes: { light: pierreLight, dark: pierreDark }, defaultColor: "light-dark()" };
+}
+
+/**
+ * Each token's color, as the `--editor-code-*` variable it reads, and the color it falls back to
+ * without one: Pierre Light's and Pierre Dark's, in `light-dark()`. `text` is code no token matched.
+ */
+export const codeTokens = {
+  text: "currentColor",
+  comment: "#737373",
+  keyword: "light-dark(#d32a61, #ff678d)",
+  operator: "#08c0ef",
+  punctuation: "#636363",
+  string: "light-dark(#199f43, #5ecc71)",
+  regex: "light-dark(#17a5af, #64d1db)",
+  number: "light-dark(#1ca1c7, #68cdf2)",
+  constant: "light-dark(#d5a910, #ffd452)",
+  function: "light-dark(#693acf, #9d6afb)",
+  type: "light-dark(#a631be, #d568ea)",
+  variable: "light-dark(#d47628, #ffa359)",
+  property: "light-dark(#d47628, #ffa359)",
+  attribute: "light-dark(#18a46c, #60d199)",
+  tag: "light-dark(#d5512f, #ff855e)",
+} as const;
+
+/** A token in `codeTokens`. */
+export type CodeToken = keyof typeof codeTokens;
+
+// Pierre's scopes to tokens. A dotted scope not listed takes its parent's (`keyword.control`, `keyword`);
+// the rest are listed as `text`, since Pierre gives an unlisted one `--editor-code-foreground`.
+type Scope = CodeToken | { color: CodeToken; font_style?: string; font_weight?: number };
+const scopes: [scope: string, token: Scope][] = [
+  ["attribute", "attribute"],
+  ["boolean", "number"],
+  ["comment", "comment"],
+  ["constant", "constant"],
+  ["constructor", "type"],
+  ["diff.minus", "keyword"],
+  ["diff.plus", "string"],
+  ["embedded", "text"],
+  ["emphasis", { color: "text", font_style: "italic" }],
+  ["emphasis.strong", { color: "text", font_weight: 700 }],
+  ["emphasis.strong.italic", { color: "text", font_style: "italic", font_weight: 700 }],
+  ["enum", "type"],
+  ["function", "function"],
+  ["hint", "comment"],
+  ["keyword", "keyword"],
+  ["keyword.operator", "operator"],
+  ["label", "constant"],
+  ["link_text", "text"],
+  ["link_uri", "string"],
+  ["markup", "text"],
+  ["namespace", "type"],
+  ["number", "number"],
+  ["operator", "operator"],
+  ["predictive", "comment"],
+  ["preproc", "keyword"],
+  ["primary", "text"],
+  ["property", "property"],
+  ["punctuation", "punctuation"],
+  ["selector", "tag"],
+  ["string", "string"],
+  ["string.escape", "regex"],
+  ["string.regex", "regex"],
+  ["string.special.symbol", "constant"],
+  ["tag", "tag"],
+  ["tag.component.jsx", "type"],
+  ["text", "text"],
+  ["title", { color: "keyword", font_weight: 700 }],
+  ["type", "type"],
+  ["variable", "variable"],
+  ["variable.special", "keyword"],
+  ["variant", "constant"],
+];
+
+/**
+ * A theme whose every color is a CSS variable, `var(--editor-code-keyword, …)`, falling back to
+ * `codeTokens`. Set the variables on any ancestor of the editor to restyle its code, per editor or
+ * per color scheme, with no re-highlight.
+ */
+export const cssVariablesTheme: Theme = {
+  name: "Editor code tokens",
+  appearance: "light",
+  cssVariables: { prefix: "--editor-code-", defaults: codeTokens },
+  // Code that no scope matched reads `text`; `background` is the code block's own token.
+  style: {
+    foreground: "text",
+    background: "background",
+    syntax: Object.fromEntries(scopes.map(([scope, token]) => [scope, typeof token === "string" ? { color: token } : token])),
+  },
+};
 
 /**
  * Highlights code blocks in their `language` with `@pierre/highlights`, as decorations: the

@@ -1,7 +1,7 @@
 "use client";
 
 import { defineCodeBlockView } from "@editor-components/code-block/react";
-import { defineCodeHighlights } from "@editor-components/code-highlights";
+import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { type Content, type Extension, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension, definePlaceholder } from "@editor-components/extensions";
 import { openLinkEditor } from "@editor-components/extensions/link";
@@ -34,7 +34,8 @@ export function definePage({ placeholder = "Write, or type '/' for commands…" 
     withPriority(defineTrigger({ chars: { "/": "slash", "@": "mention", ":": "emoji" }, spaced: ["mention"] }), Priority.high),
     defineBasicExtension(),
     defineCodeBlockView(),
-    defineCodeHighlights({ highlights: () => import("@pierre/highlights") }),
+    // Code colors are `--editor-code-*` variables, so a style restyles code with CSS.
+    defineCodeHighlights({ highlights: () => import("@pierre/highlights"), options: { theme: cssVariablesTheme } }),
     defineTable(),
     defineFind(),
     defineMath(),
