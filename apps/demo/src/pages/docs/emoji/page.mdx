@@ -74,13 +74,12 @@ Then import the stylesheets into your CSS, once:
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineAutocomplete } from "@editor-components/autocomplete";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { defineEmoji } from "@editor-components/emoji";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 
-const extension = union(defineAutocomplete(), defineBasicExtension(), defineEmoji());
+const extension = union(defineBasicExtension(), defineEmoji());
 ```
 
 ```tsx

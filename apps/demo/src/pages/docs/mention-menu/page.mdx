@@ -62,22 +62,16 @@ Then import the stylesheets into your CSS, once:
 
 ## Usage
 
-The menu opens on `@` and stays open across a space, for a first and last name. It adds its completion source to the editor, so the editor needs `defineAutocomplete`. `defineMentions()` adds the mention node, and `defineMentionViews()` draws it.
+The menu opens on `@` and stays open across a space, for a first and last name. While it is mounted, it adds its completion source to the editor, which turns on `@editor-components/autocomplete`. `defineMentions()` adds the mention node, and `defineMentionViews()` draws it.
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineAutocomplete } from "@editor-components/autocomplete";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { defineMentions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-const extension = union(
-  defineAutocomplete(),
-  defineBasicExtension(),
-  defineMentions(),
-  defineMentionViews(),
-);
+const extension = union(defineBasicExtension(), defineMentions(), defineMentionViews());
 ```
 
 ```tsx

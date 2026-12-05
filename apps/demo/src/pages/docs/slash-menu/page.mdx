@@ -62,15 +62,13 @@ Then import the stylesheets into your CSS, once:
 
 ## Usage
 
-The menu opens on `/`. It adds its completion source to the editor, so the editor needs only `defineAutocomplete`.
+The menu opens on `/`. While it is mounted, it adds its completion source to the editor, which turns on `@editor-components/autocomplete`; the editor needs nothing more.
 
 ```tsx
-import { union } from "@editor-components/core";
-import { defineAutocomplete } from "@editor-components/autocomplete";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
-const extension = union(defineAutocomplete(), defineBasicExtension());
+const extension = defineBasicExtension();
 ```
 
 ```tsx

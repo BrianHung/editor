@@ -27,7 +27,7 @@ What changed in behaviour: the handlers for those keys run where the low-priorit
 
 The difference is that our facet kinds are a closed list: node, mark, nodeAttr, plugin, keymap, inputRule, nodeView and component. A package can add to those lists, but it can't define an extension point of its own. Everything else goes through ProseMirror plugins and their props. That costs us in two places:
 
-- **Keys fight.** Enter, Backspace and Tab are each bound in several packages (lists, checklists, code blocks, history, mentions, block keys, the base keymap), and which runs first depends on keymap priority. A command that must not run while a menu is open checks `openTrigger(state)` itself, as Notion's quote does.
+- **Keys fight.** Enter, Backspace and Tab are each bound in several packages (lists, checklists, code blocks, history, mentions, block keys, the base keymap), and which runs first depends on keymap priority. An open completion list takes its keys first only because its plugin has the highest priority.
 - **Plugin state is passed by hand.** 13 packages talk to their plugins through `tr.setMeta(key, {...})` with an ad hoc shape. Nothing maps it through changes, and nothing types it.
 
 ## Worth taking, in order
@@ -49,7 +49,6 @@ The value lives in the state, so it is read with the state and not through a plu
 What it replaces:
 - `defineAutocomplete({ sources: [...] })`: slash, mentions and emoji each add their own source.
 - Slash items, mention kinds, menu items and toolbar buttons that are passed down as props now.
-- `defineTrigger({ chars })`, which a page has to know about in full.
 
 How to build it: resolving the extension tree gathers each facet's inputs into one plugin, whose state holds the combined values by facet. A computed input (`compute(["doc"], get)`) runs again only when what it depends on changes.
 
