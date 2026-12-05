@@ -1,0 +1,103 @@
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
+import { afterEach, expect, test } from "vitest";
+import {
+  type Completion,
+  type CompletionContext,
+  type CompletionSource,
+  completionStatus,
+  currentCompletions,
+  defineAutocomplete,
+  selectedCompletion,
+} from "../src";
+import { setup } from "./helpers";
+
+let current: ReturnType<typeof setup> | undefined;
+const editor = (...sources: CompletionSource[]) => (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources }))));
+afterEach(() => current?.destroy());
+
+const labels = (state: Parameters<typeof currentCompletions>[0]) => currentCompletions(state).map((o) => o.completion.label);
+const text = (view: ReturnType<typeof setup>["view"]) => view.state.doc.textContent;
+
+const basic = { name: "Basic blocks", rank: 1 };
+const BLOCKS: Completion[] = [
+  { label: "Heading 1", keywords: ["h1"], section: basic, apply: "# " },
+  { label: "Heading 2", keywords: ["h2"], section: basic },
+  { label: "Bulleted list", section: basic },
+  { label: "Notetaker", section: { name: "Suggested", rank: 0 } },
+];
+const slash: CompletionSource = (ctx) => {
+  const t = ctx.trigger("/");
+  return t && { from: t.from, queryFrom: t.queryFrom, options: BLOCKS, validFor: /^\w*$/, placeholder: "Type to search" };
+};
+
+test("a trigger opens grouped options; typing filters by label and keyword; Enter applies; Escape stays closed for the word", () => {
+  const { view, type, press } = editor(slash);
+  type("/");
+  expect(labels(view.state)).toEqual(["Notetaker", "Heading 1", "Heading 2", "Bulleted list"]);
+  type("h");
+  expect(labels(view.state)).toEqual(["Heading 1", "Heading 2"]);
+  type("1");
+  expect(labels(view.state)).toEqual(["Heading 1"]);
+  press("Enter");
+  expect(text(view)).toBe("# ");
+  expect(completionStatus(view.state)).toBeNull();
+
+  type(" /bul");
+  expect(selectedCompletion(view.state)?.label).toBe("Bulleted list");
+  press("Escape");
+  type("l");
+  expect(completionStatus(view.state)).toBeNull();
+  // Not after a word: `a/b` is a path, not a trigger.
+  type(" a/");
+  expect(completionStatus(view.state)).toBeNull();
+});
+
+/** A source that answers when told to, recording what it was asked and what was aborted. */
+function deferred() {
+  const asked: string[] = [];
+  const aborted: string[] = [];
+  const answers: ((options: string[]) => void)[] = [];
+  const source: CompletionSource = (ctx: CompletionContext) => {
+    const t = ctx.trigger("@");
+    if (!t) return null;
+    asked.push(t.query);
+    ctx.addEventListener("abort", () => aborted.push(t.query));
+    return new Promise((resolve) => {
+      answers.push((options) => resolve({ from: t.from, queryFrom: t.queryFrom, options: options.map((label) => ({ label })), filter: false }));
+    });
+  };
+  return { source, asked, aborted, answer: (i: number, options: string[]) => answers[i]!(options) };
+}
+
+test("an async source: one query in flight, the last options stay up while it answers, and its answer is mapped to the text since", async () => {
+  const people = deferred();
+  const { view, type, select } = editor(people.source);
+  type("@");
+  expect(people.asked).toEqual([""]);
+  type("a");
+  type("d");
+  // Still the first query: typing doesn't pile up requests.
+  expect(people.asked).toEqual([""]);
+  people.answer(0, ["Ada", "Alan"]);
+  await Promise.resolve();
+  await Promise.resolve();
+  // Its answer was for "", and the text is now "ad": it shows while the source is asked again.
+  expect(labels(view.state)).toEqual(["Ada", "Alan"]);
+  expect(completionStatus(view.state)).toBe("pending");
+  expect(people.asked).toEqual(["", "ad"]);
+  people.answer(1, ["Ada Lovelace"]);
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(completionStatus(view.state)).toBe("active");
+  expect(labels(view.state)).toEqual(["Ada Lovelace"]);
+
+  // Moving out of the query aborts what is in flight, and its answer is dropped.
+  type("x");
+  select(1);
+  people.answer(2, ["late"]);
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(completionStatus(view.state)).toBeNull();
+  expect(people.aborted).toContain("adx");
+});

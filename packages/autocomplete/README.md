@@ -1,0 +1,94 @@
+# @editor-components/autocomplete
+
+Completions for ProseMirror from sources that answer now or later: a `/` menu of blocks, people found on a server after `@`, emoji after `:`. Its model follows [`@codemirror/autocomplete`](https://codemirror.net/docs/ref/#autocomplete): a source takes a context and returns a result, a promise of one, or null.
+
+## Installation
+
+```bash
+npm i @editor-components/autocomplete
+```
+
+## Usage
+
+```ts
+import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
+
+const blocks: CompletionSource = (ctx) => {
+  const t = ctx.trigger("/");
+  if (!t) return null;
+  return { from: t.from, queryFrom: t.queryFrom, options: BLOCKS, validFor: /^\w*$/, placeholder: "Type to search" };
+};
+
+const people: CompletionSource = async (ctx) => {
+  const t = ctx.trigger("@", { spaced: true });
+  if (!t) return null;
+  const found = await fetch(`/people?q=${encodeURIComponent(t.query)}`, { signal: ctx.signal }).then((r) => r.json());
+  return { from: t.from, queryFrom: t.queryFrom, options: found, filter: false };
+};
+
+const extension = union(defineBasicExtension(), defineAutocomplete({ sources: [blocks, people] }));
+```
+
+Return null synchronously where a source has nothing to offer, as `people` does before `@`; an answer that is a promise shows the list as pending until it comes.
+
+## Sources and results
+
+| Field | |
+|---|---|
+| `from`, `queryFrom`, `to` | The range picking replaces (`from` is the trigger), where the query starts, and its end (the cursor by default). |
+| `options` | The completions. |
+| `validFor` | While the query still matches it, the result is filtered again rather than the source asked again. |
+| `filter: false` | The source has already filtered and ordered the options. |
+| `placeholder` | Shown after the trigger while the query is empty. |
+
+A completion has a `label`, and optionally `displayLabel`, `detail`, `keywords` (more words it matches), `boost`, a `section` (`{ name, rank }`) and `apply` (a string, or a function given the view and the range). Extend `Completion` with fields of your own for the view: an icon, an avatar, a shortcut.
+
+The context gives `state`, `pos`, `explicit`, `textBefore()`, `matchBefore(regex)`, `trigger(chars, { spaced })`, and `aborted`, `addEventListener("abort", …)` and `signal` for cancelling.
+
+## Async
+
+One query per source is in flight at a time. While it is, the last options stay up, marked pending, and typing doesn't start more. When it answers, the answer is mapped to the text typed since; if the query no longer fits `validFor`, the source is asked again. Moving the cursor out of the query aborts it and drops its answer. Enter waits while the list is pending, rather than picking a stale option.
+
+## Keys
+
+| Key | |
+|---|---|
+| ↑ ↓, Page Up, Page Down | Move the highlight; ↑ and ↓ wrap |
+| Enter, Tab | Pick the highlighted option |
+| Escape | Close, and stay closed for the rest of the word |
+| ⌃Space | Ask the sources where the cursor is |
+
+## State
+
+`completionStatus(state)` (`"active"`, `"pending"` or null), `openCompletion(state)`, `currentCompletions(state)`, `selectedCompletion(state)`, `completionId(state)`, and the commands `startCompletion`, `closeCompletion`, `acceptCompletion`, `moveCompletionSelection(forward, by)` and `setSelectedCompletion(index)`.
+
+While the list is open the text has `aria-expanded`, `aria-haspopup="listbox"`, `aria-autocomplete="list"`, `aria-controls` and `aria-activedescendant`. The trigger and query are in a `[data-autocomplete-query]` span, and the placeholder in `.autocomplete-placeholder`, to style as a chip.
+
+## React
+
+`@editor-components/autocomplete/react` has `useAutocomplete()` (whether the list is open and pending, its `groups`, the highlighted `active` option for a preview, and an `anchor` at the query's chip) and unstyled parts: `Autocomplete.Provider`, `List`, `Group`, `Item`, `Label` (the match in `<mark>`s) and `Status`.
+
+```tsx
+const list = useAutocomplete<Block>();
+<Popover.Root open={list.open}>
+  <Popover.Positioner anchor={list.anchor} side="bottom" align="start">
+    <Popover.Popup initialFocus={false} finalFocus={false}>
+      <Autocomplete.Provider value={list}>
+        <Autocomplete.List aria-label="Blocks">
+          {list.groups.map((group) => (
+            <Autocomplete.Group key={group.section?.name} label={group.section?.name}>
+              {group.options.map(({ option, index }) => (
+                <Autocomplete.Item key={option.completion.label} index={index}>
+                  <option.completion.icon />
+                  <Autocomplete.Label option={option} />
+                </Autocomplete.Item>
+              ))}
+            </Autocomplete.Group>
+          ))}
+          <Autocomplete.Status pending="Searching…" empty="No results" />
+        </Autocomplete.List>
+      </Autocomplete.Provider>
+    </Popover.Popup>
+  </Popover.Positioner>
+</Popover.Root>
+```

@@ -1,0 +1,72 @@
+import type { EditorState } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import type { CompletionContext } from "./context";
+
+/** A group of completions under a heading: "Basic blocks", "People". */
+export interface CompletionSection {
+  name: string;
+  /** Lower first. Sections without a rank follow, in the order they first appear. */
+  rank?: number;
+}
+
+/**
+ * One thing a source offers. Add fields of your own (an icon, an avatar, a shortcut) by extending
+ * it: `interface Block extends Completion { icon: LucideIcon }`.
+ */
+export interface Completion {
+  /** What the query is matched against, and shown unless `displayLabel` is set. */
+  label: string;
+  /** Shown in place of `label`. Matched ranges aren't highlighted in it. */
+  displayLabel?: string;
+  /** Muted text after the label: "Embeds", "Tomorrow 9am". */
+  detail?: string;
+  /** More words the query matches, without showing them: `["h1", "title"]` for Heading 1. */
+  keywords?: readonly string[];
+  /** Ranks it among equally good matches: -99 to 99. */
+  boost?: number;
+  /** Groups it under a heading. Completions without one come first. */
+  section?: string | CompletionSection;
+  /**
+   * What picking it does. A string replaces the query (and its trigger) with that text; a function
+   * is given the range to replace and does it all. By default the label replaces it.
+   */
+  apply?: string | ((view: EditorView, completion: this, from: number, to: number) => void);
+}
+
+/** What a source found: the options, and the range they would replace. */
+export interface CompletionResult<C extends Completion = Completion> {
+  /** Where the replaced text starts: the trigger's position for `/` and `@`. */
+  from: number;
+  /** Where it ends. Defaults to the cursor. */
+  to?: number;
+  /** Where the query starts, after the trigger. Defaults to `from`. */
+  queryFrom?: number;
+  options: readonly C[];
+  /**
+   * While the text from `queryFrom` to the cursor still matches this, the result is kept and
+   * filtered again rather than the source asked again: `/^\w*$/`. Without it, every keystroke asks
+   * again, and the last options stay up (marked pending) until the answer comes.
+   */
+  validFor?: RegExp | ((query: string, from: number, to: number, state: EditorState) => boolean);
+  /** False when the source has already filtered and ordered its options for the query (a server search). */
+  filter?: boolean;
+  /** Shown in the query's place while it is empty: "Type to search". */
+  placeholder?: string;
+}
+
+/** Gives completions for a context, now or later; null when it has none here. */
+export type CompletionSource<C extends Completion = Completion> = (
+  context: CompletionContext,
+) => CompletionResult<C> | null | Promise<CompletionResult<C> | null>;
+
+/** A completion as shown: its source's result, where it matched, and its section. */
+export interface Option<C extends Completion = Completion> {
+  completion: C;
+  /** Ranges of `completion.label` the query matched. */
+  match: readonly (readonly [number, number])[];
+  section: CompletionSection | null;
+  /** @internal */
+  score: number;
+  /** @internal */
+  source: number;
+}
