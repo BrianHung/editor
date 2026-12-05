@@ -3,7 +3,8 @@ import { act, cleanup, render } from "@testing-library/react";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { Editor, type UseBlockHandle, useBlockHandle, useEditorView } from "../src";
+import { Editor, useEditorView } from "@editor-components/react";
+import { type UseBlockHandle, useBlockHandle } from "../src/react";
 
 afterEach(cleanup);
 
@@ -56,4 +57,23 @@ test("select() selects the block as a node, as a drag and the handle's menu act 
   expect((view.state.selection as NodeSelection).node.textContent).toBe("one");
   await act(async () => handle.setMenuOpen(false));
   expect(handle.open).toBe(false);
+});
+
+test("a drag ends even when the button that started it is gone, so the handle comes back", async () => {
+  render(<App />);
+  await act(async () => {});
+  await act(async () => {
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2)));
+    handle.setMenuOpen(true);
+  });
+  const dataTransfer = { clearData() {}, setData() {}, setDragImage() {}, effectAllowed: "" };
+  await act(async () => {
+    handle.dragProps.onDragStart({ dataTransfer, preventDefault() {} } as never);
+  });
+  expect(handle.dragging).toBe(true);
+  // The handle hid, so its own dragend never comes: the drop on the page ends it.
+  await act(async () => {
+    window.dispatchEvent(new Event("drop"));
+  });
+  expect(handle.dragging).toBe(false);
 });

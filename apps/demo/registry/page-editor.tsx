@@ -2,10 +2,9 @@
 
 import { defineCodeBlockView } from "@editor-components/code-block/react";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
-import { type Content, type Extension, Priority, union, withPriority } from "@editor-components/core";
+import { type Content, type Extension, union } from "@editor-components/core";
 import { defineBasicExtension, definePlaceholder } from "@editor-components/extensions";
 import { openLinkEditor } from "@editor-components/extensions/link";
-import { defineTrigger } from "@editor-components/extensions/trigger";
 import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
@@ -33,26 +32,19 @@ import { TableControls } from "@/components/ui/table-controls";
 
 export interface PageOptions {
   placeholder?: string;
-  /**
-   * The menus typing opens, by character. Default `/`, `@` and `:`; leave one out when its menu comes
-   * from elsewhere, as `defineAutocomplete` does.
-   */
-  triggers?: Record<string, string>;
   /** Options for `defineMentions`: whether a mention can be selected, what Backspace after one does. */
   mentions?: MentionsOptions;
   /** Options for `defineImage`: where pasted, dropped and chosen image files are uploaded. */
   images?: ImageOptions;
 }
 
-/** A page's extensions: every block, highlighted code with a language menu, tables, equations, images, find and replace, `:shortcode:` emoji, mentions, the `/`, `@` and `:` triggers, and a placeholder. */
-export function definePage({
-  placeholder = "Write, or type '/' for commands…",
-  triggers = { "/": "slash", "@": "mention", ":": "emoji" },
-  mentions,
-  images,
-}: PageOptions = {}) {
+/**
+ * A page's extensions: every block, highlighted code with a language menu, tables, equations,
+ * images, find and replace, `:shortcode:` emoji, mentions and a placeholder. The `/`, `@` and `:` menus add their
+ * own completions.
+ */
+export function definePage({ placeholder = "Write, or type '/' for commands…", mentions, images }: PageOptions = {}) {
   return union(
-    withPriority(defineTrigger({ chars: triggers, spaced: ["mention"] }), Priority.high),
     defineBasicExtension(),
     defineCodeBlockView(),
     // Code colors are `--editor-code-*` variables, so a style restyles code with CSS.

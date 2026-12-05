@@ -12,7 +12,6 @@ export const shortcuts: string[][] = [
   ["Divider", "`---`"],
   ["Bold, italic, underline, strike, code", "⌘B, ⌘I, ⌘U, ⌘⇧S, ⌘E; `**`, `*` or `_`, `~~`, `` ` ``"],
   ["Link", "A URL pasted over a selection links it; only http, https, mailto, tel and relative links are kept"],
-  ["Trigger", "Tracks a menu opened by a character such as `/` or `@`"],
 ];
 
 export const math: string[][] = [
@@ -25,8 +24,12 @@ export const math: string[][] = [
 export const entryPoints: string[][] = [
   [
     "`@editor-components/react`",
-    "`Editor.Root`, `Editor.Content`, `Toolbar.*`, `SuggestionMenu.*`, `LinkPopover.*`, `useBubbleMenu`, `useSuggestionMenu`, `useLinkPopover`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `rangeAnchor`, `lineAnchor`, `shallowEqual`",
+    "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `shallowEqual`",
   ],
+  ["`@editor-components/toolbar/react`", "`Toolbar.*`, `useBubbleMenu`"],
+  ["`@editor-components/link-popover/react`", "`LinkPopover.*`, `useLinkPopover`"],
+  ["`@editor-components/block-handle/react`", "`useBlockHandle`"],
+  ["`@editor-components/autocomplete/react`", "`Autocomplete.*`, `useAutocomplete`"],
   ["`@editor-components/react/tokens.css`", "Design tokens (`--editor-*`), light and dark"],
   ["`@editor-components/react/content.css`", "Typography for the document, at zero specificity"],
   ["`@editor-components/react/theme.css`", "Tailwind v4 utilities for the tokens"],
@@ -71,10 +74,6 @@ export const parts: [string, string][] = [
     "useBubbleMenu()",
     "Whether a toolbar over the selected text should show, and its `anchor` (or `endAnchor`, where the selection ends), for a popover of your own. Alt+F10 in the text moves focus into it; Escape there returns it.",
   ],
-  [
-    "SuggestionMenu.Root, .List, .Group, .GroupLabel, .Item, .Separator, .Empty",
-    "React Aria's listbox with virtual focus, opened by a trigger character. Focus stays in the text, which gets `aria-expanded`, `aria-controls` and `aria-activedescendant`. The highlighted item has `data-highlighted`.",
-  ],
 ];
 
 export const hooks: [string, string][] = [
@@ -106,7 +105,7 @@ export const registry: [string, string][] = [
   ["find-bar", "Find and replace in a popover at the editor's top right."],
   ["color-menu", "Text colors and highlights, for a toolbar or a menu of your own."],
   ["editor-menu", "A menu in the editor's look: items with an icon, description and shortcut, radio items, submenus."],
-  ["suggestion-popover", "A suggestion menu's list in a popover under its trigger; the `/` and `@` menus are built on it."],
+  ["autocomplete-menu", "A completion list in a popover under the text it completes; the `/`, `@` and `:` menus are built on it."],
   ["editor-tooltip", "A hint over an editor button, with its keys."],
 ];
 

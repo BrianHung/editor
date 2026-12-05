@@ -11,9 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { rangeAnchor, type VirtualAnchor } from "../anchor";
-import { useEditorContext } from "../context";
-import { shallowEqual, useEditorState, useExtension } from "../hooks";
+import { rangeAnchor, shallowEqual, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
 
 /** Options for `useBubbleMenu`. */
 export interface UseBubbleMenuOptions {
@@ -78,7 +76,7 @@ export function useBubbleMenu({ shouldShow = textSelected, focusKey = "Alt-F10" 
   };
   partProps: { [BUBBLE_MENU_PART]: "" };
 } {
-  const { view } = useEditorContext("useBubbleMenu");
+  const view = useEditorView();
   const { show, from, to } = useEditorState((state) => ({ show: shouldShow(state), from: state.selection.from, to: state.selection.to }), shallowEqual);
   const [dragging, setDragging] = useState(false);
   const [focused, setFocused] = useState(false);

@@ -1,19 +1,16 @@
-import { closeTrigger, openTrigger, reopenTrigger } from "@editor-components/extensions/trigger";
 import { type Command, NodeSelection, TextSelection } from "prosemirror-state";
 import type { MentionAttrs } from "./schema";
 
 /**
- * Put a mention in, followed by a space, and close the trigger menu. It replaces `range` if given,
- * else an open trigger and its query (`@ad`), else the selection.
+ * Put a mention in, followed by a space, in place of `range` (a completion's `@ad`) if given, else
+ * the selection.
  */
 export const insertMention =
   (attrs: MentionAttrs, range?: { from: number; to: number }): Command =>
   (state, dispatch) => {
     const type = state.schema.nodes.mention;
     if (!type) return false;
-    const open = range ? null : openTrigger(state);
-    const from = range?.from ?? open?.from ?? state.selection.from;
-    const to = range?.to ?? (open ? state.selection.from : state.selection.to);
+    const { from, to } = range ?? state.selection;
     const $from = state.doc.resolve(from);
     const $to = state.doc.resolve(to);
     if (!$from.sameParent($to) || $from.parent.type.spec.code || !$from.parent.canReplaceWith($from.index(), $to.indexAfter(), type)) return false;
@@ -23,7 +20,7 @@ export const insertMention =
     // One space after it, unless the text already has one.
     if (!tr.doc.resolve(after).nodeAfter?.text?.startsWith(" ")) tr.insertText(" ", after);
     tr.setSelection(TextSelection.create(tr.doc, after + 1));
-    dispatch(closeTrigger(tr).scrollIntoView());
+    dispatch(tr.scrollIntoView());
     return true;
   };
 
@@ -46,8 +43,9 @@ export const deleteMentionBefore = (): Command => (state, dispatch) => {
 };
 
 /**
- * Backspace just after a mention turns it back into its text, less the last character, and opens
- * its menu again on that text (`@Ada Lovelac`), so the next pick replaces it.
+ * Backspace just after a mention turns it back into its text, less the last character
+ * (`@Ada Lovelac`). Follow it with autocomplete's `startCompletion` to open the list on that text,
+ * so the next pick replaces it.
  */
 export const mentionToText = (): Command => (state, dispatch) => {
   const { selection } = state;
@@ -58,7 +56,7 @@ export const mentionToText = (): Command => (state, dispatch) => {
     const text = (before.type.spec.leafText?.(before) ?? before.attrs.label).slice(0, -1);
     const tr = state.tr.delete(from, selection.from);
     if (text) tr.insertText(text, from);
-    dispatch(reopenTrigger(tr, from).scrollIntoView());
+    dispatch(tr.scrollIntoView());
   }
   return true;
 };

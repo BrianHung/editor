@@ -1,4 +1,3 @@
-import { union } from "@editor-components/core";
 import { type ReactNode, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
@@ -8,22 +7,18 @@ import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
-import { defineMessage, MessageComposer } from "@/components/ui/message-composer";
-import { definePage, PageEditor } from "@/components/ui/page-editor";
+import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { definePage, PageEditor } from "@/components/page-editor";
 import { Avatar, ld, SceneFrame } from "../kit";
 import { LinearKeys, LinearToolbar } from "./blocks";
-import { LinearMenus, linearCompletions } from "./menus";
+import { LinearMenus } from "./menus";
 
-// The description's and the comment box's `/` and `@` menus come from autocomplete (LinearMenus); both keep the `:` trigger.
-const page = definePage({ triggers: { ":": "emoji" } });
+// The description's and the comment box's `/` and `@` menus are Linear's own (LinearMenus).
+const page = definePage();
 
 const PLACEHOLDER = "Leave a comment…";
 
-/**
- * The comment box's extensions: Linear's `/` and `@` completions, ahead of the box's Enter so Enter
- * picks while a menu is open, and the message box's own, less its `/` and `@` triggers. `:` stays.
- */
-const commentBox = (onSend: (text: string) => void) => union(linearCompletions, defineMessage({ placeholder: PLACEHOLDER, onSend, exclude: ["@", "/"] }));
+const commentBox = (onSend: (text: string) => void) => defineMessage({ placeholder: PLACEHOLDER, onSend });
 
 const C = {
   panel: ld("lch(97.94 0.5 282)", "lch(5.52 0.4 272)"),

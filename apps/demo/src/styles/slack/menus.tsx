@@ -1,11 +1,9 @@
 import type { CompletionContext, CompletionResult, CompletionSource, Option } from "@editor-components/autocomplete";
-import { insertMention } from "@editor-components/mentions";
-import type { EditorView } from "prosemirror-view";
 import { SFMegaphone } from "sf-symbols-lib/monochrome/SFMegaphone";
 import { SFNumber } from "sf-symbols-lib/monochrome/SFNumber";
 import { useAutocomplete } from "@editor-components/autocomplete/react";
-import { AutocompleteMenu, type MenuCompletion } from "@/components/ui/autocomplete-menu";
-import { EnterHint } from "@/components/ui/suggestion-popover";
+import { AutocompleteMenu, EnterHint, type MenuCompletion } from "@/components/ui/autocomplete-menu";
+import { applyMention } from "@/components/ui/mention-menu";
 import { people } from "../people";
 
 /** Someone in the workspace, as Slack's `@` menu shows them: a picture or initial, whether they're around. */
@@ -34,12 +32,14 @@ const BROADCASTS = [
 
 export const CHANNELS = ["announcements", "design", "general", "random"];
 
-/** A row of the `@` and `#` lists: a member, a notify-everyone mention (`@here`), or a channel. */
+/** A row of the `@`, `#` and `/` lists: a member, a notify-everyone mention (`@here`), a channel, or a shortcut. */
 interface SlackOption extends MenuCompletion {
-  kind?: "person" | "broadcast" | "channel";
+  kind?: "person" | "broadcast" | "channel" | "shortcut";
   member?: Member;
-  /** What a notify-everyone mention does. */
+  /** What a notify-everyone mention or a shortcut does. */
   description?: string;
+  /** What a shortcut takes: `[someone or #channel] [what] [when]`. */
+  usage?: string;
 }
 
 /**
@@ -64,12 +64,6 @@ function fromDirectory<T>(context: CompletionContext, value: () => T): T | Promi
   return loadDirectory().then(() => (context.aborted ? null : value()));
 }
 
-const mention =
-  (attrs: { id: string; kind: string; label: string }) =>
-  (view: EditorView, _completion: unknown, from: number, to: number): void => {
-    insertMention(attrs, { from, to })(view.state, view.dispatch);
-  };
-
 /**
  * `@`: the workspace's members, fetched once when the menu opens, then filtered as you type (a full
  * name may hold a space), and `@channel`, `@everyone`, `@here`.
@@ -92,7 +86,7 @@ export const membersSource: CompletionSource<SlackOption> = (context) => {
             detail: member.detail,
             // People before the notify-everyone mentions, among equal matches.
             boost: 1,
-            apply: mention({ id: member.id, kind: "person", label: member.name }),
+            apply: applyMention({ id: member.id, kind: "person", label: member.name }),
           }),
         ),
         ...BROADCASTS.map(
@@ -100,7 +94,7 @@ export const membersSource: CompletionSource<SlackOption> = (context) => {
             kind: "broadcast",
             description: b.description,
             label: b.id,
-            apply: mention({ id: b.id, kind: "broadcast", label: b.id }),
+            apply: applyMention({ id: b.id, kind: "broadcast", label: b.id }),
           }),
         ),
       ],
@@ -118,9 +112,50 @@ export const channelsSource: CompletionSource<SlackOption> = (context) => {
       from: at.from,
       queryFrom: at.queryFrom,
       validFor: /^[\w-]*$/,
-      options: CHANNELS.map((name): SlackOption => ({ kind: "channel", label: name, apply: mention({ id: name, kind: "channel", label: name }) })),
+      options: CHANNELS.map((name): SlackOption => ({ kind: "channel", label: name, apply: applyMention({ id: name, kind: "channel", label: name }) })),
     }),
   );
+};
+
+interface Shortcut {
+  name: string;
+  usage?: string;
+  description: string;
+}
+
+const SHORTCUTS: Shortcut[] = [
+  { name: "/collapse", description: "Collapse all files in the current channel or thread (opposite of /expand)" },
+  { name: "/expand", description: "Expand all files in the current channel or thread (opposite of /collapse)" },
+  { name: "/feed", usage: "help [or subscribe, list, remove...]", description: "Manage RSS subscriptions" },
+  { name: "/me", usage: "your message", description: "Displays action text" },
+  { name: "/open", usage: "channel", description: "Open a channel" },
+  { name: "/remind", usage: "[someone or #channel] [what] [when]", description: "Set a reminder" },
+  { name: "/shrug", usage: "your message", description: "Appends ¯\\_(ツ)_/¯ to your message" },
+  { name: "/status", usage: "[:your_status_emoji:] [your status message] or [clear]", description: "Set or clear your custom status" },
+];
+
+/** Slack's mark: four rounded strokes in its four colors, for its built-in shortcuts. */
+function SlackMark() {
+  return (
+    <svg aria-hidden viewBox="0 0 20 20" className="size-5 flex-none">
+      <rect x="6" y="2" width="3" height="16" rx="1.5" fill="#36c5f0" />
+      <rect x="11" y="2" width="3" height="16" rx="1.5" fill="#2eb67d" />
+      <rect x="2" y="6" width="16" height="3" rx="1.5" fill="#ecb22e" />
+      <rect x="2" y="11" width="16" height="3" rx="1.5" fill="#e01e5a" />
+    </svg>
+  );
+}
+
+/** `/` at the start of a message: Slack's shortcuts; elsewhere a `/` is text. A pick writes the shortcut's name. */
+export const shortcutsSource: CompletionSource<SlackOption> = (context) => {
+  const at = context.trigger("/");
+  if (at?.from !== 1) return null;
+  return {
+    from: at.from,
+    queryFrom: at.queryFrom,
+    validFor: /^\S*$/,
+    options: SHORTCUTS.map((s): SlackOption => ({ kind: "shortcut", label: s.name.slice(1), usage: s.usage, description: s.description, apply: `${s.name} ` })),
+  };
 };
 
 /** Away is a ring, active a dot, in Slack's green. */
@@ -160,6 +195,24 @@ function Row({ option }: { option: Option<SlackOption> }) {
       </>
     );
   }
+  if (c.kind === "shortcut")
+    return (
+      <>
+        <span aria-hidden className="mx-2 mt-1">
+          <SlackMark />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate font-bold leading-[22px]">
+            /{c.label}
+            {c.usage && <span className="font-normal"> {c.usage}</span>}
+          </span>
+          <span className="truncate text-[13px] text-(--editor-menu-description) leading-[18px]">
+            <span className="font-bold">Slack</span> · {c.description}
+          </span>
+        </span>
+        <EnterHint />
+      </>
+    );
   if (c.kind === "broadcast")
     return (
       <>
@@ -184,16 +237,27 @@ function Row({ option }: { option: Option<SlackOption> }) {
   );
 }
 
+/** As wide as its rows, at least the people menu's width. */
+const NARROW = "w-max min-w-[min(var(--editor-menu-people-width),var(--available-width))] max-w-(--available-width) [--editor-menu-max-height:18rem]";
+const LISTS = {
+  person: { label: "People", className: NARROW },
+  channel: { label: "Channels", className: NARROW },
+  shortcut: { label: "Shortcuts", className: "w-[min(35.75rem,var(--available-width))] rounded-[8px] [--editor-menu-max-height:262px]" },
+};
+
 /**
- * The `@` and `#` lists: one autocomplete menu over the box, a row per member (picture, name,
- * presence), notify-everyone mention or channel. It closes when nothing matches, as Slack's does.
+ * The `@`, `#` and `/` lists: one autocomplete menu over the box, a row per member (picture, name,
+ * presence), notify-everyone mention, channel or shortcut. It closes when nothing matches, as Slack's does.
  */
 export function SlackMenus() {
-  const channels = useAutocomplete<SlackOption>().options[0]?.completion.kind === "channel";
+  const kind = useAutocomplete<SlackOption>().options[0]?.completion.kind;
+  const list = LISTS[kind === "channel" || kind === "shortcut" ? kind : "person"];
   return (
     <AutocompleteMenu<SlackOption>
-      aria-label={channels ? "Channels" : "People"}
-      className="w-max min-w-[min(var(--editor-menu-people-width),var(--available-width))] max-w-(--available-width) [--editor-menu-max-height:18rem]"
+      aria-label={list.label}
+      trigger={["@", "#", "/"]}
+      className={list.className}
+      itemClassName={kind === "shortcut" ? "h-15 shrink-0 items-start py-2.5 pr-4 pl-2" : undefined}
     >
       {(option) => <Row option={option} />}
     </AutocompleteMenu>
@@ -201,7 +265,7 @@ export function SlackMenus() {
 }
 
 /**
- * Both lists as one source: only one trigger is ever open, and the autocomplete asks only the
+ * The lists as one source: only one trigger is ever open, and the autocomplete asks only the
  * first of several pending sources in a transaction (each a source of its own would leave `#` unasked).
  */
-export const slackSource: CompletionSource<SlackOption> = (context) => membersSource(context) ?? channelsSource(context);
+export const slackSource: CompletionSource<SlackOption> = (context) => membersSource(context) ?? channelsSource(context) ?? shortcutsSource(context);

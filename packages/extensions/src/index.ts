@@ -62,5 +62,4 @@ export { defineText } from "./text";
 export { ALIGNMENTS, type Alignment, defineTextAlign, setTextAlign, type TextAlignOptions, textAlignOf } from "./text-align";
 export { toggleFold, isFolded, defineToggleList, toggleToggleList } from "./toggle-list";
 export { defineTrailingNode, type TrailingNodeOptions } from "./trailing-node";
-export { setMenuKeys, defineTrigger, openTrigger, closeTrigger, replaceTrigger, type OpenTrigger, type TriggerOptions } from "./trigger";
 export { defineUnderline, toggleUnderline } from "./underline";

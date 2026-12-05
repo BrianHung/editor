@@ -60,6 +60,8 @@ One query per source is in flight at a time. While it is, the last options stay 
 | Escape | Close, and stay closed for the rest of the word |
 | ⌃Space | Ask the sources where the cursor is |
 
+While the list is open it takes these keys before any other binding, so Enter picks rather than sending a message or splitting a block.
+
 ## State
 
 `completionStatus(state)` (`"active"`, `"pending"` or null), `openCompletion(state)`, `currentCompletions(state)`, `selectedCompletion(state)`, `completionId(state)`, and the commands `startCompletion`, `closeCompletion`, `acceptCompletion`, `moveCompletionSelection(forward, by)` and `setSelectedCompletion(index)`.
@@ -68,7 +70,7 @@ While the list is open the text has `aria-expanded`, `aria-haspopup="listbox"`, 
 
 ## React
 
-`@editor-components/autocomplete/react` has `useAutocomplete()` (whether the list is open and pending, its `groups`, the highlighted `active` option for a preview, and an `anchor` at the query's chip) and unstyled parts: `Autocomplete.Provider`, `List`, `Group`, `Item`, `Label` (the match in `<mark>`s) and `Status`.
+`@editor-components/autocomplete/react` has `useAutocomplete()` (whether the list is open and pending, its `groups`, the `query` typed after the trigger, the highlighted `active` option for a preview, and an `anchor` at the query's chip) and unstyled parts: `Autocomplete.Provider`, `List`, `Group`, `Item`, `Label` (the match in `<mark>`s) and `Status`.
 
 ```tsx
 const list = useAutocomplete<Block>();

@@ -1,4 +1,4 @@
-import { PageEditor } from "@/components/ui/page-editor";
+import { PageEditor } from "@/components/page-editor";
 
 export function PageEditorDemo() {
   return (

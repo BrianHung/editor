@@ -11,17 +11,19 @@ const registry = fileURLToPath(new URL("./registry/", import.meta.url));
 const src = fileURLToPath(new URL("./src/", import.meta.url));
 
 /**
- * `@/components/ui/<name>` is the registry's component when there is one, as it will be once
- * installed, and the site's own (shadcn's) otherwise. Looked up per import, so a new registry
- * file needs no restart.
+ * `@/components/ui/<name>` (a part) and `@/components/<name>` (a block) are the registry's file when
+ * there is one, as it will be once installed, and the site's own otherwise. Looked up per import,
+ * so a new registry file needs no restart.
  */
 const components: Plugin = {
   name: "registry-components",
   enforce: "pre",
-  resolveId(id) {
-    const name = /^@\/components\/ui\/([\w-]+)$/.exec(id)?.[1];
-    if (!name) return;
-    return existsSync(`${registry}${name}.tsx`) ? `${registry}${name}.tsx` : this.resolve(`${src}components/ui/${name}`);
+  resolveId(id, importer) {
+    if (!id.startsWith("@/components/")) return;
+    const rest = id.slice("@/components/".length);
+    const part = /^(?:ui\/)?([\w-]+)$/.exec(rest)?.[1];
+    if (part && existsSync(`${registry}${part}.tsx`)) return `${registry}${part}.tsx`;
+    return this.resolve(`${src}components/${rest}`, importer, { skipSelf: true });
   },
 };
 
@@ -30,10 +32,11 @@ export default defineConfig({
   plugins: [components, mdx(), react(), tailwindcss(), markdownDocs(), site()],
   resolve: {
     conditions: ["@editor-components/source"],
-    // The registry's files import each other as they will once installed: `@/components/ui/…`.
+    // The registry's files import each other as they will once installed: `@/components/ui/…`,
+    // which the plugin above resolves.
     alias: [
       { find: /^@\/registry\//, replacement: registry },
-      { find: /^@\/(?!components\/ui\/)/, replacement: src },
+      { find: /^@\/(?!components\/)/, replacement: src },
     ],
   },
   build: { rollupOptions: { input: pages } },

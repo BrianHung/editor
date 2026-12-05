@@ -25,10 +25,12 @@ export type { Completion, CompletionResult, CompletionSection, CompletionSource,
 /** The options besides the sources. */
 export type AutocompleteConfig = Omit<AutocompleteOptions, "sources">;
 
-// The plugin, made once per editor schema, reading its sources and options from the state.
+// The plugin, made once per editor schema, reading its sources and options from the state. An open
+// list takes its keys before any other Enter, Tab or arrow, so a source added later (a menu's own,
+// with `useExtension`) still picks with Enter in a box where Enter sends.
 const plugin: Extension = withPriority(
   definePlugin(() => autocompletePlugin((state) => ({ sources: facetValue(state, completionSources), ...facetValue(state, autocompleteConfig) }))),
-  Priority.high,
+  Priority.highest,
 );
 
 /**

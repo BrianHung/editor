@@ -1,40 +1,40 @@
 "use client";
 
-import type { EmojiMatch } from "@editor-components/emoji";
-import { useEmojiMenu } from "@editor-components/emoji/react";
-import { SuggestionMenu } from "@editor-components/react";
-import { EnterHint, Match, SuggestionPopover, suggestionItem } from "@/components/ui/suggestion-popover";
+import type { EmojiCompletion } from "@editor-components/emoji";
+import { useEmojiCompletions } from "@editor-components/emoji/react";
+import { useAutocomplete } from "@editor-components/autocomplete/react";
+import { AutocompleteMenu, EnterHint, Match } from "@/components/ui/autocomplete-menu";
 import { cn } from "@/lib/utils";
 
 /**
- * The `:` menu of emoji, matched by shortcode and keyword. Needs `defineTrigger({ chars: { ":": "emoji" } })`
- * and `defineEmoji()`. It waits for two characters after the colon, and stays closed while nothing matches.
+ * The `:` menu of emoji, matched by shortcode and keyword, on `AutocompleteMenu`: it adds
+ * `emojiCompletions()` to the editor while it is mounted. Needs `defineEmoji()`. It waits for two
+ * characters after the colon, and stays closed while nothing matches.
  */
 export function EmojiMenu({ className }: { className?: string }) {
-  const menu = useEmojiMenu();
+  useEmojiCompletions();
+  const { query } = useAutocomplete();
   return (
-    <SuggestionPopover
-      // Nothing to offer yet (`:s`, `:zzz`): no popover, though the trigger is open.
-      menu={menu.items.length ? menu : { ...menu, open: null }}
+    <AutocompleteMenu<EmojiCompletion>
       aria-label="Emoji"
+      trigger=":"
+      menu="emoji"
       className={cn(
         "max-h-[min(var(--available-height),var(--editor-menu-emoji-max-height))] w-[min(var(--editor-menu-emoji-width),var(--available-width))]",
         className,
       )}
     >
-      {(results: EmojiMatch[]) =>
-        results.map((match) => (
-          <SuggestionMenu.Item key={match.unified} item={match} className={suggestionItem}>
-            <span aria-hidden className="w-(--editor-menu-emoji-size) flex-none text-center text-(length:--editor-menu-emoji-size) leading-none">
-              {match.emoji}
-            </span>
-            <span className="truncate">
-              :<Match text={match.shortcode} query={menu.query} />:
-            </span>
-            <EnterHint />
-          </SuggestionMenu.Item>
-        ))
-      }
-    </SuggestionPopover>
+      {({ completion }) => (
+        <>
+          <span aria-hidden className="w-(--editor-menu-emoji-size) flex-none text-center text-(length:--editor-menu-emoji-size) leading-none">
+            {completion.emoji?.emoji}
+          </span>
+          <span className="truncate">
+            :<Match text={completion.label} query={query} />:
+          </span>
+          <EnterHint />
+        </>
+      )}
+    </AutocompleteMenu>
   );
 }

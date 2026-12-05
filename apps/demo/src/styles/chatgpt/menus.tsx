@@ -1,5 +1,5 @@
 import { defineAutocomplete, type Option } from "@editor-components/autocomplete";
-import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
+import { useAutocomplete } from "@editor-components/autocomplete/react";
 import { insertMention } from "@editor-components/mentions";
 import { MentionView } from "@editor-components/mentions/react";
 import type { NodeViewComponentProps } from "@editor-components/react";
@@ -19,7 +19,7 @@ import { SFRectangleOnRectangle } from "sf-symbols-lib/monochrome/SFRectangleOnR
 import { SFScribble } from "sf-symbols-lib/monochrome/SFScribble";
 import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
 import { SFTextDocument } from "sf-symbols-lib/monochrome/SFTextDocument";
-import { AutocompleteMenu, type MenuCompletion } from "@/components/ui/autocomplete-menu";
+import { AutocompleteMenu, type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-menu";
 
 type Icon = ComponentType<{ size?: number; className?: string }>;
 
@@ -182,17 +182,7 @@ export function ChatGPTMenus({ anchor }: { anchor: Element | null }) {
       className="max-h-[min(var(--available-height),378px)] w-(--anchor-width) text-[14px] leading-5"
     >
       {(option: Option<ChatGPTCompletion>) => (
-        <Row
-          icon={option.completion.glyph}
-          label={
-            <Autocomplete.Label
-              option={option}
-              className="[&_mark]:bg-(--editor-menu-match-background) [&_mark]:font-(--editor-menu-match-weight) [&_mark]:text-(--editor-menu-match-color)"
-            />
-          }
-          description={option.completion.detail}
-          more={option.completion.more}
-        />
+        <Row icon={option.completion.glyph} label={<MenuLabel option={option} />} description={option.completion.detail} more={option.completion.more} />
       )}
     </AutocompleteMenu>
   );

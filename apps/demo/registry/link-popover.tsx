@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { LinkPopover as Parts, useLinkPopover } from "@editor-components/react";
+import { LinkPopover as Parts, useLinkPopover } from "@editor-components/link-popover/react";
 import { Check, Copy, CornerDownLeft, Globe, Pencil, Unlink } from "lucide-react";
 import { cn } from "@/lib/utils";
 

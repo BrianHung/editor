@@ -35,7 +35,7 @@ import composer from "@/registry/message-composer.tsx?raw";
 <Step title="Copy and paste the following code into your project.">
 
 <CodeTabs collapse={10}>
-  <Code title="components/ui/message-composer.tsx" label="message-composer.tsx" code={composer} />
+  <Code title="components/message-composer.tsx" label="message-composer.tsx" code={composer} />
 </CodeTabs>
 
 </Step>
@@ -48,20 +48,12 @@ import composer from "@/registry/message-composer.tsx?raw";
 
 </TabPanels>
 
-Then import the stylesheets into your CSS, once:
-
-```css title="app/globals.css"
-@import "tailwindcss";
-@import "@editor-components/react/tokens.css";
-@import "@editor-components/react/theme.css";
-@import "@editor-components/react/shadcn.css";
-@import "@editor-components/react/content.css";
-```
+Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 
 ```tsx
-import { MessageComposer } from "@/components/ui/message-composer";
+import { MessageComposer } from "@/components/message-composer";
 ```
 
 ```tsx

@@ -5,12 +5,11 @@
   "description": "Grips on the hovered table's row and column, each with a Base UI menu, and + bars to add a line. Needs defineTable.",
   "dependencies": [
     "@base-ui/react",
+    "@editor-components/react@1.0.0-alpha.0",
     "@editor-components/table@1.0.0-alpha.0",
     "lucide-react"
   ],
-  "registryDependencies": [
-    "utils"
-  ],
+  "registryDependencies": [],
   "files": [
     {
       "path": "registry/table-controls.tsx",

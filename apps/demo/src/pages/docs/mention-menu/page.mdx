@@ -28,7 +28,7 @@ import mentionMenu from "@/registry/mention-menu.tsx?raw";
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/react @editor-components/core @editor-components/extensions @editor-components/mentions @base-ui/react" />
+<PackageManagers install="@editor-components/react @editor-components/core @editor-components/extensions @editor-components/autocomplete @editor-components/mentions @base-ui/react" />
 
 </Step>
 
@@ -38,7 +38,7 @@ import mentionMenu from "@/registry/mention-menu.tsx?raw";
   <Code title="components/ui/mention-menu.tsx" label="mention-menu.tsx" code={mentionMenu} />
 </CodeTabs>
 
-It uses `suggestion-popover` and `editor-menu`; add them the same way.
+It uses `autocomplete-menu` and `editor-menu`; add them the same way.
 
 </Step>
 
@@ -50,34 +50,20 @@ It uses `suggestion-popover` and `editor-menu`; add them the same way.
 
 </TabPanels>
 
-Then import the stylesheets into your CSS, once:
-
-```css title="app/globals.css"
-@import "tailwindcss";
-@import "@editor-components/react/tokens.css";
-@import "@editor-components/react/theme.css";
-@import "@editor-components/react/shadcn.css";
-@import "@editor-components/react/content.css";
-```
+Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 
-The menu opens on the `@` trigger. `spaced` keeps it open across a space, for a first and last name. `defineMentions()` adds the mention node, and `defineMentionViews()` draws it.
+The menu opens on `@` and stays open across a space, for a first and last name. While it is mounted, it adds its completion source to the editor, which turns on `@editor-components/autocomplete`. `defineMentions()` adds the mention node, and `defineMentionViews()` draws it.
 
 ```tsx
-import { Priority, union, withPriority } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
-import { defineTrigger } from "@editor-components/extensions/trigger";
 import { defineMentions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-const extension = union(
-  withPriority(defineTrigger({ chars: { "@": "mention" }, spaced: ["mention"] }), Priority.high),
-  defineBasicExtension(),
-  defineMentions(),
-  defineMentionViews(),
-);
+const extension = union(defineBasicExtension(), defineMentions(), defineMentionViews());
 ```
 
 ```tsx

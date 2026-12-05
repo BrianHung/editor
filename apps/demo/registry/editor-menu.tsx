@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 /**
  * An option's row: shared with the suggestion menus, so `/`, `@` and `+` line up. The pointer's
  * highlight is --editor-menu-hover, the keys' --editor-menu-highlight (`:focus-visible` in a Base UI
- * menu, React Aria's `data-focus-visible` in a suggestion menu); they are the same unless a style
+ * menu, `data-focus-visible` in a completion list); they are the same unless a style
  * tells them apart.
  */
 export const menuItem =
@@ -25,6 +25,16 @@ export const menuItem =
 /** A muted part of a row (shortcut, chevron), in --editor-menu-highlight-muted while the keys highlight it. */
 const mutedPart =
   "text-editor-menu-muted group-focus-visible/item:text-(--editor-menu-highlight-muted) group-data-focus-visible/item:text-(--editor-menu-highlight-muted)";
+
+/**
+ * A length token's value in pixels where `element` sits, or `fallback`: the gap a style puts between
+ * a trigger's chip and its menu (`--editor-menu-trigger-gap`), a menu's offset from its button.
+ */
+export function tokenPx(element: Element | null | undefined, token: string, fallback: number): number {
+  if (!element) return fallback;
+  const value = Number.parseFloat(getComputedStyle(element).getPropertyValue(token));
+  return Number.isNaN(value) ? fallback : value;
+}
 
 /** The menu's surface, for menus and other popups that should look like one. */
 export const menuSurface =
