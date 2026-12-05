@@ -81,7 +81,7 @@ export const registry: [string, string][] = [
   ["page-editor", "A page: the text, a `/` menu, a toolbar over the selection, tables and equations."],
   ["message-composer", "A message box: Enter sends, Shift+Enter breaks the line, with `@` and `/` menus."],
   ["slash-menu", "The `/` menu of blocks. Offers only the blocks the editor's schema has."],
-  ["mention-menu", "The `@` menu of people. Picking someone writes `@Name`, linked when the editor has links."],
+  ["mention-menu", "The `@` menu of people. Picking someone inserts a mention of them, or writes `@Name` in an editor without `defineMentions()`."],
   [
     "formatting-toolbar",
     "Mark buttons as a row, or Notion's toolbar over the selection (`BubbleToolbar`): turn into, marks, link, quote, code block, lists, your actions. Alt+F10 moves into it, Escape back.",
@@ -99,5 +99,6 @@ export const tokens: string[][] = [
   ["--editor-toolbar-*", "Toolbar buttons: size, radius, hover and active colors"],
   ["--editor-composer-*", "The message box: background, border, radius, padding"],
   ["--editor-send-*", "The send button, enabled and disabled"],
+  ["--editor-mention-background, --editor-mention-foreground, --editor-mention-radius, --editor-mention-padding", "Mentions in the text"],
   ["--editor-avatar-*, --editor-mention-weight", "People in the mention menu"],
 ];

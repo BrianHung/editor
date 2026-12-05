@@ -18,9 +18,11 @@ export const defaultMentionKinds: Record<string, MentionKind> = { person: { pref
 
 /**
  * A mention: an inline atom with `id`, `kind` and `label`. In HTML it is
- * `<span data-mention data-kind data-id>label</span>`; as plain text, its kind's prefix and its label.
+ * `<span data-mention data-kind data-id>@label</span>`; as plain text, `@label`. The `@` is its
+ * kind's prefix.
  */
 export function mentionSpec(kinds: Record<string, MentionKind> = defaultMentionKinds): NodeSpec {
+  const text = (kind: string, label: string) => `${kinds[kind]?.prefix ?? ""}${label}`;
   return {
     group: "inline",
     inline: true,
@@ -32,11 +34,15 @@ export function mentionSpec(kinds: Record<string, MentionKind> = defaultMentionK
         tag: "span[data-mention]",
         getAttrs: (dom) => {
           const id = dom.getAttribute("data-id");
-          return id === null ? false : { id, kind: dom.getAttribute("data-kind") || "person", label: dom.textContent ?? "" };
+          if (id === null) return false;
+          const kind = dom.getAttribute("data-kind") || "person";
+          const prefix = kinds[kind]?.prefix ?? "";
+          const shown = dom.textContent ?? "";
+          return { id, kind, label: prefix && shown.startsWith(prefix) ? shown.slice(prefix.length) : shown };
         },
       },
     ],
-    toDOM: (node) => ["span", { "data-mention": "", "data-kind": node.attrs.kind, "data-id": node.attrs.id }, node.attrs.label],
-    leafText: (node) => `${kinds[node.attrs.kind]?.prefix ?? ""}${node.attrs.label}`,
+    toDOM: (node) => ["span", { "data-mention": "", "data-kind": node.attrs.kind, "data-id": node.attrs.id }, text(node.attrs.kind, node.attrs.label)],
+    leafText: (node) => text(node.attrs.kind, node.attrs.label),
   };
 }

@@ -21,7 +21,7 @@ test("MentionView shows the label with its state as data-*, and data-selected wh
   render(
     <Editor.Root
       extension={union(defineBasicExtension(), defineMentions(), defineMentionViews())}
-      defaultContent='<p>hi <span data-mention data-kind="person" data-id="u1">Ada</span></p>'
+      defaultContent='<p>hi <span data-mention data-kind="person" data-id="u1">@Ada</span></p>'
     >
       <Probe />
       <Editor.Content />
@@ -29,7 +29,8 @@ test("MentionView shows the label with its state as data-*, and data-selected wh
   );
   await act(async () => {});
   const chip = document.querySelector("[data-mention]")!;
-  expect(chip.textContent).toBe("Ada");
+  expect(chip.textContent).toBe("@Ada");
+  expect(chip.querySelector("[data-mention-prefix]")?.textContent).toBe("@");
   expect(chip.getAttribute("data-kind")).toBe("person");
   expect(chip.getAttribute("data-id")).toBe("u1");
   expect(chip.getAttribute("contenteditable")).toBe("false");

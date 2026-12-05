@@ -39,6 +39,13 @@
   --editor-toolbar-hover: light-dark(rgb(55 53 47 / 0.08), rgb(255 255 255 / 0.055));
   --editor-toolbar-active: #2383e2;
   --editor-math-selected-background: rgb(35 131 226 / 0.14);
+  --editor-mention-background: transparent;
+  --editor-mention-foreground: light-dark(rgb(55 53 47 / 0.65), rgb(255 255 255 / 0.46));
+  --editor-mention-radius: 0;
+  --editor-mention-padding: 0;
+  --editor-mention-font-weight: 500;
+  --editor-mention-prefix-opacity: 0.6;
+  --editor-mention-selected-background: rgb(35 131 226 / 0.14);
   --editor-menu-shadow: rgb(15 15 15 / 0.05) 0 0 0 1px, rgb(15 15 15 / 0.1) 0 3px 6px, rgb(15 15 15 / 0.2) 0 9px 24px;
 }
 .dark .look-notion {
@@ -187,6 +194,11 @@
   --editor-avatar-background: #5e6ad2;
   --editor-avatar-foreground: #fff;
   --editor-avatar-radius: 9999px;
+  --editor-mention-background: light-dark(lch(94.854 0.5 282), lch(19 1.5 272));
+  --editor-mention-foreground: inherit;
+  --editor-mention-radius: 9999px;
+  --editor-mention-padding: 0 6px;
+  --editor-mention-font-weight: 500;
   --editor-toolbar-background: light-dark(lch(100 0 282), lch(12.72 0.85 272));
   --editor-toolbar-border: light-dark(lch(91.9 0 282), lch(34.32 1.93 272));
   --editor-toolbar-radius: 8px;
@@ -255,6 +267,12 @@
   --editor-menu-font-size: 15px;
   --editor-menu-width: 32rem;
   --editor-mention-weight: 700;
+  --editor-mention-background: rgb(29 155 209 / 0.1);
+  --editor-mention-foreground: light-dark(#1264a3, #1d9bd1);
+  --editor-mention-radius: 3px;
+  --editor-mention-padding: 0 2px;
+  --editor-mention-font-weight: 400;
+  --editor-mention-selected-background: rgb(29 155 209 / 0.2);
   --editor-avatar-radius: 4px;
   --editor-avatar-background: #e8912d;
   --editor-avatar-foreground: #fff;
@@ -294,6 +312,11 @@
   --editor-code-foreground: inherit;
   --editor-accent: #257de0;
   --editor-link: light-dark(#1757ac, #6aabf1);
+  --editor-mention-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.075));
+  --editor-mention-foreground: inherit;
+  --editor-mention-radius: 4px;
+  --editor-mention-padding: 0 3px;
+  --editor-mention-font-weight: 500;
   --editor-border: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
   --editor-menu-background: light-dark(#fff, #303030);
   --editor-menu-border: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
@@ -347,6 +370,11 @@
   --editor-code-background: light-dark(#ececec, #424242);
   --editor-code-foreground: inherit;
   --editor-accent: #2c67c5;
+  --editor-mention-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+  --editor-mention-foreground: inherit;
+  --editor-mention-radius: 6px;
+  --editor-mention-padding: 0 4px;
+  --editor-mention-font-weight: 500;
   --editor-menu-background: light-dark(#fff, #212121);
   --editor-menu-border: transparent;
   --editor-menu-foreground: light-dark(#0d0d0d, #ededed);
