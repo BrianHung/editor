@@ -4,16 +4,18 @@ import { type Content, type Extension, Priority, union, withPriority } from "@ed
 import { defineBasicExtension, definePlaceholder } from "@editor-components/extensions";
 import { defineTrigger } from "@editor-components/extensions/trigger";
 import { Editor } from "@editor-components/react";
+import { defineTable } from "@editor-components/table";
 import type { Node } from "prosemirror-model";
 import type { ReactNode } from "react";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
-/** A page's extensions: every block with Notion's keys, the `/` menu's trigger, and a placeholder. */
+/** A page's extensions: every block, tables, the `/` and `@` triggers, and a placeholder. */
 export function definePage({ placeholder = "Write, or type '/' for commands…" }: { placeholder?: string } = {}) {
   return union(
     withPriority(defineTrigger({ chars: { "/": "slash", "@": "mention" }, spaced: ["mention"] }), Priority.high),
     defineBasicExtension(),
+    defineTable(),
     definePlaceholder({ text: (block) => (block.type === "heading" ? `Heading ${block.attrs.level}` : placeholder) }),
   );
 }

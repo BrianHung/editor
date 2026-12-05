@@ -2,7 +2,6 @@
 
 import {
   insertHorizontalRule,
-  insertTable,
   setChecklist,
   setCodeBlock,
   setHeading,
@@ -13,6 +12,7 @@ import {
   wrapInCallout,
 } from "@editor-components/extensions";
 import { SuggestionMenu, useEditorState } from "@editor-components/react";
+import { insertTable } from "@editor-components/table";
 import { Code, Heading1, Heading2, Heading3, List, ListChecks, ListOrdered, type LucideIcon, Minus, Quote, StickyNote, Table, Type } from "lucide-react";
 import type { Command } from "prosemirror-state";
 import { useMemo } from "react";

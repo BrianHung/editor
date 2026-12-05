@@ -113,7 +113,8 @@ We leave:
 | Package | What | Runs in |
 |---|---|---|
 | `@editor-components/core` | `union`, facets, priority, `resolve`, `createState`, command creators and helpers over a state or view | any JS, ProseMirror only |
-| `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/table`, `/trigger`) | any JS |
+| `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/list`, `/trigger`) | any JS |
+| `@editor-components/table` | Tables, on prosemirror-tables; its own package so only apps with tables install that | any JS |
 | `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, the headless parts (toolbar, suggestion menu, bubble menu; block handle, table handle, link popover next), and `tokens.css`, `content.css`, `theme.css`, `shadcn.css` | React |
 | `registry/` | Components for the shadcn CLI, written with the token utilities: a Notion-like page, a message box, toolbars and menus | your app |
 | `examples/automerge` | Syncing an editor with Automerge (`@automerge/prosemirror`) as one more extension | example |

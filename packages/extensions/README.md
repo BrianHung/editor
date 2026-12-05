@@ -19,7 +19,7 @@ const extension = union(defineDoc(), defineText(), defineParagraph(), defineList
 toggleBold()(view.state, view.dispatch);
 ```
 
-`defineBasicExtension()` includes every extension. Each extension is also its own entry point: `@editor-components/extensions/bold`, `/list`, `/table`, `/trigger`. Commands are creators that return a ProseMirror `Command`: `toggleBold()`, `setHeading({ level: 2 })`, `insertTable()`.
+`defineBasicExtension()` includes every extension in this package. Each extension is also its own entry point: `@editor-components/extensions/bold`, `/list`, `/trigger`. Commands are creators that return a ProseMirror `Command`: `toggleBold()`, `setHeading({ level: 2 })`. Tables are in [`@editor-components/table`](../table/README.md).
 
 Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists, to-dos and toggle lists create `paragraph` and `list_item` nodes, so use them with `defineParagraph()` and `defineList()`.
 
@@ -34,7 +34,6 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | Divider | `---` |
 | Bold, italic, underline, strike, code | ⌘B, ⌘I, ⌘U, ⌘⇧S, ⌘E; `**`, `*` or `_`, `~~`, `` ` `` |
 | Link | A URL pasted over a selection links it; only http, https, mailto, tel and relative links are kept |
-| Table | Tab and Shift+Tab move between cells; Tab in the last cell adds a row |
 | Trigger | Tracks a menu opened by a character such as `/` or `@` |
 
 ## License

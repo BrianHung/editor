@@ -12,7 +12,7 @@ The packages are in prerelease (`1.0.0-alpha`); the API can change between alpha
 npm i @editor-components/react @editor-components/core @editor-components/extensions
 ```
 
-`prosemirror-model`, `prosemirror-state`, `prosemirror-view` and `prosemirror-tables` are peer dependencies.
+`prosemirror-model`, `prosemirror-state` and `prosemirror-view` are peer dependencies.
 
 ## Usage
 

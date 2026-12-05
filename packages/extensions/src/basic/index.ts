@@ -1,4 +1,4 @@
-import { Priority, union, withPriority } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { defineBaseKeymap } from "../base-keymap";
 import { defineBlockKeys } from "../block-keys";
 import { defineBlockquote } from "../blockquote";
@@ -17,14 +17,13 @@ import { defineList } from "../list";
 import { defineParagraph } from "../paragraph";
 import { defineSelectionSync } from "../selection-sync";
 import { defineStrike } from "../strike";
-import { defineTable } from "../table";
 import { defineText } from "../text";
 import { defineToggleList } from "../toggle-list";
 import { defineUnderline } from "../underline";
 
 /**
- * A Notion-like page in one call: every block and mark here, with Notion's keys. Pick from the
- * individual extensions instead for anything smaller (a message box has no headings or tables).
+ * Every block and mark in this package, with their keys and input rules. Tables are in
+ * `@editor-components/table`. Pick individual extensions instead for a smaller editor.
  */
 export function defineBasicExtension() {
   return union(
@@ -39,8 +38,6 @@ export function defineBasicExtension() {
     defineCodeBlock(),
     defineHorizontalRule(),
     defineHardBreak(),
-    // Before lists, so Tab in a table moves between cells rather than nesting.
-    withPriority(defineTable(), Priority.high),
     defineBold(),
     defineItalic(),
     defineUnderline(),

@@ -131,11 +131,6 @@
       "types": "./dist/strike/index.d.ts",
       "default": "./dist/strike/index.js"
     },
-    "./table": {
-      "@editor-components/source": "./src/table/index.ts",
-      "types": "./dist/table/index.d.ts",
-      "default": "./dist/table/index.js"
-    },
     "./text": {
       "@editor-components/source": "./src/text/index.ts",
       "types": "./dist/text/index.d.ts",
@@ -167,8 +162,7 @@
   "peerDependencies": {
     "prosemirror-model": "^1.25.7",
     "prosemirror-state": "^1.4.4",
-    "prosemirror-view": "^1.41.7",
-    "prosemirror-tables": "^1.8.5"
+    "prosemirror-view": "^1.41.7"
   },
   "dependencies": {
     "@editor-components/core": "^1.0.0-alpha.0",
@@ -182,7 +176,6 @@
     "jsdom": "^26.1.0",
     "prosemirror-model": "^1.25.7",
     "prosemirror-state": "^1.4.4",
-    "prosemirror-tables": "^1.8.5",
     "prosemirror-view": "^1.41.7",
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",

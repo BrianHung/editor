@@ -1,4 +1,4 @@
-import { defineKeymap, defineNodes, definePlugin, union } from "@editor-components/core";
+import { Priority, defineKeymap, defineNodes, definePlugin, union, withPriority } from "@editor-components/core";
 import { type Command, TextSelection, type Transaction } from "prosemirror-state";
 import {
   addColumnAfter,
@@ -70,15 +70,16 @@ export const deleteTableColumn = () => deleteColumn;
 export const deleteTable = () => pmDeleteTable;
 
 /**
- * Tables, as Notion has them: cells hold text, Tab and Shift+Tab move between cells, and Tab from
- * the last adds a row. No header cells and no merged cells.
+ * Tables whose cells hold text: Tab and Shift+Tab move between cells, and Tab in the last cell adds
+ * a row. No header cells and no merged cells. The keys and cell selection run at high priority, so
+ * Tab in a cell moves between cells before a list or code block's Tab sees it, wherever the table
+ * comes in the union.
  */
 export function defineTable() {
   return union(
     defineNodes({ table: { ...nodes.table } }),
     defineNodes({ table_row: { ...nodes.table_row, content: "table_cell+" } }),
     defineNodes({ table_cell: { ...nodes.table_cell } }),
-    definePlugin(tableEditing()),
-    defineKeymap({ Tab: tabAddingRows, "Shift-Tab": goToNextCell(-1) }),
+    withPriority(union(definePlugin(tableEditing()), defineKeymap({ Tab: tabAddingRows, "Shift-Tab": goToNextCell(-1) })), Priority.high),
   );
 }

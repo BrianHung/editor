@@ -19,7 +19,6 @@ export { defineParagraph, setParagraph } from "./paragraph";
 export { definePlaceholder, type PlaceholderOptions } from "./placeholder";
 export { syncSelection, defineSelectionSync } from "./selection-sync";
 export { defineStrike, toggleStrike } from "./strike";
-export { defineTable, insertTable, addTableRowAfter, addTableColumnAfter, deleteTableRow, deleteTableColumn, deleteTable } from "./table";
 export { defineText } from "./text";
 export { toggleFold, isFolded, defineToggleList } from "./toggle-list";
 export { setMenuKeys, defineTrigger, openTrigger, closeTrigger, replaceTrigger, type OpenTrigger, type TriggerOptions } from "./trigger";

@@ -1,8 +1,6 @@
 import { createState, isMarkActive, union } from "@editor-components/core";
-import { closeHistory } from "prosemirror-history";
 import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
-import { NodeSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
 import {
   defineBasicExtension,
@@ -11,11 +9,9 @@ import {
   defineHistory,
   defineParagraph,
   definePlaceholder,
-  defineTable,
   isSafeHref,
   defineText,
   defineTrigger,
-  insertTable,
   openTrigger,
   setLink,
   setMenuKeys,
@@ -45,9 +41,6 @@ describe("the basic page", () => {
         "code_block",
         "horizontal_rule",
         "hard_break",
-        "table",
-        "table_row",
-        "table_cell",
       ]),
     );
     expect(Object.keys(view.state.schema.marks)).toEqual(["strong", "em", "underline", "strike", "code", "link"]);
@@ -167,18 +160,6 @@ describe("keys", () => {
     expect(doc()).toBe('doc(paragraph("plain"), code_block("x"))');
   });
 
-  test("Tab in a table's last cell adds a row and moves into it", () => {
-    const { view, type, press, run } = page();
-    run(insertTable({ rows: 2, columns: 2 }));
-    expect(view.state.doc.firstChild!.type.name).toBe("table");
-    for (let i = 0; i < 3; i++) press("Tab");
-    expect(view.state.doc.firstChild!.childCount).toBe(2);
-    press("Tab");
-    type("new");
-    expect(view.state.doc.firstChild!.childCount).toBe(3);
-    expect(view.state.doc.firstChild!.lastChild!.firstChild!.textContent).toBe("new");
-  });
-
   test("Backspace at the start of a heading or to-do makes it text before it joins", () => {
     const { type, press, doc } = page();
     type("above");
@@ -266,19 +247,6 @@ describe("hardening", () => {
     expect(doc()).toBe('doc(code_block("  a\\nb\\nc"))');
   });
 
-  test("insertTable works from a selected block, and Tab's new row is one undo step", () => {
-    const { view, run, press, doc } = page("<p>a</p><hr>");
-    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 3)));
-    expect(run(insertTable({ rows: 1, columns: 1 }))).toBe(true);
-    expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, table(table_row(table_cell)))');
-    view.dispatch(closeHistory(view.state.tr)); // so the table and its new row are separate undo steps
-    press("Tab");
-    expect(view.state.doc.lastChild!.childCount).toBe(2);
-    expect(view.state.selection.$from.node(-1)).toBe(view.state.doc.lastChild!.lastChild);
-    press("Mod-z");
-    expect(view.state.doc.lastChild!.childCount).toBe(1);
-  });
-
   test("no link in code: setLink refuses, and a URL pasted over code text is pasted as text", () => {
     const { view, run, select } = page("<p><code>abc</code></p><pre><code>xyz</code></pre>");
     select(1, 4);
@@ -302,8 +270,8 @@ describe("hardening", () => {
     expect(li().getAttribute("aria-expanded")).toBe("true");
   });
 
-  test("extensions with keyed plugins can be given twice (tables, triggers): the first is kept", () => {
-    const twice = union(defineBasicExtension(), defineTable(), defineTrigger({ chars: { "/": "slash" } }), defineTrigger({ chars: { "@": "mention" } }));
+  test("extensions with keyed plugins can be given twice: the first is kept", () => {
+    const twice = union(defineBasicExtension(), defineTrigger({ chars: { "/": "slash" } }), defineTrigger({ chars: { "@": "mention" } }));
     const { view, type } = (current = setup(twice));
     type("/");
     expect(openTrigger(view.state)?.kind).toBe("slash");
