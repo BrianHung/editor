@@ -1,4 +1,4 @@
-import { defineCommands, defineInputRule, defineNodeSpec, insertNode, union } from "@brianhung/editor-core";
+import { defineCommands, defineInputRule, defineNodeSpec, insertNode, union } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 
 /** A divider: `---` on an empty line puts one above it, the cursor staying on the line, as in Notion. */

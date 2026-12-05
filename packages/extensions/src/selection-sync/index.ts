@@ -1,4 +1,4 @@
-import { Priority, definePlugin, withPriority } from "@brianhung/editor-core";
+import { Priority, definePlugin, withPriority } from "@editor-components/core";
 import { Plugin, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 

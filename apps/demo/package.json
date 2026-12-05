@@ -10,9 +10,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@brianhung/editor": "2.0.0-alpha.0",
-    "@brianhung/editor-core": "2.0.0-alpha.0",
-    "@brianhung/editor-extensions": "2.0.0-alpha.0",
+    "editor-components": "1.0.0-alpha.0",
+    "@editor-components/core": "1.0.0-alpha.0",
+    "@editor-components/extensions": "1.0.0-alpha.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

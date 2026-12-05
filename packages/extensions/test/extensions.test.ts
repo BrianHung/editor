@@ -1,4 +1,4 @@
-import { createEditor, isMarkActive, union } from "@brianhung/editor-core";
+import { createEditor, isMarkActive, union } from "@editor-components/core";
 import { undoInputRule } from "prosemirror-inputrules";
 import { afterEach, describe, expect, test } from "vitest";
 import {

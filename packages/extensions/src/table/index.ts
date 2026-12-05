@@ -1,4 +1,4 @@
-import { defineCommands, defineKeymap, defineNodeSpec, definePlugin, union } from "@brianhung/editor-core";
+import { defineCommands, defineKeymap, defineNodeSpec, definePlugin, union } from "@editor-components/core";
 import { type Command, TextSelection } from "prosemirror-state";
 import { addColumnAfter, addRowAfter, deleteColumn, deleteRow, deleteTable, goToNextCell, isInTable, tableEditing, tableNodes } from "prosemirror-tables";
 

@@ -1,4 +1,4 @@
-import { defineCommands, defineInputRule, defineKeymap, defineMarkSpec, toggleMark, union } from "@brianhung/editor-core";
+import { defineCommands, defineInputRule, defineKeymap, defineMarkSpec, toggleMark, union } from "@editor-components/core";
 import { markRule } from "../utils/rules";
 
 /** Italic (`em`): ⌘I, `*text*` or `_text_` as you type, and `toggleItalic()`. */

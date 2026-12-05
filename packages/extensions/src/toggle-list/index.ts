@@ -1,4 +1,4 @@
-import { Priority, defineInputRule, defineNodeSpec, definePlugin, union, withPriority } from "@brianhung/editor-core";
+import { Priority, defineInputRule, defineNodeSpec, definePlugin, union, withPriority } from "@editor-components/core";
 import { splitBlock } from "prosemirror-commands";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";

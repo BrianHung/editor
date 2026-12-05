@@ -1,4 +1,4 @@
-import { Priority, defineKeymap, union, withPriority } from "@brianhung/editor-core";
+import { Priority, defineKeymap, union, withPriority } from "@editor-components/core";
 import { type Command, TextSelection } from "prosemirror-state";
 
 /** Tab never moves focus out of the page, so what you type next lands in it. Runs after every other Tab. */

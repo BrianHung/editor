@@ -1,4 +1,4 @@
-import { defineCommands, defineKeymap, defineNodeSpec, union } from "@brianhung/editor-core";
+import { defineCommands, defineKeymap, defineNodeSpec, union } from "@editor-components/core";
 import { chainCommands, exitCode } from "prosemirror-commands";
 import type { Command } from "prosemirror-state";
 

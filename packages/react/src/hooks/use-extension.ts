@@ -1,4 +1,4 @@
-import type { Extension } from "@brianhung/editor-core";
+import type { Extension } from "@editor-components/core";
 import { useEffect } from "react";
 import { useEditorContext } from "../context";
 

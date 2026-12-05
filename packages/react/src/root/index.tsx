@@ -1,4 +1,4 @@
-import type { Content, Editor } from "@brianhung/editor-core";
+import type { Content, Editor } from "@editor-components/core";
 import { ProseMirror, reactKeys } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";

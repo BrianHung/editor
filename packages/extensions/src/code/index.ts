@@ -1,4 +1,4 @@
-import { defineCommands, defineInputRule, defineKeymap, defineMarkSpec, toggleMark, union } from "@brianhung/editor-core";
+import { defineCommands, defineInputRule, defineKeymap, defineMarkSpec, toggleMark, union } from "@editor-components/core";
 import { markRule } from "../utils/rules";
 
 /** Inline code: ⌘E (Notion's), `` `text` `` as you type, and `toggleCode()`. Other marks stay off it. */

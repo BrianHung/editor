@@ -1,4 +1,4 @@
-import { definePlugin } from "@brianhung/editor-core";
+import { definePlugin } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import { Plugin } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";

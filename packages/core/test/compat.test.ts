@@ -7,7 +7,7 @@ import { Schema } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { tableEditing, tableNodes } from "prosemirror-tables";
 import { describe, expect, test } from "vitest";
-import { createEditor, defineKeymap, defineMarks, defineNodeSpec, defineNodes, definePlugin, union } from "../src";
+import { createEditor, defineCommands, defineKeymap, defineMarks, defineNodeSpec, defineNodes, definePlugin, toggleMark, union } from "../src";
 
 describe("ProseMirror from the wild drops in as it is", () => {
   test("prosemirror-schema-basic's nodes and marks, prosemirror-tables' nodes, and stock plugins", () => {
@@ -91,6 +91,59 @@ describe("use", () => {
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2, 4)));
     editor.use(definePlugin([]));
     expect([view.state.selection.from, view.state.selection.to]).toEqual([2, 4]);
+    editor.unmount();
+  });
+});
+
+describe("conveniences: chain, isActive, content in and out", () => {
+  const make = () => {
+    const editor = createEditor({
+      extension: union(
+        defineNodes(nodes),
+        defineMarks(marks),
+        definePlugin(history()),
+        defineCommands({
+          toggleStrong: () => toggleMark("strong"),
+          toggleEm: () => toggleMark("em"),
+          never: () => () => false,
+        }),
+      ),
+      defaultContent: "<p>hello world</p>",
+    });
+    const view = editor.mount(document.createElement("div"));
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
+    return { editor, view };
+  };
+
+  test("chain runs commands in order as one undo step; if one doesn't apply, none do", () => {
+    const { editor, view } = make();
+    expect(editor.chain().focus().toggleStrong().toggleEm().run()).toBe(true);
+    expect(editor.isActive("strong") && editor.isActive("em")).toBe(true);
+    undo(view.state, view.dispatch);
+    expect(editor.getHTML()).toBe("<p>hello world</p>");
+    expect(editor.chain().toggleStrong().never().toggleEm().run()).toBe(false);
+    expect(editor.getHTML()).toBe("<p>hello world</p>");
+    editor.unmount();
+  });
+
+  test("isActive knows marks, textblocks with attrs, and wrappers", () => {
+    const { editor } = make();
+    editor.setContent("<blockquote><h2>t</h2></blockquote>");
+    editor.exec((s, d) => (d?.(s.tr.setSelection(TextSelection.create(s.doc, 3))), true));
+    expect(editor.isActive("heading", { level: 2 })).toBe(true);
+    expect(editor.isActive("heading", { level: 1 })).toBe(false);
+    expect(editor.isActive("blockquote")).toBe(true);
+    expect(editor.isActive("nope")).toBe(false);
+    editor.unmount();
+  });
+
+  test("setContent is undoable; JSON, HTML and text come out", () => {
+    const { editor, view } = make();
+    editor.setContent({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "a" }] }, { type: "paragraph" }] });
+    expect(editor.getText()).toBe("a\n\n");
+    expect(editor.getJSON()).toEqual({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "a" }] }, { type: "paragraph" }] });
+    undo(view.state, view.dispatch);
+    expect(editor.getHTML()).toBe("<p>hello world</p>");
     editor.unmount();
   });
 });

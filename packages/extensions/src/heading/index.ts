@@ -1,4 +1,4 @@
-import { defineCommands, defineInputRule, defineKeymap, defineNodeSpec, setBlockType, toggleBlockType, union } from "@brianhung/editor-core";
+import { defineCommands, defineInputRule, defineKeymap, defineNodeSpec, setBlockType, toggleBlockType, union } from "@editor-components/core";
 import { textblockRule } from "../utils/rules";
 
 export interface HeadingOptions {

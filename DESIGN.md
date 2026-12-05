@@ -15,7 +15,7 @@ and Tailwind components you copy into your project and own.
    - No wrapper classes, no command chains, and no document model of our own. Node and mark names
      are ProseMirror's (`paragraph`, `strong`, `code_block`), so documents, `prosemirror-markdown` and
      collaboration bindings carry over.
-2. **A light core.** It is about 400 lines:
+2. **A light core.** It is under 800 lines:
    - `union`, `withPriority` and eight facets: node, mark, node attribute, plugin, keymap, input rule,
      commands and node view.
    - Each facet is one ProseMirror concept, not a new one. If you know ProseMirror, you know the
@@ -36,43 +36,54 @@ and Tailwind components you copy into your project and own.
    list or to-do, Tab never leaves the page, Backspace unformats before it joins, ⌘A grows, and keys
    act where you just clicked.
 
-## What we take from ProseKit, and what we don't
+## No lock-in
 
-We don't depend on ProseKit or copy it. Its model is the best of the three, and these are the parts
-that make it good:
+Like shadcn, the library gets you started and then gets out of your way. Leaving it should cost an afternoon:
 
-- **Extensions are values, made by plain functions.** `defineBold()` returns data. You compose with
-  `union` and override with priority, rather than class inheritance (`Bold.extend({...})`) or
-  option-merging. They tree-shake, and an app can replace one node by defining the same name higher.
-- **Types flow from what you passed.** `editor.commands.toggleHeading()` only exists if the heading
-  extension does. Typos are compile errors, not silent no-ops.
-- **Extensions can come and go at runtime.** `editor.use(ext)` returns a disposer, and React's
-  `useExtension` calls it on mount. A slash menu brings its own trigger and keys and takes them
-  away when it unmounts, so menus are composable components rather than editor configuration.
-- **Headless primitives, with copy-paste examples on top,** distributed with the shadcn CLI.
+- **Your documents are ProseMirror JSON**, with ProseMirror's own node names. No block format of
+  ours is stored anywhere.
+- **The editor is ProseMirror.** `editor.view` is a plain `EditorView`, `editor.state` a plain
+  `EditorState`, and `resolve(extension)` gives you `{ schema, plugins }`. Hand those to any
+  ProseMirror setup and drop our core.
+- **The extensions are plain plugins, keymaps and input rules.** Each is a short file you can copy
+  out.
+- **The styled components are copied into your app,** not imported. Once you have them, you own them.
+- **We stay small.** Core, extensions and React parts are about 2,000 lines, so they're quick to
+  read and fork.
 
-What we leave:
+## Ergonomics we adopt, and what we leave
 
-- **Framework adapters and web components.** ProseKit's UI layer is Lit web components wrapped for
-  five frameworks. We are React-only for UI, so our parts are React and Base UI, the same as
-  shadcn's.
-- **Flat lists** (one `list` node with a `kind`). They're good, but they aren't ProseMirror's standard
-  list schema. We keep `bullet_list`, `ordered_list` and `list_item` for compatibility.
+We looked at Tiptap, ProseKit, BlockNote and Lexical for developer experience, and took only what
+is a few lines over ProseMirror.
 
-Versus the others:
+| From | Adopted | As |
+|---|---|---|
+| ProseKit | Extensions as values, `union`, priorities, types from the extensions, extensions added at runtime | `defineX()`, `union`, `withPriority`, `editor.use`, `useExtension` |
+| Tiptap | `editor.chain().focus().toggleBold().run()`: one transaction and one undo step | `editor.chain()`: about 30 lines; the commands share one transaction, and if one fails none apply |
+| Tiptap | `editor.isActive("heading", { level: 2 })` | `editor.isActive` and `isActive(state, …)` |
+| Tiptap, ProseKit | Content in and out | `getJSON`, `getHTML`, `getText`, `setContent` (undoable) |
+| Tiptap | `useEditorState` with a selector | `useEditorState(select)` |
+| Lexical | Behaviour as React components that register while mounted (`<HistoryPlugin />`) | `useExtension(ext)` in any component: a menu brings its keys |
+| BlockNote | Something good out of the box | `defineBasicExtension()` with Notion's keys, and copy-paste components for the rest |
 
-- **Tiptap:** we don't use its classes (`Node.create`, `addCommands`), `chain().run()`, or the abstraction
-  layer between you and ProseMirror. Its collaboration and comments are in paid tiers.
-- **BlockNote:** we don't use its own block JSON. It's polished, but you leave ProseMirror to use it, and its
-  styled UI is hard to escape.
+We leave:
+
+- **Tiptap's class API** (`Node.create`, `addCommands`, `addProseMirrorPlugins`, `this.editor`).
+  It wraps ProseMirror rather than exposing it. Its collaboration and comments are in paid tiers.
+- **Tiptap's `can().chain()`.** Use `editor.can.x()` per command.
+- **BlockNote's block JSON and styled UI.** Documents leave ProseMirror's format, and the UI is
+  hard to restyle.
+- **Lexical's own engine and `editor.update(() => …)`.** We are ProseMirror by choice.
+- **ProseKit's web components and framework adapters, and its flat lists.** Our UI is React only.
+  We keep ProseMirror's standard list schema (`bullet_list`, `ordered_list`, `list_item`).
 
 ## Packages
 
 | Package | What | Runs in |
 |---|---|---|
-| `@brianhung/editor-core` | `createEditor`, `union`, facets, priority, `use`, typed commands, command helpers | any JS, ProseMirror only |
-| `@brianhung/editor-extensions` | One extension per feature, each its own entry (`/bold`, `/table`, `/trigger`) | any JS |
-| `@brianhung/editor` | `Editor.Root`, `Editor.Content`, `useEditor`, `useEditorState`, `useExtension`, and the headless parts: toolbar, slash and mention menus, block handle, table handle, link popover, code-language menu | React |
+| `@editor-components/core` | `createEditor`, `union`, facets, priority, `use`, typed commands, command helpers | any JS, ProseMirror only |
+| `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/table`, `/trigger`) | any JS |
+| `editor-components` | `Editor.Root`, `Editor.Content`, `useEditor`, `useEditorState`, `useExtension`, and the headless parts: toolbar, slash and mention menus, block handle, table handle, link popover, code-language menu | React |
 | `registry/` | Tailwind components for the shadcn CLI: a Notion-like page, a Slack-like composer, toolbars and menus | your app |
 | `examples/automerge` | Syncing an editor with Automerge (`@automerge/prosemirror`) as one more extension | example |
 

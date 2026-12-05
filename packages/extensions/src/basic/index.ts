@@ -1,4 +1,4 @@
-import { Priority, union, withPriority } from "@brianhung/editor-core";
+import { Priority, union, withPriority } from "@editor-components/core";
 import { defineBaseKeymap } from "../base-keymap";
 import { defineBlockKeys } from "../block-keys";
 import { defineBlockquote } from "../blockquote";

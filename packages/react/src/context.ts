@@ -1,4 +1,4 @@
-import type { Editor } from "@brianhung/editor-core";
+import type { Editor } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import { createContext, useContext } from "react";
 

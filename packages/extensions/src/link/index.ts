@@ -1,4 +1,4 @@
-import { defineCommands, defineMarkSpec, definePlugin, union } from "@brianhung/editor-core";
+import { defineCommands, defineMarkSpec, definePlugin, union } from "@editor-components/core";
 import type { MarkType } from "prosemirror-model";
 import { type Command, type EditorState, Plugin } from "prosemirror-state";
 

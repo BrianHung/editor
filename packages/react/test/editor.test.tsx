@@ -1,5 +1,5 @@
-import { defineKeymap, type Editor as EditorInstance, isMarkActive } from "@brianhung/editor-core";
-import { defineBasicExtension } from "@brianhung/editor-extensions";
+import { defineKeymap, type Editor as EditorInstance, isMarkActive } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";

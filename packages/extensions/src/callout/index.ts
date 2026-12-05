@@ -1,4 +1,4 @@
-import { defineCommands, defineNodeSpec, wrapIn, union } from "@brianhung/editor-core";
+import { defineCommands, defineNodeSpec, wrapIn, union } from "@editor-components/core";
 
 export interface CalloutAttrs {
   icon: string;

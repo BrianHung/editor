@@ -1,6 +1,6 @@
 {
-  "name": "@brianhung/editor",
-  "version": "2.0.0-alpha.0",
+  "name": "editor-components",
+  "version": "1.0.0-alpha.0",
   "description": "Unstyled, composable rich-text editor parts for React, on ProseMirror: everything is an extension.",
   "keywords": [
     "react",
@@ -25,7 +25,7 @@
   ],
   "exports": {
     ".": {
-      "@brianhung/editor-source": "./src/index.ts",
+      "@editor-components/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
@@ -41,14 +41,14 @@
     "react-dom": "^18.2.0 || ^19.0.0"
   },
   "dependencies": {
-    "@brianhung/editor-core": "2.0.0-alpha.0",
+    "@editor-components/core": "1.0.0-alpha.0",
     "@handlewithcare/react-prosemirror": "^3.0.6",
     "prosemirror-model": "^1.25.7",
     "prosemirror-state": "^1.4.4",
     "prosemirror-view": "^1.41.7"
   },
   "devDependencies": {
-    "@brianhung/editor-extensions": "2.0.0-alpha.0",
+    "@editor-components/extensions": "1.0.0-alpha.0",
     "@testing-library/react": "^16.3.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
@@ -58,5 +58,9 @@
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
+  },
+  "homepage": "https://github.com/BrianHung/editor/tree/v2",
+  "publishConfig": {
+    "access": "public"
   }
 }

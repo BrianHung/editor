@@ -1,6 +1,7 @@
-import { DOMParser, type Node, type Schema } from "prosemirror-model";
+import { type Attrs, DOMParser, DOMSerializer, type Node, type Schema } from "prosemirror-model";
 import { type Command, EditorState, Plugin, PluginKey, Selection } from "prosemirror-state";
 import { EditorView, type DirectEditorProps } from "prosemirror-view";
+import { isActive } from "./commands";
 import { type Extension, type ExtensionTyping, union } from "./extension";
 import { flatten, resolve } from "./resolve";
 
@@ -9,6 +10,18 @@ export type Content = Node | Record<string, unknown> | string;
 
 // biome-ignore lint/suspicious/noExplicitAny: argument lists of any shape.
 type Commands<C extends Record<string, any[]> | undefined> = { [K in keyof C]: (...args: C[K] extends any[] ? C[K] : never) => boolean };
+interface ChainBase<Self> {
+  /** Focus the view when the chain runs: for a toolbar button that took focus. */
+  focus(): Self;
+  /** Run the commands as one transaction. If any doesn't apply, none do; returns whether they did. */
+  run(): boolean;
+}
+// biome-ignore lint/suspicious/noExplicitAny: argument lists of any shape.
+export type Chain<C extends Record<string, any[]> | undefined> = string extends keyof NonNullable<C>
+  ? // biome-ignore lint/suspicious/noExplicitAny: an editor of unknown extensions chains any command.
+    Record<string, any>
+  : // biome-ignore lint/suspicious/noExplicitAny: argument lists of any shape.
+    ChainBase<Chain<C>> & { [K in keyof C]: (...args: C[K] extends any[] ? C[K] : never) => Chain<C> };
 
 export interface Editor<T extends ExtensionTyping = ExtensionTyping> {
   readonly schema: Schema;
@@ -22,8 +35,23 @@ export interface Editor<T extends ExtensionTyping = ExtensionTyping> {
   readonly commands: Commands<T["commands"]>;
   /** Whether a command would apply, without running it: `editor.can.toggleBold()`. */
   readonly can: Commands<T["commands"]>;
+  /**
+   * Several commands as one step: `editor.chain().focus().toggleBold().setLink(url).run()`. Each
+   * sees the state the one before left, and undo takes them back together.
+   */
+  chain(): Chain<T["commands"]>;
   /** Run any ProseMirror command on the view. */
   exec(command: Command): boolean;
+  /** Whether a mark or node is active: `isActive("strong")`, `isActive("heading", { level: 2 })`. */
+  isActive(name: string, attrs?: Attrs): boolean;
+  /** The document as ProseMirror JSON, the format to store. */
+  getJSON(): Record<string, unknown>;
+  /** The document as HTML, from the schema's `toDOM`. */
+  getHTML(): string;
+  /** The document's text, with blocks separated by `separator` (a blank line by default). */
+  getText(separator?: string): string;
+  /** Replace the document (a node, its JSON, or HTML) in one undoable step. */
+  setContent(content: Content): void;
   /** A state with this editor's schema and plugins. */
   createState(options?: { content?: Content; selection?: "start" | "end" | Selection }): EditorState;
   /**
@@ -118,6 +146,40 @@ export function createEditor<T extends ExtensionTyping>({ extension, defaultCont
       getOwnPropertyDescriptor: (_, name: string) => (name in creators ? { enumerable: true, configurable: true } : undefined),
     });
 
+  // Every command in a chain writes to one transaction, through a state that reads from it.
+  const chain = (): Chain<T["commands"]> => {
+    const commands: Command[] = [];
+    let focus = false;
+    const proxy = new Proxy({} as Chain<T["commands"]>, {
+      get: (_, name: string) => {
+        if (name === "focus") return () => ((focus = true), proxy);
+        if (name === "run") return () => runChain(commands, focus);
+        const make = creators[name];
+        if (!make) return undefined;
+        return (...args: unknown[]) => (commands.push(make(...args)), proxy);
+      },
+    });
+    return proxy;
+  };
+  const runChain = (commands: Command[], focus: boolean) => {
+    if (!view) return false;
+    const { state } = view;
+    const tr = state.tr;
+    const current = new Proxy(state, {
+      get: (target, key) => {
+        if (key === "tr") return tr;
+        if (key === "doc") return tr.doc;
+        if (key === "selection") return tr.selection;
+        if (key === "storedMarks") return tr.storedMarks ?? (tr.docChanged || tr.selectionSet ? null : state.storedMarks);
+        return Reflect.get(target, key);
+      },
+    });
+    const ok = commands.every((command) => command(current, () => {}, view ?? undefined));
+    if (ok && (tr.docChanged || tr.selectionSet || tr.storedMarksSet)) view.dispatch(tr);
+    if (focus) view.focus();
+    return ok;
+  };
+
   return {
     schema,
     get plugins() {
@@ -133,7 +195,33 @@ export function createEditor<T extends ExtensionTyping>({ extension, defaultCont
     },
     commands: commandTable(true),
     can: commandTable(false),
+    chain,
     exec: (command) => run(command, true),
+    isActive(name, attrs) {
+      return isActive(this.state, name, attrs);
+    },
+    getJSON() {
+      return this.state.doc.toJSON();
+    },
+    getHTML() {
+      const el = document.createElement("div");
+      el.append(DOMSerializer.fromSchema(schema).serializeFragment(this.state.doc.content));
+      return el.innerHTML;
+    },
+    getText(separator = "\n\n") {
+      const { doc } = this.state;
+      return doc.textBetween(0, doc.content.size, separator, "\n");
+    },
+    setContent(content) {
+      const doc = docOf(content);
+      if (!doc) return;
+      if (!view) {
+        initial = createState({ content: doc });
+        return;
+      }
+      const { tr } = view.state;
+      view.dispatch(tr.replaceWith(0, tr.doc.content.size, doc.content));
+    },
     use(more) {
       if (flatten(more).some((f) => f.kind === "node" || f.kind === "mark")) {
         throw new Error("Nodes and marks are fixed when the editor is made: pass them to createEditor, not use().");

@@ -1,4 +1,4 @@
-import { definePlugin } from "@brianhung/editor-core";
+import { definePlugin } from "@editor-components/core";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 

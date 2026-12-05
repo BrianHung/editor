@@ -1,4 +1,4 @@
-import { type Editor, type Extension, createEditor } from "@brianhung/editor-core";
+import { type Editor, type Extension, createEditor } from "@editor-components/core";
 import { TextSelection } from "prosemirror-state";
 
 /** A mounted editor and a person at its keyboard. */

@@ -1,4 +1,4 @@
-import { defineCommands, defineInputRule, defineKeymap, defineNodeSpec, setBlockType, union } from "@brianhung/editor-core";
+import { defineCommands, defineInputRule, defineKeymap, defineNodeSpec, setBlockType, union } from "@editor-components/core";
 import { exitCode } from "prosemirror-commands";
 import type { Command } from "prosemirror-state";
 import { textblockRule } from "../utils/rules";

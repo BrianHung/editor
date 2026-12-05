@@ -111,3 +111,21 @@ export function isInside(state: EditorState, type: string | NodeType): boolean {
   for (let d = $from.depth; d > 0; d--) if ($from.node(d).type === node) return true;
   return false;
 }
+
+/**
+ * Whether a mark or node is active, by name: `isActive(state, "strong")`,
+ * `isActive(state, "heading", { level: 2 })`, `isActive(state, "bullet_list")`. A mark is on the
+ * selection; a textblock is every selected block; any other node contains the selection.
+ */
+export function isActive(state: EditorState, name: string, attrs?: Attrs): boolean {
+  if (state.schema.marks[name]) return isMarkActive(state, name, attrs);
+  const node = state.schema.nodes[name];
+  if (!node) return false;
+  if (node.isTextblock) return isBlockActive(state, node, attrs);
+  const { $from } = state.selection;
+  for (let d = $from.depth; d > 0; d--) {
+    const n = $from.node(d);
+    if (n.type === node && (!attrs || Object.entries(attrs).every(([k, v]) => n.attrs[k] === v))) return true;
+  }
+  return false;
+}

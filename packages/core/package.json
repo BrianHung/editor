@@ -1,6 +1,6 @@
 {
-  "name": "@brianhung/editor-core",
-  "version": "2.0.0-alpha.0",
+  "name": "@editor-components/core",
+  "version": "1.0.0-alpha.0",
   "description": "A ProseMirror editor made of extensions: nodes, marks, keys, rules and commands, combined with union().",
   "keywords": [
     "prosemirror",
@@ -22,7 +22,7 @@
   ],
   "exports": {
     ".": {
-      "@brianhung/editor-source": "./src/index.ts",
+      "@editor-components/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
@@ -51,5 +51,9 @@
     "prosemirror-history": "^1.5.0",
     "prosemirror-schema-basic": "^1.2.4",
     "prosemirror-tables": "^1.8.5"
+  },
+  "homepage": "https://github.com/BrianHung/editor/tree/v2",
+  "publishConfig": {
+    "access": "public"
   }
 }

@@ -1,4 +1,4 @@
-import type { Editor, Extension, TypingOf } from "@brianhung/editor-core";
+import type { Editor, Extension, TypingOf } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import { useRef } from "react";
 import { useEditorContext } from "../context";

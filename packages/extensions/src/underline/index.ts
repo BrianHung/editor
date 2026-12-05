@@ -1,4 +1,4 @@
-import { defineCommands, defineKeymap, defineMarkSpec, toggleMark, union } from "@brianhung/editor-core";
+import { defineCommands, defineKeymap, defineMarkSpec, toggleMark, union } from "@editor-components/core";
 
 /** Underline: ⌘U and `toggleUnderline()`. */
 export function defineUnderline() {

@@ -1,5 +1,5 @@
 <div align="center">
-  <h1>editor</h1>
+  <h1>editor-components</h1>
   <p>A rich-text editor for React on <a href="https://prosemirror.net">ProseMirror</a>, where everything is an extension.</p>
 </div>
 
@@ -14,14 +14,17 @@ are ProseMirror's own. React comes in only for what draws UI, through
 [react-prosemirror](https://github.com/handlewithcarecollective/react-prosemirror). See
 [DESIGN.md](DESIGN.md) for the principles and how this compares with Tiptap, BlockNote and ProseKit.
 
-> **v2 is a rewrite**, in prerelease (`2.0.0-alpha`): the API can change between alphas. The 2021
-> editor is on `main`.
+> In prerelease (`1.0.0-alpha`): the API can change between alphas. The 2021 editor is on `main`.
+
+```bash
+npm install editor-components @editor-components/extensions
+```
 
 ## Usage
 
 ```tsx
-import { Editor, useEditor } from "@brianhung/editor";
-import { defineBasicExtension } from "@brianhung/editor-extensions";
+import { Editor, useEditor } from "editor-components";
+import { defineBasicExtension } from "@editor-components/extensions";
 
 const extension = defineBasicExtension();
 
@@ -59,9 +62,17 @@ A toolbar button reads the state and runs a command:
 ```tsx
 function BoldButton() {
   const editor = useEditorInstance<typeof extension>(); // typed by the extension
-  const on = useEditorState((state) => isMarkActive(state, "strong"));
+  const on = useEditorState((state) => isActive(state, "strong"));
   return <button aria-pressed={on} onClick={() => editor.commands.toggleBold()}>Bold</button>;
 }
+```
+
+Chain commands into one transaction and one undo step, and read what's active:
+
+```ts
+editor.chain().focus().toggleBold().setLink(url).run(); // if one doesn't apply, none do
+editor.isActive("heading", { level: 2 });
+editor.getJSON(); editor.getHTML(); editor.getText(); editor.setContent("<p>hi</p>");
 ```
 
 Anything ProseMirror drops in as it is:
@@ -109,9 +120,9 @@ rules from every extension share one plugin, so Backspace takes back any shortcu
 
 | Package | Description |
 |---|---|
-| [`@brianhung/editor`](packages/react) | React parts and hooks: `Editor.Root`, `Editor.Content`, `useEditor`, `useEditorState`, `useExtension` |
-| [`@brianhung/editor-core`](packages/core) | `createEditor`, `union`, the facets, priorities, `use`, typed commands. ProseMirror only |
-| [`@brianhung/editor-extensions`](packages/extensions) | One extension per feature, each its own entry (`/bold`, `/list`, `/table`, …), with Notion's keys |
+| [`editor-components`](packages/react) | React parts and hooks: `Editor.Root`, `Editor.Content`, `useEditor`, `useEditorState`, `useExtension` |
+| [`@editor-components/core`](packages/core) | `createEditor`, `union`, the facets, priorities, `use`, typed commands. ProseMirror only |
+| [`@editor-components/extensions`](packages/extensions) | One extension per feature, each its own entry (`/bold`, `/list`, `/table`, …), with Notion's keys |
 
 Node and mark names are ProseMirror's own (`paragraph`, `heading`, `strong`, `em`, `code_block`,
 `bullet_list`), so documents and `prosemirror-markdown` carry over.
@@ -141,6 +152,12 @@ npm run test:e2e    # the demo in Chromium
 npm run dev         # the demo
 npm run check       # Biome
 ```
+
+## No lock-in
+
+Documents are ProseMirror JSON, `editor.view` is a plain `EditorView`, and `resolve(extension)`
+gives you `{ schema, plugins }` for any ProseMirror setup. Styled components are copied into your
+app, as with shadcn. See [DESIGN.md](DESIGN.md).
 
 ## License
 

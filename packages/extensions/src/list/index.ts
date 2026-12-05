@@ -1,4 +1,4 @@
-import { defineCommands, defineInputRule, defineKeymap, defineNodeSpec, isInside, union } from "@brianhung/editor-core";
+import { defineCommands, defineInputRule, defineKeymap, defineNodeSpec, isInside, union } from "@editor-components/core";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { liftListItem, sinkListItem, splitListItem, wrapInList } from "prosemirror-schema-list";
 import type { Command } from "prosemirror-state";

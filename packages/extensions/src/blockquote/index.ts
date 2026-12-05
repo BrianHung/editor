@@ -1,4 +1,4 @@
-import { defineCommands, defineInputRule, defineKeymap, defineNodeSpec, toggleWrap, union } from "@brianhung/editor-core";
+import { defineCommands, defineInputRule, defineKeymap, defineNodeSpec, toggleWrap, union } from "@editor-components/core";
 import { wrappingInputRule } from "prosemirror-inputrules";
 
 export interface BlockquoteOptions {

@@ -1,4 +1,4 @@
-import { type Editor, type EditorOptions, type ExtensionTyping, createEditor } from "@brianhung/editor-core";
+import { type Editor, type EditorOptions, type ExtensionTyping, createEditor } from "@editor-components/core";
 import { useState } from "react";
 
 /**

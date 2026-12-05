@@ -1,5 +1,5 @@
-import { Editor, useEditor, useEditorInstance, useEditorState } from "@brianhung/editor";
-import { type Editor as EditorInstance, Priority, defineKeymap, isMarkActive, union, withPriority } from "@brianhung/editor-core";
+import { Editor, useEditor, useEditorInstance, useEditorState } from "editor-components";
+import { type Editor as EditorInstance, Priority, defineKeymap, isMarkActive, union, withPriority } from "@editor-components/core";
 import {
   defineBaseKeymap,
   defineBasicExtension,
@@ -18,7 +18,7 @@ import {
   defineSelectionSync,
   defineStrike,
   defineText,
-} from "@brianhung/editor-extensions";
+} from "@editor-components/extensions";
 import { useState } from "react";
 
 // A page, as Notion has it: every block, Notion's keys, a placeholder that names the block.

@@ -1,4 +1,4 @@
-import { Priority, defineCommands, defineKeymap, definePlugin, union, withPriority } from "@brianhung/editor-core";
+import { Priority, defineCommands, defineKeymap, definePlugin, union, withPriority } from "@editor-components/core";
 import { history, redo, undo } from "prosemirror-history";
 import { undoInputRule } from "prosemirror-inputrules";
 
