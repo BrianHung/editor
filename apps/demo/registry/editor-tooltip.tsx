@@ -17,13 +17,15 @@ const ms = (value: string, fallback: number) => {
   return Number.isNaN(n) ? fallback : value.endsWith("ms") || !value.endsWith("s") ? n : n * 1000;
 };
 
+type Side = "top" | "bottom" | "left" | "right";
+
 export interface EditorTooltipProps {
   /** What it says. In a `<b>`, the words to stand out: `<><b>Drag</b> to move</>`. */
   label: ReactNode;
   /** Keys that do the same, each in its own box where a style boxes them: `["⌘", "B"]`. */
   keys?: readonly string[];
-  /** Which side of the trigger it shows on, where the style doesn't say (--editor-tooltip-side). */
-  side?: "top" | "bottom";
+  /** Which side of the trigger it shows on. Unset, the style says (--editor-tooltip-side), or above. */
+  side?: Side;
   /** The button it describes. It keeps its own aria-label; the tooltip only shows. */
   children: ReactElement;
 }
@@ -43,7 +45,7 @@ export function EditorTooltip({ label, keys, side, children }: EditorTooltipProp
     <Tooltip.Root open={open} onOpenChange={(next, { reason }) => (next && reason === "trigger-focus" ? undefined : setOpen(next))}>
       <Tooltip.Trigger delay={delay} render={children} />
       <Tooltip.Portal container={container}>
-        <Tooltip.Positioner side={(tokenSide as "top" | "bottom") || side || "top"} sideOffset={gap} className="z-50">
+        <Tooltip.Positioner side={side ?? ((tokenSide as Side) || "top")} sideOffset={gap} className="z-50">
           <Tooltip.Popup
             data-slot="editor-tooltip"
             className={cn(

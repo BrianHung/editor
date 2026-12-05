@@ -67,7 +67,7 @@ export const parts: [string, string][] = [
   ],
   [
     "useBubbleMenu()",
-    "Whether a toolbar over the selected text should show, and its `anchor`, for a popover of your own. Alt+F10 in the text moves focus into it; Escape there returns it.",
+    "Whether a toolbar over the selected text should show, and its `anchor` (or `endAnchor`, where the selection ends), for a popover of your own. Alt+F10 in the text moves focus into it; Escape there returns it.",
   ],
   [
     "SuggestionMenu.Root, .List, .Group, .GroupLabel, .Item, .Separator, .Empty",

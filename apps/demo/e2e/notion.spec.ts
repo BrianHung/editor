@@ -79,3 +79,21 @@ test("a quote is one block: Shift+Enter breaks its line, Enter starts a text blo
   await expect(quote.locator("br:not(.ProseMirror-trailingBreak)")).toHaveCount(1);
   await expect(text.locator(":scope > p").last()).toHaveText("after");
 });
+
+test("the selection's panel opens 16px after where the selection ends, Turn into over the formatting grid", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("select the end");
+  await expect(text.locator("p").last()).toHaveText("select the end");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowLeft");
+  const bar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" });
+  await expect(bar).toBeVisible();
+  const labels = await bar.getByRole("button").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+  expect(labels).toEqual(["Turn into: Text", "Color", "Bold", "Italic", "Underline", "Clear format", "Link", "Strikethrough", "Code", "Equation"]);
+  const end = await page.evaluate(() => {
+    const r = getSelection()!.getRangeAt(0).getBoundingClientRect();
+    return { right: r.right, bottom: r.bottom };
+  });
+  const box = (await bar.boundingBox())!;
+  expect(box.x - end.right).toBeCloseTo(16, 0);
+  expect(box.y - end.bottom).toBeCloseTo(16, 0);
+});
