@@ -9,10 +9,14 @@ import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { MessageComposer } from "@/components/ui/message-composer";
-import { PageEditor } from "@/components/ui/page-editor";
+import { definePage, PageEditor } from "@/components/ui/page-editor";
 import { Avatar, ld, SceneFrame } from "../kit";
 import { LinearKeys, LinearSlashMenu, LinearToolbar } from "./blocks";
 import { people } from "../people";
+import { LinearMenus } from "./menus";
+
+// The description's `/` and `@` menus come from autocomplete (LinearMenus); the page keeps the `:` trigger.
+const page = definePage({ triggers: { ":": "emoji" } });
 
 const C = {
   panel: ld("lch(97.94 0.5 282)", "lch(5.52 0.4 272)"),
@@ -57,9 +61,9 @@ export function LinearScene() {
               Menus open at the caret
             </h1>
             <div className={`mt-6 ${BODY}`}>
-              <PageEditor defaultContent={DESCRIPTION} label="Issue description" slashMenu={<LinearSlashMenu />} toolbar={<LinearToolbar />}>
+              <PageEditor defaultContent={DESCRIPTION} extension={page} label="Issue description" slashMenu={null} toolbar={<LinearToolbar />}>
                 <LinearKeys />
-                <MentionMenu people={people} group="Users" />
+                <LinearMenus />
                 {/* Inside the editor, so a picked emoji goes into the description. */}
                 <div className="mt-[26px] -ml-1.5 flex h-7 items-center gap-1">
                   <EmojiPickerButton aria-label="Add emoji" side="bottom" className="flex size-7 items-center justify-center rounded-full">

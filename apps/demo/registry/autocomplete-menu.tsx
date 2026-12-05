@@ -1,19 +1,24 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import type { Completion, Option } from "@editor-components/autocomplete";
+import { type Completion, type CompletionSection, type Option, openCompletion } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
-import { useEditorView, usePortalContainer } from "@editor-components/react";
-import { type ReactNode, useContext } from "react";
+import { useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
+import { Fragment, type ReactNode, useContext, useLayoutEffect, useRef, useState } from "react";
 import { menuItem } from "@/components/ui/editor-menu";
 import { MenuBoundary, MenuSide, tokenPx } from "@/components/ui/suggestion-popover";
 import { cn } from "@/lib/utils";
 
-/** A completion as a menu row shows it: an icon, a shortcut and a preview, beside `Completion`'s label and detail. */
+/** A completion as a menu row shows it: an icon, a shortcut, a badge and a preview, beside `Completion`'s label and detail. */
 export interface MenuCompletion extends Completion {
   icon?: ReactNode;
-  /** Keys that do the same, shown at the row's end where a style shows them: `⌘⌥1`, `#`. */
-  shortcut?: string;
+  /**
+   * Keys that do the same, shown at the row's end where a style shows them: one string as it is
+   * typed (`#`, `1.`), or a list of keys, each in its own box (`["⌘", "⌥", "1"]`).
+   */
+  shortcut?: string | readonly string[];
+  /** A word after the label in a pill: "New", "Beta". */
+  badge?: string;
   /** Shown beside the menu while the row is highlighted, where a style shows previews. */
   preview?: ReactNode;
 }
@@ -21,61 +26,130 @@ export interface MenuCompletion extends Completion {
 export interface AutocompleteMenuProps<C extends MenuCompletion> {
   /** What a screen reader calls the list: "Blocks", "People". */
   "aria-label": string;
+  /**
+   * The character the list's query starts with (`/`, `@`): this menu shows only that list, so one
+   * editor can have a menu per trigger. Without it, it shows whatever list is open.
+   */
+  trigger?: string;
   /** Overrides `MenuSide`. */
   side?: "top" | "bottom";
   /** A row's content, for completions of your own; by default its icon, label, detail and shortcut. */
   children?: (option: Option<C>) => ReactNode;
-  /** While a source is answering with nothing to show yet. */
+  /**
+   * While a source is answering. Shown where nothing is yet, or, with `pendingSection`, at the end
+   * of that section, under the last answer's rows: `<MenuSkeleton />`.
+   */
   pending?: ReactNode;
+  /** The section a slow source answers in, so its `pending` rows show there while it searches. */
+  pendingSection?: CompletionSection;
   /** When nothing matches. Without it, the menu closes instead. */
   empty?: ReactNode;
-  /** Below the list, outside its scroll: "Close menu  esc". */
-  footer?: ReactNode;
+  /** Below the list, outside its scroll: a "Close menu  esc" row, given the function that closes the list. */
+  footer?: ReactNode | ((close: () => void) => ReactNode);
+  /** Names the menu for a style, as `data-menu`: `"blocks"`, `"people"`. */
+  menu?: string;
   className?: string;
 }
 
-/** A row's icon, label (with the match marked), detail and shortcut. */
+/** A row's shortcut: one string as typed, or each key in its own `<kbd>`, which a style can box. */
+function Shortcut({ keys }: { keys: string | readonly string[] }) {
+  return (
+    <kbd
+      data-slot="shortcut"
+      className="ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted [display:var(--editor-menu-shortcut-display)]"
+    >
+      {typeof keys === "string"
+        ? keys
+        : keys.map((key, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
+            <kbd key={i}>{key}</kbd>
+          ))}
+    </kbd>
+  );
+}
+
+/** A row's icon, label (with the match marked), detail, badge and shortcut. */
 export function MenuRow({ option }: { option: Option<MenuCompletion> }) {
-  const { icon, detail, shortcut } = option.completion;
+  const { icon, detail, shortcut, badge } = option.completion;
   return (
     <>
       {icon && (
         <span
           aria-hidden
-          className="flex size-(--editor-menu-icon-glyph-size) flex-none items-center justify-center text-editor-menu-muted group-data-highlighted/item:text-inherit"
+          className="flex size-[var(--editor-menu-item-icon-size,var(--editor-menu-icon-glyph-size))] flex-none items-center justify-center text-editor-menu-icon-foreground group-data-highlighted/item:text-[var(--editor-menu-icon-highlight-foreground,inherit)]"
         >
           {icon}
         </span>
       )}
-      <span className="min-w-0 flex-1 truncate">
+      <span className="flex min-w-0 flex-1 items-center gap-(--editor-menu-description-gap)">
         <Autocomplete.Label
           option={option}
-          className="[&_mark]:bg-(--editor-menu-match-background) [&_mark]:font-(--editor-menu-match-weight) [&_mark]:text-(--editor-menu-match-color)"
+          className="truncate [&_mark]:bg-(--editor-menu-match-background) [&_mark]:font-(--editor-menu-match-weight) [&_mark]:text-(--editor-menu-match-color)"
         />
-        {detail && <span className="ml-1.5 text-editor-menu-muted [display:var(--editor-menu-description-display)]">{detail}</span>}
+        {detail && (
+          <span className="flex-none text-[length:var(--editor-menu-detail-size,inherit)] text-editor-menu-muted [display:var(--editor-menu-description-display)]">
+            {detail}
+          </span>
+        )}
+        {badge && (
+          <span
+            data-slot="badge"
+            className="flex-none rounded-[var(--editor-menu-badge-radius,4px)] bg-[var(--editor-menu-badge-background,var(--editor-menu-highlight))] px-[var(--editor-menu-badge-padding-x,4px)] py-[var(--editor-menu-badge-padding-y,2px)] font-medium text-[length:var(--editor-menu-badge-size,11px)] text-[var(--editor-menu-badge-foreground,var(--editor-accent))] leading-none"
+          >
+            {badge}
+          </span>
+        )}
       </span>
-      {shortcut && (
-        <kbd className="ml-auto flex-none font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted [display:var(--editor-menu-shortcut-display)]">
-          {shortcut}
-        </kbd>
-      )}
+      {shortcut && <Shortcut keys={shortcut} />}
     </>
   );
 }
 
 /**
+ * Rows standing in for results a source is still searching for: an icon and a line of text each,
+ * of different lengths, in --editor-menu-skeleton.
+ */
+export function MenuSkeleton({ rows = [0.55, 0.9, 0.7] }: { rows?: readonly number[] }) {
+  return (
+    <div data-slot="menu-skeleton" aria-hidden className="flex flex-col gap-(--editor-menu-item-spacing)">
+      {rows.map((width, i) => (
+        <div
+          // biome-ignore lint/suspicious/noArrayIndexKey: placeholder rows don't move.
+          key={i}
+          className="flex h-[var(--editor-menu-skeleton-height,calc(var(--editor-menu-item-height)+6px))] items-center gap-(--editor-menu-item-gap) px-(--editor-menu-item-padding-x)"
+        >
+          <span className="flex w-[var(--editor-menu-item-icon-size,var(--editor-menu-icon-glyph-size))] flex-none justify-center">
+            <span className="h-[18px] w-4 rounded-[5px] bg-[var(--editor-menu-skeleton,light-dark(rgb(0_0_0/0.06),rgb(255_255_255/0.055)))]" />
+          </span>
+          <span
+            className="h-3.5 rounded-[5px] bg-[var(--editor-menu-skeleton,light-dark(rgb(0_0_0/0.06),rgb(255_255_255/0.055)))]"
+            style={{ width: `${width * 100}%`, maxWidth: "calc(100% - 2.5rem)" }}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const groupLabel =
+  "p-[var(--editor-menu-group-label-padding,6px_var(--editor-menu-item-padding-x)_4px)] font-(--editor-menu-group-label-weight) text-(length:--editor-menu-group-label-size) text-[var(--editor-menu-group-label-color,var(--editor-menu-muted))] leading-[1.2] [display:var(--editor-menu-group-label-display)]";
+
+/**
  * The open completion list in a Base UI popover under the query's chip, its left edge on the
- * chip's: sections under their headings, the highlighted row's preview beside it, a pending row
- * while a source answers, and an optional footer. Focus stays in the text. Styled by the
- * --editor-menu-* tokens.
+ * chip's: sections under their headings with a line between them, the highlighted row's preview
+ * beside it, placeholder rows while a slow source searches, and an optional footer. Focus stays in
+ * the text. Styled by the --editor-menu-* tokens.
  */
 export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   "aria-label": label,
+  trigger,
   side,
   children,
   pending,
+  pendingSection,
   empty,
   footer,
+  menu,
   className,
 }: AutocompleteMenuProps<C>) {
   const list = useAutocomplete<C>();
@@ -83,10 +157,49 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   const container = usePortalContainer();
   const preferred = useContext(MenuSide);
   const boundary = useContext(MenuBoundary);
+  // Which trigger the open list's range starts with.
+  const mine = useEditorState((state) => {
+    if (!trigger) return true;
+    const from = openCompletion(state)?.from;
+    return from != null && state.doc.textBetween(from, Math.min(from + trigger.length, state.doc.content.size)) === trigger;
+  });
+  const inSection = !!(pendingSection && list.pending && pending);
   const nothing = !list.options.length && !(list.pending ? pending : empty);
   const preview = list.active?.completion.preview;
+  const card = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  // The highlighted row's middle, from the card's top, for the preview to center on.
+  const [middle, setMiddle] = useState<number | null>(null);
+  const selected = list.selected;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: measured again when the highlight moves.
+  useLayoutEffect(() => {
+    if (!preview) return;
+    const place = () => {
+      const row = card.current?.querySelector<HTMLElement>("[data-slot=autocomplete-item][data-highlighted]");
+      const box = card.current?.getBoundingClientRect();
+      if (!row || !box) return setMiddle(null);
+      const r = row.getBoundingClientRect();
+      setMiddle(r.top + r.height / 2 - box.top);
+    };
+    place();
+    const el = scroller.current;
+    el?.addEventListener("scroll", place);
+    return () => el?.removeEventListener("scroll", place);
+  }, [preview, selected]);
+
+  const groups = list.groups.map((group) => ({ section: group.section, options: group.options, pending: false }));
+  if (inSection) {
+    const at = groups.findIndex((g) => g.section?.name === pendingSection.name);
+    if (at >= 0) groups[at] = { ...groups[at]!, pending: true };
+    else {
+      const rank = pendingSection.rank ?? 1e9;
+      const before = groups.findIndex((g) => (g.section?.rank ?? 1e9) > rank);
+      groups.splice(before < 0 ? groups.length : before, 0, { section: pendingSection, options: [], pending: true });
+    }
+  }
+
   return (
-    <Popover.Root open={list.open && !nothing} onOpenChange={(next) => !next && list.close()}>
+    <Popover.Root open={list.open && mine && !nothing} onOpenChange={(next) => !next && list.close()}>
       <Popover.Portal container={container}>
         <Popover.Positioner
           anchor={list.anchor}
@@ -102,52 +215,62 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
           <Popover.Popup initialFocus={false} finalFocus={false} role="presentation" className="relative font-editor outline-none">
             <Autocomplete.Provider value={list}>
               <div
+                ref={card}
+                data-menu={menu}
                 className={cn(
-                  "flex max-h-[min(var(--available-height),var(--editor-menu-max-height,22rem))] w-[min(var(--editor-menu-width),var(--available-width))] flex-col overflow-hidden",
+                  "relative flex max-h-[min(var(--available-height),var(--editor-menu-max-height,22rem))] w-[min(var(--editor-menu-width),var(--available-width))] flex-col overflow-hidden",
                   "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background font-(--editor-menu-font-weight) text-editor-menu-foreground shadow-editor-menu",
                   className,
                 )}
               >
-                <Autocomplete.List
-                  aria-label={label}
-                  className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-(--editor-menu-padding) [scrollbar-width:thin]"
-                >
-                  {list.groups.map((group, i) => (
-                    <Autocomplete.Group
-                      key={group.section?.name ?? ""}
-                      label={group.section?.name}
-                      className={cn(
-                        i > 0 &&
-                          "mt-(--editor-menu-separator-margin) border-editor-menu-border border-t-(length:--editor-menu-group-border-width,0) pt-(--editor-menu-separator-margin)",
-                      )}
-                      labelProps={{
-                        className:
-                          "px-(--editor-menu-item-padding-x) pt-1.5 pb-1 font-(--editor-menu-group-label-weight) text-(length:--editor-menu-group-label-size) text-editor-menu-muted [display:var(--editor-menu-group-label-display)]",
-                      }}
-                    >
-                      {group.options.map(({ option, index }) => (
-                        <Autocomplete.Item
-                          key={`${option.source}-${option.completion.label}-${option.completion.detail ?? ""}`}
-                          index={index}
-                          className={menuItem}
+                <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
+                  <Autocomplete.List aria-label={label} className="p-(--editor-menu-padding)">
+                    {groups.map((group, i) => (
+                      <Fragment key={group.section?.name ?? ""}>
+                        {i > 0 && (
+                          <div
+                            aria-hidden
+                            data-slot="menu-separator"
+                            className="mx-[var(--editor-menu-separator-inset,calc(var(--editor-menu-padding)*-1))] mt-(--editor-menu-separator-margin) mb-[var(--editor-menu-separator-margin-after,var(--editor-menu-separator-margin))] h-[var(--editor-menu-separator-height,var(--editor-menu-border-width))] bg-editor-menu-separator [display:var(--editor-menu-separator-display)]"
+                          />
+                        )}
+                        <Autocomplete.Group
+                          label={group.section?.name}
+                          className="flex flex-col gap-(--editor-menu-item-spacing)"
+                          labelProps={{ className: groupLabel }}
                         >
-                          {children ? children(option) : <MenuRow option={option} />}
-                        </Autocomplete.Item>
-                      ))}
-                    </Autocomplete.Group>
-                  ))}
-                  <Autocomplete.Status
-                    pending={pending}
-                    empty={empty}
-                    className="flex min-h-(--editor-menu-item-height) items-center gap-2 px-(--editor-menu-item-padding-x) text-(length:--editor-menu-font-size) text-editor-menu-muted empty:hidden"
-                  />
-                </Autocomplete.List>
-                {footer && <div className="flex-none border-editor-menu-border border-t p-(--editor-menu-padding)">{footer}</div>}
+                          {group.options.map(({ option, index }) => (
+                            <Autocomplete.Item
+                              key={`${option.source}-${option.section?.name ?? ""}-${option.completion.label}-${option.completion.detail ?? ""}`}
+                              index={index}
+                              className={menuItem}
+                            >
+                              {children ? children(option) : <MenuRow option={option} />}
+                            </Autocomplete.Item>
+                          ))}
+                          {group.pending && pending}
+                        </Autocomplete.Group>
+                      </Fragment>
+                    ))}
+                    <Autocomplete.Status
+                      pending={inSection ? undefined : pending}
+                      empty={empty}
+                      className="flex min-h-(--editor-menu-item-height) flex-col justify-center px-(--editor-menu-item-padding-x) text-(length:--editor-menu-font-size) text-editor-menu-muted empty:hidden"
+                    />
+                  </Autocomplete.List>
+                </div>
+                {footer && (
+                  <div className="flex-none border-editor-menu-separator border-t-[length:var(--editor-menu-footer-border-width,1px)] p-(--editor-menu-padding)">
+                    {typeof footer === "function" ? footer(list.close) : footer}
+                  </div>
+                )}
               </div>
-              {preview && (
+              {preview && middle !== null && (
                 <div
                   aria-hidden
-                  className="absolute top-(--editor-menu-preview-offset,3.5rem) left-[calc(100%+var(--editor-menu-preview-gap,0.5rem))] w-(--editor-menu-preview-width,15rem) rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background p-2 text-editor-menu-foreground shadow-editor-menu [display:var(--editor-menu-preview-display,none)]"
+                  data-slot="menu-preview"
+                  className="absolute left-[calc(100%+var(--editor-menu-preview-gap,0.5rem))] w-[var(--editor-menu-preview-width,15rem)] -translate-y-1/2 rounded-[var(--editor-menu-preview-radius,var(--editor-menu-radius))] border-[length:var(--editor-menu-preview-border-width,var(--editor-menu-border-width))] border-editor-menu-border bg-[var(--editor-menu-preview-background,var(--editor-menu-background))] p-[var(--editor-menu-preview-padding,0.5rem)] text-[var(--editor-menu-preview-foreground,var(--editor-menu-foreground))] [box-shadow:var(--editor-menu-preview-shadow,var(--editor-menu-shadow))] [display:var(--editor-menu-preview-display,none)]"
+                  style={{ top: middle }}
                 >
                   {preview}
                 </div>
@@ -157,5 +280,21 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>
+  );
+}
+
+/** A footer row: what it does, and its key at the end ("Close menu", "esc"). A click does it. */
+export function MenuFooterItem({ label, hint, onClick }: { label: ReactNode; hint?: ReactNode; onClick?: () => void }) {
+  return (
+    <button
+      type="button"
+      tabIndex={-1}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onClick}
+      className={cn(menuItem, "w-full text-left hover:bg-editor-menu-hover")}
+    >
+      <span className="flex-1 truncate">{label}</span>
+      {hint && <kbd className="ml-auto flex-none font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted">{hint}</kbd>}
+    </button>
   );
 }

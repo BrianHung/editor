@@ -34,9 +34,11 @@
   --editor-menu-icon-background: transparent;
   --editor-menu-item-radius: 6px;
   --editor-menu-font-size: 13px;
-  --editor-menu-width: 241px;
+  --editor-menu-width: 240px;
+  --editor-menu-max-height: 495px;
   --editor-menu-description-display: none;
-  --editor-menu-shortcut-display: block;
+  --editor-menu-shortcut-display: flex;
+  --editor-menu-shortcut-gap: 3px;
   --editor-avatar-background: #5e6ad2;
   --editor-avatar-foreground: #fff;
   --editor-avatar-radius: 9999px;
@@ -80,6 +82,7 @@
   --editor-menu-item-padding-x: 10px;
   --editor-menu-item-gap: 8px;
   --editor-menu-icon-glyph-size: 16px;
+  --editor-menu-item-icon-size: 20px;
   --editor-menu-icon-foreground: var(--editor-menu-muted);
   --editor-menu-emoji-size: 15px;
   --editor-menu-font-weight: 450;
@@ -92,6 +95,13 @@
   --editor-menu-separator-margin: 5px;
   --editor-menu-shortcut-size: 11px;
   --editor-menu-shortcut-weight: 500;
+}
+
+/* The `@` menu: wider, with its sections' headings. */
+.style-linear [data-menu="people"] {
+  --editor-menu-width: 350px;
+  --editor-menu-group-label-display: block;
+  --editor-menu-group-label-padding: 9px 10px 4.6px;
 }
 
 .dark .style-linear {
@@ -141,7 +151,7 @@
 }
 
 /* The `/`, `@` or `:` being typed, while its menu is open. */
-.style-linear [data-slot="editor-content"] :where([data-trigger-query]) {
+.style-linear [data-slot="editor-content"] :where([data-trigger-query], [data-autocomplete-query]) {
   margin: -2px -6px -2px -4px;
   padding: 2px 6px 2px 4px;
   border: 1px solid light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.035));
