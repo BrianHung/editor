@@ -13,6 +13,7 @@ import {
 } from "@editor-components/extensions";
 import { type CompletionResult, type CompletionSource, completionSources, type Option } from "@editor-components/autocomplete";
 import { useExtension } from "@editor-components/react";
+import { insertEmbed } from "@editor-components/embed";
 import { insertImage } from "@editor-components/image";
 import { insertMathBlock, insertMathInline } from "@editor-components/math";
 import { insertTable } from "@editor-components/table";
@@ -39,7 +40,7 @@ export interface SlashItem {
   node?: string;
 }
 
-/** The basic blocks: text, headings, lists, to-dos, quote, code, callout, divider, equations, a table and an image. */
+/** The basic blocks: text, headings, lists, to-dos, quote, code, callout, divider, equations, a table, an image and an embed. */
 export const basicBlocks: SlashItem[] = [
   {
     label: "Text",
@@ -184,6 +185,15 @@ export const basicBlocks: SlashItem[] = [
     keywords: "picture photo img figure",
     command: insertImage(),
     node: "image_block",
+  },
+  {
+    label: "Embed",
+    group: "Media",
+    description: "Embed a video, design, map or song from a link.",
+    icon: EditorIcons.embed,
+    keywords: "iframe video youtube vimeo loom figma codepen maps spotify tweet x",
+    command: insertEmbed(),
+    node: "embed",
   },
 ];
 

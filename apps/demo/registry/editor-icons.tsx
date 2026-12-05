@@ -51,6 +51,9 @@ import { SFTextAlignleft } from "sf-symbols-lib/monochrome/SFTextAlignleft";
 import { SFTextAligncenter } from "sf-symbols-lib/monochrome/SFTextAligncenter";
 import { SFTextAlignright } from "sf-symbols-lib/monochrome/SFTextAlignright";
 import { SFTextBelowPhoto } from "sf-symbols-lib/monochrome/SFTextBelowPhoto";
+import { SFArrowUpRight } from "sf-symbols-lib/monochrome/SFArrowUpRight";
+import { SFPlayRectangle } from "sf-symbols-lib/monochrome/SFPlayRectangle";
+import { SFRectangleOnRectangle } from "sf-symbols-lib/monochrome/SFRectangleOnRectangle";
 import { cn } from "@/lib/utils";
 
 /**
@@ -114,6 +117,11 @@ export const EditorIcons = {
   mathInline: sf(SFRadicandSquareroot, 0.9),
   table: sf(SFTablecells, 0.85),
   image: sf(SFPhoto, 0.85),
+  embed: sf(SFGlobe, 0.9, { weight: 0 }),
+  video: sf(SFPlayRectangle, 0.85),
+  bookmark: sf(SFGlobe, 0.9, { weight: 0 }),
+  viewOriginal: sf(SFArrowUpRight, 0.72),
+  convert: sf(SFRectangleOnRectangle, 0.85),
   // Actions
   plus: sf(SFPlus, 0.7),
   gripVertical: sf(SFEllipsis, 0.9, { className: "rotate-90" }),

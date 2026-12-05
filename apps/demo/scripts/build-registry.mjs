@@ -18,6 +18,7 @@ const versions = Object.fromEntries(
     "table",
     "math",
     "image",
+    "embed",
     "mentions",
     "find",
     "emoji",

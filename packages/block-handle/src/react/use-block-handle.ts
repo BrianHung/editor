@@ -151,9 +151,11 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
       if (image instanceof Element) e.dataTransfer.setDragImage(image, 0, 0);
       // ProseMirror's own drop moves what `dragging` holds: the selected block.
       view.dragging = { slice, move: true };
+      // The press that started the drag opened the menu (menus open on press); a drag is not a click.
+      setMenuOpen(false);
       setDragging(true);
     },
-    [view, block, select],
+    [view, block, select, setMenuOpen],
   );
   const onDragEnd = useCallback(() => {
     if (view) view.dragging = null;
