@@ -1,0 +1,249 @@
+"use client";
+
+import { Popover } from "@base-ui/react/popover";
+import { definePlugin, isActive, sequence } from "@editor-components/core";
+import { setChecklist, setCodeBlock, setHeading, setParagraph, toggleBlockquote, toggleBulletList, toggleOrderedList } from "@editor-components/extensions";
+import { type BlockRange, deleteBlock, duplicateBlock, moveBlock } from "@editor-components/extensions/block-actions";
+import { highlightOf, setHighlight, setTextColor, textColorOf } from "@editor-components/extensions/color";
+import { shallowEqual, useBlockHandle, useEditorState, useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Code,
+  Copy,
+  GripVertical,
+  Heading1,
+  Heading2,
+  Heading3,
+  List,
+  ListChecks,
+  ListOrdered,
+  type LucideIcon,
+  Paintbrush,
+  Plus,
+  Quote,
+  Repeat2,
+  Trash2,
+  Type,
+} from "lucide-react";
+import { dropCursor } from "prosemirror-dropcursor";
+import { type Command, type EditorState, TextSelection } from "prosemirror-state";
+import { useMemo, useRef } from "react";
+import { ColorItems } from "@/components/ui/color-menu";
+import {
+  EditorMenu,
+  EditorMenuContent,
+  EditorMenuItem,
+  EditorMenuRadioGroup,
+  EditorMenuRadioItem,
+  EditorMenuSeparator,
+  EditorMenuTrigger,
+  EditorSubmenu,
+  EditorSubmenuTrigger,
+} from "@/components/ui/editor-menu";
+import { cn } from "@/lib/utils";
+
+/** Where a dragged block will land: a line in the accent color. */
+const dropLine = definePlugin(dropCursor({ color: "var(--editor-accent)", width: 2 }));
+
+interface TurnInto {
+  label: string;
+  icon: LucideIcon;
+  node: string;
+  attrs?: Record<string, unknown>;
+  command: Command;
+}
+
+const TURN_INTO: TurnInto[] = [
+  { label: "Text", icon: Type, node: "paragraph", command: setParagraph() },
+  { label: "Heading 1", icon: Heading1, node: "heading", attrs: { level: 1 }, command: setHeading({ level: 1 }) },
+  { label: "Heading 2", icon: Heading2, node: "heading", attrs: { level: 2 }, command: setHeading({ level: 2 }) },
+  { label: "Heading 3", icon: Heading3, node: "heading", attrs: { level: 3 }, command: setHeading({ level: 3 }) },
+  { label: "Bulleted list", icon: List, node: "bullet_list", command: toggleBulletList() },
+  { label: "Numbered list", icon: ListOrdered, node: "ordered_list", command: toggleOrderedList() },
+  { label: "To-do list", icon: ListChecks, node: "checklist_item", command: setChecklist() },
+  { label: "Quote", icon: Quote, node: "blockquote", command: toggleBlockquote() },
+  { label: "Code", icon: Code, node: "code_block", command: setCodeBlock() },
+];
+
+/** A transaction selecting the block's text. */
+const selectedText = (state: EditorState, block: BlockRange) =>
+  state.tr.setSelection(TextSelection.between(state.doc.resolve(block.from), state.doc.resolve(block.to)));
+
+/** The state with the block's text selected, to read its kind and colors. */
+const withBlockSelected = (state: EditorState, block: BlockRange) => state.apply(selectedText(state, block));
+
+/** The block's text selected, so a command for the selection acts on all of it. */
+const selectText =
+  (block: BlockRange): Command =>
+  (state, dispatch) => {
+    dispatch?.(selectedText(state, block));
+    return true;
+  };
+
+/** A command for the selection, run on the whole block. */
+const onBlock = (block: BlockRange, command: Command) => sequence(selectText(block), command);
+
+const handleButton =
+  "flex h-6 w-5 items-center justify-center rounded-editor-toolbar-button text-editor-muted outline-none hover:bg-editor-toolbar-hover focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-editor-toolbar-hover";
+
+export interface BlockHandleProps {
+  className?: string;
+  /** Whether + types `/` in the new block, to open a slash menu. Default true. */
+  slash?: boolean;
+}
+
+/**
+ * The handle beside the block under the pointer: + adds a block below (⌥ above), and ⋮⋮ drags the
+ * block or, clicked, opens its menu: Turn into, Color, Duplicate, Move up and down, Delete. ⌘/ opens
+ * the same menu from the text for the block with the cursor, and its keys (⌘D, ⌘⇧↑, ⌘⇧↓) work
+ * without it. Needs `defineBlockActions` and `defineColor`, as `defineBasicExtension` has.
+ */
+export function BlockHandle({ className, slash = true }: BlockHandleProps) {
+  const handle = useBlockHandle();
+  const view = useEditorView();
+  const container = usePortalContainer();
+  useExtension(dropLine);
+  const { block } = handle;
+  const schema = useEditorState((state) => state.schema);
+  const kinds = useMemo(() => TURN_INTO.filter((c) => schema.nodes[c.node]), [schema]);
+  const current = useEditorState((state) => {
+    if (!block || !handle.menuOpen) return { kind: null, text: null, background: null };
+    const whole = withBlockSelected(state, block);
+    return { kind: kinds.find((c) => isActive(whole, c.node, c.attrs))?.label ?? null, text: textColorOf(whole), background: highlightOf(whole) };
+  }, shallowEqual);
+  // After an action the text has focus; Escape puts it back where the menu was opened from.
+  const acted = useRef(false);
+
+  const run = (command: Command) => {
+    if (!view || !block) return;
+    acted.current = true;
+    command(view.state, view.dispatch, view);
+  };
+
+  const add = (above: boolean) => {
+    if (!view || !block) return;
+    const paragraph = view.state.schema.nodes.paragraph;
+    if (!paragraph) return;
+    const pos = above ? block.from : block.to;
+    const tr = view.state.tr.insert(pos, paragraph.create(null, slash ? view.state.schema.text("/") : null));
+    tr.setSelection(TextSelection.create(tr.doc, pos + (slash ? 2 : 1)));
+    view.dispatch(tr.scrollIntoView());
+    view.focus();
+  };
+
+  return (
+    <Popover.Root open={handle.open}>
+      <Popover.Portal container={container}>
+        <Popover.Positioner anchor={handle.anchor} side="left" align="start" sideOffset={4} className="z-40">
+          <Popover.Popup
+            {...handle.handleProps}
+            initialFocus={false}
+            finalFocus={false}
+            role="presentation"
+            className={cn("flex items-center font-editor outline-none", className)}
+          >
+            <button
+              type="button"
+              aria-label="Add a block below"
+              title="Click to add below, ⌥-click to add above"
+              className={handleButton}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={(e) => add(e.altKey)}
+            >
+              <Plus aria-hidden className="size-4" />
+            </button>
+            <EditorMenu
+              open={handle.menuOpen}
+              onOpenChange={(open: boolean) => {
+                if (open) {
+                  acted.current = false;
+                  // From the handle the block is selected, as a drag selects it.
+                  if (!handle.openedFromKeyboard) handle.select();
+                }
+                handle.setMenuOpen(open, { keyboard: open ? false : handle.openedFromKeyboard });
+              }}
+            >
+              <EditorMenuTrigger
+                aria-label="Block options"
+                title="Drag to move, click for options"
+                className={cn(handleButton, "cursor-grab")}
+                {...handle.dragProps}
+              >
+                <GripVertical aria-hidden className="size-4" />
+              </EditorMenuTrigger>
+              <EditorMenuContent
+                {...handle.handleProps}
+                aria-label="Block"
+                side="left"
+                align="start"
+                finalFocus={() => (acted.current || handle.openedFromKeyboard ? (view?.dom ?? true) : true)}
+              >
+                {block && (
+                  <>
+                    {kinds.length > 0 && (
+                      <EditorSubmenu>
+                        <EditorSubmenuTrigger icon={<Repeat2 className="size-4" />}>Turn into</EditorSubmenuTrigger>
+                        <EditorMenuContent side="right" align="start" {...handle.handleProps}>
+                          <EditorMenuRadioGroup
+                            value={current.kind}
+                            onValueChange={(label: string) => {
+                              const choice = kinds.find((c) => c.label === label);
+                              if (choice) run(onBlock(block, choice.command));
+                            }}
+                          >
+                            {kinds.map((choice) => (
+                              <EditorMenuRadioItem key={choice.label} value={choice.label} closeOnClick icon={<choice.icon className="size-4" />}>
+                                {choice.label}
+                              </EditorMenuRadioItem>
+                            ))}
+                          </EditorMenuRadioGroup>
+                        </EditorMenuContent>
+                      </EditorSubmenu>
+                    )}
+                    {schema.marks.text_color && (
+                      <EditorSubmenu>
+                        <EditorSubmenuTrigger icon={<Paintbrush className="size-4" />}>Color</EditorSubmenuTrigger>
+                        <EditorMenuContent side="right" align="start" {...handle.handleProps}>
+                          <ColorItems
+                            text={current.text}
+                            background={current.background}
+                            onText={(color) => run(onBlock(block, setTextColor(color)))}
+                            onBackground={(color) => run(onBlock(block, setHighlight(color)))}
+                          />
+                        </EditorMenuContent>
+                      </EditorSubmenu>
+                    )}
+                    <EditorMenuSeparator />
+                    <EditorMenuItem icon={<Copy className="size-4" />} shortcut="⌘D" onClick={() => run(onBlock(block, duplicateBlock()))}>
+                      Duplicate
+                    </EditorMenuItem>
+                    <EditorMenuItem
+                      icon={<ArrowUp className="size-4" />}
+                      shortcut="⌘⇧↑"
+                      disabled={block.startIndex === 0}
+                      onClick={() => run(onBlock(block, moveBlock(-1)))}
+                    >
+                      Move up
+                    </EditorMenuItem>
+                    <EditorMenuItem
+                      icon={<ArrowDown className="size-4" />}
+                      shortcut="⌘⇧↓"
+                      disabled={block.endIndex >= block.parent.childCount}
+                      onClick={() => run(onBlock(block, moveBlock(1)))}
+                    >
+                      Move down
+                    </EditorMenuItem>
+                    <EditorMenuItem icon={<Trash2 className="size-4" />} shortcut="Del" onClick={() => run(onBlock(block, deleteBlock()))}>
+                      Delete
+                    </EditorMenuItem>
+                  </>
+                )}
+              </EditorMenuContent>
+            </EditorMenu>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}

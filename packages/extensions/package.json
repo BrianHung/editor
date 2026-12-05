@@ -39,6 +39,11 @@
       "types": "./dist/basic/index.d.ts",
       "default": "./dist/basic/index.js"
     },
+    "./block-actions": {
+      "@editor-components/source": "./src/block-actions/index.ts",
+      "types": "./dist/block-actions/index.d.ts",
+      "default": "./dist/block-actions/index.js"
+    },
     "./block-keys": {
       "@editor-components/source": "./src/block-keys/index.ts",
       "types": "./dist/block-keys/index.d.ts",
@@ -73,6 +78,11 @@
       "@editor-components/source": "./src/code-block/index.ts",
       "types": "./dist/code-block/index.d.ts",
       "default": "./dist/code-block/index.js"
+    },
+    "./color": {
+      "@editor-components/source": "./src/color/index.ts",
+      "types": "./dist/color/index.d.ts",
+      "default": "./dist/color/index.js"
     },
     "./doc": {
       "@editor-components/source": "./src/doc/index.ts",
@@ -134,15 +144,35 @@
       "types": "./dist/strike/index.d.ts",
       "default": "./dist/strike/index.js"
     },
+    "./subscript": {
+      "@editor-components/source": "./src/subscript/index.ts",
+      "types": "./dist/subscript/index.d.ts",
+      "default": "./dist/subscript/index.js"
+    },
+    "./superscript": {
+      "@editor-components/source": "./src/superscript/index.ts",
+      "types": "./dist/superscript/index.d.ts",
+      "default": "./dist/superscript/index.js"
+    },
     "./text": {
       "@editor-components/source": "./src/text/index.ts",
       "types": "./dist/text/index.d.ts",
       "default": "./dist/text/index.js"
     },
+    "./text-align": {
+      "@editor-components/source": "./src/text-align/index.ts",
+      "types": "./dist/text-align/index.d.ts",
+      "default": "./dist/text-align/index.js"
+    },
     "./toggle-list": {
       "@editor-components/source": "./src/toggle-list/index.ts",
       "types": "./dist/toggle-list/index.d.ts",
       "default": "./dist/toggle-list/index.js"
+    },
+    "./trailing-node": {
+      "@editor-components/source": "./src/trailing-node/index.ts",
+      "types": "./dist/trailing-node/index.d.ts",
+      "default": "./dist/trailing-node/index.js"
     },
     "./trigger": {
       "@editor-components/source": "./src/trigger/index.ts",

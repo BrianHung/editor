@@ -1,0 +1,62 @@
+import { defineKeymap, defineNodeAttr, union } from "@editor-components/core";
+import type { NodeType } from "prosemirror-model";
+import type { Command, EditorState } from "prosemirror-state";
+
+export const ALIGNMENTS = ["left", "center", "right", "justify"] as const;
+export type Alignment = (typeof ALIGNMENTS)[number];
+
+const isAlignment = (value: unknown): value is Alignment => typeof value === "string" && (ALIGNMENTS as readonly string[]).includes(value);
+
+/** Options for `defineTextAlign`. */
+export interface TextAlignOptions {
+  /** The textblocks that can be aligned. Default paragraphs and headings. */
+  types?: string[];
+}
+
+/** Align the selected textblocks, or put them back to the start with null. */
+export const setTextAlign =
+  (align: Alignment | null): Command =>
+  (state, dispatch) => {
+    const { from, to } = state.selection;
+    const tr = state.tr;
+    let applies = false;
+    state.doc.nodesBetween(from, to, (node, pos) => {
+      if (!node.isTextblock) return true;
+      if ("align" in node.attrs) {
+        applies = true;
+        if (node.attrs.align !== align) tr.setNodeAttribute(pos, "align", align);
+      }
+      return false;
+    });
+    if (!applies) return false;
+    dispatch?.(tr);
+    return true;
+  };
+
+/** The alignment of the textblock the selection starts in: null for the start, as text reads. */
+export const textAlignOf = (state: EditorState): Alignment | null => {
+  const align = state.selection.$from.parent.attrs.align;
+  return isAlignment(align) ? align : null;
+};
+
+/**
+ * Left, center, right and justified paragraphs and headings: an `align` attribute, written as
+ * `text-align`. ⌘⇧L, ⌘⇧E, ⌘⇧R and ⌘⇧J set it, and `setTextAlign(null)` clears it.
+ */
+export function defineTextAlign({ types = ["paragraph", "heading"] }: TextAlignOptions = {}) {
+  return union(
+    defineNodeAttr({
+      type: (type: NodeType) => types.includes(type.name),
+      attr: "align",
+      default: null,
+      toDOM: (value) => (isAlignment(value) ? { style: `text-align: ${value}` } : null),
+      parseDOM: (dom) => (isAlignment(dom.style.textAlign) ? dom.style.textAlign : null),
+    }),
+    defineKeymap({
+      "Mod-Shift-l": setTextAlign("left"),
+      "Mod-Shift-e": setTextAlign("center"),
+      "Mod-Shift-r": setTextAlign("right"),
+      "Mod-Shift-j": setTextAlign("justify"),
+    }),
+  );
+}

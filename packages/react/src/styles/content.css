@@ -154,6 +154,70 @@
 }
 
 /* Mentions, from @editor-components/mentions */
+/* Text colors and highlights (`defineColor`), and sub- and superscript */
+:where([data-slot="editor-content"]) :where([data-text-color="gray"]) {
+  color: var(--editor-color-gray);
+}
+:where([data-slot="editor-content"]) :where([data-text-color="brown"]) {
+  color: var(--editor-color-brown);
+}
+:where([data-slot="editor-content"]) :where([data-text-color="orange"]) {
+  color: var(--editor-color-orange);
+}
+:where([data-slot="editor-content"]) :where([data-text-color="yellow"]) {
+  color: var(--editor-color-yellow);
+}
+:where([data-slot="editor-content"]) :where([data-text-color="green"]) {
+  color: var(--editor-color-green);
+}
+:where([data-slot="editor-content"]) :where([data-text-color="blue"]) {
+  color: var(--editor-color-blue);
+}
+:where([data-slot="editor-content"]) :where([data-text-color="purple"]) {
+  color: var(--editor-color-purple);
+}
+:where([data-slot="editor-content"]) :where([data-text-color="pink"]) {
+  color: var(--editor-color-pink);
+}
+:where([data-slot="editor-content"]) :where([data-text-color="red"]) {
+  color: var(--editor-color-red);
+}
+:where([data-slot="editor-content"]) :where(mark) {
+  color: inherit;
+  border-radius: var(--editor-highlight-radius);
+  background: var(--editor-highlight-yellow);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+:where([data-slot="editor-content"]) :where(mark[data-color="gray"]) {
+  background: var(--editor-highlight-gray);
+}
+:where([data-slot="editor-content"]) :where(mark[data-color="brown"]) {
+  background: var(--editor-highlight-brown);
+}
+:where([data-slot="editor-content"]) :where(mark[data-color="orange"]) {
+  background: var(--editor-highlight-orange);
+}
+:where([data-slot="editor-content"]) :where(mark[data-color="green"]) {
+  background: var(--editor-highlight-green);
+}
+:where([data-slot="editor-content"]) :where(mark[data-color="blue"]) {
+  background: var(--editor-highlight-blue);
+}
+:where([data-slot="editor-content"]) :where(mark[data-color="purple"]) {
+  background: var(--editor-highlight-purple);
+}
+:where([data-slot="editor-content"]) :where(mark[data-color="pink"]) {
+  background: var(--editor-highlight-pink);
+}
+:where([data-slot="editor-content"]) :where(mark[data-color="red"]) {
+  background: var(--editor-highlight-red);
+}
+:where([data-slot="editor-content"]) :where(sub, sup) {
+  font-size: 0.75em;
+  line-height: 0;
+}
+
 :where([data-slot="editor-content"]) :where([data-mention]) {
   border-radius: var(--editor-mention-radius);
   padding: var(--editor-mention-padding);
