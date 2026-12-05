@@ -1,12 +1,31 @@
 # @editor-components/core
 
-A thin core over ProseMirror. Extensions are plain values made of nodes, marks, plugins, keys, input rules and node views, and you combine them with `union()`. `resolve` turns them into ProseMirror's schema and plugins, and `createState` into an `EditorState`. The rest are functions of a state or a view (`isActive(view, "heading")`, `sequence(...commands)`, `setContent`, `getHTML`), and any ProseMirror node, mark, plugin or command drops in as it is.
+Extensions for ProseMirror, and helpers over its state and view, with no UI.
+
+## Installation
+
+```bash
+npm i @editor-components/core
+```
+
+## Usage
 
 ```ts
-import { createState, isActive, union, defineNodes, defineMarks, definePlugin } from "@editor-components/core";
+import { createState, defineMarks, defineNodes, definePlugin, isActive, sequence, union } from "@editor-components/core";
+import { history } from "prosemirror-history";
+import { marks, nodes } from "prosemirror-schema-basic";
+import { EditorView } from "prosemirror-view";
 
-const view = new EditorView(place, { state: createState(union(defineNodes(nodes), defineMarks(marks))) });
+const extension = union(defineNodes(nodes), defineMarks(marks), definePlugin(history()));
+const view = new EditorView(document.body, { state: createState(extension, { content: "<p>Hello</p>" }) });
+
 isActive(view, "strong");
 ```
 
-See the [repository](https://github.com/BrianHung/editor/tree/v3) for the docs.
+An extension is a value built from facets: `defineNodes`, `defineMarks`, `defineNodeAttr`, `definePlugin`, `defineKeymap`, `defineInputRule` and `defineNodeView`. `union` combines extensions and `withPriority` orders them. `resolve(extension)` returns ProseMirror's `{ schema, plugins }`; `createState` returns an `EditorState`.
+
+Helpers take a state or a view: `isActive`, `sequence` (several commands as one transaction), `setContent`, `getHTML`, `getText`, `parseContent`. Commands are ProseMirror `Command`s.
+
+## License
+
+MIT.
