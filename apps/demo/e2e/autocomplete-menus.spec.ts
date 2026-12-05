@@ -1,0 +1,108 @@
+import { expect, type Page, test } from "@playwright/test";
+
+/** The cursor on a scene's empty last line: Notion's page, or a new line in Linear's description. */
+async function atEnd(page: Page, scene: "Notion" | "Linear") {
+  await page.goto("/");
+  await page.getByRole("tab", { name: scene }).click();
+  const region = page.getByRole("region", { name: scene });
+  if (scene === "Notion") {
+    const text = region.getByLabel("Page text");
+    await text.locator(":scope > p").last().click();
+    return text;
+  }
+  const text = region.getByLabel("Issue description");
+  await text.locator(":scope > p").first().click();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  return text;
+}
+
+const groups = (page: Page, menu: string) =>
+  page
+    .getByRole("listbox", { name: menu })
+    .getByRole("group")
+    .evaluateAll((els) => els.map((el) => el.querySelector("[data-slot=autocomplete-group-label]")?.textContent));
+
+test("Notion's / menu: Suggested, then Basic blocks in Notion's order, each with its Markdown", async ({ page }) => {
+  await atEnd(page, "Notion");
+  await page.keyboard.type("/");
+  const menu = page.getByRole("listbox", { name: "Blocks" });
+  await expect.poll(() => groups(page, "Blocks")).toEqual(["Suggested", "Basic blocks", "Media", "Advanced blocks", "Inline"]);
+  const basic = menu.getByRole("group", { name: "Basic blocks" }).getByRole("option");
+  await expect(basic.nth(0)).toHaveText("Text");
+  await expect(basic.nth(1)).toHaveText("Heading 1#");
+  await expect(basic.nth(4)).toHaveText("Bulleted list-");
+  // Typing leaves Suggested out.
+  await page.keyboard.type("head");
+  await expect.poll(() => groups(page, "Blocks")).toEqual(["Basic blocks"]);
+});
+
+test("Notion's preview follows the highlighted block and sits beside its row", async ({ page }) => {
+  await atEnd(page, "Notion");
+  await page.keyboard.type("/");
+  const preview = page.locator("[data-slot=menu-preview]");
+  await expect(preview).toContainText("Track tasks with a to-do list.");
+  await page.keyboard.press("ArrowDown");
+  await expect(preview).toContainText("Medium section heading.");
+  const row = (await page.getByRole("listbox", { name: "Blocks" }).locator("[data-highlighted]").boundingBox())!;
+  const card = (await preview.boundingBox())!;
+  expect(card.y + card.height / 2).toBeCloseTo(row.y + row.height / 2, 0);
+});
+
+test("Notion's @ menu shows placeholder rows in Link to page while pages load, then the pages", async ({ page }) => {
+  await atEnd(page, "Notion");
+  await page.keyboard.type("@");
+  const menu = page.getByRole("listbox", { name: "People" });
+  // People and dates answer at once; pages come from a slow search.
+  await expect(menu.getByRole("option", { name: "Ada Lovelace" })).toBeVisible();
+  const pages = menu.getByRole("group", { name: "Link to page" });
+  await expect(pages.locator("[data-slot=menu-skeleton]")).toBeVisible();
+  await expect(pages.getByRole("option", { name: "Roadmap" })).toBeVisible();
+  await expect(pages.locator("[data-slot=menu-skeleton]")).toHaveCount(0);
+  expect(await groups(page, "People")).toEqual(["Date", "People", "Link to page", "New page"]);
+});
+
+test("Notion's @ menu drops a search the query has moved past", async ({ page }) => {
+  await atEnd(page, "Notion");
+  await page.keyboard.type("@m");
+  // Before "m" answers, the query changes: its answer, whenever it comes, never shows.
+  await page.keyboard.press("Backspace");
+  await page.keyboard.type("q3");
+  const pages = page.getByRole("listbox", { name: "People" }).getByRole("group", { name: "Link to page" }).getByRole("option");
+  await expect(pages).toHaveText([/Q3 retro/]);
+  await page.waitForTimeout(400);
+  await expect(pages).toHaveText([/Q3 retro/]);
+});
+
+test("Escape closes the menu and keeps the text; the same word doesn't open it again", async ({ page }) => {
+  const text = await atEnd(page, "Notion");
+  await page.keyboard.type("/he");
+  const menu = page.getByRole("listbox", { name: "Blocks" });
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await page.keyboard.type("a");
+  await expect(menu).toBeHidden();
+  await expect(text.locator(":scope > p").last()).toHaveText("/hea");
+  await expect(text).toBeFocused();
+});
+
+test("Linear's @ menu finds issues by identifier, each with its status, identifier and title", async ({ page }) => {
+  await atEnd(page, "Linear");
+  await page.keyboard.type("@eng-1");
+  const issues = page.getByRole("listbox", { name: "People" }).getByRole("group", { name: "Issues" }).getByRole("option");
+  await expect(issues.first()).toHaveText("ENG-123Menus open at the caret");
+  await expect(issues.first().locator("svg")).toBeVisible();
+  await page.keyboard.press("Enter");
+  const mention = page.getByRole("region", { name: "Linear" }).getByLabel("Issue description").locator("[data-mention][data-kind=issue]");
+  await expect(mention).toHaveText("ENG-123");
+});
+
+test("Linear's / menu: groups split by lines, no headings, keys in boxes", async ({ page }) => {
+  await atEnd(page, "Linear");
+  await page.keyboard.type("/");
+  const menu = page.getByRole("listbox", { name: "Blocks" });
+  await expect(menu.locator("[data-slot=menu-separator]")).toHaveCount(2);
+  await expect(menu.getByText("Headings", { exact: true })).toBeHidden();
+  await expect(menu.getByRole("option", { name: "Heading 1" }).locator("kbd kbd")).toHaveText(["⌘", "⌥", "1"]);
+});

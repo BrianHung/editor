@@ -56,7 +56,7 @@ function Shortcut({ keys }: { keys: string | readonly string[] }) {
   return (
     <kbd
       data-slot="shortcut"
-      className="ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted [display:var(--editor-menu-shortcut-display)]"
+      className="ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) [font-weight:var(--editor-menu-shortcut-weight)] font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted [display:var(--editor-menu-shortcut-display)]"
     >
       {typeof keys === "string"
         ? keys
@@ -132,7 +132,7 @@ export function MenuSkeleton({ rows = [0.55, 0.9, 0.7] }: { rows?: readonly numb
 }
 
 const groupLabel =
-  "p-[var(--editor-menu-group-label-padding,6px_var(--editor-menu-item-padding-x)_4px)] font-(--editor-menu-group-label-weight) text-(length:--editor-menu-group-label-size) text-[var(--editor-menu-group-label-color,var(--editor-menu-muted))] leading-[1.2] [display:var(--editor-menu-group-label-display)]";
+  "p-[var(--editor-menu-group-label-padding,6px_var(--editor-menu-item-padding-x)_4px)] [font-weight:var(--editor-menu-group-label-weight)] text-(length:--editor-menu-group-label-size) text-[var(--editor-menu-group-label-color,var(--editor-menu-muted))] leading-[1.2] [display:var(--editor-menu-group-label-display)]";
 
 /**
  * The open completion list in a Base UI popover under the query's chip, its left edge on the
@@ -165,7 +165,8 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   });
   const inSection = !!(pendingSection && list.pending && pending);
   const nothing = !list.options.length && !(list.pending ? pending : empty);
-  const preview = list.active?.completion.preview;
+  const shown = list.open && mine && !nothing;
+  const preview = shown ? list.active?.completion.preview : undefined;
   const card = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   // The highlighted row's middle, from the card's top, for the preview to center on.
@@ -174,17 +175,25 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   // biome-ignore lint/correctness/useExhaustiveDependencies: measured again when the highlight moves.
   useLayoutEffect(() => {
     if (!preview) return;
+    let frame = 0;
     const place = () => {
       const row = card.current?.querySelector<HTMLElement>("[data-slot=autocomplete-item][data-highlighted]");
       const box = card.current?.getBoundingClientRect();
-      if (!row || !box) return setMiddle(null);
+      // The popup mounts a frame after the list opens: look again then.
+      if (!row || !box) {
+        frame = requestAnimationFrame(place);
+        return;
+      }
       const r = row.getBoundingClientRect();
       setMiddle(r.top + r.height / 2 - box.top);
     };
     place();
     const el = scroller.current;
     el?.addEventListener("scroll", place);
-    return () => el?.removeEventListener("scroll", place);
+    return () => {
+      cancelAnimationFrame(frame);
+      el?.removeEventListener("scroll", place);
+    };
   }, [preview, selected]);
 
   const groups = list.groups.map((group) => ({ section: group.section, options: group.options, pending: false }));
@@ -199,7 +208,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   }
 
   return (
-    <Popover.Root open={list.open && mine && !nothing} onOpenChange={(next) => !next && list.close()}>
+    <Popover.Root open={shown} onOpenChange={(next) => !next && list.close()}>
       <Popover.Portal container={container}>
         <Popover.Positioner
           anchor={list.anchor}
@@ -219,7 +228,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
                 data-menu={menu}
                 className={cn(
                   "relative flex max-h-[min(var(--available-height),var(--editor-menu-max-height,22rem))] w-[min(var(--editor-menu-width),var(--available-width))] flex-col overflow-hidden",
-                  "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background font-(--editor-menu-font-weight) text-editor-menu-foreground shadow-editor-menu",
+                  "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background [font-weight:var(--editor-menu-font-weight)] text-editor-menu-foreground shadow-editor-menu",
                   className,
                 )}
               >

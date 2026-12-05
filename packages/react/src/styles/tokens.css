@@ -141,6 +141,56 @@
   --editor-menu-description-display: block;
   --editor-menu-shortcut-display: none;
   --editor-menu-separator-display: block;
+  /* Between a menu's rows */
+  --editor-menu-item-spacing: 0px;
+  /* Unset, with fallbacks, in autocomplete menus: --editor-menu-max-height (22rem),
+     --editor-menu-group-label-padding and -color, --editor-menu-separator-inset and -margin-after,
+     --editor-menu-detail-size, --editor-menu-badge-* (a "New" pill), --editor-menu-skeleton and
+     -skeleton-height (rows while a source searches), and --editor-menu-preview-* (display none:
+     the card beside the highlighted row, where a style shows one) */
+
+  /* A code block's language menu */
+  --editor-language-menu-width: 14rem;
+  --editor-language-menu-offset: 4px;
+  --editor-language-search-height: 1.75rem;
+  --editor-language-search-margin: var(--editor-menu-padding) var(--editor-menu-padding) 0;
+  --editor-language-search-radius: var(--editor-menu-item-radius);
+  --editor-language-search-background: color-mix(in srgb, var(--editor-menu-highlight) 40%, transparent);
+  --editor-language-search-padding-x: 0.5rem;
+  --editor-language-search-font-size: var(--editor-menu-font-size);
+  --editor-language-search-placeholder: var(--editor-menu-muted);
+  --editor-language-search-focus-shadow: none;
+  --editor-language-item-height: 1.75rem;
+  --editor-language-item-padding-x: 0.5rem;
+  --editor-language-check-size: 1rem;
+
+  /* Unset, with fallbacks: the block handle's --editor-handle-height (1.5rem), -add-width and
+     -drag-width (1.25rem), -icon-size (1rem), -foreground (to --editor-muted) and -offset (4px, its
+     gap to the text) */
+
+  /* A hint over an editor button, after the pointer rests on it */
+  --editor-tooltip-delay: 600ms;
+  --editor-tooltip-offset: 6px;
+  /* Unset: --editor-tooltip-side, where a style puts them (top or bottom) */
+  --editor-tooltip-background: light-dark(#171717, #fafafa);
+  --editor-tooltip-foreground: light-dark(#fafafa, #171717);
+  --editor-tooltip-muted: var(--editor-tooltip-foreground);
+  --editor-tooltip-border: transparent;
+  --editor-tooltip-border-width: 0px;
+  --editor-tooltip-radius: 6px;
+  --editor-tooltip-shadow: none;
+  --editor-tooltip-padding-x: 8px;
+  --editor-tooltip-padding-y: 4px;
+  --editor-tooltip-font-size: 12px;
+  --editor-tooltip-font-weight: 400;
+  --editor-tooltip-line-height: 1.4;
+  --editor-tooltip-gap: 6px;
+  --editor-tooltip-key-height: 18px;
+  --editor-tooltip-key-gap: 2px;
+  --editor-tooltip-key-padding: 3px;
+  --editor-tooltip-key-radius: 3px;
+  --editor-tooltip-key-border: transparent;
+  --editor-tooltip-key-foreground: var(--editor-tooltip-muted);
 
   /* Toolbars; a floating one is drawn like a menu unless a style says otherwise */
   --editor-toolbar-background: var(--editor-menu-background);

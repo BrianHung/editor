@@ -44,6 +44,25 @@
       ]
     },
     {
+      "name": "editor-tooltip",
+      "type": "registry:ui",
+      "title": "Editor Tooltip",
+      "description": "A hint over an editor button after the pointer rests on it, with its keys in boxes: Base UI's Tooltip, its delay, side and look from the --editor-tooltip-* tokens.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/react@1.0.0-alpha.0"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/editor-tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "slash-menu",
       "type": "registry:ui",
       "title": "Slash Menu",
@@ -170,7 +189,8 @@
       "registryDependencies": [
         "utils",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-menu.json",
-        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/color-menu.json"
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/color-menu.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-tooltip.json"
       ],
       "files": [
         {
@@ -196,7 +216,8 @@
       "registryDependencies": [
         "utils",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-menu.json",
-        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/color-menu.json"
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/color-menu.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-tooltip.json"
       ],
       "files": [
         {
@@ -254,10 +275,12 @@
       "dependencies": [
         "@base-ui/react",
         "@editor-components/code-block@1.0.0-alpha.0",
+        "@editor-components/react@1.0.0-alpha.0",
         "lucide-react"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/suggestion-popover.json"
       ],
       "files": [
         {

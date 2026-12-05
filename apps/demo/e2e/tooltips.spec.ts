@@ -1,0 +1,30 @@
+import { expect, test } from "@playwright/test";
+
+test("Notion: the handle's buttons say what they do, under them, after the pointer rests", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Notion" }).click();
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > *").first().hover();
+  const drag = page.getByRole("button", { name: "Block options" });
+  const box = (await drag.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 2 });
+  const tip = page.locator("[data-slot=editor-tooltip]");
+  await expect(tip).toHaveText(/Drag to move\s*Click or ⌘\/ to open menu/);
+  expect((await tip.boundingBox())!.y).toBeGreaterThan(box.y + box.height);
+  // The button keeps its name: the tooltip only shows.
+  await expect(drag).toHaveAccessibleName("Block options");
+});
+
+test("Linear: a toolbar button's tooltip has its name and its keys, above it", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Linear" }).click();
+  await page.getByRole("region", { name: "Linear" }).getByLabel("Issue description").locator(":scope > p").first().dblclick();
+  const bold = page.getByRole("button", { name: "Bold" });
+  await bold.hover();
+  const tip = page.locator("[data-slot=editor-tooltip]");
+  await expect(tip).toContainText("Bold");
+  await expect(tip.locator("kbd")).toHaveText(["⌘", "B"]);
+  const b = (await bold.boundingBox())!;
+  const t = (await tip.boundingBox())!;
+  expect(t.y + t.height).toBeLessThan(b.y);
+});

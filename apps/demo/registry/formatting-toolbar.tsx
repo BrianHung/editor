@@ -25,9 +25,10 @@ import {
 } from "lucide-react";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentType, createContext, type ReactNode, useContext, useRef } from "react";
+import { type ComponentType, createContext, type ReactElement, type ReactNode, useContext, useRef } from "react";
 import { ColorMenu } from "@/components/ui/color-menu";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
+import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { cn } from "@/lib/utils";
 
 const MARKS: { mark: string; label: string; icon: LucideIcon; keys: string }[] = [
@@ -72,6 +73,16 @@ const icon = "size-(--editor-toolbar-icon-size)";
 /** A line between groups of toolbar buttons. */
 export const toolbarSeparator = "mx-0.5 my-1 w-px self-stretch bg-editor-toolbar-border";
 
+/** A button's tooltip from its title, "Bold ⌘B": the words, then each key of the last word in its own box. */
+function Hint({ title, children }: { title: string; children: ReactElement }) {
+  const [, words = title, keys] = /^(.*?)(?:\s+([⌘⌥⇧⌃]\S*))?$/.exec(title) ?? [];
+  return (
+    <EditorTooltip label={words} keys={keys ? [...keys] : undefined}>
+      {children}
+    </EditorTooltip>
+  );
+}
+
 /** The marks the editor's schema has, of those asked for. */
 const useMarks = (names: string[]) => {
   const schema = useEditorState((state) => state.schema);
@@ -81,9 +92,11 @@ const useMarks = (names: string[]) => {
 /** Buttons for the marks the editor has. Pass `marks` to choose and order them. */
 export function MarkButtons({ marks = MARKS.map((m) => m.mark) }: { marks?: string[] }) {
   return useMarks(marks).map((m) => (
-    <Toolbar.Mark key={m.mark} mark={m.mark} aria-label={m.label} title={`${m.label} ${m.keys}`} className={toolbarButton}>
-      <m.icon className={icon} strokeWidth={2} />
-    </Toolbar.Mark>
+    <Hint key={m.mark} title={`${m.label} ${m.keys}`}>
+      <Toolbar.Mark mark={m.mark} aria-label={m.label} className={toolbarButton}>
+        <m.icon className={icon} strokeWidth={2} />
+      </Toolbar.Mark>
+    </Hint>
   ));
 }
 
@@ -135,10 +148,12 @@ export function BlockMenu({
         if (open) picked.current = null;
       }}
     >
-      <EditorMenuTrigger aria-label={current ? `${label}: ${current.label}` : label} title={label} className={toolbarButton}>
-        {trigger(current)}
-        <ChevronDown aria-hidden className="size-3 opacity-60" />
-      </EditorMenuTrigger>
+      <Hint title={label}>
+        <EditorMenuTrigger aria-label={current ? `${label}: ${current.label}` : label} className={toolbarButton}>
+          {trigger(current)}
+          <ChevronDown aria-hidden className="size-3 opacity-60" />
+        </EditorMenuTrigger>
+      </Hint>
       <EditorMenuContent
         {...partProps}
         aria-label={label}
@@ -193,20 +208,21 @@ export function LinkButton({ onLink }: { onLink: (view: EditorView) => void }) {
   const linked = useEditorState((state) => isActive(state, "link"));
   if (!has) return null;
   return (
-    <Toolbar.Button
-      aria-label="Link"
-      title="Link ⌘K"
-      className={toolbarButton}
-      active={linked}
-      command={(state) => !state.selection.empty}
-      onClick={(e) => {
-        // The popover takes focus, so the text doesn't get it back.
-        e.preventDefault();
-        if (view) onLink(view);
-      }}
-    >
-      <Link className={icon} strokeWidth={2} />
-    </Toolbar.Button>
+    <Hint title="Link ⌘K">
+      <Toolbar.Button
+        aria-label="Link"
+        className={toolbarButton}
+        active={linked}
+        command={(state) => !state.selection.empty}
+        onClick={(e) => {
+          // The popover takes focus, so the text doesn't get it back.
+          e.preventDefault();
+          if (view) onLink(view);
+        }}
+      >
+        <Link className={icon} strokeWidth={2} />
+      </Toolbar.Button>
+    </Hint>
   );
 }
 
@@ -286,9 +302,11 @@ export function QuoteButton({ title = "Quote ⌘⇧9" }: { title?: string }) {
   const quoted = useEditorState((state) => isActive(state, "blockquote"));
   if (!has) return null;
   return (
-    <Toolbar.Button aria-label="Quote" title={title} className={toolbarButton} active={quoted} command={toggleBlockquote()}>
-      <Quote className={icon} strokeWidth={2} />
-    </Toolbar.Button>
+    <Hint title={title}>
+      <Toolbar.Button aria-label="Quote" className={toolbarButton} active={quoted} command={toggleBlockquote()}>
+        <Quote className={icon} strokeWidth={2} />
+      </Toolbar.Button>
+    </Hint>
   );
 }
 
@@ -297,8 +315,10 @@ export function CodeBlockButton({ title = "Code block ⌘⌥C" }: { title?: stri
   const has = useEditorState((state) => !!state.schema.nodes.code_block);
   if (!has) return null;
   return (
-    <Toolbar.Block node="code_block" aria-label="Code block" title={title} className={toolbarButton}>
-      <SquareCode className={icon} strokeWidth={2} />
-    </Toolbar.Block>
+    <Hint title={title}>
+      <Toolbar.Block node="code_block" aria-label="Code block" className={toolbarButton}>
+        <SquareCode className={icon} strokeWidth={2} />
+      </Toolbar.Block>
+    </Hint>
   );
 }

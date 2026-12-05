@@ -95,6 +95,42 @@
   --editor-menu-separator-margin: 5px;
   --editor-menu-shortcut-size: 11px;
   --editor-menu-shortcut-weight: 500;
+  /* Tooltips: above the button, drawn like a menu, the keys each in a box. */
+  --editor-tooltip-delay: 450ms;
+  --editor-tooltip-side: top;
+  --editor-tooltip-offset: 8px;
+  --editor-tooltip-background: var(--editor-menu-background);
+  --editor-tooltip-foreground: light-dark(lch(9.794 0 282), lch(91.554 1.65 272));
+  --editor-tooltip-muted: var(--editor-tooltip-foreground);
+  --editor-tooltip-border: var(--editor-menu-border);
+  --editor-tooltip-border-width: 0.5px;
+  --editor-tooltip-radius: 8px;
+  --editor-tooltip-shadow: var(--editor-toolbar-shadow);
+  --editor-tooltip-padding-x: 8px;
+  --editor-tooltip-padding-y: 5px;
+  --editor-tooltip-font-size: 11px;
+  --editor-tooltip-font-weight: 450;
+  --editor-tooltip-key-height: 20px;
+  --editor-tooltip-key-gap: 3px;
+  --editor-tooltip-key-padding: 4px;
+  --editor-tooltip-key-radius: 3px;
+  --editor-tooltip-key-border: light-dark(lch(91.9 0 282), lch(23.992 2.38 272));
+  --editor-tooltip-key-foreground: var(--editor-menu-muted);
+  /* The code block's language menu: narrow, 32px rows, and a search you type into without seeing. */
+  --editor-language-menu-width: 176.5px;
+  --editor-language-menu-offset: 4px;
+  --editor-language-item-height: 32px;
+  --editor-language-item-padding-x: 10px;
+}
+
+/* Linear filters its language list as you type, with no field to show for it. */
+.style-linear [data-slot="language-search"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 /* The `@` menu: wider, with its sections' headings. */
