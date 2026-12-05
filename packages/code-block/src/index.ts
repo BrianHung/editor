@@ -1,4 +1,16 @@
-import { defineInputRule, defineKeymap, defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
+import {
+  defineInputRule,
+  defineKeymap,
+  defineNodes,
+  definePlugin,
+  deleteBackward,
+  enter,
+  indent,
+  outdent,
+  Priority,
+  union,
+  withPriority,
+} from "@editor-components/core";
 import { exitCode } from "prosemirror-commands";
 import { InputRule } from "prosemirror-inputrules";
 import type { Attrs, NodeType } from "prosemirror-model";
@@ -41,11 +53,11 @@ export interface CodeBlockOptions {
 export function defineCodeBlock({ defaultLanguage = () => "" }: CodeBlockOptions = {}) {
   return union(
     defineNodes({ code_block: codeBlock }),
+    indent.handler(indentCode),
+    outdent.handler(outdentCode),
+    enter.handler(newlineKeepingIndent),
+    deleteBackward.handler(codeBlockToParagraph),
     defineKeymap({
-      Tab: indentCode,
-      "Shift-Tab": outdentCode,
-      Enter: newlineKeepingIndent,
-      Backspace: codeBlockToParagraph,
       "Mod-Enter": exitCode,
       "Mod-Alt-c": setCodeBlock(),
     }),

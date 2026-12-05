@@ -1,4 +1,4 @@
-import { Priority, defineKeymap, definePlugin, union, withPriority } from "@editor-components/core";
+import { Priority, defineKeymap, definePlugin, deleteBackward, union, withPriority } from "@editor-components/core";
 import { history, redo as redoCommand, undo as undoCommand } from "prosemirror-history";
 import { undoInputRule } from "prosemirror-inputrules";
 
@@ -22,6 +22,9 @@ export const redo = () => redoCommand;
 export function defineHistory({ depth = 200, newGroupDelay = 500 }: HistoryOptions = {}) {
   return union(
     definePlugin(history({ depth, newGroupDelay })),
-    withPriority(defineKeymap({ "Mod-z": undoCommand, "Mod-Shift-z": redoCommand, "Mod-y": redoCommand, Backspace: undoInputRule }), Priority.high),
+    withPriority(
+      union(defineKeymap({ "Mod-z": undoCommand, "Mod-Shift-z": redoCommand, "Mod-y": redoCommand }), deleteBackward.handler(undoInputRule)),
+      Priority.high,
+    ),
   );
 }

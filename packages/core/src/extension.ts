@@ -1,6 +1,6 @@
 import type { InputRule } from "prosemirror-inputrules";
 import type { AttributeSpec, MarkSpec, NodeSpec, NodeType, Schema } from "prosemirror-model";
-import type { Command, Plugin } from "prosemirror-state";
+import type { Command, EditorState, Plugin } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
 
 /**
@@ -17,8 +17,11 @@ export interface ExtensionContext {
   schema: Schema;
 }
 
-/** One piece of an extension: a node, mark, attribute, plugin, keymap, input rule, node view or component. */
-export type Facet =
+/**
+ * One piece of an extension: a node, mark, attribute, plugin, keymap, input rule, node view,
+ * component, or an input to a facet (`facet.of`, `facet.derive`).
+ */
+export type Part =
   | { kind: "node"; name: string; spec: NodeSpec }
   | { kind: "mark"; name: string; spec: MarkSpec }
   | { kind: "nodeAttr"; type: NodeAttrTarget; attr: string; spec: NodeAttrSpec }
@@ -26,19 +29,34 @@ export type Facet =
   | { kind: "keymap"; keys: Record<string, Command> }
   | { kind: "inputRule"; make: (ctx: ExtensionContext) => InputRule | InputRule[] }
   | { kind: "nodeView"; name: string; view: NodeViewConstructor }
-  | { kind: "component"; target: "node" | "mark"; name: string; component: unknown };
+  | { kind: "component"; target: "node" | "mark"; name: string; component: unknown }
+  | FacetInput;
+
+/** An input to a facet: a value (`facet.of`), or one read from each state (`facet.derive`). */
+export type FacetInput = { kind: "facet"; facet: AnyFacet; value: unknown; get?: (state: EditorState) => unknown };
+
+/** A facet with its types erased, as the extension tree holds it. */
+export interface AnyFacet {
+  readonly name: string;
+  readonly enables: Extension | undefined;
+  combine(inputs: readonly unknown[]): unknown;
+  compare(a: unknown, b: unknown): boolean;
+  /** `combine([])`, the value when nothing adds to it. */
+  readonly default: unknown;
+}
 
 /**
  * A piece of an editor: a node, a mark, keys, rules or plugins, or a union of those.
  * Build one with the `define*` functions and combine them with `union`.
  */
 export interface Extension {
-  readonly facets: readonly Facet[] | null;
+  readonly parts: readonly Part[] | null;
   readonly children: readonly Extension[] | null;
   readonly priority: Priority | undefined;
 }
 
-const leaf = (facet: Facet): Extension => ({ facets: [facet], children: null, priority: undefined });
+/** An extension of one part. */
+export const leaf = (part: Part): Extension => ({ parts: [part], children: null, priority: undefined });
 
 /** Anything that lists specs by name: a plain record, or ProseMirror's OrderedMap (`schema.spec.nodes`). */
 export type SpecMap<S> = Record<string, S> | { forEach(fn: (name: string, spec: S) => void): void };
@@ -59,12 +77,12 @@ const entriesOf = <S>(map: SpecMap<S>): [string, S][] => {
  * the node named `doc` is the top node.
  */
 export function defineNodes(specs: SpecMap<NodeSpec>): Extension {
-  return { facets: entriesOf(specs).map(([name, spec]): Facet => ({ kind: "node", name, spec })), children: null, priority: undefined };
+  return { parts: entriesOf(specs).map(([name, spec]): Part => ({ kind: "node", name, spec })), children: null, priority: undefined };
 }
 
 /** Mark types, as ProseMirror's own spec map: `defineMarks({ strong: { … } })`, or `schema.spec.marks`. */
 export function defineMarks(specs: SpecMap<MarkSpec>): Extension {
-  return { facets: entriesOf(specs).map(([name, spec]): Facet => ({ kind: "mark", name, spec })), children: null, priority: undefined };
+  return { parts: entriesOf(specs).map(([name, spec]): Part => ({ kind: "mark", name, spec })), children: null, priority: undefined };
 }
 
 /** An attribute another extension adds to a node type, with how it reads from and writes to the DOM. */
@@ -118,10 +136,21 @@ export function defineComponent(target: "node" | "mark", name: string, component
 
 /** Several extensions as one. Their order is kept inside each priority. */
 export function union(...extensions: readonly Extension[]): Extension {
-  return { facets: null, children: extensions, priority: undefined };
+  return { parts: null, children: extensions, priority: undefined };
 }
 
 /** The same extension at another priority (and everything in it that sets none of its own). */
 export function withPriority(extension: Extension, priority: Priority): Extension {
   return { ...extension, priority };
 }
+
+/**
+ * `withPriority` by level, as CodeMirror's `Prec`: `prec.high(extension)`.
+ */
+export const prec = {
+  highest: (extension: Extension) => withPriority(extension, Priority.highest),
+  high: (extension: Extension) => withPriority(extension, Priority.high),
+  default: (extension: Extension) => withPriority(extension, Priority.default),
+  low: (extension: Extension) => withPriority(extension, Priority.low),
+  lowest: (extension: Extension) => withPriority(extension, Priority.lowest),
+} as const;

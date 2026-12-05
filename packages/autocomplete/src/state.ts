@@ -179,13 +179,27 @@ export interface AutocompleteOptions {
 
 /** The plugin, for an editor not built with `@editor-components/core`. Give its keys priority over Enter's. */
 export function autocomplete({ sources, activateOnTyping = true, closeOnBlur = true }: AutocompleteOptions): Plugin<AutocompleteState> {
+  const options = { sources, activateOnTyping, closeOnBlur };
+  return autocompletePlugin(() => options);
+}
+
+/** The plugin, reading its sources and options from each state (from facets, in an editor built with core). */
+export function autocompletePlugin(read: (state: EditorState) => Required<AutocompleteOptions>): Plugin<AutocompleteState> {
   return new Plugin<AutocompleteState>({
     key,
     state: {
-      init: () => ({ active: sources.map(() => inactive), open: null, dismissed: null, id: `autocomplete-${Math.random().toString(36).slice(2, 8)}` }),
+      init: (_, state) => ({
+        active: read(state).sources.map(() => inactive),
+        open: null,
+        dismissed: null,
+        id: `autocomplete-${Math.random().toString(36).slice(2, 8)}`,
+      }),
       apply(tr, value, before, state) {
         const meta = tr.getMeta(key) as Meta | undefined;
         const kind = changeKind(tr, before);
+        const { sources, activateOnTyping } = read(state);
+        // Another set of sources (the editor was reconfigured): start each one afresh.
+        if (value.active.length !== sources.length) value = { ...value, active: sources.map(() => inactive), open: null };
         let active = value.active.map((a) => updateActive(a, kind, tr, state, activateOnTyping));
         let dismissed = value.dismissed === null || kind === "other" ? null : tr.mapping.map(value.dismissed, -1);
         if (dismissed !== null && (cursor(state) ?? -1) < dismissed) dismissed = null;
@@ -226,7 +240,7 @@ export function autocomplete({ sources, activateOnTyping = true, closeOnBlur = t
       const source = value.active.findIndex((a) => a.state === PENDING && !a.query);
       if (source < 0) return null;
       const context = new CompletionContext(state, cursor(state) ?? state.selection.head, value.active[source]!.explicit);
-      const answer = sources[source]!(context);
+      const answer = read(state).sources[source]!(context);
       if (answer && typeof (answer as Promise<unknown>).then === "function") {
         const query: Running = { context, promise: Promise.resolve(answer as Promise<CompletionResult | null>) };
         return state.tr.setMeta(key, { type: "running", source, query } satisfies Meta);
@@ -302,7 +316,7 @@ export function autocomplete({ sources, activateOnTyping = true, closeOnBlur = t
       },
       handleDOMEvents: {
         blur(view) {
-          if (!closeOnBlur) return false;
+          if (!read(view.state).closeOnBlur) return false;
           setTimeout(() => {
             if (!view.isDestroyed && !view.hasFocus() && key.getState(view.state)?.open)
               view.dispatch(view.state.tr.setMeta(key, { type: "close", dismiss: false } satisfies Meta));

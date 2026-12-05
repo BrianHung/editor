@@ -2,7 +2,18 @@
 
 Marijn Haverbeke built ProseMirror, then CodeMirror 6, then Wordgard. His notes on [migrating from ProseMirror](https://wordgard.net/docs/prosemirror/) list what he would change. We stay on ProseMirror, so this note keeps the ideas that work as a layer over it in `@editor-components/core`. It leaves out the ones that need a new document model.
 
-## Where we are
+## What landed
+
+Items 1 and 2 are in `@editor-components/core`, and autocomplete is their first user.
+
+- **Facets.** `defineFacet<Input, Output>({ combine, compare, enables, name })` returns a facet with `of(value)` and `derive(state => value)`, and `facetValue(state, facet)` reads it. `resolve` gathers every input, in priority order, into one plugin per configuration. Static outputs are computed when that plugin is made. Derived inputs are read again on each transaction, and an output that `compare`s equal keeps the old value. A new configuration gets a new plugin, so `state.reconfigure` starts its values afresh. `enables` adds its extension once, because `flatten` now keeps one copy of a part that appears more than once, at its highest place. `from(field)` waits for state fields (item 3).
+- **Named commands.** `defineCommand(name, { keys, fallback })` returns a ProseMirror `Command` with `.handler(fn)`, and `handle(command, fn)` does the same. Core has `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent`. Their keys are bound once, at low priority, when any handler is added. Lists, to-dos, code blocks, block keys, history's undo of an input rule, mentions and the base keymap now add handlers instead of binding Enter, Backspace, Delete, Tab and Shift+Tab, and keep their priorities. Mod-Enter and Shift-Enter stay plain keymaps. `undo` and `redo` aren't named commands yet.
+- **Autocomplete.** `completionSources.of(source)` adds a source and turns autocomplete on. `autocompleteConfig.of({ activateOnTyping, closeOnBlur })` sets options, and the highest one that sets an option wins. `defineAutocomplete({ sources, ... })` is the union of those.
+- **Pieces.** The internal union of extension pieces is now called `Part`, which frees the name `Facet`. `prec.high(extension)` is short for `withPriority(extension, Priority.high)`.
+
+What changed in behaviour: the handlers for those keys run where the low-priority keymap is. A plugin's `handleKeyDown` or a keymap above low priority (an open menu, a table's Tab, an equation's Enter) therefore still runs before every handler, even a handler at the highest priority. That is why Notion's quote no longer has to check for an open menu.
+
+## Where we were
 
 `core` already has the idea of an extension as a tree. `union` nests extensions, `withPriority` sets precedence, and a facet in a higher priority comes first. That much matches CodeMirror's `Extension` and `Prec`.
 

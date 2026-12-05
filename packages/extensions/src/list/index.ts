@@ -1,4 +1,4 @@
-import { defineInputRule, defineKeymap, defineNodes, isInside, union } from "@editor-components/core";
+import { defineInputRule, defineKeymap, defineNodes, enter, indent, isInside, outdent, union } from "@editor-components/core";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { liftListItem as pmLift, sinkListItem as pmSink, splitListItem as pmSplit, wrapInList } from "prosemirror-schema-list";
 import type { Command } from "prosemirror-state";
@@ -48,7 +48,10 @@ export function defineList() {
       },
     }),
     defineNodes({ list_item: { content: "paragraph block*", defining: true, parseDOM: [{ tag: "li" }], toDOM: () => ["li", 0] } }),
-    defineKeymap({ Enter: split, Tab: sink, "Shift-Tab": lift, "Mod-Shift-8": toggleListOf("bullet_list"), "Mod-Shift-7": toggleListOf("ordered_list") }),
+    enter.handler(split),
+    indent.handler(sink),
+    outdent.handler(lift),
+    defineKeymap({ "Mod-Shift-8": toggleListOf("bullet_list"), "Mod-Shift-7": toggleListOf("ordered_list") }),
     defineInputRule(({ schema }) => [
       wrappingInputRule(/^\s*[-+*]\s$/, schema.nodes.bullet_list!),
       wrappingInputRule(

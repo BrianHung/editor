@@ -1,4 +1,4 @@
-import { Priority, defineInputRule, defineKeymap, defineNodes, union, withPriority } from "@editor-components/core";
+import { Priority, defineInputRule, defineNodes, deleteBackward, union, withPriority } from "@editor-components/core";
 import { deleteMentionBefore, mentionToText, selectMentionBefore } from "./commands";
 import { pageLinkRule, type ResolvePage } from "./rules";
 import { defaultMentionKinds, type MentionKind, mentionSpec } from "./schema";
@@ -36,6 +36,6 @@ export function defineMentions({ kinds = defaultMentionKinds, resolvePage, backs
   return union(
     defineNodes({ mention: mentionSpec(kinds, { selectable }) }),
     ...(resolvePage ? [defineInputRule(({ schema }) => pageLinkRule(schema, resolvePage))] : []),
-    withPriority(defineKeymap({ Backspace: press() }), Priority.high),
+    withPriority(deleteBackward.handler(press()), Priority.high),
   );
 }
