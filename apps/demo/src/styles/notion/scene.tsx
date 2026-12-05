@@ -9,7 +9,7 @@ import { enter, Priority, union, withPriority } from "@editor-components/core";
 import { defineCallout, toggleToggleList } from "@editor-components/extensions";
 import { ListCollapse } from "lucide-react";
 import { type Command, TextSelection } from "prosemirror-state";
-import { definePage, PageEditor } from "@/components/ui/page-editor";
+import { definePage, PageEditor } from "@/components/page-editor";
 import { basicBlocks, type SlashItem } from "@/components/ui/slash-menu";
 import { ld, SceneFrame } from "../kit";
 import { people } from "../people";
@@ -44,13 +44,9 @@ const leaveQuote: Command = (state, dispatch) => {
   return true;
 };
 
-// The `/` and `@` menus come from autocomplete (NotionMenus), so the page keeps only the `:` trigger.
-// A mention is one character to the caret: the arrows step over it rather than select it.
-const page = union(
-  withPriority(enter.handler(leaveQuote), Priority.highest),
-  definePage({ triggers: { ":": "emoji" }, mentions: { selectable: false } }),
-  defineCallout(),
-);
+// The `/` and `@` menus are Notion's own (NotionMenus). A mention is one character to the caret:
+// the arrows step over it rather than select it.
+const page = union(withPriority(enter.handler(leaveQuote), Priority.highest), definePage({ mentions: { selectable: false } }), defineCallout());
 
 const toggle: SlashItem = {
   label: "Toggle list",

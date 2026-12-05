@@ -1,6 +1,6 @@
 import { Popover } from "@base-ui/react/popover";
 import { Tooltip } from "@base-ui/react/tooltip";
-import { type Completion, type CompletionSource, defineAutocomplete, type Option, openCompletion } from "@editor-components/autocomplete";
+import { type Completion, type CompletionSource, defineAutocomplete, type Option } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds, defineMentions, insertMention } from "@editor-components/mentions";
@@ -32,7 +32,7 @@ import { SFRectangleOnRectangle } from "sf-symbols-lib/monochrome/SFRectangleOnR
 import { SFScroll } from "sf-symbols-lib/monochrome/SFScroll";
 import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
 import { SFWaveform } from "sf-symbols-lib/monochrome/SFWaveform";
-import { AutocompleteMenu, type MenuCompletion } from "@/components/ui/autocomplete-menu";
+import { AutocompleteMenu, Match, type MenuCompletion } from "@/components/ui/autocomplete-menu";
 import {
   EditorMenu,
   EditorMenuCheckboxItem,
@@ -47,8 +47,7 @@ import {
   EditorSubmenu,
   EditorSubmenuTrigger,
 } from "@/components/ui/editor-menu";
-import { defineMessage, MessageComposer } from "@/components/ui/message-composer";
-import { Match } from "@/components/ui/suggestion-popover";
+import { defineMessage, MessageComposer } from "@/components/message-composer";
 import { cn } from "@/lib/utils";
 import type { StyleComposerProps } from "../style";
 import { HOVER, MUTED, TEXT } from "./colors";
@@ -193,12 +192,12 @@ const splitHere: Command = (state, dispatch) => {
 
 const defineClaudeMessage = (placeholder: string, onSend: (text: string) => void) =>
   union(
-    withPriority(defineAutocomplete({ sources: [completions] }), Priority.highest),
+    defineAutocomplete({ sources: [completions] }),
     withPriority(defineMentions({ kinds: { ...defaultMentionKinds, skill: { prefix: "/" } }, backspace: "select" }), Priority.high),
     withPriority(defineNodeComponent("mention", ClaudeMention), Priority.high),
     withPriority(defineKeymap({ "Shift-Enter": splitHere }), Priority.high),
     // `/` and `@` are the completion sources above; `:` is text.
-    defineMessage({ placeholder, onSend, emoji: false, exclude: ["@", "/"] }),
+    defineMessage({ placeholder, onSend }),
   );
 
 /** A button's name under it, near-black in both modes. */
@@ -222,10 +221,6 @@ function Tip({ label, side = "bottom", children }: { label: ReactNode; side?: "t
 function SideNote({ text }: { text?: string }) {
   const container = usePortalContainer();
   const list = useAutocomplete();
-  const query = useEditorState((state) => {
-    const open = openCompletion(state);
-    return open?.queryFrom != null ? state.doc.textBetween(open.queryFrom, state.selection.from) : "";
-  });
   const [option, setOption] = useState<HTMLElement | null>(null);
   const id = list.selected >= 0 ? list.optionId(list.selected) : null;
   useEffect(() => {
@@ -249,7 +244,7 @@ function SideNote({ text }: { text?: string }) {
             aria-hidden
             className="max-w-60 rounded-[6px] bg-editor-menu-background px-2 py-[3px] font-editor text-[13px] text-editor-menu-foreground leading-[18px] shadow-(--claude-tooltip-shadow) outline-none [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-inherit"
           >
-            {text && <Match text={text} query={query} />}
+            {text && <Match text={text} query={list.query} />}
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -567,6 +562,7 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
         placeholder={placeholder}
         onSend={onSend}
         extension={extension}
+        emoji={false}
         className="w-full flex-row items-end border-0 [--editor-composer-gap:0px] [--editor-send-disabled-background:transparent] [--editor-send-disabled-display:inline-flex]"
         contentClassName="py-[3.5px] px-1.5"
         footerClassName="flex-none"
@@ -581,6 +577,7 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
       placeholder={placeholder}
       onSend={onSend}
       extension={extension}
+      emoji={false}
       className="min-h-[103px] w-full border-0"
       contentClassName="pt-[3.3px]"
       sendIcon={<SFArrowUp size={14} />}

@@ -7,6 +7,7 @@
     "paths": {
       "@/registry/*": ["./registry/*"],
       "@/components/ui/*": ["./registry/*", "./src/components/ui/*"],
+      "@/components/*": ["./registry/*", "./src/components/*"],
       "@/*": ["./src/*"]
     }
   },

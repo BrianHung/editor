@@ -30,7 +30,7 @@ Adds `components/ui/emoji-menu.tsx` and `components/ui/emoji-picker.tsx`, and in
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/emoji emoji-components" />
+<PackageManagers install="@editor-components/emoji @editor-components/autocomplete emoji-components" />
 
 </Step>
 
@@ -40,7 +40,7 @@ Adds `components/ui/emoji-menu.tsx` and `components/ui/emoji-picker.tsx`, and in
   <Code title="components/ui/emoji-menu.tsx" label="emoji-menu.tsx" code={source} />
 </CodeTabs>
 
-For the picker, add `emoji-picker` the same way. The menu uses `suggestion-popover` and `editor-menu`.
+For the picker, add `emoji-picker` the same way. The menu uses `autocomplete-menu` and `editor-menu`.
 
 </Step>
 
@@ -52,35 +52,26 @@ For the picker, add `emoji-picker` the same way. The menu uses `suggestion-popov
 
 <TabPanel label="Headless">
 
-<PackageManagers install="@editor-components/emoji emoji-components" />
+<PackageManagers install="@editor-components/emoji @editor-components/autocomplete emoji-components" />
 
-`@editor-components/emoji/react` has `useEmojiMenu()` for a menu of your own and the unstyled `EmojiPicker` parts, from [emoji-components](https://emoji.brianhung.me).
+`@editor-components/emoji/react` has `useEmojiCompletions()`, which adds shortcode completions to `@editor-components/autocomplete` for a menu of your own, and the unstyled `EmojiPicker` parts, from [emoji-components](https://emoji.brianhung.me).
 
 </TabPanel>
 
 </TabPanels>
 
-Then import the stylesheets into your CSS, once:
-
-```css title="app/globals.css"
-@import "tailwindcss";
-@import "@editor-components/react/tokens.css";
-@import "@editor-components/react/theme.css";
-@import "@editor-components/react/shadcn.css";
-@import "@editor-components/react/content.css";
-```
+Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 
 ```tsx
-import { Priority, union, withPriority } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
-import { defineTrigger } from "@editor-components/extensions/trigger";
 import { defineEmoji } from "@editor-components/emoji";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 
-const extension = union(withPriority(defineTrigger({ chars: { ":": "emoji" } }), Priority.high), defineBasicExtension(), defineEmoji());
+const extension = union(defineBasicExtension(), defineEmoji());
 ```
 
 ```tsx

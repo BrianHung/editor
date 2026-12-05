@@ -2,9 +2,7 @@ import { defineKeymap, Priority, withPriority } from "@editor-components/core";
 import { closeLinkEditor, linkAt, linkEditorOpen, normalizeHref, openLinkEditor, removeLink, updateLink } from "@editor-components/extensions/link";
 import type { EditorState } from "prosemirror-state";
 import { type FocusEvent as ReactFocusEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { rangeAnchor, type VirtualAnchor } from "../anchor";
-import { useEditorContext } from "../context";
-import { shallowEqual, useEditorState, useExtension } from "../hooks";
+import { rangeAnchor, shallowEqual, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
 
 /** The link at the cursor and what can be done to it; what `LinkPopover`'s parts are built from. */
 export interface UseLinkPopover {
@@ -64,7 +62,7 @@ const FOCUSABLE = "a[href], button:not(:disabled), input:not(:disabled), [tabind
  * your own, open while `open`, anchored to `anchor`, with `popoverProps` spread on its popup.
  */
 export function useLinkPopover(): UseLinkPopover {
-  const { view } = useEditorContext("useLinkPopover");
+  const view = useEditorView();
   const s = useEditorState(select, shallowEqual);
   const link = useMemo(() => (s.linkHref === null ? null : { from: s.linkFrom, to: s.linkTo, href: s.linkHref }), [s.linkFrom, s.linkTo, s.linkHref]);
   const key = link ? `${link.from}:${link.to}:${link.href}` : null;

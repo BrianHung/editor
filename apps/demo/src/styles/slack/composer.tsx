@@ -15,16 +15,8 @@ import {
 } from "@editor-components/extensions";
 import { openLinkEditor } from "@editor-components/extensions/link";
 import { defaultMentionKinds, mentionToText } from "@editor-components/mentions";
-import {
-  SuggestionMenu,
-  shallowEqual,
-  Toolbar,
-  useCommand,
-  useEditorState,
-  useEditorView,
-  usePortalContainer,
-  useSuggestionMenu,
-} from "@editor-components/react";
+import { shallowEqual, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
+import { Toolbar } from "@editor-components/toolbar/react";
 import { type ReactElement, useEffect, useMemo, useRef, useState } from "react";
 import { SFAt } from "sf-symbols-lib/monochrome/SFAt";
 import { SFBold } from "sf-symbols-lib/monochrome/SFBold";
@@ -50,8 +42,8 @@ import { SFUnderline } from "sf-symbols-lib/monochrome/SFUnderline";
 import { SFVideo } from "sf-symbols-lib/monochrome/SFVideo";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 import { FormattingToolbar, toolbarButton } from "@/components/ui/formatting-toolbar";
-import { defineMessage, MessageComposer, send } from "@/components/ui/message-composer";
-import { EnterHint, MenuAnchor, SuggestionPopover, suggestionItem } from "@/components/ui/suggestion-popover";
+import { defineMessage, MessageComposer, send } from "@/components/message-composer";
+import { MenuAnchor } from "@/components/ui/autocomplete-menu";
 import type { StyleComposerProps } from "../style";
 import { loadDirectory, SlackMenus, slackSource } from "./menus";
 import { type Tip, Tips, WithTip } from "./tips";
@@ -73,7 +65,7 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
   }, []);
   const [extension] = useState(() =>
     union(
-      // `@` and `#` are lists that load: the members and channels, as a server would answer.
+      // `@` and `#` are lists that load: the members and channels, as a server would answer; `/` is Slack's shortcuts.
       defineAutocomplete({ sources: [slackSource] }),
       // Backspace after a mention turns it back into its text, less a letter, and opens the list on it.
       withPriority(
@@ -89,7 +81,6 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
       defineMessage({
         placeholder,
         onSend: (message, doc) => latest.current(message, doc),
-        exclude: ["@"],
         mentions: { kinds: { ...defaultMentionKinds, channel: { prefix: "#" }, broadcast: { prefix: "@" } } },
       }),
       defineHeading(),
@@ -126,7 +117,6 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
             sendOptions={<ScheduleButton />}
           >
             <TextElement onElement={setText} />
-            <CommandMenu />
             <SlackMenus />
             <NewLineHint />
             {children}
@@ -441,78 +431,5 @@ function ScheduleButton() {
         </Menu.Positioner>
       </Menu.Portal>
     </Menu.Root>
-  );
-}
-
-interface Shortcut {
-  name: string;
-  usage?: string;
-  description: string;
-}
-
-const SHORTCUTS: Shortcut[] = [
-  { name: "/collapse", description: "Collapse all files in the current channel or thread (opposite of /expand)" },
-  { name: "/expand", description: "Expand all files in the current channel or thread (opposite of /collapse)" },
-  { name: "/feed", usage: "help [or subscribe, list, remove...]", description: "Manage RSS subscriptions" },
-  { name: "/me", usage: "your message", description: "Displays action text" },
-  { name: "/open", usage: "channel", description: "Open a channel" },
-  { name: "/remind", usage: "[someone or #channel] [what] [when]", description: "Set a reminder" },
-  { name: "/shrug", usage: "your message", description: "Appends ¯\\_(ツ)_/¯ to your message" },
-  { name: "/status", usage: "[:your_status_emoji:] [your status message] or [clear]", description: "Set or clear your custom status" },
-];
-
-/** Slack's mark: four rounded strokes in its four colors, for its built-in shortcuts. */
-function SlackMark() {
-  return (
-    <svg aria-hidden viewBox="0 0 20 20" className="size-5 flex-none">
-      <rect x="6" y="2" width="3" height="16" rx="1.5" fill="#36c5f0" />
-      <rect x="11" y="2" width="3" height="16" rx="1.5" fill="#2eb67d" />
-      <rect x="2" y="6" width="16" height="3" rx="1.5" fill="#ecb22e" />
-      <rect x="2" y="11" width="16" height="3" rx="1.5" fill="#e01e5a" />
-    </svg>
-  );
-}
-
-/** `/` at the start of a message: Slack's shortcuts, each a name, what it takes, and what it does. */
-function CommandMenu() {
-  const menu = useSuggestionMenu({
-    kind: "slash",
-    items: SHORTCUTS,
-    itemToString: (s: Shortcut) => s.name.slice(1),
-    onSelect: (s: Shortcut, view) => view.dispatch(view.state.tr.insertText(`${s.name} `)),
-  });
-  // Only a message's first character opens it; elsewhere a `/` is text.
-  const atStart = menu.open?.from === 1;
-  return (
-    <SuggestionPopover
-      menu={atStart ? menu : { ...menu, open: null }}
-      aria-label="Shortcuts"
-      className="max-h-[min(var(--available-height),262px)] w-[min(35.75rem,var(--available-width))] rounded-[8px]"
-    >
-      {(results: Shortcut[]) =>
-        results.map((s) => (
-          <SuggestionMenu.Item
-            key={s.name}
-            item={s}
-            textValue={`${s.name}, ${s.description}`}
-            className={`${suggestionItem} h-15 shrink-0 items-start py-2.5 pr-4 pl-2`}
-          >
-            <span aria-hidden className="mx-2 mt-1">
-              <SlackMark />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate font-bold leading-[22px]">
-                {s.name}
-                {s.usage && <span className="font-normal"> {s.usage}</span>}
-              </span>
-              <span className="truncate text-[13px] text-(--editor-menu-description) leading-[18px]">
-                <span className="font-bold">Slack</span> · {s.description}
-              </span>
-            </span>
-            <EnterHint />
-          </SuggestionMenu.Item>
-        ))
-      }
-    </SuggestionPopover>
   );
 }

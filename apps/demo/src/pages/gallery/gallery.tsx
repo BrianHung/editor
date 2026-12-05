@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormattingToolbar } from "@/components/ui/formatting-toolbar";
 import { MentionMenu } from "@/components/ui/mention-menu";
-import { MessageComposer } from "@/components/ui/message-composer";
-import { MenuBoundary } from "@/components/ui/suggestion-popover";
-import { definePage, PageEditor } from "@/components/ui/page-editor";
+import { MessageComposer } from "@/components/message-composer";
+import { MenuBoundary } from "@/components/ui/autocomplete-menu";
+import { definePage, PageEditor } from "@/components/page-editor";
 import { registrySource, STYLES, type Style, type StyleId, styleById, styleSource } from "@/styles";
 import { StylePortal } from "@/styles/kit";
 import { people } from "@/styles/people";
@@ -150,7 +150,7 @@ export function GalleryPage() {
           title="Page editor"
           description="The text, a / menu, a toolbar over the selection, tables and equations."
           code={registrySource("page-editor")}
-          file="components/ui/page-editor.tsx"
+          file="components/page-editor.tsx"
           appStyle={appStyle}
           className="md:row-span-2"
           previewClassName="justify-start pl-14 md:min-h-[520px]"
@@ -163,7 +163,7 @@ export function GalleryPage() {
           title="Message composer"
           description="Enter sends, Shift+Enter breaks the line."
           code={registrySource("message-composer")}
-          file="components/ui/message-composer.tsx"
+          file="components/message-composer.tsx"
           appStyle={appStyle}
           previewClassName="justify-end gap-3"
         >
@@ -174,7 +174,8 @@ export function GalleryPage() {
             </p>
           ))}
           <Composer placeholder={placeholder(appStyle)} onSend={(text) => setSent((s) => [...s, text])}>
-            <MentionMenu people={people} />
+            {/* A style's own composer has its own `@`. */}
+            {!appStyle.Composer && <MentionMenu people={people} />}
           </Composer>
         </GalleryCard>
         <GalleryCard
@@ -210,7 +211,7 @@ export function GalleryPage() {
           previewClassName="justify-end pt-[220px]"
         >
           <Composer placeholder={placeholder(appStyle)} onSend={() => {}}>
-            <MentionMenu people={people} />
+            {!appStyle.Composer && <MentionMenu people={people} />}
             <TypeOnMount text="@" />
           </Composer>
         </GalleryCard>

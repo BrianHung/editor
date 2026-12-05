@@ -32,6 +32,10 @@ export function useAutocomplete<C extends Completion = Completion>() {
   const view = useEditorView();
   const open = useEditorState((state) => openCompletion(state), shallowEqual) as Open | null;
   const id = useEditorState((state) => completionId(state)) ?? "";
+  const query = useEditorState((state) => {
+    const at = openCompletion(state)?.queryFrom;
+    return at == null || at > state.selection.from ? "" : state.doc.textBetween(at, state.selection.from, "\n", "\ufffc");
+  });
   const options = (open?.options ?? []) as readonly Option<C>[];
   const groups = useMemo(() => {
     const groups: Group<C>[] = [];
@@ -61,6 +65,8 @@ export function useAutocomplete<C extends Completion = Completion>() {
     pending: open?.pending ?? false,
     options,
     groups,
+    /** What has been typed after the trigger: `ad` in `@ad`. */
+    query,
     /** The highlighted option's index, or -1. */
     selected: open?.selected ?? -1,
     /** The highlighted option, for a preview beside the list. */

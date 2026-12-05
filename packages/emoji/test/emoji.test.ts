@@ -1,8 +1,8 @@
-import { Priority, union, withPriority } from "@editor-components/core";
+import { currentCompletions, defineAutocomplete, openCompletion } from "@editor-components/autocomplete";
+import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
-import { defineTrigger, openTrigger } from "@editor-components/extensions/trigger";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { defineEmoji, insertEmoji, searchEmoji } from "../src";
+import { defineEmoji, emojiCompletions, insertEmoji, searchEmoji } from "../src";
 import { emojiStore } from "./data";
 import { setup } from "./helpers";
 
@@ -13,7 +13,7 @@ beforeEach(() => {
 });
 afterEach(() => current?.destroy());
 const editor = (content?: string) =>
-  (current = setup(union(defineBasicExtension(), withPriority(defineTrigger({ chars: { ":": "emoji" } }), Priority.high), defineEmoji({ store })), content));
+  (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [emojiCompletions({ limit: 3 })] }), defineEmoji({ store })), content));
 
 test("search puts the exact shortcode first, then longer shortcodes, then keyword matches", () => {
   expect(searchEmoji(store, "smile").map((m) => m.emoji)[0]).toBe("😄");
@@ -36,13 +36,23 @@ test("what you pick most rises in the results, and the skin tone carries into th
   expect(searchEmoji(store, "thumbsup")[0]).toMatchObject({ emoji: "👍🏽", unified: "1f44d-1f3fd" });
 });
 
-test(":smile: becomes 😄 on its closing colon, and closes the : menu", () => {
+test("`:` completes emoji after two characters, best first; an emoticon offers none", () => {
+  const { type, view } = editor();
+  type("hi :s");
+  expect(openCompletion(view.state)).toBeNull();
+  type("mile");
+  expect(currentCompletions(view.state).map((o) => o.completion.label)).toEqual(["smile", "smiley", "smile_cat"]);
+  type(" ok :)");
+  expect(openCompletion(view.state)).toBeNull();
+});
+
+test(":smile: becomes 😄 on its closing colon, and closes the : list", () => {
   const { type, doc, view } = editor();
   type("hi :smile");
-  expect(openTrigger(view.state)?.query).toBe("smile");
+  expect(openCompletion(view.state)).not.toBeNull();
   type(": there");
   expect(doc()).toBe('doc(paragraph("hi 😄 there"))');
-  expect(openTrigger(view.state)).toBeNull();
+  expect(openCompletion(view.state)).toBeNull();
 });
 
 test("unknown shortcodes, times and code stay as text", () => {
@@ -63,17 +73,11 @@ test("Backspace right after the conversion brings the shortcode back", () => {
   expect(doc()).toBe('doc(paragraph(":tada:"))');
 });
 
-test("insertEmoji replaces a range, else the open trigger and its query, else the selection", () => {
-  const { type, run, doc, select, view } = editor("<p>one two</p>");
+test("insertEmoji replaces a range, else the selection", () => {
+  const { run, doc, select } = editor("<p>one two</p>");
   expect(run(insertEmoji("🎉", { from: 5, to: 8 }))).toBe(true);
   expect(doc()).toBe('doc(paragraph("one 🎉"))');
   select(1, 4);
   run(insertEmoji("👋"));
   expect(doc()).toBe('doc(paragraph("👋 🎉"))');
-  select(view.state.doc.content.size - 1);
-  type(" :wa");
-  run(insertEmoji("🌊"));
-  expect(doc()).toBe('doc(paragraph("👋 🎉 🌊"))');
-  type("!");
-  expect(doc()).toBe('doc(paragraph("👋 🎉 🌊!"))');
 });

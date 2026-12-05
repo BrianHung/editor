@@ -3,9 +3,7 @@ import { type BlockRange, blockRange, blockRangeAt } from "@editor-components/ex
 import { NodeSelection, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useState } from "react";
-import type { VirtualAnchor } from "../anchor";
-import { useEditorContext } from "../context";
-import { useEditorState, useExtension } from "../hooks";
+import { useEditable, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
 
 /** Options for `useBlockHandle`. */
 export interface UseBlockHandleOptions {
@@ -66,7 +64,8 @@ function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
  * action the handle has. `openedFromKeyboard` says to put focus back in the text when it closes.
  */
 export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}) {
-  const { view, editable } = useEditorContext("useBlockHandle");
+  const view = useEditorView();
+  const editable = useEditable();
   const [hovered, setHovered] = useState<number | null>(null);
   const [menuOpen, setMenuOpenState] = useState(false);
   const [openedFromKeyboard, setOpenedFromKeyboard] = useState(false);
@@ -161,6 +160,21 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
     setDragging(false);
     setHovered(null);
   }, [view]);
+  // The handle hides while a block is dragged, so the button that started the drag may be gone when
+  // it ends, and its dragend with it. End it after the drop has been handled (bubbling, so ProseMirror
+  // still sees what was dragged), or at the first mouse move after a drag that dropped nowhere.
+  useEffect(() => {
+    if (!dragging) return;
+    const end = () => onDragEnd();
+    window.addEventListener("drop", end);
+    window.addEventListener("dragend", end);
+    window.addEventListener("mousemove", end);
+    return () => {
+      window.removeEventListener("drop", end);
+      window.removeEventListener("dragend", end);
+      window.removeEventListener("mousemove", end);
+    };
+  }, [dragging, onDragEnd]);
 
   const onMouseLeave = useCallback(
     (e: ReactMouseEvent<HTMLElement>) => {

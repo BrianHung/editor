@@ -1,49 +1,20 @@
-import { type CompletionContext, type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
-import { insertMention } from "@editor-components/mentions";
+import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
 import { useExtension } from "@editor-components/react";
-import type { Command } from "prosemirror-state";
-import type { EditorView } from "prosemirror-view";
 import { AutocompleteMenu, type MenuCompletion, MenuRow } from "@/components/ui/autocomplete-menu";
-import type { Person } from "@/components/ui/mention-menu";
+import { applyMention, mentionTrigger, peopleCompletions } from "@/components/ui/mention-menu";
+import { blockCompletion, slashCompletions } from "@/components/ui/slash-menu";
 import { Avatar } from "../kit";
 import { people } from "../people";
 import { LINEAR_BLOCKS } from "./blocks";
 
-const SYMBOLS: Record<string, string> = { Mod: "⌘", Alt: "⌥", Shift: "⇧", Ctrl: "⌃" };
-
-/** `Mod-Alt-1` as the keys Linear boxes one by one: ⌘ ⌥ 1. */
-export const keysOf = (shortcut: string) => shortcut.split(/-(?!$)/).map((key) => SYMBOLS[key] ?? key.toUpperCase());
-
-/** Removes the `/query`, then runs the block's command. */
-const run = (command: Command) => (view: EditorView, _: MenuCompletion, from: number, to: number) => {
-  view.dispatch(view.state.tr.delete(from, to));
-  command(view.state, view.dispatch, view);
-  view.focus();
-};
-
 // Linear's groups have no headings, only a line between them; the rank keeps their order.
 const GROUPS = ["Headings", "Lists", "Blocks"];
 
-const blocks: MenuCompletion[] = LINEAR_BLOCKS.map((item) => ({
-  label: item.label,
-  keywords: item.keywords?.split(" "),
-  section: { name: item.group, rank: GROUPS.indexOf(item.group) },
-  icon: <item.icon className="size-4" />,
-  shortcut: item.shortcut && keysOf(item.shortcut),
-  apply: run(item.command),
-}));
-
-const slashSource: CompletionSource = (ctx) => {
-  const found = ctx.trigger("/");
-  if (!found) return null;
-  const nodes = ctx.state.schema.nodes;
-  const offered = blocks.filter((b) => {
-    const node = LINEAR_BLOCKS.find((i) => i.label === b.label)?.node;
-    return !node || node in nodes;
-  });
-  // Linear keeps the menu up with "No results found" rather than closing it.
-  return { from: found.from, queryFrom: found.queryFrom, options: offered, validFor: /^\S*$/, keepEmpty: true };
-};
+// Linear keeps the menu up with "No results found" rather than closing it.
+const slashSource = slashCompletions(LINEAR_BLOCKS, {
+  toCompletion: (item) => blockCompletion(item, { section: { name: item.group, rank: GROUPS.indexOf(item.group) }, icon: <item.icon className="size-4" /> }),
+  keepEmpty: true,
+});
 
 type Status = "backlog" | "todo" | "progress" | "done";
 
@@ -99,36 +70,13 @@ interface IssueCompletion extends MenuCompletion {
   identifier?: string;
 }
 
-const at = (ctx: CompletionContext) => ctx.trigger("@", { spaced: true });
-
-const mention = (attrs: { id: string; kind: string; label: string }) => (view: EditorView, _: MenuCompletion, from: number, to: number) => {
-  insertMention(attrs, { from, to })(view.state, view.dispatch);
-  view.focus();
-};
-
 const USERS = { name: "Users", rank: 0 };
 const ISSUES_SECTION = { name: "Issues", rank: 1 };
 
-const userSource =
-  (list: Person[]): CompletionSource =>
-  (ctx) => {
-    const found = at(ctx);
-    if (!found) return null;
-    return {
-      from: found.from,
-      queryFrom: found.queryFrom,
-      validFor: /^[\w ]*$/,
-      options: list.map((person) => ({
-        label: person.name,
-        section: USERS,
-        icon: <Avatar name={person.name} size={18} color="#5e6ad2" fontSize={8} />,
-        apply: mention({ id: person.id, kind: "person", label: person.name }),
-      })),
-    };
-  };
+const userSource = peopleCompletions(people, { section: USERS, icon: (person) => <Avatar name={person.name} size={18} color="#5e6ad2" fontSize={8} /> });
 
 const issueSource: CompletionSource<IssueCompletion> = async (ctx) => {
-  const found = at(ctx);
+  const found = mentionTrigger(ctx);
   if (!found) return null;
   const issues = await searchIssues(found.query, ctx.signal);
   return {
@@ -141,13 +89,13 @@ const issueSource: CompletionSource<IssueCompletion> = async (ctx) => {
       identifier: issue.identifier,
       section: ISSUES_SECTION,
       icon: <StatusIcon status={issue.status} />,
-      apply: mention({ id: issue.identifier, kind: "issue", label: issue.identifier }),
+      apply: applyMention({ id: issue.identifier, kind: "issue", label: issue.identifier }),
     })),
   };
 };
 
-/** The `/` and `@` completions. An editor that has them in its own extensions, ahead of its Enter, picks with Enter rather than sending; `LinearMenus` adding them again changes nothing. */
-export const linearCompletions = defineAutocomplete({ sources: [slashSource, userSource(people), issueSource] });
+/** The `/` and `@` completions. */
+const linearCompletions = defineAutocomplete({ sources: [slashSource, userSource, issueSource] });
 
 /** An issue's row: its status, its identifier in a fixed column, and its title. */
 function IssueRow({ completion }: { completion: IssueCompletion }) {

@@ -1,7 +1,8 @@
 import { Menu } from "@base-ui/react/menu";
 import { COLORS, setHighlight, setTextColor } from "@editor-components/extensions/color";
 import { insertMathInline } from "@editor-components/math";
-import { Toolbar, useEditorState, useEditorView } from "@editor-components/react";
+import { useEditorState, useEditorView } from "@editor-components/react";
+import { Toolbar } from "@editor-components/toolbar/react";
 import { Bold, CodeXml, Italic, Link, RemoveFormatting, Strikethrough, Type, Underline } from "lucide-react";
 import type { Command } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -12,7 +13,7 @@ import { useSelectionColors } from "@/components/ui/color-menu";
 import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuRadioGroup, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { BlockMenu, BubbleToolbar, type Choice, useBubblePart } from "@/components/ui/formatting-toolbar";
-import { openLink } from "@/components/ui/page-editor";
+import { openLink } from "@/components/page-editor";
 import type { SlashItem } from "@/components/ui/slash-menu";
 
 /**

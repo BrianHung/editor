@@ -40,7 +40,7 @@ Adds `components/ui/code-language-menu.tsx` and installs the packages it uses.
   <Code title="components/ui/code-language-menu.tsx" label="code-language-menu.tsx" code={source} />
 </CodeTabs>
 
-It uses `suggestion-popover` and `editor-menu`; add them the same way.
+It uses `editor-menu`; add it the same way.
 
 </Step>
 
@@ -60,15 +60,7 @@ It uses `suggestion-popover` and `editor-menu`; add them the same way.
 
 </TabPanels>
 
-Then import the stylesheets into your CSS, once:
-
-```css title="app/globals.css"
-@import "tailwindcss";
-@import "@editor-components/react/tokens.css";
-@import "@editor-components/react/theme.css";
-@import "@editor-components/react/shadcn.css";
-@import "@editor-components/react/content.css";
-```
+Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 

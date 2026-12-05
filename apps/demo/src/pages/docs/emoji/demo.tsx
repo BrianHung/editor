@@ -1,13 +1,12 @@
-import { Priority, union, withPriority } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
-import { defineTrigger } from "@editor-components/extensions/trigger";
 import { defineEmoji } from "@editor-components/emoji";
 import { Editor } from "@editor-components/react";
 import { Smile } from "lucide-react";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 
-const extension = union(withPriority(defineTrigger({ chars: { ":": "emoji" } }), Priority.high), defineBasicExtension(), defineEmoji());
+const extension = union(defineBasicExtension(), defineEmoji());
 
 export function EmojiDemo() {
   return (
