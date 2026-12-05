@@ -1,0 +1,111 @@
+import { closeHistory } from "prosemirror-history";
+import type { Command, EditorState } from "prosemirror-state";
+import {
+  addColumnAfter,
+  addColumnBefore,
+  addRowAfter,
+  addRowBefore,
+  CellSelection,
+  deleteCellSelection,
+  deleteColumn,
+  deleteRow,
+  TableMap,
+} from "prosemirror-tables";
+
+/** A row or a column. */
+export type TableAxis = "row" | "column";
+
+/** A row or a column of a table, by index. */
+export interface TableLine {
+  axis: TableAxis;
+  index: number;
+}
+
+/** What a row's or column's menu does: insert one before or after it, duplicate it, clear its cells, delete it. */
+export type TableLineAction = "before" | "after" | "duplicate" | "clear" | "delete";
+
+/** The table at `pos`, or null when there is none (or `pos` is outside the document). */
+function tableAt(state: EditorState, pos: number) {
+  const node = pos >= 0 && pos < state.doc.content.size ? state.doc.nodeAt(pos) : null;
+  return node?.type.spec.tableRole === "table" ? node : null;
+}
+
+/** The cell at `row`, `column` of the table at `tablePos`, resolved inside it. */
+function cellAt(state: EditorState, tablePos: number, row: number, column: number) {
+  const table = tableAt(state, tablePos);
+  if (!table) return null;
+  const map = TableMap.get(table);
+  if (row < 0 || row >= map.height || column < 0 || column >= map.width) return null;
+  return state.doc.resolve(tablePos + 1 + map.positionAt(row, column, table));
+}
+
+/** Select a whole row or column of the table at `tablePos`. */
+export const selectTableLine =
+  (tablePos: number, { axis, index }: TableLine): Command =>
+  (state, dispatch) => {
+    const table = tableAt(state, tablePos);
+    if (!table) return false;
+    const map = TableMap.get(table);
+    const row = axis === "row";
+    const $first = row ? cellAt(state, tablePos, index, 0) : cellAt(state, tablePos, 0, index);
+    const $last = row ? cellAt(state, tablePos, index, map.width - 1) : cellAt(state, tablePos, map.height - 1, index);
+    if (!$first || !$last) return false;
+    dispatch?.(state.tr.setSelection(row ? CellSelection.rowSelection($first, $last) : CellSelection.colSelection($first, $last)));
+    return true;
+  };
+
+/** A copy of a row or column beside it: each cell's content into the one added after it. */
+const duplicateLine =
+  (tablePos: number, { axis, index }: TableLine): Command =>
+  (state, dispatch) => {
+    const table = tableAt(state, tablePos);
+    if (!table) return false;
+    const before = TableMap.get(table);
+    const add = axis === "row" ? addRowAfter : addColumnAfter;
+    return add(state, (tr) => {
+      const grown = tr.doc.nodeAt(tablePos)!;
+      const map = TableMap.get(grown);
+      const count = axis === "row" ? before.width : before.height;
+      // From the far end back, so each fill leaves the positions still to fill where they were.
+      for (let i = count - 1; i >= 0; i--) {
+        const [row, column] = axis === "row" ? [index, i] : [i, index];
+        const source = table.nodeAt(before.positionAt(row, column, table));
+        const at = axis === "row" ? map.positionAt(row + 1, column, grown) : map.positionAt(row, column + 1, grown);
+        const empty = grown.nodeAt(at);
+        const target = tablePos + 1 + at;
+        if (source && empty) tr.replaceWith(target + 1, target + empty.nodeSize - 1, source.content);
+      }
+      dispatch?.(tr);
+    });
+  };
+
+/**
+ * Act on a row or column of the table at `tablePos`, as its menu does. The action runs with the line
+ * selected, and is its own undo step, which takes it back whole.
+ */
+export const tableLineAction =
+  (tablePos: number, line: TableLine, action: TableLineAction): Command =>
+  (state, dispatch) => {
+    let selected: EditorState | undefined;
+    if (!selectTableLine(tablePos, line)(state, (tr) => (selected = state.apply(tr))) || !selected) return false;
+    const row = line.axis === "row";
+    const commands: Record<TableLineAction, Command> = {
+      before: row ? addRowBefore : addColumnBefore,
+      after: row ? addRowAfter : addColumnAfter,
+      duplicate: duplicateLine(tablePos, line),
+      clear: deleteCellSelection,
+      delete: row ? deleteRow : deleteColumn,
+    };
+    // Selecting changed no content, so the action's steps apply to `state`'s document as they are.
+    return commands[action](selected, dispatch && ((tr) => dispatch(closeHistory(tr))));
+  };
+
+/** Add a row under the table at `tablePos`, or a column at its right. */
+export const appendTableLine =
+  (tablePos: number, axis: TableAxis): Command =>
+  (state, dispatch) => {
+    const table = tableAt(state, tablePos);
+    if (!table) return false;
+    const map = TableMap.get(table);
+    return tableLineAction(tablePos, { axis, index: axis === "row" ? map.height - 1 : map.width - 1 }, "after")(state, dispatch);
+  };

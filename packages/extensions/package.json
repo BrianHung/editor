@@ -165,6 +165,7 @@
     "prosemirror-view": "^1.41.7"
   },
   "dependencies": {
+    "@editor-components/code-block": "^1.0.0-alpha.0",
     "@editor-components/core": "^1.0.0-alpha.0",
     "prosemirror-commands": "^1.7.1",
     "prosemirror-history": "^1.5.0",

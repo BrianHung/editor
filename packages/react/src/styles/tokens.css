@@ -11,6 +11,8 @@
   --editor-border: light-dark(#e5e5e5, #2e2e2e);
   --editor-code-background: light-dark(#f5f5f5, #262626);
   --editor-code-foreground: currentColor;
+  --editor-code-header-height: 1.25rem;
+  --editor-code-header-hover: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
   /* --font-sans and --font-mono are Tailwind's theme variables, when the page has them */
   --editor-font: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
   --editor-font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);

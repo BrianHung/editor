@@ -16,7 +16,10 @@ export const insertHardBreak = () => hardBreak;
 export function defineHardBreak() {
   const key = chainCommands(exitCode, hardBreak);
   return union(
-    defineNodes({ hard_break: { inline: true, group: "inline", selectable: false, parseDOM: [{ tag: "br" }], toDOM: () => ["br"] } }),
+    // It stands for a code block's line breaks when code becomes text, so the lines stay lines.
+    defineNodes({
+      hard_break: { inline: true, group: "inline", selectable: false, linebreakReplacement: true, parseDOM: [{ tag: "br" }], toDOM: () => ["br"] },
+    }),
     defineKeymap({ "Shift-Enter": key, "Mod-Enter": key }),
   );
 }

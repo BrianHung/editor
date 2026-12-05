@@ -41,6 +41,7 @@ The state and view are ProseMirror's own, and commands are ProseMirror commands.
 | [`@editor-components/react`](packages/react/README.md) | React parts and hooks, and the CSS |
 | [`@editor-components/core`](packages/core/README.md) | Extensions, `union`, `resolve`, `createState`, and helpers over a state or view |
 | [`@editor-components/extensions`](packages/extensions/README.md) | Nodes, marks, keys and input rules, one extension per feature |
+| [`@editor-components/code-block`](packages/code-block/README.md) | Code blocks with a language, and a header with a language menu and Copy |
 | [`@editor-components/table`](packages/table/README.md) | Tables, on prosemirror-tables |
 | [`@editor-components/math`](packages/math/README.md) | Inline and block equations, rendered with KaTeX |
 

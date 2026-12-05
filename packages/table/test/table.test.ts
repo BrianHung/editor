@@ -2,9 +2,10 @@ import { type Extension, createState, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { closeHistory } from "prosemirror-history";
 import { NodeSelection, TextSelection } from "prosemirror-state";
+import type { CellSelection } from "prosemirror-tables";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineTable, insertTable } from "../src";
+import { appendTableLine, defineTable, insertTable, selectTableLine, tableLineAction } from "../src";
 
 let view: EditorView | undefined;
 afterEach(() => view?.destroy());
@@ -64,4 +65,87 @@ test("given twice, the table's keyed plugin is kept once", () => {
   const { view } = setup(union(defineBasicExtension(), defineTable(), defineTable()));
   const keys = view.state.plugins.map((p) => (p as unknown as { key: string }).key);
   expect(keys.filter((k) => k === "selectingCells$")).toHaveLength(1);
+});
+
+const grid = (rows: string[][]) => `<table>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+const cells = (view: EditorView) => {
+  const out: string[][] = [];
+  view.state.doc.firstChild!.forEach((row) => {
+    const line: string[] = [];
+    row.forEach((cell) => {
+      line.push(cell.textContent);
+    });
+    out.push(line);
+  });
+  return out;
+};
+
+test("selectTableLine selects a whole row or column", () => {
+  const { view } = page(
+    grid([
+      ["a", "b"],
+      ["c", "d"],
+    ]),
+  );
+  expect(selectTableLine(0, { axis: "column", index: 1 })(view.state, view.dispatch)).toBe(true);
+  const sel = view.state.selection as CellSelection;
+  expect(sel.isColSelection()).toBe(true);
+  const picked: string[] = [];
+  sel.forEachCell((cell) => picked.push(cell.textContent));
+  expect(picked).toEqual(["b", "d"]);
+  expect(selectTableLine(0, { axis: "row", index: 5 })(view.state)).toBe(false);
+});
+
+test("line actions: insert either side, duplicate, clear, delete; each one undo step", () => {
+  const { view, press } = page(
+    grid([
+      ["a", "b"],
+      ["c", "d"],
+    ]),
+  );
+  const run = (line: { axis: "row" | "column"; index: number }, action: Parameters<typeof tableLineAction>[2]) =>
+    tableLineAction(0, line, action)(view.state, view.dispatch);
+  run({ axis: "row", index: 0 }, "duplicate");
+  expect(cells(view)).toEqual([
+    ["a", "b"],
+    ["a", "b"],
+    ["c", "d"],
+  ]);
+  run({ axis: "column", index: 1 }, "duplicate");
+  expect(cells(view)).toEqual([
+    ["a", "b", "b"],
+    ["a", "b", "b"],
+    ["c", "d", "d"],
+  ]);
+  run({ axis: "column", index: 0 }, "clear");
+  expect(cells(view).map((r) => r[0])).toEqual(["", "", ""]);
+  run({ axis: "row", index: 1 }, "delete");
+  expect(cells(view)).toEqual([
+    ["", "b", "b"],
+    ["", "d", "d"],
+  ]);
+  run({ axis: "column", index: 0 }, "before");
+  expect(cells(view)[0]).toEqual(["", "", "b", "b"]);
+  press("Mod-z");
+  expect(cells(view)).toEqual([
+    ["", "b", "b"],
+    ["", "d", "d"],
+  ]);
+  press("Mod-z");
+  expect(cells(view)).toEqual([
+    ["", "b", "b"],
+    ["", "b", "b"],
+    ["", "d", "d"],
+  ]);
+});
+
+test("appendTableLine adds a row at the bottom or a column at the right", () => {
+  const { view } = page(grid([["a", "b"]]));
+  appendTableLine(0, "row")(view.state, view.dispatch);
+  appendTableLine(0, "column")(view.state, view.dispatch);
+  expect(cells(view)).toEqual([
+    ["a", "b", ""],
+    ["", "", ""],
+  ]);
+  expect(appendTableLine(99, "row")(view.state)).toBe(false);
 });

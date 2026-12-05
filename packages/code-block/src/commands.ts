@@ -1,0 +1,88 @@
+import { setBlockType } from "@editor-components/core";
+import type { Command, EditorState } from "prosemirror-state";
+import { TextSelection } from "prosemirror-state";
+import { normalizeLanguage } from "./languages";
+
+export const INDENT = "  ";
+
+/** Make the selected blocks code, in `language` (none by default). */
+export const setCodeBlock = (attrs?: { language: string }) => setBlockType("code_block", attrs && { language: normalizeLanguage(attrs.language) });
+
+/** Set the language of the code block at `pos`. */
+export const setCodeLanguage =
+  (pos: number, language: string): Command =>
+  (state, dispatch) => {
+    const node = state.doc.nodeAt(pos);
+    if (!node?.type.spec.code || !node.isTextblock) return false;
+    dispatch?.(state.tr.setNodeAttribute(pos, "language", normalizeLanguage(language)));
+    return true;
+  };
+
+/** Where each line the selection touches starts, as positions in the document; null outside code. */
+function lineStarts(state: EditorState): number[] | null {
+  const { $from, $to, to } = state.selection;
+  if (!$from.parent.type.spec.code || !$from.sameParent($to)) return null;
+  const text = $from.parent.textContent;
+  const start = $from.start();
+  const first = $from.parentOffset === 0 ? 0 : text.lastIndexOf("\n", $from.parentOffset - 1) + 1;
+  const starts = [start + first];
+  // A line counts once the selection reaches into it: one that ends just after a line break leaves
+  // the next line alone, as in VS Code.
+  for (let i = text.indexOf("\n", $from.parentOffset); i !== -1 && start + i + 1 < to; i = text.indexOf("\n", i + 1)) {
+    starts.push(start + i + 1);
+  }
+  return starts;
+}
+
+/**
+ * Tab in code indents two spaces: at the cursor when nothing is selected, or at the start of each
+ * selected line.
+ */
+export const indentCode: Command = (state, dispatch) => {
+  const starts = lineStarts(state);
+  if (!starts) return false;
+  if (!dispatch) return true;
+  const tr = state.tr;
+  if (state.selection.empty) tr.insertText(INDENT);
+  else for (const at of starts.reverse()) tr.insertText(INDENT, at);
+  dispatch(tr.scrollIntoView());
+  return true;
+};
+
+/** Shift+Tab takes up to one indent off each line it touches. */
+export const outdentCode: Command = (state, dispatch) => {
+  const starts = lineStarts(state);
+  if (!starts) return false;
+  const tr = state.tr;
+  for (const at of starts.reverse()) {
+    const spaces = /^ {1,2}/.exec(state.doc.textBetween(at, Math.min(at + INDENT.length, state.selection.$from.end())))?.[0].length ?? 0;
+    if (spaces) tr.delete(at, at + spaces);
+  }
+  // Shift+Tab is taken in code even with nothing to take off, so focus stays on the page.
+  if (tr.docChanged) dispatch?.(tr.scrollIntoView());
+  return true;
+};
+
+/** Enter in code starts the next line at the same indent as the one it leaves. */
+export const newlineKeepingIndent: Command = (state, dispatch) => {
+  const { $from, $to } = state.selection;
+  if (!$from.parent.type.spec.code || !$from.sameParent($to)) return false;
+  const before = $from.parent.textBetween(0, $from.parentOffset);
+  const indent = /^[ \t]*/.exec(before.slice(before.lastIndexOf("\n") + 1))![0];
+  dispatch?.(state.tr.insertText(`\n${indent}`).scrollIntoView());
+  return true;
+};
+
+/** Backspace at the very start of a code block turns it into a paragraph, keeping its text. */
+export const codeBlockToParagraph: Command = (state, dispatch) => {
+  const { $cursor } = state.selection as TextSelection;
+  const paragraph = state.schema.nodes.paragraph;
+  if (!$cursor || $cursor.parentOffset > 0 || !$cursor.parent.type.spec.code || !paragraph) return false;
+  const pos = $cursor.before();
+  if (!$cursor.node(-1).canReplaceWith($cursor.index(-1), $cursor.index(-1) + 1, paragraph)) return false;
+  if (dispatch) {
+    const tr = state.tr.setBlockType(pos, pos + $cursor.parent.nodeSize, paragraph);
+    dispatch(tr.setSelection(TextSelection.create(tr.doc, pos + 1)).scrollIntoView());
+  }
+  return true;
+};

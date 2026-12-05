@@ -84,6 +84,60 @@
   font-size: 1em;
 }
 
+/* A code block's header, from @editor-components/code-block's view: the language and Copy, quiet until
+   the block is hovered or focused. The block leaves room for it above the first line. */
+:where([data-slot="editor-content"]) :where(pre:has(> [data-slot="code-header"])) {
+  position: relative;
+  padding-block-start: calc(1rem + var(--editor-code-header-height));
+}
+:where([data-slot="editor-content"]) :where([data-slot="code-header"]) {
+  position: absolute;
+  inset: 0.25rem 0.25rem auto;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  font-family: var(--editor-font);
+  font-size: 0.75rem;
+  line-height: var(--editor-code-header-height);
+  white-space: normal;
+  user-select: none;
+  -webkit-user-select: none;
+}
+:where([data-slot="code-header"]) :where(button) {
+  pointer-events: auto;
+  height: var(--editor-code-header-height);
+  padding: 0 0.375rem;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--editor-muted);
+  font: inherit;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms cubic-bezier(0.23, 1, 0.32, 1);
+  touch-action: manipulation;
+}
+:where(pre:hover, pre:focus-within, pre[data-menu-open]) > :where([data-slot="code-header"]) :where(button),
+:where([data-slot="code-header"]) :where(button:focus-visible, [data-copied]) {
+  opacity: 1;
+}
+@media (hover: none) {
+  :where([data-slot="code-header"]) :where(button) {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  :where([data-slot="code-header"]) :where(button:hover) {
+    background: var(--editor-code-header-hover);
+    color: var(--editor-foreground);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where([data-slot="code-header"]) :where(button) {
+    transition: none;
+  }
+}
+
 :where([data-slot="editor-content"]) :where(hr) {
   margin-block: 0.75rem;
   border: 0;

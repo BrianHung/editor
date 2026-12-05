@@ -1,0 +1,77 @@
+import { union } from "@editor-components/core";
+import { defineBasicExtension, defineDoc, defineParagraph, defineText } from "@editor-components/extensions";
+import { Slice } from "prosemirror-model";
+import { afterEach, expect, test } from "vitest";
+import { defineCodeBlock, languageLabel, normalizeLanguage, setCodeLanguage } from "../src";
+import { setup } from "./helpers";
+
+let current: ReturnType<typeof setup> | undefined;
+// The basic set has code blocks, from this package.
+const page = (content?: string) => (current = setup(defineBasicExtension(), content));
+afterEach(() => current?.destroy());
+
+test("``` makes a code block at once, in the default language", () => {
+  const { type, doc, view } = page();
+  type("```");
+  expect(doc()).toBe("doc(code_block)");
+  expect(view.state.doc.firstChild!.attrs.language).toBe("");
+  current?.destroy();
+  const ts = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ defaultLanguage: () => "ts" }))));
+  ts.type("```");
+  expect(ts.view.state.doc.firstChild!.attrs.language).toBe("typescript");
+});
+
+test("Enter keeps the line's indent; Backspace at the start makes a paragraph, keeping the text", () => {
+  const { type, press, doc, select, view } = page("<pre><code>if (a) {</code></pre>");
+  select(view.state.doc.firstChild!.nodeSize - 1);
+  press("Enter");
+  type("  b");
+  press("Enter");
+  type("c");
+  expect(view.state.doc.firstChild!.textContent).toBe("if (a) {\n  b\n  c");
+  select(1);
+  expect(press("Backspace")).toBe(true);
+  // The lines stay lines, as hard breaks.
+  expect(doc()).toBe('doc(paragraph("if (a) {", hard_break, "  b", hard_break, "  c"))');
+});
+
+test("HTML from GitHub, GitLab, highlighters and VS Code keeps its language", () => {
+  const { view } = page(
+    [
+      '<div class="highlight highlight-source-rust"><pre>fn main() {}</pre></div>',
+      '<pre class="code highlight" lang="python"><code>x = 1</code></pre>',
+      '<pre><code class="language-js">let a</code></pre>',
+      '<pre class="lang-sh">ls</pre>',
+      "<pre>plain</pre>",
+    ].join(""),
+  );
+  const langs: string[] = [];
+  view.state.doc.forEach((n) => {
+    langs.push(`${n.type.name}:${n.attrs.language}:${n.textContent}`);
+  });
+  expect(langs).toEqual(["code_block:rust:fn main() {}", "code_block:python:x = 1", "code_block:javascript:let a", "code_block:bash:ls", "code_block::plain"]);
+});
+
+test("a paste from VS Code becomes a code block in its language; inside code it stays text", () => {
+  const { view, doc } = page("<p></p>");
+  const paste = (data: Record<string, string>) => {
+    const clipboardData = { getData: (t: string) => data[t] ?? "" };
+    const event = Object.assign(new Event("paste"), { clipboardData }) as unknown as ClipboardEvent;
+    return view.someProp("handlePaste", (f) => f(view, event, Slice.empty));
+  };
+  expect(paste({ "vscode-editor-data": JSON.stringify({ mode: "typescriptreact" }), "text/plain": "const a = 1;\r\nconst b = 2;" })).toBe(true);
+  expect(doc()).toBe('doc(code_block("const a = 1;\\nconst b = 2;"))');
+  expect(view.state.doc.firstChild!.attrs.language).toBe("tsx");
+  expect(paste({ "vscode-editor-data": JSON.stringify({ mode: "python" }), "text/plain": "x" })).toBeFalsy();
+  expect(paste({ "text/plain": "x" })).toBeFalsy();
+});
+
+test("setCodeLanguage sets a block's language, normalized; languages have labels", () => {
+  const { view } = page("<pre>x</pre><p>y</p>");
+  expect(setCodeLanguage(0, "PY")(view.state, view.dispatch)).toBe(true);
+  expect(view.state.doc.firstChild!.attrs.language).toBe("python");
+  expect(setCodeLanguage(3, "go")(view.state)).toBe(false);
+  expect(normalizeLanguage(" C++ ")).toBe("cpp");
+  expect(languageLabel("csharp")).toBe("C#");
+  expect(languageLabel("zig")).toBe("zig");
+});

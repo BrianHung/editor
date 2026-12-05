@@ -114,6 +114,7 @@ We leave:
 |---|---|---|
 | `@editor-components/core` | `union`, facets, priority, `resolve`, `createState`, command creators and helpers over a state or view | any JS, ProseMirror only |
 | `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/list`, `/trigger`) | any JS |
+| `@editor-components/code-block` | Code blocks with a language, VS Code paste; `/react` adds a header with a language menu and Copy. The basic set includes it | any JS, React for `/react` |
 | `@editor-components/table` | Tables, on prosemirror-tables; its own package so only apps with tables install that | any JS |
 | `@editor-components/math` | Inline and block equations in TeX; `/react` adds KaTeX views and the equation editor | any JS, React for `/react` |
 | `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, the headless parts (toolbar, suggestion menu, bubble menu; block handle, table handle, link popover next), and `tokens.css`, `content.css`, `theme.css`, `shadcn.css` | React |

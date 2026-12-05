@@ -63,6 +63,8 @@ const tabAddingRows: Command = (state, dispatch) => {
   return true;
 };
 
+export { appendTableLine, selectTableLine, type TableAxis, type TableLine, type TableLineAction, tableLineAction } from "./lines";
+
 export const addTableRowAfter = () => addRowAfter;
 export const addTableColumnAfter = () => addColumnAfter;
 export const deleteTableRow = () => deleteRow;

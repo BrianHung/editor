@@ -343,6 +343,6 @@ describe("parsing", () => {
     );
     expect(state.doc.child(2).attrs.order).toBe(3);
     expect(state.doc.child(3).attrs.checked).toBe(true);
-    expect(state.doc.child(4).attrs.language).toBe("ts");
+    expect(state.doc.child(4).attrs.language).toBe("typescript");
   });
 });
