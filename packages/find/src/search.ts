@@ -16,6 +16,7 @@ export interface FindMatch {
   to: number;
 }
 
+/** Every option off: case-insensitive, any part of a word, plain text. */
 export const defaultFindOptions: FindOptions = { caseSensitive: false, wholeWord: false, regex: false };
 
 /** Stands in for an inline node that isn't text, so offsets in a block's text are positions. */

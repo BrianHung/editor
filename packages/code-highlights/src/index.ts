@@ -13,6 +13,7 @@ export type Highlights = Pick<typeof Pierre, "LiveTokenizer" | "codeToTokens" | 
 /** `codeToTokens`'s options without `lang`, which comes from the block: `theme` for one theme, `themes` for several. */
 export type HighlightsOptions = Omit<CodeToTokensBaseOptions<string>, "lang"> & ThemeOptions<Theme | ThemeFamily | string>;
 
+/** Options for `defineCodeHighlights`. */
 export interface CodeHighlightsOptions {
   /**
    * `@pierre/highlights`, or a function that imports it. A function is called the first time a

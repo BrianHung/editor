@@ -5,6 +5,7 @@ import { lineAnchor, type VirtualAnchor } from "../anchor";
 import { useEditorContext } from "../context";
 import { shallowEqual, useEditorState } from "../hooks";
 
+/** Options for `useSuggestionMenu`. */
 export interface UseSuggestionMenuOptions<T> {
   /** Which trigger opens it, as named in `defineTrigger({ chars })`: `"slash"`, `"mention"`. */
   kind: string;

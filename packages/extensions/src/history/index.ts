@@ -2,6 +2,7 @@ import { Priority, defineKeymap, definePlugin, union, withPriority } from "@edit
 import { history, redo as redoCommand, undo as undoCommand } from "prosemirror-history";
 import { undoInputRule } from "prosemirror-inputrules";
 
+/** Options for `defineHistory`. */
 export interface HistoryOptions {
   /** How many undo steps are kept. */
   depth?: number;

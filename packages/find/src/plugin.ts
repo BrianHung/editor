@@ -286,6 +286,7 @@ export const replaceAll =
     return true;
   };
 
+/** Options for `closeFind`. */
 export interface CloseFindOptions {
   /** Select the current match, so the cursor is where find left off. On by default. */
   select?: boolean;

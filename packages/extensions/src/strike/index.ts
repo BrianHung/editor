@@ -1,6 +1,7 @@
 import { defineInputRule, defineKeymap, defineMarks, toggleMark, union } from "@editor-components/core";
 import { markRule } from "../utils/rules";
 
+/** Toggle strikethrough on the selection. */
 export const toggleStrike = () => toggleMark("strike");
 
 /** Strikethrough: ⌘⇧S (Notion's), `~~text~~` as you type, and `toggleStrike()`. */

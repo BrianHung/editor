@@ -1,6 +1,7 @@
 import { defineInputRule, defineKeymap, defineNodes, toggleWrap, union } from "@editor-components/core";
 import { wrappingInputRule } from "prosemirror-inputrules";
 
+/** Options for `defineBlockquote`. */
 export interface BlockquoteOptions {
   /**
    * What typing makes a quote. Markdown's and Slack's `> ` by default; Notion's `" ` where `> ` is a
@@ -9,6 +10,7 @@ export interface BlockquoteOptions {
   trigger?: ">" | '"';
 }
 
+/** Wrap the selection in a quote, or lift it out of one. */
 export const toggleBlockquote = () => toggleWrap("blockquote");
 
 /** A quote: `> ` as you type (or Notion's `" `), ⌘⇧9, and `toggleBlockquote()`. */

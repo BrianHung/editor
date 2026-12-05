@@ -1,10 +1,12 @@
 import { defineNodes, wrapIn, union } from "@editor-components/core";
 
+/** A callout's icon and colour. */
 export interface CalloutAttrs {
   icon: string;
   color: string;
 }
 
+/** Wrap the selected blocks in a callout. */
 export const wrapInCallout = (attrs?: Partial<CalloutAttrs>) => wrapIn("callout", attrs);
 
 /**

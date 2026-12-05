@@ -3,6 +3,7 @@ import type { EditorState } from "prosemirror-state";
 import { Plugin } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
+/** Options for `definePlaceholder`. */
 export interface PlaceholderOptions {
   /** The text, or a function of the empty block (Notion's "Heading 1" on an empty heading). */
   text: string | ((block: { type: string; attrs: Record<string, unknown> }, state: EditorState) => string | null);

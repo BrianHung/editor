@@ -1,6 +1,7 @@
 import { defineInputRule, defineKeymap, defineMarks, toggleMark, union } from "@editor-components/core";
 import { markRule } from "../utils/rules";
 
+/** Toggle italic on the selection. */
 export const toggleItalic = () => toggleMark("em");
 
 /** Italic (`em`): ⌘I, `*text*` or `_text_` as you type, and `toggleItalic()`. */

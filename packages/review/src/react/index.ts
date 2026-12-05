@@ -10,6 +10,7 @@ export interface ReviewItem extends ReviewChange {
   anchor: () => VirtualAnchor | null;
 }
 
+/** What `useReview` returns. */
 export interface UseReview {
   /** Whether a review is shown. */
   active: boolean;

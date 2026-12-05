@@ -77,6 +77,7 @@ function mapComments(tr: Transaction, comments: readonly Comment[]): readonly Co
   return changed ? next : comments;
 }
 
+/** Options for `defineComments`. */
 export interface CommentsOptions {
   /**
    * Called after a change moves, adds or removes an anchor, with all of them, so the app can store

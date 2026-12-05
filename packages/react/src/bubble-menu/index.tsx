@@ -14,6 +14,7 @@ import { rangeAnchor, type VirtualAnchor } from "../anchor";
 import { useEditorContext } from "../context";
 import { shallowEqual, useEditorState, useExtension } from "../hooks";
 
+/** Options for `useBubbleMenu`. */
 export interface UseBubbleMenuOptions {
   /** Whether to show for this selection. By default: some text is selected, outside code. */
   shouldShow?: (state: EditorState) => boolean;

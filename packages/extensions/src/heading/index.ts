@@ -1,12 +1,15 @@
 import { defineInputRule, defineKeymap, defineNodes, setBlockType, toggleBlockType, union } from "@editor-components/core";
 import { textblockRule } from "../utils/rules";
 
+/** Options for `defineHeading`. */
 export interface HeadingOptions {
   /** How many levels are offered, by `#`s typed and ⌘⌥1…: 3 as Notion has, at most 6. */
   levels?: number;
 }
 
+/** Make the selected textblocks headings of `level`. */
 export const setHeading = (attrs: { level: number } = { level: 1 }) => setBlockType("heading", attrs);
+/** Make the selected textblocks headings of `level`, or paragraphs again when they already are. */
 export const toggleHeading = (attrs: { level: number } = { level: 1 }) => toggleBlockType("heading", attrs);
 
 /** Headings: `# ` to `### ` as you type, ⌘⌥1 to ⌘⌥3, and `toggleHeading({ level })`. */

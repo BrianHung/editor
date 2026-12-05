@@ -1,6 +1,7 @@
 import { ProseMirrorDoc } from "@handlewithcare/react-prosemirror";
 import type { ComponentProps } from "react";
 
+/** Props for `Editor.Content`: `ProseMirrorDoc`'s. */
 export type EditorContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & { as?: ComponentProps<typeof ProseMirrorDoc>["as"] };
 
 /**

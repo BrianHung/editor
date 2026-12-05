@@ -45,6 +45,7 @@ function countText({ query, current, total }: UseFind, format: FormatCount) {
   return query ? format(current + 1, total) : "";
 }
 
+/** Props for `Find.Root`. */
 export interface RootProps extends ComponentPropsWithoutRef<"div"> {
   /** How the count reads, in `Find.Count` and as it is announced. */
   formatCount?: FormatCount;
@@ -242,6 +243,7 @@ const optionLabels: Record<keyof FindOptions, string> = {
   regex: "Use regular expression",
 };
 
+/** Props for `Find.Toggle`. */
 export interface ToggleProps extends ButtonProps {
   /** The option it turns on and off. */
   option: keyof FindOptions;
