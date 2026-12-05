@@ -153,6 +153,24 @@
   text-underline-offset: 3px;
 }
 
+/* Mentions, from @editor-components/mentions */
+:where([data-slot="editor-content"]) :where([data-mention]) {
+  border-radius: var(--editor-mention-radius);
+  padding: var(--editor-mention-padding);
+  background: var(--editor-mention-background);
+  color: var(--editor-mention-foreground);
+  font-weight: var(--editor-mention-font-weight);
+  white-space: nowrap;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+:where([data-slot="editor-content"]) :where([data-mention-prefix]) {
+  opacity: var(--editor-mention-prefix-opacity);
+}
+:where([data-slot="editor-content"]) :where([data-mention]):where([data-selected], .ProseMirror-selectednode) {
+  background: var(--editor-mention-selected-background);
+}
+
 /* The empty block's hint, from definePlaceholder */
 :where([data-slot="editor-content"]) :where([data-placeholder])::before {
   content: attr(data-placeholder);

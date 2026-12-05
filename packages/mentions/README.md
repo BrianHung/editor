@@ -46,7 +46,7 @@ function PeopleMenu({ people }: { people: Person[] }) {
 
 `mention`, with `attrs.id`, `attrs.kind` (`"person"` by default, `"page"`, or a kind of your own) and `attrs.label`.
 
-In HTML it is `<span data-mention data-kind="person" data-id="u1">Ada</span>`. As plain text, such as copied text, a person reads as `@Ada` and a page as its title. Change the prefixes, or add kinds, with `defineMentions({ kinds: { issue: { prefix: "#" } } })`.
+In HTML it is `<span data-mention data-kind="person" data-id="u1">@Ada</span>`, and it reads back from the same. As plain text, such as `getText` or copied text, a person reads as `@Ada` and a page as its title. Change the prefixes, or add kinds, with `defineMentions({ kinds: { issue: { prefix: "#" } } })`.
 
 ## Commands
 
@@ -57,7 +57,7 @@ For an editor not built with `@editor-components/core`, `mentionSpec(kinds)` is 
 
 ## React
 
-`defineMentionViews()` draws each mention with `MentionView`: a `[data-mention]` span showing the label, with `data-kind`, `data-id`, and `data-selected` while it is the selected node. It has no classes; style it by those attributes.
+`defineMentionViews()` draws each mention with `MentionView`: a `[data-mention]` span that reads as its plain text, `@Ada`, with `data-kind`, `data-id`, and `data-selected` while it is the selected node. The prefix is its own `[data-mention-prefix]` span. It has no classes; style it by those attributes, or with the `--editor-mention-*` tokens in `@editor-components/react`'s `content.css`.
 
 ## License
 

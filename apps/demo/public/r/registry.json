@@ -52,6 +52,7 @@
       "title": "Mention Menu",
       "description": "Slack's @ menu of people, on SuggestionMenu. Needs defineTrigger.",
       "dependencies": [
+        "@editor-components/mentions@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
         "prosemirror-view"
       ],
@@ -249,7 +250,8 @@
         "@editor-components/code-block@1.0.0-alpha.0",
         "@editor-components/code-highlights@1.0.0-alpha.0",
         "@pierre/highlights",
-        "@editor-components/find@1.0.0-alpha.0"
+        "@editor-components/find@1.0.0-alpha.0",
+        "@editor-components/mentions@1.0.0-alpha.0"
       ],
       "registryDependencies": [
         "utils",
@@ -278,6 +280,7 @@
         "@editor-components/core@1.0.0-alpha.0",
         "@editor-components/emoji@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
+        "@editor-components/mentions@1.0.0-alpha.0",
         "lucide-react",
         "prosemirror-state"
       ],

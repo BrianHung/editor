@@ -1,4 +1,4 @@
-import { Priority, union, withPriority } from "@editor-components/core";
+import { Priority, getText, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { defineTrigger, openTrigger } from "@editor-components/extensions/trigger";
 import { DOMSerializer } from "prosemirror-model";
@@ -21,12 +21,14 @@ const page = (content?: string) =>
 afterEach(() => current?.destroy());
 
 test("a mention round-trips through HTML and reads as @label for people, the title for pages", () => {
-  const html = '<p>ask <span data-mention data-kind="person" data-id="u1">Ada</span> about <span data-mention data-kind="page" data-id="p1">Roadmap</span></p>';
+  const html =
+    '<p>ask <span data-mention data-kind="person" data-id="u1">@Ada</span> about <span data-mention data-kind="page" data-id="p1">Roadmap</span></p>';
   const { view } = page(html);
   const out = document.createElement("div");
   out.append(DOMSerializer.fromSchema(view.state.schema).serializeFragment(view.state.doc.content));
   expect(out.innerHTML).toBe(html.replace(/data-mention /g, 'data-mention="" '));
-  expect(view.state.doc.textContent).toBe("ask @Ada about Roadmap");
+  expect(view.state.doc.firstChild!.child(1).attrs).toEqual({ id: "u1", kind: "person", label: "Ada" });
+  expect(getText(view.state.doc)).toBe("ask @Ada about Roadmap");
 });
 
 test("picking from the @ menu replaces the trigger and its query with a mention and a space", () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { insertMention } from "@editor-components/mentions";
 import { SuggestionMenu, useSuggestionMenu } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { EnterHint, Match, SuggestionPopover, suggestionItem } from "@/components/ui/suggestion-popover";
@@ -16,6 +17,10 @@ export interface Person {
 
 const insert = (person: Person, view: EditorView) => {
   const { state } = view;
+  if (state.schema.nodes.mention) {
+    insertMention({ id: person.id, kind: "person", label: person.name })(state, view.dispatch);
+    return;
+  }
   const link = state.schema.marks.link;
   const name = `@${person.name}`;
   const tr = state.tr.insertText(`${name} `);
@@ -25,8 +30,8 @@ const insert = (person: Person, view: EditorView) => {
 
 /**
  * The `@` menu of people. Needs `defineTrigger({ chars: { "@": "mention" }, spaced: ["mention"] })`.
- * Picking someone writes `@Name`, linked to them when the editor has links. Replace `onSelect` to
- * insert your own mention node.
+ * Picking someone inserts a mention of them when the editor has `defineMentions()`, and otherwise
+ * writes `@Name`, linked to them when it has links. Replace `onSelect` to do something else.
  */
 export function MentionMenu({
   people,

@@ -43,7 +43,7 @@
       "type": "registry:ui",
       "title": "Mention Menu",
       "description": "Slack's @ menu of people, on SuggestionMenu. Needs defineTrigger.",
-      "dependencies": ["@editor-components/react", "prosemirror-view"],
+      "dependencies": ["@editor-components/mentions", "@editor-components/react", "prosemirror-view"],
       "registryDependencies": ["utils", "https://editor.brianhung.me/r/suggestion-popover.json"],
       "files": [
         {
@@ -188,7 +188,8 @@
         "@editor-components/code-block",
         "@editor-components/code-highlights",
         "@pierre/highlights",
-        "@editor-components/find"
+        "@editor-components/find",
+        "@editor-components/mentions"
       ],
       "registryDependencies": [
         "utils",
@@ -217,6 +218,7 @@
         "@editor-components/core",
         "@editor-components/emoji",
         "@editor-components/extensions",
+        "@editor-components/mentions",
         "lucide-react",
         "prosemirror-state"
       ],

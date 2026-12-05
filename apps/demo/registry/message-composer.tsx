@@ -22,6 +22,8 @@ import {
 } from "@editor-components/extensions";
 import { defineTrigger } from "@editor-components/extensions/trigger";
 import { defineEmoji } from "@editor-components/emoji";
+import { defineMentions } from "@editor-components/mentions";
+import { defineMentionViews } from "@editor-components/mentions/react";
 import { Editor, useCommand, useEditorState } from "@editor-components/react";
 import { ArrowUp } from "lucide-react";
 import type { Command } from "prosemirror-state";
@@ -46,7 +48,7 @@ export const send =
 
 /**
  * A message box's extensions: the page's, fewer of them (no headings, tables or to-dos), with `@`,
- * `/` and `:` menus, `:shortcode:` emoji, and Enter to send (Shift+Enter breaks the line).
+ * `/` and `:` menus, mentions, `:shortcode:` emoji, and Enter to send (Shift+Enter breaks the line).
  */
 export function defineMessage({ placeholder = "Message", onSend }: { placeholder?: string; onSend: (text: string) => void }) {
   return union(
@@ -66,6 +68,8 @@ export function defineMessage({ placeholder = "Message", onSend }: { placeholder
     defineCode(),
     defineLink(),
     defineEmoji(),
+    defineMentions(),
+    defineMentionViews(),
     defineHistory(),
     defineSelectionSync(),
     defineBaseKeymap(),
