@@ -376,10 +376,10 @@ describe("trigger", () => {
     expect(keys).toEqual(["ArrowDown", "Enter"]);
     expect(current.doc()).toBe('doc(paragraph("/head"))');
     // What is being typed carries the menu's kind, for a style to mark.
-    expect(view.dom.querySelector('[data-trigger="slash"]')?.textContent).toBe("/head");
+    expect(view.dom.querySelector('[data-trigger-query="slash"]')?.textContent).toBe("/head");
     press("Escape");
     expect(openTrigger(view.state)).toBe(null);
-    expect(view.dom.querySelector("[data-trigger]")).toBe(null);
+    expect(view.dom.querySelector("[data-trigger-query]")).toBe(null);
   });
 
   test("only at the start or after a space; a mention's query may hold one space", () => {

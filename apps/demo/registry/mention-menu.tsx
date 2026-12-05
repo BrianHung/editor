@@ -35,66 +35,59 @@ const insert = (person: Person, view: EditorView) => {
  */
 export function MentionMenu({
   people,
-  heading,
   onSelect = insert,
+  group,
   className,
 }: {
   people: Person[];
-  /** A label over the list ("People"), where the product shows one. */
-  heading?: string;
   onSelect?: (person: Person, view: EditorView) => void;
+  /** A heading over the people: "Users". */
+  group?: string;
   className?: string;
 }) {
   const menu = useSuggestionMenu({ kind: "mention", items: people, itemToString: (p: Person) => p.name, onSelect });
+  const row = (person: Person) => (
+    <SuggestionMenu.Item key={person.id} item={person} textValue={person.detail ? `${person.name}, ${person.detail}` : person.name} className={suggestionItem}>
+      {person.avatar ? (
+        <img src={person.avatar} alt="" className="size-(--editor-menu-avatar-size) flex-none rounded-editor-avatar object-cover" />
+      ) : (
+        <span
+          aria-hidden
+          className="flex size-(--editor-menu-avatar-size) flex-none items-center justify-center rounded-editor-avatar bg-editor-avatar-background font-medium text-[0.7rem] text-editor-avatar-foreground"
+        >
+          {person.name[0]}
+        </span>
+      )}
+      <span className="truncate font-(--editor-mention-weight)">
+        <Match text={person.name} query={menu.query} />
+      </span>
+      {person.detail && (
+        <span className="truncate text-editor-menu-muted group-data-highlighted/item:text-(--editor-menu-highlight-muted)">{person.detail}</span>
+      )}
+      <EnterHint />
+    </SuggestionMenu.Item>
+  );
   return (
     <SuggestionPopover
       menu={menu}
       aria-label="People"
       className={cn("max-h-[min(var(--available-height),18rem)] w-[min(var(--editor-menu-people-width),var(--available-width))]", className)}
     >
-      {(results: Person[]) => {
-        const items = results.map((person) => (
-          <SuggestionMenu.Item
-            key={person.id}
-            item={person}
-            textValue={person.detail ? `${person.name}, ${person.detail}` : person.name}
-            className={suggestionItem}
-          >
-            {person.avatar ? (
-              <img src={person.avatar} alt="" className="size-(--editor-menu-avatar-size) flex-none rounded-editor-avatar object-cover" />
-            ) : (
-              <span
-                aria-hidden
-                className="flex size-(--editor-menu-avatar-size) flex-none items-center justify-center rounded-editor-avatar bg-editor-avatar-background font-medium text-[0.7rem] text-editor-avatar-foreground"
-              >
-                {person.name[0]}
-              </span>
-            )}
-            <span className="truncate font-(--editor-mention-weight)">
-              <Match text={person.name} query={menu.query} />
-            </span>
-            {person.detail && (
-              <span className="truncate text-editor-menu-muted group-data-highlighted/item:text-(--editor-menu-highlight-muted)">{person.detail}</span>
-            )}
-            <EnterHint />
-          </SuggestionMenu.Item>
-        ));
-        return (
-          <>
-            {heading ? (
-              <SuggestionMenu.Group id={heading}>
-                <SuggestionMenu.GroupLabel className="px-(--editor-menu-item-padding-x) pt-1.5 pb-1 font-(--editor-menu-group-label-weight) text-(length:--editor-menu-group-label-size) text-editor-menu-muted">
-                  {heading}
-                </SuggestionMenu.GroupLabel>
-                {items}
-              </SuggestionMenu.Group>
-            ) : (
-              items
-            )}
-            <SuggestionMenu.Empty className="px-(--editor-menu-item-padding-x) py-1.5 text-editor-menu-muted text-sm">No one matches</SuggestionMenu.Empty>
-          </>
-        );
-      }}
+      {(results: Person[]) => (
+        <>
+          {group && results.length > 0 ? (
+            <SuggestionMenu.Group id={group}>
+              <SuggestionMenu.GroupLabel className="flex items-center px-(--editor-menu-item-padding-x) pt-1.5 pb-1 font-(--editor-menu-group-label-weight) text-(length:--editor-menu-group-label-size) text-editor-menu-muted">
+                {group}
+              </SuggestionMenu.GroupLabel>
+              {results.map(row)}
+            </SuggestionMenu.Group>
+          ) : (
+            results.map(row)
+          )}
+          <SuggestionMenu.Empty className="px-(--editor-menu-item-padding-x) py-1.5 text-editor-menu-muted text-sm">No one matches</SuggestionMenu.Empty>
+        </>
+      )}
     </SuggestionPopover>
   );
 }

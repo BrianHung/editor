@@ -11,6 +11,7 @@ import { MentionMenu } from "@/components/ui/mention-menu";
 import { MessageComposer } from "@/components/ui/message-composer";
 import { PageEditor } from "@/components/ui/page-editor";
 import { Avatar, ld, SceneFrame } from "../kit";
+import { LinearKeys, LinearSlashMenu, LinearToolbar } from "./blocks";
 import { people } from "../people";
 
 const C = {
@@ -29,7 +30,7 @@ const CARD_SHADOW = "shadow-[0_3px_6px_-2px_lch(0_0_0/0.02),0_1px_1px_lch(0_0_0/
 const BODY = "text-[15px] leading-6 font-[450] tracking-[-0.1px]";
 
 const DESCRIPTION =
-  "<p>The editor menus should open where the caret is, and keys go to the menu while it's open.</p><ul><li><p>Slash menu</p></li><li><p>Mentions, with <code>@</code></p></li></ul><p></p>";
+  "<p>The editor menus should open where the caret is, and keys go to the menu while it's open.</p><ul><li><p>Slash menu</p></li><li><p>Mentions, with <code>@</code></p></li></ul>";
 
 type Comment = { id: number; author: string; color: string; time: string; text: string };
 
@@ -56,8 +57,9 @@ export function LinearScene() {
               Menus open at the caret
             </h1>
             <div className={`mt-6 ${BODY}`}>
-              <PageEditor defaultContent={DESCRIPTION} label="Issue description" className="[&_p]:m-0">
-                <MentionMenu people={people} />
+              <PageEditor defaultContent={DESCRIPTION} label="Issue description" slashMenu={<LinearSlashMenu />} toolbar={<LinearToolbar />}>
+                <LinearKeys />
+                <MentionMenu people={people} group="Users" />
                 {/* Inside the editor, so a picked emoji goes into the description. */}
                 <div className="mt-[26px] -ml-1.5 flex h-7 items-center gap-1">
                   <EmojiPickerButton aria-label="Add emoji" side="bottom" className="flex size-7 items-center justify-center rounded-full">
@@ -110,17 +112,21 @@ export function LinearScene() {
             </div>
             <div className={`mt-4 @min-[640px]:-ml-2 @min-[640px]:w-[612px] ${BODY}`}>
               <MessageComposer
-                placeholder="Leave a comment..."
+                placeholder="Leave a comment…"
+                menuSide="bottom"
                 onSend={(text) => setComments((cs) => [...cs, { id: Date.now(), author: "Ada Lovelace", color: "#5e6ad2", time: "just now", text }])}
                 className="min-h-[83px] border-[0.5px]"
-                sendIcon={<SFArrowUp size={11} />}
+                footerClassName="pb-0.5"
+                sendIcon={<SFArrowUp size={14} />}
                 actions={
-                  <span className="ml-auto flex size-6 items-center justify-center" style={{ color: C.muted }} aria-hidden>
+                  <span className="mr-1 ml-auto flex size-6 items-center justify-center" style={{ color: C.text }} aria-hidden>
                     <SFPaperclip size={14} />
                   </span>
                 }
               >
-                <MentionMenu people={people} />
+                <LinearKeys />
+                <LinearSlashMenu />
+                <MentionMenu people={people} group="Users" />
               </MessageComposer>
             </div>
           </div>

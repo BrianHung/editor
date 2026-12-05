@@ -14,25 +14,9 @@ import {
 import { SuggestionMenu, useEditorState, useSuggestionMenu } from "@editor-components/react";
 import { insertMathBlock, insertMathInline } from "@editor-components/math";
 import { insertTable } from "@editor-components/table";
-import {
-  Code,
-  Heading1,
-  Heading2,
-  Heading3,
-  List,
-  ListChecks,
-  ListOrdered,
-  type LucideIcon,
-  Minus,
-  Quote,
-  Radical,
-  Sigma,
-  StickyNote,
-  Table,
-  Type,
-} from "lucide-react";
+import { Code, Heading1, Heading2, Heading3, List, ListChecks, ListOrdered, Minus, Quote, Radical, Sigma, StickyNote, Table, Type } from "lucide-react";
 import type { Command } from "prosemirror-state";
-import { Fragment, useMemo } from "react";
+import { type ComponentType, Fragment, type ReactNode, useMemo } from "react";
 import { SuggestionPopover, suggestionItem } from "@/components/ui/suggestion-popover";
 
 export interface SlashItem {
@@ -42,7 +26,8 @@ export interface SlashItem {
   description?: string;
   /** The keys that do the same, as ProseMirror writes them (`Mod-Alt-1`); shown as ⌘⌥1 where a style shows shortcuts. */
   shortcut?: string;
-  icon: LucideIcon;
+  /** A Lucide icon, or any component that takes a `className`. */
+  icon: ComponentType<{ className?: string; strokeWidth?: number }>;
   /** Other words it is found by. */
   keywords?: string;
   /** What it does: any ProseMirror command. */
@@ -213,7 +198,16 @@ function grouped(items: SlashItem[]): [string, SlashItem[]][] {
  * blocks the editor's schema has, so a message box without tables never shows "Table". Styled by
  * the --editor-menu-* tokens.
  */
-export function SlashMenu({ items = basicBlocks, className }: { items?: SlashItem[]; className?: string }) {
+export function SlashMenu({
+  items = basicBlocks,
+  empty = "No results",
+  className,
+}: {
+  items?: SlashItem[];
+  /** What shows when nothing matches; Enter then closes the menu and keeps the text. */
+  empty?: ReactNode;
+  className?: string;
+}) {
   const schema = useEditorState((state) => state.schema);
   const offered = useMemo(() => items.filter((item) => !item.node || item.node in schema.nodes), [items, schema]);
   return (
@@ -235,7 +229,7 @@ export function SlashMenu({ items = basicBlocks, className }: { items?: SlashIte
                 </SuggestionMenu.GroupLabel>
                 {items.map((item) => (
                   <SuggestionMenu.Item key={item.label} item={item} textValue={item.label} className={suggestionItem}>
-                    <span className="flex size-(--editor-menu-icon-size) flex-none items-center justify-center rounded-editor-menu-icon border border-editor-menu-icon-border bg-editor-menu-icon-background">
+                    <span className="flex size-(--editor-menu-icon-size) flex-none items-center justify-center rounded-editor-menu-icon border border-editor-menu-icon-border bg-editor-menu-icon-background text-editor-menu-icon-foreground">
                       <item.icon className="size-(--editor-menu-icon-glyph-size)" strokeWidth={1.75} />
                     </span>
                     {/* The description goes under the label (block), after it (inline) or nowhere (none), as the style says. */}
@@ -261,7 +255,7 @@ export function SlashMenu({ items = basicBlocks, className }: { items?: SlashIte
               </SuggestionMenu.Group>
             </Fragment>
           ))}
-          <SuggestionMenu.Empty className="px-(--editor-menu-item-padding-x) py-1.5 text-editor-menu-muted text-sm">No results</SuggestionMenu.Empty>
+          <SuggestionMenu.Empty className="px-(--editor-menu-item-padding-x) py-1.5 text-editor-menu-muted text-sm">{empty}</SuggestionMenu.Empty>
         </>
       )}
     </SuggestionPopover>

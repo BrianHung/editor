@@ -7,7 +7,7 @@ import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
  * a menu, and the text after it is the menu's query. While a menu is open the arrows, Home, End,
  * Page Up, Page Down, Enter, Tab and Escape go to it; everything else keeps typing. The menu itself is yours: read `openTrigger(state)`
  * and route keys to it with `setMenuKeys`. The React package's `SuggestionMenu` does both. The
- * trigger and its query carry `data-trigger` (the menu's kind) while it is open.
+ * trigger and its query carry `data-trigger-query` (the menu's kind) while it is open.
  */
 
 interface TriggerState {
@@ -93,11 +93,11 @@ export function defineTrigger({ chars, spaced = [] }: TriggerOptions) {
         },
       },
       props: {
-        // The trigger and its query, as `data-trigger="mention"`, for a style that marks what is being typed.
+        // The trigger and its query, as `data-trigger-query="mention"`, for a style that marks what is being typed.
         decorations(state) {
           const open = openTrigger(state);
           if (!open || state.selection.from <= open.from) return null;
-          return DecorationSet.create(state.doc, [Decoration.inline(open.from, state.selection.from, { "data-trigger": open.kind })]);
+          return DecorationSet.create(state.doc, [Decoration.inline(open.from, state.selection.from, { "data-trigger-query": open.kind })]);
         },
         handleKeyDown(view, event) {
           if (!key.getState(view.state) || !MENU_KEYS.has(event.key) || event.isComposing) return false;

@@ -78,6 +78,7 @@
   --editor-menu-icon-background: light-dark(#ffffff, #171717);
   --editor-menu-icon-border: light-dark(#e5e5e5, #2e2e2e);
   --editor-menu-icon-radius: 6px;
+  --editor-menu-icon-foreground: currentColor;
   /* An option's row */
   --editor-menu-item-height: 1.75rem;
   --editor-menu-item-padding-x: 0.5rem;
@@ -94,6 +95,7 @@
   --editor-menu-separator-margin: 0.25rem;
   --editor-menu-shortcut-size: 0.75rem;
   --editor-menu-shortcut-weight: 400;
+  --editor-menu-shortcut-gap: 0px;
   /* The letters a result matched, and the muted text of a highlighted option */
   --editor-menu-match-color: inherit;
   --editor-menu-match-weight: inherit;
@@ -110,6 +112,7 @@
   /* Toolbars; a floating one is drawn like a menu unless a style says otherwise */
   --editor-toolbar-background: var(--editor-menu-background);
   --editor-toolbar-border: var(--editor-menu-border);
+  --editor-toolbar-border-width: 1px;
   --editor-toolbar-radius: var(--editor-menu-radius);
   --editor-toolbar-shadow: var(--editor-menu-shadow);
   --editor-toolbar-padding: var(--editor-menu-padding);
@@ -120,6 +123,8 @@
   --editor-toolbar-button-radius: 4px;
   --editor-toolbar-icon-size: 1rem;
   --editor-toolbar-gap: 0.125rem;
+  /* Unset, a hovered button keeps the toolbar's foreground and an active one has no background: */
+  /* --editor-toolbar-hover-foreground, --editor-toolbar-active-background */
 
   /* The message box */
   --editor-composer-background: light-dark(#ffffff, #171717);

@@ -113,6 +113,8 @@ export interface MessageComposerProps {
   contentClassName?: string;
   /** Classes for the row of actions and the send button. */
   footerClassName?: string;
+  /** Which side menus open on: above the box (`top`), for one at the bottom of its window, or below the line (`bottom`). */
+  menuSide?: "top" | "bottom";
   /** Menus: `<MentionMenu people={…} />`. The `:` emoji menu is built in. */
   children?: ReactNode;
 }
@@ -128,6 +130,7 @@ export function MessageComposer({
   className,
   contentClassName,
   footerClassName,
+  menuSide = "top",
   children,
 }: MessageComposerProps) {
   // Enter sends to the latest onSend, though the extension is made once.
@@ -155,8 +158,7 @@ export function MessageComposer({
           <SendButton onSend={onSend}>{sendIcon}</SendButton>
         </div>
       </div>
-      {/* The box sits at the bottom of its window, so its menus open above it. */}
-      <MenuSide.Provider value="top">
+      <MenuSide.Provider value={menuSide}>
         <LinkPopover />
         <EmojiMenu />
         {children}

@@ -95,12 +95,23 @@ function ItemContent({ icon, description, shortcut, children }: Pick<EditorMenuI
           </>
         )}
       </span>
-      {shortcut && (
-        <kbd className="ml-auto flex-none font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted">
-          {shortcut}
-        </kbd>
-      )}
+      {shortcut && <Shortcut keys={shortcut} />}
     </>
+  );
+}
+
+/** A key at an item's end, `⌘U`; each key in its own `<kbd>`, so a style can box them (`[data-slot=shortcut] kbd`). */
+function Shortcut({ keys }: { keys: string }) {
+  return (
+    <kbd
+      data-slot="shortcut"
+      className="ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted"
+    >
+      {[...keys].map((key, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
+        <kbd key={i}>{key}</kbd>
+      ))}
+    </kbd>
   );
 }
 
@@ -157,9 +168,10 @@ export function EditorMenuRadioItem({
   className,
   icon,
   description,
+  shortcut,
   children,
   ...props
-}: Omit<EditorMenuItemProps, "shortcut"> & ComponentProps<typeof Menu.RadioItem>) {
+}: EditorMenuItemProps & ComponentProps<typeof Menu.RadioItem>) {
   return (
     <Menu.RadioItem {...props} className={cn(menuItem, className as string)}>
       <ItemContent icon={icon} description={description}>
@@ -168,6 +180,7 @@ export function EditorMenuRadioItem({
       <Menu.RadioItemIndicator keepMounted={false} className="flex-none">
         <Check aria-hidden className="size-4" />
       </Menu.RadioItemIndicator>
+      {shortcut && <Shortcut keys={shortcut} />}
     </Menu.RadioItem>
   );
 }

@@ -3,7 +3,7 @@
 import { Popover } from "@base-ui/react/popover";
 import { isActive } from "@editor-components/core";
 import { setChecklist, setHeading, setParagraph, toggleBlockquote, toggleBulletList, toggleOrderedList } from "@editor-components/extensions";
-import { shallowEqual, Toolbar, useBubbleMenu, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
+import { Toolbar, useBubbleMenu, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import {
   Bold,
   ChevronDown,
@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ReactNode, useRef } from "react";
+import { type ComponentType, createContext, type ReactNode, useContext, useRef } from "react";
 import { ColorMenu } from "@/components/ui/color-menu";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { cn } from "@/lib/utils";
@@ -38,9 +38,13 @@ const MARKS: { mark: string; label: string; icon: LucideIcon; keys: string }[] =
   { mark: "code", label: "Code", icon: Code, keys: "⌘E" },
 ];
 
-interface Choice {
+export interface Choice {
   label: string;
-  icon: LucideIcon;
+  /** Shown instead of the label: the label in its heading's size. */
+  content?: ReactNode;
+  /** The keys that do the same, as shown: ⌘⌥1. */
+  shortcut?: string;
+  icon?: ComponentType<{ className?: string }>;
   /** The node it makes; offered only when the schema has it. */
   node: string;
   attrs?: Record<string, unknown>;
@@ -48,14 +52,14 @@ interface Choice {
 }
 
 /** What "Turn into" offers: the textblocks. */
-const BLOCKS: Choice[] = [
+export const BLOCKS: Choice[] = [
   { label: "Text", icon: Type, node: "paragraph", command: setParagraph() },
   { label: "Heading 1", icon: Heading1, node: "heading", attrs: { level: 1 }, command: setHeading({ level: 1 }) },
   { label: "Heading 2", icon: Heading2, node: "heading", attrs: { level: 2 }, command: setHeading({ level: 2 }) },
   { label: "Heading 3", icon: Heading3, node: "heading", attrs: { level: 3 }, command: setHeading({ level: 3 }) },
 ];
 
-const LISTS: Choice[] = [
+export const LISTS: Choice[] = [
   { label: "Bulleted list", icon: List, node: "bullet_list", command: toggleBulletList() },
   { label: "Numbered list", icon: ListOrdered, node: "ordered_list", command: toggleOrderedList() },
   { label: "To-do list", icon: ListChecks, node: "checklist_item", command: setChecklist() },
@@ -63,7 +67,7 @@ const LISTS: Choice[] = [
 
 /** A toolbar button, sized and colored by the --editor-toolbar-* tokens. */
 export const toolbarButton =
-  "inline-flex h-(--editor-toolbar-button-size) min-w-(--editor-toolbar-button-size) items-center justify-center gap-0.5 rounded-editor-toolbar-button px-1 text-editor-toolbar-foreground outline-none hover:bg-editor-toolbar-hover focus-visible:ring-2 focus-visible:ring-ring aria-disabled:opacity-40 data-active:text-editor-toolbar-active data-popup-open:bg-editor-toolbar-hover";
+  "inline-flex h-(--editor-toolbar-button-size) min-w-(--editor-toolbar-button-size) items-center justify-center gap-0.5 rounded-editor-toolbar-button px-1 text-editor-toolbar-foreground outline-none hover:bg-editor-toolbar-hover hover:text-[var(--editor-toolbar-hover-foreground,var(--editor-toolbar-foreground))] focus-visible:ring-2 focus-visible:ring-ring aria-disabled:opacity-40 data-active:bg-[var(--editor-toolbar-active-background,transparent)] data-active:text-editor-toolbar-active data-active:hover:bg-editor-toolbar-hover data-popup-open:bg-editor-toolbar-hover";
 const icon = "size-(--editor-toolbar-icon-size)";
 /** A line between groups of toolbar buttons. */
 export const toolbarSeparator = "mx-0.5 my-1 w-px self-stretch bg-editor-toolbar-border";
@@ -95,21 +99,28 @@ export function FormattingToolbar({ className, children, marks }: { className?: 
 
 const offered = (state: EditorState, choices: Choice[]) => choices.filter((c) => state.schema.nodes[c.node]);
 
+/** What marks a menu as part of the bubble toolbar, so focus moving into it doesn't close the toolbar. */
+const BubblePart = createContext<object>({});
+
 /**
  * A toolbar button that opens a Base UI menu of blocks ("Turn into", lists). Picking one runs its
  * command and puts focus back in the text; Escape puts it back on the button.
  */
-function BlockMenu({
+export function BlockMenu({
   label,
   choices,
   trigger,
-  partProps,
+  contentClassName,
+  escapeTo = "button",
 }: {
   label: string;
   choices: Choice[];
   trigger: (current: Choice | undefined) => ReactNode;
-  partProps: object;
+  contentClassName?: string;
+  /** Where focus goes when Escape closes the menu: its button, or back to the text. */
+  escapeTo?: "button" | "text";
 }) {
+  const partProps = useContext(BubblePart);
   const view = useEditorView();
   const items = useEditorState(
     (state) => offered(state, choices),
@@ -132,8 +143,9 @@ function BlockMenu({
         {...partProps}
         aria-label={label}
         sideOffset={6}
-        // After a pick the text has focus; Escape gives it back to the button.
-        finalFocus={() => picked.current?.dom ?? true}
+        className={contentClassName}
+        // After a pick the text has focus; Escape gives it to `escapeTo`.
+        finalFocus={() => picked.current?.dom ?? (escapeTo === "text" && view ? view.dom : true)}
       >
         <EditorMenuRadioGroup
           value={current?.label ?? null}
@@ -145,8 +157,15 @@ function BlockMenu({
           }}
         >
           {items.map((choice) => (
-            <EditorMenuRadioItem key={choice.label} value={choice.label} closeOnClick icon={<choice.icon className="size-4" />}>
-              {choice.label}
+            <EditorMenuRadioItem
+              key={choice.label}
+              value={choice.label}
+              closeOnClick
+              icon={choice.icon && <choice.icon className="size-4" />}
+              shortcut={choice.shortcut}
+              aria-label={choice.content ? choice.label : undefined}
+            >
+              {choice.content ?? choice.label}
             </EditorMenuRadioItem>
           ))}
         </EditorMenuRadioGroup>
@@ -163,6 +182,32 @@ export interface BubbleToolbarProps {
   onLink?: (view: EditorView) => void;
   /** Your actions after the formatting: comment, Ask AI. */
   actions?: ReactNode;
+  /** Your own buttons instead of the default row: `BlockMenu`, `MarkButtons`, `LinkButton`, in any order. */
+  children?: ReactNode;
+}
+
+/** The link button: opens `onLink` for the selection. Shown when the schema has links. */
+export function LinkButton({ onLink }: { onLink: (view: EditorView) => void }) {
+  const view = useEditorView();
+  const has = useEditorState((state) => !!state.schema.marks.link);
+  const linked = useEditorState((state) => isActive(state, "link"));
+  if (!has) return null;
+  return (
+    <Toolbar.Button
+      aria-label="Link"
+      title="Link ⌘K"
+      className={toolbarButton}
+      active={linked}
+      command={(state) => !state.selection.empty}
+      onClick={(e) => {
+        // The popover takes focus, so the text doesn't get it back.
+        e.preventDefault();
+        if (view) onLink(view);
+      }}
+    >
+      <Link className={icon} strokeWidth={2} />
+    </Toolbar.Button>
+  );
 }
 
 /**
@@ -170,20 +215,9 @@ export interface BubbleToolbarProps {
  * quote and code block, a list menu, and your actions. It offers only what the editor's schema
  * has. From the text, Alt+F10 moves focus into it, the arrows move along it, and Escape goes back.
  */
-export function BubbleToolbar({ className, marks, onLink, actions }: BubbleToolbarProps) {
+export function BubbleToolbar({ className, marks, onLink, actions, children }: BubbleToolbarProps) {
   const { open, anchor, menuProps, partProps } = useBubbleMenu();
   const container = usePortalContainer();
-  const view = useEditorView();
-  const has = useEditorState(
-    (state) => ({
-      link: !!state.schema.marks.link,
-      blockquote: !!state.schema.nodes.blockquote,
-      code_block: !!state.schema.nodes.code_block,
-    }),
-    shallowEqual,
-  );
-  const linked = useEditorState((state) => isActive(state, "link"));
-  const quoted = useEditorState((state) => isActive(state, "blockquote"));
   return (
     <Popover.Root open={open}>
       <Popover.Portal container={container}>
@@ -199,68 +233,72 @@ export function BubbleToolbar({ className, marks, onLink, actions }: BubbleToolb
             <Toolbar.Root
               aria-label="Formatting"
               className={cn(
-                "flex items-center gap-(--editor-toolbar-gap) rounded-editor-toolbar border border-editor-toolbar-border bg-editor-toolbar-background p-(--editor-toolbar-padding) text-editor-menu-foreground shadow-editor-toolbar",
+                "flex items-center gap-(--editor-toolbar-gap) rounded-editor-toolbar border-(length:--editor-toolbar-border-width) border-editor-toolbar-border bg-editor-toolbar-background p-(--editor-toolbar-padding) text-editor-menu-foreground shadow-editor-toolbar",
                 className,
               )}
             >
-              <BlockMenu
-                label="Turn into"
-                choices={BLOCKS}
-                partProps={partProps}
-                trigger={(current) => <span className="px-0.5 text-(length:--editor-menu-font-size)">{current?.label ?? "Aa"}</span>}
-              />
-              <Toolbar.Separator className={toolbarSeparator} />
-              <Toolbar.Group aria-label="Text style" className="flex items-center gap-(--editor-toolbar-gap)">
-                <MarkButtons marks={marks} />
-                {onLink && has.link && (
-                  <Toolbar.Button
-                    aria-label="Link"
-                    title="Link ⌘K"
-                    className={toolbarButton}
-                    active={linked}
-                    command={(state) => !state.selection.empty}
-                    onClick={(e) => {
-                      // The popover takes focus, so the text doesn't get it back.
-                      e.preventDefault();
-                      if (view) onLink(view);
-                    }}
-                  >
-                    <Link className={icon} strokeWidth={2} />
-                  </Toolbar.Button>
-                )}
-                <ColorMenu className={toolbarButton} partProps={partProps} />
-              </Toolbar.Group>
-              <Toolbar.Separator className={toolbarSeparator} />
-              <Toolbar.Group aria-label="Blocks" className="flex items-center gap-(--editor-toolbar-gap)">
-                {has.blockquote && (
-                  <Toolbar.Button aria-label="Quote" title="Quote ⌘⇧9" className={toolbarButton} active={quoted} command={toggleBlockquote()}>
-                    <Quote className={icon} strokeWidth={2} />
-                  </Toolbar.Button>
-                )}
-                {has.code_block && (
-                  <Toolbar.Block node="code_block" aria-label="Code block" title="Code block ⌘⌥C" className={toolbarButton}>
-                    <SquareCode className={icon} strokeWidth={2} />
-                  </Toolbar.Block>
-                )}
-                <BlockMenu
-                  label="List"
-                  choices={LISTS}
-                  partProps={partProps}
-                  trigger={(current) => (current ? <current.icon className={icon} /> : <List className={icon} />)}
-                />
-              </Toolbar.Group>
-              {actions && (
-                <>
-                  <Toolbar.Separator className={toolbarSeparator} />
-                  <Toolbar.Group aria-label="Actions" className="flex items-center gap-(--editor-toolbar-gap)">
-                    {actions}
-                  </Toolbar.Group>
-                </>
-              )}
+              <BubblePart.Provider value={partProps}>{children ?? <DefaultButtons marks={marks} onLink={onLink} actions={actions} />}</BubblePart.Provider>
             </Toolbar.Root>
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>
+  );
+}
+
+/** Notion's row: "Turn into", the marks and a link, quote, code block and lists, then your actions. */
+function DefaultButtons({ marks, onLink, actions }: Pick<BubbleToolbarProps, "marks" | "onLink" | "actions">) {
+  const partProps = useContext(BubblePart);
+  return (
+    <>
+      <BlockMenu
+        label="Turn into"
+        choices={BLOCKS}
+        trigger={(current) => <span className="px-0.5 text-(length:--editor-menu-font-size)">{current?.label ?? "Aa"}</span>}
+      />
+      <Toolbar.Separator className={toolbarSeparator} />
+      <Toolbar.Group aria-label="Text style" className="flex items-center gap-(--editor-toolbar-gap)">
+        <MarkButtons marks={marks} />
+        {onLink && <LinkButton onLink={onLink} />}
+        <ColorMenu className={toolbarButton} partProps={partProps} />
+      </Toolbar.Group>
+      <Toolbar.Separator className={toolbarSeparator} />
+      <Toolbar.Group aria-label="Blocks" className="flex items-center gap-(--editor-toolbar-gap)">
+        <QuoteButton />
+        <CodeBlockButton />
+        <BlockMenu label="List" choices={LISTS} trigger={(current) => (current?.icon ? <current.icon className={icon} /> : <List className={icon} />)} />
+      </Toolbar.Group>
+      {actions && (
+        <>
+          <Toolbar.Separator className={toolbarSeparator} />
+          <Toolbar.Group aria-label="Actions" className="flex items-center gap-(--editor-toolbar-gap)">
+            {actions}
+          </Toolbar.Group>
+        </>
+      )}
+    </>
+  );
+}
+
+/** Quote, on and off. Shown when the schema has quotes. */
+export function QuoteButton({ title = "Quote ⌘⇧9" }: { title?: string }) {
+  const has = useEditorState((state) => !!state.schema.nodes.blockquote);
+  const quoted = useEditorState((state) => isActive(state, "blockquote"));
+  if (!has) return null;
+  return (
+    <Toolbar.Button aria-label="Quote" title={title} className={toolbarButton} active={quoted} command={toggleBlockquote()}>
+      <Quote className={icon} strokeWidth={2} />
+    </Toolbar.Button>
+  );
+}
+
+/** Code block, on and off. Shown when the schema has code blocks. */
+export function CodeBlockButton({ title = "Code block ⌘⌥C" }: { title?: string }) {
+  const has = useEditorState((state) => !!state.schema.nodes.code_block);
+  if (!has) return null;
+  return (
+    <Toolbar.Block node="code_block" aria-label="Code block" title={title} className={toolbarButton}>
+      <SquareCode className={icon} strokeWidth={2} />
+    </Toolbar.Block>
   );
 }

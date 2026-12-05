@@ -207,7 +207,7 @@
   text-underline-offset: 10%;
 }
 
-.style-notion [data-slot="editor-content"] [data-trigger="mention"] {
+.style-notion [data-slot="editor-content"] [data-trigger-query="mention"] {
   border-radius: 4px;
   background: var(--editor-menu-highlight);
 }

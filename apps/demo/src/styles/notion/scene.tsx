@@ -112,7 +112,7 @@ export function NotionScene() {
               Launch plan
             </h1>
             <PageEditor defaultContent={CONTENT} extension={page} slashItems={blocks}>
-              <MentionMenu people={people} heading="People" />
+              <MentionMenu people={people} group="People" />
             </PageEditor>
           </div>
         </div>
