@@ -10,9 +10,7 @@ import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
 import { SFSidebarLeft } from "sf-symbols-lib/monochrome/SFSidebarLeft";
 import { SFSquareAndArrowUp } from "sf-symbols-lib/monochrome/SFSquareAndArrowUp";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
-import { MentionMenu } from "@/components/ui/mention-menu";
 import { ld, SceneFrame } from "../kit";
-import { people } from "../people";
 import { TEXT, SECONDARY, HOVER, PAGE } from "./colors";
 import { ChatGPTComposer } from "./composer";
 
@@ -47,9 +45,10 @@ const CONVERSATION: Message[] = [
 export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" }) {
   const [messages, setMessages] = useState<Message[]>(view === "chat" ? CONVERSATION : []);
   const composer = (
-    <ChatGPTComposer onSend={(text) => setMessages((m) => [...m, { id: Date.now(), role: "user", content: text }])}>
-      <MentionMenu people={people} />
-    </ChatGPTComposer>
+    <ChatGPTComposer
+      menuSide={messages.length ? "top" : "bottom"}
+      onSend={(text) => setMessages((m) => [...m, { id: Date.now(), role: "user", content: text }])}
+    />
   );
   return (
     <SceneFrame label="ChatGPT" styleId="chatgpt" className="flex-row border-black/10 dark:border-white/10" style={{ background: PAGE, color: TEXT }}>
@@ -79,8 +78,8 @@ export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" }) {
                   m.role === "user" ? (
                     <p
                       key={m.id}
-                      className="ml-auto max-w-[70%] whitespace-pre-wrap rounded-[18px] px-4 py-1.5 text-[16px] leading-6"
-                      style={{ background: ld("#f4f4f4", "#212121") }}
+                      className="ml-auto max-w-[70%] whitespace-pre-wrap rounded-[22px] px-4 py-2.5 text-[16px] leading-6"
+                      style={{ background: ld("#e8f3fe", "#173e76"), color: ld("#0c274a", "#f6fafe") }}
                     >
                       {m.content}
                     </p>

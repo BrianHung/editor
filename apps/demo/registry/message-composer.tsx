@@ -49,6 +49,8 @@ export const send =
 export interface MessageOptions {
   placeholder?: string;
   onSend: (text: string) => void;
+  /** Whether `:` opens the emoji menu. Default true. */
+  emoji?: boolean;
   /** More menus opened by typing, beside `@`, `/` and `:`: `{ "#": "channel" }`. */
   triggers?: Record<string, string>;
   /** Options for `defineMentions`: more kinds (`channel`), what Backspace after one does. */
@@ -58,10 +60,12 @@ export interface MessageOptions {
 /**
  * A message box's extensions: the page's, fewer of them (no headings, tables or to-dos), with `@`,
  * `/` and `:` menus, mentions, `:shortcode:` emoji, and Enter to send (Shift+Enter breaks the line).
+ * `emoji: false` leaves `:` as text; `mentions` goes to `defineMentions`.
  */
-export function defineMessage({ placeholder = "Message", onSend, triggers, mentions }: MessageOptions) {
+export function defineMessage({ placeholder = "Message", onSend, emoji = true, triggers, mentions }: MessageOptions) {
+  const chars: Record<string, string> = { "@": "mention", "/": "slash", ...(emoji ? { ":": "emoji" } : {}), ...triggers };
   return union(
-    withPriority(defineTrigger({ chars: { "@": "mention", "/": "slash", ":": "emoji", ...triggers }, spaced: ["mention"] }), Priority.highest),
+    withPriority(defineTrigger({ chars, spaced: ["mention"] }), Priority.highest),
     withPriority(defineKeymap({ Enter: send(onSend) }), Priority.high),
     defineDoc(),
     defineText(),
@@ -119,6 +123,8 @@ export interface MessageComposerProps {
   sendIcon?: ReactNode;
   /** After the send button: a menu of ways to send (Slack's "Schedule for later"). */
   sendOptions?: ReactNode;
+  /** A send button of your own, in place of ours: one that turns into a voice button while the box is empty, say. */
+  sendButton?: ReactNode;
   className?: string;
   /** Classes for the text, under the header. */
   contentClassName?: string;
@@ -139,6 +145,7 @@ export function MessageComposer({
   actions,
   sendIcon,
   sendOptions,
+  sendButton,
   className,
   contentClassName,
   footerClassName,
@@ -165,10 +172,12 @@ export function MessageComposer({
           aria-label={placeholder ?? "Message"}
           className={cn("max-h-(--editor-composer-max-height) min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset)", contentClassName)}
         />
-        <div className={cn("flex items-center gap-2", footerClassName)}>
-          <div className="flex min-w-0 flex-1 items-center gap-1">{actions}</div>
+        <div data-slot="message-composer-footer" className={cn("flex items-center gap-2", footerClassName)}>
+          <div data-slot="message-composer-actions" className="flex min-w-0 flex-1 items-center gap-1">
+            {actions}
+          </div>
           <div className="flex flex-none items-center">
-            <SendButton onSend={onSend}>{sendIcon}</SendButton>
+            {sendButton ?? <SendButton onSend={onSend}>{sendIcon}</SendButton>}
             {sendOptions}
           </div>
         </div>

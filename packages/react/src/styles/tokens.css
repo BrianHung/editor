@@ -96,8 +96,10 @@
   --editor-menu-emoji-max-height: 18rem;
   --editor-menu-people-width: var(--editor-menu-width);
   --editor-menu-icon-glyph-size: 1.1rem;
-  /* Unset, with fallbacks: a menu item's icon box, --editor-menu-item-icon-size (to the glyph size),
-     and color, --editor-menu-icon-foreground (to --editor-menu-muted) */
+  /* Unset, with a fallback: a menu item's icon box, --editor-menu-item-icon-size (to the glyph size) */
+  --editor-menu-icon-foreground: var(--editor-menu-muted);
+  /* Between an item's label and its description, after a space */
+  --editor-menu-description-gap: 0.25rem;
   /* A group's label ("Basic blocks") and the line between groups */
   --editor-menu-group-label-display: block;
   --editor-menu-group-label-size: 0.75rem;

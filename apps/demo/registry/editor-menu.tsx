@@ -100,7 +100,7 @@ function ItemContent({ icon, description, shortcut, children }: Pick<EditorMenuI
         {description && (
           <>
             {" "}
-            <span className="ml-1 text-editor-menu-muted [display:var(--editor-menu-description-display)]">{description}</span>
+            <span className="ml-(--editor-menu-description-gap) text-editor-menu-muted [display:var(--editor-menu-description-display)]">{description}</span>
           </>
         )}
       </span>

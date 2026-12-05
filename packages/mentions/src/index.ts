@@ -19,6 +19,11 @@ export interface MentionsOptions {
    * open again.
    */
   backspace?: "delete" | "select" | "text";
+  /**
+   * Whether a mention can be the selected node, as a click selects it. When false, the caret only
+   * steps over it. Default true.
+   */
+  selectable?: boolean;
 }
 
 /**
@@ -26,10 +31,10 @@ export interface MentionsOptions {
  * (`backspace: "select"` selects it first; `"text"` turns it back into text). Insert one with
  * `insertMention` from a menu the `@` trigger opens.
  */
-export function defineMentions({ kinds = defaultMentionKinds, resolvePage, backspace = "delete" }: MentionsOptions = {}) {
+export function defineMentions({ kinds = defaultMentionKinds, resolvePage, backspace = "delete", selectable = true }: MentionsOptions = {}) {
   const press = { delete: deleteMentionBefore, select: selectMentionBefore, text: mentionToText }[backspace];
   return union(
-    defineNodes({ mention: mentionSpec(kinds) }),
+    defineNodes({ mention: mentionSpec(kinds, { selectable }) }),
     ...(resolvePage ? [defineInputRule(({ schema }) => pageLinkRule(schema, resolvePage))] : []),
     withPriority(defineKeymap({ Backspace: press() }), Priority.high),
   );
