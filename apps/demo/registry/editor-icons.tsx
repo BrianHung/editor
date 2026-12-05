@@ -2,6 +2,9 @@ import type { ComponentType, CSSProperties } from "react";
 import { SF1Square } from "sf-symbols-lib/monochrome/SF1Square";
 import { SF2Square } from "sf-symbols-lib/monochrome/SF2Square";
 import { SF3Square } from "sf-symbols-lib/monochrome/SF3Square";
+import { SF1SquareFill } from "sf-symbols-lib/monochrome/SF1SquareFill";
+import { SF2SquareFill } from "sf-symbols-lib/monochrome/SF2SquareFill";
+import { SF3SquareFill } from "sf-symbols-lib/monochrome/SF3SquareFill";
 import { SFArrowDown } from "sf-symbols-lib/monochrome/SFArrowDown";
 import { SFArrowTurnDownLeft } from "sf-symbols-lib/monochrome/SFArrowTurnDownLeft";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
@@ -84,8 +87,11 @@ const ink =
 /** Each symbol's artwork, in its own units: the same units for every symbol, as they were drawn at one size. */
 const ARTWORK: Record<string, [width: number, height: number]> = {
   SF1Square: [23.32, 22.96],
+  SF1SquareFill: [23.32, 22.96],
   SF2Square: [23.32, 22.96],
+  SF2SquareFill: [23.32, 22.96],
   SF3Square: [23.32, 22.96],
+  SF3SquareFill: [23.32, 22.96],
   SFArrowClockwise: [22.42, 30.01],
   SFArrowDown: [19.27, 23.68],
   SFArrowLeft: [23.76, 18.92],
@@ -208,6 +214,9 @@ export const EditorIcons = {
   orderedList: sf(SFListNumber),
   todoList: sf(SFChecklist),
   toggleList: sf(SFListTriangle),
+  toggleHeading1: sf(SF1SquareFill, { weight: 0 }),
+  toggleHeading2: sf(SF2SquareFill, { weight: 0 }),
+  toggleHeading3: sf(SF3SquareFill, { weight: 0 }),
   quote: sf(SFTextQuote),
   codeBlock: sf(SFCurlybracesSquare),
   callout: sf(SFLightbulb),

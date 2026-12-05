@@ -7,6 +7,7 @@ export const shortcuts: string[][] = [
   ["Lists", "`-`, `1.` then space; Tab and Shift+Tab nest"],
   ["To-do", "`[]` then space; ⌘Enter toggles"],
   ["Toggle list", "`>` then space; ⌘Enter folds"],
+  ["Toggle heading", "`>` then space at the start of a heading; ⌘Enter folds"],
   ["Quote", '`"` then space'],
   ["Code block", "` ``` `; Tab indents selected lines"],
   ["Divider", "`---`"],
@@ -423,4 +424,30 @@ export const packages: string[][] = [
   ["`@editor-components/comments`", "Comment anchors that map through every change."],
   ["`@editor-components/review`", "The changes between two documents, with accept and reject."],
   ["`@editor-components/block-ids`", "Stable ids on blocks."],
+];
+
+export const toggleHeadingKeys: string[][] = [
+  ["`#`, `##` or `###`, space, then `>` and space", "Makes the line a toggle heading"],
+  ["Return at the end of the heading", "Starts the first block inside an open toggle heading, or a paragraph after a folded one"],
+  ["⌘Return", "Folds or unfolds the toggle heading at the cursor"],
+  ["Backspace at the start", "Makes it a plain heading, followed by the blocks that were inside"],
+];
+
+export const toggleHeadingCommands: [string, string][] = [
+  [
+    "setToggleHeading({ level })",
+    "Makes the block at the cursor a toggle heading. A heading brings its section: the blocks up to the next heading of its level or higher.",
+  ],
+  ["unsetToggleHeading()", "Makes the toggle heading at the cursor a plain heading, followed by what was inside."],
+  ["isToggleHeading(state, level?)", "Whether the cursor is in a toggle heading's heading."],
+  ["toggleFold(pos), isFolded(state, pos)", "Folds or unfolds a toggle, or reports whether it is folded. Toggle lists use the same two."],
+];
+
+export const toggleTokens: [string, string][] = [
+  ["--editor-toggle-indent", "How far the blocks inside sit from the edge."],
+  ["--editor-toggle-size, --editor-toggle-icon-size", "The arrow's button and its triangle."],
+  ["--editor-toggle-gap", "The space between the arrow and the text."],
+  ["--editor-toggle-radius, --editor-toggle-hover-background", "The button's corners, and its color under the pointer."],
+  ["--editor-toggle-duration, --editor-toggle-easing", "How the triangle turns."],
+  ["--editor-toggle-placeholder", "What an empty open toggle says, as a CSS string."],
 ];

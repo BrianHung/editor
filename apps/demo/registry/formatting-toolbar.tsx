@@ -2,7 +2,16 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { isActive } from "@editor-components/core";
-import { setChecklist, setHeading, setParagraph, toggleBlockquote, toggleBulletList, toggleOrderedList } from "@editor-components/extensions";
+import {
+  isToggleHeading,
+  setChecklist,
+  setHeading,
+  setParagraph,
+  setToggleHeading,
+  toggleBlockquote,
+  toggleBulletList,
+  toggleOrderedList,
+} from "@editor-components/extensions";
 import { useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { Command, EditorState } from "prosemirror-state";
@@ -32,8 +41,28 @@ export interface Choice {
   /** The node it makes; offered only when the schema has it. */
   node: string;
   attrs?: Record<string, unknown>;
+  /** Whether the selection is this kind of block, when `node` and `attrs` can't tell; it wins over the others then. */
+  active?: (state: EditorState) => boolean;
   command: Command;
 }
+
+/** Whether a choice describes the selection. */
+export const isChoiceActive = (state: EditorState, c: Choice) => (c.active ? c.active(state) : isActive(state, c.node, c.attrs));
+
+/** The choice that says the most about the selection: its own test, then a block that wraps text (a list, a quote), then the rest. */
+export const currentChoice = <C extends Choice>(state: EditorState, choices: C[]) => {
+  const on = choices.filter((c) => isChoiceActive(state, c));
+  return on.find((c) => c.active) ?? on.find((c) => c.node !== "paragraph") ?? on[0];
+};
+
+/** "Turn into" choices for toggle headings of levels 1 to 3. */
+export const TOGGLE_HEADINGS: Choice[] = [1, 2, 3].map((level) => ({
+  label: `Toggle heading ${level}`,
+  icon: [EditorIcons.toggleHeading1, EditorIcons.toggleHeading2, EditorIcons.toggleHeading3][level - 1],
+  node: "toggle_heading",
+  active: (state: EditorState) => isToggleHeading(state, level),
+  command: setToggleHeading({ level }),
+}));
 
 /** What "Turn into" offers: the textblocks. */
 export const BLOCKS: Choice[] = [
@@ -41,6 +70,7 @@ export const BLOCKS: Choice[] = [
   { label: "Heading 1", icon: EditorIcons.heading1, node: "heading", attrs: { level: 1 }, command: setHeading({ level: 1 }) },
   { label: "Heading 2", icon: EditorIcons.heading2, node: "heading", attrs: { level: 2 }, command: setHeading({ level: 2 }) },
   { label: "Heading 3", icon: EditorIcons.heading3, node: "heading", attrs: { level: 3 }, command: setHeading({ level: 3 }) },
+  ...TOGGLE_HEADINGS,
 ];
 
 export const LISTS: Choice[] = [
@@ -144,10 +174,7 @@ export function BlockMenu({
     (a, b) => a.length === b.length && a.every((c, i) => c === b[i]),
   );
   // A block that wraps text (a list, a quote) says more than the paragraph inside it.
-  const current = useEditorState((state) => {
-    const on = items.filter((c) => isActive(state, c.node, c.attrs));
-    return on.find((c) => c.node !== "paragraph") ?? on[0];
-  });
+  const current = useEditorState((state) => currentChoice(state, items));
   const picked = useRef<EditorView | null>(null);
   if (!items.length) return null;
   const button = (

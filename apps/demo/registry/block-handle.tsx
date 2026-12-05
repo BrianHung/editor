@@ -2,7 +2,17 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { definePlugin, isActive, sequence } from "@editor-components/core";
-import { setChecklist, setCodeBlock, setHeading, setParagraph, toggleBlockquote, toggleBulletList, toggleOrderedList } from "@editor-components/extensions";
+import {
+  isToggleHeading,
+  setChecklist,
+  setCodeBlock,
+  setHeading,
+  setParagraph,
+  setToggleHeading,
+  toggleBlockquote,
+  toggleBulletList,
+  toggleOrderedList,
+} from "@editor-components/extensions";
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlock } from "@editor-components/extensions/block-actions";
 import { highlightOf, setHighlight, setTextColor, textColorOf } from "@editor-components/extensions/color";
 import { useBlockHandle } from "@editor-components/block-handle/react";
@@ -34,6 +44,7 @@ interface TurnInto {
   icon: EditorIcon;
   node: string;
   attrs?: Record<string, unknown>;
+  active?: (state: EditorState) => boolean;
   command: Command;
 }
 
@@ -47,7 +58,20 @@ const TURN_INTO: TurnInto[] = [
   { label: "To-do list", icon: EditorIcons.todoList, node: "checklist_item", command: setChecklist() },
   { label: "Quote", icon: EditorIcons.quote, node: "blockquote", command: toggleBlockquote() },
   { label: "Code", icon: EditorIcons.codeBlock, node: "code_block", command: setCodeBlock() },
+  ...[1, 2, 3].map((level) => ({
+    label: `Toggle heading ${level}`,
+    icon: [EditorIcons.toggleHeading1, EditorIcons.toggleHeading2, EditorIcons.toggleHeading3][level - 1]!,
+    node: "toggle_heading",
+    active: (state: EditorState) => isToggleHeading(state, level),
+    command: setToggleHeading({ level }),
+  })),
 ];
+
+/** The kind the block is: one with its own test (a toggle heading) says more than its heading does. */
+const kindOf = (state: EditorState, kinds: TurnInto[]) => {
+  const on = kinds.filter((c) => (c.active ? c.active(state) : isActive(state, c.node, c.attrs)));
+  return on.find((c) => c.active) ?? on[0];
+};
 
 /** A transaction selecting the block's text. */
 const selectedText = (state: EditorState, block: BlockRange) =>
@@ -94,7 +118,7 @@ export function BlockHandle({ className, slash = true }: BlockHandleProps) {
   const current = useEditorState((state) => {
     if (!block || !handle.menuOpen) return { kind: null, text: null, background: null };
     const whole = withBlockSelected(state, block);
-    return { kind: kinds.find((c) => isActive(whole, c.node, c.attrs))?.label ?? null, text: textColorOf(whole), background: highlightOf(whole) };
+    return { kind: kindOf(whole, kinds)?.label ?? null, text: textColorOf(whole), background: highlightOf(whole) };
   }, shallowEqual);
   // After an action the text has focus; Escape puts it back where the menu was opened from.
   const acted = useRef(false);

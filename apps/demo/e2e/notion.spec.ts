@@ -17,14 +17,38 @@ test("`> ` makes a toggle: Enter goes inside, a click on the arrow folds it and 
   await page.keyboard.press("Enter");
   await page.keyboard.type("hidden");
   const item = text.locator("[data-toggle-list] > li");
-  await expect(item).toHaveAttribute("aria-expanded", "true");
+  const arrow = item.getByRole("button", { name: "Contents" });
+  await expect(arrow).toHaveAttribute("aria-expanded", "true");
   await expect(item.locator("p").last()).toHaveText("hidden");
   const box = (await item.boundingBox())!;
   // The arrow sits in the item's indent, left of its text.
   await page.mouse.click(box.x + 12, box.y + 20);
-  await expect(item).toHaveAttribute("aria-expanded", "false");
+  await expect(arrow).toHaveAttribute("aria-expanded", "false");
   await expect(item.locator("p").last()).toBeHidden();
   await expect(text).toBeFocused();
+});
+
+test("`## ` then `> ` makes a toggle heading: its arrow is centered on the heading's line, just before the text", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("## ");
+  await page.keyboard.type("> Plan");
+  const toggle = text.locator("[data-toggle-heading]");
+  const heading = toggle.locator("h2");
+  const arrow = toggle.getByRole("button", { name: "Contents" });
+  await expect(toggle.locator("[data-toggle-placeholder]")).toBeVisible();
+  const h = (await heading.boundingBox())!;
+  const a = (await arrow.boundingBox())!;
+  expect(a.width).toBe(24);
+  expect(Math.abs(a.x + a.width - h.x)).toBeLessThanOrEqual(1);
+  // 31.2px line under 28px of space; the 24px button in its middle.
+  const line = h.y + Number.parseFloat(await heading.evaluate((e) => getComputedStyle(e).paddingTop));
+  expect(Math.abs(a.y + a.height / 2 - (line + 15.6))).toBeLessThanOrEqual(1);
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("step");
+  await expect(toggle.locator("p")).toHaveText("step");
+  await arrow.click();
+  await expect(arrow).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle.locator("p")).toBeHidden();
 });
 
 test("`@` lists people under the line; a mention is one unit the caret steps over and one Backspace deletes", async ({ page }) => {
@@ -53,7 +77,7 @@ test("`@` lists people under the line; a mention is one unit the caret steps ove
   await expect(line2).toHaveText("ask x@Ada Lovelace ");
 });
 
-test("the `/` menu has Notion's toggle list and callout", async ({ page }) => {
+test("the `/` menu has Notion's toggle list, toggle headings and callout", async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type("/call");
   const menu = page.getByRole("listbox", { name: "Blocks" });
@@ -64,7 +88,7 @@ test("the `/` menu has Notion's toggle list and callout", async ({ page }) => {
   await page.keyboard.press("Enter");
   await page.keyboard.press("Enter");
   await page.keyboard.type("/toggle");
-  await expect(menu.getByRole("option")).toHaveText([/Toggle list/]);
+  await expect(menu.getByRole("option")).toHaveText([/Toggle list/, /Toggle heading 1/, /Toggle heading 2/, /Toggle heading 3/]);
 });
 
 test("a quote is one block: Shift+Enter breaks its line, Enter starts a text block after it", async ({ page }) => {

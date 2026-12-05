@@ -169,6 +169,11 @@
       "types": "./dist/text-align/index.d.ts",
       "default": "./dist/text-align/index.js"
     },
+    "./toggle-heading": {
+      "@editor-components/source": "./src/toggle-heading/index.ts",
+      "types": "./dist/toggle-heading/index.d.ts",
+      "default": "./dist/toggle-heading/index.js"
+    },
     "./toggle-list": {
       "@editor-components/source": "./src/toggle-list/index.ts",
       "types": "./dist/toggle-list/index.d.ts",

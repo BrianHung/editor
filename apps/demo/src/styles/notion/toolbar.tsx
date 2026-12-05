@@ -11,7 +11,7 @@ import { useSelectionColors } from "@/components/ui/color-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuRadioGroup, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
-import { BlockMenu, BubbleToolbar, type Choice, useBubblePart } from "@/components/ui/formatting-toolbar";
+import { BlockMenu, BubbleToolbar, type Choice, TOGGLE_HEADINGS, useBubblePart } from "@/components/ui/formatting-toolbar";
 import { openLink } from "@/components/page-editor";
 import type { SlashItem } from "@/components/ui/slash-menu";
 
@@ -206,12 +206,29 @@ function EquationButton() {
 }
 
 /** Notion's "Turn into", in its order, from the scene's own blocks. */
-const TURN_INTO = ["Text", "Heading 1", "Heading 2", "Heading 3", "Bulleted list", "Numbered list", "To-do list", "Toggle list", "Code", "Quote", "Callout"];
+const TURN_INTO = [
+  "Text",
+  "Heading 1",
+  "Heading 2",
+  "Heading 3",
+  "Bulleted list",
+  "Numbered list",
+  "To-do list",
+  "Toggle list",
+  "Code",
+  "Quote",
+  "Callout",
+  "Toggle heading 1",
+  "Toggle heading 2",
+  "Toggle heading 3",
+];
 
 const choicesOf = (blocks: SlashItem[]): Choice[] =>
   TURN_INTO.flatMap((label) => {
     const item = blocks.find((b) => b.label === label);
     if (!item?.node) return [];
+    const toggle = TOGGLE_HEADINGS.find((c) => c.label === label);
+    if (toggle) return [toggle];
     const level = /^Heading (\d)$/.exec(label)?.[1];
     return [{ label, icon: item.icon, node: item.node, attrs: level ? { level: Number(level) } : undefined, command: item.command }];
   });

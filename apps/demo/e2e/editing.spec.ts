@@ -86,7 +86,7 @@ test("the toolbar floats over the selection and toggles bold", async ({ page }) 
   await expect(toolbar.getByRole("button", { name: "Color" })).toBeFocused();
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("Enter");
-  await page.getByRole("menuitemradio", { name: "Heading 2" }).click();
+  await page.getByRole("menuitemradio", { name: "Heading 2", exact: true }).click();
   await expect(text.locator("h2")).toHaveText("make this bold");
   await expect(text).toBeFocused();
   await expect(turnInto).toHaveAccessibleName("Turn into: Heading 2");
@@ -122,7 +122,8 @@ test("`/` opens the block menu at the cursor; typing filters, the arrows and Ent
   await expect(text).toHaveAttribute("aria-expanded", "true");
   await expect(menu.getByRole("group", { name: "Basic blocks" })).toBeVisible();
   await page.keyboard.type("head");
-  await expect(menu.getByRole("option")).toHaveCount(3);
+  // Headings 1 to 3, then toggle headings 1 to 3.
+  await expect(menu.getByRole("option")).toHaveCount(6);
   await page.keyboard.press("ArrowDown");
   const highlighted = menu.locator("[role=option][data-highlighted]");
   await expect(highlighted).toHaveText(/Heading 2/);

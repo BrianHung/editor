@@ -61,5 +61,6 @@ export { defineSuperscript, toggleSuperscript } from "./superscript";
 export { defineText } from "./text";
 export { ALIGNMENTS, type Alignment, defineTextAlign, setTextAlign, type TextAlignOptions, textAlignOf } from "./text-align";
 export { toggleFold, isFolded, defineToggleList, toggleToggleList } from "./toggle-list";
+export { defineToggleHeading, isToggleHeading, setToggleHeading, unsetToggleHeading } from "./toggle-heading";
 export { defineTrailingNode, type TrailingNodeOptions } from "./trailing-node";
 export { defineUnderline, toggleUnderline } from "./underline";
