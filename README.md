@@ -17,16 +17,16 @@ are ProseMirror's own. React comes in only for what draws UI, through
 > In prerelease (`1.0.0-alpha`): the API can change between alphas. The 2021 editor is on `main`.
 
 ```bash
-npm install editor-components @editor-components/extensions
+npm install @editor-components/react @editor-components/extensions
 ```
 
 ## Usage
 
 ```tsx
-import { Editor } from "editor-components";
+import { Editor } from "@editor-components/react";
 import { defineBasicExtension } from "@editor-components/extensions";
-import "editor-components/tokens.css";
-import "editor-components/content.css";
+import "@editor-components/react/tokens.css";
+import "@editor-components/react/content.css";
 
 const extension = defineBasicExtension();
 
@@ -46,7 +46,7 @@ functions of a state or a view:
 ```tsx
 import { isActive } from "@editor-components/core";
 import { toggleBold } from "@editor-components/extensions";
-import { useCommand, useEditorState } from "editor-components";
+import { useCommand, useEditorState } from "@editor-components/react";
 
 function BoldButton() {
   const on = useEditorState((state) => isActive(state, "strong"));
@@ -140,17 +140,17 @@ as plain CSS you import:
 
 | File | What |
 |---|---|
-| `editor-components/tokens.css` | Every token with a default, light and dark: `--editor-*` for the text, `--editor-menu-*`, `--editor-toolbar-*`, `--editor-composer-*`, `--editor-send-*` |
-| `editor-components/content.css` | The text's typography (headings, lists, to-dos, code, tables, placeholders) from the tokens, in `:where()` so any class of yours wins |
-| `editor-components/theme.css` | Tailwind v4 utilities for the tokens: `bg-editor-menu-background`, `rounded-editor-menu`, `shadow-editor-menu` |
-| `editor-components/shadcn.css` | The tokens from shadcn/ui's variables (`--popover`, `--accent`, `--radius`), so the editor follows your shadcn theme |
+| `@editor-components/react/tokens.css` | Every token with a default, light and dark: `--editor-*` for the text, `--editor-menu-*`, `--editor-toolbar-*`, `--editor-composer-*`, `--editor-send-*` |
+| `@editor-components/react/content.css` | The text's typography (headings, lists, to-dos, code, tables, placeholders) from the tokens, in `:where()` so any class of yours wins |
+| `@editor-components/react/theme.css` | Tailwind v4 utilities for the tokens: `bg-editor-menu-background`, `rounded-editor-menu`, `shadow-editor-menu` |
+| `@editor-components/react/shadcn.css` | The tokens from shadcn/ui's variables (`--popover`, `--accent`, `--radius`), so the editor follows your shadcn theme |
 
 ```css
 @import "tailwindcss";
-@import "editor-components/tokens.css";
-@import "editor-components/theme.css";
-@import "editor-components/shadcn.css"; /* with shadcn/ui */
-@import "editor-components/content.css";
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/theme.css";
+@import "@editor-components/react/shadcn.css"; /* with shadcn/ui */
+@import "@editor-components/react/content.css";
 ```
 
 A look is a handful of tokens on an ancestor. Notion's, for instance:
@@ -170,7 +170,7 @@ Styled with the token utilities, installed with the shadcn CLI and owned by you 
 your app:
 
 ```bash
-npx shadcn@latest add https://cdn.jsdelivr.net/npm/editor-components/r/page-editor.json
+npx shadcn@latest add https://cdn.jsdelivr.net/npm/@editor-components/react/r/page-editor.json
 ```
 
 The components are `page-editor`, `message-composer`, `slash-menu`, `mention-menu` and
@@ -205,7 +205,7 @@ rules from every extension share one plugin, so Backspace takes back any shortcu
 
 | Package | Description |
 |---|---|
-| [`editor-components`](packages/react) | React parts and hooks (`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`), menus, toolbars, and the CSS |
+| [`@editor-components/react`](packages/react) | React parts and hooks (`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`), menus, toolbars, and the CSS |
 | [`@editor-components/core`](packages/core) | `union`, the facets, priorities, `resolve`, `createState`, and helpers over a state or view (`isActive`, `sequence`, `setContent`, `getHTML`). ProseMirror only |
 | [`@editor-components/extensions`](packages/extensions) | One extension per feature, each its own entry (`/bold`, `/list`, `/table`, …), with Notion's keys and command creators (`toggleBold()`, `setHeading()`) |
 

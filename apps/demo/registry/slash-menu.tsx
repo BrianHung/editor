@@ -12,7 +12,7 @@ import {
   toggleOrderedList,
   wrapInCallout,
 } from "@editor-components/extensions";
-import { SuggestionMenu } from "editor-components";
+import { SuggestionMenu } from "@editor-components/react";
 import { Code, Heading1, Heading2, Heading3, List, ListChecks, ListOrdered, type LucideIcon, Minus, Quote, StickyNote, Table, Type } from "lucide-react";
 import type { Command } from "prosemirror-state";
 import { cn } from "@/lib/utils";

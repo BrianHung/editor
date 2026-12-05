@@ -1,8 +1,8 @@
 @import "tailwindcss";
-@import "editor-components/tokens.css";
-@import "editor-components/theme.css";
-@import "editor-components/shadcn.css";
-@import "editor-components/content.css";
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/theme.css";
+@import "@editor-components/react/shadcn.css";
+@import "@editor-components/react/content.css";
 @import "./looks.css";
 
 @source "../registry";

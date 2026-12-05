@@ -1,5 +1,5 @@
 {
-  "name": "editor-components",
+  "name": "@editor-components/react",
   "version": "1.0.0-alpha.0",
   "description": "Unstyled, composable rich-text editor parts for React, on ProseMirror: everything is an extension.",
   "keywords": [

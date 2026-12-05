@@ -1,6 +1,6 @@
 "use client";
 
-import { BubbleMenu, Toolbar } from "editor-components";
+import { BubbleMenu, Toolbar } from "@editor-components/react";
 import { Bold, Code, Italic, type LucideIcon, Strikethrough, Underline } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";

@@ -15,7 +15,7 @@
     "@editor-components/extensions": "1.0.0-alpha.0",
     "@tailwindcss/vite": "^4.3.5",
     "clsx": "^2.1.1",
-    "editor-components": "1.0.0-alpha.0",
+    "@editor-components/react": "1.0.0-alpha.0",
     "lucide-react": "^1.87.0",
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",

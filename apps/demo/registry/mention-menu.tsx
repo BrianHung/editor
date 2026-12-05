@@ -1,6 +1,6 @@
 "use client";
 
-import { SuggestionMenu } from "editor-components";
+import { SuggestionMenu } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { cn } from "@/lib/utils";
 

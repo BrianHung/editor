@@ -3,7 +3,7 @@
 import { type Content, type Extension, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension, definePlaceholder } from "@editor-components/extensions";
 import { defineTrigger } from "@editor-components/extensions/trigger";
-import { Editor } from "editor-components";
+import { Editor } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
 import type { ReactNode } from "react";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";

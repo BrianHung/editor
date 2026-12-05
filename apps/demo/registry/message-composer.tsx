@@ -20,7 +20,7 @@ import {
   defineText,
 } from "@editor-components/extensions";
 import { defineTrigger } from "@editor-components/extensions/trigger";
-import { Editor, useCommand, useEditorState } from "editor-components";
+import { Editor, useCommand, useEditorState } from "@editor-components/react";
 import { ArrowUp } from "lucide-react";
 import type { Command } from "prosemirror-state";
 import { type ReactNode, useEffect, useRef, useState } from "react";

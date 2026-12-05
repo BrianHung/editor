@@ -9,7 +9,7 @@ import { SlackScene } from "./looks/slack";
 import { version } from "../../../packages/react/package.json";
 
 // Served from the npm package by jsDelivr, so installing needs no site of ours.
-const REGISTRY = `https://cdn.jsdelivr.net/npm/editor-components@${version}/r`;
+const REGISTRY = `https://cdn.jsdelivr.net/npm/@editor-components/react@${version}/r`;
 
 const LOOKS: { id: string; label: string; surface: string; item: string; Scene: ComponentType }[] = [
   { id: "notion", label: "Notion", surface: "A page: / menu, toolbar over the selection, Notion's keys", item: "page-editor", Scene: NotionScene },

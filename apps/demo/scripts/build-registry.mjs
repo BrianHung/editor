@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // shadcn's build, then each item pinned to this release of the packages. The site serves public/r;
-// editor-components ships r/ for jsDelivr, so `npx shadcn add` works without the site.
+// @editor-components/react ships r/ for jsDelivr, so `npx shadcn add` works without the site.
 const demo = fileURLToPath(new URL("..", import.meta.url));
 const root = join(demo, "../..");
 const json = (file) => JSON.parse(readFileSync(file, "utf8"));
@@ -16,7 +16,7 @@ const SITE = "https://editor.brianhung.me/r/";
 
 const OUTPUTS = {
   [join(demo, "public/r")]: SITE,
-  [join(root, "packages/react/r")]: `https://cdn.jsdelivr.net/npm/editor-components@${versions["editor-components"]}/r/`,
+  [join(root, "packages/react/r")]: `https://cdn.jsdelivr.net/npm/@editor-components/react@${versions["@editor-components/react"]}/r/`,
 };
 
 const tmp = mkdtempSync(join(tmpdir(), "editor-registry-"));

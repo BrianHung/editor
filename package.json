@@ -12,8 +12,8 @@
   ],
   "scripts": {
     "dev": "npm run dev -w demo",
-    "build": "npm run build -w @editor-components/core && npm run build -w @editor-components/extensions && npm run build -w editor-components && npm run build -w demo",
-    "test": "npm test -w @editor-components/core -w @editor-components/extensions -w editor-components",
+    "build": "npm run build -w @editor-components/core && npm run build -w @editor-components/extensions && npm run build -w @editor-components/react && npm run build -w demo",
+    "test": "npm test -w @editor-components/core -w @editor-components/extensions -w @editor-components/react",
     "test:e2e": "npm run test:e2e -w demo",
     "typecheck": "npm run typecheck --workspaces",
     "format": "biome format --write .",
