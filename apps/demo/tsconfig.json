@@ -12,6 +12,7 @@
       "@/components/ui/mention-menu": ["./registry/mention-menu.tsx"],
       "@/components/ui/message-composer": ["./registry/message-composer.tsx"],
       "@/components/ui/math-editor": ["./registry/math-editor.tsx"],
+      "@/components/ui/find-bar": ["./registry/find-bar.tsx"],
       "@/components/ui/suggestion-popover": ["./registry/suggestion-popover.tsx"],
       "@/components/ui/code-language-menu": ["./registry/code-language-menu.tsx"],
       "@/components/ui/table-controls": ["./registry/table-controls.tsx"],

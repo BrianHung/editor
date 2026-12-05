@@ -1,0 +1,258 @@
+import { announce } from "@react-aria/live-announcer";
+import { findFocusRequest, type FindOptions } from "@editor-components/find";
+import { useEditorState } from "@editor-components/react";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
+  type KeyboardEvent,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { mergeProps, useButton, useLandmark, useSearchField, useTextField, useToggleButton } from "react-aria";
+import { useSearchFieldState, useToggleState } from "react-stately";
+import { type UseFind, useFind } from "./use-find";
+
+/** How the count reads, visibly and to screen readers: "3 of 12", or "No results". */
+export type FormatCount = (current: number, total: number) => string;
+
+const defaultFormatCount: FormatCount = (current, total) => (total ? `${current} of ${total}` : "No results");
+
+interface FindContextValue {
+  find: UseFind;
+  replacement: string;
+  setReplacement: (replacement: string) => void;
+  format: FormatCount;
+}
+
+const FindContext = createContext<FindContextValue | null>(null);
+
+function useFindContext(part: string): FindContextValue {
+  const value = useContext(FindContext);
+  if (!value) throw new Error(`<Find.${part}> must be inside <Find.Root>.`);
+  return value;
+}
+
+const isMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+const isMod = (e: KeyboardEvent) => (isMac() ? e.metaKey : e.ctrlKey);
+
+/** The count as `format` reads it, or nothing when there is no query. */
+function countText({ query, current, total }: UseFind, format: FormatCount) {
+  return query ? format(current + 1, total) : "";
+}
+
+export interface RootProps extends ComponentPropsWithoutRef<"div"> {
+  /** How the count reads, in `Find.Count` and as it is announced. */
+  formatCount?: FormatCount;
+}
+
+/**
+ * A find bar: a search landmark that holds the replacement text for its parts and announces the
+ * count ("3 of 12") as it changes. Inside it, Escape closes find and gives the text its focus back,
+ * ⌘G and ⇧⌘G go to the next and previous match, and ⌘F selects the find field.
+ *
+ * `data-open` while find is open, `data-empty` while a query has no matches, and `data-invalid`
+ * while a regular expression doesn't compile.
+ */
+export function Root({ formatCount = defaultFormatCount, children, onKeyDown, ...props }: RootProps & { children?: ReactNode }) {
+  const find = useFind();
+  const [replacement, setReplacement] = useState("");
+  const ref = useRef<HTMLDivElement>(null);
+  const { landmarkProps } = useLandmark({ role: "search", "aria-label": props["aria-label"] ?? "Find", "aria-labelledby": props["aria-labelledby"] }, ref);
+  const context = useMemo(() => ({ find, replacement, setReplacement, format: formatCount }), [find, replacement, formatCount]);
+
+  // Say the count once typing pauses, rather than after every letter.
+  const message = find.open ? countText(find, formatCount) : "";
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => announce(message, "polite"), 300);
+    return () => clearTimeout(timer);
+  }, [message]);
+
+  const keyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(e);
+    if (e.defaultPrevented || e.nativeEvent.isComposing) return;
+    const key = e.key.toLowerCase();
+    if (e.key === "Escape") find.close();
+    else if (key === "g" && isMod(e)) (e.shiftKey ? find.previous : find.next)();
+    else if (key === "f" && isMod(e)) find.show();
+    else return;
+    e.preventDefault();
+  };
+
+  return (
+    <FindContext.Provider value={context}>
+      <div
+        role="search"
+        data-slot="find"
+        data-open={find.open || undefined}
+        data-empty={(find.query && !find.total) || undefined}
+        data-invalid={!!find.error || undefined}
+        {...mergeProps(props, landmarkProps)}
+        ref={ref}
+        onKeyDown={keyDown}
+      >
+        {children}
+      </div>
+    </FindContext.Provider>
+  );
+}
+
+type KeyHandler = ((e: KeyboardEvent<HTMLInputElement>) => void) | undefined;
+
+/**
+ * A field's keys: the caller's first, then the part's own (`own` returns whether it took the key),
+ * then React Aria's. Escape skips React Aria's, which would clear a search field, so it reaches
+ * the Root and closes find.
+ */
+function keys(user: KeyHandler, aria: KeyHandler, own: (e: KeyboardEvent<HTMLInputElement>) => boolean) {
+  return (e: KeyboardEvent<HTMLInputElement>) => {
+    user?.(e);
+    if (e.defaultPrevented || e.nativeEvent.isComposing || e.key === "Escape") return;
+    if (own(e)) e.preventDefault();
+    else aria?.(e);
+  };
+}
+
+type InputProps = Omit<ComponentPropsWithoutRef<"input">, "value" | "defaultValue" | "onChange">;
+
+/**
+ * The find field. Enter goes to the next match and Shift-Enter to the previous. It focuses itself,
+ * with its text selected, each time find is asked for (⌘F in the text).
+ */
+export function Input({ "aria-label": label = "Find", placeholder = "Find", ...props }: InputProps) {
+  const { find } = useFindContext("Input");
+  const ref = useRef<HTMLInputElement>(null);
+  // The field keeps its own text, so typing never waits on the editor; the editor's query wins
+  // when it changes from elsewhere (⌘F with text selected).
+  const [text, setText] = useState(find.query);
+  useLayoutEffect(() => setText(find.query), [find.query]);
+  const change = (value: string) => {
+    setText(value);
+    find.setQuery(value);
+  };
+  const state = useSearchFieldState({ value: text, onChange: change });
+  const { inputProps } = useSearchField(
+    { "aria-label": label, placeholder, value: text, onChange: change, onSubmit: () => find.next(), isInvalid: !!find.error, enterKeyHint: "search" },
+    state,
+    ref,
+  );
+
+  const request = useEditorState(findFocusRequest);
+  const seen = useRef(0);
+  useEffect(() => {
+    if (request === seen.current) return;
+    seen.current = request;
+    ref.current?.focus();
+    ref.current?.select();
+  }, [request]);
+
+  return (
+    <input
+      {...mergeProps(props, inputProps)}
+      ref={ref}
+      data-slot="find-input"
+      data-invalid={!!find.error || undefined}
+      onKeyDown={keys(props.onKeyDown, inputProps.onKeyDown, (e) => {
+        if (e.key !== "Enter" || !e.shiftKey) return false;
+        find.previous();
+        return true;
+      })}
+    />
+  );
+}
+
+/** The replacement field. Enter replaces the current match; ⌘Enter replaces them all. */
+export function ReplaceInput({ "aria-label": label = "Replace", placeholder = "Replace", ...props }: InputProps) {
+  const { find, replacement, setReplacement } = useFindContext("ReplaceInput");
+  const ref = useRef<HTMLInputElement>(null);
+  const { inputProps } = useTextField({ "aria-label": label, placeholder, value: replacement, onChange: setReplacement, enterKeyHint: "done" }, ref);
+  return (
+    <input
+      {...mergeProps(props, inputProps)}
+      ref={ref}
+      data-slot="find-replace-input"
+      onKeyDown={keys(props.onKeyDown, inputProps.onKeyDown, (e) => {
+        if (e.key !== "Enter") return false;
+        (isMod(e) ? find.replaceAll : find.replace)(replacement);
+        return true;
+      })}
+    />
+  );
+}
+
+/**
+ * Where the current match is among them: "3 of 12", "No results", or nothing without a query.
+ * `data-empty` while a query has no matches. The Root announces the same text.
+ */
+export function Count(props: ComponentPropsWithoutRef<"span">) {
+  const { find, format } = useFindContext("Count");
+  return (
+    <span data-slot="find-count" data-empty={(find.query && !find.total) || undefined} {...props}>
+      {countText(find, format)}
+    </span>
+  );
+}
+
+type ButtonProps = Omit<ComponentPropsWithoutRef<"button">, "onClick" | "disabled" | "type">;
+
+function ActionButton({ slot, label, disabled, action, ...props }: ButtonProps & { slot: string; label: string; disabled: boolean; action: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const { buttonProps } = useButton({ "aria-label": props["aria-label"] ?? label, isDisabled: disabled, onPress: action }, ref);
+  return <button {...mergeProps(props, buttonProps)} ref={ref} data-slot={slot} data-disabled={disabled || undefined} />;
+}
+
+/** Goes to the next match, wrapping around. Disabled while there are none. */
+export function Next(props: ButtonProps) {
+  const { find } = useFindContext("Next");
+  return <ActionButton {...props} slot="find-next" label="Next match" disabled={!find.total} action={find.next} />;
+}
+
+/** Goes to the previous match, wrapping around. Disabled while there are none. */
+export function Previous(props: ButtonProps) {
+  const { find } = useFindContext("Previous");
+  return <ActionButton {...props} slot="find-previous" label="Previous match" disabled={!find.total} action={find.previous} />;
+}
+
+/** Replaces the current match with the replacement text. Disabled while there are no matches. */
+export function Replace(props: ButtonProps) {
+  const { find, replacement } = useFindContext("Replace");
+  return <ActionButton {...props} slot="find-replace" label="Replace" disabled={!find.total} action={() => find.replace(replacement)} />;
+}
+
+/** Replaces every match, as one undoable change. Disabled while there are no matches. */
+export function ReplaceAll(props: ButtonProps) {
+  const { find, replacement } = useFindContext("ReplaceAll");
+  return <ActionButton {...props} slot="find-replace-all" label="Replace all" disabled={!find.total} action={() => find.replaceAll(replacement)} />;
+}
+
+/** Closes find and gives the text its focus back, with the current match selected. */
+export function Close(props: ButtonProps) {
+  const { find } = useFindContext("Close");
+  return <ActionButton {...props} slot="find-close" label="Close" disabled={false} action={() => find.close()} />;
+}
+
+const optionLabels: Record<keyof FindOptions, string> = {
+  caseSensitive: "Match case",
+  wholeWord: "Match whole word",
+  regex: "Use regular expression",
+};
+
+export interface ToggleProps extends ButtonProps {
+  /** The option it turns on and off. */
+  option: keyof FindOptions;
+}
+
+/** Turns an option on and off: a toggle button, with `aria-pressed` and `data-selected` while on. */
+export function Toggle({ option, ...props }: ToggleProps) {
+  const { find } = useFindContext("Toggle");
+  const ref = useRef<HTMLButtonElement>(null);
+  const on = find.options[option];
+  const state = useToggleState({ isSelected: on, onChange: (next) => find.setOption(option, next) });
+  const { buttonProps, isSelected } = useToggleButton({ "aria-label": props["aria-label"] ?? optionLabels[option] }, state, ref);
+  return <button {...mergeProps(props, buttonProps)} ref={ref} data-slot="find-toggle" data-option={option} data-selected={isSelected || undefined} />;
+}

@@ -89,6 +89,20 @@
       ]
     },
     {
+      "name": "find-bar",
+      "type": "registry:ui",
+      "title": "Find Bar",
+      "description": "Find and replace in a Base UI popover at the editor's top right, with options for case, whole words and regular expressions. Needs defineFind.",
+      "dependencies": ["@base-ui/react", "@editor-components/find", "lucide-react"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "registry/find-bar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "code-language-menu",
       "type": "registry:ui",
       "title": "Code Language Menu",
@@ -131,7 +145,8 @@
         "prosemirror-model",
         "@editor-components/code-block",
         "@editor-components/code-highlights",
-        "@pierre/highlights"
+        "@pierre/highlights",
+        "@editor-components/find"
       ],
       "registryDependencies": [
         "utils",
@@ -139,7 +154,8 @@
         "https://editor.brianhung.me/r/formatting-toolbar.json",
         "https://editor.brianhung.me/r/math-editor.json",
         "https://editor.brianhung.me/r/code-language-menu.json",
-        "https://editor.brianhung.me/r/table-controls.json"
+        "https://editor.brianhung.me/r/table-controls.json",
+        "https://editor.brianhung.me/r/find-bar.json"
       ],
       "files": [
         {
