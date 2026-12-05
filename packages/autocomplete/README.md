@@ -31,6 +31,8 @@ const extension = union(defineBasicExtension(), defineAutocomplete({ sources: [b
 
 Return null synchronously where a source has nothing to offer, as `people` does before `@`; an answer that is a promise shows the list as pending until it comes.
 
+Sources are a facet, so any extension can add one: `completionSources.of(people)` adds a source and turns autocomplete on. `autocompleteConfig.of({ activateOnTyping: false })` sets the options. `defineAutocomplete({ sources, ...options })` is the same as adding each of them.
+
 ## Sources and results
 
 | Field | |
