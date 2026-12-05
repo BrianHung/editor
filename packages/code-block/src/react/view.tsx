@@ -1,4 +1,4 @@
-import { type NodeViewComponentProps, useEditorState, useEditorView } from "@editor-components/react";
+import { type NodeViewComponentProps, useEditable, useEditorState, useEditorView } from "@editor-components/react";
 import { codeLanguageMenu, languageLabel, toggleCodeLanguageMenu } from "@editor-components/code-block";
 import { type ComponentType, createContext, forwardRef, type Ref, useCallback, useContext, useEffect, useRef, useState } from "react";
 
@@ -7,6 +7,8 @@ export interface UseCodeBlock {
   /** Its language id ('' for plain text), and what the header calls it. */
   language: string;
   label: string;
+  /** The language can be changed: false in a read-only editor. */
+  editable: boolean;
   /** Its language menu is open. */
   menuOpen: boolean;
   toggleMenu: () => void;
@@ -29,15 +31,16 @@ export function useCodeBlock(): UseCodeBlock {
  * `[data-slot=code-header]`, `[data-slot=code-language]` and `[data-slot=code-copy]`.
  */
 export function CodeBlockHeader() {
-  const { label, menuOpen, toggleMenu, copied, copy } = useCodeBlock();
+  const { label, editable, menuOpen, toggleMenu, copied, copy } = useCodeBlock();
   return (
     <>
       <button
         type="button"
         data-slot="code-language"
         aria-label={`Language: ${label}`}
-        aria-haspopup="listbox"
+        aria-haspopup="dialog"
         aria-expanded={menuOpen}
+        aria-disabled={editable ? undefined : true}
         onMouseDown={(e) => e.preventDefault()}
         onClick={toggleMenu}
       >
@@ -62,6 +65,7 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader) {
   return forwardRef<HTMLPreElement, NodeViewComponentProps>(function CodeBlockView({ nodeProps, children, ...props }, ref) {
     const { node, getPos, contentDOMRef } = nodeProps;
     const view = useEditorView();
+    const editable = useEditable();
     const language = node.attrs.language as string;
     const menuOpen = useEditorState((state) => {
       const open = codeLanguageMenu(state);
@@ -72,8 +76,8 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader) {
     useEffect(() => () => clearTimeout(timer.current), []);
     const toggleMenu = useCallback(() => {
       // A read-only editor shows the language but doesn't change it.
-      if (view?.editable) toggleCodeLanguageMenu(getPos())(view.state, view.dispatch);
-    }, [view, getPos]);
+      if (editable && view) toggleCodeLanguageMenu(getPos())(view.state, view.dispatch);
+    }, [view, editable, getPos]);
     const copy = useCallback(() => {
       const text = view?.state.doc.nodeAt(getPos())?.textContent ?? "";
       navigator.clipboard?.writeText(text).then(
@@ -90,7 +94,7 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader) {
       <pre {...props} ref={ref} data-language={language || undefined} data-menu-open={menuOpen ? "" : undefined}>
         {/* Outside the code, so it is never copied or edited with it. */}
         <div data-slot="code-header" contentEditable={false}>
-          <Context.Provider value={{ language, label: languageLabel(language) || "Plain text", menuOpen, toggleMenu, copied, copy }}>
+          <Context.Provider value={{ language, label: languageLabel(language) || "Plain text", editable, menuOpen, toggleMenu, copied, copy }}>
             <Header />
           </Context.Provider>
         </div>

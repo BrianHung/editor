@@ -50,6 +50,11 @@ export function useEditorView(): EditorView | null {
   return useEditorContext("useEditorView").view;
 }
 
+/** Whether the text can be edited, as `Editor.Root`'s `editable` says: a part shows its controls as disabled when not. */
+export function useEditable(): boolean {
+  return useEditorContext("useEditable").editable;
+}
+
 /**
  * Run a command on the view, then give the text its focus back, as a button does:
  * `const run = useCommand(); <button onClick={() => run(toggleBold())}>`. Returns whether it applied.

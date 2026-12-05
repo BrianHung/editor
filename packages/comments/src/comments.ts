@@ -1,4 +1,5 @@
 import type { Node } from "prosemirror-model";
+import { isHistoryTransaction } from "prosemirror-history";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
@@ -21,6 +22,14 @@ interface CommentsState {
   decorations: DecorationSet;
   /** The list `setComments` loaded, so it isn't reported back to the app. */
   loaded: readonly Comment[] | null;
+  /** Where each orphaned comment sat in the text that went, so undo can put it back. */
+  lost: ReadonlyMap<string, Lost>;
+}
+
+/** An orphaned comment's place in the deleted text: its offset from where that text started, and its length. */
+interface Lost {
+  offset: number;
+  length: number;
 }
 
 type Meta = { set: readonly CommentAnchor[] } | { add: CommentAnchor } | { remove: string } | { active: string | null };
@@ -64,17 +73,35 @@ function decorate(doc: Node, comments: readonly Comment[], active: string | null
   return DecorationSet.create(doc, decorations);
 }
 
-/** Map each anchor through a change: text typed at either edge stays outside it. */
-function mapComments(tr: Transaction, comments: readonly Comment[]): readonly Comment[] {
+/**
+ * Map each anchor through a change: text typed at either edge stays outside it. A comment whose
+ * text is deleted is orphaned at the point where the text was, and remembers its place in it; an
+ * undo or redo that puts that text back puts the comment back on it.
+ */
+function mapComments(tr: Transaction, comments: readonly Comment[], lost: ReadonlyMap<string, Lost>) {
+  const history = isHistoryTransaction(tr);
+  const inverse = tr.mapping.invert();
+  const nextLost = new Map(lost);
   let changed = false;
   const next = comments.map((c) => {
-    const from = tr.mapping.map(c.from, 1);
-    const to = Math.max(from, tr.mapping.map(c.to, -1));
+    let from = tr.mapping.map(c.from, 1);
+    let to = Math.max(from, tr.mapping.map(c.to, -1));
+    const place = lost.get(c.id);
+    if (c.orphaned && place && history) {
+      const start = tr.mapping.map(c.from, -1);
+      if (tr.mapping.map(c.from, 1) - start >= place.offset + place.length) {
+        from = start + place.offset;
+        to = from + place.length;
+      }
+    }
+    const orphaned = from === to;
+    if (orphaned && !c.orphaned) nextLost.set(c.id, { offset: c.from - inverse.map(from, -1), length: c.to - c.from });
+    if (!orphaned) nextLost.delete(c.id);
     if (from === c.from && to === c.to) return c;
     changed = true;
-    return { id: c.id, from, to, orphaned: from === to };
+    return { id: c.id, from, to, orphaned };
   });
-  return changed ? next : comments;
+  return { comments: changed ? next : comments, lost: nextLost };
 }
 
 /** Options for `defineComments`. */
@@ -96,23 +123,27 @@ export function commentsPlugin({ onChange }: CommentsOptions = {}): Plugin<Comme
   return new Plugin<CommentsState>({
     key,
     state: {
-      init: () => ({ comments: [], active: null, decorations: DecorationSet.empty, loaded: null }),
+      init: () => ({ comments: [], active: null, decorations: DecorationSet.empty, loaded: null, lost: new Map() }),
       apply(tr, prev, _old, state) {
         const meta = tr.getMeta(key) as Meta | undefined;
-        let comments = tr.docChanged ? mapComments(tr, prev.comments) : prev.comments;
+        const mapped = tr.docChanged ? mapComments(tr, prev.comments, prev.lost) : { comments: prev.comments, lost: prev.lost };
+        let comments = mapped.comments;
+        let lost = mapped.lost;
         let active = prev.active;
         let loaded = prev.loaded;
-        if (meta && "set" in meta) loaded = comments = meta.set.map((a) => comment(state.doc, a));
-        else if (meta && "add" in meta) {
+        if (meta && "set" in meta) {
+          loaded = comments = meta.set.map((a) => comment(state.doc, a));
+          lost = new Map();
+        } else if (meta && "add" in meta) {
           const added = comment(state.doc, meta.add);
           comments = comments.some((c) => c.id === added.id) ? comments.map((c) => (c.id === added.id ? added : c)) : [...comments, added];
         } else if (meta && "remove" in meta) comments = comments.filter((c) => c.id !== meta.remove);
         else if (meta && "active" in meta) active = meta.active;
         if (active && !comments.some((c) => c.id === active)) active = null;
         if (comments === prev.comments && active === prev.active) {
-          return tr.docChanged ? { ...prev, decorations: prev.decorations.map(tr.mapping, tr.doc) } : prev;
+          return tr.docChanged ? { ...prev, lost, decorations: prev.decorations.map(tr.mapping, tr.doc) } : prev;
         }
-        return { comments, active, decorations: decorate(state.doc, comments, active), loaded };
+        return { comments, active, decorations: decorate(state.doc, comments, active), loaded, lost };
       },
     },
     props: {

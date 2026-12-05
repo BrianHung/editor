@@ -45,12 +45,14 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
+    "@editor-components/core": "^1.0.0-alpha.0",
+    "@editor-components/extensions": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
+    "emoji-components": "1.0.0-alpha.4",
     "prosemirror-state": "^1.4.4",
     "prosemirror-view": "^1.41.7",
     "react": "^18.2.0 || ^19.0.0",
-    "react-dom": "^18.2.0 || ^19.0.0",
-    "emoji-components": "1.0.0-alpha.4"
+    "react-dom": "^18.2.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
     "@editor-components/react": {
@@ -67,12 +69,12 @@
     }
   },
   "dependencies": {
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/extensions": "^1.0.0-alpha.0",
     "@emoji-components/core": "1.0.0-alpha.4",
     "prosemirror-inputrules": "^1.5.1"
   },
   "devDependencies": {
+    "@editor-components/core": "^1.0.0-alpha.0",
+    "@editor-components/extensions": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
     "@emoji-components/data": "1.0.0-alpha.4",
     "@testing-library/react": "^16.3.0",

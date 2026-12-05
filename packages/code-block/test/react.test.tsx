@@ -22,9 +22,9 @@ function Menu() {
   return null;
 }
 
-async function mount(content = '<pre data-language="ts"><code>let a = 1</code></pre>') {
+async function mount(content = '<pre data-language="ts"><code>let a = 1</code></pre>', editable = true) {
   render(
-    <Editor.Root extension={union(defineBasicExtension(), defineCodeBlockView())} defaultContent={content}>
+    <Editor.Root extension={union(defineBasicExtension(), defineCodeBlockView())} defaultContent={content} editable={editable}>
       <Probe />
       <Editor.Content />
       <Menu />
@@ -66,4 +66,13 @@ test("a language the list lacks is offered first", async () => {
   await mount('<pre data-language="zig"><code>const a = 1;</code></pre>');
   await act(async () => void fireEvent.click(screen.getByRole("button", { name: /^Language:/ })));
   expect(menu.languages[0]!.id).toBe("zig");
+});
+
+test("in a read-only editor the language button is disabled and opens nothing; Copy still works", async () => {
+  await mount(undefined, false);
+  const language = screen.getByRole("button", { name: "Language: TypeScript" });
+  expect(language.getAttribute("aria-disabled")).toBe("true");
+  fireEvent.click(language);
+  expect(menu.open).toBe(false);
+  expect(screen.getByRole("button", { name: "Copy code" }).getAttribute("aria-disabled")).toBe(null);
 });

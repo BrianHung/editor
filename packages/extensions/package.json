@@ -163,19 +163,21 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
+    "@editor-components/code-block": "^1.0.0-alpha.0",
+    "@editor-components/core": "^1.0.0-alpha.0",
     "prosemirror-model": "^1.25.7",
     "prosemirror-state": "^1.4.4",
     "prosemirror-view": "^1.41.7"
   },
   "dependencies": {
-    "@editor-components/code-block": "^1.0.0-alpha.0",
-    "@editor-components/core": "^1.0.0-alpha.0",
     "prosemirror-commands": "^1.7.1",
     "prosemirror-history": "^1.5.0",
     "prosemirror-inputrules": "^1.5.1",
     "prosemirror-schema-list": "^1.5.1"
   },
   "devDependencies": {
+    "@editor-components/code-block": "^1.0.0-alpha.0",
+    "@editor-components/core": "^1.0.0-alpha.0",
     "jsdom": "^26.1.0",
     "prosemirror-model": "^1.25.7",
     "prosemirror-state": "^1.4.4",

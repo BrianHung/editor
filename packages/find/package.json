@@ -45,6 +45,7 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
+    "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
     "prosemirror-model": "^1.25.7",
     "prosemirror-state": "^1.4.4",
@@ -64,12 +65,12 @@
     }
   },
   "dependencies": {
-    "@editor-components/core": "^1.0.0-alpha.0",
     "@react-aria/live-announcer": "^3.5.1",
     "react-aria": "^3.54.0",
     "react-stately": "^3.52.0"
   },
   "devDependencies": {
+    "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/extensions": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
     "@testing-library/react": "^16.3.0",

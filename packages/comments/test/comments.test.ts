@@ -1,5 +1,6 @@
 import { createState, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
+import { redo, undo } from "prosemirror-history";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { addComment, type Comment, commentsAt, commentsOf, defineComments, removeComment, setActiveComment, setComments } from "../src";
@@ -46,6 +47,21 @@ test("deleting a comment's text orphans it rather than dropping it", () => {
 
   run(removeComment("a"));
   expect(onChange).toHaveBeenLastCalledWith([]);
+});
+
+test("undoing the delete puts an orphaned comment back on its text; redoing orphans it again", () => {
+  const run = setup();
+  run(addComment("a", 8, 10)); // "or" in "world"
+  view.dispatch(view.state.tr.delete(6, 12));
+  expect(ranges()).toEqual([{ id: "a", from: 6, to: 6, orphaned: true }]);
+  undo(view.state, view.dispatch);
+  expect(ranges()).toEqual([{ id: "a", from: 8, to: 10, orphaned: false }]);
+  expect(view.state.doc.textBetween(8, 10)).toBe("or");
+  redo(view.state, view.dispatch);
+  expect(ranges()).toEqual([{ id: "a", from: 6, to: 6, orphaned: true }]);
+  // Typing where the text was doesn't bring it back.
+  view.dispatch(view.state.tr.insertText("new world", 6));
+  expect(ranges()[0]!.orphaned).toBe(true);
 });
 
 test("overlapping comments split into pieces that list each one; the active one is marked", () => {

@@ -1,18 +1,6 @@
-import { useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
+import { useEditorState, useEditorView } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import {
-  type ComponentPropsWithoutRef,
-  createContext,
-  type CSSProperties,
-  type ReactNode,
-  useCallback,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
-import { createPortal } from "react-dom";
+import { type ComponentPropsWithoutRef, createContext, type ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { appendTableLine, selectTableLine, type TableAxis, type TableLine, type TableLineAction, tableLineAction } from "@editor-components/table";
 
 /** How far outside a table the pointer still counts as on it: room for its grips and "+" bars. */
@@ -73,6 +61,30 @@ function same(a: HoveredTable | null, b: HoveredTable | null): boolean {
     sameRect(a.row.rect, b.row.rect) &&
     sameRect(a.column.rect, b.column.rect)
   );
+}
+
+/** Something to position a part against, as Base UI's `anchor` and Floating UI's virtual elements take. */
+export interface TableAnchor {
+  getBoundingClientRect: () => DOMRect;
+}
+
+/**
+ * Where a part of the hovered table's controls goes, as an edge of the table to place it on: a
+ * grip on the left edge of the row (axis "row") or the top edge of the column ("column"); a "+"
+ * bar along the bottom edge ("row") or the right edge ("column"). Zero-width or zero-height rects,
+ * so a part centred on one sits across the edge.
+ */
+export function tableAnchor(hovered: HoveredTable, part: "grip" | "add", axis: TableAxis): TableAnchor {
+  const { rect, row, column } = hovered;
+  const box =
+    part === "grip"
+      ? axis === "row"
+        ? new DOMRect(rect.left, row.rect.top, 0, row.rect.height)
+        : new DOMRect(column.rect.left, rect.top, column.rect.width, 0)
+      : axis === "row"
+        ? new DOMRect(rect.left, rect.bottom, rect.width, 0)
+        : new DOMRect(rect.right, rect.top, 0, rect.height);
+  return { getBoundingClientRect: () => box };
 }
 
 /** A row's or column's menu, open: which line of which table, and the grip it hangs from. */
@@ -190,31 +202,22 @@ function useControls(part: string) {
 }
 
 /**
- * Controls over the editor's tables, from `useTableControls()`: a grip on the hovered row's left
- * edge and the hovered column's top edge, which selects the line and opens its menu, and "+" bars
- * under and beside the table. Put `Grip` and `Add` inside; they are drawn over the page, in the
- * `PortalContainer` (`document.body` by default), once mounted in the browser. The menu is yours: a
- * menu (Base UI's, or any) open while `controls.menu` is, anchored to its `anchor`, whose items
- * call `controls.act`.
+ * Controls over the editor's tables, from `useTableControls()`: a grip for the hovered row and
+ * column, which selects the line and opens its menu, and "+" bars that add a row or column at the
+ * end. The parts are buttons with their behaviour and labels, not placed: put each where
+ * `tableAnchor(controls.hovered, part, axis)` says (Base UI's `Positioner anchor`), shown while
+ * `controls.hovered` is. The menu is yours too: open while `controls.menu` is, anchored to its
+ * `anchor`, its items calling `controls.act`.
  */
 export function Root({ controls, children }: { controls: UseTableControls; children?: ReactNode }) {
-  const container = usePortalContainer();
-  // Nothing is hovered on the server, and `document` isn't there: portal only after mounting.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  if (!mounted) return null;
-  return <Context.Provider value={controls}>{createPortal(children, container ?? document.body)}</Context.Provider>;
+  return <Context.Provider value={controls}>{children}</Context.Provider>;
 }
 
-const fixed = (style: CSSProperties): CSSProperties => ({ position: "fixed", ...style });
-
-/** The grip of the hovered row (axis "row", on the table's left edge) or column (axis "column", on its top edge). */
-export function Grip({ axis, style, onClick, ...props }: { axis: TableAxis } & ComponentPropsWithoutRef<"button">) {
+/** The grip of the hovered row (axis "row") or column (axis "column"), which opens its menu. */
+export function Grip({ axis, onClick, ...props }: { axis: TableAxis } & ComponentPropsWithoutRef<"button">) {
   const { hovered: h, menu, openMenu } = useControls("Grip");
   if (!h) return null;
   const line = axis === "row" ? h.row : h.column;
-  const at =
-    axis === "row" ? { left: h.rect.left, top: line.rect.top + line.rect.height / 2 } : { left: line.rect.left + line.rect.width / 2, top: h.rect.top };
   return (
     <button
       type="button"
@@ -225,8 +228,6 @@ export function Grip({ axis, style, onClick, ...props }: { axis: TableAxis } & C
       data-slot="table-grip"
       data-axis={axis}
       data-active={menu?.line.axis === axis ? "" : undefined}
-      // Centred on the edge: the part's own size decides how far it sits outside the table.
-      style={fixed({ ...at, transform: "translate(-50%, -50%)", ...style })}
       // Clicking keeps the text's focus, so the line it selects shows as selected.
       onMouseDown={(e) => e.preventDefault()}
       onClick={(e) => {
@@ -237,12 +238,10 @@ export function Grip({ axis, style, onClick, ...props }: { axis: TableAxis } & C
   );
 }
 
-/** The "+" bar under the hovered table (axis "row") or at its right (axis "column"), adding a line there. */
-export function Add({ axis, style, onClick, ...props }: { axis: TableAxis } & ComponentPropsWithoutRef<"button">) {
+/** The "+" bar that adds a row under the hovered table (axis "row") or a column at its right ("column"). */
+export function Add({ axis, onClick, ...props }: { axis: TableAxis } & ComponentPropsWithoutRef<"button">) {
   const { hovered: h, append } = useControls("Add");
   if (!h) return null;
-  const { rect } = h;
-  const place = axis === "row" ? { left: rect.left, top: rect.bottom, width: rect.width } : { left: rect.right, top: rect.top, height: rect.height };
   return (
     <button
       type="button"
@@ -250,7 +249,6 @@ export function Add({ axis, style, onClick, ...props }: { axis: TableAxis } & Co
       {...props}
       data-slot="table-add"
       data-axis={axis}
-      style={fixed({ ...place, ...style })}
       onMouseDown={(e) => e.preventDefault()}
       onClick={(e) => {
         onClick?.(e);

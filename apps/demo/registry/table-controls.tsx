@@ -2,8 +2,10 @@
 
 import { usePortalContainer } from "@editor-components/react";
 import { Menu } from "@base-ui/react/menu";
-import type { TableLineAction } from "@editor-components/table";
-import { TableControls as Parts, useTableControls } from "@editor-components/table/react";
+import { Popover } from "@base-ui/react/popover";
+import type { TableAxis, TableLineAction } from "@editor-components/table";
+import { TableControls as Parts, tableAnchor, type UseTableControls, useTableControls } from "@editor-components/table/react";
+import type { ReactNode } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Copy, Eraser, GripHorizontal, GripVertical, type LucideIcon, Plus, Trash2 } from "lucide-react";
 
 const grip =
@@ -12,6 +14,35 @@ const add =
   "z-40 flex items-center justify-center rounded-editor-menu-item text-editor-menu-muted opacity-0 outline-none transition-opacity duration-150 hover:bg-editor-menu-highlight hover:opacity-100 focus-visible:opacity-100";
 const item =
   "flex cursor-default select-none items-center gap-2 rounded-editor-menu-item px-2 py-1 text-(length:--editor-menu-font-size) outline-none data-highlighted:bg-editor-menu-highlight data-highlighted:text-editor-menu-highlight-foreground";
+
+/**
+ * One of the controls, placed on its edge of the hovered table by Base UI: across the edge for a
+ * grip, beside it for a "+" bar. It stays on that edge rather than flipping.
+ */
+function Placed({ controls, part, axis, children }: { controls: UseTableControls; part: "grip" | "add"; axis: TableAxis; children: ReactNode }) {
+  const container = usePortalContainer();
+  const { hovered } = controls;
+  const side = part === "grip" ? (axis === "row" ? "left" : "top") : axis === "row" ? "bottom" : "right";
+  return (
+    <Popover.Root open={!!hovered}>
+      <Popover.Portal container={container}>
+        <Popover.Positioner
+          anchor={hovered ? tableAnchor(hovered, part, axis) : undefined}
+          side={side}
+          align={part === "grip" ? "center" : "start"}
+          // A grip is 16px across the edge: half of it outside the table.
+          sideOffset={part === "grip" ? -8 : 4}
+          collisionAvoidance={{ side: "none", align: "none" }}
+          className="z-40"
+        >
+          <Popover.Popup initialFocus={false} finalFocus={false} role="presentation" className="outline-none">
+            {children}
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
 
 /**
  * Grips on the hovered table's row and column, each opening a Base UI menu of what to do to that
@@ -34,18 +65,26 @@ export function TableControls() {
   return (
     <>
       <Parts.Root controls={controls}>
-        <Parts.Grip axis="row" className={`${grip} h-6 w-4`}>
-          <GripVertical aria-hidden className="size-3.5" />
-        </Parts.Grip>
-        <Parts.Grip axis="column" className={`${grip} h-4 w-6`}>
-          <GripHorizontal aria-hidden className="size-3.5" />
-        </Parts.Grip>
-        <Parts.Add axis="row" className={`${add} mt-1 h-4`}>
-          <Plus aria-hidden className="size-3.5" />
-        </Parts.Add>
-        <Parts.Add axis="column" className={`${add} ms-1 w-4`}>
-          <Plus aria-hidden className="size-3.5" />
-        </Parts.Add>
+        <Placed controls={controls} part="grip" axis="row">
+          <Parts.Grip axis="row" className={`${grip} h-6 w-4`}>
+            <GripVertical aria-hidden className="size-3.5" />
+          </Parts.Grip>
+        </Placed>
+        <Placed controls={controls} part="grip" axis="column">
+          <Parts.Grip axis="column" className={`${grip} h-4 w-6`}>
+            <GripHorizontal aria-hidden className="size-3.5" />
+          </Parts.Grip>
+        </Placed>
+        <Placed controls={controls} part="add" axis="row">
+          <Parts.Add axis="row" className={`${add} h-4 w-(--anchor-width)`}>
+            <Plus aria-hidden className="size-3.5" />
+          </Parts.Add>
+        </Placed>
+        <Placed controls={controls} part="add" axis="column">
+          <Parts.Add axis="column" className={`${add} h-(--anchor-height) w-4`}>
+            <Plus aria-hidden className="size-3.5" />
+          </Parts.Add>
+        </Placed>
       </Parts.Root>
       <Menu.Root
         open={!!menu}

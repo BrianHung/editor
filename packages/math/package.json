@@ -45,6 +45,7 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
+    "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
     "prosemirror-model": "^1.25.7",
     "prosemirror-state": "^1.4.4",
@@ -64,11 +65,11 @@
     }
   },
   "dependencies": {
-    "@editor-components/core": "^1.0.0-alpha.0",
     "katex": "^0.16.22",
     "prosemirror-inputrules": "^1.5.1"
   },
   "devDependencies": {
+    "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/extensions": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
     "@testing-library/react": "^16.3.0",
