@@ -1,0 +1,181 @@
+import { Priority, defineKeymap, withPriority } from "@editor-components/core";
+import { type BlockRange, blockRange, blockRangeAt } from "@editor-components/extensions/block-actions";
+import { NodeSelection, Selection } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useState } from "react";
+import type { VirtualAnchor } from "../anchor";
+import { useEditorContext } from "../context";
+import { useEditorState, useExtension } from "../hooks";
+
+/** Options for `useBlockHandle`. */
+export interface UseBlockHandleOptions {
+  /** The key that opens the block's menu from the text, as ProseMirror names it. Default `Mod-/`. */
+  menuKey?: string;
+}
+
+/** Marks the handle and its menu, so the pointer moving onto them from the text keeps the handle. */
+export const BLOCK_HANDLE_PART = "data-block-handle";
+const inHandle = (target: EventTarget | null) => target instanceof Element && !!target.closest(`[${BLOCK_HANDLE_PART}]`);
+
+/** The block under the pointer: a list item rather than its paragraph, and one block of several selected. */
+function blockAtPoint(view: EditorView, x: number, y: number): number | null {
+  const box = view.dom.getBoundingClientRect();
+  // The handle sits in the margin, so a point there counts as the line beside it.
+  const hit = view.posAtCoords({ left: Math.min(Math.max(x, box.left + 1), box.right - 1), top: y });
+  if (!hit) return null;
+  const { doc } = view.state;
+  const inside = hit.inside >= 0 ? doc.nodeAt(hit.inside) : null;
+  // An atom (a divider, an image, an equation) is its own block.
+  const range = inside?.isBlock && inside.isAtom ? blockRangeAt(view.state, hit.inside) : blockRange(view.state, Selection.near(doc.resolve(hit.pos)));
+  return range ? range.from : null;
+}
+
+/** The screen box of the block at `pos`: the element ProseMirror drew for it. */
+function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
+  return {
+    getBoundingClientRect: () => {
+      if (view.isDestroyed) return new DOMRect();
+      const dom = view.nodeDOM(pos);
+      return dom instanceof Element ? dom.getBoundingClientRect() : new DOMRect();
+    },
+    contextElement: view.dom,
+  };
+}
+
+/**
+ * The handle beside a block (`⋮⋮`): which block the pointer is on, a way to drag it, and its menu.
+ *
+ * The handle shows for the block under the pointer and hides while you type. Put it in a popover
+ * of your own, open while `open` and anchored to `anchor` (to the block's left), and spread
+ * `handleProps` on it and on its menu's popup, so moving onto them doesn't count as leaving.
+ * Spread `dragProps` on the button that drags. Dragging moves the block where it's dropped; add
+ * `prosemirror-dropcursor` to show where.
+ *
+ * Its menu acts on the selection: opening it from the handle selects the block (`select()`), and
+ * ⌘/ (`menuKey`) opens it from the text for the block with the cursor, so a keyboard reaches every
+ * action the handle has. `openedFromKeyboard` says to put focus back in the text when it closes.
+ */
+export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}) {
+  const { view, editable } = useEditorContext("useBlockHandle");
+  const [hovered, setHovered] = useState<number | null>(null);
+  const [menuOpen, setMenuOpenState] = useState(false);
+  const [openedFromKeyboard, setOpenedFromKeyboard] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const doc = useEditorState((state) => state.doc);
+  // While the menu is open it acts on the selection, so the handle stays on the selection's block.
+  const selected = useEditorState((state) => (menuOpen ? (blockRange(state)?.from ?? null) : null));
+
+  // Typing hides the handle, as the pointer hasn't moved to a block since.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `doc` is the trigger.
+  useEffect(() => {
+    if (!dragging) setHovered(null);
+  }, [doc]);
+
+  useEffect(() => {
+    const dom = view?.dom;
+    if (!dom) return;
+    let frame = 0;
+    const move = (e: MouseEvent) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (!view.isDestroyed) setHovered(blockAtPoint(view, e.clientX, e.clientY));
+      });
+    };
+    const leave = (e: MouseEvent) => {
+      cancelAnimationFrame(frame);
+      if (!inHandle(e.relatedTarget)) setHovered(null);
+    };
+    dom.addEventListener("mousemove", move);
+    dom.addEventListener("mouseleave", leave);
+    return () => {
+      cancelAnimationFrame(frame);
+      dom.removeEventListener("mousemove", move);
+      dom.removeEventListener("mouseleave", leave);
+    };
+  }, [view]);
+
+  const setMenuOpen = useCallback((open: boolean, { keyboard = false }: { keyboard?: boolean } = {}) => {
+    setOpenedFromKeyboard(open && keyboard);
+    setMenuOpenState(open);
+  }, []);
+
+  useExtension(
+    useMemo(
+      () =>
+        withPriority(
+          defineKeymap({
+            [menuKey]: (state) => {
+              if (!blockRange(state)) return false;
+              setMenuOpen(true, { keyboard: true });
+              return true;
+            },
+          }),
+          Priority.high,
+        ),
+      [menuKey, setMenuOpen],
+    ),
+  );
+
+  const pos = menuOpen ? selected : hovered;
+  // The block where it is in this document; a hovered one is forgotten on any change, a selected one follows the selection.
+  const block: BlockRange | null = useMemo(() => (pos === null || !view || pos > doc.content.size ? null : blockRangeAt(view.state, pos)), [pos, view, doc]);
+
+  /** Select the block as a node, so the menu's actions and a drag act on it. */
+  const select = useCallback(() => {
+    if (!view || block === null) return false;
+    const node = view.state.doc.nodeAt(block.from);
+    if (!node || !NodeSelection.isSelectable(node)) return false;
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, block.from)));
+    return true;
+  }, [view, block]);
+
+  const onDragStart = useCallback(
+    (e: DragEvent<HTMLElement>) => {
+      if (!view || !block || !select()) return e.preventDefault();
+      const slice = view.state.selection.content();
+      const { dom, text } = view.serializeForClipboard(slice);
+      e.dataTransfer.clearData();
+      e.dataTransfer.setData("text/html", dom.innerHTML);
+      e.dataTransfer.setData("text/plain", text);
+      e.dataTransfer.effectAllowed = "copyMove";
+      const image = view.nodeDOM(block.from);
+      if (image instanceof Element) e.dataTransfer.setDragImage(image, 0, 0);
+      // ProseMirror's own drop moves what `dragging` holds: the selected block.
+      view.dragging = { slice, move: true };
+      setDragging(true);
+    },
+    [view, block, select],
+  );
+  const onDragEnd = useCallback(() => {
+    if (view) view.dragging = null;
+    setDragging(false);
+    setHovered(null);
+  }, [view]);
+
+  const onMouseLeave = useCallback(
+    (e: ReactMouseEvent<HTMLElement>) => {
+      const to = e.relatedTarget;
+      if (!menuOpen && !(to instanceof Node && view?.dom.contains(to)) && !inHandle(to)) setHovered(null);
+    },
+    [menuOpen, view],
+  );
+
+  return {
+    /** Whether to show the handle. */
+    open: !!view && editable && block !== null && !dragging,
+    /** The blocks the handle is for. */
+    block,
+    /** The block's box: put the handle to its left. */
+    anchor: useCallback(() => (view && block ? blockAnchor(view, block.from) : null), [view, block]),
+    menuOpen,
+    /** Open or close the menu; pass `{ keyboard: true }` when a key opened it. */
+    setMenuOpen,
+    openedFromKeyboard,
+    select,
+    dragging,
+    handleProps: { [BLOCK_HANDLE_PART]: "", onMouseLeave },
+    dragProps: { draggable: true as const, onDragStart, onDragEnd },
+  };
+}
+
+export type UseBlockHandle = ReturnType<typeof useBlockHandle>;

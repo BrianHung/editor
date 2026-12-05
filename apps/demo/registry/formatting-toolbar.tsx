@@ -26,6 +26,7 @@ import {
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useRef } from "react";
+import { ColorMenu } from "@/components/ui/color-menu";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { cn } from "@/lib/utils";
 
@@ -165,7 +166,7 @@ export interface BubbleToolbarProps {
 }
 
 /**
- * Notion's toolbar over selected text, in a Base UI popover: "Turn into", the marks, a link,
+ * Notion's toolbar over selected text, in a Base UI popover: "Turn into", the marks, a link, color,
  * quote and code block, a list menu, and your actions. It offers only what the editor's schema
  * has. From the text, Alt+F10 moves focus into it, the arrows move along it, and Escape goes back.
  */
@@ -227,6 +228,7 @@ export function BubbleToolbar({ className, marks, onLink, actions }: BubbleToolb
                     <Link className={icon} strokeWidth={2} />
                   </Toolbar.Button>
                 )}
+                <ColorMenu className={toolbarButton} partProps={partProps} />
               </Toolbar.Group>
               <Toolbar.Separator className={toolbarSeparator} />
               <Toolbar.Group aria-label="Blocks" className="flex items-center gap-(--editor-toolbar-gap)">

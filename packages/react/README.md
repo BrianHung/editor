@@ -43,7 +43,7 @@ export default function Page() {
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Toolbar.*`, `SuggestionMenu.*`, `LinkPopover.*`, `useBubbleMenu`, `useSuggestionMenu`, `useLinkPopover`, `useEditorState`, `useEditorView`, `useEditable`, `useCommand`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `rectOf`, `PortalContainer`, `usePortalContainer`, `shallowEqual` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Toolbar.*`, `SuggestionMenu.*`, `LinkPopover.*`, `useBubbleMenu`, `useBlockHandle`, `useSuggestionMenu`, `useLinkPopover`, `useEditorState`, `useEditorView`, `useEditable`, `useCommand`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `rectOf`, `PortalContainer`, `usePortalContainer`, `shallowEqual` |
 | `/tokens.css` | Design tokens (`--editor-*`), light and dark |
 | `/content.css` | Typography for the document, at zero specificity |
 | `/theme.css` | Tailwind v4 utilities for the tokens |
@@ -54,6 +54,8 @@ Parts render no styles. State is exposed as ARIA and `data-*` attributes: `data-
 The accessibility is [React Aria](https://react-spectrum.adobe.com/react-aria/)'s. `Toolbar` is its toolbar: the arrows move between buttons, Tab leaves, and a button whose command doesn't apply, or whose editor has `editable={false}`, is `aria-disabled` but still reachable. `SuggestionMenu` is its listbox with virtual focus, opened by a trigger character: focus stays in the text, which gets `aria-expanded`, `aria-controls` and `aria-activedescendant`, and React Aria gives the options their ids, positions and scrolling. `Editor.Content` is a `role="textbox"` with `aria-multiline`.
 
 `useLinkPopover()` follows the link at the cursor. It returns `open`, `mode`, `href`, `anchor`, `setHref`, `submit`, `remove`, `edit`, `close` and `popoverProps`. In `"view"` mode the cursor rests in a link and focus stays in the text; Tab or ⌘K moves it into the popover. In `"edit"` mode, opened by ⌘K or `edit()`, the field has focus: Enter submits and Escape returns focus to the text. A submitted href is normalized (`example.com` becomes `https://example.com`), and one that isn't a link, such as `javascript:`, is refused; `.Open` renders nothing for one. Pass the result to `LinkPopover.Provider`, and compose `LinkPopover.Input`, `.Open`, `.Edit`, `.Remove` and `.Copy`, built on React Aria's `useTextField`, `useLink` and `useButton`.
+
+`useBlockHandle()` follows the block under the pointer, for a handle beside it. It returns `open`, `block`, `anchor`, `menuOpen`, `setMenuOpen`, `openedFromKeyboard`, `select`, `handleProps` and `dragProps`. Dragging moves the block where ProseMirror drops it; add `prosemirror-dropcursor` to show where. ⌘/ opens the block's menu from the text for the block with the cursor, so every action on the handle has a key; `openedFromKeyboard` says to return focus to the text when the menu closes. The handle hides while you type. It needs `defineBlockActions` from `@editor-components/extensions`.
 
 Nothing here floats or positions itself. What floats (the toolbar over a selection, the `/` menu, the link at the cursor) comes as a hook with `open` and an `anchor`, the selection's or the trigger's box, for a popover of your own: Base UI's `Popover` takes it as `anchor`, and so does any Floating UI reference. `useBubbleMenu()` also returns `menuProps` to spread on the popover, so focus moving into it doesn't close it.
 

@@ -16,6 +16,7 @@ import { defineMathViews } from "@editor-components/math/react";
 import { defineTable } from "@editor-components/table";
 import type { Node } from "prosemirror-model";
 import type { ReactNode } from "react";
+import { BlockHandle } from "@/components/ui/block-handle";
 import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { FindBar, findHighlights } from "@/components/ui/find-bar";
@@ -58,12 +59,16 @@ export interface PageEditorProps {
   children?: ReactNode;
 }
 
-/** A page: the text, `/` and `:` menus, a toolbar over the selection, the link at the cursor (⌘K), and find and replace (⌘F). */
+/**
+ * A page: the text, `/` and `:` menus, a toolbar over the selection, a handle beside each block (⌘/
+ * for its menu), the link at the cursor (⌘K), and find and replace (⌘F).
+ */
 export function PageEditor({ defaultContent, extension = page, onDocChange, className, label = "Page text", children }: PageEditorProps) {
   return (
     <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange}>
       <Editor.Content className={cn(findHighlights, className)} aria-label={label} />
       <SlashMenu />
+      <BlockHandle />
       <EmojiMenu />
       <BubbleToolbar onLink={(view) => openLinkEditor()(view.state, view.dispatch, view)} />
       <LinkPopover />

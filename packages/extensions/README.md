@@ -33,12 +33,26 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | Code block | ```` ``` ````; Tab indents selected lines |
 | Divider | `---` |
 | Bold, italic, underline, strike, code | ⌘B, ⌘I, ⌘U, ⌘⇧S or ⌘⇧X, ⌘E; `**`, `*` or `_`, `~~`, `` ` `` |
+| Subscript, superscript | ⌘, and ⌘.; each takes the other off |
+| Color | ⌘⇧H highlights; `setTextColor` and `setHighlight` take a name from `COLORS` |
+| Block actions | ⌘⇧↑ and ⌘⇧↓ (or ⌥⇧↑ and ⌥⇧↓) move the blocks the selection is in; ⌘D duplicates them |
+| Alignment | ⌘⇧L, ⌘⇧E, ⌘⇧R, ⌘⇧J; opt-in with `defineTextAlign()` |
+| Inactive selection | Selected text stays shaded while focus is in a popover or menu |
+| Trailing node | Keeps a paragraph after a last block that isn't one; opt-in with `defineTrailingNode()` |
 | Link | ⌘K opens the link editor; a URL pasted over a selection links it; only http, https, mailto, tel and relative links are kept |
 | Trigger | Tracks a menu opened by a character such as `/` or `@` |
 
 ### Links
 
 `linkAt(state)` returns `{ from, to, href }` for the link around the cursor or selection, or null. `updateLink(href)` points that whole link somewhere else, or links the selection when there is no link; `removeLink()` takes the whole link off. Each is one undo step. `openLinkEditor()`, bound to ⌘K, opens the link editor for a selection or a link, and `linkEditorOpen(state)` reports whether it is open; moving the selection closes it. `normalizeHref(text)` turns what someone typed into an href: it adds `https://` to bare domains and `mailto:` to email addresses, keeps relative links, and returns null for anything else, including `javascript:` links. `@editor-components/react`'s `useLinkPopover()` builds a popover on these.
+
+### Blocks
+
+A block, to the block actions, is what a person sees as one: a list item rather than its first paragraph, and a quote rather than its only paragraph. `blockRange(state)` returns the blocks the selection is in, `{ from, to, parent, startIndex, endIndex }`, and `blockRangeAt(state, pos)` the block starting at `pos`. `moveBlock(-1 | 1)`, `duplicateBlock()` and `deleteBlock()` act on them and keep the selection with them, and `selectBlock(pos)` selects one as a node. Each is one undo step. `@editor-components/react`'s `useBlockHandle()` builds a drag handle and block menu on these.
+
+### Colors
+
+Colors are stored by name (`gray`, `brown`, `orange`, `yellow`, `green`, `blue`, `purple`, `pink`, `red`), not by value, so each theme draws them with its own `--editor-color-<name>` and `--editor-highlight-<name>`, and a menu can name them. `textColorOf(state)` and `highlightOf(state)` return the selection's, or null when there is none or a mix.
 
 ## License
 

@@ -1,5 +1,16 @@
 export { defineBaseKeymap } from "./base-keymap";
 export { defineBasicExtension } from "./basic";
+export {
+  type BlockActionsOptions,
+  type BlockRange,
+  blockRange,
+  blockRangeAt,
+  defineBlockActions,
+  deleteBlock,
+  duplicateBlock,
+  moveBlock,
+  selectBlock,
+} from "./block-actions";
 export { defineBlockKeys } from "./block-keys";
 export { defineBlockquote, type BlockquoteOptions, toggleBlockquote } from "./blockquote";
 export { defineBold, toggleBold } from "./bold";
@@ -7,11 +18,23 @@ export { defineCallout, type CalloutAttrs, wrapInCallout } from "./callout";
 export { defineChecklist, toggleChecked, setChecklist } from "./checklist";
 export { defineCode, toggleCode } from "./code";
 export { defineCodeBlock, type CodeBlockOptions, setCodeBlock } from "./code-block";
+export {
+  COLORS,
+  type ColorName,
+  type ColorOptions,
+  defineColor,
+  highlightOf,
+  setHighlight,
+  setTextColor,
+  textColorOf,
+  toggleHighlight,
+} from "./color";
 export { defineDoc } from "./doc";
 export { defineHardBreak, insertHardBreak } from "./hard-break";
 export { defineHeading, type HeadingOptions, setHeading, toggleHeading } from "./heading";
 export { defineHistory, type HistoryOptions, undo, redo } from "./history";
 export { defineHorizontalRule, insertHorizontalRule } from "./horizontal-rule";
+export { defineInactiveSelection } from "./inactive-selection";
 export { defineItalic, toggleItalic } from "./italic";
 export {
   closeLinkEditor,
@@ -33,7 +56,11 @@ export { defineParagraph, setParagraph } from "./paragraph";
 export { definePlaceholder, type PlaceholderOptions } from "./placeholder";
 export { syncSelection, defineSelectionSync } from "./selection-sync";
 export { defineStrike, toggleStrike } from "./strike";
+export { defineSubscript, toggleSubscript } from "./subscript";
+export { defineSuperscript, toggleSuperscript } from "./superscript";
 export { defineText } from "./text";
+export { ALIGNMENTS, type Alignment, defineTextAlign, setTextAlign, type TextAlignOptions, textAlignOf } from "./text-align";
 export { toggleFold, isFolded, defineToggleList } from "./toggle-list";
+export { defineTrailingNode, type TrailingNodeOptions } from "./trailing-node";
 export { setMenuKeys, defineTrigger, openTrigger, closeTrigger, replaceTrigger, type OpenTrigger, type TriggerOptions } from "./trigger";
 export { defineUnderline, toggleUnderline } from "./underline";
