@@ -120,7 +120,7 @@ test("`/` opens the block menu at the cursor; typing filters, the arrows and Ent
   await expect(menu).toBeVisible();
   await expect(text).toHaveAttribute("aria-controls", (await menu.getAttribute("id"))!);
   await expect(text).toHaveAttribute("aria-expanded", "true");
-  await expect(menu.getByRole("group", { name: "Lists" })).toBeVisible();
+  await expect(menu.getByRole("group", { name: "Basic blocks" })).toBeVisible();
   await page.keyboard.type("head");
   await expect(menu.getByRole("option")).toHaveCount(3);
   await page.keyboard.press("ArrowDown");

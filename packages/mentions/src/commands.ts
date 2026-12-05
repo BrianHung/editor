@@ -35,3 +35,12 @@ export const selectMentionBefore = (): Command => (state, dispatch) => {
   if (dispatch) dispatch(state.tr.setSelection(NodeSelection.create(state.doc, selection.from - before.nodeSize)));
   return true;
 };
+
+/** Backspace just after a mention deletes it whole, in one press, as Notion's does. */
+export const deleteMentionBefore = (): Command => (state, dispatch) => {
+  const { selection } = state;
+  const before = selection.empty ? selection.$from.nodeBefore : null;
+  if (before?.type.name !== "mention") return false;
+  if (dispatch) dispatch(state.tr.delete(selection.from - before.nodeSize, selection.from).scrollIntoView());
+  return true;
+};

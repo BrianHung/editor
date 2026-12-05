@@ -1,0 +1,81 @@
+import { expect, type Page, test } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+});
+
+/** The cursor on the Notion page's last line, which the demo leaves empty. */
+async function atEnd(page: Page) {
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  return text;
+}
+
+test("`> ` makes a toggle: Enter goes inside, a click on the arrow folds it and keeps the cursor in the text", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("> Details");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("hidden");
+  const item = text.locator("[data-toggle-list] > li");
+  await expect(item).toHaveAttribute("aria-expanded", "true");
+  await expect(item.locator("p").last()).toHaveText("hidden");
+  const box = (await item.boundingBox())!;
+  // The arrow sits in the item's indent, left of its text.
+  await page.mouse.click(box.x + 12, box.y + 20);
+  await expect(item).toHaveAttribute("aria-expanded", "false");
+  await expect(item.locator("p").last()).toBeHidden();
+  await expect(text).toBeFocused();
+});
+
+test("`@` lists people under the line; a mention is one unit the caret steps over and one Backspace deletes", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("ask @ada");
+  const menu = page.getByRole("listbox", { name: "People" });
+  await expect(menu.getByRole("group", { name: "People" })).toBeVisible();
+  const line = (await text.locator("p").last().boundingBox())!;
+  expect((await menu.boundingBox())!.y).toBeGreaterThanOrEqual(line.y + line.height - 1);
+  await page.keyboard.press("Enter");
+  const line2 = text.locator("p").last();
+  const mention = line2.locator("[data-mention]");
+  await expect(mention).toHaveText("@Ada Lovelace");
+  await expect(mention).toHaveAttribute("contenteditable", "false");
+  await page.keyboard.press("Backspace");
+  await expect(line2).toHaveText("ask @Ada Lovelace");
+  await page.keyboard.press("Backspace");
+  await expect(mention).toHaveCount(0);
+  await expect(line2).toHaveText("ask ");
+  // Left once over the space, once over the whole mention, then type before it.
+  await page.keyboard.type("@ada");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.type("x");
+  await expect(line2).toHaveText("ask x@Ada Lovelace ");
+});
+
+test("the `/` menu has Notion's toggle list and callout", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("/call");
+  const menu = page.getByRole("listbox", { name: "Blocks" });
+  await expect(menu.getByRole("option")).toHaveText([/Callout/]);
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Heads up");
+  await expect(text.locator("[data-callout]")).toHaveText(/Heads up/);
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("/toggle");
+  await expect(menu.getByRole("option")).toHaveText([/Toggle list/]);
+});
+
+test("a quote is one block: Shift+Enter breaks its line, Enter starts a text block after it", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type('" first');
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("second");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("after");
+  const quote = text.locator("blockquote").last();
+  await expect(quote.locator("p")).toHaveCount(1);
+  await expect(quote.locator("br:not(.ProseMirror-trailingBreak)")).toHaveCount(1);
+  await expect(text.locator(":scope > p").last()).toHaveText("after");
+});

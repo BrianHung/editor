@@ -2,7 +2,7 @@ import { defineInputRule, defineNodes, union } from "@editor-components/core";
 import { pageLinkRule, type ResolvePage } from "./rules";
 import { defaultMentionKinds, type MentionKind, mentionSpec } from "./schema";
 
-export { insertMention, selectMentionBefore } from "./commands";
+export { deleteMentionBefore, insertMention, selectMentionBefore } from "./commands";
 export { pageLinkRule, type ResolvePage } from "./rules";
 export { defaultMentionKinds, type MentionAttrs, type MentionKind, mentionSpec } from "./schema";
 

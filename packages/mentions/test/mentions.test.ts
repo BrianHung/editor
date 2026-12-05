@@ -3,7 +3,7 @@ import { defineBasicExtension } from "@editor-components/extensions";
 import { defineTrigger, openTrigger } from "@editor-components/extensions/trigger";
 import { DOMSerializer } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";
-import { defineMentions, insertMention } from "../src";
+import { defineMentions, deleteMentionBefore, insertMention } from "../src";
 import { setup } from "./helpers";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -46,4 +46,12 @@ test("[[Title]] becomes a page mention when the title resolves", () => {
   type("see [[Nowhere]] [[Roadmap]]");
   expect(doc()).toBe('doc(paragraph("see [[Nowhere]] ", mention))');
   expect(view.state.doc.firstChild!.child(1).attrs).toEqual({ id: "p1", kind: "page", label: "Roadmap" });
+});
+
+test("deleteMentionBefore takes a mention out whole, in one press", () => {
+  const { run, select, doc, view } = page('<p>ask <span data-mention data-kind="person" data-id="u1">@Ada</span></p>');
+  select(view.state.doc.content.size - 1);
+  expect(run(deleteMentionBefore())).toBe(true);
+  expect(doc()).toBe('doc(paragraph("ask "))');
+  expect(run(deleteMentionBefore())).toBe(false);
 });

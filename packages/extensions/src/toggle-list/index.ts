@@ -4,6 +4,7 @@ import { wrappingInputRule } from "prosemirror-inputrules";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
+import { toggleListOf } from "../list";
 
 /** Which toggles are folded: this reader's own, as in Notion, so kept in the editor's state, never the document. */
 interface Folds {
@@ -23,6 +24,9 @@ export const toggleFold =
     dispatch?.(state.tr.setMeta(key, pos));
     return true;
   };
+
+/** Wrap the selection in a toggle list, or lift it out of one. */
+export const toggleToggleList = () => toggleListOf("toggle_list");
 
 /** Whether the toggle item at `pos` is folded. */
 export const isFolded = (state: EditorState, pos: number) => !!key.getState(state)?.folded.has(pos);
