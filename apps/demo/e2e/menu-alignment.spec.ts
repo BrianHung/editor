@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
-/** Where the open menu's box sits from the chip's box (the trigger and its query) in a style's scene. */
-async function offset(page: Page, scene: string, typed: string, menu: string) {
+/** Where the open menu's box (its list's, or with `card`, its bordered card's) sits from the chip's box (the trigger and its query) in a style's scene. */
+async function offset(page: Page, scene: string, typed: string, menu: string, card = false) {
   await page.goto("/");
   await page.getByRole("tab", { name: scene }).click();
   // The page's text in Notion, the comment box in Linear.
@@ -28,7 +28,7 @@ async function offset(page: Page, scene: string, typed: string, menu: string) {
     })
     .toBe(true);
   const c = (await chip.boundingBox())!;
-  const m = (await list.boundingBox())!;
+  const m = (await (card ? page.locator("[data-menu]").filter({ has: list }) : list).boundingBox())!;
   return { dx: m.x - c.x, dy: m.y - (c.y + c.height) };
 }
 
@@ -44,7 +44,8 @@ test("Notion: the menu's edge is 1px left of the chip and 6.5px below it, for / 
 });
 
 test("Linear: the menu's edge is on the chip's and 4px below it", async ({ page }) => {
-  const { dx, dy } = await offset(page, "Linear", "/", "Blocks");
+  // Measured as Linear's: the card's outer edge, border and all.
+  const { dx, dy } = await offset(page, "Linear", "/", "Blocks", true);
   expect(dx).toBeCloseTo(0, 0);
   expect(dy).toBeCloseTo(4, 0);
 });

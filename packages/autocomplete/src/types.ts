@@ -52,6 +52,11 @@ export interface CompletionResult<C extends Completion = Completion> {
   filter?: boolean;
   /** Shown in the query's place while it is empty: "Type to search". */
   placeholder?: string;
+  /**
+   * Keep the list open when nothing matches the query, for a "No results" row; Enter and Tab then
+   * close it, as Escape does, and leave the text. By default the list closes.
+   */
+  keepEmpty?: boolean;
 }
 
 /** Gives completions for a context, now or later; null when it has none here. */

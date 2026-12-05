@@ -1,3 +1,4 @@
+import { union } from "@editor-components/core";
 import { type ReactNode, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
@@ -7,16 +8,22 @@ import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
-import { MentionMenu } from "@/components/ui/mention-menu";
-import { MessageComposer } from "@/components/ui/message-composer";
+import { defineMessage, MessageComposer } from "@/components/ui/message-composer";
 import { definePage, PageEditor } from "@/components/ui/page-editor";
 import { Avatar, ld, SceneFrame } from "../kit";
-import { LinearKeys, LinearSlashMenu, LinearToolbar } from "./blocks";
-import { people } from "../people";
-import { LinearMenus } from "./menus";
+import { LinearKeys, LinearToolbar } from "./blocks";
+import { LinearMenus, linearCompletions } from "./menus";
 
-// The description's `/` and `@` menus come from autocomplete (LinearMenus); the page keeps the `:` trigger.
+// The description's and the comment box's `/` and `@` menus come from autocomplete (LinearMenus); both keep the `:` trigger.
 const page = definePage({ triggers: { ":": "emoji" } });
+
+const PLACEHOLDER = "Leave a comment…";
+
+/**
+ * The comment box's extensions: Linear's `/` and `@` completions, ahead of the box's Enter so Enter
+ * picks while a menu is open, and the message box's own, less its `/` and `@` triggers. `:` stays.
+ */
+const commentBox = (onSend: (text: string) => void) => union(linearCompletions, defineMessage({ placeholder: PLACEHOLDER, onSend, exclude: ["@", "/"] }));
 
 const C = {
   panel: ld("lch(97.94 0.5 282)", "lch(5.52 0.4 272)"),
@@ -51,6 +58,8 @@ const COMMENTS: Comment[] = [
 
 export function LinearScene() {
   const [comments, setComments] = useState(COMMENTS);
+  const send = (text: string) => setComments((cs) => [...cs, { id: Date.now(), author: "Ada Lovelace", color: "#5e6ad2", time: "just now", text }]);
+  const [commentExtension] = useState(() => commentBox(send));
   return (
     <SceneFrame label="Linear" styleId="linear" style={{ background: C.panel, borderColor: C.panelBorder, color: C.text, fontFamily: FONT }}>
       <Breadcrumb />
@@ -116,11 +125,12 @@ export function LinearScene() {
             </div>
             <div className={`mt-4 @min-[640px]:-ml-2 @min-[640px]:w-[612px] ${BODY}`}>
               <MessageComposer
-                placeholder="Leave a comment…"
+                placeholder={PLACEHOLDER}
+                extension={commentExtension}
                 menuSide="bottom"
-                onSend={(text) => setComments((cs) => [...cs, { id: Date.now(), author: "Ada Lovelace", color: "#5e6ad2", time: "just now", text }])}
+                onSend={send}
                 className="min-h-[83px] border-[0.5px]"
-                footerClassName="pb-0.5"
+                footerClassName="pr-0.5 pb-0.5"
                 sendIcon={<SFArrowUp size={14} />}
                 actions={
                   <span className="mr-1 ml-auto flex size-6 items-center justify-center" style={{ color: C.text }} aria-hidden>
@@ -129,8 +139,7 @@ export function LinearScene() {
                 }
               >
                 <LinearKeys />
-                <LinearSlashMenu />
-                <MentionMenu people={people} group="Users" />
+                <LinearMenus />
               </MessageComposer>
             </div>
           </div>

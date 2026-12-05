@@ -146,7 +146,7 @@ function buildOpen(active: readonly Active[], state: EditorState, previous: Open
   const shown = active.filter((a) => a.result);
   if (!shown.length && !isPending) return null;
   const options = sortOptions(active, state);
-  if (!options.length && !isPending) return null;
+  if (!options.length && !isPending && !shown.some((a) => a.result!.keepEmpty)) return null;
   // Waiting for a source that has said nothing yet: show "searching" only if it was asked for, or something was showing.
   if (!shown.length && !previous && !active.some((a) => a.state === PENDING && a.explicit)) return null;
   let selected = options.length ? 0 : -1;
@@ -314,7 +314,10 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
           case "Tab":
             if (event.shiftKey) return false;
             // While the list is waiting, Enter waits too, rather than picking a stale option or breaking the line.
-            return acceptCompletion(view.state, view.dispatch, view) || open.pending;
+            // An empty list kept open (keepEmpty) is dismissed, rather than Enter going on to the text.
+            return (
+              acceptCompletion(view.state, view.dispatch, view) || open.pending || (!open.options.length && closeCompletion(view.state, view.dispatch, view))
+            );
           case "Escape":
             return closeCompletion(view.state, view.dispatch, view);
         }
