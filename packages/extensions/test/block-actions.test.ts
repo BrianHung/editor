@@ -142,3 +142,14 @@ describe("alignment", () => {
     expect(view.state.doc.firstChild!.attrs.align).toBeNull();
   });
 });
+
+describe("the selection while focus is elsewhere", () => {
+  test("stays shaded after the text loses focus, and not while it has it", () => {
+    const { view, select } = page("<p>hello</p>");
+    select(1, 6);
+    view.dom.dispatchEvent(new FocusEvent("focus"));
+    expect(view.dom.querySelector("[data-inactive-selection]")).toBeNull();
+    view.dom.dispatchEvent(new FocusEvent("blur"));
+    expect(view.dom.querySelector("[data-inactive-selection]")?.textContent).toBe("hello");
+  });
+});

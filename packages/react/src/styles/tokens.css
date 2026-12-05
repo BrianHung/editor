@@ -56,6 +56,8 @@
   --editor-highlight-pink: light-dark(#faf1f5, rgb(219 39 119 / 0.3));
   --editor-highlight-red: light-dark(#fdebec, rgb(220 38 38 / 0.3));
   --editor-highlight-radius: 3px;
+  /* Selected text while focus is in a popover or menu */
+  --editor-inactive-selection: light-dark(rgb(35 131 226 / 0.18), rgb(35 131 226 / 0.35));
 
   /* Menus: `/`, `@`, the bubble toolbar */
   --editor-menu-background: light-dark(#ffffff, #171717);

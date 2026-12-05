@@ -109,6 +109,11 @@
       "types": "./dist/horizontal-rule/index.d.ts",
       "default": "./dist/horizontal-rule/index.js"
     },
+    "./inactive-selection": {
+      "@editor-components/source": "./src/inactive-selection/index.ts",
+      "types": "./dist/inactive-selection/index.d.ts",
+      "default": "./dist/inactive-selection/index.js"
+    },
     "./italic": {
       "@editor-components/source": "./src/italic/index.ts",
       "types": "./dist/italic/index.d.ts",

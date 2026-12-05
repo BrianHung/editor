@@ -154,6 +154,11 @@
 }
 
 /* Mentions, from @editor-components/mentions */
+/* Selected text while focus is elsewhere (`defineInactiveSelection`) */
+:where([data-slot="editor-content"]) :where([data-inactive-selection]) {
+  background: var(--editor-inactive-selection);
+}
+
 /* Text colors and highlights (`defineColor`), and sub- and superscript */
 :where([data-slot="editor-content"]) :where([data-text-color="gray"]) {
   color: var(--editor-color-gray);

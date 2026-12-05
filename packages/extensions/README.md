@@ -37,6 +37,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | Color | ⌘⇧H highlights; `setTextColor` and `setHighlight` take a name from `COLORS` |
 | Block actions | ⌘⇧↑ and ⌘⇧↓ (or ⌥⇧↑ and ⌥⇧↓) move the blocks the selection is in; ⌘D duplicates them |
 | Alignment | ⌘⇧L, ⌘⇧E, ⌘⇧R, ⌘⇧J; opt-in with `defineTextAlign()` |
+| Inactive selection | Selected text stays shaded while focus is in a popover or menu |
 | Trailing node | Keeps a paragraph after a last block that isn't one; opt-in with `defineTrailingNode()` |
 | Link | ⌘K opens the link editor; a URL pasted over a selection links it; only http, https, mailto, tel and relative links are kept |
 | Trigger | Tracks a menu opened by a character such as `/` or `@` |

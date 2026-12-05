@@ -13,6 +13,7 @@ import { defineHardBreak } from "../hard-break";
 import { defineHeading } from "../heading";
 import { defineHistory } from "../history";
 import { defineHorizontalRule } from "../horizontal-rule";
+import { defineInactiveSelection } from "../inactive-selection";
 import { defineItalic } from "../italic";
 import { defineLink } from "../link";
 import { defineList } from "../list";
@@ -56,6 +57,7 @@ export function defineBasicExtension() {
     defineSelectionSync(),
     defineBlockKeys(),
     defineBlockActions(),
+    defineInactiveSelection(),
     defineBaseKeymap(),
   );
 }
