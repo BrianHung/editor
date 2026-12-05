@@ -1,4 +1,4 @@
-import { defineCommands, defineInputRule, defineKeymap, defineNodes, definePlugin, setBlockType, union } from "@editor-components/core";
+import { defineInputRule, defineKeymap, defineNodes, definePlugin, setBlockType, union } from "@editor-components/core";
 import { splitBlockAs } from "prosemirror-commands";
 import { type Command, Plugin } from "prosemirror-state";
 import { textblockRule } from "../utils/rules";
@@ -13,7 +13,7 @@ const enter: Command = (state, dispatch) => {
 };
 
 /** Tick or untick the to-do the cursor is in. */
-const toggleChecked: Command = (state, dispatch) => {
+const tick: Command = (state, dispatch) => {
   const { $from } = state.selection;
   if ($from.parent.type.name !== "checklist_item") return false;
   dispatch?.(state.tr.setNodeMarkup($from.before(), undefined, { ...$from.parent.attrs, checked: !$from.parent.attrs.checked }));
@@ -31,6 +31,10 @@ const clickToTick = () =>
       },
     },
   });
+
+/** Tick or untick the to-do the cursor is in (⌘Enter). */
+export const toggleChecked = () => tick;
+export const setChecklist = () => setBlockType("checklist_item");
 
 /**
  * To-dos, as in Notion: `[] ` (or `[x] `) as you type, Enter continues them and ends them on an
@@ -53,8 +57,7 @@ export function defineChecklist() {
         ],
       },
     }),
-    defineCommands({ toggleChecked: () => toggleChecked, setChecklist: () => setBlockType("checklist_item") }),
-    defineKeymap({ Enter: enter, "Mod-Enter": toggleChecked }),
+    defineKeymap({ Enter: enter, "Mod-Enter": tick }),
     defineInputRule(({ schema }) => textblockRule(/^\[( |x)?\]\s$/, schema.nodes.checklist_item!, (m) => ({ checked: m[1] === "x" }))),
     definePlugin(clickToTick()),
   );

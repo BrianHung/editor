@@ -1,5 +1,7 @@
-import { defineCommands, defineInputRule, defineKeymap, defineMarks, toggleMark, union } from "@editor-components/core";
+import { defineInputRule, defineKeymap, defineMarks, toggleMark, union } from "@editor-components/core";
 import { markRule } from "../utils/rules";
+
+export const toggleItalic = () => toggleMark("em");
 
 /** Italic (`em`): ⌘I, `*text*` or `_text_` as you type, and `toggleItalic()`. */
 export function defineItalic() {
@@ -10,7 +12,6 @@ export function defineItalic() {
         toDOM: () => ["em", 0],
       },
     }),
-    defineCommands({ toggleItalic: () => toggleMark("em") }),
     defineKeymap({ "Mod-i": toggleMark("em") }),
     defineInputRule(({ schema }) => [
       markRule(/(?<![*\w])\*([^*\s](?:[^*]*[^*\s])?)\*$/, schema.marks.em!),

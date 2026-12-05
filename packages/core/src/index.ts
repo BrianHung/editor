@@ -1,5 +1,4 @@
 export {
-  type CommandCreator,
   type Extension,
   type ExtensionContext,
   type ExtensionTyping,
@@ -7,7 +6,6 @@ export {
   type SpecMap,
   Priority,
   type TypingOf,
-  defineCommands,
   defineInputRule,
   defineKeymap,
   defineMarks,
@@ -18,7 +16,7 @@ export {
   union,
   withPriority,
 } from "./extension";
-export { type Chain, type Content, type Editor, type EditorOptions, createEditor } from "./editor";
+export { type Content, type CreateStateOptions, createState, getHTML, getText, parseContent, sequence, setContent } from "./state";
 export { flatten, resolve, type Resolved } from "./resolve";
 export {
   insertNode,
@@ -26,6 +24,7 @@ export {
   isBlockActive,
   isInside,
   isMarkActive,
+  type StateLike,
   setBlockType,
   setCursor,
   toggleBlockType,

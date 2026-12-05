@@ -1,13 +1,15 @@
-import { type Editor, type Extension, createEditor } from "@editor-components/core";
-import { TextSelection } from "prosemirror-state";
+import { type Extension, createState } from "@editor-components/core";
+import { type Command, TextSelection } from "prosemirror-state";
+import { EditorView } from "prosemirror-view";
 
-/** A mounted editor and a person at its keyboard. */
-export function setup<E extends Extension>(extension: E, content?: string) {
-  const editor = createEditor({ extension, defaultContent: content });
+/** A plain ProseMirror view of the extension, and a person at its keyboard. */
+export function setup(extension: Extension, content?: string) {
   const place = document.createElement("div");
   document.body.append(place);
-  const view = editor.mount(place);
-  const doc = () => editor.state.doc.toString();
+  const view = new EditorView(place, { state: createState(extension, { content }) });
+  const doc = () => view.state.doc.toString();
+  /** Run a command on the view, as a button would. */
+  const run = (command: Command) => command(view.state, view.dispatch, view);
 
   /** Type text through the editor's input handlers, so input rules fire. */
   const type = (text: string) => {
@@ -38,8 +40,8 @@ export function setup<E extends Extension>(extension: E, content?: string) {
   const select = (from: number, to = from) => view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, from, to)));
 
   const destroy = () => {
-    editor.unmount();
+    view.destroy();
     place.remove();
   };
-  return { editor: editor as Editor<NonNullable<E["_typing"]>>, view, doc, type, press, select, destroy };
+  return { view, doc, run, type, press, select, destroy };
 }

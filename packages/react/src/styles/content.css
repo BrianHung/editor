@@ -1,0 +1,155 @@
+/*
+ * The text's typography: blocks inside `[data-slot=editor-content]`, from the tokens. Plain CSS in
+ * :where(), so it has no specificity and any class of yours wins. Import after tokens.css.
+ */
+:where([data-slot="editor-content"]) {
+  min-height: 1lh;
+  outline: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  font-family: var(--editor-font);
+  font-size: var(--editor-font-size);
+  line-height: var(--editor-line-height);
+  color: var(--editor-foreground);
+}
+
+:where([data-slot="editor-content"]) :where(*) {
+  margin: 0;
+}
+:where([data-slot="editor-content"]) > :where(* + *),
+:where([data-slot="editor-content"]) :where(li) {
+  margin-block-start: var(--editor-block-gap);
+}
+
+:where([data-slot="editor-content"]) :where(h1, h2, h3) {
+  font-weight: var(--editor-heading-weight);
+  line-height: 1.25;
+}
+:where([data-slot="editor-content"]) :where(h1) {
+  font-size: var(--editor-h1-size);
+  margin-block-start: 1.4em;
+}
+:where([data-slot="editor-content"]) :where(h2) {
+  font-size: var(--editor-h2-size);
+  margin-block-start: 1.2em;
+}
+:where([data-slot="editor-content"]) :where(h3) {
+  font-size: var(--editor-h3-size);
+  margin-block-start: 1em;
+}
+:where([data-slot="editor-content"]) > :where(:first-child) {
+  margin-block-start: 0;
+}
+
+:where([data-slot="editor-content"]) :where(ul, ol) {
+  padding-inline-start: 1.6em;
+}
+:where([data-slot="editor-content"]) :where(ul) {
+  list-style: disc;
+}
+:where([data-slot="editor-content"]) :where(ol) {
+  list-style: decimal;
+}
+:where([data-slot="editor-content"]) :where(li > p) {
+  margin: 0;
+}
+:where([data-slot="editor-content"]) :where([data-toggle-list]) {
+  list-style: none;
+}
+
+:where([data-slot="editor-content"]) :where(blockquote) {
+  border-inline-start: 3px solid currentColor;
+  padding-inline-start: 0.9em;
+}
+
+:where([data-slot="editor-content"]) :where(code) {
+  border-radius: 0.25em;
+  background: var(--editor-code-background);
+  color: var(--editor-code-foreground);
+  padding: 0.1em 0.3em;
+  font-family: var(--editor-font-mono);
+  font-size: 0.85em;
+}
+:where([data-slot="editor-content"]) :where(pre) {
+  border-radius: var(--editor-radius);
+  background: var(--editor-code-background);
+  padding: 1rem;
+  font-family: var(--editor-font-mono);
+  font-size: 0.85em;
+}
+:where([data-slot="editor-content"]) :where(pre code) {
+  background: none;
+  color: inherit;
+  padding: 0;
+  font-size: 1em;
+}
+
+:where([data-slot="editor-content"]) :where(hr) {
+  margin-block: 0.75rem;
+  border: 0;
+  border-block-start: 1px solid var(--editor-border);
+}
+
+:where([data-slot="editor-content"]) :where(a) {
+  color: var(--editor-link);
+  text-decoration: underline;
+  text-decoration-color: var(--editor-muted);
+  text-underline-offset: 3px;
+}
+
+/* The empty block's hint, from definePlaceholder */
+:where([data-slot="editor-content"]) :where([data-placeholder])::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--editor-muted);
+}
+
+/* To-dos, from defineChecklist */
+:where([data-slot="editor-content"]) :where([data-checklist]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+:where([data-slot="editor-content"]) :where([data-checklist-box]) {
+  flex: none;
+  margin-block-start: calc((1lh - 1em) / 2 + 0.05em);
+  width: 1em;
+  height: 1em;
+  border: 1.5px solid currentColor;
+  border-radius: 0.2em;
+  cursor: pointer;
+}
+:where([data-slot="editor-content"]) :where([data-checked="true"] [data-checklist-box]) {
+  border-color: var(--editor-accent);
+  background: var(--editor-accent);
+}
+:where([data-slot="editor-content"]) :where([data-checklist-text]) {
+  flex: 1;
+  min-width: 0;
+}
+:where([data-slot="editor-content"]) :where([data-checked="true"] [data-checklist-text]) {
+  color: var(--editor-muted);
+  text-decoration: line-through;
+}
+
+/* Callouts, from defineCallout */
+:where([data-slot="editor-content"]) :where([data-callout]) {
+  display: flex;
+  gap: 0.5rem;
+  border-radius: var(--editor-radius);
+  background: var(--editor-code-background);
+  padding: 1rem;
+}
+
+/* Tables, from defineTable */
+:where([data-slot="editor-content"]) :where(table) {
+  width: 100%;
+  border-collapse: collapse;
+}
+:where([data-slot="editor-content"]) :where(td, th) {
+  border: 1px solid var(--editor-border);
+  padding: 0.25rem 0.5rem;
+  vertical-align: top;
+}

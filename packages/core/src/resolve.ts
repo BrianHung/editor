@@ -3,7 +3,7 @@ import { keymap } from "prosemirror-keymap";
 import { type DOMOutputSpec, type MarkSpec, type Node, type NodeSpec, Schema, type TagParseRule } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
-import { type CommandCreator, type Extension, type Facet, type NodeAttrSpec, Priority } from "./extension";
+import { type Extension, type Facet, type NodeAttrSpec, Priority } from "./extension";
 
 /** Every facet in an extension tree, highest priority first, in the order given within a priority. */
 export function flatten(extension: Extension): Facet[] {
@@ -20,29 +20,30 @@ export function flatten(extension: Extension): Facet[] {
 const cache = new WeakMap<Schema, WeakMap<Facet, Plugin[]>>();
 const ruleCacheOf = new WeakMap<Schema, WeakMap<Facet, InputRule[]>>();
 
-/** What an editor is made of, resolved from its extensions. */
+/** What an editor is made of, resolved from its extensions: ProseMirror's own schema and plugins. */
 export interface Resolved {
   schema: Schema;
   plugins: Plugin[];
-  commands: Record<string, CommandCreator>;
 }
 
 /**
- * The schema, plugins and commands an extension tree makes. Given a schema, it is used as is (an
- * editor's schema never changes once made), and the tree's own nodes and marks are not read.
+ * The schema and plugins an extension tree makes, for `EditorState.create` or any ProseMirror
+ * setup. Given a schema, it is used as is (a state's schema never changes), and the tree's own
+ * nodes and marks are not read: `resolve(more, state.schema).plugins` with `state.reconfigure`
+ * adds plugins to a running editor. Plugins are made once per schema, so resolving again keeps
+ * their state (the undo history).
  */
 export function resolve(extension: Extension, existing?: Schema): Resolved {
   const facets = flatten(extension);
   const schema = existing ?? schemaOf(facets);
   const ctx = { schema };
   const plugins: Plugin[] = [];
-  const commands: Record<string, CommandCreator> = {};
   const rules: InputRule[] = [];
   const nodeViews: Record<string, NodeViewConstructor> = {};
   // The one input-rules plugin goes where the highest rule is, so rules keep their place among plugins.
   let rulesAt = -1;
-  // The same facet over the same schema makes the same plugins, so resolving again (after `use`)
-  // keeps every plugin's state: a re-made history plugin would forget the undo stack.
+  // The same facet over the same schema makes the same plugins, so resolving again keeps every
+  // plugin's state: a re-made history plugin would forget the undo stack.
   let made = cache.get(schema);
   if (!made) cache.set(schema, (made = new WeakMap()));
   const once = (facet: Facet, make: () => Plugin[]) => {
@@ -69,9 +70,6 @@ export function resolve(extension: Extension, existing?: Schema): Resolved {
         if (rulesAt < 0) rulesAt = plugins.length;
         rules.push(...ruleCache(facet, () => [facet.make(ctx)].flat()));
         break;
-      case "commands":
-        for (const [name, make] of Object.entries(facet.commands)) commands[name] ??= make;
-        break;
       case "nodeView":
         nodeViews[facet.name] ??= facet.view;
         break;
@@ -79,7 +77,7 @@ export function resolve(extension: Extension, existing?: Schema): Resolved {
   }
   if (rules.length) plugins.splice(rulesAt, 0, inputRules({ rules }));
   if (Object.keys(nodeViews).length) plugins.push(new Plugin({ props: { nodeViews } }));
-  return { schema, plugins, commands };
+  return { schema, plugins };
 }
 
 function schemaOf(facets: Facet[]): Schema {

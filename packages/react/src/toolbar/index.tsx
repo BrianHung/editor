@@ -30,11 +30,11 @@ export interface ButtonProps extends Omit<ComponentPropsWithoutRef<"button">, "o
 }
 
 /**
- * Runs a command on the editor. Pressing it never takes focus or the selection from the text, so
+ * Runs a command on the view. Pressing it never takes focus or the selection from the text, so
  * the command acts on what is selected.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ command, active, onMouseDown, ...props }, ref) {
-  const { editor, state } = useEditorContext("Toolbar.Button");
+  const { state, view } = useEditorContext("Toolbar.Button");
   const disabled = props.disabled ?? !command(state);
   return (
     <button
@@ -50,8 +50,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         onMouseDown?.(e);
       }}
       onClick={() => {
-        editor.exec(command);
-        editor.focus();
+        if (!view) return;
+        command(view.state, view.dispatch, view);
+        view.focus();
       }}
     />
   );

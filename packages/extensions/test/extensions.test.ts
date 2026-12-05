@@ -1,4 +1,4 @@
-import { createEditor, isMarkActive, union } from "@editor-components/core";
+import { createState, isMarkActive, union } from "@editor-components/core";
 import { undoInputRule } from "prosemirror-inputrules";
 import { afterEach, describe, expect, test } from "vitest";
 import {
@@ -9,8 +9,11 @@ import {
   definePlaceholder,
   defineText,
   defineTrigger,
+  insertTable,
   openTrigger,
+  setLink,
   setMenuKeys,
+  unsetLink,
 } from "../src";
 import { setup } from "./helpers";
 
@@ -20,8 +23,8 @@ afterEach(() => current?.destroy());
 
 describe("the basic page", () => {
   test("has every block and mark, with the paragraph as the default block", () => {
-    const { editor, doc } = page();
-    expect(Object.keys(editor.schema.nodes)).toEqual(
+    const { view, doc } = page();
+    expect(Object.keys(view.state.schema.nodes)).toEqual(
       expect.arrayContaining([
         "doc",
         "text",
@@ -41,7 +44,7 @@ describe("the basic page", () => {
         "table_cell",
       ]),
     );
-    expect(Object.keys(editor.schema.marks)).toEqual(["strong", "em", "underline", "strike", "code", "link"]);
+    expect(Object.keys(view.state.schema.marks)).toEqual(["strong", "em", "underline", "strike", "code", "link"]);
     expect(doc()).toBe("doc(paragraph)");
   });
 });
@@ -57,10 +60,10 @@ describe("Markdown as you type", () => {
     ["> ", "doc(toggle_list(list_item(paragraph)))"],
     ["```", "doc(code_block)"],
   ])("%j makes %s, and Backspace takes it back", (typed, made) => {
-    const { type, doc, editor } = page();
+    const { type, doc, run } = page();
     type(typed);
     expect(doc()).toBe(made);
-    expect(editor.exec(undoInputRule)).toBe(true);
+    expect(run(undoInputRule)).toBe(true);
     expect(doc()).toBe(`doc(paragraph("${typed.replace(/"/g, '\\"')}"))`);
   });
 
@@ -85,15 +88,15 @@ describe("Markdown as you type", () => {
   });
 
   test("a heading keeps its level from the #s typed", () => {
-    const { type, editor } = page();
+    const { type, view } = page();
     type("## Plan");
-    expect(editor.state.doc.firstChild!.attrs.level).toBe(2);
+    expect(view.state.doc.firstChild!.attrs.level).toBe(2);
   });
 });
 
 describe("keys", () => {
   test("⌘B, ⌘I, ⌘U, ⌘⇧S and ⌘E toggle marks on the selection", () => {
-    const { press, select, editor } = page("<p>hello</p>");
+    const { press, select, view } = page("<p>hello</p>");
     select(1, 6);
     for (const [key, mark] of [
       ["Mod-b", "strong"],
@@ -102,10 +105,10 @@ describe("keys", () => {
       ["Mod-Shift-s", "strike"],
     ]) {
       expect(press(key!)).toBe(true);
-      expect(isMarkActive(editor.state, mark!)).toBe(true);
+      expect(isMarkActive(view.state, mark!)).toBe(true);
     }
     expect(press("Mod-e")).toBe(true);
-    expect(isMarkActive(editor.state, "code")).toBe(true);
+    expect(isMarkActive(view.state, "code")).toBe(true);
   });
 
   test("Enter continues a list, and on an empty item leaves it", () => {
@@ -140,8 +143,8 @@ describe("keys", () => {
     press("Enter");
     type("after");
     expect(doc()).toBe('doc(checklist_item("done"), checklist_item("next"), paragraph("after"))');
-    expect(current!.editor.state.doc.child(0).attrs.checked).toBe(true);
-    expect(current!.editor.state.doc.child(1).attrs.checked).toBe(true);
+    expect(current!.view.state.doc.child(0).attrs.checked).toBe(true);
+    expect(current!.view.state.doc.child(1).attrs.checked).toBe(true);
   });
 
   test("Tab never leaves the page: it indents code, and is taken (doing nothing) in a paragraph", () => {
@@ -159,15 +162,15 @@ describe("keys", () => {
   });
 
   test("Tab in a table's last cell adds a row and moves into it", () => {
-    const { editor, type, press } = page();
-    editor.commands.insertTable({ rows: 2, columns: 2 });
-    expect(editor.state.doc.firstChild!.type.name).toBe("table");
+    const { view, type, press, run } = page();
+    run(insertTable({ rows: 2, columns: 2 }));
+    expect(view.state.doc.firstChild!.type.name).toBe("table");
     for (let i = 0; i < 3; i++) press("Tab");
-    expect(editor.state.doc.firstChild!.childCount).toBe(2);
+    expect(view.state.doc.firstChild!.childCount).toBe(2);
     press("Tab");
     type("new");
-    expect(editor.state.doc.firstChild!.childCount).toBe(3);
-    expect(editor.state.doc.firstChild!.lastChild!.firstChild!.textContent).toBe("new");
+    expect(view.state.doc.firstChild!.childCount).toBe(3);
+    expect(view.state.doc.firstChild!.lastChild!.firstChild!.textContent).toBe("new");
   });
 
   test("Backspace at the start of a heading or to-do makes it text before it joins", () => {
@@ -182,13 +185,13 @@ describe("keys", () => {
   });
 
   test("⌘A selects the block's text, then the page", () => {
-    const { press, editor, select } = page("<p>one</p><p>two</p>");
+    const { press, view, select } = page("<p>one</p><p>two</p>");
     select(7);
     press("Mod-a");
-    expect(editor.state.doc.textBetween(editor.state.selection.from, editor.state.selection.to)).toBe("two");
+    expect(view.state.doc.textBetween(view.state.selection.from, view.state.selection.to)).toBe("two");
     press("Mod-a");
-    expect(editor.state.selection.from).toBe(0);
-    expect(editor.state.selection.to).toBe(editor.state.doc.content.size);
+    expect(view.state.selection.from).toBe(0);
+    expect(view.state.selection.to).toBe(view.state.doc.content.size);
   });
 
   test("⌘Z undoes, ⌘⇧Z redoes", () => {
@@ -203,12 +206,12 @@ describe("keys", () => {
 
 describe("links", () => {
   test("setLink links the selection; unsetLink takes it off the whole link from the cursor", () => {
-    const { editor, select, doc } = page("<p>read the guide</p>");
+    const { run, select, doc } = page("<p>read the guide</p>");
     select(10, 15);
-    expect(editor.commands.setLink("https://example.com")).toBe(true);
+    expect(run(setLink("https://example.com"))).toBe(true);
     expect(doc()).toBe('doc(paragraph("read the ", link("guide")))');
     select(12);
-    expect(editor.commands.unsetLink()).toBe(true);
+    expect(run(unsetLink())).toBe(true);
     expect(doc()).toBe('doc(paragraph("read the guide"))');
   });
 });
@@ -223,11 +226,11 @@ describe("blockquote", () => {
 
 describe("trigger", () => {
   test("`/` opens a menu whose query is what follows; its keys go to the menu; Escape closes it", () => {
-    const { type, press, view, editor } = (current = setup(
+    const { type, press, view } = (current = setup(
       union(defineBasicExtension(), defineTrigger({ chars: { "/": "slash", "@": "mention" }, spaced: ["mention"] })),
     ));
     type("/head");
-    expect(openTrigger(editor.state)).toEqual({ kind: "slash", query: "head", from: 1 });
+    expect(openTrigger(view.state)).toEqual({ kind: "slash", query: "head", from: 1 });
     const keys: string[] = [];
     setMenuKeys(view, (k) => keys.push(k));
     press("ArrowDown");
@@ -235,15 +238,15 @@ describe("trigger", () => {
     expect(keys).toEqual(["ArrowDown", "Enter"]);
     expect(current.doc()).toBe('doc(paragraph("/head"))');
     press("Escape");
-    expect(openTrigger(editor.state)).toBe(null);
+    expect(openTrigger(view.state)).toBe(null);
   });
 
   test("only at the start or after a space; a mention's query may hold one space", () => {
-    const { type, editor } = (current = setup(union(defineBasicExtension(), defineTrigger({ chars: { "@": "mention" }, spaced: ["mention"] }))));
+    const { type, view } = (current = setup(union(defineBasicExtension(), defineTrigger({ chars: { "@": "mention" }, spaced: ["mention"] }))));
     type("a@b");
-    expect(openTrigger(editor.state)).toBe(null);
+    expect(openTrigger(view.state)).toBe(null);
     type(" @Ada Lo");
-    expect(openTrigger(editor.state)?.query).toBe("Ada Lo");
+    expect(openTrigger(view.state)?.query).toBe("Ada Lo");
   });
 });
 
@@ -262,16 +265,15 @@ describe("placeholder", () => {
 
 describe("parsing", () => {
   test("HTML from elsewhere comes in as these blocks", () => {
-    const editor = createEditor({
-      extension: defineBasicExtension(),
-      defaultContent:
+    const state = createState(defineBasicExtension(), {
+      content:
         '<h2>Plan</h2><ul><li><p>a</p></li></ul><ol start="3"><li><p>b</p></li></ol><div data-checklist data-checked="true"><span data-checklist-box></span><div data-checklist-text>done</div></div><pre data-language="ts"><code>x</code></pre><hr><p><b style="font-weight:normal">plain</b> <a href="https://e.com">link</a></p>',
     });
-    expect(editor.state.doc.toString()).toBe(
+    expect(state.doc.toString()).toBe(
       'doc(heading("Plan"), bullet_list(list_item(paragraph("a"))), ordered_list(list_item(paragraph("b"))), checklist_item("done"), code_block("x"), horizontal_rule, paragraph("plain ", link("link")))',
     );
-    expect(editor.state.doc.child(2).attrs.order).toBe(3);
-    expect(editor.state.doc.child(3).attrs.checked).toBe(true);
-    expect(editor.state.doc.child(4).attrs.language).toBe("ts");
+    expect(state.doc.child(2).attrs.order).toBe(3);
+    expect(state.doc.child(3).attrs.checked).toBe(true);
+    expect(state.doc.child(4).attrs.language).toBe("ts");
   });
 });

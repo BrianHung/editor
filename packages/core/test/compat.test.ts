@@ -2,148 +2,118 @@ import { dropCursor } from "prosemirror-dropcursor";
 import { gapCursor } from "prosemirror-gapcursor";
 import { history, undo } from "prosemirror-history";
 import { keymap } from "prosemirror-keymap";
-import { marks, nodes } from "prosemirror-schema-basic";
 import { Schema } from "prosemirror-model";
-import { TextSelection } from "prosemirror-state";
+import { marks, nodes } from "prosemirror-schema-basic";
+import { EditorState, TextSelection } from "prosemirror-state";
 import { tableEditing, tableNodes } from "prosemirror-tables";
+import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
-import { createEditor, defineCommands, defineKeymap, defineMarks, defineNodes, definePlugin, toggleMark, union } from "../src";
+import {
+  createState,
+  defineKeymap,
+  defineMarks,
+  defineNodes,
+  definePlugin,
+  getHTML,
+  getText,
+  isActive,
+  resolve,
+  sequence,
+  setContent,
+  toggleMark,
+  union,
+} from "../src";
 
 describe("ProseMirror from the wild drops in as it is", () => {
   test("prosemirror-schema-basic's nodes and marks, prosemirror-tables' nodes, and stock plugins", () => {
-    const editor = createEditor({
-      extension: union(
+    const state = createState(
+      union(
         defineNodes(nodes),
         defineNodes(tableNodes({ tableGroup: "block", cellContent: "block+", cellAttributes: {} })),
         defineMarks(marks),
         definePlugin([history(), dropCursor(), gapCursor(), tableEditing(), keymap({ "Mod-z": undo })]),
       ),
-      defaultContent: "<p>a <em>b</em></p><table><tr><td><p>c</p></td></tr></table>",
-    });
-    expect(editor.schema.topNodeType.name).toBe("doc");
-    expect(Object.keys(editor.schema.nodes)).toEqual(expect.arrayContaining(["paragraph", "image", "table", "table_cell"]));
-    expect(editor.state.doc.toString()).toBe('doc(paragraph("a ", em("b")), table(table_row(table_cell(paragraph("c")))))');
+      { content: "<p>a <em>b</em></p><table><tr><td><p>c</p></td></tr></table>" },
+    );
+    expect(state.schema.topNodeType.name).toBe("doc");
+    expect(Object.keys(state.schema.nodes)).toEqual(expect.arrayContaining(["paragraph", "image", "table", "table_cell"]));
+    expect(state.doc.toString()).toBe('doc(paragraph("a ", em("b")), table(table_row(table_cell(paragraph("c")))))');
   });
 
   test("another editor's schema, whole", () => {
     const theirs = new Schema({ nodes, marks });
-    const editor = createEditor({ extension: union(defineNodes(theirs.spec.nodes), defineMarks(theirs.spec.marks)) });
-    expect(Object.keys(editor.schema.nodes)).toEqual(Object.keys(theirs.nodes));
-    expect(Object.keys(editor.schema.marks)).toEqual(Object.keys(theirs.marks));
+    const { schema } = resolve(union(defineNodes(theirs.spec.nodes), defineMarks(theirs.spec.marks)));
+    expect(Object.keys(schema.nodes)).toEqual(Object.keys(theirs.nodes));
+    expect(Object.keys(schema.marks)).toEqual(Object.keys(theirs.marks));
   });
 
-  test("its state and view are plain ProseMirror: hand the plugins to a view you make", () => {
-    const editor = createEditor({ extension: union(defineNodes(nodes), defineMarks(marks)) });
-    const state = editor.createState({ content: "<p>x</p>" });
-    expect(state.plugins).toEqual(editor.plugins);
-    expect(state.schema).toBe(editor.schema);
+  test("resolve gives the schema and plugins for a state made by hand", () => {
+    const { schema, plugins } = resolve(union(defineNodes(nodes), defineMarks(marks), definePlugin(history())));
+    const state = EditorState.create({ schema, plugins });
+    expect(state.plugins).toEqual(plugins);
   });
 });
 
-describe("use", () => {
+describe("adding an extension to a running editor", () => {
   const base = () => union(defineNodes(nodes), defineMarks(marks), definePlugin(history()), defineKeymap({ "Mod-z": undo }));
+  const press = (view: EditorView) => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })));
 
-  test("adds keys and commands while it runs, and takes them out again", () => {
-    const editor = createEditor({ extension: base() });
-    const view = editor.mount(document.createElement("div"));
-    const seen: string[] = [];
-    const press = () => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })));
-    expect(press()).toBeFalsy();
-    const stop = editor.use(defineKeymap({ F2: () => (seen.push("F2"), true) }));
-    expect(press()).toBe(true);
-    stop();
-    stop(); // twice is harmless
-    expect(press()).toBeFalsy();
-    expect(seen).toEqual(["F2"]);
-    editor.unmount();
-  });
-
-  test("keeps every plugin's state: the undo history survives a menu mounting", () => {
-    const editor = createEditor({ extension: base() });
-    const view = editor.mount(document.createElement("div"));
-    view.dispatch(view.state.tr.insertText("hello", 1));
-    const stop = editor.use(defineKeymap({ F2: () => true }));
-    stop();
-    expect(editor.exec(undo)).toBe(true);
-    expect(view.state.doc.textContent).toBe("");
-    editor.unmount();
-  });
-
-  test("tells subscribers, so a framework holding the state can reconfigure it", () => {
-    const editor = createEditor({ extension: base() });
-    let told = 0;
-    const off = editor.subscribe(() => told++);
-    const stop = editor.use(defineKeymap({ F2: () => true }));
-    stop();
-    off();
-    editor.use(defineKeymap({ F3: () => true }));
-    expect(told).toBe(2);
-  });
-
-  test("refuses nodes and marks, which are fixed when the editor is made", () => {
-    const editor = createEditor({ extension: base() });
-    expect(() => editor.use(defineNodes({ late: { group: "block" } }))).toThrow(/fixed when the editor is made/);
-  });
-
-  test("a selection survives too", () => {
-    const editor = createEditor({ extension: base(), defaultContent: "<p>hello</p>" });
-    const view = editor.mount(document.createElement("div"));
+  test("is state.reconfigure with the union's plugins; the undo history and selection survive", () => {
+    const extension = base();
+    const view = new EditorView(document.createElement("div"), { state: createState(extension, { content: "<p>hello</p>" }) });
+    view.dispatch(view.state.tr.insertText("!", 6));
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2, 4)));
-    editor.use(definePlugin([]));
+    const seen: string[] = [];
+    const more = union(extension, defineKeymap({ F2: () => (seen.push("F2"), true) }));
+    view.updateState(view.state.reconfigure({ plugins: resolve(more, view.state.schema).plugins }));
+    expect(press(view)).toBe(true);
+    view.updateState(view.state.reconfigure({ plugins: resolve(extension, view.state.schema).plugins }));
+    expect(press(view)).toBeFalsy();
+    expect(seen).toEqual(["F2"]);
     expect([view.state.selection.from, view.state.selection.to]).toEqual([2, 4]);
-    editor.unmount();
+    expect(undo(view.state, view.dispatch)).toBe(true);
+    expect(view.state.doc.textContent).toBe("hello");
+    view.destroy();
   });
 });
 
-describe("conveniences: chain, isActive, content in and out", () => {
+describe("helpers: sequence, isActive, content in and out", () => {
   const make = () => {
-    const editor = createEditor({
-      extension: union(
-        defineNodes(nodes),
-        defineMarks(marks),
-        definePlugin(history()),
-        defineCommands({
-          toggleStrong: () => toggleMark("strong"),
-          toggleEm: () => toggleMark("em"),
-          never: () => () => false,
-        }),
-      ),
-      defaultContent: "<p>hello world</p>",
+    const view = new EditorView(document.createElement("div"), {
+      state: createState(union(defineNodes(nodes), defineMarks(marks), definePlugin(history())), { content: "<p>hello world</p>" }),
     });
-    const view = editor.mount(document.createElement("div"));
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
-    return { editor, view };
+    return view;
   };
 
-  test("chain runs commands in order as one undo step; if one doesn't apply, none do", () => {
-    const { editor, view } = make();
-    expect(editor.chain().focus().toggleStrong().toggleEm().run()).toBe(true);
-    expect(editor.isActive("strong") && editor.isActive("em")).toBe(true);
+  test("sequence runs commands in order as one undo step; if one doesn't apply, none do", () => {
+    const view = make();
+    expect(sequence(toggleMark("strong"), toggleMark("em"))(view.state, view.dispatch)).toBe(true);
+    expect(isActive(view, "strong") && isActive(view, "em")).toBe(true);
     undo(view.state, view.dispatch);
-    expect(editor.getHTML()).toBe("<p>hello world</p>");
-    expect(editor.chain().toggleStrong().never().toggleEm().run()).toBe(false);
-    expect(editor.getHTML()).toBe("<p>hello world</p>");
-    editor.unmount();
+    expect(getHTML(view.state.doc)).toBe("<p>hello world</p>");
+    expect(sequence(toggleMark("strong"), () => false, toggleMark("em"))(view.state, view.dispatch)).toBe(false);
+    expect(getHTML(view.state.doc)).toBe("<p>hello world</p>");
+    view.destroy();
   });
 
-  test("isActive knows marks, textblocks with attrs, and wrappers", () => {
-    const { editor } = make();
-    editor.setContent("<blockquote><h2>t</h2></blockquote>");
-    editor.exec((s, d) => (d?.(s.tr.setSelection(TextSelection.create(s.doc, 3))), true));
-    expect(editor.isActive("heading", { level: 2 })).toBe(true);
-    expect(editor.isActive("heading", { level: 1 })).toBe(false);
-    expect(editor.isActive("blockquote")).toBe(true);
-    expect(editor.isActive("nope")).toBe(false);
-    editor.unmount();
+  test("isActive takes a view or a state, and knows marks, textblocks with attrs, and wrappers", () => {
+    const view = make();
+    setContent("<blockquote><h2>t</h2></blockquote>")(view.state, view.dispatch);
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
+    expect(isActive(view, "heading", { level: 2 })).toBe(true);
+    expect(isActive(view.state, "heading", { level: 1 })).toBe(false);
+    expect(isActive(view, "blockquote")).toBe(true);
+    expect(isActive(view, "nope")).toBe(false);
+    view.destroy();
   });
 
-  test("setContent is undoable; JSON, HTML and text come out", () => {
-    const { editor, view } = make();
-    editor.setContent({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "a" }] }, { type: "paragraph" }] });
-    expect(editor.getText()).toBe("a\n\n");
-    expect(editor.getJSON()).toEqual({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "a" }] }, { type: "paragraph" }] });
+  test("setContent is undoable; HTML and text come out", () => {
+    const view = make();
+    setContent({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "a" }] }, { type: "paragraph" }] })(view.state, view.dispatch);
+    expect(getText(view.state.doc)).toBe("a\n\n");
     undo(view.state, view.dispatch);
-    expect(editor.getHTML()).toBe("<p>hello world</p>");
-    editor.unmount();
+    expect(getHTML(view.state.doc)).toBe("<p>hello world</p>");
+    view.destroy();
   });
 });

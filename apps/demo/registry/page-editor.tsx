@@ -3,11 +3,9 @@
 import { type Content, type Extension, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension, definePlaceholder } from "@editor-components/extensions";
 import { defineTrigger } from "@editor-components/extensions/trigger";
-import { Editor, useEditor } from "editor-components";
+import { Editor } from "editor-components";
 import type { Node } from "prosemirror-model";
 import type { ReactNode } from "react";
-import { cn } from "@/lib/utils";
-import { EditorContent } from "@/components/ui/editor-content";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
@@ -24,7 +22,7 @@ const page = definePage();
 
 export interface PageEditorProps {
   defaultContent?: Content;
-  /** Your own extensions instead of `definePage()`. Made once. */
+  /** Your own extensions instead of `definePage()`. Read once. */
   extension?: Extension;
   onDocChange?: (doc: Node) => void;
   className?: string;
@@ -36,10 +34,9 @@ export interface PageEditorProps {
 
 /** A Notion-like page: the text, a `/` menu, and a toolbar over the selection. */
 export function PageEditor({ defaultContent, extension = page, onDocChange, className, label = "Page text", children }: PageEditorProps) {
-  const editor = useEditor({ extension, defaultContent });
   return (
-    <Editor.Root editor={editor} onDocChange={onDocChange}>
-      <EditorContent className={cn("px-(--page-padding,0)", className)} aria-label={label} />
+    <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange}>
+      <Editor.Content className={className} aria-label={label} />
       <SlashMenu />
       <BubbleToolbar />
       {children}

@@ -1,4 +1,4 @@
-import { defineCommands, defineMarks, definePlugin, union } from "@editor-components/core";
+import { defineMarks, definePlugin, union } from "@editor-components/core";
 import type { MarkType } from "prosemirror-model";
 import { type Command, type EditorState, Plugin } from "prosemirror-state";
 
@@ -24,7 +24,7 @@ export function linkRange(state: EditorState, type: MarkType): { from: number; t
   return runs.find((r) => r.from <= $from.pos && $from.pos <= r.to) ?? null;
 }
 
-const setLink =
+export const setLink =
   (href: string, title?: string): Command =>
   (state, dispatch) => {
     const type = state.schema.marks.link;
@@ -34,7 +34,7 @@ const setLink =
     return true;
   };
 
-const unsetLink = (): Command => (state, dispatch) => {
+export const unsetLink = (): Command => (state, dispatch) => {
   const type = state.schema.marks.link;
   const range = type && linkRange(state, type);
   if (!type || !range) return false;
@@ -65,7 +65,6 @@ export function defineLink() {
         toDOM: (mark) => ["a", { href: mark.attrs.href, title: mark.attrs.title }, 0],
       },
     }),
-    defineCommands({ setLink, unsetLink }),
     definePlugin(pasteOverSelection()),
   );
 }

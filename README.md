@@ -23,19 +23,51 @@ npm install editor-components @editor-components/extensions
 ## Usage
 
 ```tsx
-import { Editor, useEditor } from "editor-components";
+import { Editor } from "editor-components";
 import { defineBasicExtension } from "@editor-components/extensions";
+import "editor-components/tokens.css";
+import "editor-components/content.css";
 
 const extension = defineBasicExtension();
 
 export function Page() {
-  const editor = useEditor({ extension, defaultContent: "<h1>Plan</h1><p>Type '## ' for a heading.</p>" });
   return (
-    <Editor.Root editor={editor} onDocChange={(doc) => save(doc.toJSON())}>
+    <Editor.Root extension={extension} defaultContent="<h1>Plan</h1><p>Type '## ' for a heading.</p>" onDocChange={(doc) => save(doc.toJSON())}>
       <Editor.Content />
     </Editor.Root>
   );
 }
+```
+
+There is no editor object of ours. `Editor.Root` holds a ProseMirror `EditorState`, and the hooks
+hand out ProseMirror's own state and view. Commands are ProseMirror commands and helpers are plain
+functions of a state or a view:
+
+```tsx
+import { isActive } from "@editor-components/core";
+import { toggleBold } from "@editor-components/extensions";
+import { useCommand, useEditorState } from "editor-components";
+
+function BoldButton() {
+  const on = useEditorState((state) => isActive(state, "strong"));
+  const run = useCommand(); // runs a command on the view, then focuses it
+  return <button aria-pressed={on} onClick={() => run(toggleBold())}>Bold</button>;
+}
+```
+
+Outside React it is the same, with a view you make:
+
+```ts
+import { createState, getHTML, isActive, sequence, setContent } from "@editor-components/core";
+import { setLink, toggleBold } from "@editor-components/extensions";
+
+const view = new EditorView(place, { state: createState(extension, { content: "<p>hi</p>" }) });
+toggleBold()(view.state, view.dispatch);                                // ⌘B does the same
+toggleBold()(view.state);                                               // can it? (no dispatch)
+sequence(toggleBold(), setLink(url))(view.state, view.dispatch);        // one undo step; if one fails, none apply
+isActive(view, "heading", { level: 2 });
+setContent("<p>new</p>")(view.state, view.dispatch);                    // undoable
+getHTML(view.state.doc);
 ```
 
 Pick extensions instead of the basic set for anything smaller:
@@ -47,32 +79,6 @@ const message = union(
   defineBold(), defineItalic(), defineStrike(), defineCode(), defineLink(),
   defineHistory(), defineBaseKeymap(),
 );
-```
-
-Commands are typed from the extensions you passed:
-
-```ts
-editor.commands.toggleBold();     // ⌘B does the same
-editor.can.toggleHeading({ level: 2 });
-editor.commands.toggleHeading();  // a type error without defineHeading()
-```
-
-A toolbar button reads the state and runs a command:
-
-```tsx
-function BoldButton() {
-  const editor = useEditorInstance<typeof extension>(); // typed by the extension
-  const on = useEditorState((state) => isActive(state, "strong"));
-  return <button aria-pressed={on} onClick={() => editor.commands.toggleBold()}>Bold</button>;
-}
-```
-
-Chain commands into one transaction and one undo step, and read what's active:
-
-```ts
-editor.chain().focus().toggleBold().setLink(url).run(); // if one doesn't apply, none do
-editor.isActive("heading", { level: 2 });
-editor.getJSON(); editor.getHTML(); editor.getText(); editor.setContent("<p>hi</p>");
 ```
 
 Anything ProseMirror drops in as it is:
@@ -96,14 +102,16 @@ function LinkPopover() {
 }
 ```
 
+Under the hood that is `state.reconfigure({ plugins: resolve(union(base, menuKeys), state.schema).plugins })`.
+
 ## Menus and toolbars
 
 Unstyled parts: behaviour, ARIA and `data-*` state, with no classes.
 
 ```tsx
-<Editor.Root editor={editor}>
+<Editor.Root extension={extension}>
   <Editor.Content />
-  <SuggestionMenu.Root kind="slash" items={blocks} onSelect={(item, editor) => item.run(editor)}>
+  <SuggestionMenu.Root kind="slash" items={blocks} onSelect={(item, view) => item.command(view.state, view.dispatch, view)}>
     <SuggestionMenu.Popup>
       {(items) => items.map((item) => <SuggestionMenu.Item key={item.label} item={item}>{item.label}</SuggestionMenu.Item>)}
     </SuggestionMenu.Popup>
@@ -125,33 +133,65 @@ Unstyled parts: behaviour, ARIA and `data-*` state, with no classes.
   on. Pressing one never takes the selection from the text.
 - **`BubbleMenu`** floats over selected text, using Floating UI.
 
+## Styling
+
+Like emoji-components, the look is CSS variables, shipped
+as plain CSS you import:
+
+| File | What |
+|---|---|
+| `editor-components/tokens.css` | Every token with a default, light and dark: `--editor-*` for the text, `--editor-menu-*`, `--editor-toolbar-*`, `--editor-composer-*`, `--editor-send-*` |
+| `editor-components/content.css` | The text's typography (headings, lists, to-dos, code, tables, placeholders) from the tokens, in `:where()` so any class of yours wins |
+| `editor-components/theme.css` | Tailwind v4 utilities for the tokens: `bg-editor-menu-background`, `rounded-editor-menu`, `shadow-editor-menu` |
+| `editor-components/shadcn.css` | The tokens from shadcn/ui's variables (`--popover`, `--accent`, `--radius`), so the editor follows your shadcn theme |
+
+```css
+@import "tailwindcss";
+@import "editor-components/tokens.css";
+@import "editor-components/theme.css";
+@import "editor-components/shadcn.css"; /* with shadcn/ui */
+@import "editor-components/content.css";
+```
+
+A look is a handful of tokens on an ancestor. Notion's, for instance:
+
+```css
+.look-notion {
+  --editor-foreground: rgb(55 53 47);
+  --editor-menu-radius: 10px;
+  --editor-menu-shadow: rgb(15 15 15 / 0.05) 0 0 0 1px, rgb(15 15 15 / 0.1) 0 3px 6px, rgb(15 15 15 / 0.2) 0 9px 24px;
+  --editor-menu-highlight: rgb(55 53 47 / 0.08);
+}
+```
+
 ## Copy-paste components
 
-Styled with Tailwind and shadcn's theme, installed with the shadcn CLI and owned by you once they
-are in your app:
+Styled with the token utilities, installed with the shadcn CLI and owned by you once they are in
+your app:
 
 ```bash
 npx shadcn@latest add https://cdn.jsdelivr.net/npm/editor-components/r/page-editor.json
 ```
 
-The components are `page-editor`, `message-composer`, `slash-menu`, `mention-menu`,
-`formatting-toolbar` and `editor-content`. Each look (Notion, Linear, Slack, Claude, ChatGPT) is CSS
-variables on an ancestor (`--editor-*`, `--menu-*`, `--composer-*`). See them in the gallery with
-`npm run dev`.
+The components are `page-editor`, `message-composer`, `slash-menu`, `mention-menu` and
+`formatting-toolbar`. The gallery (`npm run dev`) shows each in Notion's, Linear's, Slack's,
+Claude's and ChatGPT's looks, which are tokens only.
 
 ## Writing an extension
 
 An extension is a union of facets: `defineNodes`, `defineMarks`, `defineNodeAttr`,
-`defineCommands`, `defineKeymap`, `defineInputRule`, `definePlugin` and `defineNodeView`. Nodes and
+`defineKeymap`, `defineInputRule`, `definePlugin` and `defineNodeView`. Commands are exported
+functions that return a ProseMirror `Command`. Nodes and
 marks are ProseMirror's own spec maps, keyed by name, as `new Schema({ nodes })` takes them, and
 the names flow into the types.
 
 ```ts
+export const toggleHighlight = () => toggleMark("highlight");
+
 export function defineHighlight() {
   return union(
     defineMarks({ highlight: { parseDOM: [{ tag: "mark" }], toDOM: () => ["mark", 0] } }),
-    defineCommands({ toggleHighlight: () => toggleMark("highlight") }),
-    defineKeymap({ "Mod-Shift-h": toggleMark("highlight") }),
+    defineKeymap({ "Mod-Shift-h": toggleHighlight() }),
     defineInputRule(({ schema }) => markRule(/==([^=]+)==$/, schema.marks.highlight!)),
   );
 }
@@ -165,9 +205,9 @@ rules from every extension share one plugin, so Backspace takes back any shortcu
 
 | Package | Description |
 |---|---|
-| [`editor-components`](packages/react) | React parts and hooks: `Editor.Root`, `Editor.Content`, `useEditor`, `useEditorState`, `useExtension` |
-| [`@editor-components/core`](packages/core) | `createEditor`, `union`, the facets, priorities, `use`, typed commands. ProseMirror only |
-| [`@editor-components/extensions`](packages/extensions) | One extension per feature, each its own entry (`/bold`, `/list`, `/table`, …), with Notion's keys |
+| [`editor-components`](packages/react) | React parts and hooks (`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`), menus, toolbars, and the CSS |
+| [`@editor-components/core`](packages/core) | `union`, the facets, priorities, `resolve`, `createState`, and helpers over a state or view (`isActive`, `sequence`, `setContent`, `getHTML`). ProseMirror only |
+| [`@editor-components/extensions`](packages/extensions) | One extension per feature, each its own entry (`/bold`, `/list`, `/table`, …), with Notion's keys and command creators (`toggleBold()`, `setHeading()`) |
 
 Node and mark names are ProseMirror's own (`paragraph`, `heading`, `strong`, `em`, `code_block`,
 `bullet_list`), so documents and `prosemirror-markdown` carry over.
@@ -200,8 +240,9 @@ npm run check       # Biome
 
 ## No lock-in
 
-Documents are ProseMirror JSON, `editor.view` is a plain `EditorView`, and `resolve(extension)`
-gives you `{ schema, plugins }` for any ProseMirror setup. Styled components are copied into your
+Documents are ProseMirror JSON, the state and view are ProseMirror's own, commands are
+ProseMirror commands, and `resolve(extension)` gives you `{ schema, plugins }` for any ProseMirror
+setup. Styled components are copied into your
 app, as with shadcn. See [DESIGN.md](DESIGN.md).
 
 ## License

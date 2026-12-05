@@ -1,6 +1,6 @@
 # editor-components
 
-Unstyled React parts and hooks for a ProseMirror editor, built on [react-prosemirror](https://github.com/handlewithcarecollective/react-prosemirror): `Editor.Root`, `Editor.Content`, `useEditor`, `useEditorState` and `useExtension`.
+Unstyled React parts and hooks for a ProseMirror editor, built on [react-prosemirror](https://github.com/handlewithcarecollective/react-prosemirror): `Editor.Root`, `Editor.Content`, `SuggestionMenu`, `Toolbar`, `BubbleMenu`, and `useEditorState`, `useEditorView`, `useCommand` and `useExtension`, which hand out ProseMirror's own state and view. The look is CSS variables in `tokens.css`, with `content.css`, `theme.css` (Tailwind) and `shadcn.css`.
 
 ```bash
 npm install editor-components @editor-components/extensions

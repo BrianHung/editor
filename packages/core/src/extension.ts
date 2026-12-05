@@ -11,16 +11,10 @@ import type { NodeViewConstructor } from "prosemirror-view";
 export const Priority = { lowest: 0, low: 1, default: 2, high: 3, highest: 4 } as const;
 export type Priority = (typeof Priority)[keyof typeof Priority];
 
-/** A command that takes arguments: `toggleMark("bold")` returns the Command that does it. */
-// biome-ignore lint/suspicious/noExplicitAny: command arguments are any shape; their types come from the extension.
-export type CommandCreator<Args extends any[] = any[]> = (...args: Args) => Command;
-
-/** What an extension adds, at the type level: the node and mark names it defines and its commands. */
+/** What an extension adds, at the type level: the node and mark names it defines. */
 export interface ExtensionTyping {
   nodes?: string;
   marks?: string;
-  // biome-ignore lint/suspicious/noExplicitAny: see CommandCreator.
-  commands?: Record<string, any[]>;
 }
 
 /** The context a plugin or rule is made in: the schema the editor ended up with. */
@@ -35,11 +29,10 @@ export type Facet =
   | { kind: "plugin"; make: (ctx: ExtensionContext) => Plugin | Plugin[] }
   | { kind: "keymap"; keys: Record<string, Command> }
   | { kind: "inputRule"; make: (ctx: ExtensionContext) => InputRule | InputRule[] }
-  | { kind: "commands"; commands: Record<string, CommandCreator> }
   | { kind: "nodeView"; name: string; view: NodeViewConstructor };
 
 /**
- * A piece of an editor: a node, a mark, keys, rules, plugins or commands, or a union of those.
+ * A piece of an editor: a node, a mark, keys, rules or plugins, or a union of those.
  * Build one with the `define*` functions and combine them with `union`.
  */
 export interface Extension<T extends ExtensionTyping = ExtensionTyping> {
@@ -113,11 +106,6 @@ export function defineInputRule(make: InputRule | InputRule[] | ((ctx: Extension
   return leaf({ kind: "inputRule", make: typeof make === "function" ? make : () => make });
 }
 
-/** Commands, typed by their arguments: `editor.commands.toggleBold()`, `editor.can.toggleBold()`. */
-export function defineCommands<C extends Record<string, CommandCreator>>(commands: C): Extension<{ commands: { [K in keyof C]: Parameters<C[K]> } }> {
-  return leaf({ kind: "commands", commands });
-}
-
 /** A node view for a node type. */
 export function defineNodeView(name: string, view: NodeViewConstructor): Extension {
   return leaf({ kind: "nodeView", name, view });
@@ -126,18 +114,7 @@ export function defineNodeView(name: string, view: NodeViewConstructor): Extensi
 // Each helper distributes over the union of the extensions given.
 type NodesOf<X> = X extends Extension<infer T> ? (T extends { nodes: infer N extends string } ? N : never) : never;
 type MarksOf<X> = X extends Extension<infer T> ? (T extends { marks: infer M extends string } ? M : never) : never;
-// biome-ignore lint/suspicious/noExplicitAny: see CommandCreator.
-type CommandsIn<X> = X extends Extension<infer T> ? (T extends { commands: infer C extends Record<string, any[]> } ? C : never) : never;
-type UnionTyping<E extends readonly Extension[]> = {
-  nodes: NodesOf<E[number]>;
-  marks: MarksOf<E[number]>;
-  commands: CommandsOf<UnionToIntersection<CommandsIn<E[number]>>>;
-};
-// With no commands the intersection is `unknown`: no commands, then.
-// biome-ignore lint/suspicious/noExplicitAny: see CommandCreator.
-type CommandsOf<I> = I extends Record<string, any[]> ? I : Record<never, never>;
-// biome-ignore lint/suspicious/noExplicitAny: the standard union-to-intersection helper.
-type UnionToIntersection<U> = (U extends any ? (x: U) => void : never) extends (x: infer I) => void ? I : never;
+type UnionTyping<E extends readonly Extension[]> = { nodes: NodesOf<E[number]>; marks: MarksOf<E[number]> };
 
 /** Several extensions as one. Their order is kept inside each priority. */
 export function union<const E extends readonly Extension[]>(...extensions: E): Extension<UnionTyping<E>> {
@@ -149,5 +126,5 @@ export function withPriority<T extends ExtensionTyping>(extension: Extension<T>,
   return { ...extension, priority };
 }
 
-/** The typing of an extension: its node and mark names and its commands. */
+/** The typing of an extension: its node and mark names. */
 export type TypingOf<E> = E extends Extension<infer T> ? T : never;

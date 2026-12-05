@@ -1,5 +1,5 @@
-import type { Editor } from "@editor-components/core";
 import { closeTrigger, type OpenTrigger, openTrigger, replaceTrigger, setMenuKeys } from "@editor-components/extensions/trigger";
+import type { EditorView } from "prosemirror-view";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useEditorContext } from "../context";
 
@@ -12,9 +12,9 @@ export interface UseSuggestionMenuOptions<T> {
   itemToString?: (item: T) => string;
   /**
    * Do what was picked. The trigger and its query (`/head`) are already gone and the menu closed:
-   * run a command (`editor.commands.toggleHeading()`), or insert a mention.
+   * run a command on the view (`setHeading({ level: 2 })(view.state, view.dispatch)`), or insert a mention.
    */
-  onSelect: (item: T, editor: Editor) => void;
+  onSelect: (item: T, view: EditorView) => void;
 }
 
 const labelOf = (item: unknown) => (typeof item === "object" && item !== null && "label" in item ? String((item as { label: unknown }).label) : String(item));
@@ -40,7 +40,7 @@ function filter<T>(items: readonly T[], query: string, text: (item: T) => string
  * `aria-activedescendant` while it is open.
  */
 export function useSuggestionMenu<T>({ kind, items, itemToString = labelOf, onSelect }: UseSuggestionMenuOptions<T>) {
-  const { editor, state } = useEditorContext("SuggestionMenu");
+  const { view, state } = useEditorContext("SuggestionMenu");
   const found = openTrigger(state);
   const open: OpenTrigger | null = found && found.kind === kind ? found : null;
   const query = open?.query ?? "";
@@ -61,15 +61,13 @@ export function useSuggestionMenu<T>({ kind, items, itemToString = labelOf, onSe
   const itemId = (index: number) => `${id}-item-${index}`;
 
   const select = (item: T) => {
-    const view = editor.view;
     const now = view && openTrigger(view.state);
     if (!view || !now) return;
     view.dispatch(replaceTrigger(view.state, now));
-    onSelect(item, editor);
+    onSelect(item, view);
     view.focus();
   };
   const close = () => {
-    const view = editor.view;
     if (view) view.dispatch(closeTrigger(view.state.tr));
   };
 
@@ -77,7 +75,6 @@ export function useSuggestionMenu<T>({ kind, items, itemToString = labelOf, onSe
   const latest = useRef({ results, highlighted, select, close });
   latest.current = { results, highlighted, select, close };
   useEffect(() => {
-    const view = editor.view;
     if (!isOpen || !view) return;
     return setMenuKeys(view, (key) => {
       const { results, highlighted, select, close } = latest.current;
@@ -89,10 +86,10 @@ export function useSuggestionMenu<T>({ kind, items, itemToString = labelOf, onSe
         else close();
       }
     });
-  }, [editor, isOpen]);
+  }, [view, isOpen]);
 
   useEffect(() => {
-    const dom = editor.view?.dom;
+    const dom = view?.dom;
     if (!dom || !isOpen) return;
     dom.setAttribute("aria-controls", `${id}-list`);
     dom.setAttribute("aria-expanded", "true");
@@ -105,5 +102,5 @@ export function useSuggestionMenu<T>({ kind, items, itemToString = labelOf, onSe
     };
   });
 
-  return { editor, open, query, items: results, highlighted, setHighlighted: setActive, select, close, listId: `${id}-list`, itemId };
+  return { view, open, query, items: results, highlighted, setHighlighted: setActive, select, close, listId: `${id}-list`, itemId };
 }

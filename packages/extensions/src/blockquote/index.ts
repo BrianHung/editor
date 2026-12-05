@@ -1,4 +1,4 @@
-import { defineCommands, defineInputRule, defineKeymap, defineNodes, toggleWrap, union } from "@editor-components/core";
+import { defineInputRule, defineKeymap, defineNodes, toggleWrap, union } from "@editor-components/core";
 import { wrappingInputRule } from "prosemirror-inputrules";
 
 export interface BlockquoteOptions {
@@ -8,6 +8,8 @@ export interface BlockquoteOptions {
    */
   trigger?: ">" | '"';
 }
+
+export const toggleBlockquote = () => toggleWrap("blockquote");
 
 /** A quote: `> ` as you type (or Notion's `" `), ⌘⇧9, and `toggleBlockquote()`. */
 export function defineBlockquote({ trigger = ">" }: BlockquoteOptions = {}) {
@@ -21,7 +23,6 @@ export function defineBlockquote({ trigger = ">" }: BlockquoteOptions = {}) {
         toDOM: () => ["blockquote", 0],
       },
     }),
-    defineCommands({ toggleBlockquote: () => toggleWrap("blockquote") }),
     defineKeymap({ "Mod-Shift-9": toggleWrap("blockquote") }),
     defineInputRule(({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, schema.nodes.blockquote!)),
   );

@@ -4,25 +4,11 @@
   "homepage": "https://github.com/BrianHung/editor/tree/v2",
   "items": [
     {
-      "name": "editor-content",
-      "type": "registry:ui",
-      "title": "Editor Content",
-      "description": "The editable text, styled with Tailwind and --editor-* tokens: headings, lists, to-dos, quotes, code, tables, placeholders.",
-      "dependencies": ["editor-components"],
-      "registryDependencies": ["utils"],
-      "files": [
-        {
-          "path": "registry/editor-content.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "slash-menu",
       "type": "registry:ui",
       "title": "Slash Menu",
       "description": "Notion's / menu of blocks, on SuggestionMenu. Needs defineTrigger.",
-      "dependencies": ["editor-components", "@editor-components/core", "lucide-react"],
+      "dependencies": ["editor-components", "@editor-components/extensions", "lucide-react", "prosemirror-state"],
       "registryDependencies": ["utils"],
       "files": [
         {
@@ -36,7 +22,7 @@
       "type": "registry:ui",
       "title": "Mention Menu",
       "description": "Slack's @ menu of people, on SuggestionMenu. Needs defineTrigger.",
-      "dependencies": ["editor-components", "@editor-components/core"],
+      "dependencies": ["editor-components", "prosemirror-view"],
       "registryDependencies": ["utils"],
       "files": [
         {
@@ -65,12 +51,7 @@
       "title": "Page Editor",
       "description": "A Notion-like page: the text, a / menu and a toolbar over the selection, with Notion's keys.",
       "dependencies": ["editor-components", "@editor-components/core", "@editor-components/extensions", "prosemirror-model"],
-      "registryDependencies": [
-        "utils",
-        "https://editor.brianhung.me/r/editor-content.json",
-        "https://editor.brianhung.me/r/slash-menu.json",
-        "https://editor.brianhung.me/r/formatting-toolbar.json"
-      ],
+      "registryDependencies": ["utils", "https://editor.brianhung.me/r/slash-menu.json", "https://editor.brianhung.me/r/formatting-toolbar.json"],
       "files": [
         {
           "path": "registry/page-editor.tsx",
@@ -84,7 +65,7 @@
       "title": "Message Composer",
       "description": "A message box: Enter sends, Shift+Enter breaks the line, @ and / menus. Slack's, Claude's and ChatGPT's are this in different tokens.",
       "dependencies": ["editor-components", "@editor-components/core", "@editor-components/extensions", "lucide-react", "prosemirror-state"],
-      "registryDependencies": ["utils", "https://editor.brianhung.me/r/editor-content.json"],
+      "registryDependencies": ["utils"],
       "files": [
         {
           "path": "registry/message-composer.tsx",

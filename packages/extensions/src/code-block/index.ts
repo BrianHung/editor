@@ -1,4 +1,4 @@
-import { defineCommands, defineInputRule, defineKeymap, defineNodes, setBlockType, union } from "@editor-components/core";
+import { defineInputRule, defineKeymap, defineNodes, setBlockType, union } from "@editor-components/core";
 import { exitCode } from "prosemirror-commands";
 import type { Command } from "prosemirror-state";
 import { textblockRule } from "../utils/rules";
@@ -27,6 +27,9 @@ export interface CodeBlockOptions {
   defaultLanguage?: () => string;
 }
 
+/** Make the selected blocks code, in `language` (none by default). */
+export const setCodeBlock = (attrs?: { language: string }) => setBlockType("code_block", attrs);
+
 /**
  * Code blocks with a language: ```` ``` ```` as you type, Tab and Shift+Tab indent, ⌘Enter leaves
  * the block. Highlighting is its own extension (`defineCodeBlockHighlight`), so plain code costs nothing.
@@ -50,9 +53,6 @@ export function defineCodeBlock({ defaultLanguage = () => "" }: CodeBlockOptions
         ],
         toDOM: (node) => ["pre", node.attrs.language ? { "data-language": node.attrs.language } : {}, ["code", 0]],
       },
-    }),
-    defineCommands({
-      setCodeBlock: (attrs?: { language: string }) => setBlockType("code_block", attrs ?? { language: defaultLanguage() }),
     }),
     defineKeymap({ Tab: indent, "Shift-Tab": outdent, "Mod-Enter": exitCode, "Mod-Alt-c": setBlockType("code_block") }),
     defineInputRule(({ schema }) => textblockRule(/^```$/, schema.nodes.code_block!, () => ({ language: defaultLanguage() }))),

@@ -20,12 +20,11 @@ import {
   defineText,
 } from "@editor-components/extensions";
 import { defineTrigger } from "@editor-components/extensions/trigger";
-import { Editor, useEditor, useEditorState } from "editor-components";
+import { Editor, useCommand, useEditorState } from "editor-components";
 import { ArrowUp } from "lucide-react";
 import type { Command } from "prosemirror-state";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { EditorContent } from "@/components/ui/editor-content";
 
 /** Send the text, if there is any, and empty the box: Enter's command, and the send button's. */
 export const send =
@@ -67,17 +66,18 @@ export function defineMessage({ placeholder = "Message", onSend }: { placeholder
   );
 }
 
-function SendButton({ onSend, className, children }: { onSend: () => void; className?: string; children?: ReactNode }) {
+function SendButton({ onSend, className, children }: { onSend: (text: string) => void; className?: string; children?: ReactNode }) {
   const empty = useEditorState((state) => !state.doc.textContent.trim());
+  const run = useCommand();
   return (
     <button
       type="button"
       aria-label="Send"
       disabled={empty}
       onMouseDown={(e) => e.preventDefault()}
-      onClick={onSend}
+      onClick={() => run(send(onSend))}
       className={cn(
-        "inline-flex size-(--send-size,2rem) flex-none items-center justify-center rounded-(--send-radius,9999px) bg-(--send-bg,var(--color-primary)) text-(--send-text,var(--color-primary-foreground)) transition-opacity active:scale-[0.97] disabled:bg-(--send-disabled-bg,var(--color-muted)) disabled:text-(--send-disabled-text,var(--color-muted-foreground))",
+        "inline-flex size-(--editor-send-size) flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground transition-transform duration-100 ease-out active:scale-[0.97] disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground",
         className,
       )}
     >
@@ -89,7 +89,7 @@ function SendButton({ onSend, className, children }: { onSend: () => void; class
 export interface MessageComposerProps {
   onSend: (text: string) => void;
   placeholder?: string;
-  /** Your own extensions instead of `defineMessage()`. Made once. */
+  /** Your own extensions instead of `defineMessage()`. Read once. */
   extension?: Extension;
   /** Above the text: a formatting toolbar (Slack). */
   header?: ReactNode;
@@ -110,24 +110,23 @@ export function MessageComposer({ onSend, placeholder, extension, header, action
     latest.current = onSend;
   });
   const [made] = useState(() => extension ?? defineMessage({ placeholder, onSend: (text) => latest.current(text) }));
-  const editor = useEditor({ extension: made });
   return (
-    <Editor.Root editor={editor}>
+    <Editor.Root extension={made}>
       <div
         data-slot="message-composer"
         className={cn(
-          "flex flex-col gap-(--composer-gap,0.5rem) rounded-(--composer-radius,0.75rem) border border-(--composer-border,var(--color-border)) bg-(--composer-bg,var(--color-background)) p-(--composer-padding,0.75rem) shadow-(--composer-shadow,none) focus-within:border-(--composer-focus-border,var(--composer-border,var(--color-border)))",
+          "flex flex-col gap-(--editor-composer-gap) rounded-editor-composer border border-editor-composer-border bg-editor-composer-background p-(--editor-composer-padding) shadow-editor-composer focus-within:border-editor-composer-focus-border",
           className,
         )}
       >
         {header}
-        <EditorContent
+        <Editor.Content
           aria-label={placeholder ?? "Message"}
-          className="max-h-(--composer-max-height,12rem) overflow-y-auto px-(--composer-text-inset,0.25rem)"
+          className="max-h-(--editor-composer-max-height) overflow-y-auto px-(--editor-composer-text-inset)"
         />
         <div className="flex items-center gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-1">{actions}</div>
-          <SendButton onSend={() => (editor.exec(send(onSend)), editor.focus())}>{sendIcon}</SendButton>
+          <SendButton onSend={onSend}>{sendIcon}</SendButton>
         </div>
       </div>
       {children}

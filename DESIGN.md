@@ -2,7 +2,7 @@
 
 shadcn for ProseMirror, for React: a light core, extensions that are plain TypeScript, unstyled
 React parts on [react-prosemirror](https://github.com/handlewithcarecollective/react-prosemirror),
-and Tailwind components you copy into your project and own.
+CSS tokens for the look, and components you copy into your project and own.
 
 ## Principles
 
@@ -10,14 +10,16 @@ and Tailwind components you copy into your project and own.
    - Any `NodeSpec`, `MarkSpec` or `Plugin` from the wild drops in as it is:
      `defineNodes(nodes)` from prosemirror-schema-basic, `defineNodes(tableNodes(…))`,
      `definePlugin(dropCursor())`, or another editor's whole `schema.spec`.
-   - The state and the view are ProseMirror's own. `editor.plugins` and `editor.schema` work in a view
-     you make yourself.
+   - The state and the view are ProseMirror's own, and there is no editor object of ours wrapping
+     them. Helpers are functions of a state or a view (`isActive(view, "heading")`), and commands are
+     ProseMirror `Command`s, so `toggleBold()(view.state, view.dispatch)` and anything from
+     prosemirror-commands mix freely.
    - No wrapper classes, no command chains, and no document model of our own. Node and mark names
      are ProseMirror's (`paragraph`, `strong`, `code_block`), so documents, `prosemirror-markdown` and
      collaboration bindings carry over.
 2. **A light core.** It is under 800 lines:
-   - `union`, `withPriority` and eight facets: node, mark, node attribute, plugin, keymap, input rule,
-     commands and node view.
+   - `union`, `withPriority` and seven facets: node, mark, node attribute, plugin, keymap, input rule
+     and node view. `resolve` turns them into a schema and plugins; `createState` into an `EditorState`.
    - Each facet is one ProseMirror concept, not a new one. If you know ProseMirror, you know the
      core.
 3. **One editor, different extensions.** A page, a message box, a comment and an issue's
@@ -28,10 +30,13 @@ and Tailwind components you copy into your project and own.
    - React is only for what draws UI: node views, menus, toolbars, handles. It goes through
      react-prosemirror, which renders the document with React itself, so a React node view isn't a
      portal bolted onto ProseMirror's DOM.
-5. **Unstyled parts, copied styles.**
+5. **Unstyled parts, tokens, copied styles.** As emoji-components does it:
    - The React package ships behaviour, ARIA and `data-*` state, with no classes.
-   - Looks are Tailwind components in a shadcn registry. You copy them into your app and change them
-     freely, as with shadcn/ui.
+   - The look is CSS variables: `tokens.css` sets each with a light and dark default, `content.css`
+     styles the text from them with no specificity, `theme.css` makes them Tailwind utilities, and
+     `shadcn.css` takes them from a shadcn theme. A look (Notion, Slack) is a dozen tokens.
+   - Components are in a shadcn registry, written with the token utilities. You copy them into your
+     app and change them freely, as with shadcn/ui.
 6. **Notion's keys by default.** These are the keys people's hands already know: Enter continues a
    list or to-do, Tab never leaves the page, Backspace unformats before it joins, ⌘A grows, and keys
    act where you just clicked.
@@ -42,8 +47,8 @@ Like shadcn, the library gets you started and then gets out of your way. Leaving
 
 - **Your documents are ProseMirror JSON**, with ProseMirror's own node names. No block format of
   ours is stored anywhere.
-- **The editor is ProseMirror.** `editor.view` is a plain `EditorView`, `editor.state` a plain
-  `EditorState`, and `resolve(extension)` gives you `{ schema, plugins }`. Hand those to any
+- **The editor is ProseMirror.** `useEditorView()` is a plain `EditorView`, `useEditorState()` a
+  plain `EditorState`, and `resolve(extension)` gives you `{ schema, plugins }`. Hand those to any
   ProseMirror setup and drop our core.
 - **The extensions are plain plugins, keymaps and input rules.** Each is a short file you can copy
   out.
@@ -77,19 +82,22 @@ is a few lines over ProseMirror.
 
 | From | Adopted | As |
 |---|---|---|
-| ProseKit | Extensions as values, `union`, priorities, types from the extensions, extensions added at runtime | `defineX()`, `union`, `withPriority`, `editor.use`, `useExtension` |
-| Tiptap | `editor.chain().focus().toggleBold().run()`: one transaction and one undo step | `editor.chain()`: about 30 lines; the commands share one transaction, and if one fails none apply |
-| Tiptap | `editor.isActive("heading", { level: 2 })` | `editor.isActive` and `isActive(state, …)` |
-| Tiptap, ProseKit | Content in and out | `getJSON`, `getHTML`, `getText`, `setContent` (undoable) |
+| ProseKit | Extensions as values, `union`, priorities, types from the extensions, extensions added at runtime | `defineX()`, `union`, `withPriority`, `useExtension` |
+| Tiptap | `editor.chain().focus().toggleBold().run()`: one transaction and one undo step | `sequence(toggleBold(), setLink(url))`: a command of commands, about 20 lines; if one fails none apply |
+| Tiptap | `editor.isActive("heading", { level: 2 })` | `isActive(view, "heading", { level: 2 })`, a function of a view or a state |
+| Tiptap, ProseKit | Content in and out | `createState({ content })`, `setContent` (an undoable command), `getHTML(doc)`, `getText(doc)` |
 | Tiptap | `useEditorState` with a selector | `useEditorState(select)` |
 | Lexical | Behaviour as React components that register while mounted (`<HistoryPlugin />`) | `useExtension(ext)` in any component: a menu brings its keys |
 | BlockNote | Something good out of the box | `defineBasicExtension()` with Notion's keys, and copy-paste components for the rest |
 
 We leave:
 
-- **Tiptap's class API** (`Node.create`, `addCommands`, `addProseMirrorPlugins`, `this.editor`).
-  It wraps ProseMirror rather than exposing it. Its collaboration and comments are in paid tiers.
-- **Tiptap's `can().chain()`.** Use `editor.can.x()` per command.
+- **Tiptap's editor object and class API** (`new Editor`, `Node.create`, `addCommands`,
+  `editor.commands.x()`, `this.editor`). It wraps ProseMirror rather than exposing it: a command
+  registry and a chain proxy are a second way to call what is already a function. We had an
+  `Editor` object with typed `commands` and `chain()` for one alpha, and took it out.
+- **Tiptap's `can()`.** A ProseMirror command without `dispatch` already answers that:
+  `toggleBold()(view.state)`.
 - **BlockNote's block JSON and styled UI.** Documents leave ProseMirror's format, and the UI is
   hard to restyle.
 - **Lexical's own engine and `editor.update(() => …)`.** We are ProseMirror by choice.
@@ -100,10 +108,10 @@ We leave:
 
 | Package | What | Runs in |
 |---|---|---|
-| `@editor-components/core` | `createEditor`, `union`, facets, priority, `use`, typed commands, command helpers | any JS, ProseMirror only |
+| `@editor-components/core` | `union`, facets, priority, `resolve`, `createState`, command creators and helpers over a state or view | any JS, ProseMirror only |
 | `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/table`, `/trigger`) | any JS |
-| `editor-components` | `Editor.Root`, `Editor.Content`, `useEditor`, `useEditorState`, `useExtension`, and the headless parts: toolbar, slash and mention menus, block handle, table handle, link popover, code-language menu | React |
-| `registry/` | Tailwind components for the shadcn CLI: a Notion-like page, a Slack-like composer, toolbars and menus | your app |
+| `editor-components` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, the headless parts (toolbar, suggestion menu, bubble menu; block handle, table handle, link popover next), and `tokens.css`, `content.css`, `theme.css`, `shadcn.css` | React |
+| `registry/` | Components for the shadcn CLI, written with the token utilities: a Notion-like page, a message box, toolbars and menus | your app |
 | `examples/automerge` | Syncing an editor with Automerge (`@automerge/prosemirror`) as one more extension | example |
 
 ## The docs site

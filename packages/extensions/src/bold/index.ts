@@ -1,5 +1,7 @@
-import { defineCommands, defineInputRule, defineKeymap, defineMarks, toggleMark, union } from "@editor-components/core";
+import { defineInputRule, defineKeymap, defineMarks, toggleMark, union } from "@editor-components/core";
 import { markRule } from "../utils/rules";
+
+export const toggleBold = () => toggleMark("strong");
 
 /** Bold (`strong`): ⌘B, `**text**` as you type, and `toggleBold()`. */
 export function defineBold() {
@@ -16,7 +18,6 @@ export function defineBold() {
         toDOM: () => ["strong", 0],
       },
     }),
-    defineCommands({ toggleBold: () => toggleMark("strong") }),
     defineKeymap({ "Mod-b": toggleMark("strong") }),
     defineInputRule(({ schema }) => markRule(/\*\*([^*\s](?:[^*]*[^*\s])?)\*\*$/, schema.marks.strong!)),
   );

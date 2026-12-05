@@ -19,10 +19,13 @@
     "url": "git+https://github.com/BrianHung/editor.git",
     "directory": "packages/react"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "files": [
     "dist",
-    "r"
+    "r",
+    "src/styles"
   ],
   "exports": {
     ".": {
@@ -30,6 +33,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./tokens.css": "./src/styles/tokens.css",
+    "./theme.css": "./src/styles/theme.css",
+    "./shadcn.css": "./src/styles/shadcn.css",
+    "./content.css": "./src/styles/content.css",
     "./package.json": "./package.json"
   },
   "scripts": {

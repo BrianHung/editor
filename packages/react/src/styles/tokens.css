@@ -1,0 +1,75 @@
+/*
+ * The editor's look, as component tokens. Every part reads these; set any of them on an ancestor
+ * (or :root) to restyle it. Defaults follow the light or dark color scheme.
+ */
+:where(:root) {
+  /* The text */
+  --editor-foreground: light-dark(#171717, #fafafa);
+  --editor-muted: light-dark(#737373, #a3a3a3);
+  --editor-accent: light-dark(#2563eb, #60a5fa);
+  --editor-link: currentColor;
+  --editor-border: light-dark(#e5e5e5, #2e2e2e);
+  --editor-code-background: light-dark(#f5f5f5, #262626);
+  --editor-code-foreground: currentColor;
+  /* --font-sans and --font-mono are Tailwind's theme variables, when the page has them */
+  --editor-font: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  --editor-font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  --editor-font-size: 1rem;
+  --editor-line-height: 1.5;
+  --editor-block-gap: 0.125rem;
+  --editor-h1-size: 1.875em;
+  --editor-h2-size: 1.5em;
+  --editor-h3-size: 1.25em;
+  --editor-heading-weight: 600;
+  --editor-radius: 6px;
+
+  /* Menus: `/`, `@`, the bubble toolbar */
+  --editor-menu-background: light-dark(#ffffff, #171717);
+  --editor-menu-foreground: light-dark(#171717, #fafafa);
+  --editor-menu-muted: light-dark(#737373, #a3a3a3);
+  --editor-menu-border: light-dark(#e5e5e5, #2e2e2e);
+  --editor-menu-highlight: light-dark(#f0f0f0, #2a2a2a);
+  --editor-menu-highlight-foreground: currentColor;
+  --editor-menu-radius: 8px;
+  --editor-menu-item-radius: 6px;
+  --editor-menu-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
+  --editor-menu-padding: 0.25rem;
+  --editor-menu-width: 20rem;
+  --editor-menu-font-size: 0.875rem;
+  --editor-menu-icon-size: 2.5rem;
+  --editor-menu-icon-background: light-dark(#ffffff, #171717);
+  --editor-menu-icon-border: light-dark(#e5e5e5, #2e2e2e);
+  --editor-menu-icon-radius: 6px;
+
+  /* Toolbars */
+  --editor-toolbar-foreground: currentColor;
+  --editor-toolbar-hover: light-dark(#f0f0f0, #2a2a2a);
+  --editor-toolbar-active: var(--editor-accent);
+  --editor-toolbar-button-size: 1.75rem;
+  --editor-toolbar-button-radius: 4px;
+  --editor-toolbar-icon-size: 1rem;
+  --editor-toolbar-gap: 0.125rem;
+
+  /* The message box */
+  --editor-composer-background: light-dark(#ffffff, #171717);
+  --editor-composer-border: light-dark(#e5e5e5, #2e2e2e);
+  --editor-composer-focus-border: light-dark(#d4d4d4, #404040);
+  --editor-composer-radius: 12px;
+  --editor-composer-shadow: none;
+  --editor-composer-padding: 0.75rem;
+  --editor-composer-gap: 0.5rem;
+  --editor-composer-text-inset: 0.25rem;
+  --editor-composer-max-height: 12rem;
+  --editor-send-background: light-dark(#171717, #fafafa);
+  --editor-send-foreground: light-dark(#fafafa, #171717);
+  --editor-send-disabled-background: light-dark(#f5f5f5, #262626);
+  --editor-send-disabled-foreground: light-dark(#a3a3a3, #737373);
+  --editor-send-radius: 9999px;
+  --editor-send-size: 2rem;
+
+  /* People in the `@` menu */
+  --editor-mention-weight: 500;
+  --editor-avatar-background: light-dark(#f5f5f5, #262626);
+  --editor-avatar-foreground: light-dark(#171717, #fafafa);
+  --editor-avatar-radius: 4px;
+}

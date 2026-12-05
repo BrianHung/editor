@@ -36,8 +36,8 @@ export interface PopupProps<T = any> extends Omit<ComponentPropsWithoutRef<"div"
 // biome-ignore lint/suspicious/noExplicitAny: see PopupProps.
 export function Popup<T = any>({ children, style, ...props }: PopupProps<T>) {
   const menu = useMenu("Popup");
-  const { open, editor } = menu;
-  const floating = useFloatingAt(() => (open && editor.view ? rectOf(editor.view, open.from) : null), !!open, "bottom-start", open?.from);
+  const { open, view } = menu;
+  const floating = useFloatingAt(() => (open && view ? rectOf(view, open.from) : null), !!open, "bottom-start", open?.from);
   if (!open) return null;
   return (
     <div

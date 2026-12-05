@@ -1,30 +1,34 @@
-import { Priority, type Editor as EditorInstance, union, withPriority } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { Priority, union, withPriority } from "@editor-components/core";
+import { defineBasicExtension, toggleBlockquote, toggleHeading } from "@editor-components/extensions";
 import { defineTrigger } from "@editor-components/extensions/trigger";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { TextSelection } from "prosemirror-state";
+import { type Command, TextSelection } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { BubbleMenu, Editor, SuggestionMenu, Toolbar, useEditor } from "../src";
+import { BubbleMenu, Editor, SuggestionMenu, Toolbar, useEditorView } from "../src";
 
 afterEach(cleanup);
 
 const extension = union(withPriority(defineTrigger({ chars: { "/": "slash", "@": "mention" }, spaced: ["mention"] }), Priority.high), defineBasicExtension());
-type Page = EditorInstance<NonNullable<typeof extension._typing>>;
-
-const blocks = [
-  { label: "Heading 1", run: (e: Page) => e.commands.toggleHeading({ level: 1 }) },
-  { label: "Heading 2", run: (e: Page) => e.commands.toggleHeading({ level: 2 }) },
-  { label: "Quote", run: (e: Page) => e.commands.toggleBlockquote() },
+const blocks: { label: string; command: Command }[] = [
+  { label: "Heading 1", command: toggleHeading({ level: 1 }) },
+  { label: "Heading 2", command: toggleHeading({ level: 2 }) },
+  { label: "Quote", command: toggleBlockquote() },
 ];
 
-let editor: Page;
+let view: EditorView;
+function Probe() {
+  const mounted = useEditorView();
+  if (mounted) view = mounted;
+  return null;
+}
+
 function App({ content = "<p></p>" }: { content?: string }) {
-  const made = useEditor({ extension, defaultContent: content });
-  editor = made;
   return (
-    <Editor.Root editor={made}>
+    <Editor.Root extension={extension} defaultContent={content}>
+      <Probe />
       <Editor.Content />
-      <SuggestionMenu.Root kind="slash" items={blocks} onSelect={(item) => item.run(made)}>
+      <SuggestionMenu.Root kind="slash" items={blocks} onSelect={(item, view) => item.command(view.state, view.dispatch, view)}>
         <SuggestionMenu.Popup>
           {(items: typeof blocks) => (
             <>
@@ -54,7 +58,6 @@ function App({ content = "<p></p>" }: { content?: string }) {
 const type = (text: string) =>
   act(async () => {
     for (const ch of text) {
-      const view = editor.view!;
       const { from, to } = view.state.selection;
       if (!view.someProp("handleTextInput", (f) => f(view, from, to, ch, () => view.state.tr.insertText(ch, from, to))))
         view.dispatch(view.state.tr.insertText(ch, from, to));
@@ -62,7 +65,6 @@ const type = (text: string) =>
   });
 const press = (key: string) =>
   act(async () => {
-    const view = editor.view!;
     view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key })));
   });
 
@@ -72,18 +74,18 @@ test("`/` opens the menu; typing narrows it; the arrows and Enter pick; the `/qu
   expect(screen.queryByRole("listbox")).toBe(null);
   await type("/");
   expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Heading 1", "Heading 2", "Quote"]);
-  expect(editor.view!.dom.getAttribute("aria-controls")).toBe(screen.getByRole("listbox").id);
+  expect(view.dom.getAttribute("aria-controls")).toBe(screen.getByRole("listbox").id);
   await type("head");
   expect(screen.getAllByRole("option")).toHaveLength(2);
   expect(screen.getByRole("option", { selected: true }).textContent).toBe("Heading 1");
   await press("ArrowDown");
   expect(screen.getByRole("option", { selected: true }).textContent).toBe("Heading 2");
-  expect(editor.view!.dom.getAttribute("aria-activedescendant")).toBe(screen.getByRole("option", { selected: true }).id);
+  expect(view.dom.getAttribute("aria-activedescendant")).toBe(screen.getByRole("option", { selected: true }).id);
   await press("Enter");
   expect(screen.queryByRole("listbox")).toBe(null);
-  expect(editor.state.doc.toString()).toBe("doc(heading)");
-  expect(editor.state.doc.firstChild!.attrs.level).toBe(2);
-  expect(editor.view!.dom.hasAttribute("aria-controls")).toBe(false);
+  expect(view.state.doc.toString()).toBe("doc(heading)");
+  expect(view.state.doc.firstChild!.attrs.level).toBe(2);
+  expect(view.dom.hasAttribute("aria-controls")).toBe(false);
 });
 
 test("a click picks; nothing matching shows Empty, and Escape closes", async () => {
@@ -93,12 +95,12 @@ test("a click picks; nothing matching shows Empty, and Escape closes", async () 
   await act(async () => {
     fireEvent.click(screen.getByRole("option", { name: "Quote" }));
   });
-  expect(editor.state.doc.toString()).toBe("doc(blockquote(paragraph))");
+  expect(view.state.doc.toString()).toBe("doc(blockquote(paragraph))");
   await type("/zzz");
   expect(screen.getByText("No results")).toBeTruthy();
   await press("Escape");
   expect(screen.queryByRole("listbox")).toBe(null);
-  expect(editor.state.doc.textContent).toBe("/zzz");
+  expect(view.state.doc.textContent).toBe("/zzz");
 });
 
 test("toolbar buttons show what's on and run commands; the arrows move between them", async () => {
@@ -108,7 +110,7 @@ test("toolbar buttons show what's on and run commands; the arrows move between t
   const h1 = screen.getByRole("button", { name: "H1" });
   expect(screen.getByRole("toolbar").getAttribute("aria-orientation")).toBe("horizontal");
   await act(async () => {
-    editor.view!.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 1, 6)));
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
   });
   expect(bold.getAttribute("aria-pressed")).toBe("false");
   await act(async () => {
@@ -119,7 +121,7 @@ test("toolbar buttons show what's on and run commands; the arrows move between t
   await act(async () => {
     fireEvent.click(h1);
   });
-  expect(editor.state.doc.toString()).toBe('doc(heading(strong("hello")))');
+  expect(view.state.doc.toString()).toBe('doc(heading(strong("hello")))');
   expect(h1.getAttribute("aria-pressed")).toBe("true");
   bold.focus();
   fireEvent.keyDown(bold, { key: "ArrowRight" });
@@ -133,13 +135,13 @@ test("the bubble menu shows over a selection while the editor has focus", async 
   await act(async () => {});
   expect(screen.queryByText("bubble")).toBe(null);
   await act(async () => {
-    editor.view!.dom.focus();
-    fireEvent.focus(editor.view!.dom);
-    editor.view!.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 1, 6)));
+    view.dom.focus();
+    fireEvent.focus(view.dom);
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
   });
   expect(screen.getByText("bubble")).toBeTruthy();
   await act(async () => {
-    editor.view!.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 3)));
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
   });
   expect(screen.queryByText("bubble")).toBe(null);
 });

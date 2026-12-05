@@ -1,11 +1,21 @@
-import { defineCommands, defineKeymap, defineNodes, definePlugin, union } from "@editor-components/core";
+import { defineKeymap, defineNodes, definePlugin, union } from "@editor-components/core";
 import { type Command, TextSelection } from "prosemirror-state";
-import { addColumnAfter, addRowAfter, deleteColumn, deleteRow, deleteTable, goToNextCell, isInTable, tableEditing, tableNodes } from "prosemirror-tables";
+import {
+  addColumnAfter,
+  addRowAfter,
+  deleteColumn,
+  deleteRow,
+  deleteTable as pmDeleteTable,
+  goToNextCell,
+  isInTable,
+  tableEditing,
+  tableNodes,
+} from "prosemirror-tables";
 
 const nodes = tableNodes({ tableGroup: "block", cellContent: "inline*", cellAttributes: {} });
 
 /** Insert a table (3×3 by default) in place of an empty block, or after the current one, with the cursor in its first cell. */
-const insertTable =
+export const insertTable =
   ({ rows = 3, columns = 3 }: { rows?: number; columns?: number } = {}): Command =>
   (state, dispatch) => {
     const { table, table_row, table_cell } = state.schema.nodes;
@@ -38,6 +48,12 @@ const tabAddingRows: Command = (state, dispatch, view) => {
   return true;
 };
 
+export const addTableRowAfter = () => addRowAfter;
+export const addTableColumnAfter = () => addColumnAfter;
+export const deleteTableRow = () => deleteRow;
+export const deleteTableColumn = () => deleteColumn;
+export const deleteTable = () => pmDeleteTable;
+
 /**
  * Tables, as Notion has them: cells hold text, the first row reads as the header, Tab and
  * Shift+Tab move between cells and Tab from the last adds a row. No merged cells.
@@ -49,13 +65,5 @@ export function defineTable() {
     defineNodes({ table_cell: { ...nodes.table_cell } }),
     definePlugin(tableEditing()),
     defineKeymap({ Tab: tabAddingRows, "Shift-Tab": goToNextCell(-1) }),
-    defineCommands({
-      insertTable,
-      addTableRowAfter: () => addRowAfter,
-      addTableColumnAfter: () => addColumnAfter,
-      deleteTableRow: () => deleteRow,
-      deleteTableColumn: () => deleteColumn,
-      deleteTable: () => deleteTable,
-    }),
   );
 }

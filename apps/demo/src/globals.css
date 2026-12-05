@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "editor-components/tokens.css";
+@import "editor-components/theme.css";
+@import "editor-components/shadcn.css";
+@import "editor-components/content.css";
 @import "./looks.css";
 
 @source "../registry";
@@ -31,7 +35,9 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
+  --radius: 0.625rem;
 }
 
 html {

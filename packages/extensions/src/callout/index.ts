@@ -1,9 +1,11 @@
-import { defineCommands, defineNodes, wrapIn, union } from "@editor-components/core";
+import { defineNodes, wrapIn, union } from "@editor-components/core";
 
 export interface CalloutAttrs {
   icon: string;
   color: string;
 }
+
+export const wrapInCallout = (attrs?: Partial<CalloutAttrs>) => wrapIn("callout", attrs);
 
 /**
  * Callouts (Notion's): blocks in a tinted box with an emoji. The colour is a name your theme styles
@@ -32,6 +34,5 @@ export function defineCallout({ icon = "💡", color = "gray" }: Partial<Callout
         ],
       },
     }),
-    defineCommands({ wrapInCallout: (attrs?: Partial<CalloutAttrs>) => wrapIn("callout", attrs) }),
   );
 }

@@ -1,6 +1,6 @@
-import { defineCommands, defineInputRule, defineKeymap, defineNodes, isInside, union } from "@editor-components/core";
+import { defineInputRule, defineKeymap, defineNodes, isInside, union } from "@editor-components/core";
 import { wrappingInputRule } from "prosemirror-inputrules";
-import { liftListItem, sinkListItem, splitListItem, wrapInList } from "prosemirror-schema-list";
+import { liftListItem as pmLift, sinkListItem as pmSink, splitListItem, wrapInList } from "prosemirror-schema-list";
 import type { Command } from "prosemirror-state";
 
 const byName =
@@ -9,8 +9,8 @@ const byName =
     make(state)?.(state, dispatch, view) ?? false;
 
 const split = byName((s) => (s.schema.nodes.list_item ? splitListItem(s.schema.nodes.list_item) : null));
-const sink = byName((s) => (s.schema.nodes.list_item ? sinkListItem(s.schema.nodes.list_item) : null));
-const lift = byName((s) => (s.schema.nodes.list_item ? liftListItem(s.schema.nodes.list_item) : null));
+const sink = byName((s) => (s.schema.nodes.list_item ? pmSink(s.schema.nodes.list_item) : null));
+const lift = byName((s) => (s.schema.nodes.list_item ? pmLift(s.schema.nodes.list_item) : null));
 
 /** Wrap in a list of this type, or lift out of it when the selection is already in one. */
 const toggleList = (name: "bullet_list" | "ordered_list"): Command =>
@@ -19,6 +19,11 @@ const toggleList = (name: "bullet_list" | "ordered_list"): Command =>
     if (!type) return null;
     return isInside(s, type) ? lift : wrapInList(type);
   });
+
+export const toggleBulletList = () => toggleList("bullet_list");
+export const toggleOrderedList = () => toggleList("ordered_list");
+export const sinkListItem = () => sink;
+export const liftListItem = () => lift;
 
 /**
  * Bulleted and numbered lists, as in Notion: `- `, `* ` or `1. ` as you type; Enter starts the next
@@ -37,12 +42,6 @@ export function defineList() {
       },
     }),
     defineNodes({ list_item: { content: "paragraph block*", defining: true, parseDOM: [{ tag: "li" }], toDOM: () => ["li", 0] } }),
-    defineCommands({
-      toggleBulletList: () => toggleList("bullet_list"),
-      toggleOrderedList: () => toggleList("ordered_list"),
-      sinkListItem: () => sink,
-      liftListItem: () => lift,
-    }),
     defineKeymap({ Enter: split, Tab: sink, "Shift-Tab": lift, "Mod-Shift-8": toggleList("bullet_list"), "Mod-Shift-7": toggleList("ordered_list") }),
     defineInputRule(({ schema }) => [
       wrappingInputRule(/^\s*[-+*]\s$/, schema.nodes.bullet_list!),

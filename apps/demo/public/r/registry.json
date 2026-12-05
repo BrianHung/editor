@@ -4,26 +4,19 @@
   "homepage": "https://github.com/BrianHung/editor/tree/v2",
   "items": [
     {
-      "name": "editor-content",
-      "type": "registry:ui",
-      "title": "Editor Content",
-      "description": "The editable text, styled with Tailwind and --editor-* tokens: headings, lists, to-dos, quotes, code, tables, placeholders.",
-      "dependencies": ["editor-components@1.0.0-alpha.0"],
-      "registryDependencies": ["utils"],
-      "files": [
-        {
-          "path": "registry/editor-content.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "slash-menu",
       "type": "registry:ui",
       "title": "Slash Menu",
       "description": "Notion's / menu of blocks, on SuggestionMenu. Needs defineTrigger.",
-      "dependencies": ["editor-components@1.0.0-alpha.0", "@editor-components/core@1.0.0-alpha.0", "lucide-react"],
-      "registryDependencies": ["utils"],
+      "dependencies": [
+        "editor-components@1.0.0-alpha.0",
+        "@editor-components/extensions@1.0.0-alpha.0",
+        "lucide-react",
+        "prosemirror-state"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
       "files": [
         {
           "path": "registry/slash-menu.tsx",
@@ -36,8 +29,13 @@
       "type": "registry:ui",
       "title": "Mention Menu",
       "description": "Slack's @ menu of people, on SuggestionMenu. Needs defineTrigger.",
-      "dependencies": ["editor-components@1.0.0-alpha.0", "@editor-components/core@1.0.0-alpha.0"],
-      "registryDependencies": ["utils"],
+      "dependencies": [
+        "editor-components@1.0.0-alpha.0",
+        "prosemirror-view"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
       "files": [
         {
           "path": "registry/mention-menu.tsx",
@@ -50,8 +48,13 @@
       "type": "registry:ui",
       "title": "Formatting Toolbar",
       "description": "Mark buttons as a toolbar row, or floating over the selection (BubbleToolbar).",
-      "dependencies": ["editor-components@1.0.0-alpha.0", "lucide-react"],
-      "registryDependencies": ["utils"],
+      "dependencies": [
+        "editor-components@1.0.0-alpha.0",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
       "files": [
         {
           "path": "registry/formatting-toolbar.tsx",
@@ -72,7 +75,6 @@
       ],
       "registryDependencies": [
         "utils",
-        "https://editor.brianhung.me/r/editor-content.json",
         "https://editor.brianhung.me/r/slash-menu.json",
         "https://editor.brianhung.me/r/formatting-toolbar.json"
       ],
@@ -95,7 +97,9 @@
         "lucide-react",
         "prosemirror-state"
       ],
-      "registryDependencies": ["utils", "https://editor.brianhung.me/r/editor-content.json"],
+      "registryDependencies": [
+        "utils"
+      ],
       "files": [
         {
           "path": "registry/message-composer.tsx",

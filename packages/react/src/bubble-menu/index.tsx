@@ -1,13 +1,14 @@
+import type { EditorState } from "prosemirror-state";
 import { type ComponentPropsWithoutRef, useEffect, useState } from "react";
 import { useEditorContext } from "../context";
 import { rectOf, useFloatingAt } from "../floating";
 
 export interface BubbleMenuProps extends ComponentPropsWithoutRef<"div"> {
   /** Whether to show for this selection. By default: some text is selected, outside code. */
-  shouldShow?: (state: import("prosemirror-state").EditorState) => boolean;
+  shouldShow?: (state: EditorState) => boolean;
 }
 
-const textSelected = (state: import("prosemirror-state").EditorState) => {
+const textSelected = (state: EditorState) => {
   const { selection } = state;
   if (selection.empty || !("$cursor" in selection || selection.constructor.name === "TextSelection")) return false;
   if (selection.$from.parent.type.spec.code) return false;
@@ -20,10 +21,9 @@ const textSelected = (state: import("prosemirror-state").EditorState) => {
  * the selection. Put `Toolbar` parts inside.
  */
 export function BubbleMenu({ shouldShow = textSelected, style, children, ...props }: BubbleMenuProps) {
-  const { editor, state } = useEditorContext("BubbleMenu");
+  const { view, state } = useEditorContext("BubbleMenu");
   const [dragging, setDragging] = useState(false);
   const [focused, setFocused] = useState(false);
-  const view = editor.view;
 
   useEffect(() => {
     const dom = view?.dom;
@@ -47,7 +47,7 @@ export function BubbleMenu({ shouldShow = textSelected, style, children, ...prop
     };
   }, [view]);
 
-  const open = !!view && focused && !dragging && editor.view?.editable !== false && shouldShow(state);
+  const open = !!view && focused && !dragging && view.editable !== false && shouldShow(state);
   const { from, to } = state.selection;
   const floating = useFloatingAt(() => (view ? rectOf(view, from, to) : null), open, "top", `${from}-${to}`);
   if (!open) return null;

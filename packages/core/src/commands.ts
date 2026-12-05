@@ -8,6 +8,10 @@ import { type Command, type EditorState, NodeSelection, TextSelection } from "pr
  * editor doesn't have simply doesn't apply.
  */
 
+/** A state, or anything holding one: an `EditorView`. Read helpers take either. */
+export type StateLike = EditorState | { readonly state: EditorState };
+const stateOf = (from: StateLike): EditorState => ("state" in from ? from.state : from);
+
 const nodeType = (schema: Schema, type: string | NodeType) => (typeof type === "string" ? schema.nodes[type] : type);
 const markType = (schema: Schema, type: string | MarkType) => (typeof type === "string" ? schema.marks[type] : type);
 
@@ -78,7 +82,8 @@ export const setCursor =
   };
 
 /** Whether a mark is on the whole selection, or stored at the cursor. */
-export function isMarkActive(state: EditorState, type: string | MarkType, attrs?: Attrs): boolean {
+export function isMarkActive(source: StateLike, type: string | MarkType, attrs?: Attrs): boolean {
+  const state = stateOf(source);
   const mark = markType(state.schema, type);
   if (!mark) return false;
   const { from, to, empty, $from } = state.selection;
@@ -89,7 +94,8 @@ export function isMarkActive(state: EditorState, type: string | MarkType, attrs?
 }
 
 /** Whether every selected textblock is this type (with these attrs). */
-export function isBlockActive(state: EditorState, type: string | NodeType, attrs?: Attrs): boolean {
+export function isBlockActive(source: StateLike, type: string | NodeType, attrs?: Attrs): boolean {
+  const state = stateOf(source);
   const node = nodeType(state.schema, type);
   if (!node) return false;
   let all = true;
@@ -104,7 +110,8 @@ export function isBlockActive(state: EditorState, type: string | NodeType, attrs
 }
 
 /** Whether the selection is inside a node of this type (a quote, a list). */
-export function isInside(state: EditorState, type: string | NodeType): boolean {
+export function isInside(source: StateLike, type: string | NodeType): boolean {
+  const state = stateOf(source);
   const node = nodeType(state.schema, type);
   if (!node) return false;
   const { $from } = state.selection;
@@ -113,11 +120,12 @@ export function isInside(state: EditorState, type: string | NodeType): boolean {
 }
 
 /**
- * Whether a mark or node is active, by name: `isActive(state, "strong")`,
- * `isActive(state, "heading", { level: 2 })`, `isActive(state, "bullet_list")`. A mark is on the
+ * Whether a mark or node is active, by name, in a view or a state: `isActive(view, "strong")`,
+ * `isActive(view, "heading", { level: 2 })`, `isActive(state, "bullet_list")`. A mark is on the
  * selection; a textblock is every selected block; any other node contains the selection.
  */
-export function isActive(state: EditorState, name: string, attrs?: Attrs): boolean {
+export function isActive(source: StateLike, name: string, attrs?: Attrs): boolean {
+  const state = stateOf(source);
   if (state.schema.marks[name]) return isMarkActive(state, name, attrs);
   const node = state.schema.nodes[name];
   if (!node) return false;
