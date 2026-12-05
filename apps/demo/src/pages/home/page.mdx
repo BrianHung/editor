@@ -1,0 +1,313 @@
+---
+title: Editor Components
+description: Unstyled, composable rich-text editor for React, on ProseMirror.
+---
+
+import * as api from "@/docs/api";
+import pageEditor from "@/registry/page-editor.tsx?raw";
+import slashMenu from "@/registry/slash-menu.tsx?raw";
+import formattingToolbar from "@/registry/formatting-toolbar.tsx?raw";
+import mathEditor from "@/registry/math-editor.tsx?raw";
+
+<Section>
+
+## Installation
+
+The packages are in prerelease (`1.0.0-alpha`), and the API can change between alphas.
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+Run `npx shadcn@latest init` first if your project doesn't use shadcn/ui yet.
+
+<PackageManagers dlx="shadcn@latest add https://cdn.jsdelivr.net/npm/@editor-components/react/r/page-editor.json" />
+
+The command adds `components/ui/page-editor.tsx` with the slash menu, the formatting toolbar and the math editor it uses, and installs `@editor-components/react` and the packages it builds on. Import the tokens and the document's typography into your CSS:
+
+```css title="app/globals.css"
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/theme.css";
+@import "@editor-components/react/shadcn.css";
+@import "@editor-components/react/content.css";
+```
+
+`shadcn.css` sets the tokens from your shadcn/ui theme, so the editor follows its light and dark colors.
+
+```tsx title="App.tsx"
+import { PageEditor } from "@/components/ui/page-editor";
+
+export default function App() {
+  return <PageEditor defaultContent="<h1>Launch plan</h1><p></p>" />;
+}
+```
+
+The file is yours to edit. The message box, the mention menu and the other parts are separate items, under [Registry](#registry).
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Set up shadcn/ui.">
+
+The components use Tailwind CSS v4, shadcn/ui's color classes, such as `bg-primary`, and `cn` from `@/lib/utils`. `npx shadcn@latest init` sets up all three.
+
+</Step>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="@editor-components/react @editor-components/core @editor-components/extensions @editor-components/table @editor-components/math katex lucide-react" />
+
+</Step>
+
+<Step title="Import the tokens into your CSS.">
+
+```css title="app/globals.css"
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/theme.css";
+@import "@editor-components/react/shadcn.css";
+@import "@editor-components/react/content.css";
+```
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/page-editor.tsx" label="page-editor.tsx" code={pageEditor} />
+  <Code title="components/ui/slash-menu.tsx" label="slash-menu.tsx" code={slashMenu} />
+  <Code title="components/ui/formatting-toolbar.tsx" label="formatting-toolbar.tsx" code={formattingToolbar} />
+  <Code title="components/ui/math-editor.tsx" label="math-editor.tsx" code={mathEditor} />
+</CodeTabs>
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+</Section>
+
+<Section>
+
+## Usage
+
+The parts render no styles. State is exposed as ARIA and `data-*` attributes, so they work without CSS.
+
+```tsx title="app/page.tsx"
+"use client";
+
+import { defineBasicExtension } from "@editor-components/extensions";
+import { Editor, Toolbar } from "@editor-components/react";
+
+const extension = defineBasicExtension();
+
+export default function Page() {
+  return (
+    <Editor.Root extension={extension} defaultContent="<p>Hello</p>">
+      <Toolbar.Root aria-label="Formatting">
+        <Toolbar.Mark mark="strong">Bold</Toolbar.Mark>
+        <Toolbar.Block node="heading" attrs={{ level: 1 }}>Heading</Toolbar.Block>
+      </Toolbar.Root>
+      <Editor.Content />
+    </Editor.Root>
+  );
+}
+```
+
+`extension` and `defaultContent` are read on mount. The editor is ProseMirror's own state and view, built on [react-prosemirror](https://github.com/handlewithcarecollective/react-prosemirror), so any ProseMirror command or plugin works with it.
+
+</Section>
+
+<Section>
+
+## Extensions
+
+An extension is a value: nodes, marks, plugins and keys, combined with `union`. `@editor-components/core` builds them; it has no UI.
+
+<PackageManagers install="@editor-components/core" />
+
+```ts title="editor.ts"
+import { createState, defineMarks, defineNodes, definePlugin, isActive, union } from "@editor-components/core";
+import { history } from "prosemirror-history";
+import { marks, nodes } from "prosemirror-schema-basic";
+import { EditorView } from "prosemirror-view";
+
+const extension = union(defineNodes(nodes), defineMarks(marks), definePlugin(history()));
+const view = new EditorView(document.body, { state: createState(extension, { content: "<p>Hello</p>" }) });
+
+isActive(view.state, "strong");
+```
+
+### Facets
+
+Each facet adds one kind of thing to the editor.
+
+<DefList rows={api.facets} />
+
+### Helpers
+
+Helpers take a state or a view. Commands are ProseMirror `Command`s.
+
+<DefList rows={api.helpers} />
+
+</Section>
+
+<Section>
+
+## Nodes and marks
+
+`@editor-components/extensions` has one extension per feature. `defineBasicExtension()` includes them all.
+
+<PackageManagers install="@editor-components/extensions @editor-components/core" />
+
+```ts title="editor.ts"
+import { union } from "@editor-components/core";
+import { defineBold, defineDoc, defineHistory, defineLink, defineList, defineParagraph, defineText, toggleBold } from "@editor-components/extensions";
+
+const extension = union(defineDoc(), defineText(), defineParagraph(), defineList(), defineBold(), defineLink(), defineHistory());
+
+toggleBold()(view.state, view.dispatch);
+```
+
+Each extension is also its own entry point: `@editor-components/extensions/bold`, `/list`, `/trigger`. Commands are creators that return a ProseMirror `Command`, such as `toggleBold()` and `setHeading({ level: 2 })`.
+
+Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists, to-dos and toggle lists create `paragraph` and `list_item` nodes, so use them with `defineParagraph()` and `defineList()`.
+
+<AttrTable head={["Extension", "Shortcuts"]} rows={api.shortcuts} />
+
+</Section>
+
+<Section>
+
+## Tables
+
+Tables for `@editor-components/core`, on [prosemirror-tables](https://github.com/ProseMirror/prosemirror-tables).
+
+<PackageManagers install="@editor-components/table prosemirror-tables" />
+
+```ts title="editor.ts"
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
+import { defineTable, insertTable } from "@editor-components/table";
+
+const extension = union(defineBasicExtension(), defineTable());
+
+insertTable({ rows: 3, columns: 3 })(view.state, view.dispatch);
+```
+
+Cells hold text. Tab and Shift+Tab move between cells, and Tab in the last cell adds a row. The table's keys run before other extensions' Tab, wherever it comes in the union.
+
+Commands: `insertTable`, `addTableRowAfter`, `addTableColumnAfter`, `deleteTableRow`, `deleteTableColumn`, `deleteTable`. The nodes are `table`, `table_row` and `table_cell`.
+
+</Section>
+
+<Section>
+
+## Equations
+
+Inline and block equations in TeX, rendered with [KaTeX](https://katex.org).
+
+<PackageManagers install="@editor-components/math katex" />
+
+```tsx title="editor.tsx"
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
+import { defineMath } from "@editor-components/math";
+import { defineMathViews, MathEditor } from "@editor-components/math/react";
+import { Editor } from "@editor-components/react";
+import "katex/dist/katex.min.css";
+
+const extension = union(defineBasicExtension(), defineMath(), defineMathViews());
+
+export function Page() {
+  return (
+    <Editor.Root extension={extension}>
+      <Editor.Content />
+      <MathEditor.Root>
+        <MathEditor.Input />
+        <MathEditor.Error />
+        <MathEditor.Done />
+      </MathEditor.Root>
+    </Editor.Root>
+  );
+}
+```
+
+<AttrTable head={["Input", "Result"]} rows={api.math} />
+
+While an equation is open, its draft previews in place. Enter commits (⌘Enter in a block), Escape cancels, and the edit is one undo step. Commands: `insertMathInline`, `insertMathBlock`, `openMath`, `setMathDraft`, `commitMath`, `cancelMath`. The nodes are `math_inline` and `math_block`, with the source in `attrs.latex`.
+
+`@editor-components/math` has no React. The `/react` entry adds the KaTeX views (`data-math-inline`, `data-math-block`, with `data-empty`, `data-editing` and `data-invalid`) and the headless `MathEditor`, or `useMathEditor()` to build your own.
+
+</Section>
+
+<Section>
+
+## Parts
+
+`@editor-components/react` is the parts and hooks over ProseMirror's state and view.
+
+<PackageManagers install="@editor-components/react @editor-components/core @editor-components/extensions" />
+
+`prosemirror-model`, `prosemirror-state` and `prosemirror-view` are peer dependencies.
+
+### Components
+
+<DefList rows={api.parts} />
+
+### Hooks
+
+`useEditorState` re-renders a component only when its selected value changes, so a toolbar button doesn't render on every keystroke. Pass `equal` (`shallowEqual`, say) when `select` returns a new object each time.
+
+<DefList rows={api.hooks} />
+
+### Entry points
+
+<AttrTable head={["Import", "Contents"]} rows={api.entryPoints} />
+
+</Section>
+
+<Section>
+
+## Registry
+
+The styled components are a shadcn/ui registry, served from the npm package. Each item is one file in `components/ui`.
+
+<PackageManagers dlx="shadcn@latest add https://cdn.jsdelivr.net/npm/@editor-components/react/r/message-composer.json" />
+
+<DefList rows={api.registry} />
+
+</Section>
+
+<Section>
+
+## Styling
+
+Every part reads the `--editor-*` tokens. Set them on any ancestor, or `:root`, to restyle the editor. The defaults follow the light or dark color scheme. Each look on this page is the same components with a different set of tokens:
+
+```css title="app/globals.css"
+.look-linear {
+  --editor-font: "Inter Variable", Inter, sans-serif;
+  --editor-font-size: 15px;
+  --editor-menu-radius: 10px;
+  --editor-menu-highlight: light-dark(lch(95 0 282), lch(18 1 272));
+  --editor-composer-radius: 8px;
+}
+```
+
+`theme.css` adds Tailwind utilities for the tokens, such as `bg-editor-menu-background` and `rounded-editor-menu`.
+
+<AttrTable head={["Tokens", "What they style"]} rows={api.tokens} />
+
+</Section>

@@ -1,0 +1,230 @@
+import { Editor, useEditorView } from "@editor-components/react";
+import { TextSelection } from "prosemirror-state";
+import * as React from "react";
+import { CodeBlock, CopyButton, type Lang } from "@/components/site/code";
+import { Tabs } from "@/components/site/docs";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { FormattingToolbar } from "@/components/ui/formatting-toolbar";
+import { MentionMenu } from "@/components/ui/mention-menu";
+import { MessageComposer } from "@/components/ui/message-composer";
+import { definePage, PageEditor } from "@/components/ui/page-editor";
+import { LOOKS, type Look, type LookId, lookById, registrySource, sceneSource, tokensSource } from "@/looks";
+import { people } from "@/looks/people";
+import { cn } from "@/lib/utils";
+
+function GalleryCard({
+  title,
+  description,
+  code,
+  file,
+  lang = "tsx",
+  look,
+  children,
+  className,
+  previewClassName,
+}: {
+  title?: string;
+  description?: string;
+  code: string;
+  file: string;
+  lang?: Lang;
+  look?: Look;
+  children: React.ReactNode;
+  className?: string;
+  previewClassName?: string;
+}) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <Card className={cn("min-w-0 gap-0 overflow-hidden bg-background", title ? "pt-5" : "pt-0", className)}>
+      {title ? (
+        <CardHeader className="px-5">
+          <CardTitle className="text-[15px] font-semibold tracking-tight">
+            <h2>{title}</h2>
+          </CardTitle>
+          <CardDescription className="text-[13px]">{description}</CardDescription>
+        </CardHeader>
+      ) : null}
+      <CardContent
+        data-look={look?.id}
+        className={cn("flex min-h-[300px] flex-1 flex-col justify-center p-6", look && `look-${look.id}`, previewClassName)}
+        style={look ? { color: look.surface.color } : undefined}
+      >
+        {children}
+      </CardContent>
+      <CardFooter className="gap-2 border-t px-3 py-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+          className="text-[13px] text-muted-foreground aria-expanded:text-foreground max-sm:h-10"
+        >
+          {open ? "Hide Code" : "View Code"}
+        </Button>
+        <span className="ml-auto truncate font-mono text-xs text-muted-foreground">{file}</span>
+        <CopyButton text={code} />
+      </CardFooter>
+      {open ? (
+        <div className="max-h-[420px] overflow-auto border-t border-border bg-code">
+          <CodeBlock code={code} lang={lang} />
+        </div>
+      ) : null}
+    </Card>
+  );
+}
+
+/** Types `text` at the end of the document once the editor mounts, so a menu shows open. */
+function TypeOnMount({ text }: { text: string }) {
+  const view = useEditorView();
+  React.useEffect(() => {
+    if (!view) return;
+    const { state } = view;
+    view.dispatch(state.tr.setSelection(TextSelection.atEnd(state.doc)).insertText(text));
+  }, [view, text]);
+  return null;
+}
+
+const page = definePage();
+
+const SAMPLES = {
+  page: "<h2>Launch plan</h2><p>Type <code>/</code> for blocks, <code>@</code> to mention someone, or select text for the toolbar.</p><ul><li><p>Write the one-pager</p></li><li><p>Ship the gallery</p></li></ul><p></p>",
+  slash: "<p>Pick a block, or keep typing to filter.</p><p></p>",
+  toolbar: "<p>Select some of this text, then press <strong>Bold</strong>, <em>Italic</em>, <s>Strikethrough</s> or <code>Code</code>.</p>",
+  math: '<p>Click an equation to edit its TeX: <span data-math-inline data-latex="e^{i\\pi} + 1 = 0"></span>.</p><div data-math-block data-latex="\\int_0^1 x^2\\,dx = \\tfrac{1}{3}"></div><p></p>',
+};
+
+const placeholder = (look: Look) =>
+  look.id === "slack" ? "Message #general" : look.id === "linear" ? "Leave a comment..." : look.id === "chatgpt" ? "Ask anything" : "How can I help you today?";
+
+const tabFromHash = (): LookId => {
+  const id = typeof location === "undefined" ? "" : location.hash.slice(1);
+  return LOOKS.some((l) => l.id === id) ? (id as LookId) : LOOKS[0]!.id;
+};
+
+export function GalleryPage() {
+  const [lookId, setLookId] = React.useState<LookId>(tabFromHash);
+  const look = lookById(lookId);
+  React.useEffect(() => {
+    const sync = () => setLookId(tabFromHash());
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  const select = (id: LookId) => {
+    setLookId(id);
+    history.replaceState(null, "", `#${id}`);
+  };
+  const [sent, setSent] = React.useState<string[]>([]);
+
+  return (
+    <div className="flex flex-col gap-8">
+      <Tabs label="Look" value={lookId} onChange={select} items={LOOKS.map((l) => ({ value: l.id, label: l.label }))} />
+      <div key={look.id} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {(look.chat ? (["home", "chat"] as const) : (["home"] as const)).map((view) => (
+          <GalleryCard
+            key={view}
+            code={sceneSource(look.id)}
+            file={`looks/${look.id}.tsx`}
+            className="md:col-span-2 xl:col-span-3"
+            previewClassName="overflow-x-auto p-0 sm:p-8"
+          >
+            <look.Scene view={view} />
+          </GalleryCard>
+        ))}
+        <GalleryCard
+          title="Page editor"
+          description="The text, a / menu, a toolbar over the selection, tables and equations."
+          code={registrySource("page-editor")}
+          file="components/ui/page-editor.tsx"
+          look={look}
+          className="md:row-span-2"
+          previewClassName="justify-start md:min-h-[520px]"
+        >
+          <PageEditor defaultContent={SAMPLES.page} label={`${look.label} page editor`}>
+            <MentionMenu people={people} />
+          </PageEditor>
+        </GalleryCard>
+        <GalleryCard
+          title="Message composer"
+          description="Enter sends, Shift+Enter breaks the line."
+          code={registrySource("message-composer")}
+          file="components/ui/message-composer.tsx"
+          look={look}
+          previewClassName="justify-end gap-3"
+        >
+          {sent.map((text, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: sent messages only append
+            <p key={i} className="whitespace-pre-wrap text-[15px]">
+              {text}
+            </p>
+          ))}
+          <MessageComposer placeholder={placeholder(look)} onSend={(text) => setSent((s) => [...s, text])}>
+            <MentionMenu people={people} />
+          </MessageComposer>
+        </GalleryCard>
+        <GalleryCard
+          title="Formatting toolbar"
+          description="Mark buttons, as a row or floating over the selection."
+          code={registrySource("formatting-toolbar")}
+          file="components/ui/formatting-toolbar.tsx"
+          look={look}
+        >
+          <Editor.Root extension={page} defaultContent={SAMPLES.toolbar}>
+            <FormattingToolbar className="mb-3 w-fit rounded-editor-menu border border-editor-menu-border bg-editor-menu-background p-(--editor-menu-padding) shadow-editor-menu" />
+            <Editor.Content aria-label={`${look.label} formatting sample`} />
+          </Editor.Root>
+        </GalleryCard>
+        <GalleryCard
+          title="Slash menu"
+          description="Blocks to insert, filtered as you type after /."
+          code={registrySource("slash-menu")}
+          file="components/ui/slash-menu.tsx"
+          look={look}
+          previewClassName="justify-start pb-[340px]"
+        >
+          <PageEditor defaultContent={SAMPLES.slash} label={`${look.label} slash menu sample`}>
+            <TypeOnMount text="/" />
+          </PageEditor>
+        </GalleryCard>
+        <GalleryCard
+          title="Mention menu"
+          description="People to mention, filtered as you type after @."
+          code={registrySource("mention-menu")}
+          file="components/ui/mention-menu.tsx"
+          look={look}
+          previewClassName="justify-start pb-[220px]"
+        >
+          <MessageComposer placeholder={placeholder(look)} onSend={() => {}}>
+            <MentionMenu people={people} />
+            <TypeOnMount text="@" />
+          </MessageComposer>
+        </GalleryCard>
+        <GalleryCard
+          title="Math editor"
+          description="An equation's TeX, previewed in place as you type."
+          code={registrySource("math-editor")}
+          file="components/ui/math-editor.tsx"
+          look={look}
+          previewClassName="justify-start pb-28"
+        >
+          <PageEditor defaultContent={SAMPLES.math} label={`${look.label} equations`} />
+        </GalleryCard>
+        <GalleryCard
+          title="Tokens"
+          description="The look itself: editor-components' tokens on an ancestor."
+          code={tokensSource(look.id)}
+          file="looks.css"
+          lang="css"
+          look={look}
+          className="md:col-span-2 xl:col-span-3"
+          previewClassName="min-h-0 text-[14px]"
+        >
+          <p>
+            {`.look-${look.id}`} sets <code>--editor-font</code>, <code>--editor-menu-*</code>, <code>--editor-composer-*</code> and the rest, light and dark.
+            Every surface above is the same component under it.
+          </p>
+        </GalleryCard>
+      </div>
+    </div>
+  );
+}

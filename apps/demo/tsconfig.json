@@ -2,10 +2,21 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "baseUrl": ".",
+    "resolveJsonModule": true,
+    "types": ["vite/client", "node", "mdx"],
     "paths": {
-      "@/components/ui/*": ["./registry/*"],
+      "@/registry/*": ["./registry/*"],
+      "@/components/ui/page-editor": ["./registry/page-editor.tsx"],
+      "@/components/ui/slash-menu": ["./registry/slash-menu.tsx"],
+      "@/components/ui/formatting-toolbar": ["./registry/formatting-toolbar.tsx"],
+      "@/components/ui/mention-menu": ["./registry/mention-menu.tsx"],
+      "@/components/ui/message-composer": ["./registry/message-composer.tsx"],
+      "@/components/ui/math-editor": ["./registry/math-editor.tsx"],
+      "@/components/ui/suggestion-popover": ["./registry/suggestion-popover.tsx"],
+      "@/components/ui/code-language-menu": ["./registry/code-language-menu.tsx"],
+      "@/components/ui/table-controls": ["./registry/table-controls.tsx"],
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "registry", "e2e", "vite.config.ts", "playwright.config.ts"]
+  "include": ["src", "registry", "plugins", "e2e", "vite.config.ts", "playwright.config.ts"]
 }

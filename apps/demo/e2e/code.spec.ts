@@ -1,0 +1,47 @@
+import { expect, test } from "@playwright/test";
+
+/** A new code block on the page's last line, with the cursor in it. */
+async function codeBlock(page: import("@playwright/test").Page) {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("```");
+  const pre = text.locator("pre").last();
+  await expect(pre).toBeVisible();
+  return { text, pre };
+}
+
+test("the language button opens a combobox under it; typing filters, Enter picks, focus goes back to the code", async ({ page }) => {
+  const { pre } = await codeBlock(page);
+  const button = pre.getByRole("button", { name: /^Language:/ });
+  await button.click();
+  const search = page.getByRole("combobox", { name: "Search languages" });
+  await expect(search).toBeFocused();
+  const [b, s] = [(await button.boundingBox())!, (await search.boundingBox())!];
+  expect(s.y).toBeGreaterThan(b.y + b.height);
+  await page.keyboard.type("pyth");
+  await expect(page.getByRole("option")).toHaveText(["Python"]);
+  await page.keyboard.press("Enter");
+  await expect(search).toHaveCount(0);
+  await expect(pre).toHaveAttribute("data-language", "python");
+  await expect(pre.getByRole("button", { name: "Language: Python" })).toBeVisible();
+  await page.keyboard.type("x = 1");
+  await expect(pre.locator("code")).toHaveText("x = 1");
+});
+
+test("Escape closes it into the code; a click elsewhere closes it where the click went", async ({ page }) => {
+  const { text, pre } = await codeBlock(page);
+  await pre.getByRole("button", { name: /^Language:/ }).click();
+  const search = page.getByRole("combobox", { name: "Search languages" });
+  await expect(search).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(search).toHaveCount(0);
+  await page.keyboard.type("a");
+  await expect(pre.locator("code")).toHaveText("a");
+
+  await pre.getByRole("button", { name: /^Language:/ }).click();
+  await expect(search).toBeFocused();
+  await text.locator("h1, p").first().click();
+  await expect(search).toHaveCount(0);
+  await expect(pre).not.toHaveAttribute("data-menu-open", "");
+});

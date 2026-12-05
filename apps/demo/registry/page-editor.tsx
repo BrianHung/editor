@@ -1,5 +1,6 @@
 "use client";
 
+import { defineCodeBlockView } from "@editor-components/code-block/react";
 import { type Content, type Extension, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension, definePlaceholder } from "@editor-components/extensions";
 import { defineTrigger } from "@editor-components/extensions/trigger";
@@ -9,15 +10,18 @@ import { defineMathViews } from "@editor-components/math/react";
 import { defineTable } from "@editor-components/table";
 import type { Node } from "prosemirror-model";
 import type { ReactNode } from "react";
+import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 import { MathEditor } from "@/components/ui/math-editor";
 import { SlashMenu } from "@/components/ui/slash-menu";
+import { TableControls } from "@/components/ui/table-controls";
 
-/** A page's extensions: every block, tables, equations, the `/` and `@` triggers, and a placeholder. */
+/** A page's extensions: every block, code with a language menu, tables, equations, the `/` and `@` triggers, and a placeholder. */
 export function definePage({ placeholder = "Write, or type '/' for commands…" }: { placeholder?: string } = {}) {
   return union(
     withPriority(defineTrigger({ chars: { "/": "slash", "@": "mention" }, spaced: ["mention"] }), Priority.high),
     defineBasicExtension(),
+    defineCodeBlockView(),
     defineTable(),
     defineMath(),
     defineMathViews(),
@@ -47,6 +51,8 @@ export function PageEditor({ defaultContent, extension = page, onDocChange, clas
       <SlashMenu />
       <BubbleToolbar />
       <MathEditor />
+      <CodeLanguageMenu />
+      <TableControls />
       {children}
     </Editor.Root>
   );

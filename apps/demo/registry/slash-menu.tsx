@@ -11,7 +11,7 @@ import {
   toggleOrderedList,
   wrapInCallout,
 } from "@editor-components/extensions";
-import { SuggestionMenu, useEditorState } from "@editor-components/react";
+import { SuggestionMenu, useEditorState, useSuggestionMenu } from "@editor-components/react";
 import { insertMathBlock, insertMathInline } from "@editor-components/math";
 import { insertTable } from "@editor-components/table";
 import {
@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import type { Command } from "prosemirror-state";
 import { useMemo } from "react";
-import { cn } from "@/lib/utils";
+import { SuggestionPopover } from "@/components/ui/suggestion-popover";
 
 export interface SlashItem {
   label: string;
@@ -47,7 +47,7 @@ export interface SlashItem {
   node?: string;
 }
 
-/** Notion's basic blocks. */
+/** The basic blocks: text, headings, lists, to-dos, quote, code, callout, divider, equations and a table. */
 export const basicBlocks: SlashItem[] = [
   { label: "Text", description: "Just start writing with plain text.", icon: Type, keywords: "paragraph", command: setParagraph(), node: "paragraph" },
   { label: "Heading 1", description: "Big section heading.", icon: Heading1, keywords: "h1 title", command: setHeading({ level: 1 }), node: "heading" },
@@ -111,36 +111,31 @@ export function SlashMenu({ items = basicBlocks, className }: { items?: SlashIte
   const schema = useEditorState((state) => state.schema);
   const offered = useMemo(() => items.filter((item) => !item.node || item.node in schema.nodes), [items, schema]);
   return (
-    <SuggestionMenu.Root kind="slash" items={offered} itemToString={text} onSelect={(item, view) => item.command(view.state, view.dispatch, view)}>
-      <SuggestionMenu.Popup
-        className={cn(
-          "z-50 flex max-h-[min(var(--available-height),22rem)] w-(--editor-menu-width) flex-col overflow-y-auto overscroll-contain p-(--editor-menu-padding)",
-          "rounded-editor-menu border border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-editor-menu",
-          className,
-        )}
-      >
-        {(results: SlashItem[]) => (
-          <>
-            <div className="px-2 pt-1.5 pb-1 text-editor-menu-muted text-xs">Basic blocks</div>
-            {results.map((item) => (
-              <SuggestionMenu.Item
-                key={item.label}
-                item={item}
-                className="flex cursor-default select-none items-center gap-2.5 rounded-editor-menu-item px-2 py-1 data-highlighted:bg-editor-menu-highlight data-highlighted:text-editor-menu-highlight-foreground"
-              >
-                <span className="flex size-(--editor-menu-icon-size) flex-none items-center justify-center rounded-editor-menu-icon border border-editor-menu-icon-border bg-editor-menu-icon-background">
-                  <item.icon className="size-[1.1rem]" strokeWidth={1.75} />
-                </span>
-                <span className="flex min-w-0 flex-col">
-                  <span className="truncate text-(length:--editor-menu-font-size)">{item.label}</span>
-                  {item.description && <span className="truncate text-editor-menu-muted text-xs">{item.description}</span>}
-                </span>
-              </SuggestionMenu.Item>
-            ))}
-            <SuggestionMenu.Empty className="px-2 py-1.5 text-editor-menu-muted text-sm">No results</SuggestionMenu.Empty>
-          </>
-        )}
-      </SuggestionMenu.Popup>
-    </SuggestionMenu.Root>
+    <SuggestionPopover
+      menu={useSuggestionMenu({ kind: "slash", items: offered, itemToString: text, onSelect: (item, view) => item.command(view.state, view.dispatch, view) })}
+      className={className}
+    >
+      {(results: SlashItem[]) => (
+        <>
+          <div className="px-2 pt-1.5 pb-1 text-editor-menu-muted text-xs">Basic blocks</div>
+          {results.map((item) => (
+            <SuggestionMenu.Item
+              key={item.label}
+              item={item}
+              className="flex cursor-default select-none items-center gap-2.5 rounded-editor-menu-item px-2 py-1 data-highlighted:bg-editor-menu-highlight data-highlighted:text-editor-menu-highlight-foreground"
+            >
+              <span className="flex size-(--editor-menu-icon-size) flex-none items-center justify-center rounded-editor-menu-icon border border-editor-menu-icon-border bg-editor-menu-icon-background">
+                <item.icon className="size-[1.1rem]" strokeWidth={1.75} />
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate text-(length:--editor-menu-font-size)">{item.label}</span>
+                {item.description && <span className="truncate text-editor-menu-muted text-xs">{item.description}</span>}
+              </span>
+            </SuggestionMenu.Item>
+          ))}
+          <SuggestionMenu.Empty className="px-2 py-1.5 text-editor-menu-muted text-sm">No results</SuggestionMenu.Empty>
+        </>
+      )}
+    </SuggestionPopover>
   );
 }

@@ -1,12 +1,121 @@
+import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
+import { SFEllipsis } from "sf-symbols-lib/monochrome/SFEllipsis";
+import { SFHouse } from "sf-symbols-lib/monochrome/SFHouse";
+import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
+import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
+import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
+import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
 import { PageEditor } from "@/components/ui/page-editor";
+import { ld, SceneFrame } from "./kit";
 
-const CONTENT = `<h1>Launch plan</h1><p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><div data-checklist data-checked="true"><span data-checklist-box></span><div data-checklist-text>Write the one-pager</div></div><div data-checklist data-checked="false"><span data-checklist-box></span><div data-checklist-text>Ship the gallery</div></div><p></p>`;
+const INK = ld("#2c2c2b", "#f0efed");
+const MUTED = ld("#7d7a75", "#9b9b9b");
+const SIDEBAR = ld("#f8f8f7", "#202020");
+const SIDEBAR_TEXT = ld("#5f5e5b", "#9b9b9b");
+const DIVIDER = ld("rgb(55 53 47 / 0.09)", "rgb(255 255 255 / 0.055)");
+const FONT = "ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', Helvetica, 'Apple Color Emoji', Arial, sans-serif";
+
+const CONTENT = `<p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><h3>This week</h3><div data-checklist data-checked="true"><span data-checklist-box></span><div data-checklist-text>Write the one-pager</div></div><div data-checklist data-checked="false"><span data-checklist-box></span><div data-checklist-text>Ship the gallery</div></div><p>Launch when the error rate stays under <span data-math-inline data-latex="0.1\\%"></span> for a day.</p><p></p>`;
+
+const PAGES = [
+  { icon: "🚀", title: "Launch plan", active: true },
+  { icon: "📓", title: "Meeting notes" },
+  { icon: "🗺️", title: "Roadmap" },
+  { icon: "📚", title: "Reading list" },
+];
 
 export function NotionScene() {
   return (
-    <div className="look-notion bg-white px-6 py-12 sm:px-24">
-      <div className="mx-auto max-w-[708px]">
-        <PageEditor defaultContent={CONTENT} />
+    <SceneFrame
+      label="Notion"
+      look="notion"
+      className="flex-row border-[rgb(55_53_47/0.16)] dark:border-white/10"
+      style={{ background: ld("#fff", "#191919"), color: INK, fontFamily: FONT }}
+    >
+      <Sidebar />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TopBar />
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-8 pb-24 [scrollbar-width:thin] @min-[640px]:px-24 @min-[640px]:pt-12">
+          <div className="mx-auto max-w-[708px]">
+            <div className="ml-[2px] flex size-[78px] items-center justify-center rounded-[4px] text-[64px] leading-none" aria-hidden>
+              🚀
+            </div>
+            <h1 className="mt-2 mb-2 px-[2px] font-bold text-[40px] leading-[1.2]" style={{ color: INK }}>
+              Launch plan
+            </h1>
+            <PageEditor defaultContent={CONTENT} />
+          </div>
+        </div>
+      </div>
+    </SceneFrame>
+  );
+}
+
+function Sidebar() {
+  const row = "flex h-[30px] items-center gap-2 rounded-[6px] px-2 text-[14px] font-medium";
+  return (
+    <nav
+      aria-hidden
+      className="hidden w-60 shrink-0 flex-col gap-px px-2 pt-2 @min-[880px]:flex"
+      style={{ background: SIDEBAR, color: SIDEBAR_TEXT, borderRight: `1px solid ${DIVIDER}` }}
+    >
+      <div className="flex h-8 items-center gap-2 px-2 font-medium text-[14px]" style={{ color: INK }}>
+        <span className="flex size-[22px] items-center justify-center rounded-[4px] bg-[#e16259] font-semibold text-[12px] text-white">A</span>
+        <span className="truncate">Atlas</span>
+        <SFChevronDown size={10} className="opacity-60" />
+        <span className="ml-auto flex size-7 items-center justify-center">
+          <SFSquareAndPencil size={16} />
+        </span>
+      </div>
+      <div className={row}>
+        <SFMagnifyingglass size={16} />
+        Search
+      </div>
+      <div className={row}>
+        <SFHouse size={16} />
+        Home
+      </div>
+      <div className={row}>
+        <SFTray size={16} />
+        Inbox
+      </div>
+      <div className="mt-4 mb-px flex h-[30px] items-center px-2 font-medium text-[12px]">Private</div>
+      {PAGES.map((p) => (
+        <div key={p.title} className={row} style={p.active ? { background: ld("rgb(0 0 0 / 0.03)", "rgb(255 255 255 / 0.055)"), color: INK } : undefined}>
+          <span className="w-5 text-center text-[16px] leading-none">{p.icon}</span>
+          <span className="truncate">{p.title}</span>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+function TopBar() {
+  return (
+    <div className="flex h-11 shrink-0 items-center gap-1 px-3 text-[14px] leading-[1.2]" aria-hidden>
+      <span className="hidden h-6 items-center rounded-[4px] px-1.5 @min-[880px]:hidden @min-[480px]:flex" style={{ color: MUTED }}>
+        Atlas
+      </span>
+      <span className="hidden @min-[880px]:hidden @min-[480px]:inline" style={{ color: ld("rgb(55 53 47 / 0.35)", "rgb(255 255 255 / 0.2)") }}>
+        /
+      </span>
+      <span className="flex h-6 items-center gap-1.5 rounded-[4px] px-1.5" style={{ color: INK }}>
+        <span className="text-[16px] leading-none">🚀</span>
+        Launch plan
+      </span>
+      <div className="ml-auto flex items-center gap-1">
+        <span className="hidden px-2 @min-[560px]:inline" style={{ color: MUTED }}>
+          Edited just now
+        </span>
+        <span className="flex h-7 items-center rounded-[4px] px-2" style={{ color: INK }}>
+          Share
+        </span>
+        <span className="flex size-7 items-center justify-center" style={{ color: INK }}>
+          <SFStar size={16} />
+        </span>
+        <span className="flex size-7 items-center justify-center" style={{ color: INK }}>
+          <SFEllipsis size={16} />
+        </span>
       </div>
     </div>
   );

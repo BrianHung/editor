@@ -4,6 +4,12 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
+/** Show a look's scene: the docs page shows one at a time, under its tab. */
+async function look(page: import("@playwright/test").Page, name: string) {
+  await page.getByRole("tab", { name }).click();
+  return page.getByRole("region", { name });
+}
+
 /** Put the cursor on the page's last line, which the demo leaves empty. */
 async function atEnd(page: import("@playwright/test").Page) {
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
@@ -65,7 +71,7 @@ test("the toolbar floats over the selection and toggles bold", async ({ page }) 
 });
 
 test("the message box is the same editor with fewer extensions: Enter sends, Shift+Enter breaks the line", async ({ page }) => {
-  const slack = page.getByRole("region", { name: "Slack" });
+  const slack = await look(page, "Slack");
   const box = slack.getByLabel("Message #general");
   await box.click();
   await page.keyboard.type("## not a heading here");
@@ -111,7 +117,7 @@ test("`/` opens the block menu at the cursor; typing filters, the arrows and Ent
 });
 
 test("`@` in a message box mentions someone, then Enter sends", async ({ page }) => {
-  const slack = page.getByRole("region", { name: "Slack" });
+  const slack = await look(page, "Slack");
   await slack.getByLabel("Message #general").click();
   await page.keyboard.type("thanks @gra");
   await expect(page.getByRole("option")).toHaveCount(1);

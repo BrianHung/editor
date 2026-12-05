@@ -102,7 +102,7 @@ export interface MessageComposerProps {
   children?: ReactNode;
 }
 
-/** A message box: Slack's, Claude's and ChatGPT's are this, in different tokens and slots. */
+/** A message box: every chat look is this one, in different tokens and slots. */
 export function MessageComposer({ onSend, placeholder, extension, header, actions, sendIcon, className, children }: MessageComposerProps) {
   // Enter sends to the latest onSend, though the extension is made once.
   const latest = useRef(onSend);

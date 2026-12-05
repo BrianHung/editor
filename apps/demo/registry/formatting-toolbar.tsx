@@ -1,6 +1,7 @@
 "use client";
 
-import { BubbleMenu, Toolbar } from "@editor-components/react";
+import { Popover } from "@base-ui/react/popover";
+import { Toolbar, useBubbleMenu } from "@editor-components/react";
 import { Bold, Code, Italic, type LucideIcon, Strikethrough, Underline } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -39,17 +40,31 @@ export function FormattingToolbar({ className, children, marks }: { className?: 
   );
 }
 
-/** The same row floating over selected text, as Notion and Linear have it. */
+/** The same row in a Base UI popover over selected text. */
 export function BubbleToolbar({ className, marks }: { className?: string; marks?: string[] }) {
+  const { open, anchor, menuProps } = useBubbleMenu();
   return (
-    <BubbleMenu className="z-50">
-      <FormattingToolbar
-        marks={marks}
-        className={cn(
-          "rounded-editor-menu border border-editor-menu-border bg-editor-menu-background p-(--editor-menu-padding) text-editor-menu-foreground shadow-editor-menu",
-          className,
-        )}
-      />
-    </BubbleMenu>
+    <Popover.Root open={open}>
+      <Popover.Portal>
+        <Popover.Positioner
+          anchor={anchor}
+          side="top"
+          sideOffset={8}
+          collisionPadding={8}
+          collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
+          className="z-50"
+        >
+          <Popover.Popup {...menuProps} initialFocus={false} finalFocus={false} role="presentation" className="outline-none">
+            <FormattingToolbar
+              marks={marks}
+              className={cn(
+                "rounded-editor-menu border border-editor-menu-border bg-editor-menu-background p-(--editor-menu-padding) text-editor-menu-foreground shadow-editor-menu",
+                className,
+              )}
+            />
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }
