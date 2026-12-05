@@ -1,0 +1,112 @@
+# What to take from CodeMirror 6 and Wordgard
+
+Marijn Haverbeke built ProseMirror, then CodeMirror 6, then Wordgard. His notes on [migrating from ProseMirror](https://wordgard.net/docs/prosemirror/) list what he would change. We stay on ProseMirror, so this note keeps the ideas that work as a layer over it in `@editor-components/core`. It leaves out the ones that need a new document model.
+
+## Where we are
+
+`core` already has the idea of an extension as a tree. `union` nests extensions, `withPriority` sets precedence, and a facet in a higher priority comes first. That much matches CodeMirror's `Extension` and `Prec`.
+
+The difference is that our facet kinds are a closed list: node, mark, nodeAttr, plugin, keymap, inputRule, nodeView and component. A package can add to those lists, but it can't define an extension point of its own. Everything else goes through ProseMirror plugins and their props. That costs us in two places:
+
+- **Keys fight.** 15 places check `openTrigger(state)` so Enter, Tab or Backspace skip a block command while a menu is open. Each new command has to remember to do it.
+- **Plugin state is passed by hand.** 13 packages talk to their plugins through `tr.setMeta(key, {...})` with an ad hoc shape. Nothing maps it through changes, and nothing types it.
+
+## Worth taking, in order
+
+### 1. Facets anyone can define
+
+This comes from CodeMirror's `Facet.define`, `of`, `compute` and `from`. A package declares an extension point, and other extensions add values to it:
+
+```ts
+export const completionSources = defineFacet<CompletionSource>();
+// in @editor-components/mentions
+union(defineMentions(), completionSources.of(mentionSource));
+// read where it is needed
+const sources = facetValue(state, completionSources);
+```
+
+The value lives in the state, so it is read with the state and not through a plugin's props. `combine` turns the inputs into one value, such as merged options or the first one by priority.
+
+What it replaces:
+- `defineAutocomplete({ sources: [...] })`: slash, mentions and emoji each add their own source.
+- Slash items, mention kinds, menu items and toolbar buttons that are passed down as props now.
+- `defineTrigger({ chars })`, which a page has to know about in full.
+
+How to build it: resolving the extension tree gathers each facet's inputs into one plugin, whose state holds the combined values by facet. A computed input (`compute(["doc"], get)`) runs again only when what it depends on changes.
+
+### 2. Named commands that extensions extend
+
+This comes from Wordgard's `Command.handler(cmd, fn)`. A built-in command such as `enter`, `backspace` or `tab` is one value. Extensions add handlers to it, and the handlers run by priority until one applies. Keys bind to the command, not to a list of handlers:
+
+```ts
+export const enter = defineCommand("enter");
+// autocomplete, at high priority: Enter picks the highlighted option while the list is open
+enter.handler((state, dispatch) => acceptIfOpen(state, dispatch));
+// a quote: Enter at the end of its last line leaves it
+enter.handler(leaveQuote);
+```
+
+The autocomplete's handler runs first while the menu is open. That removes all 15 `openTrigger` guards, and a new block command gets the right behaviour without adding one. The same works for `insertLineBreak`, `deleteBackward`, `indent` and `selectAll`.
+
+### 3. Typed effects and state fields
+
+This comes from CodeMirror's `StateEffect.define<T>({ map })` and `StateField.define({ create, update, provide })`:
+
+```ts
+const setDismissed = defineEffect<number>({ map: (pos, mapping) => mapping.map(pos) });
+const dismissed = defineField<number | null>({
+  create: () => null,
+  update: (value, tr) => effectOf(tr, setDismissed) ?? (value === null ? null : tr.mapping.map(value)),
+});
+view.dispatch(withEffects(state.tr, setDismissed.of(from)));
+```
+
+This replaces the `setMeta` shapes in those 13 packages. Effects are typed, an effect that holds a position maps itself, and a field can `provide` facet values, for example decorations. It is a thin layer over a plugin's state and its meta.
+
+### 4. Transaction specs and `userEvent`
+
+This comes from CodeMirror's `state.update({ changes, selection, effects, userEvent, scrollIntoView })`:
+
+- One object builds a whole transaction.
+- Every position in it refers to the document before the change, so callers don't offset by hand.
+- `userEvent` (`"input.type"`, `"delete.backward"`, `"input.paste"`, `"undo"`) says what a person did.
+
+Autocomplete currently guesses typing from the steps (`changeKind`), and the trigger, trailing-node and history code guesses the same way. They would all read `tr.isUserEvent("input.type")` instead. ProseMirror sets `uiEvent` for paste, cut and drop only. A small input plugin can label typing, deleting and composing.
+
+### 5. View plugins that see the transactions
+
+Marijn calls it a mistake that a ProseMirror plugin view gets only the previous state. CodeMirror's `ViewUpdate` has:
+
+- `transactions` and `startState`;
+- the flags `docChanged`, `selectionSet` and `focusChanged`.
+
+`defineViewPlugin({ update(u) })` would keep a list of the transactions since the last view update and hand it over. With it, the abort logic in autocomplete's plugin view and the block handle's update after a move or drop get simpler. React hooks could also re-render only on the update kinds they care about.
+
+### 6. Compartments
+
+This comes from CodeMirror's `Compartment.of` and `reconfigure`. We can already reconfigure by resolving again and calling `state.reconfigure`. A compartment names the part that changes:
+
+```ts
+const readOnly = defineCompartment();
+union(page, readOnly.of(editable(true)));
+view.dispatch(readOnly.reconfigure(view.state, editable(false)));
+```
+
+That covers turning editing on and off, the placeholder, collaboration and the emoji set, without the caller rebuilding the whole extension.
+
+### 7. Smaller things
+
+- **Key binding objects.** `{ key, mac, run, shift, preventDefault }` beside `defineKeymap({ ... })`, so `Mod-` and `Shift-` variants live in one entry.
+- **`shape` for simple nodes.** `defineNode("callout", { content: "block+", shape: { element: "aside", class: "callout" } })` writes `parseDOM` and `toDOM` from a single description, as Wordgard's `shape` does.
+- **A match decorator.** `defineMatchDecorations({ regexp, decoration })` for find highlights, hashtags and links in code. Find has its own version today.
+
+## Not taking
+
+- **Wordgard's document model:** plots, leaves, tokens, one parameter per node, and corrections in place of content expressions. It is a different engine. Our CRDT seam and everything built on it assume ProseMirror's model.
+- **Async, batched DOM updates and a custom-drawn cursor.** Both belong to the view, and ProseMirror's view is synchronous.
+- **`EditorView.theme` and scoped CSS-in-JS.** Our look is CSS variables and tokens that shadcn, StyleX and the MCP Apps host can all set. A generated scope class would fight that.
+- **Tooltips and panels as facets.** Ours are React parts on Base UI, positioned by `anchor`, which keeps focus and accessibility in one place.
+
+## Order of work
+
+1 and 2 together, since autocomplete is the first user of both. Then 3, moving packages over one at a time. 4 and 5 go with the autocomplete migration. 6 and 7 come when something needs them. Every step keeps `definePlugin` and `defineKeymap` working, so nothing has to move at once.
