@@ -1,5 +1,6 @@
 "use client";
 
+import { usePortalContainer } from "@editor-components/react";
 import { Menu } from "@base-ui/react/menu";
 import type { TableLineAction } from "@editor-components/table";
 import { TableControls as Parts, useTableControls } from "@editor-components/table/react";
@@ -19,6 +20,7 @@ const item =
  */
 export function TableControls() {
   const controls = useTableControls();
+  const container = usePortalContainer();
   const { menu } = controls;
   const row = menu?.line.axis === "row";
   const actions: { action: TableLineAction; label: string; icon: LucideIcon }[] = [
@@ -52,7 +54,7 @@ export function TableControls() {
           if (!next && menu) controls.closeMenu(reason === "escape-key");
         }}
       >
-        <Menu.Portal>
+        <Menu.Portal container={container}>
           <Menu.Positioner anchor={menu?.anchor} side="bottom" align="start" sideOffset={4} collisionPadding={8} className="z-50">
             <Menu.Popup
               aria-label={menu ? `${row ? "Row" : "Column"} ${menu.line.index + 1}` : undefined}

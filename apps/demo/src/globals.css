@@ -107,8 +107,6 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
-  /* Inter is loaded with its optical-size axis for the Linear look; the site keeps the text cut */
-  font-optical-sizing: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }

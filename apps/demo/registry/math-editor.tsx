@@ -1,5 +1,6 @@
 "use client";
 
+import { usePortalContainer } from "@editor-components/react";
 import { Popover } from "@base-ui/react/popover";
 import { MathEditor as Parts, useMathEditor } from "@editor-components/math/react";
 import { CornerDownLeft } from "lucide-react";
@@ -12,6 +13,7 @@ import { cn } from "@/lib/utils";
  */
 export function MathEditor({ className }: { className?: string }) {
   const { open, block, anchor, close } = useMathEditor();
+  const container = usePortalContainer();
   return (
     <Popover.Root
       open={open}
@@ -20,7 +22,7 @@ export function MathEditor({ className }: { className?: string }) {
         if (!next) close(reason === "escape-key");
       }}
     >
-      <Popover.Portal>
+      <Popover.Portal container={container}>
         <Popover.Positioner
           anchor={anchor}
           side="bottom"

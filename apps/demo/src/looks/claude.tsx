@@ -1,39 +1,28 @@
 import { type ReactNode, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFArrowClockwise } from "sf-symbols-lib/monochrome/SFArrowClockwise";
-import { SFBubbleLeftAndBubbleRight } from "sf-symbols-lib/monochrome/SFBubbleLeftAndBubbleRight";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
-import { SFChevronLeftForwardslashChevronRight } from "sf-symbols-lib/monochrome/SFChevronLeftForwardslashChevronRight";
 import { SFClock } from "sf-symbols-lib/monochrome/SFClock";
-import { SFCupAndSaucer } from "sf-symbols-lib/monochrome/SFCupAndSaucer";
 import { SFDocumentOnDocument } from "sf-symbols-lib/monochrome/SFDocumentOnDocument";
 import { SFFolder } from "sf-symbols-lib/monochrome/SFFolder";
-import { SFGraduationcapFill } from "sf-symbols-lib/monochrome/SFGraduationcapFill";
+import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
+import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
 import { SFHandThumbsdown } from "sf-symbols-lib/monochrome/SFHandThumbsdown";
 import { SFHandThumbsup } from "sf-symbols-lib/monochrome/SFHandThumbsup";
-import { SFLightbulb } from "sf-symbols-lib/monochrome/SFLightbulb";
-import { SFPencilLine } from "sf-symbols-lib/monochrome/SFPencilLine";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFSidebarLeft } from "sf-symbols-lib/monochrome/SFSidebarLeft";
-import { SFSliderHorizontal3 } from "sf-symbols-lib/monochrome/SFSliderHorizontal3";
 import { MessageComposer } from "@/components/ui/message-composer";
-import { greeting, ld, SceneFrame } from "./kit";
+import { ld, SceneFrame } from "./kit";
 
-const TEXT = ld("#141413", "#faf9f5");
-const SECONDARY = ld("#3d3d3a", "#c2c0b6");
-const MUTED = ld("#73726c", "#9c9a92");
-const BORDER = ld("rgb(31 30 29 / 0.15)", "rgb(222 220 209 / 0.15)");
+// Measured on claude.ai (Dec 2026), light and dark.
+const TEXT = ld("rgb(0 0 0 / 0.9)", "rgb(255 255 255 / 0.93)");
+const SECONDARY = ld("rgb(0 0 0 / 0.6)", "rgb(255 255 255 / 0.57)");
+const MUTED = SECONDARY;
+const BORDER = ld("rgb(0 0 0 / 0.12)", "rgb(255 255 255 / 0.12)");
+const HOVER = "hover:bg-[light-dark(rgb(0_0_0/0.075),rgb(255_255_255/0.075))]";
 const ACCENT = "#d97757";
-/** Claude sets its greeting and replies in a serif; Faustina, from Google Fonts, is the closest open one. */
-const SERIF = "Faustina, ui-serif, Georgia, 'Times New Roman', serif";
-
-const CHIPS = [
-  { label: "Write", icon: SFPencilLine },
-  { label: "Learn", icon: SFGraduationcapFill },
-  { label: "Code", icon: SFChevronLeftForwardslashChevronRight },
-  { label: "Life stuff", icon: SFCupAndSaucer },
-  { label: "Claude's choice", icon: SFLightbulb },
-];
+/** Claude sets its greeting and replies in Anthropic Serif; Source Serif 4, from Google Fonts, stands in. */
+const SERIF = "'Source Serif 4', ui-serif, Georgia, 'Times New Roman', serif";
 
 /** Claude's mark: a twelve-point spark. */
 function Spark({ size }: { size: number }) {
@@ -71,34 +60,39 @@ const CONVERSATION: Message[] = [
 /** Claude in a look: the new-chat page with its greeting, or a conversation with the box docked below it. */
 export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
   const [messages, setMessages] = useState<Message[]>(view === "chat" ? CONVERSATION : []);
-  const icon = "inline-flex size-8 items-center justify-center rounded-lg border-[0.5px] hover:bg-[light-dark(#f5f4ed,#262624)]";
+  const icon = `inline-flex size-7 items-center justify-center rounded-lg ${HOVER}`;
   const composer = (
-    <MessageComposer
-      placeholder={messages.length ? "Reply to Claude..." : "How can I help you today?"}
-      onSend={(text) => setMessages((m) => [...m, { id: Date.now(), role: "user", content: text }])}
-      className="w-full border-[0.5px]"
-      sendIcon={<SFArrowUp size={14} />}
-      actions={
-        <span className="flex w-full items-center gap-2" style={{ color: MUTED }}>
-          <button type="button" aria-label="Add files" className={icon} style={{ borderColor: BORDER }}>
-            <SFPlus size={13} />
-          </button>
-          <button type="button" aria-label="Search and tools" className={icon} style={{ borderColor: BORDER }}>
-            <SFSliderHorizontal3 size={14} />
-          </button>
-          <button type="button" aria-label="Extended thinking" className={icon} style={{ borderColor: BORDER }}>
-            <SFClock size={14} />
-          </button>
-          <span className="ml-auto flex h-8 items-center gap-1 rounded-md px-2 text-[14px]" style={{ color: SECONDARY }}>
-            Opus 4.5 <SFChevronDown size={9} />
+    <div className="flex w-full flex-col gap-2">
+      <MessageComposer
+        placeholder={messages.length ? "Reply to Claude..." : "How can I help you today?"}
+        onSend={(text) => setMessages((m) => [...m, { id: Date.now(), role: "user", content: text }])}
+        className="min-h-[103px] w-full"
+        sendIcon={<SFArrowUp size={14} />}
+        actions={
+          <span className="flex w-full items-center gap-1" style={{ color: TEXT }}>
+            <button type="button" aria-label="Add files and more" className={icon}>
+              <SFPlus size={14} />
+            </button>
+            <button type="button" aria-label="Dictate" className={`ml-auto ${icon}`}>
+              <SFMicrophone size={15} />
+            </button>
           </span>
+        }
+      />
+      <div className="flex items-center px-1 text-[14px]" aria-hidden>
+        <span className={`flex h-7 items-center gap-1.5 rounded-lg px-2.5 ${HOVER}`}>
+          Project <SFChevronDown size={9} style={{ color: MUTED }} />
         </span>
-      }
-    />
+        <span className={`ml-auto flex h-7 items-center gap-1.5 rounded-lg px-2.5 ${HOVER}`}>
+          Opus 5.5 <span style={{ color: MUTED }}>High</span>
+        </span>
+        <span className={`flex h-7 items-center rounded-lg px-2.5 ${HOVER}`}>Auto</span>
+      </div>
+    </div>
   );
   return (
-    <SceneFrame label="Claude" look="claude" className="flex-row" style={{ background: ld("#faf9f5", "#262624"), borderColor: BORDER, color: TEXT }}>
-      <Rail />
+    <SceneFrame label="Claude" look="claude" className="flex-row" style={{ background: ld("#fff", "#191919"), borderColor: BORDER, color: TEXT }}>
+      <Sidebar />
       {messages.length ? (
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex h-12 shrink-0 items-center gap-1.5 px-4 text-[14px]" aria-hidden>
@@ -116,14 +110,14 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
                 m.role === "user" ? (
                   <p
                     key={m.id}
-                    className="ml-auto max-w-[75%] whitespace-pre-wrap rounded-xl px-4 py-2.5 text-[16px] leading-[1.5]"
-                    style={{ background: ld("#f0eee6", "#141413") }}
+                    className="ml-auto max-w-[85%] whitespace-pre-wrap rounded-xl px-4 py-3 text-[15px] leading-[21px]"
+                    style={{ background: ld("hsl(0 0% 4.3% / 0.05)", "hsl(0 0% 100% / 0.05)") }}
                   >
                     {m.content}
                   </p>
                 ) : (
                   <div key={m.id}>
-                    <div className="flex flex-col gap-3 text-[16.5px] leading-[1.65]" style={{ fontFamily: SERIF }}>
+                    <div className="flex flex-col gap-3 text-[15px] leading-[21px]" style={{ fontFamily: SERIF, fontWeight: 360 }}>
                       {m.content}
                     </div>
                     <div className="-ml-1.5 mt-3 flex items-center gap-0.5" style={{ color: MUTED }} aria-hidden>
@@ -146,24 +140,12 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
         </div>
       ) : (
         <div className="flex min-w-0 flex-1 flex-col items-center justify-center px-4 pb-16">
-          <div className="flex w-full max-w-[672px] flex-col items-center gap-8">
-            <h2 className="flex items-center gap-3 font-light text-[2.5rem] leading-[1.2] tracking-[-0.01em]" style={{ color: SECONDARY, fontFamily: SERIF }}>
-              <Spark size={32} />
-              {greeting()}, Ada
+          <div className="flex w-full max-w-[672px] flex-col items-center gap-6">
+            <h2 className="flex items-center gap-2.5 text-[29.92px] leading-[1.2]" style={{ color: TEXT, fontFamily: SERIF, fontWeight: 320 }}>
+              <Spark size={30} />
+              What shall we think through?
             </h2>
             {composer}
-            <div className="hidden flex-wrap justify-center gap-2 @min-[560px]:flex" aria-hidden>
-              {CHIPS.map(({ label, icon: Icon }) => (
-                <span
-                  key={label}
-                  className="flex h-8 items-center gap-1.5 rounded-lg border-[0.5px] px-2.5 text-[14px]"
-                  style={{ borderColor: BORDER, color: SECONDARY }}
-                >
-                  <Icon size={13} style={{ color: MUTED }} />
-                  {label}
-                </span>
-              ))}
-            </div>
           </div>
         </div>
       )}
@@ -171,32 +153,42 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
   );
 }
 
-function Rail() {
-  const item = "flex size-8 items-center justify-center rounded-lg";
+const NAV = [
+  { label: "New", icon: SFPlus },
+  { label: "Search", icon: SFMagnifyingglass },
+  { label: "Projects", icon: SFFolder },
+  { label: "Artifacts", icon: SFDocumentOnDocument },
+  { label: "Scheduled", icon: SFClock },
+];
+const RECENTS = ["Launch checklist", "Soup for recovering from a cold", "Trip plan for Lisbon", "Rename a git branch"];
+
+/** Claude's sidebar: 32px rows in 14px sans, sections in 12px muted. */
+function Sidebar() {
+  const row = `flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[14px] ${HOVER}`;
   return (
     <nav
       aria-hidden
-      className="hidden w-14 shrink-0 flex-col items-center gap-2 py-2.5 @min-[640px]:flex"
-      style={{ borderRight: `0.5px solid ${BORDER}`, color: MUTED }}
+      className="hidden w-[260px] shrink-0 flex-col gap-px px-2 py-2 @min-[760px]:flex"
+      style={{ background: ld("#fafafa", "#1f1f1f"), borderRight: `0.5px solid ${BORDER}` }}
     >
-      <span className={item}>
-        <SFSidebarLeft size={16} />
-      </span>
-      <span className="flex size-8 items-center justify-center rounded-full text-white" style={{ background: ACCENT }}>
-        <SFPlus size={12} />
-      </span>
-      <span className={item}>
-        <SFBubbleLeftAndBubbleRight size={16} />
-      </span>
-      <span className={item}>
-        <SFFolder size={15} />
-      </span>
-      <span
-        className="mt-auto flex size-8 items-center justify-center rounded-full font-bold text-[12px]"
-        style={{ background: ld("#3d3d3a", "#c2c0b6"), color: ld("#fff", "#141413") }}
-      >
-        AL
-      </span>
+      <div className="flex h-10 items-center gap-2 px-2.5 text-[18px]" style={{ fontFamily: SERIF, fontWeight: 500 }}>
+        <SFSidebarLeft size={15} style={{ color: MUTED }} />
+        Claude
+      </div>
+      {NAV.map(({ label, icon: Icon }, i) => (
+        <div key={label} className={row} style={i === 0 ? { background: ld("rgb(0 0 0 / 0.075)", "rgb(255 255 255 / 0.15)") } : undefined}>
+          <Icon size={14} />
+          {label}
+        </div>
+      ))}
+      <div className="mt-5 px-2.5 pb-1 text-[12px]" style={{ color: MUTED, fontWeight: 480 }}>
+        Recents
+      </div>
+      {RECENTS.map((r) => (
+        <div key={r} className={row}>
+          <span className="truncate">{r}</span>
+        </div>
+      ))}
     </nav>
   );
 }

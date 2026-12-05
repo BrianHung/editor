@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { SuggestionMenu, type useSuggestionMenu } from "@editor-components/react";
+import { SuggestionMenu, usePortalContainer, type useSuggestionMenu } from "@editor-components/react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +18,7 @@ export function SuggestionPopover<T>({
   className?: string;
   children: (items: T[]) => ReactNode;
 }) {
+  const container = usePortalContainer();
   return (
     <SuggestionMenu.Provider value={menu}>
       <Popover.Root
@@ -27,7 +28,7 @@ export function SuggestionPopover<T>({
           if (!next && menu.open) menu.close();
         }}
       >
-        <Popover.Portal>
+        <Popover.Portal container={container}>
           <Popover.Positioner
             anchor={menu.anchor}
             side="bottom"
@@ -38,7 +39,7 @@ export function SuggestionPopover<T>({
             collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
             className="z-50"
           >
-            <Popover.Popup initialFocus={false} finalFocus={false} role="presentation" className="outline-none">
+            <Popover.Popup initialFocus={false} finalFocus={false} role="presentation" className="font-editor outline-none">
               <SuggestionMenu.List
                 className={cn(
                   "flex max-h-[min(var(--available-height),22rem)] w-(--editor-menu-width) flex-col overflow-y-auto overscroll-contain p-(--editor-menu-padding)",

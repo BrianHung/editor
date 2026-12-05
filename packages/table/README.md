@@ -5,7 +5,7 @@ Tables for `@editor-components/core`, on [prosemirror-tables](https://github.com
 ## Installation
 
 ```bash
-npm i @editor-components/table prosemirror-tables
+npm i @editor-components/table
 ```
 
 ## Usage

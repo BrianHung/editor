@@ -1,4 +1,5 @@
-import type * as React from "react";
+import { PortalContainer } from "@editor-components/react";
+import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /** A color for light and dark: the scene follows the site's color scheme. */
@@ -33,9 +34,27 @@ export function SceneFrame({
       className={cn(`look-${look} @container relative flex w-full flex-col overflow-hidden rounded-xl border shadow-2xl`, className)}
       style={{ height, ...style }}
     >
-      {children}
+      <LookPortal look={look}>{children}</LookPortal>
     </section>
   );
+}
+
+/**
+ * Gives the editor's floating parts inside a portal target with the look's class on it, at the end
+ * of the body, so menus get the look's tokens without being clipped by the frame.
+ */
+export function LookPortal({ look, children }: { look: string; children: React.ReactNode }) {
+  const [container, setContainer] = React.useState<HTMLElement | null>(null);
+  React.useEffect(() => {
+    const el = document.createElement("div");
+    el.className = `look-${look}`;
+    el.dataset.look = look;
+    el.dataset.lookPortal = "";
+    document.body.append(el);
+    setContainer(el);
+    return () => el.remove();
+  }, [look]);
+  return <PortalContainer.Provider value={container}>{children}</PortalContainer.Provider>;
 }
 
 export function Avatar({ name, size, color, radius = "9999px", fontSize }: { name: string; size: number; color: string; radius?: string; fontSize?: number }) {

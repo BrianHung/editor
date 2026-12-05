@@ -10,6 +10,7 @@ import { MentionMenu } from "@/components/ui/mention-menu";
 import { MessageComposer } from "@/components/ui/message-composer";
 import { definePage, PageEditor } from "@/components/ui/page-editor";
 import { LOOKS, type Look, type LookId, lookById, registrySource, sceneSource, tokensSource } from "@/looks";
+import { LookPortal } from "@/looks/kit";
 import { people } from "@/looks/people";
 import { cn } from "@/lib/utils";
 
@@ -50,7 +51,7 @@ function GalleryCard({
         className={cn("flex min-h-[300px] flex-1 flex-col justify-center p-6", look && `look-${look.id}`, previewClassName)}
         style={look ? { color: look.surface.color } : undefined}
       >
-        {children}
+        {look ? <LookPortal look={look.id}>{children}</LookPortal> : children}
       </CardContent>
       <CardFooter className="gap-2 border-t px-3 py-2">
         <Button

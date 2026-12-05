@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { Toolbar, useBubbleMenu } from "@editor-components/react";
+import { Toolbar, useBubbleMenu, usePortalContainer } from "@editor-components/react";
 import { Bold, Code, Italic, type LucideIcon, Strikethrough, Underline } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -43,9 +43,10 @@ export function FormattingToolbar({ className, children, marks }: { className?: 
 /** The same row in a Base UI popover over selected text. */
 export function BubbleToolbar({ className, marks }: { className?: string; marks?: string[] }) {
   const { open, anchor, menuProps } = useBubbleMenu();
+  const container = usePortalContainer();
   return (
     <Popover.Root open={open}>
-      <Popover.Portal>
+      <Popover.Portal container={container}>
         <Popover.Positioner
           anchor={anchor}
           side="top"
@@ -54,7 +55,7 @@ export function BubbleToolbar({ className, marks }: { className?: string; marks?
           collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
           className="z-50"
         >
-          <Popover.Popup {...menuProps} initialFocus={false} finalFocus={false} role="presentation" className="outline-none">
+          <Popover.Popup {...menuProps} initialFocus={false} finalFocus={false} role="presentation" className="font-editor outline-none">
             <FormattingToolbar
               marks={marks}
               className={cn(

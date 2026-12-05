@@ -13,13 +13,14 @@ import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFSidebarLeft } from "sf-symbols-lib/monochrome/SFSidebarLeft";
 import { SFSquareAndArrowUp } from "sf-symbols-lib/monochrome/SFSquareAndArrowUp";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
-import { SFWaveform } from "sf-symbols-lib/monochrome/SFWaveform";
 import { MessageComposer } from "@/components/ui/message-composer";
 import { ld, SceneFrame } from "./kit";
 
-const TEXT = ld("#0d0d0d", "#fff");
+// Measured on chatgpt.com (Dec 2026).
+const TEXT = ld("#0d0d0d", "#ededed");
 const SECONDARY = ld("#5d5d5d", "#afafaf");
-const HOVER = "hover:bg-[light-dark(#f3f3f3,#424242)]";
+const HOVER = "hover:bg-[light-dark(rgb(0_0_0/0.05),rgb(255_255_255/0.1))]";
+const PAGE = ld("#fff", "#0e0e0e");
 const CHATS = ["Trip ideas for Lisbon", "Explain CRDTs simply", "Rename a git branch", "Sourdough schedule"];
 
 type Message = { id: number; role: "user" | "assistant"; content: ReactNode };
@@ -56,34 +57,25 @@ export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" }) {
     <MessageComposer
       placeholder="Ask anything"
       onSend={(text) => setMessages((m) => [...m, { id: Date.now(), role: "user", content: text }])}
-      // One row, as ChatGPT's box is until the text wraps: + | text | mic | send.
-      className="w-full flex-row items-end [&>[data-slot=editor-content]]:min-w-0 [&>[data-slot=editor-content]]:flex-1 [&>[data-slot=editor-content]]:py-1.5 [&>div:last-child]:contents [&>div:last-child>div]:contents [&_button[aria-label=Send]:disabled]:bg-editor-send-background [&_button[aria-label=Send]:disabled]:text-editor-send-foreground"
-      // Empty, the button is voice mode; with text, it sends.
-      sendIcon={
-        <>
-          <SFArrowUp size={16} className="[button:disabled_&]:hidden" />
-          <SFWaveform size={17} className="hidden [button:disabled_&]:block" />
-        </>
-      }
+      className="min-h-[127px] w-full"
+      sendIcon={<SFArrowUp size={16} />}
       actions={
-        <>
-          <button type="button" aria-label="Add photos and files" className={`order-first ${icon}`}>
-            <SFPlus size={16} />
+        <span className="flex w-full items-center gap-1" style={{ color: SECONDARY }}>
+          <button type="button" aria-label="Add photos and files" className={icon}>
+            <SFPlus size={18} />
           </button>
-          <button type="button" aria-label="Dictate" className={`ml-auto ${icon}`}>
+          <span className="ml-auto px-2 text-[14px]" aria-hidden>
+            <span style={{ color: TEXT }}>GPT</span> Auto
+          </span>
+          <button type="button" aria-label="Dictate" className={icon}>
             <SFMicrophone size={16} />
           </button>
-        </>
+        </span>
       }
     />
   );
   return (
-    <SceneFrame
-      label="ChatGPT"
-      look="chatgpt"
-      className="flex-row border-black/10 dark:border-white/10"
-      style={{ background: ld("#fff", "#212121"), color: TEXT }}
-    >
+    <SceneFrame label="ChatGPT" look="chatgpt" className="flex-row border-black/10 dark:border-white/10" style={{ background: PAGE, color: TEXT }}>
       <Sidebar active={view === "chat" ? 2 : -1} />
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex h-[52px] shrink-0 items-center gap-1 px-2">
@@ -111,7 +103,7 @@ export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" }) {
                     <p
                       key={m.id}
                       className="ml-auto max-w-[70%] whitespace-pre-wrap rounded-[18px] px-4 py-1.5 text-[16px] leading-6"
-                      style={{ background: ld("#f4f4f4", "#303030") }}
+                      style={{ background: ld("#f4f4f4", "#212121") }}
                     >
                       {m.content}
                     </p>
@@ -140,7 +132,7 @@ export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" }) {
           </>
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center gap-7 px-4 pb-20">
-            <h2 className="text-center text-[28px] leading-[34px]">What can I help with?</h2>
+            <h2 className="text-center text-[24px] leading-[28.8px]">What should we work on?</h2>
             <div className="w-full max-w-[768px]">{composer}</div>
           </div>
         )}
@@ -152,27 +144,34 @@ export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" }) {
 function Sidebar({ active }: { active: number }) {
   const row = "flex h-9 items-center gap-2 rounded-[10px] px-2.5 text-[14px]";
   return (
-    <nav aria-hidden className="hidden w-[260px] shrink-0 flex-col px-1.5 pt-2 @min-[880px]:flex" style={{ background: ld("#f9f9f9", "#181818") }}>
-      <div className="mb-2 flex h-9 items-center px-2.5">
-        <SFSidebarLeft size={18} />
+    <nav aria-hidden className="hidden shrink-0 @min-[880px]:flex">
+      <div className="flex w-[52px] flex-col items-center gap-3 pt-3" style={{ background: ld("#f9f9f9", "#000"), color: SECONDARY }}>
+        <SFSquareAndPencil size={16} />
+        <SFMagnifyingglass size={16} />
+        <SFBooksVertical size={16} />
       </div>
-      <div className={row}>
-        <SFSquareAndPencil size={15} /> New chat
-      </div>
-      <div className={row}>
-        <SFMagnifyingglass size={15} /> Search chats
-      </div>
-      <div className={row}>
-        <SFBooksVertical size={15} /> Library
-      </div>
-      <div className="mt-5 px-2.5 pb-1 text-[14px]" style={{ color: SECONDARY }}>
-        Chats
-      </div>
-      {CHATS.map((c, i) => (
-        <div key={c} className={row} style={i === active ? { background: ld("#ececec", "#2a2a2a") } : undefined}>
-          <span className="truncate">{c}</span>
+      <div className="flex w-[260px] flex-col px-1.5 pt-2" style={{ background: PAGE }}>
+        <div className="mb-2 flex h-9 items-center px-2.5">
+          <SFSidebarLeft size={18} />
         </div>
-      ))}
+        <div className={row}>
+          <SFSquareAndPencil size={15} /> New chat
+        </div>
+        <div className={row}>
+          <SFMagnifyingglass size={15} /> Search chats
+        </div>
+        <div className={row}>
+          <SFBooksVertical size={15} /> Library
+        </div>
+        <div className="mt-5 px-2.5 pb-1 font-medium text-[14px]" style={{ color: SECONDARY }}>
+          Recents
+        </div>
+        {CHATS.map((c, i) => (
+          <div key={c} className={row} style={i === active ? { background: ld("rgb(0 0 0 / 0.05)", "rgb(255 255 255 / 0.1)") } : undefined}>
+            <span className="truncate">{c}</span>
+          </div>
+        ))}
+      </div>
     </nav>
   );
 }
