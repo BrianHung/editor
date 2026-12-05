@@ -1,0 +1,57 @@
+{
+  "name": "@editor-components/block-ids",
+  "version": "1.0.0-alpha.0",
+  "description": "Stable ids on ProseMirror blocks, kept in the node's attrs and unique through split, paste and duplicate.",
+  "keywords": [
+    "prosemirror",
+    "editor",
+    "block-id"
+  ],
+  "license": "MIT",
+  "author": "Brian Hung",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BrianHung/editor.git",
+    "directory": "packages/block-ids"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "@editor-components/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "prosemirror-model": "^1.25.7",
+    "prosemirror-state": "^1.4.4"
+  },
+  "dependencies": {
+    "@editor-components/core": "^1.0.0-alpha.0"
+  },
+  "devDependencies": {
+    "@editor-components/extensions": "^1.0.0-alpha.0",
+    "jsdom": "^26.1.0",
+    "prosemirror-model": "^1.25.7",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-view": "^1.41.7",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "homepage": "https://github.com/BrianHung/editor/tree/v3",
+  "publishConfig": {
+    "access": "public"
+  }
+}

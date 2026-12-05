@@ -1,5 +1,5 @@
 import type { InputRule } from "prosemirror-inputrules";
-import type { AttributeSpec, MarkSpec, NodeSpec, Schema } from "prosemirror-model";
+import type { AttributeSpec, MarkSpec, NodeSpec, NodeType, Schema } from "prosemirror-model";
 import type { Command, Plugin } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
 
@@ -19,7 +19,7 @@ export interface ExtensionContext {
 export type Facet =
   | { kind: "node"; name: string; spec: NodeSpec }
   | { kind: "mark"; name: string; spec: MarkSpec }
-  | { kind: "nodeAttr"; type: string; attr: string; spec: NodeAttrSpec }
+  | { kind: "nodeAttr"; type: NodeAttrTarget; attr: string; spec: NodeAttrSpec }
   | { kind: "plugin"; make: (ctx: ExtensionContext) => Plugin | Plugin[] }
   | { kind: "keymap"; keys: Record<string, Command> }
   | { kind: "inputRule"; make: (ctx: ExtensionContext) => InputRule | InputRule[] }
@@ -73,8 +73,14 @@ export interface NodeAttrSpec extends AttributeSpec {
   parseDOM?: (dom: HTMLElement) => unknown;
 }
 
-/** Add an attribute to an existing node type (`"paragraph"`, or `"*"` for every block). */
-export function defineNodeAttr(spec: NodeAttrSpec & { type: string; attr: string }): Extension {
+/**
+ * The node types an attribute goes on: a name (`"paragraph"`), `"*"` for every node in the `block`
+ * group, or a test of each node type in the finished schema (`(type) => type.isTextblock`).
+ */
+export type NodeAttrTarget = string | ((type: NodeType) => boolean);
+
+/** Add an attribute to existing node types. */
+export function defineNodeAttr(spec: NodeAttrSpec & { type: NodeAttrTarget; attr: string }): Extension {
   const { type, attr, ...rest } = spec;
   return leaf({ kind: "nodeAttr", type, attr, spec: rest });
 }

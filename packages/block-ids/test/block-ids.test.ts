@@ -1,0 +1,61 @@
+// @vitest-environment jsdom
+import { createState, getHTML, setBlockType, union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
+import type { EditorState, Transaction } from "prosemirror-state";
+import { expect, test } from "vitest";
+import { blockIdAt, defineBlockIds, findBlock } from "../src";
+
+let n = 0;
+const extension = union(defineBasicExtension(), defineBlockIds({ generate: () => `new${++n}` }));
+const load = (html: string) => createState(extension, { content: html });
+const apply = (state: EditorState, tr: Transaction) => state.applyTransaction(tr).state;
+const ids = (state: EditorState) => {
+  const out: unknown[] = [];
+  state.doc.descendants((node) => {
+    if (node.isBlock) out.push(node.attrs.id);
+  });
+  return out;
+};
+
+test("ids in a loaded document are kept, written back, and survive a change of block type", () => {
+  let state = load('<p data-block-id="a">One</p><p data-block-id="b">Two</p>');
+  expect(ids(state)).toEqual(["a", "b"]);
+  expect(getHTML(state.doc)).toContain('data-block-id="a"');
+  expect(findBlock(state.doc, "b")?.pos).toBe(5);
+  expect(blockIdAt(state, 7)).toBe("b");
+
+  state = apply(state, state.tr.insertText("!", 4));
+  setBlockType("heading", { level: 2 })(state, (tr) => (state = apply(state, tr)));
+  expect(state.doc.firstChild?.type.name).toBe("heading");
+  expect(ids(state)).toEqual(["a", "b"]);
+});
+
+test("splitting a block keeps its id on the first half and gives the second a new one", () => {
+  let state = load('<p data-block-id="a">Hello world</p>');
+  state = apply(state, state.tr.split(6));
+  const [first, second] = ids(state);
+  expect(first).toBe("a");
+  expect(second).toMatch(/^new/);
+});
+
+test("a pasted copy of a block gets a new id, wherever it lands, and the original keeps its own", () => {
+  let state = load('<p data-block-id="a">One</p><p data-block-id="b">Two</p>');
+  const copied = state.doc.slice(0, 5);
+  state = apply(state, state.tr.replace(state.doc.content.size, state.doc.content.size, copied));
+  state = apply(state, state.tr.replace(0, 0, copied));
+  const [first, ...rest] = ids(state);
+  expect(rest.slice(0, 2)).toEqual(["a", "b"]);
+  expect(first).toMatch(/^new/);
+  expect(new Set(ids(state)).size).toBe(4);
+  expect(findBlock(state.doc, "a")?.node.textContent).toBe("One");
+});
+
+test("a duplicated list item and its paragraph get new ids", () => {
+  let state = load('<ul data-block-id="l"><li data-block-id="i"><p data-block-id="p">Item</p></li></ul>');
+  const item = state.doc.firstChild!.firstChild!;
+  state = apply(state, state.tr.insert(1 + item.nodeSize, item));
+  const all = ids(state);
+  expect(all.slice(0, 3)).toEqual(["l", "i", "p"]);
+  expect(all).toHaveLength(5);
+  expect(new Set(all).size).toBe(5);
+});

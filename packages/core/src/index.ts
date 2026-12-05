@@ -2,6 +2,7 @@ export {
   type Extension,
   type ExtensionContext,
   type NodeAttrSpec,
+  type NodeAttrTarget,
   type SpecMap,
   Priority,
   defineInputRule,
