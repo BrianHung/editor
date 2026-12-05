@@ -16,6 +16,9 @@
     "directory": "packages/block-ids"
   },
   "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
   "files": [
     "dist"
   ],
