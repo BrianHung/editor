@@ -11,7 +11,7 @@
   --editor-h2-size: 1.25em;
   --editor-h3-size: 1.0625em;
   --editor-heading-weight: 600;
-  --editor-muted: light-dark(lch(66 1 282), lch(39.452 1.425 272));
+  --editor-muted: light-dark(lch(64.64 1.25 282), lch(39.452 1.425 272));
   --editor-code-background: light-dark(lch(94.854 0.5 282), lch(14.006 0.593 272));
   --editor-code-foreground: inherit;
   --editor-accent: lch(52.418 61.103 288.421);
@@ -100,12 +100,13 @@
   --editor-tooltip-side: top;
   --editor-tooltip-offset: 8px;
   --editor-tooltip-background: var(--editor-menu-background);
-  --editor-tooltip-foreground: light-dark(lch(9.794 0 282), lch(91.554 1.65 272));
+  --editor-tooltip-foreground: light-dark(lch(20 1 282), lch(91.554 1.65 272));
   --editor-tooltip-muted: var(--editor-tooltip-foreground);
   --editor-tooltip-border: var(--editor-menu-border);
   --editor-tooltip-border-width: 0.5px;
   --editor-tooltip-radius: 8px;
-  --editor-tooltip-shadow: var(--editor-toolbar-shadow);
+  /* In light, measured on Linear's own tooltips: a softer, two-layer shadow. */
+  --editor-tooltip-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
   --editor-tooltip-padding-x: 8px;
   --editor-tooltip-padding-y: 5px;
   --editor-tooltip-font-size: 11px;
@@ -115,7 +116,7 @@
   --editor-tooltip-key-padding: 4px;
   --editor-tooltip-key-radius: 3px;
   --editor-tooltip-key-border: light-dark(lch(91.9 0 282), lch(23.992 2.38 272));
-  --editor-tooltip-key-foreground: var(--editor-menu-muted);
+  --editor-tooltip-key-foreground: light-dark(lch(40 1 282), lch(66.215 1.65 272));
   /* The code block's language menu: narrow, 32px rows, and a search you type into without seeing. */
   --editor-language-menu-width: 176.5px;
   --editor-language-menu-offset: 4px;
@@ -144,6 +145,7 @@
   --editor-toolbar-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
   --editor-menu-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
   --editor-composer-shadow: 0 0.5px 1px 1px lch(0 0 0 / 0.3);
+  --editor-tooltip-shadow: var(--editor-toolbar-shadow);
 }
 
 .style-linear [data-slot="editor-content"] :where(li) {

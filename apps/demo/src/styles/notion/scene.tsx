@@ -17,9 +17,11 @@ import { NotionMenus } from "./menus";
 
 const INK = ld("#2c2c2b", "#f0efed");
 const MUTED = ld("#7d7a75", "#9b9b9b");
-const SIDEBAR = ld("#f8f8f7", "#202020");
-const SIDEBAR_TEXT = ld("#5f5e5b", "#9b9b9b");
-const DIVIDER = ld("rgb(55 53 47 / 0.09)", "rgb(255 255 255 / 0.055)");
+/** "Edited 10h ago" and the sidebar's section headings: Notion's tertiary text. */
+const FAINT = ld("#a19e99", "#9b9b9b");
+const SIDEBAR = ld("#f9f8f7", "#202020");
+const SIDEBAR_TEXT = ld("#5f5e59", "#9b9b9b");
+const DIVIDER = ld("#f0efed", "rgb(255 255 255 / 0.055)");
 const FONT = "ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', Helvetica, 'Apple Color Emoji', Arial, sans-serif";
 
 const CONTENT = `<p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><h3>This week</h3><div data-checklist data-checked="true"><span data-checklist-box></span><div data-checklist-text>Write the one-pager</div></div><div data-checklist data-checked="false"><span data-checklist-box></span><div data-checklist-text>Ship the gallery</div></div><p>Launch when the error rate stays under <span data-math-inline data-latex="0.1\\%"></span> for a day.</p><p></p>`;
@@ -148,9 +150,11 @@ function Sidebar() {
         <SFTray size={16} />
         Inbox
       </div>
-      <div className="mt-4 mb-px flex h-[30px] items-center px-2 font-medium text-[12px]">Private</div>
+      <div className="mt-4 mb-px flex h-[30px] items-center px-2 font-medium text-[12px]" style={{ color: FAINT }}>
+        Private
+      </div>
       {PAGES.map((p) => (
-        <div key={p.title} className={row} style={p.active ? { background: ld("rgb(0 0 0 / 0.03)", "rgb(255 255 255 / 0.055)"), color: INK } : undefined}>
+        <div key={p.title} className={row} style={p.active ? { background: ld("rgb(33 27 23 / 0.05)", "rgb(255 255 255 / 0.055)"), color: INK } : undefined}>
           <span className="w-5 text-center text-[16px] leading-none">{p.icon}</span>
           <span className="truncate">{p.title}</span>
         </div>
@@ -173,7 +177,7 @@ function TopBar() {
         Launch plan
       </span>
       <div className="ml-auto flex items-center gap-1">
-        <span className="hidden px-2 @min-[560px]:inline" style={{ color: MUTED }}>
+        <span className="hidden px-2 @min-[560px]:inline" style={{ color: FAINT }}>
           Edited just now
         </span>
         <span className="flex h-7 items-center rounded-[4px] px-2" style={{ color: INK }}>
