@@ -101,6 +101,7 @@ export function getHTML(doc: Node): string {
 
 /** A document's text, blocks separated by `separator` (a blank line), line breaks as newlines. */
 export function getText(doc: Node, separator = "\n\n"): string {
-  // A leaf with its own `leafText` (a mention, an equation) reads as that; a hard break as a line.
-  return doc.textBetween(0, doc.content.size, separator, (leaf) => leaf.type.spec.leafText?.(leaf) ?? "\n");
+  // A leaf with its own `leafText` (a mention, an equation) reads as that, a line break
+  // (`linebreakReplacement`) as a newline, and any other (an image, a divider) as nothing.
+  return doc.textBetween(0, doc.content.size, separator, (leaf) => leaf.type.spec.leafText?.(leaf) ?? (leaf.type.spec.linebreakReplacement ? "\n" : ""));
 }

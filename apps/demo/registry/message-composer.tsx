@@ -1,6 +1,6 @@
 "use client";
 
-import { type Extension, Priority, defineKeymap, union, withPriority } from "@editor-components/core";
+import { type Extension, Priority, defineKeymap, getText, union, withPriority } from "@editor-components/core";
 import {
   defineBaseKeymap,
   defineBlockquote,
@@ -37,7 +37,7 @@ import { cn } from "@/lib/utils";
 export const send =
   (onSend: (text: string) => void): Command =>
   (state, dispatch) => {
-    const text = state.doc.textBetween(0, state.doc.content.size, "\n", "\n").trim();
+    const text = getText(state.doc, "\n").trim();
     if (!text) return true;
     if (dispatch) {
       onSend(text);

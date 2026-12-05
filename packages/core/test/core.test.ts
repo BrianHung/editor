@@ -14,6 +14,7 @@ import {
   defineNodeView,
   defineNodes,
   definePlugin,
+  getText,
   isMarkActive,
   resolve,
   setBlockType,
@@ -219,4 +220,23 @@ test("content from another schema is carried over through its JSON", () => {
   const mine = createState(basics(), { content: theirs });
   expect(mine.doc.type.schema).not.toBe(theirs.type.schema);
   expect(mine.doc.toJSON()).toEqual(theirs.toJSON());
+});
+
+test("getText reads a leaf as its leafText, a line break as a newline, and any other leaf as nothing", () => {
+  const { schema } = resolve(
+    defineNodes({
+      doc: { content: "paragraph+" },
+      paragraph: { content: "inline*", group: "block" },
+      text: { group: "inline" },
+      br: { inline: true, group: "inline", linebreakReplacement: true },
+      mention: { inline: true, group: "inline", atom: true, attrs: { label: {} }, leafText: (node) => `@${node.attrs.label}` },
+      image: { inline: true, group: "inline" },
+    }),
+  );
+  const { br, mention, image, paragraph } = schema.nodes;
+  const doc = schema.node("doc", null, [
+    paragraph!.create(null, [schema.text("hi "), mention!.create({ label: "Grace" }), br!.create(), schema.text("ok"), image!.create()]),
+    paragraph!.create(null, schema.text("next")),
+  ]);
+  expect(getText(doc)).toBe("hi @Grace\nok\n\nnext");
 });
