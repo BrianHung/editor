@@ -41,16 +41,16 @@ test("an edit away from the headings keeps the same list; an edit to one makes a
 
 test("any node with a level is a heading, including one that holds blocks", () => {
   const toggle = defineNodes({
-    toggle_heading: {
+    folding_heading: {
       group: "block",
       content: "paragraph block*",
       attrs: { level: { default: 1 } },
-      parseDOM: [{ tag: "details", getAttrs: (dom) => ({ level: Number((dom as HTMLElement).dataset.level) }) }],
-      toDOM: (node) => ["details", { "data-level": node.attrs.level }, 0],
+      parseDOM: [{ tag: "section[data-level]", getAttrs: (dom) => ({ level: Number((dom as HTMLElement).dataset.level) }) }],
+      toDOM: (node) => ["section", { "data-level": node.attrs.level }, 0],
     },
   });
   const state = createState(union(defineBasicExtension(), toggle, defineTableOfContents()), {
-    content: '<details data-level="2"><p>Folded</p><h3>Inside</h3></details>',
+    content: '<section data-level="2"><p>Folded</p><h3>Inside</h3></section>',
   });
   expect(headings(state).map((h) => [h.level, h.text])).toEqual([
     [2, "Folded"],
