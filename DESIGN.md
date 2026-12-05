@@ -37,6 +37,10 @@ CSS tokens for the look, and components you copy into your project and own.
      `shadcn.css` takes them from a shadcn theme. A look (Notion, Slack) is a dozen tokens.
    - Components are in a shadcn registry, written with the token utilities. You copy them into your
      app and change them freely, as with shadcn/ui.
+   - We don't position, dismiss or trap focus ourselves. What floats is a hook with `open` and an
+     `anchor` (a node, the selection, the cursor's line), and the registry puts it in Base UI's
+     `Popover`, `Menu` or `Combobox`, as shadcn/ui does. Only what is ProseMirror's stays ours: the
+     open equation, the trigger's query, focus staying in the text.
 6. **Notion's keys by default.** These are the keys people's hands already know: Enter continues a
    list or to-do, Tab never leaves the page, Backspace unformats before it joins, ⌘A grows, and keys
    act where you just clicked.
@@ -117,8 +121,8 @@ We leave:
 | `@editor-components/code-block` | Code blocks with a language, VS Code paste; `/react` adds a header with a language menu and Copy. The basic set includes it | any JS, React for `/react` |
 | `@editor-components/table` | Tables, on prosemirror-tables; its own package so only apps with tables install that | any JS |
 | `@editor-components/math` | Inline and block equations in TeX; `/react` adds KaTeX views and the equation editor | any JS, React for `/react` |
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, the headless parts (toolbar, suggestion menu, bubble menu; block handle, table handle, link popover next), and `tokens.css`, `content.css`, `theme.css`, `shadcn.css` | React |
-| `registry/` | Components for the shadcn CLI, written with the token utilities: a Notion-like page, a message box, toolbars and menus | your app |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, the headless parts (toolbar, suggestion menu, `useBubbleMenu`; block handle, link popover next), and `tokens.css`, `content.css`, `theme.css`, `shadcn.css` | React |
+| `registry/` | Components for the shadcn CLI, written with the token utilities and Base UI: a Notion-like page, a message box, toolbars and menus | your app |
 | `examples/automerge` | Syncing an editor with Automerge (`@automerge/prosemirror`) as one more extension | example |
 
 ## The docs site

@@ -5,6 +5,6 @@ export { EditorRoot, type EditorRootProps } from "./root";
 export * as SuggestionMenu from "./suggestion-menu";
 export { useSuggestionMenu, type UseSuggestionMenuOptions } from "./suggestion-menu/use-suggestion-menu";
 export * as Toolbar from "./toolbar";
-export { BubbleMenu, type BubbleMenuProps } from "./bubble-menu";
+export { type UseBubbleMenuOptions, useBubbleMenu } from "./bubble-menu";
 export { defineMarkComponent, defineNodeComponent, type MarkViewComponentProps, type NodeViewComponentProps } from "./components";
-export { rectOf, useFloatingAt } from "./floating";
+export { lineAnchor, rangeAnchor, rectOf, type VirtualAnchor } from "./anchor";

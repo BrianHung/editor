@@ -36,21 +36,14 @@ Commands: `setCodeBlock`, `setCodeLanguage`, `indentCode`, `outdentCode`, `newli
 ## Header and language menu
 
 ```tsx
-import { CodeLanguageMenu, defineCodeBlockView } from "@editor-components/code-block/react";
+import { defineCodeBlockView, useCodeLanguageMenu } from "@editor-components/code-block/react";
 
 const extension = union(defineBasicExtension(), defineCodeBlockView());
-
-<Editor.Root extension={extension}>
-  <Editor.Content />
-  <CodeLanguageMenu.Root>
-    <CodeLanguageMenu.Input placeholder="Search for a language…" />
-    <CodeLanguageMenu.List>{(language) => language.label}</CodeLanguageMenu.List>
-    <CodeLanguageMenu.Empty>No languages</CodeLanguageMenu.Empty>
-  </CodeLanguageMenu.Root>
-</Editor.Root>
 ```
 
-Each block gets a header (`[data-slot=code-header]`) with its language, which opens the menu, and Copy. `content.css` styles it from the `--editor-code-header-*` tokens. Pass `defineCodeBlockView({ Header })` to draw your own header from `useCodeBlock()`, and `onPick` to the menu to start the next block in the last language picked.
+Each block gets a header (`[data-slot=code-header]`) with its language button and Copy. `content.css` styles it from the `--editor-code-header-*` tokens. Pass `defineCodeBlockView({ Header })` to draw your own header from `useCodeBlock()`.
+
+The button opens the block's language menu. `useCodeLanguageMenu({ languages, onPick })` gives what a combobox needs: `open`, the block's `language`, the `languages` to offer, `pick`, `close`, and an `anchor`, the button, to position it against. The registry's `code-language-menu` is a Base UI `Combobox` built on it. `onPick` hears each choice, to start the next block in the last language picked.
 
 ## License
 

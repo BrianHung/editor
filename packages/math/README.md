@@ -14,21 +14,35 @@ npm i @editor-components/math katex
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { defineMath } from "@editor-components/math";
-import { defineMathViews, MathEditor } from "@editor-components/math/react";
+import { defineMathViews, MathEditor, useMathEditor } from "@editor-components/math/react";
+import { Popover } from "@base-ui/react/popover";
 import { Editor } from "@editor-components/react";
 import "katex/dist/katex.min.css";
 
 const extension = union(defineBasicExtension(), defineMath(), defineMathViews());
 
+function EquationPopover() {
+  const { open, anchor, close } = useMathEditor();
+  return (
+    <Popover.Root open={open} onOpenChange={(next, { reason }) => !next && close(reason === "escape-key")}>
+      <Popover.Portal>
+        <Popover.Positioner anchor={anchor} side="bottom" align="start" sideOffset={8}>
+          <Popover.Popup aria-label="Equation" initialFocus={false} finalFocus={false}>
+            <MathEditor.Input />
+            <MathEditor.Error />
+            <MathEditor.Done />
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
 export function Page() {
   return (
     <Editor.Root extension={extension}>
       <Editor.Content />
-      <MathEditor.Root>
-        <MathEditor.Input />
-        <MathEditor.Error />
-        <MathEditor.Done />
-      </MathEditor.Root>
+      <EquationPopover />
     </Editor.Root>
   );
 }
@@ -57,7 +71,7 @@ Commands: `insertMathInline`, `insertMathBlock`, `openMath`, `setMathDraft`, `co
 
 `@editor-components/math` has no React. The open equation is a plugin state (`mathEditing`) and a node decoration with `data-editing` and the draft in `data-math-draft`, so any node view can preview it. An equation stays open only while it is the selected node.
 
-The `/react` entry adds the KaTeX views and the headless `MathEditor`, or `useMathEditor()` to build your own. The views are `[data-math-inline]` and `[data-math-block]` with `data-empty`, `data-editing` and `data-invalid`; with nothing to render they hold a `[data-slot=math-placeholder]` ("New equation", "Add a TeX equation", "Invalid equation", or for a block KaTeX's message). For other words, wrap the editor in `<MathLabels.Provider value={…}>`.
+The `/react` entry adds the KaTeX views, the editor's parts (`MathEditor.Input`, `.Error`, `.Done`) and `useMathEditor()`, with `open` and an `anchor` for the popover you put them in. Base UI's is above; the registry's `math-editor` is the same, styled. The views are `[data-math-inline]` and `[data-math-block]` with `data-empty`, `data-editing` and `data-invalid`; with nothing to render they hold a `[data-slot=math-placeholder]` ("New equation", "Add a TeX equation", "Invalid equation", or for a block KaTeX's message). For other words, wrap the editor in `<MathLabels.Provider value={…}>`.
 
 ## License
 

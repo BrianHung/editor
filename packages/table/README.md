@@ -26,30 +26,27 @@ Commands: `insertTable`, `addTableRowAfter`, `addTableColumnAfter`, `deleteTable
 
 ## Controls
 
-`@editor-components/table/react` has headless controls for the tables under the pointer: a grip on the hovered row and column, which selects the line and opens its menu, and "+" bars that add a row or column at the end.
+`@editor-components/table/react` has headless controls for the table under the pointer: a grip on the hovered row and column, which selects the line and opens its menu, and "+" bars that add a row or column at the end.
 
 ```tsx
-import { TableControls } from "@editor-components/table/react";
+import { TableControls, useTableControls } from "@editor-components/table/react";
 
-<Editor.Root extension={extension}>
-  <Editor.Content />
-  <TableControls.Root>
-    <TableControls.Grip axis="row" />
-    <TableControls.Grip axis="column" />
-    <TableControls.Add axis="row" />
-    <TableControls.Add axis="column" />
-    <TableControls.Menu>
-      <TableControls.MenuItem action="before">Insert before</TableControls.MenuItem>
-      <TableControls.MenuItem action="after">Insert after</TableControls.MenuItem>
-      <TableControls.MenuItem action="duplicate">Duplicate</TableControls.MenuItem>
-      <TableControls.MenuItem action="clear">Clear contents</TableControls.MenuItem>
-      <TableControls.MenuItem action="delete">Delete</TableControls.MenuItem>
-    </TableControls.Menu>
-  </TableControls.Root>
-</Editor.Root>
+function Controls() {
+  const controls = useTableControls();
+  return (
+    <TableControls.Root controls={controls}>
+      <TableControls.Grip axis="row" />
+      <TableControls.Grip axis="column" />
+      <TableControls.Add axis="row" />
+      <TableControls.Add axis="column" />
+    </TableControls.Root>
+  );
+}
 ```
 
-The parts are unstyled: `[data-slot=table-grip]`, `[data-slot=table-add]` and `[data-slot=table-menu]`, with `data-axis` and `data-active`. Grips are centred on the table's edge; size them to set how far they stand out. Read the menu's axis with `useTableMenu()` to label items "Insert above" or "Insert left", or build your own controls from `useTableControls()`.
+The parts are unstyled: `[data-slot=table-grip]` and `[data-slot=table-add]`, with `data-axis` and `data-active`. Grips are centred on the table's edge; size them to set how far they stand out.
+
+The menu is yours to draw: while `controls.menu` is set, show a menu anchored to its `anchor` (the grip), with items that call `controls.act("before" | "after" | "duplicate" | "clear" | "delete")`. `menu.line.axis` says whether to label them "Insert above" or "Insert left", and `menu.count` whether the line is the table's only one, which can't be deleted. The registry's `table-controls` does this with a Base UI `Menu`.
 
 ## License
 

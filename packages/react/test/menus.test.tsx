@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { type Command, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { BubbleMenu, Editor, SuggestionMenu, Toolbar, useEditorView } from "../src";
+import { Editor, SuggestionMenu, Toolbar, useBubbleMenu, useEditorView } from "../src";
 
 afterEach(cleanup);
 
@@ -23,13 +23,23 @@ function Probe() {
   return null;
 }
 
+/** A bubble menu with no popover: shown while open, its anchor the selection. */
+function Bubble() {
+  const { open, anchor, menuProps } = useBubbleMenu({ shouldShow: (s) => !s.selection.empty });
+  return open ? (
+    <span {...menuProps} data-anchored={anchor() ? "" : undefined}>
+      bubble
+    </span>
+  ) : null;
+}
+
 function App({ content = "<p></p>" }: { content?: string }) {
   return (
     <Editor.Root extension={extension} defaultContent={content}>
       <Probe />
       <Editor.Content />
       <SuggestionMenu.Root kind="slash" items={blocks} onSelect={(item, view) => item.command(view.state, view.dispatch, view)}>
-        <SuggestionMenu.Popup>
+        <SuggestionMenu.List>
           {(items: typeof blocks) => (
             <>
               {items.map((item) => (
@@ -40,7 +50,7 @@ function App({ content = "<p></p>" }: { content?: string }) {
               <SuggestionMenu.Empty>No results</SuggestionMenu.Empty>
             </>
           )}
-        </SuggestionMenu.Popup>
+        </SuggestionMenu.List>
       </SuggestionMenu.Root>
       <Toolbar.Root aria-label="Formatting">
         <Toolbar.Mark mark="strong">Bold</Toolbar.Mark>
@@ -50,9 +60,7 @@ function App({ content = "<p></p>" }: { content?: string }) {
         <Toolbar.Button command={sequence(toggleHeading({ level: 2 }), toggleMark("em"))}>H2 italic</Toolbar.Button>
         <input aria-label="URL" />
       </Toolbar.Root>
-      <BubbleMenu shouldShow={(s) => !s.selection.empty}>
-        <span>bubble</span>
-      </BubbleMenu>
+      <Bubble />
     </Editor.Root>
   );
 }
@@ -166,7 +174,7 @@ test("the bubble menu shows over a selection while the editor has focus", async 
     fireEvent.focus(view.dom);
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
   });
-  expect(screen.getByText("bubble")).toBeTruthy();
+  expect(screen.getByText("bubble").hasAttribute("data-anchored")).toBe(true);
   await act(async () => {
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
   });

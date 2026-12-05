@@ -9,7 +9,7 @@ export { defaultMathLabels, MathBlockView, MathInlineView, MathLabels } from "./
 
 /**
  * Equations rendered with KaTeX, previewing the draft while one is open. Add with `defineMath()`,
- * a `<MathEditor.Root>` to edit them, and KaTeX's stylesheet (`katex/dist/katex.min.css`).
+ * `MathEditor`'s parts in a popover to edit them (see `useMathEditor`), and KaTeX's stylesheet (`katex/dist/katex.min.css`).
  */
 export function defineMathViews() {
   return union(defineNodeComponent("math_inline", MathInlineView), defineNodeComponent("math_block", MathBlockView));

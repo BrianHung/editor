@@ -1,4 +1,4 @@
-import { useEditorState, useEditorView, useFloatingAt } from "@editor-components/react";
+import { useEditorState, useEditorView } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import {
   type ComponentPropsWithoutRef,
@@ -82,7 +82,8 @@ export interface OpenTableMenu {
   line: TableLine;
   /** How many lines of this axis the table has: the only one can't be deleted. */
   count: number;
-  anchor: DOMRect;
+  /** The grip it hangs from, to position the menu against. */
+  anchor: Element;
 }
 
 /** The hovered table and its open menu, and what can be done to them; what `TableControls`' parts are built from. */
@@ -90,8 +91,9 @@ export interface UseTableControls {
   hovered: HoveredTable | null;
   menu: OpenTableMenu | null;
   /** Select a line and open its menu. */
-  openMenu: (pos: number, line: TableLine, count: number, anchor: DOMRect) => void;
-  closeMenu: () => void;
+  openMenu: (pos: number, line: TableLine, count: number, anchor: Element) => void;
+  /** Close the menu. The text gets focus back unless `focusText` is false (a click went elsewhere). */
+  closeMenu: (focusText?: boolean) => void;
   /** Run an action on the open menu's line, close the menu, and give the text its focus back. */
   act: (action: TableLineAction) => void;
   /** Add a row under the hovered table, or a column at its right. */
@@ -146,12 +148,16 @@ export function useTableControls(): UseTableControls {
     if (view && p && !menuOpen.current) setHovered(measure(view, p.x, p.y));
   }, [view, doc, setHovered]);
 
-  const closeMenu = useCallback(() => {
-    menuOpen.current = false;
-    setMenu(null);
-  }, []);
+  const closeMenu = useCallback(
+    (focusText = true) => {
+      menuOpen.current = false;
+      setMenu(null);
+      if (focusText) view?.focus();
+    },
+    [view],
+  );
   const openMenu = useCallback(
-    (pos: number, line: TableLine, count: number, anchor: DOMRect) => {
+    (pos: number, line: TableLine, count: number, anchor: Element) => {
       if (!view || !selectTableLine(pos, line)(view.state, view.dispatch)) return;
       menuOpen.current = true;
       setMenu({ pos, line, count, anchor });
@@ -161,7 +167,7 @@ export function useTableControls(): UseTableControls {
   const act = useCallback(
     (action: TableLineAction) => {
       if (!view || !menu) return;
-      closeMenu();
+      closeMenu(false);
       tableLineAction(menu.pos, menu.line, action)(view.state, view.dispatch);
       view.focus();
     },
@@ -185,12 +191,13 @@ function useControls(part: string) {
 }
 
 /**
- * Controls over the editor's tables: a grip on the hovered row's left edge and the hovered column's
- * top edge, which selects the line and opens its menu, and "+" bars under and beside the table. Put
- * `Grip`, `Add` and `Menu` inside; they are drawn over the page, in `document.body`.
+ * Controls over the editor's tables, from `useTableControls()`: a grip on the hovered row's left
+ * edge and the hovered column's top edge, which selects the line and opens its menu, and "+" bars
+ * under and beside the table. Put `Grip` and `Add` inside; they are drawn over the page, in
+ * `document.body`. The menu is yours: a menu (Base UI's, or any) open while `controls.menu` is,
+ * anchored to its `anchor`, whose items call `controls.act`.
  */
-export function Root({ children }: { children?: ReactNode }) {
-  const controls = useTableControls();
+export function Root({ controls, children }: { controls: UseTableControls; children?: ReactNode }) {
   return <Context.Provider value={controls}>{createPortal(children, document.body)}</Context.Provider>;
 }
 
@@ -219,7 +226,7 @@ export function Grip({ axis, style, onClick, ...props }: { axis: TableAxis } & C
       onMouseDown={(e) => e.preventDefault()}
       onClick={(e) => {
         onClick?.(e);
-        if (!e.defaultPrevented) openMenu(h.pos, { axis, index: line.index }, line.count, e.currentTarget.getBoundingClientRect());
+        if (!e.defaultPrevented) openMenu(h.pos, { axis, index: line.index }, line.count, e.currentTarget);
       }}
     />
   );
@@ -246,94 +253,4 @@ export function Add({ axis, style, onClick, ...props }: { axis: TableAxis } & Co
       }}
     />
   );
-}
-
-const MenuContext = createContext<{ axis: TableAxis; canDelete: boolean } | null>(null);
-
-/**
- * The open line's menu, hanging from its grip. Arrow keys move between items, Escape closes it, and
- * clicking outside closes it. `data-axis` says whose it is, for "Insert above" or "Insert left".
- */
-export function Menu({ style, onKeyDown, children, ...props }: ComponentPropsWithoutRef<"div">) {
-  const { menu, closeMenu } = useControls("Menu");
-  const view = useEditorView();
-  const ref = useRef<HTMLDivElement | null>(null);
-  const floating = useFloatingAt(() => menu?.anchor ?? null, !!menu, "bottom-start", menu);
-  useEffect(() => {
-    if (!menu) return;
-    ref.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
-    const outside = (e: PointerEvent) => {
-      if (!(e.target instanceof Node && ref.current?.contains(e.target))) closeMenu();
-    };
-    document.addEventListener("pointerdown", outside, true);
-    return () => document.removeEventListener("pointerdown", outside, true);
-  }, [menu, closeMenu]);
-  if (!menu) return null;
-  const keyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    onKeyDown?.(e);
-    if (e.defaultPrevented) return;
-    const items = [...e.currentTarget.querySelectorAll<HTMLElement>("[role=menuitem]:not([disabled])")];
-    const at = items.indexOf(document.activeElement as HTMLElement);
-    const go = (i: number) => items[(i + items.length) % items.length]?.focus();
-    if (e.key === "ArrowDown") go(at + 1);
-    else if (e.key === "ArrowUp") go(at - 1);
-    else if (e.key === "Home") go(0);
-    else if (e.key === "End") go(items.length - 1);
-    else if (e.key === "Escape" || e.key === "Tab") {
-      closeMenu();
-      view?.focus();
-    } else return;
-    e.preventDefault();
-  };
-  return (
-    <MenuContext.Provider value={{ axis: menu.line.axis, canDelete: menu.count > 1 }}>
-      <div
-        role="menu"
-        aria-label={`${menu.line.axis === "row" ? "Row" : "Column"} ${menu.line.index + 1}`}
-        {...props}
-        ref={(el) => {
-          ref.current = el;
-          floating.ref(el);
-        }}
-        data-slot="table-menu"
-        data-axis={menu.line.axis}
-        data-side={floating.side}
-        style={{ ...floating.style, ...style }}
-        onKeyDown={keyDown}
-      >
-        {children}
-      </div>
-    </MenuContext.Provider>
-  );
-}
-
-/**
- * An action in the menu. "delete" renders nothing for a table's only row or column: delete the table
- * instead. Read the axis with `useTableMenu()` to label "before" as "Insert above" or "Insert left".
- */
-export function MenuItem({ action, onClick, ...props }: { action: TableLineAction } & ComponentPropsWithoutRef<"button">) {
-  const { act } = useControls("MenuItem");
-  const menu = useContext(MenuContext);
-  if (action === "delete" && !menu?.canDelete) return null;
-  return (
-    <button
-      type="button"
-      role="menuitem"
-      tabIndex={-1}
-      {...props}
-      data-slot="table-menu-item"
-      data-action={action}
-      onClick={(e) => {
-        onClick?.(e);
-        if (!e.defaultPrevented) act(action);
-      }}
-    />
-  );
-}
-
-/** The open menu's axis, and whether its line can be deleted. */
-export function useTableMenu() {
-  const menu = useContext(MenuContext);
-  if (!menu) throw new Error("useTableMenu must be inside <TableControls.Menu>.");
-  return menu;
 }

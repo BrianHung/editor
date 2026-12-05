@@ -54,7 +54,6 @@
   "dependencies": {
     "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/extensions": "^1.0.0-alpha.0",
-    "@floating-ui/react-dom": "^2.1.9",
     "@handlewithcare/react-prosemirror": "^3.0.6"
   },
   "devDependencies": {

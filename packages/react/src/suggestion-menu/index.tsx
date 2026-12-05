@@ -1,5 +1,4 @@
 import { type ComponentPropsWithoutRef, type ReactNode, createContext, useContext } from "react";
-import { rectOf, useFloatingAt } from "../floating";
 import { type UseSuggestionMenuOptions, useSuggestionMenu } from "./use-suggestion-menu";
 
 export { type UseSuggestionMenuOptions, useSuggestionMenu } from "./use-suggestion-menu";
@@ -20,35 +19,41 @@ export interface RootProps<T> extends UseSuggestionMenuOptions<T> {
 /**
  * A menu a trigger opens, as Notion's `/` and Slack's `@`. Unstyled: style the parts by their
  * `data-*` attributes. Needs `defineTrigger` in the editor's extensions.
+ *
+ * It doesn't float: put `List` in a popover of your own, open while there is a trigger and
+ * anchored to it. To have those in hand, call `useSuggestionMenu` and pass it to `Provider`.
  */
 export function Root<T>({ children, ...options }: RootProps<T>) {
   const menu = useSuggestionMenu(options);
   return <MenuContext.Provider value={menu as MenuValue}>{children}</MenuContext.Provider>;
 }
 
+/** Gives the parts a menu from `useSuggestionMenu`, so the component that made it can position it. */
+export function Provider<T>({ value, children }: { value: ReturnType<typeof useSuggestionMenu<T>>; children?: ReactNode }) {
+  return <MenuContext.Provider value={value as MenuValue}>{children}</MenuContext.Provider>;
+}
+
 // biome-ignore lint/suspicious/noExplicitAny: the items' type is the Root's, which JSX can't pass down.
-export interface PopupProps<T = any> extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+export interface ListProps<T = any> extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
   /** The items, or a function of what the query matched: `{(items) => items.map(…)}`. */
   children?: ReactNode | ((items: T[]) => ReactNode);
 }
 
-/** The floating list under the trigger, while it is open. `role="listbox"`; `data-side` says where it went. */
-// biome-ignore lint/suspicious/noExplicitAny: see PopupProps.
-export function Popup<T = any>({ children, style, ...props }: PopupProps<T>) {
-  const menu = useMenu("Popup");
-  const { open, view } = menu;
-  const floating = useFloatingAt(() => (open && view ? rectOf(view, open.from) : null), !!open, "bottom-start", open?.from);
-  if (!open) return null;
+/**
+ * The options, while the menu is open: `role="listbox"`, the one the text's
+ * `aria-activedescendant` points into. Focus stays in the text, so clicks here don't take it.
+ */
+// biome-ignore lint/suspicious/noExplicitAny: see ListProps.
+export function List<T = any>({ children, ...props }: ListProps<T>) {
+  const menu = useMenu("List");
+  if (!menu.open) return null;
   return (
     <div
       {...props}
-      ref={floating.ref}
       id={menu.listId}
       role="listbox"
-      data-slot="suggestion-menu-popup"
-      data-side={floating.side}
+      data-slot="suggestion-menu-list"
       data-empty={menu.items.length === 0 || undefined}
-      style={{ ...floating.style, ...style }}
       onMouseDown={(e) => {
         // Clicks keep the editor's focus and selection.
         e.preventDefault();

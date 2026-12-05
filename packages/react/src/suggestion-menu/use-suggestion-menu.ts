@@ -1,6 +1,7 @@
 import { closeTrigger, type OpenTrigger, openTrigger, replaceTrigger, setMenuKeys } from "@editor-components/extensions/trigger";
 import type { EditorView } from "prosemirror-view";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { lineAnchor, type VirtualAnchor } from "../anchor";
 import { useEditorContext } from "../context";
 import { shallowEqual, useEditorState } from "../hooks";
 
@@ -103,5 +104,8 @@ export function useSuggestionMenu<T>({ kind, items, itemToString = labelOf, onSe
     };
   });
 
-  return { view, open, query, items: results, highlighted, setHighlighted: setActive, select, close, listId: `${id}-list`, itemId };
+  const from = open?.from ?? null;
+  // The trigger's line, for a popover to sit under or over: Base UI's `anchor`, Floating UI's reference.
+  const anchor = useCallback((): VirtualAnchor | null => (view && from !== null ? lineAnchor(view, from) : null), [view, from]);
+  return { view, open, query, items: results, highlighted, setHighlighted: setActive, select, close, anchor, listId: `${id}-list`, itemId };
 }

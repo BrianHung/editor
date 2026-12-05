@@ -4,6 +4,25 @@
   "homepage": "https://github.com/BrianHung/editor/tree/v3",
   "items": [
     {
+      "name": "suggestion-popover",
+      "type": "registry:ui",
+      "title": "Suggestion Popover",
+      "description": "A suggestion menu's list in a Base UI popover under its trigger; what the / and @ menus are built on.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/react@1.0.0-alpha.0"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/suggestion-popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "slash-menu",
       "type": "registry:ui",
       "title": "Slash Menu",
@@ -17,7 +36,8 @@
         "prosemirror-state"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/suggestion-popover.json"
       ],
       "files": [
         {
@@ -36,7 +56,8 @@
         "prosemirror-view"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/suggestion-popover.json"
       ],
       "files": [
         {
@@ -49,8 +70,9 @@
       "name": "formatting-toolbar",
       "type": "registry:ui",
       "title": "Formatting Toolbar",
-      "description": "Mark buttons as a toolbar row, or floating over the selection (BubbleToolbar).",
+      "description": "Mark buttons as a toolbar row, or in a Base UI popover over the selection (BubbleToolbar).",
       "dependencies": [
+        "@base-ui/react",
         "@editor-components/react@1.0.0-alpha.0",
         "lucide-react"
       ],
@@ -68,8 +90,9 @@
       "name": "math-editor",
       "type": "registry:ui",
       "title": "Math Editor",
-      "description": "A popover for an equation's TeX, previewed in place as you type. Needs defineMath and defineMathViews.",
+      "description": "A Base UI popover for an equation's TeX, previewed in place as you type. Needs defineMath and defineMathViews.",
       "dependencies": [
+        "@base-ui/react",
         "@editor-components/math@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
         "katex"
@@ -80,6 +103,46 @@
       "files": [
         {
           "path": "registry/math-editor.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "code-language-menu",
+      "type": "registry:ui",
+      "title": "Code Language Menu",
+      "description": "A Base UI combobox for a code block's language, under its language button. Needs defineCodeBlockView.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/code-block@1.0.0-alpha.0",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/code-language-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "table-controls",
+      "type": "registry:ui",
+      "title": "Table Controls",
+      "description": "Grips on the hovered table's row and column, each with a Base UI menu, and + bars to add a line. Needs defineTable.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/table@1.0.0-alpha.0",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/table-controls.tsx",
           "type": "registry:ui"
         }
       ]
@@ -96,13 +159,16 @@
         "@editor-components/table@1.0.0-alpha.0",
         "@editor-components/math@1.0.0-alpha.0",
         "katex",
-        "prosemirror-model"
+        "prosemirror-model",
+        "@editor-components/code-block@1.0.0-alpha.0"
       ],
       "registryDependencies": [
         "utils",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/slash-menu.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/formatting-toolbar.json",
-        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/math-editor.json"
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/math-editor.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/code-language-menu.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/table-controls.json"
       ],
       "files": [
         {

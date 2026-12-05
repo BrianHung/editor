@@ -4,7 +4,7 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { CodeLanguageMenu, defineCodeBlockView } from "../src/react";
+import { defineCodeBlockView, type UseCodeLanguageMenu, useCodeLanguageMenu } from "../src/react";
 
 afterEach(cleanup);
 
@@ -16,17 +16,18 @@ function Probe() {
 }
 
 const picked: string[] = [];
+let menu: UseCodeLanguageMenu;
+function Menu() {
+  menu = useCodeLanguageMenu({ onPick: (l) => picked.push(l) });
+  return null;
+}
 
-async function mount() {
+async function mount(content = '<pre data-language="ts"><code>let a = 1</code></pre>') {
   render(
-    <Editor.Root extension={union(defineBasicExtension(), defineCodeBlockView())} defaultContent='<pre data-language="ts"><code>let a = 1</code></pre>'>
+    <Editor.Root extension={union(defineBasicExtension(), defineCodeBlockView())} defaultContent={content}>
       <Probe />
       <Editor.Content />
-      <CodeLanguageMenu.Root onPick={(l) => picked.push(l)}>
-        <CodeLanguageMenu.Input />
-        <CodeLanguageMenu.List>{(l) => l.label}</CodeLanguageMenu.List>
-        <CodeLanguageMenu.Empty>No languages</CodeLanguageMenu.Empty>
-      </CodeLanguageMenu.Root>
+      <Menu />
     </Editor.Root>,
   );
   await act(async () => {});
@@ -42,34 +43,27 @@ test("a code block has a header with its language and Copy, outside the code", a
   expect(view.state.doc.textContent).toBe("let a = 1");
 });
 
-test("the language button opens a searchable menu; Enter picks, and the block takes the language", async () => {
+test("the language button opens the menu at itself; pick sets the language and hears it; close closes", async () => {
   await mount();
-  await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Language: TypeScript" }));
-  });
-  const input = screen.getByRole("combobox", { name: "Search languages" });
-  expect(document.activeElement).toBe(input);
-  expect(screen.getByRole("option", { name: "TypeScript" }).getAttribute("aria-selected")).toBe("true");
-  await act(async () => {
-    fireEvent.change(input, { target: { value: "py" } });
-  });
-  expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Python"]);
-  await act(async () => {
-    fireEvent.keyDown(input, { key: "Enter" });
-  });
-  expect(screen.queryByRole("listbox")).toBeNull();
+  expect(menu.open).toBe(false);
+  const button = screen.getByRole("button", { name: "Language: TypeScript" });
+  await act(async () => void fireEvent.click(button));
+  expect(menu.open).toBe(true);
+  expect(button.getAttribute("aria-expanded")).toBe("true");
+  expect(menu.language).toBe("typescript");
+  expect(menu.anchor()).toBe(button);
+  await act(async () => menu.pick("python"));
+  expect(menu.open).toBe(false);
   expect(view.state.doc.firstChild!.attrs.language).toBe("python");
   expect(picked).toEqual(["python"]);
 
-  await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Language: Python" }));
-  });
-  await act(async () => {
-    fireEvent.change(screen.getByRole("combobox"), { target: { value: "zzz" } });
-  });
-  expect(screen.getByRole("status").textContent).toBe("No languages");
-  await act(async () => {
-    fireEvent.keyDown(screen.getByRole("combobox"), { key: "Escape" });
-  });
-  expect(screen.queryByRole("combobox")).toBeNull();
+  await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Language: Python" })));
+  await act(async () => menu.close(false));
+  expect(menu.open).toBe(false);
+});
+
+test("a language the list lacks is offered first", async () => {
+  await mount('<pre data-language="zig"><code>const a = 1;</code></pre>');
+  await act(async () => void fireEvent.click(screen.getByRole("button", { name: /^Language:/ })));
+  expect(menu.languages[0]!.id).toBe("zig");
 });

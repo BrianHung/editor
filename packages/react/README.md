@@ -20,20 +20,18 @@ npm i @editor-components/react @editor-components/core @editor-components/extens
 "use client";
 
 import { defineBasicExtension } from "@editor-components/extensions";
-import { BubbleMenu, Editor, Toolbar } from "@editor-components/react";
+import { Editor, Toolbar } from "@editor-components/react";
 
 const extension = defineBasicExtension();
 
 export default function Page() {
   return (
     <Editor.Root extension={extension} defaultContent="<p>Hello</p>">
+      <Toolbar.Root aria-label="Formatting">
+        <Toolbar.Mark mark="strong">Bold</Toolbar.Mark>
+        <Toolbar.Block node="heading" attrs={{ level: 1 }}>Heading</Toolbar.Block>
+      </Toolbar.Root>
       <Editor.Content />
-      <BubbleMenu>
-        <Toolbar.Root aria-label="Formatting">
-          <Toolbar.Mark mark="strong">Bold</Toolbar.Mark>
-          <Toolbar.Block node="heading" attrs={{ level: 1 }}>Heading</Toolbar.Block>
-        </Toolbar.Root>
-      </BubbleMenu>
     </Editor.Root>
   );
 }
@@ -45,17 +43,19 @@ export default function Page() {
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Toolbar.*`, `SuggestionMenu.*`, `BubbleMenu`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `useSuggestionMenu`, `shallowEqual` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Toolbar.*`, `SuggestionMenu.*`, `useBubbleMenu`, `useSuggestionMenu`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `rangeAnchor`, `lineAnchor`, `shallowEqual` |
 | `/tokens.css` | Design tokens (`--editor-*`), light and dark |
 | `/content.css` | Typography for the document, at zero specificity |
 | `/theme.css` | Tailwind v4 utilities for the tokens |
 | `/shadcn.css` | The tokens from a shadcn/ui theme |
 
-Parts render no styles. State is exposed as ARIA and `data-*` attributes: `data-active` on a pressed toolbar button, `data-highlighted` on a suggestion item, `data-side` on a floating menu.
+Parts render no styles. State is exposed as ARIA and `data-*` attributes: `data-active` on a pressed toolbar button, `data-highlighted` on a suggestion item.
 
 `Toolbar` follows the WAI-ARIA toolbar pattern. `SuggestionMenu` is a listbox opened by a trigger character; focus stays in the text, and the editor gets `aria-controls` and `aria-activedescendant`.
 
-Styled components are in a shadcn registry: `npx shadcn@latest add https://cdn.jsdelivr.net/npm/@editor-components/react/r/page-editor.json`. The items are `page-editor`, `message-composer`, `slash-menu`, `mention-menu` and `formatting-toolbar`.
+Nothing here floats or positions itself. What floats (the toolbar over a selection, the `/` menu) comes as a hook with `open` and an `anchor`, the selection's or the trigger's box, for a popover of your own: Base UI's `Popover` takes it as `anchor`, and so does any Floating UI reference. `useBubbleMenu()` also returns `menuProps` to spread on the popover, so focus moving into it doesn't close it.
+
+Styled components are in a shadcn registry: `npx shadcn@latest add https://cdn.jsdelivr.net/npm/@editor-components/react/r/page-editor.json`. The items are `page-editor`, `message-composer`, `slash-menu`, `mention-menu`, `suggestion-popover`, `formatting-toolbar`, `math-editor`, `code-language-menu` and `table-controls`; the floating ones are built on [Base UI](https://base-ui.com).
 
 ## License
 

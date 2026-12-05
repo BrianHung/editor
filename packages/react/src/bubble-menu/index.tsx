@@ -1,10 +1,10 @@
 import { type EditorState, TextSelection } from "prosemirror-state";
-import { type ComponentPropsWithoutRef, useEffect, useState } from "react";
+import { type FocusEvent as ReactFocusEvent, useCallback, useEffect, useState } from "react";
+import { rangeAnchor, type VirtualAnchor } from "../anchor";
 import { useEditorContext } from "../context";
 import { shallowEqual, useEditorState } from "../hooks";
-import { rectOf, useFloatingAt } from "../floating";
 
-export interface BubbleMenuProps extends ComponentPropsWithoutRef<"div"> {
+export interface UseBubbleMenuOptions {
   /** Whether to show for this selection. By default: some text is selected, outside code. */
   shouldShow?: (state: EditorState) => boolean;
 }
@@ -17,12 +17,20 @@ const textSelected = (state: EditorState) => {
 };
 
 /**
- * A toolbar floating over the selected text, as Notion and Linear have one. It shows while text is
- * selected and the editor or the menu has focus, and hides while the pointer is still dragging out
- * the selection. Put `Toolbar` parts inside.
+ * When a toolbar over the selected text should show, and where. It shows while text is selected
+ * and the editor or the menu has focus, and hides while the pointer is still dragging out the
+ * selection.
+ *
+ * Put the toolbar in a popover of your own, open while `open` and anchored to `anchor`, and spread
+ * `menuProps` on it, so moving focus into it doesn't count as leaving.
  */
-export function BubbleMenu({ shouldShow = textSelected, style, children, ...props }: BubbleMenuProps) {
-  const { view } = useEditorContext("BubbleMenu");
+export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOptions = {}): {
+  open: boolean;
+  /** The selection's box. */
+  anchor: () => VirtualAnchor | null;
+  menuProps: { "data-slot": "bubble-menu"; onBlur: (e: ReactFocusEvent<HTMLElement>) => void };
+} {
+  const { view } = useEditorContext("useBubbleMenu");
   const { show, from, to } = useEditorState((state) => ({ show: shouldShow(state), from: state.selection.from, to: state.selection.to }), shallowEqual);
   const [dragging, setDragging] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -49,23 +57,16 @@ export function BubbleMenu({ shouldShow = textSelected, style, children, ...prop
     };
   }, [view]);
 
-  const open = !!view && focused && !dragging && view.editable !== false && show;
-  const floating = useFloatingAt(() => (view ? rectOf(view, from, to) : null), open, "top", `${from}-${to}`);
-  if (!open) return null;
-  return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: a container; onBlur only tracks whether focus left it.
-    <div
-      {...props}
-      ref={floating.ref}
-      data-slot="bubble-menu"
-      data-side={floating.side}
-      style={{ ...floating.style, ...style }}
-      onBlur={(e) => {
-        if (!(e.relatedTarget instanceof Node && (e.currentTarget.contains(e.relatedTarget) || view?.dom.contains(e.relatedTarget)))) setFocused(false);
-        props.onBlur?.(e);
-      }}
-    >
-      {children}
-    </div>
+  const onBlur = useCallback(
+    (e: ReactFocusEvent<HTMLElement>) => {
+      const to = e.relatedTarget;
+      if (!(to instanceof Node && (e.currentTarget.contains(to) || view?.dom.contains(to)))) setFocused(false);
+    },
+    [view],
   );
+  return {
+    open: !!view && focused && !dragging && view.editable !== false && show,
+    anchor: useCallback(() => (view ? rangeAnchor(view, from, to) : null), [view, from, to]),
+    menuProps: { "data-slot": "bubble-menu", onBlur },
+  };
 }
