@@ -24,6 +24,7 @@ import { Editor, useCommand, useEditorState } from "@editor-components/react";
 import { ArrowUp } from "lucide-react";
 import type { Command } from "prosemirror-state";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { LinkPopover } from "@/components/ui/link-popover";
 import { cn } from "@/lib/utils";
 
 /** Send the text, if there is any, and empty the box: Enter's command, and the send button's. */
@@ -129,6 +130,7 @@ export function MessageComposer({ onSend, placeholder, extension, header, action
           <SendButton onSend={onSend}>{sendIcon}</SendButton>
         </div>
       </div>
+      <LinkPopover />
       {children}
     </Editor.Root>
   );

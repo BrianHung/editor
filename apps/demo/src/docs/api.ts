@@ -23,7 +23,7 @@ export const math: string[][] = [
 export const entryPoints: string[][] = [
   [
     "@editor-components/react",
-    "`Editor.Root`, `Editor.Content`, `Toolbar.*`, `SuggestionMenu.*`, `useBubbleMenu`, `useSuggestionMenu`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `rangeAnchor`, `lineAnchor`, `shallowEqual`",
+    "`Editor.Root`, `Editor.Content`, `Toolbar.*`, `SuggestionMenu.*`, `LinkPopover.*`, `useBubbleMenu`, `useSuggestionMenu`, `useLinkPopover`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `rangeAnchor`, `lineAnchor`, `shallowEqual`",
   ],
   ["@editor-components/react/tokens.css", "Design tokens (`--editor-*`), light and dark"],
   ["@editor-components/react/content.css", "Typography for the document, at zero specificity"],
@@ -53,6 +53,7 @@ export const helpers: [string, string][] = [
 export const parts: [string, string][] = [
   ["Editor.Root", "Holds the state. `extension` and `defaultContent` are read on mount; `onDocChange` reports each new document."],
   ["Editor.Content", "The editable text. Takes `className` and ARIA props, such as `aria-label`."],
+  ["useLinkPopover()", "The link at the cursor: `open`, `mode` (view or edit, from ⌘K), the href, and submit, remove and close, for a popover of your own."],
   [
     "Toolbar.Root, .Group, .Button, .Mark, .Block, .Separator",
     "React Aria's toolbar: the arrows move between buttons and Tab leaves. A pressed button has `aria-pressed` and `data-active`; one whose command doesn't apply is `aria-disabled`, and still reachable.",
@@ -86,6 +87,7 @@ export const registry: [string, string][] = [
     "Mark buttons as a row, or Notion's toolbar over the selection (`BubbleToolbar`): turn into, marks, link, quote, code block, lists, your actions. Alt+F10 moves into it, Escape back.",
   ],
   ["math-editor", "A popover for an equation's TeX, previewed in place as you type."],
+  ["link-popover", "The link at the cursor: open, copy, edit or remove it. ⌘K edits."],
 ];
 
 export const tokens: string[][] = [

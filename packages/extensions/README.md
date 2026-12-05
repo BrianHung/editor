@@ -33,8 +33,12 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | Code block | ```` ``` ````; Tab indents selected lines |
 | Divider | `---` |
 | Bold, italic, underline, strike, code | ⌘B, ⌘I, ⌘U, ⌘⇧S, ⌘E; `**`, `*` or `_`, `~~`, `` ` `` |
-| Link | A URL pasted over a selection links it; only http, https, mailto, tel and relative links are kept |
+| Link | ⌘K opens the link editor; a URL pasted over a selection links it; only http, https, mailto, tel and relative links are kept |
 | Trigger | Tracks a menu opened by a character such as `/` or `@` |
+
+### Links
+
+`linkAt(state)` returns `{ from, to, href }` for the link around the cursor or selection, or null. `updateLink(href)` points that whole link somewhere else, or links the selection when there is no link; `removeLink()` takes the whole link off. Each is one undo step. `openLinkEditor()`, bound to ⌘K, opens the link editor for a selection or a link, and `linkEditorOpen(state)` reports whether it is open; moving the selection closes it. `normalizeHref(text)` turns what someone typed into an href: it adds `https://` to bare domains and `mailto:` to email addresses, keeps relative links, and returns null for anything else, including `javascript:` links. `@editor-components/react`'s `useLinkPopover()` builds a popover on these.
 
 ## License
 

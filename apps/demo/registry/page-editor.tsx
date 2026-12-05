@@ -4,6 +4,7 @@ import { defineCodeBlockView } from "@editor-components/code-block/react";
 import { defineCodeHighlights } from "@editor-components/code-highlights";
 import { type Content, type Extension, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension, definePlaceholder } from "@editor-components/extensions";
+import { openLinkEditor } from "@editor-components/extensions/link";
 import { defineTrigger } from "@editor-components/extensions/trigger";
 import { defineFind } from "@editor-components/find";
 import { Editor } from "@editor-components/react";
@@ -16,6 +17,7 @@ import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
 import { FindBar, findHighlights } from "@/components/ui/find-bar";
 import { cn } from "@/lib/utils";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
+import { LinkPopover } from "@/components/ui/link-popover";
 import { MathEditor } from "@/components/ui/math-editor";
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { TableControls } from "@/components/ui/table-controls";
@@ -49,13 +51,14 @@ export interface PageEditorProps {
   children?: ReactNode;
 }
 
-/** A page: the text, a `/` menu, a toolbar over the selection, and find and replace (⌘F). */
+/** A page: the text, a `/` menu, a toolbar over the selection, the link at the cursor (⌘K), and find and replace (⌘F). */
 export function PageEditor({ defaultContent, extension = page, onDocChange, className, label = "Page text", children }: PageEditorProps) {
   return (
     <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange}>
       <Editor.Content className={cn(findHighlights, className)} aria-label={label} />
       <SlashMenu />
-      <BubbleToolbar />
+      <BubbleToolbar onLink={(view) => openLinkEditor()(view.state, view.dispatch, view)} />
+      <LinkPopover />
       <MathEditor />
       <CodeLanguageMenu />
       <TableControls />

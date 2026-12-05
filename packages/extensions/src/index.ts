@@ -13,7 +13,21 @@ export { defineHeading, type HeadingOptions, setHeading, toggleHeading } from ".
 export { defineHistory, type HistoryOptions, undo, redo } from "./history";
 export { defineHorizontalRule, insertHorizontalRule } from "./horizontal-rule";
 export { defineItalic, toggleItalic } from "./italic";
-export { defineLink, isSafeHref, linkRange, setLink, unsetLink } from "./link";
+export {
+  closeLinkEditor,
+  defineLink,
+  isSafeHref,
+  type LinkAt,
+  linkAt,
+  linkEditorOpen,
+  linkRange,
+  normalizeHref,
+  openLinkEditor,
+  removeLink,
+  setLink,
+  unsetLink,
+  updateLink,
+} from "./link";
 export { defineList, toggleBulletList, toggleOrderedList, sinkListItem, liftListItem } from "./list";
 export { defineParagraph, setParagraph } from "./paragraph";
 export { definePlaceholder, type PlaceholderOptions } from "./placeholder";

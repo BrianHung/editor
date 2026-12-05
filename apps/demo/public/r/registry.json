@@ -172,6 +172,26 @@
       ]
     },
     {
+      "name": "link-popover",
+      "type": "registry:ui",
+      "title": "Link Popover",
+      "description": "The link at the cursor in a Base UI popover: open, copy, edit or remove it; ⌘K edits. Needs defineLink.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/react@1.0.0-alpha.0",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/link-popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "page-editor",
       "type": "registry:ui",
       "title": "Page Editor",
@@ -193,6 +213,7 @@
         "utils",
         "https://editor.brianhung.me/r/slash-menu.json",
         "https://editor.brianhung.me/r/formatting-toolbar.json",
+        "https://editor.brianhung.me/r/link-popover.json",
         "https://editor.brianhung.me/r/math-editor.json",
         "https://editor.brianhung.me/r/code-language-menu.json",
         "https://editor.brianhung.me/r/table-controls.json",
@@ -218,7 +239,8 @@
         "prosemirror-state"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://editor.brianhung.me/r/link-popover.json"
       ],
       "files": [
         {

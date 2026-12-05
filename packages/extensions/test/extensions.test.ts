@@ -10,6 +10,11 @@ import {
   defineParagraph,
   definePlaceholder,
   isSafeHref,
+  linkAt,
+  linkEditorOpen,
+  normalizeHref,
+  removeLink,
+  updateLink,
   defineText,
   defineTrigger,
   openTrigger,
@@ -200,6 +205,59 @@ describe("links", () => {
     select(12);
     expect(run(unsetLink())).toBe(true);
     expect(doc()).toBe('doc(paragraph("read the guide"))');
+  });
+
+  test("linkAt finds the whole link from a cursor or a selection inside it; update and remove act on all of it, in one undo step", () => {
+    const { view, run, select, press, doc } = page('<p>read the <a href="https://a.com">guide</a> now</p>');
+    const href = () => view.dom.querySelector("a")?.getAttribute("href");
+    select(12);
+    expect(linkAt(view.state)).toEqual({ from: 10, to: 15, href: "https://a.com" });
+    select(11, 13);
+    expect(linkAt(view.state)).toEqual({ from: 10, to: 15, href: "https://a.com" });
+    select(8, 13);
+    expect(linkAt(view.state)).toBe(null);
+    select(12);
+    expect(run(updateLink("https://b.com"))).toBe(true);
+    expect(href()).toBe("https://b.com");
+    expect(linkAt(view.state)).toEqual({ from: 10, to: 15, href: "https://b.com" });
+    press("Mod-z");
+    expect(href()).toBe("https://a.com");
+    expect(run(removeLink())).toBe(true);
+    expect(doc()).toBe('doc(paragraph("read the guide now"))');
+    press("Mod-z");
+    expect(doc()).toBe('doc(paragraph("read the ", link("guide"), " now"))');
+    // With no link there, updateLink links the selection.
+    select(16, 19);
+    expect(run(updateLink("javascript:alert(1)"))).toBe(false);
+    expect(run(updateLink("https://c.com"))).toBe(true);
+    expect(doc()).toBe('doc(paragraph("read the ", link("guide"), " ", link("now")))');
+  });
+
+  test("⌘K opens the link editor for a selection or a link, not a bare cursor; moving the selection closes it", () => {
+    const { view, press, select, run } = page('<p>read the <a href="https://a.com">guide</a> now</p>');
+    select(3);
+    expect(press("Mod-k")).toBe(false);
+    expect(linkEditorOpen(view.state)).toBe(false);
+    select(1, 5);
+    expect(press("Mod-k")).toBe(true);
+    expect(linkEditorOpen(view.state)).toBe(true);
+    expect(linkAt(view.state)).toBe(null);
+    select(12);
+    expect(linkEditorOpen(view.state)).toBe(false);
+    press("Mod-k");
+    expect(linkEditorOpen(view.state)).toBe(true);
+    expect(linkAt(view.state)?.href).toBe("https://a.com");
+    run(updateLink("https://b.com"));
+    expect(linkEditorOpen(view.state)).toBe(false);
+  });
+
+  test("normalizeHref adds https:// to bare domains and mailto: to addresses, and rejects script links", () => {
+    expect(normalizeHref(" example.com/docs ")).toBe("https://example.com/docs");
+    expect(normalizeHref("localhost:3000")).toBe("https://localhost:3000");
+    expect(normalizeHref("ada@example.com")).toBe("mailto:ada@example.com");
+    expect(normalizeHref("http://example.com")).toBe("http://example.com");
+    expect(normalizeHref("/docs#top")).toBe("/docs#top");
+    for (const bad of ["javascript:alert(1)", "JavaScript:alert(1)", "data:text/html,x", "two words", "", "guide"]) expect(normalizeHref(bad)).toBe(null);
   });
 });
 
