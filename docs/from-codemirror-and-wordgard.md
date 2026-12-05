@@ -8,7 +8,7 @@ Marijn Haverbeke built ProseMirror, then CodeMirror 6, then Wordgard. His notes 
 
 The difference is that our facet kinds are a closed list: node, mark, nodeAttr, plugin, keymap, inputRule, nodeView and component. A package can add to those lists, but it can't define an extension point of its own. Everything else goes through ProseMirror plugins and their props. That costs us in two places:
 
-- **Keys fight.** 15 places check `openTrigger(state)` so Enter, Tab or Backspace skip a block command while a menu is open. Each new command has to remember to do it.
+- **Keys fight.** Enter, Backspace and Tab are each bound in several packages (lists, checklists, code blocks, history, mentions, block keys, the base keymap), and which runs first depends on keymap priority. A command that must not run while a menu is open checks `openTrigger(state)` itself, as Notion's quote does.
 - **Plugin state is passed by hand.** 13 packages talk to their plugins through `tr.setMeta(key, {...})` with an ad hoc shape. Nothing maps it through changes, and nothing types it.
 
 ## Worth taking, in order
@@ -36,7 +36,7 @@ How to build it: resolving the extension tree gathers each facet's inputs into o
 
 ### 2. Named commands that extensions extend
 
-This comes from Wordgard's `Command.handler(cmd, fn)`. A built-in command such as `enter`, `backspace` or `tab` is one value. Extensions add handlers to it, and the handlers run by priority until one applies. Keys bind to the command, not to a list of handlers:
+This comes from Wordgard's `Command.handler(command, handler)`, which recognises a command by its function's identity. A built-in command such as `enter`, `backspace` or `tab` is one value. Extensions add handlers to it, and the handlers run by priority until one applies. Keys bind to the command, not to a list of handlers:
 
 ```ts
 export const enter = defineCommand("enter");
@@ -46,7 +46,7 @@ enter.handler((state, dispatch) => acceptIfOpen(state, dispatch));
 enter.handler(leaveQuote);
 ```
 
-The autocomplete's handler runs first while the menu is open. That removes all 15 `openTrigger` guards, and a new block command gets the right behaviour without adding one. The same works for `insertLineBreak`, `deleteBackward`, `indent` and `selectAll`.
+The autocomplete's handler runs first while the menu is open, so a block command never needs to check for it. Calling `enter` from code (a toolbar, a mobile return key) runs the same chain that the key does. The same works for `insertLineBreak`, `deleteBackward`, `indent` and `selectAll`.
 
 ### 3. Typed effects and state fields
 
