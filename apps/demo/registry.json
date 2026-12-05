@@ -4,12 +4,26 @@
   "homepage": "https://github.com/BrianHung/editor/tree/v3",
   "items": [
     {
+      "name": "editor-icons",
+      "type": "registry:ui",
+      "title": "Editor Icons",
+      "description": "Every icon the editor's components draw, by what it means (bold, chevronDown, gripVertical), from sf-symbols-lib. The one file to edit to use lucide-react or your own set.",
+      "dependencies": ["sf-symbols-lib"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "registry/editor-icons.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "editor-menu",
       "type": "registry:ui",
       "title": "Editor Menu",
       "description": "A menu in the editor's look, on Base UI's Menu: items with an icon, description and shortcut, radio items, submenus. The + menu of a message box, a toolbar's Turn into.",
-      "dependencies": ["@base-ui/react", "@editor-components/react", "lucide-react"],
-      "registryDependencies": ["utils"],
+      "dependencies": ["@base-ui/react", "@editor-components/react"],
+      "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
         {
           "path": "registry/editor-menu.tsx",
@@ -57,12 +71,10 @@
         "@editor-components/math",
         "@editor-components/react",
         "@editor-components/table",
-        "lucide-react",
         "prosemirror-state",
-        "prosemirror-view",
-        "sf-symbols-lib"
+        "prosemirror-view"
       ],
-      "registryDependencies": ["https://editor-components.brianhung.me/r/autocomplete-menu.json"],
+      "registryDependencies": ["https://editor-components.brianhung.me/r/autocomplete-menu.json", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
         {
           "path": "registry/slash-menu.tsx",
@@ -103,8 +115,8 @@
       "type": "registry:ui",
       "title": "Emoji Picker",
       "description": "An emoji picker in a Base UI popover, opened from a toolbar or composer button; it inserts at the selection.",
-      "dependencies": ["@base-ui/react", "@editor-components/emoji", "lucide-react", "emoji-components@1.0.0-alpha.4"],
-      "registryDependencies": ["utils"],
+      "dependencies": ["@base-ui/react", "@editor-components/emoji", "emoji-components@1.0.0-alpha.4"],
+      "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
         {
           "path": "registry/emoji-picker.tsx",
@@ -117,8 +129,8 @@
       "type": "registry:ui",
       "title": "Color Menu",
       "description": "Text colors and highlights by name, as radio items with a swatch: a toolbar button for the selection, and ColorItems for a menu of your own. Needs defineColor.",
-      "dependencies": ["@editor-components/extensions", "@editor-components/react", "lucide-react", "prosemirror-state", "prosemirror-view"],
-      "registryDependencies": ["https://editor-components.brianhung.me/r/editor-menu.json"],
+      "dependencies": ["@editor-components/extensions", "@editor-components/react", "prosemirror-state", "prosemirror-view"],
+      "registryDependencies": ["https://editor-components.brianhung.me/r/editor-menu.json", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
         {
           "path": "registry/color-menu.tsx",
@@ -130,14 +142,13 @@
       "name": "block-handle",
       "type": "registry:ui",
       "title": "Block Handle",
-      "description": "The + and ⋮⋮ beside the block under the pointer: drag to move with a drop line, or open the block's menu (Turn into, Color, Duplicate, Move, Delete), also with ⌘/ from the text. On useBlockHandle and Base UI.",
+      "description": "The + and \u22ee\u22ee beside the block under the pointer: drag to move with a drop line, or open the block's menu (Turn into, Color, Duplicate, Move, Delete), also with \u2318/ from the text. On useBlockHandle and Base UI.",
       "dependencies": [
         "@base-ui/react",
         "@editor-components/block-handle",
         "@editor-components/core",
         "@editor-components/extensions",
         "@editor-components/react",
-        "lucide-react",
         "prosemirror-dropcursor",
         "prosemirror-state"
       ],
@@ -145,7 +156,8 @@
         "utils",
         "https://editor-components.brianhung.me/r/color-menu.json",
         "https://editor-components.brianhung.me/r/editor-menu.json",
-        "https://editor-components.brianhung.me/r/editor-tooltip.json"
+        "https://editor-components.brianhung.me/r/editor-tooltip.json",
+        "https://editor-components.brianhung.me/r/editor-icons.json"
       ],
       "files": [
         {
@@ -165,7 +177,6 @@
         "@editor-components/extensions",
         "@editor-components/react",
         "@editor-components/toolbar",
-        "lucide-react",
         "prosemirror-state",
         "prosemirror-view"
       ],
@@ -173,7 +184,8 @@
         "utils",
         "https://editor-components.brianhung.me/r/color-menu.json",
         "https://editor-components.brianhung.me/r/editor-menu.json",
-        "https://editor-components.brianhung.me/r/editor-tooltip.json"
+        "https://editor-components.brianhung.me/r/editor-tooltip.json",
+        "https://editor-components.brianhung.me/r/editor-icons.json"
       ],
       "files": [
         {
@@ -187,8 +199,8 @@
       "type": "registry:ui",
       "title": "Math Editor",
       "description": "A Base UI popover for an equation's TeX, previewed in place as you type. Needs defineMath and defineMathViews.",
-      "dependencies": ["@base-ui/react", "@editor-components/math", "@editor-components/react", "lucide-react"],
-      "registryDependencies": ["utils"],
+      "dependencies": ["@base-ui/react", "@editor-components/math", "@editor-components/react"],
+      "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
         {
           "path": "registry/math-editor.tsx",
@@ -201,18 +213,12 @@
       "type": "registry:ui",
       "title": "Image Controls",
       "description": "A selected image's toolbar (alignment and size, caption, alt text, replace, delete) and the picker of an image block waiting for one, on Base UI. Needs defineImage and defineImageViews.",
-      "dependencies": [
-        "@base-ui/react",
-        "@editor-components/image",
-        "@editor-components/react",
-        "@editor-components/toolbar",
-        "prosemirror-state",
-        "sf-symbols-lib"
-      ],
+      "dependencies": ["@base-ui/react", "@editor-components/image", "@editor-components/react", "@editor-components/toolbar", "prosemirror-state"],
       "registryDependencies": [
         "utils",
         "https://editor-components.brianhung.me/r/editor-menu.json",
-        "https://editor-components.brianhung.me/r/editor-tooltip.json"
+        "https://editor-components.brianhung.me/r/editor-tooltip.json",
+        "https://editor-components.brianhung.me/r/editor-icons.json"
       ],
       "files": [
         {
@@ -226,8 +232,8 @@
       "type": "registry:ui",
       "title": "Find Bar",
       "description": "Find and replace in a Base UI popover at the editor's top right, with options for case, whole words and regular expressions. Needs defineFind.",
-      "dependencies": ["@base-ui/react", "@editor-components/find", "lucide-react"],
-      "registryDependencies": ["utils"],
+      "dependencies": ["@base-ui/react", "@editor-components/find"],
+      "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
         {
           "path": "registry/find-bar.tsx",
@@ -240,8 +246,12 @@
       "type": "registry:ui",
       "title": "Code Language Menu",
       "description": "A Base UI combobox for a code block's language, under its language button. Needs defineCodeBlockView.",
-      "dependencies": ["@base-ui/react", "@editor-components/code-block", "@editor-components/react", "lucide-react"],
-      "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/editor-menu.json"],
+      "dependencies": ["@base-ui/react", "@editor-components/code-block", "@editor-components/react"],
+      "registryDependencies": [
+        "utils",
+        "https://editor-components.brianhung.me/r/editor-menu.json",
+        "https://editor-components.brianhung.me/r/editor-icons.json"
+      ],
       "files": [
         {
           "path": "registry/code-language-menu.tsx",
@@ -254,8 +264,8 @@
       "type": "registry:ui",
       "title": "Table Controls",
       "description": "Grips on the hovered table's row and column, each with a Base UI menu, and + bars that add a line on click or several on a drag, as Notion's do. Needs defineTable.",
-      "dependencies": ["@base-ui/react", "@editor-components/react", "@editor-components/table", "sf-symbols-lib"],
-      "registryDependencies": ["https://editor-components.brianhung.me/r/editor-tooltip.json"],
+      "dependencies": ["@base-ui/react", "@editor-components/react", "@editor-components/table"],
+      "registryDependencies": ["https://editor-components.brianhung.me/r/editor-tooltip.json", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
         {
           "path": "registry/table-controls.tsx",
@@ -267,9 +277,9 @@
       "name": "link-popover",
       "type": "registry:ui",
       "title": "Link Popover",
-      "description": "The link at the cursor in a Base UI popover: open, copy, edit or remove it; ⌘K edits. Needs defineLink.",
-      "dependencies": ["@base-ui/react", "@editor-components/link-popover", "lucide-react"],
-      "registryDependencies": ["utils"],
+      "description": "The link at the cursor in a Base UI popover: open, copy, edit or remove it; \u2318K edits. Needs defineLink.",
+      "dependencies": ["@base-ui/react", "@editor-components/link-popover"],
+      "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
         {
           "path": "registry/link-popover.tsx",
@@ -329,7 +339,6 @@
         "@editor-components/extensions",
         "@editor-components/mentions",
         "@editor-components/react",
-        "lucide-react",
         "prosemirror-model",
         "prosemirror-state"
       ],
@@ -337,7 +346,8 @@
         "utils",
         "https://editor-components.brianhung.me/r/autocomplete-menu.json",
         "https://editor-components.brianhung.me/r/emoji-menu.json",
-        "https://editor-components.brianhung.me/r/link-popover.json"
+        "https://editor-components.brianhung.me/r/link-popover.json",
+        "https://editor-components.brianhung.me/r/editor-icons.json"
       ],
       "files": [
         {

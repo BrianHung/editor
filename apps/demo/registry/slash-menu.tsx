@@ -16,11 +16,10 @@ import { useExtension } from "@editor-components/react";
 import { insertImage } from "@editor-components/image";
 import { insertMathBlock, insertMathInline } from "@editor-components/math";
 import { insertTable } from "@editor-components/table";
-import { Code, Heading1, Heading2, Heading3, List, ListChecks, ListOrdered, Minus, Quote, Radical, Sigma, StickyNote, Table, Type } from "lucide-react";
 import type { Command } from "prosemirror-state";
-import { SFPhoto } from "sf-symbols-lib/monochrome/SFPhoto";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentType, type ReactNode, useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
+import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { AutocompleteMenu, type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-menu";
 
 export interface SlashItem {
@@ -30,8 +29,8 @@ export interface SlashItem {
   description?: string;
   /** The keys that do the same, as ProseMirror writes them (`Mod-Alt-1`); shown as ⌘⌥1 where a style shows shortcuts. */
   shortcut?: string;
-  /** A Lucide icon, or any component that takes a `className`. */
-  icon: ComponentType<{ className?: string; strokeWidth?: number }>;
+  /** An icon from `EditorIcons`, or any component that takes a `className`. */
+  icon: EditorIcon;
   /** Other words it is found by. */
   keywords?: string;
   /** What it does: any ProseMirror command. */
@@ -47,7 +46,7 @@ export const basicBlocks: SlashItem[] = [
     group: "Headings",
     shortcut: "Mod-Alt-0",
     description: "Just start writing with plain text.",
-    icon: Type,
+    icon: EditorIcons.text,
     keywords: "paragraph",
     command: setParagraph(),
     node: "paragraph",
@@ -57,7 +56,7 @@ export const basicBlocks: SlashItem[] = [
     group: "Headings",
     shortcut: "Mod-Alt-1",
     description: "Big section heading.",
-    icon: Heading1,
+    icon: EditorIcons.heading1,
     keywords: "h1 title",
     command: setHeading({ level: 1 }),
     node: "heading",
@@ -67,7 +66,7 @@ export const basicBlocks: SlashItem[] = [
     group: "Headings",
     shortcut: "Mod-Alt-2",
     description: "Medium section heading.",
-    icon: Heading2,
+    icon: EditorIcons.heading2,
     keywords: "h2 subtitle",
     command: setHeading({ level: 2 }),
     node: "heading",
@@ -77,7 +76,7 @@ export const basicBlocks: SlashItem[] = [
     group: "Headings",
     shortcut: "Mod-Alt-3",
     description: "Small section heading.",
-    icon: Heading3,
+    icon: EditorIcons.heading3,
     keywords: "h3",
     command: setHeading({ level: 3 }),
     node: "heading",
@@ -87,7 +86,7 @@ export const basicBlocks: SlashItem[] = [
     group: "Lists",
     shortcut: "Mod-Shift-8",
     description: "Create a simple bulleted list.",
-    icon: List,
+    icon: EditorIcons.bulletList,
     keywords: "ul unordered",
     command: toggleBulletList(),
     node: "bullet_list",
@@ -97,7 +96,7 @@ export const basicBlocks: SlashItem[] = [
     group: "Lists",
     shortcut: "Mod-Shift-7",
     description: "Create a list with numbering.",
-    icon: ListOrdered,
+    icon: EditorIcons.orderedList,
     keywords: "ol ordered",
     command: toggleOrderedList(),
     node: "ordered_list",
@@ -106,7 +105,7 @@ export const basicBlocks: SlashItem[] = [
     label: "To-do list",
     group: "Lists",
     description: "Track tasks with a to-do list.",
-    icon: ListChecks,
+    icon: EditorIcons.todoList,
     keywords: "todo checkbox task",
     command: setChecklist(),
     node: "checklist_item",
@@ -116,7 +115,7 @@ export const basicBlocks: SlashItem[] = [
     group: "Blocks",
     shortcut: "Mod-Shift-9",
     description: "Capture a quote.",
-    icon: Quote,
+    icon: EditorIcons.quote,
     keywords: "blockquote",
     command: toggleBlockquote(),
     node: "blockquote",
@@ -126,7 +125,7 @@ export const basicBlocks: SlashItem[] = [
     group: "Blocks",
     shortcut: "Mod-Alt-c",
     description: "Capture a code snippet.",
-    icon: Code,
+    icon: EditorIcons.codeBlock,
     keywords: "codeblock pre",
     command: setCodeBlock(),
     node: "code_block",
@@ -135,7 +134,7 @@ export const basicBlocks: SlashItem[] = [
     label: "Callout",
     group: "Blocks",
     description: "Make writing stand out.",
-    icon: StickyNote,
+    icon: EditorIcons.callout,
     keywords: "note aside",
     command: wrapInCallout(),
     node: "callout",
@@ -144,7 +143,7 @@ export const basicBlocks: SlashItem[] = [
     label: "Divider",
     group: "Blocks",
     description: "Visually divide blocks.",
-    icon: Minus,
+    icon: EditorIcons.divider,
     keywords: "hr rule line",
     command: insertHorizontalRule(),
     node: "horizontal_rule",
@@ -153,7 +152,7 @@ export const basicBlocks: SlashItem[] = [
     label: "Block equation",
     group: "Math",
     description: "Display a standalone equation.",
-    icon: Sigma,
+    icon: EditorIcons.mathBlock,
     keywords: "math tex latex katex",
     command: insertMathBlock(),
     node: "math_block",
@@ -163,7 +162,7 @@ export const basicBlocks: SlashItem[] = [
     group: "Math",
     shortcut: "Mod-Shift-e",
     description: "Insert an equation in a line.",
-    icon: Radical,
+    icon: EditorIcons.mathInline,
     keywords: "math tex latex katex",
     command: insertMathInline(),
     node: "math_inline",
@@ -172,7 +171,7 @@ export const basicBlocks: SlashItem[] = [
     label: "Table",
     group: "Blocks",
     description: "Add a simple table.",
-    icon: Table,
+    icon: EditorIcons.table,
     keywords: "grid",
     command: insertTable({ rows: 3, columns: 3 }),
     node: "table",
@@ -181,7 +180,7 @@ export const basicBlocks: SlashItem[] = [
     label: "Image",
     group: "Media",
     description: "Upload or embed with a link.",
-    icon: SFPhoto,
+    icon: EditorIcons.image,
     keywords: "picture photo img figure",
     command: insertImage(),
     node: "image_block",
@@ -212,7 +211,7 @@ export function blockCompletion(item: SlashItem, completion: Partial<BlockComple
     label: item.label,
     keywords: item.keywords?.split(" "),
     section: item.group,
-    icon: <item.icon className="size-(--editor-menu-icon-glyph-size)" strokeWidth={1.75} />,
+    icon: <item.icon className="size-(--editor-menu-icon-glyph-size)" />,
     shortcut: item.shortcut && keysOf(item.shortcut),
     description: item.description,
     node: item.node,

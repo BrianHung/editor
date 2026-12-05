@@ -94,6 +94,26 @@ export function Page() {
 
 `@stylexjs/stylex` is an optional peer dependency, installed only if you use it.
 
+## Icons
+
+The [registry](/docs/registry/) components draw every icon through one file, `components/ui/editor-icons.tsx`, which maps a name to a component: `bold`, `chevronDown`, `gripVertical` and the rest. It uses [sf-symbols-lib](https://www.npmjs.com/package/sf-symbols-lib), scaling each symbol to sit like a 24px icon with a 2px margin, so a `size-4` class gives the same optical size whatever the set. The headless packages draw no icons.
+
+To use another set, point the entries at its components. Each takes a `className` and `aria-hidden`, so a Lucide icon fits as it is:
+
+```tsx title="components/ui/editor-icons.tsx"
+import { Bold, ChevronDown, GripVertical, Italic } from "lucide-react";
+
+export const EditorIcons = {
+  bold: Bold,
+  italic: Italic,
+  chevronDown: ChevronDown,
+  gripVertical: GripVertical,
+  // …the rest of the names
+} satisfies Record<string, EditorIcon>;
+```
+
+Every toolbar, menu and handle follows, and you can drop `sf-symbols-lib`. An entry can also be your own component, for one icon of your own.
+
 ## Tokens
 
 <AttrTable head={["Tokens", "What they style"]} rows={api.tokens} />

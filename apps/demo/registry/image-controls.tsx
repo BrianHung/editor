@@ -10,14 +10,6 @@ import { usePortalContainer } from "@editor-components/react";
 import { useBubbleMenu } from "@editor-components/toolbar/react";
 import type { EditorState } from "prosemirror-state";
 import { type FormEvent, type ReactNode, useCallback, useId, useRef, useState } from "react";
-import { SFArrowClockwise } from "sf-symbols-lib/monochrome/SFArrowClockwise";
-import { SFArrowLeftAndRight } from "sf-symbols-lib/monochrome/SFArrowLeftAndRight";
-import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
-import { SFTextAligncenter } from "sf-symbols-lib/monochrome/SFTextAligncenter";
-import { SFTextAlignleft } from "sf-symbols-lib/monochrome/SFTextAlignleft";
-import { SFTextAlignright } from "sf-symbols-lib/monochrome/SFTextAlignright";
-import { SFTextBelowPhoto } from "sf-symbols-lib/monochrome/SFTextBelowPhoto";
-import { SFTrash } from "sf-symbols-lib/monochrome/SFTrash";
 import {
   EditorMenu,
   EditorMenuContent,
@@ -30,6 +22,7 @@ import {
   EditorMenuTrigger,
 } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
+import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
 const button =
@@ -42,10 +35,10 @@ const primary =
   "inline-flex h-8 items-center justify-center rounded-md bg-primary px-3 font-medium text-primary-foreground text-sm outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-ring aria-disabled:opacity-40";
 
 const ALIGNS: { align: ImageAlign; label: string; icon: ReactNode }[] = [
-  { align: "left", label: "Left", icon: <SFTextAlignleft aria-hidden size={14} /> },
-  { align: "center", label: "Center", icon: <SFTextAligncenter aria-hidden size={14} /> },
-  { align: "right", label: "Right", icon: <SFTextAlignright aria-hidden size={14} /> },
-  { align: "full", label: "Full width", icon: <SFArrowLeftAndRight aria-hidden size={14} /> },
+  { align: "left", label: "Left", icon: <EditorIcons.alignLeft className="size-3.5" /> },
+  { align: "center", label: "Center", icon: <EditorIcons.alignCenter className="size-3.5" /> },
+  { align: "right", label: "Right", icon: <EditorIcons.alignRight className="size-3.5" /> },
+  { align: "full", label: "Full width", icon: <EditorIcons.fullWidth className="size-3.5" /> },
 ];
 
 const SIZES: { share: number | null; label: string }[] = [
@@ -90,7 +83,7 @@ function AltField({ alt, onAltChange }: { alt: string | null; onAltChange: (alt:
           className="flex size-4 items-center justify-center rounded-[4px] border border-editor-menu-border outline-none focus-visible:ring-2 focus-visible:ring-ring data-checked:border-primary data-checked:bg-primary"
         >
           <Checkbox.Indicator>
-            <SFCheckmark aria-hidden size={10} className="text-primary-foreground" />
+            <EditorIcons.check className="size-2.5 text-primary-foreground" />
           </Checkbox.Indicator>
         </Checkbox.Root>
         Decorative: screen readers skip it
@@ -301,18 +294,18 @@ export function ImageToolbar({ className }: { className?: string }) {
               </EditorMenu>
               <EditorTooltip label="Caption" keys={["⌘", "⌥", "M"]}>
                 <Toolbar.Button aria-label="Caption" aria-pressed={toolbar.caption} className={button} onClick={toolbar.toggleCaption}>
-                  <SFTextBelowPhoto aria-hidden size={14} />
+                  <EditorIcons.caption className="size-3.5" />
                 </Toolbar.Button>
               </EditorTooltip>
               <AltTextButton partProps={partProps} />
               <EditorTooltip label="Replace">
                 <Toolbar.Button aria-label="Replace" className={button} onClick={toolbar.replace}>
-                  <SFArrowClockwise aria-hidden size={14} />
+                  <EditorIcons.replace className="size-3.5" />
                 </Toolbar.Button>
               </EditorTooltip>
               <EditorTooltip label="Delete">
                 <Toolbar.Button aria-label="Delete" className={button} onClick={toolbar.remove}>
-                  <SFTrash aria-hidden size={14} />
+                  <EditorIcons.trash className="size-3.5" />
                 </Toolbar.Button>
               </EditorTooltip>
             </Toolbar.Root>

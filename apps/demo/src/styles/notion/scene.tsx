@@ -7,9 +7,9 @@ import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
 import { enter, Priority, union, withPriority } from "@editor-components/core";
 import { defineCallout, toggleToggleList } from "@editor-components/extensions";
-import { ListCollapse } from "lucide-react";
 import { type Command, TextSelection } from "prosemirror-state";
 import { definePage, PageEditor } from "@/components/page-editor";
+import { EditorIcons } from "@/components/ui/editor-icons";
 import { basicBlocks, type SlashItem } from "@/components/ui/slash-menu";
 import { ld, SceneFrame } from "../kit";
 import { people } from "../people";
@@ -52,7 +52,7 @@ const toggle: SlashItem = {
   label: "Toggle list",
   group: "Basic blocks",
   description: "Toggles can hide and show content inside.",
-  icon: ListCollapse,
+  icon: EditorIcons.toggleList,
   keywords: "collapse expand fold",
   command: toggleToggleList(),
   node: "toggle_list",

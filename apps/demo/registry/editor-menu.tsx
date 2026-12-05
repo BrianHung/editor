@@ -2,8 +2,8 @@
 
 import { Menu } from "@base-ui/react/menu";
 import { usePortalContainer } from "@editor-components/react";
-import { Check, ChevronRight } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
+import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
 /**
@@ -173,7 +173,7 @@ export function EditorSubmenuTrigger({
       <ItemContent icon={icon} description={description}>
         {children}
       </ItemContent>
-      <ChevronRight aria-hidden className={`size-3.5 flex-none ${mutedPart}`} />
+      <EditorIcons.chevronRight aria-hidden className={`size-3.5 flex-none ${mutedPart}`} />
     </Menu.SubmenuTrigger>
   );
 }
@@ -196,8 +196,8 @@ export function EditorMenuRadioItem({
       <ItemContent icon={icon} description={description}>
         {children}
       </ItemContent>
-      <Menu.RadioItemIndicator keepMounted={false} className="flex-none">
-        <Check aria-hidden className="size-4" />
+      <Menu.RadioItemIndicator keepMounted={false} data-slot="editor-menu-check" className="flex-none">
+        <EditorIcons.check aria-hidden className="size-4" />
       </Menu.RadioItemIndicator>
       {shortcut && <Shortcut keys={shortcut} />}
     </Menu.RadioItem>
@@ -217,8 +217,8 @@ export function EditorMenuCheckboxItem({
       <ItemContent icon={icon} description={description}>
         {children}
       </ItemContent>
-      <Menu.CheckboxItemIndicator keepMounted={false} className="flex-none">
-        <Check aria-hidden className="size-4" />
+      <Menu.CheckboxItemIndicator keepMounted={false} data-slot="editor-menu-check" className="flex-none">
+        <EditorIcons.check aria-hidden className="size-4" />
       </Menu.CheckboxItemIndicator>
     </Menu.CheckboxItem>
   );

@@ -2,7 +2,7 @@ import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { defineEmoji } from "@editor-components/emoji";
 import { Editor } from "@editor-components/react";
-import { Smile } from "lucide-react";
+import { EditorIcons } from "@/components/ui/editor-icons";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 
@@ -17,7 +17,7 @@ export function EmojiDemo() {
           side="bottom"
           className="inline-flex size-8 items-center justify-center rounded-md border border-border text-muted-foreground hover:bg-accent"
         >
-          <Smile className="size-4" />
+          <EditorIcons.emoji className="size-4" />
         </EmojiPickerButton>
       </div>
       <EmojiMenu />

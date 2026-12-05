@@ -3,8 +3,8 @@
 import { Popover } from "@base-ui/react/popover";
 import { insertEmoji } from "@editor-components/emoji";
 import { EmojiPicker, type EmojiPickerProps, emojiPickerInitialFocus } from "@editor-components/emoji/react";
-import { Search, X } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
+import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
 const ICON_BUTTON =
@@ -28,14 +28,14 @@ export function EmojiPickerPanel({ className, autoFocus = true, ...props }: Omit
     >
       <div className="flex h-10 flex-none items-center gap-1 border-editor-menu-border border-b pr-1.5 pl-3">
         <EmojiPicker.Search className="relative flex h-full min-w-0 flex-1 items-center">
-          <Search aria-hidden className="pointer-events-none absolute left-0 size-4 text-editor-menu-muted" />
+          <EditorIcons.search aria-hidden className="pointer-events-none absolute left-0 size-4 text-editor-menu-muted" />
           <EmojiPicker.SearchInput
             // A popover's first focus, so typing searches at once.
             autoFocus={autoFocus}
             className="h-full w-full bg-transparent pr-7 pl-6 outline-none placeholder:text-editor-menu-muted [&::-webkit-search-cancel-button]:appearance-none"
           />
           <EmojiPicker.SearchClear className="absolute right-0 flex size-6 items-center justify-center rounded-editor-menu-item text-editor-menu-muted hover:bg-editor-menu-highlight">
-            <X aria-hidden className="size-3.5" />
+            <EditorIcons.close aria-hidden className="size-3.5" />
           </EmojiPicker.SearchClear>
         </EmojiPicker.Search>
         <EmojiPicker.SkinTone className="relative inline-flex">

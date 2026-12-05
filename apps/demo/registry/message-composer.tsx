@@ -24,10 +24,10 @@ import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { Editor, useCommand, useEditorState } from "@editor-components/react";
-import { ArrowUp } from "lucide-react";
 import type { Node } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { EditorIcons } from "@/components/ui/editor-icons";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { LinkPopover } from "@/components/ui/link-popover";
 import { MenuSide } from "@/components/ui/autocomplete-menu";
@@ -99,7 +99,7 @@ function SendButton({ onSend, className, children }: { onSend: (text: string, do
         className,
       )}
     >
-      {children ?? <ArrowUp className="size-[1.1rem]" strokeWidth={2.25} />}
+      {children ?? <EditorIcons.send className="size-[1.1rem]" />}
     </button>
   );
 }

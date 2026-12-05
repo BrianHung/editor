@@ -5,39 +5,21 @@ import { isActive } from "@editor-components/core";
 import { setChecklist, setHeading, setParagraph, toggleBlockquote, toggleBulletList, toggleOrderedList } from "@editor-components/extensions";
 import { useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
-import {
-  Bold,
-  ChevronDown,
-  Code,
-  Heading1,
-  Heading2,
-  Heading3,
-  Italic,
-  Link,
-  List,
-  ListChecks,
-  ListOrdered,
-  type LucideIcon,
-  TextQuote,
-  SquareCode,
-  Strikethrough,
-  Type,
-  Underline,
-} from "lucide-react";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentType, createContext, type ReactElement, type ReactNode, useContext, useRef } from "react";
+import { createContext, type ReactElement, type ReactNode, useContext, useRef } from "react";
 import { ColorMenu } from "@/components/ui/color-menu";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
+import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
-const MARKS: { mark: string; label: string; icon: LucideIcon; keys: string }[] = [
-  { mark: "strong", label: "Bold", icon: Bold, keys: "⌘B" },
-  { mark: "em", label: "Italic", icon: Italic, keys: "⌘I" },
-  { mark: "underline", label: "Underline", icon: Underline, keys: "⌘U" },
-  { mark: "strike", label: "Strikethrough", icon: Strikethrough, keys: "⌘⇧S" },
-  { mark: "code", label: "Code", icon: Code, keys: "⌘E" },
+const MARKS: { mark: string; label: string; icon: EditorIcon; keys: string }[] = [
+  { mark: "strong", label: "Bold", icon: EditorIcons.bold, keys: "⌘B" },
+  { mark: "em", label: "Italic", icon: EditorIcons.italic, keys: "⌘I" },
+  { mark: "underline", label: "Underline", icon: EditorIcons.underline, keys: "⌘U" },
+  { mark: "strike", label: "Strikethrough", icon: EditorIcons.strikethrough, keys: "⌘⇧S" },
+  { mark: "code", label: "Code", icon: EditorIcons.code, keys: "⌘E" },
 ];
 
 export interface Choice {
@@ -46,7 +28,7 @@ export interface Choice {
   content?: ReactNode;
   /** The keys that do the same, as shown: ⌘⌥1. */
   shortcut?: string;
-  icon?: ComponentType<{ className?: string }>;
+  icon?: EditorIcon;
   /** The node it makes; offered only when the schema has it. */
   node: string;
   attrs?: Record<string, unknown>;
@@ -55,16 +37,16 @@ export interface Choice {
 
 /** What "Turn into" offers: the textblocks. */
 export const BLOCKS: Choice[] = [
-  { label: "Text", icon: Type, node: "paragraph", command: setParagraph() },
-  { label: "Heading 1", icon: Heading1, node: "heading", attrs: { level: 1 }, command: setHeading({ level: 1 }) },
-  { label: "Heading 2", icon: Heading2, node: "heading", attrs: { level: 2 }, command: setHeading({ level: 2 }) },
-  { label: "Heading 3", icon: Heading3, node: "heading", attrs: { level: 3 }, command: setHeading({ level: 3 }) },
+  { label: "Text", icon: EditorIcons.text, node: "paragraph", command: setParagraph() },
+  { label: "Heading 1", icon: EditorIcons.heading1, node: "heading", attrs: { level: 1 }, command: setHeading({ level: 1 }) },
+  { label: "Heading 2", icon: EditorIcons.heading2, node: "heading", attrs: { level: 2 }, command: setHeading({ level: 2 }) },
+  { label: "Heading 3", icon: EditorIcons.heading3, node: "heading", attrs: { level: 3 }, command: setHeading({ level: 3 }) },
 ];
 
 export const LISTS: Choice[] = [
-  { label: "Bulleted list", icon: List, node: "bullet_list", command: toggleBulletList() },
-  { label: "Numbered list", icon: ListOrdered, node: "ordered_list", command: toggleOrderedList() },
-  { label: "To-do list", icon: ListChecks, node: "checklist_item", command: setChecklist() },
+  { label: "Bulleted list", icon: EditorIcons.bulletList, node: "bullet_list", command: toggleBulletList() },
+  { label: "Numbered list", icon: EditorIcons.orderedList, node: "ordered_list", command: toggleOrderedList() },
+  { label: "To-do list", icon: EditorIcons.todoList, node: "checklist_item", command: setChecklist() },
 ];
 
 /** A toolbar button, sized and colored by the --editor-toolbar-* tokens. */
@@ -95,7 +77,7 @@ export function MarkButtons({ marks = MARKS.map((m) => m.mark) }: { marks?: stri
   return useMarks(marks).map((m) => (
     <Hint key={m.mark} title={`${m.label} ${m.keys}`}>
       <Toolbar.Mark mark={m.mark} aria-label={m.label} className={toolbarButton}>
-        <m.icon className={icon} strokeWidth={2} />
+        <m.icon className={icon} />
       </Toolbar.Mark>
     </Hint>
   ));
@@ -133,7 +115,7 @@ export function BlockMenu({
   side = "bottom",
   sideOffset = 6,
   openOnHover = false,
-  chevron = <ChevronDown aria-hidden className="size-3 opacity-60" />,
+  chevron = <EditorIcons.chevronDown aria-hidden className="size-3 opacity-60" />,
   tooltip = true,
 }: {
   label: string;
@@ -251,7 +233,7 @@ export function LinkButton({ onLink }: { onLink: (view: EditorView) => void }) {
           if (view) onLink(view);
         }}
       >
-        <Link className={icon} strokeWidth={2} />
+        <EditorIcons.link className={icon} />
       </Toolbar.Button>
     </Hint>
   );
@@ -317,7 +299,11 @@ function DefaultButtons({ marks, onLink, actions }: Pick<BubbleToolbarProps, "ma
       <Toolbar.Group aria-label="Blocks" className="flex items-center gap-(--editor-toolbar-gap)">
         <QuoteButton />
         <CodeBlockButton />
-        <BlockMenu label="List" choices={LISTS} trigger={(current) => (current?.icon ? <current.icon className={icon} /> : <List className={icon} />)} />
+        <BlockMenu
+          label="List"
+          choices={LISTS}
+          trigger={(current) => (current?.icon ? <current.icon className={icon} /> : <EditorIcons.bulletList className={icon} />)}
+        />
       </Toolbar.Group>
       {actions && (
         <>
@@ -339,7 +325,7 @@ export function QuoteButton({ title = "Quote ⌘⇧9" }: { title?: string }) {
   return (
     <Hint title={title}>
       <Toolbar.Button aria-label="Quote" className={toolbarButton} active={quoted} command={toggleBlockquote()}>
-        <TextQuote className={icon} strokeWidth={2} />
+        <EditorIcons.quote className={icon} />
       </Toolbar.Button>
     </Hint>
   );
@@ -352,7 +338,7 @@ export function CodeBlockButton({ title = "Code block ⌘⌥C" }: { title?: stri
   return (
     <Hint title={title}>
       <Toolbar.Block node="code_block" aria-label="Code block" className={toolbarButton}>
-        <SquareCode className={icon} strokeWidth={2} />
+        <EditorIcons.codeBlock className={icon} />
       </Toolbar.Block>
     </Hint>
   );

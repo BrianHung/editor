@@ -2,7 +2,6 @@
 
 import { COLORS, highlightOf, setHighlight, setTextColor, textColorOf } from "@editor-components/extensions/color";
 import { shallowEqual, useEditorState, useEditorView } from "@editor-components/react";
-import { ChevronDown } from "lucide-react";
 import type { Command } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { useRef } from "react";
@@ -16,6 +15,7 @@ import {
   EditorMenuSeparator,
   EditorMenuTrigger,
 } from "@/components/ui/editor-menu";
+import { EditorIcons } from "@/components/ui/editor-icons";
 
 const name = (color: string) => color[0]!.toUpperCase() + color.slice(1);
 
@@ -121,7 +121,7 @@ export function ColorMenu({ className, partProps }: ColorMenuProps) {
     >
       <EditorMenuTrigger aria-label={current ? `Color: ${current}` : "Color"} title="Color" className={className}>
         <ColorSwatch color={text} background={background} />
-        <ChevronDown aria-hidden className="size-3 opacity-60" />
+        <EditorIcons.chevronDown aria-hidden className="size-3 opacity-60" />
       </EditorMenuTrigger>
       <EditorMenuContent {...partProps} aria-label="Color" sideOffset={6} finalFocus={() => picked.current?.dom ?? true}>
         <ColorItems text={text} background={background} onText={(c) => run(setTextColor(c))} onBackground={(c) => run(setHighlight(c))} />

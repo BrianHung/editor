@@ -2,8 +2,8 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { Find, useFind } from "@editor-components/find/react";
-import { CaseSensitive, ChevronDown, ChevronUp, type LucideIcon, Regex, WholeWord, X } from "lucide-react";
 import { useMemo } from "react";
+import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
 /**
@@ -15,10 +15,10 @@ export const findHighlights = cn(
   "[&_[data-find-current]]:bg-editor-accent/40 [&_[data-find-current]]:outline-2 [&_[data-find-current]]:outline-editor-accent",
 );
 
-const OPTIONS: { option: "caseSensitive" | "wholeWord" | "regex"; label: string; icon: LucideIcon }[] = [
-  { option: "caseSensitive", label: "Match case", icon: CaseSensitive },
-  { option: "wholeWord", label: "Match whole word", icon: WholeWord },
-  { option: "regex", label: "Use regular expression", icon: Regex },
+const OPTIONS: { option: "caseSensitive" | "wholeWord" | "regex"; label: string; icon: EditorIcon }[] = [
+  { option: "caseSensitive", label: "Match case", icon: EditorIcons.matchCase },
+  { option: "wholeWord", label: "Match whole word", icon: EditorIcons.wholeWord },
+  { option: "regex", label: "Use regular expression", icon: EditorIcons.regex },
 ];
 
 const button =
@@ -92,13 +92,13 @@ export function FindBar({ replace = true, className }: { replace?: boolean; clas
                 </div>
                 <Find.Count className="min-w-16 flex-none text-center text-editor-menu-muted text-xs tabular-nums data-empty:text-destructive/80" />
                 <Find.Previous title="Previous match ⇧⌘G" className={button}>
-                  <ChevronUp aria-hidden className="size-(--editor-toolbar-icon-size)" />
+                  <EditorIcons.chevronUp aria-hidden className="size-(--editor-toolbar-icon-size)" />
                 </Find.Previous>
                 <Find.Next title="Next match ⌘G" className={button}>
-                  <ChevronDown aria-hidden className="size-(--editor-toolbar-icon-size)" />
+                  <EditorIcons.chevronDown aria-hidden className="size-(--editor-toolbar-icon-size)" />
                 </Find.Next>
                 <Find.Close title="Close Esc" className={button}>
-                  <X aria-hidden className="size-(--editor-toolbar-icon-size)" />
+                  <EditorIcons.close aria-hidden className="size-(--editor-toolbar-icon-size)" />
                 </Find.Close>
               </div>
               {replace && (

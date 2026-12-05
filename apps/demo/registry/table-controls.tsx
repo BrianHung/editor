@@ -6,15 +6,7 @@ import { Popover } from "@base-ui/react/popover";
 import type { TableAxis, TableLineAction } from "@editor-components/table";
 import { TableControls as Parts, tableAnchor, type UseTableControls, useTableControls } from "@editor-components/table/react";
 import type { ReactNode } from "react";
-import { SFArrowDown } from "sf-symbols-lib/monochrome/SFArrowDown";
-import { SFArrowLeft } from "sf-symbols-lib/monochrome/SFArrowLeft";
-import { SFArrowRight } from "sf-symbols-lib/monochrome/SFArrowRight";
-import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
-import { SFDocumentOnDocument } from "sf-symbols-lib/monochrome/SFDocumentOnDocument";
-import { SFEllipsis } from "sf-symbols-lib/monochrome/SFEllipsis";
-import { SFEraser } from "sf-symbols-lib/monochrome/SFEraser";
-import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
-import { SFTrash } from "sf-symbols-lib/monochrome/SFTrash";
+import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 
 const grip =
@@ -79,25 +71,25 @@ export function TableControls() {
   const container = usePortalContainer();
   const { menu } = controls;
   const row = menu?.line.axis === "row";
-  const actions: { action: TableLineAction; label: string; icon: typeof SFPlus }[] = [
-    { action: "before", label: row ? "Insert above" : "Insert left", icon: row ? SFArrowUp : SFArrowLeft },
-    { action: "after", label: row ? "Insert below" : "Insert right", icon: row ? SFArrowDown : SFArrowRight },
-    { action: "duplicate", label: "Duplicate", icon: SFDocumentOnDocument },
-    { action: "clear", label: "Clear contents", icon: SFEraser },
+  const actions: { action: TableLineAction; label: string; icon: EditorIcon }[] = [
+    { action: "before", label: row ? "Insert above" : "Insert left", icon: row ? EditorIcons.moveUp : EditorIcons.moveLeft },
+    { action: "after", label: row ? "Insert below" : "Insert right", icon: row ? EditorIcons.moveDown : EditorIcons.moveRight },
+    { action: "duplicate", label: "Duplicate", icon: EditorIcons.copy },
+    { action: "clear", label: "Clear contents", icon: EditorIcons.clearFormatting },
     // The only row or column can't go: delete the table instead.
-    ...(menu && menu.count > 1 ? [{ action: "delete" as const, label: "Delete", icon: SFTrash }] : []),
+    ...(menu && menu.count > 1 ? [{ action: "delete" as const, label: "Delete", icon: EditorIcons.trash }] : []),
   ];
   return (
     <>
       <Parts.Root controls={controls}>
         <Placed controls={controls} part="grip" axis="row">
           <Parts.Grip axis="row" className={`${grip} h-6 w-4`}>
-            <SFEllipsis aria-hidden size={14} className="rotate-90" />
+            <EditorIcons.gripVertical className="size-3.5" />
           </Parts.Grip>
         </Placed>
         <Placed controls={controls} part="grip" axis="column">
           <Parts.Grip axis="column" className={`${grip} h-4 w-6`}>
-            <SFEllipsis aria-hidden size={14} />
+            <EditorIcons.gripHorizontal className="size-3.5" />
           </Parts.Grip>
         </Placed>
         <Placed controls={controls} part="add" axis="row">
@@ -111,7 +103,7 @@ export function TableControls() {
             }
           >
             <Parts.Add axis="row" className={`${add} w-(--anchor-width) cursor-row-resize`} style={{ height: size }}>
-              <SFPlus aria-hidden size={14} />
+              <EditorIcons.plus className="size-3.5" />
             </Parts.Add>
           </EditorTooltip>
         </Placed>
@@ -126,7 +118,7 @@ export function TableControls() {
             }
           >
             <Parts.Add axis="column" className={`${add} h-(--anchor-height) cursor-col-resize`} style={{ width: size }}>
-              <SFPlus aria-hidden size={14} />
+              <EditorIcons.plus className="size-3.5" />
             </Parts.Add>
           </EditorTooltip>
         </Placed>
@@ -158,7 +150,7 @@ export function TableControls() {
             >
               {actions.map(({ action, label, icon: Icon }) => (
                 <Menu.Item key={action} className={item} onClick={() => controls.act(action)}>
-                  <Icon aria-hidden size={16} className="text-editor-menu-muted" />
+                  <Icon className="size-4 text-editor-menu-muted" />
                   {label}
                 </Menu.Item>
               ))}

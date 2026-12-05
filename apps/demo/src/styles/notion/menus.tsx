@@ -143,7 +143,7 @@ function toBlock(item: SlashItem, section: string, badge?: string): Block {
   const [sample, caption] = SAMPLES[item.label] ?? [null, item.description ?? item.label];
   return blockCompletion(item, {
     section: SECTIONS[section],
-    icon: <item.icon className="size-5" strokeWidth={1.5} />,
+    icon: <item.icon className="size-5" />,
     shortcut: MARKDOWN[item.label],
     badge,
     preview: sample && <Preview caption={caption}>{sample}</Preview>,
