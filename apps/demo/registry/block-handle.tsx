@@ -130,9 +130,11 @@ export function BlockHandle({ className, slash = true }: BlockHandleProps) {
     const paragraph = view.state.schema.nodes.paragraph;
     if (!paragraph) return;
     const pos = above ? block.from : block.to;
-    const tr = view.state.tr.insert(pos, paragraph.create(null, slash ? view.state.schema.text("/") : null));
-    tr.setSelection(TextSelection.create(tr.doc, pos + (slash ? 2 : 1)));
+    const tr = view.state.tr.insert(pos, paragraph.create());
+    tr.setSelection(TextSelection.create(tr.doc, pos + 1));
     view.dispatch(tr.scrollIntoView());
+    // Typed into the new block, as a person would, so the slash menu opens on it.
+    if (slash) view.dispatch(view.state.tr.insertText("/"));
     view.focus();
   };
 
