@@ -191,7 +191,7 @@ export const basicBlocks: SlashItem[] = [
     group: "Blocks",
     description: "Show an outline of your page.",
     icon: EditorIcons.tableOfContents,
-    keywords: "toc outline headings",
+    keywords: "toc outline",
     command: insertTableOfContents(),
     node: "table_of_contents",
   },

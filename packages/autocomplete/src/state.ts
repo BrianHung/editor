@@ -1,5 +1,5 @@
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
-import { ReplaceStep, type StepMap } from "prosemirror-transform";
+import { AttrStep, ReplaceStep, type StepMap } from "prosemirror-transform";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { CompletionContext } from "./context";
 import { match } from "./match";
@@ -62,7 +62,8 @@ const cursor = (state: EditorState) => (state.selection.empty ? state.selection.
 
 /** Typing (text in at an empty cursor) and Backspace keep a list going; anything else that moves the cursor closes it. */
 function changeKind(tr: Transaction, before: EditorState): "typing" | "backspace" | "other" | "none" {
-  if (!tr.docChanged) return tr.selectionSet && !tr.selection.eq(before.selection) ? "other" : "none";
+  // An edit that only sets attributes (a block's id, written after typing) moves no text, so it is no edit here.
+  if (!tr.docChanged || tr.steps.every((step) => step instanceof AttrStep)) return tr.selectionSet && !tr.selection.eq(before.selection) ? "other" : "none";
   if (tr.steps.length !== 1 || !(tr.steps[0] instanceof ReplaceStep) || !tr.selection.empty) return "other";
   const step = tr.steps[0] as ReplaceStep & { from: number; to: number };
   const { from, to } = before.selection;

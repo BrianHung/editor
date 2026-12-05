@@ -24,7 +24,7 @@ test("the handle follows the hovered block and centres on its first line; its me
   }
 
   // The heading, moved down one block from its menu, keeps the text focused.
-  const heading = text.locator(":scope > h3");
+  const heading = text.locator(":scope > h3").first();
   const before = await blocks.evaluateAll((els) => els.map((el) => el.tagName));
   await heading.hover();
   await options.click();
