@@ -1,5 +1,6 @@
 "use client";
 
+import { usePortalContainer } from "@editor-components/react";
 import { Combobox } from "@base-ui/react/combobox";
 import { type CodeLanguage, useCodeLanguageMenu } from "@editor-components/code-block/react";
 import { Check } from "lucide-react";
@@ -20,6 +21,7 @@ export function CodeLanguageMenu({
   className?: string;
 }) {
   const menu = useCodeLanguageMenu({ languages, onPick });
+  const container = usePortalContainer();
   const value = menu.languages.find((l) => l.id === menu.language) ?? null;
   return (
     <Combobox.Root
@@ -36,7 +38,7 @@ export function CodeLanguageMenu({
       }}
       autoHighlight
     >
-      <Combobox.Portal>
+      <Combobox.Portal container={container}>
         <Combobox.Positioner
           anchor={menu.anchor}
           side="bottom"

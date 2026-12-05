@@ -4,7 +4,7 @@ import { Menu } from "@base-ui/react/menu";
 import { Popover } from "@base-ui/react/popover";
 import { isActive } from "@editor-components/core";
 import { setChecklist, setHeading, setParagraph, toggleBlockquote, toggleBulletList, toggleOrderedList } from "@editor-components/extensions";
-import { shallowEqual, Toolbar, useBubbleMenu, useEditorState, useEditorView } from "@editor-components/react";
+import { shallowEqual, Toolbar, useBubbleMenu, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import {
   Bold,
   Check,
@@ -117,6 +117,7 @@ function BlockMenu({
   );
   const current = useEditorState((state) => items.find((c) => isActive(state, c.node, c.attrs)));
   const picked = useRef<EditorView | null>(null);
+  const container = usePortalContainer();
   if (!items.length) return null;
   return (
     <Menu.Root
@@ -128,14 +129,14 @@ function BlockMenu({
         {trigger(current)}
         <ChevronDown aria-hidden className="size-3 opacity-60" />
       </Menu.Trigger>
-      <Menu.Portal>
+      <Menu.Portal container={container}>
         <Menu.Positioner side="bottom" align="start" sideOffset={6} collisionPadding={8} className="z-50">
           <Menu.Popup
             {...partProps}
             aria-label={label}
             // After a pick the text has focus; Escape gives it back to the button.
             finalFocus={() => picked.current?.dom ?? true}
-            className="min-w-44 rounded-editor-menu border border-editor-menu-border bg-editor-menu-background p-(--editor-menu-padding) text-editor-menu-foreground shadow-editor-menu outline-none"
+            className="min-w-44 font-editor rounded-editor-menu border border-editor-menu-border bg-editor-menu-background p-(--editor-menu-padding) text-editor-menu-foreground shadow-editor-menu outline-none"
           >
             {items.map((choice) => (
               <Menu.Item
@@ -176,6 +177,7 @@ export interface BubbleToolbarProps {
  */
 export function BubbleToolbar({ className, marks, onLink, actions }: BubbleToolbarProps) {
   const { open, anchor, menuProps, partProps } = useBubbleMenu();
+  const container = usePortalContainer();
   const view = useEditorView();
   const has = useEditorState(
     (state) => ({
@@ -189,7 +191,7 @@ export function BubbleToolbar({ className, marks, onLink, actions }: BubbleToolb
   const quoted = useEditorState((state) => isActive(state, "blockquote"));
   return (
     <Popover.Root open={open}>
-      <Popover.Portal>
+      <Popover.Portal container={container}>
         <Popover.Positioner
           anchor={anchor}
           side="top"
@@ -198,7 +200,7 @@ export function BubbleToolbar({ className, marks, onLink, actions }: BubbleToolb
           collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
           className="z-50"
         >
-          <Popover.Popup {...menuProps} initialFocus={false} finalFocus={false} role="presentation" className="outline-none">
+          <Popover.Popup {...menuProps} initialFocus={false} finalFocus={false} role="presentation" className="font-editor outline-none">
             <Toolbar.Root
               aria-label="Formatting"
               className={cn(

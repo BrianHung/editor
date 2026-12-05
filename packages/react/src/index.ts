@@ -8,3 +8,4 @@ export * as Toolbar from "./toolbar";
 export { type UseBubbleMenuOptions, useBubbleMenu } from "./bubble-menu";
 export { defineMarkComponent, defineNodeComponent, type MarkViewComponentProps, type NodeViewComponentProps } from "./components";
 export { lineAnchor, rangeAnchor, rectOf, type VirtualAnchor } from "./anchor";
+export { PortalContainer, usePortalContainer } from "./portal";

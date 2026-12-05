@@ -241,10 +241,14 @@ export function SlashMenu({ items = basicBlocks, className }: { items?: SlashIte
                     <span className="flex size-(--editor-menu-icon-size) flex-none items-center justify-center rounded-editor-menu-icon border border-editor-menu-icon-border bg-editor-menu-icon-background">
                       <item.icon className="size-[1.1rem]" strokeWidth={1.75} />
                     </span>
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate text-(length:--editor-menu-font-size)">{item.label}</span>
+                    {/* The description goes under the label (block), after it (inline) or nowhere (none), as the look says. */}
+                    <span className="min-w-0 flex-1 truncate">
+                      <span className="text-(length:--editor-menu-font-size)">{item.label}</span>
                       {item.description && (
-                        <span className="truncate text-editor-menu-muted text-xs [display:var(--editor-menu-description-display)]">{item.description}</span>
+                        <>
+                          {" "}
+                          <span className="truncate text-editor-menu-muted text-xs [display:var(--editor-menu-description-display)]">{item.description}</span>
+                        </>
                       )}
                     </span>
                     {item.shortcut && (
