@@ -51,7 +51,7 @@ export default function Page() {
 
 Parts render no styles. State is exposed as ARIA and `data-*` attributes: `data-active` on a pressed toolbar button, `data-highlighted` on a suggestion item.
 
-`Toolbar` follows the WAI-ARIA toolbar pattern. `SuggestionMenu` is a listbox opened by a trigger character; focus stays in the text, and the editor gets `aria-controls` and `aria-activedescendant`.
+The accessibility is [React Aria](https://react-spectrum.adobe.com/react-aria/)'s. `Toolbar` is its toolbar: the arrows move between buttons, Tab leaves, and a button whose command doesn't apply is `aria-disabled` but still reachable. `SuggestionMenu` is its listbox with virtual focus, opened by a trigger character: focus stays in the text, which gets `aria-expanded`, `aria-controls` and `aria-activedescendant`, and React Aria gives the options their ids, positions and scrolling. `Editor.Content` is a `role="textbox"` with `aria-multiline`.
 
 Nothing here floats or positions itself. What floats (the toolbar over a selection, the `/` menu) comes as a hook with `open` and an `anchor`, the selection's or the trigger's box, for a popover of your own: Base UI's `Popover` takes it as `anchor`, and so does any Floating UI reference. `useBubbleMenu()` also returns `menuProps` to spread on the popover, so focus moving into it doesn't close it.
 

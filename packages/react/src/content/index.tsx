@@ -3,7 +3,11 @@ import type { ComponentProps } from "react";
 
 export type EditorContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & { as?: ComponentProps<typeof ProseMirrorDoc>["as"] };
 
-/** The editable text. Style it with `[data-slot=editor-content]`; it has no classes of its own. */
+/**
+ * The editable text: `role="textbox"` with `aria-multiline`, which lets a menu point its
+ * `aria-activedescendant` at an option while focus stays here. Style it with
+ * `[data-slot=editor-content]`; it has no classes of its own.
+ */
 export function EditorContent(props: EditorContentProps) {
-  return <ProseMirrorDoc data-slot="editor-content" {...props} />;
+  return <ProseMirrorDoc role="textbox" aria-multiline="true" data-slot="editor-content" {...props} />;
 }

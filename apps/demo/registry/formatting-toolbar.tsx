@@ -15,7 +15,7 @@ const MARKS: { mark: string; label: string; icon: LucideIcon; keys: string }[] =
 ];
 
 const button =
-  "inline-flex size-(--editor-toolbar-button-size) items-center justify-center rounded-editor-toolbar-button text-editor-toolbar-foreground outline-none hover:bg-editor-toolbar-hover focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 data-active:text-editor-toolbar-active";
+  "inline-flex size-(--editor-toolbar-button-size) items-center justify-center rounded-editor-toolbar-button text-editor-toolbar-foreground outline-none hover:bg-editor-toolbar-hover focus-visible:ring-2 focus-visible:ring-ring aria-disabled:opacity-40 data-active:text-editor-toolbar-active";
 
 /** Buttons for the marks the editor has. Pass `marks` to choose and order them. */
 export function MarkButtons({ marks = MARKS.map((m) => m.mark) }: { marks?: string[] }) {

@@ -89,13 +89,19 @@ test("the message box is the same editor with fewer extensions: Enter sends, Shi
 test("`/` opens the block menu at the cursor; typing filters, the arrows and Enter pick", async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type("/");
-  const menu = page.getByRole("listbox");
+  const menu = page.getByRole("listbox", { name: "Blocks" });
   await expect(menu).toBeVisible();
   await expect(text).toHaveAttribute("aria-controls", (await menu.getAttribute("id"))!);
+  await expect(text).toHaveAttribute("aria-expanded", "true");
+  await expect(menu.getByRole("group", { name: "Lists" })).toBeVisible();
   await page.keyboard.type("head");
   await expect(menu.getByRole("option")).toHaveCount(3);
   await page.keyboard.press("ArrowDown");
-  await expect(menu.getByRole("option", { selected: true })).toHaveText(/Heading 2/);
+  const highlighted = menu.locator("[role=option][data-highlighted]");
+  await expect(highlighted).toHaveText(/Heading 2/);
+  // Focus stays in the text, which points a screen reader at the highlighted option.
+  await expect(text).toBeFocused();
+  await expect(text).toHaveAttribute("aria-activedescendant", (await highlighted.getAttribute("id"))!);
   await page.keyboard.press("Enter");
   await expect(menu).toHaveCount(0);
   await page.keyboard.type("Notes");

@@ -1,19 +1,20 @@
 import { Priority, sequence, toggleMark, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension, toggleBlockquote, toggleHeading } from "@editor-components/extensions";
 import { defineTrigger } from "@editor-components/extensions/trigger";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { type Command, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
+import { Fragment } from "react";
 import { afterEach, expect, test } from "vitest";
 import { Editor, SuggestionMenu, Toolbar, useBubbleMenu, useEditorView } from "../src";
 
 afterEach(cleanup);
 
 const extension = union(withPriority(defineTrigger({ chars: { "/": "slash", "@": "mention" }, spaced: ["mention"] }), Priority.high), defineBasicExtension());
-const blocks: { label: string; command: Command }[] = [
-  { label: "Heading 1", command: toggleHeading({ level: 1 }) },
-  { label: "Heading 2", command: toggleHeading({ level: 2 }) },
-  { label: "Quote", command: toggleBlockquote() },
+const blocks: { label: string; group: string; command: Command }[] = [
+  { label: "Heading 1", group: "Headings", command: toggleHeading({ level: 1 }) },
+  { label: "Heading 2", group: "Headings", command: toggleHeading({ level: 2 }) },
+  { label: "Quote", group: "Blocks", command: toggleBlockquote() },
 ];
 
 let view: EditorView;
@@ -39,24 +40,38 @@ function App({ content = "<p></p>" }: { content?: string }) {
       <Probe />
       <Editor.Content />
       <SuggestionMenu.Root kind="slash" items={blocks} onSelect={(item, view) => item.command(view.state, view.dispatch, view)}>
-        <SuggestionMenu.List>
+        <SuggestionMenu.List aria-label="Blocks">
           {(items: typeof blocks) => (
             <>
-              {items.map((item) => (
-                <SuggestionMenu.Item key={item.label} item={item}>
-                  {item.label}
-                </SuggestionMenu.Item>
-              ))}
+              {["Headings", "Blocks"].map((group, i) => {
+                const inGroup = items.filter((item) => item.group === group);
+                return inGroup.length ? (
+                  <Fragment key={group}>
+                    {i > 0 && <SuggestionMenu.Separator />}
+                    <SuggestionMenu.Group id={group}>
+                      <SuggestionMenu.GroupLabel>{group}</SuggestionMenu.GroupLabel>
+                      {inGroup.map((item) => (
+                        <SuggestionMenu.Item key={item.label} item={item}>
+                          {item.label}
+                        </SuggestionMenu.Item>
+                      ))}
+                    </SuggestionMenu.Group>
+                  </Fragment>
+                ) : null;
+              })}
               <SuggestionMenu.Empty>No results</SuggestionMenu.Empty>
             </>
           )}
         </SuggestionMenu.List>
       </SuggestionMenu.Root>
       <Toolbar.Root aria-label="Formatting">
-        <Toolbar.Mark mark="strong">Bold</Toolbar.Mark>
-        <Toolbar.Block node="heading" attrs={{ level: 1 }}>
-          H1
-        </Toolbar.Block>
+        <Toolbar.Group aria-label="Text">
+          <Toolbar.Mark mark="strong">Bold</Toolbar.Mark>
+          <Toolbar.Block node="heading" attrs={{ level: 1 }}>
+            H1
+          </Toolbar.Block>
+        </Toolbar.Group>
+        <Toolbar.Separator />
         <Toolbar.Button command={sequence(toggleHeading({ level: 2 }), toggleMark("em"))}>H2 italic</Toolbar.Button>
         <input aria-label="URL" />
       </Toolbar.Root>
@@ -78,24 +93,36 @@ const press = (key: string) =>
     view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key })));
   });
 
-test("`/` opens the menu; typing narrows it; the arrows and Enter pick; the `/query` goes", async () => {
+const highlighted = () => document.querySelector<HTMLElement>("[role=option][data-highlighted]");
+
+test("`/` opens a listbox the text points into; typing narrows it; the arrows and Enter pick", async () => {
   render(<App />);
   await act(async () => {});
   expect(screen.queryByRole("listbox")).toBe(null);
   await type("/");
+  const list = screen.getByRole("listbox", { name: "Blocks" });
   expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Heading 1", "Heading 2", "Quote"]);
-  expect(view.dom.getAttribute("aria-controls")).toBe(screen.getByRole("listbox").id);
+  expect(screen.getByRole("group", { name: "Headings" })).toBeTruthy();
+  expect(within(list).getAllByRole("separator")).toHaveLength(1);
+  const dom = view.dom;
+  expect(dom.getAttribute("role")).toBe("textbox");
+  expect([dom.getAttribute("aria-expanded"), dom.getAttribute("aria-haspopup"), dom.getAttribute("aria-autocomplete")]).toEqual(["true", "listbox", "list"]);
+  expect(dom.getAttribute("aria-controls")).toBe(list.id);
+  expect(highlighted()?.textContent).toBe("Heading 1");
+  expect(dom.getAttribute("aria-activedescendant")).toBe(highlighted()?.id);
   await type("head");
   expect(screen.getAllByRole("option")).toHaveLength(2);
-  expect(screen.getByRole("option", { selected: true }).textContent).toBe("Heading 1");
   await press("ArrowDown");
-  expect(screen.getByRole("option", { selected: true }).textContent).toBe("Heading 2");
-  expect(view.dom.getAttribute("aria-activedescendant")).toBe(screen.getByRole("option", { selected: true }).id);
+  expect(highlighted()?.textContent).toBe("Heading 2");
+  expect(dom.getAttribute("aria-activedescendant")).toBe(highlighted()?.id);
+  await press("ArrowDown");
+  expect(highlighted()?.textContent).toBe("Heading 1");
+  await press("End");
   await press("Enter");
   expect(screen.queryByRole("listbox")).toBe(null);
   expect(view.state.doc.toString()).toBe("doc(heading)");
   expect(view.state.doc.firstChild!.attrs.level).toBe(2);
-  expect(view.dom.hasAttribute("aria-controls")).toBe(false);
+  for (const name of ["aria-controls", "aria-expanded", "aria-activedescendant"]) expect(dom.hasAttribute(name)).toBe(false);
 });
 
 test("a click picks; nothing matching shows Empty, and Escape closes", async () => {
@@ -108,6 +135,7 @@ test("a click picks; nothing matching shows Empty, and Escape closes", async () 
   expect(view.state.doc.toString()).toBe("doc(blockquote(paragraph))");
   await type("/zzz");
   expect(screen.getByText("No results")).toBeTruthy();
+  expect(view.dom.hasAttribute("aria-activedescendant")).toBe(false);
   await press("Escape");
   expect(screen.queryByRole("listbox")).toBe(null);
   expect(view.state.doc.textContent).toBe("/zzz");
@@ -133,18 +161,16 @@ test("toolbar buttons show what's on and run commands; the arrows move between t
   });
   expect(view.state.doc.toString()).toBe('doc(heading(strong("hello")))');
   expect(h1.getAttribute("aria-pressed")).toBe("true");
-  // One tab stop: the first button, then whichever was focused last.
-  expect([bold.tabIndex, h1.tabIndex]).toEqual([0, -1]);
+  expect(screen.getByRole("group", { name: "Text" })).toBeTruthy();
+  // The arrows move between buttons, across groups; a field keeps its own.
   bold.focus();
   fireEvent.keyDown(bold, { key: "ArrowRight" });
   expect(document.activeElement).toBe(h1);
-  expect([bold.tabIndex, h1.tabIndex]).toEqual([-1, 0]);
   const both = screen.getByRole("button", { name: "H2 italic" });
   fireEvent.keyDown(h1, { key: "ArrowRight" });
   expect(document.activeElement).toBe(both);
-  fireEvent.keyDown(both, { key: "ArrowRight" });
-  expect(document.activeElement).toBe(bold);
-  // A field in the toolbar keeps its own arrow keys.
+  fireEvent.keyDown(both, { key: "ArrowLeft" });
+  expect(document.activeElement).toBe(h1);
   const url = screen.getByRole("textbox", { name: "URL" });
   url.focus();
   fireEvent.keyDown(url, { key: "ArrowLeft" });
@@ -158,7 +184,7 @@ test("a button of several commands is enabled when they apply in turn, and runs 
   await act(async () => {
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
   });
-  expect((both as HTMLButtonElement).disabled).toBe(false);
+  expect(both.hasAttribute("aria-disabled")).toBe(false);
   await act(async () => {
     fireEvent.click(both);
   });
@@ -202,21 +228,19 @@ function Flippable() {
   );
 }
 
-test("one tab stop even as buttons turn on and off; a command that throws when asked is disabled", async () => {
+test("a button whose command doesn't apply is aria-disabled, still reachable, and does nothing", async () => {
   undoable = false;
   render(<Flippable />);
   await act(async () => {});
-  const undo = screen.getByRole("button", { name: "Undo" }) as HTMLButtonElement;
-  const bold = screen.getByRole("button", { name: "Bold" });
-  expect((screen.getByRole("button", { name: "Broken" }) as HTMLButtonElement).disabled).toBe(true);
-  expect(undo.disabled).toBe(true);
-  expect(bold.tabIndex).toBe(0);
+  const undo = screen.getByRole("button", { name: "Undo" });
+  expect(screen.getByRole("button", { name: "Broken" }).getAttribute("aria-disabled")).toBe("true");
+  expect(undo.getAttribute("aria-disabled")).toBe("true");
+  undo.focus();
+  fireEvent.keyDown(undo, { key: "ArrowRight" });
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Bold" }));
   undoable = true;
   await act(async () => {
     view.dispatch(view.state.tr.insertText("!", 3));
   });
-  expect(undo.disabled).toBe(false);
-  // Tab reaches enabled buttons only; of those, exactly one is the stop.
-  const stops = screen.getAllByRole("button").filter((b) => !(b as HTMLButtonElement).disabled && b.tabIndex === 0);
-  expect(stops).toHaveLength(1);
+  expect(undo.hasAttribute("aria-disabled")).toBe(false);
 });

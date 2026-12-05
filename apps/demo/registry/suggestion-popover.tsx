@@ -11,10 +11,13 @@ import { cn } from "@/lib/utils";
  */
 export function SuggestionPopover<T>({
   menu,
+  "aria-label": label,
   className,
   children,
 }: {
   menu: ReturnType<typeof useSuggestionMenu<T>>;
+  /** What a screen reader calls the list: "Blocks", "People". */
+  "aria-label": string;
   className?: string;
   children: (items: T[]) => ReactNode;
 }) {
@@ -40,6 +43,7 @@ export function SuggestionPopover<T>({
           >
             <Popover.Popup initialFocus={false} finalFocus={false} role="presentation" className="outline-none">
               <SuggestionMenu.List
+                aria-label={label}
                 className={cn(
                   "flex max-h-[min(var(--available-height),22rem)] w-(--editor-menu-width) flex-col overflow-y-auto overscroll-contain p-(--editor-menu-padding)",
                   "rounded-editor-menu border border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-editor-menu",

@@ -40,6 +40,7 @@ export function MentionMenu({
   return (
     <SuggestionPopover
       menu={useSuggestionMenu({ kind: "mention", items: people, itemToString: (p: Person) => p.name, onSelect })}
+      aria-label="People"
       className={cn("max-h-[min(var(--available-height),18rem)]", className)}
     >
       {(results: Person[]) => (
@@ -48,6 +49,7 @@ export function MentionMenu({
             <SuggestionMenu.Item
               key={person.id}
               item={person}
+              textValue={person.detail ? `${person.name}, ${person.detail}` : person.name}
               className="group flex cursor-default select-none items-center gap-2 rounded-editor-menu-item px-2 py-1 text-(length:--editor-menu-font-size) data-highlighted:bg-editor-menu-highlight data-highlighted:text-editor-menu-highlight-foreground"
             >
               {person.avatar ? (

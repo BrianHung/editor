@@ -53,11 +53,14 @@ export const helpers: [string, string][] = [
 export const parts: [string, string][] = [
   ["Editor.Root", "Holds the state. `extension` and `defaultContent` are read on mount; `onDocChange` reports each new document."],
   ["Editor.Content", "The editable text. Takes `className` and ARIA props, such as `aria-label`."],
-  ["Toolbar.Root, Toolbar.Mark, Toolbar.Block", "A WAI-ARIA toolbar. A pressed button has `aria-pressed` and `data-active`."],
+  [
+    "Toolbar.Root, .Group, .Button, .Mark, .Block, .Separator",
+    "React Aria's toolbar: the arrows move between buttons and Tab leaves. A pressed button has `aria-pressed` and `data-active`; one whose command doesn't apply is `aria-disabled`, and still reachable.",
+  ],
   ["useBubbleMenu()", "Whether a toolbar over the selected text should show, and its `anchor`, for a popover of your own."],
   [
-    "SuggestionMenu.Root, .List, .Item, .Empty",
-    "A listbox opened by a trigger character. Focus stays in the text, which gets `aria-controls` and `aria-activedescendant`. The highlighted item has `data-highlighted`.",
+    "SuggestionMenu.Root, .List, .Group, .GroupLabel, .Item, .Separator, .Empty",
+    "React Aria's listbox with virtual focus, opened by a trigger character. Focus stays in the text, which gets `aria-expanded`, `aria-controls` and `aria-activedescendant`. The highlighted item has `data-highlighted`.",
   ],
 ];
 
@@ -84,7 +87,7 @@ export const tokens: string[][] = [
   ["--editor-foreground, --editor-muted, --editor-accent, --editor-link", "Colors of the text"],
   ["--editor-h1-size, --editor-heading-weight, --editor-block-gap", "Headings and spacing between blocks"],
   ["--editor-code-background, --editor-code-foreground", "Inline code and code blocks"],
-  ["--editor-menu-*", "Menus: background, border, radius, shadow, highlight, width, icon size"],
+  ["--editor-menu-*", "Menus: background, border, radius, shadow, highlight, width, icon size, and whether items show descriptions, shortcuts and separators"],
   ["--editor-toolbar-*", "Toolbar buttons: size, radius, hover and active colors"],
   ["--editor-composer-*", "The message box: background, border, radius, padding"],
   ["--editor-send-*", "The send button, enabled and disabled"],

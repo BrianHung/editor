@@ -4,8 +4,8 @@ import type { EditorView } from "prosemirror-view";
 
 /*
  * Typed triggers: a character ("/", "@", ":") typed at the start of a block or after a space opens
- * a menu, and the text after it is the menu's query. While a menu is open the arrows, Enter, Tab and
- * Escape go to it; everything else keeps typing. The menu itself is yours: read `openTrigger(state)`
+ * a menu, and the text after it is the menu's query. While a menu is open the arrows, Home, End,
+ * Page Up, Page Down, Enter, Tab and Escape go to it; everything else keeps typing. The menu itself is yours: read `openTrigger(state)`
  * and route keys to it with `setMenuKeys`. The React package's `SuggestionMenu` does both.
  */
 
@@ -26,7 +26,7 @@ export interface OpenTrigger<Kind extends string = string> {
 }
 
 const key = new PluginKey<TriggerState | null>("trigger");
-const MENU_KEYS = new Set(["ArrowUp", "ArrowDown", "Enter", "Tab", "Escape"]);
+const MENU_KEYS = new Set(["ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown", "Enter", "Tab", "Escape"]);
 
 function queryOf(state: EditorState, t: TriggerState): string | null {
   const { from } = state.selection;
@@ -59,7 +59,7 @@ function opened(chars: Record<string, string>, spaces: Set<string>, docChanged: 
 /** Where an open menu takes its keys, per editor view. */
 const menuKeys = new WeakMap<EditorView, (key: string) => void>();
 
-/** Route an open menu's keys (arrows, Enter, Tab) to `handler`; returns a function that stops it. */
+/** Route an open menu's keys (arrows, Home, End, Page Up, Page Down, Enter, Tab) to `handler`; returns a function that stops it. */
 export function setMenuKeys(view: EditorView, handler: (key: string) => void): () => void {
   menuKeys.set(view, handler);
   return () => {

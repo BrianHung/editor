@@ -53,6 +53,10 @@
   --editor-menu-icon-background: light-dark(#ffffff, #171717);
   --editor-menu-icon-border: light-dark(#e5e5e5, #2e2e2e);
   --editor-menu-icon-radius: 6px;
+  /* What a menu item shows besides its label: a look turns these on and off */
+  --editor-menu-description-display: block;
+  --editor-menu-shortcut-display: none;
+  --editor-menu-separator-display: block;
 
   /* Toolbars; a floating one is drawn like a menu unless a look says otherwise */
   --editor-toolbar-background: var(--editor-menu-background);
