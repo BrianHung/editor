@@ -1,0 +1,148 @@
+import { setBlockType as pmSetBlockType, toggleMark as pmToggleMark, wrapIn as pmWrapIn, lift } from "prosemirror-commands";
+import type { Attrs, MarkType, Node, NodeType, Schema } from "prosemirror-model";
+import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
+
+/*
+ * Commands by type name, so an extension can say "toggle bold" without holding the schema: the
+ * name is looked up in whatever schema the editor ended up with, and a command for a type the
+ * editor doesn't have simply doesn't apply.
+ */
+
+/** A state, or anything holding one: an `EditorView`. Read helpers take either. */
+export type StateLike = EditorState | { readonly state: EditorState };
+const stateOf = (from: StateLike): EditorState => ("state" in from ? from.state : from);
+
+const nodeType = (schema: Schema, type: string | NodeType) => (typeof type === "string" ? schema.nodes[type] : type);
+const markType = (schema: Schema, type: string | MarkType) => (typeof type === "string" ? schema.marks[type] : type);
+
+/** Toggle a mark on the selection (or the stored marks at the cursor). */
+export const toggleMark =
+  (type: string | MarkType, attrs?: Attrs | null): Command =>
+  (state, dispatch) => {
+    const mark = markType(state.schema, type);
+    return !!mark && pmToggleMark(mark, attrs)(state, dispatch);
+  };
+
+/** Make the selected textblocks this type. */
+export const setBlockType =
+  (type: string | NodeType, attrs?: Attrs | null): Command =>
+  (state, dispatch) => {
+    const node = nodeType(state.schema, type);
+    return !!node && pmSetBlockType(node, attrs)(state, dispatch);
+  };
+
+/** The plain block: `paragraph`, or else the schema's first textblock that isn't code. */
+const plainBlock = (schema: Schema) => schema.nodes.paragraph ?? Object.values(schema.nodes).find((type) => type.isTextblock && !type.spec.code);
+
+/** Make the selected textblocks this type, or plain paragraphs again when they already are. */
+export const toggleBlockType =
+  (type: string | NodeType, attrs?: Attrs | null): Command =>
+  (state, dispatch) => {
+    const node = nodeType(state.schema, type);
+    if (!node) return false;
+    const plain = plainBlock(state.schema);
+    if (isBlockActive(state, node, attrs ?? undefined)) return !!plain && pmSetBlockType(plain)(state, dispatch);
+    return pmSetBlockType(node, attrs)(state, dispatch);
+  };
+
+/** Wrap the selected blocks in this type (a quote). */
+export const wrapIn =
+  (type: string | NodeType, attrs?: Attrs | null): Command =>
+  (state, dispatch) => {
+    const node = nodeType(state.schema, type);
+    return !!node && pmWrapIn(node, attrs)(state, dispatch);
+  };
+
+/** Wrap the selection in this type, or lift it out when it is already inside one. */
+export const toggleWrap =
+  (type: string | NodeType, attrs?: Attrs | null): Command =>
+  (state, dispatch) => {
+    const node = nodeType(state.schema, type);
+    if (!node) return false;
+    return isInside(state, node) ? lift(state, dispatch) : pmWrapIn(node, attrs)(state, dispatch);
+  };
+
+/** Insert a node at the selection, and select it when it has no content of its own. */
+export const insertNode =
+  (type: string | NodeType | Node, attrs?: Attrs | null): Command =>
+  (state, dispatch) => {
+    const node = typeof type === "object" && "nodeSize" in type ? type : nodeType(state.schema, type)?.createAndFill(attrs);
+    if (!node) return false;
+    if (dispatch) {
+      const tr = state.tr.replaceSelectionWith(node);
+      const at = tr.selection.from;
+      if (node.isAtom && tr.doc.nodeAt(at - node.nodeSize)?.eq(node)) tr.setSelection(NodeSelection.create(tr.doc, at - node.nodeSize));
+      dispatch(tr.scrollIntoView());
+    }
+    return true;
+  };
+
+/** Put the cursor at a position. */
+export const setCursor =
+  (pos: number): Command =>
+  (state, dispatch) => {
+    dispatch?.(state.tr.setSelection(TextSelection.near(state.doc.resolve(Math.max(0, Math.min(pos, state.doc.content.size))))));
+    return true;
+  };
+
+/**
+ * Whether a mark is anywhere in the selection, or stored at the cursor: what `toggleMark` takes off
+ * when it runs.
+ */
+export function isMarkActive(source: StateLike, type: string | MarkType, attrs?: Attrs): boolean {
+  const state = stateOf(source);
+  const mark = markType(state.schema, type);
+  if (!mark) return false;
+  const { from, to, empty, $from } = state.selection;
+  const matches = (marks: readonly { type: MarkType; attrs: Attrs }[]) =>
+    marks.some((m) => m.type === mark && (!attrs || Object.entries(attrs).every(([k, v]) => m.attrs[k] === v)));
+  if (empty) return matches(state.storedMarks ?? $from.marks());
+  return state.doc.rangeHasMark(from, to, mark) && (!attrs || matches(state.doc.resolve(from + 1).marks()));
+}
+
+/** Whether every selected textblock is this type (with these attrs). */
+export function isBlockActive(source: StateLike, type: string | NodeType, attrs?: Attrs): boolean {
+  const state = stateOf(source);
+  const node = nodeType(state.schema, type);
+  if (!node) return false;
+  let all = true;
+  let any = false;
+  state.doc.nodesBetween(state.selection.from, state.selection.to, (n) => {
+    if (!n.isTextblock) return true;
+    any = true;
+    if (n.type !== node || (attrs && !Object.entries(attrs).every(([k, v]) => n.attrs[k] === v))) all = false;
+    return false;
+  });
+  return any && all;
+}
+
+/** Whether the selection is inside a node of this type (a quote, a list). */
+export function isInside(source: StateLike, type: string | NodeType): boolean {
+  const state = stateOf(source);
+  const node = nodeType(state.schema, type);
+  if (!node) return false;
+  const { $from } = state.selection;
+  for (let d = $from.depth; d > 0; d--) if ($from.node(d).type === node) return true;
+  return false;
+}
+
+/**
+ * Whether a mark or node is active, by name, in a view or a state: `isActive(view, "strong")`,
+ * `isActive(view, "heading", { level: 2 })`, `isActive(state, "bullet_list")`. A mark is in the
+ * selection; a textblock is every selected block; any other node is selected or holds the selection.
+ */
+export function isActive(source: StateLike, name: string, attrs?: Attrs): boolean {
+  const state = stateOf(source);
+  if (state.schema.marks[name]) return isMarkActive(state, name, attrs);
+  const node = state.schema.nodes[name];
+  if (!node) return false;
+  if (node.isTextblock) return isBlockActive(state, node, attrs);
+  const matches = (n: Node) => n.type === node && (!attrs || Object.entries(attrs).every(([k, v]) => n.attrs[k] === v));
+  const { selection } = state;
+  if (selection instanceof NodeSelection && matches(selection.node)) return true;
+  const { $from } = selection;
+  for (let d = $from.depth; d > 0; d--) {
+    if (matches($from.node(d))) return true;
+  }
+  return false;
+}

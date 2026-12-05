@@ -1,0 +1,49 @@
+import type { Extension } from "@editor-components/core";
+import type { EditorState } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import { createContext, useContext } from "react";
+
+/** The editor's newest state, and a way to hear when it changes, for `useSyncExternalStore`. */
+export interface EditorStore {
+  get(): EditorState;
+  subscribe(listener: () => void): () => void;
+}
+
+/** A store holding `state`; `set` replaces it, and `notify` tells subscribers. */
+export function createEditorStore(state: EditorState): EditorStore & { set(state: EditorState): void; notify(): void } {
+  const listeners = new Set<() => void>();
+  return {
+    get: () => state,
+    set: (next) => {
+      state = next;
+    },
+    notify: () => {
+      for (const listener of listeners) listener();
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
+/**
+ * What the parts inside a Root share. It changes only when the view mounts, so a part re-renders
+ * for a new state only through `useEditorState`, and only when what it reads changed.
+ */
+export interface EditorContextValue {
+  store: EditorStore;
+  /** ProseMirror's view, once it is mounted. */
+  view: EditorView | null;
+  /** Add an extension's plugins while the editor runs; returns how to take them away. */
+  addExtension: (extension: Extension) => () => void;
+}
+
+export const EditorContext = createContext<EditorContextValue | null>(null);
+
+/** The store and view from the nearest `Editor.Root`. */
+export function useEditorContext(part: string): EditorContextValue {
+  const value = useContext(EditorContext);
+  if (!value) throw new Error(`<${part}> must be inside <Editor.Root>.`);
+  return value;
+}

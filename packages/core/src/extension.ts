@@ -1,38 +1,109 @@
-import type { InputRule } from 'prosemirror-inputrules';
-import type { Schema } from 'prosemirror-model';
-import type { Command, Plugin } from 'prosemirror-state';
-import { SchemaAttributeSpec } from './schema';
-import type { Keymap } from './types';
-
-export interface ExtensionSpec {
-	name?: string;
-	plugins?: (props?: { schema: Schema }) => Plugin[];
-	inputRules?: (props?: { schema: Schema }) => InputRule[];
-	commands?: (props?: { schema: Schema }) => Record<string, (...props: any) => Command>;
-	keymap?: (props?: { schema: Schema; mac: boolean }) => Keymap;
-	/**
-	 * Additional attributes to add to the schema. Type must be specified
-	 * to know which node or mark type to add extend.
-	 *
-	 * Extends attributes of multiple nodes or marks by overriding
-	 * schema with `schemaFromExtensions`.
-	 *
-	 * Equivalent to `addGlobalAttributes` in tiptap and `createSchemaAttributes` in remirror.
-	 */
-	schemaAttrs?: { [name: string]: SchemaAttributeSpec };
-}
-
-export interface Extension extends ExtensionSpec {
-	type: 'extension';
-}
+import type { InputRule } from "prosemirror-inputrules";
+import type { AttributeSpec, MarkSpec, NodeSpec, Schema } from "prosemirror-model";
+import type { Command, Plugin } from "prosemirror-state";
+import type { NodeViewConstructor } from "prosemirror-view";
 
 /**
- * Utility function for implementing an Extension.
+ * Where an extension's plugins, keys and rules run relative to others: higher runs first, and a
+ * higher node comes first in the schema (so the default block is the highest one in its group).
+ * Inside one priority, extensions run in the order they were given.
  */
-export const Extension = (options: ExtensionSpec): Extension => ({
-	type: 'extension',
-	get extension() {
-		return this;
-	},
-	...options,
-});
+export const Priority = { lowest: 0, low: 1, default: 2, high: 3, highest: 4 } as const;
+export type Priority = (typeof Priority)[keyof typeof Priority];
+
+/** The context a plugin or rule is made in: the schema the editor ended up with. */
+export interface ExtensionContext {
+  schema: Schema;
+}
+
+export type Facet =
+  | { kind: "node"; name: string; spec: NodeSpec }
+  | { kind: "mark"; name: string; spec: MarkSpec }
+  | { kind: "nodeAttr"; type: string; attr: string; spec: NodeAttrSpec }
+  | { kind: "plugin"; make: (ctx: ExtensionContext) => Plugin | Plugin[] }
+  | { kind: "keymap"; keys: Record<string, Command> }
+  | { kind: "inputRule"; make: (ctx: ExtensionContext) => InputRule | InputRule[] }
+  | { kind: "nodeView"; name: string; view: NodeViewConstructor };
+
+/**
+ * A piece of an editor: a node, a mark, keys, rules or plugins, or a union of those.
+ * Build one with the `define*` functions and combine them with `union`.
+ */
+export interface Extension {
+  readonly facets: readonly Facet[] | null;
+  readonly children: readonly Extension[] | null;
+  readonly priority: Priority | undefined;
+}
+
+const leaf = (facet: Facet): Extension => ({ facets: [facet], children: null, priority: undefined });
+
+/** Anything that lists specs by name: a plain record, or ProseMirror's OrderedMap (`schema.spec.nodes`). */
+export type SpecMap<S> = Record<string, S> | { forEach(fn: (name: string, spec: S) => void): void };
+
+const entriesOf = <S>(map: SpecMap<S>): [string, S][] => {
+  if (typeof map.forEach !== "function") return Object.entries(map as Record<string, S>);
+  const out: [string, S][] = [];
+  (map as { forEach(fn: (name: string, spec: S) => void): void }).forEach((name, spec) => {
+    out.push([name, spec]);
+  });
+  return out;
+};
+
+/**
+ * Node types, as ProseMirror's own spec map: `defineNodes({ heading: { content: "inline*", … } })`.
+ * Anything that already is one drops in too: prosemirror-schema-basic's `nodes`, prosemirror-tables'
+ * `tableNodes()`, or another editor's `schema.spec.nodes`. Their order is kept. As in ProseMirror,
+ * the node named `doc` is the top node.
+ */
+export function defineNodes(specs: SpecMap<NodeSpec>): Extension {
+  return { facets: entriesOf(specs).map(([name, spec]): Facet => ({ kind: "node", name, spec })), children: null, priority: undefined };
+}
+
+/** Mark types, as ProseMirror's own spec map: `defineMarks({ strong: { … } })`, or `schema.spec.marks`. */
+export function defineMarks(specs: SpecMap<MarkSpec>): Extension {
+  return { facets: entriesOf(specs).map(([name, spec]): Facet => ({ kind: "mark", name, spec })), children: null, priority: undefined };
+}
+
+/** An attribute another extension adds to a node type, with how it reads from and writes to the DOM. */
+export interface NodeAttrSpec extends AttributeSpec {
+  /** The DOM attribute it is written as, or a function returning attributes to merge. Unset: not rendered. */
+  toDOM?: string | ((value: unknown) => Record<string, string> | null | undefined);
+  /** Read it back from a parsed element. Defaults to the `toDOM` attribute when that is a string. */
+  parseDOM?: (dom: HTMLElement) => unknown;
+}
+
+/** Add an attribute to an existing node type (`"paragraph"`, or `"*"` for every block). */
+export function defineNodeAttr(spec: NodeAttrSpec & { type: string; attr: string }): Extension {
+  const { type, attr, ...rest } = spec;
+  return leaf({ kind: "nodeAttr", type, attr, spec: rest });
+}
+
+/** A ProseMirror plugin, or a function that makes plugins once the schema is known. */
+export function definePlugin(plugin: Plugin | Plugin[] | ((ctx: ExtensionContext) => Plugin | Plugin[])): Extension {
+  return leaf({ kind: "plugin", make: typeof plugin === "function" ? plugin : () => plugin });
+}
+
+/** Keys: `{ "Mod-b": toggleMark("bold") }`. A key handled by a higher extension never reaches a lower one. */
+export function defineKeymap(keys: Record<string, Command>): Extension {
+  return leaf({ kind: "keymap", keys });
+}
+
+/** Input rules, gathered into the editor's one input-rules plugin (so `undoInputRule` takes any of them back). */
+export function defineInputRule(make: InputRule | InputRule[] | ((ctx: ExtensionContext) => InputRule | InputRule[])): Extension {
+  return leaf({ kind: "inputRule", make: typeof make === "function" ? make : () => make });
+}
+
+/** A node view for a node type. */
+export function defineNodeView(name: string, view: NodeViewConstructor): Extension {
+  return leaf({ kind: "nodeView", name, view });
+}
+
+/** Several extensions as one. Their order is kept inside each priority. */
+export function union(...extensions: readonly Extension[]): Extension {
+  return { facets: null, children: extensions, priority: undefined };
+}
+
+/** The same extension at another priority (and everything in it that sets none of its own). */
+export function withPriority(extension: Extension, priority: Priority): Extension {
+  return { ...extension, priority };
+}

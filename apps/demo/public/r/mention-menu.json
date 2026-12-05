@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "mention-menu",
+  "title": "Mention Menu",
+  "description": "Slack's @ menu of people, on SuggestionMenu. Needs defineTrigger.",
+  "dependencies": [
+    "@editor-components/react@1.0.0-alpha.0",
+    "prosemirror-view"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/mention-menu.tsx",
+      "content": "\"use client\";\n\nimport { SuggestionMenu } from \"@editor-components/react\";\nimport type { EditorView } from \"prosemirror-view\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface Person {\n  id: string;\n  name: string;\n  /** A picture's URL; their initial is shown without one. */\n  avatar?: string;\n  /** What shows after the name: \"Designer\", \"online\". */\n  detail?: string;\n}\n\nconst insert = (person: Person, view: EditorView) => {\n  const { state } = view;\n  const link = state.schema.marks.link;\n  const name = `@${person.name}`;\n  const tr = state.tr.insertText(`${name} `);\n  if (link) tr.addMark(state.selection.from, state.selection.from + name.length, link.create({ href: `#person:${person.id}` })).removeStoredMark(link);\n  view.dispatch(tr);\n};\n\n/**\n * The `@` menu, as Slack has it. Needs `defineTrigger({ chars: { \"@\": \"mention\" }, spaced: [\"mention\"] })`.\n * Picking someone writes `@Name`, linked to them when the editor has links. Replace `onSelect` to\n * insert your own mention node.\n */\nexport function MentionMenu({\n  people,\n  onSelect = insert,\n  className,\n}: {\n  people: Person[];\n  onSelect?: (person: Person, view: EditorView) => void;\n  className?: string;\n}) {\n  return (\n    <SuggestionMenu.Root kind=\"mention\" items={people} itemToString={(p: Person) => p.name} onSelect={onSelect}>\n      <SuggestionMenu.Popup\n        className={cn(\n          \"z-50 flex max-h-[min(var(--available-height),18rem)] w-(--editor-menu-width) flex-col overflow-y-auto overscroll-contain p-(--editor-menu-padding)\",\n          \"rounded-editor-menu border border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-editor-menu\",\n          className,\n        )}\n      >\n        {(results: Person[]) => (\n          <>\n            {results.map((person) => (\n              <SuggestionMenu.Item\n                key={person.id}\n                item={person}\n                className=\"group flex cursor-default select-none items-center gap-2 rounded-editor-menu-item px-2 py-1 text-(length:--editor-menu-font-size) data-highlighted:bg-editor-menu-highlight data-highlighted:text-editor-menu-highlight-foreground\"\n              >\n                {person.avatar ? (\n                  <img src={person.avatar} alt=\"\" className=\"size-5 flex-none rounded-editor-avatar object-cover\" />\n                ) : (\n                  <span\n                    aria-hidden\n                    className=\"flex size-5 flex-none items-center justify-center rounded-editor-avatar bg-editor-avatar-background font-medium text-[0.7rem] text-editor-avatar-foreground\"\n                  >\n                    {person.name[0]}\n                  </span>\n                )}\n                <span className=\"truncate font-(--editor-mention-weight)\">{person.name}</span>\n                {person.detail && (\n                  <span className=\"truncate text-editor-menu-muted group-data-highlighted:text-inherit group-data-highlighted:opacity-80\">{person.detail}</span>\n                )}\n              </SuggestionMenu.Item>\n            ))}\n            <SuggestionMenu.Empty className=\"px-2 py-1.5 text-editor-menu-muted text-sm\">No one matches</SuggestionMenu.Empty>\n          </>\n        )}\n      </SuggestionMenu.Popup>\n    </SuggestionMenu.Root>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

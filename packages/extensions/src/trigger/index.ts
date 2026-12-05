@@ -1,0 +1,116 @@
+import { definePlugin } from "@editor-components/core";
+import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+
+/*
+ * Typed triggers: a character ("/", "@", ":") typed at the start of a block or after a space opens
+ * a menu, and the text after it is the menu's query. While a menu is open the arrows, Enter, Tab and
+ * Escape go to it; everything else keeps typing. The menu itself is yours: read `openTrigger(state)`
+ * and route keys to it with `setMenuKeys`. The React package's `SuggestionMenu` does both.
+ */
+
+interface TriggerState {
+  kind: string;
+  from: number;
+  /** Whether its query may hold a single space (a person's full name). */
+  spaced: boolean;
+}
+
+/** An open menu: which one, what has been typed after the trigger, and where the trigger is. */
+export interface OpenTrigger<Kind extends string = string> {
+  kind: Kind;
+  query: string;
+  from: number;
+}
+
+const key = new PluginKey<TriggerState | null>("trigger");
+const MENU_KEYS = new Set(["ArrowUp", "ArrowDown", "Enter", "Tab", "Escape"]);
+
+function queryOf(state: EditorState, t: TriggerState): string | null {
+  const { from } = state.selection;
+  const $t = state.doc.resolve(t.from);
+  if (from <= t.from || state.selection.$from.parent !== $t.parent) return null;
+  const q = state.doc.textBetween(t.from + 1, from, "\n");
+  if (q.length > 32 || /\n|\s\s/.test(q) || (!t.spaced && /\s/.test(q))) return null;
+  return q;
+}
+
+function opened(chars: Record<string, string>, spaces: Set<string>, docChanged: boolean, old: EditorState, state: EditorState): TriggerState | null {
+  if (!docChanged || !state.selection.empty) return null;
+  const grew = state.doc.content.size - old.doc.content.size;
+  if (grew < 1 || grew > 2) return null;
+  const $at = state.selection.$from;
+  if ($at.parentOffset < 1 || $at.parent.type.spec.code) return null;
+  const text = $at.parent.textBetween(0, $at.parentOffset, "\n", "￼");
+  const kind = chars[text.slice(-1)];
+  if (!kind) return null;
+  const before = text.slice(0, -1);
+  if (before.length > 0 && !/[\s(]$/.test(before)) return null;
+  return { kind, from: state.selection.from - 1, spaced: spaces.has(kind) };
+}
+
+/** Where an open menu takes its keys, per editor view. */
+const menuKeys = new WeakMap<EditorView, (key: string) => void>();
+
+/** Route an open menu's keys (arrows, Enter, Tab) to `handler`; returns a function that stops it. */
+export function setMenuKeys(view: EditorView, handler: (key: string) => void): () => void {
+  menuKeys.set(view, handler);
+  return () => {
+    if (menuKeys.get(view) === handler) menuKeys.delete(view);
+  };
+}
+
+export interface TriggerOptions {
+  /** Which character opens which menu: `{ "/": "slash", "@": "mention" }`. */
+  chars: Record<string, string>;
+  /** Menus whose query may hold one space (a full name). */
+  spaced?: readonly string[];
+}
+
+/** Menus opened by typing a character. Give it a high priority so it takes Enter before lists do. */
+export function defineTrigger({ chars, spaced = [] }: TriggerOptions) {
+  const allow = new Set(spaced);
+  return definePlugin(
+    new Plugin<TriggerState | null>({
+      key,
+      state: {
+        init: () => null,
+        apply(tr, value, old, state) {
+          const meta = tr.getMeta(key) as TriggerState | null | undefined;
+          if (meta !== undefined) return meta;
+          if (!value) return opened(chars, allow, tr.docChanged, old, state);
+          const next = { ...value, from: tr.mapping.map(value.from) };
+          return queryOf(state, next) === null ? null : next;
+        },
+      },
+      props: {
+        handleKeyDown(view, event) {
+          if (!key.getState(view.state) || !MENU_KEYS.has(event.key) || event.isComposing) return false;
+          if (event.key === "Escape") view.dispatch(view.state.tr.setMeta(key, null));
+          else {
+            const handler = menuKeys.get(view);
+            if (!handler) return false;
+            handler(event.key);
+          }
+          return true;
+        },
+      },
+    }),
+  );
+}
+
+/** The open menu in this state, if any. */
+export function openTrigger<Kind extends string = string>(state: EditorState): OpenTrigger<Kind> | null {
+  const t = key.getState(state);
+  if (!t) return null;
+  const query = queryOf(state, t);
+  return query !== null ? { kind: t.kind as Kind, query, from: t.from } : null;
+}
+
+/** Close the open menu, in a transaction. */
+export const closeTrigger = (tr: Transaction): Transaction => tr.setMeta(key, null);
+
+/** Replace the trigger and its query (`/head`) with what was picked, closing the menu. */
+export function replaceTrigger(state: EditorState, open: OpenTrigger): Transaction {
+  return closeTrigger(state.tr.delete(open.from, state.selection.from));
+}

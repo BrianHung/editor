@@ -1,12 +1,32 @@
-export * from './commands/index.js';
-export * from './editor.js';
-export * from './extension.js';
-export * from './extensions/index.js';
-export * from './lib/classToFunction.js';
-export * from './lib/defineNodeViews.js';
-export * from './lib/inputrules.js';
-export * from './mark.js';
-export * from './node.js';
-export * from './plugins/index.js';
-export * from './schema.js';
-export * from './utils/index.js';
+export {
+  type Extension,
+  type ExtensionContext,
+  type NodeAttrSpec,
+  type SpecMap,
+  Priority,
+  defineInputRule,
+  defineKeymap,
+  defineMarks,
+  defineNodeAttr,
+  defineNodes,
+  defineNodeView,
+  definePlugin,
+  union,
+  withPriority,
+} from "./extension";
+export { type Content, type CreateStateOptions, createState, getHTML, getText, parseContent, sequence, setContent } from "./state";
+export { resolve, type Resolved } from "./resolve";
+export {
+  insertNode,
+  isActive,
+  isBlockActive,
+  isInside,
+  isMarkActive,
+  type StateLike,
+  setBlockType,
+  setCursor,
+  toggleBlockType,
+  toggleMark,
+  toggleWrap,
+  wrapIn,
+} from "./commands";

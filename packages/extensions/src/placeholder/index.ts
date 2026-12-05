@@ -1,0 +1,37 @@
+import { definePlugin } from "@editor-components/core";
+import type { EditorState } from "prosemirror-state";
+import { Plugin } from "prosemirror-state";
+import { Decoration, DecorationSet } from "prosemirror-view";
+
+export interface PlaceholderOptions {
+  /** The text, or a function of the empty block (Notion's "Heading 1" on an empty heading). */
+  text: string | ((block: { type: string; attrs: Record<string, unknown> }, state: EditorState) => string | null);
+  /** Where it shows: only when the whole document is empty, or on whichever empty block has the cursor. */
+  strategy?: "doc" | "block";
+}
+
+/** A placeholder on an empty block, as `data-placeholder` for your CSS to show (`::before { content: attr(data-placeholder) }`). */
+export function definePlaceholder({ text, strategy = "block" }: PlaceholderOptions) {
+  return definePlugin(
+    new Plugin({
+      props: {
+        decorations(state) {
+          const { doc, selection } = state;
+          let pos: number;
+          if (strategy === "doc") {
+            if (doc.childCount !== 1 || !doc.firstChild?.isTextblock || doc.firstChild.content.size) return null;
+            pos = 0;
+          } else {
+            const { $from, empty } = selection;
+            if (!empty || !$from.parent.isTextblock || $from.parent.content.size || $from.parent.type.spec.code) return null;
+            pos = $from.before();
+          }
+          const node = doc.nodeAt(pos)!;
+          const label = typeof text === "string" ? text : text({ type: node.type.name, attrs: node.attrs }, state);
+          if (!label) return null;
+          return DecorationSet.create(doc, [Decoration.node(pos, pos + node.nodeSize, { "data-placeholder": label })]);
+        },
+      },
+    }),
+  );
+}

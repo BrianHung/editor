@@ -1,0 +1,18 @@
+import { defineInputRule, defineKeymap, defineMarks, toggleMark, union } from "@editor-components/core";
+import { markRule } from "../utils/rules";
+
+export const toggleStrike = () => toggleMark("strike");
+
+/** Strikethrough: ⌘⇧S (Notion's), `~~text~~` as you type, and `toggleStrike()`. */
+export function defineStrike() {
+  return union(
+    defineMarks({
+      strike: {
+        parseDOM: [{ tag: "s" }, { tag: "del" }, { tag: "strike" }, { style: "text-decoration=line-through" }],
+        toDOM: () => ["s", 0],
+      },
+    }),
+    defineKeymap({ "Mod-Shift-s": toggleStrike(), "Mod-Shift-x": toggleStrike() }),
+    defineInputRule(({ schema }) => markRule(/~~([^~\s](?:[^~]*[^~\s])?)~~$/, schema.marks.strike!)),
+  );
+}
