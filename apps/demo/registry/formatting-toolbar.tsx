@@ -58,7 +58,7 @@ export function BubbleToolbar({ className, marks }: { className?: string; marks?
             <FormattingToolbar
               marks={marks}
               className={cn(
-                "rounded-editor-menu border border-editor-menu-border bg-editor-menu-background p-(--editor-menu-padding) text-editor-menu-foreground shadow-editor-menu",
+                "rounded-editor-toolbar border border-editor-toolbar-border bg-editor-toolbar-background p-(--editor-toolbar-padding) text-editor-menu-foreground shadow-editor-toolbar",
                 className,
               )}
             />

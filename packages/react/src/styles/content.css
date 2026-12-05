@@ -10,6 +10,8 @@
   font-family: var(--editor-font);
   font-size: var(--editor-font-size);
   line-height: var(--editor-line-height);
+  font-weight: var(--editor-font-weight);
+  letter-spacing: var(--editor-letter-spacing);
   color: var(--editor-foreground);
 }
 

@@ -18,6 +18,8 @@
   --editor-font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   --editor-font-size: 1rem;
   --editor-line-height: 1.5;
+  --editor-font-weight: 400;
+  --editor-letter-spacing: normal;
   --editor-block-gap: 0.125rem;
   --editor-h1-size: 1.875em;
   --editor-h2-size: 1.5em;
@@ -52,7 +54,12 @@
   --editor-menu-icon-border: light-dark(#e5e5e5, #2e2e2e);
   --editor-menu-icon-radius: 6px;
 
-  /* Toolbars */
+  /* Toolbars; a floating one is drawn like a menu unless a look says otherwise */
+  --editor-toolbar-background: var(--editor-menu-background);
+  --editor-toolbar-border: var(--editor-menu-border);
+  --editor-toolbar-radius: var(--editor-menu-radius);
+  --editor-toolbar-shadow: var(--editor-menu-shadow);
+  --editor-toolbar-padding: var(--editor-menu-padding);
   --editor-toolbar-foreground: currentColor;
   --editor-toolbar-hover: light-dark(#f0f0f0, #2a2a2a);
   --editor-toolbar-active: var(--editor-accent);
