@@ -98,8 +98,9 @@ export const ImageBlockView = forwardRef<HTMLElement, Props>(function ImageBlock
       data-caption={node.content.size || inCaption ? undefined : "hidden"}
       data-resizing={live === null ? undefined : ""}
       aria-busy={preview ? true : undefined}
-      style={shownWidth && align !== "full" ? { ...props.style, "--image-width": `${shownWidth}px` } as CSSProperties : props.style}
+      style={shownWidth && align !== "full" ? ({ ...props.style, "--image-width": `${shownWidth}px` } as CSSProperties) : props.style}
     >
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: a press selects the block, as clicking an atom does; from the keyboard the arrows select it. */}
       <div
         ref={frame}
         data-slot="image-frame"

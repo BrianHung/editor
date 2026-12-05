@@ -71,7 +71,12 @@ export function imagePicker(state: EditorState): number | null {
 
 /** Positions of images still uploading, each where its image will go. */
 export function imageUploads(state: EditorState): number[] {
-  return imageKey.getState(state)?.uploads.find().map((d) => d.from) ?? [];
+  return (
+    imageKey
+      .getState(state)
+      ?.uploads.find()
+      .map((d) => d.from) ?? []
+  );
 }
 
 /** Open or close an image block's picker. */
@@ -100,7 +105,7 @@ export function blockImagePoint(state: EditorState, pos: number): number | null 
 export async function uploadImages(view: EditorView, files: Iterable<File>, { pos, alt = null }: { pos?: number; alt?: string | null } = {}): Promise<void> {
   const plugin = imageKey.getState(view.state);
   if (!plugin) return;
-  const { upload, accept, uploadingLabel } = plugin.options;
+  const { upload, accept } = plugin.options;
   const images = [...files].filter(accept);
   const at = blockImagePoint(view.state, pos ?? view.state.selection.from);
   if (!images.length || at === null) return;

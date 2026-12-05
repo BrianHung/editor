@@ -53,12 +53,14 @@
       "dependencies": [
         "@editor-components/autocomplete",
         "@editor-components/extensions",
+        "@editor-components/image",
         "@editor-components/math",
         "@editor-components/react",
         "@editor-components/table",
         "lucide-react",
         "prosemirror-state",
-        "prosemirror-view"
+        "prosemirror-view",
+        "sf-symbols-lib"
       ],
       "registryDependencies": ["https://editor-components.brianhung.me/r/autocomplete-menu.json"],
       "files": [
@@ -195,6 +197,31 @@
       ]
     },
     {
+      "name": "image-controls",
+      "type": "registry:ui",
+      "title": "Image Controls",
+      "description": "A selected image's toolbar (alignment and size, caption, alt text, replace, delete) and the picker of an image block waiting for one, on Base UI. Needs defineImage and defineImageViews.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/image",
+        "@editor-components/react",
+        "@editor-components/toolbar",
+        "prosemirror-state",
+        "sf-symbols-lib"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://editor-components.brianhung.me/r/editor-menu.json",
+        "https://editor-components.brianhung.me/r/editor-tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/image-controls.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "find-bar",
       "type": "registry:ui",
       "title": "Find Bar",
@@ -262,6 +289,7 @@
         "@editor-components/emoji",
         "@editor-components/extensions",
         "@editor-components/find",
+        "@editor-components/image",
         "@editor-components/math",
         "@editor-components/mentions",
         "@editor-components/react",
@@ -277,6 +305,7 @@
         "https://editor-components.brianhung.me/r/emoji-menu.json",
         "https://editor-components.brianhung.me/r/find-bar.json",
         "https://editor-components.brianhung.me/r/formatting-toolbar.json",
+        "https://editor-components.brianhung.me/r/image-controls.json",
         "https://editor-components.brianhung.me/r/link-popover.json",
         "https://editor-components.brianhung.me/r/math-editor.json",
         "https://editor-components.brianhung.me/r/slash-menu.json",

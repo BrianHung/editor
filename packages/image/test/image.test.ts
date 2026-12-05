@@ -7,8 +7,7 @@ import { defineImage, imageUploads, insertImage } from "../src";
 import { setup } from "./helpers";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string, upload?: (file: File) => Promise<string>) =>
-  (current = setup(union(defineBasicExtension(), defineImage({ upload })), content));
+const page = (content?: string, upload?: (file: File) => Promise<string>) => (current = setup(union(defineBasicExtension(), defineImage({ upload })), content));
 afterEach(() => current?.destroy());
 
 beforeAll(() => {
@@ -75,7 +74,9 @@ test("an image's address pasted on an empty line becomes the image", () => {
   const { view, doc, select } = page("<p></p>");
   select(1);
   const paste = (text: string) =>
-    view.someProp("handlePaste", (f) => f(view, { clipboardData: { files: [], getData: (t: string) => (t === "text/plain" ? text : "") } } as unknown as ClipboardEvent, Slice.empty));
+    view.someProp("handlePaste", (f) =>
+      f(view, { clipboardData: { files: [], getData: (t: string) => (t === "text/plain" ? text : "") } } as unknown as ClipboardEvent, Slice.empty),
+    );
   expect(paste("https://example.com/page")).toBeFalsy();
   expect(paste("https://example.com/photo.jpg?w=800")).toBe(true);
   expect(doc()).toBe("doc(image_block, paragraph)");

@@ -9,7 +9,7 @@ import { isEmbeddableURL, useImagePicker, useImageToolbar } from "@editor-compon
 import { usePortalContainer } from "@editor-components/react";
 import { useBubbleMenu } from "@editor-components/toolbar/react";
 import type { EditorState } from "prosemirror-state";
-import { type FormEvent, type ReactNode, useId, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useCallback, useId, useRef, useState } from "react";
 import { SFArrowClockwise } from "sf-symbols-lib/monochrome/SFArrowClockwise";
 import { SFArrowLeftAndRight } from "sf-symbols-lib/monochrome/SFArrowLeftAndRight";
 import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
@@ -21,6 +21,7 @@ import { SFTrash } from "sf-symbols-lib/monochrome/SFTrash";
 import {
   EditorMenu,
   EditorMenuContent,
+  EditorMenuGroup,
   EditorMenuItem,
   EditorMenuLabel,
   EditorMenuRadioGroup,
@@ -81,6 +82,7 @@ function AltField({ alt, onAltChange }: { alt: string | null; onAltChange: (alt:
       <p id={`${id}-hint`} className="text-editor-menu-muted text-xs leading-snug">
         What the image shows, for people who can't see it.
       </p>
+      {/* biome-ignore lint/a11y/noLabelWithoutControl: Base UI's Checkbox renders the input this labels. */}
       <label className="flex items-center gap-2 text-xs">
         <Checkbox.Root
           checked={decorative}
@@ -133,11 +135,14 @@ function PickerForm({ picker }: { picker: ReturnType<typeof useImagePicker> }) {
   const [url, setUrl] = useState("");
   const [tab, setTab] = useState<"upload" | "link">("upload");
   const file = useRef<HTMLInputElement>(null);
-  const described = alt !== null;
-  const embeddable = isEmbeddableURL(url);
-  const embed = (e: FormEvent) => {
+  // The link field takes focus as its tab opens; a stable ref, so it doesn't take it back on each keystroke.
+  const focusOnMount = useCallback((input: HTMLInputElement | null) => input?.focus({ preventScroll: true }), []);
+  const ready = alt !== null && (tab === "upload" || isEmbeddableURL(url));
+  const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (described && embeddable) picker.embed(url, alt);
+    if (!ready) return;
+    if (tab === "link") picker.embed(url, alt);
+    else file.current?.click();
   };
   const tabClass =
     "relative h-7 rounded-md px-2 text-editor-menu-muted text-sm outline-none hover:bg-editor-toolbar-hover focus-visible:ring-2 focus-visible:ring-ring data-active:text-editor-menu-foreground";
@@ -152,8 +157,9 @@ function PickerForm({ picker }: { picker: ReturnType<typeof useImagePicker> }) {
         </Tabs.Tab>
         <Tabs.Indicator className="absolute bottom-0 left-(--active-tab-left) h-0.5 w-(--active-tab-width) bg-editor-menu-foreground transition-[left,width] duration-150 ease-out" />
       </Tabs.List>
-      <div className="flex flex-col gap-3 p-3">
-        <Tabs.Panel value="upload" className="outline-none">
+      <form className="flex flex-col gap-3 p-3" onSubmit={submit}>
+        <Tabs.Panel value="upload" className="text-editor-menu-muted text-xs outline-none">
+          An image from your device.
           <input
             ref={file}
             type="file"
@@ -166,33 +172,23 @@ function PickerForm({ picker }: { picker: ReturnType<typeof useImagePicker> }) {
               if (chosen) picker.upload(chosen, alt);
             }}
           />
-          <button
-            type="button"
-            aria-disabled={described ? undefined : true}
-            className={cn(primary, "w-full")}
-            onClick={() => described && file.current?.click()}
-          >
-            Upload file
-          </button>
         </Tabs.Panel>
-        <Tabs.Panel value="link" className="outline-none" render={<form onSubmit={embed} />}>
-          <div className="flex flex-col gap-2">
-            <input
-              className={field}
-              type="url"
-              aria-label="Image link"
-              placeholder="Paste the image link…"
-              value={url}
-              autoFocus
-              onChange={(e) => setUrl(e.target.value)}
-            />
-            <button type="submit" aria-disabled={described && embeddable ? undefined : true} className={cn(primary, "self-center px-16")}>
-              Embed image
-            </button>
-          </div>
+        <Tabs.Panel value="link" className="outline-none">
+          <input
+            ref={focusOnMount}
+            className={field}
+            type="url"
+            aria-label="Image link"
+            placeholder="Paste the image link…"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+          />
         </Tabs.Panel>
         <AltField alt={alt} onAltChange={setAlt} />
-      </div>
+        <button type="submit" aria-disabled={ready ? undefined : true} className={cn(primary, "w-full")}>
+          {tab === "upload" ? "Choose file" : "Embed image"}
+        </button>
+      </form>
     </Tabs.Root>
   );
 }
@@ -213,7 +209,11 @@ function AltTextButton({ partProps }: { partProps: Record<string, string> }) {
       }}
     >
       <EditorTooltip label={missing ? "Add alt text" : "Alt text"}>
-        <Toolbar.Button render={<Popover.Trigger />} aria-label={missing ? "Add alt text" : "Alt text"} className={cn(button, "font-semibold text-[11px] tracking-wide")}>
+        <Toolbar.Button
+          render={<Popover.Trigger />}
+          aria-label={missing ? "Add alt text" : "Alt text"}
+          className={cn(button, "font-semibold text-[11px] tracking-wide")}
+        >
           ALT
           {missing && <span aria-hidden className="size-1.5 rounded-full bg-amber-500" />}
         </Toolbar.Button>
@@ -280,8 +280,8 @@ export function ImageToolbar({ className }: { className?: string }) {
                   </Toolbar.Button>
                 </EditorTooltip>
                 <EditorMenuContent {...partProps} align="end">
-                  <EditorMenuLabel>Align</EditorMenuLabel>
                   <EditorMenuRadioGroup value={toolbar.align} onValueChange={(value) => toolbar.setAlign(value as ImageAlign)}>
+                    <EditorMenuLabel>Align</EditorMenuLabel>
                     {ALIGNS.map((a) => (
                       <EditorMenuRadioItem key={a.align} value={a.align} icon={a.icon}>
                         {a.label}
@@ -289,12 +289,14 @@ export function ImageToolbar({ className }: { className?: string }) {
                     ))}
                   </EditorMenuRadioGroup>
                   <EditorMenuSeparator />
-                  <EditorMenuLabel>Size</EditorMenuLabel>
-                  {SIZES.map((s) => (
-                    <EditorMenuItem key={s.label} onClick={() => toolbar.setSize(s.share)}>
-                      {s.label}
-                    </EditorMenuItem>
-                  ))}
+                  <EditorMenuGroup>
+                    <EditorMenuLabel>Size</EditorMenuLabel>
+                    {SIZES.map((s) => (
+                      <EditorMenuItem key={s.label} onClick={() => toolbar.setSize(s.share)}>
+                        {s.label}
+                      </EditorMenuItem>
+                    ))}
+                  </EditorMenuGroup>
                 </EditorMenuContent>
               </EditorMenu>
               <EditorTooltip label="Caption" keys={["⌘", "⌥", "M"]}>

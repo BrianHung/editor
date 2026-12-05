@@ -433,6 +433,11 @@
   background: var(--editor-image-selected-overlay);
   pointer-events: none;
 }
+:where([data-slot="editor-content"]) [data-image-block][data-selected] ::selection,
+:where([data-slot="editor-content"]) :where([data-image-block][data-selected] [data-inactive-selection]) {
+  /* Selected whole, the image shows it; its caption's text isn't highlighted too. Above an app's own ::selection. */
+  background: transparent;
+}
 :where([data-slot="editor-content"]) :where([data-image-block] figcaption) {
   /* As wide as the image: it takes no room of its own in the column. */
   width: 0;

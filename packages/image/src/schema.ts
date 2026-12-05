@@ -37,7 +37,7 @@ function standsAlone(img: HTMLElement): boolean {
   if (img.hasAttribute("data-image-inline")) return false;
   let block: HTMLElement | null = img.parentElement;
   while (block && block.nodeName !== "BODY" && getDisplay(block) === "inline") block = block.parentElement;
-  return !block || !block.textContent?.trim();
+  return !block?.textContent?.trim();
 }
 
 /** Whether an element lays out inline, by its tag: parsed HTML is never laid out. */
