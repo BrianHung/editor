@@ -1,0 +1,37 @@
+import { closeTrigger, openTrigger } from "@editor-components/extensions/trigger";
+import { type Command, NodeSelection, TextSelection } from "prosemirror-state";
+import type { MentionAttrs } from "./schema";
+
+/**
+ * Put a mention in, followed by a space, and close the trigger menu. It replaces `range` if given,
+ * else an open trigger and its query (`@ad`), else the selection.
+ */
+export const insertMention =
+  (attrs: MentionAttrs, range?: { from: number; to: number }): Command =>
+  (state, dispatch) => {
+    const type = state.schema.nodes.mention;
+    if (!type) return false;
+    const open = range ? null : openTrigger(state);
+    const from = range?.from ?? open?.from ?? state.selection.from;
+    const to = range?.to ?? (open ? state.selection.from : state.selection.to);
+    const $from = state.doc.resolve(from);
+    const $to = state.doc.resolve(to);
+    if (!$from.sameParent($to) || $from.parent.type.spec.code || !$from.parent.canReplaceWith($from.index(), $to.indexAfter(), type)) return false;
+    if (!dispatch) return true;
+    const tr = state.tr.replaceWith(from, to, type.create(attrs));
+    const after = tr.mapping.map(to);
+    // One space after it, unless the text already has one.
+    if (!tr.doc.resolve(after).nodeAfter?.text?.startsWith(" ")) tr.insertText(" ", after);
+    tr.setSelection(TextSelection.create(tr.doc, after + 1));
+    dispatch(closeTrigger(tr).scrollIntoView());
+    return true;
+  };
+
+/** Backspace just after a mention selects it, so the next Backspace deletes it. */
+export const selectMentionBefore = (): Command => (state, dispatch) => {
+  const { selection } = state;
+  const before = selection.empty ? selection.$from.nodeBefore : null;
+  if (before?.type.name !== "mention") return false;
+  if (dispatch) dispatch(state.tr.setSelection(NodeSelection.create(state.doc, selection.from - before.nodeSize)));
+  return true;
+};
