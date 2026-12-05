@@ -3,13 +3,12 @@ import { COLORS, setHighlight, setTextColor } from "@editor-components/extension
 import { insertMathInline } from "@editor-components/math";
 import { useEditorState, useEditorView } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
-import { Bold, CodeXml, Italic, Link, RemoveFormatting, Strikethrough, Type, Underline } from "lucide-react";
 import type { Command } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ReactElement, type ReactNode, useRef } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
-import { SFRadicandSquareroot } from "sf-symbols-lib/monochrome/SFRadicandSquareroot";
 import { useSelectionColors } from "@/components/ui/color-menu";
+import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuRadioGroup, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { BlockMenu, BubbleToolbar, type Choice, useBubblePart } from "@/components/ui/formatting-toolbar";
@@ -43,11 +42,11 @@ function Hint({ label, keys, side = "top", children }: { label: string; keys?: s
 }
 
 const MARKS: { mark: string; name: string; hint: string; keys: string; icon: ReactNode }[] = [
-  { mark: "strong", name: "Bold", hint: "Bold", keys: "⌘B", icon: <Bold className="size-[18px]" strokeWidth={2.25} /> },
-  { mark: "em", name: "Italic", hint: "Italicize", keys: "⌘I", icon: <Italic className="size-[18px]" strokeWidth={1.75} /> },
-  { mark: "underline", name: "Underline", hint: "Underline", keys: "⌘U", icon: <Underline className="size-[19px]" strokeWidth={1.75} /> },
-  { mark: "strike", name: "Strikethrough", hint: "Strike-through", keys: "⌘⇧S", icon: <Strikethrough className="size-[19px]" strokeWidth={1.75} /> },
-  { mark: "code", name: "Code", hint: "Mark as code", keys: "⌘E", icon: <CodeXml className="size-[19px]" strokeWidth={1.75} /> },
+  { mark: "strong", name: "Bold", hint: "Bold", keys: "⌘B", icon: <EditorIcons.bold className="size-[18px]" /> },
+  { mark: "em", name: "Italic", hint: "Italicize", keys: "⌘I", icon: <EditorIcons.italic className="size-[18px]" /> },
+  { mark: "underline", name: "Underline", hint: "Underline", keys: "⌘U", icon: <EditorIcons.underline className="size-[19px]" /> },
+  { mark: "strike", name: "Strikethrough", hint: "Strike-through", keys: "⌘⇧S", icon: <EditorIcons.strikethrough className="size-[19px]" /> },
+  { mark: "code", name: "Code", hint: "Mark as code", keys: "⌘E", icon: <EditorIcons.code className="size-[19px]" /> },
 ];
 
 function MarkButton({ mark }: { mark: string }) {
@@ -185,7 +184,7 @@ function LinkButton() {
         }}
       >
         <span className={glyph}>
-          <Link className="size-[18px]" strokeWidth={1.75} />
+          <EditorIcons.link className="size-[18px]" />
         </span>
       </Toolbar.Button>
     </Hint>
@@ -199,7 +198,7 @@ function EquationButton() {
     <Hint label="Mark as equation" keys="⌘⇧E">
       <Toolbar.Button aria-label="Equation" className={button} command={insertMathInline()}>
         <span className={glyph}>
-          <SFRadicandSquareroot size={19} />
+          <EditorIcons.mathInline className="size-[19px]" />
         </span>
       </Toolbar.Button>
     </Hint>
@@ -244,7 +243,7 @@ export function NotionToolbar({ blocks }: { blocks: SlashItem[] }) {
         trigger={(current) => (
           <>
             <span className={glyph}>
-              <Type className="size-[18px]" strokeWidth={1.5} />
+              <EditorIcons.text className="size-[18px]" />
             </span>
             <span className="min-w-0 flex-1 truncate text-left">{current?.node === "paragraph" || !current ? "Normal Text" : current.label}</span>
           </>
@@ -259,7 +258,7 @@ export function NotionToolbar({ blocks }: { blocks: SlashItem[] }) {
         <Hint label="Clear format">
           <Toolbar.Button aria-label="Clear format" className={`${button} w-7`} command={clearFormat}>
             <span className={glyph}>
-              <RemoveFormatting className="size-[19px]" strokeWidth={1.75} />
+              <EditorIcons.clearFormatting className="size-[19px]" />
             </span>
           </Toolbar.Button>
         </Hint>

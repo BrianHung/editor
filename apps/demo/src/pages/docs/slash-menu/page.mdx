@@ -28,7 +28,7 @@ import slashMenu from "@/registry/slash-menu.tsx?raw";
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/react @editor-components/core @editor-components/extensions @editor-components/autocomplete @editor-components/table @editor-components/math @base-ui/react lucide-react" />
+<PackageManagers install="@editor-components/react @editor-components/core @editor-components/extensions @editor-components/autocomplete @editor-components/table @editor-components/math @base-ui/react sf-symbols-lib" />
 
 </Step>
 
@@ -38,7 +38,7 @@ import slashMenu from "@/registry/slash-menu.tsx?raw";
   <Code title="components/ui/slash-menu.tsx" label="slash-menu.tsx" code={slashMenu} />
 </CodeTabs>
 
-It uses `autocomplete-menu` and `editor-menu`; add them the same way.
+It uses `autocomplete-menu`, `editor-menu` and `editor-icons`; add them the same way.
 
 </Step>
 
@@ -80,12 +80,12 @@ An item is a label, an icon and any ProseMirror command. Add yours to `basicBloc
 
 ```tsx
 import { insertTable } from "@editor-components/table";
-import { Table } from "lucide-react";
+import { EditorIcons } from "@/components/ui/editor-icons";
 import { basicBlocks, type SlashItem, SlashMenu } from "@/components/ui/slash-menu";
 
 const items: SlashItem[] = [
   ...basicBlocks,
-  { label: "Table", group: "Blocks", icon: Table, command: insertTable({ rows: 3, columns: 3 }), node: "table" },
+  { label: "Table", group: "Blocks", icon: EditorIcons.table, command: insertTable({ rows: 3, columns: 3 }), node: "table" },
 ];
 
 <SlashMenu items={items} />;

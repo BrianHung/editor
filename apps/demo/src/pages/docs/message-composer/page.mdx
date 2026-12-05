@@ -28,7 +28,7 @@ import composer from "@/registry/message-composer.tsx?raw";
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/react @editor-components/core @editor-components/extensions @editor-components/mentions @editor-components/emoji emoji-components @base-ui/react lucide-react" />
+<PackageManagers install="@editor-components/react @editor-components/core @editor-components/extensions @editor-components/mentions @editor-components/emoji emoji-components @base-ui/react sf-symbols-lib" />
 
 </Step>
 
@@ -37,6 +37,8 @@ import composer from "@/registry/message-composer.tsx?raw";
 <CodeTabs collapse={10}>
   <Code title="components/message-composer.tsx" label="message-composer.tsx" code={composer} />
 </CodeTabs>
+
+It uses `editor-icons`; add it the same way.
 
 </Step>
 

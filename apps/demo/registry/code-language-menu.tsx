@@ -3,7 +3,7 @@
 import { useEditorView, usePortalContainer } from "@editor-components/react";
 import { Combobox } from "@base-ui/react/combobox";
 import { type CodeLanguage, useCodeLanguageMenu } from "@editor-components/code-block/react";
-import { Check } from "lucide-react";
+import { EditorIcons } from "@/components/ui/editor-icons";
 import { tokenPx } from "@/components/ui/editor-menu";
 import { cn } from "@/lib/utils";
 
@@ -76,7 +76,7 @@ export function CodeLanguageMenu({
                 >
                   <span className="flex-1 truncate">{l.label}</span>
                   <Combobox.ItemIndicator>
-                    <Check aria-hidden className="size-(--editor-language-check-size)" />
+                    <EditorIcons.check aria-hidden className="size-(--editor-language-check-size)" />
                   </Combobox.ItemIndicator>
                 </Combobox.Item>
               )}

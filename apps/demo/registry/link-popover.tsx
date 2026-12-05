@@ -2,7 +2,7 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { LinkPopover as Parts, useLinkPopover } from "@editor-components/link-popover/react";
-import { Check, Copy, CornerDownLeft, Globe, Pencil, Unlink } from "lucide-react";
+import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
 const button =
@@ -51,21 +51,21 @@ export function LinkPopover({ className }: { className?: string }) {
               {link.mode === "edit" ? (
                 <>
                   <Parts.Input className="h-7 min-w-0 flex-1 rounded-editor-toolbar-button bg-transparent px-1.5 text-base outline-none placeholder:text-editor-menu-muted data-invalid:text-destructive sm:text-sm" />
-                  <CornerDownLeft aria-hidden className="me-1.5 size-3.5 flex-none text-editor-menu-muted" />
+                  <EditorIcons.enter aria-hidden className="me-1.5 size-3.5 flex-none text-editor-menu-muted" />
                 </>
               ) : (
                 <>
-                  <Globe aria-hidden className="ms-1.5 size-3.5 flex-none text-editor-menu-muted" />
+                  <EditorIcons.open aria-hidden className="ms-1.5 size-3.5 flex-none text-editor-menu-muted" />
                   <Parts.Open className="min-w-0 flex-1 truncate rounded-editor-toolbar-button px-1 py-1 text-editor-link underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring" />
                   <Parts.Copy className={button}>
-                    <Copy aria-hidden className="size-(--editor-toolbar-icon-size) group-data-copied:hidden" strokeWidth={2} />
-                    <Check aria-hidden className="hidden size-(--editor-toolbar-icon-size) group-data-copied:block" strokeWidth={2} />
+                    <EditorIcons.copy aria-hidden className="size-(--editor-toolbar-icon-size) group-data-copied:hidden" />
+                    <EditorIcons.check aria-hidden className="hidden size-(--editor-toolbar-icon-size) group-data-copied:block" />
                   </Parts.Copy>
                   <Parts.Edit className={button}>
-                    <Pencil aria-hidden className="size-(--editor-toolbar-icon-size)" strokeWidth={2} />
+                    <EditorIcons.edit aria-hidden className="size-(--editor-toolbar-icon-size)" />
                   </Parts.Edit>
                   <Parts.Remove className={button}>
-                    <Unlink aria-hidden className="size-(--editor-toolbar-icon-size)" strokeWidth={2} />
+                    <EditorIcons.unlink aria-hidden className="size-(--editor-toolbar-icon-size)" />
                   </Parts.Remove>
                 </>
               )}

@@ -7,26 +7,6 @@ import { type BlockRange, deleteBlock, duplicateBlock, moveBlock } from "@editor
 import { highlightOf, setHighlight, setTextColor, textColorOf } from "@editor-components/extensions/color";
 import { useBlockHandle } from "@editor-components/block-handle/react";
 import { shallowEqual, useEditorState, useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
-import {
-  ArrowDown,
-  ArrowUp,
-  Code,
-  Copy,
-  GripVertical,
-  Heading1,
-  Heading2,
-  Heading3,
-  List,
-  ListChecks,
-  ListOrdered,
-  type LucideIcon,
-  Paintbrush,
-  Plus,
-  Quote,
-  Repeat2,
-  Trash2,
-  Type,
-} from "lucide-react";
 import { dropCursor } from "prosemirror-dropcursor";
 import { type Command, type EditorState, TextSelection } from "prosemirror-state";
 import { useMemo, useRef } from "react";
@@ -43,6 +23,7 @@ import {
   EditorSubmenuTrigger,
 } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
+import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
 /** Where a dragged block will land: a line in the accent color. */
@@ -50,22 +31,22 @@ const dropLine = definePlugin(dropCursor({ color: "var(--editor-accent)", width:
 
 interface TurnInto {
   label: string;
-  icon: LucideIcon;
+  icon: EditorIcon;
   node: string;
   attrs?: Record<string, unknown>;
   command: Command;
 }
 
 const TURN_INTO: TurnInto[] = [
-  { label: "Text", icon: Type, node: "paragraph", command: setParagraph() },
-  { label: "Heading 1", icon: Heading1, node: "heading", attrs: { level: 1 }, command: setHeading({ level: 1 }) },
-  { label: "Heading 2", icon: Heading2, node: "heading", attrs: { level: 2 }, command: setHeading({ level: 2 }) },
-  { label: "Heading 3", icon: Heading3, node: "heading", attrs: { level: 3 }, command: setHeading({ level: 3 }) },
-  { label: "Bulleted list", icon: List, node: "bullet_list", command: toggleBulletList() },
-  { label: "Numbered list", icon: ListOrdered, node: "ordered_list", command: toggleOrderedList() },
-  { label: "To-do list", icon: ListChecks, node: "checklist_item", command: setChecklist() },
-  { label: "Quote", icon: Quote, node: "blockquote", command: toggleBlockquote() },
-  { label: "Code", icon: Code, node: "code_block", command: setCodeBlock() },
+  { label: "Text", icon: EditorIcons.text, node: "paragraph", command: setParagraph() },
+  { label: "Heading 1", icon: EditorIcons.heading1, node: "heading", attrs: { level: 1 }, command: setHeading({ level: 1 }) },
+  { label: "Heading 2", icon: EditorIcons.heading2, node: "heading", attrs: { level: 2 }, command: setHeading({ level: 2 }) },
+  { label: "Heading 3", icon: EditorIcons.heading3, node: "heading", attrs: { level: 3 }, command: setHeading({ level: 3 }) },
+  { label: "Bulleted list", icon: EditorIcons.bulletList, node: "bullet_list", command: toggleBulletList() },
+  { label: "Numbered list", icon: EditorIcons.orderedList, node: "ordered_list", command: toggleOrderedList() },
+  { label: "To-do list", icon: EditorIcons.todoList, node: "checklist_item", command: setChecklist() },
+  { label: "Quote", icon: EditorIcons.quote, node: "blockquote", command: toggleBlockquote() },
+  { label: "Code", icon: EditorIcons.codeBlock, node: "code_block", command: setCodeBlock() },
 ];
 
 /** A transaction selecting the block's text. */
@@ -172,7 +153,7 @@ export function BlockHandle({ className, slash = true }: BlockHandleProps) {
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={(e) => add(e.altKey)}
               >
-                <Plus aria-hidden className={handleIcon} />
+                <EditorIcons.plus aria-hidden className={handleIcon} />
               </button>
             </EditorTooltip>
             <EditorMenu
@@ -203,7 +184,7 @@ export function BlockHandle({ className, slash = true }: BlockHandleProps) {
                   className={cn(handleButton, "w-[var(--editor-handle-drag-width,1.25rem)] cursor-grab")}
                   {...handle.dragProps}
                 >
-                  <GripVertical aria-hidden className={handleIcon} />
+                  <EditorIcons.gripVertical aria-hidden className={handleIcon} />
                 </EditorMenuTrigger>
               </EditorTooltip>
               <EditorMenuContent
@@ -218,7 +199,7 @@ export function BlockHandle({ className, slash = true }: BlockHandleProps) {
                   <>
                     {kinds.length > 0 && (
                       <EditorSubmenu>
-                        <EditorSubmenuTrigger icon={<Repeat2 className="size-4" />}>Turn into</EditorSubmenuTrigger>
+                        <EditorSubmenuTrigger icon={<EditorIcons.turnInto className="size-4" />}>Turn into</EditorSubmenuTrigger>
                         <EditorMenuContent side="right" align="start" {...handle.handleProps}>
                           <EditorMenuRadioGroup
                             value={current.kind}
@@ -238,7 +219,7 @@ export function BlockHandle({ className, slash = true }: BlockHandleProps) {
                     )}
                     {schema.marks.text_color && (
                       <EditorSubmenu>
-                        <EditorSubmenuTrigger icon={<Paintbrush className="size-4" />}>Color</EditorSubmenuTrigger>
+                        <EditorSubmenuTrigger icon={<EditorIcons.color className="size-4" />}>Color</EditorSubmenuTrigger>
                         <EditorMenuContent side="right" align="start" {...handle.handleProps}>
                           <ColorItems
                             text={current.text}
@@ -250,11 +231,11 @@ export function BlockHandle({ className, slash = true }: BlockHandleProps) {
                       </EditorSubmenu>
                     )}
                     <EditorMenuSeparator />
-                    <EditorMenuItem icon={<Copy className="size-4" />} shortcut="⌘D" onClick={() => run(onBlock(block, duplicateBlock()))}>
+                    <EditorMenuItem icon={<EditorIcons.copy className="size-4" />} shortcut="⌘D" onClick={() => run(onBlock(block, duplicateBlock()))}>
                       Duplicate
                     </EditorMenuItem>
                     <EditorMenuItem
-                      icon={<ArrowUp className="size-4" />}
+                      icon={<EditorIcons.moveUp className="size-4" />}
                       shortcut="⌘⇧↑"
                       disabled={block.startIndex === 0}
                       onClick={() => run(onBlock(block, moveBlock(-1)))}
@@ -262,14 +243,14 @@ export function BlockHandle({ className, slash = true }: BlockHandleProps) {
                       Move up
                     </EditorMenuItem>
                     <EditorMenuItem
-                      icon={<ArrowDown className="size-4" />}
+                      icon={<EditorIcons.moveDown className="size-4" />}
                       shortcut="⌘⇧↓"
                       disabled={block.endIndex >= block.parent.childCount}
                       onClick={() => run(onBlock(block, moveBlock(1)))}
                     >
                       Move down
                     </EditorMenuItem>
-                    <EditorMenuItem icon={<Trash2 className="size-4" />} shortcut="Del" onClick={() => run(onBlock(block, deleteBlock()))}>
+                    <EditorMenuItem icon={<EditorIcons.trash className="size-4" />} shortcut="Del" onClick={() => run(onBlock(block, deleteBlock()))}>
                       Delete
                     </EditorMenuItem>
                   </>

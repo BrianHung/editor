@@ -3,7 +3,7 @@
 import { usePortalContainer } from "@editor-components/react";
 import { Popover } from "@base-ui/react/popover";
 import { MathEditor as Parts, useMathEditor } from "@editor-components/math/react";
-import { CornerDownLeft } from "lucide-react";
+import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
 /**
@@ -47,7 +47,7 @@ export function MathEditor({ className }: { className?: string }) {
               <Parts.Input className="field-sizing-content me-2 max-h-[50vh] min-w-0 flex-1 resize-none bg-transparent font-mono text-base leading-[1.5] outline-none placeholder:text-editor-menu-muted sm:text-sm" />
               <Parts.Done className="inline-flex h-6 flex-none touch-manipulation select-none items-center gap-1 rounded-md bg-primary px-1.5 font-medium text-primary-foreground text-sm transition-[opacity,transform] duration-100 ease-out active:scale-[0.97] aria-disabled:opacity-40 aria-disabled:active:scale-100">
                 Done
-                <CornerDownLeft aria-hidden className="size-3.5" />
+                <EditorIcons.enter aria-hidden className="size-3.5" />
               </Parts.Done>
             </div>
             <Parts.Error className="px-2.5 py-2 text-destructive/80 text-xs leading-[1.5] before:content-['Invalid_equation:_']" />

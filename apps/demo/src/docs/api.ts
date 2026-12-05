@@ -106,6 +106,7 @@ export const registry: [string, string][] = [
   ["editor-menu", "A menu in the editor's look: items with an icon, description and shortcut, radio items, submenus."],
   ["autocomplete-menu", "A completion list in a popover under the text it completes; the `/`, `@` and `:` menus are built on it."],
   ["editor-tooltip", "A hint over an editor button, with its keys."],
+  ["editor-icons", "Every icon the components draw, by name. The one file to edit to use another icon set."],
 ];
 
 export const tokens: string[][] = [

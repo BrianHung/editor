@@ -365,7 +365,8 @@ function AddMenu({ trigger, side = "bottom" }: { trigger: string; side?: "top" |
 }
 
 /** The current choice's check: blue, at the row's end, white on the keys' fill. */
-const CHECKED = "[&_svg.lucide-check]:size-5 [&_svg.lucide-check]:text-(--editor-accent) focus-visible:[&_svg.lucide-check]:text-inherit";
+const CHECKED =
+  "[&_[data-slot=editor-menu-check]_svg]:size-5 [&_[data-slot=editor-menu-check]_svg]:text-(--editor-accent) focus-visible:[&_[data-slot=editor-menu-check]_svg]:text-inherit";
 /** A choice's title over its description, which wraps. */
 const CHOICE = `${CHECKED} min-h-[46px] items-start pt-1 pb-[5px]`;
 

@@ -2,10 +2,10 @@
 
 import type * as React from "react";
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
+import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
 import { Button } from "./button";
-import { XIcon } from "lucide-react";
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
@@ -61,7 +61,7 @@ function SheetContent({
         {children}
         {showCloseButton && (
           <SheetPrimitive.Close data-slot="sheet-close" render={<Button variant="ghost" className="absolute top-3 right-3" size="icon-sm" />}>
-            <XIcon />
+            <EditorIcons.close />
             <span className="sr-only">Close</span>
           </SheetPrimitive.Close>
         )}

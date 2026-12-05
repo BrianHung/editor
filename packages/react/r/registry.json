@@ -4,17 +4,35 @@
   "homepage": "https://github.com/BrianHung/editor/tree/v3",
   "items": [
     {
+      "name": "editor-icons",
+      "type": "registry:ui",
+      "title": "Editor Icons",
+      "description": "Every icon the editor's components draw, by what it means (bold, chevronDown, gripVertical), from sf-symbols-lib. The one file to edit to use lucide-react or your own set.",
+      "dependencies": [
+        "sf-symbols-lib"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/editor-icons.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "editor-menu",
       "type": "registry:ui",
       "title": "Editor Menu",
       "description": "A menu in the editor's look, on Base UI's Menu: items with an icon, description and shortcut, radio items, submenus. The + menu of a message box, a toolbar's Turn into.",
       "dependencies": [
         "@base-ui/react",
-        "@editor-components/react@1.0.0-alpha.0",
-        "lucide-react"
+        "@editor-components/react@1.0.0-alpha.0"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json"
       ],
       "files": [
         {
@@ -74,12 +92,12 @@
         "@editor-components/math@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
         "@editor-components/table@1.0.0-alpha.0",
-        "lucide-react",
         "prosemirror-state",
         "prosemirror-view"
       ],
       "registryDependencies": [
-        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/autocomplete-menu.json"
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/autocomplete-menu.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json"
       ],
       "files": [
         {
@@ -139,11 +157,11 @@
       "dependencies": [
         "@base-ui/react",
         "@editor-components/emoji@1.0.0-alpha.0",
-        "lucide-react",
         "emoji-components@1.0.0-alpha.4"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json"
       ],
       "files": [
         {
@@ -160,12 +178,12 @@
       "dependencies": [
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
-        "lucide-react",
         "prosemirror-state",
         "prosemirror-view"
       ],
       "registryDependencies": [
-        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-menu.json"
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-menu.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json"
       ],
       "files": [
         {
@@ -185,7 +203,6 @@
         "@editor-components/core@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
-        "lucide-react",
         "prosemirror-dropcursor",
         "prosemirror-state"
       ],
@@ -193,7 +210,8 @@
         "utils",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/color-menu.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-menu.json",
-        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-tooltip.json"
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-tooltip.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json"
       ],
       "files": [
         {
@@ -213,7 +231,6 @@
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
         "@editor-components/toolbar@1.0.0-alpha.0",
-        "lucide-react",
         "prosemirror-state",
         "prosemirror-view"
       ],
@@ -221,7 +238,8 @@
         "utils",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/color-menu.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-menu.json",
-        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-tooltip.json"
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-tooltip.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json"
       ],
       "files": [
         {
@@ -238,11 +256,11 @@
       "dependencies": [
         "@base-ui/react",
         "@editor-components/math@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0",
-        "lucide-react"
+        "@editor-components/react@1.0.0-alpha.0"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json"
       ],
       "files": [
         {
@@ -258,11 +276,11 @@
       "description": "Find and replace in a Base UI popover at the editor's top right, with options for case, whole words and regular expressions. Needs defineFind.",
       "dependencies": [
         "@base-ui/react",
-        "@editor-components/find@1.0.0-alpha.0",
-        "lucide-react"
+        "@editor-components/find@1.0.0-alpha.0"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json"
       ],
       "files": [
         {
@@ -279,12 +297,12 @@
       "dependencies": [
         "@base-ui/react",
         "@editor-components/code-block@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0",
-        "lucide-react"
+        "@editor-components/react@1.0.0-alpha.0"
       ],
       "registryDependencies": [
         "utils",
-        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-menu.json"
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-menu.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json"
       ],
       "files": [
         {
@@ -319,11 +337,11 @@
       "description": "The link at the cursor in a Base UI popover: open, copy, edit or remove it; ⌘K edits. Needs defineLink.",
       "dependencies": [
         "@base-ui/react",
-        "@editor-components/link-popover@1.0.0-alpha.0",
-        "lucide-react"
+        "@editor-components/link-popover@1.0.0-alpha.0"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json"
       ],
       "files": [
         {
@@ -382,7 +400,6 @@
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/mentions@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
-        "lucide-react",
         "prosemirror-model",
         "prosemirror-state"
       ],
@@ -390,7 +407,8 @@
         "utils",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/autocomplete-menu.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/emoji-menu.json",
-        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/link-popover.json"
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/link-popover.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json"
       ],
       "files": [
         {
