@@ -63,6 +63,7 @@
   /* The letters a result matched, and the muted text of a highlighted option */
   --editor-menu-match-color: inherit;
   --editor-menu-match-weight: inherit;
+  --editor-menu-match-background: transparent;
   --editor-menu-highlight-muted: var(--editor-menu-muted);
   /* "Enter" on the highlighted option */
   --editor-menu-enter-display: none;

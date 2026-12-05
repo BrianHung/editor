@@ -28,7 +28,7 @@ export function Match({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, at)}
-      <mark data-slot="match" className="bg-transparent font-(--editor-menu-match-weight) text-(--editor-menu-match-color)">
+      <mark data-slot="match" className="bg-(--editor-menu-match-background) font-(--editor-menu-match-weight) text-(--editor-menu-match-color)">
         {text.slice(at, at + query.length)}
       </mark>
       {text.slice(at + query.length)}
