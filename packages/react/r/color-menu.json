@@ -11,7 +11,6 @@
     "prosemirror-view"
   ],
   "registryDependencies": [
-    "utils",
     "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-menu.json"
   ],
   "files": [

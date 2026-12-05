@@ -3,7 +3,8 @@ import { act, cleanup, render } from "@testing-library/react";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { Editor, type UseBlockHandle, useBlockHandle, useEditorView } from "../src";
+import { Editor, useEditorView } from "@editor-components/react";
+import { type UseBlockHandle, useBlockHandle } from "../src/react";
 
 afterEach(cleanup);
 

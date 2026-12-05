@@ -1,15 +1,12 @@
-import { type CompletionContext, type CompletionResult, type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
-import { insertMention } from "@editor-components/mentions";
+import { type CompletionResult, type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
 import type { Extension } from "@editor-components/core";
 import { useExtension } from "@editor-components/react";
-import type { Command } from "prosemirror-state";
-import type { EditorView } from "prosemirror-view";
 import type { ReactNode } from "react";
 import { AutocompleteMenu, type MenuCompletion, MenuFooterItem, MenuSkeleton } from "@/components/ui/autocomplete-menu";
-import type { Person } from "@/components/ui/mention-menu";
-import type { SlashItem } from "@/components/ui/slash-menu";
+import { applyMention, mentionTrigger, type Person, peopleCompletions } from "@/components/ui/mention-menu";
+import { type BlockCompletion, blockCompletion, type SlashItem, slashCompletions } from "@/components/ui/slash-menu";
 
-type Block = MenuCompletion;
+type Block = BlockCompletion;
 
 /** What a block looks like, on a white card under the menu's highlighted row, with a caption. */
 function Preview({ caption, children }: { caption: string; children: ReactNode }) {
@@ -142,52 +139,24 @@ const SECTIONS: Record<string, { name: string; rank: number }> = {
 
 const SUGGESTED: Record<string, string | undefined> = { "To-do list": undefined, "Heading 2": undefined, Callout: undefined, "Block equation": "New" };
 
-/** Removes the `/query`, then runs the block's command. */
-const run = (command: Command) => (view: EditorView, _: MenuCompletion, from: number, to: number) => {
-  view.dispatch(view.state.tr.delete(from, to));
-  command(view.state, view.dispatch, view);
-  view.focus();
-};
-
 function toBlock(item: SlashItem, section: string, badge?: string): Block {
   const [sample, caption] = SAMPLES[item.label] ?? [null, item.description ?? item.label];
-  return {
-    label: item.label,
-    keywords: item.keywords?.split(" "),
+  return blockCompletion(item, {
     section: SECTIONS[section],
     icon: <item.icon className="size-5" strokeWidth={1.5} />,
     shortcut: MARKDOWN[item.label],
     badge,
     preview: sample && <Preview caption={caption}>{sample}</Preview>,
-    apply: run(item.command),
-  };
+  });
 }
 
 /** Notion's `/` list: Suggested while the query is empty, then the blocks in their sections. */
 function slashSource(items: SlashItem[]): CompletionSource<Block> {
-  const blocks = items.map((item) => toBlock(item, item.group));
   const suggested = Object.entries(SUGGESTED).flatMap(([label, badge]) => {
     const item = items.find((i) => i.label === label);
     return item ? [toBlock(item, "Suggested", badge)] : [];
   });
-  return (ctx) => {
-    const found = ctx.trigger("/");
-    if (!found) return null;
-    const nodes = ctx.state.schema.nodes;
-    const offered = (list: Block[]) =>
-      list.filter((b) => {
-        const item = items.find((i) => i.label === b.label);
-        return !item?.node || item.node in nodes;
-      });
-    return {
-      from: found.from,
-      queryFrom: found.queryFrom,
-      options: offered(found.query ? blocks : [...suggested, ...blocks]),
-      // Asked again when the query starts or empties, for Suggested to come and go.
-      validFor: (query) => !query === !found.query,
-      placeholder: "Type to search",
-    };
-  };
+  return slashCompletions(items, { toCompletion: (item) => toBlock(item, item.group), suggested, placeholder: "Type to search" });
 }
 
 interface Page {
@@ -231,13 +200,6 @@ export function searchPages(query: string, signal: AbortSignal, delay = latency(
   });
 }
 
-const mention = (attrs: { id: string; kind: string; label: string }) => (view: EditorView, _: MenuCompletion, from: number, to: number) => {
-  insertMention(attrs, { from, to })(view.state, view.dispatch);
-  view.focus();
-};
-
-const at = (ctx: CompletionContext) => ctx.trigger("@", { spaced: true });
-
 const DATE = { name: "Date", rank: 0 };
 const PEOPLE = { name: "People", rank: 1 };
 export const LINK_TO_PAGE = { name: "Link to page", rank: 2 };
@@ -246,15 +208,15 @@ const NEW_PAGE = { name: "New page", rank: 3 };
 const day = (offset: number) => new Date(Date.now() + offset * 864e5).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
 const dateSource: CompletionSource = (ctx) => {
-  const found = at(ctx);
+  const found = mentionTrigger(ctx);
   if (!found) return null;
   return {
     from: found.from,
     queryFrom: found.queryFrom,
     validFor: /^[\w ]*$/,
     options: [
-      { label: "Today", section: DATE, apply: mention({ id: day(0), kind: "date", label: day(0) }) },
-      { label: "Remind me", detail: "Tomorrow 9am", section: DATE, apply: mention({ id: day(1), kind: "date", label: `${day(1)} 9:00 AM` }) },
+      { label: "Today", section: DATE, apply: applyMention({ id: day(0), kind: "date", label: day(0) }) },
+      { label: "Remind me", detail: "Tomorrow 9am", section: DATE, apply: applyMention({ id: day(1), kind: "date", label: `${day(1)} 9:00 AM` }) },
     ],
   };
 };
@@ -267,27 +229,11 @@ function Avatar({ person }: { person: Person }) {
   );
 }
 
-const peopleSource =
-  (people: Person[]): CompletionSource<MenuCompletion> =>
-  (ctx) => {
-    const found = at(ctx);
-    if (!found) return null;
-    return {
-      from: found.from,
-      queryFrom: found.queryFrom,
-      validFor: /^[\w ]*$/,
-      options: people.map((person) => ({
-        label: person.name,
-        section: PEOPLE,
-        icon: <Avatar person={person} />,
-        apply: mention({ id: person.id, kind: "person", label: person.name }),
-      })),
-    };
-  };
+const peopleSource = (people: Person[]) => peopleCompletions(people, { section: PEOPLE, icon: (person) => <Avatar person={person} /> });
 
 /** Pages from the search server: placeholder rows in "Link to page" until they come, the last answer kept meanwhile. */
 const pageSource: CompletionSource<MenuCompletion> = async (ctx) => {
-  const found = at(ctx);
+  const found = mentionTrigger(ctx);
   if (!found) return null;
   const pages = await searchPages(found.query, ctx.signal);
   return {
@@ -299,16 +245,16 @@ const pageSource: CompletionSource<MenuCompletion> = async (ctx) => {
       detail: page.path,
       section: found.query ? { ...LINK_TO_PAGE, rank: -1 } : LINK_TO_PAGE,
       icon: <span className="text-[16px] leading-none">{page.icon}</span>,
-      apply: mention({ id: page.id, kind: "page", label: page.title }),
+      apply: applyMention({ id: page.id, kind: "page", label: page.title }),
     })),
   } satisfies CompletionResult<MenuCompletion>;
 };
 
 const newPageSource: CompletionSource<MenuCompletion> = (ctx) => {
-  const found = at(ctx);
+  const found = mentionTrigger(ctx);
   if (!found) return null;
   const name = found.query.trim();
-  const make = () => mention({ id: `new-${name || "untitled"}`, kind: "page", label: name || "Untitled" });
+  const make = () => applyMention({ id: `new-${name || "untitled"}`, kind: "page", label: name || "Untitled" });
   const icon = <span className="text-[15px] leading-none">＋</span>;
   return {
     from: found.from,

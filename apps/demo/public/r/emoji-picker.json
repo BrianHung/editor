@@ -6,8 +6,8 @@
   "dependencies": [
     "@base-ui/react",
     "@editor-components/emoji@1.0.0-alpha.0",
-    "emoji-components@1.0.0-alpha.4",
-    "lucide-react"
+    "lucide-react",
+    "emoji-components@1.0.0-alpha.4"
   ],
   "registryDependencies": [
     "utils"

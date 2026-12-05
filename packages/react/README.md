@@ -2,7 +2,7 @@
 
 Unstyled, composable rich-text editor for React, on ProseMirror.
 
-Parts and hooks over ProseMirror's own state and view, built on [react-prosemirror](https://github.com/handlewithcarecollective/react-prosemirror).
+The editor's root and content, and the hooks the other React packages build on, over ProseMirror's own state and view, built on [react-prosemirror](https://github.com/handlewithcarecollective/react-prosemirror).
 
 ## Installation
 
@@ -20,17 +20,13 @@ npm i @editor-components/react @editor-components/core @editor-components/extens
 "use client";
 
 import { defineBasicExtension } from "@editor-components/extensions";
-import { Editor, Toolbar } from "@editor-components/react";
+import { Editor } from "@editor-components/react";
 
 const extension = defineBasicExtension();
 
 export default function Page() {
   return (
     <Editor.Root extension={extension} defaultContent="<p>Hello</p>">
-      <Toolbar.Root aria-label="Formatting">
-        <Toolbar.Mark mark="strong">Bold</Toolbar.Mark>
-        <Toolbar.Block node="heading" attrs={{ level: 1 }}>Heading</Toolbar.Block>
-      </Toolbar.Root>
       <Editor.Content />
     </Editor.Root>
   );
@@ -43,22 +39,25 @@ export default function Page() {
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Toolbar.*`, `SuggestionMenu.*`, `LinkPopover.*`, `useBubbleMenu`, `useBlockHandle`, `useSuggestionMenu`, `useLinkPopover`, `useEditorState`, `useEditorView`, `useEditable`, `useCommand`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `rectOf`, `PortalContainer`, `usePortalContainer`, `shallowEqual` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useEditable`, `useCommand`, `useCompartment`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `rectOf`, `PortalContainer`, `usePortalContainer`, `shallowEqual` |
 | `/tokens.css` | Design tokens (`--editor-*`), light and dark |
 | `/content.css` | Typography for the document, at zero specificity |
 | `/theme.css` | Tailwind v4 utilities for the tokens |
 | `/shadcn.css` | The tokens from a shadcn/ui theme |
 | `/tokens.stylex` | The tokens as StyleX variables |
 
-Parts render no styles. State is exposed as ARIA and `data-*` attributes: `data-active` on a pressed toolbar button, `data-highlighted` on a suggestion item.
+`Editor.Content` renders no styles; it is a `role="textbox"` with `aria-multiline`.
 
-The accessibility is [React Aria](https://react-spectrum.adobe.com/react-aria/)'s. `Toolbar` is its toolbar: the arrows move between buttons, Tab leaves, and a button whose command doesn't apply, or whose editor has `editable={false}`, is `aria-disabled` but still reachable. `SuggestionMenu` is its listbox with virtual focus, opened by a trigger character: focus stays in the text, which gets `aria-expanded`, `aria-controls` and `aria-activedescendant`, and React Aria gives the options their ids, positions and scrolling. `Editor.Content` is a `role="textbox"` with `aria-multiline`.
+Nothing here floats or positions itself. `rangeAnchor`, `lineAnchor` and `rectOf` give a box in the text, for a popover of your own: Base UI's `Popover` takes it as `anchor`, and so does any Floating UI reference. `PortalContainer` and `usePortalContainer` say where such a popover renders.
 
-`useLinkPopover()` follows the link at the cursor. It returns `open`, `mode`, `href`, `anchor`, `setHref`, `submit`, `remove`, `edit`, `close` and `popoverProps`. In `"view"` mode the cursor rests in a link and focus stays in the text; Tab or ⌘K moves it into the popover. In `"edit"` mode, opened by ⌘K or `edit()`, the field has focus: Enter submits and Escape returns focus to the text. A submitted href is normalized (`example.com` becomes `https://example.com`), and one that isn't a link, such as `javascript:`, is refused; `.Open` renders nothing for one. Pass the result to `LinkPopover.Provider`, and compose `LinkPopover.Input`, `.Open`, `.Edit`, `.Remove` and `.Copy`, built on React Aria's `useTextField`, `useLink` and `useButton`.
+## Related packages
 
-`useBlockHandle()` follows the block under the pointer, for a handle beside it. It returns `open`, `block`, `anchor`, `menuOpen`, `setMenuOpen`, `openedFromKeyboard`, `select`, `handleProps` and `dragProps`. Dragging moves the block where ProseMirror drops it; add `prosemirror-dropcursor` to show where. ⌘/ opens the block's menu from the text for the block with the cursor, so every action on the handle has a key; `openedFromKeyboard` says to return focus to the text when the menu closes. The handle hides while you type. It needs `defineBlockActions` from `@editor-components/extensions`.
-
-Nothing here floats or positions itself. What floats (the toolbar over a selection, the `/` menu, the link at the cursor) comes as a hook with `open` and an `anchor`, the selection's or the trigger's box, for a popover of your own: Base UI's `Popover` takes it as `anchor`, and so does any Floating UI reference. `useBubbleMenu()` also returns `menuProps` to spread on the popover, so focus moving into it doesn't close it.
+| Package | Contents |
+|---|---|
+| `@editor-components/toolbar` | `Toolbar.*` and `useBubbleMenu`, for a toolbar over the selection |
+| `@editor-components/link-popover` | `LinkPopover.*` and `useLinkPopover`, for the link at the cursor |
+| `@editor-components/block-handle` | `useBlockHandle`, for a handle beside each block |
+| `@editor-components/autocomplete` | `Autocomplete.*` and `useAutocomplete`, for the `/`, `@` and `:` menus |
 
 ## Styling
 
@@ -83,7 +82,7 @@ Import `theme.css` after Tailwind and `tokens.css`. It adds a utility for each t
 ```
 
 ```tsx
-<Toolbar.Root aria-label="Formatting" className="bg-editor-toolbar-background rounded-editor-toolbar shadow-editor-toolbar" />
+<Editor.Content className="font-editor text-editor-foreground" />
 ```
 
 ### StyleX
@@ -95,20 +94,20 @@ import * as stylex from "@stylexjs/stylex";
 import { tokens } from "@editor-components/react/tokens.stylex";
 
 const styles = stylex.create({
-  toolbar: {
-    backgroundColor: tokens["--editor-toolbar-background"],
-    borderRadius: tokens["--editor-toolbar-radius"],
+  content: {
+    color: tokens["--editor-foreground"],
+    fontFamily: tokens["--editor-font"],
   },
 });
 
-<Toolbar.Root aria-label="Formatting" {...stylex.props(styles.toolbar)} />;
+<Editor.Content {...stylex.props(styles.content)} />;
 ```
 
 Override tokens with `stylex.createTheme(tokens, { ... })`. The file is generated from `tokens.css` and ships as TypeScript source for the StyleX compiler; `tokens.css` is not needed with it.
 
 ## Registry
 
-Styled components are in a shadcn registry: `npx shadcn@latest add https://cdn.jsdelivr.net/npm/@editor-components/react/r/page-editor.json`. The items are `page-editor`, `message-composer`, `slash-menu`, `mention-menu`, `suggestion-popover`, `formatting-toolbar`, `link-popover`, `math-editor`, `code-language-menu` and `table-controls`; the floating ones are built on [Base UI](https://base-ui.com).
+Styled components are in a shadcn registry: `npx shadcn@latest add https://cdn.jsdelivr.net/npm/@editor-components/react/r/page-editor.json`. The items are `page-editor`, `message-composer`, `slash-menu`, `mention-menu`, `emoji-menu`, `autocomplete-menu`, `formatting-toolbar`, `block-handle`, `link-popover`, `math-editor`, `code-language-menu` and `table-controls`; the floating ones are built on [Base UI](https://base-ui.com).
 
 ## License
 

@@ -4,7 +4,7 @@ import { useEditorView, usePortalContainer } from "@editor-components/react";
 import { Combobox } from "@base-ui/react/combobox";
 import { type CodeLanguage, useCodeLanguageMenu } from "@editor-components/code-block/react";
 import { Check } from "lucide-react";
-import { tokenPx } from "@/components/ui/suggestion-popover";
+import { tokenPx } from "@/components/ui/editor-menu";
 import { cn } from "@/lib/utils";
 
 /**

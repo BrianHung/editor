@@ -8,7 +8,7 @@ import { splitListItem } from "@editor-components/extensions";
 import { defaultMentionKinds } from "@editor-components/mentions";
 import { defineNodeComponent, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import type { Command as PMCommand } from "prosemirror-state";
-import { Children, isValidElement, type ReactElement, useEffect, useRef, useState } from "react";
+import { type ReactElement, useEffect, useRef, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
@@ -18,8 +18,7 @@ import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFWaveform } from "sf-symbols-lib/monochrome/SFWaveform";
 import { SFXmarkCircleFill } from "sf-symbols-lib/monochrome/SFXmarkCircleFill";
 import { EditorMenu, EditorMenuContent, EditorMenuItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
-import { MentionMenu } from "@/components/ui/mention-menu";
-import { defineMessage, MessageComposer, send } from "@/components/ui/message-composer";
+import { defineMessage, MessageComposer, send } from "@/components/message-composer";
 import type { StyleComposerProps } from "../style";
 import { HOVER } from "./colors";
 import { ChatGPTMention, ChatGPTMenus, type Command, defineChatGPTMenus, insertApp, TOOLS, type Tool } from "./menus";
@@ -62,14 +61,11 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
     return union(
       // Enter sends, so Shift+Enter is what continues a list.
       withPriority(defineKeymap({ Backspace: dropTool, "Shift-Enter": splitListItem() }), Priority.highest),
-      // The menus' Enter and Tab come before sending.
-      withPriority(defineChatGPTMenus({ onTool: setTool, onCommand: (command) => latest.current.run(command) }), Priority.highest),
+      defineChatGPTMenus({ onTool: setTool, onCommand: (command) => latest.current.run(command) }),
       withPriority(defineNodeComponent("mention", ChatGPTMention), Priority.high),
       defineMessage({
         placeholder,
         onSend: (text) => latest.current.onSend(text),
-        emoji: false,
-        exclude: ["@", "/", ":"],
         mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } },
       }),
     );
@@ -85,6 +81,7 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
           extension={extension}
           placeholder={placeholder}
           onSend={onSend}
+          emoji={false}
           className="flex-row flex-wrap items-center border-0 [&_[data-slot=message-composer-actions]]:contents [&_[data-slot=message-composer-footer]]:contents"
           contentClassName={expanded ? "order-first mx-[10px] mt-[7px] mb-4 basis-full" : "mx-1 min-w-0 py-[5px]"}
           sendButton={<SendOrVoice onSend={onSend} tool={tool} />}
@@ -103,8 +100,7 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
           }
         >
           <ChatGPTMenus anchor={box} />
-          {/* `@` offers tools and apps here, not people. */}
-          {Children.toArray(children).filter((child) => !(isValidElement(child) && child.type === MentionMenu))}
+          {children}
         </MessageComposer>
       </div>
     </Tooltip.Provider>

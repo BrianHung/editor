@@ -15,8 +15,7 @@ export interface MentionsOptions {
   resolvePage?: ResolvePage;
   /**
    * What Backspace just after a mention does: `"delete"` it whole (the default), `"select"` it so the
-   * next Backspace deletes it, or turn it back into `"text"`, less its last character, with its menu
-   * open again.
+   * next Backspace deletes it, or turn it back into `"text"`, less its last character.
    */
   backspace?: "delete" | "select" | "text";
   /**
@@ -29,7 +28,7 @@ export interface MentionsOptions {
 /**
  * Mentions of people and pages: the `mention` node, and Backspace after one deleting it whole
  * (`backspace: "select"` selects it first; `"text"` turns it back into text). Insert one with
- * `insertMention` from a menu the `@` trigger opens.
+ * `insertMention` from an `@` completion.
  */
 export function defineMentions({ kinds = defaultMentionKinds, resolvePage, backspace = "delete", selectable = true }: MentionsOptions = {}) {
   const press = { delete: deleteMentionBefore, select: selectMentionBefore, text: mentionToText }[backspace];

@@ -30,7 +30,7 @@ Then add the tokens and the document's typography to your CSS, below shadcn/ui's
 `shadcn.css` points the tokens at your shadcn/ui theme, so the editor follows its light and dark colors. `katex.css` is for equations; leave it out if you don't use them. [Styling](/docs/styling/) describes each file, and how to style the editor with plain CSS or StyleX instead.
 
 ```tsx title="app/page.tsx"
-import { PageEditor } from "@/components/ui/page-editor";
+import { PageEditor } from "@/components/page-editor";
 
 export default function Page() {
   return <PageEditor defaultContent="<h1>Launch plan</h1><p></p>" />;

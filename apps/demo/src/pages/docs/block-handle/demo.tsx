@@ -1,11 +1,9 @@
-import { Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
-import { defineTrigger } from "@editor-components/extensions/trigger";
 import { Editor } from "@editor-components/react";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
-const extension = union(withPriority(defineTrigger({ chars: { "/": "slash" } }), Priority.high), defineBasicExtension());
+const extension = defineBasicExtension();
 
 export function BlockHandleDemo() {
   return (

@@ -3,7 +3,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { Editor, LinkPopover, useEditorView, useLinkPopover } from "../src";
+import { Editor, useEditorView } from "@editor-components/react";
+import { LinkPopover, useLinkPopover } from "../src/react";
 
 afterEach(cleanup);
 

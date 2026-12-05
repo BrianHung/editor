@@ -179,11 +179,6 @@
       "types": "./dist/trailing-node/index.d.ts",
       "default": "./dist/trailing-node/index.js"
     },
-    "./trigger": {
-      "@editor-components/source": "./src/trigger/index.ts",
-      "types": "./dist/trigger/index.d.ts",
-      "default": "./dist/trigger/index.js"
-    },
     "./underline": {
       "@editor-components/source": "./src/underline/index.ts",
       "types": "./dist/underline/index.d.ts",

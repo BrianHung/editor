@@ -1,17 +1,18 @@
-import { Priority, union, withPriority } from "@editor-components/core";
+import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
+import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
-import { defineTrigger } from "@editor-components/extensions/trigger";
-import { Editor, SuggestionMenu, useEditorView } from "@editor-components/react";
+import { Editor, useEditorView } from "@editor-components/react";
 import data from "@emoji-components/data/en/iamcal.json";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineEmoji, type EmojiMatch } from "../src";
-import { EmojiPicker, EmojiProvider, useEmojiMenu } from "../src/react";
+import { defineEmoji, type EmojiCompletion } from "../src";
+import { EmojiPicker, EmojiProvider, useEmojiCompletions } from "../src/react";
 
 afterEach(cleanup);
 // jsdom has no canvas; emoji-components checks the font's emoji with one, and draws text without it.
 HTMLCanvasElement.prototype.getContext = () => null;
+Element.prototype.scrollIntoView = () => {};
 
 let view: EditorView;
 function Probe() {
@@ -21,25 +22,22 @@ function Probe() {
 }
 
 function Menu() {
-  const menu = useEmojiMenu({ limit: 3 });
-  return (
-    <SuggestionMenu.Provider value={menu}>
-      {menu.open ? (
-        <SuggestionMenu.List aria-label="Emoji">
-          {(items: EmojiMatch[]) =>
-            items.map((m) => (
-              <SuggestionMenu.Item key={m.unified} item={m}>
-                {m.emoji}
-              </SuggestionMenu.Item>
-            ))
-          }
-        </SuggestionMenu.List>
-      ) : null}
-    </SuggestionMenu.Provider>
-  );
+  useEmojiCompletions({ limit: 3 });
+  const list = useAutocomplete<EmojiCompletion>();
+  return list.open ? (
+    <Autocomplete.Provider value={list}>
+      <Autocomplete.List aria-label="Emoji">
+        {list.options.map((option, index) => (
+          <Autocomplete.Item key={option.completion.label} index={index}>
+            {option.completion.emoji?.emoji}
+          </Autocomplete.Item>
+        ))}
+      </Autocomplete.List>
+    </Autocomplete.Provider>
+  ) : null;
 }
 
-const extension = union(defineBasicExtension(), withPriority(defineTrigger({ chars: { ":": "emoji" } }), Priority.high), defineEmoji());
+const extension = union(defineBasicExtension(), defineEmoji());
 
 function type(text: string) {
   for (const ch of text) {
@@ -50,7 +48,7 @@ function type(text: string) {
 }
 const press = (key: string) => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })));
 
-test("the : menu offers emoji for the query, and Enter inserts the highlighted one", async () => {
+test("the : completions offer emoji for the query, and Enter inserts the highlighted one", async () => {
   render(
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
       <Editor.Root extension={extension}>
@@ -62,7 +60,7 @@ test("the : menu offers emoji for the query, and Enter inserts the highlighted o
   );
   await act(async () => {});
   await act(async () => type("hi :s"));
-  expect(document.querySelector("[aria-label=Emoji]")?.textContent ?? "").toBe("");
+  expect(document.querySelector("[aria-label=Emoji]")).toBe(null);
   await act(async () => type("mile"));
   expect([...document.querySelectorAll("[aria-label=Emoji] [role=option]")].map((li) => li.textContent)).toEqual(["😄", "😃", "😸"]);
   await act(async () => void press("ArrowDown"));
@@ -73,7 +71,7 @@ test("the : menu offers emoji for the query, and Enter inserts the highlighted o
   expect(view.state.doc.textContent).toBe("hi 😃 🎉");
 });
 
-test("an emoticon closes the : menu, so Enter isn't kept from the editor", async () => {
+test("an emoticon offers no completions, so Enter reaches the editor", async () => {
   render(
     <EmojiProvider renderer="native" data={data}>
       <Editor.Root extension={extension}>

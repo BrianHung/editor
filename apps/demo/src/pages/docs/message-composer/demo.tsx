@@ -1,6 +1,6 @@
 import * as React from "react";
 import { MentionMenu } from "@/components/ui/mention-menu";
-import { MessageComposer } from "@/components/ui/message-composer";
+import { MessageComposer } from "@/components/message-composer";
 
 const people = [
   { id: "ada", name: "Ada Lovelace", detail: "Engineering" },

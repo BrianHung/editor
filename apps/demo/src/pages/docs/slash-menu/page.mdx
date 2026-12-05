@@ -28,7 +28,7 @@ import slashMenu from "@/registry/slash-menu.tsx?raw";
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/react @editor-components/core @editor-components/extensions @editor-components/table @editor-components/math @base-ui/react lucide-react" />
+<PackageManagers install="@editor-components/react @editor-components/core @editor-components/extensions @editor-components/autocomplete @editor-components/table @editor-components/math @base-ui/react lucide-react" />
 
 </Step>
 
@@ -38,7 +38,7 @@ import slashMenu from "@/registry/slash-menu.tsx?raw";
   <Code title="components/ui/slash-menu.tsx" label="slash-menu.tsx" code={slashMenu} />
 </CodeTabs>
 
-It uses `suggestion-popover` and `editor-menu`; add them the same way.
+It uses `autocomplete-menu` and `editor-menu`; add them the same way.
 
 </Step>
 
@@ -54,15 +54,13 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 
-The menu opens on the `/` trigger, so the editor needs `defineTrigger`. Give it a high priority, so its keys run before the editor's own Enter and arrows.
+The menu opens on `/`. While it is mounted, it adds its completion source to the editor, which turns on `@editor-components/autocomplete`; the editor needs nothing more.
 
 ```tsx
-import { Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
-import { defineTrigger } from "@editor-components/extensions/trigger";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
-const extension = union(withPriority(defineTrigger({ chars: { "/": "slash" } }), Priority.high), defineBasicExtension());
+const extension = defineBasicExtension();
 ```
 
 ```tsx

@@ -28,7 +28,7 @@ import source from "@/registry/link-popover.tsx?raw";
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/react @editor-components/core @editor-components/extensions @base-ui/react lucide-react" />
+<PackageManagers install="@editor-components/react @editor-components/core @editor-components/extensions @editor-components/link-popover @base-ui/react lucide-react" />
 
 </Step>
 
@@ -65,7 +65,7 @@ import { LinkPopover } from "@/components/ui/link-popover";
 
 The popover shows while the cursor is in a link. ⌘K opens it to edit, or to add a link to the selected text. A URL pasted over selected text links it; only http, https, mailto, tel and relative links are kept.
 
-To build your own, `useLinkPopover()` from `@editor-components/react` gives the link at the cursor, its mode, and submit, remove and close.
+To build your own, `useLinkPopover()` from `@editor-components/link-popover/react` gives the link at the cursor, its mode, and submit, remove and close.
 
 ## API Reference
 

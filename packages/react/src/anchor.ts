@@ -32,7 +32,7 @@ export function rangeAnchor(view: EditorView, from: number, to = from): VirtualA
 
 /**
  * What is being typed after a trigger (`/`, `@`), as an anchor: the box of the element a style draws
- * as its chip (`selector`, `[data-trigger-query]`), so a menu lines up with the chip's edge, or the
+ * as its chip (`selector`, `[data-autocomplete-query]`), so a menu lines up with the chip's edge, or the
  * caret's box at `pos` before the chip is drawn.
  */
 export function chipAnchor(view: EditorView, pos: number, selector: string): VirtualAnchor {
