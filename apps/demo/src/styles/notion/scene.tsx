@@ -58,7 +58,7 @@ const toggle: SlashItem = {
   node: "toggle_list",
 };
 
-const GROUP: Record<string, string> = { Code: "Media", "Block equation": "Advanced blocks", "Inline equation": "Inline" };
+const GROUP: Record<string, string> = { Image: "Media", Code: "Media", "Block equation": "Advanced blocks", "Inline equation": "Inline" };
 // Notion's own order: text and headings, the lists, then the boxes.
 const ORDER = [
   "Text",
@@ -73,6 +73,7 @@ const ORDER = [
   "Quote",
   "Table",
   "Divider",
+  "Image",
   "Code",
   "Block equation",
   "Inline equation",

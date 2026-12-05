@@ -100,6 +100,7 @@ export const registry: [string, string][] = [
   ["link-popover", "The link at the cursor: open, copy, edit or remove it. ⌘K edits."],
   ["table-controls", "Grips on the hovered table's rows and columns, each with a menu, and + bars to add a line."],
   ["math-editor", "A popover for an equation's TeX, previewed in place as you type."],
+  ["image-controls", "A selected image's toolbar (alignment, size, caption, alt text, replace, delete) and the picker of an empty image block."],
   ["code-language-menu", "A combobox for a code block's language, under its language button."],
   ["find-bar", "Find and replace in a popover at the editor's top right."],
   ["color-menu", "Text colors and highlights, for a toolbar or a menu of your own."],
@@ -147,6 +148,7 @@ export const definePageOptions: PropRow[] = [
     description: "The menus typing opens, by character.",
   },
   { name: "mentions", type: "MentionsOptions", description: "Options for `defineMentions`." },
+  { name: "images", type: "ImageOptions", description: "Options for `defineImage`: `upload`, for pasted, dropped and chosen files." },
 ];
 
 export const messageComposerProps: PropRow[] = [
@@ -288,6 +290,42 @@ export const mathKeys: string[][] = [
   ["Escape, or clicking away", "Back as it was", "Keeps the edit"],
 ];
 
+export const imageOptions: PropRow[] = [
+  {
+    name: "upload",
+    type: "(file: File) => Promise<string>",
+    default: "`readAsDataURL`",
+    description: "Turns a pasted, dropped or chosen file into the URL the image keeps. A rejection removes its placeholder.",
+  },
+  { name: "accept", type: "(file: File) => boolean", default: "any `image/*`", description: "Which files are images to take." },
+  { name: "uploadingLabel", type: "string", default: '`"Uploading image"`', description: "What a placeholder says to screen readers." },
+];
+
+export const imageInput: string[][] = [
+  ["/ menu, Image", "An empty image block, its picker open: Upload or Link, then alt text"],
+  ["Pasting or dropping image files", "Each uploads with a placeholder, then goes in as a block"],
+  ["Pasting an image's address on an empty line", "The image, as a block"],
+  ["Pasting HTML with images", "`<figure>` and lone `<img>` as blocks, `<img>` among words inline"],
+];
+
+export const imageKeys: string[][] = [
+  ["Click, or an arrow key from the line beside it", "Selects the image whole"],
+  ["Alt+F10 with an image selected", "Moves focus to its toolbar; Escape goes back"],
+  ["⌘⌥M", "To the caption, or back to the image from an empty one"],
+  ["Enter in the caption", "A new line below the image"],
+  ["Backspace at the caption's start", "Selects the image"],
+  ["Backspace or Delete with the image selected", "Removes it"],
+];
+
+export const imageCommands: [string, string][] = [
+  ["insertImage(attrs?)", "Inserts an image block, selected; with no `src`, its picker opens."],
+  ["insertImageInline({ src, alt })", "Inserts an image in the line."],
+  ["setImageAttrs(pos, attrs), setImageAlign(align)", "Changes an image's `src`, `alt`, `width` or `align`."],
+  ["editImageCaption(pos?), toggleImageCaption()", "Puts the cursor in a caption, or back on the image."],
+  ["uploadImages(view, files, { pos? }), replaceImage(view, pos, file)", "Uploads files as new image blocks, or as a block's image."],
+  ["removeImage(pos?), openImagePicker(pos?), closeImagePicker()", "Removes an image block; opens or closes its picker."],
+];
+
 export const codeKeys: string[][] = [
   ["` ``` `", "A code block"],
   ["Tab, Shift+Tab", "Indents or outdents the lines the selection touches"],
@@ -342,6 +380,7 @@ export const packages: string[][] = [
   ["`@editor-components/react`", "Headless parts and hooks, and the tokens and stylesheets."],
   ["`@editor-components/table`", "Tables, and row and column controls for React."],
   ["`@editor-components/math`", "Inline and block equations, rendered with KaTeX."],
+  ["`@editor-components/image`", "Image blocks with captions, resizing and alignment, and images in a line; paste, drop and upload."],
   ["`@editor-components/code-block`", "Code blocks: languages, indenting, a header with a language menu."],
   ["`@editor-components/code-highlights`", "Syntax highlighting for code blocks."],
   ["`@editor-components/mentions`", "Mentions of people and pages."],

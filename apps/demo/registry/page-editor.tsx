@@ -10,6 +10,8 @@ import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { defineFind } from "@editor-components/find";
+import { defineImage, type ImageOptions } from "@editor-components/image";
+import { defineImageViews } from "@editor-components/image/react";
 import { Editor } from "@editor-components/react";
 import { defineMath } from "@editor-components/math";
 import { defineMathViews } from "@editor-components/math/react";
@@ -21,6 +23,7 @@ import { BlockHandle } from "@/components/ui/block-handle";
 import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { FindBar, findHighlights } from "@/components/ui/find-bar";
+import { ImageControls } from "@/components/ui/image-controls";
 import { cn } from "@/lib/utils";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 import { LinkPopover } from "@/components/ui/link-popover";
@@ -32,14 +35,16 @@ export interface PageOptions {
   placeholder?: string;
   /** Options for `defineMentions`: whether a mention can be selected, what Backspace after one does. */
   mentions?: MentionsOptions;
+  /** Options for `defineImage`: where pasted, dropped and chosen image files are uploaded. */
+  images?: ImageOptions;
 }
 
 /**
- * A page's extensions: every block, highlighted code with a language menu, tables, equations, find
- * and replace, `:shortcode:` emoji, mentions and a placeholder. The `/`, `@` and `:` menus add their
+ * A page's extensions: every block, highlighted code with a language menu, tables, equations,
+ * images, find and replace, `:shortcode:` emoji, mentions and a placeholder. The `/`, `@` and `:` menus add their
  * own completions.
  */
-export function definePage({ placeholder = "Write, or type '/' for commands…", mentions }: PageOptions = {}) {
+export function definePage({ placeholder = "Write, or type '/' for commands…", mentions, images }: PageOptions = {}) {
   return union(
     defineBasicExtension(),
     defineCodeBlockView(),
@@ -49,6 +54,8 @@ export function definePage({ placeholder = "Write, or type '/' for commands…",
     defineFind(),
     defineMath(),
     defineMathViews(),
+    defineImage(images),
+    defineImageViews(),
     defineEmoji(),
     defineMentions(mentions),
     defineMentionViews(),
@@ -103,6 +110,7 @@ export function PageEditor({
       {toolbar ?? <BubbleToolbar onLink={openLink} />}
       <LinkPopover />
       <MathEditor />
+      <ImageControls />
       <CodeLanguageMenu />
       <TableControls />
       <FindBar />

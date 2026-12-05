@@ -52,6 +52,17 @@
   --editor-math-placeholder-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
   --editor-math-invalid-background: light-dark(rgb(253 235 236), rgb(80 44 41));
   --editor-math-invalid-foreground: light-dark(rgb(212 76 71), rgb(229 100 88));
+  /* Images, from @editor-components/image */
+  --editor-image-radius: 2px;
+  --editor-image-selected-overlay: light-dark(rgb(35 131 226 / 0.14), rgb(35 131 226 / 0.2));
+  --editor-image-placeholder-radius: 10px;
+  --editor-image-placeholder-background: light-dark(rgb(135 131 120 / 0.08), rgb(252 252 252 / 0.03));
+  --editor-image-placeholder-hover-background: light-dark(rgb(135 131 120 / 0.15), rgb(252 252 252 / 0.06));
+  --editor-image-placeholder-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
+  --editor-image-handle-background: rgb(15 15 15 / 0.6);
+  --editor-image-handle-border: rgb(255 255 255 / 0.9);
+  --editor-image-caption-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
+  --editor-image-caption-size: 0.875em;
 
   /* Text colors and highlights, by the names `defineColor` stores; each text color reads at 4.5:1 on the default background */
   --editor-color-gray: light-dark(#6b7280, #9ca3af);

@@ -71,12 +71,14 @@
       "dependencies": [
         "@editor-components/autocomplete@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
+        "@editor-components/image@1.0.0-alpha.0",
         "@editor-components/math@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
         "@editor-components/table@1.0.0-alpha.0",
         "lucide-react",
         "prosemirror-state",
-        "prosemirror-view"
+        "prosemirror-view",
+        "sf-symbols-lib"
       ],
       "registryDependencies": [
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/autocomplete-menu.json"
@@ -252,6 +254,31 @@
       ]
     },
     {
+      "name": "image-controls",
+      "type": "registry:ui",
+      "title": "Image Controls",
+      "description": "A selected image's toolbar (alignment and size, caption, alt text, replace, delete) and the picker of an image block waiting for one, on Base UI. Needs defineImage and defineImageViews.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/image@1.0.0-alpha.0",
+        "@editor-components/react@1.0.0-alpha.0",
+        "@editor-components/toolbar@1.0.0-alpha.0",
+        "prosemirror-state",
+        "sf-symbols-lib"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-menu.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/image-controls.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "find-bar",
       "type": "registry:ui",
       "title": "Find Bar",
@@ -346,6 +373,7 @@
         "@editor-components/emoji@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/find@1.0.0-alpha.0",
+        "@editor-components/image@1.0.0-alpha.0",
         "@editor-components/math@1.0.0-alpha.0",
         "@editor-components/mentions@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
@@ -361,6 +389,7 @@
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/emoji-menu.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/find-bar.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/formatting-toolbar.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/image-controls.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/link-popover.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/math-editor.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/slash-menu.json",

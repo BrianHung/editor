@@ -17,6 +17,7 @@ const versions = Object.fromEntries(
     "code-highlights",
     "table",
     "math",
+    "image",
     "mentions",
     "find",
     "emoji",
