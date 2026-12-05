@@ -168,7 +168,6 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   const shown = list.open && mine && !nothing;
   const preview = shown ? list.active?.completion.preview : undefined;
   const card = useRef<HTMLDivElement>(null);
-  const scroller = useRef<HTMLDivElement>(null);
   // The highlighted row's middle, from the card's top, for the preview to center on.
   const [middle, setMiddle] = useState<number | null>(null);
   const selected = list.selected;
@@ -188,7 +187,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
       setMiddle(r.top + r.height / 2 - box.top);
     };
     place();
-    const el = scroller.current;
+    const el = card.current?.querySelector("[data-slot=autocomplete-list]");
     el?.addEventListener("scroll", place);
     return () => {
       cancelAnimationFrame(frame);
@@ -232,42 +231,43 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
                   className,
                 )}
               >
-                <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
-                  <Autocomplete.List aria-label={label} className="p-(--editor-menu-padding)">
-                    {groups.map((group, i) => (
-                      <Fragment key={group.section?.name ?? ""}>
-                        {i > 0 && (
-                          <div
-                            aria-hidden
-                            data-slot="menu-separator"
-                            className="mx-[var(--editor-menu-separator-inset,calc(var(--editor-menu-padding)*-1))] mt-(--editor-menu-separator-margin) mb-[var(--editor-menu-separator-margin-after,var(--editor-menu-separator-margin))] h-[var(--editor-menu-separator-height,var(--editor-menu-border-width))] bg-editor-menu-separator [display:var(--editor-menu-separator-display)]"
-                          />
-                        )}
-                        <Autocomplete.Group
-                          label={group.section?.name}
-                          className="flex flex-col gap-(--editor-menu-item-spacing)"
-                          labelProps={{ className: groupLabel }}
-                        >
-                          {group.options.map(({ option, index }) => (
-                            <Autocomplete.Item
-                              key={`${option.source}-${option.section?.name ?? ""}-${option.completion.label}-${option.completion.detail ?? ""}`}
-                              index={index}
-                              className={menuItem}
-                            >
-                              {children ? children(option) : <MenuRow option={option} />}
-                            </Autocomplete.Item>
-                          ))}
-                          {group.pending && pending}
-                        </Autocomplete.Group>
-                      </Fragment>
-                    ))}
-                    <Autocomplete.Status
-                      pending={inSection ? undefined : pending}
-                      empty={empty}
-                      className="flex min-h-(--editor-menu-item-height) flex-col justify-center px-(--editor-menu-item-padding-x) text-(length:--editor-menu-font-size) text-editor-menu-muted empty:hidden"
-                    />
-                  </Autocomplete.List>
-                </div>
+                <Autocomplete.List
+                  aria-label={label}
+                  className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-(--editor-menu-padding) [scrollbar-width:thin]"
+                >
+                  {groups.map((group, i) => (
+                    <Fragment key={group.section?.name ?? ""}>
+                      {i > 0 && (
+                        <div
+                          aria-hidden
+                          data-slot="menu-separator"
+                          className="mx-[var(--editor-menu-separator-inset,calc(var(--editor-menu-padding)*-1))] mt-(--editor-menu-separator-margin) mb-[var(--editor-menu-separator-margin-after,var(--editor-menu-separator-margin))] h-[var(--editor-menu-separator-height,var(--editor-menu-border-width))] bg-editor-menu-separator [display:var(--editor-menu-separator-display)]"
+                        />
+                      )}
+                      <Autocomplete.Group
+                        label={group.section?.name}
+                        className="flex flex-col gap-(--editor-menu-item-spacing)"
+                        labelProps={{ className: groupLabel }}
+                      >
+                        {group.options.map(({ option, index }) => (
+                          <Autocomplete.Item
+                            key={`${option.source}-${option.section?.name ?? ""}-${option.completion.label}-${option.completion.detail ?? ""}`}
+                            index={index}
+                            className={menuItem}
+                          >
+                            {children ? children(option) : <MenuRow option={option} />}
+                          </Autocomplete.Item>
+                        ))}
+                        {group.pending && pending}
+                      </Autocomplete.Group>
+                    </Fragment>
+                  ))}
+                  <Autocomplete.Status
+                    pending={inSection ? undefined : pending}
+                    empty={empty}
+                    className="flex min-h-(--editor-menu-item-height) flex-col justify-center px-(--editor-menu-item-padding-x) text-(length:--editor-menu-font-size) text-editor-menu-muted empty:hidden"
+                  />
+                </Autocomplete.List>
                 {footer && (
                   <div className="flex-none border-editor-menu-separator border-t-[length:var(--editor-menu-footer-border-width,1px)] p-(--editor-menu-padding)">
                     {typeof footer === "function" ? footer(list.close) : footer}

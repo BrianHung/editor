@@ -37,8 +37,10 @@ export function EditorTooltip({ label, keys, side, children }: EditorTooltipProp
   const delay = ms(useToken("--editor-tooltip-delay"), 600);
   const tokenSide = useToken("--editor-tooltip-side");
   const gap = Number.parseFloat(useToken("--editor-tooltip-offset")) || 6;
+  // The pointer's alone: a key that moves focus to the button leaves Escape to the toolbar or menu it's in.
+  const [open, setOpen] = useState(false);
   return (
-    <Tooltip.Root>
+    <Tooltip.Root open={open} onOpenChange={(next, { reason }) => (next && reason === "trigger-focus" ? undefined : setOpen(next))}>
       <Tooltip.Trigger delay={delay} render={children} />
       <Tooltip.Portal container={container}>
         <Tooltip.Positioner side={(tokenSide as "top" | "bottom") || side || "top"} sideOffset={gap} className="z-50">

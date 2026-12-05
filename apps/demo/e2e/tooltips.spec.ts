@@ -19,7 +19,10 @@ test("Linear: a toolbar button's tooltip has its name and its keys, above it", a
   await page.goto("/");
   await page.getByRole("tab", { name: "Linear" }).click();
   await page.getByRole("region", { name: "Linear" }).getByLabel("Issue description").locator(":scope > p").first().dblclick();
-  const bold = page.getByRole("button", { name: "Bold" });
+  const bold = page.locator("[data-slot=bubble-menu]").getByRole("button", { name: "Bold" });
+  await expect(bold).toBeVisible();
+  // Once the toolbar has settled over the selection, the pointer comes to rest on the button.
+  await page.waitForTimeout(200);
   await bold.hover();
   const tip = page.locator("[data-slot=editor-tooltip]");
   await expect(tip).toContainText("Bold");

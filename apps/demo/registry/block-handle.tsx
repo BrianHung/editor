@@ -144,7 +144,7 @@ export function BlockHandle({ className, slash = true }: BlockHandleProps) {
           align="center"
           // The handle belongs in the block's left margin: never flipped to its right where the margin is narrow.
           collisionAvoidance={{ side: "none", align: "shift", fallbackAxisSide: "none" }}
-          className="z-40"
+          className="z-30"
         >
           <Popover.Popup
             {...handle.handleProps}
