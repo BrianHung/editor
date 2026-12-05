@@ -85,7 +85,6 @@
   --editor-menu-icon-background: light-dark(#ffffff, #171717);
   --editor-menu-icon-border: light-dark(#e5e5e5, #2e2e2e);
   --editor-menu-icon-radius: 6px;
-  --editor-menu-icon-foreground: currentColor;
   /* An option's row */
   --editor-menu-item-height: 1.75rem;
   --editor-menu-item-padding-x: 0.5rem;
