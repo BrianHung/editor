@@ -1,0 +1,65 @@
+import { createState, defineNodeAttr, parseContent, union } from "@editor-components/core";
+import { defineBasicExtension, undo } from "@editor-components/extensions";
+import { afterEach, expect, test } from "vitest";
+import { acceptChange, defineReview, diffBlocks, rejectAll, rejectChange, reviewOf, showReview } from "../src";
+import { setup } from "./helpers";
+
+const extension = union(defineBasicExtension(), defineReview());
+const schema = createState(extension).schema;
+const doc = (html: string, s = schema) => parseContent(s, html);
+
+let current: ReturnType<typeof setup> | undefined;
+afterEach(() => current?.destroy());
+
+test("blocks without ids are matched by content: added, removed and edited blocks, with the words that changed", () => {
+  const before = doc("<p>Keep</p><p>The quick fox</p><h2>Gone</h2><p>End</p>");
+  const after = doc("<p>Keep</p><p>The slow fox jumps</p><p>End</p><p>New</p>");
+  const changes = diffBlocks(before, after);
+  expect(changes.map((c) => c.kind)).toEqual(["changed", "deleted", "inserted"]);
+
+  const edit = changes[0]!;
+  const words = (c: (typeof edit.text)[number]) =>
+    c.kind === "inserted" ? after.textBetween(c.after.from, c.after.to) : before.textBetween(c.before.from, c.before.to);
+  expect(edit.text.map((t) => `${t.kind} ${JSON.stringify(words(t))}`)).toEqual(['deleted "quick"', 'inserted "slow"', 'inserted " jumps"']);
+  expect(before.nodeAt(changes[1]!.before.from)!.textContent).toBe("Gone");
+  expect(after.nodeAt(changes[2]!.after.from)!.textContent).toBe("New");
+});
+
+test("blocks with ids are matched by id: an edit keeps its id, a move is a removal and an insertion", () => {
+  const ids = createState(union(defineBasicExtension(), defineNodeAttr({ type: "*", attr: "id", default: null, toDOM: "data-id" }))).schema;
+  const before = doc('<p data-id="a">One</p><p data-id="b">Two</p><p data-id="c">Three</p>', ids);
+  const after = doc('<p data-id="b">Two!</p><p data-id="c">Three</p><p data-id="a">One</p>', ids);
+  expect(diffBlocks(before, after).map((c) => c.id)).toEqual(["deleted:a", "changed:b", "inserted:a"]);
+});
+
+test("the review is drawn in place: changed blocks and words marked, removed ones as read-only widgets", () => {
+  current = setup(extension, "<p>Hello brave world</p><p>Added</p>");
+  current.run(showReview("<p>Hello world</p><p>Removed</p>"));
+  const dom = current.view.dom;
+  expect(dom.querySelector('[data-review="changed"] [data-review-text="inserted"]')!.textContent).toBe("brave ");
+  expect(dom.querySelector('[data-review="inserted"]')!.textContent).toBe("Added");
+  const deleted = dom.querySelector('[data-review="deleted"]') as HTMLElement;
+  expect(deleted.textContent).toBe("Removed");
+  expect(deleted.contentEditable).toBe("false");
+});
+
+test("rejecting puts the old block back in one undoable step; accepting takes the change into the base", () => {
+  current = setup(extension, "<p>Hello brave world</p><p>Added</p>");
+  const { run, view } = current;
+  run(showReview("<p>Hello world</p><p>Removed</p>"));
+  const ids = () => reviewOf(view.state)!.changes.map((c) => c.id);
+  expect(ids()).toEqual(["changed:0:0", "deleted:1", "inserted:1"]);
+
+  run(rejectChange("changed:0:0"));
+  expect(current.doc()).toBe('doc(paragraph("Hello world"), paragraph("Added"))');
+  run(undo());
+  expect(current.doc()).toBe('doc(paragraph("Hello brave world"), paragraph("Added"))');
+
+  run(acceptChange("inserted:1"));
+  expect(ids()).toEqual(["changed:0:0", "deleted:1"]);
+  expect(current.doc()).toBe('doc(paragraph("Hello brave world"), paragraph("Added"))');
+
+  run(rejectAll());
+  expect(current.doc()).toBe('doc(paragraph("Hello world"), paragraph("Removed"), paragraph("Added"))');
+  expect(ids()).toEqual([]);
+});

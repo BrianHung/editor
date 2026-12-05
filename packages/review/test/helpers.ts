@@ -1,0 +1,47 @@
+import { type Extension, createState } from "@editor-components/core";
+import { type Command, TextSelection } from "prosemirror-state";
+import { EditorView } from "prosemirror-view";
+
+/** A plain ProseMirror view of the extension, and a person at its keyboard. */
+export function setup(extension: Extension, content?: string) {
+  const place = document.createElement("div");
+  document.body.append(place);
+  const view = new EditorView(place, { state: createState(extension, { content }) });
+  const doc = () => view.state.doc.toString();
+  /** Run a command on the view, as a button would. */
+  const run = (command: Command) => command(view.state, view.dispatch, view);
+
+  /** Type text through the editor's input handlers, so input rules fire. */
+  const type = (text: string) => {
+    for (const ch of text) {
+      const { from, to } = view.state.selection;
+      const handled = view.someProp("handleTextInput", (f) => f(view, from, to, ch, () => view.state.tr.insertText(ch, from, to)));
+      if (!handled) view.dispatch(view.state.tr.insertText(ch, from, to));
+    }
+  };
+
+  /** Press a key like "Enter", "Mod-b" or "Shift-Tab"; Mod is Ctrl here (jsdom isn't a Mac). Returns whether a handler took it. */
+  const press = (combo: string) => {
+    const parts = combo.split("-");
+    const key = parts.pop()!;
+    const has = (m: string) => parts.includes(m);
+    const event = new KeyboardEvent("keydown", {
+      key,
+      ctrlKey: has("Mod") || has("Ctrl"),
+      shiftKey: has("Shift"),
+      altKey: has("Alt"),
+      bubbles: true,
+      cancelable: true,
+    });
+    return !!view.someProp("handleKeyDown", (f) => f(view, event));
+  };
+
+  /** Put the cursor (or a selection) at document positions. */
+  const select = (from: number, to = from) => view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, from, to)));
+
+  const destroy = () => {
+    view.destroy();
+    place.remove();
+  };
+  return { view, doc, run, type, press, select, destroy };
+}
