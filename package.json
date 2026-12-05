@@ -12,8 +12,8 @@
   ],
   "scripts": {
     "dev": "npm run dev -w demo",
-    "build": "npm run build -w @editor-components/core && npm run build -w @editor-components/code-block && npm run build -w @editor-components/code-highlights && npm run build -w @editor-components/extensions && npm run build -w @editor-components/table && npm run build -w @editor-components/math && npm run build -w @editor-components/mentions && npm run build -w @editor-components/react && npm run build -w demo",
-    "test": "npm test -w @editor-components/core -w @editor-components/code-block -w @editor-components/code-highlights -w @editor-components/extensions -w @editor-components/table -w @editor-components/math -w @editor-components/mentions -w @editor-components/react",
+    "build": "npm run build -w @editor-components/core && npm run build -w @editor-components/code-block && npm run build -w @editor-components/code-highlights && npm run build -w @editor-components/block-ids && npm run build -w @editor-components/extensions && npm run build -w @editor-components/table && npm run build -w @editor-components/math && npm run build -w @editor-components/mentions && npm run build -w @editor-components/react && npm run build -w demo",
+    "test": "npm test -w @editor-components/core -w @editor-components/code-block -w @editor-components/code-highlights -w @editor-components/block-ids -w @editor-components/extensions -w @editor-components/table -w @editor-components/math -w @editor-components/mentions -w @editor-components/react",
     "test:e2e": "npm run test:e2e -w demo",
     "typecheck": "npm run typecheck --workspaces",
     "format": "biome format --write .",
