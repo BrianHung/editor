@@ -15,7 +15,6 @@ import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { SFChevronUp } from "sf-symbols-lib/monochrome/SFChevronUp";
 import { SFCurlybracesSquare } from "sf-symbols-lib/monochrome/SFCurlybracesSquare";
 import { SFDocumentOnDocument } from "sf-symbols-lib/monochrome/SFDocumentOnDocument";
-import { SFEllipsis } from "sf-symbols-lib/monochrome/SFEllipsis";
 import { SFEraser } from "sf-symbols-lib/monochrome/SFEraser";
 import { SFFaceSmiling } from "sf-symbols-lib/monochrome/SFFaceSmiling";
 import { SFGlobe } from "sf-symbols-lib/monochrome/SFGlobe";
@@ -54,6 +53,13 @@ import { SFTextBelowPhoto } from "sf-symbols-lib/monochrome/SFTextBelowPhoto";
 import { SFArrowUpRight } from "sf-symbols-lib/monochrome/SFArrowUpRight";
 import { SFPlayRectangle } from "sf-symbols-lib/monochrome/SFPlayRectangle";
 import { SFRectangleOnRectangle } from "sf-symbols-lib/monochrome/SFRectangleOnRectangle";
+import { SFAt } from "sf-symbols-lib/monochrome/SFAt";
+import { SFVideo } from "sf-symbols-lib/monochrome/SFVideo";
+import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
+import { SFSquareSlash } from "sf-symbols-lib/monochrome/SFSquareSlash";
+import { SFPaperplaneFill } from "sf-symbols-lib/monochrome/SFPaperplaneFill";
+import { SFParagraphsign } from "sf-symbols-lib/monochrome/SFParagraphsign";
+import { SFRectangleSplit1x2 } from "sf-symbols-lib/monochrome/SFRectangleSplit1x2";
 import { cn } from "@/lib/utils";
 
 /**
@@ -75,86 +81,187 @@ type Glyph = typeof SFBold;
 const ink =
   "shrink-0 [&_path]:[fill-opacity:1] [&_path]:stroke-current [&_path]:[stroke-width:var(--sf-weight)] [&_path]:[stroke-linejoin:round] [&_path]:[vector-effect:non-scaling-stroke]";
 
+/** Each symbol's artwork, in its own units: the same units for every symbol, as they were drawn at one size. */
+const ARTWORK: Record<string, [width: number, height: number]> = {
+  SF1Square: [23.32, 22.96],
+  SF2Square: [23.32, 22.96],
+  SF3Square: [23.32, 22.96],
+  SFArrowClockwise: [22.42, 30.01],
+  SFArrowDown: [19.27, 23.68],
+  SFArrowLeft: [23.76, 18.92],
+  SFArrowLeftAndRight: [24.83, 15.38],
+  SFArrowRight: [23.76, 18.92],
+  SFArrowTurnDownLeft: [23.96, 20.69],
+  SFArrowUp: [19.27, 23.68],
+  SFArrowUpRight: [18.86, 18.47],
+  SFAsterisk: [22.89, 26.08],
+  SFAt: [26.46, 27.74],
+  SFBold: [15.05, 18.06],
+  SFChecklist: [28.35, 25.44],
+  SFCheckmark: [21.68, 21.83],
+  SFChevronDown: [21.69, 12.96],
+  SFChevronLeftForwardslashChevronRight: [35.08, 23.75],
+  SFChevronRight: [14.87, 21.32],
+  SFChevronUp: [21.69, 12.86],
+  SFCurlybracesSquare: [23.32, 22.96],
+  SFDocumentOnDocument: [25.95, 31.51],
+  SFEraser: [25.11, 24.94],
+  SFFaceSmiling: [25.8, 25.46],
+  SFGlobe: [25.8, 25.46],
+  SFItalic: [13.29, 18.08],
+  SFLightbulb: [17.01, 29.91],
+  SFLink: [26.69, 26.59],
+  SFListBullet: [25.48, 18.19],
+  SFListNumber: [25.48, 21.34],
+  SFListTriangle: [25.48, 18.99],
+  SFMagnifyingglass: [24.77, 24.64],
+  SFMicrophone: [17.96, 28.66],
+  SFMinus: [20.92, 1.94],
+  SFPaintbrush: [26.75, 29.63],
+  SFPaperplaneFill: [27.75, 27.37],
+  SFParagraphsign: [20.17, 23.68],
+  SFPencil: [20.39, 19.98],
+  SFPhoto: [29.95, 22.96],
+  SFPlayRectangle: [29.95, 22.96],
+  SFPlus: [20.92, 20.58],
+  SFRadicandSquareroot: [26.16, 21.88],
+  SFRectangleOnRectangle: [31.43, 25.09],
+  SFRectangleSplit1x2: [29.95, 22.96],
+  SFRepeat: [26.51, 22.04],
+  SFScissors: [34.38, 27.18],
+  SFSquareSlash: [28.24, 27.87],
+  SFStrikethrough: [20.68, 18.7],
+  SFSum: [14.87, 23.21],
+  SFTablecells: [29.95, 22.96],
+  SFTextAligncenter: [25.48, 21.53],
+  SFTextAlignleft: [25.48, 21.53],
+  SFTextAlignright: [25.48, 21.53],
+  SFTextBelowPhoto: [26.24, 31.9],
+  SFTextQuote: [25.48, 21.53],
+  SFTextformat: [28.96, 18.62],
+  SFTextformatCharactersDottedunderline: [42.25, 26.28],
+  SFTrash: [24.57, 30.03],
+  SFUnderline: [14.8, 26.18],
+  SFVideo: [32.5, 20.63],
+  SFXmark: [20.12, 19.78],
+};
+
 /**
- * An SF symbol, drawn at `scale` of the box its `className` sizes: a symbol's artwork fills its box
- * edge to edge where a Lucide icon leaves a margin, so each is scaled to the size Lucide's would be.
- * Its strokes are thinner than Lucide's, so it is outlined `weight` pixels wider, to sit like the
- * text beside it; 0 for a glyph that is bold already.
+ * The square, in artwork units, that an icon's box shows. One size for every symbol keeps their
+ * proportions to each other as designed (a list is wider and shorter than a B); about the footprint
+ * of a Lucide icon in its box.
  */
-function sf(Glyph: Glyph, scale: number, { weight = 0.5, className: own }: { weight?: number; className?: string } = {}): EditorIcon {
-  const style = { scale, "--sf-weight": `${weight}px` } as CSSProperties;
+const UNIT_BOX = 28;
+
+/**
+ * An SF symbol in a box its `className` sizes, centred at one scale for all symbols: each symbol's
+ * artwork is cropped to itself, so drawn edge to edge every one would be a different size. A wider
+ * one than the box shrinks to fit. Its strokes are thinner than Lucide's, so it is outlined `weight`
+ * pixels wider, to sit like the text beside it; 0 for a glyph that is bold already.
+ */
+function sf(Glyph: Glyph, { weight = 0.5, className: own }: { weight?: number; className?: string } = {}): EditorIcon {
+  const name = Glyph.displayName ?? "";
+  const [width, height] = ARTWORK[name] ?? [UNIT_BOX, UNIT_BOX];
+  const side = Math.max(UNIT_BOX, width, height);
+  const viewBox = `${(width - side) / 2} ${(height - side) / 2} ${side} ${side}`;
+  const style = { "--sf-weight": `${weight}px` } as CSSProperties;
   const Icon = ({ className, "aria-hidden": hidden = true }: EditorIconProps) => (
-    <Glyph aria-hidden={hidden} className={cn(ink, own, className)} style={style} />
+    <Glyph aria-hidden={hidden} viewBox={viewBox} className={cn(ink, own, className)} style={style} />
   );
-  Icon.displayName = Glyph.displayName;
+  Icon.displayName = name;
+  return Icon;
+}
+
+/**
+ * Six dots in two rows of three, the handle people know for dragging. SF Symbols has no such
+ * glyph (its ellipsis is three), so it is drawn here; `vertical` stands the rows upright.
+ */
+function grip(vertical: boolean): EditorIcon {
+  const dots = [-5, 0, 5].flatMap((along) => [-2.5, 2.5].map((across) => (vertical ? [across, along] : [along, across])));
+  const Icon = ({ className, "aria-hidden": hidden = true }: EditorIconProps) => (
+    <svg aria-hidden={hidden} viewBox="-12 -12 24 24" fill="currentColor" className={cn(ink, className)}>
+      {dots.map(([x, y]) => (
+        <circle key={`${x},${y}`} cx={x} cy={y} r={1.6} />
+      ))}
+    </svg>
+  );
+  Icon.displayName = vertical ? "GripVertical" : "GripHorizontal";
   return Icon;
 }
 
 export const EditorIcons = {
   // Marks
-  bold: sf(SFBold, 0.7, { weight: 0 }),
-  italic: sf(SFItalic, 0.78),
-  underline: sf(SFUnderline, 0.9),
-  strikethrough: sf(SFStrikethrough, 0.8),
-  code: sf(SFChevronLeftForwardslashChevronRight, 0.85),
-  link: sf(SFLink, 0.85),
-  unlink: sf(SFScissors, 0.88),
-  clearFormatting: sf(SFEraser, 0.8),
+  bold: sf(SFBold, { weight: 0 }),
+  italic: sf(SFItalic),
+  underline: sf(SFUnderline),
+  strikethrough: sf(SFStrikethrough),
+  code: sf(SFChevronLeftForwardslashChevronRight),
+  link: sf(SFLink),
+  unlink: sf(SFScissors),
+  clearFormatting: sf(SFEraser),
   // Blocks
-  text: sf(SFTextformat, 0.85),
-  heading1: sf(SF1Square, 0.8),
-  heading2: sf(SF2Square, 0.8),
-  heading3: sf(SF3Square, 0.8),
-  bulletList: sf(SFListBullet, 0.85),
-  orderedList: sf(SFListNumber, 0.85),
-  todoList: sf(SFChecklist, 0.85),
-  toggleList: sf(SFListTriangle, 0.85),
-  quote: sf(SFTextQuote, 0.85),
-  codeBlock: sf(SFCurlybracesSquare, 0.85),
-  callout: sf(SFLightbulb, 0.85),
-  divider: sf(SFMinus, 0.7),
-  mathBlock: sf(SFSum, 0.78),
-  mathInline: sf(SFRadicandSquareroot, 0.9),
-  table: sf(SFTablecells, 0.85),
-  image: sf(SFPhoto, 0.85),
-  embed: sf(SFGlobe, 0.9, { weight: 0 }),
-  videoEmbed: sf(SFPlayRectangle, 0.85),
-  bookmark: sf(SFGlobe, 0.9, { weight: 0 }),
-  viewOriginal: sf(SFArrowUpRight, 0.72),
-  convert: sf(SFRectangleOnRectangle, 0.85),
+  text: sf(SFTextformat),
+  heading1: sf(SF1Square),
+  heading2: sf(SF2Square),
+  heading3: sf(SF3Square),
+  bulletList: sf(SFListBullet),
+  orderedList: sf(SFListNumber),
+  todoList: sf(SFChecklist),
+  toggleList: sf(SFListTriangle),
+  quote: sf(SFTextQuote),
+  codeBlock: sf(SFCurlybracesSquare),
+  callout: sf(SFLightbulb),
+  divider: sf(SFMinus),
+  mathBlock: sf(SFSum),
+  mathInline: sf(SFRadicandSquareroot),
+  table: sf(SFTablecells),
+  image: sf(SFPhoto),
+  embed: sf(SFGlobe, { weight: 0 }),
+  videoEmbed: sf(SFPlayRectangle),
+  bookmark: sf(SFGlobe, { weight: 0 }),
+  viewOriginal: sf(SFArrowUpRight),
+  convert: sf(SFRectangleOnRectangle),
   // Actions
-  plus: sf(SFPlus, 0.7),
-  gripVertical: sf(SFEllipsis, 0.9, { className: "rotate-90" }),
-  gripHorizontal: sf(SFEllipsis, 0.9),
-  turnInto: sf(SFRepeat, 0.9),
-  color: sf(SFPaintbrush, 0.9),
-  copy: sf(SFDocumentOnDocument, 0.84),
-  edit: sf(SFPencil, 0.9),
-  trash: sf(SFTrash, 0.9),
-  moveUp: sf(SFArrowUp, 0.72),
-  moveDown: sf(SFArrowDown, 0.72),
-  moveLeft: sf(SFArrowLeft, 0.72),
-  moveRight: sf(SFArrowRight, 0.72),
+  plus: sf(SFPlus),
+  gripVertical: grip(true),
+  gripHorizontal: grip(false),
+  turnInto: sf(SFRepeat),
+  color: sf(SFPaintbrush),
+  copy: sf(SFDocumentOnDocument),
+  edit: sf(SFPencil),
+  trash: sf(SFTrash),
+  moveUp: sf(SFArrowUp),
+  moveDown: sf(SFArrowDown),
+  moveLeft: sf(SFArrowLeft),
+  moveRight: sf(SFArrowRight),
   // Images
-  alignLeft: sf(SFTextAlignleft, 0.85),
-  alignCenter: sf(SFTextAligncenter, 0.85),
-  alignRight: sf(SFTextAlignright, 0.85),
-  fullWidth: sf(SFArrowLeftAndRight, 0.85),
-  caption: sf(SFTextBelowPhoto, 0.85),
-  replace: sf(SFArrowClockwise, 0.85),
-  send: sf(SFArrowUp, 0.78, { weight: 1 }),
-  enter: sf(SFArrowTurnDownLeft, 0.8),
-  open: sf(SFGlobe, 0.9, { weight: 0 }),
-  search: sf(SFMagnifyingglass, 0.85),
-  emoji: sf(SFFaceSmiling, 0.9),
-  close: sf(SFXmark, 0.6),
+  alignLeft: sf(SFTextAlignleft),
+  alignCenter: sf(SFTextAligncenter),
+  alignRight: sf(SFTextAlignright),
+  fullWidth: sf(SFArrowLeftAndRight),
+  caption: sf(SFTextBelowPhoto),
+  replace: sf(SFArrowClockwise),
+  send: sf(SFArrowUp, { weight: 1 }),
+  enter: sf(SFArrowTurnDownLeft),
+  open: sf(SFGlobe, { weight: 0 }),
+  search: sf(SFMagnifyingglass),
+  emoji: sf(SFFaceSmiling),
+  close: sf(SFXmark),
   // Find options
-  matchCase: sf(SFTextformat, 0.92),
-  wholeWord: sf(SFTextformatCharactersDottedunderline, 0.92),
-  regex: sf(SFAsterisk, 0.8),
+  matchCase: sf(SFTextformat),
+  wholeWord: sf(SFTextformatCharactersDottedunderline),
+  regex: sf(SFAsterisk),
   // Indicators
-  check: sf(SFCheckmark, 0.62),
-  chevronRight: sf(SFChevronRight, 0.6),
-  chevronDown: sf(SFChevronDown, 0.6),
-  chevronUp: sf(SFChevronUp, 0.6),
+  check: sf(SFCheckmark),
+  chevronRight: sf(SFChevronRight),
+  chevronDown: sf(SFChevronDown),
+  chevronUp: sf(SFChevronUp),
+  // Message boxes
+  at: sf(SFAt),
+  videoClip: sf(SFVideo),
+  microphone: sf(SFMicrophone),
+  shortcuts: sf(SFSquareSlash),
+  sendPlane: sf(SFPaperplaneFill, { weight: 0 }),
+  paragraph: sf(SFParagraphsign),
+  horizontalRule: sf(SFRectangleSplit1x2),
 } satisfies Record<string, EditorIcon>;

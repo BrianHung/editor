@@ -172,7 +172,7 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
   useEffect(() => {
     if (!dragging || !view) return;
     const forward = (e: globalThis.DragEvent) => {
-      if (view.isDestroyed || (e.target instanceof Node && view.dom.contains(e.target))) return;
+      if (typeof DragEvent === "undefined" || view.isDestroyed || (e.target instanceof Node && view.dom.contains(e.target))) return;
       const point = nearestInside(view.dom, e.clientX, e.clientY);
       if (!point) return;
       e.preventDefault();

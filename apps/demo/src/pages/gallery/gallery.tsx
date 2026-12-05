@@ -99,7 +99,6 @@ const SAMPLES = {
   page: "<h2>Launch plan</h2><p>Type <code>/</code> for blocks, <code>@</code> to mention someone, or select text for the toolbar.</p><ul><li><p>Write the one-pager</p></li><li><p>Ship the gallery</p></li></ul><p></p>",
   slash: "<p>Pick a block, or keep typing to filter.</p><p></p>",
   toolbar: "<p>Select some of this text, then press <strong>Bold</strong>, <em>Italic</em>, <s>Strikethrough</s> or <code>Code</code>.</p>",
-  math: '<p>Click an equation to edit its TeX: <span data-math-inline data-latex="e^{i\\pi} + 1 = 0"></span>.</p><div data-math-block data-latex="\\int_0^1 x^2\\,dx = \\tfrac{1}{3}"></div><p></p>',
 };
 
 const placeholder = (appStyle: Style) =>
@@ -214,16 +213,6 @@ export function GalleryPage() {
             {!appStyle.Composer && <MentionMenu people={people} />}
             <TypeOnMount text="@" />
           </Composer>
-        </GalleryCard>
-        <GalleryCard
-          title="Math editor"
-          description="An equation's TeX, previewed in place as you type."
-          code={registrySource("math-editor")}
-          file="components/ui/math-editor.tsx"
-          appStyle={appStyle}
-          previewClassName="justify-start pb-28 pl-14"
-        >
-          <PageEditor defaultContent={SAMPLES.math} label={`${appStyle.label} equations`} />
         </GalleryCard>
         <GalleryCard
           title="Tokens"

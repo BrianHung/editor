@@ -83,11 +83,12 @@ export function MarkButtons({ marks = MARKS.map((m) => m.mark) }: { marks?: stri
   ));
 }
 
-/** A formatting row, for above a message box (Slack) or anywhere. */
+/** A formatting row, for above a message box (Slack) or anywhere: the marks, then color when the editor has it. */
 export function FormattingToolbar({ className, children, marks }: { className?: string; children?: ReactNode; marks?: string[] }) {
   return (
     <Toolbar.Root aria-label="Formatting" className={cn("flex items-center gap-(--editor-toolbar-gap)", className)}>
       <MarkButtons marks={marks} />
+      <ColorMenu className={toolbarButton} />
       {children}
     </Toolbar.Root>
   );

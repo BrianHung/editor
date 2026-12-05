@@ -18,28 +18,7 @@ import { defaultMentionKinds, mentionToText } from "@editor-components/mentions"
 import { shallowEqual, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import { type ReactElement, useEffect, useMemo, useRef, useState } from "react";
-import { SFAt } from "sf-symbols-lib/monochrome/SFAt";
-import { SFBold } from "sf-symbols-lib/monochrome/SFBold";
-import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
-import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
-import { SFChevronLeftForwardslashChevronRight } from "sf-symbols-lib/monochrome/SFChevronLeftForwardslashChevronRight";
-import { SFCurlybracesSquare } from "sf-symbols-lib/monochrome/SFCurlybracesSquare";
-import { SFFaceSmiling } from "sf-symbols-lib/monochrome/SFFaceSmiling";
-import { SFItalic } from "sf-symbols-lib/monochrome/SFItalic";
-import { SFLink } from "sf-symbols-lib/monochrome/SFLink";
-import { SFListBullet } from "sf-symbols-lib/monochrome/SFListBullet";
-import { SFListNumber } from "sf-symbols-lib/monochrome/SFListNumber";
-import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
-import { SFPaperplaneFill } from "sf-symbols-lib/monochrome/SFPaperplaneFill";
-import { SFParagraphsign } from "sf-symbols-lib/monochrome/SFParagraphsign";
-import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
-import { SFRectangleSplit1x2 } from "sf-symbols-lib/monochrome/SFRectangleSplit1x2";
-import { SFSquareSlash } from "sf-symbols-lib/monochrome/SFSquareSlash";
-import { SFStrikethrough } from "sf-symbols-lib/monochrome/SFStrikethrough";
-import { SFTextformat } from "sf-symbols-lib/monochrome/SFTextformat";
-import { SFTextQuote } from "sf-symbols-lib/monochrome/SFTextQuote";
-import { SFUnderline } from "sf-symbols-lib/monochrome/SFUnderline";
-import { SFVideo } from "sf-symbols-lib/monochrome/SFVideo";
+import { EditorIcons } from "@/components/ui/editor-icons";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 import { FormattingToolbar, toolbarButton } from "@/components/ui/formatting-toolbar";
 import { defineMessage, MessageComposer, send } from "@/components/message-composer";
@@ -151,10 +130,10 @@ function NewLineHint() {
 }
 
 const MARKS = [
-  { mark: "strong", label: "Bold", keys: ["⌘", "B"], icon: SFBold },
-  { mark: "em", label: "Italic", keys: ["⌘", "I"], icon: SFItalic },
-  { mark: "underline", label: "Underline", keys: ["⌘", "U"], icon: SFUnderline },
-  { mark: "strike", label: "Strikethrough", keys: ["⌘", "Shift", "X"], icon: SFStrikethrough },
+  { mark: "strong", label: "Bold", keys: ["⌘", "B"], icon: EditorIcons.bold },
+  { mark: "em", label: "Italic", keys: ["⌘", "I"], icon: EditorIcons.italic },
+  { mark: "underline", label: "Underline", keys: ["⌘", "U"], icon: EditorIcons.underline },
+  { mark: "strike", label: "Strikethrough", keys: ["⌘", "Shift", "X"], icon: EditorIcons.strikethrough },
 ];
 
 /** A toolbar button and its tooltip: name and keys. */
@@ -177,7 +156,7 @@ function Formatting() {
       {MARKS.map((m) => (
         <TipButton key={m.mark} tip={{ label: m.label, keys: m.keys }}>
           <Toolbar.Mark mark={m.mark} aria-label={m.label} className={toolbarButton}>
-            <m.icon size={18} />
+            <m.icon className="size-[18px]" />
           </Toolbar.Mark>
         </TipButton>
       ))}
@@ -195,38 +174,38 @@ function Formatting() {
             if (view) openLinkEditor()(view.state, view.dispatch, view);
           }}
         >
-          <SFLink size={18} />
+          <EditorIcons.link className="size-[18px]" />
         </Toolbar.Button>
       </WithTip>
       <TipButton tip={{ label: "Ordered list", keys: ["⌘", "Shift", "7"] }}>
         <Toolbar.Button aria-label="Ordered list" className={toolbarButton} active={lists.ordered} command={toggleOrderedList()}>
-          <SFListNumber size={18} />
+          <EditorIcons.orderedList className="size-[18px]" />
         </Toolbar.Button>
       </TipButton>
       <TipButton tip={{ label: "Bulleted list", keys: ["⌘", "Shift", "8"] }}>
         <Toolbar.Button aria-label="Bulleted list" className={toolbarButton} active={lists.bullet} command={toggleBulletList()}>
-          <SFListBullet size={18} />
+          <EditorIcons.bulletList className="size-[18px]" />
         </Toolbar.Button>
       </TipButton>
       <Toolbar.Separator className={`${DIVIDER_LINE} mx-0.5 !mt-[5px]`} />
       <TipButton tip={{ label: "Blockquote", keys: ["⌘", "Shift", "9"] }}>
         <Toolbar.Button aria-label="Blockquote" className={toolbarButton} active={quoted} command={toggleBlockquote()}>
-          <SFTextQuote size={18} />
+          <EditorIcons.quote className="size-[18px]" />
         </Toolbar.Button>
       </TipButton>
       <TipButton tip={{ label: "Code", keys: ["⌘", "Shift", "C"] }}>
         <Toolbar.Mark mark="code" aria-label="Code" className={toolbarButton}>
-          <SFChevronLeftForwardslashChevronRight size={18} />
+          <EditorIcons.code className="size-[18px]" />
         </Toolbar.Mark>
       </TipButton>
       <TipButton tip={{ label: "Code block", keys: ["⌘", "Option", "Shift", "C"] }}>
         <Toolbar.Block node="code_block" aria-label="Code block" className={toolbarButton}>
-          <SFCurlybracesSquare size={18} />
+          <EditorIcons.codeBlock className="size-[18px]" />
         </Toolbar.Block>
       </TipButton>
       <TipButton tip={{ label: "Divider" }}>
         <Toolbar.Button aria-label="Divider" className={toolbarButton} command={insertHorizontalRule()}>
-          <SFRectangleSplit1x2 size={18} />
+          <EditorIcons.horizontalRule className="size-[18px]" />
         </Toolbar.Button>
       </TipButton>
     </FormattingToolbar>
@@ -234,7 +213,7 @@ function Formatting() {
 }
 
 const TEXT_STYLES = [
-  { value: "p", label: "Paragraph", glyph: <SFParagraphsign size={16} />, command: setParagraph() },
+  { value: "p", label: "Paragraph", glyph: <EditorIcons.paragraph className="size-[16px]" />, command: setParagraph() },
   { value: "h1", label: "Big heading", glyph: <Heading level={1} />, command: setHeading({ level: 1 }) },
   { value: "h2", label: "Medium heading", glyph: <Heading level={2} />, command: setHeading({ level: 2 }) },
   { value: "h3", label: "Small heading", glyph: <Heading level={3} />, command: setHeading({ level: 3 }) },
@@ -266,8 +245,8 @@ function TextStyleMenu() {
     <Menu.Root>
       <WithTip tip={{ label: "Paragraph" }}>
         <Menu.Trigger aria-label="Paragraph" className={`${toolbarButton} w-11 gap-0 px-1`}>
-          <SFParagraphsign size={18} />
-          <SFChevronDown size={9} className="ml-1" />
+          <EditorIcons.paragraph className="size-[18px]" />
+          <EditorIcons.chevronDown className="size-[9px] ml-1" />
         </Menu.Trigger>
       </WithTip>
       <Menu.Portal container={container}>
@@ -283,7 +262,7 @@ function TextStyleMenu() {
               {TEXT_STYLES.map((style) => (
                 <Menu.RadioItem key={style.value} value={style.value} closeOnClick className={`${MENU_ROW} data-checked:text-(--editor-link)`}>
                   <Menu.RadioItemIndicator className="absolute left-1 flex w-5 justify-center">
-                    <SFCheckmark size={14} />
+                    <EditorIcons.check className="size-[14px]" />
                   </Menu.RadioItemIndicator>
                   <span aria-hidden className="flex w-4 justify-center">
                     {style.glyph}
@@ -326,7 +305,7 @@ function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatti
     <span className="flex items-center gap-1">
       <WithTip tip={{ label: "Attach", note: "Tip: double click to upload" }}>
         <button type="button" aria-label="Attach" className={`${ICON} -mr-0.5 rounded-full bg-[light-dark(rgb(29_28_29/0.06),rgb(248_248_248/0.06))]`}>
-          <SFPlus size={14} />
+          <EditorIcons.plus className="size-[14px]" />
         </button>
       </WithTip>
       <WithTip tip={{ label: formatting ? "Hide formatting" : "Show formatting" }}>
@@ -339,37 +318,37 @@ function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatti
           // Shown formatting underlines the "Aa".
           className={`${ICON} relative aria-pressed:after:absolute aria-pressed:after:inset-x-1.5 aria-pressed:after:bottom-[3px] aria-pressed:after:h-[1.5px] aria-pressed:after:rounded-full aria-pressed:after:bg-current`}
         >
-          <SFTextformat size={18} />
+          <EditorIcons.text className="size-[18px]" />
         </button>
       </WithTip>
       <WithTip tip={{ label: "Emoji" }}>
         <span className="inline-flex">
           <EmojiPickerButton aria-label="Emoji" className={ICON}>
-            <SFFaceSmiling size={18} />
+            <EditorIcons.emoji className="size-[18px]" />
           </EmojiPickerButton>
         </span>
       </WithTip>
       <WithTip tip={{ label: "Mention someone" }}>
         <button type="button" aria-label="Mention someone" className={ICON} onMouseDown={(e) => e.preventDefault()} onClick={mention}>
-          <SFAt size={18} />
+          <EditorIcons.at className="size-[18px]" />
         </button>
       </WithTip>
       {/* 6px before the line and 8px after, as Slack spaces it. */}
       <span aria-hidden className={`${DIVIDER_LINE} mr-1 ml-0.5`} />
       <WithTip tip={{ label: "Record video clip" }}>
         <button type="button" aria-label="Record video clip" className={ICON}>
-          <SFVideo size={18} />
+          <EditorIcons.videoClip className="size-[18px]" />
         </button>
       </WithTip>
       <WithTip tip={{ label: "Record audio clip" }}>
         <button type="button" aria-label="Record audio clip" className={ICON}>
-          <SFMicrophone size={18} />
+          <EditorIcons.microphone className="size-[18px]" />
         </button>
       </WithTip>
       <span aria-hidden className={`${DIVIDER_LINE} mx-1`} />
       <WithTip tip={{ label: "Run shortcut" }} disabled={!empty}>
         <button type="button" aria-label="Run shortcut" disabled={!empty} className={ICON} onMouseDown={(e) => e.preventDefault()} onClick={command}>
-          <SFSquareSlash size={18} />
+          <EditorIcons.shortcuts className="size-[18px]" />
         </button>
       </WithTip>
     </span>
@@ -390,7 +369,7 @@ function SendNow({ onSend }: { onSend: StyleComposerProps["onSend"] }) {
         onClick={() => run(send(onSend))}
         className="inline-flex h-(--editor-send-size) w-(--editor-send-width) flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground"
       >
-        <SFPaperplaneFill size={16} className="rotate-45" />
+        <EditorIcons.sendPlane className="size-[16px] rotate-45" />
       </button>
     </WithTip>
   );
@@ -411,7 +390,7 @@ function ScheduleButton() {
           disabled={empty}
           className="relative inline-flex h-7 w-7 flex-none items-center justify-center rounded-r-[4px] bg-editor-send-background text-editor-send-foreground before:absolute before:top-1 before:left-0 before:h-5 before:w-px before:bg-white/40 disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground disabled:before:hidden"
         >
-          <SFChevronDown size={10} />
+          <EditorIcons.chevronDown className="size-[10px]" />
         </Menu.Trigger>
       </WithTip>
       <Menu.Portal container={container}>

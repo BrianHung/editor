@@ -96,7 +96,7 @@ export function Page() {
 
 ## Icons
 
-The [registry](/docs/registry/) components draw every icon through one file, `components/ui/editor-icons.tsx`, which maps a name to a component: `bold`, `chevronDown`, `gripVertical` and the rest. It uses [sf-symbols-lib](https://www.npmjs.com/package/sf-symbols-lib), scaling each symbol to sit like a 24px icon with a 2px margin, so a `size-4` class gives the same optical size whatever the set. The headless packages draw no icons.
+The [registry](/docs/registry/) components draw every icon through one file, `components/ui/editor-icons.tsx`, which maps a name to a component: `bold`, `chevronDown`, `gripVertical` and the rest. It uses [sf-symbols-lib](https://www.npmjs.com/package/sf-symbols-lib), drawing every symbol at one scale and centred in its box, so a `size-4` class gives the same optical size whatever the set. The headless packages draw no icons.
 
 To use another set, point the entries at its components. Each takes a `className` and `aria-hidden`, so a Lucide icon fits as it is:
 
