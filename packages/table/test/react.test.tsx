@@ -3,6 +3,7 @@ import { defineBasicExtension } from "@editor-components/extensions";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
+import { undo } from "prosemirror-history";
 import { afterEach, expect, test } from "vitest";
 import { defineTable } from "../src";
 import { TableControls, type UseTableControls, useTableControls } from "../src/react";
@@ -25,6 +26,7 @@ function Controls() {
       <TableControls.Grip axis="row" />
       <TableControls.Grip axis="column" />
       <TableControls.Add axis="column" />
+      <TableControls.Add axis="row" />
     </TableControls.Root>
   );
 }
@@ -53,4 +55,52 @@ test("hovering a table shows its grips; a grip opens its line's menu, whose acti
 
   await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Add a column" })));
   expect(view.state.doc.firstChild!.firstChild!.childCount).toBe(3);
+});
+
+// jsdom has no PointerEvent: a MouseEvent of that name, with the pointer's id and type.
+const pointer = (target: Element | Window, type: string, clientY: number) =>
+  act(
+    async () =>
+      void target.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, button: 0, clientX: 0, clientY }), { pointerId: 1, pointerType: "mouse" })),
+  );
+
+test("dragging the row bar adds rows live and keeps them as one undo step; the bar still clicks after", async () => {
+  render(
+    <Editor.Root extension={extension} defaultContent="<table><tr><td>a</td></tr></table>">
+      <Probe />
+      <Editor.Content />
+      <Controls />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  await pointer(window, "pointermove", 0);
+  const rows = () => view.state.doc.firstChild!.childCount;
+  let bar = screen.getByRole("button", { name: "Add a row" });
+  // Unlaid out, a row's step is Notion's 32px: 100px down is three rows, shown as it goes.
+  await pointer(bar, "pointerdown", 0);
+  await pointer(bar, "pointermove", 50);
+  expect(rows()).toBe(3);
+  await pointer(bar, "pointermove", 100);
+  expect(rows()).toBe(4);
+  await pointer(bar, "pointerup", 100);
+  expect(controls.dragging).toBeNull();
+  // The release's click isn't one more row.
+  await act(async () => void fireEvent.click(bar));
+  expect(rows()).toBe(4);
+  undo(view.state, view.dispatch);
+  expect(rows()).toBe(1);
+
+  // Back on the table, its bar again: a press that doesn't move is a click, which adds one.
+  await pointer(window, "pointermove", 0);
+  bar = screen.getByRole("button", { name: "Add a row" });
+  await pointer(bar, "pointerdown", 0);
+  await pointer(bar, "pointerup", 0);
+  await act(async () => void fireEvent.click(bar));
+  expect(rows()).toBe(2);
+  // A cancelled drag puts the table back.
+  await pointer(bar, "pointerdown", 0);
+  await pointer(bar, "pointermove", 60);
+  expect(rows()).toBe(4);
+  await pointer(bar, "pointercancel", 60);
+  expect(rows()).toBe(2);
 });

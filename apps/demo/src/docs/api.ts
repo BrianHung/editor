@@ -264,6 +264,7 @@ export const tableCommands: [string, string][] = [
     "Selects a whole row or column, or inserts before or after it, duplicates, clears or deletes it, as one undo step.",
   ],
   ["appendTableLine(tablePos, axis)", "Adds a row or column at the end."],
+  ["resizeTable(tablePos, axis, delta)", "Adds `delta` rows or columns at the end, or with a negative `delta` removes up to that many trailing empty ones; one undo step. What dragging a + bar does."],
 ];
 
 export const tableKeys: string[][] = [

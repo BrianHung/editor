@@ -5,7 +5,7 @@ import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { CellSelection } from "prosemirror-tables";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { appendTableLine, defineTable, insertTable, selectTableLine, tableLineAction } from "../src";
+import { appendTableLine, defineTable, dragLineCount, insertTable, resizeTable, selectTableLine, tableLineAction } from "../src";
 
 let view: EditorView | undefined;
 afterEach(() => view?.destroy());
@@ -148,4 +148,34 @@ test("appendTableLine adds a row at the bottom or a column at the right", () => 
     ["", "", ""],
   ]);
   expect(appendTableLine(99, "row")(view.state)).toBe(false);
+});
+
+test("a drag counts a line a quarter step past its start, then one a step; resizeTable removes only trailing empty lines, as one undo step", () => {
+  // Notion's rows: 32px a step, the first at 9px; its columns: 120px, the first at 31px. Back in, the same.
+  expect([8, 9, 40, 41, 72, 73].map((d) => dragLineCount(d, 32))).toEqual([0, 1, 1, 2, 2, 3]);
+  expect([30, 31, 150, 151, -30, -31, -151].map((d) => dragLineCount(d, 120))).toEqual([0, 1, 1, 2, 0, -1, -2]);
+
+  const { view, press } = page(
+    grid([
+      ["a", ""],
+      ["", ""],
+      ["b", ""],
+      ["", ""],
+    ]),
+  );
+  view.dispatch(closeHistory(view.state.tr));
+  expect(resizeTable(0, "row", 2)(view.state, view.dispatch)).toBe(true);
+  expect(cells(view).length).toBe(6);
+  press("Mod-z");
+  expect(cells(view).length).toBe(4);
+  // Back in by five: the empty last row goes, the one with "b" stops it.
+  resizeTable(0, "row", -5)(view.state, view.dispatch);
+  expect(cells(view)).toEqual([
+    ["a", ""],
+    ["", ""],
+    ["b", ""],
+  ]);
+  resizeTable(0, "column", -5)(view.state, view.dispatch);
+  expect(cells(view)).toEqual([["a"], [""], ["b"]]);
+  expect(resizeTable(0, "column", -1)(view.state)).toBe(false);
 });

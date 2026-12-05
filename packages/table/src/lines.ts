@@ -1,14 +1,19 @@
 import { closeHistory } from "prosemirror-history";
-import type { Command, EditorState } from "prosemirror-state";
+import type { Node } from "prosemirror-model";
+import type { Command, EditorState, Transaction } from "prosemirror-state";
 import {
+  addColumn,
   addColumnAfter,
   addColumnBefore,
   addRowAfter,
+  addRow,
   addRowBefore,
   CellSelection,
   deleteCellSelection,
   deleteColumn,
   deleteRow,
+  removeColumn,
+  removeRow,
   TableMap,
 } from "prosemirror-tables";
 
@@ -109,3 +114,74 @@ export const appendTableLine =
     const map = TableMap.get(table);
     return tableLineAction(tablePos, { axis, index: axis === "row" ? map.height - 1 : map.width - 1 }, "after")(state, dispatch);
   };
+
+/** Whether a cell holds nothing: no text, no inline node, at most one empty textblock. */
+const emptyCell = (cell: Node) => cell.content.size === 0 || (cell.childCount === 1 && cell.firstChild!.isTextblock && cell.firstChild!.content.size === 0);
+
+/**
+ * How many of the table's last rows (or columns) are empty, counting in from the end and stopping at
+ * the first that isn't. The first line never counts: a table keeps at least one.
+ */
+export function emptyTrailingLines(table: Node, axis: TableAxis): number {
+  const map = TableMap.get(table);
+  const lines = axis === "row" ? map.height : map.width;
+  const across = axis === "row" ? map.width : map.height;
+  let count = 0;
+  for (let line = lines - 1; line > 0; line--) {
+    for (let i = 0; i < across; i++) {
+      const cell = table.nodeAt(axis === "row" ? map.positionAt(line, i, table) : map.positionAt(i, line, table));
+      if (!cell || !emptyCell(cell)) return count;
+    }
+    count++;
+  }
+  return count;
+}
+
+/**
+ * Grow the table at `tablePos` by `delta` rows at the bottom (or columns at the right), or with a
+ * negative `delta` shrink it by as many of its trailing lines as are empty, up to `-delta`. A line
+ * with anything in it is never removed, nor the first. Steps onto `tr`; returns how many lines it
+ * added (negative: removed).
+ */
+export function resizeTableIn(tr: Transaction, tablePos: number, axis: TableAxis, delta: number): number {
+  const at = () => {
+    const table = tr.doc.nodeAt(tablePos);
+    if (table?.type.spec.tableRole !== "table") return null;
+    const map = TableMap.get(table);
+    return { table, map, tableStart: tablePos + 1, left: 0, top: 0, right: map.width, bottom: map.height };
+  };
+  const first = at();
+  if (!first || delta === 0) return 0;
+  const steps = delta > 0 ? delta : Math.min(-delta, emptyTrailingLines(first.table, axis));
+  for (let i = 0; i < steps; i++) {
+    const rect = at()!;
+    if (delta > 0) axis === "row" ? addRow(tr, rect, rect.map.height) : addColumn(tr, rect, rect.map.width);
+    else axis === "row" ? removeRow(tr, rect, rect.map.height - 1) : removeColumn(tr, rect, rect.map.width - 1);
+  }
+  return delta > 0 ? steps : -steps;
+}
+
+/**
+ * Add `delta` rows under the table at `tablePos` (or columns at its right), or remove up to `-delta`
+ * of its trailing empty ones: what dragging its "+" bar does, as one undo step. False when there is
+ * nothing to change.
+ */
+export const resizeTable =
+  (tablePos: number, axis: TableAxis, delta: number): Command =>
+  (state, dispatch) => {
+    const tr = state.tr;
+    if (resizeTableIn(tr, tablePos, axis, delta) === 0) return false;
+    dispatch?.(closeHistory(tr));
+    return true;
+  };
+
+/**
+ * How many lines a drag of `distance` pixels past where it started adds (negative: removes), when
+ * each line is `step` pixels: as Notion counts, a line once the pointer is a quarter of one past the
+ * start, then one more every `step`.
+ */
+export function dragLineCount(distance: number, step: number): number {
+  if (!(step > 0)) return 0;
+  const lines = Math.max(0, Math.ceil((Math.abs(distance) - step / 4) / step));
+  return distance < 0 && lines > 0 ? -lines : lines;
+}

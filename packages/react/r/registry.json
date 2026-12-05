@@ -292,14 +292,15 @@
       "name": "table-controls",
       "type": "registry:ui",
       "title": "Table Controls",
-      "description": "Grips on the hovered table's row and column, each with a Base UI menu, and + bars to add a line. Needs defineTable.",
+      "description": "Grips on the hovered table's row and column, each with a Base UI menu, and + bars that add a line on click or several on a drag, as Notion's do. Needs defineTable.",
       "dependencies": [
         "@base-ui/react",
         "@editor-components/table@1.0.0-alpha.0",
         "lucide-react"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-tooltip.json"
       ],
       "files": [
         {

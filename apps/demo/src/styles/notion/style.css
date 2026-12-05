@@ -20,6 +20,16 @@
   --editor-placeholder: light-dark(rgb(21 14 0 / 0.286), rgb(255 252 235 / 0.306));
   /* The menus, measured in Notion: rows 32px tall 1px apart, a 20px icon, 14px labels, 12px
    * shortcuts and headings, a ring and two shadows for a border. */
+  /* A table's "+" bars, measured in Notion (dark): 16px thick, 8px from the table, a 4px radius and
+   * a 1px rule, a 12px "+", the menus' hover. The light colours are Notion's quiet rule and icon greys,
+   * not measured. */
+  --editor-table-add-size: 16px;
+  --editor-table-add-offset: 8px;
+  --editor-table-add-radius: 4px;
+  --editor-table-add-border: light-dark(#e9e9e7, #383836);
+  --editor-table-add-hover: var(--editor-menu-highlight);
+  --editor-table-add-foreground: light-dark(#a19e99, #ada9a3);
+  --editor-table-add-icon-size: 12px;
   --editor-menu-background: light-dark(#fff, #252525);
   --editor-menu-border: transparent;
   --editor-menu-border-width: 0px;
