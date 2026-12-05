@@ -59,12 +59,12 @@ export function SlackScene() {
                 </span>
                 <div className="-mt-1 min-w-0 flex-1">
                   <div className="flex items-baseline gap-2">
-                    <span className="font-black text-[15px] leading-[22px]">{m.author}</span>
-                    <span className="text-[12px] leading-[17.6px]" style={{ color: MUTED }}>
+                    <span className="font-black text-[15px] text-[light-dark(#1d1c1d,#f8f8f8)] leading-[22.5px]">{m.author}</span>
+                    <span className="text-[12px] leading-[18px]" style={{ color: MUTED }}>
                       {m.time}
                     </span>
                   </div>
-                  <p className="whitespace-pre-wrap break-words text-[15px] leading-[22px]">{m.text}</p>
+                  <p className="whitespace-pre-wrap break-words text-[15px] leading-[22.5px]">{m.text}</p>
                 </div>
               </div>
             ))}

@@ -17,6 +17,12 @@ export const MenuSide = createContext<"top" | "bottom">("bottom");
  */
 export const MenuBoundary = createContext<Element | null>(null);
 
+/**
+ * What menus open against, instead of the trigger's text: the whole message box, as Slack's do.
+ * The offsets move the menu from that element's edge (negative overlaps it).
+ */
+export const MenuAnchor = createContext<{ element: Element | null; sideOffset?: number; alignOffset?: number } | null>(null);
+
 /** A suggestion menu's option: the same row as `EditorMenu`'s, by the --editor-menu-item-* tokens. */
 export { menuItem as suggestionItem } from "@/components/ui/editor-menu";
 
@@ -40,7 +46,7 @@ export function EnterHint() {
   return (
     <kbd
       aria-hidden
-      className="ml-auto hidden flex-none rounded-[4px] bg-editor-menu-enter-background px-1 font-sans text-[13px] text-editor-menu-muted leading-[21px] group-data-highlighted/item:[display:var(--editor-menu-enter-display)]"
+      className="ml-auto hidden flex-none rounded-[4px] bg-editor-menu-enter-background px-1 font-sans text-[13px] text-editor-menu-enter-foreground leading-[21px] group-data-highlighted/item:[display:var(--editor-menu-enter-display)]"
     >
       Enter
     </kbd>
@@ -69,6 +75,7 @@ export function SuggestionPopover<T>({
   const container = usePortalContainer();
   const preferred = useContext(MenuSide);
   const boundary = useContext(MenuBoundary);
+  const at = useContext(MenuAnchor);
   return (
     <SuggestionMenu.Provider value={menu}>
       <Popover.Root
@@ -80,10 +87,11 @@ export function SuggestionPopover<T>({
       >
         <Popover.Portal container={container}>
           <Popover.Positioner
-            anchor={menu.anchor}
+            anchor={at?.element ?? menu.anchor}
             side={side ?? preferred}
             align="start"
-            sideOffset={4}
+            sideOffset={at?.sideOffset ?? 4}
+            alignOffset={at?.alignOffset ?? 0}
             collisionPadding={8}
             collisionBoundary={boundary ?? "clipping-ancestors"}
             // Below the line or above it, never beside: the list shrinks to the room there is.

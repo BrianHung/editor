@@ -57,6 +57,18 @@ function opened(chars: Record<string, string>, spaces: Set<string>, docChanged: 
   return { kind, from: state.selection.from - trigger.length, length: trigger.length, spaced: spaces.has(kind) };
 }
 
+function reopenAt(chars: Record<string, string>, spaces: Set<string>, state: EditorState, from: number): TriggerState | null {
+  const $from = state.doc.resolve(from);
+  const text = $from.parent.textBetween($from.parentOffset, $from.parent.content.size, "\n", "\ufffc");
+  const trigger = Object.keys(chars)
+    .filter((t) => text.startsWith(t))
+    .sort((a, b) => b.length - a.length)[0];
+  if (!trigger) return null;
+  const kind = chars[trigger]!;
+  const t = { kind, from, length: trigger.length, spaced: spaces.has(kind) };
+  return queryOf(state, t) === null ? null : t;
+}
+
 /** Where an open menu takes its keys, per editor view. */
 const menuKeys = new WeakMap<EditorView, (key: string) => void>();
 
@@ -85,7 +97,8 @@ export function defineTrigger({ chars, spaced = [] }: TriggerOptions) {
       state: {
         init: () => null,
         apply(tr, value, old, state) {
-          const meta = tr.getMeta(key) as TriggerState | null | undefined;
+          const meta = tr.getMeta(key) as TriggerState | { reopen: number } | null | undefined;
+          if (meta && "reopen" in meta) return reopenAt(chars, allow, state, meta.reopen);
           if (meta !== undefined) return meta;
           if (!value) return opened(chars, allow, tr.docChanged, old, state);
           const next = { ...value, from: tr.mapping.map(value.from) };
@@ -124,6 +137,12 @@ export function openTrigger<Kind extends string = string>(state: EditorState): O
 
 /** Close the open menu, in a transaction. */
 export const closeTrigger = (tr: Transaction): Transaction => tr.setMeta(key, null);
+
+/**
+ * Open the menu of the trigger at `from` (`@Ada Lovelac`, the caret after it), as though it had just
+ * been typed: when a mention turns back into its text, say.
+ */
+export const reopenTrigger = (tr: Transaction, from: number): Transaction => tr.setMeta(key, { reopen: from });
 
 /** Replace the trigger and its query (`/head`) with what was picked, closing the menu. */
 export function replaceTrigger(state: EditorState, open: OpenTrigger): Transaction {

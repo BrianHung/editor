@@ -1,0 +1,80 @@
+import { expect, type Page, test } from "@playwright/test";
+
+async function slackBox(page: Page) {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Slack" }).click();
+  const slack = page.getByRole("region", { name: "Slack" });
+  const box = slack.getByLabel("Message #general");
+  await box.click();
+  return { slack, box };
+}
+
+test("Slack: menus open over the message box, their left edge just outside it", async ({ page }) => {
+  const { slack, box } = await slackBox(page);
+  await page.keyboard.type("hi @");
+  const menu = page.getByRole("listbox", { name: "People" });
+  await expect(menu).toBeVisible();
+  const composer = (await slack.locator('[data-slot="message-composer"]').boundingBox())!;
+  const text = (await box.boundingBox())!;
+  // Not at the caret: 4px left of the box, and 3px into the text's top padding, over the toolbar.
+  const near = (value: number, target: number) => Math.abs(value - target) <= 1;
+  await expect
+    .poll(async () => {
+      const at = (await menu.boundingBox())!;
+      return near(at.x - composer.x, -4) && near(at.y + at.height - text.y, 3);
+    })
+    .toBe(true);
+});
+
+test("Slack: Backspace after a mention turns it back into text and opens the menu on it", async ({ page }) => {
+  const { box } = await slackBox(page);
+  await page.keyboard.type("@gra");
+  await page.keyboard.press("Enter");
+  await expect(box.locator("[data-mention]")).toHaveText("@Grace Hopper");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Backspace");
+  await expect(box.locator("[data-mention]")).toHaveCount(0);
+  await expect(box).toHaveText("@Grace Hoppe");
+  const menu = page.getByRole("listbox", { name: "People" });
+  await expect(menu.getByRole("option")).toHaveText([/Grace Hopper/]);
+  await page.keyboard.press("Enter");
+  await expect(box.locator("[data-mention]")).toHaveText("@Grace Hopper");
+});
+
+test("Slack: # mentions a channel; / at the start offers shortcuts", async ({ page }) => {
+  const { box } = await slackBox(page);
+  await page.keyboard.type("see #gen");
+  await expect(page.getByRole("listbox", { name: "Channels" }).getByRole("option")).toHaveText([/general/]);
+  await page.keyboard.press("Enter");
+  await expect(box.locator('[data-mention][data-kind="channel"]')).toHaveText("#general");
+
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.type("/rem");
+  const shortcuts = page.getByRole("listbox", { name: "Shortcuts" });
+  await expect(shortcuts.getByRole("option")).toHaveCount(1);
+  await page.keyboard.press("Enter");
+  await expect(box).toHaveText("/remind ");
+  // Past the start, a slash is text.
+  await page.keyboard.type("me /");
+  await expect(shortcuts).toHaveCount(0);
+});
+
+test("Slack: Shift+Enter continues a list and leaves it from an empty item; ## and ¶ make headings", async ({ page }) => {
+  const { slack, box } = await slackBox(page);
+  await page.keyboard.type("- one");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("two");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.press("Shift+Enter");
+  await expect(box.locator("li")).toHaveText(["one", "two"]);
+  await page.keyboard.type("## Plan");
+  await expect(box.locator("h2")).toHaveText("Plan");
+
+  await slack.getByRole("button", { name: "Paragraph" }).click();
+  const styles = page.getByRole("menu");
+  await expect(styles.getByRole("menuitemradio", { name: "Medium heading" })).toHaveAttribute("aria-checked", "true");
+  await styles.getByRole("menuitemradio", { name: "Big heading" }).click();
+  await expect(box.locator("h1")).toHaveText("Plan");
+  await expect(box).toBeFocused();
+});
