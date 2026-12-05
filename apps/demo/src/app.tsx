@@ -1,125 +1,65 @@
-import { Editor, useEditor, useEditorInstance, useEditorState } from "editor-components";
-import { type Editor as EditorInstance, Priority, defineKeymap, isMarkActive, union, withPriority } from "@editor-components/core";
-import {
-  defineBaseKeymap,
-  defineBasicExtension,
-  defineBlockquote,
-  defineBold,
-  defineCode,
-  defineCodeBlock,
-  defineDoc,
-  defineHardBreak,
-  defineHistory,
-  defineItalic,
-  defineLink,
-  defineList,
-  defineParagraph,
-  definePlaceholder,
-  defineSelectionSync,
-  defineStrike,
-  defineText,
-} from "@editor-components/extensions";
-import { useState } from "react";
+import { Check, Copy } from "lucide-react";
+import { type ComponentType, useState } from "react";
+import { ChatGPTScene } from "./looks/chatgpt";
+import { ClaudeScene } from "./looks/claude";
+import { LinearScene } from "./looks/linear";
+import { NotionScene } from "./looks/notion";
+import { SlackScene } from "./looks/slack";
 
-// A page, as Notion has it: every block, Notion's keys, a placeholder that names the block.
-const page = union(
-  defineBasicExtension(),
-  definePlaceholder({ text: (block) => (block.type === "heading" ? `Heading ${block.attrs.level}` : "Write, or type '/' for commands…") }),
-);
+import { version } from "../../../packages/react/package.json";
 
-// A message box, as Slack has it: the same extensions, fewer of them. No headings, tables or to-dos.
-const message = union(
-  defineDoc(),
-  defineText(),
-  defineParagraph(),
-  defineList(),
-  defineBlockquote(),
-  defineCodeBlock(),
-  defineHardBreak(),
-  defineBold(),
-  defineItalic(),
-  defineStrike(),
-  defineCode(),
-  defineLink(),
-  defineHistory(),
-  defineSelectionSync(),
-  defineBaseKeymap(),
-  definePlaceholder({ text: "Message #general", strategy: "doc" }),
-);
+// Served from the npm package by jsDelivr, so installing needs no site of ours.
+const REGISTRY = `https://cdn.jsdelivr.net/npm/editor-components@${version}/r`;
 
-const PAGE = `<h1>Launch plan</h1><p>Type <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code> or <code>\`\`\`</code> at the start of a line.</p><div data-checklist data-checked="true"><span data-checklist-box></span><div data-checklist-text>Write the one-pager</div></div><div data-checklist data-checked="false"><span data-checklist-box></span><div data-checklist-text>Extract the editor</div></div><p></p>`;
+const LOOKS: { id: string; label: string; surface: string; item: string; Scene: ComponentType }[] = [
+  { id: "notion", label: "Notion", surface: "A page: / menu, toolbar over the selection, Notion's keys", item: "page-editor", Scene: NotionScene },
+  { id: "linear", label: "Linear", surface: "An issue's description and a comment box, with @mentions", item: "page-editor", Scene: LinearScene },
+  { id: "slack", label: "Slack", surface: "A message box with a formatting row; Enter sends, @ mentions", item: "message-composer", Scene: SlackScene },
+  { id: "claude", label: "Claude", surface: "A prompt box", item: "message-composer", Scene: ClaudeScene },
+  { id: "chatgpt", label: "ChatGPT", surface: "A prompt box", item: "message-composer", Scene: ChatGPTScene },
+];
 
-type Page = EditorInstance<NonNullable<typeof page._typing>>;
-
-function MarkButton({ mark, label, run }: { mark: string; label: string; run: (e: Page) => boolean }) {
-  const editor = useEditorInstance<typeof page>();
-  const on = useEditorState((state) => isMarkActive(state, mark));
+function Command({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
   return (
-    <button type="button" aria-pressed={on} aria-label={label} onMouseDown={(e) => e.preventDefault()} onClick={() => run(editor)}>
-      {label[0]}
+    <button
+      type="button"
+      onClick={() => {
+        void navigator.clipboard?.writeText(text);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1200);
+      }}
+      className="group flex max-w-full items-center gap-2 rounded-md border bg-muted px-3 py-1.5 text-left font-mono text-[13px] active:scale-[0.99]"
+    >
+      <span className="truncate">{text}</span>
+      {copied ? <Check className="size-3.5 flex-none" /> : <Copy className="size-3.5 flex-none text-muted-foreground" />}
     </button>
   );
 }
 
-function Toolbar() {
-  return (
-    <div role="toolbar" aria-label="Formatting" className="toolbar">
-      <MarkButton mark="strong" label="Bold" run={(e) => e.commands.toggleBold()} />
-      <MarkButton mark="em" label="Italic" run={(e) => e.commands.toggleItalic()} />
-      <MarkButton mark="strike" label="Strikethrough" run={(e) => e.commands.toggleStrike()} />
-      <MarkButton mark="code" label="Code" run={(e) => e.commands.toggleCode()} />
-    </div>
-  );
-}
-
-function Composer() {
-  const [sent, setSent] = useState<{ id: number; text: string }[]>([]);
-  // Enter sends, as in Slack, and Shift+Enter breaks the line (defineHardBreak). Sending is just
-  // another extension: a keymap above the others, so a list's Enter never sees the key.
-  const [extension] = useState(() =>
-    union(
-      message,
-      withPriority(
-        defineKeymap({
-          Enter: (state, dispatch) => {
-            // Blocks and line breaks both as new lines.
-            const text = state.doc.textBetween(0, state.doc.content.size, "\n", "\n");
-            if (!text.trim()) return true;
-            setSent((s) => [...s, { id: s.length, text }]);
-            dispatch?.(state.tr.delete(0, state.doc.content.size));
-            return true;
-          },
-        }),
-        Priority.high,
-      ),
-    ),
-  );
-  const editor = useEditor({ extension });
-  return (
-    <section aria-label="Message box" className="composer">
-      <ul className="messages">
-        {sent.map((m) => (
-          <li key={m.id}>{m.text}</li>
-        ))}
-      </ul>
-      <Editor.Root editor={editor}>
-        <Editor.Content aria-label="Message #general" />
-      </Editor.Root>
-    </section>
-  );
-}
-
 export function App() {
-  const editor = useEditor({ extension: page, defaultContent: PAGE });
   return (
-    <main>
-      <article aria-label="Page" className="page">
-        <Editor.Root editor={editor}>
-          <Toolbar />
-          <Editor.Content aria-label="Page text" />
-        </Editor.Root>
-      </article>
-      <Composer />
+    <main className="mx-auto flex max-w-5xl flex-col gap-14 px-4 py-14 sm:px-8">
+      <header className="flex flex-col gap-4">
+        <h1 className="font-semibold text-3xl tracking-tight">editor-components</h1>
+        <p className="max-w-2xl text-lg text-muted-foreground">
+          shadcn for ProseMirror. Unstyled React parts on react-prosemirror, extensions that are plain ProseMirror, and Tailwind components you copy into your
+          app. Every look below is the same components with different tokens.
+        </p>
+        <Command text={`npx shadcn@latest add ${REGISTRY}/page-editor.json`} />
+      </header>
+      {LOOKS.map(({ id, label, surface, item, Scene }) => (
+        <section key={id} aria-label={label} className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-medium text-lg">{label}</h2>
+            <p className="text-muted-foreground text-sm">{surface}</p>
+          </div>
+          <div className="overflow-hidden rounded-xl border">
+            <Scene />
+          </div>
+          <Command text={`npx shadcn@latest add ${REGISTRY}/${item}.json`} />
+        </section>
+      ))}
     </main>
   );
 }

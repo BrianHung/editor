@@ -6,6 +6,7 @@
   "javascript": {
     "formatter": { "quoteStyle": "double", "semicolons": "always", "trailingCommas": "all", "arrowParentheses": "always" }
   },
+  "css": { "parser": { "tailwindDirectives": true } },
   "assist": { "enabled": false },
   "linter": {
     "enabled": true,

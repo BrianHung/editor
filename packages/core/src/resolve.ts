@@ -85,25 +85,21 @@ export function resolve(extension: Extension, existing?: Schema): Resolved {
 function schemaOf(facets: Facet[]): Schema {
   const nodes = new Map<string, NodeSpec>();
   const marks = new Map<string, MarkSpec>();
-  let topNode: string | undefined;
   const attrs: { type: string; attr: string; spec: NodeAttrSpec }[] = [];
   for (const facet of facets) {
     // The first (highest) definition of a name wins, so an app can replace an extension's node.
-    if (facet.kind === "node" && !nodes.has(facet.name)) {
-      nodes.set(facet.name, facet.spec);
-      if (facet.topNode) topNode ??= facet.name;
-    } else if (facet.kind === "mark" && !marks.has(facet.name)) marks.set(facet.name, facet.spec);
+    if (facet.kind === "node" && !nodes.has(facet.name)) nodes.set(facet.name, facet.spec);
+    else if (facet.kind === "mark" && !marks.has(facet.name)) marks.set(facet.name, facet.spec);
     else if (facet.kind === "nodeAttr") attrs.push(facet);
   }
-  if (!topNode) topNode = nodes.has("doc") ? "doc" : undefined;
-  if (!topNode) throw new Error("No top node: add defineDoc(), or a node spec with `topNode: true`.");
+  if (!nodes.has("doc")) throw new Error("No `doc` node: add defineDoc(), or a `doc` in defineNodes().");
   if (!nodes.has("text")) throw new Error('No text node: add defineText(), or a node spec named "text".');
   for (const [name, spec] of nodes) {
     const own = attrs.filter((a) => a.type === name || (a.type === "*" && spec.group?.split(" ").includes("block")));
     if (own.length) nodes.set(name, withAttrs(spec, own));
   }
   // The top node first: Schema takes the first node as the top unless told otherwise.
-  return new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks), topNode });
+  return new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) });
 }
 
 /** A node spec with extra attributes, read in its parse rules and written by its toDOM. */

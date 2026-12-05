@@ -1,4 +1,4 @@
-import { Priority, defineInputRule, defineNodeSpec, definePlugin, union, withPriority } from "@editor-components/core";
+import { Priority, defineInputRule, defineNodes, definePlugin, union, withPriority } from "@editor-components/core";
 import { splitBlock } from "prosemirror-commands";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
@@ -77,12 +77,13 @@ const foldPlugin = () =>
  */
 export function defineToggleList() {
   return union(
-    defineNodeSpec({
-      name: "toggle_list",
-      content: "list_item+",
-      group: "block",
-      parseDOM: [{ tag: "ul[data-toggle-list]" }],
-      toDOM: () => ["ul", { "data-toggle-list": "" }, 0],
+    defineNodes({
+      toggle_list: {
+        content: "list_item+",
+        group: "block",
+        parseDOM: [{ tag: "ul[data-toggle-list]" }],
+        toDOM: () => ["ul", { "data-toggle-list": "" }, 0],
+      },
     }),
     withPriority(definePlugin(foldPlugin()), Priority.high),
     defineInputRule(({ schema }) => wrappingInputRule(/^>\s$/, schema.nodes.toggle_list!)),

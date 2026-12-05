@@ -1,4 +1,4 @@
-import { defineCommands, defineMarkSpec, definePlugin, union } from "@editor-components/core";
+import { defineCommands, defineMarks, definePlugin, union } from "@editor-components/core";
 import type { MarkType } from "prosemirror-model";
 import { type Command, type EditorState, Plugin } from "prosemirror-state";
 
@@ -57,12 +57,13 @@ const pasteOverSelection = () =>
 /** Links: `setLink(href)`, `unsetLink()`, and a URL pasted over selected text links it. */
 export function defineLink() {
   return union(
-    defineMarkSpec({
-      name: "link",
-      attrs: { href: { validate: "string" }, title: { default: null } },
-      inclusive: false,
-      parseDOM: [{ tag: "a[href]", getAttrs: (dom) => ({ href: dom.getAttribute("href"), title: dom.getAttribute("title") }) }],
-      toDOM: (mark) => ["a", { href: mark.attrs.href, title: mark.attrs.title }, 0],
+    defineMarks({
+      link: {
+        attrs: { href: { validate: "string" }, title: { default: null } },
+        inclusive: false,
+        parseDOM: [{ tag: "a[href]", getAttrs: (dom) => ({ href: dom.getAttribute("href"), title: dom.getAttribute("title") }) }],
+        toDOM: (mark) => ["a", { href: mark.attrs.href, title: mark.attrs.title }, 0],
+      },
     }),
     defineCommands({ setLink, unsetLink }),
     definePlugin(pasteOverSelection()),

@@ -1,4 +1,4 @@
-import { defineCommands, defineKeymap, defineNodeSpec, union } from "@editor-components/core";
+import { defineCommands, defineKeymap, defineNodes, union } from "@editor-components/core";
 import { chainCommands, exitCode } from "prosemirror-commands";
 import type { Command } from "prosemirror-state";
 
@@ -13,7 +13,7 @@ const insertHardBreak: Command = (state, dispatch) => {
 export function defineHardBreak() {
   const key = chainCommands(exitCode, insertHardBreak);
   return union(
-    defineNodeSpec({ name: "hard_break", inline: true, group: "inline", selectable: false, parseDOM: [{ tag: "br" }], toDOM: () => ["br"] }),
+    defineNodes({ hard_break: { inline: true, group: "inline", selectable: false, parseDOM: [{ tag: "br" }], toDOM: () => ["br"] } }),
     defineCommands({ insertHardBreak: () => insertHardBreak }),
     defineKeymap({ "Shift-Enter": key, "Mod-Enter": key }),
   );

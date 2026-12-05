@@ -96,15 +96,60 @@ function LinkPopover() {
 }
 ```
 
+## Menus and toolbars
+
+Unstyled parts: behaviour, ARIA and `data-*` state, with no classes.
+
+```tsx
+<Editor.Root editor={editor}>
+  <Editor.Content />
+  <SuggestionMenu.Root kind="slash" items={blocks} onSelect={(item, editor) => item.run(editor)}>
+    <SuggestionMenu.Popup>
+      {(items) => items.map((item) => <SuggestionMenu.Item key={item.label} item={item}>{item.label}</SuggestionMenu.Item>)}
+    </SuggestionMenu.Popup>
+  </SuggestionMenu.Root>
+  <BubbleMenu>
+    <Toolbar.Root>
+      <Toolbar.Mark mark="strong">B</Toolbar.Mark>
+      <Toolbar.Block node="heading" attrs={{ level: 1 }}>H1</Toolbar.Block>
+    </Toolbar.Root>
+  </BubbleMenu>
+</Editor.Root>
+```
+
+- **`SuggestionMenu`** is any menu a typed character opens: Notion's `/`, Slack's `@`, `:` for emoji.
+  The arrows, Enter and Tab come to it while focus stays in the text, and the editor gets
+  `aria-controls` and `aria-activedescendant`. `useSuggestionMenu` is the same behaviour as a hook.
+- **`Toolbar`** follows the WAI-ARIA toolbar pattern, with one tab stop and arrow keys between
+  buttons. `Toolbar.Mark`, `Toolbar.Block` and `Toolbar.Button` (any command) show whether they are
+  on. Pressing one never takes the selection from the text.
+- **`BubbleMenu`** floats over selected text, using Floating UI.
+
+## Copy-paste components
+
+Styled with Tailwind and shadcn's theme, installed with the shadcn CLI and owned by you once they
+are in your app:
+
+```bash
+npx shadcn@latest add https://cdn.jsdelivr.net/npm/editor-components/r/page-editor.json
+```
+
+The components are `page-editor`, `message-composer`, `slash-menu`, `mention-menu`,
+`formatting-toolbar` and `editor-content`. Each look (Notion, Linear, Slack, Claude, ChatGPT) is CSS
+variables on an ancestor (`--editor-*`, `--menu-*`, `--composer-*`). See them in the gallery with
+`npm run dev`.
+
 ## Writing an extension
 
-An extension is a union of facets: `defineNodeSpec`, `defineMarkSpec`, `defineNodeAttr`,
-`defineCommands`, `defineKeymap`, `defineInputRule`, `definePlugin` and `defineNodeView`.
+An extension is a union of facets: `defineNodes`, `defineMarks`, `defineNodeAttr`,
+`defineCommands`, `defineKeymap`, `defineInputRule`, `definePlugin` and `defineNodeView`. Nodes and
+marks are ProseMirror's own spec maps, keyed by name, as `new Schema({ nodes })` takes them, and
+the names flow into the types.
 
 ```ts
 export function defineHighlight() {
   return union(
-    defineMarkSpec({ name: "highlight", parseDOM: [{ tag: "mark" }], toDOM: () => ["mark", 0] }),
+    defineMarks({ highlight: { parseDOM: [{ tag: "mark" }], toDOM: () => ["mark", 0] } }),
     defineCommands({ toggleHighlight: () => toggleMark("highlight") }),
     defineKeymap({ "Mod-Shift-h": toggleMark("highlight") }),
     defineInputRule(({ schema }) => markRule(/==([^=]+)==$/, schema.marks.highlight!)),

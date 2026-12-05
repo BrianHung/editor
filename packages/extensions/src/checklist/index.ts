@@ -1,4 +1,4 @@
-import { defineCommands, defineInputRule, defineKeymap, defineNodeSpec, definePlugin, setBlockType, union } from "@editor-components/core";
+import { defineCommands, defineInputRule, defineKeymap, defineNodes, definePlugin, setBlockType, union } from "@editor-components/core";
 import { splitBlockAs } from "prosemirror-commands";
 import { type Command, Plugin } from "prosemirror-state";
 import { textblockRule } from "../utils/rules";
@@ -38,19 +38,20 @@ const clickToTick = () =>
  */
 export function defineChecklist() {
   return union(
-    defineNodeSpec({
-      name: "checklist_item",
-      attrs: { checked: { default: false, validate: "boolean" } },
-      content: "inline*",
-      group: "block",
-      defining: true,
-      parseDOM: [{ tag: "div[data-checklist]", contentElement: "[data-checklist-text]", getAttrs: (dom) => ({ checked: dom.dataset.checked === "true" }) }],
-      toDOM: (node) => [
-        "div",
-        { "data-checklist": "", "data-checked": String(!!node.attrs.checked) },
-        ["span", { "data-checklist-box": "", contenteditable: "false", role: "checkbox", "aria-checked": String(!!node.attrs.checked) }],
-        ["div", { "data-checklist-text": "" }, 0],
-      ],
+    defineNodes({
+      checklist_item: {
+        attrs: { checked: { default: false, validate: "boolean" } },
+        content: "inline*",
+        group: "block",
+        defining: true,
+        parseDOM: [{ tag: "div[data-checklist]", contentElement: "[data-checklist-text]", getAttrs: (dom) => ({ checked: dom.dataset.checked === "true" }) }],
+        toDOM: (node) => [
+          "div",
+          { "data-checklist": "", "data-checked": String(!!node.attrs.checked) },
+          ["span", { "data-checklist-box": "", contenteditable: "false", role: "checkbox", "aria-checked": String(!!node.attrs.checked) }],
+          ["div", { "data-checklist-text": "" }, 0],
+        ],
+      },
     }),
     defineCommands({ toggleChecked: () => toggleChecked, setChecklist: () => setBlockType("checklist_item") }),
     defineKeymap({ Enter: enter, "Mod-Enter": toggleChecked }),

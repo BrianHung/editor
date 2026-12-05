@@ -9,7 +9,10 @@ import { flatten, resolve } from "./resolve";
 export type Content = Node | Record<string, unknown> | string;
 
 // biome-ignore lint/suspicious/noExplicitAny: argument lists of any shape.
-type Commands<C extends Record<string, any[]> | undefined> = { [K in keyof C]: (...args: C[K] extends any[] ? C[K] : never) => boolean };
+type Commands<C extends Record<string, any[]> | undefined> = {
+  // biome-ignore lint/suspicious/noExplicitAny: argument lists of any shape.
+  [K in keyof NonNullable<C>]: (...args: NonNullable<C>[K] extends any[] ? NonNullable<C>[K] : never) => boolean;
+};
 interface ChainBase<Self> {
   /** Focus the view when the chain runs: for a toolbar button that took focus. */
   focus(): Self;

@@ -51,6 +51,25 @@ Like shadcn, the library gets you started and then gets out of your way. Leaving
 - **We stay small.** Core, extensions and React parts are about 2,000 lines, so they're quick to
   read and fork.
 
+## Defining nodes and marks
+
+There is one way to do it: `defineNodes({ heading: { … } })`, which takes ProseMirror's own spec map,
+the one `new Schema({ nodes })` takes. Compared with the alternatives:
+
+- **Tiptap's `Node.create({ name, addAttributes() { return { level: { parseHTML, renderHTML } } } })`**
+  wraps ProseMirror's `attrs`, `parseDOM` and `toDOM` in its own vocabulary. You learn Tiptap's
+  names for ProseMirror's ideas, and an existing `NodeSpec` doesn't drop in.
+- **ProseKit's `defineNodeSpec({ name: "heading", … })`** is closer, but it puts the name inside the
+  spec, so a spec map from elsewhere needs converting. It also adds `topNode: true` where ProseMirror
+  uses the name `doc`.
+- **Ours** used to have both (`defineNodeSpec` and `defineNodes`). Now there is only the spec map, the
+  names are still typed from its keys, and the top node is `doc`, as in ProseMirror. A spec from
+  prosemirror-schema-basic, prosemirror-tables or another editor's `schema.spec.nodes` is already
+  the input.
+
+The one addition over ProseMirror is `defineNodeAttr`: one extension adding an attribute to another's
+node (block ids on every block). ProseMirror has no way to do that short of rebuilding the spec.
+
 ## Ergonomics we adopt, and what we leave
 
 We looked at Tiptap, ProseKit, BlockNote and Lexical for developer experience, and took only what
@@ -110,8 +129,9 @@ With this library, coauthor uses one editor:
 
 ## Next
 
-1. Headless React parts: toolbar, slash and mention menus (on `defineTrigger` and `useExtension`),
-   block handle, table handle, link popover.
-2. Code highlighting and Markdown in and out as extensions.
-3. The registry and the docs site with the gallery.
-4. Coauthor on v2, with `pnpm verify` unchanged as the proof.
+1. More headless parts: block handle (drag and the `⋮⋮` menu), table handle, link popover.
+2. React node views through react-prosemirror's own `nodeViews`, as an extension facet.
+3. Code highlighting, and Markdown in and out, as extensions.
+4. Deploy the gallery with docs pages; publish to npm once the `@editor-components` scope exists.
+5. Coauthor on editor-components. Coauthor now shares one extension list between its page and its
+   message boxes (BrianHung/coauthor#63), which maps onto these packages one for one.

@@ -1,15 +1,16 @@
 import { InputRule, undoInputRule } from "prosemirror-inputrules";
 import { TextSelection } from "prosemirror-state";
-import { describe, expect, test } from "vitest";
+import { describe, expect, expectTypeOf, test } from "vitest";
 import {
   Priority,
+  type TypingOf,
   createEditor,
   defineCommands,
   defineInputRule,
   defineKeymap,
-  defineMarkSpec,
+  defineMarks,
   defineNodeAttr,
-  defineNodeSpec,
+  defineNodes,
   definePlugin,
   flatten,
   isMarkActive,
@@ -19,21 +20,22 @@ import {
   withPriority,
 } from "../src";
 
-const doc = () => defineNodeSpec({ name: "doc", content: "block+", topNode: true });
-const text = () => defineNodeSpec({ name: "text", group: "inline" });
-const paragraph = () => defineNodeSpec({ name: "paragraph", content: "inline*", group: "block", parseDOM: [{ tag: "p" }], toDOM: () => ["p", 0] });
+const doc = () => defineNodes({ doc: { content: "block+" } });
+const text = () => defineNodes({ text: { group: "inline" } });
+const paragraph = () => defineNodes({ paragraph: { content: "inline*", group: "block", parseDOM: [{ tag: "p" }], toDOM: () => ["p", 0] } });
 const heading = () =>
-  defineNodeSpec({
-    name: "heading",
-    attrs: { level: { default: 1 } },
-    content: "inline*",
-    group: "block",
-    parseDOM: [1, 2, 3].map((level) => ({ tag: `h${level}`, attrs: { level } })),
-    toDOM: (node) => [`h${node.attrs.level}`, 0],
+  defineNodes({
+    heading: {
+      attrs: { level: { default: 1 } },
+      content: "inline*",
+      group: "block",
+      parseDOM: [1, 2, 3].map((level) => ({ tag: `h${level}`, attrs: { level } })),
+      toDOM: (node) => [`h${node.attrs.level}`, 0],
+    },
   });
 const bold = () =>
   union(
-    defineMarkSpec({ name: "bold", parseDOM: [{ tag: "strong" }], toDOM: () => ["strong", 0] }),
+    defineMarks({ bold: { parseDOM: [{ tag: "strong" }], toDOM: () => ["strong", 0] } }),
     defineCommands({ toggleBold: () => toggleMark("bold") }),
     defineKeymap({ "Mod-b": toggleMark("bold") }),
   );
@@ -65,7 +67,7 @@ describe("createEditor", () => {
   });
 
   test("the first definition of a name wins, so an app can replace an extension's node", () => {
-    const mine = defineNodeSpec({ name: "paragraph", content: "inline*", group: "block", toDOM: () => ["div", { class: "mine" }, 0] });
+    const mine = defineNodes({ paragraph: { content: "inline*", group: "block", toDOM: () => ["div", { class: "mine" }, 0] } });
     const editor = createEditor({ extension: union(withPriority(mine, Priority.high), basics()) });
     expect(editor.schema.nodes.paragraph!.spec.toDOM!(editor.schema.nodes.paragraph!.create())).toEqual(["div", { class: "mine" }, 0]);
   });
@@ -194,4 +196,10 @@ describe("plugins", () => {
     expect(made).toEqual(["bold"]);
     expect(editor.plugins.length).toBeGreaterThan(0);
   });
+});
+
+test("defineNodes and defineMarks carry their names into the types", () => {
+  const e = union(defineNodes({ doc: { content: "block+" }, quote: { content: "text*", group: "block" } }), defineMarks({ bold: {} }));
+  expectTypeOf<TypingOf<typeof e>["nodes"]>().toEqualTypeOf<"doc" | "quote">();
+  expectTypeOf<TypingOf<typeof e>["marks"]>().toEqualTypeOf<"bold">();
 });

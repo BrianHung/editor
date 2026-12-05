@@ -1,4 +1,4 @@
-import { defineCommands, defineKeymap, defineNodeSpec, definePlugin, union } from "@editor-components/core";
+import { defineCommands, defineKeymap, defineNodes, definePlugin, union } from "@editor-components/core";
 import { type Command, TextSelection } from "prosemirror-state";
 import { addColumnAfter, addRowAfter, deleteColumn, deleteRow, deleteTable, goToNextCell, isInTable, tableEditing, tableNodes } from "prosemirror-tables";
 
@@ -44,9 +44,9 @@ const tabAddingRows: Command = (state, dispatch, view) => {
  */
 export function defineTable() {
   return union(
-    defineNodeSpec({ name: "table", ...nodes.table }),
-    defineNodeSpec({ name: "table_row", ...nodes.table_row, content: "table_cell+" }),
-    defineNodeSpec({ name: "table_cell", ...nodes.table_cell }),
+    defineNodes({ table: { ...nodes.table } }),
+    defineNodes({ table_row: { ...nodes.table_row, content: "table_cell+" } }),
+    defineNodes({ table_cell: { ...nodes.table_cell } }),
     definePlugin(tableEditing()),
     defineKeymap({ Tab: tabAddingRows, "Shift-Tab": goToNextCell(-1) }),
     defineCommands({

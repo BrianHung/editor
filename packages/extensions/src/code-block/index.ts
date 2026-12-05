@@ -1,4 +1,4 @@
-import { defineCommands, defineInputRule, defineKeymap, defineNodeSpec, setBlockType, union } from "@editor-components/core";
+import { defineCommands, defineInputRule, defineKeymap, defineNodes, setBlockType, union } from "@editor-components/core";
 import { exitCode } from "prosemirror-commands";
 import type { Command } from "prosemirror-state";
 import { textblockRule } from "../utils/rules";
@@ -33,22 +33,23 @@ export interface CodeBlockOptions {
  */
 export function defineCodeBlock({ defaultLanguage = () => "" }: CodeBlockOptions = {}) {
   return union(
-    defineNodeSpec({
-      name: "code_block",
-      attrs: { language: { default: "", validate: "string" } },
-      content: "text*",
-      marks: "",
-      group: "block",
-      code: true,
-      defining: true,
-      parseDOM: [
-        {
-          tag: "pre",
-          preserveWhitespace: "full",
-          getAttrs: (dom) => ({ language: dom.dataset.language ?? dom.querySelector("code")?.className.match(/language-(\S+)/)?.[1] ?? "" }),
-        },
-      ],
-      toDOM: (node) => ["pre", node.attrs.language ? { "data-language": node.attrs.language } : {}, ["code", 0]],
+    defineNodes({
+      code_block: {
+        attrs: { language: { default: "", validate: "string" } },
+        content: "text*",
+        marks: "",
+        group: "block",
+        code: true,
+        defining: true,
+        parseDOM: [
+          {
+            tag: "pre",
+            preserveWhitespace: "full",
+            getAttrs: (dom) => ({ language: dom.dataset.language ?? dom.querySelector("code")?.className.match(/language-(\S+)/)?.[1] ?? "" }),
+          },
+        ],
+        toDOM: (node) => ["pre", node.attrs.language ? { "data-language": node.attrs.language } : {}, ["code", 0]],
+      },
     }),
     defineCommands({
       setCodeBlock: (attrs?: { language: string }) => setBlockType("code_block", attrs ?? { language: defaultLanguage() }),

@@ -7,7 +7,7 @@ import { Schema } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { tableEditing, tableNodes } from "prosemirror-tables";
 import { describe, expect, test } from "vitest";
-import { createEditor, defineCommands, defineKeymap, defineMarks, defineNodeSpec, defineNodes, definePlugin, toggleMark, union } from "../src";
+import { createEditor, defineCommands, defineKeymap, defineMarks, defineNodes, definePlugin, toggleMark, union } from "../src";
 
 describe("ProseMirror from the wild drops in as it is", () => {
   test("prosemirror-schema-basic's nodes and marks, prosemirror-tables' nodes, and stock plugins", () => {
@@ -82,7 +82,7 @@ describe("use", () => {
 
   test("refuses nodes and marks, which are fixed when the editor is made", () => {
     const editor = createEditor({ extension: base() });
-    expect(() => editor.use(defineNodeSpec({ name: "late", group: "block" }))).toThrow(/fixed when the editor is made/);
+    expect(() => editor.use(defineNodes({ late: { group: "block" } }))).toThrow(/fixed when the editor is made/);
   });
 
   test("a selection survives too", () => {

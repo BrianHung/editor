@@ -1,4 +1,4 @@
-import { defineCommands, defineInputRule, defineKeymap, defineNodeSpec, isInside, union } from "@editor-components/core";
+import { defineCommands, defineInputRule, defineKeymap, defineNodes, isInside, union } from "@editor-components/core";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { liftListItem, sinkListItem, splitListItem, wrapInList } from "prosemirror-schema-list";
 import type { Command } from "prosemirror-state";
@@ -26,16 +26,17 @@ const toggleList = (name: "bullet_list" | "ordered_list"): Command =>
  */
 export function defineList() {
   return union(
-    defineNodeSpec({ name: "bullet_list", content: "list_item+", group: "block", parseDOM: [{ tag: "ul" }], toDOM: () => ["ul", 0] }),
-    defineNodeSpec({
-      name: "ordered_list",
-      attrs: { order: { default: 1, validate: "number" } },
-      content: "list_item+",
-      group: "block",
-      parseDOM: [{ tag: "ol", getAttrs: (dom) => ({ order: dom.hasAttribute("start") ? Number(dom.getAttribute("start")) : 1 }) }],
-      toDOM: (node) => (node.attrs.order === 1 ? ["ol", 0] : ["ol", { start: node.attrs.order }, 0]),
+    defineNodes({ bullet_list: { content: "list_item+", group: "block", parseDOM: [{ tag: "ul" }], toDOM: () => ["ul", 0] } }),
+    defineNodes({
+      ordered_list: {
+        attrs: { order: { default: 1, validate: "number" } },
+        content: "list_item+",
+        group: "block",
+        parseDOM: [{ tag: "ol", getAttrs: (dom) => ({ order: dom.hasAttribute("start") ? Number(dom.getAttribute("start")) : 1 }) }],
+        toDOM: (node) => (node.attrs.order === 1 ? ["ol", 0] : ["ol", { start: node.attrs.order }, 0]),
+      },
     }),
-    defineNodeSpec({ name: "list_item", content: "paragraph block*", defining: true, parseDOM: [{ tag: "li" }], toDOM: () => ["li", 0] }),
+    defineNodes({ list_item: { content: "paragraph block*", defining: true, parseDOM: [{ tag: "li" }], toDOM: () => ["li", 0] } }),
     defineCommands({
       toggleBulletList: () => toggleList("bullet_list"),
       toggleOrderedList: () => toggleList("ordered_list"),

@@ -1,0 +1,173 @@
+/*
+ * Each look is tokens only: the registry components read them, and fall back to shadcn's theme.
+ * Measured by eye against each product's light theme; no fonts or assets of theirs are used.
+ */
+
+.look-notion {
+  --editor-font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --editor-text: rgb(55 53 47);
+  --editor-size: 16px;
+  --editor-leading: 1.5;
+  --editor-block-gap: 1px;
+  --editor-h1: 1.875em;
+  --editor-h2: 1.5em;
+  --editor-h3: 1.25em;
+  --editor-heading-weight: 600;
+  --editor-muted: rgb(55 53 47 / 0.4);
+  --editor-code-bg: rgb(135 131 120 / 0.15);
+  --editor-code-text: #eb5757;
+  --editor-accent: #2383e2;
+  --editor-radius: 4px;
+  --editor-line: rgb(55 53 47 / 0.16);
+  --menu-bg: #fff;
+  --menu-border: transparent;
+  --menu-radius: 10px;
+  --menu-shadow: rgb(15 15 15 / 0.05) 0 0 0 1px, rgb(15 15 15 / 0.1) 0 3px 6px, rgb(15 15 15 / 0.2) 0 9px 24px;
+  --menu-highlight: rgb(55 53 47 / 0.08);
+  --menu-text: rgb(55 53 47);
+  --menu-muted: rgb(55 53 47 / 0.5);
+  --menu-icon-size: 2.875rem;
+  --menu-icon-radius: 4px;
+  --menu-icon-border: rgb(55 53 47 / 0.09);
+  --menu-item-radius: 4px;
+  --menu-width: 20.25rem;
+  --toolbar-button-radius: 4px;
+  --toolbar-hover: rgb(55 53 47 / 0.08);
+  --toolbar-active: #2383e2;
+}
+
+.look-linear {
+  --editor-font: ui-sans-serif, -apple-system, "Inter Variable", "Segoe UI", sans-serif;
+  --editor-text: #282a30;
+  --editor-size: 15px;
+  --editor-leading: 1.6;
+  --editor-block-gap: 0.4em;
+  --editor-h1: 1.5em;
+  --editor-h2: 1.25em;
+  --editor-h3: 1.0625em;
+  --editor-heading-weight: 600;
+  --editor-muted: #8a8f98;
+  --editor-code-bg: #f1f2f4;
+  --editor-accent: #5e6ad2;
+  --editor-link: #5e6ad2;
+  --editor-radius: 6px;
+  --menu-bg: #fff;
+  --menu-border: #e6e6e9;
+  --menu-radius: 8px;
+  --menu-shadow: 0 4px 24px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.04);
+  --menu-highlight: #f1f2f4;
+  --menu-text: #282a30;
+  --menu-muted: #8a8f98;
+  --menu-icon-size: 1.5rem;
+  --menu-icon-border: transparent;
+  --menu-icon-bg: transparent;
+  --menu-item-radius: 5px;
+  --menu-text-size: 13px;
+  --menu-width: 15rem;
+  --toolbar-button-size: 1.75rem;
+  --toolbar-button-radius: 5px;
+  --toolbar-hover: #f1f2f4;
+  --toolbar-active: #5e6ad2;
+  --composer-radius: 8px;
+  --composer-border: #e6e6e9;
+  --composer-padding: 0.75rem;
+  --send-bg: #5e6ad2;
+  --send-radius: 6px;
+  --send-size: 1.75rem;
+}
+
+.look-slack {
+  --editor-font: ui-sans-serif, -apple-system, "Segoe UI", Helvetica, sans-serif;
+  --editor-text: #1d1c1d;
+  --editor-size: 15px;
+  --editor-leading: 1.46668;
+  --editor-block-gap: 0;
+  --editor-muted: #868686;
+  --editor-code-bg: #f8f8f8;
+  --editor-code-text: #e01e5a;
+  --editor-link: #1264a3;
+  --editor-radius: 4px;
+  --menu-bg: #fff;
+  --menu-border: rgb(29 28 29 / 0.13);
+  --menu-radius: 8px;
+  --menu-shadow: 0 0 0 1px rgb(29 28 29 / 0.13), 0 4px 12px rgb(0 0 0 / 0.12);
+  --menu-highlight: #1264a3;
+  --menu-highlight-text: #fff;
+  --menu-muted: #616061;
+  --menu-padding: 0.5rem 0;
+  --menu-item-radius: 0;
+  --menu-text-size: 15px;
+  --menu-width: 22rem;
+  --mention-weight: 700;
+  --avatar-radius: 4px;
+  --toolbar-button-size: 1.75rem;
+  --toolbar-button-radius: 4px;
+  --toolbar-icon: #616061;
+  --toolbar-hover: rgb(29 28 29 / 0.06);
+  --toolbar-active: #1d1c1d;
+  --composer-radius: 8px;
+  --composer-border: rgb(29 28 29 / 0.3);
+  --composer-focus-border: rgb(29 28 29 / 0.5);
+  --composer-padding: 0;
+  --composer-gap: 0;
+  --composer-text-inset: 0.75rem;
+  --send-bg: #007a5a;
+  --send-radius: 4px;
+  --send-size: 1.75rem;
+  --send-disabled-bg: transparent;
+  --send-disabled-text: rgb(29 28 29 / 0.3);
+}
+
+.look-claude {
+  --editor-font: ui-sans-serif, -apple-system, "Segoe UI", sans-serif;
+  --editor-text: #3d3d3a;
+  --editor-size: 16px;
+  --editor-leading: 1.5;
+  --editor-muted: #8c8a84;
+  --editor-code-bg: #f0eee6;
+  --menu-bg: #fff;
+  --menu-border: #e8e6dc;
+  --menu-radius: 12px;
+  --menu-shadow: 0 4px 20px rgb(0 0 0 / 0.06);
+  --menu-highlight: #f0eee6;
+  --menu-item-radius: 8px;
+  --composer-bg: #fff;
+  --composer-border: rgb(31 30 29 / 0.12);
+  --composer-focus-border: rgb(31 30 29 / 0.22);
+  --composer-radius: 20px;
+  --composer-shadow: 0 0.25rem 1.25rem rgb(0 0 0 / 0.035);
+  --composer-padding: 0.875rem;
+  --composer-gap: 0.75rem;
+  --send-bg: #c6613f;
+  --send-radius: 8px;
+  --send-size: 2rem;
+  --send-disabled-bg: #e3a68f;
+  --send-disabled-text: #fff;
+}
+
+.look-chatgpt {
+  --editor-font: ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+  --editor-text: #0d0d0d;
+  --editor-size: 16px;
+  --editor-leading: 1.5;
+  --editor-muted: #8f8f8f;
+  --editor-code-bg: #ececec;
+  --menu-bg: #fff;
+  --menu-border: rgb(0 0 0 / 0.1);
+  --menu-radius: 16px;
+  --menu-shadow: 0 8px 16px rgb(0 0 0 / 0.08);
+  --menu-highlight: #f3f3f3;
+  --menu-item-radius: 10px;
+  --menu-padding: 0.375rem;
+  --composer-bg: #fff;
+  --composer-border: rgb(0 0 0 / 0.08);
+  --composer-radius: 28px;
+  --composer-shadow: 0 4px 4px rgb(0 0 0 / 0.04), 0 0 1px rgb(0 0 0 / 0.62);
+  --composer-padding: 0.625rem;
+  --composer-text-inset: 0.625rem;
+  --send-bg: #000;
+  --send-text: #fff;
+  --send-size: 2.25rem;
+  --send-disabled-bg: #d7d7d7;
+  --send-disabled-text: #f9f9f9;
+}

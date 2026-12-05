@@ -29,7 +29,7 @@ export interface ExtensionContext {
 }
 
 export type Facet =
-  | { kind: "node"; name: string; spec: NodeSpec; topNode: boolean }
+  | { kind: "node"; name: string; spec: NodeSpec }
   | { kind: "mark"; name: string; spec: MarkSpec }
   | { kind: "nodeAttr"; type: string; attr: string; spec: NodeAttrSpec }
   | { kind: "plugin"; make: (ctx: ExtensionContext) => Plugin | Plugin[] }
@@ -52,12 +52,6 @@ export interface Extension<T extends ExtensionTyping = ExtensionTyping> {
 
 const leaf = <T extends ExtensionTyping>(facet: Facet): Extension<T> => ({ facets: [facet], children: null, priority: undefined });
 
-/** A node type. Set `topNode` on the document's root (`doc`). */
-export function defineNodeSpec<const Name extends string>(spec: NodeSpec & { name: Name; topNode?: boolean }): Extension<{ nodes: Name }> {
-  const { name, topNode = false, ...rest } = spec;
-  return leaf({ kind: "node", name, spec: rest, topNode });
-}
-
 /** Anything that lists specs by name: a plain record, or ProseMirror's OrderedMap (`schema.spec.nodes`). */
 export type SpecMap<S> = Record<string, S> | { forEach(fn: (name: string, spec: S) => void): void };
 
@@ -72,23 +66,22 @@ const entriesOf = <S>(map: SpecMap<S>): [string, S][] => {
 };
 
 /**
- * Nodes from anywhere, as they are: `prosemirror-schema-basic`'s `nodes`, `tableNodes()` from
- * prosemirror-tables, or another editor's `schema.spec.nodes`. Their order is kept, and `doc` is
- * the top node when there is one.
+ * Node types, as ProseMirror's own spec map: `defineNodes({ heading: { content: "inline*", … } })`.
+ * Anything that already is one drops in too: prosemirror-schema-basic's `nodes`, prosemirror-tables'
+ * `tableNodes()`, or another editor's `schema.spec.nodes`. Their order is kept. As in ProseMirror,
+ * the node named `doc` is the top node.
  */
+export function defineNodes<K extends string>(specs: Record<K, NodeSpec>): Extension<{ nodes: K }>;
+export function defineNodes(specs: SpecMap<NodeSpec>): Extension;
 export function defineNodes(specs: SpecMap<NodeSpec>): Extension {
-  return { facets: entriesOf(specs).map(([name, spec]): Facet => ({ kind: "node", name, spec, topNode: false })), children: null, priority: undefined };
+  return { facets: entriesOf(specs).map(([name, spec]): Facet => ({ kind: "node", name, spec })), children: null, priority: undefined };
 }
 
-/** Marks from anywhere, as they are: `prosemirror-schema-basic`'s `marks`, or `schema.spec.marks`. */
+/** Mark types, as ProseMirror's own spec map: `defineMarks({ strong: { … } })`, or `schema.spec.marks`. */
+export function defineMarks<K extends string>(specs: Record<K, MarkSpec>): Extension<{ marks: K }>;
+export function defineMarks(specs: SpecMap<MarkSpec>): Extension;
 export function defineMarks(specs: SpecMap<MarkSpec>): Extension {
   return { facets: entriesOf(specs).map(([name, spec]): Facet => ({ kind: "mark", name, spec })), children: null, priority: undefined };
-}
-
-/** A mark type. */
-export function defineMarkSpec<const Name extends string>(spec: MarkSpec & { name: Name }): Extension<{ marks: Name }> {
-  const { name, ...rest } = spec;
-  return leaf({ kind: "mark", name, spec: rest });
 }
 
 /** An attribute another extension adds to a node type, with how it reads from and writes to the DOM. */

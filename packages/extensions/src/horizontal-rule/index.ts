@@ -1,10 +1,10 @@
-import { defineCommands, defineInputRule, defineNodeSpec, insertNode, union } from "@editor-components/core";
+import { defineCommands, defineInputRule, defineNodes, insertNode, union } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 
 /** A divider: `---` on an empty line puts one above it, the cursor staying on the line, as in Notion. */
 export function defineHorizontalRule() {
   return union(
-    defineNodeSpec({ name: "horizontal_rule", group: "block", parseDOM: [{ tag: "hr" }], toDOM: () => ["hr"] }),
+    defineNodes({ horizontal_rule: { group: "block", parseDOM: [{ tag: "hr" }], toDOM: () => ["hr"] } }),
     defineCommands({ insertHorizontalRule: () => insertNode("horizontal_rule") }),
     defineInputRule(
       ({ schema }) =>
