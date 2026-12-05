@@ -1,0 +1,116 @@
+---
+title: Page Editor
+description: A document editor with a slash menu, a toolbar over the selection, block handles, tables, equations and code.
+---
+
+import * as api from "@/docs/api";
+import { PageEditorDemo } from "./demo";
+import demo from "./demo.tsx?raw";
+import pageEditor from "@/registry/page-editor.tsx?raw";
+
+<ComponentPreview code={demo} align="start">
+  <PageEditorDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/page-editor.json" />
+
+Adds `components/page-editor.tsx` with the slash menu, formatting toolbar, block handle, link popover, table controls, math editor, code language menu and find bar it uses, and installs the packages they build on.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="@editor-components/react @editor-components/core @editor-components/extensions @editor-components/table @editor-components/math @editor-components/code-block @editor-components/code-highlights @pierre/highlights @editor-components/find @editor-components/emoji @editor-components/mentions @base-ui/react lucide-react" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/page-editor.tsx" label="page-editor.tsx" code={pageEditor} />
+</CodeTabs>
+
+Add the items it imports the same way: `slash-menu`, `formatting-toolbar`, `block-handle`, `emoji-menu`, `link-popover`, `math-editor`, `code-language-menu`, `table-controls` and `find-bar`, and the ones those import.
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+Then import the stylesheets into your CSS:
+
+```css title="app/globals.css"
+@import "tailwindcss";
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/theme.css";
+@import "@editor-components/react/shadcn.css";
+@import "@editor-components/react/content.css";
+@import "@editor-components/math/katex.css";
+```
+
+## Usage
+
+```tsx
+import { PageEditor } from "@/components/page-editor";
+```
+
+```tsx
+<PageEditor defaultContent="<h1>Launch plan</h1><p></p>" onDocChange={(doc) => save(doc.toJSON())} />
+```
+
+`defaultContent` is read on mount. Save the document from `onDocChange`, as HTML with `getHTML` or as JSON.
+
+## Keys
+
+<AttrTable head={["Extension", "Shortcuts"]} rows={api.shortcuts} />
+
+## Examples
+
+### Your own blocks
+
+`definePage()` is the page's extensions; its options change the placeholder and the menus typing opens. `slashItems` sets what the `/` menu offers:
+
+```tsx
+import { definePage, PageEditor } from "@/components/page-editor";
+import { basicBlocks } from "@/components/ui/slash-menu";
+
+const extension = definePage({ placeholder: "Start writing…" });
+const blocks = basicBlocks.filter((item) => item.group !== "Math");
+
+<PageEditor extension={extension} slashItems={blocks} />;
+```
+
+### Mentions
+
+Pass a mention menu as a child:
+
+```tsx
+<PageEditor>
+  <MentionMenu people={people} />
+</PageEditor>
+```
+
+## API Reference
+
+### PageEditor
+
+<PropsTable rows={api.pageEditorProps} />
+
+### definePage
+
+<PropsTable rows={api.definePageOptions} />

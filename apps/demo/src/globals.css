@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "katex/dist/katex.min.css";
+@import "@editor-components/math/katex.css";
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/theme.css";
 @import "@editor-components/react/content.css";

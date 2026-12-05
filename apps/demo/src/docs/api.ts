@@ -1,5 +1,7 @@
 // The docs' tables, shared by the page and its Markdown (plugins/markdown-docs.ts).
 
+import type { PropRow } from "../components/site/docs";
+
 export const shortcuts: string[][] = [
   ["Heading", "`#`–`######` then space"],
   ["Lists", "`-`, `1.` then space; Tab and Shift+Tab nest"],
@@ -10,7 +12,6 @@ export const shortcuts: string[][] = [
   ["Divider", "`---`"],
   ["Bold, italic, underline, strike, code", "⌘B, ⌘I, ⌘U, ⌘⇧S, ⌘E; `**`, `*` or `_`, `~~`, `` ` ``"],
   ["Link", "A URL pasted over a selection links it; only http, https, mailto, tel and relative links are kept"],
-  ["Trigger", "Tracks a menu opened by a character such as `/` or `@`"],
 ];
 
 export const math: string[][] = [
@@ -22,13 +23,17 @@ export const math: string[][] = [
 
 export const entryPoints: string[][] = [
   [
-    "@editor-components/react",
-    "`Editor.Root`, `Editor.Content`, `Toolbar.*`, `SuggestionMenu.*`, `LinkPopover.*`, `useBubbleMenu`, `useSuggestionMenu`, `useLinkPopover`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `rangeAnchor`, `lineAnchor`, `shallowEqual`",
+    "`@editor-components/react`",
+    "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `shallowEqual`",
   ],
-  ["@editor-components/react/tokens.css", "Design tokens (`--editor-*`), light and dark"],
-  ["@editor-components/react/content.css", "Typography for the document, at zero specificity"],
-  ["@editor-components/react/theme.css", "Tailwind v4 utilities for the tokens"],
-  ["@editor-components/react/shadcn.css", "The tokens from a shadcn/ui theme"],
+  ["`@editor-components/toolbar/react`", "`Toolbar.*`, `useBubbleMenu`"],
+  ["`@editor-components/link-popover/react`", "`LinkPopover.*`, `useLinkPopover`"],
+  ["`@editor-components/block-handle/react`", "`useBlockHandle`"],
+  ["`@editor-components/autocomplete/react`", "`Autocomplete.*`, `useAutocomplete`"],
+  ["`@editor-components/react/tokens.css`", "Design tokens (`--editor-*`), light and dark"],
+  ["`@editor-components/react/content.css`", "Typography for the document, at zero specificity"],
+  ["`@editor-components/react/theme.css`", "Tailwind v4 utilities for the tokens"],
+  ["`@editor-components/react/shadcn.css`", "The tokens from a shadcn/ui theme"],
 ];
 
 export const extensionParts: [string, string][] = [
@@ -69,10 +74,6 @@ export const parts: [string, string][] = [
     "useBubbleMenu()",
     "Whether a toolbar over the selected text should show, and its `anchor` (or `endAnchor`, where the selection ends), for a popover of your own. Alt+F10 in the text moves focus into it; Escape there returns it.",
   ],
-  [
-    "SuggestionMenu.Root, .List, .Group, .GroupLabel, .Item, .Separator, .Empty",
-    "React Aria's listbox with virtual focus, opened by a trigger character. Focus stays in the text, which gets `aria-expanded`, `aria-controls` and `aria-activedescendant`. The highlighted item has `data-highlighted`.",
-  ],
 ];
 
 export const hooks: [string, string][] = [
@@ -85,27 +86,265 @@ export const hooks: [string, string][] = [
 ];
 
 export const registry: [string, string][] = [
-  ["page-editor", "A page: the text, a `/` menu, a toolbar over the selection, tables and equations."],
-  ["message-composer", "A message box: Enter sends, Shift+Enter breaks the line, with `@` and `/` menus."],
+  ["page-editor", "A page: the text, a `/` menu, a toolbar over the selection, a handle beside each block, tables, equations, code and find."],
+  ["message-composer", "A message box: Enter sends, Shift+Enter breaks the line, with `@`, `/` and `:` menus."],
   ["slash-menu", "The `/` menu of blocks. Offers only the blocks the editor's schema has."],
   ["mention-menu", "The `@` menu of people. Picking someone inserts a mention of them, or writes `@Name` in an editor without `defineMentions()`."],
+  ["emoji-menu", "The `:` menu of emoji, matched by shortcode and keyword."],
+  ["emoji-picker", "An emoji picker in a popover, opened from a button; it inserts at the selection."],
   [
     "formatting-toolbar",
-    "Mark buttons as a row, or Notion's toolbar over the selection (`BubbleToolbar`): turn into, marks, link, quote, code block, lists, your actions. Alt+F10 moves into it, Escape back.",
+    "Mark buttons as a row, or a toolbar over the selection (`BubbleToolbar`): turn into, marks, color, link, quote, code block, lists, your actions. Alt+F10 moves into it, Escape back.",
   ],
-  ["math-editor", "A popover for an equation's TeX, previewed in place as you type."],
+  ["block-handle", "The + and ⋮⋮ beside the block under the pointer: drag to move it, or open its menu."],
   ["link-popover", "The link at the cursor: open, copy, edit or remove it. ⌘K edits."],
+  ["table-controls", "Grips on the hovered table's rows and columns, each with a menu, and + bars to add a line."],
+  ["math-editor", "A popover for an equation's TeX, previewed in place as you type."],
+  ["code-language-menu", "A combobox for a code block's language, under its language button."],
+  ["find-bar", "Find and replace in a popover at the editor's top right."],
+  ["color-menu", "Text colors and highlights, for a toolbar or a menu of your own."],
+  ["editor-menu", "A menu in the editor's look: items with an icon, description and shortcut, radio items, submenus."],
+  ["autocomplete-menu", "A completion list in a popover under the text it completes; the `/`, `@` and `:` menus are built on it."],
+  ["editor-tooltip", "A hint over an editor button, with its keys."],
 ];
 
 export const tokens: string[][] = [
-  ["--editor-font, --editor-font-size, --editor-line-height", "The text"],
-  ["--editor-foreground, --editor-muted, --editor-accent, --editor-link", "Colors of the text"],
-  ["--editor-h1-size, --editor-heading-weight, --editor-block-gap", "Headings and spacing between blocks"],
-  ["--editor-code-background, --editor-code-foreground", "Inline code and code blocks"],
-  ["--editor-menu-*", "Menus: background, border, radius, shadow, highlight, width, icon size, and whether items show descriptions, shortcuts and separators"],
-  ["--editor-toolbar-*", "Toolbar buttons: size, radius, hover and active colors"],
-  ["--editor-composer-*", "The message box: background, border, radius, padding"],
-  ["--editor-send-*", "The send button, enabled and disabled"],
-  ["--editor-mention-background, --editor-mention-foreground, --editor-mention-radius, --editor-mention-padding", "Mentions in the text"],
-  ["--editor-avatar-*, --editor-mention-weight", "People in the mention menu"],
+  ["`--editor-font`, `--editor-font-size`, `--editor-line-height`", "The text"],
+  ["`--editor-foreground`, `--editor-muted`, `--editor-accent`, `--editor-link`", "Colors of the text"],
+  ["`--editor-h1-size`, `--editor-heading-weight`, `--editor-block-gap`", "Headings and spacing between blocks"],
+  ["`--editor-code-background`, `--editor-code-foreground`", "Inline code and code blocks"],
+  [
+    "`--editor-menu-*`",
+    "Menus: background, border, radius, shadow, highlight, width, icon size, and whether items show descriptions, shortcuts and separators",
+  ],
+  ["`--editor-toolbar-*`", "Toolbar buttons: size, radius, hover and active colors"],
+  ["`--editor-composer-*`", "The message box: background, border, radius, padding"],
+  ["`--editor-send-*`", "The send button, enabled and disabled"],
+  ["`--editor-mention-background`, `--editor-mention-foreground`, `--editor-mention-radius`, `--editor-mention-padding`", "Mentions in the text"],
+  ["`--editor-avatar-*`, `--editor-mention-weight`", "People in the mention menu"],
+];
+
+// Component pages: each registry component's props
+
+export const pageEditorProps: PropRow[] = [
+  { name: "defaultContent", type: "Content", description: "The first document, as HTML or ProseMirror JSON. Read on mount." },
+  { name: "extension", type: "Extension", default: "`definePage()`", description: "Your own extensions. Read on mount." },
+  { name: "onDocChange", type: "(doc: Node) => void", description: "Called with each new document." },
+  { name: "label", type: "string", default: '`"Page text"`', description: "The text's accessible name." },
+  { name: "toolbar", type: "ReactNode", description: "The toolbar over selected text, in place of `BubbleToolbar`'s default row." },
+  { name: "slashMenu", type: "ReactNode", description: "Your own `/` menu; `null` for none." },
+  { name: "slashItems", type: "SlashItem[]", default: "`basicBlocks`", description: "The blocks the default `/` menu offers." },
+  { name: "className", type: "string", description: "Classes for the text." },
+  { name: "children", type: "ReactNode", description: "More parts inside the editor, such as a `MentionMenu`." },
+];
+
+export const definePageOptions: PropRow[] = [
+  { name: "placeholder", type: "string", default: "`\"Write, or type '/' for commands…\"`", description: "Shown in an empty paragraph." },
+  {
+    name: "triggers",
+    type: "Record<string, string>",
+    default: '`{ "/": "slash", "@": "mention", ":": "emoji" }`',
+    description: "The menus typing opens, by character.",
+  },
+  { name: "mentions", type: "MentionsOptions", description: "Options for `defineMentions`." },
+];
+
+export const messageComposerProps: PropRow[] = [
+  {
+    name: "onSend",
+    type: "(text: string, doc?: Node) => void",
+    description: "Called with the text, line breaks as `\\n`, and the document. The box then empties.",
+  },
+  { name: "placeholder", type: "string", default: '`"Message"`', description: "Shown while the box is empty." },
+  { name: "extension", type: "Extension", default: "`defineMessage()`", description: "Your own extensions. Read on mount." },
+  { name: "header", type: "ReactNode", description: "Above the text, such as a formatting toolbar." },
+  { name: "actions", type: "ReactNode", description: "Left of the send button, such as an `EmojiPickerButton`." },
+  { name: "sendIcon", type: "ReactNode", description: "The send button's content." },
+  { name: "sendOptions", type: "ReactNode", description: "After the send button, such as a menu of ways to send." },
+  { name: "sendButton", type: "ReactNode", description: "A send button of your own, in place of the default." },
+  { name: "menuSide", type: '"top" | "bottom"', default: '`"top"`', description: "Which side menus open on." },
+  { name: "className", type: "string", description: "Classes for the box." },
+  { name: "contentClassName", type: "string", description: "Classes for the text." },
+  { name: "footerClassName", type: "string", description: "Classes for the row of actions and the send button." },
+  { name: "children", type: "ReactNode", description: "Menus, such as a `MentionMenu`. The `:` emoji menu is built in." },
+];
+
+export const slashMenuProps: PropRow[] = [
+  { name: "items", type: "SlashItem[]", default: "`basicBlocks`", description: "The blocks to offer. An item whose `node` the schema lacks is left out." },
+  { name: "empty", type: "ReactNode", default: '`"No results"`', description: "Shown when nothing matches; Enter then closes the menu and keeps the text." },
+  { name: "className", type: "string", description: "Classes for the menu." },
+];
+
+export const slashItem: PropRow[] = [
+  { name: "label", type: "string", description: "The item's name, and what typing matches first." },
+  { name: "group", type: "string", description: "The heading it is listed under, such as Headings or Lists." },
+  { name: "icon", type: "ComponentType<{ className?: string }>", description: "A Lucide icon, or any component that takes a `className`." },
+  { name: "command", type: "Command", description: "What it does: any ProseMirror command." },
+  { name: "description", type: "string", description: "A line under the label." },
+  { name: "shortcut", type: "string", description: "The keys that do the same, as ProseMirror writes them, such as `Mod-Alt-1`." },
+  { name: "keywords", type: "string", description: "Other words it is found by." },
+  { name: "node", type: "string", description: "The node it makes; the item shows only when the schema has it." },
+];
+
+export const mentionMenuProps: PropRow[] = [
+  { name: "people", type: "Person[]", description: "The people to offer, filtered by what follows `@`." },
+  {
+    name: "onSelect",
+    type: "(person: Person, view: EditorView) => void",
+    description: "Replaces the default, which inserts a mention, or writes `@Name` in an editor without `defineMentions()`.",
+  },
+  { name: "group", type: "string", description: "A heading over the people." },
+  { name: "className", type: "string", description: "Classes for the menu." },
+];
+
+export const person: PropRow[] = [
+  { name: "id", type: "string", description: "Stored in the mention's `attrs.id`." },
+  { name: "name", type: "string", description: "Shown, and stored as the mention's label." },
+  { name: "avatar", type: "string", description: "A picture's URL. Their initials show without one." },
+  { name: "detail", type: "string", description: "Shown after the name, such as a team." },
+];
+
+export const formattingToolbarProps: PropRow[] = [
+  {
+    name: "marks",
+    type: "string[]",
+    default: "Bold, italic, underline, strikethrough, code",
+    description: "The marks to offer, in order. Marks the schema lacks are left out.",
+  },
+  { name: "className", type: "string", description: "Classes for the toolbar." },
+  { name: "children", type: "ReactNode", description: "More buttons, after the marks." },
+];
+
+export const bubbleToolbarProps: PropRow[] = [
+  { name: "marks", type: "string[]", description: "The marks to offer, in order. Marks the schema lacks are left out." },
+  {
+    name: "onLink",
+    type: "(view: EditorView) => void",
+    description: "Opens your link popover for the selection. The Link button shows when this is set and the schema has links.",
+  },
+  { name: "actions", type: "ReactNode", description: "Your actions after the formatting, such as Comment." },
+  { name: "children", type: "ReactNode", description: "Your own buttons in place of the default row: `BlockMenu`, `MarkButtons`, `LinkButton`, in any order." },
+  { name: "className", type: "string", description: "Classes for the toolbar." },
+];
+
+export const blockHandleProps: PropRow[] = [
+  { name: "slash", type: "boolean", default: "`true`", description: "Whether + types `/` in the new block, to open a slash menu." },
+  { name: "className", type: "string", description: "Classes for the handle." },
+];
+
+export const classNameOnly: PropRow[] = [{ name: "className", type: "string", description: "Classes for the popup." }];
+
+export const findBarProps: PropRow[] = [
+  { name: "replace", type: "boolean", default: "`true`", description: "Whether to show the replace field and buttons." },
+  { name: "className", type: "string", description: "Classes for the bar." },
+];
+
+export const codeLanguageMenuProps: PropRow[] = [
+  { name: "languages", type: "readonly CodeLanguage[]", default: "`CODE_LANGUAGES`", description: "The languages to offer." },
+  { name: "onPick", type: "(language: string) => void", description: "Hears each choice, to start the next block in it." },
+  { name: "className", type: "string", description: "Classes for the popup." },
+];
+
+export const emojiPickerButtonProps: PropRow[] = [
+  { name: "children", type: "ReactNode", description: "The button's content, such as an icon." },
+  { name: "aria-label", type: "string", default: '`"Emoji"`', description: "The button's accessible name." },
+  { name: "side", type: '"top" | "bottom"', default: '`"top"`', description: "Which side of the button the picker opens on." },
+  { name: "align", type: '"start" | "center" | "end"', default: '`"start"`', description: "How the picker lines up with the button." },
+  { name: "recents", type: "boolean | number", default: "`true`", description: "A Frequently used section first: `true` shows 16, a number that many." },
+  { name: "className", type: "string", description: "Classes for the button." },
+];
+
+export const tableCommands: [string, string][] = [
+  ["insertTable({ rows, columns })", "Inserts a table at the selection."],
+  ["addTableRowAfter(), addTableColumnAfter()", "Adds a row or column after the selection."],
+  ["deleteTableRow(), deleteTableColumn(), deleteTable()", "Deletes the selected rows, columns, or the whole table."],
+  [
+    "selectTableLine(tablePos, line), tableLineAction(tablePos, line, action)",
+    "Selects a whole row or column, or inserts before or after it, duplicates, clears or deletes it, as one undo step.",
+  ],
+  ["appendTableLine(tablePos, axis)", "Adds a row or column at the end."],
+];
+
+export const tableKeys: string[][] = [
+  ["Tab, Shift+Tab", "Moves to the next or previous cell"],
+  ["Tab in the last cell", "Adds a row"],
+];
+
+export const mathCommands: [string, string][] = [
+  ["insertMathInline(), insertMathBlock()", "Inserts an equation and opens it."],
+  ["openMath(pos)", "Opens the equation at a position, with its TeX selected."],
+  ["setMathDraft(latex)", "Changes the open equation's draft, which previews in place."],
+  ["commitMath(), cancelMath(), closeMath()", "Keeps the draft, or puts the equation back as it was, and closes it."],
+];
+
+export const mathKeys: string[][] = [
+  ["Typing", "Previews in place", "Previews in place"],
+  ["Enter", "Commits, cursor after it", "Commits, block selected"],
+  ["Shift+Enter", "New line", "New line"],
+  ["Escape, or clicking away", "Back as it was", "Keeps the edit"],
+];
+
+export const codeKeys: string[][] = [
+  ["` ``` `", "A code block"],
+  ["Tab, Shift+Tab", "Indents or outdents the lines the selection touches"],
+  ["Enter", "A new line at the current line's indent"],
+  ["Backspace at the start", "Turns the block into a paragraph, keeping its lines"],
+  ["⌘Enter", "Leaves the block"],
+  ["⌘⌥C", "Makes the block code"],
+];
+
+export const codeCommands: [string, string][] = [
+  ["setCodeBlock({ language }?), setCodeLanguage(pos, language)", "Makes the block code, or sets a block's language."],
+  ["indentCode(), outdentCode(), newlineKeepingIndent()", "Tab, Shift+Tab and Enter inside a block."],
+  ["codeBlockToParagraph()", "Turns the block back into paragraphs."],
+  ["CODE_LANGUAGES, languageLabel(id), normalizeLanguage(name)", "The languages, their display names, and an alias such as `ts` resolved to `typescript`."],
+];
+
+export const emojiInput: string[][] = [
+  ["`:smile:`", "😄, when the closing colon is typed"],
+  ["`:smi`", "The `:` menu, with emoji whose shortcodes or keywords match"],
+  ["`:)`", "Text; the menu closes, so Enter reaches the editor"],
+  ["Backspace right after a conversion", "The shortcode again"],
+];
+
+export const findKeys: string[][] = [
+  ["⌘F", "Opens find and selects the find field. Selected text becomes the query."],
+  ["Return, Shift+Return", "The next or previous match, in the find field"],
+  ["⌘G, Shift+⌘G", "The next or previous match"],
+  ["Return, ⌘Return", "Replaces the current match, or every match, in the replace field"],
+  ["Escape", "Closes find, selects the current match and returns focus to the text"],
+];
+
+export const findCommands: [string, string][] = [
+  ["openFind(query?)", "Opens find and asks for the find field."],
+  ["setFindQuery(query, options?)", "Looks for `query`, with `{ caseSensitive, wholeWord, regex }`."],
+  ["findNext(), findPrevious()", "Moves the current match. Both wrap around."],
+  ["replaceCurrent(text), replaceAll(text)", "Replaces the current match, or every match in one undo step."],
+  ["closeFind({ select })", "Closes find, selecting the current match unless `select` is false."],
+  ["findState(state)", "`{ open, query, options, matches, current, error }`."],
+];
+
+export const styleSheets: string[][] = [
+  ["`tokens.css`", "Only custom properties (`--editor-*`), on `:where(:root)`", "Nothing. Sets defaults any rule of yours overrides"],
+  ["`content.css`", 'Rules under `:where([data-slot="editor-content"])`', "Only the editor's text, at zero specificity"],
+  ["`theme.css`", "Tailwind v4 `@theme inline` entries", "Nothing until a class such as `bg-editor-menu-background` is used"],
+  ["`shadcn.css`", "Only custom properties, on `:where(:root)`", "Nothing. Points the tokens at shadcn/ui's variables"],
+  ["`tokens.stylex`", "`stylex.defineVars`, compiled by StyleX", "Nothing. Use in place of `tokens.css`"],
+];
+
+export const packages: string[][] = [
+  ["`@editor-components/core`", "Extensions, `union`, facets, commands and helpers. No UI."],
+  ["`@editor-components/extensions`", "Nodes, marks, keys and input rules, one extension per feature."],
+  ["`@editor-components/react`", "Headless parts and hooks, and the tokens and stylesheets."],
+  ["`@editor-components/table`", "Tables, and row and column controls for React."],
+  ["`@editor-components/math`", "Inline and block equations, rendered with KaTeX."],
+  ["`@editor-components/code-block`", "Code blocks: languages, indenting, a header with a language menu."],
+  ["`@editor-components/code-highlights`", "Syntax highlighting for code blocks."],
+  ["`@editor-components/mentions`", "Mentions of people and pages."],
+  ["`@editor-components/emoji`", "`:shortcode:` emoji, a menu and a picker."],
+  ["`@editor-components/find`", "Find and replace."],
+  ["`@editor-components/autocomplete`", "Completions from sources that answer now or later."],
+  ["`@editor-components/comments`", "Comment anchors that map through every change."],
+  ["`@editor-components/review`", "The changes between two documents, with accept and reject."],
+  ["`@editor-components/block-ids`", "Stable ids on blocks."],
 ];

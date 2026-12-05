@@ -239,8 +239,7 @@
         "@base-ui/react",
         "@editor-components/math@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
-        "lucide-react",
-        "katex"
+        "lucide-react"
       ],
       "registryDependencies": [
         "utils"
@@ -351,7 +350,6 @@
         "@editor-components/table@1.0.0-alpha.0",
         "prosemirror-model",
         "prosemirror-view",
-        "katex",
         "@pierre/highlights"
       ],
       "registryDependencies": [

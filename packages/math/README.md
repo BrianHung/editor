@@ -5,7 +5,13 @@ Inline and block equations in TeX for `@editor-components/core`, rendered with [
 ## Installation
 
 ```bash
-npm i @editor-components/math katex
+npm i @editor-components/math
+```
+
+KaTeX comes with it. Import its stylesheet and fonts once, from your CSS or your app's entry:
+
+```css
+@import "@editor-components/math/katex.css";
 ```
 
 ## Usage
@@ -17,7 +23,7 @@ import { defineMath } from "@editor-components/math";
 import { defineMathViews, MathEditor, useMathEditor } from "@editor-components/math/react";
 import { Popover } from "@base-ui/react/popover";
 import { Editor } from "@editor-components/react";
-import "katex/dist/katex.min.css";
+import "@editor-components/math/katex.css";
 
 const extension = union(defineBasicExtension(), defineMath(), defineMathViews());
 

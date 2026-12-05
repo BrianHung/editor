@@ -16,7 +16,6 @@
     "@editor-components/table@1.0.0-alpha.0",
     "prosemirror-model",
     "prosemirror-view",
-    "katex",
     "@pierre/highlights"
   ],
   "registryDependencies": [
