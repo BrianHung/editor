@@ -1,7 +1,7 @@
 import { type Content, definePlugin, type Extension, parseContent } from "@editor-components/core";
 import { DOMSerializer, type Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, Selection, type Transaction } from "prosemirror-state";
-import { Decoration, DecorationSet } from "prosemirror-view";
+import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { diffBlocks, type Range, type ReviewChange } from "./diff";
 
 /** A review in progress: the document it compares against, and what changed since. */
@@ -38,11 +38,13 @@ function next(prev: Review | null, tr: Transaction): Review | null {
 
 /** Removed blocks and words, drawn from the base document with its schema, and not editable. */
 function removed(review: Review, change: { before: Range }, inline: boolean) {
-  return () => {
+  return (view: EditorView) => {
     const { from, to } = change.before;
+    // The view's own document, so it works in an iframe.
+    const document = view.dom.ownerDocument;
     const el = document.createElement(inline ? "span" : "div");
     const content = review.base.slice(from, to).content;
-    el.append(DOMSerializer.fromSchema(review.base.type.schema).serializeFragment(content));
+    el.append(DOMSerializer.fromSchema(review.base.type.schema).serializeFragment(content, { document }));
     el.contentEditable = "false";
     return el;
   };
@@ -54,8 +56,8 @@ function decorations(state: EditorState, review: Review): DecorationSet {
     const { from, to } = change.after;
     if (change.kind === "deleted") {
       const render = removed(review, change, false);
-      const widget = () => {
-        const el = render();
+      const widget = (view: EditorView) => {
+        const el = render(view);
         el.setAttribute("data-review", "deleted");
         el.setAttribute("data-review-id", change.id);
         return el;
@@ -70,8 +72,8 @@ function decorations(state: EditorState, review: Review): DecorationSet {
         continue;
       }
       const render = removed(review, text, true);
-      const widget = () => {
-        const el = render();
+      const widget = (view: EditorView) => {
+        const el = render(view);
         el.setAttribute("data-review-text", "deleted");
         return el;
       };

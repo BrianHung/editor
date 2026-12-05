@@ -103,7 +103,7 @@ export function useLinkPopover(): UseLinkPopover {
     const blur = (e: FocusEvent) => {
       if (!(e.relatedTarget instanceof Element && e.relatedTarget.closest("[data-slot=link-popover]"))) setFocused(false);
     };
-    setFocused(dom.contains(document.activeElement));
+    setFocused(view.hasFocus());
     dom.addEventListener("focus", focus);
     dom.addEventListener("blur", blur);
     return () => {

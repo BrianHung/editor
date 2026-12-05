@@ -399,6 +399,11 @@ describe("placeholder", () => {
 });
 
 describe("parsing", () => {
+  test("a list's start that isn't a number starts at 1", () => {
+    const state = createState(defineBasicExtension(), { content: '<ol start="x"><li><p>a</p></li></ol>' });
+    expect(state.doc.child(0).attrs.order).toBe(1);
+  });
+
   test("HTML from elsewhere comes in as these blocks", () => {
     const state = createState(defineBasicExtension(), {
       content:

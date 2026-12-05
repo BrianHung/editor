@@ -11,7 +11,8 @@ export const wrapInCallout = (attrs?: Partial<CalloutAttrs>) => wrapIn("callout"
 
 /**
  * Callouts (Notion's): blocks in a tinted box with an emoji. The colour is a name your theme styles
- * (`[data-color=yellow]`); the icon is a button your UI opens a picker from (`[data-callout-icon]`).
+ * (`[data-color=yellow]`); the icon (`[data-callout-icon]`) is
+ * decoration, hidden from screen readers; to let people change it, draw it as a button in a node view.
  */
 export function defineCallout({ icon = "💡", color = "gray" }: Partial<CalloutAttrs> = {}) {
   return union(
@@ -31,7 +32,7 @@ export function defineCallout({ icon = "💡", color = "gray" }: Partial<Callout
         toDOM: (node) => [
           "aside",
           { "data-callout": "", "data-icon": node.attrs.icon, "data-color": node.attrs.color },
-          ["span", { "data-callout-icon": "", contenteditable: "false", role: "button", "aria-label": "Change icon" }, node.attrs.icon],
+          ["span", { "data-callout-icon": "", contenteditable: "false", "aria-hidden": "true" }, node.attrs.icon],
           ["div", { "data-callout-body": "" }, 0],
         ],
       },

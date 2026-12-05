@@ -123,7 +123,8 @@ export function useSuggestionMenu<T>({ kind, items, itemToString = labelOf, item
     return setMenuKeys(view, (key) => {
       const { active, pick, close } = latest.current;
       if (key === "Enter" || key === "Tab") {
-        if (active && document.getElementById(active.id)) pick(active.key);
+        // The option is looked for in the list, which works in a shadow root or another document.
+        if (active && listRef.current?.querySelector(`[id="${CSS.escape(active.id)}"]`)) pick(active.key);
         else close();
         return;
       }

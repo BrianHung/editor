@@ -37,6 +37,7 @@ function useFindContext(part: string): FindContextValue {
   return value;
 }
 
+// The same test prosemirror-keymap makes for "Mod", so ⌘G here and the editor's keys agree.
 const isMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 const isMod = (e: KeyboardEvent) => (isMac() ? e.metaKey : e.ctrlKey);
 

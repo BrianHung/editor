@@ -75,14 +75,15 @@ export function useBubbleMenu({ shouldShow = textSelected, focusKey = "Alt-F10" 
     const blur = (e: FocusEvent) => {
       if (!inBubble(e.relatedTarget)) setFocused(false);
     };
-    setFocused(dom.contains(document.activeElement));
+    const doc = dom.ownerDocument;
+    setFocused(view.hasFocus());
     dom.addEventListener("pointerdown", down);
-    document.addEventListener("pointerup", up);
+    doc.addEventListener("pointerup", up);
     dom.addEventListener("focus", focus);
     dom.addEventListener("blur", blur);
     return () => {
       dom.removeEventListener("pointerdown", down);
-      document.removeEventListener("pointerup", up);
+      doc.removeEventListener("pointerup", up);
       dom.removeEventListener("focus", focus);
       dom.removeEventListener("blur", blur);
     };

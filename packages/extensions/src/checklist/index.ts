@@ -54,7 +54,18 @@ export function defineChecklist() {
         toDOM: (node) => [
           "div",
           { "data-checklist": "", "data-checked": String(!!node.attrs.checked) },
-          ["span", { "data-checklist-box": "", contenteditable: "false", role: "checkbox", "aria-checked": String(!!node.attrs.checked) }],
+          [
+            "span",
+            {
+              "data-checklist-box": "",
+              contenteditable: "false",
+              role: "checkbox",
+              "aria-checked": String(!!node.attrs.checked),
+              "aria-label": "Done",
+              // Ticked from the keyboard on its line; the box itself isn't a tab stop, as Tab stays in the text.
+              "aria-keyshortcuts": "Meta+Enter Control+Enter",
+            },
+          ],
           ["div", { "data-checklist-text": "" }, 0],
         ],
       },
