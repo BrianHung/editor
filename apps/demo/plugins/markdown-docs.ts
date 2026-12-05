@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 import * as api from "../src/docs/api";
 import type { PropRow } from "../src/components/site/docs";
+import { COMPONENTS, DOC_IDS, SECTIONS } from "../src/lib/docs";
 import { EXAMPLES } from "../src/lib/examples";
 import { NAME, PAGES, pageUrl, REPO, SITE } from "./site";
 
@@ -40,16 +41,13 @@ function toMarkdown(dir: string, mdx: string) {
       let m: RegExpMatchArray | null;
       if ((m = trimmed.match(/^<Code title="([^"]*)"(?: label="[^"]*")? code=\{(\w+)\} \/>$/)) && files[m[2]!])
         return [`\`\`\`${posix.extname(files[m[2]!]!).slice(1)} title="${m[1]}"`, read(files[m[2]!]!).trim(), "```"];
+      if (trimmed === "<ComponentLinks />") return [docIndex(COMPONENTS)];
+      if ((m = trimmed.match(/^<ComponentPreview code=\{(\w+)\}[^>]*>$/)) && files[m[1]!])
+        return [`\`\`\`${posix.extname(files[m[1]!]!).slice(1)} title="${posix.basename(files[m[1]!]!)}"`, read(files[m[1]!]!).trim(), "```"];
       if ((m = trimmed.match(/^<PackageManagers dlx="([^"]+)" \/>$/))) return ["```bash", `npx ${m[1]}`, "```"];
       if ((m = trimmed.match(/^<PackageManagers install="([^"]+)" \/>$/))) return ["```bash", `npm install ${m[1]}`, "```"];
       if ((m = trimmed.match(/^<PropsTable rows=\{api\.(\w+)\} \/>$/))) return [propsTable(tables[m[1]!] as PropRow[])];
-      if ((m = trimmed.match(/^<AttrTable head=\{(\[.*\])\} rows=\{api\.(\w+)\} \/>$/)))
-        return [
-          table(
-            JSON.parse(m[1]!),
-            (tables[m[2]!] as string[][]).map(([first, ...rest]) => [code(first!), ...rest]),
-          ),
-        ];
+      if ((m = trimmed.match(/^<AttrTable head=\{(\[.*\])\} rows=\{api\.(\w+)\} \/>$/))) return [table(JSON.parse(m[1]!), tables[m[2]!] as string[][])];
       if ((m = trimmed.match(/^<DefList rows=\{api\.(\w+)\} \/>$/)))
         return (tables[m[1]!] as string[][]).map(([term, description]) => `- ${code(term!)}: ${description}`);
       if (trimmed === "<Steps>") step = 0;
@@ -75,6 +73,16 @@ function page(dir: string): Page {
 
 const docs = () => page("src/pages/home");
 const example = (name: string) => page(`src/pages/examples/${name}`);
+const doc = (id: string) => page(`src/pages/docs/${id}`);
+
+const docIndex = (links: { id: string; href: string }[]) =>
+  links
+    .filter((l) => DOC_IDS.includes(l.id))
+    .map((l) => {
+      const { title, description } = doc(l.id);
+      return `- [${title}](${SITE}/docs/${l.id}.md): ${description}`;
+    })
+    .join("\n");
 
 function document(p: Page, url: string) {
   return `# ${p.title}\n\n${p.description}\n\n${url}\n\n${p.body}\n`;
@@ -99,6 +107,9 @@ export const ROUTES: Record<string, Route> = {
       `examples/${name}.md`,
       { type: "text/markdown", render: () => document(example(name), `Live example: ${SITE}/examples/${name}/`) } satisfies Route,
     ]),
+  ),
+  ...Object.fromEntries(
+    DOC_IDS.map((id) => [`docs/${id}.md`, { type: "text/markdown", render: () => document(doc(id), `Live docs: ${SITE}/docs/${id}/`) } satisfies Route]),
   ),
   "llms.txt": {
     type: "text/plain",
@@ -129,8 +140,13 @@ export default function Page() {
 
 ## Docs
 
-- [${NAME}](${SITE}/docs.md): installation, usage, extensions, nodes and marks, tables, equations, parts, the registry, and styling.
-- [Registry](${SITE}/r/registry.json): shadcn/ui items for a page editor, a message box, the slash and mention menus, a formatting toolbar, and an equation editor.
+- [${NAME}](${SITE}/docs.md): an overview: getting started, the components, and the packages.
+${docIndex(SECTIONS)}
+
+## Components
+
+${docIndex(COMPONENTS)}
+- [Registry index](${SITE}/r/registry.json): every shadcn/ui item; add one with \`npx shadcn@latest add ${SITE}/r/<item>.json\`.
 
 ## Examples
 

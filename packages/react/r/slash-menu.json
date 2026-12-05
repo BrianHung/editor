@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "slash-menu",
   "title": "Slash Menu",
-  "description": "Notion's / menu of blocks, on SuggestionMenu. Needs defineTrigger.",
+  "description": "The / menu of blocks, on SuggestionMenu. Needs defineTrigger.",
   "dependencies": [
     "@editor-components/react@1.0.0-alpha.0",
     "@editor-components/extensions@1.0.0-alpha.0",

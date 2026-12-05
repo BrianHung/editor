@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "formatting-toolbar",
   "title": "Formatting Toolbar",
-  "description": "Mark buttons as a toolbar row, or Notion's toolbar over the selection (BubbleToolbar): turn into, marks, color, link, quote, code block, lists and your actions, in Base UI popovers and menus.",
+  "description": "Mark buttons as a toolbar row, or a toolbar over the selection (BubbleToolbar): turn into, marks, color, link, quote, code block, lists and your actions, in Base UI popovers and menus.",
   "dependencies": [
     "@base-ui/react",
     "@editor-components/core@1.0.0-alpha.0",

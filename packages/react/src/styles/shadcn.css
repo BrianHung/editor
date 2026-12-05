@@ -1,8 +1,9 @@
 /*
  * The tokens from shadcn/ui's theme variables, so the editor follows your shadcn theme, light and
- * dark. Import after tokens.css.
+ * dark. Only custom properties, at zero specificity: import it after tokens.css, and any token you
+ * set yourself, on :root or a closer ancestor, wins.
  */
-:root {
+:where(:root) {
   --editor-foreground: var(--foreground);
   --editor-muted: var(--muted-foreground);
   --editor-accent: var(--primary);

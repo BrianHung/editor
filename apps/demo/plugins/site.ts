@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { HtmlTagDescriptor, Plugin } from "vite";
+import { DOC_IDS } from "../src/lib/docs";
 import { EXAMPLES } from "../src/lib/examples";
 
 export const SITE = "https://editor-components.brianhung.me";
@@ -22,6 +23,11 @@ function example(name: string): Page {
   return { entry: `examples/${name}/index.html`, heading: title, description };
 }
 
+function doc(id: string): Page {
+  const { title = id, description = "" } = frontmatter(`src/pages/docs/${id}/page.mdx`);
+  return { entry: `docs/${id}/index.html`, heading: title, description };
+}
+
 export const PAGES = {
   main: { entry: "index.html", heading: NAME, title: `${NAME} · Unstyled, composable rich-text editor for React`, description: TAGLINE },
   gallery: {
@@ -35,6 +41,7 @@ export const PAGES = {
     description: "Rich-text editor recipes to copy into your app.",
   },
   ...Object.fromEntries(EXAMPLE_IDS.map((name) => [name, example(name)])),
+  ...Object.fromEntries(DOC_IDS.map((id) => [`docs/${id}`, doc(id)])),
 } satisfies Record<string, Page>;
 
 export const entries = Object.fromEntries(Object.entries(PAGES).map(([name, page]) => [name, page.entry]));
@@ -65,6 +72,19 @@ const jsonLd = (page: Page) => ({
   author: { "@type": "Person", name: "Brian Hung", url: "https://www.brianhung.me/" },
 });
 
+// A docs page: an article about the software, part of the site
+const articleLd = (page: Page) => ({
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: page.heading,
+  description: page.description,
+  url: pageUrl(page),
+  about: { "@type": "SoftwareSourceCode", name: NAME, codeRepository: REPO },
+  isPartOf: { "@type": "WebSite", name: NAME, url: `${SITE}/` },
+});
+
+const ld = (page: Page) => (page === PAGES.main ? jsonLd(page) : page.entry.startsWith("docs/") ? articleLd(page) : null);
+
 function head(page: Page): HtmlTagDescriptor[] {
   const url = pageUrl(page);
   const title = pageTitle(page);
@@ -83,7 +103,7 @@ function head(page: Page): HtmlTagDescriptor[] {
       "og:url": url,
     }),
     ...meta("name", { "twitter:card": "summary", "twitter:title": title, "twitter:description": page.description }),
-    ...(page === PAGES.main ? [{ tag: "script", attrs: { type: "application/ld+json" }, children: JSON.stringify(jsonLd(page)) }] : []),
+    ...(ld(page) ? [{ tag: "script", attrs: { type: "application/ld+json" }, children: JSON.stringify(ld(page)) }] : []),
     { tag: "noscript", injectTo: "body-prepend", children: `<h1>${page.heading}</h1><p>${page.description}</p><ul>${nav}</ul>` },
   ];
 }

@@ -1,0 +1,126 @@
+---
+title: Code Block
+description: Code blocks with syntax highlighting, a language menu and Copy.
+---
+
+import * as api from "@/docs/api";
+import { CodeBlockDemo } from "./demo";
+import demo from "./demo.tsx?raw";
+import source from "@/registry/code-language-menu.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <CodeBlockDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/code-language-menu.json" />
+
+Adds `components/ui/code-language-menu.tsx` and installs the packages it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="@editor-components/code-block @editor-components/code-highlights @pierre/highlights @base-ui/react lucide-react" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/code-language-menu.tsx" label="code-language-menu.tsx" code={source} />
+</CodeTabs>
+
+It uses `suggestion-popover` and `editor-menu`; add them the same way.
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Headless">
+
+<PackageManagers install="@editor-components/code-block @editor-components/code-highlights @pierre/highlights" />
+
+`@editor-components/code-block` is the node, its keys and paste handling; `/react` adds the header with the language button and Copy. `@editor-components/code-highlights` colors the code with [@pierre/highlights](https://www.npmjs.com/package/@pierre/highlights).
+
+</TabPanel>
+
+</TabPanels>
+
+Then import the stylesheets into your CSS, once:
+
+```css title="app/globals.css"
+@import "tailwindcss";
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/theme.css";
+@import "@editor-components/react/shadcn.css";
+@import "@editor-components/react/content.css";
+```
+
+## Usage
+
+```tsx
+import { defineCodeBlockView } from "@editor-components/code-block/react";
+import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
+import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
+
+const extension = union(
+  defineBasicExtension(),
+  defineCodeBlockView(),
+  defineCodeHighlights({ highlights: () => import("@pierre/highlights"), options: { theme: cssVariablesTheme } }),
+);
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <CodeLanguageMenu />
+</Editor.Root>
+```
+
+`defineBasicExtension()` includes code blocks. `defineCodeBlockView()` gives each block a header with its language button and Copy. The highlighter loads the first time a block has a language, so it stays off the first paint, and an edit re-highlights only the lines it changed.
+
+<AttrTable head={["Keys", "Action"]} rows={api.codeKeys} />
+
+Code copied from VS Code pastes as a block in its language. HTML from GitHub, GitLab and other highlighters keeps its language. In HTML, a block is `<pre data-language="typescript">`.
+
+## Examples
+
+### Colors
+
+With `cssVariablesTheme`, each token's color is a `--editor-code-*` variable, so CSS restyles code without highlighting it again:
+
+```css
+.solarized {
+  --editor-code-keyword: #859900;
+  --editor-code-string: #2aa198;
+  --editor-code-comment: #93a1a1;
+}
+```
+
+Leave `options` out for Pierre Light and Pierre Dark, or pass any Shiki-compatible theme.
+
+## API Reference
+
+### CodeLanguageMenu
+
+<PropsTable rows={api.codeLanguageMenuProps} />
+
+### Commands
+
+<DefList rows={api.codeCommands} />

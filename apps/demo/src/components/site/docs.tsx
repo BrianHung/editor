@@ -80,9 +80,28 @@ export function C({ children, className }: { children: React.ReactNode; classNam
   );
 }
 
+/**
+ * Text and code spans, as Markdown writes them: a run of backticks opens a span and the next run of
+ * the same length closes it, so `` ` `` and ` ``` ` hold backticks. Odd entries are code.
+ */
+export function codeSpans(text: string): string[] {
+  const parts: string[] = [];
+  let rest = text;
+  for (let m = rest.match(/`+/); m; m = rest.match(/`+/)) {
+    const ticks = m[0];
+    const close = rest.slice(m.index! + ticks.length).search(new RegExp(`(?<!\`)${ticks}(?!\`)`));
+    if (close < 0) break;
+    const code = rest.slice(m.index! + ticks.length, m.index! + ticks.length + close);
+    parts.push(rest.slice(0, m.index), code.length > 2 && code.startsWith(" ") && code.endsWith(" ") ? code.slice(1, -1) : code);
+    rest = rest.slice(m.index! + ticks.length * 2 + close);
+  }
+  parts.push(rest);
+  return parts;
+}
+
 // Prose with `code` spans, as the API tables write their descriptions
 export function Inline({ text, codeClassName }: { text: string; codeClassName?: string }) {
-  return text.split(/`([^`]+)`/).map((part, i) =>
+  return codeSpans(text).map((part, i) =>
     i % 2 ? (
       // biome-ignore lint/suspicious/noArrayIndexKey: the parts of a fixed string
       <C key={i} className={codeClassName}>
@@ -348,7 +367,7 @@ export type PropRow = { name: string; type: string; default?: string; descriptio
 
 function TableShell({ head, children }: { head: string[]; children: React.ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-border">
+    <div className="overflow-x-auto rounded-xl border border-border">
       <Table className="max-sm:block max-sm:[&_tbody]:block max-sm:[&_td]:block max-sm:[&_td]:py-1 max-sm:[&_td:first-child]:pt-3 max-sm:[&_td:last-child]:pb-3 max-sm:[&_tr]:block">
         <TableHeader className="bg-muted/50 max-sm:hidden">
           <TableRow className="hover:bg-transparent">
@@ -367,6 +386,8 @@ function TableShell({ head, children }: { head: string[]; children: React.ReactN
 
 const nameCell =
   "px-4 max-sm:px-3 py-3 align-top font-mono text-[13px] leading-5 text-foreground sm:whitespace-nowrap max-sm:whitespace-normal max-sm:[overflow-wrap:anywhere]";
+// A first column that names things: code, one per line, or a few words of prose
+const termCell = "w-0 px-4 py-3 align-top text-[13px] leading-5 whitespace-normal text-foreground max-sm:w-auto max-sm:px-3";
 const typeCell = "px-4 max-sm:px-3 py-3 align-top font-mono text-[12.5px] leading-5 whitespace-normal text-[color:var(--type)]";
 const textCell = "px-4 py-3 align-top text-[13px] leading-5 whitespace-normal text-muted-foreground max-sm:px-3";
 const tableCode = "bg-transparent px-0 py-0 text-[12.5px]";
@@ -407,7 +428,33 @@ export function PropsTable({ rows }: { rows: PropRow[] }) {
   );
 }
 
-// The first column is code, a type column is code, and every other cell is prose with `code` spans
+const CODE_LIST = /^`[^`]+`(?:,\s*`[^`]+`)*$/;
+
+/**
+ * A table's first cell. A list of code (`` `--a`, `--b` ``) shows one item per line, so the column is
+ * as wide as its longest item; anything else is prose with `code` spans, wrapping as prose does.
+ */
+function Term({ text }: { text: string }) {
+  if (!CODE_LIST.test(text))
+    return (
+      <span className="block min-w-32 max-w-56 max-sm:max-w-none">
+        <Inline text={text} codeClassName={descriptionCode} />
+      </span>
+    );
+  return (
+    <span className="flex flex-col items-start gap-1">
+      {codeSpans(text)
+        .filter((_, i) => i % 2)
+        .map((item) => (
+          <C key={item} className="px-1 py-px text-[12.5px] whitespace-nowrap max-sm:whitespace-normal max-sm:[overflow-wrap:anywhere]">
+            {item}
+          </C>
+        ))}
+    </span>
+  );
+}
+
+// The first column names things (see Term), a type column is code, and every other cell is prose with `code` spans
 export function AttrTable({ head, rows, type = false }: { head: string[]; rows: string[][]; type?: boolean }) {
   return (
     <TableShell head={head}>
@@ -415,9 +462,19 @@ export function AttrTable({ head, rows, type = false }: { head: string[]; rows: 
         // biome-ignore lint/suspicious/noArrayIndexKey: rows of a fixed table
         <TableRow key={i} className="hover:bg-transparent">
           {r.map((cell, j) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: cells of a fixed row
-            <TableCell key={j} className={j === 0 ? nameCell : type && j === 1 ? typeCell : cn(textCell, j === 1 && "min-w-28")}>
-              {j === 0 ? cell : type && j === 1 ? words(cell) : <Inline text={cell} codeClassName={j === 1 ? tableCode : descriptionCode} />}
+            <TableCell
+              // biome-ignore lint/suspicious/noArrayIndexKey: cells of a fixed row
+              key={j}
+              // On phones the header is hidden, so a table of several columns labels each cell
+              data-label={head.length > 2 && j > 0 ? `${head[j]}:` : undefined}
+              className={cn(
+                j === 0 ? termCell : type && j === 1 ? typeCell : cn(textCell, "min-w-40"),
+                head.length > 2 &&
+                  j > 0 &&
+                  "max-sm:before:mr-1.5 max-sm:before:font-medium max-sm:before:text-foreground max-sm:before:content-[attr(data-label)]",
+              )}
+            >
+              {j === 0 ? <Term text={cell} /> : type && j === 1 ? words(cell) : <Inline text={cell} codeClassName={descriptionCode} />}
             </TableCell>
           ))}
         </TableRow>
@@ -438,5 +495,44 @@ export function DefList({ rows }: { rows: [string, string][] }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+/**
+ * A live demo above its source, the source collapsed under View Code. `code` is the demo file's
+ * text (`import demo from "./demo.tsx?raw"`), so what you see is what you copy.
+ */
+export function ComponentPreview({
+  code,
+  lang = "tsx",
+  align = "center",
+  className,
+  children,
+}: {
+  code: string;
+  lang?: Lang;
+  align?: "center" | "start";
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="overflow-hidden rounded-xl border border-border">
+      <div
+        data-slot="preview"
+        className={cn(
+          "flex min-h-[350px] w-full flex-col justify-center gap-4 bg-background p-4 sm:p-10",
+          align === "center" ? "items-center" : "items-stretch",
+          className,
+        )}
+      >
+        {children}
+      </div>
+      <div className="relative border-t border-border bg-code">
+        <CopyButton text={code} className="absolute top-1.5 right-1.5 z-10 bg-code" />
+        <Collapsible lines={code.trim().split("\n").length} collapse={3}>
+          <CodeBlock code={code} lang={lang} />
+        </Collapsible>
+      </div>
+    </div>
   );
 }

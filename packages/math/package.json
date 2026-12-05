@@ -18,12 +18,15 @@
     "url": "git+https://github.com/BrianHung/editor.git",
     "directory": "packages/math"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "engines": {
     "node": ">=20"
   },
   "files": [
-    "dist"
+    "dist",
+    "katex.css"
   ],
   "exports": {
     ".": {
@@ -36,6 +39,7 @@
       "types": "./dist/react/index.d.ts",
       "default": "./dist/react/index.js"
     },
+    "./katex.css": "./katex.css",
     "./package.json": "./package.json"
   },
   "scripts": {

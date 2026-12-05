@@ -18,7 +18,12 @@ test("Notion: the handle's buttons say what they do, under them, after the point
 test("Linear: a toolbar button's tooltip has its name and its keys, above it", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("tab", { name: "Linear" }).click();
-  await page.getByRole("region", { name: "Linear" }).getByLabel("Issue description").locator(":scope > p").first().dblclick();
+  await page
+    .getByRole("region", { name: "Linear" })
+    .getByLabel("Issue description")
+    .locator(":scope > p")
+    .first()
+    .dblclick({ position: { x: 12, y: 10 } }); // the first word
   const bold = page.locator("[data-slot=bubble-menu]").getByRole("button", { name: "Bold" });
   await expect(bold).toBeVisible();
   // Once the toolbar has settled over the selection, the pointer comes to rest on the button.

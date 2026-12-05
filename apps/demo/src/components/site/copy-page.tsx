@@ -3,7 +3,11 @@ import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFDocumentOnDocument } from "sf-symbols-lib/monochrome/SFDocumentOnDocument";
 import { ClaudeIcon, MarkdownIcon, OpenAIIcon } from "./brand-icons";
-import { Button } from "@/components/ui/button";
+import { SFArrowLeft } from "sf-symbols-lib/monochrome/SFArrowLeft";
+import { SFArrowRight } from "sf-symbols-lib/monochrome/SFArrowRight";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { type DocLink, neighbors } from "@/lib/docs";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
@@ -75,11 +79,51 @@ function CopyPage({ md, className }: { md: string; className?: string }) {
   );
 }
 
-export function PageHeader({ title, description, md, className }: { title: React.ReactNode; description: React.ReactNode; md?: string; className?: string }) {
+function Neighbor({ link, rel }: { link?: DocLink; rel: "prev" | "next" }) {
+  const Icon = rel === "prev" ? SFArrowLeft : SFArrowRight;
+  const label = rel === "prev" ? "Previous" : "Next";
+  if (!link)
+    return (
+      <Button variant="secondary" size="icon-sm" disabled aria-label={label} className="max-sm:size-10">
+        <Icon className="size-3" />
+      </Button>
+    );
   return (
-    <div className={cn("grid gap-2", md && "sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6", className)}>
-      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-      {md ? <CopyPage md={md} className="mt-2 sm:col-start-2 sm:row-start-1 sm:mt-0.5 sm:self-start max-sm:order-last" /> : null}
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <a
+            href={link.href}
+            rel={rel}
+            aria-label={`${label}: ${link.title}`}
+            className={cn(buttonVariants({ variant: "secondary", size: "icon-sm" }), "max-sm:size-10")}
+          />
+        }
+      >
+        <Icon className="size-3" />
+      </TooltipTrigger>
+      <TooltipContent side="bottom">{link.title}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+export function PageHeader({ title, description, md, className }: { title: React.ReactNode; description: React.ReactNode; md?: string; className?: string }) {
+  const { previous, next } = neighbors(typeof location === "undefined" ? "/" : location.pathname.replace(/index\.html$/, ""));
+  const paged = previous !== undefined || next !== undefined;
+  return (
+    <div className={cn("grid gap-2", (md || paged) && "sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6", className)}>
+      <h1 className="scroll-m-24 text-3xl font-semibold tracking-tight">{title}</h1>
+      {md || paged ? (
+        <div className="mt-2 flex items-center gap-2 sm:col-start-2 sm:row-start-1 sm:mt-0.5 sm:self-start max-sm:order-last">
+          {md ? <CopyPage md={md} /> : null}
+          {paged ? (
+            <div className="ml-auto flex gap-2">
+              <Neighbor link={previous} rel="prev" />
+              <Neighbor link={next} rel="next" />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       <p className="max-w-2xl text-base text-muted-foreground">{description}</p>
     </div>
   );

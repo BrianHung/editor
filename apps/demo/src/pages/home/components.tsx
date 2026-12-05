@@ -3,6 +3,29 @@ import type { MDXComponents } from "mdx/types";
 import { cn } from "@/lib/utils";
 import { AttrTable, DefList, H2, H3, H4, PackageManagers, PropsTable, Step, Steps, TabPanel, TabPanels } from "@/components/site/docs";
 import { components, slug, type HeadingProps } from "@/components/site/mdx";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { COMPONENTS } from "@/lib/docs";
+
+// The component pages' frontmatter, read from their source so the descriptions live in one place
+const sources = import.meta.glob<string>("../docs/*/page.mdx", { eager: true, query: "?raw", import: "default" });
+const describe = (id: string) => sources[`../docs/${id}/page.mdx`]?.match(/^description: (.*)$/m)?.[1] ?? "";
+
+function ComponentLinks() {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {COMPONENTS.map((c) => (
+        <a key={c.id} href={c.href} className="group rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+          <Card size="sm" className="h-full bg-background transition-colors group-hover:bg-accent/50">
+            <CardHeader>
+              <CardTitle className="text-sm">{c.title}</CardTitle>
+              <CardDescription className="text-[13px] leading-5">{describe(c.id)}</CardDescription>
+            </CardHeader>
+          </Card>
+        </a>
+      ))}
+    </div>
+  );
+}
 
 const Subsection = ({ id, children }: HeadingProps) => <H3 id={id ?? slug(children)}>{children}</H3>;
 const Part = ({ id, children }: HeadingProps) => <H4 id={id ?? slug(children)}>{children}</H4>;
@@ -50,6 +73,7 @@ export const homeComponents: MDXComponents = {
   h3: Subsection,
   h4: Part,
   Section,
+  ComponentLinks,
   PropsTable,
   AttrTable,
   DefList,

@@ -2,20 +2,20 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "page-editor",
   "title": "Page Editor",
-  "description": "A Notion-like page: the text, a / menu, a toolbar over the selection and a handle beside each block, with Notion's keys.",
+  "description": "A page: the text, a / menu, a toolbar over the selection and a handle beside each block.",
   "dependencies": [
     "@editor-components/react@1.0.0-alpha.0",
     "@editor-components/core@1.0.0-alpha.0",
     "@editor-components/extensions@1.0.0-alpha.0",
     "@editor-components/table@1.0.0-alpha.0",
     "@editor-components/math@1.0.0-alpha.0",
-    "katex",
     "prosemirror-model",
     "@editor-components/code-block@1.0.0-alpha.0",
     "@editor-components/code-highlights@1.0.0-alpha.0",
     "@pierre/highlights",
     "@editor-components/find@1.0.0-alpha.0",
-    "@editor-components/mentions@1.0.0-alpha.0"
+    "@editor-components/mentions@1.0.0-alpha.0",
+    "@editor-components/emoji@1.0.0-alpha.0"
   ],
   "registryDependencies": [
     "utils",
@@ -26,7 +26,8 @@
     "https://editor-components.brianhung.me/r/math-editor.json",
     "https://editor-components.brianhung.me/r/code-language-menu.json",
     "https://editor-components.brianhung.me/r/table-controls.json",
-    "https://editor-components.brianhung.me/r/find-bar.json"
+    "https://editor-components.brianhung.me/r/find-bar.json",
+    "https://editor-components.brianhung.me/r/emoji-menu.json"
   ],
   "files": [
     {
