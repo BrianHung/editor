@@ -13,7 +13,7 @@
   ],
   "registryDependencies": [
     "utils",
-    "https://editor.brianhung.me/r/suggestion-popover.json"
+    "https://editor-components.brianhung.me/r/suggestion-popover.json"
   ],
   "files": [
     {

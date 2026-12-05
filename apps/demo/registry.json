@@ -23,7 +23,7 @@
       "title": "Suggestion Popover",
       "description": "A suggestion menu's list in a Base UI popover under its trigger; what the / and @ menus are built on.",
       "dependencies": ["@base-ui/react", "@editor-components/react"],
-      "registryDependencies": ["utils", "https://editor.brianhung.me/r/editor-menu.json"],
+      "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/editor-menu.json"],
       "files": [
         {
           "path": "registry/suggestion-popover.tsx",
@@ -44,7 +44,7 @@
         "lucide-react",
         "prosemirror-state"
       ],
-      "registryDependencies": ["utils", "https://editor.brianhung.me/r/suggestion-popover.json"],
+      "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/suggestion-popover.json"],
       "files": [
         {
           "path": "registry/slash-menu.tsx",
@@ -58,7 +58,7 @@
       "title": "Mention Menu",
       "description": "Slack's @ menu of people, on SuggestionMenu. Needs defineTrigger.",
       "dependencies": ["@editor-components/mentions", "@editor-components/react", "prosemirror-view"],
-      "registryDependencies": ["utils", "https://editor.brianhung.me/r/suggestion-popover.json"],
+      "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/suggestion-popover.json"],
       "files": [
         {
           "path": "registry/mention-menu.tsx",
@@ -72,7 +72,7 @@
       "title": "Emoji Menu",
       "description": "The : menu of emoji, matched by shortcode and keyword, on SuggestionMenu. Needs defineTrigger and defineEmoji.",
       "dependencies": ["@editor-components/emoji", "@editor-components/react", "emoji-components@1.0.0-alpha.4"],
-      "registryDependencies": ["utils", "https://editor.brianhung.me/r/suggestion-popover.json"],
+      "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/suggestion-popover.json"],
       "files": [
         {
           "path": "registry/emoji-menu.tsx",
@@ -100,7 +100,7 @@
       "title": "Color Menu",
       "description": "Text colors and highlights by name, as radio items with a swatch: a toolbar button for the selection, and ColorItems for a menu of your own. Needs defineColor.",
       "dependencies": ["@editor-components/extensions", "@editor-components/react", "lucide-react", "prosemirror-state", "prosemirror-view"],
-      "registryDependencies": ["utils", "https://editor.brianhung.me/r/editor-menu.json"],
+      "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/editor-menu.json"],
       "files": [
         {
           "path": "registry/color-menu.tsx",
@@ -122,7 +122,7 @@
         "prosemirror-dropcursor",
         "prosemirror-state"
       ],
-      "registryDependencies": ["utils", "https://editor.brianhung.me/r/editor-menu.json", "https://editor.brianhung.me/r/color-menu.json"],
+      "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/editor-menu.json", "https://editor-components.brianhung.me/r/color-menu.json"],
       "files": [
         {
           "path": "registry/block-handle.tsx",
@@ -144,7 +144,7 @@
         "prosemirror-state",
         "prosemirror-view"
       ],
-      "registryDependencies": ["utils", "https://editor.brianhung.me/r/editor-menu.json", "https://editor.brianhung.me/r/color-menu.json"],
+      "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/editor-menu.json", "https://editor-components.brianhung.me/r/color-menu.json"],
       "files": [
         {
           "path": "registry/formatting-toolbar.tsx",
@@ -243,14 +243,14 @@
       ],
       "registryDependencies": [
         "utils",
-        "https://editor.brianhung.me/r/slash-menu.json",
-        "https://editor.brianhung.me/r/formatting-toolbar.json",
-        "https://editor.brianhung.me/r/block-handle.json",
-        "https://editor.brianhung.me/r/link-popover.json",
-        "https://editor.brianhung.me/r/math-editor.json",
-        "https://editor.brianhung.me/r/code-language-menu.json",
-        "https://editor.brianhung.me/r/table-controls.json",
-        "https://editor.brianhung.me/r/find-bar.json"
+        "https://editor-components.brianhung.me/r/slash-menu.json",
+        "https://editor-components.brianhung.me/r/formatting-toolbar.json",
+        "https://editor-components.brianhung.me/r/block-handle.json",
+        "https://editor-components.brianhung.me/r/link-popover.json",
+        "https://editor-components.brianhung.me/r/math-editor.json",
+        "https://editor-components.brianhung.me/r/code-language-menu.json",
+        "https://editor-components.brianhung.me/r/table-controls.json",
+        "https://editor-components.brianhung.me/r/find-bar.json"
       ],
       "files": [
         {
@@ -275,9 +275,9 @@
       ],
       "registryDependencies": [
         "utils",
-        "https://editor.brianhung.me/r/link-popover.json",
-        "https://editor.brianhung.me/r/suggestion-popover.json",
-        "https://editor.brianhung.me/r/emoji-menu.json"
+        "https://editor-components.brianhung.me/r/link-popover.json",
+        "https://editor-components.brianhung.me/r/suggestion-popover.json",
+        "https://editor-components.brianhung.me/r/emoji-menu.json"
       ],
       "files": [
         {

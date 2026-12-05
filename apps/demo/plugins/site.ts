@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import type { HtmlTagDescriptor, Plugin } from "vite";
 import { EXAMPLES } from "../src/lib/examples";
 
-export const SITE = "https://editor.brianhung.me";
+export const SITE = "https://editor-components.brianhung.me";
 export const NAME = "Editor Components";
 const TAGLINE = "Unstyled, composable rich-text editor for React, on ProseMirror.";
 const PACKAGE = "@editor-components/react";

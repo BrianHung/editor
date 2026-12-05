@@ -14,7 +14,7 @@ const versions = Object.fromEntries(
     .map((dir) => json(join(root, "packages", dir, "package.json")))
     .map((p) => [p.name, p.version]),
 );
-const SITE = "https://editor.brianhung.me/r/";
+const SITE = "https://editor-components.brianhung.me/r/";
 
 const OUTPUTS = {
   [join(demo, "public/r")]: SITE,

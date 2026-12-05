@@ -9,7 +9,7 @@
   ],
   "registryDependencies": [
     "utils",
-    "https://editor.brianhung.me/r/editor-menu.json"
+    "https://editor-components.brianhung.me/r/editor-menu.json"
   ],
   "files": [
     {

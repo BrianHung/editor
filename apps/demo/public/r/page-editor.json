@@ -19,14 +19,14 @@
   ],
   "registryDependencies": [
     "utils",
-    "https://editor.brianhung.me/r/slash-menu.json",
-    "https://editor.brianhung.me/r/formatting-toolbar.json",
-    "https://editor.brianhung.me/r/block-handle.json",
-    "https://editor.brianhung.me/r/link-popover.json",
-    "https://editor.brianhung.me/r/math-editor.json",
-    "https://editor.brianhung.me/r/code-language-menu.json",
-    "https://editor.brianhung.me/r/table-controls.json",
-    "https://editor.brianhung.me/r/find-bar.json"
+    "https://editor-components.brianhung.me/r/slash-menu.json",
+    "https://editor-components.brianhung.me/r/formatting-toolbar.json",
+    "https://editor-components.brianhung.me/r/block-handle.json",
+    "https://editor-components.brianhung.me/r/link-popover.json",
+    "https://editor-components.brianhung.me/r/math-editor.json",
+    "https://editor-components.brianhung.me/r/code-language-menu.json",
+    "https://editor-components.brianhung.me/r/table-controls.json",
+    "https://editor-components.brianhung.me/r/find-bar.json"
   ],
   "files": [
     {

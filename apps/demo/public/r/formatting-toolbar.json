@@ -14,8 +14,8 @@
   ],
   "registryDependencies": [
     "utils",
-    "https://editor.brianhung.me/r/editor-menu.json",
-    "https://editor.brianhung.me/r/color-menu.json"
+    "https://editor-components.brianhung.me/r/editor-menu.json",
+    "https://editor-components.brianhung.me/r/color-menu.json"
   ],
   "files": [
     {

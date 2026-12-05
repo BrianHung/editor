@@ -14,9 +14,9 @@
   ],
   "registryDependencies": [
     "utils",
-    "https://editor.brianhung.me/r/link-popover.json",
-    "https://editor.brianhung.me/r/suggestion-popover.json",
-    "https://editor.brianhung.me/r/emoji-menu.json"
+    "https://editor-components.brianhung.me/r/link-popover.json",
+    "https://editor-components.brianhung.me/r/suggestion-popover.json",
+    "https://editor-components.brianhung.me/r/emoji-menu.json"
   ],
   "files": [
     {
