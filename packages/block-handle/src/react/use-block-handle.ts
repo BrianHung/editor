@@ -165,6 +165,27 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
   // The handle hides while a block is dragged, so the button that started the drag may be gone when
   // it ends, and its dragend with it. End it after the drop has been handled (bubbling, so ProseMirror
   // still sees what was dragged), or at the first mouse move after a drag that dropped nowhere.
+  // A drop just above the first block, below the last, or in the gutter beside them lands outside the
+  // editor's element, where ProseMirror never sees it. While a block is dragged, such an event is
+  // passed on to the editor at the nearest point inside its first or last block, so the drop cursor
+  // shows there and the block moves to the start or the end.
+  useEffect(() => {
+    if (!dragging || !view) return;
+    const forward = (e: globalThis.DragEvent) => {
+      if (view.isDestroyed || (e.target instanceof Node && view.dom.contains(e.target))) return;
+      const point = nearestInside(view.dom, e.clientX, e.clientY);
+      if (!point) return;
+      e.preventDefault();
+      e.stopPropagation();
+      view.dom.dispatchEvent(new DragEvent(e.type, { bubbles: true, cancelable: true, clientX: point.x, clientY: point.y, dataTransfer: e.dataTransfer }));
+    };
+    window.addEventListener("dragover", forward, true);
+    window.addEventListener("drop", forward, true);
+    return () => {
+      window.removeEventListener("dragover", forward, true);
+      window.removeEventListener("drop", forward, true);
+    };
+  }, [dragging, view]);
   useEffect(() => {
     if (!dragging) return;
     const end = () => onDragEnd();
@@ -205,3 +226,22 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
 }
 
 export type UseBlockHandle = ReturnType<typeof useBlockHandle>;
+
+/** How far outside the editor a drop still counts as near it: beside it (the handle's gutter), above and below. */
+const NEAR = { side: 64, above: 120, below: 240 };
+
+/**
+ * A point inside `dom`'s first or last block for a point near `dom` but outside it: above the first
+ * block, below the last, or beside them. Null when the point is too far away to mean the editor.
+ */
+function nearestInside(dom: HTMLElement, x: number, y: number): { x: number; y: number } | null {
+  const rect = dom.getBoundingClientRect();
+  if (x < rect.left - NEAR.side || x > rect.right + NEAR.side || y < rect.top - NEAR.above || y > rect.bottom + NEAR.below) return null;
+  const first = dom.firstElementChild?.getBoundingClientRect();
+  const last = dom.lastElementChild?.getBoundingClientRect();
+  if (!first || !last) return null;
+  const inside = Math.min(Math.max(x, rect.left + 8), rect.right - 8);
+  if (y <= first.top) return { x: inside, y: first.top + 2 };
+  if (y >= last.bottom) return { x: inside, y: last.bottom - 2 };
+  return { x: inside, y };
+}

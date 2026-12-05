@@ -33,3 +33,32 @@ test("the handle follows the hovered block and centres on its first line; its me
   expect(after.indexOf("H3")).toBe(before.indexOf("H3") + 1);
   await expect(text).toBeFocused();
 });
+
+test("a block dropped just above the first block or below the last goes first or last", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1600 });
+  await page.goto("/");
+  const editor = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  const blocks = editor.locator(":scope > *");
+  const handle = page.getByRole("button", { name: "Block options" });
+  const texts = () => blocks.evaluateAll((els) => els.map((el) => el.textContent ?? ""));
+  const drag = async (index: number, to: (first: DOMRect, last: DOMRect) => number) => {
+    const box = (await blocks.nth(index).boundingBox())!;
+    await page.mouse.move(box.x + 30, box.y + 8);
+    await expect.poll(async () => Math.abs(((await handle.boundingBox())?.y ?? -999) - box.y)).toBeLessThan(30);
+    const from = (await handle.boundingBox())!;
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    const [first, last] = await blocks.evaluateAll((els) => [els[0]!.getBoundingClientRect(), els.at(-1)!.getBoundingClientRect()]);
+    await page.mouse.move(first.x + 60, to(first, last), { steps: 10 });
+    await page.mouse.up();
+  };
+
+  const third = (await texts())[2]!;
+  await drag(2, (first) => first.y - 20);
+  await expect.poll(async () => (await texts())[0]).toBe(third);
+
+  const moved = (await texts())[1]!;
+  await drag(1, (_, last) => last.y + last.height + 30);
+  // Last, before the empty line the page always ends with.
+  await expect.poll(async () => (await texts()).at(-2)).toBe(moved);
+});
