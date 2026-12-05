@@ -1,9 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 
-// The gallery's equations card, in the first style.
+// The math page's demo.
 async function card(page: Page) {
-  await page.goto("/gallery/");
-  const editor = page.locator('[data-slot="editor-content"][aria-label$="equations"]').first();
+  await page.goto("/docs/math/");
+  const editor = page.locator('[data-slot="editor-content"][aria-label="Math demo"]').first();
   await expect(editor).toBeVisible();
   return editor;
 }
