@@ -41,6 +41,7 @@
   --editor-toolbar-foreground: light-dark(#5d5d5d, #afafaf);
   --editor-toolbar-hover: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
   --editor-toolbar-active: light-dark(#0d0d0d, #fff);
+  --editor-toolbar-active-background: transparent;
   --editor-composer-background: light-dark(#fff, #212121);
   --editor-composer-border: transparent;
   --editor-composer-focus-border: transparent;

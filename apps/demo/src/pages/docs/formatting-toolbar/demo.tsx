@@ -1,6 +1,6 @@
 import { defineBasicExtension } from "@editor-components/extensions";
 import { Editor } from "@editor-components/react";
-import { BubbleToolbar, FormattingToolbar } from "@/components/ui/formatting-toolbar";
+import { FormattingToolbar } from "@/components/ui/formatting-toolbar";
 
 const extension = defineBasicExtension();
 
@@ -14,7 +14,6 @@ export function FormattingToolbarDemo() {
         <FormattingToolbar className="w-fit rounded-editor-menu border border-editor-menu-border bg-editor-menu-background p-(--editor-menu-padding) shadow-editor-menu" />
         <Editor.Content aria-label="Formatting toolbar demo" />
       </div>
-      <BubbleToolbar />
     </Editor.Root>
   );
 }

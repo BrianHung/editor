@@ -201,13 +201,14 @@
   --editor-toolbar-padding: var(--editor-menu-padding);
   --editor-toolbar-foreground: currentColor;
   --editor-toolbar-hover: light-dark(#f0f0f0, #2a2a2a);
-  --editor-toolbar-active: var(--editor-accent);
+  /* A mark that's on: the button stays pressed, as a shadcn Toggle */
+  --editor-toolbar-active: currentColor;
+  --editor-toolbar-active-background: var(--editor-toolbar-hover);
   --editor-toolbar-button-size: 1.75rem;
   --editor-toolbar-button-radius: 4px;
   --editor-toolbar-icon-size: 1rem;
   --editor-toolbar-gap: 0.125rem;
-  /* Unset, a hovered button keeps the toolbar's foreground and an active one has no background: */
-  /* --editor-toolbar-hover-foreground, --editor-toolbar-active-background */
+  /* Unset, a hovered button keeps the toolbar's foreground: --editor-toolbar-hover-foreground */
 
   /* The message box */
   --editor-composer-background: light-dark(#ffffff, #171717);

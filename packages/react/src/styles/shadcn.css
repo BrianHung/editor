@@ -24,7 +24,7 @@
   --editor-menu-icon-radius: calc(var(--radius) - 4px);
 
   --editor-toolbar-hover: var(--accent);
-  --editor-toolbar-active: var(--primary);
+  --editor-toolbar-active: var(--accent-foreground);
 
   --editor-composer-background: var(--background);
   --editor-composer-border: var(--input);

@@ -54,6 +54,7 @@
   --editor-toolbar-foreground: light-dark(#454447, #b9babd);
   --editor-toolbar-hover: transparent;
   --editor-toolbar-active: light-dark(#1d1c1d, #f8f8f8);
+  --editor-toolbar-active-background: transparent;
   --editor-toolbar-border: light-dark(#5e5d6021, #797c814d);
   --editor-composer-background: light-dark(#fff, #212428);
   --editor-composer-radius: 8px;

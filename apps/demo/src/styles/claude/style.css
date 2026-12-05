@@ -70,6 +70,7 @@
   --editor-toolbar-foreground: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
   --editor-toolbar-hover: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
   --editor-toolbar-active: light-dark(rgb(0 0 0 / 0.9), #fff);
+  --editor-toolbar-active-background: transparent;
   --editor-composer-background: light-dark(#fff, #303030);
   --editor-composer-border: transparent;
   --editor-composer-focus-border: transparent;

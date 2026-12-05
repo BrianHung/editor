@@ -114,6 +114,7 @@
   --editor-toolbar-foreground: light-dark(#383836, #e6e5e3);
   --editor-toolbar-hover: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
   --editor-toolbar-active: #2783de;
+  --editor-toolbar-active-background: transparent;
   --notion-toolbar-muted: light-dark(#8e8b86, #ada9a3);
   --editor-math-selected-background: rgb(35 131 226 / 0.14);
   --editor-mention-background: transparent;

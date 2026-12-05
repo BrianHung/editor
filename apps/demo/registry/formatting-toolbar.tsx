@@ -17,7 +17,7 @@ import {
   ListChecks,
   ListOrdered,
   type LucideIcon,
-  Quote,
+  TextQuote,
   SquareCode,
   Strikethrough,
   Type,
@@ -338,7 +338,7 @@ export function QuoteButton({ title = "Quote ⌘⇧9" }: { title?: string }) {
   return (
     <Hint title={title}>
       <Toolbar.Button aria-label="Quote" className={toolbarButton} active={quoted} command={toggleBlockquote()}>
-        <Quote className={icon} strokeWidth={2} />
+        <TextQuote className={icon} strokeWidth={2} />
       </Toolbar.Button>
     </Hint>
   );
