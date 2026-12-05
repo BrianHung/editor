@@ -153,7 +153,7 @@ export function GalleryPage() {
           file="components/ui/page-editor.tsx"
           appStyle={appStyle}
           className="md:row-span-2"
-          previewClassName="justify-start md:min-h-[520px]"
+          previewClassName="justify-start pl-14 md:min-h-[520px]"
         >
           <PageEditor defaultContent={SAMPLES.page} label={`${appStyle.label} page editor`}>
             <MentionMenu people={people} />
@@ -195,7 +195,7 @@ export function GalleryPage() {
           code={registrySource("slash-menu")}
           file="components/ui/slash-menu.tsx"
           appStyle={appStyle}
-          previewClassName="justify-start pb-[340px]"
+          previewClassName="justify-start pb-[340px] pl-14"
         >
           <PageEditor defaultContent={SAMPLES.slash} label={`${appStyle.label} slash menu sample`}>
             <TypeOnMount text="/" />
@@ -220,7 +220,7 @@ export function GalleryPage() {
           code={registrySource("math-editor")}
           file="components/ui/math-editor.tsx"
           appStyle={appStyle}
-          previewClassName="justify-start pb-28"
+          previewClassName="justify-start pb-28 pl-14"
         >
           <PageEditor defaultContent={SAMPLES.math} label={`${appStyle.label} equations`} />
         </GalleryCard>

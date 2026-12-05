@@ -136,7 +136,15 @@ export function BlockHandle({ className, slash = true }: BlockHandleProps) {
   return (
     <Popover.Root open={handle.open}>
       <Popover.Portal container={container}>
-        <Popover.Positioner anchor={handle.anchor} side="left" align="center" sideOffset={4} className="z-40">
+        <Popover.Positioner
+          anchor={handle.anchor}
+          side="left"
+          align="center"
+          sideOffset={4}
+          // The handle belongs in the block's left margin: never flipped to its right where the margin is narrow.
+          collisionAvoidance={{ side: "none", align: "shift", fallbackAxisSide: "none" }}
+          className="z-40"
+        >
           <Popover.Popup
             {...handle.handleProps}
             initialFocus={false}
