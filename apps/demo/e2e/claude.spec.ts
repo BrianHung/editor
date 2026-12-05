@@ -34,7 +34,9 @@ test("Claude: @ refers to an artifact, listed under its heading over the caret, 
   await page.keyboard.type("see @");
   const list = page.getByRole("listbox", { name: "Mention suggestions" });
   await expect(list.getByRole("group", { name: "Artifacts" })).toBeVisible();
+  await expect(list.getByRole("option").first()).toHaveAttribute("data-highlighted", "true");
   await page.keyboard.press("ArrowDown");
+  await expect(list.getByRole("option", { name: "Winter mood board" })).toHaveAttribute("data-highlighted", "true");
   await page.keyboard.press("Enter");
   await expect(box.locator("[data-mention][data-kind='page']")).toHaveText("Winter mood board");
   await page.keyboard.type("x");
@@ -60,7 +62,9 @@ test("Claude: the + menu's keys highlight in blue, the pointer in gray", async (
   const menu = page.getByRole("menu");
   await expect(menu.getByRole("menuitemcheckbox", { name: "Research" })).toBeVisible();
   const upload = menu.getByRole("menuitem", { name: /Upload or add files/ });
-  await upload.hover();
+  await expect(upload).toBeVisible();
+  await upload.hover({ position: { x: 40, y: 8 } });
+  await upload.hover({ position: { x: 60, y: 12 } });
   await expect(upload).toHaveCSS("background-color", /rgba\((0, 0, 0, 0\.1|255, 255, 255, 0\.15)\)/);
   await page.keyboard.press("ArrowDown");
   const next = menu.getByRole("menuitem", { name: /Add from Google Drive/ });
