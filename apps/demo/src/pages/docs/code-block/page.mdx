@@ -86,7 +86,7 @@ const extension = union(
 </Editor.Root>
 ```
 
-`defineBasicExtension()` includes code blocks. `defineCodeBlockView()` gives each block a header with its language button and Copy. Code is plain until its language loads (about 20 KB each), then highlighted once. Pierre's live tokenizer loads the first time code is edited, and from then on an edit re-highlights only the lines it changed. A page that is only read never loads it.
+`defineBasicExtension()` includes code blocks. `defineCodeBlockView()` gives each block a header with its language button and Copy. Code is plain until its language loads (about 20 KB each), then highlighted once. Pierre's live tokenizer loads next, while the browser is idle or as soon as the cursor is in code, and from then on an edit re-highlights only the lines it changed. A read-only editor never loads it.
 
 <AttrTable head={["Keys", "Action"]} rows={api.codeKeys} />
 

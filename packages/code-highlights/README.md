@@ -31,9 +31,9 @@ A block is highlighted in its `language`. One with no language, or one Pierre ha
 Code is plain until its highlighter arrives, then highlighted once, then kept up to date one edit at a time:
 
 1. `language` loads each language a page uses on its own, about 20 KB of Wasm, and highlights its blocks whole.
-2. `highlights` loads the first time code is edited. It is Pierre's live tokenizer, which re-reads only the lines an edit changes, with every lexer in one module (about 190 KB compressed). Until it is here, colors move with the text they belong to.
+2. `highlights` loads next, once the browser is idle, or straight away when the cursor is in code. It is Pierre's live tokenizer, which re-reads only the lines an edit changes, with every lexer in one module (about 190 KB compressed). If code is edited before it is here, colors move with the text they belong to until it arrives.
 
-A page that is only read never loads `highlights`. Without `language`, `highlights` loads the first time a block has a language and does both. Pass the module itself (`import * as highlights from "@pierre/highlights"`) to highlight from the first render.
+A read-only editor never loads `highlights`. Without `language`, `highlights` loads the first time a block has a language and does both. Pass the module itself (`import * as highlights from "@pierre/highlights"`) to highlight from the first render.
 
 `pierreLanguage` imports each of Pierre's languages by name, each in its own chunk. Any function from a name to a language module works, such as one that lists only the languages a site uses.
 

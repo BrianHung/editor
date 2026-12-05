@@ -23,14 +23,14 @@ export interface CodeHighlightsOptions {
   /**
    * `@pierre/highlights`, or a function that imports it: the live tokenizer, which re-reads only
    * the lines an edit changes. A function is called the first time a code block has a language,
-   * or, with `language`, the first time code is edited, so its Wasm stays off the first paint.
+   * or, with `language`, after the first paint, so its Wasm stays off it.
    */
   highlights: Highlights | (() => Promise<Highlights>);
   /**
    * One language's lexer, for highlighting code before `highlights` loads:
    * `(name) => import(\`@pierre/highlights/langs/${name}\`)`. Each block is highlighted once its
-   * language arrives (about 20 KB, not the whole module), and `highlights` loads only when code is
-   * edited, so a page that is only read never fetches it.
+   * language arrives (about 20 KB, not the whole module). `highlights` then loads while the browser
+   * is idle, or as soon as the cursor is in code; a read-only editor never fetches it.
    */
   language?: (name: string) => Promise<HighlightsLanguage | { default: HighlightsLanguage }>;
   /**
@@ -305,10 +305,30 @@ export function codeHighlightsPlugin({ highlights, language: loadLanguage, optio
         });
         return out;
       };
+      let idle = false;
+      let preload: (() => void) | null = null;
+      const cursorInCode = () => view.hasFocus() && !!view.state.selection.$from.parent.type.spec.code;
+      /** Once the first paint is done, load the live tokenizer while nothing else is happening. */
+      const schedulePreload = () => {
+        if (preload || pierre || !view.editable || !languages().size) return;
+        const run = () => {
+          idle = true;
+          load();
+        };
+        if (typeof requestIdleCallback === "function") {
+          const id = requestIdleCallback(run, { timeout: 2000 });
+          preload = () => cancelIdleCallback(id);
+        } else {
+          const id = setTimeout(run, 200);
+          preload = () => clearTimeout(id);
+        }
+      };
       const load = () => {
         if (pierre || loading || typeof highlights !== "function") return;
-        // With `language`, the live tokenizer waits for an edit; without, for any language.
-        if (loadLanguage ? !key.getState(view.state)?.edited : !languages().size) return;
+        // Without `language`, the live tokenizer loads for any language. With it, once the page's
+        // languages are painted and the browser is idle (when the editor can be edited), as soon as
+        // the cursor is in code, or at the latest on the first edit to code.
+        if (loadLanguage ? !(key.getState(view.state)?.edited || idle || cursorInCode()) : !languages().size) return;
         loading = highlights();
         loading.then(
           (module) => {
@@ -323,10 +343,11 @@ export function codeHighlightsPlugin({ highlights, language: loadLanguage, optio
       };
       const first = () => {
         if (pierre || !loadLanguage) return;
+        const painting: Promise<unknown>[] = [];
         for (const language of languages()) {
           if (asked.has(language)) continue;
           asked.add(language);
-          painter(language, loadLanguage, given).then(
+          const painted = painter(language, loadLanguage, given).then(
             (tokens) => {
               defaults ??= tokens.options;
               painters.set(language, tokens.tokens);
@@ -335,7 +356,9 @@ export function codeHighlightsPlugin({ highlights, language: loadLanguage, optio
             // No lexer by that name, or offline: the block stays plain until the live tokenizer loads.
             () => {},
           );
+          painting.push(painted);
         }
+        if (painting.length) Promise.all(painting).then(() => !view.isDestroyed && schedulePreload());
       };
       first();
       load();
@@ -349,6 +372,7 @@ export function codeHighlightsPlugin({ highlights, language: loadLanguage, optio
           for (const block of before?.values() ?? []) if (block.live && !now.has(block.live)) block.live.dispose();
         },
         destroy() {
+          preload?.();
           for (const block of key.getState(view.state)?.blocks.values() ?? []) block.live?.dispose();
         },
       };

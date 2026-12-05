@@ -31,22 +31,24 @@ test("Pierre loads the first time a block has a language, once, and again after 
   view.destroy();
 });
 
-test("with `language`, a block is highlighted from its language alone, and Pierre loads on the first edit to code", async () => {
-  const load = vi.fn(async () => highlights);
-  const language = vi.fn(pierreLanguage);
-  const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: load, language }));
-  const state = createState(extension, { content: '<p>Intro</p><pre><code class="language-ts">const a = 1;</code></pre>' });
-  const view = new EditorView(document.createElement("div"), { state });
-  const spans = () => view.dom.querySelectorAll("span.highlights").length;
-  await vi.waitFor(() => expect(spans()).toBeGreaterThan(3));
-  expect(language).toHaveBeenCalledWith("typescript");
+test("with `language`, blocks are highlighted from their language alone; an editable editor then loads Pierre, a read-only one never does", async () => {
+  const content = '<p>Intro</p><pre><code class="language-ts">const a = 1;</code></pre>';
+  const open = (editable: boolean) => {
+    const load = vi.fn(async () => highlights);
+    const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: load, language: pierreLanguage }));
+    const view = new EditorView(document.createElement("div"), { state: createState(extension, { content }), editable: () => editable });
+    return { load, view, spans: () => view.dom.querySelectorAll("span.highlights").length };
+  };
 
-  view.dispatch(view.state.tr.insertText("Hello ", 1));
-  expect(load).not.toHaveBeenCalled();
+  const reader = open(false);
+  await vi.waitFor(() => expect(reader.spans()).toBeGreaterThan(3));
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  expect(reader.load).not.toHaveBeenCalled();
+  reader.view.destroy();
 
-  view.dispatch(view.state.tr.insertText("let b = 2; ", 14));
-  await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(1));
-  await vi.waitFor(() => expect(view.dom.querySelector("pre")!.textContent).toBe("let b = 2; const a = 1;"));
-  await vi.waitFor(() => expect([...view.dom.querySelectorAll("span.highlights")].some((span) => span.textContent === "let ")).toBe(true));
-  view.destroy();
+  const writer = open(true);
+  await vi.waitFor(() => expect(writer.load).toHaveBeenCalledTimes(1));
+  writer.view.dispatch(writer.view.state.tr.insertText("let b = 2; ", 8));
+  await vi.waitFor(() => expect([...writer.view.dom.querySelectorAll("span.highlights")].some((span) => span.textContent === "let ")).toBe(true));
+  writer.view.destroy();
 });
