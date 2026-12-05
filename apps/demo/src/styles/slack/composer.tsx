@@ -89,7 +89,7 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
       defineMessage({
         placeholder,
         onSend: (message, doc) => latest.current(message, doc),
-        mention: false,
+        exclude: ["@"],
         mentions: { kinds: { ...defaultMentionKinds, channel: { prefix: "#" }, broadcast: { prefix: "@" } } },
       }),
       defineHeading(),

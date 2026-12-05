@@ -15,7 +15,9 @@ test("Claude: / lists commands and skills; a skill goes in as one chip, which Ba
   await page.keyboard.type("/");
   const list = page.getByRole("listbox", { name: "Commands and skills" });
   await expect(list.getByRole("option").first()).toContainText("Add files");
-  await expect(list.getByRole("group")).toHaveCount(0);
+  await expect(list.locator("[data-slot=autocomplete-group-label]")).toHaveCount(0);
+  await expect(box.locator(".autocomplete-placeholder")).toHaveText("Type to filter");
+  await expect(page.getByText("Attach files from your computer")).toBeVisible(); // the side note on the keys' row
   await page.keyboard.type("pd");
   await expect(list.getByRole("option")).toHaveText([/^pdf/]);
   await page.keyboard.press("Enter");
@@ -69,4 +71,22 @@ test("Claude: the + menu's keys highlight in blue, the pointer in gray", async (
   await page.keyboard.press("ArrowDown");
   const next = menu.getByRole("menuitem", { name: /Add from Google Drive/ });
   await expect(next).toHaveCSS("background-color", "rgb(36, 118, 214)");
+});
+
+test("Claude: the model picker checks one model and sets effort in a submenu", async ({ page }) => {
+  const { scene } = await claudeBox(page);
+  await scene.getByRole("button", { name: "Model: Opus 5.5 High" }).click();
+  const menu = page.getByRole("menu");
+  await expect(menu.getByRole("menuitemradio", { name: /Opus 5\.5/ })).toHaveAttribute("aria-checked", "true");
+  await menu.getByRole("menuitem", { name: /Effort/ }).hover();
+  await page.getByRole("menuitemradio", { name: /Medium/ }).click();
+  await expect(scene.getByRole("button", { name: "Model: Opus 5.5 Medium" })).toBeVisible();
+});
+
+test("Claude: hovering + names it; the permission menu checks its mode", async ({ page }) => {
+  const { scene } = await claudeBox(page);
+  await scene.getByRole("button", { name: "Add files, connectors, and more" }).hover();
+  await expect(page.locator("[data-side]").getByText("Add files, connectors, and more")).toBeVisible();
+  await scene.getByRole("button", { name: "Permission mode: Auto" }).click();
+  await expect(page.getByRole("menuitemradio", { name: /Auto/ })).toHaveAttribute("aria-checked", "true");
 });

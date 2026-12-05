@@ -1,20 +1,18 @@
 import { Popover } from "@base-ui/react/popover";
+import { Tooltip } from "@base-ui/react/tooltip";
+import { type Completion, type CompletionSource, defineAutocomplete, type Option, openCompletion } from "@editor-components/autocomplete";
+import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds, defineMentions, insertMention } from "@editor-components/mentions";
-import {
-  defineNodeComponent,
-  type NodeViewComponentProps,
-  SuggestionMenu,
-  useEditorState,
-  useEditorView,
-  usePortalContainer,
-  useSuggestionMenu,
-} from "@editor-components/react";
+import { defineNodeComponent, type NodeViewComponentProps, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { type Command, NodeSelection } from "prosemirror-state";
-import { type ComponentType, forwardRef, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { EditorView } from "prosemirror-view";
+import { type ComponentType, type CSSProperties, forwardRef, type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
 import { SFArrowTurnDownLeft } from "sf-symbols-lib/monochrome/SFArrowTurnDownLeft";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFArrowUpRight } from "sf-symbols-lib/monochrome/SFArrowUpRight";
+import { SFArrowUpRightSquare } from "sf-symbols-lib/monochrome/SFArrowUpRightSquare";
+import { SFBolt } from "sf-symbols-lib/monochrome/SFBolt";
 import { SFChartBar } from "sf-symbols-lib/monochrome/SFChartBar";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFDesktopcomputer } from "sf-symbols-lib/monochrome/SFDesktopcomputer";
@@ -32,69 +30,130 @@ import { SFPowerplug } from "sf-symbols-lib/monochrome/SFPowerplug";
 import { SFPuzzlepiece } from "sf-symbols-lib/monochrome/SFPuzzlepiece";
 import { SFRectangleOnRectangle } from "sf-symbols-lib/monochrome/SFRectangleOnRectangle";
 import { SFScroll } from "sf-symbols-lib/monochrome/SFScroll";
+import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
 import { SFWaveform } from "sf-symbols-lib/monochrome/SFWaveform";
+import { AutocompleteMenu, type MenuCompletion } from "@/components/ui/autocomplete-menu";
 import {
   EditorMenu,
   EditorMenuCheckboxItem,
   EditorMenuContent,
+  EditorMenuGroup,
   EditorMenuItem,
+  EditorMenuLabel,
+  EditorMenuRadioGroup,
+  EditorMenuRadioItem,
   EditorMenuSeparator,
   EditorMenuTrigger,
   EditorSubmenu,
   EditorSubmenuTrigger,
 } from "@/components/ui/editor-menu";
 import { defineMessage, MessageComposer } from "@/components/ui/message-composer";
-import { Match, SuggestionPopover, suggestionItem } from "@/components/ui/suggestion-popover";
+import { Match } from "@/components/ui/suggestion-popover";
+import { cn } from "@/lib/utils";
 import type { StyleComposerProps } from "../style";
 import { HOVER, MUTED, TEXT } from "./colors";
 
-type Icon = ComponentType<{ size?: number }>;
+type Icon = ComponentType<{ size?: number; className?: string }>;
+type Tint = "blue" | "orange" | "violet" | "red" | "green";
 
-const BUTTON = `inline-flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-[#2c84db] ${HOVER}`;
+/** A completion of ours: what picking it does takes any completion, so ours stay `Completion`s. */
+interface Item extends Omit<MenuCompletion, "apply"> {
+  apply?: (view: EditorView, completion: Completion, from: number, to: number) => void;
+}
+
+const BUTTON = `inline-flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-[#2c84db] ${HOVER} data-popup-open:bg-(--claude-button-hover)`;
 const ICON = `${BUTTON} size-7 rounded-[8px]`;
 const SMALL = `${BUTTON} size-6 rounded-[6px]`;
 
 /** What `/` lists: commands, then skills, in one list with no headings. */
-interface Entry {
+interface Entry extends Item {
+  kind: "command";
   id: string;
-  label: string;
+  /** Beside the list while the keys are on it. */
   description: string;
-  icon: Icon;
+  Icon: Icon;
+  /** What a command makes, in its color. */
+  tint?: Tint;
   /** A skill goes into the text as a chip; a command does what it says. */
   skill?: boolean;
 }
 
+const command = (id: string, label: string, description: string, Icon: Icon, tint?: Tint): Entry => ({
+  kind: "command",
+  id,
+  label,
+  description,
+  Icon,
+  tint,
+  keywords: description.toLowerCase().split(/\W+/),
+});
+const brief = (what: string) => `Open a blank ${what}, or add a brief for Claude to draft one`;
+
 const COMMANDS: Entry[] = [
-  { id: "files", label: "Add files", description: "Attach files from your computer", icon: SFPaperclip },
-  { id: "usage", label: "Usage", description: "See how much of your plan you have used", icon: SFGaugeWithDotsNeedle33percent },
-  { id: "doc", label: "Doc", description: "Open a blank document, or add a brief for Claude to draft one", icon: SFDocument },
-  { id: "slides", label: "Slides", description: "Make a deck from a brief", icon: SFRectangleOnRectangle },
-  { id: "design", label: "Design", description: "Lay out a page or a screen", icon: SFPaintpalette },
-  { id: "dashboard", label: "Dashboard", description: "Chart figures you can share", icon: SFChartBar },
-  ...["docx", "pdf", "pptx", "skill-creator", "xlsx"].map((id) => ({
-    id,
-    label: id,
-    description: `Use the ${id} skill`,
-    icon: SFScroll,
-    skill: true,
-  })),
-];
+  { ...command("files", "Add files", "Attach files from your computer", SFPaperclip), keywords: [] },
+  command("usage", "Usage", "Show plan usage and rate limits", SFGaugeWithDotsNeedle33percent),
+  command("doc", "Doc", brief("document"), SFDocument, "blue"),
+  command("slides", "Slides", brief("presentation"), SFRectangleOnRectangle, "orange"),
+  command("design", "Design", brief("design"), SFPaintpalette, "violet"),
+  command("dashboard", "Dashboard", brief("dashboard"), SFChartBar, "red"),
+  ...["docx", "pdf", "pptx", "skill-creator", "xlsx"].map((id) => ({ ...command(id, id, `Use the ${id} skill`, SFScroll), keywords: [], skill: true })),
+].map((c) => ({
+  ...c,
+  apply: (view: EditorView, _c: Completion, from: number, to: number) => {
+    if (c.skill) insertMention({ id: c.id, kind: "skill", label: c.label }, { from, to })(view.state, view.dispatch);
+    else view.dispatch(view.state.tr.delete(from, to));
+  },
+}));
 
 /** What `@` refers to: the artifacts you have made. */
-interface Artifact {
+interface Artifact extends Item {
+  kind: "artifact";
   id: string;
-  label: string;
-  icon: Icon;
+  Icon: Icon;
+  tint?: Tint;
 }
 
-const ARTIFACTS: Artifact[] = [
-  { id: "launch", label: "Launch checklist", icon: SFDocument },
-  { id: "moodboard", label: "Winter mood board", icon: SFPaintpalette },
-  { id: "metrics", label: "Weekly metrics", icon: SFChartBar },
-  { id: "deck", label: "Offsite deck", icon: SFRectangleOnRectangle },
-  { id: "notes", label: "Field notes", icon: SFDocument },
-];
-const iconOf = (id: string) => ARTIFACTS.find((a) => a.id === id)?.icon ?? SFDocument;
+const ARTIFACTS: Artifact[] = (
+  [
+    { id: "launch", label: "Launch checklist", Icon: SFDocument, tint: "blue" },
+    { id: "moodboard", label: "Winter mood board", Icon: SFPaintpalette, tint: "violet" },
+    { id: "metrics", label: "Weekly metrics", Icon: SFTablecells, tint: "green" },
+    { id: "deck", label: "Offsite deck", Icon: SFRectangleOnRectangle, tint: "orange" },
+    { id: "notes", label: "Field notes", Icon: SFDocument, tint: "blue" },
+  ] satisfies Pick<Artifact, "id" | "label" | "Icon" | "tint">[]
+).map((a) => ({
+  ...a,
+  kind: "artifact" as const,
+  section: "Artifacts",
+  apply: (view: EditorView, _a: Completion, from: number, to: number) => {
+    insertMention({ id: a.id, kind: "page", label: a.label }, { from, to })(view.state, view.dispatch);
+  },
+}));
+const artifactOf = (id: string) => ARTIFACTS.find((a) => a.id === id);
+
+/**
+ * `/` at the start of a line or after a space: every command and skill, with "Type to filter" after
+ * it. `@`: the artifacts, by name. One source answers both, as only one of them is ever open.
+ */
+const completions: CompletionSource<Entry | Artifact> = (ctx) => {
+  const slash = ctx.trigger("/");
+  if (slash) return { from: slash.from, queryFrom: slash.queryFrom, options: COMMANDS, validFor: /^[\w-]*$/, placeholder: "Type to filter" };
+  const at = ctx.trigger("@", { spaced: true });
+  return at && { from: at.from, queryFrom: at.queryFrom, options: ARTIFACTS };
+};
+
+/** An icon in its tint, which gives way to the row's color while the keys are on it. */
+function TintedIcon({ Icon, tint, size = 16, className }: { Icon: Icon; tint?: Tint; size?: number; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("flex h-5 w-[18px] flex-none items-center justify-center text-(--tint) group-data-focus-visible/item:text-inherit", className)}
+      style={tint ? ({ "--tint": `var(--claude-tint-${tint})` } as CSSProperties) : undefined}
+    >
+      <Icon size={size} />
+    </span>
+  );
+}
 
 /**
  * A skill (`/morning`) or an artifact in the text: one unit the caret steps over, deleted by two
@@ -104,7 +163,8 @@ const ClaudeMention = forwardRef<HTMLSpanElement, NodeViewComponentProps>(functi
   const { node, getPos } = nodeProps;
   const { id, kind, label } = node.attrs;
   const selected = useEditorState((state) => state.selection instanceof NodeSelection && state.selection.from === getPos());
-  const Icon = kind === "page" ? iconOf(id) : null;
+  const artifact = kind === "page" ? artifactOf(id) : null;
+  const Icon = kind === "page" ? (artifact?.Icon ?? SFDocument) : null;
   return (
     <span {...props} ref={ref} contentEditable={false} data-mention="" data-kind={kind} data-id={id} data-selected={selected ? "" : undefined}>
       {kind === "skill" && <span data-mention-prefix="">/</span>}
@@ -133,33 +193,63 @@ const splitHere: Command = (state, dispatch) => {
 
 const defineClaudeMessage = (placeholder: string, onSend: (text: string) => void) =>
   union(
+    withPriority(defineAutocomplete({ sources: [completions] }), Priority.highest),
     withPriority(defineMentions({ kinds: { ...defaultMentionKinds, skill: { prefix: "/" } }, backspace: "select" }), Priority.high),
     withPriority(defineNodeComponent("mention", ClaudeMention), Priority.high),
     withPriority(defineKeymap({ "Shift-Enter": splitHere }), Priority.high),
-    defineMessage({ placeholder, onSend }),
+    // `/` and `@` are the completion sources above; `:` is text.
+    defineMessage({ placeholder, onSend, emoji: false, exclude: ["@", "/"] }),
   );
 
-/** The description of the option the keys are on, to the list's right, as a tooltip. */
-function SideNote({ menu, text }: { menu: ReturnType<typeof useSuggestionMenu<Entry>>; text?: string }) {
+/** A button's name under it, near-black in both modes. */
+function Tip({ label, side = "bottom", children }: { label: ReactNode; side?: "top" | "bottom"; children: ReactElement }) {
   const container = usePortalContainer();
-  const [option, setOption] = useState<HTMLElement | null>(null);
-  const id = menu.active?.id;
-  useLayoutEffect(() => {
-    const el = id ? (menu.listRef.current?.querySelector<HTMLElement>(`[id="${CSS.escape(id)}"]`) ?? null) : null;
-    // The pointer's highlight has no note.
-    setOption(el?.hasAttribute("data-focus-visible") ? el : null);
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger render={children} />
+      <Tooltip.Portal container={container}>
+        <Tooltip.Positioner side={side} sideOffset={4} collisionPadding={8} className="z-50">
+          <Tooltip.Popup className="max-w-[232px] rounded-[6px] bg-(--claude-tip-background) px-2 py-[3px] font-editor font-normal text-[13px] text-white leading-[18px] shadow-(--claude-tip-shadow) outline-none">
+            {label}
+          </Tooltip.Popup>
+        </Tooltip.Positioner>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  );
+}
+
+/** The description of the option the keys are on, to the list's right, with the query in bold. */
+function SideNote({ text }: { text?: string }) {
+  const container = usePortalContainer();
+  const list = useAutocomplete();
+  const query = useEditorState((state) => {
+    const open = openCompletion(state);
+    return open?.queryFrom != null ? state.doc.textBetween(open.queryFrom, state.selection.from) : "";
   });
+  const [option, setOption] = useState<HTMLElement | null>(null);
+  const id = list.selected >= 0 ? list.optionId(list.selected) : null;
+  useEffect(() => {
+    // The row mounts with the menu's popup, after this renders; the pointer's highlight has no note.
+    const check = () => {
+      const el = id ? document.getElementById(id) : null;
+      setOption(el?.hasAttribute("data-focus-visible") ? el : null);
+    };
+    check();
+    const observer = new MutationObserver(check);
+    observer.observe(container ?? document.body, { subtree: true, childList: true, attributeFilter: ["data-focus-visible"] });
+    return () => observer.disconnect();
+  }, [id, container]);
   return (
     <Popover.Root open={!!option && !!text}>
       <Popover.Portal container={container}>
-        <Popover.Positioner anchor={option} side="right" align="start" sideOffset={8} alignOffset={2} collisionPadding={8} className="pointer-events-none z-50">
+        <Popover.Positioner anchor={option} side="right" align="start" sideOffset={2} alignOffset={1} collisionPadding={8} className="pointer-events-none z-50">
           <Popover.Popup
             initialFocus={false}
             finalFocus={false}
             aria-hidden
-            className="max-w-60 rounded-[6px] bg-editor-menu-background px-2 py-[3px] font-editor text-[13px] text-editor-menu-foreground leading-[18px] shadow-(--claude-tooltip-shadow) outline-none"
+            className="max-w-60 rounded-[6px] bg-editor-menu-background px-2 py-[3px] font-editor text-[13px] text-editor-menu-foreground leading-[18px] shadow-(--claude-tooltip-shadow) outline-none [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-inherit"
           >
-            {text}
+            {text && <Match text={text} query={query} />}
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -167,83 +257,45 @@ function SideNote({ menu, text }: { menu: ReturnType<typeof useSuggestionMenu<En
   );
 }
 
-/**
- * `/` at the start of the box: commands and skills in one list over the whole box. The keys'
- * option shows its description beside the list; a skill goes in as a chip, a command does its
- * thing (here, nothing).
- */
-function ClaudeSlashMenu() {
-  const view = useEditorView();
-  const menu = useSuggestionMenu({
-    kind: "slash",
-    items: COMMANDS,
-    itemToString: (c: Entry) => `${c.label} ${c.description}`,
-    onSelect: (c, view) => {
-      if (c.skill) insertMention({ id: c.id, kind: "skill", label: c.label })(view.state, view.dispatch);
-    },
-  });
-  const active = menu.items.find((c) => menu.active && menu.keyOf(c) === menu.active.key);
+/** A completion's row: its icon in its tint (a skill's dimmed), then its label with the match in bold. */
+function Row({ option }: { option: Option<Entry | Artifact> }) {
+  const c = option.completion;
   return (
     <>
-      <SuggestionPopover
-        menu={menu}
-        aria-label="Commands and skills"
-        anchor={view?.dom.closest("[data-slot='message-composer']")}
-        sideOffset={-2}
-        className="max-h-[min(var(--available-height),32rem)] w-auto min-w-60 max-w-[min(32rem,var(--available-width))]"
-      >
-        {(results: Entry[]) => (
-          <>
-            {results.map((c) => (
-              <SuggestionMenu.Item key={c.id} item={c} textValue={c.label} className={suggestionItem}>
-                <span aria-hidden className="flex h-5 w-[18px] flex-none items-center justify-center">
-                  <c.icon size={16} />
-                </span>
-                <span className="min-w-0 flex-1 truncate">
-                  <Match text={c.label} query={menu.query} />
-                  <span className="sr-only">, {c.description}</span>
-                </span>
-              </SuggestionMenu.Item>
-            ))}
-            <SuggestionMenu.Empty className="px-2.5 py-1 text-editor-menu-muted">No matches</SuggestionMenu.Empty>
-          </>
-        )}
-      </SuggestionPopover>
-      <SideNote menu={menu} text={active?.description} />
+      <TintedIcon
+        Icon={c.Icon}
+        tint={c.tint}
+        className={c.kind === "command" && c.skill ? "opacity-50 group-data-focus-visible/item:opacity-100" : undefined}
+      />
+      <span className="min-w-0 flex-1 truncate">
+        <Autocomplete.Label option={option} className="[&_mark]:bg-transparent [&_mark]:font-(--editor-menu-match-weight) [&_mark]:text-inherit" />
+      </span>
     </>
   );
 }
 
-/** `@`: the artifacts to refer to, under their heading, over the caret's line. */
-export function ClaudeReferenceMenu() {
-  const menu = useSuggestionMenu({
-    kind: "mention",
-    items: ARTIFACTS,
-    onSelect: (a: Artifact, view) => insertMention({ id: a.id, kind: "page", label: a.label })(view.state, view.dispatch),
-  });
+/**
+ * `/` and `@`: commands and skills in one list over the whole box, the keys' option described
+ * beside it; artifacts under their heading over the caret's line.
+ */
+function ClaudeCompletions() {
+  const view = useEditorView();
+  const list = useAutocomplete<Entry | Artifact>();
+  const first = list.options[0]?.completion;
+  const slash = first?.kind === "command";
+  const active = list.active?.completion;
   return (
-    <SuggestionPopover menu={menu} aria-label="Mention suggestions" sideOffset={0}>
-      {(results: Artifact[]) => (
-        <>
-          <SuggestionMenu.Group id="artifacts">
-            <SuggestionMenu.GroupLabel className="px-2.5 py-1 font-[435] text-[13px] text-editor-menu-muted leading-[17px]">
-              Artifacts
-            </SuggestionMenu.GroupLabel>
-            {results.map((a) => (
-              <SuggestionMenu.Item key={a.id} item={a} className={suggestionItem}>
-                <span aria-hidden className="-ml-0.5 flex size-5 flex-none items-center justify-center">
-                  <a.icon size={16} />
-                </span>
-                <span className="min-w-0 flex-1 truncate">
-                  <Match text={a.label} query={menu.query} />
-                </span>
-              </SuggestionMenu.Item>
-            ))}
-          </SuggestionMenu.Group>
-          <SuggestionMenu.Empty className="px-2.5 py-1 text-editor-menu-muted">No matches</SuggestionMenu.Empty>
-        </>
-      )}
-    </SuggestionPopover>
+    <>
+      <AutocompleteMenu<Entry | Artifact>
+        aria-label={slash ? "Commands and skills" : "Mention suggestions"}
+        anchor={slash ? view?.dom.closest("[data-slot='message-composer']") : undefined}
+        sideOffset={slash ? -2 : 2}
+        className={slash ? "w-60" : undefined}
+      >
+        {(option) => <Row option={option} />}
+      </AutocompleteMenu>
+      {slash && <SideNote text={active?.kind === "command" ? active.description : undefined} />}
+    </>
   );
 }
 
@@ -251,23 +303,26 @@ export function ClaudeReferenceMenu() {
 function AddMenu({ trigger, side = "bottom" }: { trigger: string; side?: "top" | "bottom" }) {
   return (
     <EditorMenu>
-      <EditorMenuTrigger aria-label="Add files, connectors, and more" className={`${trigger} data-popup-open:bg-(--claude-hover)`}>
-        <SFPlus size={14} />
-      </EditorMenuTrigger>
+      <Tip label="Add files, connectors, and more">
+        <EditorMenuTrigger aria-label="Add files, connectors, and more" className={trigger}>
+          <SFPlus size={14} />
+        </EditorMenuTrigger>
+      </Tip>
       <EditorMenuContent side={side} className="w-[311px]">
         <EditorMenuItem icon={<SFPaperclip size={16} />} shortcut="⌘U">
           Upload or add files
         </EditorMenuItem>
         <EditorMenuItem icon={<SFExternaldrive size={16} />} className="min-h-9">
           Add from Google Drive
-          <span className="ml-auto rounded-[6px] bg-(--claude-hover) px-1.5 py-0.5 text-[13px]" aria-hidden>
+          <span className="float-right -my-1 -mr-0.5 flex h-7 items-center rounded-[8px] bg-(--claude-hover) px-[9px]" aria-hidden>
             Connect
           </span>
         </EditorMenuItem>
         <EditorMenuSeparator />
         <EditorSubmenu>
           <EditorSubmenuTrigger icon={<SFPaintpalette size={16} />}>Design system</EditorSubmenuTrigger>
-          <EditorMenuContent side="right" align="end" sideOffset={2} className="w-[257px]">
+          <EditorMenuContent side="right" align="start" sideOffset={2} className="w-[257px]">
+            <EditorMenuItem icon={<SFArrowUpRightSquare size={16} />}>Manage design systems</EditorMenuItem>
             <EditorMenuItem icon={<SFPlus size={16} />}>New design system</EditorMenuItem>
           </EditorMenuContent>
         </EditorSubmenu>
@@ -314,27 +369,180 @@ function AddMenu({ trigger, side = "bottom" }: { trigger: string; side?: "top" |
   );
 }
 
+/** The current choice's check: blue, at the row's end, white on the keys' fill. */
+const CHECKED = "[&_svg.lucide-check]:size-5 [&_svg.lucide-check]:text-(--editor-accent) focus-visible:[&_svg.lucide-check]:text-inherit";
+/** A choice's title over its description, which wraps. */
+const CHOICE = `${CHECKED} min-h-[46px] items-start pt-1 pb-[5px]`;
+
+function Choice({ title, description, aside }: { title: ReactNode; description?: ReactNode; aside?: ReactNode }) {
+  return (
+    <span className="flex flex-col whitespace-normal">
+      <span className="flex items-center gap-2">
+        {title}
+        {aside}
+      </span>
+      {description && (
+        <span className="text-[13px] text-editor-menu-muted leading-[17px] group-data-highlighted/item:focus-visible:text-inherit">{description}</span>
+      )}
+    </span>
+  );
+}
+
+/** A small rounded label beside a choice: "Recommended", or a cost in amber. */
+function Pill({ children, warn }: { children: ReactNode; warn?: boolean }) {
+  return (
+    <span
+      className={cn(
+        "flex h-[18px] items-center gap-1 rounded-[9px] px-1.5 text-[11px] leading-[14px]",
+        warn ? "bg-(--claude-amber-background) text-(--claude-amber)" : "bg-(--claude-pill-background) text-editor-menu-muted",
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+const MODELS = [
+  { id: "fable", label: "Fable 5.2", description: "For your toughest challenges" },
+  { id: "opus", label: "Opus 5.5", description: "For complex work and everyday tasks" },
+  { id: "sonnet", label: "Sonnet 5.5", description: "Most efficient for simpler tasks" },
+  { id: "haiku", label: "Haiku 5.5", description: "Fastest for quick answers" },
+];
+const EFFORTS = ["Low", "Medium", "High", "Extra", "Max"];
+
+/** The model and its effort, under the box: a menu of models with their descriptions, effort in a submenu. */
+export function ModelMenu({ size = "large", side = "bottom" }: { size?: "small" | "large"; side?: "top" | "bottom" }) {
+  const [model, setModel] = useState("opus");
+  const [effort, setEffort] = useState("High");
+  const label = MODELS.find((m) => m.id === model)!.label;
+  const button =
+    size === "large"
+      ? `${BUTTON} h-7 gap-1.5 rounded-[8px] px-2.5 text-[14px] leading-5`
+      : `${BUTTON} h-6 gap-1.5 rounded-[6px] px-2 text-[13px] leading-[19px]`;
+  return (
+    <EditorMenu>
+      <EditorMenuTrigger aria-label={`Model: ${label} ${effort}`} className={button}>
+        {label} <span style={{ color: MUTED }}>{effort}</span>
+      </EditorMenuTrigger>
+      <EditorMenuContent side={side} align="end" className="w-[305px]">
+        <EditorMenuRadioGroup value={model} onValueChange={(v) => setModel(v as string)}>
+          {MODELS.map((m) => (
+            <EditorMenuRadioItem key={m.id} value={m.id} className={CHOICE}>
+              <Choice title={m.label} description={m.description} />
+            </EditorMenuRadioItem>
+          ))}
+        </EditorMenuRadioGroup>
+        <EditorMenuSeparator />
+        <EditorSubmenu>
+          <EditorSubmenuTrigger>
+            <span className="flex items-center">
+              Effort
+              <span className="ml-auto text-[13px] text-editor-menu-muted leading-[17px]">{effort}</span>
+            </span>
+          </EditorSubmenuTrigger>
+          <EditorMenuContent side="right" align="end" sideOffset={2} className="w-80">
+            <p className="px-2.5 py-1 text-[13px] text-editor-menu-muted leading-[17px]">
+              Higher effort means more thorough responses, but takes longer and uses your limits faster.
+            </p>
+            <EditorMenuRadioGroup value={effort} onValueChange={(v) => setEffort(v as string)}>
+              {EFFORTS.map((e) => (
+                <EditorMenuRadioItem key={e} value={e} className={CHECKED}>
+                  <span className="flex items-center gap-2">
+                    {e}
+                    {e === "Medium" && <Pill>Recommended</Pill>}
+                    {e === "Max" && (
+                      <Pill warn>
+                        <SFBolt size={10} />
+                        4× or more usage
+                      </Pill>
+                    )}
+                  </span>
+                </EditorMenuRadioItem>
+              ))}
+            </EditorMenuRadioGroup>
+          </EditorMenuContent>
+        </EditorSubmenu>
+        <EditorMenuSeparator />
+        <EditorSubmenu>
+          <EditorSubmenuTrigger>More models</EditorSubmenuTrigger>
+          <EditorMenuContent side="right" align="end" sideOffset={2} className="w-60">
+            {["Opus 4.5", "Sonnet 4.5", "Haiku 4.5"].map((m) => (
+              <EditorMenuItem key={m}>{m}</EditorMenuItem>
+            ))}
+          </EditorMenuContent>
+        </EditorSubmenu>
+      </EditorMenuContent>
+    </EditorMenu>
+  );
+}
+
+const MODES = [
+  { id: "Manual", description: "Claude asks before using new tools or opening new sites." },
+  { id: "Auto", description: "Claude runs on its own and pauses to ask if anything looks unsafe." },
+];
+
+/** How much Claude does on its own: its tooltip says what the current mode means. */
+export function PermissionMenu({ size = "large", side = "bottom" }: { size?: "small" | "large"; side?: "top" | "bottom" }) {
+  const [mode, setMode] = useState("Auto");
+  const button = size === "large" ? `${BUTTON} h-7 rounded-[8px] px-2.5 text-[14px] leading-5` : `${BUTTON} h-6 rounded-[6px] px-2 text-[13px] leading-[19px]`;
+  return (
+    <EditorMenu>
+      <Tip label={MODES.find((m) => m.id === mode)!.description}>
+        <EditorMenuTrigger aria-label={`Permission mode: ${mode}`} className={button}>
+          {mode}
+        </EditorMenuTrigger>
+      </Tip>
+      <EditorMenuContent side={side} align="end" className="w-72">
+        <EditorMenuGroup>
+          <EditorMenuLabel className="pt-1 font-[435] text-[13px] leading-[17px]">Permission mode</EditorMenuLabel>
+          <EditorMenuRadioGroup value={mode} onValueChange={(v) => setMode(v as string)}>
+            {MODES.map((m) => (
+              <EditorMenuRadioItem key={m.id} value={m.id} className={CHOICE}>
+                <Choice title={m.id} description={<span className="block max-w-[216px]">{m.description}</span>} />
+              </EditorMenuRadioItem>
+            ))}
+          </EditorMenuRadioGroup>
+        </EditorMenuGroup>
+      </EditorMenuContent>
+    </EditorMenu>
+  );
+}
+
 /** With nothing to send, the send button's place has voice mode. */
 function VoiceMode({ className }: { className: string }) {
   const empty = useEditorState((state) => !state.doc.textContent.trim());
   if (!empty) return null;
   return (
-    <button type="button" aria-label="Use voice mode" className={className}>
-      <SFWaveform size={16} />
-    </button>
+    <Tip label="Use voice mode">
+      <button type="button" aria-label="Use voice mode" className={className}>
+        <SFWaveform size={16} />
+      </button>
+    </Tip>
   );
 }
 
-function Dictate() {
+function Dictate({ small }: { small?: boolean }) {
   return (
-    <>
-      <button type="button" aria-label="Dictate" className={ICON}>
-        <SFMicrophone size={15} />
+    <Tip label="Dictate">
+      <button type="button" aria-label="Dictate" className={small ? SMALL : ICON}>
+        <SFMicrophone size={small ? 14 : 15} />
       </button>
-      <button type="button" aria-label="Microphone" className={`${BUTTON} -ml-1.5 h-7 w-3.5 rounded-[8px]`} style={{ color: MUTED }}>
+    </Tip>
+  );
+}
+
+function Microphone({ small }: { small?: boolean }) {
+  return (
+    <Tip label="Microphone" side="top">
+      <button
+        type="button"
+        aria-label="Microphone"
+        className={cn(BUTTON, "w-3.5", small ? "-ml-0.5 h-6 rounded-[6px]" : "-ml-1.5 h-7 rounded-[8px]")}
+        style={{ color: MUTED }}
+      >
         <SFChevronDown size={8} />
       </button>
-    </>
+    </Tip>
   );
 }
 
@@ -364,7 +572,7 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
         footerClassName="flex-none"
         sendIcon={<DockedSendIcon />}
       >
-        <ClaudeSlashMenu />
+        <ClaudeCompletions />
         {children}
       </MessageComposer>
     );
@@ -381,12 +589,13 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
           <AddMenu trigger={ICON} />
           <span className="ml-auto flex items-center gap-2">
             <Dictate />
+            <Microphone />
             <VoiceMode className={ICON} />
           </span>
         </span>
       }
     >
-      <ClaudeSlashMenu />
+      <ClaudeCompletions />
       {children}
     </MessageComposer>
   );
@@ -399,23 +608,24 @@ function DockedSendIcon() {
 }
 
 /** Under a conversation's box: add, dictate and voice on the left, the model and mode on the right. */
-export function ClaudeTools({ model }: { model: ReactNode }) {
+export function ClaudeTools() {
   return (
-    <div className="flex items-center gap-1 px-[7px] font-[435] text-[14px]" style={{ color: TEXT }}>
+    <div className="flex items-center gap-1 px-[7px] font-[435] text-[13px] leading-[19px]" style={{ color: TEXT }}>
       <AddMenu trigger={SMALL} side="top" />
-      <button type="button" aria-label="Dictate" className={SMALL}>
-        <SFMicrophone size={14} />
-      </button>
-      <button type="button" aria-label="Use voice mode" className={SMALL}>
-        <SFWaveform size={14} />
-      </button>
-      <button type="button" aria-label="Microphone" className={`${BUTTON} -ml-0.5 h-6 w-3.5 rounded-[6px]`} style={{ color: MUTED }}>
-        <SFChevronDown size={8} />
-      </button>
-      <span className="flex-1 text-center text-[13px] leading-[17px]" style={{ color: "var(--claude-faint)" }}>
+      <Dictate small />
+      <Tip label="Use voice mode">
+        <button type="button" aria-label="Use voice mode" className={SMALL}>
+          <SFWaveform size={14} />
+        </button>
+      </Tip>
+      <Microphone small />
+      <span className="flex-1 text-center font-normal text-[13px] leading-[17px]" style={{ color: "var(--claude-faint)" }}>
         Claude is AI and can make mistakes.
       </span>
-      {model}
+      <span className="flex items-center gap-1">
+        <ModelMenu size="small" side="top" />
+        <PermissionMenu size="small" side="top" />
+      </span>
     </div>
   );
 }

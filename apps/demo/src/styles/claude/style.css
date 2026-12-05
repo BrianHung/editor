@@ -2,6 +2,20 @@
   --claude-hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
   --claude-faint: light-dark(rgb(0 0 0 / 0.467), rgb(255 255 255 / 0.4));
   --claude-tooltip-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(0 0 0 / 0.08);
+  /* A toolbar button's hover and open fill */
+  --claude-button-hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.075));
+  /* A button's tooltip: near-black in both modes */
+  --claude-tip-background: #0b0b0b;
+  --claude-tip-shadow: 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(11 11 11 / 0.08);
+  /* What a command makes, by its color: a doc, slides, a design, a dashboard, a sheet */
+  --claude-tint-blue: light-dark(#1757ac, #6aabf1);
+  --claude-tint-orange: light-dark(#90370f, #f18a59);
+  --claude-tint-violet: light-dark(#5437b8, #a89af0);
+  --claude-tint-red: light-dark(#a42528, #f17778);
+  --claude-tint-green: light-dark(#006c10, #53c556);
+  --claude-amber: #e49c06;
+  --claude-amber-background: rgb(251 179 21 / 0.08);
+  --claude-pill-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.05));
   --editor-font: Figtree, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --editor-foreground: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
   --editor-font-size: 15px;
@@ -65,6 +79,8 @@
   --editor-composer-padding: 8px;
   --editor-composer-gap: 6px;
   --editor-composer-text-inset: 8px;
+  /* The box grows with its text to 430px, then scrolls */
+  --editor-composer-max-height: 380px;
   --editor-send-background: #c6613f;
   --editor-send-foreground: #fff;
   --editor-send-radius: 8px;
@@ -81,6 +97,12 @@
   --editor-menu-icon-glyph-size: 16px;
   --editor-menu-shortcut-size: 13px;
   --editor-menu-separator-margin: 4px;
+  --editor-menu-max-height: 24rem;
+  --editor-menu-group-label-display: block;
+  --editor-menu-group-label-size: 13px;
+  --editor-menu-group-label-weight: 435;
+  --editor-menu-group-label-padding-top: 4px;
+  --editor-menu-group-label-line-height: 17px;
 }
 
 .dark .style-claude {
@@ -99,4 +121,16 @@
 }
 .style-claude [data-slot="editor-content"] [data-mention][data-kind="page"] {
   margin: 0;
+}
+
+/* The keys' row has a 1px ring inside its fill, in the link blue */
+.style-claude [data-slot="autocomplete-item"][data-highlighted][data-focus-visible] {
+  outline: 1px solid var(--claude-tint-blue);
+  outline-offset: -1px;
+}
+
+/* "Type to filter", after a lone `/` */
+.style-claude [data-slot="editor-content"] .autocomplete-placeholder {
+  color: var(--editor-placeholder);
+  pointer-events: none;
 }

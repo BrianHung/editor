@@ -69,7 +69,7 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
         placeholder,
         onSend: (text) => latest.current.onSend(text),
         emoji: false,
-        suggestions: false,
+        exclude: ["@", "/", ":"],
         mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } },
       }),
     );
