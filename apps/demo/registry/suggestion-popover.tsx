@@ -17,9 +17,8 @@ export const MenuSide = createContext<"top" | "bottom">("bottom");
  */
 export const MenuBoundary = createContext<Element | null>(null);
 
-/** A suggestion menu's option, sized and colored by the --editor-menu-item-* tokens. */
-export const suggestionItem =
-  "group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-(--editor-menu-item-gap) rounded-editor-menu-item px-(--editor-menu-item-padding-x) py-1 text-(length:--editor-menu-font-size) outline-none data-highlighted:bg-editor-menu-highlight data-highlighted:text-editor-menu-highlight-foreground";
+/** A suggestion menu's option: the same row as `EditorMenu`'s, by the --editor-menu-item-* tokens. */
+export { menuItem as suggestionItem } from "@/components/ui/editor-menu";
 
 /** `text` with the first run that matches `query` in a `<mark>`, colored by --editor-menu-match-*. */
 export function Match({ text, query }: { text: string; query: string }) {

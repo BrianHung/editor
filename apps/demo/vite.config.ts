@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
@@ -7,6 +8,10 @@ import { mdx } from "./plugins/mdx";
 import { entries as pages, site } from "./plugins/site";
 
 const registry = fileURLToPath(new URL("./registry/", import.meta.url));
+/** The registry's components, which `@/components/ui/<name>` means here, as it will once installed. */
+const items = readdirSync(registry)
+  .filter((file) => file.endsWith(".tsx"))
+  .map((file) => file.slice(0, -4));
 
 // The packages' sources, not their builds, so the site shows every change at once.
 export default defineConfig({
@@ -17,7 +22,7 @@ export default defineConfig({
     alias: [
       { find: /^@\/registry\//, replacement: registry },
       {
-        find: /^@\/components\/ui\/(page-editor|slash-menu|formatting-toolbar|mention-menu|emoji-menu|emoji-picker|message-composer|math-editor|find-bar|suggestion-popover|code-language-menu|table-controls|link-popover)$/,
+        find: new RegExp(`^@/components/ui/(${items.join("|")})$`),
         replacement: `${registry}$1.tsx`,
       },
       { find: /^@\//, replacement: `${fileURLToPath(new URL("./src", import.meta.url))}/` },

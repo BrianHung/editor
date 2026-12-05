@@ -10,9 +10,26 @@ import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
 import { SFHandThumbsdown } from "sf-symbols-lib/monochrome/SFHandThumbsdown";
 import { SFHandThumbsup } from "sf-symbols-lib/monochrome/SFHandThumbsup";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
+import { SFGlobe } from "sf-symbols-lib/monochrome/SFGlobe";
+import { SFLightbulb } from "sf-symbols-lib/monochrome/SFLightbulb";
+import { SFBooksVertical } from "sf-symbols-lib/monochrome/SFBooksVertical";
+import { SFPuzzlepiece } from "sf-symbols-lib/monochrome/SFPuzzlepiece";
+import { SFCameraViewfinder } from "sf-symbols-lib/monochrome/SFCameraViewfinder";
+import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
 import { SFSidebarLeft } from "sf-symbols-lib/monochrome/SFSidebarLeft";
+import {
+  EditorMenu,
+  EditorMenuContent,
+  EditorMenuItem,
+  EditorMenuSeparator,
+  EditorMenuTrigger,
+  EditorSubmenu,
+  EditorSubmenuTrigger,
+} from "@/components/ui/editor-menu";
+import { MentionMenu } from "@/components/ui/mention-menu";
 import { MessageComposer } from "@/components/ui/message-composer";
-import { ld, SceneFrame } from "./kit";
+import { type LookComposerProps, ld, SceneFrame } from "./kit";
+import { people } from "./people";
 
 // Measured on claude.ai (Dec 2026), light and dark.
 const TEXT = ld("rgb(0 0 0 / 0.9)", "rgb(255 255 255 / 0.93)");
@@ -57,28 +74,65 @@ const CONVERSATION: Message[] = [
   },
 ];
 
+const ICON = `inline-flex size-7 items-center justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#2c84db] ${HOVER}`;
+
+/** Claude's message box: a `+` menu of what to add, dictation, and the send button. */
+export function ClaudeComposer({ placeholder = "How can I help you today?", onSend, children }: LookComposerProps) {
+  return (
+    <MessageComposer
+      placeholder={placeholder}
+      onSend={onSend}
+      className="min-h-[103px] w-full"
+      sendIcon={<SFArrowUp size={14} />}
+      actions={
+        <span className="flex w-full items-center gap-1" style={{ color: TEXT }}>
+          <EditorMenu>
+            <EditorMenuTrigger
+              aria-label="Add files, connectors, and more"
+              className={`${ICON} data-popup-open:bg-[light-dark(rgb(0_0_0/0.075),rgb(255_255_255/0.075))]`}
+            >
+              <SFPlus size={14} />
+            </EditorMenuTrigger>
+            <EditorMenuContent className="w-[232px]">
+              <EditorMenuItem icon={<SFPaperclip size={15} />} shortcut="⌘U">
+                Upload or add files
+              </EditorMenuItem>
+              <EditorMenuItem icon={<SFCameraViewfinder size={15} />}>Take a screenshot</EditorMenuItem>
+              <EditorMenuSeparator />
+              <EditorSubmenu>
+                <EditorSubmenuTrigger icon={<SFPuzzlepiece size={15} />}>Connectors</EditorSubmenuTrigger>
+                <EditorMenuContent side="right" align="start" sideOffset={8} className="w-[200px]">
+                  <EditorMenuItem icon={<SFFolder size={15} />}>Drive</EditorMenuItem>
+                  <EditorMenuItem icon={<SFBooksVertical size={15} />}>Docs</EditorMenuItem>
+                </EditorMenuContent>
+              </EditorSubmenu>
+              <EditorMenuSeparator />
+              <EditorMenuItem icon={<SFLightbulb size={15} />}>Research</EditorMenuItem>
+              <EditorMenuItem icon={<SFGlobe size={15} />}>Web search</EditorMenuItem>
+            </EditorMenuContent>
+          </EditorMenu>
+          <button type="button" aria-label="Dictate" className={`ml-auto ${ICON}`}>
+            <SFMicrophone size={15} />
+          </button>
+        </span>
+      }
+    >
+      {children}
+    </MessageComposer>
+  );
+}
+
 /** Claude in a look: the new-chat page with its greeting, or a conversation with the box docked below it. */
 export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
   const [messages, setMessages] = useState<Message[]>(view === "chat" ? CONVERSATION : []);
-  const icon = `inline-flex size-7 items-center justify-center rounded-lg ${HOVER}`;
   const composer = (
     <div className="flex w-full flex-col gap-2">
-      <MessageComposer
+      <ClaudeComposer
         placeholder={messages.length ? "Reply to Claude..." : "How can I help you today?"}
         onSend={(text) => setMessages((m) => [...m, { id: Date.now(), role: "user", content: text }])}
-        className="min-h-[103px] w-full"
-        sendIcon={<SFArrowUp size={14} />}
-        actions={
-          <span className="flex w-full items-center gap-1" style={{ color: TEXT }}>
-            <button type="button" aria-label="Add files and more" className={icon}>
-              <SFPlus size={14} />
-            </button>
-            <button type="button" aria-label="Dictate" className={`ml-auto ${icon}`}>
-              <SFMicrophone size={15} />
-            </button>
-          </span>
-        }
-      />
+      >
+        <MentionMenu people={people} />
+      </ClaudeComposer>
       <div className="flex items-center px-1 text-[14px]" aria-hidden>
         <span className={`flex h-7 items-center gap-1.5 rounded-lg px-2.5 ${HOVER}`}>
           Project <SFChevronDown size={9} style={{ color: MUTED }} />

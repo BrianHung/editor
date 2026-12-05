@@ -2,8 +2,8 @@ import type { ComponentType } from "react";
 import { version } from "../../../../packages/react/package.json";
 import tokens from "../looks.css?raw";
 import { type LookComposerProps, ld } from "./kit";
-import { ChatGPTScene } from "./chatgpt";
-import { ClaudeScene } from "./claude";
+import { ChatGPTComposer, ChatGPTScene } from "./chatgpt";
+import { ClaudeComposer, ClaudeScene } from "./claude";
 import { LinearScene } from "./linear";
 import { NotionScene } from "./notion";
 import { SlackComposer, SlackScene } from "./slack";
@@ -49,6 +49,7 @@ export const LOOKS: Look[] = [
     label: "Claude",
     item: "message-composer",
     Scene: ClaudeScene,
+    Composer: ClaudeComposer,
     chat: true,
     surface: { background: ld("#faf9f5", "#262624"), color: ld("#141413", "#faf9f5") },
   },
@@ -57,6 +58,7 @@ export const LOOKS: Look[] = [
     label: "ChatGPT",
     item: "message-composer",
     Scene: ChatGPTScene,
+    Composer: ChatGPTComposer,
     chat: true,
     surface: { background: ld("#fff", "#212121"), color: ld("#0d0d0d", "#fff") },
   },

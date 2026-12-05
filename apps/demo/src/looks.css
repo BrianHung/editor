@@ -371,9 +371,16 @@
   --editor-send-size: 28px;
   --editor-send-disabled-background: light-dark(rgb(217 119 87 / 0.5), rgb(217 119 87 / 0.4));
   --editor-send-disabled-foreground: light-dark(#fff, rgb(255 255 255 / 0.6));
+  --editor-menu-item-height: 28px;
+  --editor-menu-item-padding-x: 10px;
+  --editor-menu-item-gap: 8px;
+  --editor-menu-font-weight: 435;
+  --editor-menu-icon-glyph-size: 16px;
+  --editor-menu-shortcut-size: 13px;
+  --editor-menu-separator-margin: 4px;
 }
 .dark .look-claude {
-  --editor-menu-shadow: 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+  --editor-menu-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
   --editor-composer-shadow: 0 4px 20px rgb(0 0 0 / 0.075), inset 0 0 0 1px rgb(255 255 255 / 0.08);
 }
 .look-chatgpt {
@@ -429,6 +436,10 @@
   --editor-send-size: 36px;
   --editor-send-disabled-background: light-dark(#d7d7d7, #424242);
   --editor-send-disabled-foreground: light-dark(#f9f9f9, #8f8f8f);
+  --editor-menu-item-height: 36px;
+  --editor-menu-item-padding-x: 8px;
+  --editor-menu-item-gap: 12px;
+  --editor-menu-icon-glyph-size: 20px;
 }
 .dark .look-chatgpt {
   --editor-menu-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);

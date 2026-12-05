@@ -1,13 +1,11 @@
 "use client";
 
-import { Menu } from "@base-ui/react/menu";
 import { Popover } from "@base-ui/react/popover";
 import { isActive } from "@editor-components/core";
 import { setChecklist, setHeading, setParagraph, toggleBlockquote, toggleBulletList, toggleOrderedList } from "@editor-components/extensions";
 import { shallowEqual, Toolbar, useBubbleMenu, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import {
   Bold,
-  Check,
   ChevronDown,
   Code,
   Heading1,
@@ -28,6 +26,7 @@ import {
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useRef } from "react";
+import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { cn } from "@/lib/utils";
 
 const MARKS: { mark: string; label: string; icon: LucideIcon; keys: string }[] = [
@@ -67,8 +66,6 @@ export const toolbarButton =
 const icon = "size-(--editor-toolbar-icon-size)";
 /** A line between groups of toolbar buttons. */
 export const toolbarSeparator = "mx-0.5 my-1 w-px self-stretch bg-editor-toolbar-border";
-const menuItem =
-  "flex cursor-default select-none items-center gap-2 rounded-editor-menu-item px-2 py-1 text-(length:--editor-menu-font-size) outline-none data-highlighted:bg-editor-menu-highlight data-highlighted:text-editor-menu-highlight-foreground";
 
 /** The marks the editor's schema has, of those asked for. */
 const useMarks = (names: string[]) => {
@@ -119,46 +116,41 @@ function BlockMenu({
   );
   const current = useEditorState((state) => items.find((c) => isActive(state, c.node, c.attrs)));
   const picked = useRef<EditorView | null>(null);
-  const container = usePortalContainer();
   if (!items.length) return null;
   return (
-    <Menu.Root
-      onOpenChange={(open) => {
+    <EditorMenu
+      onOpenChange={(open: boolean) => {
         if (open) picked.current = null;
       }}
     >
-      <Menu.Trigger aria-label={current ? `${label}: ${current.label}` : label} title={label} className={toolbarButton}>
+      <EditorMenuTrigger aria-label={current ? `${label}: ${current.label}` : label} title={label} className={toolbarButton}>
         {trigger(current)}
         <ChevronDown aria-hidden className="size-3 opacity-60" />
-      </Menu.Trigger>
-      <Menu.Portal container={container}>
-        <Menu.Positioner side="bottom" align="start" sideOffset={6} collisionPadding={8} className="z-50">
-          <Menu.Popup
-            {...partProps}
-            aria-label={label}
-            // After a pick the text has focus; Escape gives it back to the button.
-            finalFocus={() => picked.current?.dom ?? true}
-            className="min-w-44 font-editor rounded-editor-menu border border-editor-menu-border bg-editor-menu-background p-(--editor-menu-padding) text-editor-menu-foreground shadow-editor-menu outline-none"
-          >
-            {items.map((choice) => (
-              <Menu.Item
-                key={choice.label}
-                className={menuItem}
-                onClick={() => {
-                  if (!view) return;
-                  picked.current = view;
-                  choice.command(view.state, view.dispatch, view);
-                }}
-              >
-                <choice.icon aria-hidden className="size-4 text-editor-menu-muted" />
-                <span className="flex-1">{choice.label}</span>
-                {choice === current && <Check aria-label="current" className="size-4" />}
-              </Menu.Item>
-            ))}
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
+      </EditorMenuTrigger>
+      <EditorMenuContent
+        {...partProps}
+        aria-label={label}
+        sideOffset={6}
+        // After a pick the text has focus; Escape gives it back to the button.
+        finalFocus={() => picked.current?.dom ?? true}
+      >
+        <EditorMenuRadioGroup
+          value={current?.label ?? null}
+          onValueChange={(value: string) => {
+            const choice = items.find((c) => c.label === value);
+            if (!view || !choice) return;
+            picked.current = view;
+            choice.command(view.state, view.dispatch, view);
+          }}
+        >
+          {items.map((choice) => (
+            <EditorMenuRadioItem key={choice.label} value={choice.label} icon={<choice.icon className="size-4" />}>
+              {choice.label}
+            </EditorMenuRadioItem>
+          ))}
+        </EditorMenuRadioGroup>
+      </EditorMenuContent>
+    </EditorMenu>
   );
 }
 

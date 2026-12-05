@@ -4,6 +4,26 @@
   "homepage": "https://github.com/BrianHung/editor/tree/v3",
   "items": [
     {
+      "name": "editor-menu",
+      "type": "registry:ui",
+      "title": "Editor Menu",
+      "description": "A menu in the editor's look, on Base UI's Menu: items with an icon, description and shortcut, radio items, submenus. The + menu of a message box, a toolbar's Turn into.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/react@1.0.0-alpha.0",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/editor-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "suggestion-popover",
       "type": "registry:ui",
       "title": "Suggestion Popover",
@@ -13,7 +33,8 @@
         "@editor-components/react@1.0.0-alpha.0"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://editor.brianhung.me/r/editor-menu.json"
       ],
       "files": [
         {
@@ -124,7 +145,8 @@
         "prosemirror-view"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://editor.brianhung.me/r/editor-menu.json"
       ],
       "files": [
         {

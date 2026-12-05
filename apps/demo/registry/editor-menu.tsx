@@ -1,0 +1,173 @@
+"use client";
+
+import { Menu } from "@base-ui/react/menu";
+import { usePortalContainer } from "@editor-components/react";
+import { Check, ChevronRight } from "lucide-react";
+import type { ComponentProps, ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+/**
+ * A menu drawn by the --editor-menu-* tokens, on Base UI's `Menu`: the `+` menu of a message box, a
+ * toolbar's "Turn into". Base UI handles the keys (arrows, Home, End, type-ahead, Escape), focus,
+ * submenus, and dismissal; the menu portals into the editor's portal container, so a look's tokens
+ * reach it.
+ */
+
+/** An option's row: shared with the suggestion menus, so `/`, `@` and `+` line up. */
+export const menuItem =
+  "group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-(--editor-menu-item-gap) rounded-editor-menu-item px-(--editor-menu-item-padding-x) py-1 text-(length:--editor-menu-font-size) outline-none data-disabled:opacity-50 data-highlighted:bg-editor-menu-highlight data-highlighted:text-editor-menu-highlight-foreground data-popup-open:bg-editor-menu-highlight";
+
+/** The menu's surface, for menus and other popups that should look like one. */
+export const menuSurface =
+  "font-editor rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background p-(--editor-menu-padding) font-(--editor-menu-font-weight) text-editor-menu-foreground shadow-editor-menu outline-none";
+
+export const EditorMenu = Menu.Root;
+export const EditorMenuTrigger = Menu.Trigger;
+export const EditorMenuGroup = Menu.Group;
+
+export interface EditorMenuContentProps extends Omit<ComponentProps<typeof Menu.Popup>, "className"> {
+  className?: string;
+  side?: ComponentProps<typeof Menu.Positioner>["side"];
+  align?: ComponentProps<typeof Menu.Positioner>["align"];
+  sideOffset?: number;
+  /** What it opens against, when not its trigger: the whole message box, say. */
+  anchor?: ComponentProps<typeof Menu.Positioner>["anchor"];
+}
+
+/** The popup, positioned by its trigger (or `anchor`) and kept on screen. */
+export function EditorMenuContent({ className, side = "bottom", align = "start", sideOffset = 4, anchor, ...props }: EditorMenuContentProps) {
+  const container = usePortalContainer();
+  return (
+    <Menu.Portal container={container}>
+      <Menu.Positioner side={side} align={align} sideOffset={sideOffset} anchor={anchor} collisionPadding={8} className="z-50">
+        <Menu.Popup
+          {...props}
+          className={cn(
+            menuSurface,
+            "max-h-(--available-height) min-w-44 origin-(--transform-origin) overflow-y-auto [scrollbar-width:thin]",
+            "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0",
+            className,
+          )}
+        />
+      </Menu.Positioner>
+    </Menu.Portal>
+  );
+}
+
+export interface EditorMenuItemProps extends Omit<ComponentProps<typeof Menu.Item>, "className"> {
+  className?: string;
+  /** Before the label. */
+  icon?: ReactNode;
+  /** After the label, in the muted color: "Upload from computer". Shown as the look says (--editor-menu-description-display). */
+  description?: ReactNode;
+  /** At the end: a key, `⌘U`. */
+  shortcut?: string;
+}
+
+/** One action. */
+export function EditorMenuItem({ className, icon, description, shortcut, children, ...props }: EditorMenuItemProps) {
+  return (
+    <Menu.Item {...props} className={cn(menuItem, className)}>
+      <ItemContent icon={icon} description={description} shortcut={shortcut}>
+        {children}
+      </ItemContent>
+    </Menu.Item>
+  );
+}
+
+function ItemContent({ icon, description, shortcut, children }: Pick<EditorMenuItemProps, "icon" | "description" | "shortcut" | "children">) {
+  return (
+    <>
+      {icon && (
+        <span
+          aria-hidden
+          className="flex size-(--editor-menu-icon-glyph-size) flex-none items-center justify-center text-editor-menu-muted group-data-highlighted/item:text-inherit"
+        >
+          {icon}
+        </span>
+      )}
+      <span className="min-w-0 flex-1 truncate">
+        {children as ReactNode}
+        {description && (
+          <>
+            {" "}
+            <span className="ml-1 text-editor-menu-muted [display:var(--editor-menu-description-display)]">{description}</span>
+          </>
+        )}
+      </span>
+      {shortcut && (
+        <kbd className="ml-auto flex-none font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted">
+          {shortcut}
+        </kbd>
+      )}
+    </>
+  );
+}
+
+/** A line between groups of items. */
+export function EditorMenuSeparator({ className, ...props }: ComponentProps<typeof Menu.Separator>) {
+  return (
+    <Menu.Separator
+      {...props}
+      className={cn(
+        "mx-(--editor-menu-item-padding-x) my-(--editor-menu-separator-margin) h-(--editor-menu-border-width) bg-editor-menu-border",
+        className as string,
+      )}
+    />
+  );
+}
+
+/** A group's heading. */
+export function EditorMenuLabel({ className, ...props }: ComponentProps<typeof Menu.GroupLabel>) {
+  return (
+    <Menu.GroupLabel
+      {...props}
+      className={cn(
+        "px-(--editor-menu-item-padding-x) pt-1.5 pb-1 font-(--editor-menu-group-label-weight) text-(length:--editor-menu-group-label-size) text-editor-menu-muted",
+        className as string,
+      )}
+    />
+  );
+}
+
+/** An item that opens a submenu to its side: put `EditorMenuContent` after it, in an `EditorSubmenu`. */
+export function EditorSubmenuTrigger({
+  className,
+  icon,
+  description,
+  children,
+  ...props
+}: Omit<EditorMenuItemProps, "shortcut"> & ComponentProps<typeof Menu.SubmenuTrigger>) {
+  return (
+    <Menu.SubmenuTrigger {...props} className={cn(menuItem, className as string)}>
+      <ItemContent icon={icon} description={description}>
+        {children}
+      </ItemContent>
+      <ChevronRight aria-hidden className="size-3.5 flex-none text-editor-menu-muted" />
+    </Menu.SubmenuTrigger>
+  );
+}
+
+export const EditorSubmenu = Menu.SubmenuRoot;
+
+export const EditorMenuRadioGroup = Menu.RadioGroup;
+
+/** One of a set, checked while it is the current one (`menuitemradio`, `aria-checked`). */
+export function EditorMenuRadioItem({
+  className,
+  icon,
+  description,
+  children,
+  ...props
+}: Omit<EditorMenuItemProps, "shortcut"> & ComponentProps<typeof Menu.RadioItem>) {
+  return (
+    <Menu.RadioItem {...props} className={cn(menuItem, className as string)}>
+      <ItemContent icon={icon} description={description}>
+        {children}
+      </ItemContent>
+      <Menu.RadioItemIndicator keepMounted={false} className="flex-none">
+        <Check aria-hidden className="size-4" />
+      </Menu.RadioItemIndicator>
+    </Menu.RadioItem>
+  );
+}
