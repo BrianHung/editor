@@ -2,6 +2,9 @@ import type { ComponentType, CSSProperties } from "react";
 import { SF1Square } from "sf-symbols-lib/monochrome/SF1Square";
 import { SF2Square } from "sf-symbols-lib/monochrome/SF2Square";
 import { SF3Square } from "sf-symbols-lib/monochrome/SF3Square";
+import { SF1SquareFill } from "sf-symbols-lib/monochrome/SF1SquareFill";
+import { SF2SquareFill } from "sf-symbols-lib/monochrome/SF2SquareFill";
+import { SF3SquareFill } from "sf-symbols-lib/monochrome/SF3SquareFill";
 import { SFArrowDown } from "sf-symbols-lib/monochrome/SFArrowDown";
 import { SFArrowTurnDownLeft } from "sf-symbols-lib/monochrome/SFArrowTurnDownLeft";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
@@ -106,6 +109,9 @@ export const EditorIcons = {
   orderedList: sf(SFListNumber, 0.85),
   todoList: sf(SFChecklist, 0.85),
   toggleList: sf(SFListTriangle, 0.85),
+  toggleHeading1: sf(SF1SquareFill, 0.8, { weight: 0 }),
+  toggleHeading2: sf(SF2SquareFill, 0.8, { weight: 0 }),
+  toggleHeading3: sf(SF3SquareFill, 0.8, { weight: 0 }),
   quote: sf(SFTextQuote, 0.85),
   codeBlock: sf(SFCurlybracesSquare, 0.85),
   callout: sf(SFLightbulb, 0.85),

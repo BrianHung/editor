@@ -6,6 +6,7 @@ import {
   setCodeBlock,
   setHeading,
   setParagraph,
+  setToggleHeading,
   toggleBlockquote,
   toggleBulletList,
   toggleOrderedList,
@@ -39,7 +40,7 @@ export interface SlashItem {
   node?: string;
 }
 
-/** The basic blocks: text, headings, lists, to-dos, quote, code, callout, divider, equations, a table and an image. */
+/** The basic blocks: text, headings and toggle headings, lists, to-dos, quote, code, callout, divider, equations, a table and an image. */
 export const basicBlocks: SlashItem[] = [
   {
     label: "Text",
@@ -80,6 +81,33 @@ export const basicBlocks: SlashItem[] = [
     keywords: "h3",
     command: setHeading({ level: 3 }),
     node: "heading",
+  },
+  {
+    label: "Toggle heading 1",
+    group: "Headings",
+    description: "Hide content inside a large heading.",
+    icon: EditorIcons.toggleHeading1,
+    keywords: "h1 collapse expand fold",
+    command: setToggleHeading({ level: 1 }),
+    node: "toggle_heading",
+  },
+  {
+    label: "Toggle heading 2",
+    group: "Headings",
+    description: "Hide content inside a medium heading.",
+    icon: EditorIcons.toggleHeading2,
+    keywords: "h2 collapse expand fold",
+    command: setToggleHeading({ level: 2 }),
+    node: "toggle_heading",
+  },
+  {
+    label: "Toggle heading 3",
+    group: "Headings",
+    description: "Hide content inside a small heading.",
+    icon: EditorIcons.toggleHeading3,
+    keywords: "h3 collapse expand fold",
+    command: setToggleHeading({ level: 3 }),
+    node: "toggle_heading",
   },
   {
     label: "Bulleted list",

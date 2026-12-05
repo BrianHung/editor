@@ -22,6 +22,7 @@ export const COMPONENTS: DocLink[] = [
   doc("mention-menu", "Mention Menu"),
   doc("formatting-toolbar", "Formatting Toolbar"),
   doc("block-handle", "Block Handle"),
+  doc("toggle-heading", "Toggle Heading"),
   doc("link-popover", "Link Popover"),
   doc("table", "Table"),
   doc("math", "Math"),

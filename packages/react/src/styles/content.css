@@ -58,32 +58,67 @@
 :where([data-slot="editor-content"]) :where([data-toggle-list]) {
   list-style: none;
 }
-/* A toggle's arrow is its item's ::before, so a click on it lands on the <li>, which folds it. */
-:where([data-slot="editor-content"]) :where([data-toggle-list] > li) {
+/* A toggle heading's blocks sit under its text, as a toggle list item's do. */
+:where([data-slot="editor-content"]) :where([data-toggle-heading]) {
+  padding-inline-start: var(--editor-toggle-indent);
+}
+:where([data-slot="editor-content"]) > :where([data-toggle-heading]:first-child) > :where(:first-child) {
+  margin-block-start: 0;
+}
+/* The arrow sits just before the summary's text, centered on its first line. */
+:where([data-slot="editor-content"]) :where([data-toggle-list] > li, [data-toggle-heading]) > :where(:first-child) {
   position: relative;
 }
-:where([data-slot="editor-content"]) :where([data-toggle-list] > li)::before {
-  content: "";
+:where([data-slot="editor-content"]) :where([data-toggle-button]) {
   position: absolute;
-  inset-inline-start: -1.6em;
-  width: 1.6em;
-  height: 1lh;
+  inset-inline-end: calc(100% + var(--editor-toggle-gap));
+  top: calc((1lh - var(--editor-toggle-size)) / 2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--editor-toggle-size);
+  height: var(--editor-toggle-size);
+  border-radius: var(--editor-toggle-radius);
+  color: var(--editor-toggle-foreground);
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--editor-toggle-hover-duration) ease-in;
+}
+:where([data-slot="editor-content"]) :where([data-toggle-button]:hover) {
+  background: var(--editor-toggle-hover-background);
+}
+:where([data-slot="editor-content"]) :where([data-toggle-button])::before {
+  content: "";
+  width: var(--editor-toggle-icon-size);
+  height: var(--editor-toggle-icon-size);
   background: currentColor;
   mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 2.05v11.9L14 8z'/%3E%3C/svg%3E") center / 0.8em
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 2.05v11.9L14 8z'/%3E%3C/svg%3E") center / contain
     no-repeat;
   rotate: 90deg;
-  cursor: pointer;
-  transition: rotate 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: rotate var(--editor-toggle-duration) var(--editor-toggle-easing);
 }
-:where([data-slot="editor-content"]) :where([data-toggle-list] > li[aria-expanded="false"])::before {
+:where([data-slot="editor-content"]) :where([data-toggle-button][aria-expanded="false"])::before {
   rotate: 0deg;
 }
-:where([data-slot="editor-content"]) :where([data-toggle-list] > li[data-folded] > :not(:first-child)) {
+:where([data-slot="editor-content"]) :where([data-folded] > :not(:first-child)) {
   display: none;
 }
+/* A widget may come wrapped in an inline span; the line is a block of its own. */
+:where([data-slot="editor-content"]) :where(span:has(> [data-toggle-placeholder])) {
+  display: contents;
+}
+:where([data-slot="editor-content"]) :where([data-toggle-placeholder]) {
+  padding-block: var(--editor-toggle-placeholder-padding);
+  color: var(--editor-placeholder, var(--editor-muted));
+  cursor: pointer;
+  user-select: none;
+}
+:where([data-slot="editor-content"]) :where([data-toggle-placeholder])::before {
+  content: var(--editor-toggle-placeholder, "Empty toggle. Click or drop blocks inside.");
+}
 @media (prefers-reduced-motion: reduce) {
-  :where([data-slot="editor-content"]) :where([data-toggle-list] > li)::before {
+  :where([data-slot="editor-content"]) :where([data-toggle-button])::before {
     transition: none;
   }
 }

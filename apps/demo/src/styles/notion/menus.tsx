@@ -73,6 +73,24 @@ const SAMPLES: Record<string, [ReactNode, string]> = {
     </p>,
     "Toggles can hide and show content inside.",
   ],
+  "Toggle heading 1": [
+    <p key="g" className="font-bold text-[22px]">
+      ▾ Heading 1
+    </p>,
+    "Hide content inside a large heading.",
+  ],
+  "Toggle heading 2": [
+    <p key="g" className="font-bold text-[18px]">
+      ▾ Heading 2
+    </p>,
+    "Hide content inside a medium heading.",
+  ],
+  "Toggle heading 3": [
+    <p key="g" className="font-bold text-[15px]">
+      ▾ Heading 3
+    </p>,
+    "Hide content inside a small heading.",
+  ],
   Quote: [
     <p key="q" className="border-[#2c2c2b] border-l-2 pl-2 text-[11px]">
       To be or not to be.
@@ -123,6 +141,9 @@ const MARKDOWN: Record<string, string> = {
   "Numbered list": "1.",
   "To-do list": "[]",
   "Toggle list": ">",
+  "Toggle heading 1": "# >",
+  "Toggle heading 2": "## >",
+  "Toggle heading 3": "### >",
   Quote: '"',
   Divider: "---",
   Code: "```",

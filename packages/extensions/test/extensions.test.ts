@@ -1,6 +1,7 @@
 import { createState, isMarkActive, union } from "@editor-components/core";
 import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
+import { TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
 import {
   defineBasicExtension,
@@ -18,6 +19,7 @@ import {
   updateLink,
   defineText,
   setLink,
+  setToggleHeading,
   unsetLink,
 } from "../src";
 import { setup } from "./helpers";
@@ -325,16 +327,44 @@ describe("hardening", () => {
     expect(view.someProp("handlePaste", (f) => f(view, paste, Slice.empty))).toBeFalsy();
   });
 
-  test("toggle lists: every item says whether it is open, and ⌘Enter in a summary folds it", () => {
+  test("toggle lists: each arrow says whether its toggle is open, and ⌘Enter in a summary folds it", () => {
     const { view, type, press } = page();
     type("> summary");
     const li = () => view.dom.querySelector("ul[data-toggle-list] > li")!;
-    expect(li().getAttribute("aria-expanded")).toBe("true");
+    const arrow = () => li().querySelector("[data-toggle-button]")!;
+    expect(arrow().getAttribute("aria-expanded")).toBe("true");
     expect(press("Mod-Enter")).toBe(true);
-    expect(li().getAttribute("aria-expanded")).toBe("false");
+    expect(arrow().getAttribute("aria-expanded")).toBe("false");
     expect(li().hasAttribute("data-folded")).toBe(true);
     press("Mod-Enter");
-    expect(li().getAttribute("aria-expanded")).toBe("true");
+    expect(arrow().getAttribute("aria-expanded")).toBe("true");
+  });
+
+  test("toggle headings: `> ` on a heading, Enter goes inside, and folded, Enter starts the text after it", () => {
+    const { view, type, press, doc } = page();
+    type("## ");
+    type("> Plan");
+    expect(doc()).toBe('doc(toggle_heading(heading("Plan")))');
+    expect(view.dom.querySelector("[data-toggle-placeholder]")).not.toBeNull();
+    press("Enter");
+    type("step");
+    expect(doc()).toBe('doc(toggle_heading(heading("Plan"), paragraph("step")))');
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 6)));
+    press("Mod-Enter");
+    expect(view.dom.querySelector("[data-toggle-button]")!.getAttribute("aria-expanded")).toBe("false");
+    press("Enter");
+    type("after");
+    expect(doc()).toBe('doc(toggle_heading(heading("Plan"), paragraph("step")), paragraph("after"))');
+  });
+
+  test("a heading turned into a toggle heading takes its section in; Backspace at its start lets it out", () => {
+    const { run, select, press, doc } = page("<h2>A</h2><p>a</p><h3>B</h3><h2>C</h2>");
+    select(1);
+    expect(run(setToggleHeading({ level: 2 }))).toBe(true);
+    expect(doc()).toBe('doc(toggle_heading(heading("A"), paragraph("a"), heading("B")), heading("C"))');
+    select(2);
+    expect(press("Backspace")).toBe(true);
+    expect(doc()).toBe('doc(heading("A"), paragraph("a"), heading("B"), heading("C"))');
   });
 
   test("extensions with keyed plugins can be given twice: the first is kept", () => {

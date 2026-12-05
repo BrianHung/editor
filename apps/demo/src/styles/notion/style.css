@@ -213,11 +213,54 @@
   text-align: center;
 }
 
-.style-notion [data-slot="editor-content"] [data-toggle-list] > li::before {
-  height: 24px;
-  mask-size: 12.8px;
-  transition-duration: 200ms;
-  transition-timing-function: ease-out;
+/* A toggle's arrow, measured in Notion (dark): a 24px button with a 4px radius just before the text,
+ * a 12.8px triangle that turns in 200ms, and the hover of its menus. An empty open toggle's line is
+ * 16px text 8px from the blocks around it. */
+.style-notion [data-slot="editor-content"] {
+  --editor-toggle-size: 24px;
+  --editor-toggle-icon-size: 12.8px;
+  --editor-toggle-gap: 0px;
+  --editor-toggle-radius: 4px;
+  --editor-toggle-hover-background: var(--editor-toolbar-hover);
+  --editor-toggle-duration: 200ms;
+  --editor-toggle-easing: ease-out;
+  --editor-toggle-placeholder-padding: 8px;
+}
+
+.style-notion [data-slot="editor-content"] [data-toggle-placeholder] {
+  padding-inline: 8px 2px;
+  color: light-dark(rgb(55 53 47 / 0.5), #7d7a75);
+}
+
+/* A toggle heading: its text 24px in, the button before it; what's inside lines up under the text. */
+.style-notion [data-slot="editor-content"] > [data-toggle-heading] {
+  padding-inline-start: 28px;
+}
+
+.style-notion [data-slot="editor-content"] [data-toggle-heading] > :not(:first-child) {
+  margin-inline-start: 6px;
+}
+
+.style-notion [data-slot="editor-content"] [data-toggle-heading] > :is(h1, h2, h3) {
+  padding-block-end: 8px;
+}
+
+.style-notion [data-slot="editor-content"] [data-toggle-heading] > h1 {
+  margin-block-start: 32px;
+  font-size: 30px;
+  line-height: 39px;
+}
+
+.style-notion [data-slot="editor-content"] [data-toggle-heading] > h2 {
+  margin-block-start: 28px;
+  font-size: 24px;
+  line-height: 31.2px;
+}
+
+.style-notion [data-slot="editor-content"] [data-toggle-heading] > h3 {
+  margin-block-start: 24px;
+  font-size: 20px;
+  line-height: 26px;
 }
 
 .style-notion [data-slot="editor-content"] ul:not([data-toggle-list]) > li::before {

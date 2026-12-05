@@ -29,6 +29,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | Lists | `-`, `1.` then space; Tab and Shift+Tab nest |
 | To-do | `[]` then space; ⌘Enter or a click on the box toggles, in an editable editor |
 | Toggle list | `>` then space; ⌘Enter folds |
+| Toggle heading | `>` then space at the start of a heading; ⌘Enter folds; Backspace at its start makes it a plain heading |
 | Quote | `"` then space |
 | Code block | ```` ``` ````; Tab indents selected lines |
 | Divider | `---` |
@@ -49,6 +50,10 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 ### Blocks
 
 A block, to the block actions, is what a person sees as one: a list item rather than its first paragraph, and a quote rather than its only paragraph. `blockRange(state)` returns the blocks the selection is in, `{ from, to, parent, startIndex, endIndex }`, and `blockRangeAt(state, pos)` the block starting at `pos`. `moveBlock(-1 | 1)`, `duplicateBlock()` and `deleteBlock()` act on them and keep the selection with them, and `selectBlock(pos)` selects one as a node. Each is one undo step. `@editor-components/react`'s `useBlockHandle()` builds a drag handle and block menu on these.
+
+### Toggles
+
+A toggle list's items and toggle headings fold away the blocks under their first line. Whether a toggle is folded belongs to the reader, not the document: it is kept in the editor's state, so folding never edits the content. `toggleFold(pos)` and `isFolded(state, pos)` work on both. `setToggleHeading({ level })` makes the block at the cursor a toggle heading; a heading brings its section, the blocks up to the next heading of its level or higher. `unsetToggleHeading()` makes it a plain heading, followed by what was inside, and `isToggleHeading(state, level?)` reports whether the cursor is in one. Selecting text in a folded toggle unfolds it.
 
 ### Colors
 

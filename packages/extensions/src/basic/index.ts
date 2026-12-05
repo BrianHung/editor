@@ -23,6 +23,7 @@ import { defineStrike } from "../strike";
 import { defineSubscript } from "../subscript";
 import { defineSuperscript } from "../superscript";
 import { defineText } from "../text";
+import { defineToggleHeading } from "../toggle-heading";
 import { defineToggleList } from "../toggle-list";
 import { defineUnderline } from "../underline";
 
@@ -39,6 +40,7 @@ export function defineBasicExtension() {
     defineHeading(),
     defineList(),
     defineToggleList(),
+    defineToggleHeading(),
     defineChecklist(),
     defineBlockquote({ trigger: '"' }),
     defineCodeBlock(),
