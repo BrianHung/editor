@@ -87,7 +87,7 @@ type Glyph = typeof SFBold;
 const ink =
   "shrink-0 [&_path]:[fill-opacity:1] [&_path]:stroke-current [&_path]:[stroke-width:var(--sf-weight)] [&_path]:[stroke-linejoin:round] [&_path]:[vector-effect:non-scaling-stroke]";
 
-/** Each symbol's artwork, in its own units: the same units for every symbol, as they were drawn at one size. */
+/** Each symbol's artwork, in its own units: the box it is cropped to. */
 const ARTWORK: Record<string, [width: number, height: number]> = {
   SF1Square: [23.32, 22.96],
   SF1SquareFill: [23.32, 22.96],
@@ -159,22 +159,22 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
 };
 
 /**
- * The square, in artwork units, that an icon's box shows. One size for every symbol keeps their
- * proportions to each other as designed (a list is wider and shorter than a B); about the footprint
- * of a Lucide icon in its box.
+ * How much of its box a symbol fills: its longer side, as a share of the box. Every symbol is
+ * fitted to the same square, as icon sets drawn on one grid are, so a B stands as tall as a list
+ * is wide. Measured against Slack's composer: 18px icons whose glyphs span about 15px.
  */
-const UNIT_BOX = 28;
+const FILL = 0.84;
 
 /**
- * An SF symbol in a box its `className` sizes, centred at one scale for all symbols: each symbol's
- * artwork is cropped to itself, so drawn edge to edge every one would be a different size. A wider
- * one than the box shrinks to fit. Its strokes are thinner than Lucide's, so it is outlined `weight`
- * pixels wider, to sit like the text beside it; 0 for a glyph that is bold already.
+ * An SF symbol in a box its `className` sizes, fitted to `FILL` of it and centred: each symbol's
+ * artwork is cropped to itself, so drawn edge to edge every one would be a different size. Its
+ * strokes are thinner than Lucide's, so it is outlined `weight` pixels wider, to sit like the text
+ * beside it; 0 for a glyph that is bold already. A tall, narrow glyph can ask for more `fill`.
  */
-function sf(Glyph: Glyph, { weight = 0.5, className: own }: { weight?: number; className?: string } = {}): EditorIcon {
+function sf(Glyph: Glyph, { weight = 0.5, fill = FILL, className: own }: { weight?: number; fill?: number; className?: string } = {}): EditorIcon {
   const name = Glyph.displayName ?? "";
-  const [width, height] = ARTWORK[name] ?? [UNIT_BOX, UNIT_BOX];
-  const side = Math.max(UNIT_BOX, width, height);
+  const [width, height] = ARTWORK[name] ?? [24, 24];
+  const side = Math.max(width, height) / fill;
   const viewBox = `${(width - side) / 2} ${(height - side) / 2} ${side} ${side}`;
   const style = { "--sf-weight": `${weight}px` } as CSSProperties;
   const Icon = ({ className, "aria-hidden": hidden = true }: EditorIconProps) => (
@@ -207,7 +207,8 @@ export const EditorIcons = {
   // Marks
   bold: sf(SFBold, { weight: 0 }),
   italic: sf(SFItalic),
-  underline: sf(SFUnderline),
+  // Its line under the letter makes it tall and narrow; a little more of the box keeps the U the size of a B.
+  underline: sf(SFUnderline, { fill: 0.96 }),
   strikethrough: sf(SFStrikethrough),
   code: sf(SFChevronLeftForwardslashChevronRight),
   link: sf(SFLink),

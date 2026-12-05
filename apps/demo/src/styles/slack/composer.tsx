@@ -305,7 +305,7 @@ function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatti
     <span className="flex items-center gap-1">
       <WithTip tip={{ label: "Attach", note: "Tip: double click to upload" }}>
         <button type="button" aria-label="Attach" className={`${ICON} -mr-0.5 rounded-full bg-[light-dark(rgb(29_28_29/0.06),rgb(248_248_248/0.06))]`}>
-          <EditorIcons.plus className="size-[14px]" />
+          <EditorIcons.plus className="size-[16px]" />
         </button>
       </WithTip>
       <WithTip tip={{ label: formatting ? "Hide formatting" : "Show formatting" }}>
