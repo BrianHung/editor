@@ -64,6 +64,9 @@
   --editor-menu-emoji-width: 18rem;
   --editor-menu-people-width: var(--editor-menu-width);
   --editor-menu-icon-glyph-size: 1.1rem;
+  --editor-menu-icon-foreground: var(--editor-menu-muted);
+  /* Between an item's label and its description, after a space */
+  --editor-menu-description-gap: 0.25rem;
   /* A group's label ("Basic blocks") and the line between groups */
   --editor-menu-group-label-display: block;
   --editor-menu-group-label-size: 0.75rem;

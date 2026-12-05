@@ -28,7 +28,7 @@ export {
   unsetLink,
   updateLink,
 } from "./link";
-export { defineList, toggleBulletList, toggleOrderedList, sinkListItem, liftListItem } from "./list";
+export { defineList, toggleBulletList, toggleOrderedList, sinkListItem, liftListItem, splitListItem } from "./list";
 export { defineParagraph, setParagraph } from "./paragraph";
 export { definePlaceholder, type PlaceholderOptions } from "./placeholder";
 export { syncSelection, defineSelectionSync } from "./selection-sync";

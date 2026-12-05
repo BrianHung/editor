@@ -22,7 +22,7 @@ import {
 } from "@editor-components/extensions";
 import { defineTrigger } from "@editor-components/extensions/trigger";
 import { defineEmoji } from "@editor-components/emoji";
-import { defineMentions } from "@editor-components/mentions";
+import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { Editor, useCommand, useEditorState } from "@editor-components/react";
 import { ArrowUp } from "lucide-react";
@@ -49,10 +49,23 @@ export const send =
 /**
  * A message box's extensions: the page's, fewer of them (no headings, tables or to-dos), with `@`,
  * `/` and `:` menus, mentions, `:shortcode:` emoji, and Enter to send (Shift+Enter breaks the line).
+ * `emoji: false` leaves `:` as text; `mentions` goes to `defineMentions`.
  */
-export function defineMessage({ placeholder = "Message", onSend }: { placeholder?: string; onSend: (text: string) => void }) {
+export function defineMessage({
+  placeholder = "Message",
+  onSend,
+  emoji = true,
+  mentions,
+}: {
+  placeholder?: string;
+  onSend: (text: string) => void;
+  emoji?: boolean;
+  mentions?: MentionsOptions;
+}) {
+  const chars: Record<string, string> = { "@": "mention", "/": "slash" };
+  if (emoji) chars[":"] = "emoji";
   return union(
-    withPriority(defineTrigger({ chars: { "@": "mention", "/": "slash", ":": "emoji" }, spaced: ["mention"] }), Priority.highest),
+    withPriority(defineTrigger({ chars, spaced: ["mention"] }), Priority.highest),
     withPriority(defineKeymap({ Enter: send(onSend) }), Priority.high),
     defineDoc(),
     defineText(),
@@ -68,7 +81,7 @@ export function defineMessage({ placeholder = "Message", onSend }: { placeholder
     defineCode(),
     defineLink(),
     defineEmoji(),
-    defineMentions(),
+    defineMentions(mentions),
     defineMentionViews(),
     defineHistory(),
     defineSelectionSync(),
@@ -108,6 +121,8 @@ export interface MessageComposerProps {
   actions?: ReactNode;
   /** The send button's content. */
   sendIcon?: ReactNode;
+  /** A send button of your own, in place of ours: one that turns into a voice button while the box is empty, say. */
+  sendButton?: ReactNode;
   className?: string;
   /** Classes for the text, under the header. */
   contentClassName?: string;
@@ -125,6 +140,7 @@ export function MessageComposer({
   header,
   actions,
   sendIcon,
+  sendButton,
   className,
   contentClassName,
   footerClassName,
@@ -150,9 +166,11 @@ export function MessageComposer({
           aria-label={placeholder ?? "Message"}
           className={cn("max-h-(--editor-composer-max-height) min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset)", contentClassName)}
         />
-        <div className={cn("flex items-center gap-2", footerClassName)}>
-          <div className="flex min-w-0 flex-1 items-center gap-1">{actions}</div>
-          <SendButton onSend={onSend}>{sendIcon}</SendButton>
+        <div data-slot="message-composer-footer" className={cn("flex items-center gap-2", footerClassName)}>
+          <div data-slot="message-composer-actions" className="flex min-w-0 flex-1 items-center gap-1">
+            {actions}
+          </div>
+          {sendButton ?? <SendButton onSend={onSend}>{sendIcon}</SendButton>}
         </div>
       </div>
       {/* The box sits at the bottom of its window, so its menus open above it. */}

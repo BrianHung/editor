@@ -6,18 +6,19 @@
   --editor-muted: light-dark(#8f8f8f, #afafaf);
   --editor-code-background: light-dark(#ececec, #424242);
   --editor-code-foreground: inherit;
-  --editor-accent: #2c67c5;
-  --editor-mention-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-  --editor-mention-foreground: inherit;
-  --editor-mention-radius: 6px;
-  --editor-mention-padding: 0 4px;
+  --editor-accent: light-dark(#0169cc, #339cff);
+  --editor-mention-background: transparent;
+  --editor-mention-foreground: var(--editor-accent);
+  --editor-mention-selected-background: transparent;
+  --editor-mention-radius: 0;
+  --editor-mention-padding: 0;
   --editor-mention-font-weight: 500;
   --editor-menu-background: light-dark(#fff, #212121);
   --editor-menu-border: transparent;
   --editor-menu-foreground: light-dark(#0d0d0d, #ededed);
   --editor-menu-muted: light-dark(#8f8f8f, #afafaf);
   --editor-menu-radius: 20px;
-  --editor-menu-shadow: 0 4px 16px rgb(0 0 0 / 0.08), 0 0 1px rgb(0 0 0 / 0.62);
+  --editor-menu-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
   --editor-menu-highlight: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
   --editor-menu-item-radius: 12px;
   --editor-menu-padding: 8px;
@@ -27,6 +28,9 @@
   --editor-menu-icon-background: transparent;
   --editor-menu-icon-border: transparent;
   --editor-menu-description-display: inline;
+  --editor-menu-description-gap: 8px;
+  --editor-menu-icon-foreground: var(--editor-menu-foreground);
+  --editor-menu-match-color: var(--editor-menu-foreground);
   --editor-toolbar-background: light-dark(#fff, #212121);
   --editor-toolbar-border: transparent;
   --editor-toolbar-radius: 20px;
@@ -39,17 +43,17 @@
   --editor-composer-background: light-dark(#fff, #212121);
   --editor-composer-border: transparent;
   --editor-composer-focus-border: transparent;
-  --editor-composer-radius: 28px;
-  --editor-composer-shadow: 0 4px 4px rgb(0 0 0 / 0.04), 0 0 1px rgb(0 0 0 / 0.62);
-  --editor-composer-padding: 10px;
-  --editor-composer-gap: 16px;
-  --editor-composer-text-inset: 8px;
+  --editor-composer-radius: 26px;
+  --editor-composer-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+  --editor-composer-padding: 8px;
+  --editor-composer-gap: 0 4px;
+  --editor-composer-text-inset: 0;
   --editor-send-background: #2c67c5;
   --editor-send-foreground: #fff;
   --editor-send-radius: 9999px;
   --editor-send-size: 36px;
-  --editor-send-disabled-background: light-dark(#d7d7d7, #424242);
-  --editor-send-disabled-foreground: light-dark(#f9f9f9, #8f8f8f);
+  --editor-send-disabled-background: #2c67c5;
+  --editor-send-disabled-foreground: #fff;
   --editor-menu-item-height: 36px;
   --editor-menu-item-padding-x: 8px;
   --editor-menu-item-gap: 12px;
@@ -60,4 +64,19 @@
   --editor-menu-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
   --editor-toolbar-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
   --editor-composer-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+}
+
+/* Once the text has the top row to itself, the box rounds a little more. */
+.style-chatgpt [data-expanded] {
+  --editor-composer-radius: 28px;
+}
+
+.style-chatgpt [data-slot="editor-content"] strong {
+  font-weight: 600;
+}
+
+.style-chatgpt [data-slot="editor-content"] :not(pre) > code {
+  border-radius: 4px;
+  padding: 2px 4px;
+  font-size: 14px;
 }

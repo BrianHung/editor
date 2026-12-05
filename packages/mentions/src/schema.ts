@@ -21,13 +21,13 @@ export const defaultMentionKinds: Record<string, MentionKind> = { person: { pref
  * `<span data-mention data-kind data-id>@label</span>`; as plain text, `@label`. The `@` is its
  * kind's prefix.
  */
-export function mentionSpec(kinds: Record<string, MentionKind> = defaultMentionKinds): NodeSpec {
+export function mentionSpec(kinds: Record<string, MentionKind> = defaultMentionKinds, { selectable = true }: { selectable?: boolean } = {}): NodeSpec {
   const text = (kind: string, label: string) => `${kinds[kind]?.prefix ?? ""}${label}`;
   return {
     group: "inline",
     inline: true,
     atom: true,
-    selectable: true,
+    selectable,
     attrs: { id: { validate: "string" }, kind: { default: "person", validate: "string" }, label: { default: "", validate: "string" } },
     parseDOM: [
       {

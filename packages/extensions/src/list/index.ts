@@ -1,6 +1,6 @@
 import { defineInputRule, defineKeymap, defineNodes, isInside, union } from "@editor-components/core";
 import { wrappingInputRule } from "prosemirror-inputrules";
-import { liftListItem as pmLift, sinkListItem as pmSink, splitListItem, wrapInList } from "prosemirror-schema-list";
+import { liftListItem as pmLift, sinkListItem as pmSink, splitListItem as pmSplit, wrapInList } from "prosemirror-schema-list";
 import type { Command } from "prosemirror-state";
 
 const byName =
@@ -8,7 +8,7 @@ const byName =
   (state, dispatch, view) =>
     make(state)?.(state, dispatch, view) ?? false;
 
-const split = byName((s) => (s.schema.nodes.list_item ? splitListItem(s.schema.nodes.list_item) : null));
+const split = byName((s) => (s.schema.nodes.list_item ? pmSplit(s.schema.nodes.list_item) : null));
 const sink = byName((s) => (s.schema.nodes.list_item ? pmSink(s.schema.nodes.list_item) : null));
 const lift = byName((s) => (s.schema.nodes.list_item ? pmLift(s.schema.nodes.list_item) : null));
 
@@ -24,6 +24,8 @@ const toggleList = (name: "bullet_list" | "ordered_list"): Command =>
 export const toggleBulletList = () => toggleList("bullet_list");
 /** Wrap the selection in a numbered list, or lift it out of one. */
 export const toggleOrderedList = () => toggleList("ordered_list");
+/** Start the next list item, or leave the list from an empty one: Enter's command in a list. */
+export const splitListItem = () => split;
 /** Nest the list item at the selection one level deeper (Tab). */
 export const sinkListItem = () => sink;
 /** Move the list item at the selection one level out (Shift+Tab). */
