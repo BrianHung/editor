@@ -1,5 +1,6 @@
 import { defineKeymap, Priority, withPriority } from "@editor-components/core";
 import { type EditorState, TextSelection } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 import {
   type FocusEvent as ReactFocusEvent,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -36,6 +37,20 @@ const textSelected = (state: EditorState) => {
   return state.doc.textBetween(selection.from, selection.to).trim().length > 0;
 };
 
+/** The end of a range as an anchor: a zero-width box after its last character, on that character's line. */
+const endOf = (view: EditorView, to: number): VirtualAnchor => ({
+  getBoundingClientRect: () => {
+    if (view.isDestroyed) return new DOMRect();
+    try {
+      const end = view.coordsAtPos(to, -1);
+      return new DOMRect(end.right, end.top, 0, end.bottom - end.top);
+    } catch {
+      return new DOMRect();
+    }
+  },
+  contextElement: view.dom,
+});
+
 /**
  * When a toolbar over the selected text should show, and where. It shows while text is selected
  * and the editor or the menu has focus, and hides while the pointer is still dragging out the
@@ -52,6 +67,8 @@ export function useBubbleMenu({ shouldShow = textSelected, focusKey = "Alt-F10" 
   open: boolean;
   /** The selection's box. */
   anchor: () => VirtualAnchor | null;
+  /** Where the selection ends: a zero-width box at the end of its last line, for a menu that opens after the text rather than over it. */
+  endAnchor: () => VirtualAnchor | null;
   menuProps: {
     "data-slot": "bubble-menu";
     [BUBBLE_MENU_PART]: "";
@@ -130,6 +147,7 @@ export function useBubbleMenu({ shouldShow = textSelected, focusKey = "Alt-F10" 
   return {
     open: !!view && focused && !dragging && view.editable !== false && show,
     anchor: useCallback(() => (view ? rangeAnchor(view, from, to) : null), [view, from, to]),
+    endAnchor: useCallback(() => (view ? endOf(view, to) : null), [view, to]),
     menuProps: { "data-slot": "bubble-menu", [BUBBLE_MENU_PART]: "", ref, onBlur, onKeyDown },
     partProps: { [BUBBLE_MENU_PART]: "" },
   };

@@ -115,6 +115,9 @@ const offered = (state: EditorState, choices: Choice[]) => choices.filter((c) =>
 /** What marks a menu as part of the bubble toolbar, so focus moving into it doesn't close the toolbar. */
 const BubblePart = createContext<object>({});
 
+/** Props to spread on a popup a button in `BubbleToolbar` opens, so focus moving into it doesn't close the toolbar. */
+export const useBubblePart = () => useContext(BubblePart);
+
 /**
  * A toolbar button that opens a Base UI menu of blocks ("Turn into", lists). Picking one runs its
  * command and puts focus back in the text; Escape puts it back on the button.
@@ -123,15 +126,32 @@ export function BlockMenu({
   label,
   choices,
   trigger,
+  className = toolbarButton,
   contentClassName,
   escapeTo = "button",
+  side = "bottom",
+  sideOffset = 6,
+  openOnHover = false,
+  chevron = <ChevronDown aria-hidden className="size-3 opacity-60" />,
+  tooltip = true,
 }: {
   label: string;
   choices: Choice[];
   trigger: (current: Choice | undefined) => ReactNode;
+  /** Classes for the button; a toolbar button's by default. */
+  className?: string;
   contentClassName?: string;
   /** Where focus goes when Escape closes the menu: its button, or back to the text. */
   escapeTo?: "button" | "text";
+  /** Which side of the button the menu opens on, and how far from it. */
+  side?: "bottom" | "right";
+  sideOffset?: number;
+  /** Open while the pointer rests on the button, as a submenu does. */
+  openOnHover?: boolean;
+  /** After the trigger's content; `null` for none. */
+  chevron?: ReactNode;
+  /** Name the button in a tooltip while the pointer rests on it. Default true. */
+  tooltip?: boolean;
 }) {
   const partProps = useContext(BubblePart);
   const view = useEditorView();
@@ -139,25 +159,31 @@ export function BlockMenu({
     (state) => offered(state, choices),
     (a, b) => a.length === b.length && a.every((c, i) => c === b[i]),
   );
-  const current = useEditorState((state) => items.find((c) => isActive(state, c.node, c.attrs)));
+  // A block that wraps text (a list, a quote) says more than the paragraph inside it.
+  const current = useEditorState((state) => {
+    const on = items.filter((c) => isActive(state, c.node, c.attrs));
+    return on.find((c) => c.node !== "paragraph") ?? on[0];
+  });
   const picked = useRef<EditorView | null>(null);
   if (!items.length) return null;
+  const button = (
+    <EditorMenuTrigger aria-label={current ? `${label}: ${current.label}` : label} className={className} openOnHover={openOnHover}>
+      {trigger(current)}
+      {chevron}
+    </EditorMenuTrigger>
+  );
   return (
     <EditorMenu
       onOpenChange={(open: boolean) => {
         if (open) picked.current = null;
       }}
     >
-      <Hint title={label}>
-        <EditorMenuTrigger aria-label={current ? `${label}: ${current.label}` : label} className={toolbarButton}>
-          {trigger(current)}
-          <ChevronDown aria-hidden className="size-3 opacity-60" />
-        </EditorMenuTrigger>
-      </Hint>
+      {tooltip ? <Hint title={label}>{button}</Hint> : button}
       <EditorMenuContent
         {...partProps}
         aria-label={label}
-        sideOffset={6}
+        side={side}
+        sideOffset={sideOffset}
         className={contentClassName}
         // After a pick the text has focus; Escape gives it to `escapeTo`.
         finalFocus={() => picked.current?.dom ?? (escapeTo === "text" && view ? view.dom : true)}
@@ -191,6 +217,10 @@ export function BlockMenu({
 
 export interface BubbleToolbarProps {
   className?: string;
+  /** Centered over the selection (the default), or after it: below where it ends, `offset` from its end on both axes. */
+  placement?: "above" | "after";
+  /** How far from the selection, in pixels. Default 8 above, 16 after. */
+  offset?: number;
   /** The marks to offer, in order; those the schema lacks are left out. */
   marks?: string[];
   /** Opens your link popover for the selection (`packages/react/src/link-popover`). The button shows when this is set and the schema has links. */
@@ -227,22 +257,26 @@ export function LinkButton({ onLink }: { onLink: (view: EditorView) => void }) {
 }
 
 /**
- * Notion's toolbar over selected text, in a Base UI popover: "Turn into", the marks, a link, color,
+ * A toolbar over selected text, in a Base UI popover: "Turn into", the marks, a link, color,
  * quote and code block, a list menu, and your actions. It offers only what the editor's schema
  * has. From the text, Alt+F10 moves focus into it, the arrows move along it, and Escape goes back.
  */
-export function BubbleToolbar({ className, marks, onLink, actions, children }: BubbleToolbarProps) {
-  const { open, anchor, menuProps, partProps } = useBubbleMenu();
+export function BubbleToolbar({ className, placement = "above", offset, marks, onLink, actions, children }: BubbleToolbarProps) {
+  const { open, anchor, endAnchor, menuProps, partProps } = useBubbleMenu();
   const container = usePortalContainer();
+  const after = placement === "after";
   return (
     <Popover.Root open={open}>
       <Popover.Portal container={container}>
         <Popover.Positioner
-          anchor={anchor}
-          side="top"
-          sideOffset={8}
+          anchor={after ? endAnchor : anchor}
+          side={after ? "bottom" : "top"}
+          align={after ? "start" : "center"}
+          sideOffset={offset ?? (after ? 16 : 8)}
+          alignOffset={after ? (offset ?? 16) : 0}
           collisionPadding={8}
-          collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
+          // Shifting along the line would pull a panel after the selection back onto its end.
+          collisionAvoidance={{ side: "flip", align: after ? "none" : "shift", fallbackAxisSide: "none" }}
           className="z-50"
         >
           <Popover.Popup {...menuProps} initialFocus={false} finalFocus={false} role="presentation" className="font-editor outline-none">
@@ -262,7 +296,7 @@ export function BubbleToolbar({ className, marks, onLink, actions, children }: B
   );
 }
 
-/** Notion's row: "Turn into", the marks and a link, quote, code block and lists, then your actions. */
+/** The default row: "Turn into", the marks and a link, quote, code block and lists, then your actions. */
 function DefaultButtons({ marks, onLink, actions }: Pick<BubbleToolbarProps, "marks" | "onLink" | "actions">) {
   const partProps = useContext(BubblePart);
   return (

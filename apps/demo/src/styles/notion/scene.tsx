@@ -14,6 +14,7 @@ import { basicBlocks, type SlashItem } from "@/components/ui/slash-menu";
 import { ld, SceneFrame } from "../kit";
 import { people } from "../people";
 import { NotionMenus } from "./menus";
+import { NotionToolbar } from "./toolbar";
 
 const INK = ld("#2c2c2b", "#f0efed");
 const MUTED = ld("#7d7a75", "#9b9b9b");
@@ -112,7 +113,7 @@ export function NotionScene() {
             <h1 className="mt-2 mb-2 px-[2px] font-bold text-[40px] leading-[1.2]" style={{ color: INK }}>
               Launch plan
             </h1>
-            <PageEditor defaultContent={CONTENT} extension={page} slashMenu={null}>
+            <PageEditor defaultContent={CONTENT} extension={page} slashMenu={null} toolbar={<NotionToolbar blocks={blocks} />}>
               <NotionMenus blocks={blocks} people={people} />
             </PageEditor>
           </div>

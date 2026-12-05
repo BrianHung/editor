@@ -83,7 +83,7 @@ test("the toolbar floats over the selection and toggles bold", async ({ page }) 
   await expect(turnInto).toBeFocused();
   await expect(toolbar.getByRole("group", { name: "Text style" })).toBeVisible();
   await page.keyboard.press("ArrowRight");
-  await expect(toolbar.getByRole("button", { name: "Bold" })).toBeFocused();
+  await expect(toolbar.getByRole("button", { name: "Color" })).toBeFocused();
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("Enter");
   await page.getByRole("menuitemradio", { name: "Heading 2" }).click();
