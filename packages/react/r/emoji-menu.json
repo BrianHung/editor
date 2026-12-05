@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "emoji-menu",
+  "title": "Emoji Menu",
+  "description": "The : menu of emoji, matched by shortcode and keyword, on SuggestionMenu. Needs defineTrigger and defineEmoji.",
+  "dependencies": [
+    "@editor-components/emoji@1.0.0-alpha.0",
+    "@editor-components/react@1.0.0-alpha.0",
+    "emoji-components@1.0.0-alpha.4"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/suggestion-popover.json"
+  ],
+  "files": [
+    {
+      "path": "registry/emoji-menu.tsx",
+      "content": "\"use client\";\n\nimport type { EmojiMatch } from \"@editor-components/emoji\";\nimport { useEmojiMenu } from \"@editor-components/emoji/react\";\nimport { SuggestionMenu } from \"@editor-components/react\";\nimport { SuggestionPopover } from \"@/components/ui/suggestion-popover\";\nimport { cn } from \"@/lib/utils\";\n\n/**\n * The `:` menu of emoji, matched by shortcode and keyword. Needs `defineTrigger({ chars: { \":\": \"emoji\" } })`\n * and `defineEmoji()`. It waits for two characters after the colon, and stays closed while nothing matches.\n */\nexport function EmojiMenu({ className }: { className?: string }) {\n  const menu = useEmojiMenu();\n  return (\n    <SuggestionPopover\n      // Nothing to offer yet (`:s`, `:zzz`): no popover, though the trigger is open.\n      menu={menu.items.length ? menu : { ...menu, open: null }}\n      aria-label=\"Emoji\"\n      className={cn(\"max-h-[min(var(--available-height),18rem)] w-[min(var(--editor-menu-width),18rem)]\", className)}\n    >\n      {(results: EmojiMatch[]) =>\n        results.map((match) => (\n          <SuggestionMenu.Item\n            key={match.unified}\n            item={match}\n            className=\"flex cursor-default select-none items-center gap-2 rounded-editor-menu-item px-2 py-1 text-(length:--editor-menu-font-size) data-highlighted:bg-editor-menu-highlight data-highlighted:text-editor-menu-highlight-foreground\"\n          >\n            <span aria-hidden className=\"w-5 flex-none text-center text-[1.15em] leading-none\">\n              {match.emoji}\n            </span>\n            <span className=\"truncate\">:{match.shortcode}:</span>\n          </SuggestionMenu.Item>\n        ))\n      }\n    </SuggestionPopover>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

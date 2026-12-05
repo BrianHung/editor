@@ -10,6 +10,8 @@
       "@/components/ui/slash-menu": ["./registry/slash-menu.tsx"],
       "@/components/ui/formatting-toolbar": ["./registry/formatting-toolbar.tsx"],
       "@/components/ui/mention-menu": ["./registry/mention-menu.tsx"],
+      "@/components/ui/emoji-menu": ["./registry/emoji-menu.tsx"],
+      "@/components/ui/emoji-picker": ["./registry/emoji-picker.tsx"],
       "@/components/ui/message-composer": ["./registry/message-composer.tsx"],
       "@/components/ui/math-editor": ["./registry/math-editor.tsx"],
       "@/components/ui/find-bar": ["./registry/find-bar.tsx"],

@@ -67,6 +67,48 @@
       ]
     },
     {
+      "name": "emoji-menu",
+      "type": "registry:ui",
+      "title": "Emoji Menu",
+      "description": "The : menu of emoji, matched by shortcode and keyword, on SuggestionMenu. Needs defineTrigger and defineEmoji.",
+      "dependencies": [
+        "@editor-components/emoji@1.0.0-alpha.0",
+        "@editor-components/react@1.0.0-alpha.0",
+        "emoji-components@1.0.0-alpha.4"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/suggestion-popover.json"
+      ],
+      "files": [
+        {
+          "path": "registry/emoji-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "emoji-picker",
+      "type": "registry:ui",
+      "title": "Emoji Picker",
+      "description": "An emoji picker in a Base UI popover, opened from a toolbar or composer button; it inserts at the selection.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/emoji@1.0.0-alpha.0",
+        "emoji-components@1.0.0-alpha.4",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/emoji-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "formatting-toolbar",
       "type": "registry:ui",
       "title": "Formatting Toolbar",

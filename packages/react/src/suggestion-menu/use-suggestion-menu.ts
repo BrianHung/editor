@@ -13,6 +13,12 @@ export interface UseSuggestionMenuOptions<T> {
   /** The text an item is matched by, for an array of items. Defaults to its `label`, or the item itself. */
   itemToString?: (item: T) => string;
   /**
+   * A stable key for an item, when the items are made afresh for each query (search results): the
+   * same item must keep its key as the query changes. Use it as the item's React `key` too.
+   * Defaults to one per item object.
+   */
+  itemKey?: (item: T) => string;
+  /**
    * Do what was picked. The trigger and its query (`/head`) are already gone and the menu closed:
    * run a command on the view (`setHeading({ level: 2 })(view.state, view.dispatch)`), or insert a mention.
    */
@@ -39,7 +45,7 @@ function filter<T>(items: readonly T[], query: string, text: (item: T) => string
 const FOCUS_EVENT = "react-aria-focus";
 
 /** The option React Aria has virtually focused: its element id, for `aria-activedescendant`, and its collection key. */
-interface Active {
+export interface SuggestionMenuActive {
   id: string;
   key: string;
 }
@@ -52,7 +58,7 @@ interface Active {
  * text also gets `aria-expanded`, `aria-haspopup="listbox"`, `aria-autocomplete="list"` and
  * `aria-controls`.
  */
-export function useSuggestionMenu<T>({ kind, items, itemToString = labelOf, onSelect }: UseSuggestionMenuOptions<T>) {
+export function useSuggestionMenu<T>({ kind, items, itemToString = labelOf, itemKey, onSelect }: UseSuggestionMenuOptions<T>) {
   const { view } = useEditorContext("SuggestionMenu");
   const open: OpenTrigger | null = useEditorState((state) => {
     const found = openTrigger(state);
@@ -71,8 +77,12 @@ export function useSuggestionMenu<T>({ kind, items, itemToString = labelOf, onSe
   // A stable collection key per item: objects by identity, anything else by its text.
   const keys = useRef(new WeakMap<object, string>());
   const next = useRef(0);
+  // Read through a ref, so an inline `itemKey` doesn't make a new `keyOf` each render.
+  const keyFn = useRef(itemKey);
+  keyFn.current = itemKey;
   const keyOf = useCallback(
     (item: T): string => {
+      if (keyFn.current) return `${id}-${keyFn.current(item)}`;
       if (typeof item !== "object" || item === null) return String(item);
       let key = keys.current.get(item);
       if (key === undefined) {
@@ -84,7 +94,7 @@ export function useSuggestionMenu<T>({ kind, items, itemToString = labelOf, onSe
     [id],
   );
 
-  const [active, setActive] = useState<Active | null>(null);
+  const [active, setActive] = useState<SuggestionMenuActive | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
 
   const select = (item: T) => {

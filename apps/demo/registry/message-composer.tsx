@@ -20,10 +20,12 @@ import {
   defineText,
 } from "@editor-components/extensions";
 import { defineTrigger } from "@editor-components/extensions/trigger";
+import { defineEmoji } from "@editor-components/emoji";
 import { Editor, useCommand, useEditorState } from "@editor-components/react";
 import { ArrowUp } from "lucide-react";
 import type { Command } from "prosemirror-state";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { LinkPopover } from "@/components/ui/link-popover";
 import { cn } from "@/lib/utils";
 
@@ -41,12 +43,12 @@ export const send =
   };
 
 /**
- * A message box's extensions: the page's, fewer of them (no headings, tables or to-dos), with `@`
- * and `/` menus, and Enter to send (Shift+Enter breaks the line).
+ * A message box's extensions: the page's, fewer of them (no headings, tables or to-dos), with `@`,
+ * `/` and `:` menus, `:shortcode:` emoji, and Enter to send (Shift+Enter breaks the line).
  */
 export function defineMessage({ placeholder = "Message", onSend }: { placeholder?: string; onSend: (text: string) => void }) {
   return union(
-    withPriority(defineTrigger({ chars: { "@": "mention", "/": "slash" }, spaced: ["mention"] }), Priority.highest),
+    withPriority(defineTrigger({ chars: { "@": "mention", "/": "slash", ":": "emoji" }, spaced: ["mention"] }), Priority.highest),
     withPriority(defineKeymap({ Enter: send(onSend) }), Priority.high),
     defineDoc(),
     defineText(),
@@ -60,6 +62,7 @@ export function defineMessage({ placeholder = "Message", onSend }: { placeholder
     defineStrike(),
     defineCode(),
     defineLink(),
+    defineEmoji(),
     defineHistory(),
     defineSelectionSync(),
     defineBaseKeymap(),
@@ -94,12 +97,12 @@ export interface MessageComposerProps {
   extension?: Extension;
   /** Above the text: a formatting toolbar (Slack). */
   header?: ReactNode;
-  /** Left of the send button: attach, model picker (ChatGPT, Claude). */
+  /** Left of the send button: attach, an `EmojiPickerButton`, model picker (ChatGPT, Claude). */
   actions?: ReactNode;
   /** The send button's content. */
   sendIcon?: ReactNode;
   className?: string;
-  /** Menus: `<MentionMenu people={…} />`. */
+  /** Menus: `<MentionMenu people={…} />`. The `:` emoji menu is built in. */
   children?: ReactNode;
 }
 
@@ -131,6 +134,7 @@ export function MessageComposer({ onSend, placeholder, extension, header, action
         </div>
       </div>
       <LinkPopover />
+      <EmojiMenu />
       {children}
     </Editor.Root>
   );

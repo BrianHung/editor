@@ -3,7 +3,7 @@ export { shallowEqual, useCommand, useEditorState, useEditorView, useExtension }
 export { EditorContent, type EditorContentProps } from "./content";
 export { EditorRoot, type EditorRootProps } from "./root";
 export * as SuggestionMenu from "./suggestion-menu";
-export { useSuggestionMenu, type UseSuggestionMenuOptions } from "./suggestion-menu/use-suggestion-menu";
+export { type SuggestionMenuActive, useSuggestionMenu, type UseSuggestionMenuOptions } from "./suggestion-menu/use-suggestion-menu";
 export * as Toolbar from "./toolbar";
 export { type UseBubbleMenuOptions, useBubbleMenu } from "./bubble-menu";
 export * as LinkPopover from "./link-popover";
