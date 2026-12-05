@@ -26,15 +26,14 @@ const CONVERSATION: Message[] = [
     content: (
       <>
         <p>
-          Rename the branch you're on with <code className="rounded-[0.25rem] px-1 py-0.5 text-[14px]">git branch -m new-name</code>. If it's already on the
-          remote, push the new name and delete the old one:
+          Rename the branch you're on with <code>git branch -m new-name</code>. If it's already on the remote, push the new name and delete the old one:
         </p>
-        <ol className="list-decimal pl-6 [&>li]:mt-1 [&>li]:pl-1">
+        <ol className="list-decimal pl-8 [&>li]:pl-1.5">
           <li>
-            <code className="rounded-[0.25rem] px-1 py-0.5 text-[14px]">git push origin -u new-name</code>
+            <code>git push origin -u new-name</code>
           </li>
           <li>
-            <code className="rounded-[0.25rem] px-1 py-0.5 text-[14px]">git push origin --delete old-name</code>
+            <code>git push origin --delete old-name</code>
           </li>
         </ol>
       </>
@@ -85,12 +84,14 @@ export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" }) {
                     </p>
                   ) : (
                     <div key={m.id}>
-                      <div className="flex flex-col gap-3 text-[16px] leading-7 [&_code]:bg-[light-dark(#ececec,#424242)]">{m.content}</div>
+                      <div className="flex flex-col gap-2 text-[16px] leading-[26px] [&_code]:rounded-[6px] [&_code]:bg-[light-dark(#ececec,rgb(246_246_246/0.12))] [&_code]:px-1.5 [&_code]:py-px [&_code]:text-[0.92em]">
+                        {m.content}
+                      </div>
                       <div className="-ml-2 mt-2 flex items-center" style={{ color: SECONDARY }} aria-hidden>
                         {[SFDocumentOnDocument, SFHandThumbsup, SFHandThumbsdown, SFSpeakerWave2, SFArrowClockwise].map((Icon, i) => (
                           // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of icons
                           <span key={i} className="flex size-8 items-center justify-center rounded-lg">
-                            <Icon size={15} />
+                            <Icon size={18} />
                           </span>
                         ))}
                       </div>

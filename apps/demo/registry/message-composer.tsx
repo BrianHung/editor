@@ -55,6 +55,8 @@ export interface MessageOptions {
   triggers?: Record<string, string>;
   /** Options for `defineMentions`: more kinds (`channel`), what Backspace after one does. */
   mentions?: MentionsOptions;
+  /** Whether typing `@`, `/` and `:` opens the suggestion menus. Default true; false leaves them to a `defineAutocomplete` of your own. */
+  suggestions?: boolean;
 }
 
 /**
@@ -62,10 +64,10 @@ export interface MessageOptions {
  * `/` and `:` menus, mentions, `:shortcode:` emoji, and Enter to send (Shift+Enter breaks the line).
  * `emoji: false` leaves `:` as text; `mentions` goes to `defineMentions`.
  */
-export function defineMessage({ placeholder = "Message", onSend, emoji = true, triggers, mentions }: MessageOptions) {
+export function defineMessage({ placeholder = "Message", onSend, emoji = true, triggers, mentions, suggestions = true }: MessageOptions) {
   const chars: Record<string, string> = { "@": "mention", "/": "slash", ...(emoji ? { ":": "emoji" } : {}), ...triggers };
   return union(
-    withPriority(defineTrigger({ chars, spaced: ["mention"] }), Priority.highest),
+    ...(suggestions ? [withPriority(defineTrigger({ chars, spaced: ["mention"] }), Priority.highest)] : []),
     withPriority(defineKeymap({ Enter: send(onSend) }), Priority.high),
     defineDoc(),
     defineText(),

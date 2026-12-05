@@ -108,7 +108,7 @@ const placeholder = (appStyle: Style) =>
     : appStyle.id === "linear"
       ? "Leave a comment..."
       : appStyle.id === "chatgpt"
-        ? "Ask anything"
+        ? "Ask ChatGPT"
         : "How can I help you today?";
 
 const tabFromHash = (): StyleId => {

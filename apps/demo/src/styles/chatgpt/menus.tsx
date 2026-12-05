@@ -1,23 +1,25 @@
+import { defineAutocomplete, type Option } from "@editor-components/autocomplete";
+import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { insertMention } from "@editor-components/mentions";
 import { MentionView } from "@editor-components/mentions/react";
-import { type NodeViewComponentProps, SuggestionMenu, useSuggestionMenu } from "@editor-components/react";
+import type { NodeViewComponentProps } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentType, forwardRef } from "react";
+import { type ComponentType, forwardRef, type ReactNode } from "react";
 import { SFBookPages } from "sf-symbols-lib/monochrome/SFBookPages";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { SFCube } from "sf-symbols-lib/monochrome/SFCube";
-import { SFTextDocument } from "sf-symbols-lib/monochrome/SFTextDocument";
 import { SFExclamationmarkBubble } from "sf-symbols-lib/monochrome/SFExclamationmarkBubble";
 import { SFGlobe } from "sf-symbols-lib/monochrome/SFGlobe";
 import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
 import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
 import { SFPhoto } from "sf-symbols-lib/monochrome/SFPhoto";
-import { SFPlusMagnifyingglass } from "sf-symbols-lib/monochrome/SFPlusMagnifyingglass";
+import { SFPhotoStack } from "sf-symbols-lib/monochrome/SFPhotoStack";
+import { SFRectangle } from "sf-symbols-lib/monochrome/SFRectangle";
 import { SFRectangleOnRectangle } from "sf-symbols-lib/monochrome/SFRectangleOnRectangle";
 import { SFScribble } from "sf-symbols-lib/monochrome/SFScribble";
-import { SFSpeakerWave2 } from "sf-symbols-lib/monochrome/SFSpeakerWave2";
 import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
-import { Match, SuggestionPopover, suggestionItem } from "@/components/ui/suggestion-popover";
+import { SFTextDocument } from "sf-symbols-lib/monochrome/SFTextDocument";
+import { AutocompleteMenu, type MenuCompletion } from "@/components/ui/autocomplete-menu";
 
 type Icon = ComponentType<{ size?: number; className?: string }>;
 
@@ -37,6 +39,7 @@ export interface Tool {
 
 export const TOOLS: Tool[] = [
   { id: "files", label: "Add photos & files", description: "Upload from computer", icon: SFPaperclip, kind: "action" },
+  { id: "library", label: "Add from library", description: "Browse and search your files", icon: SFPhotoStack, kind: "action" },
   { id: "image", label: "Create image", description: "Visualize anything", icon: SFPhoto, kind: "tool", pill: "Image" },
   { id: "search", label: "Web search", description: "Find real-time news and info", icon: SFGlobe, kind: "tool" },
   { id: "sketch", label: "Sketch", description: "Draw and attach an image", icon: SFScribble, kind: "tool" },
@@ -61,18 +64,77 @@ export const COMMANDS: Command[] = [
   { label: "Feedback", description: "Send feedback about this chat", icon: SFExclamationmarkBubble },
   { label: "Model", description: "Change from Medium", icon: SFCube, more: true },
   { label: "New page", icon: SFTextDocument },
-  { label: "Read aloud", description: "Listen to the last response", icon: SFSpeakerWave2 },
-  { label: "Side", description: "Start a side chat", icon: SFPlusMagnifyingglass },
+  { label: "New slides", icon: SFRectangle },
   { label: "Study", description: STUDY.description, icon: SFBookPages, tool: STUDY },
 ];
 
-const groupOf = (tool: Tool) => (tool.kind === "app" ? "Plugins" : "Tools");
+/** Once there's a query, `@` sorts its results under these headings, in this order. */
+const SECTIONS = { action: { name: "Add", rank: 0 }, tool: { name: "Plugins", rank: 1 }, app: { name: "Plugins", rank: 1 } };
 
-/** The results under their groups, the groups in the order their best match comes. */
-function grouped(tools: Tool[]): [string, Tool[]][] {
-  const groups = new Map<string, Tool[]>();
-  for (const tool of tools) groups.set(groupOf(tool), [...(groups.get(groupOf(tool)) ?? []), tool]);
-  return [...groups];
+/** A row of the `@` and `/` menus: a tool or app, or a command. */
+interface ChatGPTCompletion extends MenuCompletion {
+  /** Optional, so the base `Completion` stays assignable to it (its `apply` takes `this`). */
+  glyph?: Icon;
+  more?: boolean;
+  /** A `/` command, not a tool or app. */
+  command?: boolean;
+}
+
+/**
+ * `@` offers tools and apps, under headings once there's a query; `/` offers commands, anywhere a
+ * word could start. A tool goes to `onTool` (it becomes a pill), an app becomes a chip in the text,
+ * and a command goes to `onCommand`. The typed trigger and query go either way.
+ */
+export function defineChatGPTMenus({ onTool, onCommand }: { onTool: (tool: Tool) => void; onCommand: (command: Command) => void }) {
+  const clear = (view: EditorView, from: number, to: number) => view.dispatch(view.state.tr.delete(from, to).scrollIntoView());
+  // One source for both: a second source isn't asked once the first answers nothing (the autocomplete plugin asks one per transaction).
+  return defineAutocomplete({
+    sources: [
+      (ctx) => {
+        const at = ctx.trigger("@", { spaced: true });
+        if (at)
+          return {
+            from: at.from,
+            queryFrom: at.queryFrom,
+            options: TOOLS.map(
+              (tool): ChatGPTCompletion => ({
+                label: tool.label,
+                detail: tool.description,
+                glyph: tool.icon,
+                section: at.query ? SECTIONS[tool.kind] : undefined,
+                apply: (view, _, from, to) => {
+                  if (tool.kind === "app") insertApp(tool, view, { from, to });
+                  else {
+                    clear(view, from, to);
+                    if (tool.kind === "tool") onTool(tool);
+                  }
+                },
+              }),
+            ),
+          };
+        const slash = ctx.trigger("/");
+        if (slash)
+          return {
+            from: slash.from,
+            queryFrom: slash.queryFrom,
+            options: COMMANDS.map(
+              (command): ChatGPTCompletion => ({
+                label: command.label,
+                detail: command.description,
+                glyph: command.icon,
+                more: command.more,
+                command: true,
+                apply: (view, _, from, to) => {
+                  clear(view, from, to);
+                  onCommand(command);
+                },
+              }),
+            ),
+          };
+        return null;
+      },
+    ],
+  });
 }
 
 /** An app's chip: its icon and name in the accent color, one unit the caret steps over. People's mentions stay as they are. */
@@ -93,17 +155,15 @@ export const ChatGPTMention = forwardRef<HTMLSpanElement, NodeViewComponentProps
   );
 });
 
-/** A row as the app draws it: icon, then the label and its description 12px apart; while filtering, the letters typed stay dark and the rest of the label fades. */
-function Row({ icon: Icon, label, description, query, more }: { icon: Icon; label: string; description?: string; query: string; more?: boolean }) {
+/** A row as the app draws it: icon, then the label and its description 12px apart. */
+function Row({ icon: Icon, label, description, more }: { icon?: Icon; label: ReactNode; description?: string; more?: boolean }) {
   return (
     <>
       <span aria-hidden className="flex size-(--editor-menu-icon-glyph-size) flex-none items-center justify-center text-editor-menu-icon-foreground">
-        <Icon size={18} />
+        {Icon && <Icon size={18} />}
       </span>
       <span className="flex min-w-0 flex-1 items-center gap-3">
-        <span className={query ? "flex-none text-editor-menu-muted" : "flex-none"}>
-          <Match text={label} query={query} />
-        </span>
+        <span className="flex-none">{label}</span>
         {description && <span className="truncate text-editor-menu-muted">{description}</span>}
       </span>
       {more && <SFChevronRight aria-hidden size={12} className="flex-none text-editor-menu-muted" />}
@@ -111,60 +171,33 @@ function Row({ icon: Icon, label, description, query, more }: { icon: Icon; labe
   );
 }
 
-const LIST = "max-h-[min(var(--available-height),378px)] w-(--anchor-width) text-[14px] leading-5";
-
-/** `@`: tools and apps. With a query they're grouped under their headings, as the app does. */
-export function ToolMenu({ anchor, onPick }: { anchor: Element | null; onPick: (tool: Tool, view: EditorView) => void }) {
-  const menu = useSuggestionMenu({ kind: "mention", items: TOOLS, itemToString: (t: Tool) => t.label, onSelect: onPick });
+/** The `@` and `/` menus, as wide as the box: one list, named for what it holds. */
+export function ChatGPTMenus({ anchor }: { anchor: Element | null }) {
+  const list = useAutocomplete<ChatGPTCompletion>();
+  const commands = !!list.options[0]?.completion.command;
   return (
-    <SuggestionPopover menu={menu} anchor={anchor} aria-label="Tools and apps" className={LIST}>
-      {(results: Tool[]) => (
-        <>
-          {grouped(results).map(([group, tools]) => (
-            <SuggestionMenu.Group key={group} id={group}>
-              {/* Headings show once there's a query; before that they only name the groups. */}
-              <SuggestionMenu.GroupLabel
-                className={menu.query ? "sticky top-0 z-10 bg-editor-menu-background px-(--editor-menu-item-padding-x) py-1 text-editor-menu-muted" : "sr-only"}
-              >
-                {group}
-              </SuggestionMenu.GroupLabel>
-              {tools.map((tool) => (
-                <SuggestionMenu.Item key={tool.id} item={tool} textValue={`${tool.label}, ${tool.description}`} className={suggestionItem}>
-                  <Row icon={tool.icon} label={tool.label} description={tool.description} query={menu.query} />
-                </SuggestionMenu.Item>
-              ))}
-            </SuggestionMenu.Group>
-          ))}
-          <SuggestionMenu.Empty className="px-(--editor-menu-item-padding-x) py-1.5 text-editor-menu-muted">No results</SuggestionMenu.Empty>
-        </>
+    <AutocompleteMenu<ChatGPTCompletion>
+      aria-label={commands ? "Slash commands" : "Tools and apps"}
+      anchor={anchor}
+      className="max-h-[min(var(--available-height),378px)] w-(--anchor-width) text-[14px] leading-5"
+    >
+      {(option: Option<ChatGPTCompletion>) => (
+        <Row
+          icon={option.completion.glyph}
+          label={
+            <Autocomplete.Label
+              option={option}
+              className="[&_mark]:bg-(--editor-menu-match-background) [&_mark]:font-(--editor-menu-match-weight) [&_mark]:text-(--editor-menu-match-color)"
+            />
+          }
+          description={option.completion.detail}
+          more={option.completion.more}
+        />
       )}
-    </SuggestionPopover>
+    </AutocompleteMenu>
   );
 }
 
-/** `/`: commands, anywhere a word could start. */
-export function CommandMenu({ anchor, onPick }: { anchor: Element | null; onPick: (command: Command, view: EditorView) => void }) {
-  const menu = useSuggestionMenu({ kind: "slash", items: COMMANDS, onSelect: onPick });
-  return (
-    <SuggestionPopover menu={menu} anchor={anchor} aria-label="Slash commands" className={LIST}>
-      {(results: Command[]) => (
-        <>
-          {results.map((command) => (
-            <SuggestionMenu.Item
-              key={command.label}
-              item={command}
-              textValue={command.description ? `${command.label}, ${command.description}` : command.label}
-              className={suggestionItem}
-            >
-              <Row icon={command.icon} label={command.label} description={command.description} query={menu.query} more={command.more} />
-            </SuggestionMenu.Item>
-          ))}
-          <SuggestionMenu.Empty className="px-(--editor-menu-item-padding-x) py-1.5 text-editor-menu-muted">No commands</SuggestionMenu.Empty>
-        </>
-      )}
-    </SuggestionPopover>
-  );
-}
-
-/** Put an app's chip in the text. */
-export const insertApp = (tool: Tool, view: EditorView) => insertMention({ id: tool.id, kind: "app", label: tool.label })(view.state, view.dispatch);
+/** Put an app's chip in the text, in place of `range` (the typed `@` and query) if given. */
+export const insertApp = (tool: Tool, view: EditorView, range?: { from: number; to: number }) =>
+  insertMention({ id: tool.id, kind: "app", label: tool.label }, range)(view.state, view.dispatch);
