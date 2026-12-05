@@ -22,9 +22,17 @@ const view = new EditorView(document.body, { state: createState(extension, { con
 isActive(view, "strong");
 ```
 
-An extension is a value built from facets: `defineNodes`, `defineMarks`, `defineNodeAttr`, `definePlugin`, `defineKeymap`, `defineInputRule` and `defineNodeView`. `union` combines extensions and `withPriority` orders them. `resolve(extension)` returns ProseMirror's `{ schema, plugins }`; `createState` returns an `EditorState`.
+An extension is a value built from facets: `defineNodes`, `defineMarks`, `defineNodeAttr`, `definePlugin`, `defineKeymap`, `defineInputRule`, `defineNodeView` and `defineComponent`. `union` combines extensions, and `withPriority` orders them by `Priority`. `resolve(extension)` returns ProseMirror's `{ schema, plugins }`; `createState` returns an `EditorState`.
 
-Helpers take a state or a view: `isActive`, `sequence` (several commands as one transaction), `setContent`, `getHTML`, `getText`, `parseContent`. Commands are ProseMirror `Command`s.
+| API | Description |
+|---|---|
+| `createState`, `resolve`, `parseContent` | A state, or a schema and plugins, from an extension; content from a node, JSON or HTML. |
+| `toggleMark`, `setBlockType`, `toggleBlockType`, `wrapIn`, `toggleWrap`, `insertNode`, `setCursor`, `setContent` | Commands by type name. Each returns a ProseMirror `Command`. |
+| `sequence` | Several commands as one transaction and one undo step. |
+| `isActive`, `isMarkActive`, `isBlockActive`, `isInside` | Read a state or a view. |
+| `getHTML`, `getText` | A document as HTML or text. |
+
+HTML in and out needs a DOM; on a server, pass documents as JSON.
 
 ## License
 
