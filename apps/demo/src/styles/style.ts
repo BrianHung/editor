@@ -1,3 +1,4 @@
+import type { Node } from "prosemirror-model";
 import type { ComponentType, ReactNode } from "react";
 
 export type StyleId = "notion" | "linear" | "slack" | "claude" | "chatgpt";
@@ -22,7 +23,8 @@ export interface Style {
 /** What a style's message box takes. */
 export interface StyleComposerProps {
   placeholder?: string;
-  onSend: (text: string) => void;
+  /** Gets the text, and the document for showing it with its marks and mentions. */
+  onSend: (text: string, doc?: Node) => void;
   /** Menus: `<MentionMenu people={…} />`. */
   children?: ReactNode;
 }

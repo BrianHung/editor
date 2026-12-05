@@ -26,6 +26,7 @@ import { defineMentions, type MentionsOptions } from "@editor-components/mention
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { Editor, useCommand, useEditorState } from "@editor-components/react";
 import { ArrowUp } from "lucide-react";
+import type { Node } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
@@ -33,14 +34,14 @@ import { LinkPopover } from "@/components/ui/link-popover";
 import { MenuSide } from "@/components/ui/suggestion-popover";
 import { cn } from "@/lib/utils";
 
-/** Send the text, if there is any, and empty the box: Enter's command, and the send button's. */
+/** Send the text, if there is any, and empty the box: Enter's command, and the send button's. The document goes along, for a message shown with its marks and mentions. */
 export const send =
-  (onSend: (text: string) => void): Command =>
+  (onSend: (text: string, doc?: Node) => void): Command =>
   (state, dispatch) => {
     const text = getText(state.doc, "\n").trim();
     if (!text) return true;
     if (dispatch) {
-      onSend(text);
+      onSend(text, state.doc);
       dispatch(state.tr.delete(0, state.doc.content.size));
     }
     return true;
@@ -48,9 +49,11 @@ export const send =
 
 export interface MessageOptions {
   placeholder?: string;
-  onSend: (text: string) => void;
+  onSend: (text: string, doc?: Node) => void;
   /** Whether `:` opens the emoji menu. Default true. */
   emoji?: boolean;
+  /** Whether `@` opens `MentionMenu`. Default true; false leaves `@` to a menu of your own, such as an autocomplete source. */
+  mention?: boolean;
   /** More menus opened by typing, beside `@`, `/` and `:`: `{ "#": "channel" }`. */
   triggers?: Record<string, string>;
   /** Options for `defineMentions`: more kinds (`channel`), what Backspace after one does. */
@@ -64,8 +67,8 @@ export interface MessageOptions {
  * `/` and `:` menus, mentions, `:shortcode:` emoji, and Enter to send (Shift+Enter breaks the line).
  * `emoji: false` leaves `:` as text; `mentions` goes to `defineMentions`.
  */
-export function defineMessage({ placeholder = "Message", onSend, emoji = true, triggers, mentions, suggestions = true }: MessageOptions) {
-  const chars: Record<string, string> = { "@": "mention", "/": "slash", ...(emoji ? { ":": "emoji" } : {}), ...triggers };
+export function defineMessage({ placeholder = "Message", onSend, emoji = true, mention = true, triggers, mentions, suggestions = true }: MessageOptions) {
+  const chars: Record<string, string> = { ...(mention ? { "@": "mention" } : {}), "/": "slash", ...(emoji ? { ":": "emoji" } : {}), ...triggers };
   return union(
     ...(suggestions ? [withPriority(defineTrigger({ chars, spaced: ["mention"] }), Priority.highest)] : []),
     withPriority(defineKeymap({ Enter: send(onSend) }), Priority.high),
@@ -92,7 +95,7 @@ export function defineMessage({ placeholder = "Message", onSend, emoji = true, t
   );
 }
 
-function SendButton({ onSend, className, children }: { onSend: (text: string) => void; className?: string; children?: ReactNode }) {
+function SendButton({ onSend, className, children }: { onSend: (text: string, doc?: Node) => void; className?: string; children?: ReactNode }) {
   const empty = useEditorState((state) => !state.doc.textContent.trim());
   const run = useCommand();
   return (
@@ -113,7 +116,8 @@ function SendButton({ onSend, className, children }: { onSend: (text: string) =>
 }
 
 export interface MessageComposerProps {
-  onSend: (text: string) => void;
+  /** Gets the text, and the document for showing it with its marks and mentions. */
+  onSend: (text: string, doc?: Node) => void;
   placeholder?: string;
   /** Your own extensions instead of `defineMessage()`. Read once. */
   extension?: Extension;
@@ -159,7 +163,7 @@ export function MessageComposer({
   useEffect(() => {
     latest.current = onSend;
   });
-  const [made] = useState(() => extension ?? defineMessage({ placeholder, onSend: (text) => latest.current(text) }));
+  const [made] = useState(() => extension ?? defineMessage({ placeholder, onSend: (text, doc) => latest.current(text, doc) }));
   return (
     <Editor.Root extension={made}>
       <div

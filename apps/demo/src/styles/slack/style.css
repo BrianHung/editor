@@ -70,6 +70,29 @@
   --editor-send-width: 32px;
   --editor-send-disabled-background: transparent;
   --editor-send-disabled-foreground: light-dark(rgb(29 28 29 / 0.3), rgb(248 248 248 / 0.3));
+  /* The autocomplete's sections (people, then @channel and the like) carry no heading or rule. */
+  --editor-menu-group-label-display: none;
+  --editor-menu-separator-margin: 0;
+  /* Slack's menus (¶, schedule): 28px rows, highlighted in its blue, and their rule. */
+  --editor-menu-accent: light-dark(#1264a3, #0a77a7);
+  --editor-menu-separator: light-dark(rgb(29 28 29 / 0.13), rgb(121 124 129 / 0.3));
+  --editor-menu-description: light-dark(rgb(29 28 29 / 0.7), rgb(232 232 232 / 0.7));
+  --editor-presence-active: light-dark(#2bac76, #3daa7c);
+  --editor-presence-away: light-dark(#5e5d60, #9a9b9e);
+  --editor-toolbar-disabled: light-dark(rgb(29 28 29 / 0.7), rgb(232 232 232 / 0.7));
+  --editor-focus-ring: light-dark(#1264a3, #1d9bd1);
+  --editor-hint-foreground: light-dark(#616061, #ababad);
+  /* Tooltips: the button's name over its keys, each key in a chip. */
+  --editor-tooltip-background: light-dark(#1d1c1d, #212428);
+  --editor-tooltip-foreground: light-dark(#fff, #f8f8f8);
+  --editor-tooltip-muted: light-dark(rgb(255 255 255 / 0.7), rgb(248 248 248 / 0.7));
+  --editor-tooltip-key-background: light-dark(rgb(255 255 255 / 0.15), #000);
+  --editor-tooltip-radius: 8px;
+  /* A 1px glow that sets it off a surface of its own color. */
+  --editor-tooltip-outline: light-dark(transparent, #797c81);
+  /* A sent message's mention of @channel, @here or @everyone. */
+  --editor-broadcast-background: light-dark(rgb(242 199 68 / 0.4), rgb(242 199 68 / 0.2));
+  --editor-broadcast-foreground: light-dark(#1d1c1d, #f2c744);
 }
 
 /* The people menu doesn't mark what matched; the emoji menu does. */
@@ -95,13 +118,13 @@
 .style-slack [data-slot="message-composer"] h3 {
   font-weight: 700;
 }
-.style-slack [data-slot="editor-content"] blockquote {
+.style-slack :is([data-slot="editor-content"], [data-slot="message-text"]) blockquote {
   position: relative;
   margin-block: 4px;
   border: 0;
   padding-inline-start: 16px;
 }
-.style-slack [data-slot="editor-content"] blockquote::before {
+.style-slack :is([data-slot="editor-content"], [data-slot="message-text"]) blockquote::before {
   content: "";
   position: absolute;
   inset-block: 0;
@@ -110,25 +133,57 @@
   border-radius: 8px;
   background: light-dark(#dddddd, #b9babd);
 }
-.style-slack [data-slot="editor-content"] hr {
+.style-slack :is([data-slot="editor-content"], [data-slot="message-text"]) hr {
   margin-block: 8px;
   border-block-start-color: light-dark(rgb(94 93 96 / 0.45), rgb(121 124 129 / 0.5));
 }
-.style-slack [data-slot="editor-content"] :is(pre, code) {
+.style-slack :is([data-slot="editor-content"], [data-slot="message-text"]) :is(pre, code) {
   border: 1px solid light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13));
   font-size: 12px;
 }
-.style-slack [data-slot="editor-content"] pre {
+.style-slack :is([data-slot="editor-content"], [data-slot="message-text"]) pre {
   margin-block: 4px;
   border-radius: 4px;
   padding: 8px;
   line-height: 18px;
 }
-.style-slack [data-slot="editor-content"] code {
+.style-slack :is([data-slot="editor-content"], [data-slot="message-text"]) code {
   border-radius: 3px;
   padding: 2px 3px 1px;
 }
-.style-slack [data-slot="editor-content"] pre code {
+.style-slack :is([data-slot="editor-content"], [data-slot="message-text"]) pre code {
   border: 0;
   padding: 0;
+}
+
+/* A sent message: its text as the box drew it, mentions as links. */
+.style-slack [data-slot="message-text"] :is(code, pre) {
+  background: var(--editor-code-background);
+  font-family: var(--editor-font-mono);
+}
+.style-slack [data-slot="message-text"] :not(pre) > code {
+  color: var(--editor-code-foreground);
+}
+.style-slack [data-slot="message-text"] :is(ul, ol) {
+  margin: 0;
+  padding-inline-start: 22px;
+}
+.style-slack [data-slot="message-text"] ul {
+  list-style: disc;
+}
+.style-slack [data-slot="message-text"] ol {
+  list-style: decimal;
+}
+.style-slack [data-slot="message-text"] a {
+  color: var(--editor-link);
+}
+.style-slack [data-slot="message-text"] [data-mention] {
+  border-radius: 3px;
+  padding: 0 2px;
+  background: var(--editor-mention-background);
+  color: var(--editor-mention-foreground);
+}
+.style-slack [data-slot="message-text"] [data-mention][data-kind="broadcast"] {
+  background: var(--editor-broadcast-background);
+  color: var(--editor-broadcast-foreground);
 }

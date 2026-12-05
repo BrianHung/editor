@@ -67,7 +67,7 @@ export function MenuRow({ option }: { option: Option<MenuCompletion> }) {
 
 /**
  * The open completion list in a Base UI popover under the query's chip, its left edge on the
- * chip's: sections under their headings, the highlighted row's preview beside it, a pending row
+ * chip's (or against `MenuAnchor`'s element, the whole message box, where one is given): sections under their headings, the highlighted row's preview beside it, a pending row
  * while a source answers, and an optional footer. Focus stays in the text. Styled by the
  * --editor-menu-* tokens.
  */

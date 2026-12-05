@@ -78,3 +78,32 @@ test("Slack: Shift+Enter continues a list and leaves it from an empty item; ## a
   await expect(box.locator("h1")).toHaveText("Plan");
   await expect(box).toBeFocused();
 });
+
+test("Slack: @ loads the members (with presence) and the notify-everyone mentions; a sent message keeps its mentions", async ({ page }) => {
+  const { slack, box } = await slackBox(page);
+  await page.keyboard.type("hi @");
+  const menu = page.getByRole("listbox", { name: "People" });
+  // The list loads, people first.
+  await expect(menu.getByRole("option").first()).toContainText("Ada Lovelace (you)");
+  await expect(menu.getByRole("option", { name: /Alan Turing/ }).getByRole("img", { name: "Away" })).toBeVisible();
+  await expect(menu.getByRole("option", { name: /^@here/ })).toBeVisible();
+  await page.keyboard.type("her");
+  await expect(menu.getByRole("option").first()).toContainText("@here");
+  await page.keyboard.press("Enter");
+  await expect(box.locator('[data-mention][data-kind="broadcast"]')).toHaveText("@here");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Enter");
+  const sent = slack.locator('[data-slot="message-text"]').last();
+  await expect(sent.locator('[data-mention][data-kind="broadcast"]')).toHaveText("@here");
+});
+
+test("Slack: buttons have Slack's tooltips, and the send button's menu schedules", async ({ page }) => {
+  const { slack } = await slackBox(page);
+  await slack.getByRole("button", { name: "Bold" }).hover();
+  const tip = page.getByRole("tooltip");
+  await expect(tip).toHaveText("Bold⌘B");
+  await page.keyboard.type("later");
+  await slack.getByRole("button", { name: "Schedule for later" }).click();
+  const schedule = page.getByRole("menu");
+  await expect(schedule.getByRole("menuitem")).toHaveText(["Tomorrow at 9:00 AM", "Monday at 9:00 AM", "Custom time"]);
+});
