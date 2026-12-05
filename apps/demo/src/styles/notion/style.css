@@ -268,3 +268,21 @@
   opacity: 0.7;
   text-decoration: line-through color-mix(in srgb, currentColor 50%, transparent);
 }
+
+/* Code colors, read with code-highlights' cssVariablesTheme: Prism's default in light, Tomorrow Night in dark. Names stay the text's color. */
+.style-notion {
+  --editor-code-comment: light-dark(#708090, #999999);
+  --editor-code-keyword: light-dark(#0077aa, #cc99cd);
+  --editor-code-operator: light-dark(#9a6e3a, #67cdcc);
+  --editor-code-punctuation: light-dark(#999999, #cccccc);
+  --editor-code-string: light-dark(#669900, #7ec699);
+  --editor-code-regex: light-dark(#ee9900, #7ec699);
+  --editor-code-number: light-dark(#990055, #f08d49);
+  --editor-code-constant: light-dark(#990055, #f8c555);
+  --editor-code-function: light-dark(#dd4a68, #f08d49);
+  --editor-code-type: light-dark(#dd4a68, #f8c555);
+  --editor-code-variable: currentColor;
+  --editor-code-property: light-dark(#990055, #f8c555);
+  --editor-code-attribute: light-dark(#669900, #e2777a);
+  --editor-code-tag: light-dark(#990055, #e2777a);
+}
