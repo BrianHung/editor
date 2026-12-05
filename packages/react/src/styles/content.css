@@ -505,6 +505,41 @@
   border-radius: var(--editor-image-placeholder-radius);
   background: var(--editor-image-placeholder-background);
   color: var(--editor-image-placeholder-foreground);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  cursor: pointer;
+}
+:where([data-slot="editor-content"]) :where([data-slot="image-placeholder"]):where(:hover, [aria-expanded="true"]) {
+  background: var(--editor-image-placeholder-hover-background);
+}
+:where([data-slot="editor-content"]) :where([data-slot="image-placeholder"])::before {
+  content: "";
+  flex: none;
+  width: 25px;
+  height: 25px;
+  margin-inline-end: 0.75rem;
+  background: currentColor;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2' ry='2'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+:where([data-slot="editor-content"]) :where([data-slot="image-placeholder"]):focus-visible {
+  outline: 2px solid var(--editor-accent);
+  outline-offset: 2px;
+}
+/* In a line: as tall as the text. */
+:where([data-slot="editor-content"]) :where(img[data-image-inline]) {
+  display: inline;
+  height: 1.2em;
+  width: auto;
+  vertical-align: -0.2em;
+  border-radius: 2px;
+}
+:where([data-slot="editor-content"]) :where(img[data-image-inline].ProseMirror-selectednode) {
+  outline: 2px solid var(--editor-accent);
+}
+
 /* Embeds and bookmarks, from @editor-components/embed's views */
 :where([data-slot="editor-content"]) :where([data-embed], [data-bookmark]) {
   position: relative;
@@ -642,34 +677,6 @@
   text-align: start;
   cursor: pointer;
 }
-:where([data-slot="editor-content"]) :where([data-slot="image-placeholder"]):where(:hover, [aria-expanded="true"]) {
-  background: var(--editor-image-placeholder-hover-background);
-}
-:where([data-slot="editor-content"]) :where([data-slot="image-placeholder"])::before {
-  content: "";
-  flex: none;
-  width: 25px;
-  height: 25px;
-  margin-inline-end: 0.75rem;
-  background: currentColor;
-  mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2' ry='2'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21'/%3E%3C/svg%3E")
-    center / contain no-repeat;
-}
-:where([data-slot="editor-content"]) :where([data-slot="image-placeholder"]):focus-visible {
-  outline: 2px solid var(--editor-accent);
-  outline-offset: 2px;
-}
-/* In a line: as tall as the text. */
-:where([data-slot="editor-content"]) :where(img[data-image-inline]) {
-  display: inline;
-  height: 1.2em;
-  width: auto;
-  vertical-align: -0.2em;
-  border-radius: 2px;
-}
-:where([data-slot="editor-content"]) :where(img[data-image-inline].ProseMirror-selectednode) {
-  outline: 2px solid var(--editor-accent);
 :where([data-slot="editor-content"]) :where([data-slot="embed-placeholder"])::before {
   content: "";
   flex: none;

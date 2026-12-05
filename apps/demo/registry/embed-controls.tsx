@@ -159,7 +159,7 @@ export function EmbedToolbar({ className }: { className?: string }) {
               {toolbar.canConvert && (
                 <EditorTooltip label={toolbar.kind === "embed" ? "Show as bookmark" : "Show as embed"}>
                   <Toolbar.Button aria-label={toolbar.kind === "embed" ? "Show as bookmark" : "Show as embed"} className={button} onClick={toolbar.convert}>
-                    {toolbar.kind === "embed" ? <EditorIcons.convert className="size-3.5" /> : <EditorIcons.video className="size-3.5" />}
+                    {toolbar.kind === "embed" ? <EditorIcons.convert className="size-3.5" /> : <EditorIcons.videoEmbed className="size-3.5" />}
                   </Toolbar.Button>
                 </EditorTooltip>
               )}
@@ -184,7 +184,7 @@ export function EmbedToolbar({ className }: { className?: string }) {
 }
 
 const PASTE_ICONS: Record<PasteAs, ReactNode> = {
-  embed: <EditorIcons.video className="size-3.5" />,
+  embed: <EditorIcons.videoEmbed className="size-3.5" />,
   bookmark: <EditorIcons.bookmark className="size-3.5" />,
   link: <EditorIcons.link className="size-3.5" />,
 };

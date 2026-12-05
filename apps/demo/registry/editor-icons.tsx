@@ -118,7 +118,7 @@ export const EditorIcons = {
   table: sf(SFTablecells, 0.85),
   image: sf(SFPhoto, 0.85),
   embed: sf(SFGlobe, 0.9, { weight: 0 }),
-  video: sf(SFPlayRectangle, 0.85),
+  videoEmbed: sf(SFPlayRectangle, 0.85),
   bookmark: sf(SFGlobe, 0.9, { weight: 0 }),
   viewOriginal: sf(SFArrowUpRight, 0.72),
   convert: sf(SFRectangleOnRectangle, 0.85),
