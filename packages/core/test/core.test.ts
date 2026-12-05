@@ -89,7 +89,7 @@ describe("createState", () => {
 
 describe("priority", () => {
   test("higher runs first; within a priority, the order given", () => {
-    const order = (e: Parameters<typeof flatten>[0]) => flatten(e).map((f) => (f.kind === "keymap" ? Object.keys(f.keys)[0] : f.kind));
+    const order = (e: Parameters<typeof flatten>[0]) => flatten(e).map((f) => Object.keys(f.value as object)[0]);
     const k = (key: string) => defineKeymap({ [key]: () => true });
     expect(order(union(k("a"), withPriority(k("b"), Priority.high), k("c"), withPriority(k("d"), Priority.low)))).toEqual(["b", "a", "c", "d"]);
     // A union's priority is its children's, unless they set their own.

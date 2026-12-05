@@ -1,6 +1,7 @@
 import { baseKeymap } from "prosemirror-commands";
 import type { Command } from "prosemirror-state";
-import { type Extension, defineKeymap, Priority, union, withPriority } from "./extension";
+import { defineKeymap } from "./builtins";
+import { type Extension, Priority, union, withPriority } from "./extension";
 import { defineFacet, type Facet, facetValue } from "./facet";
 
 /**

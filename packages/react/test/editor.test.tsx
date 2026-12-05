@@ -1,11 +1,11 @@
-import { defineKeymap, isActive, union } from "@editor-components/core";
+import { defineCompartment, defineFacet, defineKeymap, facetValue, isActive, union } from "@editor-components/core";
 import { defineBasicExtension, defineDoc, defineParagraph, defineText, toggleBold } from "@editor-components/extensions";
 import { StrictMode } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { Editor, useCommand, useEditorState, useEditorView, useExtension } from "../src";
+import { Editor, useCommand, useCompartment, useEditorState, useEditorView, useExtension } from "../src";
 
 afterEach(cleanup);
 
@@ -183,4 +183,32 @@ test("in StrictMode, typing, commands and useExtension work", async () => {
   });
   expect(document.querySelector("[data-slot=editor-content]")!.textContent).toBe("hi!");
   expect(view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })))).toBe(true);
+});
+
+const mode = defineCompartment();
+const label = defineFacet<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+
+function Mode({ value }: { value: string }) {
+  useCompartment(mode, label.of(value));
+  return null;
+}
+
+test("useCompartment swaps what a compartment holds, and unmounting gives back the tree's", async () => {
+  const { rerender } = render(
+    <Editor.Root extension={union(extension, mode.of(label.of("tree")))} defaultContent="<p>hi</p>">
+      <Probe />
+      <Mode value="view" />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  expect(facetValue(view.state, label)).toBe("view");
+  rerender(
+    <Editor.Root extension={union(extension, mode.of(label.of("tree")))} defaultContent="<p>hi</p>">
+      <Probe />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  expect(facetValue(view.state, label)).toBe("tree");
 });

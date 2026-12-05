@@ -1,4 +1,4 @@
-import { type Content, type Extension, createState, resolve, union } from "@editor-components/core";
+import { type Compartment, type Content, type Extension, createState, resolve, union } from "@editor-components/core";
 import { type MarkViewComponentProps, type NodeViewComponentProps, ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";
@@ -25,6 +25,7 @@ export interface EditorRootProps {
 }
 
 const NONE: readonly Extension[] = [];
+const NO_CONTENTS: ReadonlyMap<Compartment, Extension> = new Map();
 
 // The components `defineNodeComponent` and `defineMarkComponent` typed; core keeps them opaque.
 type NodeViewComponents = Record<string, ComponentType<NodeViewComponentProps>>;
@@ -83,18 +84,30 @@ export function EditorRoot({ extension: initial, defaultContent, onDocChange, on
     setAdded((list) => [...list, more]);
     return () => setAdded((list) => list.filter((e) => e !== more));
   }, []);
+  // What compartments hold now, where it isn't what the tree gives them (from useCompartment).
+  const [contents, setContents] = useState<ReadonlyMap<Compartment, Extension>>(NO_CONTENTS);
+  const reconfigure = useCallback((compartment: Compartment, more: Extension) => {
+    setContents((map) => new Map(map).set(compartment, more));
+    return () =>
+      setContents((map) => {
+        if (map.get(compartment) !== more) return map;
+        const next = new Map(map);
+        next.delete(compartment);
+        return next;
+      });
+  }, []);
   // What the base and the added extensions resolve to. Resolving is cached per schema, so the
   // plugins and components are the same objects until an extension comes or goes.
-  const resolved = useMemo(() => resolve(union(extension, ...added), state.schema), [extension, added, state.schema]);
+  const resolved = useMemo(() => resolve(union(extension, ...added), state.schema, { compartments: contents }), [extension, added, contents, state.schema]);
   useEffect(() => {
-    // Nothing added yet: the state already has the base's plugins.
-    if (added === NONE) return;
+    // Nothing added or swapped yet: the state already has the base's plugins.
+    if (added === NONE && contents === NO_CONTENTS) return;
     const next = latest.current.reconfigure({ plugins: [...resolved.plugins, keys] });
     latest.current = next;
     setState(next);
-  }, [added, resolved, keys]);
+  }, [added, contents, resolved, keys]);
 
-  const context = useMemo(() => ({ store, view, editable, addExtension }), [store, view, editable, addExtension]);
+  const context = useMemo(() => ({ store, view, editable, addExtension, reconfigure }), [store, view, editable, addExtension, reconfigure]);
   return (
     <EditorContext.Provider value={context}>
       <ProseMirror

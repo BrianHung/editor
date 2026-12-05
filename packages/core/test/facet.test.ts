@@ -1,6 +1,21 @@
-import { EditorState, Plugin } from "prosemirror-state";
-import { describe, expect, test } from "vitest";
-import { createState, defineCommand, defineFacet, defineNodes, definePlugin, facetValue, prec, resolve, union } from "../src";
+import type { Schema } from "prosemirror-model";
+import { EditorState, Plugin, PluginKey } from "prosemirror-state";
+import { describe, expect, expectTypeOf, test } from "vitest";
+import {
+  createState,
+  defineCommand,
+  defineCompartment,
+  defineFacet,
+  defineKeymap,
+  defineMarks,
+  defineNodes,
+  definePlugin,
+  facetValue,
+  keymaps,
+  prec,
+  resolve,
+  union,
+} from "../src";
 
 const base = defineNodes({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
 
@@ -69,6 +84,63 @@ describe("facets", () => {
   });
 });
 
+describe("derive", () => {
+  test("reads again only when something it read changed", () => {
+    const key = new PluginKey<number>("count");
+    const counter = definePlugin(new Plugin({ key, state: { init: () => 0, apply: (tr, n) => (tr.getMeta(key) ? n + 1 : n) } }));
+    let reads = 0;
+    const count = defineFacet<number, number>({ combine: (inputs) => inputs[0] ?? 0 });
+    let state = createState(
+      union(
+        base,
+        counter,
+        count.derive((s) => (reads++, key.getState(s) ?? 0)),
+      ),
+    );
+    const start = reads;
+    state = state.apply(state.tr.insertText("typing", 1));
+    expect(reads).toBe(start);
+    state = state.apply(state.tr.setMeta(key, true));
+    expect(reads).toBe(start + 1);
+    expect(facetValue(state, count)).toBe(1);
+  });
+});
+
+describe("static facets", () => {
+  test("a plugin reads them while it is made", () => {
+    let bound: string[] = [];
+    const help = definePlugin((ctx) => {
+      bound = ctx.facet(keymaps).flatMap((k) => Object.keys(k));
+      return [];
+    });
+    resolve(union(base, help, defineKeymap({ "Mod-b": () => true }), defineKeymap({ "Mod-i": () => true })));
+    expect(bound).toEqual(["Mod-b", "Mod-i"]);
+    expect(() => defineFacet({ static: true }).derive(() => 1)).toThrow(/static/);
+  });
+});
+
+describe("compartments", () => {
+  test("reconfigure swaps what one holds and keeps everything else", () => {
+    const mode = defineCompartment();
+    const label = defineFacet<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+    const outside = new Plugin({});
+    let state = createState(union(base, mode.of(label.of("edit"))));
+    state = state.reconfigure({ plugins: [...state.plugins, outside] });
+    const next = mode.reconfigure(state, label.of("view"));
+    expect(facetValue(next, label)).toBe("view");
+    expect(next.plugins).toContain(outside);
+    expect(next.doc).toBe(state.doc);
+    expect(facetValue(mode.reconfigure(next, label.of("edit")), label)).toBe("edit");
+  });
+});
+
+describe("types", () => {
+  test("the schema knows the names of its nodes and marks", () => {
+    const { schema } = resolve(union(base, defineMarks({ strong: { toDOM: () => ["strong", 0] } })));
+    expectTypeOf(schema).toEqualTypeOf<Schema<"doc" | "paragraph" | "text", "strong">>();
+  });
+});
+
 describe("named commands", () => {
   test("handlers run by priority until one applies, then the fallback", () => {
     const seen: string[] = [];
@@ -99,6 +171,7 @@ describe("named commands", () => {
     );
     // The keymap and the facets plugin.
     expect(plugins).toHaveLength(2);
-    expect(resolve(base).plugins).toHaveLength(0);
+    // Every editor has the facets plugin, so compartments can find their configuration.
+    expect(resolve(base).plugins).toHaveLength(1);
   });
 });

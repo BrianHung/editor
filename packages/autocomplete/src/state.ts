@@ -195,7 +195,8 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         id: `autocomplete-${Math.random().toString(36).slice(2, 8)}`,
       }),
       apply(tr, value, before, state) {
-        const meta = tr.getMeta(key) as Meta | undefined;
+        const metas = tr.getMeta(key) as Meta | Meta[] | undefined;
+        const meta = Array.isArray(metas) ? undefined : metas;
         const kind = changeKind(tr, before);
         const { sources, activateOnTyping } = read(state);
         // Another set of sources (the editor was reconfigured): start each one afresh.
@@ -211,21 +212,22 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
           if (meta.dismiss) dismissed = value.open?.from ?? null;
           active = active.map(() => inactive);
         } else if (meta?.type === "select") selected = meta.index;
-        else if (meta?.type === "running") {
-          active = active.map((a, i) => (i === meta.source ? { ...a, query: meta.query, maps: [] } : a));
-        } else if (meta?.type === "answer") {
-          const a = active[meta.source]!;
-          if (a.state === PENDING && a.query === meta.query) {
-            let result = meta.result;
-            if (result && a.maps.length) result = mapResult(result, { map: (pos, assoc) => a.maps.reduce((p, m) => m.map(p, assoc), pos) });
-            if (result && dismissed !== null && result.from === dismissed) result = null;
-            const pos = cursor(state);
-            active = [...active];
-            if (!result || !stillIn(result, pos)) active[meta.source] = inactive;
-            else if (a.maps.length && !valid(result, state, pos!)) active[meta.source] = { ...pending(a.explicit, result), query: null };
-            else active[meta.source] = { state: RESULT, explicit: a.explicit, result, query: null, maps: [] };
+        else
+          for (const m of [metas ?? []].flat()) {
+            if (m.type === "running") active = active.map((a, i) => (i === m.source ? { ...a, query: m.query, maps: [] } : a));
+            else if (m.type === "answer") {
+              const a = active[m.source]!;
+              if (a.state !== PENDING || a.query !== m.query) continue;
+              let result = m.result;
+              if (result && a.maps.length) result = mapResult(result, { map: (pos, assoc) => a.maps.reduce((p, mp) => mp.map(p, assoc), pos) });
+              if (result && dismissed !== null && result.from === dismissed) result = null;
+              const pos = cursor(state);
+              active = [...active];
+              if (!result || !stillIn(result, pos)) active[m.source] = inactive;
+              else if (a.maps.length && !valid(result, state, pos!)) active[m.source] = { ...pending(a.explicit, result), query: null };
+              else active[m.source] = { state: RESULT, explicit: a.explicit, result, query: null, maps: [] };
+            }
           }
-        }
         const changed = active.some((a, i) => a !== value.active[i]);
         let open = changed ? buildOpen(active, state, value.open) : value.open;
         if (open && !changed && tr.docChanged) open = buildOpen(active, state, value.open);
@@ -236,16 +238,19 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
     },
     appendTransaction(_trs, _old, state) {
       const value = key.getState(state)!;
-      // One source per transaction; ProseMirror appends again until none is left to ask.
-      const source = value.active.findIndex((a) => a.state === PENDING && !a.query);
-      if (source < 0) return null;
-      const context = new CompletionContext(state, cursor(state) ?? state.selection.head, value.active[source]!.explicit);
-      const answer = read(state).sources[source]!(context);
-      if (answer && typeof (answer as Promise<unknown>).then === "function") {
-        const query: Running = { context, promise: Promise.resolve(answer as Promise<CompletionResult | null>) };
-        return state.tr.setMeta(key, { type: "running", source, query } satisfies Meta);
-      }
-      return state.tr.setMeta(key, { type: "answer", source, query: null, result: answer as CompletionResult | null } satisfies Meta);
+      // Every source waiting to be asked, in one transaction: ProseMirror doesn't show a plugin its own appended one.
+      const { sources } = read(state);
+      const metas: Meta[] = [];
+      value.active.forEach((a, source) => {
+        if (a.state !== PENDING || a.query) return;
+        const context = new CompletionContext(state, cursor(state) ?? state.selection.head, a.explicit);
+        const answer = sources[source]!(context);
+        if (answer && typeof (answer as Promise<unknown>).then === "function") {
+          const query: Running = { context, promise: Promise.resolve(answer as Promise<CompletionResult | null>) };
+          metas.push({ type: "running", source, query });
+        } else metas.push({ type: "answer", source, query: null, result: answer as CompletionResult | null });
+      });
+      return metas.length ? state.tr.setMeta(key, metas) : null;
     },
     view(view) {
       const waiting = new Set<Running>();

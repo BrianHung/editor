@@ -24,11 +24,14 @@ const view = new EditorView(document.body, { state: createState(extension, { con
 isActive(view, "strong");
 ```
 
-An extension is a value built from parts: `defineNodes`, `defineMarks`, `defineNodeAttr`, `definePlugin`, `defineKeymap`, `defineInputRule`, `defineNodeView` and `defineComponent`. `union` combines extensions, and `withPriority` (or `prec.high(…)` and the like) orders them by `Priority`. A part added twice, by the same object, is kept once, at its highest place. `resolve(extension)` returns ProseMirror's `{ schema, plugins }`; `createState` returns an `EditorState`.
+An extension is a value made of facet inputs. Nodes, marks, plugins, keys, input rules and node views are inputs to built-in facets (`nodeSpecs`, `markSpecs`, `nodeAttrs`, `plugins`, `keymaps`, `inputRules`, `nodeViews`, `components`), and `defineNodes`, `defineMarks`, `defineNodeAttr`, `definePlugin`, `defineKeymap`, `defineInputRule`, `defineNodeView` and `defineComponent` are shorthand for their `of`. `union` combines extensions, and `withPriority` (or `prec.high(…)` and the like) orders them by `Priority`. A part added twice, by the same object, is kept once, at its highest place. `resolve(extension)` returns ProseMirror's `{ schema, plugins }`; `createState` returns an `EditorState`.
+
+An extension's type carries the names of the nodes and marks it defines, so `resolve(extension).schema` is a `Schema<"doc" | "paragraph" | …, "strong" | …>` and `schema.nodes.heading` is checked.
 
 | API | Description |
 |---|---|
 | `defineFacet`, `facetValue` | Extension points, and their values in a state. |
+| `defineCompartment` | A part of the configuration that can change while the editor runs. |
 | `defineCommand`, `handle`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent` | Commands that extensions add handlers to. |
 | `createState`, `resolve`, `parseContent` | A state, or a schema and plugins, from an extension; content from a node, JSON or HTML. |
 | `toggleMark`, `setBlockType`, `toggleBlockType`, `wrapIn`, `toggleWrap`, `insertNode`, `setCursor`, `setContent` | Commands by type name. Each returns a ProseMirror `Command`. |
@@ -55,7 +58,32 @@ const extension = union(basic, toolbarButtons.of(boldButton), toolbarButtons.of(
 const buttons = facetValue(view.state, toolbarButtons);
 ```
 
-`combine` turns the inputs into one value (by default, the array of them) and `combine([])` is the value when nothing adds to the facet. `facet.derive(state => value)` adds an input read again on each transaction; an output that `compare`s equal keeps the old value. `enables` names an extension added once to any editor that uses the facet. The values live in one plugin per configuration, so `state.reconfigure` with a different configuration starts them afresh.
+`combine` turns the inputs into one value (by default, the array of them) and `combine([])` is the value when nothing adds to the facet. `enables` names an extension added once to any editor that uses the facet.
+
+`facet.derive(state => value)` adds an input read from each state. Core notes what it reads (the document, the selection, stored marks, a plugin's state through its key, another facet) and reads it again only when one of those changed, so there is no list of dependencies to keep. An output that `compare`s equal keeps the old value.
+
+A facet defined with `static: true` takes only `of` inputs. Its value is known while plugins are made, so a plugin function reads it from its context:
+
+```ts
+const help = definePlugin((ctx) => helpPlugin(ctx.facet(keymaps)));
+```
+
+The values live in one plugin per configuration, so `state.reconfigure` with a different configuration starts them afresh.
+
+## Compartments
+
+A compartment is a part of the configuration that can change while the editor runs:
+
+```ts
+import { defineCompartment, union } from "@editor-components/core";
+
+const spelling = defineCompartment();
+const state = createState(union(page, spelling.of(defineSpellcheck())));
+
+view.updateState(spelling.reconfigure(view.state, union()));
+```
+
+`reconfigure` returns a new `EditorState` from ProseMirror's own `state.reconfigure`. Plugins in both configurations keep their state, and plugins added outside the extension stay. The schema is fixed when a state is made, so a compartment holds plugins, keys, rules and facet inputs, not nodes or marks. In React, `useCompartment(spelling, extension)` does the same while a component is mounted.
 
 ## Named commands
 

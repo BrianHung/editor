@@ -1,4 +1,4 @@
-import type { Extension } from "@editor-components/core";
+import type { Compartment, Extension } from "@editor-components/core";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
@@ -81,4 +81,18 @@ export function useCommand(): (command: Command) => boolean {
 export function useExtension(extension: Extension | null | undefined): void {
   const { addExtension } = useEditorContext("useExtension");
   useEffect(() => (extension ? addExtension(extension) : undefined), [addExtension, extension]);
+}
+
+/**
+ * While the component is mounted, `compartment` holds `extension`: the React way to call
+ * `compartment.reconfigure`. A new `extension` swaps it again; unmounting gives the compartment back
+ * what the Root's extension put in it.
+ *
+ * ```tsx
+ * useCompartment(spellcheck, enabled ? defineSpellcheck() : union());
+ * ```
+ */
+export function useCompartment(compartment: Compartment, extension: Extension): void {
+  const { reconfigure } = useEditorContext("useCompartment");
+  useEffect(() => reconfigure(compartment, extension), [reconfigure, compartment, extension]);
 }

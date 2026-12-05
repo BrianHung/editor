@@ -1,26 +1,41 @@
 export {
   type Extension,
   type ExtensionContext,
-  type NodeAttrSpec,
-  type NodeAttrTarget,
-  type SpecMap,
+  type MarksOf,
+  type NodesOf,
+  type Part,
+  type PluginSource,
   Priority,
+  prec,
+  union,
+  withPriority,
+} from "./extension";
+export {
+  components,
+  defineComponent,
   defineInputRule,
   defineKeymap,
   defineMarks,
   defineNodeAttr,
   defineNodes,
   defineNodeView,
-  defineComponent,
   definePlugin,
-  prec,
-  union,
-  withPriority,
-} from "./extension";
+  inputRules,
+  keymaps,
+  markSpecs,
+  type NodeAttrSpec,
+  type NodeAttrTarget,
+  nodeAttrs,
+  nodeSpecs,
+  nodeViews,
+  plugins,
+  type SpecMap,
+} from "./builtins";
+export { type Compartment, defineCompartment } from "./compartment";
 export { defineFacet, type Facet, type FacetConfig, facetValue } from "./facet";
 export { type CommandOptions, defineCommand, deleteBackward, deleteForward, enter, handle, indent, type NamedCommand, outdent } from "./command";
 export { type Content, type CreateStateOptions, createState, getHTML, getText, parseContent, sequence, setContent } from "./state";
-export { type Components, resolve, type Resolved } from "./resolve";
+export { type Components, resolve, type ResolveOptions, type Resolved } from "./resolve";
 export {
   insertNode,
   isActive,

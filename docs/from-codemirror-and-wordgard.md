@@ -11,6 +11,14 @@ Items 1 and 2 are in `@editor-components/core`, and autocomplete is their first 
 - **Autocomplete.** `completionSources.of(source)` adds a source and turns autocomplete on. `autocompleteConfig.of({ activateOnTyping, closeOnBlur })` sets options, and the highest one that sets an option wins. `defineAutocomplete({ sources, ... })` is the union of those.
 - **Pieces.** The internal union of extension pieces is now called `Part`, which frees the name `Facet`. `prec.high(extension)` is short for `withPriority(extension, Priority.high)`.
 
+A second pass took the best of ProseKit and Tiptap as well, and kept core thin:
+
+- **One mechanism.** Every part is a facet input. Nodes, marks, plugins, keys, input rules and node views are inputs to built-in static facets, and the `define*` functions are shorthand for their `of`. `resolve` has one loop over facets rather than one case per kind of part. (ProseKit's facet tree, reduced to CodeMirror's flat one.)
+- **Tracked derive.** `derive` notes what it reads through the state (document, selection, stored marks, plugin state by key, other facets) and skips transactions that changed none of it, as Wordgard's `derive` does, with no dependency list as in CodeMirror's `compute`.
+- **Static facets.** `static: true` facets take only `of` and are read while plugins are made, with `ctx.facet(f)`.
+- **Compartments.** Item 6, as below. `defineCompartment()` gives `of`, `reconfigure(state, extension)` and `get(state)`. React has `useCompartment`.
+- **Types.** An extension's type carries its node and mark names, so `resolve(...).schema` is a typed `Schema<Nodes, Marks>`. (ProseKit's typed extensions, without its typed command registry: commands stay ProseMirror `Command`s.)
+
 What changed in behaviour: the handlers for those keys run where the low-priority keymap is. A plugin's `handleKeyDown` or a keymap above low priority (an open menu, a table's Tab, an equation's Enter) therefore still runs before every handler, even a handler at the highest priority. That is why Notion's quote no longer has to check for an open menu.
 
 ## Where we were
@@ -100,7 +108,7 @@ This comes from CodeMirror's `Compartment.of` and `reconfigure`. We can already 
 ```ts
 const readOnly = defineCompartment();
 union(page, readOnly.of(editable(true)));
-view.dispatch(readOnly.reconfigure(view.state, editable(false)));
+view.updateState(readOnly.reconfigure(view.state, editable(false)));
 ```
 
 That covers turning editing on and off, the placeholder, collaboration and the emoji set, without the caller rebuilding the whole extension.

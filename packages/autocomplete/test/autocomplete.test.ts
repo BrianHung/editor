@@ -110,3 +110,13 @@ test("an async source: one query in flight, the last options stay up while it an
   expect(completionStatus(view.state)).toBeNull();
   expect(people.aborted).toContain("adx");
 });
+
+test("every source is asked, even after one answers nothing", () => {
+  const mention: CompletionSource = (ctx) => {
+    const t = ctx.trigger("@");
+    return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Ada" }] };
+  };
+  const { view, type } = editor(mention, slash);
+  type("/h1");
+  expect(labels(view.state)).toEqual(["Heading 1"]);
+});

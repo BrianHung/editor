@@ -1,4 +1,4 @@
-import type { Extension } from "@editor-components/core";
+import type { Compartment, Extension } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { createContext, useContext } from "react";
@@ -39,6 +39,8 @@ export interface EditorContextValue {
   editable: boolean;
   /** Add an extension's plugins while the editor runs; returns how to take them away. */
   addExtension: (extension: Extension) => () => void;
+  /** Have a compartment hold `extension`; returns how to give it back what the tree gives it. */
+  reconfigure: (compartment: Compartment, extension: Extension) => () => void;
 }
 
 /** The nearest `Editor.Root`'s store and view. */

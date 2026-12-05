@@ -3,20 +3,44 @@ import { keymap } from "prosemirror-keymap";
 import { type DOMOutputSpec, type MarkSpec, type Node, type NodeSpec, type NodeType, Schema, type TagParseRule } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
-import { type Extension, type FacetInput, type NodeAttrSpec, type NodeAttrTarget, type Part, Priority } from "./extension";
-import { facetsPlugin } from "./facet";
+import {
+  components as componentsFacet,
+  inputRules as inputRulesFacet,
+  keymaps,
+  markSpecs,
+  type NodeAttrSpec,
+  type NodeAttrTarget,
+  nodeAttrs,
+  nodeSpecs,
+  nodeViews,
+  plugins as pluginsFacet,
+} from "./builtins";
+import {
+  type AnyFacet,
+  type CompartmentRef,
+  type Extension,
+  type ExtensionContext,
+  type FacetOf,
+  type MarksOf,
+  type NodesOf,
+  type Part,
+  type PluginSource,
+  Priority,
+} from "./extension";
+import { builtFor, byFacet, facetsPlugin } from "./facet";
 
 /**
  * Every part in an extension tree, highest priority first, in the order given within a priority.
  * A part that is in the tree more than once (the same extension added twice, or a facet's `enables`)
- * is kept once, where it is highest.
+ * is kept once, where it is highest. A compartment holds what `contents` says it does now.
  */
-export function flatten(extension: Extension): Part[] {
+export function flatten(extension: Extension, contents: ReadonlyMap<CompartmentRef, Extension> = new Map()): Part[] {
   const out: { part: Part; priority: Priority; order: number }[] = [];
   const walk = (ext: Extension, inherited: Priority) => {
     const priority = ext.priority ?? inherited;
     for (const part of ext.parts ?? []) out.push({ part, priority, order: out.length });
-    for (const child of ext.children ?? []) walk(child, priority);
+    const children = ext.compartment && contents.has(ext.compartment) ? [contents.get(ext.compartment)!] : (ext.children ?? []);
+    for (const child of children) walk(child, priority);
   };
   walk(extension, Priority.default);
   const seen = new Set<Part>();
@@ -30,11 +54,17 @@ export function flatten(extension: Extension): Part[] {
 export type Components = Readonly<Record<string, unknown>>;
 
 /** What an editor is made of, resolved from its extensions: ProseMirror's own schema and plugins. */
-export interface Resolved {
-  schema: Schema;
+export interface Resolved<Nodes extends string = string, Marks extends string = string> {
+  schema: Schema<Nodes, Marks>;
   plugins: Plugin[];
   /** Framework components that draw nodes and marks; the same objects while their contents are the same. */
   components: { nodes: Components; marks: Components };
+}
+
+/** Options for `resolve`. */
+export interface ResolveOptions {
+  /** What each compartment holds, where it isn't what the tree gives it (`compartment.reconfigure`). */
+  compartments?: ReadonlyMap<CompartmentRef, Extension>;
 }
 
 /** What has been made for one schema, so resolving again hands back the same plugins and they keep their state. */
@@ -44,14 +74,16 @@ interface Made {
   rules?: { from: readonly InputRule[]; plugin: Plugin };
   views?: { from: Readonly<Record<string, NodeViewConstructor>>; plugin: Plugin };
   components?: Resolved["components"];
-  /** The facets plugin, with the inputs it was made from: a new configuration gets a new one, with fresh values. */
-  facets?: { from: readonly FacetInput[]; plugin: Plugin };
+  /** The facets plugin, with the inputs and contents it was made from: a new configuration gets a new one, with fresh values. */
+  facets?: { from: readonly Part[]; root: Extension; contents: ReadonlyMap<CompartmentRef, Extension>; plugin: Plugin };
 }
 const madeFor = new WeakMap<Schema, Made>();
 
 const sameItems = <T>(a: readonly T[], b: readonly T[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 const sameRecord = (a: Components, b: Components) => sameItems(Object.keys(a), Object.keys(b)) && Object.keys(a).every((k) => a[k] === b[k]);
+const sameMap = <K, V>(a: ReadonlyMap<K, V>, b: ReadonlyMap<K, V>) => a.size === b.size && [...a].every(([k, v]) => b.get(k) === v);
 const NONE: Components = Object.freeze({});
+const NO_CONTENTS: ReadonlyMap<CompartmentRef, Extension> = new Map();
 
 /**
  * The schema and plugins an extension tree makes, for `EditorState.create` or any ProseMirror
@@ -64,10 +96,15 @@ const NONE: Components = Object.freeze({});
  * As with nodes, the first (highest) definition wins: of two plugins with one key (two
  * `defineHistory()`s), the later is left out, so `union(defineHistory({ depth: 50 }), basic)` overrides.
  */
-export function resolve(extension: Extension, existing?: Schema): Resolved {
-  const parts = flatten(extension);
-  const schema = existing ?? schemaOf(parts);
-  if (existing) assertIn(existing, parts);
+export function resolve<E extends Extension>(
+  extension: E,
+  existing?: Schema,
+  { compartments = NO_CONTENTS }: ResolveOptions = {},
+): Resolved<NodesOf<E>, MarksOf<E>> {
+  const parts = flatten(extension, compartments);
+  const groups = byFacet(parts);
+  const schema = existing ?? schemaOf(groups);
+  if (existing) assertIn(existing, groups);
   let made = madeFor.get(schema);
   if (!made) madeFor.set(schema, (made = { byPart: new WeakMap() }));
   const once = <T>(part: Part, make: () => T[]): T[] => {
@@ -75,45 +112,65 @@ export function resolve(extension: Extension, existing?: Schema): Resolved {
     if (!out) made.byPart.set(part, (out = make()));
     return out;
   };
-  const ctx = { schema };
+  // Static values, for plugins to read as they are made, and for `facetValue` to hand back as they are.
+  const statics = new Map<AnyFacet, unknown>();
+  for (const [facet, list] of groups) if (!list.some((p) => p.get)) statics.set(facet, facet.combine(list.map((p) => p.value)));
+  const ctx: ExtensionContext = {
+    schema,
+    facet: <I, O>(facet: FacetOf<I, O>): O => {
+      const f = facet as unknown as AnyFacet;
+      if (statics.has(f)) return statics.get(f) as O;
+      if (groups.has(f)) throw new Error(`"${f.name}" has derived inputs, which need a state: read it with facetValue(state, …).`);
+      return f.default as O;
+    },
+  };
   const plugins: Plugin[] = [];
   const rules: InputRule[] = [];
-  const nodeViews: Record<string, NodeViewConstructor> = {};
-  const components = { node: {} as Record<string, unknown>, mark: {} as Record<string, unknown> };
-  const facetInputs: FacetInput[] = [];
+  const views: Record<string, NodeViewConstructor> = {};
+  const drawn = { node: {} as Record<string, unknown>, mark: {} as Record<string, unknown> };
   // The one input-rules plugin goes where the highest rule is, so rules keep their place among plugins.
   let rulesAt = -1;
   for (const part of parts) {
-    if (part.kind === "plugin") plugins.push(...once(part, () => [part.make(ctx)].flat()));
-    else if (part.kind === "keymap") plugins.push(...once(part, () => [keymap(part.keys)]));
-    else if (part.kind === "inputRule") {
+    const { value } = part;
+    const facet: unknown = part.facet;
+    if (facet === pluginsFacet) {
+      const source = value as PluginSource;
+      plugins.push(...once(part, () => [typeof source === "function" ? source(ctx) : source].flat()));
+    } else if (facet === keymaps) plugins.push(...once(part, () => [keymap(value as Record<string, never>)]));
+    else if (facet === inputRulesFacet) {
       if (rulesAt < 0) rulesAt = plugins.length;
-      rules.push(...once(part, () => [part.make(ctx)].flat()));
-    } else if (part.kind === "nodeView") nodeViews[part.name] ??= part.view;
-    else if (part.kind === "component") components[part.target][part.name] ??= part.component;
-    else if (part.kind === "facet") facetInputs.push(part);
+      const source = value as InputRule | InputRule[] | ((ctx: ExtensionContext) => InputRule | InputRule[]);
+      rules.push(...once(part, () => [typeof source === "function" ? source(ctx) : source].flat()));
+    } else if (facet === nodeViews) {
+      const { name, view } = value as { name: string; view: NodeViewConstructor };
+      views[name] ??= view;
+    } else if (facet === componentsFacet) {
+      const { target, name, component } = value as { target: "node" | "mark"; name: string; component: unknown };
+      drawn[target][name] ??= component;
+    }
   }
   if (rules.length) {
     if (!made.rules || !sameItems(made.rules.from, rules)) made.rules = { from: rules, plugin: inputRules({ rules }) };
     plugins.splice(rulesAt, 0, made.rules.plugin);
   }
-  const names = Object.keys(nodeViews);
+  const names = Object.keys(views);
   if (names.length) {
-    let views = made.views;
-    if (!views || !sameItems(Object.keys(views.from), names) || names.some((n) => views?.from[n] !== nodeViews[n]))
-      made.views = views = { from: nodeViews, plugin: new Plugin({ props: { nodeViews } }) };
-    plugins.push(views.plugin);
+    let v = made.views;
+    if (!v || !sameItems(Object.keys(v.from), names) || names.some((n) => v?.from[n] !== views[n]))
+      made.views = v = { from: views, plugin: new Plugin({ props: { nodeViews: views } }) };
+    plugins.push(v.plugin);
   }
   // Last, so a derived input can read every other plugin's state.
-  if (facetInputs.length) {
-    if (!made.facets || !sameItems(made.facets.from, facetInputs)) made.facets = { from: facetInputs, plugin: facetsPlugin(facetInputs) };
-    plugins.push(made.facets.plugin);
-  }
+  if (!made.facets || !sameItems(made.facets.from, parts) || made.facets.root !== extension || !sameMap(made.facets.contents, compartments))
+    made.facets = { from: parts, root: extension, contents: compartments, plugin: facetsPlugin(groups, statics, extension, compartments) };
+  plugins.push(made.facets.plugin);
+  const out = firstOfEachKey(plugins);
+  builtFor(made.facets.plugin)!.plugins = out;
   // The same objects while nothing changed, so a framework doesn't redraw its node views.
-  const nodes = Object.keys(components.node).length ? components.node : NONE;
-  const marks = Object.keys(components.mark).length ? components.mark : NONE;
+  const nodes = Object.keys(drawn.node).length ? drawn.node : NONE;
+  const marks = Object.keys(drawn.mark).length ? drawn.mark : NONE;
   if (!made.components || !sameRecord(made.components.nodes, nodes) || !sameRecord(made.components.marks, marks)) made.components = { nodes, marks };
-  return { schema, plugins: firstOfEachKey(plugins), components: made.components };
+  return { schema: schema as Schema<NodesOf<E>, MarksOf<E>>, plugins: out, components: made.components };
 }
 
 /** Keyed plugins (`history$`, `trigger$`) may be in a state once: keep the first of each. */
@@ -127,39 +184,35 @@ function firstOfEachKey(plugins: Plugin[]): Plugin[] {
   });
 }
 
+type NodeAttr = { type: NodeAttrTarget; attr: string; spec: NodeAttrSpec };
+const valuesOf = <T>(groups: Map<AnyFacet, Part[]>, facet: unknown): T[] => (groups.get(facet as AnyFacet) ?? []).map((p) => p.value as T);
+
 /** A running editor's schema can't grow: say so, rather than quietly leave a node out. */
-function assertIn(schema: Schema, parts: Part[]) {
-  for (const part of parts) {
-    const missing =
-      (part.kind === "node" && !schema.nodes[part.name]) ||
-      (part.kind === "mark" && !schema.marks[part.name]) ||
-      (part.kind === "nodeAttr" && typeof part.type === "string" && part.type !== "*" && !(part.attr in (schema.nodes[part.type]?.spec.attrs ?? {}))) ||
-      (part.kind === "nodeAttr" &&
-        typeof part.type === "function" &&
-        Object.values(schema.nodes).some((type) => (part.type as (t: NodeType) => boolean)(type) && !(part.attr in (type.spec.attrs ?? {}))));
-    if (missing)
-      throw new Error(
-        `"${"name" in part ? part.name : `${typeof part.type === "string" ? part.type : "(node test)"}.${part.attr}`}" isn't in this editor's schema, which is fixed when the state is made. Add it to the editor's own extension.`,
-      );
+function assertIn(schema: Schema, groups: Map<AnyFacet, Part[]>) {
+  const fail = (what: string) => {
+    throw new Error(`"${what}" isn't in this editor's schema, which is fixed when the state is made. Add it to the editor's own extension.`);
+  };
+  for (const { name } of valuesOf<{ name: string }>(groups, nodeSpecs)) if (!schema.nodes[name]) fail(name);
+  for (const { name } of valuesOf<{ name: string }>(groups, markSpecs)) if (!schema.marks[name]) fail(name);
+  for (const { type, attr } of valuesOf<NodeAttr>(groups, nodeAttrs)) {
+    if (typeof type === "string" && type !== "*" && !(attr in (schema.nodes[type]?.spec.attrs ?? {}))) fail(`${type}.${attr}`);
+    if (typeof type === "function" && Object.values(schema.nodes).some((t) => type(t) && !(attr in (t.spec.attrs ?? {})))) fail(`(node test).${attr}`);
   }
 }
 
-function schemaOf(parts: Part[]): Schema {
+function schemaOf(groups: Map<AnyFacet, Part[]>): Schema {
   const nodes = new Map<string, NodeSpec>();
   const marks = new Map<string, MarkSpec>();
-  const attrs: { type: NodeAttrTarget; attr: string; spec: NodeAttrSpec }[] = [];
-  for (const part of parts) {
-    // The first (highest) definition of a name wins, so an app can replace an extension's node.
-    if (part.kind === "node" && !nodes.has(part.name)) nodes.set(part.name, part.spec);
-    else if (part.kind === "mark" && !marks.has(part.name)) marks.set(part.name, part.spec);
-    else if (part.kind === "nodeAttr") attrs.push(part);
-  }
+  // The first (highest) definition of a name wins, so an app can replace an extension's node.
+  for (const { name, spec } of valuesOf<{ name: string; spec: NodeSpec }>(groups, nodeSpecs)) if (!nodes.has(name)) nodes.set(name, spec);
+  for (const { name, spec } of valuesOf<{ name: string; spec: MarkSpec }>(groups, markSpecs)) if (!marks.has(name)) marks.set(name, spec);
+  const attrs = valuesOf<NodeAttr>(groups, nodeAttrs);
   if (!nodes.has("doc")) throw new Error("No `doc` node: add defineDoc(), or a `doc` in defineNodes().");
   if (!nodes.has("text")) throw new Error('No text node: add defineText(), or a node spec named "text".');
   // A test of node types needs the types: build the schema once without the attributes to ask it.
   const probe = attrs.some((a) => typeof a.type === "function") ? new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) }) : null;
-  const applies = (a: (typeof attrs)[number], name: string, spec: NodeSpec) =>
-    typeof a.type === "function" ? a.type(probe!.nodes[name]!) : a.type === name || (a.type === "*" && !!spec.group?.split(" ").includes("block"));
+  const applies = (a: NodeAttr, name: string, spec: NodeSpec) =>
+    typeof a.type === "function" ? a.type(probe!.nodes[name]! as NodeType) : a.type === name || (a.type === "*" && !!spec.group?.split(" ").includes("block"));
   for (const [name, spec] of nodes) {
     const own = attrs.filter((a) => applies(a, name, spec));
     if (own.length) nodes.set(name, withAttrs(spec, own));
