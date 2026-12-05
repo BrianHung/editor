@@ -168,20 +168,22 @@
   --editor-link: lch(52.418 61.103 288.421);
   --editor-radius: 6px;
   --editor-border: light-dark(lch(89.84 0 282), lch(18.48 1.48 272));
-  --editor-menu-background: light-dark(lch(100 0 282), lch(12.72 0.85 272));
-  --editor-menu-border: light-dark(lch(91.9 0 282), lch(25.68 1.93 272));
+  --editor-menu-background: light-dark(lch(100 0 282), lch(16.433 1.3 272));
+  --editor-menu-border: light-dark(lch(91.9 0 282), lch(29.393 2.38 272));
   --editor-menu-radius: 10px;
-  --editor-menu-shadow: 0 6px 18px lch(0 0 0 / 0.02), 0 3px 9px lch(0 0 0 / 0.04), 0 1px 1px lch(0 0 0 / 0.04);
-  --editor-menu-highlight: light-dark(lch(95 0 282), lch(18 1 272));
+  --editor-menu-shadow:
+    light-dark(lch(0 0 0 / 0.05), lch(0 0 0 / 0.125)) 0 3px 8px, light-dark(lch(0 0 0 / 0.05), lch(0 0 0 / 0.125)) 0 2px 5px,
+    light-dark(lch(0 0 0 / 0.05), lch(0 0 0 / 0.125)) 0 1px 1px;
+  --editor-menu-highlight: light-dark(lch(95 0 282), lch(24.532 1.75 272));
   --editor-menu-foreground: light-dark(lch(10 0 282), lch(100 0 272));
-  --editor-menu-muted: light-dark(lch(39.176 1.25 282), lch(61.803 1.2 272));
-  --editor-menu-padding: 0.25rem;
-  --editor-menu-icon-size: 1.25rem;
+  --editor-menu-muted: light-dark(lch(39.176 1.25 282), lch(66.215 1.65 272));
+  --editor-menu-padding: 4px;
+  --editor-menu-icon-size: 20px;
   --editor-menu-icon-border: transparent;
   --editor-menu-icon-background: transparent;
   --editor-menu-item-radius: 6px;
   --editor-menu-font-size: 13px;
-  --editor-menu-width: 15rem;
+  --editor-menu-width: 240px;
   --editor-menu-description-display: none;
   --editor-menu-shortcut-display: block;
   --editor-avatar-background: #5e6ad2;
@@ -213,6 +215,19 @@
   --editor-send-disabled-foreground: light-dark(lch(39.176 1.25 282), lch(61.803 1.2 272));
   --editor-send-radius: 9999px;
   --editor-send-size: 1.5rem;
+  --editor-menu-border-width: 0.5px;
+  --editor-menu-item-height: 34px;
+  --editor-menu-item-padding-x: 10px;
+  --editor-menu-item-gap: 8px;
+  --editor-menu-icon-glyph-size: 16px;
+  --editor-menu-font-weight: 450;
+  --editor-menu-people-width: 350px;
+  --editor-menu-group-label-display: none;
+  --editor-menu-group-label-size: 12px;
+  --editor-menu-group-label-weight: 500;
+  --editor-menu-separator-margin: 5px;
+  --editor-menu-shortcut-size: 11px;
+  --editor-menu-shortcut-weight: 500;
 }
 .dark .look-linear {
   --editor-toolbar-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;

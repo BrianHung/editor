@@ -39,7 +39,11 @@ export function MentionMenu({
 }) {
   const menu = useSuggestionMenu({ kind: "mention", items: people, itemToString: (p: Person) => p.name, onSelect });
   return (
-    <SuggestionPopover menu={menu} aria-label="People" className={cn("max-h-[min(var(--available-height),18rem)]", className)}>
+    <SuggestionPopover
+      menu={menu}
+      aria-label="People"
+      className={cn("max-h-[min(var(--available-height),18rem)] w-[min(var(--editor-menu-people-width),var(--available-width))]", className)}
+    >
       {(results: Person[]) => (
         <>
           {results.map((person) => (

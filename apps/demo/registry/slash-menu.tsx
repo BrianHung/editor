@@ -227,16 +227,16 @@ export function SlashMenu({ items = basicBlocks, className }: { items?: SlashIte
           {grouped(results).map(([group, items], i) => (
             <Fragment key={group}>
               {i > 0 && (
-                <SuggestionMenu.Separator className="-mx-(--editor-menu-padding) my-1 h-px bg-editor-menu-border [display:var(--editor-menu-separator-display)]" />
+                <SuggestionMenu.Separator className="-mx-(--editor-menu-padding) my-(--editor-menu-separator-margin) h-(--editor-menu-border-width) bg-editor-menu-border [display:var(--editor-menu-separator-display)]" />
               )}
               <SuggestionMenu.Group id={group}>
-                <SuggestionMenu.GroupLabel className="px-(--editor-menu-item-padding-x) pt-1.5 pb-1 text-editor-menu-muted text-xs">
+                <SuggestionMenu.GroupLabel className="px-(--editor-menu-item-padding-x) pt-1.5 pb-1 font-(--editor-menu-group-label-weight) text-(length:--editor-menu-group-label-size) text-editor-menu-muted [display:var(--editor-menu-group-label-display)]">
                   {group}
                 </SuggestionMenu.GroupLabel>
                 {items.map((item) => (
                   <SuggestionMenu.Item key={item.label} item={item} textValue={item.label} className={suggestionItem}>
                     <span className="flex size-(--editor-menu-icon-size) flex-none items-center justify-center rounded-editor-menu-icon border border-editor-menu-icon-border bg-editor-menu-icon-background">
-                      <item.icon className="size-[1.1rem]" strokeWidth={1.75} />
+                      <item.icon className="size-(--editor-menu-icon-glyph-size)" strokeWidth={1.75} />
                     </span>
                     {/* The description goes under the label (block), after it (inline) or nowhere (none), as the look says. */}
                     <span className="min-w-0 flex-1 truncate">
@@ -251,7 +251,7 @@ export function SlashMenu({ items = basicBlocks, className }: { items?: SlashIte
                     {item.shortcut && (
                       <kbd
                         data-slot="shortcut"
-                        className="ml-auto flex-none font-sans text-editor-menu-muted text-xs [display:var(--editor-menu-shortcut-display)]"
+                        className="ml-auto flex-none font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted tracking-[0.2em] [display:var(--editor-menu-shortcut-display)]"
                       >
                         {keysOf(item.shortcut)}
                       </kbd>

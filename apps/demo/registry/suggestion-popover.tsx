@@ -95,8 +95,8 @@ export function SuggestionPopover<T>({
               <SuggestionMenu.List
                 aria-label={label}
                 className={cn(
-                  "flex max-h-[min(var(--available-height),22rem)] w-[min(var(--editor-menu-width),var(--available-width))] flex-col overflow-y-auto overscroll-contain p-(--editor-menu-padding)",
-                  "rounded-editor-menu border border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-editor-menu",
+                  "flex max-h-[min(var(--available-height),22rem)] w-[min(var(--editor-menu-width),var(--available-width))] flex-col overflow-y-auto overscroll-contain p-(--editor-menu-padding) [scrollbar-width:thin]",
+                  "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background font-(--editor-menu-font-weight) text-editor-menu-foreground shadow-editor-menu",
                   className,
                 )}
               >
