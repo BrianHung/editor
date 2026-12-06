@@ -456,137 +456,189 @@
   overflow-wrap: anywhere;
 }
 
-/* Images, from @editor-components/image and its view */
-:where([data-slot="editor-content"]) :where([data-image-block]) {
+/* Media blocks (images, videos, embeds, bookmarks), from @editor-components/media's parts */
+:where([data-slot="editor-content"]) :where([data-media]) {
   display: grid;
-  /* One column as wide as the image, so the caption under it is too. */
-  grid-template-columns: minmax(0, max-content);
+  /* One column as wide as the block, so the caption under it is too. */
+  grid-template-columns: minmax(0, var(--media-width, max-content));
   justify-content: center;
   margin-block: 0.25rem;
 }
-:where([data-slot="editor-content"]) :where([data-image-block][data-align="left"]) {
+/* A player or a page is as wide as the column until it is given a width. */
+:where([data-slot="editor-content"]) :where([data-media][data-fill]) {
+  grid-template-columns: minmax(0, var(--media-width, 100%));
+}
+:where([data-slot="editor-content"]) :where([data-media][data-align="left"]) {
   justify-content: start;
 }
-:where([data-slot="editor-content"]) :where([data-image-block][data-align="right"]) {
+:where([data-slot="editor-content"]) :where([data-media][data-align="right"]) {
   justify-content: end;
 }
-:where([data-slot="editor-content"]) :where([data-image-block]):where([data-align="full"], [data-empty]) {
+:where([data-slot="editor-content"]) :where([data-media]):where([data-align="full"], [data-empty]) {
   grid-template-columns: 100%;
 }
-:where([data-slot="editor-content"]) :where([data-slot="image-frame"]) {
+:where([data-slot="editor-content"]) :where([data-slot="media-frame"]) {
   position: relative;
-  width: var(--image-width, auto);
-  max-width: 100%;
+  min-width: 0;
   cursor: default;
 }
-:where([data-slot="editor-content"]) :where([data-image-block] > img, [data-slot="image-frame"] > img) {
+:where([data-slot="editor-content"]) :where([data-slot="media-frame"]) > :where(img, video) {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: var(--editor-image-radius);
+  border-radius: var(--editor-media-radius);
 }
-:where([data-slot="editor-content"]) :where([data-image-block][data-selected] [data-slot="image-frame"])::after {
+/* Without the views, as the HTML has it. */
+:where([data-slot="editor-content"]) :where([data-image-block] > img, [data-video] > video) {
+  display: block;
+  max-width: 100%;
+  margin-inline: auto;
+  border-radius: var(--editor-media-radius);
+}
+:where([data-slot="editor-content"]) :where([data-slot="media-frame"]) > :where(video) {
+  background: var(--editor-media-background);
+  object-fit: contain;
+}
+/* Selected whole: a tint over it, reaching a little past its edges. */
+:where([data-slot="editor-content"]) :where([data-media][data-selected]:not([data-empty])) :where([data-slot="media-frame"])::after {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: var(--editor-image-radius);
-  background: var(--editor-image-selected-overlay);
+  z-index: 2;
+  inset: -6px;
+  border-radius: 4px;
+  background: var(--editor-media-selected-overlay);
   pointer-events: none;
 }
-:where([data-slot="editor-content"]) [data-image-block][data-selected] ::selection,
-:where([data-slot="editor-content"]) :where([data-image-block][data-selected] [data-inactive-selection]) {
-  /* Selected whole, the image shows it; its caption's text isn't highlighted too. Above an app's own ::selection. */
+:where([data-slot="editor-content"]) [data-media][data-selected] ::selection,
+:where([data-slot="editor-content"]) :where([data-media][data-selected] [data-inactive-selection]) {
+  /* Selected whole, the block shows it; its caption's text isn't highlighted too. Above an app's own ::selection. */
   background: transparent;
 }
-:where([data-slot="editor-content"]) :where([data-image-block] figcaption) {
-  /* As wide as the image: it takes no room of its own in the column. */
+/* A caption: muted, as wide as the block, and gone while it is empty and the cursor is elsewhere. */
+:where([data-slot="editor-content"]) :where([data-media] figcaption) {
   width: 0;
   min-width: 100%;
   padding: 6px 0 6px 2px;
-  color: var(--editor-image-caption-foreground);
-  font-size: var(--editor-image-caption-size);
+  color: var(--editor-media-caption-foreground);
+  font-size: var(--editor-media-caption-size);
   line-height: 1.4;
 }
-:where([data-slot="editor-content"]) :where([data-image-block][data-caption="hidden"] figcaption) {
+:where([data-slot="editor-content"]) :where([data-media][data-caption="hidden"] figcaption) {
   display: none;
 }
-:where([data-slot="editor-content"]) :where([data-slot="image-resize"]) {
+/* Over a player or a page until the block is selected, so a click selects it and a drop lands in the text. */
+:where([data-slot="editor-content"]) :where([data-slot="media-shield"]) {
   position: absolute;
   z-index: 1;
-  inset-block: 0;
-  width: 15px;
+  inset: 0;
+  cursor: default;
+}
+/* The handles: a zone along each side, with a pill that shows while the pointer is on the block. */
+:where([data-slot="editor-content"]) :where([data-slot="media-resize"]) {
+  position: absolute;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: col-resize;
-  opacity: 0;
-  transition: opacity 150ms ease-out;
+  touch-action: none;
 }
-:where([data-slot="editor-content"]) :where([data-slot="image-resize"][data-side="left"]) {
+:where([data-slot="editor-content"]) :where([data-slot="media-resize"]):where([data-side="left"], [data-side="right"]) {
+  inset-block: 0;
+  width: 15px;
+  cursor: col-resize;
+}
+:where([data-slot="editor-content"]) :where([data-slot="media-resize"][data-side="left"]) {
   left: 0;
 }
-:where([data-slot="editor-content"]) :where([data-slot="image-resize"][data-side="right"]) {
+:where([data-slot="editor-content"]) :where([data-slot="media-resize"][data-side="right"]) {
   right: 0;
 }
-:where([data-slot="editor-content"]) :where([data-slot="image-resize"])::after {
+:where([data-slot="editor-content"]) :where([data-slot="media-resize"][data-side="bottom"]) {
+  inset-inline: 0;
+  bottom: 0;
+  height: 15px;
+  cursor: row-resize;
+}
+:where([data-slot="editor-content"]) :where([data-slot="media-resize"])::after {
   content: "";
   width: 6px;
-  height: min(48px, 50%);
-  border: 1px solid var(--editor-image-handle-border);
+  height: 48px;
+  max-height: 50%;
+  border: 1px solid var(--editor-media-handle-border);
   border-radius: 20px;
-  background: var(--editor-image-handle-background);
+  background: var(--editor-media-handle-background);
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out;
 }
-:where([data-slot="editor-content"]) :where([data-image-block]):where([data-selected], [data-resizing]) :where([data-slot="image-resize"]) {
+:where([data-slot="editor-content"]) :where([data-slot="media-resize"][data-side="bottom"])::after {
+  width: 48px;
+  max-width: 50%;
+  height: 6px;
+}
+:where([data-slot="editor-content"]) :where([data-media]:where([data-selected], [data-resizing]) [data-slot="media-resize"])::after {
   opacity: 1;
 }
 @media (hover: hover) and (pointer: fine) {
-  :where([data-slot="editor-content"]) :where([data-slot="image-frame"]:hover [data-slot="image-resize"]) {
+  :where([data-slot="editor-content"]) :where([data-slot="media-frame"]:hover [data-slot="media-resize"])::after {
     opacity: 1;
   }
 }
-:where([data-slot="editor-content"]) :where([data-image-block][data-image-uploading] img, [data-image-uploading] > img) {
+:where([data-slot="editor-content"]) :where([data-media][data-resizing]) {
+  user-select: none;
+}
+/* A file uploading: the file itself, dimmed, where its block will go or in the block it replaces. */
+:where([data-slot="editor-content"]) :where([data-media][data-media-uploading]) :where(img, video) {
   opacity: 0.5;
 }
-:where([data-slot="editor-content"]) :where(div[data-image-uploading]) {
+:where([data-slot="editor-content"]) :where(div[data-media-uploading]) {
   display: flex;
   justify-content: center;
   margin-block: 0.25rem;
 }
-:where([data-slot="editor-content"]) :where(div[data-image-uploading] > img) {
+:where([data-slot="editor-content"]) :where(div[data-media-uploading]) > :where(img, video) {
   max-width: 100%;
-  border-radius: var(--editor-image-radius);
+  border-radius: var(--editor-media-radius);
+  opacity: 0.5;
 }
-/* No image yet: a wide button, with an icon, that opens the picker. */
-:where([data-slot="editor-content"]) :where([data-slot="image-placeholder"]) {
+/* No source yet: a wide button, with the kind's icon, that opens the picker. */
+:where([data-slot="editor-content"]) :where([data-slot="media-placeholder"]) {
   display: flex;
   align-items: center;
   width: 100%;
   padding: 12px 36px 12px 12px;
-  border-radius: var(--editor-image-placeholder-radius);
-  background: var(--editor-image-placeholder-background);
-  color: var(--editor-image-placeholder-foreground);
+  border: 0;
+  border-radius: var(--editor-media-placeholder-radius);
+  background: var(--editor-media-placeholder-background);
+  color: var(--editor-media-placeholder-foreground);
   font: inherit;
   font-size: 0.875rem;
+  line-height: 1.5;
   text-align: start;
   cursor: pointer;
 }
-:where([data-slot="editor-content"]) :where([data-slot="image-placeholder"]):where(:hover, [aria-expanded="true"]) {
-  background: var(--editor-image-placeholder-hover-background);
+:where([data-slot="editor-content"]) :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]) {
+  background: var(--editor-media-placeholder-hover-background);
 }
-:where([data-slot="editor-content"]) :where([data-slot="image-placeholder"])::before {
+:where([data-slot="editor-content"]) :where([data-slot="media-placeholder"]):focus-visible {
+  outline: 2px solid var(--editor-accent);
+  outline-offset: 2px;
+}
+:where([data-slot="editor-content"]) :where([data-slot="media-placeholder"])::before {
   content: "";
   flex: none;
   width: 25px;
   height: 25px;
-  margin-inline-end: 0.75rem;
+  margin-inline-end: 12px;
   background: currentColor;
   mask:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2' ry='2'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21'/%3E%3C/svg%3E")
     center / contain no-repeat;
 }
-:where([data-slot="editor-content"]) :where([data-slot="image-placeholder"]):focus-visible {
-  outline: 2px solid var(--editor-accent);
-  outline-offset: 2px;
+:where([data-slot="editor-content"]) :where([data-video] [data-slot="media-placeholder"])::before {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2'/%3E%3Cpath d='m10 8.5 5 3.5-5 3.5z'/%3E%3C/svg%3E");
+}
+:where([data-slot="editor-content"]) :where([data-embed] [data-slot="media-placeholder"])::before {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E");
 }
 /* In a line: as tall as the text. */
 :where([data-slot="editor-content"]) :where(img[data-image-inline]) {
@@ -600,39 +652,17 @@
   outline: 2px solid var(--editor-accent);
 }
 
-/* Embeds and bookmarks, from @editor-components/embed's views */
-:where([data-slot="editor-content"]) :where([data-embed], [data-bookmark]) {
-  position: relative;
-  margin: 0.25rem 0;
-  padding: 0.25rem 0;
+/* Embeds: a frame of the provider's height, or its shape. */
+:where([data-slot="editor-content"]) :where([data-embed]) :where([data-slot="media-frame"]) {
+  height: var(--media-height, auto);
+  aspect-ratio: var(--media-aspect, auto);
+  border-radius: var(--editor-media-radius);
+  background: var(--editor-media-background);
 }
-/* Selected whole: a tint over the block, as other selected blocks have. */
-:where([data-slot="editor-content"]) :where([data-embed], [data-bookmark]):where([data-selected])::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: var(--editor-embed-radius);
-  background: var(--editor-embed-selected-background);
-  pointer-events: none;
-  z-index: 1;
-}
-:where([data-slot="editor-content"]) :where([data-embed], [data-bookmark]):where([data-selected]) ::selection {
-  background: transparent;
-}
-:where([data-slot="editor-content"]) :where([data-embed]) :where([data-slot="embed-frame"]) {
-  position: relative;
-  width: var(--embed-width, 100%);
-  max-width: 100%;
-  height: var(--embed-height, auto);
-  aspect-ratio: var(--embed-aspect, auto);
-  border-radius: var(--editor-embed-radius);
-  background: var(--editor-embed-background);
-}
-:where([data-slot="editor-content"]) :where([data-embed][data-align="center"]) :where([data-slot="embed-frame"]) {
-  margin-inline: auto;
-}
-:where([data-slot="editor-content"]) :where([data-embed][data-align="right"]) :where([data-slot="embed-frame"]) {
-  margin-inline-start: auto;
+:where([data-slot="editor-content"]) :where([data-embed][data-empty], [data-embed][data-unsupported]) :where([data-slot="media-frame"]) {
+  height: auto;
+  aspect-ratio: auto;
+  background: none;
 }
 :where([data-slot="editor-content"]) :where([data-embed]) :where(iframe) {
   display: block;
@@ -641,21 +671,15 @@
   border: 0;
   border-radius: inherit;
 }
-/* Takes the pointer while the embed isn't selected, so a click selects it and a drop lands in the text. */
-:where([data-slot="editor-content"]) :where([data-slot="embed-shield"]) {
-  position: absolute;
-  inset: 0;
-  cursor: default;
-}
 /* Loading: a spinner in the middle of the frame until it has loaded. */
-:where([data-slot="editor-content"]) :where([data-embed][data-loading]) :where([data-slot="embed-frame"])::before {
+:where([data-slot="editor-content"]) :where([data-embed][data-loading]) :where([data-slot="media-frame"])::before {
   content: "";
   position: absolute;
   inset: 50% auto auto 50%;
   width: 1rem;
   height: 1rem;
   margin: -0.5rem;
-  border: 2px solid var(--editor-embed-placeholder-foreground);
+  border: 2px solid var(--editor-media-placeholder-foreground);
   border-inline-end-color: transparent;
   border-radius: 50%;
   animation: editor-embed-spin 0.8s linear infinite;
@@ -666,105 +690,26 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :where([data-slot="editor-content"]) :where([data-embed][data-loading]) :where([data-slot="embed-frame"])::before {
+  :where([data-slot="editor-content"]) :where([data-embed][data-loading]) :where([data-slot="media-frame"])::before {
     animation-duration: 2.4s;
   }
 }
-/* The handles: a zone along each side, with a pill that shows while the pointer is on the frame. */
-:where([data-slot="editor-content"]) :where([data-slot="embed-resize"]) {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  touch-action: none;
-}
-:where([data-slot="editor-content"]) :where([data-slot="embed-resize"]):where([data-side="left"], [data-side="right"]) {
-  top: 0;
-  bottom: 0;
-  width: 15px;
-  cursor: col-resize;
-}
-:where([data-slot="editor-content"]) :where([data-slot="embed-resize"][data-side="left"]) {
-  left: 0;
-}
-:where([data-slot="editor-content"]) :where([data-slot="embed-resize"][data-side="right"]) {
-  right: 0;
-}
-:where([data-slot="editor-content"]) :where([data-slot="embed-resize"][data-side="bottom"]) {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 15px;
-  cursor: row-resize;
-}
-:where([data-slot="editor-content"]) :where([data-slot="embed-resize"])::after {
-  content: "";
-  width: 6px;
-  height: 48px;
-  max-height: 50%;
-  border: 1px solid var(--editor-embed-handle-border);
-  border-radius: 20px;
-  background: var(--editor-embed-handle-background);
-  opacity: 0;
-  transition: opacity 0.2s ease-in-out;
-}
-:where([data-slot="editor-content"]) :where([data-slot="embed-resize"][data-side="bottom"])::after {
-  width: 48px;
-  height: 6px;
-}
-:where([data-slot="editor-content"])
-  :where([data-embed]:hover, [data-embed][data-selected], [data-embed][data-resizing])
-  :where([data-slot="embed-resize"])::after {
-  opacity: 1;
-}
-:where([data-slot="editor-content"]) :where([data-embed][data-resizing]) {
-  user-select: none;
-}
-/* No link yet: a bar that opens the picker; a link no provider takes: the link, muted. */
-:where([data-slot="editor-content"]) :where([data-slot="embed-placeholder"], [data-slot="embed-unsupported"]) {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  width: 100%;
-  min-height: 3rem;
-  padding: 0.75rem 0.875rem;
-  border: 0;
-  border-radius: var(--editor-embed-placeholder-radius);
-  background: var(--editor-embed-placeholder-background);
-  color: var(--editor-embed-placeholder-foreground);
-  font: inherit;
-  font-size: 0.875rem;
-  text-align: start;
-  cursor: pointer;
-}
-:where([data-slot="editor-content"]) :where([data-slot="embed-placeholder"])::before {
-  content: "";
-  flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  background: currentColor;
-  mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E")
-    center / contain no-repeat;
-}
+/* A link no provider takes: the link, muted. */
 :where([data-slot="editor-content"]) :where([data-slot="embed-unsupported"]) {
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 0.125rem;
-  cursor: default;
+  min-height: 3rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: var(--editor-media-placeholder-radius);
+  background: var(--editor-media-placeholder-background);
+  color: var(--editor-media-placeholder-foreground);
+  font-size: 0.875rem;
 }
 :where([data-slot="editor-content"]) :where([data-slot="embed-unsupported"]) :where(a) {
   color: var(--editor-foreground);
   overflow-wrap: anywhere;
-}
-/* A caption: muted, and gone while it is empty and the cursor is elsewhere. */
-:where([data-slot="editor-content"]) :where([data-embed], [data-bookmark]) :where(figcaption) {
-  padding-top: 0.375rem;
-  color: var(--editor-muted);
-  font-size: 0.875rem;
-}
-:where([data-slot="editor-content"]) :where([data-embed], [data-bookmark]):where([data-caption="hidden"]) :where(figcaption) {
-  display: none;
 }
 /* A bookmark's card: the page's words on the left, its picture on the right. */
 :where([data-slot="editor-content"]) :where([data-slot="bookmark-card"]) {

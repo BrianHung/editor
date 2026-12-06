@@ -33,22 +33,22 @@ async function mount(content: string) {
 
 /** jsdom lays nothing out: give the image a width and its column room. */
 function layout(container: HTMLElement, { image, column }: { image: number; column: number }) {
-  const frame = container.querySelector<HTMLElement>("[data-slot=image-frame]")!;
+  const frame = container.querySelector<HTMLElement>("[data-slot=media-frame]")!;
   frame.getBoundingClientRect = () => ({ width: image }) as DOMRect;
   Object.defineProperty(container.querySelector("figure")!, "clientWidth", { value: column, configurable: true });
-  for (const handle of container.querySelectorAll<HTMLElement>("[data-slot=image-resize]")) handle.setPointerCapture = () => {};
+  for (const handle of container.querySelectorAll<HTMLElement>("[data-slot=media-resize]")) handle.setPointerCapture = () => {};
 }
 
 test("dragging a side handle resizes the image, keeping its shape, and stores the width once", async () => {
   const { container } = await mount('<figure><img src="/a.png" alt="A chart"><figcaption></figcaption></figure>');
   layout(container, { image: 400, column: 700 });
-  const right = container.querySelector<HTMLElement>("[data-slot=image-resize][data-side=right]")!;
+  const right = container.querySelector<HTMLElement>("[data-slot=media-resize][data-side=right]")!;
   const steps = view.state.doc;
 
   // Centered, it grows on both sides: 50px to the right is 100px wider.
   fireEvent.pointerDown(right, { button: 0, clientX: 500, pointerId: 1 });
   fireEvent.pointerMove(right, { clientX: 550, pointerId: 1 });
-  expect(container.querySelector("figure")!.style.getPropertyValue("--image-width")).toBe("500px");
+  expect(container.querySelector("figure")!.style.getPropertyValue("--media-width")).toBe("500px");
   expect(view.state.doc).toBe(steps);
   fireEvent.pointerUp(right, { clientX: 550, pointerId: 1 });
   expect(view.state.doc.firstChild!.attrs.width).toBe(500);

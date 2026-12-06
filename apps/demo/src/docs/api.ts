@@ -104,8 +104,10 @@ export const registry: [string, string][] = [
   ["link-popover", "The link at the cursor: open, copy, edit or remove it. ⌘K edits."],
   ["table-controls", "Grips on the hovered table's rows and columns, each with a menu, and + bars to add a line."],
   ["math-editor", "A popover for an equation's TeX, previewed in place as you type."],
-  ["image-controls", "A selected image's toolbar (alignment, size, caption, alt text, replace, delete) and the picker of an empty image block."],
-  ["embed-controls", "A link picker for an embed, the toolbar of a selected one, and the Paste as menu for a pasted link."],
+  ["media-controls", "What image, video and embed controls share: a corner toolbar, and a picker with tabs, a link field and an upload button."],
+  ["image-controls", "An image's toolbar (alignment, size, caption, alt text, the original, replace, delete) and the picker of an empty image block."],
+  ["video-controls", "A video's toolbar and the picker of an empty video block: Upload, or a link to a file or a video site."],
+  ["embed-controls", "A link picker for an embed, its toolbar, and the Paste as menu for a pasted link."],
   ["column-controls", "The handle between two columns, to share the row between them."],
   ["code-language-menu", "A combobox for a code block's language, under its language button."],
   ["find-bar", "Find and replace in a popover at the editor's top right."],
@@ -340,11 +342,40 @@ export const embedProviders: string[][] = [
 export const embedCommands: [string, string][] = [
   ["insertEmbed(url?)", "Inserts an embed; without a link, it opens its picker."],
   ["insertBookmark(url)", "Inserts a bookmark card."],
-  ["setEmbedURL(pos, url)", "Gives an embed another link; fails unless a provider takes it."],
-  ["setEmbedAttrs(pos, attrs)", "Changes an embed's width, height or alignment."],
+  ["setEmbedAttrs(pos, attrs)", "Changes an embed's width, height or alignment, or a bookmark's card."],
   ["pasteAs(kind)", "Turns the link just pasted into an embed or a bookmark, or keeps it."],
   ["convertEmbed(pos, to)", "Shows an embed as a bookmark, or a bookmark as an embed."],
-  ["toggleEmbedCaption(), removeEmbed(pos)", "Goes to the caption; removes the block."],
+];
+
+/** The commands every media block shares, from `@editor-components/media`. */
+export const mediaCommands: [string, string][] = [
+  ["setMediaLink(pos, url, attrs?)", "Gives a block a link from its picker; a link another kind claims (a YouTube link to a video) turns it into that kind."],
+  ["setMediaAttrs(pos, attrs), setMediaAlign(align, pos?)", "Changes a block's width, alignment or other attributes; it stays selected."],
+  ["openMediaPicker(pos?), closeMediaPicker()", "Opens a block's picker, selecting it; closes it."],
+  ["editMediaCaption(pos?), toggleMediaCaption()", "Goes to the caption; ⌘⌥M, to it and back."],
+  ["removeMedia(pos?)", "Removes a block. Without `pos`, the selected one."],
+  ["uploadMedia(view, files, options?), replaceMedia(view, pos, file)", "Uploads files as the blocks that take them, or as a block's new source."],
+];
+
+export const videoOptions: PropRow[] = [
+  {
+    name: "upload",
+    type: "(file: File) => Promise<string>",
+    default: "`readAsDataURL`",
+    description: "Turns a pasted, dropped or chosen file into the URL the video keeps. A rejection removes its placeholder.",
+  },
+  { name: "accept", type: "(file: File) => boolean", default: "any `video/*`", description: "Which files are videos to take." },
+  { name: "uploadingLabel", type: "string", default: '`"Uploading video"`', description: "What a placeholder says to screen readers." },
+];
+
+export const videoInput: string[][] = [
+  ["/ menu, Video", "An empty video block, its picker open: Upload or Link"],
+  ["A link to a video file in the picker", "The file, in the browser's player"],
+  ["A YouTube, Vimeo or Loom link in the picker", "An embed, with `defineEmbed()`"],
+  ["Pasting or dropping video files", "Each uploads with a placeholder, then goes in as a block"],
+  ["Click, or an arrow key from the line beside it", "Selects it; the player then takes the pointer"],
+  ["⌘⌥M", "Goes to and from the caption"],
+  ["Enter in a caption, or on a selected block", "A new line below it"],
 ];
 
 export const mathKeys: string[][] = [
@@ -375,8 +406,8 @@ export const imageInput: string[][] = [
 export const imageKeys: string[][] = [
   ["Click, or an arrow key from the line beside it", "Selects the image whole"],
   ["Alt+F10 with an image selected", "Moves focus to its toolbar; Escape goes back"],
-  ["⌘⌥M", "To the caption, or back to the image from an empty one"],
-  ["Enter in the caption", "A new line below the image"],
+  ["⌘⌥M", "To the caption, and back to the image"],
+  ["Enter in the caption, or with the image selected", "A new line below the image"],
   ["Backspace at the caption's start", "Selects the image"],
   ["Backspace or Delete with the image selected", "Removes it"],
 ];
@@ -404,10 +435,7 @@ export const columnsCommands: [string, string][] = [
 export const imageCommands: [string, string][] = [
   ["insertImage(attrs?)", "Inserts an image block, selected; with no `src`, its picker opens."],
   ["insertImageInline({ src, alt })", "Inserts an image in the line."],
-  ["setImageAttrs(pos, attrs), setImageAlign(align)", "Changes an image's `src`, `alt`, `width` or `align`."],
-  ["editImageCaption(pos?), toggleImageCaption()", "Puts the cursor in a caption, or back on the image."],
-  ["uploadImages(view, files, { pos? }), replaceImage(view, pos, file)", "Uploads files as new image blocks, or as a block's image."],
-  ["removeImage(pos?), openImagePicker(pos?), closeImagePicker()", "Removes an image block; opens or closes its picker."],
+  ["setImageAttrs(pos, attrs)", "Changes an image's `src`, `alt`, `width` or `align`, in a line too."],
 ];
 
 export const codeKeys: string[][] = [
@@ -464,7 +492,9 @@ export const packages: string[][] = [
   ["`@editor-components/react`", "Headless parts and hooks, and the tokens and stylesheets."],
   ["`@editor-components/table`", "Tables, and row and column controls for React."],
   ["`@editor-components/math`", "Inline and block equations, rendered with KaTeX."],
+  ["`@editor-components/media`", "What image, video and embed blocks share: captions, resizing, alignment, a picker, uploads."],
   ["`@editor-components/image`", "Image blocks with captions, resizing and alignment, and images in a line; paste, drop and upload."],
+  ["`@editor-components/video`", "Video files in the browser's player, uploaded or linked."],
   ["`@editor-components/embed`", "Embeds in sandboxed frames, and bookmark cards."],
   ["`@editor-components/columns`", "Blocks side by side, made by dropping a block beside another, with widths you drag."],
   ["`@editor-components/code-block`", "Code blocks: languages, indenting, a header with a language menu."],

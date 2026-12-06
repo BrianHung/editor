@@ -32,12 +32,7 @@ const extension = union(
 | Pasting HTML | `<figure>` and an `<img>` alone in its paragraph as blocks; an `<img>` among words inline |
 | `insertImage()` | An empty block, selected, with its picker open |
 
-| Key | Result |
-|---|---|
-| An arrow key from the line beside an image | Selects the image |
-| ⌘⌥M | To the caption, or back to the image from an empty one |
-| Enter in the caption | A new line below the image |
-| Backspace at the start of the caption | Selects the image |
+Arrows, Enter, Backspace, Escape and ⌘⌥M work as on every media block; see `@editor-components/media`.
 
 ## Nodes
 
@@ -47,15 +42,25 @@ const extension = union(
 
 `alt` is `null` until someone writes it, and `""` for a decorative image.
 
-For plain ProseMirror, the specs are exported as `imageBlock` and `imageInline`, and the paste, drop and upload behavior as `imagePlugin(options)`.
+For plain ProseMirror, the specs are exported as `imageBlock` and `imageInline`, and pasting an image's address as `imagePlugin()`. Files go through `@editor-components/media`.
 
 ## React
 
-`@editor-components/image/react` draws image blocks: the image with a handle on each side to resize it, keeping its shape, the caption's placeholder, and a button that opens an empty block's picker. It has no look of its own; `@editor-components/react/content.css` styles it from the `--editor-image-*` tokens.
+`@editor-components/image/react` draws image blocks on `@editor-components/media/react`: the image with a handle on each side to resize it, keeping its shape, the caption's placeholder, and a button that opens an empty block's picker. It has no look of its own; `@editor-components/react/content.css` styles it from the `--editor-media-*` tokens.
 
-`useImageToolbar()` gives the selected image, an `anchor` to position a toolbar against, and `setAlign`, `setSize`, `setAlt`, `toggleCaption`, `replace` and `remove`. `useImagePicker()` gives the open picker, with `embed(url, alt)` and `upload(file, alt)`. The registry's `image-controls` builds both on Base UI.
+`useImageToolbar()` gives the image selected or under the pointer, an `anchor` to position a toolbar against, and `setAlign`, `setSize`, `setAlt`, `toggleCaption`, `replace` and `remove`. `useImagePicker()` gives the open picker, with `submit(url, { alt })` and `upload(file, { alt })`. The registry's `image-controls` builds both on Base UI.
 
-Commands: `insertImage`, `insertImageInline`, `setImageAttrs`, `setImageAlign`, `editImageCaption`, `toggleImageCaption`, `removeImage`, `openImagePicker`, `closeImagePicker`, and `uploadImages` and `replaceImage`, which take the view.
+Commands: `insertImage`, `insertImageInline` and `setImageAttrs`. For the rest, use the media commands, which work on any media block.
+
+## Changes in 0.x
+
+The block's behaviour moved to `@editor-components/media`, shared with video and embed blocks.
+
+- Breaking: the `--editor-image-*` tokens are now `--editor-media-*`. The view's `data-slot`s are `media-frame` and `media-resize`, its width is `--media-width`, and an uploading placeholder is `[data-media-uploading]`. `PREVIEW_ATTR` is `data-media-preview`.
+- Breaking: `imagePlugin()` takes no options and only handles a pasted address; `imageKey` is removed. Files are handled by the media plugin that `defineImage` adds.
+- Breaking: `useImagePicker().upload(file, alt)` is `upload(file, { alt })`. `useImageToolbar()` also returns the image under the pointer, so a toolbar can show on hover; check `selected` for the selected one.
+- Changed: ⌘⌥M from a caption always goes back to the image.
+- Deprecated, with the media command to use instead: `setImageAlign` (`setMediaAlign`), `editImageCaption` (`editMediaCaption`), `toggleImageCaption` (`toggleMediaCaption`), `removeImage` (`removeMedia`), `openImagePicker` (`openMediaPicker`), `closeImagePicker` (`closeMediaPicker`), `uploadImages` (`uploadMedia`), `replaceImage` (`replaceMedia`), `imagePicker`, `imageUploads`, `blockImagePoint` and `imageKeys`. `useImagePicker().embed` is now `submit`.
 
 ## License
 
