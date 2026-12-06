@@ -46,9 +46,9 @@ export interface EditorContextValue {
 /** The nearest `Editor.Root`'s store and view. */
 export const EditorContext = createContext<EditorContextValue | null>(null);
 
-/** The store and view from the nearest `Editor.Root`. */
-export function useEditorContext(part: string): EditorContextValue {
+/** The store and view from the nearest `Editor.Root`; `hook` names the caller in the error when there is none. */
+export function useEditorContext(hook: string): EditorContextValue {
   const value = useContext(EditorContext);
-  if (!value) throw new Error(`<${part}> must be inside <Editor.Root>.`);
+  if (!value) throw new Error(`${hook} must be called inside <Editor.Root>.`);
   return value;
 }

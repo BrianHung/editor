@@ -3,7 +3,7 @@ import { type MarkViewComponentProps, type NodeViewComponentProps, ProseMirror, 
 import type { Node } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentType, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type ComponentType, type ReactNode, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { EditorContext, createEditorStore } from "../context";
 
 /** Props for `Editor.Root`. */

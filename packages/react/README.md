@@ -39,7 +39,7 @@ export default function Page() {
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useEditable`, `useCommand`, `useCompartment`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `rectOf`, `PortalContainer`, `usePortalContainer`, `shallowEqual` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useEditable`, `useCommand`, `useCompartment`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `chipAnchor`, `rectOf`, `PortalContainer`, `usePortalContainer`, `shallowEqual` |
 | `/tokens.css` | Design tokens (`--editor-*`), light and dark |
 | `/content.css` | Typography for the document, at zero specificity |
 | `/theme.css` | Tailwind v4 utilities for the tokens |
@@ -48,7 +48,7 @@ export default function Page() {
 
 `Editor.Content` renders no styles; it is a `role="textbox"` with `aria-multiline`.
 
-Nothing here floats or positions itself. `rangeAnchor`, `lineAnchor` and `rectOf` give a box in the text, for a popover of your own: Base UI's `Popover` takes it as `anchor`, and so does any Floating UI reference. `PortalContainer` and `usePortalContainer` say where such a popover renders.
+Nothing here floats or positions itself. `rangeAnchor`, `lineAnchor`, `chipAnchor` and `rectOf` give a box in the text, for a popover of your own: Base UI's `Popover` takes it as `anchor`, and so does any Floating UI reference. `PortalContainer` and `usePortalContainer` say where such a popover renders.
 
 ## Related packages
 
@@ -107,7 +107,7 @@ Override tokens with `stylex.createTheme(tokens, { ... })`. The file is generate
 
 ## Registry
 
-Styled components are in a shadcn registry: `npx shadcn@latest add https://cdn.jsdelivr.net/npm/@editor-components/react/r/page-editor.json`. The items are `page-editor`, `message-composer`, `slash-menu`, `mention-menu`, `emoji-menu`, `autocomplete-menu`, `formatting-toolbar`, `block-handle`, `link-popover`, `math-editor`, `code-language-menu` and `table-controls`; the floating ones are built on [Base UI](https://base-ui.com).
+Styled components are in a shadcn registry: `npx shadcn@latest add https://cdn.jsdelivr.net/npm/@editor-components/react/r/page-editor.json`. The editors are `page-editor` and `message-composer`. The menus are `slash-menu`, `mention-menu`, `emoji-menu`, `emoji-picker`, `color-menu`, `code-language-menu` and `autocomplete-menu`, with `editor-menu` and `editor-tooltip` beneath them. The controls are `formatting-toolbar`, `block-handle`, `link-popover`, `find-bar`, `math-editor`, `image-controls`, `embed-controls`, `table-controls` and `column-controls`. The outlines are `table-of-contents` and `page-outline`, and `editor-icons` has the icons. The floating ones are built on [Base UI](https://base-ui.com).
 
 ## License
 
