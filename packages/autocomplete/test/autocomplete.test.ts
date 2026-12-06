@@ -1,5 +1,6 @@
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
+import { Plugin } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import {
   type Completion,
@@ -150,4 +151,71 @@ test("every source is asked, even after one answers nothing", () => {
   const { view, type } = editor(mention, slash);
   type("/h1");
   expect(labels(view.state)).toEqual(["Heading 1"]);
+});
+
+const settle = async () => {
+  for (let i = 0; i < 4; i++) await Promise.resolve();
+};
+
+test("Enter pressed before a slow source's first answer waits for it, then picks", async () => {
+  const people = deferred();
+  const { view, type, press } = editor(people.source);
+  type("@ad");
+  // Nothing shows yet, but Enter is the list's, not the text's.
+  expect(completionStatus(view.state)).toBeNull();
+  expect(press("Enter")).toBe(true);
+  expect(text(view)).toBe("@ad");
+  // Its first answer is for "@", so it is asked again for "@ad"; Enter still waits.
+  people.answer(0, ["Ada", "Alan"]);
+  await settle();
+  expect(people.asked).toEqual(["", "ad"]);
+  expect(text(view)).toBe("@ad");
+  people.answer(1, ["Ada"]);
+  await settle();
+  expect(text(view)).toBe("Ada");
+  expect(completionStatus(view.state)).toBeNull();
+});
+
+test("a held Enter goes on to the text when no list opens, and typing lets it go", async () => {
+  const people = deferred();
+  const { view, type, press } = editor(people.source);
+  type("@");
+  press("Enter");
+  people.answer(0, []);
+  await settle();
+  expect(view.state.doc.childCount).toBe(2);
+
+  type("@");
+  press("Enter");
+  type("q");
+  people.answer(1, ["Q"]);
+  await settle();
+  // The answer came for "@", now "@q": asked again, and the Enter, typed over, is gone.
+  expect(people.asked).toEqual(["", "", "q"]);
+  people.answer(2, ["Qx"]);
+  await settle();
+  expect(labels(view.state)).toEqual(["Qx"]);
+  expect(view.state.doc.lastChild!.textContent).toBe("@q");
+});
+
+test("a query in flight survives the editor being reconfigured", async () => {
+  const people = deferred();
+  const { view, type } = editor(people.source);
+  type("@");
+  view.updateState(view.state.reconfigure({ plugins: [...view.state.plugins, new Plugin({})] }));
+  await settle();
+  expect(people.aborted).toEqual([]);
+  people.answer(0, ["Ada"]);
+  await settle();
+  expect(labels(view.state)).toEqual(["Ada"]);
+});
+
+test("destroying the editor aborts its queries", async () => {
+  const people = deferred();
+  const { type, destroy } = editor(people.source);
+  type("@a");
+  destroy();
+  current = undefined;
+  await settle();
+  expect(people.aborted).toEqual([""]);
 });

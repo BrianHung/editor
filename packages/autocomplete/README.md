@@ -49,7 +49,7 @@ The context gives `state`, `pos`, `explicit`, `textBefore()`, `matchBefore(regex
 
 ## Async
 
-One query per source is in flight at a time. While it is, the last options stay up, marked pending, and typing doesn't start more. When it answers, the answer is mapped to the text typed since; if the query no longer fits `validFor`, the source is asked again. Moving the cursor out of the query aborts it and drops its answer. Enter waits while the list is pending, rather than picking a stale option.
+One query per source is in flight at a time. While it is, the last options stay up, marked pending, and typing doesn't start more. When it answers, the answer is mapped to the text typed since; if the query no longer fits `validFor`, the source is asked again. Moving the cursor out of the query aborts it and drops its answer. Enter (or Tab) pressed while a source is still answering, with nothing yet to pick, is held until the answers are in: it then picks the highlighted option, or, if no list opens, goes on to the text. Typing or moving the cursor lets it go. Reconfiguring the editor keeps the queries in flight; destroying it aborts them.
 
 ## Keys
 

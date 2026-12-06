@@ -40,5 +40,7 @@ export default defineConfig({
     ],
   },
   build: { rollupOptions: { input: pages } },
-  optimizeDeps: { entries: Object.values(pages) },
+  // Every page, and the components its MDX imports, which the scan can't read through: a dependency it
+  // missed is found on a page's first visit, and optimizing it then reloads every open page.
+  optimizeDeps: { entries: [...Object.values(pages), "src/**/*.tsx", "registry/**/*.tsx"] },
 });
