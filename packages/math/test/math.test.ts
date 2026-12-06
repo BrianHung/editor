@@ -116,6 +116,16 @@ test("an edit elsewhere keeps the open equation; deleting it closes the editor",
   expect(mathEditing(view.state)).toBeNull();
 });
 
+test("a click on an equation opens it, even where its coordinates resolve to the text around it", () => {
+  const { view } = page('<p>a <span data-math-inline data-latex="x^2"></span></p>');
+  // KaTeX's glyphs reach past the equation's box: the browser hits the equation, the coordinates the paragraph.
+  view.posAtCoords = () => ({ pos: 2, inside: 0 });
+  const equation = view.dom.querySelector("[data-math-inline]")!;
+  equation.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
+  equation.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, button: 0 }));
+  expect(mathEditing(view.state)).toMatchObject({ pos: 3, draft: "x^2" });
+});
+
 test("pasted KaTeX, MathML and Wikipedia math come in as their TeX; HTML out holds the source", () => {
   const tex = (s: string) => `<semantics><mrow></mrow><annotation encoding="application/x-tex">${s}</annotation></semantics>`;
   const html = [

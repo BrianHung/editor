@@ -1,4 +1,4 @@
-import type { Node } from "prosemirror-model";
+import type { Node as PMNode } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, type Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
@@ -19,7 +19,7 @@ type Meta = { open: MathEditing } | { draft: string } | { close: true };
 
 const key = new PluginKey<MathEditing | null>("math-editing");
 
-const isMathNode = (node: Node | null | undefined): node is Node => node?.type.name === "math_inline" || node?.type.name === "math_block";
+const isMathNode = (node: PMNode | null | undefined): node is PMNode => node?.type.name === "math_inline" || node?.type.name === "math_block";
 
 /** The equation open for editing, if any. */
 export const mathEditing = (state: EditorState): MathEditing | null => key.getState(state) ?? null;
@@ -39,8 +39,18 @@ export const mathEditingPlugin = () =>
   new Plugin<MathEditing | null>({
     key,
     props: {
-      // Only an editor that can be edited opens an equation; a read-only one just shows it.
-      handleClickOn: (view, _pos, node, nodePos) => view.editable && isMathNode(node) && openMath(nodePos)(view.state, view.dispatch),
+      // Only an editor that can be edited opens an equation; a read-only one just shows it. The
+      // equation is the one the browser hit, found from the event's target: ProseMirror's
+      // `handleClickOn` goes by the click's coordinates, which a mouse event rounds to whole
+      // pixels, and KaTeX's glyphs (and its 1px MathML) reach past the equation's own box, so a
+      // click on its edge can resolve to the text around it.
+      handleClick(view, _pos, event) {
+        if (!view.editable || !(event.target instanceof Node)) return false;
+        const pos = view.posAtDOM(event.target, 0);
+        const node = view.state.doc.nodeAt(pos);
+        if (!isMathNode(node) || !view.nodeDOM(pos)?.contains(event.target)) return false;
+        return openMath(pos)(view.state, view.dispatch);
+      },
       handleKeyDown(view, event) {
         if (!view.editable) return false;
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return false;
