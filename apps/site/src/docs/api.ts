@@ -114,6 +114,7 @@ export const registry: [string, string][] = [
   ["media-controls", "What image, video and embed controls share: a corner toolbar, and a picker with tabs, a link field and an upload button."],
   ["image-controls", "An image's toolbar (alignment, size, caption, alt text, the original, replace, delete) and the picker of an empty image block."],
   ["video-controls", "A video's toolbar and the picker of an empty video block: Upload, or a link to a file or a video site."],
+  ["file-block", "A file's row (icon, name, size) with a menu (Download, View original, Rename, Replace, Delete), and the picker of an empty file block."],
   ["embed-controls", "A link picker for an embed, its toolbar, and the Paste as menu for a pasted link."],
   ["column-controls", "The handle between two columns, to share the row between them."],
   ["code-language-menu", "A code block's header, with Copy and Wrap as icon buttons, and a combobox for its language under its language button."],
@@ -389,7 +390,7 @@ export const videoOptions: PropRow[] = [
   {
     name: "upload",
     type: "(file: File) => Promise<string>",
-    default: "`readAsDataURL`",
+    default: "the app's `defineMediaUpload`, else `readAsDataURL`",
     description: "Turns a pasted, dropped or chosen file into the URL the video keeps. A rejection removes its placeholder.",
   },
   { name: "accept", type: "(file: File) => boolean", default: "any `video/*`", description: "Which files are videos to take." },
@@ -417,7 +418,7 @@ export const imageOptions: PropRow[] = [
   {
     name: "upload",
     type: "(file: File) => Promise<string>",
-    default: "`readAsDataURL`",
+    default: "the app's `defineMediaUpload`, else `readAsDataURL`",
     description: "Turns a pasted, dropped or chosen file into the URL the image keeps. A rejection removes its placeholder.",
   },
   { name: "accept", type: "(file: File) => boolean", default: "any `image/*`", description: "Which files are images to take." },
@@ -541,9 +542,11 @@ export const packages: string[][] = [
   ["`@editor-components/react`", "Headless parts and hooks, and the tokens and stylesheets."],
   ["`@editor-components/table`", "Tables, and row and column controls for React."],
   ["`@editor-components/math`", "Inline and block equations, rendered with KaTeX."],
-  ["`@editor-components/media`", "What image, video and embed blocks share: captions, resizing, alignment, a picker, uploads."],
+  ["`@editor-components/media`", "What image, video, file and embed blocks share: captions, resizing, alignment, a picker, uploads."],
   ["`@editor-components/image`", "Image blocks with captions, resizing and alignment, and images in a line; paste, drop and upload."],
   ["`@editor-components/video`", "Video files in the browser's player, uploaded or linked."],
+  ["`@editor-components/file`", "File attachments: a file's icon, name and size, downloaded by a click; paste, drop, upload or link one."],
+  ["`@editor-components/character-count`", "Characters and words in the document or the selection, and a limit."],
   ["`@editor-components/block-selection`", "Blocks selected as blocks: from the keyboard, Shift-click or a box dragged from the margin."],
   ["`@editor-components/hover-preview`", "When to show a card for the link or mention under the pointer."],
   ["`@editor-components/embed`", "Embeds in sandboxed frames, and bookmark cards."],
@@ -614,4 +617,52 @@ export const pageOutlineProps: PropRow[] = [
   { name: "minHeadings", type: "number", default: "`2`", description: "Fewer headings than this, and it shows nothing." },
   { name: "label", type: "string", default: '`"Outline"`', description: "The outline's name, for screen readers." },
   { name: "className", type: "string", description: "Its place: it sits at the top right of its box." },
+];
+
+export const fileOptions: PropRow[] = [
+  { name: "accept", type: "(file: File) => boolean", default: "any file", description: "Which files become file blocks. Images and videos go to their own blocks first, when the editor has them." },
+  { name: "uploadingLabel", type: "string", default: '`"Uploading file"`', description: "What an uploading block says to screen readers." },
+];
+
+export const mediaUploadOptions: PropRow[] = [
+  {
+    name: "upload",
+    type: "(file: File, { onProgress }) => Promise<{ src: string }>",
+    description:
+      "Where every pasted, dropped or chosen file goes, for image, video and file blocks alike. Returns the URL the block keeps; `onProgress({ loaded, total })` moves the block's progress. A block's own `upload` option comes first.",
+  },
+];
+
+export const fileInput: string[][] = [
+  ["/ menu, File", "An empty file block, its picker open: Upload or Link"],
+  ["Pasting or dropping a file", "A file block at once, with its name and size, showing the upload's progress"],
+  ["Pasting or dropping an image", "An image block, when the editor has `defineImage()`"],
+  ["An upload that fails", "The block stays and says so, with Retry"],
+  ["A link in the picker", "The file at that address, named by its last path segment"],
+  ["Click on the name", "Downloads the file, or opens it in a new tab when it is on another site"],
+];
+
+export const fileCommands: [string, string][] = [
+  ["insertFile(attrs?)", "An empty file block, selected, with its picker open; with `attrs`, that file."],
+  ["setFileAttrs(pos, attrs)", "Changes a file block's attributes: `{ name }` renames it."],
+  ["formatFileSize(bytes)", "A size as people read it: `18 B`, `24.5 KB`."],
+  ["fileAttrsOf(file)", "A `File`'s attributes: its name, size and type."],
+  ["retryMediaUpload(view, pos)", "Uploads a failed block's file again."],
+];
+
+export const characterCountOptions: PropRow[] = [
+  {
+    name: "limit",
+    type: "number",
+    description:
+      "The most characters the document takes. A change past it doesn't happen; one that shortens a document already over it does, and so does one not made by typing (`addToHistory: false`).",
+  },
+];
+
+export const useCharacterCountResult: PropRow[] = [
+  { name: "characters", type: "number", description: "Characters in the document, counted as people see them." },
+  { name: "words", type: "number", description: "Words in the document, by the language's own word breaks." },
+  { name: "selection", type: "{ characters, words } | null", description: "The same for the selection; null when nothing is selected." },
+  { name: "limit", type: "number | null", description: "The limit, or null without one." },
+  { name: "remaining", type: "number | null", description: "Characters left before the limit, or null without one." },
 ];

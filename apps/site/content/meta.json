@@ -8,6 +8,7 @@
     "docs/extensions",
     "docs/prosemirror",
     "docs/registry",
+    "docs/collaboration",
     "---Components---",
     "docs/page-editor",
     "docs/message-composer",
@@ -22,12 +23,14 @@
     "docs/math",
     "docs/image",
     "docs/video",
+    "docs/file",
     "docs/embed",
     "docs/columns",
     "docs/table-of-contents",
     "docs/code-block",
     "docs/emoji",
     "docs/find",
+    "docs/character-count",
     "---Examples---",
     "examples/message-box"
   ]

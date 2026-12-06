@@ -41,6 +41,9 @@ const config: NextConfig = {
   experimental: { externalDir: true },
   webpack(config, { webpack }) {
     config.resolve.conditionNames = ["@editor-components/source", ...(config.resolve.conditionNames ?? ["..."])];
+    // The Collaboration page's Loro example: its WebAssembly inlined, so it needs no wasm loader, and
+    // one instance for the example and loro-prosemirror. (Automerge picks its own inlined build.)
+    config.resolve.alias = { ...config.resolve.alias, "loro-crdt$": "loro-crdt/base64" };
     config.plugins.push(
       new webpack.NormalModuleReplacementPlugin(/^@\//, (resource: { request: string }) => {
         const [request, query = ""] = resource.request.split("?");

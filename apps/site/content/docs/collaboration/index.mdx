@@ -1,0 +1,73 @@
+---
+title: Collaboration
+description: Several people in one document with Yjs, Automerge or Loro. Each binding is a set of ProseMirror plugins, added with definePlugin.
+---
+
+import { CollaborationDemo } from "./demo";
+import yjs from "./yjs-demo.tsx?raw";
+import automerge from "./automerge-demo.tsx?raw";
+import loro from "./loro-demo.tsx?raw";
+import peers from "./peers.tsx?raw";
+
+There is no collaboration package: each CRDT library ships its own ProseMirror binding, and a binding is plugins. `definePlugin` puts them in an editor, and a [compartment](/docs/extensions/) turns part of it on and off while the editor runs. The examples below run two editors on one page, each on its own copy of the document, joined by a network in memory; in an app, the network is your provider (a WebSocket, WebRTC or a sync server).
+
+Turn one editor offline, edit both, and turn it back on: the copies merge.
+
+## Yjs
+
+[y-prosemirror](https://github.com/yjs/y-prosemirror) keeps the document in a `Y.XmlFragment`. Remote cursors come from an `Awareness` (y-protocols), and its undo manager takes back only this person's changes.
+
+<ComponentPreview code={yjs}>
+  <CollaborationDemo binding="yjs" />
+</ComponentPreview>
+
+```ts
+union(
+  defineBasicExtension(),
+  definePlugin([ySyncPlugin(fragment), yCursorPlugin(awareness), yUndoPlugin()]),
+  withPriority(defineKeymap({ "Mod-z": undoCommand, "Mod-y": redoCommand, "Mod-Shift-z": redoCommand }), Priority.high),
+);
+```
+
+The binding's undo keys go in at a high priority, so they come before the editor's own history.
+
+## Automerge
+
+[@automerge/prosemirror](https://github.com/automerge/prosemirror) keeps the document as text with block markers in an Automerge document, and reads and changes it through a handle (a `DocHandle` from automerge-repo, or the small one in this example). It has no presence, so there are no remote cursors.
+
+<ComponentPreview code={automerge}>
+  <CollaborationDemo binding="automerge" />
+</ComponentPreview>
+
+Its blocks map to a schema it describes, so the editor takes that schema's nodes and marks (`defineNodes(adapter.schema.spec.nodes)`), and the adapter is pointed at the editor's own node types before the plugin is made.
+
+## Loro
+
+[loro-prosemirror](https://github.com/loro-dev/loro-prosemirror) keeps the document in a `LoroDoc`. Remote cursors come from a `CursorEphemeralStore`, and `LoroUndoPlugin` takes back only this person's changes. It turns each edit into a diff of the text, so a letter typed beside the same letter ("o" before "one") may be recorded on either side of it, and words two people type offline at the same place can interleave.
+
+<ComponentPreview code={loro}>
+  <CollaborationDemo binding="loro" />
+</ComponentPreview>
+
+## Turning it on and off
+
+Each editor's binding is in it from the start; what the switch changes is a compartment holding the connection, a plugin (`definePlugin`) whose view joins the replica to the network and leaves when it is destroyed:
+
+```tsx
+const network = defineCompartment();
+const extension = union(binding, network.of(union()));
+
+// In the editor while the switch is on.
+function Online() {
+  useCompartment(network, connection);
+  return null;
+}
+```
+
+Leaving the binding in place while offline is what lets the copies merge: the CRDT records every edit, and joining exchanges what each side is missing. Taking the binding itself out would leave edits made meanwhile outside the CRDT, so when it came back the CRDT's document would replace them.
+
+The plugins are made once and kept (`plugins ??= [...]` in `definePlugin`), so a reconfigured editor holds the same plugin objects and they keep their state.
+
+<CodeTabs collapse={10}>
+  <Code title="peers.tsx" label="peers.tsx" code={peers} />
+</CodeTabs>
