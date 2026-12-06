@@ -192,6 +192,44 @@
   color: var(--editor-placeholder, var(--editor-muted));
 }
 
+/* What a code block draws under its code (`defineCodeBlockView({ Preview })`): a Mermaid diagram, in
+   the text's font, staying in view as long lines scroll. Showing only the diagram hides the code. */
+:where([data-slot="editor-content"]) :where([data-slot="code-preview"]) {
+  position: sticky;
+  inset-inline-start: 0;
+  font-family: var(--editor-font);
+  white-space: normal;
+  user-select: none;
+  -webkit-user-select: none;
+}
+:where([data-slot="editor-content"]) :where([data-slot="code-preview"]:empty) {
+  display: none;
+}
+:where([data-slot="editor-content"]) :where([data-mermaid]) {
+  display: flex;
+  justify-content: center;
+  min-height: 2rem;
+  padding-block-start: 1rem;
+  overflow-x: auto;
+}
+:where([data-slot="editor-content"]) :where([data-mermaid][data-mode="preview"]) {
+  padding-block-start: 0;
+}
+:where([data-slot="editor-content"]) :where([data-mermaid-diagram] > svg) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+:where([data-slot="editor-content"]) :where([data-mermaid-error]) {
+  margin: 0;
+  color: var(--editor-color-red);
+  font-size: 0.875em;
+  white-space: pre-wrap;
+}
+:where([data-slot="editor-content"]) :where(pre:has(> [data-slot="code-preview"] > [data-mode="preview"]) > code) {
+  display: none;
+}
+
 /* A code block's header, from @editor-components/code-block's view: the language and Copy, quiet until
    the block is hovered or focused. The block leaves room for it above the first line. */
 :where([data-slot="editor-content"]) :where(pre:has(> [data-slot="code-header"])) {

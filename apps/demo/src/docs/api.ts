@@ -32,6 +32,7 @@ export const entryPoints: string[][] = [
   ["`@editor-components/hover-preview/react`", "`useHoverPreview`"],
   ["`@editor-components/block-handle/react`", "`useBlockHandle`"],
   ["`@editor-components/block-selection/react`", "`useSelectedBlocks`"],
+  ["`@editor-components/mermaid/react`", "`MermaidPreview`"],
   ["`@editor-components/autocomplete/react`", "`Autocomplete.*`, `useAutocomplete`"],
   ["`@editor-components/react/tokens.css`", "Design tokens (`--editor-*`), light and dark"],
   ["`@editor-components/react/content.css`", "Typography for the document, at zero specificity"],
@@ -475,6 +476,10 @@ export const codeCommands: [string, string][] = [
   ["indentCode(), outdentCode(), newlineKeepingIndent()", "Tab, Shift+Tab and Enter inside a block."],
   ["codeBlockToParagraph()", "Turns the block back into paragraphs."],
   ["CODE_LANGUAGES, languageLabel(id), normalizeLanguage(name)", "The languages, their display names, and an alias such as `ts` resolved to `typescript`."],
+  [
+    "setCodePreview(mode, pos), codePreviewOf(node)",
+    'From `@editor-components/mermaid`: shows a diagram\'s code, its diagram or both (`"code"`, `"preview"`, `"split"`).',
+  ],
 ];
 
 export const emojiInput: string[][] = [
@@ -536,6 +541,7 @@ export const packages: string[][] = [
   ["`@editor-components/columns`", "Blocks side by side, made by dropping a block beside another, with widths you drag."],
   ["`@editor-components/code-block`", "Code blocks: languages, indenting, a header with a language menu."],
   ["`@editor-components/code-highlights`", "Syntax highlighting for code blocks."],
+  ["`@editor-components/mermaid`", "Mermaid diagrams drawn from code blocks: the code, the diagram, or both."],
   ["`@editor-components/mentions`", "Mentions of people, pages, issues, channels and kinds of your own."],
   ["`@editor-components/emoji`", "`:shortcode:` emoji, a menu and a picker."],
   ["`@editor-components/find`", "Find and replace."],

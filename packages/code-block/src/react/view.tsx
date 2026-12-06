@@ -1,9 +1,12 @@
 import { type NodeViewComponentProps, useEditable, useEditorState, useEditorView } from "@editor-components/react";
 import { codeLanguageMenu, languageLabel, setCodeCaption, toggleCodeLanguageMenu, toggleCodeWrap } from "@editor-components/code-block";
+import type { Node } from "prosemirror-model";
 import { type ComponentType, createContext, forwardRef, type Ref, useCallback, useContext, useEffect, useRef, useState } from "react";
 
-/** A code block, as its header reads it. */
+/** A code block, as its header and preview read it. */
 export interface UseCodeBlock {
+  /** The block itself: its text and attributes. */
+  node: Node;
   /** Its language id ('' for plain text), and what the header calls it. */
   language: string;
   label: string;
@@ -30,7 +33,7 @@ const Context = createContext<UseCodeBlock | null>(null);
 /** The code block a header is in; for building your own header. */
 export function useCodeBlock(): UseCodeBlock {
   const context = useContext(Context);
-  if (!context) throw new Error("useCodeBlock must be inside a code block's header.");
+  if (!context) throw new Error("useCodeBlock must be inside a code block's header or preview.");
   return context;
 }
 
@@ -74,8 +77,11 @@ export function CodeBlockHeader() {
   );
 }
 
-/** A code block with a header over it, drawing `Header` there; see `defineCodeBlockView`. */
-export function codeBlockView(Header: ComponentType = CodeBlockHeader) {
+/**
+ * A code block with a header over it, drawing `Header` there, and `Preview` under the code when
+ * given (a diagram drawn from it); see `defineCodeBlockView`.
+ */
+export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?: ComponentType) {
   return forwardRef<HTMLPreElement, NodeViewComponentProps>(function CodeBlockView({ nodeProps, children, ...props }, ref) {
     const { node, getPos, contentDOMRef } = nodeProps;
     const view = useEditorView();
@@ -113,6 +119,7 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader) {
       if (editable && view) setCodeCaption(caption === null ? "" : null, getPos())(view.state, view.dispatch);
     }, [view, editable, getPos, caption]);
     const value: UseCodeBlock = {
+      node,
       language,
       label: languageLabel(language) || "Plain text",
       editable,
@@ -142,6 +149,13 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader) {
           </Context.Provider>
         </div>
         <code ref={contentDOMRef as Ref<HTMLElement>}>{children}</code>
+        {Preview && (
+          <div data-slot="code-preview" contentEditable={false}>
+            <Context.Provider value={value}>
+              <Preview />
+            </Context.Provider>
+          </div>
+        )}
       </pre>
     );
   });

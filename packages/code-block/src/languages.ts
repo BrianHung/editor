@@ -17,6 +17,7 @@ export const CODE_LANGUAGES: readonly { id: string; label: string }[] = [
   { id: "kotlin", label: "Kotlin" },
   { id: "latex", label: "LaTeX" },
   { id: "markdown", label: "Markdown" },
+  { id: "mermaid", label: "Mermaid" },
   { id: "php", label: "PHP" },
   { id: "python", label: "Python" },
   { id: "ruby", label: "Ruby" },

@@ -405,6 +405,8 @@
         "@editor-components/columns",
         "@editor-components/block-ids",
         "@editor-components/block-selection",
+        "@editor-components/mermaid",
+        "mermaid",
         "@editor-components/toc"
       ],
       "registryDependencies": [

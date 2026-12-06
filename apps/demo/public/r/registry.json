@@ -510,6 +510,8 @@
         "@editor-components/columns@1.0.0-alpha.0",
         "@editor-components/block-ids@1.0.0-alpha.0",
         "@editor-components/block-selection",
+        "@editor-components/mermaid",
+        "mermaid",
         "@editor-components/toc@1.0.0-alpha.0"
       ],
       "registryDependencies": [
