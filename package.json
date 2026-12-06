@@ -19,7 +19,8 @@
     "format": "biome format --write .",
     "check": "biome check .",
     "check:registry": "npm run build:registry -w demo && git diff --exit-code -- apps/demo/public/r packages/react/r",
-    "verify": "npm run check && npm run typecheck && npm test && npm run check:registry && npm run test:e2e"
+    "verify": "npm run check && npm run typecheck && npm test && npm run check:registry && npm run test:e2e",
+    "publish:github": "node scripts/publish-github.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.5",
