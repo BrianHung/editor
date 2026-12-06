@@ -9,6 +9,7 @@ import { SFBookPages } from "sf-symbols-lib/monochrome/SFBookPages";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { SFCube } from "sf-symbols-lib/monochrome/SFCube";
 import { SFExclamationmarkBubble } from "sf-symbols-lib/monochrome/SFExclamationmarkBubble";
+import { SFFolder } from "sf-symbols-lib/monochrome/SFFolder";
 import { SFGlobe } from "sf-symbols-lib/monochrome/SFGlobe";
 import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
 import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
@@ -17,6 +18,7 @@ import { SFPhotoStack } from "sf-symbols-lib/monochrome/SFPhotoStack";
 import { SFRectangle } from "sf-symbols-lib/monochrome/SFRectangle";
 import { SFRectangleOnRectangle } from "sf-symbols-lib/monochrome/SFRectangleOnRectangle";
 import { SFScribble } from "sf-symbols-lib/monochrome/SFScribble";
+import { SFSquareGrid2x2 } from "sf-symbols-lib/monochrome/SFSquareGrid2x2";
 import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
 import { SFTextDocument } from "sf-symbols-lib/monochrome/SFTextDocument";
 import { AutocompleteMenu, type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-menu";
@@ -60,12 +62,14 @@ export interface Command {
 const STUDY: Tool = { id: "study", label: "Study", description: "Learn a new concept", icon: SFBookPages, kind: "tool" };
 
 export const COMMANDS: Command[] = [
+  { label: "Add custom GPT", description: "Start a chat with one of your GPTs", icon: SFSquareGrid2x2 },
   { label: "Dictate", description: "Convert speech to text", icon: SFMicrophone },
   { label: "Feedback", description: "Send feedback about this chat", icon: SFExclamationmarkBubble },
   { label: "Model", description: "Change from Medium", icon: SFCube, more: true },
   { label: "New page", icon: SFTextDocument },
   { label: "New slides", icon: SFRectangle },
   { label: "Study", description: STUDY.description, icon: SFBookPages, tool: STUDY },
+  { label: "Work in a project", description: "Start a chat in a project", icon: SFFolder },
 ];
 
 /** Once there's a query, `@` sorts its results under these headings, in this order. */

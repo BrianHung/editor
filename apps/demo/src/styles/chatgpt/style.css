@@ -51,11 +51,11 @@
   --editor-composer-gap: 0 4px;
   --editor-composer-text-inset: 0;
   --editor-send-background: #2c67c5;
-  --editor-send-foreground: #fff;
+  --editor-send-foreground: light-dark(#fff, #ededed);
   --editor-send-radius: 9999px;
   --editor-send-size: 36px;
   --editor-send-disabled-background: #2c67c5;
-  --editor-send-disabled-foreground: #fff;
+  --editor-send-disabled-foreground: var(--editor-send-foreground);
   --editor-menu-item-height: 36px;
   --editor-menu-item-padding-x: 8px;
   --editor-menu-item-gap: 12px;

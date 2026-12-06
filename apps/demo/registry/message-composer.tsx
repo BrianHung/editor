@@ -84,7 +84,8 @@ export function defineMessage({ placeholder = "Message", onSend, mentions }: Mes
   );
 }
 
-function SendButton({ onSend, className, children }: { onSend: (text: string, doc?: Node) => void; className?: string; children?: ReactNode }) {
+/** The send button: disabled while the box is empty, for a `sendButton` of your own to show in turn. */
+export function SendButton({ onSend, className, children }: { onSend: (text: string, doc?: Node) => void; className?: string; children?: ReactNode }) {
   const empty = useEditorState((state) => !state.doc.textContent.trim());
   const run = useCommand();
   return (

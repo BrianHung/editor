@@ -107,3 +107,13 @@ test("Slack: buttons have Slack's tooltips, and the send button's menu schedules
   const schedule = page.getByRole("menu");
   await expect(schedule.getByRole("menuitem")).toHaveText(["Tomorrow at 9:00 AM", "Monday at 9:00 AM", "Custom time"]);
 });
+
+test("Slack: a draft shows the drafts pencil, 34px wide and 4px left of send", async ({ page }) => {
+  const { slack } = await slackBox(page);
+  const drafts = slack.getByRole("button", { name: "Manage drafts" });
+  await expect(drafts).toHaveCount(0);
+  await page.keyboard.type("hi");
+  const [d, s] = await Promise.all([drafts.boundingBox(), slack.getByRole("button", { name: "Send now" }).boundingBox()]);
+  expect(d!.width).toBe(34);
+  expect(s!.x - (d!.x + d!.width)).toBe(4);
+});
