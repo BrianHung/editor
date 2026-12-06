@@ -310,6 +310,10 @@
  * right, 6.5px down and 10.5px in, in the block's own fill and border, shown while the block is
  * hovered: the language (12px) and round 26px buttons. */
 .style-linear [data-slot="editor-content"] {
+  /* Line numbers, measured in Linear: a gutter 20px from the code, right-aligned, in its quaternary text. */
+  --editor-code-line-numbers-display: block;
+  --editor-code-line-number-foreground: light-dark(lch(64.64 1.25 282), lch(36.975 1.2 272));
+  --editor-code-gutter-gap: 20px;
   --editor-code-header-height: 26px;
   --editor-code-header-hover: light-dark(lch(0 0 0 / 0.147), lch(11.933 1.75 272));
 }

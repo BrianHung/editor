@@ -177,11 +177,15 @@ export function CodeBlockHeader() {
   );
 }
 
+/** The numbers down a code block's gutter, one a line: "1\n2\n3". */
+const lineNumbers = (text: string) => Array.from({ length: text.split("\n").length }, (_, i) => i + 1).join("\n");
+
 /**
  * A code block with a header over it, drawing `Header` there, and `Preview` under the code when
- * given (a diagram drawn from it); see `defineCodeBlockView`.
+ * given (a diagram drawn from it); with `numbered`, a gutter of line numbers before the code. See
+ * `defineCodeBlockView`.
  */
-export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?: ComponentType) {
+export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?: ComponentType, numbered = false) {
   return forwardRef<HTMLPreElement, NodeViewComponentProps>(function CodeBlockView({ nodeProps, children, ...props }, ref) {
     const { node, getPos, contentDOMRef } = nodeProps;
     const view = useEditorView();
@@ -247,6 +251,7 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?:
         data-wrap={wrap ? "" : undefined}
         data-captioned={caption === null ? undefined : ""}
         data-menu-open={menuOpen ? "" : undefined}
+        data-line-numbers={numbered ? "" : undefined}
       >
         {/* Outside the code, so it is never copied or edited with it. */}
         <div data-slot="code-header" contentEditable={false}>
@@ -254,6 +259,12 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?:
             <Header />
           </Context.Provider>
         </div>
+        {/* Drawn for the eye: the numbers are never read, copied or edited. */}
+        {numbered && (
+          <div data-slot="code-gutter" aria-hidden contentEditable={false}>
+            {lineNumbers(node.textContent)}
+          </div>
+        )}
         <code ref={contentDOMRef as Ref<HTMLElement>}>{children}</code>
         {Preview && (
           <div data-slot="code-preview" contentEditable={false}>

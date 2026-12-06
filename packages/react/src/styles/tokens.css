@@ -18,6 +18,11 @@
   /* A code block's Delete, after a rule, at the end of its header: hidden unless a style shows it (flex) */
   --editor-code-delete-display: none;
   --editor-code-separator: var(--editor-border);
+  /* A code block's line numbers (defineCodeBlockView({ lineNumbers })): hidden unless a style shows them (block),
+     their color, and the room between them and the code */
+  --editor-code-line-numbers-display: none;
+  --editor-code-line-number-foreground: var(--editor-muted);
+  --editor-code-gutter-gap: 1rem;
   /* An expanded diagram, over the page: the backdrop, the room around it, and the zoom bar near the bottom */
   --editor-diagram-backdrop: rgb(15 15 15 / 0.8);
   --editor-diagram-inset: 32px;
@@ -145,7 +150,8 @@
   --editor-page-wide-width: var(--editor-page-content-width);
   --editor-page-gutter: 0px;
   /* A page's settings and header, from @editor-components/page: the serif and mono typefaces, small
-     text's size, the title, the cover's height, the icon's size and the room above the header without a cover. */
+     text's size, the title, the cover's height, the icon's size and how far it sits over a cover, and
+     without a cover, the room above the header's buttons and above an icon. */
   --editor-page-font-serif: ui-serif, Georgia, Cambria, serif;
   --editor-page-font-mono: var(--editor-font-mono);
   --editor-page-small-font-size: 0.875rem;
@@ -153,7 +159,9 @@
   --editor-page-title-weight: 700;
   --editor-page-cover-height: 30vh;
   --editor-page-icon-size: 78px;
+  --editor-page-icon-overlap: calc(var(--editor-page-icon-size) * 0.54);
   --editor-page-header-padding: 80px;
+  --editor-page-icon-padding: var(--editor-page-header-padding);
   /* Tables, from @editor-components/table: as wide as the text (each column at least its width), and
      on a page, in the text column; a style lets them reach the page's edges with the breakout lines and insets */
   --editor-table-width: 100%;

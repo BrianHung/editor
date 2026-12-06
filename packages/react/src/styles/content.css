@@ -167,6 +167,33 @@
   min-width: 100%;
   white-space: pre;
 }
+/* A code block's line numbers (`data-line-numbers`): a gutter before the code, one number a line,
+   shown where a style sets --editor-code-line-numbers-display, and hidden while lines wrap. */
+:where([data-slot="editor-content"]) :where(pre[data-line-numbers]) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+:where([data-slot="editor-content"]) :where(pre[data-line-numbers] > code) {
+  grid-area: 1 / 2;
+}
+:where([data-slot="editor-content"]) :where(pre[data-line-numbers] > [data-slot="code-preview"]) {
+  grid-column: 1 / -1;
+}
+:where([data-slot="editor-content"]) :where([data-slot="code-gutter"]) {
+  display: var(--editor-code-line-numbers-display);
+  grid-area: 1 / 1;
+  box-sizing: content-box;
+  min-width: 2ch;
+  padding-inline-end: var(--editor-code-gutter-gap);
+  color: var(--editor-code-line-number-foreground);
+  text-align: end;
+  white-space: pre;
+  user-select: none;
+  -webkit-user-select: none;
+}
+:where([data-slot="editor-content"]) :where(pre[data-wrap] > [data-slot="code-gutter"]) {
+  display: none;
+}
 /* A code block's caption: a field under the block, in the text's font. */
 :where([data-slot="editor-content"]) :where([data-slot="code-caption"]) {
   padding: var(--editor-code-caption-padding);

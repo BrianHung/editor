@@ -31,7 +31,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | To-do | `[]` then space; ⌘Enter or a click on the box toggles, in an editable editor |
 | Toggle list | `>` then space; ⌘Enter folds |
 | Toggle heading | `>` then space at the start of a heading; ⌘Enter folds; Backspace at its start makes it a plain heading |
-| Quote | `>` then space, or `"` with `defineBlockquote({ trigger: '"' })`, as `defineBasicExtension` has it; ⌘⇧9 |
+| Quote | `>` then space, or `"` with `defineBlockquote({ trigger: '"' })`, as `defineBasicExtension` has it; `defineBasicExtension({ quote: ">" })` gives `>` to quotes and none to toggle lists; ⌘⇧9 |
 | Code block | ```` ``` ````; Tab indents selected lines |
 | Divider | `---` |
 | Bold, italic, underline, strike, code | ⌘B, ⌘I, ⌘U, ⌘⇧S or ⌘⇧X, ⌘E; `**`, `*` or `_`, `~~`, `` ` `` |

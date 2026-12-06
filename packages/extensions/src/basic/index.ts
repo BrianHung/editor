@@ -29,22 +29,31 @@ import { defineToggleHeading } from "../toggle-heading";
 import { defineToggleList } from "../toggle-list";
 import { defineUnderline } from "../underline";
 
+/** Options for `defineBasicExtension`. */
+export interface BasicExtensionOptions {
+  /**
+   * What `> ` makes as you type: a toggle list (the default, with `" ` making a quote), or a quote,
+   * as Markdown has it (toggle lists are then made with `toggleToggleList()` only).
+   */
+  quote?: '"' | ">";
+}
+
 /**
  * Every block and mark in this package, with their keys and input rules, the keys that move and
  * duplicate blocks, the gap cursor, and a click below the last block to keep writing. Alignment (`defineTextAlign`) and a trailing paragraph (`defineTrailingNode`) are
  * opt-in, and tables are in `@editor-components/table`. Pick individual extensions instead for a smaller editor.
  */
-export function defineBasicExtension() {
+export function defineBasicExtension({ quote = '"' }: BasicExtensionOptions = {}) {
   return union(
     defineDoc(),
     defineText(),
     defineParagraph(),
     defineHeading(),
     defineList(),
-    defineToggleList(),
+    defineToggleList({ inputRule: quote === '"' }),
     defineToggleHeading(),
     defineChecklist(),
-    defineBlockquote({ trigger: '"' }),
+    defineBlockquote({ trigger: quote }),
     defineCodeBlock(),
     defineHorizontalRule(),
     defineHardBreak(),

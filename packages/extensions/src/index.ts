@@ -1,5 +1,5 @@
 export { defineBaseKeymap } from "./base-keymap";
-export { defineBasicExtension } from "./basic";
+export { type BasicExtensionOptions, defineBasicExtension } from "./basic";
 export {
   type BlockActionsOptions,
   type BlockRange,
@@ -64,7 +64,7 @@ export { defineSubscript, toggleSubscript } from "./subscript";
 export { defineSuperscript, toggleSuperscript } from "./superscript";
 export { defineText } from "./text";
 export { ALIGNMENTS, type Alignment, defineTextAlign, setTextAlign, type TextAlignOptions, textAlignOf } from "./text-align";
-export { toggleFold, isFolded, defineToggleList, toggleToggleList } from "./toggle-list";
+export { toggleFold, isFolded, defineToggleList, type ToggleListOptions, toggleToggleList } from "./toggle-list";
 export { defineToggleHeading, isToggleHeading, setToggleHeading, unsetToggleHeading } from "./toggle-heading";
 export { turnInto, type TurnIntoOptions } from "./turn-into";
 export { defineTrailingNode, type TrailingNodeOptions } from "./trailing-node";
