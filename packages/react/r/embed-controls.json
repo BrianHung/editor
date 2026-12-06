@@ -11,7 +11,8 @@
   "registryDependencies": [
     "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/media-controls.json",
     "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/autocomplete-menu.json",
-    "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json"
+    "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json",
+    "utils"
   ],
   "files": [
     {

@@ -165,7 +165,8 @@
       "dependencies": [
         "@base-ui/react",
         "@editor-components/emoji@1.0.0-alpha.0",
-        "emoji-components@1.0.0-alpha.4"
+        "emoji-components@1.0.0-alpha.4",
+        "@editor-components/react@1.0.0-alpha.0"
       ],
       "registryDependencies": [
         "utils",
@@ -214,7 +215,10 @@
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
         "prosemirror-dropcursor",
-        "prosemirror-state"
+        "prosemirror-state",
+        "@editor-components/block-ids@1.0.0-alpha.0",
+        "@editor-components/code-block@1.0.0-alpha.0",
+        "prosemirror-view"
       ],
       "registryDependencies": [
         "utils",
@@ -357,7 +361,8 @@
       "registryDependencies": [
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/media-controls.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/autocomplete-menu.json",
-        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json"
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json",
+        "utils"
       ],
       "files": [
         {
@@ -373,7 +378,8 @@
       "description": "Find and replace in a Base UI popover at the editor's top right, with options for case, whole words and regular expressions. Needs defineFind.",
       "dependencies": [
         "@base-ui/react",
-        "@editor-components/find@1.0.0-alpha.0"
+        "@editor-components/find@1.0.0-alpha.0",
+        "@editor-components/react@1.0.0-alpha.0"
       ],
       "registryDependencies": [
         "utils",
@@ -436,7 +442,8 @@
       "description": "A card under the link or mention the pointer rests on, in a Base UI preview card. You say what it holds, from the link's address or the mention's id; it can load.",
       "dependencies": [
         "@base-ui/react",
-        "@editor-components/hover-preview"
+        "@editor-components/hover-preview",
+        "@editor-components/react@1.0.0-alpha.0"
       ],
       "registryDependencies": [
         "utils"
@@ -475,7 +482,8 @@
       "description": "The link at the cursor in a Base UI popover: open, copy, edit or remove it; ⌘K edits. Needs defineLink.",
       "dependencies": [
         "@base-ui/react",
-        "@editor-components/link-popover@1.0.0-alpha.0"
+        "@editor-components/link-popover@1.0.0-alpha.0",
+        "@editor-components/react@1.0.0-alpha.0"
       ],
       "registryDependencies": [
         "utils",
@@ -553,7 +561,10 @@
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/column-controls.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/table-of-contents.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/color-menu.json",
-        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/diagram-viewer.json"
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/diagram-viewer.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-menu.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-tooltip.json"
       ],
       "files": [
         {

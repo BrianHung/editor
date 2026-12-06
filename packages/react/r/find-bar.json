@@ -5,7 +5,8 @@
   "description": "Find and replace in a Base UI popover at the editor's top right, with options for case, whole words and regular expressions. Needs defineFind.",
   "dependencies": [
     "@base-ui/react",
-    "@editor-components/find@1.0.0-alpha.0"
+    "@editor-components/find@1.0.0-alpha.0",
+    "@editor-components/react@1.0.0-alpha.0"
   ],
   "registryDependencies": [
     "utils",

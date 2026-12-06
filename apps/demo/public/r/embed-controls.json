@@ -11,7 +11,8 @@
   "registryDependencies": [
     "https://editor-components.brianhung.me/r/media-controls.json",
     "https://editor-components.brianhung.me/r/autocomplete-menu.json",
-    "https://editor-components.brianhung.me/r/editor-icons.json"
+    "https://editor-components.brianhung.me/r/editor-icons.json",
+    "utils"
   ],
   "files": [
     {

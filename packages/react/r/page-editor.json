@@ -41,7 +41,10 @@
     "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/column-controls.json",
     "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/table-of-contents.json",
     "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/color-menu.json",
-    "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/diagram-viewer.json"
+    "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/diagram-viewer.json",
+    "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json",
+    "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-menu.json",
+    "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-tooltip.json"
   ],
   "files": [
     {

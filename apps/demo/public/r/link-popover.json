@@ -5,7 +5,8 @@
   "description": "The link at the cursor in a Base UI popover: open, copy, edit or remove it; ⌘K edits. Needs defineLink.",
   "dependencies": [
     "@base-ui/react",
-    "@editor-components/link-popover@1.0.0-alpha.0"
+    "@editor-components/link-popover@1.0.0-alpha.0",
+    "@editor-components/react@1.0.0-alpha.0"
   ],
   "registryDependencies": [
     "utils",

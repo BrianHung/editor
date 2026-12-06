@@ -41,7 +41,10 @@
     "https://editor-components.brianhung.me/r/column-controls.json",
     "https://editor-components.brianhung.me/r/table-of-contents.json",
     "https://editor-components.brianhung.me/r/color-menu.json",
-    "https://editor-components.brianhung.me/r/diagram-viewer.json"
+    "https://editor-components.brianhung.me/r/diagram-viewer.json",
+    "https://editor-components.brianhung.me/r/editor-icons.json",
+    "https://editor-components.brianhung.me/r/editor-menu.json",
+    "https://editor-components.brianhung.me/r/editor-tooltip.json"
   ],
   "files": [
     {

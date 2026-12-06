@@ -130,7 +130,7 @@
       "type": "registry:ui",
       "title": "Emoji Picker",
       "description": "An emoji picker in a Base UI popover, opened from a toolbar or composer button; it inserts at the selection.",
-      "dependencies": ["@base-ui/react", "@editor-components/emoji", "emoji-components@1.0.0-alpha.4"],
+      "dependencies": ["@base-ui/react", "@editor-components/emoji", "emoji-components@1.0.0-alpha.4", "@editor-components/react"],
       "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
         {
@@ -166,7 +166,10 @@
         "@editor-components/extensions",
         "@editor-components/react",
         "prosemirror-dropcursor",
-        "prosemirror-state"
+        "prosemirror-state",
+        "@editor-components/block-ids",
+        "@editor-components/code-block",
+        "prosemirror-view"
       ],
       "registryDependencies": [
         "utils",
@@ -285,7 +288,8 @@
       "registryDependencies": [
         "https://editor-components.brianhung.me/r/media-controls.json",
         "https://editor-components.brianhung.me/r/autocomplete-menu.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "https://editor-components.brianhung.me/r/editor-icons.json",
+        "utils"
       ],
       "files": [
         {
@@ -299,7 +303,7 @@
       "type": "registry:ui",
       "title": "Find Bar",
       "description": "Find and replace in a Base UI popover at the editor's top right, with options for case, whole words and regular expressions. Needs defineFind.",
-      "dependencies": ["@base-ui/react", "@editor-components/find"],
+      "dependencies": ["@base-ui/react", "@editor-components/find", "@editor-components/react"],
       "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
         {
@@ -345,7 +349,7 @@
       "type": "registry:ui",
       "title": "Hover Preview",
       "description": "A card under the link or mention the pointer rests on, in a Base UI preview card. You say what it holds, from the link's address or the mention's id; it can load.",
-      "dependencies": ["@base-ui/react", "@editor-components/hover-preview"],
+      "dependencies": ["@base-ui/react", "@editor-components/hover-preview", "@editor-components/react"],
       "registryDependencies": ["utils"],
       "files": [
         {
@@ -373,7 +377,7 @@
       "type": "registry:ui",
       "title": "Link Popover",
       "description": "The link at the cursor in a Base UI popover: open, copy, edit or remove it; ⌘K edits. Needs defineLink.",
-      "dependencies": ["@base-ui/react", "@editor-components/link-popover"],
+      "dependencies": ["@base-ui/react", "@editor-components/link-popover", "@editor-components/react"],
       "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
         {
@@ -443,7 +447,10 @@
         "https://editor-components.brianhung.me/r/column-controls.json",
         "https://editor-components.brianhung.me/r/table-of-contents.json",
         "https://editor-components.brianhung.me/r/color-menu.json",
-        "https://editor-components.brianhung.me/r/diagram-viewer.json"
+        "https://editor-components.brianhung.me/r/diagram-viewer.json",
+        "https://editor-components.brianhung.me/r/editor-icons.json",
+        "https://editor-components.brianhung.me/r/editor-menu.json",
+        "https://editor-components.brianhung.me/r/editor-tooltip.json"
       ],
       "files": [
         {

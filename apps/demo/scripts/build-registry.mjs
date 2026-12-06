@@ -43,6 +43,19 @@ const OUTPUTS = {
   [join(root, "packages/react/r")]: `https://cdn.jsdelivr.net/npm/@editor-components/react@${versions["@editor-components/react"]}/r/`,
 };
 
+// Each item declares what its files import, so `npx shadcn add` installs all of it.
+const packageOf = (spec) => spec.split("/", spec.startsWith("@") ? 2 : 1).join("/");
+const undeclared = json(join(demo, "registry.json")).items.flatMap((item) => {
+  const deps = new Set((item.dependencies ?? []).map((dep) => dep.replace(/(?<=.)@[^/]*$/, "")));
+  const items = new Set((item.registryDependencies ?? []).map((dep) => dep.replace(SITE, "").replace(/\.json$/, "")));
+  const imports = item.files.flatMap((file) => [...readFileSync(join(demo, file.path), "utf8").matchAll(/^import [^;]*?from "([^"]+)"/gms)].map((m) => m[1]));
+  return imports
+    .map((spec) => (spec === "@/lib/utils" ? "utils" : spec.startsWith("@/components/ui/") ? spec.slice(16) : packageOf(spec)))
+    .filter((need) => !["react", "react-dom"].includes(need) && !need.startsWith(".") && !deps.has(need) && !items.has(need))
+    .map((need) => `${item.name}: ${need}`);
+});
+if (undeclared.length) throw new Error(`registry.json leaves out what these items import:\n  ${[...new Set(undeclared)].join("\n  ")}`);
+
 const tmp = mkdtempSync(join(tmpdir(), "editor-registry-"));
 try {
   execFileSync(join(root, "node_modules/.bin/shadcn"), ["build", "registry.json", "--output", tmp], { cwd: demo, stdio: "inherit" });
