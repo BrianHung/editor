@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "page-preview",
+  "title": "Page Preview",
+  "description": "A linked page drawn small: a read-only editor of its content at 40% scale that fades out at the bottom. For a hover preview's card on a page mention or link.",
+  "dependencies": [
+    "@editor-components/core@1.0.0-alpha.0",
+    "@editor-components/extensions@1.0.0-alpha.0",
+    "@editor-components/react@1.0.0-alpha.0"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/page-preview.tsx",
+      "content": "\"use client\";\n\nimport type { Content, Extension } from \"@editor-components/core\";\nimport { defineBasicExtension } from \"@editor-components/extensions\";\nimport { Editor } from \"@editor-components/react\";\nimport { cn } from \"@/lib/utils\";\n\nconst basic = defineBasicExtension();\n\nexport interface PagePreviewProps {\n  /** The page's content, as `Editor.Root` takes it: HTML, ProseMirror JSON or a node. A new value redraws it. */\n  content: Content;\n  /** The page's extensions, so its blocks draw as they do on the page. Default `defineBasicExtension()`. */\n  extension?: Extension;\n  /** The page's name, for assistive technology; the preview itself is a picture of it. */\n  label: string;\n  className?: string;\n}\n\n/**\n * A linked page, drawn small: a read-only editor of its content at 40% scale, fading out at the\n * bottom. For a hover card on a page mention or link: `<HoverPreview>{(t) => <PagePreview … />}</HoverPreview>`.\n */\nexport function PagePreview({ content, extension = basic, label, className }: PagePreviewProps) {\n  // Content is read when an editor mounts, so new content mounts a new one.\n  const key = typeof content === \"string\" ? content : JSON.stringify(content);\n  return (\n    <div\n      role=\"img\"\n      aria-label={label}\n      data-slot=\"page-preview\"\n      className={cn(\"relative h-(--page-preview-height,10rem) w-(--page-preview-width,16rem) overflow-hidden\", className)}\n    >\n      <div inert className=\"pointer-events-none w-[250%] origin-top-left scale-[0.4] select-none\">\n        <Editor.Root key={key} extension={extension} defaultContent={content} editable={false}>\n          <Editor.Content aria-hidden />\n        </Editor.Root>\n      </div>\n      <div aria-hidden className=\"pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-b from-transparent to-editor-menu-background\" />\n    </div>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

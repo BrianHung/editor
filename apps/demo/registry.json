@@ -355,6 +355,20 @@
       ]
     },
     {
+      "name": "page-preview",
+      "type": "registry:ui",
+      "title": "Page Preview",
+      "description": "A linked page drawn small: a read-only editor of its content at 40% scale that fades out at the bottom. For a hover preview's card on a page mention or link.",
+      "dependencies": ["@editor-components/core", "@editor-components/extensions", "@editor-components/react"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "registry/page-preview.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "link-popover",
       "type": "registry:ui",
       "title": "Link Popover",

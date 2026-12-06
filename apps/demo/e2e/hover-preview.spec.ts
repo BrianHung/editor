@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("resting on a mention loads its card under it; moving onto the card keeps it; a link switches it at once; typing closes it", async ({ page }) => {
+test("resting on a page mention loads a small read-only copy of the page under it; moving onto the card keeps it; a link switches it at once; typing closes it", async ({
+  page,
+}) => {
   await page.goto("/docs/hover-preview/");
   const text = page.getByLabel("Hover preview demo");
   // The card is in Base UI's portal; the page's own copy of the demo's code is not.
@@ -11,7 +13,10 @@ test("resting on a mention loads its card under it; moving onto the card keeps i
   const under = (await mention.boundingBox())!;
   expect((await card.getByText("What ships this quarter").boundingBox())!.y).toBeGreaterThan(under.y + under.height);
 
-  await card.getByText("What ships this quarter").hover();
+  // The page's own blocks, drawn by a read-only editor.
+  const preview = card.getByRole("img", { name: "🗺️ Roadmap" });
+  await expect(preview.locator("[contenteditable=false] h2", { hasText: "This quarter" })).toBeVisible();
+  await preview.hover();
   await page.waitForTimeout(300);
   await expect(card.getByText("What ships this quarter")).toBeVisible();
 

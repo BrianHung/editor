@@ -105,6 +105,7 @@ export const registry: [string, string][] = [
   ["block-handle", "The + and ⋮⋮ beside the block under the pointer: drag to move it, or open its menu."],
   ["link-popover", "The link at the cursor: open, copy, edit or remove it. ⌘K edits."],
   ["hover-preview", "A card under the link or mention the pointer rests on, holding what you choose."],
+  ["page-preview", "A linked page drawn small and read-only, for a hover card."],
   ["table-controls", "Grips on the hovered table's rows and columns, each with a menu, and + bars to add a line."],
   ["math-editor", "A popover for an equation's TeX, previewed in place as you type."],
   ["media-controls", "What image, video and embed controls share: a corner toolbar, and a picker with tabs, a link field and an upload button."],
@@ -285,6 +286,13 @@ export const hoverPreviewProps: PropRow[] = [
   { name: "delay", type: "number", default: "`500`", description: "How long the pointer rests before the card opens, in ms." },
   { name: "closeDelay", type: "number", default: "`150`", description: "How long the pointer may be off the link and the card before it closes, in ms." },
   { name: "className", type: "string", description: "Classes for the card." },
+];
+
+export const pagePreviewProps: PropRow[] = [
+  { name: "content", type: "Content", description: "The page's content: HTML, ProseMirror JSON or a node. A new value redraws it." },
+  { name: "label", type: "string", description: "The page's name, for assistive technology." },
+  { name: "extension", type: "Extension", default: "`defineBasicExtension()`", description: "The page's extensions, so its blocks draw as on the page." },
+  { name: "className", type: "string", description: "Classes for the preview; `--page-preview-width` and `--page-preview-height` size it (16rem by 10rem)." },
 ];
 
 export const findBarProps: PropRow[] = [
