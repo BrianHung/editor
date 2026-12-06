@@ -30,6 +30,7 @@ export const STYLES: Style[] = [
     item: "page-editor",
     Scene: LinearScene,
     mentions: LINEAR_MENTIONS,
+    placeholder: "Leave a comment...",
     surface: { background: ld("lch(97.94 0.5 282)", "lch(5.52 0.4 272)"), color: ld("lch(19.588 1.25 282)", "lch(90.451 1.2 272)") },
   },
   {
@@ -38,6 +39,7 @@ export const STYLES: Style[] = [
     item: "message-composer",
     Scene: SlackScene,
     Composer: SlackComposer,
+    placeholder: "Message #general",
     surface: { background: ld("#fff", "#1a1d21"), color: ld("#1d1c1d", "#d1d2d3") },
   },
   {
@@ -55,6 +57,7 @@ export const STYLES: Style[] = [
     item: "message-composer",
     Scene: ChatGPTScene,
     Composer: ChatGPTComposer,
+    placeholder: "Ask ChatGPT",
     chat: true,
     surface: { background: ld("#fff", "#212121"), color: ld("#0d0d0d", "#fff") },
   },

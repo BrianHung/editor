@@ -17,6 +17,8 @@ export interface Style {
   Composer?: ComponentType<StyleComposerProps>;
   /** What its `@` menu lists, under its headings: users and issues, people and pages. People alone when unset. */
   mentions?: MentionSection[];
+  /** What its message box says while empty. "How can I help you today?" when unset. */
+  placeholder?: string;
   /** The scene also has a conversation view, beside its new-chat page. */
   chat?: boolean;
   /** The product's own page colors, light and dark, for a surface shown alone. */
