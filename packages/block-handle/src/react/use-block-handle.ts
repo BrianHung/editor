@@ -1,4 +1,4 @@
-import { Priority, defineKeymap, definePlugin, withPriority } from "@editor-components/core";
+import { Priority, defineKeymap, definePlugin, isRemoteTransaction, withPriority } from "@editor-components/core";
 import { type BlockRange, blockRange, blockRangeAt } from "@editor-components/extensions/block-actions";
 import { NodeSelection, Plugin, Selection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -53,8 +53,8 @@ function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
 /**
  * The handle beside a block (`⋮⋮`): which block the pointer is on, a way to drag it, and its menu.
  *
- * The handle shows for the block under the pointer and hides while you type; a collaborator's edit
- * (one with `addToHistory: false`) moves it with its block. Put it in a popover
+ * The handle shows for the block under the pointer and hides while you type; another peer's edit
+ * (`isRemoteTransaction`) moves it with its block. Put it in a popover
  * of your own, open while `open` and anchored to `anchor` (to the block's left), and spread
  * `partProps` on it and on every popup it opens, so moving onto them doesn't count as leaving.
  * Spread `dragProps` on the button that drags. Dragging moves the block where it's dropped; add
@@ -84,8 +84,8 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
     (a, b) => a?.from === b?.from && a?.to === b?.to && a?.parent === b?.parent,
   );
 
-  // Typing hides the handle, as the pointer hasn't moved to a block since. An edit kept out of
-  // history (a collaborator's, a sync's) only moves the block, so the handle follows it there.
+  // Typing hides the handle, as the pointer hasn't moved to a block since. Another peer's edit only
+  // moves the block, so the handle follows it there.
   const draggingRef = useRef(false);
   draggingRef.current = dragging;
   useExtension(
@@ -98,7 +98,7 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
               setHovered((pos) => {
                 for (const tr of trs) {
                   if (pos === null || !tr.docChanged) continue;
-                  if (tr.getMeta("addToHistory") !== false) {
+                  if (!isRemoteTransaction(tr)) {
                     if (!draggingRef.current) pos = null;
                     continue;
                   }

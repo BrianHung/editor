@@ -14,11 +14,10 @@ export {
 export { type BlockKeysOptions, defineBlockKeys, nestInBlockAbove } from "./block-keys";
 export { defineBlockquote, type BlockquoteOptions, toggleBlockquote } from "./blockquote";
 export { defineBold, toggleBold } from "./bold";
-export { defineCallout, type CalloutAttrs, wrapInCallout } from "./callout";
-export { defineChecklist, toggleChecked, setChecklist } from "./checklist";
+export { type CalloutAttrs, type CalloutOptions, defineCallout, toggleCallout } from "./callout";
+export { type ChecklistLabels, type ChecklistOptions, defaultChecklistLabels, defineChecklist, setChecklist, toggleChecked } from "./checklist";
 export { defineClickBelow, type ClickBelowOptions } from "./click-below";
 export { defineCode, toggleCode } from "./code";
-export { defineCodeBlock, type CodeBlockOptions, setCodeBlock } from "./code-block";
 export {
   backgroundOf,
   blockColorOf,
@@ -53,21 +52,20 @@ export { defineItalic, toggleItalic } from "./italic";
 export {
   closeLinkEditor,
   defineLink,
+  isLinkEditorOpen,
   isSafeHref,
-  type LinkAt,
+  type LinkOptions,
+  type LinkRange,
   linkAt,
-  linkEditorOpen,
-  linkRange,
   normalizeHref,
   openLinkEditor,
   removeLink,
+  type SetLinkOptions,
   setLink,
-  unsetLink,
-  updateLink,
 } from "./link";
-export { defineFocusMode, type FocusModeOptions, isFocusMode, toggleFocusMode } from "./focus-mode";
+export { defineFocusMode, type FocusModeOptions, isFocusMode, setFocusMode, toggleFocusMode } from "./focus-mode";
 export { defineMarkdownPaste, looksLikeMarkdown, type MarkdownPasteOptions } from "./markdown-paste";
-export { defineList, toggleBulletList, toggleOrderedList, sinkListItem, liftListItem, splitListItem, type SplitListItemOptions } from "./list";
+export { defineList, indentListItem, outdentListItem, splitListItem, type SplitListItemOptions, toggleBulletList, toggleOrderedList } from "./list";
 export { defineParagraph, setParagraph } from "./paragraph";
 export { definePlaceholder, type PlaceholderOptions } from "./placeholder";
 export { syncSelection, defineSelectionSync } from "./selection-sync";
@@ -76,8 +74,16 @@ export { defineSubscript, toggleSubscript } from "./subscript";
 export { defineSuperscript, toggleSuperscript } from "./superscript";
 export { defineText } from "./text";
 export { ALIGNMENTS, type Alignment, defineTextAlign, setTextAlign, type TextAlignOptions, textAlignOf } from "./text-align";
-export { toggleFold, isFolded, defineToggleList, type ToggleListOptions, toggleToggleList } from "./toggle-list";
-export { defineToggleHeading, isToggleHeading, setToggleHeading, unsetToggleHeading } from "./toggle-heading";
+export {
+  defaultToggleLabels,
+  defineToggleList,
+  isFolded,
+  type ToggleLabels,
+  type ToggleListOptions,
+  toggleFold,
+  toggleToggleList,
+} from "./toggle-list";
+export { defineToggleHeading, isToggleHeading, setToggleHeading, type ToggleHeadingOptions, unsetToggleHeading } from "./toggle-heading";
 export { turnInto, type TurnIntoOptions } from "./turn-into";
 export { defineTrailingNode, type TrailingNodeOptions } from "./trailing-node";
 export { defineTypography } from "./typography";

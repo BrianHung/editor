@@ -1,12 +1,12 @@
 "use client";
 
+import { defineCodeBlock } from "@editor-components/code-block";
 import { type Extension, Priority, defineKeymap, getText, union, withPriority } from "@editor-components/core";
 import {
   defineBaseKeymap,
   defineBlockquote,
   defineBold,
   defineCode,
-  defineCodeBlock,
   defineDoc,
   defineGapCursor,
   defineHardBreak,

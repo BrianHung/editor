@@ -2,19 +2,13 @@
 
 import { defineBlockIds } from "@editor-components/block-ids";
 import { defineBlockSelection } from "@editor-components/block-selection";
+import type { CodeBlockOptions } from "@editor-components/code-block";
 import { defineCodeBlockViews, useCodeBlock } from "@editor-components/code-block/react";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { defineColumns } from "@editor-components/columns";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
 import { type Content, type Extension, union } from "@editor-components/core";
-import {
-  type BlockKeysOptions,
-  type CodeBlockOptions,
-  defineBasicExtension,
-  defineMarkdownPaste,
-  definePlaceholder,
-  defineTypography,
-} from "@editor-components/extensions";
+import { type BlockKeysOptions, defineBasicExtension, defineMarkdownPaste, definePlaceholder, defineTypography } from "@editor-components/extensions";
 import type { Palette } from "@editor-components/extensions/color";
 import { openLinkEditor } from "@editor-components/extensions/link";
 import { defineEmoji } from "@editor-components/emoji";
@@ -67,8 +61,8 @@ export interface PageOptions {
   blockSelection?: boolean;
   /** A title as the page's first node (`definePageTitle`), with this placeholder; none when unset. */
   title?: string;
-  /** What `> ` makes as you type: a toggle list (default, `" ` making a quote) or a quote. */
-  quote?: '"' | ">";
+  /** What typing makes a quote: `" ` (the default, `> ` making a toggle list) or `> `. */
+  quoteTrigger?: '"' | ">";
   /** Options for code blocks (`defineCodeBlock`): `leaveOnBlankLines` for Enter on two blank lines at the end to leave one. */
   codeBlock?: CodeBlockOptions;
   /** Options for the page's keys (`defineBlockKeys`): `keepFirstHeading` for Backspace to leave the first block's heading one, `tabNests` for Tab to nest a block in the one above. */
@@ -153,12 +147,12 @@ export function definePage({
   blockIds = true,
   blockSelection = true,
   title,
-  quote,
+  quoteTrigger,
   codeBlock,
   blockKeys,
 }: PageOptions = {}) {
   return union(
-    defineBasicExtension({ quote, codeBlock, blockKeys }),
+    defineBasicExtension({ quoteTrigger, codeBlock, blockKeys }),
     // The page's grid, which a style's --editor-page-* tokens size, and its settings on the doc.
     definePageAttrs(),
     title === undefined ? union() : definePageTitle({ placeholder: title }),

@@ -3,10 +3,7 @@ import { wrappingInputRule } from "prosemirror-inputrules";
 
 /** Options for `defineBlockquote`. */
 export interface BlockquoteOptions {
-  /**
-   * What typing makes a quote. Markdown's `> ` by default, or `" ` where `> ` makes a
-   * toggle (defineToggleList takes `> ` when this is set).
-   */
+  /** What typing makes a quote: Markdown's `> ` by default, or `" ` where `> ` makes a toggle list. */
   trigger?: ">" | '"';
 }
 

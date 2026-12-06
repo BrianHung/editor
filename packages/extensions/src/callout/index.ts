@@ -1,4 +1,4 @@
-import { defineNodes, wrapIn, union } from "@editor-components/core";
+import { defineNodes, toggleWrap, union } from "@editor-components/core";
 
 /** A callout's icon and colour. */
 export interface CalloutAttrs {
@@ -6,15 +6,18 @@ export interface CalloutAttrs {
   color: string;
 }
 
-/** Wrap the selected blocks in a callout. */
-export const wrapInCallout = (attrs?: Partial<CalloutAttrs>) => wrapIn("callout", attrs);
+/** Wrap the selected blocks in a callout, or lift them out of the one they are in. */
+export const toggleCallout = (attrs?: Partial<CalloutAttrs>) => toggleWrap("callout", attrs);
+
+/** Options for `defineCallout`: the icon and colour a new callout has. */
+export type CalloutOptions = Partial<CalloutAttrs>;
 
 /**
- * Callouts: blocks in a tinted box with an emoji. The colour is a name your theme styles
- * (`[data-color=yellow]`); the icon (`[data-callout-icon]`) is
- * decoration, hidden from screen readers; to let people change it, draw it as a button in a node view.
+ * Callouts: blocks in a tinted box with an emoji, and `toggleCallout()`. The colour is a name your
+ * theme styles (`[data-color=yellow]`). The icon (`[data-callout-icon]`) is decoration, hidden from
+ * screen readers; to let people change it, draw it as a button in a node view.
  */
-export function defineCallout({ icon = "💡", color = "gray" }: Partial<CalloutAttrs> = {}) {
+export function defineCallout({ icon = "💡", color = "gray" }: CalloutOptions = {}) {
   return union(
     defineNodes({
       callout: {

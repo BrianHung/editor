@@ -7,7 +7,7 @@ import { defineBold } from "../bold";
 import { defineChecklist } from "../checklist";
 import { defineClickBelow } from "../click-below";
 import { defineCode } from "../code";
-import { type CodeBlockOptions, defineCodeBlock } from "../code-block";
+import { type CodeBlockOptions, defineCodeBlock } from "@editor-components/code-block";
 import { type ColorOptions, defineColor } from "../color";
 import { defineDoc } from "../doc";
 import { defineGapCursor } from "../gap-cursor";
@@ -32,10 +32,10 @@ import { defineUnderline } from "../underline";
 /** Options for `defineBasicExtension`. */
 export interface BasicExtensionOptions {
   /**
-   * What `> ` makes as you type: a toggle list (the default, with `" ` making a quote), or a quote,
-   * as Markdown has it (toggle lists are then made with `toggleToggleList()` only).
+   * What typing makes a quote: `" ` (the default, with `> ` making a toggle list), or `> `, as
+   * Markdown has it (toggle lists are then made with `toggleToggleList()` only).
    */
-  quote?: '"' | ">";
+  quoteTrigger?: '"' | ">";
   /** Options for `defineCodeBlock`: its default language, and whether blank lines at its end leave it. */
   codeBlock?: CodeBlockOptions;
   /** Options for `defineBlockKeys`: whether the first block's heading stays one on Backspace, and whether Tab nests a block in the one above. */
@@ -45,21 +45,24 @@ export interface BasicExtensionOptions {
 }
 
 /**
- * Every block and mark in this package, with their keys and input rules, the keys that move and
- * duplicate blocks, the gap cursor, and a click below the last block to keep writing. Alignment (`defineTextAlign`) and a trailing paragraph (`defineTrailingNode`) are
- * opt-in, and tables are in `@editor-components/table`. Pick individual extensions instead for a smaller editor.
+ * The blocks and marks of this package with their keys and input rules, code blocks from
+ * `@editor-components/code-block`, the keys that move and duplicate blocks, the gap cursor, and a
+ * click below the last block to keep writing. Callouts (`defineCallout`), alignment
+ * (`defineTextAlign`), a trailing paragraph (`defineTrailingNode`), placeholders, focus mode,
+ * typography and Markdown paste are opt-in, and tables are in `@editor-components/table`. Pick
+ * individual extensions instead for a smaller editor.
  */
-export function defineBasicExtension({ quote = '"', codeBlock, blockKeys, color }: BasicExtensionOptions = {}) {
+export function defineBasicExtension({ quoteTrigger = '"', codeBlock, blockKeys, color }: BasicExtensionOptions = {}) {
   return union(
     defineDoc(),
     defineText(),
     defineParagraph(),
     defineHeading(),
     defineList(),
-    defineToggleList({ inputRule: quote === '"' }),
+    defineToggleList({ trigger: quoteTrigger === ">" ? null : ">" }),
     defineToggleHeading(),
     defineChecklist(),
-    defineBlockquote({ trigger: quote }),
+    defineBlockquote({ trigger: quoteTrigger }),
     defineCodeBlock(codeBlock),
     defineHorizontalRule(),
     defineHardBreak(),

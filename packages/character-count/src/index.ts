@@ -37,10 +37,11 @@ function countString(chars: string, words: string): CharacterCount {
 const counted = new WeakMap<Node, CharacterCount>();
 
 /**
- * The characters and words of a document, or of the part from `from` to `to`. Pure: the same
- * document gives the same count, and a whole document's count is kept until it changes.
+ * The characters and words of a document, or of the part of it in `range`. Pure: the same document
+ * gives the same count, and a whole document's count is kept until it changes.
  */
-export function countText(doc: Node, from = 0, to = doc.content.size): CharacterCount {
+export function countText(doc: Node, range?: { from: number; to: number }): CharacterCount {
+  const { from, to } = range ?? { from: 0, to: doc.content.size };
   const whole = from === 0 && to === doc.content.size;
   const known = whole ? counted.get(doc) : undefined;
   if (known) return known;
@@ -53,40 +54,57 @@ export function countText(doc: Node, from = 0, to = doc.content.size): Character
 export function countSelection(state: EditorState): CharacterCount {
   const total = { characters: 0, words: 0 };
   for (const { $from, $to } of state.selection.ranges) {
-    const { characters, words } = countText(state.doc, $from.pos, $to.pos);
+    const { characters, words } = countText(state.doc, { from: $from.pos, to: $to.pos });
     total.characters += characters;
     total.words += words;
   }
   return total;
 }
 
-/** The most characters the editor takes, from `defineCharacterCount({ limit })`; null for none. */
-export const characterLimit: Facet<number, number | null> = defineFacet<number, number | null>({
+/** The most characters and words a document may have; null for no limit. */
+interface Limits {
+  maxCharacters: number | null;
+  maxWords: number | null;
+}
+
+const lowest = (values: (number | undefined)[]) => {
+  const given = values.filter((v): v is number => v !== undefined);
+  return given.length ? Math.min(...given) : null;
+};
+
+/** The limits from every `defineCharacterCount`: the lowest of each holds. */
+const limitsFacet: Facet<CharacterCountOptions, Limits> = defineFacet<CharacterCountOptions, Limits>({
   static: true,
-  name: "characterLimit",
-  // The lowest limit asked for holds.
-  combine: (limits) => (limits.length ? Math.min(...limits) : null),
-  enables: definePlugin((ctx) => limitPlugin(ctx.facet(characterLimit))),
+  name: "characterCount",
+  combine: (options) => ({ maxCharacters: lowest(options.map((o) => o.maxCharacters)), maxWords: lowest(options.map((o) => o.maxWords)) }),
+  compare: (a, b) => a.maxCharacters === b.maxCharacters && a.maxWords === b.maxWords,
+  enables: definePlugin((ctx) => limitPlugin(ctx.facet(limitsFacet))),
 });
 
-/** The limit of an editor's state, or null when it has none. */
-export const limitOf = (state: EditorState): number | null => facetValue(state, characterLimit);
+/** Whether `count` is within `limits`. */
+const within = (count: CharacterCount, { maxCharacters, maxWords }: Limits) =>
+  (maxCharacters === null || count.characters <= maxCharacters) && (maxWords === null || count.words <= maxWords);
 
 /**
- * A change that would take the document past `limit` characters doesn't happen: typing stops at the
- * limit, and a paste that goes past it is turned down whole. A change that shortens a document
- * already over it (one loaded that way) goes through, as does one not made by the person typing
- * (`addToHistory: false`, or another peer's: refusing it would leave this copy of the document
- * different from everyone else's).
+ * A change that would take the document past a limit doesn't happen: typing stops at it, and a paste
+ * that goes past it is turned down whole. These go through all the same:
+ * - a change that doesn't add to a count that is over its limit, so a document loaded over it can be
+ *   edited down;
+ * - another peer's change (`isRemoteTransaction`): refusing it would leave this copy of the document
+ *   different from everyone else's;
+ * - text being composed with an input method (Chinese, Japanese, Korean): refusing it would break the
+ *   composition. A composition that ends past the limit stays; the next change can only shorten it.
  */
-function limitPlugin(limit: number | null): Plugin[] {
-  if (limit === null) return [];
+function limitPlugin(limits: Limits): Plugin[] {
+  if (limits.maxCharacters === null && limits.maxWords === null) return [];
   return [
     new Plugin({
       filterTransaction(tr, state) {
-        if (!tr.docChanged || tr.getMeta("addToHistory") === false || isRemoteTransaction(tr)) return true;
-        const after = countText(tr.doc).characters;
-        return after <= limit || after <= countText(state.doc).characters;
+        if (!tr.docChanged || isRemoteTransaction(tr) || tr.getMeta("composition") !== undefined) return true;
+        const after = countText(tr.doc);
+        if (within(after, limits)) return true;
+        const before = countText(state.doc);
+        return after.characters <= before.characters && after.words <= before.words;
       },
     }),
   ];
@@ -95,13 +113,33 @@ function limitPlugin(limit: number | null): Plugin[] {
 /** Options for `defineCharacterCount`. */
 export interface CharacterCountOptions {
   /** The most characters the document may have; typing past it does nothing. None by default. */
-  limit?: number;
+  maxCharacters?: number;
+  /** The most words the document may have; typing past it does nothing. None by default. */
+  maxWords?: number;
+}
+
+/** A document's count and limits, and the selection's count. */
+export interface CharacterCountState extends CharacterCount {
+  /** The selection's count, or null when nothing is selected. */
+  selection: CharacterCount | null;
+  /** The limit from `defineCharacterCount({ maxCharacters })`, or null. */
+  maxCharacters: number | null;
+  /** The limit from `defineCharacterCount({ maxWords })`, or null. */
+  maxWords: number | null;
+}
+
+/** The count of an editor's document and selection, and its limits. */
+export function characterCountState(state: EditorState): CharacterCountState {
+  const { characters, words } = countText(state.doc);
+  const { maxCharacters, maxWords } = facetValue(state, limitsFacet);
+  return { characters, words, selection: state.selection.empty ? null : countSelection(state), maxCharacters, maxWords };
 }
 
 /**
- * A count of the characters and words, and with `limit`, a cap on them. Counting needs no extension
- * (`countText(state.doc)`); add this for the limit, and so `useCharacterCount` knows it.
+ * A cap on the characters or words a document has (`maxCharacters`, `maxWords`), which
+ * `characterCountState` and `useCharacterCount` report. Counting needs no extension:
+ * `countText(state.doc)`.
  */
-export function defineCharacterCount({ limit }: CharacterCountOptions = {}): Extension<never, never> {
-  return limit === undefined ? definePlugin([]) : characterLimit.of(limit);
+export function defineCharacterCount(options: CharacterCountOptions = {}): Extension<never, never> {
+  return limitsFacet.of(options);
 }

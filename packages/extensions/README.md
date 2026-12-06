@@ -19,35 +19,52 @@ const extension = union(defineDoc(), defineText(), defineParagraph(), defineList
 toggleBold()(view.state, view.dispatch);
 ```
 
-`defineBasicExtension()` includes every block and mark in this package, the gap cursor (`defineGapCursor`) and a click below the last block (`defineClickBelow`); alignment (`defineTextAlign`), a trailing paragraph (`defineTrailingNode`), callouts (`defineCallout`) and placeholders (`definePlaceholder`) are opt-in. Each extension is also its own entry point: `@editor-components/extensions/bold`, `/list`, `/link`. Commands are creators that return a ProseMirror `Command`: `toggleBold()`, `setHeading({ level: 2 })`. Tables are in [`@editor-components/table`](../table/README.md).
+`defineBasicExtension()` includes every block and mark in this package except callouts, code blocks from [`@editor-components/code-block`](../code-block/README.md), the block keys and actions, the gap cursor and a click below the last block. Callouts, alignment, a trailing paragraph, placeholders, focus mode, typography and Markdown paste are opt-in. Each extension is also its own entry point: `@editor-components/extensions/bold`, `/list`, `/link`. Commands are creators that return a ProseMirror `Command`: `toggleBold()`, `setHeading({ level: 2 })`. Tables are in [`@editor-components/table`](../table/README.md).
 
 Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists and toggle lists hold `list_item` nodes of `paragraph`s, so use toggle lists with `defineParagraph()` and `defineList()`. A to-do is a `checklist_item` block of its own.
 
-| Extension | Shortcuts |
+| Extension | What it adds |
 |---|---|
-| Heading | Levels 1–6, each with its own size; `#`–`###` then space (up to `levels`, at most 6); ⌘⌥1–⌘⌥3 |
-| Paragraph | ⌘⌥0 |
-| Lists | `-`, `*`, `1.` then space; ⌘⇧8, ⌘⇧7; Tab and Shift+Tab nest |
-| To-do | `[]` then space; ⌘Enter or a click on the box toggles, in an editable editor |
-| Toggle list | `>` then space; ⌘Enter folds |
-| Toggle heading | `>` then space at the start of a heading; ⌘Enter folds; Backspace at its start makes it a plain heading |
-| Quote | `>` then space, or `"` with `defineBlockquote({ trigger: '"' })`, as `defineBasicExtension` has it; `defineBasicExtension({ quote: ">" })` gives `>` to quotes and none to toggle lists; ⌘⇧9 |
-| Code block | ```` ``` ````; Tab indents selected lines |
-| Divider | `---` |
-| Bold, italic, underline, strike, code | ⌘B, ⌘I, ⌘U, ⌘⇧S or ⌘⇧X, ⌘E; `**`, `*` or `_`, `~~`, `` ` `` |
-| Subscript, superscript | ⌘, and ⌘.; each takes the other off |
-| Color | ⌘⇧H toggles a background; `setColor` and `setBackground` take a palette's name or a CSS color |
-| Block actions | ⌘⇧↑ and ⌘⇧↓ (or ⌥⇧↑ and ⌥⇧↓) move the blocks the selection is in; ⌘D duplicates them |
-| Alignment | ⌘⇧L, ⌘⇧E, ⌘⇧R, ⌘⇧J; opt-in with `defineTextAlign()` |
-| Inactive selection | Selected text stays shaded while focus is in a popover or menu |
-| Gap cursor | The arrows and a click reach the places between blocks that hold no text, such as before an image or table that starts the page or after one that ends it; typing there starts a paragraph. Drawn as `.ProseMirror-gapcursor`. A node spec's `allowGapCursor: false` keeps it out of that node |
-| Click below | A click in the room below the last block puts the cursor in an empty text block at the end, adding one unless the last block is one; the room is the editor's own padding |
-| Trailing node | Keeps a paragraph after a last block that isn't one, added in the same undo step as that block; opt-in with `defineTrailingNode()` |
-| Link | ⌘K opens the link editor; a URL pasted over a selection links it; only http, https, mailto, tel and relative links are kept |
+| `defineHeading` | Levels 1–6, each with its own size; `#`–`###` then space (up to `levels`, at most 6); ⌘⌥1–⌘⌥3 |
+| `defineParagraph` | The default block; ⌘⌥0 |
+| `defineList` | `-`, `*`, `1.` then space; ⌘⇧8, ⌘⇧7; Tab and Shift+Tab nest (`indentListItem()`, `outdentListItem()`) |
+| `defineChecklist` | `[]` then space; ⌘Enter or a click on the box ticks, in an editable editor |
+| `defineToggleList` | `>` then space; ⌘Enter folds |
+| `defineToggleHeading` | `>` then space at the start of a heading; ⌘Enter folds; Backspace at its start makes it a plain heading |
+| `defineBlockquote` | `>` then space, or `"` with `trigger: '"'`; ⌘⇧9 |
+| `defineCallout` | Blocks in a tinted box with an emoji; `toggleCallout()` |
+| `defineHorizontalRule` | `---` |
+| `defineHardBreak` | Shift+Enter |
+| `defineBold`, `defineItalic`, `defineUnderline`, `defineStrike`, `defineCode` | ⌘B, ⌘I, ⌘U, ⌘⇧S or ⌘⇧X, ⌘E; `**`, `*` or `_`, `~~`, `` ` `` |
+| `defineSubscript`, `defineSuperscript` | ⌘, and ⌘.; each takes the other off |
+| `defineColor` | Text and background colors; ⌘⇧H toggles a background |
+| `defineLink` | Links; ⌘K opens the link editor; a URL pasted over selected text links it; a web address typed and followed by a space becomes one |
+| `defineHistory` | ⌘Z, ⌘⇧Z and ⌘Y; Backspace right after a Markdown shortcut takes it back |
+| `defineBlockKeys` | Tab stays in the page, Backspace at the start of a block makes it text before it joins, ⌘A selects the block and then everything; `keepFirstHeading` and `tabNests` |
+| `defineBlockActions` | ⌘⇧↑ and ⌘⇧↓ (or ⌥⇧↑ and ⌥⇧↓) move the blocks the selection is in; ⌘D duplicates them |
+| `defineBaseKeymap` | ProseMirror's own keys, after every extension's: Enter splits, Backspace joins |
+| `defineSelectionSync` | A key pressed right after a click acts where you clicked |
+| `defineInactiveSelection` | Selected text stays shaded while focus is in a popover or menu |
+| `defineGapCursor` | The arrows and a click reach the places between blocks that hold no text, such as before an image or table that starts the page; typing there starts a paragraph. Drawn as `.ProseMirror-gapcursor` |
+| `defineClickBelow` | A click below the last block puts the cursor in an empty text block at the end, adding one unless the last block is one |
+| `defineTextAlign` | Left, center, right and justified; ⌘⇧L, ⌘⇧E, ⌘⇧R, ⌘⇧J. Opt-in |
+| `defineTrailingNode` | An empty paragraph after a last block that isn't one. Opt-in |
+| `definePlaceholder` | Text on an empty block, as `data-placeholder`, and the editor's `aria-placeholder` while the document is empty. Opt-in |
+| `defineFocusMode` | Every block but the one with the cursor fades; `setFocusMode(on)` and `toggleFocusMode()`. Opt-in |
+| `defineTypography` | `->` →, `<-` ←, `>=` ≥, `<=` ≤, `!=` ≠, `--` —. Opt-in |
+| `defineMarkdownPaste` | Pasted Markdown becomes blocks, with the converter you give it. Opt-in |
+
+`defineBasicExtension({ quoteTrigger: ">" })` gives `> ` to quotes, as Markdown does, and none to toggle lists; by default `" ` makes a quote and `> ` a toggle list.
 
 ### Links
 
-`linkAt(state)` returns `{ from, to, href }` for the link around the cursor or selection, or null. `updateLink(href)` points that whole link somewhere else, or links the selection when there is no link; `removeLink()` takes the whole link off. Each is one undo step. `openLinkEditor()`, bound to ⌘K, opens the link editor for a selection or a link, and `linkEditorOpen(state)` reports whether it is open; moving the selection closes it. `normalizeHref(text)` turns what someone typed into an href: it adds `https://` to bare domains and `mailto:` to email addresses, keeps relative links, and returns null for anything else, including `javascript:` links. `@editor-components/link-popover/react`'s `useLinkPopover()` builds a popover on these.
+`linkAt(state)` returns `{ from, to, href }` for the link around the cursor or selection, or null. `setLink(href, { title? })` links the selected text, or points the whole link around the cursor somewhere else, keeping its title unless given one. `removeLink()` takes off the whole link around the cursor, or every link in the selection. Each is one undo step and closes the link editor.
+
+`openLinkEditor()`, bound to ⌘K, opens the link editor for a selection or a link; `isLinkEditorOpen(state)` reports whether it is open, and `closeLinkEditor()` closes it. Moving the selection closes it too. `@editor-components/link-popover/react`'s `useLinkPopover()` builds a popover on these.
+
+Only http, https, mailto, tel and relative links are kept, in pasted HTML and in commands (`isSafeHref`). `normalizeHref(text)` turns what someone typed into an href: it adds `https://` to bare domains and `mailto:` to email addresses, keeps relative links, and returns null for anything else.
+
+A web address typed and followed by a space, `https://…`, `http://…` or `www.…`, becomes a link without the punctuation after it; Backspace right after takes it back. `defineLink({ autolink: false })` turns this off.
 
 ### Blocks
 
@@ -57,7 +74,7 @@ A block, to the block actions, is what a person sees as one: a list item rather 
 
 ### Toggles
 
-A toggle list's items and toggle headings fold away the blocks under their first line. Whether a toggle is folded belongs to the reader, not the document: it is kept in the editor's state, so folding never edits the content. `toggleFold(pos)` and `isFolded(state, pos)` work on both. `setToggleHeading({ level })` makes the block at the cursor a toggle heading; a heading brings its section, the blocks up to the next heading of its level or higher. `unsetToggleHeading()` makes it a plain heading, followed by what was inside, and `isToggleHeading(state, level?)` reports whether the cursor is in one. Selecting text in a folded toggle unfolds it.
+A toggle list's items and toggle headings fold away the blocks under their first line. The arrow before the first line is a button named "Contents"; pass `labels: { toggle }` to `defineToggleList` or `defineToggleHeading` to name it in another language. A to-do's box is named "Done", and `defineChecklist({ labels: { checkbox } })` renames it. Whether a toggle is folded belongs to the reader, not the document: it is kept in the editor's state, so folding never edits the content. `toggleFold(pos)` and `isFolded(state, pos)` work on both. `setToggleHeading({ level })` makes the block at the cursor a toggle heading; a heading brings its section, the blocks up to the next heading of its level or higher. `unsetToggleHeading()` makes it a plain heading, followed by what was inside, and `isToggleHeading(state, level?)` reports whether the cursor is in one. Selecting text in a folded toggle unfolds it.
 
 ### Colors
 
