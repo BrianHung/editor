@@ -2,6 +2,7 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { Find, useFind } from "@editor-components/find/react";
+import { usePortalContainer } from "@editor-components/react";
 import { useMemo } from "react";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
@@ -40,6 +41,7 @@ const text =
  */
 export function FindBar({ replace = true, className }: { replace?: boolean; className?: string }) {
   const find = useFind();
+  const container = usePortalContainer();
   const { anchor } = find;
   // The editor's top right corner, kept on screen while the top of a long page is scrolled away.
   const corner = useMemo(
@@ -62,7 +64,7 @@ export function FindBar({ replace = true, className }: { replace?: boolean; clas
         if (!next && reason === "escape-key") find.close();
       }}
     >
-      <Popover.Portal>
+      <Popover.Portal container={container}>
         <Popover.Positioner anchor={corner} side="bottom" align="end" sideOffset={8} alignOffset={8} collisionPadding={8} sticky className="z-50">
           <Popover.Popup
             aria-label="Find and replace"

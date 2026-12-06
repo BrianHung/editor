@@ -189,8 +189,8 @@
   text-decoration: none;
 }
 
-/* The `/`, `@` or `:` being typed, while its menu is open. */
-.style-linear [data-slot="editor-content"] :where([data-autocomplete-query]) {
+/* The `/` or `:` being typed, while its menu is open, as a chip; `@` and its query stay plain text. */
+.style-linear [data-slot="editor-content"] :where([data-autocomplete-query]:not([data-autocomplete-query="@"])) {
   margin: -2px -6px -2px -4px;
   padding: 2px 6px 2px 4px;
   border: 1px solid light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.035));

@@ -1,7 +1,7 @@
 "use client";
 
 import { defineBlockIds } from "@editor-components/block-ids";
-import { defineCodeBlockView } from "@editor-components/code-block/react";
+import { defineCodeBlockView, useCodeBlock } from "@editor-components/code-block/react";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { defineColumns } from "@editor-components/columns";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
@@ -22,7 +22,9 @@ import { defineTableOfContents, isHeading } from "@editor-components/toc";
 import type { Node } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import type { ReactNode } from "react";
-import { BlockHandle } from "@/components/ui/block-handle";
+import { BlockActionsButton, BlockHandle, type BlockMenuOptions } from "@/components/ui/block-handle";
+import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
 import { ColumnControls } from "@/components/ui/column-controls";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
@@ -42,6 +44,68 @@ export interface PageOptions {
   mentions?: MentionsOptions;
   /** Options for `defineImage`: where pasted, dropped and chosen image files are uploaded. */
   images?: ImageOptions;
+  /** Ids on every block, for links to a block (Copy link). Default true; false gives only headings ids, for the table of contents. */
+  blockIds?: boolean;
+}
+
+const headerIcon = "inline-flex size-(--editor-code-header-height) items-center justify-center p-0";
+
+/**
+ * A code block's header: its language, which opens the language menu, and Copy, Wrap and the
+ * block's menu (⋯), shown while the block is hovered or focused.
+ */
+function CodeHeader() {
+  const { label, editable, menuOpen, toggleMenu, copied, copy, wrap, toggleWrap, getPos } = useCodeBlock();
+  return (
+    <>
+      <button
+        type="button"
+        data-slot="code-language"
+        aria-label={`Language: ${label}`}
+        aria-haspopup="dialog"
+        aria-expanded={menuOpen}
+        aria-disabled={editable ? undefined : true}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={toggleMenu}
+      >
+        {label}
+        <EditorIcons.chevronDown aria-hidden className="size-2.5" />
+      </button>
+      <span data-slot="code-actions" className="flex">
+        <EditorTooltip label={copied ? "Copied" : "Copy code"}>
+          <button
+            type="button"
+            data-slot="code-copy"
+            data-copied={copied ? "" : undefined}
+            aria-label="Copy code"
+            className={headerIcon}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={copy}
+          >
+            {copied ? <EditorIcons.check aria-hidden className="size-4" /> : <EditorIcons.copy aria-hidden className="size-4" />}
+          </button>
+        </EditorTooltip>
+        {editable && (
+          <>
+            <EditorTooltip label="Wrap code">
+              <button
+                type="button"
+                data-slot="code-wrap"
+                aria-label="Wrap code"
+                aria-pressed={wrap}
+                className={headerIcon}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={toggleWrap}
+              >
+                <EditorIcons.wrap aria-hidden className="size-4" />
+              </button>
+            </EditorTooltip>
+            <BlockActionsButton getPos={getPos} className={headerIcon} />
+          </>
+        )}
+      </span>
+    </>
+  );
 }
 
 /**
@@ -49,10 +113,10 @@ export interface PageOptions {
  * images, columns, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder. The `/`, `@` and `:` menus add their
  * own completions.
  */
-export function definePage({ placeholder = "Write, or type '/' for commands…", mentions, images }: PageOptions = {}) {
+export function definePage({ placeholder = "Write, or type '/' for commands…", mentions, images, blockIds = true }: PageOptions = {}) {
   return union(
     defineBasicExtension(),
-    defineCodeBlockView(),
+    defineCodeBlockView({ Header: CodeHeader }),
     // Code colors are `--editor-code-*` variables, so a style restyles code with CSS.
     defineCodeHighlights({ highlights: () => import("@pierre/highlights"), language: pierreLanguage, options: { theme: cssVariablesTheme } }),
     defineTable(),
@@ -65,8 +129,8 @@ export function definePage({ placeholder = "Write, or type '/' for commands…",
     defineEmoji(),
     defineMentions(mentions),
     defineMentionViews(),
-    // Each heading's id, for the table of contents' links.
-    defineBlockIds({ types: isHeading }),
+    // Each block's id, for links to it; at least each heading's, for the table of contents' links.
+    defineBlockIds(blockIds ? {} : { types: isHeading }),
     defineTableOfContents(),
     defineTableOfContentsBlock(),
     definePlaceholder({ text: (block) => (block.type === "heading" ? `Heading ${block.attrs.level}` : placeholder) }),
@@ -92,6 +156,8 @@ export interface PageEditorProps {
   slashMenu?: ReactNode;
   /** The `/` menu's blocks, for the default menu; `basicBlocks` when unset. */
   slashItems?: SlashItem[];
+  /** What the host adds to each block's menu: its comment, suggestion, last edit and own actions. */
+  blockMenu?: BlockMenuOptions;
   /** More parts inside the editor: a mention menu, an `EmojiPickerButton`. */
   children?: ReactNode;
 }
@@ -109,13 +175,14 @@ export function PageEditor({
   toolbar,
   slashMenu,
   slashItems,
+  blockMenu,
   children,
 }: PageEditorProps) {
   return (
     <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange}>
       <Editor.Content className={cn(findHighlights, className)} aria-label={label} />
       {slashMenu === undefined ? <SlashMenu items={slashItems} /> : slashMenu}
-      <BlockHandle />
+      <BlockHandle {...blockMenu} />
       <EmojiMenu />
       {toolbar ?? <BubbleToolbar onLink={openLink} />}
       <LinkPopover />

@@ -1,23 +1,35 @@
 import type { ComponentType, CSSProperties } from "react";
 import { SF1Square } from "sf-symbols-lib/monochrome/SF1Square";
-import { SF2Square } from "sf-symbols-lib/monochrome/SF2Square";
-import { SF3Square } from "sf-symbols-lib/monochrome/SF3Square";
 import { SF1SquareFill } from "sf-symbols-lib/monochrome/SF1SquareFill";
+import { SF2Square } from "sf-symbols-lib/monochrome/SF2Square";
 import { SF2SquareFill } from "sf-symbols-lib/monochrome/SF2SquareFill";
+import { SF3Square } from "sf-symbols-lib/monochrome/SF3Square";
 import { SF3SquareFill } from "sf-symbols-lib/monochrome/SF3SquareFill";
+import { SFArrowClockwise } from "sf-symbols-lib/monochrome/SFArrowClockwise";
 import { SFArrowDown } from "sf-symbols-lib/monochrome/SFArrowDown";
+import { SFArrowLeft } from "sf-symbols-lib/monochrome/SFArrowLeft";
+import { SFArrowLeftAndRight } from "sf-symbols-lib/monochrome/SFArrowLeftAndRight";
+import { SFArrowRight } from "sf-symbols-lib/monochrome/SFArrowRight";
 import { SFArrowTurnDownLeft } from "sf-symbols-lib/monochrome/SFArrowTurnDownLeft";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
+import { SFArrowUpRight } from "sf-symbols-lib/monochrome/SFArrowUpRight";
 import { SFAsterisk } from "sf-symbols-lib/monochrome/SFAsterisk";
+import { SFAt } from "sf-symbols-lib/monochrome/SFAt";
 import { SFBold } from "sf-symbols-lib/monochrome/SFBold";
+import { SFCalendar } from "sf-symbols-lib/monochrome/SFCalendar";
 import { SFChecklist } from "sf-symbols-lib/monochrome/SFChecklist";
 import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFChevronLeftForwardslashChevronRight } from "sf-symbols-lib/monochrome/SFChevronLeftForwardslashChevronRight";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { SFChevronUp } from "sf-symbols-lib/monochrome/SFChevronUp";
+import { SFCircleDashed } from "sf-symbols-lib/monochrome/SFCircleDashed";
+import { SFCube } from "sf-symbols-lib/monochrome/SFCube";
+import { SFCurlybraces } from "sf-symbols-lib/monochrome/SFCurlybraces";
 import { SFCurlybracesSquare } from "sf-symbols-lib/monochrome/SFCurlybracesSquare";
+import { SFDocument } from "sf-symbols-lib/monochrome/SFDocument";
 import { SFDocumentOnDocument } from "sf-symbols-lib/monochrome/SFDocumentOnDocument";
+import { SFEllipsis } from "sf-symbols-lib/monochrome/SFEllipsis";
 import { SFEraser } from "sf-symbols-lib/monochrome/SFEraser";
 import { SFFaceSmiling } from "sf-symbols-lib/monochrome/SFFaceSmiling";
 import { SFGlobe } from "sf-symbols-lib/monochrome/SFGlobe";
@@ -29,50 +41,42 @@ import { SFListBulletIndent } from "sf-symbols-lib/monochrome/SFListBulletIndent
 import { SFListNumber } from "sf-symbols-lib/monochrome/SFListNumber";
 import { SFListTriangle } from "sf-symbols-lib/monochrome/SFListTriangle";
 import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
+import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
 import { SFMinus } from "sf-symbols-lib/monochrome/SFMinus";
+import { SFNumber } from "sf-symbols-lib/monochrome/SFNumber";
 import { SFPaintbrush } from "sf-symbols-lib/monochrome/SFPaintbrush";
+import { SFPaperplaneFill } from "sf-symbols-lib/monochrome/SFPaperplaneFill";
+import { SFParagraphsign } from "sf-symbols-lib/monochrome/SFParagraphsign";
 import { SFPencil } from "sf-symbols-lib/monochrome/SFPencil";
+import { SFPencilLine } from "sf-symbols-lib/monochrome/SFPencilLine";
+import { SFPerson } from "sf-symbols-lib/monochrome/SFPerson";
+import { SFPerson2 } from "sf-symbols-lib/monochrome/SFPerson2";
+import { SFPhoto } from "sf-symbols-lib/monochrome/SFPhoto";
+import { SFPlayRectangle } from "sf-symbols-lib/monochrome/SFPlayRectangle";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
+import { SFRadicandSquareroot } from "sf-symbols-lib/monochrome/SFRadicandSquareroot";
+import { SFRectangleOnRectangle } from "sf-symbols-lib/monochrome/SFRectangleOnRectangle";
+import { SFRectangleSplit1x2 } from "sf-symbols-lib/monochrome/SFRectangleSplit1x2";
+import { SFRectangleSplit2x1 } from "sf-symbols-lib/monochrome/SFRectangleSplit2x1";
+import { SFRectangleSplit3x1 } from "sf-symbols-lib/monochrome/SFRectangleSplit3x1";
 import { SFRepeat } from "sf-symbols-lib/monochrome/SFRepeat";
 import { SFScissors } from "sf-symbols-lib/monochrome/SFScissors";
-import { SFRadicandSquareroot } from "sf-symbols-lib/monochrome/SFRadicandSquareroot";
+import { SFSquareSlash } from "sf-symbols-lib/monochrome/SFSquareSlash";
 import { SFStrikethrough } from "sf-symbols-lib/monochrome/SFStrikethrough";
 import { SFSum } from "sf-symbols-lib/monochrome/SFSum";
 import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
-import { SFTextformat } from "sf-symbols-lib/monochrome/SFTextformat";
-import { SFTextformatCharactersDottedunderline } from "sf-symbols-lib/monochrome/SFTextformatCharactersDottedunderline";
-import { SFTextQuote } from "sf-symbols-lib/monochrome/SFTextQuote";
-import { SFTrash } from "sf-symbols-lib/monochrome/SFTrash";
-import { SFUnderline } from "sf-symbols-lib/monochrome/SFUnderline";
-import { SFXmark } from "sf-symbols-lib/monochrome/SFXmark";
-import { SFArrowLeft } from "sf-symbols-lib/monochrome/SFArrowLeft";
-import { SFArrowRight } from "sf-symbols-lib/monochrome/SFArrowRight";
-import { SFArrowClockwise } from "sf-symbols-lib/monochrome/SFArrowClockwise";
-import { SFArrowLeftAndRight } from "sf-symbols-lib/monochrome/SFArrowLeftAndRight";
-import { SFPhoto } from "sf-symbols-lib/monochrome/SFPhoto";
-import { SFRectangleSplit2x1 } from "sf-symbols-lib/monochrome/SFRectangleSplit2x1";
-import { SFRectangleSplit3x1 } from "sf-symbols-lib/monochrome/SFRectangleSplit3x1";
-import { SFTextAlignleft } from "sf-symbols-lib/monochrome/SFTextAlignleft";
 import { SFTextAligncenter } from "sf-symbols-lib/monochrome/SFTextAligncenter";
+import { SFTextAlignleft } from "sf-symbols-lib/monochrome/SFTextAlignleft";
 import { SFTextAlignright } from "sf-symbols-lib/monochrome/SFTextAlignright";
 import { SFTextBelowPhoto } from "sf-symbols-lib/monochrome/SFTextBelowPhoto";
-import { SFArrowUpRight } from "sf-symbols-lib/monochrome/SFArrowUpRight";
-import { SFPlayRectangle } from "sf-symbols-lib/monochrome/SFPlayRectangle";
-import { SFRectangleOnRectangle } from "sf-symbols-lib/monochrome/SFRectangleOnRectangle";
-import { SFAt } from "sf-symbols-lib/monochrome/SFAt";
+import { SFTextBubble } from "sf-symbols-lib/monochrome/SFTextBubble";
+import { SFTextQuote } from "sf-symbols-lib/monochrome/SFTextQuote";
+import { SFTextformat } from "sf-symbols-lib/monochrome/SFTextformat";
+import { SFTextformatCharactersDottedunderline } from "sf-symbols-lib/monochrome/SFTextformatCharactersDottedunderline";
+import { SFTrash } from "sf-symbols-lib/monochrome/SFTrash";
+import { SFUnderline } from "sf-symbols-lib/monochrome/SFUnderline";
 import { SFVideo } from "sf-symbols-lib/monochrome/SFVideo";
-import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
-import { SFSquareSlash } from "sf-symbols-lib/monochrome/SFSquareSlash";
-import { SFPaperplaneFill } from "sf-symbols-lib/monochrome/SFPaperplaneFill";
-import { SFParagraphsign } from "sf-symbols-lib/monochrome/SFParagraphsign";
-import { SFRectangleSplit1x2 } from "sf-symbols-lib/monochrome/SFRectangleSplit1x2";
-import { SFCalendar } from "sf-symbols-lib/monochrome/SFCalendar";
-import { SFCircleDashed } from "sf-symbols-lib/monochrome/SFCircleDashed";
-import { SFCube } from "sf-symbols-lib/monochrome/SFCube";
-import { SFDocument } from "sf-symbols-lib/monochrome/SFDocument";
-import { SFNumber } from "sf-symbols-lib/monochrome/SFNumber";
-import { SFPerson } from "sf-symbols-lib/monochrome/SFPerson";
-import { SFPerson2 } from "sf-symbols-lib/monochrome/SFPerson2";
+import { SFXmark } from "sf-symbols-lib/monochrome/SFXmark";
 import { cn } from "@/lib/utils";
 
 /**
@@ -122,7 +126,9 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
   SFChevronUp: [21.69, 12.86],
   SFCircleDashed: [25.8, 25.46],
   SFCube: [25.23, 27.92],
+  SFCurlybraces: [23.37, 26.1],
   SFCurlybracesSquare: [23.32, 22.96],
+  SFEllipsis: [23.16, 4.58],
   SFDocument: [21.33, 26.92],
   SFDocumentOnDocument: [25.95, 31.51],
   SFEraser: [25.11, 24.94],
@@ -131,6 +137,7 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
   SFItalic: [13.29, 18.08],
   SFLightbulb: [17.01, 29.91],
   SFLink: [26.69, 26.59],
+  SFPencilLine: [27.08, 23.1],
   SFListBullet: [25.48, 18.19],
   SFListBulletIndent: [31.66, 18.19],
   SFListNumber: [25.48, 21.34],
@@ -163,6 +170,7 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
   SFTextAlignleft: [25.48, 21.53],
   SFTextAlignright: [25.48, 21.53],
   SFTextBelowPhoto: [26.24, 31.9],
+  SFTextBubble: [27.87, 27.28],
   SFTextQuote: [25.48, 21.53],
   SFTextformat: [28.96, 18.62],
   SFTextformatCharactersDottedunderline: [42.25, 26.28],
@@ -198,18 +206,19 @@ function sf(Glyph: Glyph, { weight = 0.5, fill = FILL, className: own }: { weigh
   return Icon;
 }
 
-const dots = (vertical: boolean) => [-5, 0, 5].flatMap((along) => [-2.5, 2.5].map((across) => (vertical ? [across, along] : [along, across])));
+const dots = (vertical: boolean) => [-6, 0, 6].flatMap((along) => [-2.5, 2.5].map((across) => (vertical ? [across, along] : [along, across])));
 
 /**
- * Six dots in two rows of three, the handle people know for dragging. SF Symbols has no such
- * glyph (its ellipsis is three), so it is drawn here; `vertical` stands the rows upright.
+ * Six dots in two rows of three, the handle people know for dragging: 2.5 units wide, 5 apart across
+ * and 6 along. SF Symbols has no such glyph (its ellipsis is three), so it is drawn here; `vertical`
+ * stands the rows upright.
  */
 function Grip({ vertical, className, "aria-hidden": hidden = true }: EditorIconProps & { vertical: boolean }) {
   return (
     // biome-ignore lint/a11y/noSvgWithoutTitle: an icon beside a labelled control, hidden from assistive tech by default
     <svg aria-hidden={hidden} viewBox="-12 -12 24 24" fill="currentColor" className={cn(ink, className)}>
       {dots(vertical).map(([x, y]) => (
-        <circle key={`${x},${y}`} cx={x} cy={y} r={1.6} />
+        <circle key={`${x},${y}`} cx={x} cy={y} r={1.25} />
       ))}
     </svg>
   );
@@ -265,6 +274,9 @@ export const EditorIcons = {
   copy: sf(SFDocumentOnDocument),
   edit: sf(SFPencil),
   trash: sf(SFTrash),
+  comment: sf(SFTextBubble),
+  suggest: sf(SFPencilLine),
+  more: sf(SFEllipsis),
   moveUp: sf(SFArrowUp),
   moveDown: sf(SFArrowDown),
   moveLeft: sf(SFArrowLeft),
@@ -275,6 +287,9 @@ export const EditorIcons = {
   alignRight: sf(SFTextAlignright),
   fullWidth: sf(SFArrowLeftAndRight),
   caption: sf(SFTextBelowPhoto),
+  // Code blocks
+  wrap: sf(SFArrowTurnDownLeft),
+  language: sf(SFCurlybraces),
   replace: sf(SFArrowClockwise),
   send: sf(SFArrowUp, { weight: 1 }),
   enter: sf(SFArrowTurnDownLeft),

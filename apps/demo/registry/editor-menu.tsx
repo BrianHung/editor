@@ -204,22 +204,36 @@ export function EditorMenuRadioItem({
   );
 }
 
-/** An item that turns something on and off (`menuitemcheckbox`, `aria-checked`), with a check while on. */
+/**
+ * An item that turns something on and off (`menuitemcheckbox`, `aria-checked`): a check while on, or
+ * with `indicator="switch"` a switch at its end (the --editor-switch-* tokens).
+ */
 export function EditorMenuCheckboxItem({
   className,
   icon,
   description,
+  indicator = "check",
   children,
   ...props
-}: Omit<EditorMenuItemProps, "shortcut"> & ComponentProps<typeof Menu.CheckboxItem>) {
+}: Omit<EditorMenuItemProps, "shortcut"> & ComponentProps<typeof Menu.CheckboxItem> & { indicator?: "check" | "switch" }) {
   return (
     <Menu.CheckboxItem {...props} className={cn(menuItem, className as string)}>
       <ItemContent icon={icon} description={description}>
         {children}
       </ItemContent>
-      <Menu.CheckboxItemIndicator keepMounted={false} data-slot="editor-menu-check" className="flex-none">
-        <EditorIcons.check aria-hidden className="size-4" />
-      </Menu.CheckboxItemIndicator>
+      {indicator === "switch" ? (
+        <span
+          aria-hidden
+          data-slot="editor-menu-switch"
+          className="flex h-(--editor-switch-height) w-(--editor-switch-width) flex-none rounded-full bg-(--editor-switch-background) p-(--editor-switch-padding) transition-[background] duration-200 group-data-checked/item:bg-(--editor-switch-checked-background)"
+        >
+          <span className="aspect-square h-full rounded-full bg-(--editor-switch-thumb) transition-transform duration-200 ease-out group-data-checked/item:translate-x-[calc(var(--editor-switch-width)-var(--editor-switch-height))] motion-reduce:transition-none" />
+        </span>
+      ) : (
+        <Menu.CheckboxItemIndicator keepMounted={false} data-slot="editor-menu-check" className="flex-none">
+          <EditorIcons.check aria-hidden className="size-4" />
+        </Menu.CheckboxItemIndicator>
+      )}
     </Menu.CheckboxItem>
   );
 }

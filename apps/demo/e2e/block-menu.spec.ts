@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("⌘/ opens the block's menu on its first item; an action keeps the text focused; Escape goes back", async ({ page }) => {
+test("⌘/ opens the block's menu on its search; typing filters; an action keeps the text focused; Escape goes back", async ({ page }) => {
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -11,7 +11,9 @@ test("⌘/ opens the block's menu on its first item; an action keeps the text fo
   await page.keyboard.press("ControlOrMeta+/");
   const menu = page.getByRole("menu");
   await expect(menu).toBeVisible();
-  await expect(menu.getByRole("menuitem").first()).toBeFocused();
+  await expect(menu.getByRole("textbox", { name: "Search actions" })).toBeFocused();
+  await page.keyboard.type("dupl");
+  await expect(menu.getByRole("menuitem")).toHaveText([/^Duplicate/]);
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
   await expect(text).toBeFocused();

@@ -2,7 +2,19 @@ import { definePlugin, union } from "@editor-components/core";
 import { defineBasicExtension, defineDoc, defineParagraph, defineText } from "@editor-components/extensions";
 import { Slice } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";
-import { codeLanguageMenu, codeLanguageMenuPlugin, defineCodeBlock, languageLabel, normalizeLanguage, setCodeLanguage, toggleCodeLanguageMenu } from "../src";
+import {
+  codeCaptionFocus,
+  codeLanguageMenu,
+  codeLanguageMenuPlugin,
+  defineCodeBlock,
+  languageLabel,
+  normalizeLanguage,
+  setCodeCaption,
+  setCodeLanguage,
+  toggleCodeCaption,
+  toggleCodeLanguageMenu,
+  toggleCodeWrap,
+} from "../src";
 import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -83,4 +95,22 @@ test("the language menu opens only where its plugin is", () => {
   const withMenu = (current = setup(union(defineBasicExtension(), definePlugin(codeLanguageMenuPlugin())), "<pre><code>x</code></pre>"));
   expect(withMenu.run(toggleCodeLanguageMenu(0))).toBe(true);
   expect(codeLanguageMenu(withMenu.view.state)).toBe(0);
+});
+
+test("wrap and caption are the block's own and kept in its HTML; ⌘⌥M starts a caption and takes an empty one away", () => {
+  const { view, select } = page('<pre data-wrap="" data-caption="Note"><code>x</code></pre>');
+  expect(view.state.doc.firstChild!.attrs).toMatchObject({ wrap: true, caption: "Note" });
+  select(1);
+  expect(toggleCodeWrap()(view.state, view.dispatch)).toBe(true);
+  expect(view.state.doc.firstChild!.attrs.wrap).toBe(false);
+  expect(setCodeCaption(null)(view.state, view.dispatch)).toBe(true);
+  expect(toggleCodeCaption()(view.state, view.dispatch)).toBe(true);
+  expect(view.state.doc.firstChild!.attrs.caption).toBe("");
+  expect(codeCaptionFocus(view.state)).toBe(0);
+  toggleCodeCaption()(view.state, view.dispatch);
+  expect(view.state.doc.firstChild!.attrs.caption).toBe(null);
+
+  const text = page("<p>x</p>");
+  text.select(1);
+  expect(toggleCodeWrap()(text.view.state)).toBe(false);
 });

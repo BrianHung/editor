@@ -16,11 +16,21 @@ import { InputRule } from "prosemirror-inputrules";
 import type { Attrs, NodeType } from "prosemirror-model";
 import { codeBlockToParagraph, indentCode, newlineKeepingIndent, outdentCode, setCodeBlock } from "./commands";
 import { normalizeLanguage } from "./languages";
+import { codeCaptionFocusPlugin, toggleCodeCaption } from "./options";
 import { vscodePastePlugin } from "./paste";
 import { codeBlock } from "./schema";
 
 export { codeBlockToParagraph, indentCode, newlineKeepingIndent, outdentCode, setCodeBlock, setCodeLanguage } from "./commands";
 export { CODE_LANGUAGES, languageLabel, normalizeLanguage } from "./languages";
+export {
+  clearCodeCaptionFocus,
+  codeCaptionFocus,
+  codeCaptionFocusPlugin,
+  setCodeCaption,
+  setCodeWrap,
+  toggleCodeCaption,
+  toggleCodeWrap,
+} from "./options";
 export { vscodePastePlugin } from "./paste";
 export { codeBlock } from "./schema";
 
@@ -47,7 +57,8 @@ export interface CodeBlockOptions {
 /**
  * Code blocks with a language. ```` ``` ```` makes one, at once, in `defaultLanguage`.
  * Tab and Shift+Tab indent, Enter keeps the line's indent, Backspace at the start makes it a
- * paragraph, ⌘Enter leaves it, ⌘⌥C makes one. Code pasted from VS Code comes in as a block in its
+ * paragraph, ⌘Enter leaves it, ⌘⌥C makes one, ⌘⌥M goes to its caption. Long lines scroll unless
+ * the block wraps them (`toggleCodeWrap`). Code pasted from VS Code comes in as a block in its
  * language, and GitHub's, GitLab's and highlighters' HTML keep theirs. No highlighting.
  */
 export function defineCodeBlock({ defaultLanguage = () => "" }: CodeBlockOptions = {}) {
@@ -60,7 +71,9 @@ export function defineCodeBlock({ defaultLanguage = () => "" }: CodeBlockOptions
     defineKeymap({
       "Mod-Enter": exitCode,
       "Mod-Alt-c": setCodeBlock(),
+      "Mod-Alt-m": toggleCodeCaption(),
     }),
+    definePlugin(codeCaptionFocusPlugin()),
     defineInputRule(({ schema }) => codeRule(/^```$/, schema.nodes.code_block!, () => ({ language: normalizeLanguage(defaultLanguage()) }))),
     // Before the editor's own paste handling, so VS Code's text doesn't come in as paragraphs.
     withPriority(definePlugin(vscodePastePlugin()), Priority.high),

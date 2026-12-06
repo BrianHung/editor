@@ -115,6 +115,25 @@
   --editor-handle-icon-size: 18px;
   --editor-handle-foreground: light-dark(#ada9a3, #7d7a75);
   --editor-handle-offset: 16px;
+  /* Measured ink: a 12.8px "+", and ⋮⋮ 7.5 by 14.5 (dots 2.5 across, 5 apart across, 6 along); a 4px radius. */
+  --editor-handle-radius: 4px;
+  --editor-handle-add-icon-size: 15.25px;
+  --editor-handle-drag-icon-size: 24px;
+  /* The link popover, measured in Notion (dark): 330px, centred 8px under the link, a 28px field
+   * 12px in from the sides and 14px from the top, drawn like the language menu's search. */
+  --editor-link-popover-width: 330px;
+  --editor-link-popover-padding: 14px 12px;
+  --editor-link-popover-align: center;
+  --editor-link-popover-offset: 8px;
+  --editor-link-input-radius: 6px;
+  --editor-link-input-background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
+  --editor-link-input-focus-shadow: #2383e2 0 0 0 1px inset, #2383e2 0 0 0 1px;
+  /* The block menu's switch (Wrap code): 30 by 18, a 14px knob 2px in, blue when on. */
+  --editor-switch-width: 30px;
+  --editor-switch-height: 18px;
+  --editor-switch-padding: 2px;
+  --editor-switch-background: light-dark(rgb(135 131 120 / 0.3), rgb(202 204 206 / 0.3));
+  --editor-switch-checked-background: #2783de;
   /* The code block's language menu: 240px, 8px from its button, a 28px search field in a 48px header. */
   --editor-language-menu-width: 240px;
   --editor-language-menu-offset: 8px;
@@ -156,6 +175,17 @@
 .dark .style-notion {
   --editor-menu-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
   --editor-toolbar-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
+}
+
+/* The block menu, measured in Notion (dark): 265px, a 28px search field 12px in, 28px rows 1px
+ * apart, a section heading per block type, rules with 4px either side. */
+.style-notion [data-menu="block"] {
+  --editor-block-menu-width: 265px;
+  --editor-block-menu-search-margin: 8px 8px 4px;
+  --editor-block-menu-footer-padding: 8px;
+  --editor-menu-item-height: 28px;
+  --editor-menu-separator-margin: 3px;
+  --editor-menu-separator-margin-after: 3px;
 }
 
 /* The `@` menu: 330px wide, 28px rows. */
@@ -214,11 +244,13 @@
   counter-increment: notion-list;
 }
 
-.style-notion [data-slot="editor-content"] > :is(ul, ol) > li:first-child {
+/* A run of lists of any kind (bullets, numbers, to-dos, toggles) is one list: lines 6px apart, 8px
+ * only at the run's ends. */
+.style-notion [data-slot="editor-content"] > :is(ul, ol):not(:is(ul, ol, [data-checklist]) + *) > li:first-child {
   padding-block-start: 8px;
 }
 
-.style-notion [data-slot="editor-content"] > :is(ul, ol) > li:last-child {
+.style-notion [data-slot="editor-content"] > :is(ul, ol):not(:has(+ :is(ul, ol, [data-checklist]))) > li:last-child {
   padding-block-end: 8px;
 }
 
@@ -245,7 +277,7 @@
 
 .style-notion [data-slot="editor-content"] [data-toggle-placeholder] {
   padding-inline: 8px 2px;
-  color: light-dark(rgb(55 53 47 / 0.5), #7d7a75);
+  color: var(--editor-placeholder);
 }
 
 /* A toggle heading: its text 24px in, the button before it; what's inside lines up under the text. */
@@ -324,6 +356,40 @@
   padding: 6px 0;
   border: 0;
   background: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1)) content-box;
+}
+
+/* A code block's header, measured in Notion (dark): 6px in from the top right, the language (12px)
+ * then, 9px on, Copy, Wrap and ⋯, each 24px with a 4px radius. Its caption: 14px, in the text's
+ * quietest grey, right under the box. */
+.style-notion [data-slot="editor-content"] {
+  --editor-code-header-height: 24px;
+  --editor-code-header-hover: var(--editor-toolbar-hover);
+  --editor-code-caption-foreground: light-dark(#a19e99, #ada9a3);
+}
+
+.style-notion [data-slot="editor-content"] [data-slot="code-header"] {
+  inset: 6px 6px auto auto;
+  justify-content: flex-end;
+  gap: 9px;
+  line-height: 16px;
+}
+
+.style-notion [data-slot="editor-content"] [data-slot="code-header"] button {
+  color: #8e8b86;
+}
+
+.style-notion [data-slot="editor-content"] [data-slot="code-actions"] button {
+  width: 24px;
+  padding: 0;
+}
+
+.style-notion [data-slot="editor-content"] > pre:has(+ [data-slot="code-caption"]) {
+  margin-block-end: 0;
+}
+
+.style-notion [data-slot="editor-content"] > [data-slot="code-caption"] {
+  margin-inline: 2px;
+  padding-inline: 2px 0;
 }
 
 /* Boxed blocks keep their own 8px each side, so two in a row are 16px apart, not a collapsed 8. */
@@ -412,11 +478,11 @@
 }
 
 .style-notion [data-slot="editor-content"] > [data-checklist]:first-child,
-.style-notion [data-slot="editor-content"] > :not([data-checklist]) + [data-checklist] {
+.style-notion [data-slot="editor-content"] > :not(ul, ol, [data-checklist]) + [data-checklist] {
   padding-block-start: 8px;
 }
 
-.style-notion [data-slot="editor-content"] > [data-checklist]:not(:has(+ [data-checklist])) {
+.style-notion [data-slot="editor-content"] > [data-checklist]:not(:has(+ :is(ul, ol, [data-checklist]))) {
   padding-block-end: 8px;
 }
 

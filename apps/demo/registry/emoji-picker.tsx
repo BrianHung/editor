@@ -3,6 +3,7 @@
 import { Popover } from "@base-ui/react/popover";
 import { insertEmoji } from "@editor-components/emoji";
 import { EmojiPicker, type EmojiPickerProps, emojiPickerInitialFocus } from "@editor-components/emoji/react";
+import { usePortalContainer } from "@editor-components/react";
 import { type ReactNode, useRef, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
@@ -108,12 +109,13 @@ export function EmojiPickerButton({
 }) {
   const [open, setOpen] = useState(false);
   const popup = useRef<HTMLDivElement>(null);
+  const container = usePortalContainer();
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger aria-label={label} className={className}>
         {children}
       </Popover.Trigger>
-      <Popover.Portal>
+      <Popover.Portal container={container}>
         <Popover.Positioner side={side} align={align} sideOffset={6} collisionPadding={8} className="z-50">
           <Popover.Popup
             ref={popup}

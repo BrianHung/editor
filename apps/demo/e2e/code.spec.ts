@@ -45,3 +45,20 @@ test("Escape closes it into the code; a click elsewhere closes it where the clic
   await expect(search).toHaveCount(0);
   await expect(pre).not.toHaveAttribute("data-menu-open", "");
 });
+
+test("the block's ⋯ menu wraps the code and gives it a caption, which takes focus", async ({ page }) => {
+  const { text, pre } = await codeBlock(page);
+  await page.keyboard.type("x = 1");
+  await pre.getByRole("button", { name: "Block actions" }).click();
+  await page.getByRole("menuitemcheckbox", { name: /Wrap code/ }).click();
+  // The switch leaves the menu open, as a setting does.
+  await expect(pre).toHaveAttribute("data-wrap", "");
+  await page.getByRole("menuitem", { name: /Caption/ }).click();
+  const caption = text.getByRole("textbox", { name: "Caption" });
+  await expect(caption).toBeFocused();
+  await page.keyboard.type("A note");
+  await page.keyboard.press("Escape");
+  await page.keyboard.type("!");
+  await expect(pre.locator("code")).toHaveText("x = 1!");
+  await expect(caption).toHaveValue("A note");
+});

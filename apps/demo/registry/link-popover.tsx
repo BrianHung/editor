@@ -2,6 +2,8 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { LinkPopover as Parts, useLinkPopover } from "@editor-components/link-popover/react";
+import { useEditorView, usePortalContainer } from "@editor-components/react";
+import { useMemo } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
@@ -12,10 +14,21 @@ const button =
  * The link at the cursor, in a Base UI popover under it. With the cursor resting in a link it shows
  * where the link goes, with Copy, Edit and Remove; focus stays in the text, and Tab moves it in.
  * ⌘K, or Edit, shows a field for the href: Enter saves it, Escape goes back to the text. Styled by
- * the --editor-menu-* and --editor-toolbar-* tokens. Needs defineLink.
+ * the --editor-menu-* and --editor-link-* tokens. Needs defineLink.
  */
 export function LinkPopover({ className }: { className?: string }) {
   const link = useLinkPopover();
+  const container = usePortalContainer();
+  const view = useEditorView();
+  // Where it sits, from the style: under the link's start, or centred under it.
+  const place = useMemo(() => {
+    const read = (token: string) => (view?.dom ? getComputedStyle(view.dom).getPropertyValue(token).trim() : "");
+    const align = read("--editor-link-popover-align");
+    return {
+      align: (align === "center" || align === "end" ? align : "start") as "start" | "center" | "end",
+      offset: Number.parseFloat(read("--editor-link-popover-offset")) || 6,
+    };
+  }, [view]);
   return (
     <Parts.Provider value={link}>
       <Popover.Root
@@ -26,12 +39,12 @@ export function LinkPopover({ className }: { className?: string }) {
           if (!next && reason === "escape-key") link.close();
         }}
       >
-        <Popover.Portal>
+        <Popover.Portal container={container}>
           <Popover.Positioner
             anchor={link.anchor}
             side="bottom"
-            align="start"
-            sideOffset={6}
+            align={place.align}
+            sideOffset={place.offset}
             collisionPadding={8}
             collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
             className="z-50"
@@ -42,15 +55,15 @@ export function LinkPopover({ className }: { className?: string }) {
               initialFocus={false}
               finalFocus={false}
               className={cn(
-                "flex w-[min(var(--available-width),22rem)] origin-(--transform-origin) items-center gap-1 outline-none",
-                "rounded-editor-menu border border-editor-menu-border bg-editor-menu-background p-(--editor-toolbar-padding) text-editor-menu-foreground text-sm shadow-editor-menu",
+                "flex w-[min(var(--available-width),var(--editor-link-popover-width))] origin-(--transform-origin) items-center gap-1 outline-none",
+                "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background p-(--editor-link-popover-padding) text-editor-menu-foreground text-sm shadow-editor-menu",
                 "transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
                 className,
               )}
             >
               {link.mode === "edit" ? (
                 <>
-                  <Parts.Input className="h-7 min-w-0 flex-1 rounded-editor-toolbar-button bg-transparent px-1.5 text-base outline-none placeholder:text-editor-menu-muted data-invalid:text-destructive sm:text-sm" />
+                  <Parts.Input className="h-7 min-w-0 flex-1 rounded-(--editor-link-input-radius) bg-(--editor-link-input-background) px-1.5 text-base outline-none placeholder:text-editor-menu-muted focus:shadow-(--editor-link-input-focus-shadow) data-invalid:text-destructive sm:text-sm" />
                   <EditorIcons.enter aria-hidden className="me-1.5 size-3.5 flex-none text-editor-menu-muted" />
                 </>
               ) : (

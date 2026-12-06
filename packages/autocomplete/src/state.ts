@@ -366,7 +366,9 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         const pos = cursor(state);
         if (!open || open.from === null || pos === null || pos < open.from) return null;
         const decorations: Decoration[] = [];
-        if (pos > open.from) decorations.push(Decoration.inline(open.from, pos, { "data-autocomplete-query": "" }));
+        // The trigger is its value, so a style can draw `/` as a chip and leave `@` plain.
+        if (pos > open.from)
+          decorations.push(Decoration.inline(open.from, pos, { "data-autocomplete-query": state.doc.textBetween(open.from, open.from + 1) }));
         if (open.placeholder && open.queryFrom === pos)
           decorations.push(
             Decoration.widget(
