@@ -440,6 +440,16 @@ describe("hardening", () => {
     expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph)');
   });
 
+  test("the trailing paragraph is part of the edit that needed it: undo takes both back, redo brings both", () => {
+    const { view, press, doc } = (current = setup(union(defineBasicExtension(), defineTrailingNode()), "<p>a</p>"));
+    view.dispatch(view.state.tr.insert(view.state.doc.content.size, view.state.schema.nodes.horizontal_rule!.create()));
+    expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph)');
+    press("Mod-z");
+    expect(doc()).toBe('doc(paragraph("a"))');
+    press("Mod-Shift-z");
+    expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph)');
+  });
+
   test("a later extension's options override the basic set's, rather than clash (one history plugin)", () => {
     const { type, press, doc } = (current = setup(union(defineHistory({ newGroupDelay: 0 }), defineBasicExtension())));
     type("a");
