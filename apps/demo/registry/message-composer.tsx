@@ -114,13 +114,13 @@ export interface MessageComposerProps {
   placeholder?: string;
   /** Your own extensions instead of `defineMessage()`. Read once. */
   extension?: Extension;
-  /** Above the text: a formatting toolbar (Slack). */
+  /** Above the text: a formatting toolbar. */
   header?: ReactNode;
   /** Left of the send button: attach, an `EmojiPickerButton`, model picker (ChatGPT, Claude). */
   actions?: ReactNode;
   /** The send button's content. */
   sendIcon?: ReactNode;
-  /** After the send button: a menu of ways to send (Slack's "Schedule for later"). */
+  /** After the send button: a menu of ways to send, such as Schedule for later. */
   sendOptions?: ReactNode;
   /** A send button of your own, in place of ours: one that turns into a voice button while the box is empty, say. */
   sendButton?: ReactNode;

@@ -16,7 +16,7 @@ test("Pierre loads the first time a block has a language, once, and again after 
   const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: load }));
   const state = createState(extension, { content: "<p>Intro</p><pre><code>plain</code></pre>" });
   const view = new EditorView(document.createElement("div"), { state });
-  const spans = () => view.dom.querySelectorAll("span.highlights").length;
+  const spans = () => view.dom.querySelectorAll("span[data-code-token]").length;
   expect(load).not.toHaveBeenCalled();
 
   view.dispatch(view.state.tr.setNodeAttribute(7, "language", "typescript"));
@@ -37,7 +37,7 @@ test("with `language`, blocks are highlighted from their language alone; an edit
     const load = vi.fn(async () => highlights);
     const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: load, language: pierreLanguage }));
     const view = new EditorView(document.createElement("div"), { state: createState(extension, { content }), editable: () => editable });
-    return { load, view, spans: () => view.dom.querySelectorAll("span.highlights").length };
+    return { load, view, spans: () => view.dom.querySelectorAll("span[data-code-token]").length };
   };
 
   const reader = open(false);
@@ -49,6 +49,6 @@ test("with `language`, blocks are highlighted from their language alone; an edit
   const writer = open(true);
   await vi.waitFor(() => expect(writer.load).toHaveBeenCalledTimes(1));
   writer.view.dispatch(writer.view.state.tr.insertText("let b = 2; ", 8));
-  await vi.waitFor(() => expect([...writer.view.dom.querySelectorAll("span.highlights")].some((span) => span.textContent === "let ")).toBe(true));
+  await vi.waitFor(() => expect([...writer.view.dom.querySelectorAll("span[data-code-token]")].some((span) => span.textContent === "let ")).toBe(true));
   writer.view.destroy();
 });

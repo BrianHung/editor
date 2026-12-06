@@ -65,7 +65,7 @@ function Placed({ controls, part, axis, children }: { controls: UseTableControls
 /**
  * Grips on the hovered table's row and column, each opening a Base UI menu of what to do to that
  * line, and "+" bars to add a row or column at the end: click for one, drag out for several or back
- * in to remove the empty ones, as Notion's do; the corner drags rows and columns at once. Needs
+ * in to remove the empty ones; the corner drags rows and columns at once. Needs
  * `defineTable()`. Styled by the --editor-menu-* tokens, the bars by --editor-table-add-*.
  */
 export function TableControls() {

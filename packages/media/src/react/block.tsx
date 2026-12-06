@@ -17,6 +17,7 @@ import {
   type CSSProperties,
   createContext,
   forwardRef,
+  type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
@@ -89,6 +90,9 @@ export interface UseMediaBlock {
   width: number | null;
   /** Its height now, live while the bottom handle is dragged; null for its default. */
   height: number | null;
+  /** The least width and height its handles give, in CSS pixels. */
+  minWidth: number;
+  minHeight: number;
   /** A handle is being dragged. */
   resizing: boolean;
   /** Something (a block, a file) is being dragged over the page. */
@@ -99,6 +103,8 @@ export interface UseMediaBlock {
   setPickerOpen: (open: boolean) => void;
   /** Start dragging a handle, from its `pointerdown`. */
   startResize: (side: MediaResizeSide) => (event: ReactPointerEvent<HTMLElement>) => void;
+  /** Move a handle a step with the arrow keys (ten pixels, fifty with Shift), from its `keydown`. */
+  resizeByKey: (side: MediaResizeSide) => (event: ReactKeyboardEvent<HTMLElement>) => void;
   /** The element the content is drawn in, which handles resize. */
   frameRef: Ref<HTMLDivElement>;
 }
@@ -175,6 +181,25 @@ export function useMediaBlock(
     [view, getPos],
   );
 
+  /** The size a handle moved by `dx`, `dy` from where it started gives, from the frame's size then. */
+  const sizeFor = (side: MediaResizeSide, rect: { width: number; height: number }, column: number, dx: number, dy: number) => {
+    const startHeight = height ?? null;
+    if (side === "bottom") return { width, height: Math.round(Math.max(minHeight, rect.height + dy)) };
+    const pace = (align === "center" ? 2 : 1) * (side === "left" ? -1 : 1);
+    const w = Math.round(Math.min(column, Math.max(minWidth, rect.width + dx * pace)));
+    // As wide as the column, a block that fills it by default needs no width of its own.
+    return { width: fill && w >= column ? null : w, height: startHeight };
+  };
+  /** Store a size a handle gave, when it changed. */
+  const commitSize = (side: MediaResizeSide, next: { width: number | null; height: number | null }) => {
+    if (!view) return;
+    const attrs: Record<string, unknown> = side === "bottom" ? { height: next.height } : { width: next.width };
+    // A width means the block no longer spans the column.
+    if (side !== "bottom" && spansWidth(align)) attrs.align = "center";
+    const changed = side === "bottom" ? next.height !== (height ?? null) : next.width !== width;
+    if (changed) setMediaAttrs(getPos(), attrs)(view.state, view.dispatch);
+  };
+
   const startResize = (side: MediaResizeSide) => (event: ReactPointerEvent<HTMLElement>) => {
     const box = frame.current;
     if (!editable || !view || !box || event.button !== 0) return;
@@ -184,17 +209,10 @@ export function useMediaBlock(
     handle.setPointerCapture(event.pointerId);
     const rect = box.getBoundingClientRect();
     const column = (box.parentElement as HTMLElement).clientWidth;
-    const pace = (align === "center" ? 2 : 1) * (side === "left" ? -1 : 1);
     const start = { x: event.clientX, y: event.clientY };
-    const startHeight = height ?? null;
-    let next: { width: number | null; height: number | null } = { width, height: startHeight };
+    let next: { width: number | null; height: number | null } = { width, height: height ?? null };
     const move = (e: globalThis.PointerEvent) => {
-      if (side === "bottom") next = { width, height: Math.round(Math.max(minHeight, rect.height + e.clientY - start.y)) };
-      else {
-        const w = Math.round(Math.min(column, Math.max(minWidth, rect.width + (e.clientX - start.x) * pace)));
-        // As wide as the column, a block that fills it by default needs no width of its own.
-        next = { width: fill && w >= column ? null : w, height: startHeight };
-      }
+      next = sizeFor(side, rect, column, e.clientX - start.x, e.clientY - start.y);
       setLive(next);
     };
     const end = () => {
@@ -202,15 +220,24 @@ export function useMediaBlock(
       handle.removeEventListener("pointerup", end);
       handle.removeEventListener("pointercancel", end);
       setLive(null);
-      const attrs: Record<string, unknown> = side === "bottom" ? { height: next.height } : { width: next.width };
-      // A width means the block no longer spans the column.
-      if (side !== "bottom" && spansWidth(align)) attrs.align = "center";
-      const changed = side === "bottom" ? next.height !== startHeight : next.width !== width;
-      if (changed) setMediaAttrs(getPos(), attrs)(view.state, view.dispatch);
+      commitSize(side, next);
     };
     handle.addEventListener("pointermove", move);
     handle.addEventListener("pointerup", end);
     handle.addEventListener("pointercancel", end);
+  };
+
+  const resizeByKey = (side: MediaResizeSide) => (event: ReactKeyboardEvent<HTMLElement>) => {
+    const box = frame.current;
+    const keys = side === "bottom" ? { ArrowUp: -1, ArrowDown: 1 } : { ArrowLeft: -1, ArrowRight: 1 };
+    const direction = keys[event.key as keyof typeof keys];
+    if (!editable || !view || !box || !direction) return;
+    event.preventDefault();
+    const step = (event.shiftKey ? 50 : 10) * direction;
+    const column = (box.parentElement as HTMLElement).clientWidth;
+    const rect = box.getBoundingClientRect();
+    // From its stored size, so keys pressed faster than it draws each count.
+    commitSize(side, sizeFor(side, { width: width ?? rect.width, height: height ?? rect.height }, column, step, step));
   };
 
   return {
@@ -226,11 +253,14 @@ export function useMediaBlock(
     align,
     width: live ? live.width : width,
     height: live ? live.height : (height ?? null),
+    minWidth,
+    minHeight,
     resizing: !!live,
     dragging,
     select,
     setPickerOpen,
     startResize,
+    resizeByKey,
     frameRef,
   };
 }
@@ -330,7 +360,22 @@ export const Frame = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div"> 
 export function Resize({ side, ...props }: ComponentPropsWithoutRef<"div"> & { side: MediaResizeSide }) {
   const block = useMediaBlockContext();
   if (!block.editable || block.empty || (side !== "bottom" && spansWidth(block.align))) return null;
-  return <div {...props} data-slot="media-resize" data-side={side} aria-hidden onPointerDown={block.startResize(side)} />;
+  const vertical = side !== "bottom";
+  return (
+    <div
+      role="separator"
+      tabIndex={0}
+      aria-orientation={vertical ? "vertical" : "horizontal"}
+      aria-label={vertical ? "Resize width" : "Resize height"}
+      aria-valuenow={(vertical ? block.width : block.height) ?? undefined}
+      aria-valuemin={vertical ? block.minWidth : block.minHeight}
+      {...props}
+      data-slot="media-resize"
+      data-side={side}
+      onPointerDown={block.startResize(side)}
+      onKeyDown={block.resizeByKey(side)}
+    />
+  );
 }
 
 /**

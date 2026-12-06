@@ -170,7 +170,8 @@ export const tableOfContents: NodeSpec = {
 };
 
 /**
- * Put a table of contents in place of the empty line the cursor is on, or after the block it is in,
+ * Put a table of contents in place of the empty line the cursor is on, or after the block it is in
+ * or has selected,
  * and the cursor in the line after it (a new one, if none follows).
  */
 export const insertTableOfContents =
@@ -180,7 +181,8 @@ export const insertTableOfContents =
     if (!type) return false;
     const { $from } = state.selection;
     const emptyLine = $from.depth > 0 && $from.parent.isTextblock && $from.parent.content.size === 0;
-    const from = $from.depth === 0 ? $from.pos : emptyLine ? $from.before() : $from.after();
+    // A block selected whole (a divider, an image): after it.
+    const from = $from.depth === 0 ? state.selection.to : emptyLine ? $from.before() : $from.after();
     const $at = state.doc.resolve(from);
     if (!$at.parent.canReplaceWith($at.index(), $at.index() + (emptyLine ? 1 : 0), type)) return false;
     if (dispatch) {

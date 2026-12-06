@@ -77,7 +77,7 @@ export const basicBlocks: SlashItem[] = [
   {
     label: "Inline equation",
     group: "Math",
-    shortcut: "Mod-Shift-e",
+    shortcut: "Mod-Alt-e",
     description: "Insert an equation in a line.",
     icon: EditorIcons.mathInline,
     keywords: "math tex latex katex",

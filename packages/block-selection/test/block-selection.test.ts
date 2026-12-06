@@ -99,3 +99,15 @@ describe("acting on selected blocks", () => {
     expect(Selection.fromJSON(view.state.doc, selection.toJSON()).eq(selection)).toBe(true);
   });
 });
+
+test("a margin drag survives a collaborator shortening the document under it", () => {
+  const { view, select } = (current = setup(union(defineBasicExtension(), defineBlockSelection()), "<p>one</p><p>two two two</p>"));
+  select(view.state.doc.content.size - 1);
+  const doc = view.dom.ownerDocument;
+  // jsdom lays nothing out: every rect is 0, so the box crosses no block and restores the selection from before it.
+  view.dom.dispatchEvent(new MouseEvent("mousedown", { button: 0, clientX: 0, clientY: 0, bubbles: true, cancelable: true }));
+  doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 0, clientY: 10, bubbles: true }));
+  view.dispatch(view.state.tr.delete(5, view.state.doc.content.size).setMeta("addToHistory", false));
+  expect(() => doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 0, clientY: 20, bubbles: true }))).not.toThrow();
+  expect(view.state.selection.from).toBeLessThanOrEqual(view.state.doc.content.size);
+});

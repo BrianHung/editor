@@ -2,6 +2,7 @@ import { sequence } from "@editor-components/core";
 import { type Node, NodeRange } from "prosemirror-model";
 import { type Command, type Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
+import { titled } from "../utils/titled";
 
 /** Options for `turnInto`. */
 export interface TurnIntoOptions {
@@ -23,18 +24,6 @@ interface Span {
   to: number;
   /** Where the selected textblocks it lifts start. */
   blocks: number[];
-}
-
-/**
- * Whether a wrapper's first block is its title, with what follows as its children: a list item
- * (a paragraph, then anything) or a toggle heading. A quote or callout takes any block first.
- */
-function titled(wrapper: Node) {
-  const start = wrapper.type.contentMatch;
-  const after = wrapper.firstChild && start.matchType(wrapper.firstChild.type);
-  if (!after) return false;
-  for (let i = 0; i < after.edgeCount; i++) if (!start.matchType(after.edge(i).type)) return true;
-  return false;
 }
 
 /**

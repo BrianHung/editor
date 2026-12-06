@@ -29,7 +29,8 @@ export const insertTable =
     // The top-level block the selection ends in; at the document's own level (a selected block), the
     // table goes after the selection.
     const block = $to.depth > 0 ? $to.node(1) : null;
-    const empty = block?.isTextblock === true && block.content.size === 0;
+    // An empty block it may take the place of (not a page's title, which must stay first).
+    const empty = block?.isTextblock === true && block.content.size === 0 && state.doc.canReplaceWith($to.index(0), $to.index(0) + 1, table);
     const from = empty ? $to.before(1) : block ? $to.after(1) : state.selection.to;
     const to = empty ? $to.after(1) : from;
     const $at = state.doc.resolve(from);

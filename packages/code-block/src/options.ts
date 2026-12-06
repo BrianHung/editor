@@ -1,4 +1,5 @@
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
+import { codeBlockAt as codeNodeAt } from "./schema";
 
 /** The code block at `pos`, or the one the selection is in when `pos` is unset. */
 function codeBlockAt(state: EditorState, pos?: number): { pos: number; wrap: boolean; caption: string | null } | null {
@@ -10,8 +11,8 @@ function codeBlockAt(state: EditorState, pos?: number): { pos: number; wrap: boo
     const node = state.selection.$from.nodeAfter;
     return node?.type.spec.code && state.selection.from + node.nodeSize === state.selection.to ? codeBlockAt(state, state.selection.from) : null;
   }
-  const node = state.doc.nodeAt(pos);
-  if (!node?.type.spec.code || !node.isTextblock || !("wrap" in node.attrs)) return null;
+  const node = codeNodeAt(state.doc, pos);
+  if (!node?.isTextblock || !("wrap" in node.attrs)) return null;
   return { pos, wrap: node.attrs.wrap as boolean, caption: node.attrs.caption as string | null };
 }
 
@@ -48,7 +49,9 @@ export const codeCaptionFocusPlugin = () =>
       apply(tr, pending) {
         const meta = tr.getMeta(focusKey) as number | null | undefined;
         if (meta !== undefined) return meta;
-        return pending === null ? null : tr.mapping.map(pending);
+        if (pending === null) return null;
+        const mapped = tr.mapping.mapResult(pending);
+        return mapped.deleted ? null : mapped.pos;
       },
     },
   });

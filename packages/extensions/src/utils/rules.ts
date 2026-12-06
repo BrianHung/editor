@@ -16,7 +16,10 @@ export function textblockRule(pattern: RegExp, type: NodeType, attrsOf: (match: 
   });
 }
 
-/** `**bold**` and the like: the markers go, the text keeps the mark, and what you type next is plain. */
+/**
+ * `**bold**` and the like: the markers go, the text between them gains the mark (keeping its line
+ * breaks, inline nodes and other marks), and what you type next is plain.
+ */
 export function markRule(pattern: RegExp, type: MarkType): InputRule {
   return new InputRule(pattern, (state, match, start, end) => {
     const $start = state.doc.resolve(start);
@@ -24,7 +27,10 @@ export function markRule(pattern: RegExp, type: MarkType): InputRule {
     // Inside inline code (which excludes every other mark) the markers are just text.
     const marks = $start.marks();
     if (marks.some((m) => m.type !== type && m.type.excludes(type))) return null;
-    // The rule fires on the closing marker, which isn't in the document yet; `end` is where it would go.
-    return state.tr.replaceWith(start, end, state.schema.text(match[1]!, type.create().addToSet(marks))).removeStoredMark(type);
+    // The rule fires on the closing marker's last character, which isn't in the document yet; `end`
+    // is where it would go. The markers are the same length on each side.
+    const marker = (match[0].length - match[1]!.length) / 2;
+    const tr = state.tr.delete(end - marker + 1, end).delete(start, start + marker);
+    return tr.addMark(start, end - 2 * marker + 1, type.create()).removeStoredMark(type);
   });
 }

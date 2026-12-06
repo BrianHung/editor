@@ -1,7 +1,7 @@
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { NodeSelection } from "prosemirror-state";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { cancelMath, commitMath, defineMath, insertMathBlock, insertMathInline, mathEditing, setMathDraft } from "../src";
 import { setup } from "@editor-components/test-utils";
 
@@ -28,17 +28,17 @@ test("$$ and a space after other text, or $$$$, stays text", () => {
   expect(doc()).toBe('doc(paragraph("cost $$ $$$$"))');
 });
 
-test("⌘⇧E turns the selection into inline math; with nothing selected it opens an empty one", () => {
+test("⌘⌥E turns the selection into inline math; with nothing selected it opens an empty one", () => {
   const { type, press, select, doc, view } = page();
   type("is e=mc^2 ok");
   select(4, 10);
-  expect(press("Mod-Shift-e")).toBe(true);
+  expect(press("Mod-Alt-e")).toBe(true);
   expect(doc()).toBe('doc(paragraph("is ", math_inline, " ok"))');
   expect(view.state.doc.firstChild!.child(1).attrs.latex).toBe("e=mc^2");
   expect(mathEditing(view.state)).toBeNull();
 
   select(view.state.doc.content.size - 1);
-  press("Mod-Shift-e");
+  press("Mod-Alt-e");
   expect(mathEditing(view.state)?.isNew).toBe(true);
 });
 
@@ -56,8 +56,32 @@ test("a draft previews without touching the document, and commits as one undo st
   expect(view.state.doc.firstChild!.lastChild!.attrs.latex).toBe("\\alpha");
   // The cursor is after the equation, so typing goes on from there.
   expect(view.state.selection.from).toBe(3);
+  // A new equation and its first source are one step: undo takes it out, rather than leave it empty.
   press("Mod-z");
-  expect(view.state.doc.firstChild!.lastChild!.attrs.latex).toBe("");
+  expect(view.state.doc.toString()).toBe('doc(paragraph("a"))');
+});
+
+test("a new block equation committed later is still one undo step with its insertion", () => {
+  vi.useFakeTimers();
+  try {
+    const { run, doc, press, type } = page("<p></p>");
+    type("$$ ");
+    run(setMathDraft("x^2"));
+    vi.advanceTimersByTime(2000);
+    run(commitMath());
+    expect(doc()).toBe("doc(math_block)");
+    press("Mod-z");
+    expect(doc()).toBe("doc(paragraph)");
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("insertMathBlock in a list item stays in it", () => {
+  const { run, doc, select } = page("<ul><li><p>one</p></li><li><p>two</p></li></ul>");
+  select(5);
+  run(insertMathBlock());
+  expect(doc()).toBe('doc(bullet_list(list_item(paragraph("one"), math_block), list_item(paragraph("two"))))');
 });
 
 test("an inline equation committed empty is removed; cancelling a new empty one removes it, an old one stays", () => {

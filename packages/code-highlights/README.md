@@ -100,12 +100,12 @@ An unset variable falls back to Pierre Light's and Pierre Dark's color, listed i
 
 ## Styling
 
-A token is `<span class="highlights" style="color:…">`. The block gets the theme's colors as `--prosemirror-highlight` and `--prosemirror-highlight-bg`, to use if you want the theme's background:
+A token is `<span data-code-token style="color:…">`. The block gets the theme's colors as `--editor-code-theme-foreground` and `--editor-code-theme-background`, to use if you want the theme's background:
 
 ```css
 .ProseMirror pre {
-  color: var(--prosemirror-highlight, inherit);
-  background: var(--prosemirror-highlight-bg, transparent);
+  color: var(--editor-code-theme-foreground, inherit);
+  background: var(--editor-code-theme-background, transparent);
 }
 ```
 

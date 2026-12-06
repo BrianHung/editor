@@ -33,7 +33,7 @@ function Player() {
     // biome-ignore lint/a11y/useMediaCaption: the block's caption is the figure's; captions for speech come with the file.
     <video
       src={block.src}
-      poster={poster && isSafeMediaSrc(poster, "video") ? poster : undefined}
+      poster={poster && isSafeMediaSrc(poster, "image") ? poster : undefined}
       title={block.preview ? labels.uploading : (title ?? undefined)}
       controls
       preload="metadata"

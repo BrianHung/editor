@@ -11,6 +11,8 @@ npm i @editor-components/autocomplete
 ## Usage
 
 ```ts
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
 import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
 
 const blocks: CompletionSource = (ctx) => {
@@ -92,8 +94,8 @@ const list = useAutocomplete<Block>();
               ))}
             </Autocomplete.Group>
           ))}
-          <Autocomplete.Status pending="Searching…" empty="No results" />
         </Autocomplete.List>
+        <Autocomplete.Status pending="Searching…" empty="No results" />
       </Autocomplete.Provider>
     </Popover.Popup>
   </Popover.Positioner>

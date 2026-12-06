@@ -15,14 +15,24 @@ export interface MathEditing {
   isNew: boolean;
 }
 
-type Meta = { open: MathEditing } | { draft: string } | { close: true };
+type Meta = { open: Editing } | { draft: string } | { close: true };
 
-const key = new PluginKey<MathEditing | null>("math-editing");
+/** The open equation, with the time a new one went in, so its first source joins that undo step. */
+type Editing = MathEditing & { since?: number };
+
+const key = new PluginKey<Editing | null>("math-editing");
 
 const isMathNode = (node: PMNode | null | undefined): node is PMNode => node?.type.name === "math_inline" || node?.type.name === "math_block";
 
 /** The equation open for editing, if any. */
-export const mathEditing = (state: EditorState): MathEditing | null => key.getState(state) ?? null;
+export const mathEditing = (state: EditorState): MathEditing | null => {
+  const editing = key.getState(state);
+  if (!editing) return null;
+  let open = shown.get(editing);
+  if (!open) shown.set(editing, (open = { pos: editing.pos, draft: editing.draft, isNew: editing.isNew }));
+  return open;
+};
+const shown = new WeakMap<Editing, MathEditing>();
 
 /**
  * The attributes the open equation's node decoration carries: `data-editing`, and `data-math-draft`
@@ -36,7 +46,7 @@ export const MATH_DRAFT_ATTR = "data-math-draft";
  * clicked, or when the cursor arrows onto an inline one.
  */
 export const mathEditingPlugin = () =>
-  new Plugin<MathEditing | null>({
+  new Plugin<Editing | null>({
     key,
     props: {
       // Only an editor that can be edited opens an equation; a read-only one just shows it. The
@@ -99,7 +109,7 @@ const withMeta = (tr: Transaction, meta: Meta) => tr.setMeta(key, meta);
 export function openMathIn(tr: Transaction, pos: number, isNew = false): Transaction {
   const node = tr.doc.nodeAt(pos);
   if (!isMathNode(node)) throw new RangeError(`No equation at ${pos}.`);
-  return withMeta(tr.setSelection(NodeSelection.create(tr.doc, pos)), { open: { pos, draft: node.attrs.latex, isNew } });
+  return withMeta(tr.setSelection(NodeSelection.create(tr.doc, pos)), { open: { pos, draft: node.attrs.latex, isNew, ...(isNew ? { since: tr.time } : {}) } });
 }
 
 /** Open the equation at `pos` for editing, with its source as the draft. */
@@ -128,7 +138,7 @@ export const setMathDraft =
 export type MathExit = "before" | "after" | "select";
 
 function close(state: EditorState, keep: boolean, exit: MathExit | undefined, dispatch?: (tr: Transaction) => void) {
-  const editing = mathEditing(state);
+  const editing = key.getState(state);
   const node = editing && state.doc.nodeAt(editing.pos);
   if (!editing || !isMathNode(node)) return false;
   if (!dispatch) return true;
@@ -138,7 +148,12 @@ function close(state: EditorState, keep: boolean, exit: MathExit | undefined, di
   // its placeholder, unless it was just made and is cancelled.
   const removed = !latex && (node.isInline || (!keep && editing.isNew));
   if (removed) tr.delete(editing.pos, editing.pos + node.nodeSize);
-  else if (latex !== node.attrs.latex) tr.setNodeAttribute(editing.pos, "latex", latex);
+  else if (latex !== node.attrs.latex && editing.since !== undefined) {
+    // A new equation's first source is one undo step with its going in: the node is replaced (a
+    // step the history sees next to the insertion) as of the time it went in.
+    tr.replaceWith(editing.pos, editing.pos + node.nodeSize, node.type.create({ ...node.attrs, latex }, node.content, node.marks));
+    tr.setTime(editing.since);
+  } else if (latex !== node.attrs.latex) tr.setNodeAttribute(editing.pos, "latex", latex);
   const where = exit ?? (node.isBlock ? "select" : "after");
   let selection: Selection;
   if (where === "select" && !removed) selection = NodeSelection.create(tr.doc, editing.pos);

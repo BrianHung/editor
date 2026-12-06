@@ -68,17 +68,27 @@ const pending = (explicit: boolean, result: CompletionResult | null = null): Act
 
 const cursor = (state: EditorState) => (state.selection.empty ? state.selection.head : null);
 
-/** Typing (text in at an empty cursor) and Backspace keep a list going; anything else that moves the cursor closes it. */
-function changeKind(tr: Transaction, before: EditorState): "typing" | "backspace" | "other" | "none" {
+/**
+ * Typing (text in at an empty cursor, or an input method rewriting the text before it) and Backspace
+ * keep a list going. An edit that leaves the cursor where it was (a collaborator's, elsewhere) is
+ * mapped. Anything else that moves the cursor closes it.
+ */
+function changeKind(tr: Transaction, before: EditorState): "typing" | "backspace" | "mapped" | "other" | "none" {
   // An edit that only sets attributes (a block's id, written after typing) moves no text, so it is no edit here.
   if (!tr.docChanged || tr.steps.every((step) => step instanceof AttrStep)) return tr.selectionSet && !tr.selection.eq(before.selection) ? "other" : "none";
-  if (tr.steps.length !== 1 || !(tr.steps[0] instanceof ReplaceStep) || !tr.selection.empty) return "other";
-  const step = tr.steps[0] as ReplaceStep & { from: number; to: number };
-  const { from, to } = before.selection;
-  if (step.slice.size > 0 && step.from === from && step.to === to && step.slice.content.childCount <= 1 && step.slice.content.firstChild?.isText)
-    return tr.selection.head === step.from + step.slice.size ? "typing" : "other";
-  if (step.slice.size === 0 && before.selection.empty && step.to === from && tr.selection.head === step.from) return "backspace";
-  return "other";
+  if (!tr.selection.empty) return "other";
+  const { from, to, empty, head } = before.selection;
+  if (tr.steps.length === 1 && tr.steps[0] instanceof ReplaceStep) {
+    const step = tr.steps[0] as ReplaceStep & { from: number; to: number };
+    const text = step.slice.size > 0 && step.slice.content.childCount <= 1 && step.slice.content.firstChild?.isText;
+    const atCursor = (step.from === from && step.to === to) || (empty && step.from < from && step.to === from);
+    if (text && atCursor) return tr.selection.head === step.from + step.slice.size ? "typing" : "other";
+    if (step.slice.size === 0 && empty && step.to === from && tr.selection.head === step.from) return "backspace";
+  }
+  // Untouched by the edit: not at an insertion point, not deleted, and still where the edit put it.
+  const left = tr.mapping.mapResult(head, -1);
+  const right = tr.mapping.mapResult(head, 1);
+  return empty && !left.deleted && left.pos === right.pos && tr.selection.head === left.pos ? "mapped" : "other";
 }
 
 function mapResult(result: CompletionResult, map: { map(pos: number, assoc?: number): number }): CompletionResult {
@@ -111,7 +121,7 @@ function updateActive(a: Active, kind: ReturnType<typeof changeKind>, tr: Transa
   if (tr.docChanged && (a.result || a.query))
     next = { ...a, result: a.result && mapResult(a.result, tr.mapping), maps: a.query ? [...a.maps, ...tr.mapping.maps] : a.maps };
   if (kind === "typing" && next.state === INACTIVE && typing) return pending(false);
-  if ((kind === "typing" || kind === "backspace") && next.state !== INACTIVE && next.result) {
+  if (kind !== "none" && next.state !== INACTIVE && next.result) {
     const pos = cursor(state);
     if (!stillIn(next.result, pos)) return kind === "typing" && typing ? pending(false) : inactive;
     if (next.state === RESULT && !valid(next.result, state, pos!)) return { ...pending(next.explicit, next.result), query: null };
@@ -226,7 +236,7 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         // The cursor back at the range's start (the trigger deleted) or before it has left the word.
         if (dismissed !== null && (cursor(state) ?? -1) <= dismissed) dismissed = null;
         // A held key is for the text it was pressed on: an edit, a move or a closed list lets it go.
-        let held = kind === "none" ? value.held : null;
+        let held = kind === "none" || kind === "mapped" ? value.held : null;
         let selected: number | null = null;
         if (meta?.type === "hold") held = meta.event;
         else if (meta?.type === "start") {

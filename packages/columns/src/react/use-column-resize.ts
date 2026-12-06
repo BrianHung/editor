@@ -112,7 +112,17 @@ export function useColumnResize(): UseColumnResize {
       // The row's width less its gaps: what the shares divide.
       const gaps = columns.slice(1).reduce((sum, col, i) => sum + col.getBoundingClientRect().left - columns[i]!.getBoundingClientRect().right, 0);
       const free = row.getBoundingClientRect().width - gaps;
-      const { index, pos } = gap;
+      const { index } = gap;
+      // Where the row is now: edits elsewhere (a collaborator's) move it while the handle is dragged.
+      const rowPos = () => {
+        if (!row.isConnected) return -1;
+        try {
+          const at = view.posAtDOM(row, 0) - 1;
+          return view.state.doc.nodeAt(at)?.type.name === "column_list" ? at : -1;
+        } catch {
+          return -1;
+        }
+      };
       const pair = start[index]! + start[index + 1]!;
       const x = event.clientX;
       let widths = start;
@@ -120,23 +130,29 @@ export function useColumnResize(): UseColumnResize {
       setResizing(true);
       const move = (e: PointerEvent) => {
         const left = Math.min(pair - MIN_COLUMN_WIDTH, Math.max(MIN_COLUMN_WIDTH, start[index]! + (free ? (e.clientX - x) / free : 0)));
+        const pos = rowPos();
+        if (pos < 0) return;
         widths = start.map((w, i) => (i === index ? left : i === index + 1 ? pair - left : w));
         view.dispatch(previewColumnWidths(view.state.tr, pos, widths));
         setMoves((n) => n + 1);
       };
+      // Released, cancelled, or the capture lost (the handle went away): whichever comes first.
       const end = () => {
         handle.removeEventListener("pointermove", move);
         handle.removeEventListener("pointerup", end);
         handle.removeEventListener("pointercancel", end);
+        handle.removeEventListener("lostpointercapture", end);
         resizingRef.current = false;
         setResizing(false);
         if (view.isDestroyed) return;
-        view.dispatch(previewColumnWidths(view.state.tr, pos, null));
-        if (widths !== start) setColumnWidths(pos, widths)(view.state, view.dispatch);
+        view.dispatch(previewColumnWidths(view.state.tr, 0, null));
+        const pos = rowPos();
+        if (widths !== start && pos >= 0) setColumnWidths(pos, widths)(view.state, view.dispatch);
       };
       handle.addEventListener("pointermove", move);
       handle.addEventListener("pointerup", end);
       handle.addEventListener("pointercancel", end);
+      handle.addEventListener("lostpointercapture", end);
     },
     [view, gap, editable],
   );

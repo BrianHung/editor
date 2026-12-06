@@ -2,7 +2,7 @@ import { type Command, NodeSelection } from "prosemirror-state";
 import { openMathIn } from "./editing";
 
 /**
- * Inline math from the selection (⌘⇧E): the selected text in a line becomes the equation's source.
+ * Inline math from the selection (⌘⌥E): the selected text in a line becomes the equation's source.
  * With nothing selected, an empty equation goes in at the cursor, open for editing.
  */
 export const insertMathInline = (): Command => (state, dispatch) => {
@@ -27,10 +27,13 @@ export const insertMathBlock = (): Command => (state, dispatch) => {
   const { selection } = state;
   const inline = selection instanceof NodeSelection && selection.node.type.name === "math_inline" ? selection.node : null;
   const $to = selection.$to;
-  // The top-level block the selection ends in, or none when a top-level block is selected whole.
-  const block = $to.depth === 0 ? null : $to.node(1);
-  const emptyLine = !!block?.isTextblock && block.content.size === 0;
-  const from = !block ? $to.pos : emptyLine ? $to.before(1) : $to.after(1);
+  // The innermost line the selection ends in, so a list item or a table cell keeps the equation;
+  // none when a block is selected whole.
+  let depth = $to.depth;
+  while (depth > 0 && !$to.node(depth).isTextblock) depth--;
+  const block = depth > 0 ? $to.node(depth) : null;
+  const emptyLine = !!block && block.content.size === 0;
+  const from = !block ? $to.pos : emptyLine ? $to.before(depth) : $to.after(depth);
   const $at = state.doc.resolve(from);
   if (!$at.parent.canReplaceWith($at.index(), $at.index() + (emptyLine ? 1 : 0), type)) return false;
   if (!dispatch) return true;

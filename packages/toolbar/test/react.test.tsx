@@ -126,6 +126,21 @@ test("the bubble menu shows over a selection while the editor has focus; Alt+F10
   expect(document.querySelector("[data-slot=bubble-menu]")).toBe(null);
 });
 
+test("a press that becomes a drag of the text, cancelling the pointer, still lets the bubble menu show", async () => {
+  render(<App content="<p>hello world</p>" />);
+  await act(async () => {});
+  await act(async () => {
+    view.dom.focus();
+    fireEvent.focus(view.dom);
+    fireEvent.pointerDown(view.dom);
+    fireEvent.pointerCancel(view.dom);
+  });
+  await act(async () => {
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
+  });
+  expect(document.querySelector("[data-slot=bubble-menu]")).not.toBe(null);
+});
+
 let undoable = false;
 function Flippable() {
   return (

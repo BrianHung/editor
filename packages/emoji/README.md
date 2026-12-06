@@ -64,6 +64,8 @@ Shortcodes convert at the start of a block or after a space or an opening bracke
 Without React, create a store and pass it in.
 
 ```ts
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
 import { createEmojiStore, defineEmoji } from "@editor-components/emoji";
 
 const store = createEmojiStore({ locale: "fr" });

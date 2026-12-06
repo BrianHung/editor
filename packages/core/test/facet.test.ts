@@ -132,6 +132,19 @@ describe("compartments", () => {
     expect(next.doc).toBe(state.doc);
     expect(facetValue(mode.reconfigure(next, label.of("edit")), label)).toBe("edit");
   });
+
+  test("a plugin that read a static facet is made again when a compartment changes it", () => {
+    const names = defineFacet<string>({ static: true });
+    const slot = defineCompartment();
+    const seen: (readonly string[])[] = [];
+    const reader = definePlugin((ctx) => {
+      seen.push(ctx.facet(names));
+      return [];
+    });
+    let state = createState(union(base, reader, slot.of(names.of("a"))));
+    state = slot.reconfigure(state, union(names.of("a"), names.of("b")));
+    expect(seen.at(-1)).toEqual(["a", "b"]);
+  });
 });
 
 describe("types", () => {

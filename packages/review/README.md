@@ -43,7 +43,7 @@ function ReviewBar() {
 
 `diffBlocks(before, after)` compares two documents' top-level blocks and returns a `ReviewChange` for each block that was `inserted`, `deleted` or `changed`, in document order. It runs anywhere, with no view.
 
-- When every block has an `id` attribute (from `@editor-components/block-ids`, say), blocks are matched by id. Otherwise they are matched by content, and a removed and an added block in the same place count as one changed block when they are of one type and share a word, or one of them is empty.
+- Blocks with an `id` attribute (from `@editor-components/block-ids`, say) are matched by id. Blocks without one are matched by content, and a removed and an added block in the same place count as one changed block when they are of one type and share a word, or one of them is empty.
 - A block moved to another place is a deletion and an insertion.
 - Each change has an `id` to key UI on, and its `before` and `after` ranges. A changed textblock also lists the words added and removed in `text`.
 

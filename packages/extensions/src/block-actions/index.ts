@@ -1,6 +1,7 @@
 import { defineKeymap } from "@editor-components/core";
-import type { Node, ResolvedPos } from "prosemirror-model";
+import { Fragment, type Node, type ResolvedPos } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { titled } from "../utils/titled";
 
 /** A run of sibling blocks: what a block's handle, its menu and the move keys act on. */
 export interface BlockRange {
@@ -21,17 +22,23 @@ const rangeAt = ($from: ResolvedPos, $to: ResolvedPos, depth: number): BlockRang
   endIndex: $to.indexAfter(depth),
 });
 
-/** A node at the document's top outside the `block` group, such as a page's title, is no block: it has no handle, and blocks don't move past it. */
-const isFixed = (node: Node, parent: Node) => parent.type === parent.type.schema.topNodeType && !node.type.spec.group?.split(" ").includes("block");
+/**
+ * A node at the document's top outside the `block` group, such as a page's title, is no block: it
+ * has no handle, and blocks don't move past it. Nor is a table's row or cell: they move as lines.
+ */
+const isFixed = (node: Node, parent: Node) =>
+  node.type.spec.tableRole != null || (parent.type === parent.type.schema.topNodeType && !node.type.spec.group?.split(" ").includes("block"));
 
 /**
  * The blocks a selection is in, as a person sees them: a list item rather than its first paragraph,
- * and a quote rather than its only paragraph. A selected block node is itself.
+ * a toggle heading rather than its heading, and a quote rather than its only paragraph. A selected
+ * block node is itself.
  */
 export function blockRange(state: EditorState, selection: Selection = state.selection): BlockRange | null {
   const { $from, $to } = selection;
   if (selection instanceof NodeSelection && selection.node.isBlock) {
     const $start = state.doc.resolve(selection.from);
+    if (isFixed(selection.node, $start.parent)) return null;
     return { from: selection.from, to: selection.to, parent: $start.parent, startIndex: $start.index(), endIndex: $start.index() + 1 };
   }
   const nodeRange = $from.blockRange($to);
@@ -45,8 +52,8 @@ export function blockRange(state: EditorState, selection: Selection = state.sele
     const start = $from.index(depth);
     const end = $to.indexAfter(depth);
     const whole = start === 0 && end === parent.childCount;
-    const firstOfItem = start === 0 && /item$/.test(parent.type.name);
-    if (!whole && !firstOfItem) break;
+    const title = start === 0 && titled(parent);
+    if (!whole && !title) break;
     depth--;
   }
   const range = rangeAt($from, $to, depth);
@@ -86,6 +93,12 @@ export const moveBlock =
     if (index < 0 || index >= range.parent.childCount) return false;
     const neighbour = range.parent.child(index);
     if (isFixed(neighbour, range.parent)) return false;
+    // The blocks and their neighbour swap places, if the container takes them in that order:
+    // a list item's paragraph stays its first block.
+    const moved = state.doc.slice(range.from, range.to).content;
+    const [lo, hi] = dir < 0 ? [index, range.endIndex] : [range.startIndex, index + 1];
+    const swapped = dir < 0 ? moved.append(Fragment.from(neighbour)) : Fragment.from(neighbour).append(moved);
+    if (!range.parent.canReplace(lo, hi, swapped)) return false;
     if (dispatch) {
       const slice = state.doc.slice(range.from, range.to);
       const tr = state.tr.delete(range.from, range.to);
@@ -100,8 +113,9 @@ export const moveBlock =
 export const duplicateBlock = (): Command => (state, dispatch) => {
   const range = blockRange(state);
   if (!range) return false;
+  const slice = state.doc.slice(range.from, range.to);
+  if (!range.parent.canReplace(range.endIndex, range.endIndex, slice.content)) return false;
   if (dispatch) {
-    const slice = state.doc.slice(range.from, range.to);
     const tr = state.tr.insert(range.to, slice.content);
     dispatch(shiftSelection(tr, state.selection, range.to - range.from).scrollIntoView());
   }

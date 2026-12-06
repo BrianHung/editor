@@ -36,7 +36,7 @@ Arrows, Enter, Backspace, Escape and ⌘⌥M work as on every media block; see `
 
 ## Nodes
 
-`image_block` is an image on its own line. Its caption is its inline content. Its attributes are `src` (empty while it waits for an image), `alt`, `title`, `width` in CSS pixels (`null` for the natural width) and `align`: `left`, `center`, `right` or `full`. In HTML it is `<figure data-image-block data-align="…"><img><figcaption>…</figcaption></figure>`.
+`image_block` is an image on its own line. Its caption is its inline content. Its attributes are `src` (empty while it waits for an image), `alt`, `title`, `width` in CSS pixels (`null` for the natural width) and `align`: `left`, `center`, `right`, `full` (the column's width), or on a page `wide` or `page` (see `@editor-components/media`). In HTML it is `<figure data-image-block data-align="…"><img><figcaption>…</figcaption></figure>`.
 
 `image_inline` is an image in a line, as tall as the text: an atom with `src`, `alt` and `title`, written as `<img data-image-inline>`.
 

@@ -166,7 +166,7 @@ export function BlockHandle({ className, slash = true, ...menu }: BlockHandlePro
                 if (open) popup.current?.querySelector<HTMLElement>("[data-slot=block-menu-search]")?.focus();
               }}
               onOpenChange={(open: boolean, details: { event?: Event }) => {
-                // The handle is also what drags, so a press opens nothing: the click that ends it does, as Notion's does.
+                // The handle is also what drags, so a press opens nothing: the click that ends it does.
                 if (open && details.event?.type === "mousedown") return;
                 if (open) {
                   acted.current = false;

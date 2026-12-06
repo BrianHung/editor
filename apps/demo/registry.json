@@ -210,7 +210,7 @@
       "name": "formatting-toolbar",
       "type": "registry:ui",
       "title": "Formatting Toolbar",
-      "description": "Mark buttons as a toolbar row, or Notion's toolbar over the selection (BubbleToolbar): turn into, marks, color, link, quote, code block, lists and your actions, in Base UI popovers and menus.",
+      "description": "Mark buttons as a toolbar row, or a toolbar over the selection (BubbleToolbar): turn into, marks, color, link, quote, code block, lists and your actions, in Base UI popovers and menus.",
       "dependencies": [
         "@base-ui/react",
         "@editor-components/core",
@@ -376,7 +376,7 @@
       "name": "table-controls",
       "type": "registry:ui",
       "title": "Table Controls",
-      "description": "Grips on the hovered table's row and column, each with a Base UI menu, and + bars that add a line on click or several on a drag, as Notion's do. Needs defineTable.",
+      "description": "Grips on the hovered table's row and column, each with a Base UI menu, and + bars that add a line on click or several on a drag. Needs defineTable.",
       "dependencies": ["@base-ui/react", "@editor-components/react", "@editor-components/table"],
       "registryDependencies": ["https://editor-components.brianhung.me/r/editor-tooltip.json", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [

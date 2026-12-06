@@ -128,24 +128,28 @@ function alike(x: Node, y: Node): boolean {
  * The changes from `before` to `after`, block by block (the documents' top-level children), in
  * document order.
  *
- * When every block in both documents has an `id` attribute, blocks are matched by it: a block
- * with the same id whose content or attributes differ is `changed`. Otherwise blocks are matched
- * by a sequence diff over their content, and a removed and an added block in the same place are
- * paired as `changed` when they are of one type and share a word (or one is empty). A block moved elsewhere shows as deleted and inserted.
+ * Blocks with an `id` attribute are matched by it: a block with the same id whose content or
+ * attributes differ is `changed`. Blocks without one (a divider `block-ids` skips, say) are matched
+ * by a sequence diff over their content, and a removed and an added one in the same place are
+ * paired as `changed` when they are of one type and share a word (or one is empty). A block moved
+ * elsewhere shows as deleted and inserted.
  * Changed textblocks carry the words added and removed in `text`.
  */
 export function diffBlocks(before: Node, after: Node): ReviewChange[] {
   const a = children(before);
   const b = children(after);
-  const byId = [...a, ...b].every((node) => blockId(node) !== null);
-  const kept = byId ? align(a, b, (x, y) => blockId(x) === blockId(y)) : align(a, b, (x, y) => x === y || x.eq(y));
+  // By id where both blocks have one; by content where neither does; never one with the other.
+  const kept = align(a, b, (x, y) => {
+    const id = blockId(x);
+    return id !== null || blockId(y) !== null ? id === blockId(y) : x === y || x.eq(y);
+  });
 
   const out: ReviewChange[] = [];
   let i = 0;
   let j = 0;
   let beforePos = 0;
   let afterPos = 0;
-  const name = (kind: ReviewChange["kind"], node: Node, index: string) => `${kind}:${byId ? blockId(node) : index}`;
+  const name = (kind: ReviewChange["kind"], node: Node, index: string) => `${kind}:${blockId(node) ?? index}`;
 
   const changed = (x: Node, y: Node) => {
     const beforeRange = { from: beforePos, to: beforePos + x.nodeSize };
@@ -177,7 +181,7 @@ export function diffBlocks(before: Node, after: Node): ReviewChange[] {
     while (i < ki || j < kj) {
       const x = i < ki ? a[i]! : null;
       const y = j < kj ? b[j]! : null;
-      if (!byId && x && y && alike(x, y)) {
+      if (x && y && blockId(x) === null && blockId(y) === null && alike(x, y)) {
         changed(x, y);
         beforePos += x.nodeSize;
         afterPos += y.nodeSize;
@@ -199,7 +203,7 @@ export function diffBlocks(before: Node, after: Node): ReviewChange[] {
     if (ki === a.length) break;
     const x = a[ki]!;
     const y = b[kj]!;
-    if (byId && x !== y && !x.eq(y)) changed(x, y);
+    if (x !== y && !x.eq(y)) changed(x, y);
     beforePos += x.nodeSize;
     afterPos += y.nodeSize;
     i = ki + 1;

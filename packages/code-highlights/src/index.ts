@@ -148,20 +148,20 @@ export function codeHighlightsPlugin({ highlights, language: loadLanguage, optio
   const supported = (language: string) => !!pierre && (pierre.isSupportedLanguage(language) || pierre.isRegisteredLanguage(language));
   const languageOf = (node: Node) => String(node.attrs.language ?? "").toLowerCase();
 
-  /** The block's colors, once per theme: a node decoration with `--prosemirror-highlight` and `-bg`. */
+  /** The block's colors, once per theme: a node decoration with `--editor-code-theme-foreground` and `-background`. */
   function root(tokens?: Tokens) {
     if (rootStyle === undefined) {
       const result = pierre ? pierre.codeToTokens("", { ...options(), lang: "text" } as Parameters<Highlights["codeToTokens"]>[1]) : tokens?.("", "text");
       if (!result) return undefined;
       const { fg, bg, rootStyle: style } = result;
-      rootStyle = style || (fg && bg ? `--prosemirror-highlight:${fg};--prosemirror-highlight-bg:${bg}` : "");
+      rootStyle = style || (fg && bg ? `--editor-code-theme-foreground:${fg};--editor-code-theme-background:${bg}` : "");
     }
     return rootStyle;
   }
 
   const token = (at: number, item: ThemedToken) => {
     const style = item.content && tokenStyle(item);
-    return style ? Decoration.inline(at, at + item.content.length, { style, class: "highlights" }, { highlights: "token" }) : null;
+    return style ? Decoration.inline(at, at + item.content.length, { style, "data-code-token": "" }, { highlights: "token" }) : null;
   };
 
   /** Decorations for lines `[from, to)` of a block whose text starts at `start`. */
@@ -198,7 +198,7 @@ export function codeHighlightsPlugin({ highlights, language: loadLanguage, optio
   }
 
   /** Bring the decorations in line with `doc`'s code blocks, keeping what didn't change. */
-  function update(doc: Node, decorations: DecorationSet, mapped: Map<number, Block>, all: boolean): HighlightState {
+  function update(doc: Node, decorations: DecorationSet, mapped: Map<number, Block>, all: boolean, touched: [number, number][] = []): HighlightState {
     const blocks = new Map<number, Block>();
     const remove: Decoration[] = [];
     const add: Decoration[] = [];
@@ -213,15 +213,16 @@ export function codeHighlightsPlugin({ highlights, language: loadLanguage, optio
         return;
       }
       blocks.set(pos, result.block);
-      if (!result.lines.length) return;
       const starts = lineStarts(text);
+      const lines = result.fresh ? result.lines : merge(result.lines.concat(replacedLines(touched, start, starts)));
+      if (!lines.length) return;
       if (result.fresh) {
         // New, or a new language: everything in the block is redrawn.
         remove.push(...decorations.find(pos, pos + node.nodeSize).filter(wholeBlock));
         const style = root();
         if (style) add.push(Decoration.node(pos, pos + node.nodeSize, { style }, { highlights: "root" }));
       }
-      for (const [from, to] of result.lines) {
+      for (const [from, to] of lines) {
         const lineFrom = start + starts[from]!;
         const lineTo = start + starts[Math.min(to, starts.length - 1)]!;
         remove.push(...decorations.find(lineFrom, lineTo, isTokenSpec).filter((d) => d.from >= lineFrom && d.from < lineTo));
@@ -272,6 +273,47 @@ export function codeHighlightsPlugin({ highlights, language: loadLanguage, optio
     return { decorations: DecorationSet.create(doc, kept.concat(add)), blocks, edited };
   }
 
+  /**
+   * The lines a replaced range covers. Mapping drops the decorations in a replaced range, so its
+   * lines are drawn again even when the new text is the same as the old.
+   */
+  function replacedLines(touched: [number, number][], start: number, starts: number[]): [number, number][] {
+    const end = start + starts[starts.length - 1]! - 1;
+    const lines: [number, number][] = [];
+    for (const [from, to] of touched) {
+      if (to < start || from > end) continue;
+      let first = 0;
+      while (first + 1 < starts.length - 1 && start + starts[first + 1]! <= from) first++;
+      let last = first;
+      while (last + 1 < starts.length - 1 && start + starts[last + 1]! <= to) last++;
+      lines.push([first, last + 1]);
+    }
+    return lines;
+  }
+
+  /** Line ranges sorted and joined, so no line is drawn twice. */
+  function merge(ranges: [number, number][]): [number, number][] {
+    const out: [number, number][] = [];
+    for (const [from, to] of [...ranges].sort((a, b) => a[0] - b[0])) {
+      const last = out[out.length - 1];
+      if (last && from <= last[1]) last[1] = Math.max(last[1], to);
+      else out.push([from, to]);
+    }
+    return out;
+  }
+
+  /** The ranges `tr` replaced, in its final document. */
+  function touchedRanges(tr: Transaction): [number, number][] {
+    const ranges: [number, number][] = [];
+    tr.mapping.maps.forEach((map, i) => {
+      const rest = tr.mapping.slice(i + 1);
+      map.forEach((_oldFrom, _oldTo, from, to) => {
+        ranges.push([rest.map(from, -1), rest.map(to, 1)]);
+      });
+    });
+    return ranges;
+  }
+
   function apply(tr: Transaction, value: HighlightState, state: EditorState): HighlightState {
     const loaded = tr.getMeta(LOADED) === true;
     const painted: string | null = tr.getMeta(PAINT) ?? null;
@@ -283,7 +325,7 @@ export function codeHighlightsPlugin({ highlights, language: loadLanguage, optio
       if (!result.deleted) mapped.set(result.pos, block);
     }
     if (!pierre) return paint(state.doc, decorations, mapped, painted, value.edited);
-    return update(state.doc, decorations, mapped, loaded);
+    return update(state.doc, decorations, mapped, loaded, touchedRanges(tr));
   }
 
   return new Plugin<HighlightState>({

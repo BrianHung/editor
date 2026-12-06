@@ -1,4 +1,5 @@
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
+import { codeBlockAt } from "./schema";
 
 /** Which code block's language menu is open, by position. */
 const key = new PluginKey<number | null>("code-language-menu");
@@ -28,7 +29,7 @@ export const codeLanguageMenuPlugin = () =>
 export const toggleCodeLanguageMenu =
   (pos: number): Command =>
   (state, dispatch) => {
-    if (key.getState(state) === undefined || !state.doc.nodeAt(pos)?.type.spec.code) return false;
+    if (key.getState(state) === undefined || !codeBlockAt(state.doc, pos)) return false;
     dispatch?.(state.tr.setMeta(key, codeLanguageMenu(state) === pos ? { close: true } : { open: pos }));
     return true;
   };

@@ -14,13 +14,13 @@ const page = (content?: string) =>
   ));
 afterEach(() => current?.destroy());
 
-test("a mention round-trips through HTML and reads as @label for people, the title for pages", () => {
+test("a mention round-trips through HTML, its label marked as the view marks it, and reads as @label for people, the title for pages", () => {
   const html =
-    '<p>ask <span data-mention data-kind="person" data-id="u1">@Ada</span> about <span data-mention data-kind="page" data-id="p1">Roadmap</span></p>';
+    '<p>ask <span data-mention="" data-kind="person" data-id="u1">@<span data-mention-label="">Ada</span></span> about <span data-mention="" data-kind="page" data-id="p1"><span data-mention-label="">Roadmap</span></span></p>';
   const { view } = page(html);
   const out = document.createElement("div");
   out.append(DOMSerializer.fromSchema(view.state.schema).serializeFragment(view.state.doc.content));
-  expect(out.innerHTML).toBe(html.replace(/data-mention /g, 'data-mention="" '));
+  expect(out.innerHTML).toBe(html);
   expect(view.state.doc.firstChild!.child(1).attrs).toMatchObject({ id: "u1", kind: "person", label: "Ada", icon: null });
   expect(getText(view.state.doc)).toBe("ask @Ada about Roadmap");
 });
@@ -63,7 +63,7 @@ test('with backspace: "text", Backspace after a mention turns it back into its t
 
 test("any kind round-trips with its icon, identifier, status and url, and reads as prefix, identifier and label", () => {
   const html =
-    '<p><span data-mention="" data-kind="issue" data-id="i1" data-icon="🐛" data-identifier="ENG-123" data-status="done" data-url="/i/1">ENG-123 Menus open</span> in <span data-mention="" data-kind="channel" data-id="c1">#general</span></p>';
+    '<p><span data-mention="" data-kind="issue" data-id="i1" data-icon="🐛" data-identifier="ENG-123" data-status="done" data-url="/i/1">ENG-123 <span data-mention-label="">Menus open</span></span> in <span data-mention="" data-kind="channel" data-id="c1">#<span data-mention-label="">general</span></span></p>';
   const { view } = page(html);
   const out = document.createElement("div");
   out.append(DOMSerializer.fromSchema(view.state.schema).serializeFragment(view.state.doc.content));

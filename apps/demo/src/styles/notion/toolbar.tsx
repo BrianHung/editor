@@ -231,7 +231,7 @@ function EquationButton() {
   const has = useEditorState((state) => !!state.schema.nodes.math_inline);
   if (!has) return null;
   return (
-    <Hint label="Mark as equation" keys="⌘⇧E">
+    <Hint label="Mark as equation" keys="⌘⌥E">
       <Toolbar.Button aria-label="Equation" className={button} command={insertMathInline()}>
         <span className={glyph}>
           <EditorIcons.mathInline className="size-[19px]" />

@@ -15,6 +15,7 @@ import {
   deleteRow,
   removeColumn,
   removeRow,
+  selectedRect,
   TableMap,
 } from "prosemirror-tables";
 
@@ -60,29 +61,42 @@ export const selectTableLine =
     return true;
   };
 
-/** A copy of a row or column beside it: each cell's content into the one added after it. */
+/**
+ * A copy of a row or column beside it: each cell's content into the one added after it. With merged
+ * cells the selected line covers their whole span, so the copy goes after the span, never into a
+ * neighbour.
+ */
 const duplicateLine =
   (tablePos: number, { axis, index }: TableLine): Command =>
   (state, dispatch) => {
     const table = tableAt(state, tablePos);
-    if (!table) return false;
+    if (!table || !(state.selection instanceof CellSelection)) return false;
     const before = TableMap.get(table);
-    const add = axis === "row" ? addRowAfter : addColumnAfter;
-    return add(state, (tr) => {
-      const grown = tr.doc.nodeAt(tablePos)!;
-      const map = TableMap.get(grown);
-      const count = axis === "row" ? before.width : before.height;
-      // From the far end back, so each fill leaves the positions still to fill where they were.
-      for (let i = count - 1; i >= 0; i--) {
-        const [row, column] = axis === "row" ? [index, i] : [i, index];
-        const source = table.nodeAt(before.positionAt(row, column, table));
-        const at = axis === "row" ? map.positionAt(row + 1, column, grown) : map.positionAt(row, column + 1, grown);
-        const empty = grown.nodeAt(at);
-        const target = tablePos + 1 + at;
-        if (source && empty) tr.replaceWith(target + 1, target + empty.nodeSize - 1, source.content);
-      }
-      dispatch?.(tr);
-    });
+    const rect = { ...selectedRect(state), tableStart: tablePos + 1, table, map: before };
+    const row = axis === "row";
+    const at = row ? rect.bottom : rect.right;
+    const tr = state.tr;
+    if (row) addRow(tr, rect, at);
+    else addColumn(tr, rect, at);
+    const grown = tr.doc.nodeAt(tablePos)!;
+    const map = TableMap.get(grown);
+    const count = row ? before.width : before.height;
+    // Each source once (a merged cell into the first new cell beside it), then filled from the far
+    // end back, so each fill leaves the positions still to fill where they were.
+    const pairs = new Map<number, number>();
+    for (let i = 0; i < count; i++) {
+      const from = before.positionAt(row ? index : i, row ? i : index, table);
+      const to = row ? map.positionAt(at, i, grown) : map.positionAt(i, at, grown);
+      if (![...pairs.values()].includes(to) && !pairs.has(from)) pairs.set(from, to);
+    }
+    for (const [from, to] of [...pairs].sort((a, b) => b[1] - a[1])) {
+      const source = table.nodeAt(from);
+      const empty = grown.nodeAt(to);
+      const target = tablePos + 1 + to;
+      if (source && empty) tr.replaceWith(target + 1, target + empty.nodeSize - 1, source.content);
+    }
+    dispatch?.(tr);
+    return true;
   };
 
 /**

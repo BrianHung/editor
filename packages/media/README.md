@@ -94,7 +94,7 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 
 `@editor-components/media/react` has the headless parts of a media node view, `MediaBlock.Root`, `Frame`, `Resize`, `Shield`, `Placeholder` and `Caption`, and `useMediaBlock(props, options)` to build your own. They have no look: the root carries `data-media`, `data-align`, `data-layout` (past the text column), `data-selected`, `data-empty`, `data-caption="hidden"`, `data-resizing` and `aria-busy`, and its size in `--editor-media-width` and `--editor-media-height`. `@editor-components/react/content.css` styles them from the `--editor-media-*` tokens.
 
-Resize handles are separators you can move with the arrow keys. A centred block grows on both sides. Drag events pass through a block's frame, so a block can be dropped onto a picture.
+Resize handles are focusable separators, labelled "Resize width" and "Resize height" (pass `aria-label` to `Resize` for other words), that the arrow keys move ten pixels a press, or fifty with Shift. A centred block grows on both sides. Drag events pass through a block's frame, so a block can be dropped onto a picture.
 
 `useMediaToolbar(names?)` gives the block selected or under the pointer, with `anchor`, `popupProps`, `setAlign`, `setSize`, `toggleCaption`, `replace` and `remove`. `useMediaPicker(names?)` gives the open picker, with `submit(url, attrs?)`, `upload(file, attrs?)` and `close`. The registry's `media-controls` builds a toolbar and a picker from them, on Base UI.
 

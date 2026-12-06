@@ -24,7 +24,7 @@ By default every textblock and every block that holds other blocks gets an id: p
 
 After each edit, a block without an id gets one, and a block whose id another block already has gets a new one:
 
-- **Split.** Pressing Return keeps the id on the first half and gives the second half a new one.
+- **Split.** Pressing Return keeps the id on the first half and gives the second half a new one. At the very start of a block, the id stays with the text and the empty line above gets the new one.
 - **Paste and duplicate.** The copy gets a new id, and the original keeps its own, whether the copy lands before or after it.
 - **Change of type.** A paragraph made a heading with `setBlockType` keeps its id.
 - **Undo.** A restored block gets its old id back, unless another block has taken it since.

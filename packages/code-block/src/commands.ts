@@ -2,6 +2,7 @@ import { insertParagraph, sequence, setBlockType } from "@editor-components/core
 import type { Command, EditorState } from "prosemirror-state";
 import { Selection, TextSelection } from "prosemirror-state";
 import { normalizeLanguage } from "./languages";
+import { codeBlockAt } from "./schema";
 
 /** One level of indent in code: two spaces. */
 const INDENT = "  ";
@@ -13,8 +14,8 @@ export const setCodeBlock = (attrs?: { language: string }) => setBlockType("code
 export const setCodeLanguage =
   (pos: number, language: string): Command =>
   (state, dispatch) => {
-    const node = state.doc.nodeAt(pos);
-    if (!node?.type.spec.code || !node.isTextblock) return false;
+    const node = codeBlockAt(state.doc, pos);
+    if (!node?.isTextblock) return false;
     dispatch?.(state.tr.setNodeAttribute(pos, "language", normalizeLanguage(language)));
     return true;
   };
@@ -108,8 +109,8 @@ export const codeBlockToParagraph: Command = (state, dispatch) => {
 export const deleteCodeBlock =
   (pos: number): Command =>
   (state, dispatch) => {
-    const node = state.doc.nodeAt(pos);
-    if (!node?.type.spec.code) return false;
+    const node = codeBlockAt(state.doc, pos);
+    if (!node) return false;
     if (dispatch) {
       const tr = state.tr.delete(pos, pos + node.nodeSize);
       dispatch(tr.setSelection(Selection.near(tr.doc.resolve(Math.min(pos, tr.doc.content.size)))).scrollIntoView());

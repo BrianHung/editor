@@ -19,12 +19,12 @@ function stateWith(code: string, language: string, withExtension = extension) {
   return createState(withExtension, { content });
 }
 
-type Deco = Decoration & { type: { attrs: { class?: string; style?: string } } };
+type Deco = Decoration & { type: { attrs: { "data-code-token"?: string; style?: string } } };
 const decorationsOf = (state: EditorState) =>
   state.plugins.flatMap((p) => (p.props.decorations?.call(p, state) as DecorationSet | null)?.find() ?? []) as Deco[];
 const tokens = (state: EditorState) =>
   decorationsOf(state)
-    .filter((d) => d.type.attrs.class === "highlights")
+    .filter((d) => "data-code-token" in d.type.attrs)
     .map((d) => [d.from, d.to, d.type.attrs.style])
     .sort((a, b) => (a[0] as number) - (b[0] as number));
 const blockStart = 8; // after "Intro" and the code block's opening
@@ -39,7 +39,7 @@ test("tokens cover the code exactly, astral characters and blank lines included,
   expect(spans.find(([from]) => from === blockStart + code.indexOf("//"))).toBeDefined();
   const keyword = spans.find(([from, to]) => state.doc.textBetween(from as number, to as number).trim() === "let");
   expect(keyword?.[2]).toMatch(/^color:light-dark\(#[0-9a-f]+, #[0-9a-f]+\)/);
-  const root = decorationsOf(state).find((d) => d.type.attrs.style?.includes("--prosemirror-highlight-bg"));
+  const root = decorationsOf(state).find((d) => d.type.attrs.style?.includes("--editor-code-theme-background"));
   expect(root?.type.attrs.style).toMatch(/light-dark/);
 });
 
@@ -77,4 +77,15 @@ test("with the CSS-variables theme, each token reads its --editor-code-* variabl
   expect(style("const")).toMatch(/^color:var\(--editor-code-keyword, light-dark\(#[0-9a-f]+, #[0-9a-f]+\)\)$/);
   expect(style('"a"')).toMatch(/^color:var\(--editor-code-string, /);
   expect(style("// b")).toMatch(/^color:var\(--editor-code-comment, /);
+});
+
+test("replacing code with text that is partly the same keeps every line colored", () => {
+  const before = "const a = 1;\nconst b = 2;\nconst c = 3;";
+  const after = "const a = 1;\nconst b = 2;\nconst c = 4;";
+  const state = stateWith(before, "typescript");
+  const block = state.doc.lastChild!;
+  const replaced = state.apply(state.tr.replaceWith(blockStart, blockStart + block.content.size, state.schema.text(after)));
+  expect(tokens(replaced)).toEqual(tokens(stateWith(after, "typescript")));
+  const same = state.apply(state.tr.replaceWith(blockStart, blockStart + block.content.size, state.schema.text(before)));
+  expect(tokens(same)).toEqual(tokens(state));
 });

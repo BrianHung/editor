@@ -195,7 +195,7 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
 /**
  * How much of its box a symbol fills: its longer side, as a share of the box. Every symbol is
  * fitted to the same square, as icon sets drawn on one grid are, so a B stands as tall as a list
- * is wide. Measured against Slack's composer: 18px icons whose glyphs span about 15px.
+ * is wide: 18px icons whose glyphs span about 15px.
  */
 const FILL = 0.84;
 

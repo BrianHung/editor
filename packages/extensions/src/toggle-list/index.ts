@@ -26,7 +26,8 @@ export function defineToggleList({ inputRule = true }: ToggleListOptions = {}) {
       toggle_list: {
         content: "list_item+",
         group: "block",
-        parseDOM: [{ tag: "ul[data-toggle-list]" }],
+        // Ahead of the bulleted list's `ul`.
+        parseDOM: [{ tag: "ul[data-toggle-list]", priority: 60 }],
         toDOM: () => ["ul", { "data-toggle-list": "" }, 0],
       },
     }),

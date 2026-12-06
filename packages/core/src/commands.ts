@@ -1,6 +1,7 @@
-import { setBlockType as pmSetBlockType, toggleMark as pmToggleMark, wrapIn as pmWrapIn, lift } from "prosemirror-commands";
+import { setBlockType as pmSetBlockType, toggleMark as pmToggleMark, wrapIn as pmWrapIn } from "prosemirror-commands";
 import type { Attrs, Fragment, MarkType, Node, NodeType, Schema } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
+import { liftTarget } from "prosemirror-transform";
 
 /*
  * Commands by type name, so an extension can say "toggle bold" without holding the schema: the
@@ -55,13 +56,22 @@ export const wrapIn =
     return !!node && pmWrapIn(node, attrs)(state, dispatch);
   };
 
-/** Wrap the selection in this type, or lift it out when it is already inside one. */
+/**
+ * Wrap the selection in this type, or lift it out when it is already inside one: out of the nearest
+ * one, with whatever it holds (a list in a quote stays a list).
+ */
 export const toggleWrap =
   (type: string | NodeType, attrs?: Attrs | null): Command =>
   (state, dispatch) => {
     const node = nodeType(state.schema, type);
     if (!node) return false;
-    return isInside(state, node) ? lift(state, dispatch) : pmWrapIn(node, attrs)(state, dispatch);
+    if (!isInside(state, node)) return pmWrapIn(node, attrs)(state, dispatch);
+    const { $from, $to } = state.selection;
+    const range = $from.blockRange($to, (parent) => parent.type === node);
+    const target = range && liftTarget(range);
+    if (range == null || target == null) return false;
+    dispatch?.(state.tr.lift(range, target).scrollIntoView());
+    return true;
   };
 
 /** Insert a node at the selection, and select it when it has no content of its own. */

@@ -69,7 +69,8 @@ export interface ResolveOptions {
 
 /** What has been made for one schema, so resolving again hands back the same plugins and they keep their state. */
 interface Made {
-  byPart: WeakMap<Part, readonly unknown[]>;
+  /** What each part made, with the inputs of the static facets it read while making it. */
+  byPart: WeakMap<Part, { out: readonly unknown[]; read: Map<AnyFacet, readonly Part[]> }>;
   /** The combined input-rules and node-views plugins, with what they were made from. */
   rules?: { from: readonly InputRule[]; plugin: Plugin };
   views?: { from: Readonly<Record<string, NodeViewConstructor>>; plugin: Plugin };
@@ -106,22 +107,34 @@ export function resolve<E extends Extension>(
   if (existing) assertIn(existing, groups);
   let made = madeFor.get(schema);
   if (!made) madeFor.set(schema, (made = { byPart: new WeakMap() }));
-  const once = <T>(part: Part, make: () => T[]): T[] => {
-    let out = made.byPart.get(part) as T[] | undefined;
-    if (!out) made.byPart.set(part, (out = make()));
-    return out;
-  };
   // Static values, for plugins to read as they are made, and for `facetValue` to hand back as they are.
   const statics = new Map<AnyFacet, unknown>();
   for (const [facet, list] of groups) if (!list.some((p) => p.get)) statics.set(facet, facet.combine(list.map((p) => p.value)));
+  // The static facets read by the part being made, so it is made again when their inputs change
+  // (a compartment's `reconfigure`), and handed back as it was otherwise.
+  let reading: Map<AnyFacet, readonly Part[]> | null = null;
   const ctx: ExtensionContext = {
     schema,
     facet: <I, O>(facet: FacetOf<I, O>): O => {
       const f = facet as unknown as AnyFacet;
+      reading?.set(f, groups.get(f) ?? []);
       if (statics.has(f)) return statics.get(f) as O;
       if (groups.has(f)) throw new Error(`"${f.name}" has derived inputs, which need a state: read it with facetValue(state, …).`);
       return f.default as O;
     },
+  };
+  const once = <T>(part: Part, make: () => T[]): T[] => {
+    const had = made.byPart.get(part);
+    if (had && [...had.read].every(([f, inputs]) => sameItems(inputs, groups.get(f) ?? []))) return had.out as T[];
+    const read = new Map<AnyFacet, readonly Part[]>();
+    reading = read;
+    try {
+      const out = make();
+      made.byPart.set(part, { out, read });
+      return out;
+    } finally {
+      reading = null;
+    }
   };
   const plugins: Plugin[] = [];
   const rules: InputRule[] = [];

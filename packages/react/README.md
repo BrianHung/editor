@@ -9,7 +9,7 @@ The editor's root and content, and the hooks the other React packages build on, 
 The packages are in prerelease (`1.0.0-alpha`); the API can change between alphas.
 
 ```bash
-npm i @editor-components/react @editor-components/core @editor-components/extensions
+npm i @editor-components/react @editor-components/core @editor-components/extensions @editor-components/code-block
 ```
 
 `prosemirror-model`, `prosemirror-state` and `prosemirror-view` are peer dependencies.
