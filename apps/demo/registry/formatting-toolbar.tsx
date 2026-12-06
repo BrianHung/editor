@@ -292,7 +292,14 @@ export function BubbleToolbar({ className, placement = "above", offset, marks, o
           collisionAvoidance={{ side: "flip", align: after ? "none" : "shift", fallbackAxisSide: "none" }}
           className="z-50"
         >
-          <Popover.Popup {...menuProps} initialFocus={false} finalFocus={false} role="presentation" className="font-editor outline-none">
+          <Popover.Popup
+            {...menuProps}
+            initialFocus={false}
+            finalFocus={false}
+            role="presentation"
+            // Appears by the --editor-toolbar-duration, -delay, -easing and -scale tokens; goes at once.
+            className="origin-(--transform-origin) font-editor outline-none transition-[opacity,scale] delay-(--editor-toolbar-delay) duration-(--editor-toolbar-duration) ease-(--editor-toolbar-easing) data-starting-style:scale-(--editor-toolbar-scale) data-starting-style:opacity-0 motion-reduce:transition-none"
+          >
             <Toolbar.Root
               aria-label="Formatting"
               className={cn(

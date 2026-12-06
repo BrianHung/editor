@@ -5,7 +5,7 @@ import { type Completion, type CompletionSection, type Option, openCompletion } 
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { useEditorState, useEditorView, usePortalContainer, type VirtualAnchor } from "@editor-components/react";
 import { type ComponentProps, createContext, Fragment, type ReactNode, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { menuItem, tokenPx } from "@/components/ui/editor-menu";
+import { menuEnter, menuItem, tokenPx } from "@/components/ui/editor-menu";
 import { cn } from "@/lib/utils";
 
 /**
@@ -333,7 +333,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
           collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
           className="z-50"
         >
-          <Popover.Popup initialFocus={false} finalFocus={false} role="presentation" className="relative font-editor outline-none">
+          <Popover.Popup initialFocus={false} finalFocus={false} role="presentation" className={cn("relative font-editor outline-none", menuEnter)}>
             <Autocomplete.Provider value={list}>
               <div
                 ref={card}

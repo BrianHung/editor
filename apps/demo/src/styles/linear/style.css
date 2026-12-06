@@ -1,4 +1,7 @@
 .style-linear {
+  /* Motion, measured in Linear: its menus, the selection's toolbar and tooltips come and go at once. */
+  --editor-menu-duration: 0ms;
+  --editor-menu-exit-duration: 0ms;
   --editor-font: "Inter Variable", Inter, "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --editor-foreground: light-dark(lch(19.588 1.25 282), lch(90.451 1.2 272));
   --editor-font-mono: "Berkeley Mono", "Fira Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;

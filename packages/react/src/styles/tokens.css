@@ -198,6 +198,12 @@
   --editor-menu-icon-size: 2.5rem;
   --editor-menu-icon-background: light-dark(#ffffff, #171717);
   --editor-menu-icon-border: light-dark(#e5e5e5, #2e2e2e);
+  /* How a menu opens: a fade from --editor-menu-scale, over --editor-menu-duration; and how long it
+     takes to go (0ms: at once). Menus a key or a click opens and the `/`, `@` and `:` lists alike. */
+  --editor-menu-duration: 150ms;
+  --editor-menu-easing: ease-out;
+  --editor-menu-scale: 0.98;
+  --editor-menu-exit-duration: 150ms;
   --editor-menu-icon-radius: 6px;
   /* An option's row */
   --editor-menu-item-height: 1.75rem;
@@ -281,9 +287,15 @@
      -drag-width (1.25rem), -icon-size (1rem) or -add-icon-size and -drag-icon-size for each,
      -radius (to --editor-toolbar-button-radius), -foreground (to --editor-muted) and -offset (4px,
      its gap to the text) */
+  /* How the handle fades in and out beside the block under the pointer (0ms: at once) */
+  --editor-handle-duration: 0ms;
+  --editor-handle-easing: ease-out;
 
   /* A hint over an editor button, after the pointer rests on it */
   --editor-tooltip-delay: 600ms;
+  /* Its fade in, after the delay (0ms: at once); it goes at once */
+  --editor-tooltip-duration: 0ms;
+  --editor-tooltip-easing: ease-out;
   --editor-tooltip-offset: 6px;
   /* Unset: --editor-tooltip-side, where a style puts them (top or bottom) */
   --editor-tooltip-background: light-dark(#171717, #fafafa);
@@ -323,6 +335,12 @@
   --editor-toolbar-icon-size: 1rem;
   --editor-toolbar-gap: 0.125rem;
   /* Unset, a hovered button keeps the toolbar's foreground: --editor-toolbar-hover-foreground */
+  /* How the toolbar over a selection appears: after --editor-toolbar-delay, a fade from
+     --editor-toolbar-scale over --editor-toolbar-duration (0ms: at once). It goes at once. */
+  --editor-toolbar-duration: 0ms;
+  --editor-toolbar-delay: 0ms;
+  --editor-toolbar-easing: ease;
+  --editor-toolbar-scale: 1;
 
   /* The message box */
   --editor-composer-background: light-dark(#ffffff, #171717);
@@ -335,6 +353,9 @@
   --editor-composer-gap: 0.5rem;
   --editor-composer-text-inset: 0.25rem;
   --editor-composer-max-height: 12rem;
+  /* How its border and shadow change as it takes and loses focus (0ms: at once) */
+  --editor-composer-duration: 0ms;
+  --editor-composer-easing: ease;
   --editor-send-background: light-dark(#171717, #fafafa);
   --editor-send-foreground: light-dark(#fafafa, #171717);
   --editor-send-disabled-background: light-dark(#f5f5f5, #262626);

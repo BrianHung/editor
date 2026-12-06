@@ -142,7 +142,12 @@ export function BlockHandle({ className, slash = true, ...menu }: BlockHandlePro
             finalFocus={false}
             role="presentation"
             // The gap to the text is the handle's own padding, so the pointer crossing it stays on the handle.
-            className={cn("flex items-center pr-[var(--editor-handle-offset,4px)] font-editor outline-none", className)}
+            className={cn(
+              "flex items-center pr-[var(--editor-handle-offset,4px)] font-editor outline-none",
+              // Fades in and out by --editor-handle-duration and -easing, at once by default.
+              "transition-opacity duration-(--editor-handle-duration) ease-(--editor-handle-easing) data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
+              className,
+            )}
           >
             <EditorTooltip
               label={

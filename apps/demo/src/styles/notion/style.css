@@ -238,6 +238,29 @@
   --editor-mention-prefix-opacity: 0.6;
   --editor-mention-selected-background: rgb(35 131 226 / 0.14);
   --editor-menu-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
+  /* Motion, measured in Notion: menus (`/`, `@`, the block menu) fade in from 96% over 200ms and
+   * go at once; the selection's panel fades in from 98% over 100ms, 30ms after the selection, and
+   * goes at once; a tooltip fades in over 50ms; the handle fades in and out over 200ms. */
+  --editor-menu-duration: 200ms;
+  --editor-menu-easing: ease;
+  --editor-menu-scale: 0.96;
+  --editor-menu-exit-duration: 0ms;
+  --editor-toolbar-duration: 100ms;
+  --editor-toolbar-delay: 30ms;
+  --editor-toolbar-easing: ease;
+  --editor-toolbar-scale: 0.98;
+  --editor-tooltip-duration: 50ms;
+  --editor-tooltip-easing: ease-out;
+  --editor-handle-duration: 200ms;
+  --editor-handle-easing: ease-out;
+}
+
+/* A row the arrow keys reach: a 2px blue ring 2px out from it, measured in Notion (dark). */
+.style-notion [data-slot="autocomplete-item"][data-highlighted][data-focus-visible] {
+  box-shadow:
+    light-dark(#fff, #191919) 0 0 0 2px,
+    #2383e2 0 0 0 4px,
+    light-dark(#fff, #191919) 0 0 0 6px;
 }
 
 .dark .style-notion {

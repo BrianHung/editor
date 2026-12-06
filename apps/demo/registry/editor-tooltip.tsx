@@ -51,6 +51,8 @@ export function EditorTooltip({ label, keys, side, children }: EditorTooltipProp
             className={cn(
               "flex max-w-xs items-center gap-(--editor-tooltip-gap) whitespace-pre-line rounded-(--editor-tooltip-radius) border-(length:--editor-tooltip-border-width) border-(--editor-tooltip-border) bg-(--editor-tooltip-background) px-(--editor-tooltip-padding-x) py-(--editor-tooltip-padding-y) text-center [font-weight:var(--editor-tooltip-font-weight)] font-editor text-(--editor-tooltip-muted) text-(length:--editor-tooltip-font-size) leading-(--editor-tooltip-line-height) [box-shadow:var(--editor-tooltip-shadow)]",
               "[&_b]:[font-weight:inherit] [&_b]:text-(--editor-tooltip-foreground)",
+              // Fades in by the style's --editor-tooltip-duration and -easing; goes at once.
+              "transition-opacity duration-(--editor-tooltip-duration) ease-(--editor-tooltip-easing) data-starting-style:opacity-0 data-ending-style:duration-0 motion-reduce:transition-none",
             )}
           >
             <span>{label}</span>

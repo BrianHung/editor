@@ -31,7 +31,7 @@ export function Tips({ children }: { children: ReactNode }) {
                 <Tooltip.Positioner side="top" align={payload.align ?? "center"} sideOffset={15} collisionPadding={8} className="z-50">
                   <Tooltip.Popup
                     role="tooltip"
-                    className="flex flex-col items-center rounded-(--editor-tooltip-radius) bg-(--editor-tooltip-background) px-3 py-2 font-bold font-editor text-[13px] text-(--editor-tooltip-foreground) leading-[16.25px] outline-none [filter:drop-shadow(0_0_1px_var(--editor-tooltip-outline))]"
+                    className="flex flex-col items-center rounded-(--editor-tooltip-radius) bg-(--editor-tooltip-background) px-3 py-2 font-bold font-editor text-[13px] text-(--editor-tooltip-foreground) leading-[16.25px] outline-none transition-opacity duration-(--editor-tooltip-duration) ease-(--editor-tooltip-easing) [filter:drop-shadow(0_0_1px_var(--editor-tooltip-outline))] data-starting-style:opacity-0 motion-reduce:transition-none"
                   >
                     {payload.label}
                     {payload.note && <span className="font-normal text-(--editor-tooltip-muted)">{payload.note}</span>}

@@ -40,6 +40,17 @@ export function tokenPx(element: Element | null | undefined, token: string, fall
 export const menuSurface =
   "font-editor rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background p-(--editor-menu-padding) font-(--editor-menu-font-weight) text-editor-menu-foreground shadow-editor-menu outline-none";
 
+/**
+ * How a menu opens, by the --editor-menu-duration, -easing and -scale tokens: a fade from a slight
+ * scale by default, at once where a style sets 0ms. A list the text opens (`/`, `@`) goes at once, as
+ * its rows go with the query.
+ */
+export const menuEnter =
+  "origin-(--transform-origin) transition-[opacity,scale] duration-(--editor-menu-duration) ease-(--editor-menu-easing) data-starting-style:scale-(--editor-menu-scale) data-starting-style:opacity-0 motion-reduce:transition-none";
+
+/** How a menu opens and closes: `menuEnter`, then the same back over --editor-menu-exit-duration. */
+export const menuMotion = `${menuEnter} data-ending-style:scale-(--editor-menu-scale) data-ending-style:opacity-0 data-ending-style:duration-(--editor-menu-exit-duration)`;
+
 export const EditorMenu = Menu.Root;
 export const EditorMenuTrigger = Menu.Trigger;
 export const EditorMenuGroup = Menu.Group;
@@ -61,12 +72,7 @@ export function EditorMenuContent({ className, side = "bottom", align = "start",
       <Menu.Positioner side={side} align={align} sideOffset={sideOffset} anchor={anchor} collisionPadding={8} className="z-50">
         <Menu.Popup
           {...props}
-          className={cn(
-            menuSurface,
-            "max-h-(--available-height) min-w-44 origin-(--transform-origin) overflow-y-auto [scrollbar-width:thin]",
-            "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0",
-            className,
-          )}
+          className={cn(menuSurface, "max-h-(--available-height) min-w-44 overflow-y-auto [scrollbar-width:thin]", menuMotion, className)}
         />
       </Menu.Positioner>
     </Menu.Portal>

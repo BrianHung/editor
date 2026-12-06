@@ -121,3 +121,33 @@ test("the selection's panel opens 16px after where the selection ends, Turn into
   expect(box.x - end.right).toBeCloseTo(16, 0);
   expect(box.y - end.bottom).toBeCloseTo(16, 0);
 });
+
+test.describe("motion", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  /** How the popup around `el` comes in: `0.2s ease 0s`. */
+  const transition = (el: Element) => {
+    const s = getComputedStyle(el.closest("[role=presentation]")!);
+    return `${s.transitionDuration} ${s.transitionTimingFunction} ${s.transitionDelay}`;
+  };
+
+  test("menus fade in from 96% over 200ms and go at once; keys ring their row; the selection's panel fades in 30ms late", async ({ page }) => {
+    const text = await atEnd(page);
+    await page.keyboard.type("/");
+    const menu = page.getByRole("listbox", { name: "Blocks" });
+    await expect(menu).toBeVisible();
+    expect(await menu.evaluate(transition)).toBe("0.2s ease 0s");
+    await page.keyboard.press("ArrowDown");
+    const row = menu.locator("[data-highlighted]");
+    await expect(row).toHaveCSS("box-shadow", /rgb\(35, 131, 226\) 0px 0px 0px 4px/);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Backspace");
+
+    await page.keyboard.type("select the end");
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowLeft");
+    const bar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" });
+    await expect(bar).toBeVisible();
+    expect(await bar.evaluate(transition)).toBe("0.1s ease 0.03s");
+    await expect(text).toBeFocused();
+  });
+});

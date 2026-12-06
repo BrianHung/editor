@@ -1,4 +1,10 @@
 .style-slack {
+  /* Motion, measured in Slack: its menus (`@`, `:`, the paragraph menu) open and close at once; a
+   * tooltip fades in over 80ms and goes at once. */
+  --editor-menu-duration: 0ms;
+  --editor-menu-exit-duration: 0ms;
+  --editor-tooltip-duration: 80ms;
+  --editor-tooltip-easing: linear;
   --editor-font: Lato, ui-sans-serif, -apple-system, "Segoe UI", Helvetica, sans-serif;
   --editor-foreground: light-dark(#1d1c1d, #d1d2d3);
   --editor-font-size: 15px;
