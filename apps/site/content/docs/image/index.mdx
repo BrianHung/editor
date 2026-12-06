@@ -9,7 +9,7 @@ import demo from "./demo.tsx?raw";
 import source from "@/registry/image-controls.tsx?raw";
 import media from "@/registry/media-controls.tsx?raw";
 
-<ComponentPreview code={demo}>
+<ComponentPreview code={demo} className="pb-44 sm:pb-44">
   <ImageDemo />
 </ComponentPreview>
 
@@ -95,7 +95,7 @@ An image has handles on its sides: drag one to resize it, keeping its shape. A c
 
 The nodes are `image_block` and `image_inline`. An image block's caption is its inline content; its attributes are `src`, `alt`, `title`, `width` (CSS pixels, or `null` for its natural width) and `align` (`left`, `center`, `right` or `full`). In HTML a block is `<figure data-align="…"><img><figcaption>…</figcaption></figure>`, and an image in a line is `<img data-image-inline>`.
 
-`alt` is `null` until someone writes it, and `""` for a decorative image. The picker and the toolbar ask for one or the other; the toolbar marks an image that has neither.
+`alt` is `null` until someone writes it, and `""` for a decorative image. Once an image is in, its toolbar's alt text button asks for one or the other, and marks an image that has neither.
 
 ## Examples
 

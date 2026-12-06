@@ -31,6 +31,25 @@ test("a block dropped over the middle of an image moves next to it", async ({ pa
   await expect(blocks.nth(before.indexOf("IMG"))).toHaveText(text);
 });
 
+test("an empty image takes a link at once; its alt text comes from its toolbar after", async ({ page }) => {
+  await page.goto("/docs/image/");
+  const editor = page.getByLabel("Image demo");
+  const empty = editor.locator("[data-image-block][data-empty]");
+  await empty.getByRole("button", { name: "Add an image" }).click();
+  await page.getByRole("tab", { name: "Link" }).click();
+  await expect(page.getByText("Paste a link that starts with https://.")).toBeHidden();
+  const src = new URL("/images/leaf.svg", page.url()).href;
+  await page.getByRole("textbox", { name: "Link" }).fill(src);
+  await page.keyboard.press("Enter");
+
+  const image = editor.locator(`[data-image-block] img[src='${src}']`);
+  await expect(image).not.toHaveAttribute("alt");
+  await page.getByRole("button", { name: "Add alt text" }).click();
+  await page.getByRole("textbox", { name: "Alt text" }).fill("A leaf");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(image).toHaveAttribute("alt", "A leaf");
+});
+
 test("/video takes a file link and plays it; a YouTube link makes an embed", async ({ page }) => {
   await page.goto("/docs/video/");
   const editor = page.getByLabel("Video demo");

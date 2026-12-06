@@ -81,3 +81,20 @@ test("Linear: the selection toolbar runs in Linear's order", async ({ page }) =>
   await page.keyboard.press("Escape");
   await expect(text).toBeFocused();
 });
+
+test("Linear: a code block's header ends with Delete, which takes the block out", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Linear" }).click();
+  const text = page.getByRole("region", { name: "Linear" }).getByLabel("Issue description");
+  await text.locator("p").first().click();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("```const a = 1;");
+  const pre = text.locator("pre");
+  await pre.hover();
+  const actions = await pre.locator("[data-slot=code-actions] button").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+  expect(actions.at(-1)).toBe("Delete code block");
+  await pre.getByRole("button", { name: "Delete code block" }).click();
+  await expect(pre).toHaveCount(0);
+  await expect(text).toBeFocused();
+});

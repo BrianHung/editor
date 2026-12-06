@@ -41,3 +41,24 @@ test("blocks selected from the keyboard or a box in the margin move together by 
   await page.keyboard.press("Backspace");
   await expect.poll(async () => (await texts())[0]).toBe(launch);
 });
+
+test("a box held near the bottom of the page scrolls it, taking in the blocks it brings into view", async ({ page }) => {
+  await page.goto("/");
+  const scene = page.getByRole("region", { name: "Notion" });
+  const text = scene.getByLabel("Page text");
+  await text.locator("p").last().click();
+  for (let i = 0; i < 30; i++) await page.keyboard.type(`Line ${i}\n`);
+  const scroller = text.locator("xpath=ancestor::div[contains(@class, 'overflow-y-auto')][1]");
+  await scroller.evaluate((el) => el.scrollTo({ top: 0 }));
+  await scene.evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
+  const first = (await text.locator(":scope > *").first().boundingBox())!;
+  const view = (await scroller.boundingBox())!;
+  await page.mouse.move(first.x + first.width + 12, first.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(first.x + first.width - 40, view.y + view.height - 8, { steps: 8 });
+  await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(200);
+  await page.mouse.up();
+  const selected = text.locator("[data-block-selected]");
+  expect(await selected.count()).toBeGreaterThan(10);
+  await expect(selected.first()).toHaveText((await text.locator(":scope > *").first().textContent())!);
+});

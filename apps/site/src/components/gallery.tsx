@@ -115,14 +115,7 @@ const SAMPLES = {
   toolbar: "<p>Select some of this text, then press <strong>Bold</strong>, <em>Italic</em>, <s>Strikethrough</s> or <code>Code</code>.</p>",
 };
 
-const placeholder = (appStyle: Style) =>
-  appStyle.id === "slack"
-    ? "Message #general"
-    : appStyle.id === "linear"
-      ? "Leave a comment..."
-      : appStyle.id === "chatgpt"
-        ? "Ask ChatGPT"
-        : "How can I help you today?";
+const placeholder = (appStyle: Style) => appStyle.placeholder ?? "How can I help you today?";
 
 const tabFromHash = (): StyleId => {
   const id = typeof location === "undefined" ? "" : location.hash.slice(1);
