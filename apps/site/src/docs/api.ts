@@ -27,7 +27,7 @@ export const math: string[][] = [
 export const entryPoints: string[][] = [
   [
     "`@editor-components/react`",
-    "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `shallowEqual`",
+    "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `shallowEqual`",
   ],
   ["`@editor-components/toolbar/react`", "`Toolbar.*`, `useBubbleMenu`"],
   ["`@editor-components/link-popover/react`", "`LinkPopover.*`, `useLinkPopover`"],
@@ -459,6 +459,7 @@ export const videoInput: string[][] = [
   ["A link to a video file in the picker", "The file, in the browser's player"],
   ["A YouTube, Vimeo or Loom link in the picker", "An embed, with `defineEmbed()`"],
   ["Pasting or dropping video files", "Each uploads with a placeholder, then goes in as a block"],
+  ["Pasting a video file's address on an empty line", "The video, as a block"],
   ["Click, or an arrow key from the line beside it", "Selects it; the player then takes the pointer"],
   ["⌘⌥M", "Goes to and from the caption"],
   ["Enter in a caption, or on a selected block", "A new line below it"],
@@ -661,7 +662,7 @@ export const tocFunctions: [string, string][] = [
 
 export const tocReact: [string, string][] = [
   ["defineTableOfContentsViews(Component?)", "Draws the block with React: `TableOfContentsView`, or your own."],
-  ["useTableOfContents(nodeProps)", "A block's headings, color and labels, and `linkProps(heading)` for each link."],
+  ["useTableOfContents(nodeProps)", "A block's headings, color and labels, and `getLinkProps(heading)` for each link."],
   ["useHeadings()", "The headings, redrawn only when one changes."],
   ["useActiveHeading(headings, { line? })", "The heading being read: the last above a line a third of the way down. Watched with an IntersectionObserver."],
 ];

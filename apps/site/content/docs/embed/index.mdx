@@ -83,7 +83,7 @@ const extension = union(defineBasicExtension(), defineEmbed(), defineEmbedViews(
 
 <AttrTable head={["Input", "Result"]} rows={api.embed} />
 
-A link pasted on an empty line goes in as a link, with a menu under it: Embed (when a provider takes the link), Bookmark, or URL. Escape keeps the link; undo after a choice gives the link back. `defineEmbed({ paste: "embed" })` embeds supported links at once instead.
+A link pasted on an empty line goes in as a link (an image's or video's address becomes that block first), with a menu under it: Embed (when a provider takes the link), Bookmark, or URL. Escape keeps the link; undo after a choice gives the link back. `defineEmbed({ paste: "embed" })` embeds supported links at once instead.
 
 Embeds and bookmarks are media blocks, as images and videos are (`@editor-components/media`): the same keys, captions, toolbar and picker. A video file's link given to an embed's picker becomes a [Video](/docs/video/) when the editor has one.
 
