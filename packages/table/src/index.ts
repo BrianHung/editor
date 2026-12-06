@@ -1,5 +1,5 @@
 import { Priority, defineKeymap, defineNodes, defineNodeView, definePlugin, union, withPriority } from "@editor-components/core";
-import { type Command, TextSelection, type Transaction } from "prosemirror-state";
+import { type Command, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import {
   addColumnAfter,
   addRowAfter,
@@ -65,6 +65,53 @@ const tabAddingRows: Command = (state, dispatch) => {
   return true;
 };
 
+/** The table the cursor is in, and where it is: in the table's last row, and at the end of its last cell. */
+function tableEnd(state: Parameters<Command>[0]) {
+  const { $head, empty } = state.selection;
+  if (!empty) return null;
+  for (let depth = $head.depth; depth > 2; depth--) {
+    if ($head.node(depth - 2).type.spec.tableRole !== "table") continue;
+    const table = $head.node(depth - 2);
+    const lastRow = $head.index(depth - 2) === table.childCount - 1;
+    const lastCell = lastRow && $head.index(depth - 1) === $head.node(depth - 1).childCount - 1;
+    const atEnd = lastCell && $head.pos === $head.end(depth) && $head.depth === depth;
+    return { after: $head.after(depth - 2), lastRow, atEnd };
+  }
+  return null;
+}
+
+/**
+ * Leave the table the cursor is in for the block after it, or, when nothing follows it, a new
+ * paragraph after it: a way out of a table that ends the page.
+ */
+export const exitTable = (): Command => (state, dispatch) => {
+  const at = tableEnd(state);
+  if (!at) return false;
+  const $after = state.doc.resolve(at.after);
+  const next = $after.nodeAfter ? Selection.findFrom($after, 1) : null;
+  if (next) {
+    dispatch?.(state.tr.setSelection(next).scrollIntoView());
+    return true;
+  }
+  const paragraph = state.schema.nodes.paragraph;
+  if (!paragraph || !$after.parent.canReplaceWith($after.index(), $after.index(), paragraph)) return false;
+  if (dispatch) {
+    const tr = state.tr.insert(at.after, paragraph.create());
+    dispatch(tr.setSelection(TextSelection.create(tr.doc, at.after + 1)).scrollIntoView());
+  }
+  return true;
+};
+
+/** ↓ on the last line of the last row, and → at the end of the last cell, leave the table. */
+const arrowOut =
+  (key: "down" | "right"): Command =>
+  (state, dispatch, view) => {
+    const at = tableEnd(state);
+    if (!at || !(key === "down" ? at.lastRow : at.atEnd)) return false;
+    if (key === "down" && view && !view.endOfTextblock("down")) return false;
+    return exitTable()(state, dispatch);
+  };
+
 export {
   appendTableLine,
   dragLineCount,
@@ -101,7 +148,8 @@ export interface TableOptions {
 
 /**
  * Tables whose cells hold text: Tab and Shift+Tab move between cells, and Tab in the last cell adds
- * a row. No header cells and no merged cells. The keys and cell selection run at high priority, so
+ * a row. ↓ in the last row and → at the end of the last cell leave the table (`exitTable`), for a
+ * paragraph after it when nothing follows. No header cells and no merged cells. The keys and cell selection run at high priority, so
  * Tab in a cell moves between cells before a list or code block's Tab sees it, wherever the table
  * comes in the union.
  *
@@ -124,7 +172,7 @@ export function defineTable({ resizable = true, minColumnWidth = 32 }: TableOpti
       union(
         resizable ? definePlugin(columnResizing({ View: TableView, cellMinWidth: minColumnWidth })) : union(),
         definePlugin(tableEditing()),
-        defineKeymap({ Tab: tabAddingRows, "Shift-Tab": goToNextCell(-1) }),
+        defineKeymap({ Tab: tabAddingRows, "Shift-Tab": goToNextCell(-1), ArrowDown: arrowOut("down"), ArrowRight: arrowOut("right") }),
       ),
       Priority.high,
     ),
