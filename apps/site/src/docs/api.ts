@@ -116,7 +116,7 @@ export const registry: [string, string][] = [
   ["video-controls", "A video's toolbar and the picker of an empty video block: Upload, or a link to a file or a video site."],
   ["embed-controls", "A link picker for an embed, its toolbar, and the Paste as menu for a pasted link."],
   ["column-controls", "The handle between two columns, to share the row between them."],
-  ["code-language-menu", "A combobox for a code block's language, under its language button."],
+  ["code-language-menu", "A code block's header, with Copy and Wrap as icon buttons, and a combobox for its language under its language button."],
   ["diagram-viewer", "Expand and Download for a diagram's code block: the diagram over the page, zoomed by a click or the bar near the bottom."],
   ["find-bar", "Find and replace in a popover at the editor's top right."],
   ["table-of-contents", "The table of contents block: a link to each heading, indented by its level, that scrolls to it."],

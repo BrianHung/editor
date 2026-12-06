@@ -48,6 +48,9 @@
         "../../vendor/editor/apps/demo/registry/*",
         "../../packages/docs-ui/src/ui/*"
       ],
+      "@/pages/*": [
+        "../../vendor/editor/apps/demo/src/pages/*"
+      ],
       "@/components/*": [
         "../../vendor/editor/apps/demo/registry/*",
         "./src/components/*"

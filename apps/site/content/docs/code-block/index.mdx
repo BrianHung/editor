@@ -4,10 +4,10 @@ description: Code blocks with syntax highlighting, a language menu and Copy.
 ---
 
 import * as api from "@/docs/api";
-import { CodeBlockDemo } from "./demo";
-import demo from "./demo.tsx?raw";
-import { MermaidDemo } from "./mermaid-demo";
-import mermaidDemo from "./mermaid-demo.tsx?raw";
+import { CodeBlockDemo } from "@/pages/examples/code-block/demo";
+import demo from "@/pages/examples/code-block/demo.tsx?raw";
+import { MermaidDemo } from "@/pages/examples/code-block/mermaid-demo";
+import mermaidDemo from "@/pages/examples/code-block/mermaid-demo.tsx?raw";
 import source from "@/registry/code-language-menu.tsx?raw";
 
 <ComponentPreview code={demo}>
@@ -72,11 +72,11 @@ import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
-import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
+import { CodeHeader, CodeLanguageMenu } from "@/components/ui/code-language-menu";
 
 const extension = union(
   defineBasicExtension(),
-  defineCodeBlockView(),
+  defineCodeBlockView({ Header: CodeHeader }),
   defineCodeHighlights({ highlights: () => import("@pierre/highlights"), language: pierreLanguage, options: { theme: cssVariablesTheme } }),
 );
 ```
@@ -88,7 +88,7 @@ const extension = union(
 </Editor.Root>
 ```
 
-`defineBasicExtension()` includes code blocks. `defineCodeBlockView()` gives each block a header with its language button and Copy. Code is plain until its language loads (about 20 KB each), then highlighted once. Pierre's live tokenizer loads next, while the browser is idle or as soon as the cursor is in code, and from then on an edit re-highlights only the lines it changed. A read-only editor never loads it.
+`defineBasicExtension()` includes code blocks. `defineCodeBlockView()` gives each block a header: its language at the start, which opens the language menu, and Copy and Wrap at the end. `CodeHeader` draws them as icon buttons with tooltips; compose its parts (`CodeHeaderLanguage`, `CodeHeaderCopy`, `CodeHeaderWrap`) for a header of your own. Code is plain until its language loads (about 20 KB each), then highlighted once. Pierre's live tokenizer loads next, while the browser is idle or as soon as the cursor is in code, and from then on an edit re-highlights only the lines it changed. A read-only editor never loads it.
 
 <AttrTable head={["Keys", "Action"]} rows={api.codeKeys} />
 

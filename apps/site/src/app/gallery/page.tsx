@@ -1,6 +1,6 @@
 import { pageMetadata } from "@brianhung/docs-ui/server";
 import { SceneFonts } from "@/components/fonts";
-import { GalleryPage } from "@/components/gallery";
+import { GalleryPage } from "@/pages/gallery/gallery";
 import { site } from "@/lib/site";
 
 export const metadata = pageMetadata(site, {

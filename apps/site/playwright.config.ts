@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// editor-components' own e2e tests, run against this site's static build (`pnpm build` first).
+// The site's tests (e2e/site.spec.ts), run against its static build (`pnpm build` first). How the
+// components behave is tested in editor-components, on its own example pages.
 const port = Number(process.env.E2E_PORT ?? 5274);
 
 export default defineConfig({

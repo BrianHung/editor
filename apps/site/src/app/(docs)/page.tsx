@@ -2,7 +2,7 @@ import { DocsMain, PageHeader } from "@brianhung/docs-ui";
 import { JsonLd, pageMetadata, softwareLd } from "@brianhung/docs-ui/server";
 import { SceneFonts } from "@/components/fonts";
 import { homeComponents } from "@/components/home/components";
-import { Hero } from "@/components/home/hero";
+import { Hero } from "@/pages/home/hero";
 import { PACKAGE, REPO, site } from "@/lib/site";
 import { tocOf } from "@/lib/routes";
 import { homePage } from "@/lib/source";

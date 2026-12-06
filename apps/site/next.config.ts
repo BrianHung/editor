@@ -5,8 +5,9 @@ import type { NextConfig } from "next";
 
 const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
-// editor-components, from the submodule: the registry's components and the gallery's looks are read
-// where they live, and the packages from source (the `@editor-components/source` export condition).
+// editor-components, from the submodule: the registry's components, the examples the pages render,
+// the gallery and its looks are read where they live, and the packages from source (the
+// `@editor-components/source` export condition).
 const demo = path("../../vendor/editor/apps/demo/");
 const registry = `${demo}registry/`;
 const ui = path("../../packages/docs-ui/src/ui/");
@@ -15,8 +16,9 @@ const src = path("./src/");
 /**
  * `@/…` as the registry's files and the gallery's looks write it, once installed: `@/components/ui/<name>`
  * and `@/components/<name>` are the registry's file when there is one, else the docs' own part
- * (button, card, tooltip…); `@/registry/` and `@/styles` are editor-components' own; the rest is
- * this site's `src/`.
+ * (button, card, tooltip…, and `showcase`, the chrome the looks and the gallery are shown in);
+ * `@/registry/`, `@/styles` and `@/pages/` (the examples, the looks and the gallery) are
+ * editor-components' own; the rest is this site's `src/`.
  */
 function alias(request: string): string | undefined {
   if (!request.startsWith("@/")) return;
@@ -25,7 +27,7 @@ function alias(request: string): string | undefined {
   if (part && existsSync(`${registry}${part}.tsx`)) return `${registry}${part}.tsx`;
   if (part && rest.startsWith("components/ui/")) return `${ui}${part}.tsx`;
   if (rest.startsWith("registry/")) return demo + rest;
-  if (rest === "styles" || rest.startsWith("styles/")) return `${demo}src/${rest}`;
+  if (rest === "styles" || rest.startsWith("styles/") || rest.startsWith("pages/")) return `${demo}src/${rest}`;
   return src + rest;
 }
 
@@ -54,7 +56,7 @@ const config: NextConfig = {
       { resourceQuery: /raw/, enforce: "pre", use: [path("./loaders/raw.cjs")] },
       {
         test: /\.tsx$/,
-        include: [path("./content/")],
+        include: [path("./content/"), `${demo}src/pages/`],
         resourceQuery: { not: [/raw/] },
         enforce: "pre",
         use: [path("./loaders/use-client.cjs")],
