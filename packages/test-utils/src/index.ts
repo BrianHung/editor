@@ -45,3 +45,5 @@ export function setup(extension: Extension, content?: string) {
   };
   return { view, doc, run, type, press, select, destroy };
 }
+
+export { collabPeers, type Peer } from "./peers";

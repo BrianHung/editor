@@ -43,6 +43,7 @@ export {
   getHTML,
   type GetHTMLOptions,
   getText,
+  isRemoteTransaction,
   parseContent,
   sequence,
   setContent,

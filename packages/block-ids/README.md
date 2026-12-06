@@ -31,6 +31,20 @@ After each edit, a block without an id gets one, and a block whose id another bl
 
 Ids already in a document are kept as they are. Blocks loaded without one get an id with the first edit.
 
+## Collaboration
+
+Only the peer that makes a block gives it an id. Another peer's edit arrives with the ids its writer gave, and block-ids never assigns or changes an id in a transaction that brings one in, so the ids a peer gives reach every other peer unchanged. Two people splitting or pasting at once each mint one id for the block they made, and both copies of the document end up with the same ones.
+
+block-ids tells a remote transaction with `isRemoteTransaction` from `@editor-components/core`. It recognises y-prosemirror's and prosemirror-collab's own marks. Any other binding (Automerge, Loro, your own) marks each transaction it dispatches:
+
+```ts
+view.dispatch(tr.setMeta("remote", true));
+```
+
+Without the mark, every peer would treat a remote edit as its own and give the same new block a different id.
+
+Merging can leave a repeated id that no single peer wrote (two people moved the same block at once, so the merge holds it twice) or a block without one (written by a peer that doesn't run block-ids). The next edit made on any peer repairs it: the first block in the document keeps the id and the other gets a new one, which reaches the other peers like any edit. If two peers edit before either repair arrives, both mint one and the sync keeps the later; that's the one case an id can change after it was given.
+
 ## Options
 
 ```ts

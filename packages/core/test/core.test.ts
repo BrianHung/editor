@@ -10,6 +10,7 @@ import {
   captionedBlockKeys,
   changedRanges,
   createState,
+  isRemoteTransaction,
   defineInputRule,
   defineKeymap,
   defineMarks,
@@ -140,6 +141,16 @@ test("changedRanges: what a group of transactions wrote, in the last one's docum
     { from: 9, to: 11 },
     { from: 1, to: 2 },
   ]);
+});
+
+test("isRemoteTransaction: what each collaboration binding marks its own with, and not a local edit kept out of history", () => {
+  const tr = () => createState(basics()).tr.insertText("x", 1);
+  // y-prosemirror and prosemirror-collab mark theirs with these plugin keys.
+  expect(isRemoteTransaction(tr().setMeta(new PluginKey("y-sync"), { isChangeOrigin: true }))).toBe(true);
+  expect(isRemoteTransaction(tr().setMeta(new PluginKey("collab"), { version: 1 }).setMeta("addToHistory", false))).toBe(true);
+  expect(isRemoteTransaction(tr().setMeta("remote", true))).toBe(true);
+  expect(isRemoteTransaction(tr().setMeta("addToHistory", false))).toBe(false);
+  expect(isRemoteTransaction(tr())).toBe(false);
 });
 
 describe("input rules", () => {
