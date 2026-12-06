@@ -1,8 +1,9 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  // The docs site: the demo's static build, served from Cloudflare.
+  // The demo's static build, a preview at editor-components.brianhung.workers.dev. The live docs
+  // site, editor-components.brianhung.me, is built from github.com/BrianHung/docs.
   "name": "editor-components",
   "compatibility_date": "2026-10-01",
   "assets": { "directory": "./dist" },
-  "routes": [{ "pattern": "editor-components.brianhung.me", "custom_domain": true }]
+  "workers_dev": true
 }
