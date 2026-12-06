@@ -49,7 +49,7 @@ Arrows, Enter, Backspace and Escape work as on every media block; see `@editor-c
 
 ## React
 
-`@editor-components/file/react` draws the row: a link with the name and size, a `<progress>` while it uploads, an alert and a Retry button when that failed, and a button that opens an empty block's picker. `useFileBlock(props)` gives its state (`status`, `progress`, `href`) and its actions (`download`, `rename`, `replace`, `retry`, `remove`), for a view of your own: `defineFileViews(MyView)`. `useFilePicker()` gives what a picker needs. `@editor-components/react/content.css` styles it from the `--editor-file-*` tokens. The registry's `file-block` adds a menu (Download, View original, Rename, Replace, Delete) and the picker, on Base UI. For other words, wrap the editor in `<FileLabels.Provider value={…}>`.
+`@editor-components/file/react` draws the row: a link with the name and size, a `<progress>` while it uploads, an alert and a Retry button when that failed, and a button that opens an empty block's picker. `useFileBlock(nodeProps, props)` gives its state (`status`, `progress`, `href`) and its actions (`download`, `rename`, `replace`, `retry`, `remove`), for a view of your own: `defineFileViews(MyView)`. `useFilePicker()` gives what a picker needs. `@editor-components/react/content.css` styles it from the `--editor-file-*` tokens. The registry's `file-block` adds a menu (Download, View original, Rename, Replace, Delete) and the picker, on Base UI. For other words, wrap the editor in `<FileLabels.Provider value={…}>`.
 
 ## License
 

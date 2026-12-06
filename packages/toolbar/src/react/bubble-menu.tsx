@@ -35,6 +35,25 @@ const textSelected = (state: EditorState) => {
   return state.doc.textBetween(selection.from, selection.to).trim().length > 0;
 };
 
+/** What `useBubbleMenu` returns. */
+export interface UseBubbleMenu {
+  open: boolean;
+  /** The selection's box. */
+  anchor: () => VirtualAnchor | null;
+  /** Where the selection ends: a zero-width box at the end of its last line, for a menu that opens after the text rather than over it. */
+  endAnchor: () => VirtualAnchor | null;
+  /** Spread on the toolbar's popup. */
+  menuProps: {
+    "data-slot": "bubble-menu";
+    [BUBBLE_MENU_PART]: "";
+    ref: RefCallback<HTMLElement>;
+    onBlur: (e: ReactFocusEvent<HTMLElement>) => void;
+    onKeyDown: (e: ReactKeyboardEvent<HTMLElement>) => void;
+  };
+  /** Spread on any popup the toolbar opens in its own portal. */
+  partProps: { [BUBBLE_MENU_PART]: "" };
+}
+
 /** The end of a range as an anchor: a zero-width box after its last character, on that character's line. */
 const endOf = (view: EditorView, to: number): VirtualAnchor => ({
   getBoundingClientRect: () => {
@@ -61,21 +80,7 @@ const endOf = (view: EditorView, to: number): VirtualAnchor => ({
  * From the keyboard: Alt+F10 (`focusKey`) in the text moves focus to the toolbar's first button, and
  * Escape in the toolbar puts it back in the text, with the selection as it was.
  */
-export function useBubbleMenu({ shouldShow = textSelected, focusKey = "Alt-F10" }: UseBubbleMenuOptions = {}): {
-  open: boolean;
-  /** The selection's box. */
-  anchor: () => VirtualAnchor | null;
-  /** Where the selection ends: a zero-width box at the end of its last line, for a menu that opens after the text rather than over it. */
-  endAnchor: () => VirtualAnchor | null;
-  menuProps: {
-    "data-slot": "bubble-menu";
-    [BUBBLE_MENU_PART]: "";
-    ref: RefCallback<HTMLElement>;
-    onBlur: (e: ReactFocusEvent<HTMLElement>) => void;
-    onKeyDown: (e: ReactKeyboardEvent<HTMLElement>) => void;
-  };
-  partProps: { [BUBBLE_MENU_PART]: "" };
-} {
+export function useBubbleMenu({ shouldShow = textSelected, focusKey = "Alt-F10" }: UseBubbleMenuOptions = {}): UseBubbleMenu {
   const view = useEditorView();
   const { show, from, to } = useEditorState((state) => ({ show: shouldShow(state), from: state.selection.from, to: state.selection.to }), shallowEqual);
   const [dragging, setDragging] = useState(false);

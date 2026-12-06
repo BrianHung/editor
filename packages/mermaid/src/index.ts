@@ -34,7 +34,7 @@ export const setCodePreview =
  * Code blocks in Mermaid draw their diagram: `attrs.preview` says whether the block shows its code,
  * the diagram or both (`"split"`, the default), kept in the document as `data-preview`. Draw the
  * diagram with `MermaidPreview` from `@editor-components/mermaid/react`, passed to
- * `defineCodeBlockView({ Preview })`.
+ * `defineCodeBlockViews({ Preview })`.
  */
 export function defineMermaid() {
   return defineNodeAttr({

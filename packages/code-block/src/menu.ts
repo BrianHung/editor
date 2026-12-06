@@ -24,7 +24,7 @@ export const codeLanguageMenuPlugin = () =>
     },
   });
 
-/** Open the language menu of the code block at `pos`, or close it if it is open. Needs the menu's plugin (`defineCodeBlockView` adds it). */
+/** Open the language menu of the code block at `pos`, or close it if it is open. Needs the menu's plugin (`defineCodeBlockViews` adds it). */
 export const toggleCodeLanguageMenu =
   (pos: number): Command =>
   (state, dispatch) => {

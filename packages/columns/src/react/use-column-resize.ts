@@ -64,7 +64,7 @@ function gapAnchor(view: EditorView, gap: ColumnGap): VirtualAnchor {
  *
  * The handle is for a pointer; it is hidden from screen readers, as columns' widths are layout.
  */
-export function useColumnResize() {
+export function useColumnResize(): UseColumnResize {
   const view = useEditorView();
   const editable = useEditable();
   const [gap, setGap] = useState<ColumnGap | null>(null);
@@ -155,11 +155,8 @@ export function useColumnResize() {
   const anchor = useMemo(() => (view && gap ? gapAnchor(view, gap) : null), [view, gap, moves]);
 
   return {
-    /** Whether to show the handle: the pointer is in a gap, or the handle is dragged. */
     open: !!view && editable && gap !== null,
-    /** The gap the handle is for. */
     gap,
-    /** The gap's box, a new object as it moves, to position the handle over. */
     anchor,
     resizing,
     handleProps: { [COLUMN_RESIZE_PART]: "", "data-resizing": resizing ? "" : undefined, "aria-hidden": true as const, onPointerDown, onMouseLeave },
@@ -168,4 +165,21 @@ export function useColumnResize() {
 
 const same = (a: ColumnGap | null, b: ColumnGap | null) => (a && b && a.pos === b.pos && a.index === b.index ? a : b);
 
-export type UseColumnResize = ReturnType<typeof useColumnResize>;
+/** What `useColumnResize` returns. */
+export interface UseColumnResize {
+  /** Whether to show the handle: the pointer is in a gap, or the handle is dragged. */
+  open: boolean;
+  /** The gap the handle is for. */
+  gap: ColumnGap | null;
+  /** The gap's box, a new object as it moves, to position the handle over. */
+  anchor: VirtualAnchor | null;
+  resizing: boolean;
+  /** Spread on the handle. */
+  handleProps: {
+    [COLUMN_RESIZE_PART]: "";
+    "data-resizing": "" | undefined;
+    "aria-hidden": true;
+    onPointerDown: (e: ReactPointerEvent<HTMLElement>) => void;
+    onMouseLeave: (e: ReactMouseEvent<HTMLElement>) => void;
+  };
+}

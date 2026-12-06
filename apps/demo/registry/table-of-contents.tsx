@@ -1,7 +1,7 @@
 "use client";
 
 import type { NodeViewComponentProps } from "@editor-components/react";
-import { defineTableOfContentsView, useTableOfContents } from "@editor-components/toc/react";
+import { defineTableOfContentsViews, useTableOfContents } from "@editor-components/toc/react";
 import { type CSSProperties, forwardRef } from "react";
 import { cn } from "@/lib/utils";
 
@@ -54,5 +54,5 @@ export const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(f
 
 /** Draws the `table_of_contents` block with `TableOfContents`. Add with `defineTableOfContents()`. */
 export function defineTableOfContentsBlock() {
-  return defineTableOfContentsView(TableOfContents);
+  return defineTableOfContentsViews(TableOfContents);
 }

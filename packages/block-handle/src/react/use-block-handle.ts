@@ -63,7 +63,7 @@ function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
  * ⌘/ (`menuKey`) opens it from the text for the block with the cursor, so a keyboard reaches every
  * action the handle has. `openedFromKeyboard` says to put focus back in the text when it closes.
  */
-export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}) {
+export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}): UseBlockHandle {
   const view = useEditorView();
   const editable = useEditable();
   const [hovered, setHovered] = useState<number | null>(null);
@@ -241,14 +241,10 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
   );
 
   return {
-    /** Whether to show the handle. */
     open: !!view && editable && block !== null && !dragging,
-    /** The blocks the handle is for. */
     block,
-    /** The block's first line, a new object for each block, so a positioner re-anchors when it changes. */
     anchor: useMemo(() => (view && block ? blockAnchor(view, block.from) : null), [view, block]),
     menuOpen,
-    /** Open or close the menu; pass `{ keyboard: true }` when a key opened it. */
     setMenuOpen,
     openedFromKeyboard,
     select,
@@ -258,7 +254,32 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
   };
 }
 
-export type UseBlockHandle = ReturnType<typeof useBlockHandle>;
+/** What `useBlockHandle` returns. */
+export interface UseBlockHandle {
+  /** Whether to show the handle. */
+  open: boolean;
+  /** The blocks the handle is for. */
+  block: BlockRange | null;
+  /** The block's first line, a new object for each block, so a positioner re-anchors when it changes. */
+  anchor: VirtualAnchor | null;
+  menuOpen: boolean;
+  /** Open or close the menu; pass `{ keyboard: true }` when a key opened it. */
+  setMenuOpen: (open: boolean, options?: { keyboard?: boolean }) => void;
+  /** The menu was opened from the keyboard: put focus back in the text when it closes. */
+  openedFromKeyboard: boolean;
+  /** Select the handle's blocks, as the menu acts on the selection. Returns whether it could. */
+  select: () => boolean;
+  dragging: boolean;
+  /** Spread on the handle and its menu's popup. */
+  handleProps: { [BLOCK_HANDLE_PART]: ""; onMouseLeave: (e: ReactMouseEvent<HTMLElement>) => void };
+  /** Spread on the button that drags. */
+  dragProps: {
+    draggable: true;
+    onMouseDown: (e: ReactMouseEvent<HTMLElement>) => void;
+    onDragStart: (e: DragEvent<HTMLElement>) => void;
+    onDragEnd: () => void;
+  };
+}
 
 /**
  * What a drag shows under the pointer: the block, or for several a copy of them all, put in the page

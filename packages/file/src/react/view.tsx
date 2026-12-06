@@ -72,9 +72,8 @@ export function downloadFile(src: string, name: string): void {
   link.click();
 }
 
-/** The behaviour of a file block's node view, for a view of your own: pass the view's props. */
-export function useFileBlock({ nodeProps, ...props }: Pick<NodeViewComponentProps, "nodeProps"> & FileUploadProps): UseFileBlock {
-  const { node, getPos } = nodeProps;
+/** The behaviour of a file block's node view, for a view of your own: pass its `nodeProps`, and the upload's props it was given. */
+export function useFileBlock({ node, getPos }: Pick<NodeViewComponentProps["nodeProps"], "node" | "getPos">, props: FileUploadProps = {}): UseFileBlock {
   const view = useEditorView();
   const editable = useEditable();
   const labels = useContext(FileLabels);
@@ -121,7 +120,7 @@ type Props = NodeViewComponentProps & FileUploadProps & { "data-placeholder"?: s
  * `file-retry`.
  */
 export const FileView = forwardRef<HTMLElement, Props>(function FileView({ nodeProps, children: _, ...props }, ref) {
-  const file = useFileBlock({ nodeProps, ...props });
+  const file = useFileBlock(nodeProps, props);
   return (
     <MediaBlock.Root {...props} ref={ref} nodeProps={nodeProps} kind="data-file" fill data-status={file.status}>
       <MediaBlock.Frame>

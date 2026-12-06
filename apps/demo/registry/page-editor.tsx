@@ -2,7 +2,7 @@
 
 import { defineBlockIds } from "@editor-components/block-ids";
 import { defineBlockSelection } from "@editor-components/block-selection";
-import { defineCodeBlockView, useCodeBlock } from "@editor-components/code-block/react";
+import { defineCodeBlockViews, useCodeBlock } from "@editor-components/code-block/react";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { defineColumns } from "@editor-components/columns";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
@@ -155,7 +155,7 @@ export function definePage({
     defineMarkdownPaste({ toHTML: (markdown) => marked.parse(markdown, { async: false }) }),
     defineTypography(),
     // Line numbers show where a style sets --editor-code-line-numbers-display.
-    defineCodeBlockView({ Header: CodeHeader, Preview: MermaidPreview, lineNumbers: true }),
+    defineCodeBlockViews({ Header: CodeHeader, Preview: MermaidPreview, lineNumbers: true }),
     // A Mermaid code block draws its diagram; Mermaid loads with the first one.
     defineMermaid(),
     // Code colors are `--editor-code-*` variables, so a style restyles code with CSS.

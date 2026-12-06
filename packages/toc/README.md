@@ -15,9 +15,9 @@ import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { defineBlockIds } from "@editor-components/block-ids";
 import { defineTableOfContents } from "@editor-components/toc";
-import { defineTableOfContentsView } from "@editor-components/toc/react";
+import { defineTableOfContentsViews } from "@editor-components/toc/react";
 
-const extension = union(defineBasicExtension(), defineBlockIds(), defineTableOfContents(), defineTableOfContentsView());
+const extension = union(defineBasicExtension(), defineBlockIds(), defineTableOfContents(), defineTableOfContentsViews());
 ```
 
 `defineBlockIds()` gives each heading a stable `id`. Without it, headings are still listed, with an `id` of `null`.

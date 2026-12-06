@@ -129,7 +129,7 @@ type Props = NodeViewComponentProps & FileUploadProps & { "data-placeholder"?: s
  * drawn by `content.css` and the --editor-file-* tokens.
  */
 export const FileBlock = forwardRef<HTMLElement, Props>(function FileBlock({ nodeProps, children: _, ...props }, ref) {
-  const file = useFileBlock({ nodeProps, ...props });
+  const file = useFileBlock(nodeProps, props);
   const frame = useRef<HTMLDivElement>(null);
   const anchor = useCallback(() => frame.current, []);
   return (

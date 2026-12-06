@@ -24,11 +24,37 @@ function queryAnchor(view: EditorView, from: number): VirtualAnchor {
   return chipAnchor(view, from, "[data-autocomplete-query]");
 }
 
+/** What `useAutocomplete` returns. */
+export interface UseAutocomplete<C extends Completion = Completion> {
+  /** Whether the list shows: options, or a source still answering. */
+  open: boolean;
+  /** Whether a source is still answering; the options are its last answer. */
+  pending: boolean;
+  options: readonly Option<C>[];
+  groups: Group<C>[];
+  /** What has been typed after the trigger: `ad` in `@ad`. */
+  query: string;
+  /** The highlighted option's index, or -1. */
+  selected: number;
+  /** The highlighted option, for a preview beside the list. */
+  active: Option<C> | null;
+  /** The trigger and query's box: put the list under it, aligned to its start. */
+  anchor: VirtualAnchor | null;
+  /** The list's id; the text's `aria-controls` names it. */
+  id: string;
+  optionId: (index: number) => string;
+  /** Highlight an option. */
+  select: (index: number) => void;
+  /** Accept an option, and put focus back in the text. */
+  accept: (index: number) => void;
+  close: () => void;
+}
+
 /**
  * The open completion list, for a popover of your own: whether it is open, its options grouped by
  * section, the highlighted one, and an `anchor` at the trigger. The list's keys stay in the text.
  */
-export function useAutocomplete<C extends Completion = Completion>() {
+export function useAutocomplete<C extends Completion = Completion>(): UseAutocomplete<C> {
   const view = useEditorView();
   const open = useEditorState((state) => openCompletion(state), shallowEqual) as Open | null;
   const id = useEditorState((state) => completionId(state)) ?? "";
@@ -48,7 +74,12 @@ export function useAutocomplete<C extends Completion = Completion>() {
   }, [options]);
   const from = open?.from ?? null;
   const anchor = useMemo(() => (view && from !== null ? queryAnchor(view, from) : null), [view, from]);
-  const select = useCallback((index: number) => view && setSelectedCompletion(index)(view.state, view.dispatch, view), [view]);
+  const select = useCallback(
+    (index: number) => {
+      if (view) setSelectedCompletion(index)(view.state, view.dispatch, view);
+    },
+    [view],
+  );
   const accept = useCallback(
     (index: number) => {
       if (!view) return;
@@ -57,23 +88,18 @@ export function useAutocomplete<C extends Completion = Completion>() {
     },
     [view],
   );
-  const close = useCallback(() => view && closeCompletion(view.state, view.dispatch, view), [view]);
+  const close = useCallback(() => {
+    if (view) closeCompletion(view.state, view.dispatch, view);
+  }, [view]);
   return {
-    /** Whether the list shows: options, or a source still answering. */
     open: !!open,
-    /** Whether a source is still answering; the options are its last answer. */
     pending: open?.pending ?? false,
     options,
     groups,
-    /** What has been typed after the trigger: `ad` in `@ad`. */
     query,
-    /** The highlighted option's index, or -1. */
     selected: open?.selected ?? -1,
-    /** The highlighted option, for a preview beside the list. */
     active: open && open.selected >= 0 ? (options[open.selected] ?? null) : null,
-    /** The trigger and query's box: put the list under it, aligned to its start. */
     anchor,
-    /** The list's id; the text's `aria-controls` names it. */
     id,
     optionId: (index: number) => `${id}-${index}`,
     select,
@@ -82,7 +108,7 @@ export function useAutocomplete<C extends Completion = Completion>() {
   };
 }
 
-type Value = ReturnType<typeof useAutocomplete>;
+type Value = UseAutocomplete;
 const Context = createContext<Value | null>(null);
 
 function useList(part: string): Value {

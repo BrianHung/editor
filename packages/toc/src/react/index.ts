@@ -16,6 +16,6 @@ export {
  * Draw the `table_of_contents` block with React: `TableOfContentsView`, or a component of your own
  * built on `useTableOfContents`. Add with `defineTableOfContents()`.
  */
-export function defineTableOfContentsView(component: ComponentType<NodeViewComponentProps> = TableOfContentsView) {
+export function defineTableOfContentsViews(component: ComponentType<NodeViewComponentProps> = TableOfContentsView) {
   return defineNodeComponent("table_of_contents", component);
 }

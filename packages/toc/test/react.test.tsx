@@ -5,11 +5,11 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { defineTableOfContents, TARGET_ATTR } from "../src";
-import { defineTableOfContentsView } from "../src/react";
+import { defineTableOfContentsViews } from "../src/react";
 
 afterEach(cleanup);
 
-const extension = union(defineBasicExtension(), defineTableOfContents(), defineTableOfContentsView());
+const extension = union(defineBasicExtension(), defineTableOfContents(), defineTableOfContentsViews());
 
 let view: EditorView;
 function Probe() {
