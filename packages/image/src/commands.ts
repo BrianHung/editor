@@ -1,29 +1,13 @@
-import {
-  closeMediaPicker,
-  editMediaCaption,
-  insertMedia,
-  openMediaPicker,
-  removeMedia,
-  type SelectedMedia,
-  selectedMedia,
-  setMediaAttrs,
-  toggleMediaCaption,
-} from "@editor-components/media";
+import { insertMedia, type SelectedMedia, selectedMedia, setMediaAttrs } from "@editor-components/media";
 import type { Command, EditorState } from "prosemirror-state";
 import { NodeSelection } from "prosemirror-state";
-import type { ImageAlign, ImageAttrs } from "./schema";
+import type { ImageAttrs } from "./schema";
 
 /** The image block the selection is on (selected whole, or with the cursor in its caption). */
 export type SelectedImage = SelectedMedia;
 
 /** The image block the selection is on, if it is on one. */
 export const selectedImage = (state: EditorState): SelectedImage | null => selectedMedia(state, "image_block");
-
-/** An image block's position: `pos`, or the selected image's. */
-const imageAt = (state: EditorState, pos?: number) => {
-  const at = pos ?? selectedImage(state)?.pos;
-  return at !== undefined && state.doc.nodeAt(at)?.type.name === "image_block" ? at : undefined;
-};
 
 /**
  * An image block, selected, in place of an empty line or after the block the selection ends in.
@@ -57,41 +41,3 @@ export const setImageAttrs =
     }
     return true;
   };
-
-/** @deprecated Use `setMediaAlign(align)` from `@editor-components/media`. */
-export const setImageAlign =
-  (align: ImageAlign): Command =>
-  (state, dispatch) => {
-    const at = imageAt(state);
-    return at !== undefined && setMediaAttrs(at, { align })(state, dispatch);
-  };
-
-/** @deprecated Use `editMediaCaption(pos?)` from `@editor-components/media`. */
-export const editImageCaption =
-  (pos?: number): Command =>
-  (state, dispatch) => {
-    const at = imageAt(state, pos);
-    return at !== undefined && editMediaCaption(at)(state, dispatch);
-  };
-
-/** @deprecated Use `toggleMediaCaption()` from `@editor-components/media`. From a caption it now always goes back to the image. */
-export const toggleImageCaption = (): Command => (state, dispatch) => !!selectedImage(state) && toggleMediaCaption()(state, dispatch);
-
-/** @deprecated Use `removeMedia(pos?)` from `@editor-components/media`. */
-export const removeImage =
-  (pos?: number): Command =>
-  (state, dispatch) => {
-    const at = imageAt(state, pos);
-    return at !== undefined && removeMedia(at)(state, dispatch);
-  };
-
-/** @deprecated Use `openMediaPicker(pos?)` from `@editor-components/media`. */
-export const openImagePicker =
-  (pos?: number): Command =>
-  (state, dispatch) => {
-    const at = imageAt(state, pos);
-    return at !== undefined && openMediaPicker(at)(state, dispatch);
-  };
-
-/** @deprecated Use `closeMediaPicker()` from `@editor-components/media`. */
-export const closeImagePicker = closeMediaPicker;

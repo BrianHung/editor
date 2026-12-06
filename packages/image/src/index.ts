@@ -1,39 +1,25 @@
 import { defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
-import { defineMediaBlock, mediaKeys } from "@editor-components/media";
+import { defineMediaBlock } from "@editor-components/media";
 import { type ImageOptions, imageDefaults, imagePlugin, isEmbeddableURL } from "./plugin";
 import { imageBlock, imageInline } from "./schema";
 
 export {
-  closeImagePicker,
-  editImageCaption,
   insertImage,
   insertImageInline,
-  openImagePicker,
-  removeImage,
   type SelectedImage,
   selectedImage,
-  setImageAlign,
   setImageAttrs,
-  toggleImageCaption,
 } from "./commands";
 export {
-  blockImagePoint,
   type ImageOptions,
   imageDefaults,
-  imagePicker,
   imagePlugin,
-  imageUploads,
   isEmbeddableURL,
   isImageURL,
   PREVIEW_ATTR,
   readAsDataURL,
-  replaceImage,
-  uploadImages,
 } from "./plugin";
 export { type ImageAlign, type ImageAttrs, imageBlock, imageInline } from "./schema";
-
-/** @deprecated The keys come with `defineMediaBlock`; for plain ProseMirror, `mediaPlugins` from `@editor-components/media`. */
-export const imageKeys = mediaKeys((node) => node.type.name === "image_block");
 
 /**
  * Images: `image_block`, on its own line with an optional caption, and `image_inline`, in a line of

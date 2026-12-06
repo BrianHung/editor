@@ -3,7 +3,8 @@ import { defineBasicExtension } from "@editor-components/extensions";
 import { Slice } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
-import { defineImage, imageUploads, insertImage } from "../src";
+import { mediaUploads } from "@editor-components/media";
+import { defineImage, insertImage } from "../src";
 import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -46,13 +47,13 @@ test("a pasted image file uploads, with a placeholder where it will go until it 
   expect(handled).toBe(true);
   expect(upload).toHaveBeenCalledWith(file);
   // Before the empty line, which stays below for the next words.
-  expect(imageUploads(view.state)).toEqual([7]);
+  expect(mediaUploads(view.state)).toEqual([7]);
   expect(doc()).toBe('doc(paragraph("Above"), paragraph)');
 
   finish("https://cdn.example/chart.png");
   await vi.waitFor(() => expect(doc()).toBe('doc(paragraph("Above"), image_block, paragraph)'));
   expect(view.state.doc.child(1).attrs.src).toBe("https://cdn.example/chart.png");
-  expect(imageUploads(view.state)).toEqual([]);
+  expect(mediaUploads(view.state)).toEqual([]);
 });
 
 test("a dropped image file uploads where it lands; other files are left alone", async () => {

@@ -100,7 +100,7 @@ The block's behaviour moved to `@editor-components/media`, shared with image and
 - Breaking: the `--editor-embed-*` tokens are now `--editor-media-*`, and the view's size is in `--media-width`, `--media-height` and `--media-aspect`. The frame's `data-slot` is `media-frame`.
 - Breaking: `useEmbedToolbar()` also returns the embed under the pointer, so a toolbar can show on hover; check `selected` for the selected one. `useEmbedPicker()` returns `submit(url)` and `upload(file)` like every media picker.
 - Changed: `align` also takes `full`. ⌘⌥M from a caption always goes back to the block. A video file's link given to an embed's picker makes a video, when `defineVideo()` is there.
-- Deprecated, with the media command to use instead: `setEmbedURL` (`setMediaLink`), `removeEmbed` (`removeMedia`), `openEmbedPicker` (`openMediaPicker`), `closeEmbedPicker` (`closeMediaPicker`), `toggleEmbedCaption` (`toggleMediaCaption`), `embedPicker` (`mediaPicker`) and `embedKeys`. `useEmbedPicker().url` is deprecated.
+- Breaking: removed, with the media command to use instead: `setEmbedURL` (`setMediaLink`), `removeEmbed` (`removeMedia`), `openEmbedPicker` (`openMediaPicker`), `closeEmbedPicker` (`closeMediaPicker`), `toggleEmbedCaption` (`toggleMediaCaption`), `embedPicker` (`mediaPicker`) and `embedKeys`. `useEmbedPicker().url` is `src`.
 
 ## License
 

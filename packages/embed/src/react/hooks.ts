@@ -7,16 +7,10 @@ const EMBED = ["embed"] as const;
 const BLOCKS = ["embed", "bookmark"] as const;
 
 /** The open embed picker: the media picker of an embed, where it takes its link. */
-export interface UseEmbedPicker extends UseMediaPicker {
-  /** @deprecated Use `src`: the embed's link now. */
-  url: string;
-}
+export type UseEmbedPicker = UseMediaPicker;
 
 /** The embed picker open in the nearest `<Editor.Root>`. It has no look: put a field of your own in a popover while `open`. */
-export function useEmbedPicker(): UseEmbedPicker {
-  const picker = useMediaPicker(EMBED);
-  return { ...picker, url: picker.src };
-}
+export const useEmbedPicker = (): UseEmbedPicker => useMediaPicker(EMBED);
 
 /** The embed or bookmark a toolbar is for, and what can be done to it: the media toolbar, with the provider and converting. */
 export interface UseEmbedToolbar extends UseMediaToolbar {

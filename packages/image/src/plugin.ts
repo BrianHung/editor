@@ -1,6 +1,5 @@
-import { mediaInsertPoint, mediaPicker, mediaUploads, onEmptyLine, readAsDataURL, replaceMedia, uploadMedia } from "@editor-components/media";
-import { type EditorState, Plugin } from "prosemirror-state";
-import type { EditorView } from "prosemirror-view";
+import { mediaInsertPoint, onEmptyLine, readAsDataURL } from "@editor-components/media";
+import { Plugin } from "prosemirror-state";
 
 export { PREVIEW_ATTR, readAsDataURL } from "@editor-components/media";
 
@@ -61,24 +60,3 @@ export function imagePlugin() {
     },
   });
 }
-
-/** @deprecated Use `mediaInsertPoint(state, pos, "image_block")` from `@editor-components/media`. */
-export const blockImagePoint = (state: EditorState, pos: number) => mediaInsertPoint(state, pos, "image_block");
-
-/** @deprecated Use `mediaPicker` from `@editor-components/media`. The image block whose picker is open. */
-export const imagePicker = (state: EditorState): number | null => {
-  const pos = mediaPicker(state);
-  return pos !== null && state.doc.nodeAt(pos)?.type.name === "image_block" ? pos : null;
-};
-
-/** @deprecated Use `mediaUploads` from `@editor-components/media`. */
-export const imageUploads = mediaUploads;
-
-/** @deprecated Use `uploadMedia(view, files, { pos, attrs: { alt } })` from `@editor-components/media`. */
-export async function uploadImages(view: EditorView, files: Iterable<File>, { pos, alt = null }: { pos?: number; alt?: string | null } = {}) {
-  await uploadMedia(view, files, { pos, attrs: { alt } });
-}
-
-/** @deprecated Use `replaceMedia(view, pos, file, { alt })` from `@editor-components/media`. */
-export const replaceImage = (view: EditorView, pos: number, file: File, { alt }: { alt?: string | null } = {}) =>
-  replaceMedia(view, pos, file, alt === undefined ? {} : { alt });

@@ -1,16 +1,5 @@
 import { facetValue } from "@editor-components/core";
-import {
-  closeMediaPicker,
-  insertMedia,
-  mediaPicker,
-  openMediaPicker,
-  removeMedia,
-  type SelectedMedia,
-  selectedMedia,
-  setMediaAttrs,
-  setMediaLink,
-  toggleMediaCaption,
-} from "@editor-components/media";
+import { insertMedia, type SelectedMedia, selectedMedia, setMediaAttrs } from "@editor-components/media";
 import { closeHistory } from "prosemirror-history";
 import type { NodeType } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
@@ -36,12 +25,6 @@ export type SelectedBlock = SelectedMedia;
 /** The embed or bookmark (or only one kind, by `name`) the selection is on, if it is on one. */
 export const selectedEmbed = (state: EditorState, name?: "embed" | "bookmark"): SelectedBlock | null => selectedMedia(state, name ?? ["embed", "bookmark"]);
 
-/** An embed's or bookmark's position: `pos`, or the selected one's. */
-const blockAt = (state: EditorState, pos?: number) => {
-  const at = pos ?? selectedEmbed(state)?.pos;
-  return at !== undefined && isCaptioned(state.doc.nodeAt(at)) ? at : undefined;
-};
-
 /**
  * An embed, selected, in place of an empty line or after the block the selection ends in. With a
  * link it embeds it, and fails unless a provider takes it; without, it waits for one with its
@@ -63,48 +46,11 @@ export const insertBookmark =
     return !!href && insertMedia("bookmark", { url: href })(state, dispatch);
   };
 
-/**
- * @deprecated Use `setMediaLink(pos, url)` from `@editor-components/media`, which also turns a
- * video file's link into a video block when `defineVideo` is there.
- */
-export const setEmbedURL =
-  (pos: number, url: string): Command =>
-  (state, dispatch) =>
-    state.doc.nodeAt(pos)?.type.name === "embed" && setMediaLink(pos, url)(state, dispatch);
-
 /** Change an embed's size or alignment, or a bookmark's card, not its `url`; the block stays selected if it was. */
 export const setEmbedAttrs =
   (pos: number, attrs: Partial<EmbedAttrs> | Partial<BookmarkAttrs>): Command =>
   (state, dispatch) =>
     isCaptioned(state.doc.nodeAt(pos)) && setMediaAttrs(pos, Object.fromEntries(Object.entries(attrs).filter(([name]) => name !== "url")))(state, dispatch);
-
-/** @deprecated Use `removeMedia(pos?)` from `@editor-components/media`. `pos` is now optional, the selected block by default. */
-export const removeEmbed =
-  (pos?: number): Command =>
-  (state, dispatch) => {
-    const at = blockAt(state, pos);
-    return at !== undefined && removeMedia(at)(state, dispatch);
-  };
-
-/** @deprecated Use `openMediaPicker(pos?)` from `@editor-components/media`. `pos` is now optional, the selected embed by default. */
-export const openEmbedPicker =
-  (pos?: number): Command =>
-  (state, dispatch) => {
-    const at = blockAt(state, pos);
-    return at !== undefined && state.doc.nodeAt(at)?.type.name === "embed" && openMediaPicker(at)(state, dispatch);
-  };
-
-/** @deprecated Use `closeMediaPicker()` from `@editor-components/media`. */
-export const closeEmbedPicker = closeMediaPicker;
-
-/** @deprecated Use `toggleMediaCaption()` from `@editor-components/media`. */
-export const toggleEmbedCaption = (): Command => (state, dispatch) => !!selectedEmbed(state) && toggleMediaCaption()(state, dispatch);
-
-/** @deprecated Use `mediaPicker` from `@editor-components/media`. The embed whose picker is open. */
-export const embedPicker = (state: EditorState): number | null => {
-  const pos = mediaPicker(state);
-  return pos !== null && state.doc.nodeAt(pos)?.type.name === "embed" ? pos : null;
-};
 
 /** Turn the block at `pos` into `type` with `attrs`, keeping its caption, as a step of its own in the history. */
 function convert(state: EditorState, pos: number, type: NodeType, attrs: Record<string, unknown>): Transaction {

@@ -7,23 +7,16 @@ import { bookmark, embed } from "./schema";
 
 export {
   convertEmbed,
-  closeEmbedPicker,
-  embedPicker,
   insertBookmark,
   insertEmbed,
-  openEmbedPicker,
   type PasteAs,
   pasteAs,
   pasteChoices,
-  removeEmbed,
   resolveIn,
   type SelectedBlock,
   selectedEmbed,
   setEmbedAttrs,
-  setEmbedURL,
-  toggleEmbedCaption,
 } from "./commands";
-export { embedKeys } from "./keymap";
 export { type BookmarkMetadata, type EmbedPaste, type FetchBookmark, type PastedLink, pastedLink } from "./plugin";
 export {
   builtinProviders,

@@ -60,7 +60,7 @@ The block's behaviour moved to `@editor-components/media`, shared with video and
 - Breaking: `imagePlugin()` takes no options and only handles a pasted address; `imageKey` is removed. Files are handled by the media plugin that `defineImage` adds.
 - Breaking: `useImagePicker().upload(file, alt)` is `upload(file, { alt })`. `useImageToolbar()` also returns the image under the pointer, so a toolbar can show on hover; check `selected` for the selected one.
 - Changed: ⌘⌥M from a caption always goes back to the image.
-- Deprecated, with the media command to use instead: `setImageAlign` (`setMediaAlign`), `editImageCaption` (`editMediaCaption`), `toggleImageCaption` (`toggleMediaCaption`), `removeImage` (`removeMedia`), `openImagePicker` (`openMediaPicker`), `closeImagePicker` (`closeMediaPicker`), `uploadImages` (`uploadMedia`), `replaceImage` (`replaceMedia`), `imagePicker`, `imageUploads`, `blockImagePoint` and `imageKeys`. `useImagePicker().embed` is now `submit`.
+- Breaking: removed, with the media command to use instead: `setImageAlign` (`setMediaAlign`), `editImageCaption` (`editMediaCaption`), `toggleImageCaption` (`toggleMediaCaption`), `removeImage` (`removeMedia`), `openImagePicker` (`openMediaPicker`), `closeImagePicker` (`closeMediaPicker`), `uploadImages` (`uploadMedia`), `replaceImage` (`replaceMedia`), `imagePicker`, `imageUploads`, `blockImagePoint` and `imageKeys`. `useImagePicker().embed` is `submit`.
 
 ## License
 

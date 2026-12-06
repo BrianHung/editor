@@ -40,8 +40,6 @@ export function useImageToolbar(): UseImageToolbar {
 export interface UseImagePicker extends UseMediaPicker {
   /** The alt text the block has, to start the field from. */
   alt: string | null;
-  /** @deprecated Use `submit(url, { alt })`. */
-  embed: (url: string, alt?: string | null) => boolean;
 }
 
 /** The image picker open in the nearest `<Editor.Root>`. It has no look: put your own fields in a popover while `open`. */
@@ -49,10 +47,5 @@ export function useImagePicker(): UseImagePicker {
   const picker = useMediaPicker(IMAGE);
   const { pos } = picker;
   const alt = useEditorState((state) => (pos === null ? null : ((state.doc.nodeAt(pos)?.attrs.alt as string | null | undefined) ?? null)));
-  const { submit } = picker;
-  return {
-    ...picker,
-    alt,
-    embed: useCallback((url: string, alt?: string | null) => submit(url, alt === undefined ? {} : { alt }), [submit]),
-  };
+  return { ...picker, alt };
 }
