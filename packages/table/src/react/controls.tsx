@@ -137,10 +137,19 @@ const near = (a: number, b: number) => Math.abs(a - b) < 1;
  * the row's grip and the row bar keep to what's in view, and `null` for a part scrolled out of view
  * (the column's grip on a column out of view; the column bar and the corner until the table's right
  * edge is in view). Don't show a part with no anchor.
+ *
+ * Pass `controls.dragging`: the bar or corner being dragged keeps its place on the table's edge even
+ * as the table grows past the scroll area, so the drag keeps the part it holds.
  */
-export function tableAnchor(hovered: HoveredTable, part: "grip" | "add" | "corner", axis: TableAxis = "row"): TableAnchor | null {
+export function tableAnchor(
+  hovered: HoveredTable,
+  part: "grip" | "add" | "corner",
+  axis: TableAxis = "row",
+  dragging: readonly TableAxis[] | null = null,
+): TableAnchor | null {
   const { rect, visible, row, column } = hovered;
-  const rightInView = near(rect.right, visible.right) || rect.right < visible.right;
+  const held = part === "corner" ? dragging?.length === 2 : part === "add" && dragging?.length === 1 && dragging[0] === axis;
+  const rightInView = held || near(rect.right, visible.right) || rect.right < visible.right;
   let box: DOMRect;
   if (part === "corner") {
     if (!rightInView) return null;
@@ -446,7 +455,7 @@ function useControls(part: string) {
  * Controls over the editor's tables, from `useTableControls()`: a grip for the hovered row and
  * column, which selects the line and opens its menu, and "+" bars that add a row or column at the
  * end. The parts are buttons with their behaviour and labels, not placed: put each where
- * `tableAnchor(controls.hovered, part, axis)` says (Base UI's `Positioner anchor`), shown while
+ * `tableAnchor(controls.hovered, part, axis, controls.dragging)` says (Base UI's `Positioner anchor`), shown while
  * `controls.hovered` is. The menu is yours too: open while `controls.menu` is, anchored to its
  * `anchor`, its items calling `controls.act`.
  */
@@ -511,7 +520,7 @@ const BOTH: readonly TableAxis[] = ["row", "column"];
 
 /**
  * The hovered table's bottom-right corner, to drag out rows and columns at once (or back in, to
- * remove the empty ones). Put it at `tableAnchor(controls.hovered, "corner")`. Only a pointer's: the
+ * remove the empty ones). Put it at `tableAnchor(controls.hovered, "corner", "row", controls.dragging)`. Only a pointer's: the
  * keyboard adds and deletes lines from the grips' menus, so it's hidden from assistive technology.
  */
 export function Corner(props: ComponentPropsWithoutRef<"div">) {

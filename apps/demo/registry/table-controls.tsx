@@ -26,8 +26,8 @@ const item =
  */
 function Placed({ controls, part, axis, children }: { controls: UseTableControls; part: "grip" | "add" | "corner"; axis: TableAxis; children: ReactNode }) {
   const container = usePortalContainer();
-  const { hovered } = controls;
-  const anchor = hovered ? tableAnchor(hovered, part, axis) : null;
+  const { hovered, dragging } = controls;
+  const anchor = hovered ? tableAnchor(hovered, part, axis, dragging) : null;
   const side = part === "grip" ? (axis === "row" ? "left" : "top") : axis === "row" ? "bottom" : "right";
   return (
     <Popover.Root open={!!anchor}>
