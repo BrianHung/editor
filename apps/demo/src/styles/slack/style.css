@@ -55,6 +55,7 @@
   --editor-toolbar-hover: transparent;
   --editor-toolbar-active: light-dark(#1d1c1d, #f8f8f8);
   --editor-toolbar-active-background: transparent;
+  --editor-toolbar-active-hover: light-dark(rgb(29 28 29 / 0.2), rgb(209 210 211 / 0.2));
   --editor-toolbar-border: light-dark(#5e5d6021, #797c814d);
   --editor-composer-background: light-dark(#fff, #212428);
   --editor-composer-radius: 8px;
@@ -87,8 +88,8 @@
   /* Tooltips: the button's name over its keys, each key in a chip. */
   --editor-tooltip-background: light-dark(#1d1c1d, #212428);
   --editor-tooltip-foreground: light-dark(#fff, #f8f8f8);
-  --editor-tooltip-muted: light-dark(#cbcccf, rgb(248 248 248 / 0.7));
-  --editor-tooltip-key-background: light-dark(rgb(255 255 255 / 0.15), #000);
+  --editor-tooltip-muted: light-dark(#fff, #f8f8f8);
+  --editor-tooltip-key-background: #000;
   --editor-tooltip-radius: 8px;
   /* A 1px glow that sets it off a surface of its own color. */
   --editor-tooltip-outline: light-dark(transparent, #797c81);

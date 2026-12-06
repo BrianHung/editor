@@ -60,7 +60,8 @@ interface Item extends Omit<MenuCompletion, "apply"> {
   apply?: (view: EditorView, completion: Completion, from: number, to: number) => void;
 }
 
-const BUTTON = `inline-flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-[#2c84db] ${HOVER} data-popup-open:bg-(--claude-button-hover)`;
+/** Hover fills it; pressed, or open and hovered, fills it darker. */
+const BUTTON = `inline-flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-[#2c84db] ${HOVER} data-popup-open:bg-(--claude-button-hover) active:bg-(--claude-button-active) data-popup-open:hover:bg-(--claude-button-active)`;
 const ICON = `${BUTTON} size-7 rounded-[8px]`;
 const SMALL = `${BUTTON} size-6 rounded-[6px]`;
 
@@ -200,16 +201,17 @@ const defineClaudeMessage = (placeholder: string, onSend: (text: string) => void
     defineMessage({ placeholder, onSend }),
   );
 
-/** A button's name under it, near-black in both modes. */
-function Tip({ label, side = "bottom", children }: { label: ReactNode; side?: "top" | "bottom"; children: ReactElement }) {
+/** A button's name under it, near-black in both modes, after 300ms; then the key that does the same, dimmed. */
+function Tip({ label, keys, side = "bottom", children }: { label: ReactNode; keys?: string; side?: "top" | "bottom"; children: ReactElement }) {
   const container = usePortalContainer();
   return (
     <Tooltip.Root>
-      <Tooltip.Trigger render={children} />
+      <Tooltip.Trigger delay={300} render={children} />
       <Tooltip.Portal container={container}>
         <Tooltip.Positioner side={side} sideOffset={4} collisionPadding={8} className="z-50">
           <Tooltip.Popup className="max-w-[232px] rounded-[6px] bg-(--claude-tip-background) px-2 py-[3px] font-editor font-normal text-[13px] text-white leading-[18px] shadow-(--claude-tip-shadow) outline-none">
             {label}
+            {keys && <kbd className="ml-2 font-editor text-[12px] text-[rgb(255_255_255/0.57)]">{keys}</kbd>}
           </Tooltip.Popup>
         </Tooltip.Positioner>
       </Tooltip.Portal>
@@ -242,7 +244,7 @@ function SideNote({ text }: { text?: string }) {
             initialFocus={false}
             finalFocus={false}
             aria-hidden
-            className="max-w-60 rounded-[6px] bg-editor-menu-background px-2 py-[3px] font-editor text-[13px] text-editor-menu-foreground leading-[18px] shadow-(--claude-tooltip-shadow) outline-none [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-inherit"
+            className="max-w-60 rounded-[6px] bg-(--claude-note-background) px-2 py-[3px] font-editor text-(--claude-note-foreground) text-[13px] leading-[18px] shadow-(--claude-note-shadow) outline-none [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-inherit"
           >
             {text && <Match text={text} query={list.query} />}
           </Popover.Popup>
@@ -252,7 +254,7 @@ function SideNote({ text }: { text?: string }) {
   );
 }
 
-/** A completion's row: its icon in its tint (a skill's dimmed), then its label with the match in bold. */
+/** A completion's row: its icon in its tint (a skill's dimmed), then its label, a command's match in bold. */
 function Row({ option }: { option: Option<Entry | Artifact> }) {
   const c = option.completion;
   return (
@@ -263,7 +265,10 @@ function Row({ option }: { option: Option<Entry | Artifact> }) {
         className={c.kind === "command" && c.skill ? "opacity-50 group-data-focus-visible/item:opacity-100" : undefined}
       />
       <span className="min-w-0 flex-1 truncate">
-        <Autocomplete.Label option={option} className="[&_mark]:bg-transparent [&_mark]:font-(--editor-menu-match-weight) [&_mark]:text-inherit" />
+        <Autocomplete.Label
+          option={option}
+          className={`[&_mark]:bg-transparent [&_mark]:text-inherit ${c.kind === "command" ? "[&_mark]:font-(--editor-menu-match-weight)" : "[&_mark]:font-[inherit]"}`}
+        />
       </span>
     </>
   );
@@ -283,9 +288,10 @@ function ClaudeCompletions() {
     <>
       <AutocompleteMenu<Entry | Artifact>
         aria-label={slash ? "Commands and skills" : "Mention suggestions"}
-        anchor={slash ? view?.dom.closest("[data-slot='message-composer']") : undefined}
-        sideOffset={slash ? -2 : 2}
-        className={slash ? "w-60" : undefined}
+        // `/` over the whole box; `@` at its glyph, a pixel above the line rather than clear of the box.
+        anchor={slash ? view?.dom.closest("[data-slot='message-composer']") : list.anchor}
+        sideOffset={slash ? -2 : 1}
+        className={slash ? "w-60" : "w-[420px]"}
       >
         {(option) => <Row option={option} />}
       </AutocompleteMenu>
@@ -298,9 +304,10 @@ function ClaudeCompletions() {
 function AddMenu({ trigger, side = "bottom" }: { trigger: string; side?: "top" | "bottom" }) {
   return (
     <EditorMenu>
-      <Tip label="Add files, connectors, and more">
+      <Tip label="Add files, connectors, and more" keys="/">
         <EditorMenuTrigger aria-label="Add files, connectors, and more" className={trigger}>
-          <SFPlus size={14} />
+          {/* Its ink 13px square, as Claude's. */}
+          <SFPlus size={13} />
         </EditorMenuTrigger>
       </Tip>
       <EditorMenuContent side={side} className="w-[311px]">
@@ -526,7 +533,8 @@ function Dictate({ small }: { small?: boolean }) {
   return (
     <Tip label="Dictate">
       <button type="button" aria-label="Dictate" className={small ? SMALL : ICON}>
-        <SFMicrophone size={small ? 14 : 15} />
+        {/* Its ink 16px tall, as Claude's. */}
+        <SFMicrophone size={small ? 14 : 16} />
       </button>
     </Tip>
   );

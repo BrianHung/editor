@@ -18,10 +18,16 @@ export const MenuSide = createContext<"top" | "bottom">("bottom");
 export const MenuBoundary = createContext<Element | null>(null);
 
 /**
- * What menus open against, instead of the query's chip: the whole message box, as Slack's do. The
- * offsets move the menu from that element's edge (negative overlaps it).
+ * What menus open against, instead of the query's chip: the whole message box. The offsets move the
+ * menu from that element's edge (negative overlaps it). With `followChip`, only the side comes from
+ * the element: along the line the menu stays at the chip, as Slack's do.
  */
-export const MenuAnchor = createContext<{ element: Element | null; sideOffset?: number; alignOffset?: number } | null>(null);
+export const MenuAnchor = createContext<{
+  element: Element | null;
+  sideOffset?: number;
+  alignOffset?: number;
+  followChip?: boolean;
+} | null>(null);
 
 /**
  * A box menus open clear of: still at the query's chip along the line, but past the box's top or
@@ -67,7 +73,7 @@ export interface AutocompleteMenuProps<C extends MenuCompletion> {
   /** Overrides `MenuSide`. */
   side?: "top" | "bottom";
   /** What it opens against, when not the query's chip: the whole message box, say. `MenuAnchor` sets it too. */
-  anchor?: Element | null;
+  anchor?: Element | VirtualAnchor | null;
   /** The gap between the menu and what it opens against (negative overlaps it); `MenuAnchor`'s, or --editor-menu-trigger-gap, by default. */
   sideOffset?: number;
   /** A row's content, for completions of your own; by default its icon, label, detail and shortcut. */
@@ -246,6 +252,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   const at = useContext(MenuAnchor);
   const clearance = useContext(MenuClearance);
   const clear = useMemo(() => (clearance && list.anchor ? clearOf(list.anchor, clearance) : null), [clearance, list.anchor]);
+  const along = useMemo(() => (at?.followChip && at.element && list.anchor ? clearOf(list.anchor, at.element) : null), [at, list.anchor]);
   // The pointer moving in the list highlights rows its way; a key in the text hands them back to the keys.
   const [pointer, setPointer] = useState(false);
   const dom = view?.dom;
@@ -313,7 +320,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
     <Popover.Root open={shown} onOpenChange={(next) => !next && list.close()}>
       <Popover.Portal container={container}>
         <Popover.Positioner
-          anchor={anchor ?? at?.element ?? clear ?? list.anchor}
+          anchor={anchor ?? along ?? at?.element ?? clear ?? list.anchor}
           side={side ?? preferred}
           align="start"
           sideOffset={sideOffset ?? at?.sideOffset ?? (() => tokenPx(view?.dom, "--editor-menu-trigger-gap", 4))}

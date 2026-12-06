@@ -32,7 +32,7 @@ import { FindBar, findHighlights } from "@/components/ui/find-bar";
 import { ImageControls } from "@/components/ui/image-controls";
 import { cn } from "@/lib/utils";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
-import { LinkPopover } from "@/components/ui/link-popover";
+import { LinkPopover, type LinkSuggestion } from "@/components/ui/link-popover";
 import { MathEditor } from "@/components/ui/math-editor";
 import { type SlashItem, SlashMenu } from "@/components/ui/slash-menu";
 import { defineTableOfContentsBlock } from "@/components/ui/table-of-contents";
@@ -158,6 +158,8 @@ export interface PageEditorProps {
   slashItems?: SlashItem[];
   /** What the host adds to each block's menu: its comment, suggestion, last edit and own actions. */
   blockMenu?: BlockMenuOptions;
+  /** Pages offered under the link field (⌘K), "Recents"; none when unset. */
+  linkSuggestions?: LinkSuggestion[];
   /** More parts inside the editor: a mention menu, an `EmojiPickerButton`. */
   children?: ReactNode;
 }
@@ -176,6 +178,7 @@ export function PageEditor({
   slashMenu,
   slashItems,
   blockMenu,
+  linkSuggestions,
   children,
 }: PageEditorProps) {
   return (
@@ -185,7 +188,7 @@ export function PageEditor({
       <BlockHandle {...blockMenu} />
       <EmojiMenu />
       {toolbar ?? <BubbleToolbar onLink={openLink} />}
-      <LinkPopover />
+      <LinkPopover suggestions={linkSuggestions} />
       <MathEditor />
       <ImageControls />
       <ColumnControls />

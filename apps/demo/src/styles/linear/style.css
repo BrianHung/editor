@@ -12,6 +12,7 @@
   --editor-h3-size: 1.0625em;
   --editor-heading-weight: 600;
   --editor-muted: light-dark(lch(64.64 1.25 282), lch(39.452 1.425 272));
+  --editor-placeholder: light-dark(lch(66 1 282), lch(39.452 1.425 272));
   --editor-code-background: light-dark(lch(94.854 0.5 282), lch(14.006 0.593 272));
   --editor-code-foreground: inherit;
   --editor-accent: lch(52.418 61.103 288.421);
@@ -21,9 +22,8 @@
   --editor-menu-background: light-dark(lch(100 0 282), lch(16.433 1.3 272));
   --editor-menu-border: light-dark(lch(91.9 0 282), lch(29.393 2.38 272));
   --editor-menu-radius: 10px;
-  --editor-menu-shadow:
-    light-dark(lch(0 0 0 / 0.05), lch(0 0 0 / 0.125)) 0 3px 8px, light-dark(lch(0 0 0 / 0.05), lch(0 0 0 / 0.125)) 0 2px 5px,
-    light-dark(lch(0 0 0 / 0.05), lch(0 0 0 / 0.125)) 0 1px 1px;
+  /* Light; dark's is under .dark */
+  --editor-menu-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
   --editor-menu-highlight: light-dark(lch(95 0 282), lch(24.532 1.75 272));
   --editor-menu-foreground: light-dark(lch(10 0 282), lch(100 0 272));
   --editor-menu-muted: light-dark(lch(39.176 1.25 282), lch(66.215 1.65 272));

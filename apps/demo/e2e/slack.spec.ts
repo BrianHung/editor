@@ -9,19 +9,30 @@ async function slackBox(page: Page) {
   return { slack, box };
 }
 
-test("Slack: menus open over the message box, their left edge just outside it", async ({ page }) => {
-  const { slack, box } = await slackBox(page);
+test("Slack: menus open over the message box at the trigger, 17px left of it", async ({ page }) => {
+  const { box } = await slackBox(page);
   await page.keyboard.type("hi @");
   const menu = page.getByRole("listbox", { name: "People" });
   await expect(menu).toBeVisible();
-  const composer = (await slack.locator('[data-slot="message-composer"]').boundingBox())!;
   const text = (await box.boundingBox())!;
-  // Not at the caret: 4px left of the box, and 3px into the text's top padding, over the toolbar.
+  const glyph = await box.evaluate((el) => {
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let t = walk.nextNode() as Text | null; t; t = walk.nextNode() as Text | null) {
+      const i = t.data.indexOf("@");
+      if (i < 0) continue;
+      const range = document.createRange();
+      range.setStart(t, i);
+      range.setEnd(t, i + 1);
+      return range.getBoundingClientRect().x;
+    }
+    return Number.NaN;
+  });
+  // As measured in Slack: the left edge 17px left of the `@`, the bottom 3px into the text's top padding.
   const near = (value: number, target: number) => Math.abs(value - target) <= 1;
   await expect
     .poll(async () => {
       const at = (await menu.boundingBox())!;
-      return near(at.x - composer.x, -4) && near(at.y + at.height - text.y, 3);
+      return near(at.x - glyph, -17) && near(at.y + at.height - text.y, 3);
     })
     .toBe(true);
 });

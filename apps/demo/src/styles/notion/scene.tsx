@@ -11,6 +11,7 @@ import { type Command, TextSelection } from "prosemirror-state";
 import { useState } from "react";
 import { definePage, PageEditor } from "@/components/page-editor";
 import { EditorIcons } from "@/components/ui/editor-icons";
+import type { LinkSuggestion } from "@/components/ui/link-popover";
 import { PageOutline } from "@/components/ui/page-outline";
 import { basicBlocks, type SlashItem } from "@/components/ui/slash-menu";
 import { ld, SceneFrame } from "../kit";
@@ -106,6 +107,12 @@ const PAGES = [
   { icon: "📚", title: "Reading list" },
 ];
 
+/** What ⌘K offers under its field, as Notion's "Recents": the other pages, one deeper in with its path. */
+const RECENTS: LinkSuggestion[] = [
+  ...PAGES.filter((p) => !p.active).map((p) => ({ title: p.title, href: `https://www.notion.so/${p.title.toLowerCase().replace(/\s+/g, "-")}` })),
+  { title: "Q3 milestones", href: "https://www.notion.so/q3-milestones", description: "Roadmap" },
+];
+
 export function NotionScene() {
   // The page's column, where the outline sits at the right edge, below the top bar.
   const [column, setColumn] = useState<HTMLDivElement | null>(null);
@@ -127,7 +134,7 @@ export function NotionScene() {
             <h1 className="mt-2 mb-2 px-[2px] font-bold text-[40px] leading-[1.2]" style={{ color: INK }}>
               Launch plan
             </h1>
-            <PageEditor defaultContent={CONTENT} extension={page} slashMenu={null} toolbar={<NotionToolbar blocks={blocks} />}>
+            <PageEditor defaultContent={CONTENT} extension={page} slashMenu={null} toolbar={<NotionToolbar blocks={blocks} />} linkSuggestions={RECENTS}>
               <NotionMenus blocks={blocks} people={people} />
               <PageOutline container={column} className="top-[174px] hidden @min-[880px]:block" />
             </PageEditor>

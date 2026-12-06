@@ -18,13 +18,17 @@ export function Provider({ value, children }: { value: UseLinkPopover; children?
   return <PopoverContext.Provider value={value}>{children}</PopoverContext.Provider>;
 }
 
-type InputProps = Omit<ComponentPropsWithoutRef<"input">, "value" | "defaultValue" | "onChange" | "type">;
+type InputProps = Omit<ComponentPropsWithoutRef<"input">, "value" | "defaultValue" | "onChange" | "type"> & {
+  /** What Enter links to instead of the typed href, when something is picked: a highlighted suggestion's href. */
+  enterHref?: () => string | undefined;
+};
 
 /**
- * The href field, focused with its text selected as it mounts. Enter submits, Escape closes and
- * gives the text its focus back. `aria-invalid` and `data-invalid` after an href that isn't a link.
+ * The href field, focused with its text selected as it mounts. Enter submits (`enterHref`'s, when
+ * it gives one), Escape closes and gives the text its focus back. `aria-invalid` and
+ * `data-invalid` after an href that isn't a link.
  */
-export function Input({ "aria-label": label = "Link", placeholder = "Paste or type a link", ...props }: InputProps) {
+export function Input({ "aria-label": label = "Link", placeholder = "Paste or type a link", enterHref, ...props }: InputProps) {
   const popover = usePopover("Input");
   const ref = useRef<HTMLInputElement>(null);
   const { inputProps } = useTextField(
@@ -39,7 +43,7 @@ export function Input({ "aria-label": label = "Link", placeholder = "Paste or ty
         if (e.nativeEvent.isComposing) return e.continuePropagation();
         if (e.key === "Enter") {
           e.preventDefault();
-          popover.submit();
+          popover.submit(enterHref?.());
         } else if (e.key === "Escape") {
           e.preventDefault();
           popover.close();

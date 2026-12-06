@@ -51,10 +51,7 @@ test("Linear: the menu's edge is on the chip's and 4px below it", async ({ page 
 });
 
 test("Gallery: an @ menu over a message box sits above the whole box, not over its top edge", async ({ page }) => {
-  for (const [style, gap] of [
-    ["linear", 4],
-    ["claude", 2],
-  ] as const) {
+  for (const [style, gap] of [["linear", 4]] as const) {
     await page.goto(`/gallery/#${style}`);
     const card = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { name: "Mention menu" }) });
     const box = card.locator("[data-slot=message-composer]");

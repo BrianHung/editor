@@ -21,14 +21,13 @@
   /* The menus, measured in Notion: rows 32px tall 1px apart, a 20px icon, 14px labels, 12px
    * shortcuts and headings, a ring and two shadows for a border. */
   /* A table's "+" bars, measured in Notion (dark): 16px thick, 8px from the table, a 4px radius and
-   * a 1px rule, a 12px "+", the menus' hover. The light colours are Notion's quiet rule and icon greys,
-   * not measured. */
+   * a 1px rule, a 12px "+", the menus' hover; light measured too. */
   --editor-table-add-size: 16px;
   --editor-table-add-offset: 8px;
   --editor-table-add-radius: 4px;
-  --editor-table-add-border: light-dark(#e9e9e7, #383836);
+  --editor-table-add-border: light-dark(#e6e5e3, #383836);
   --editor-table-add-hover: var(--editor-menu-highlight);
-  --editor-table-add-foreground: light-dark(#a19e99, #ada9a3);
+  --editor-table-add-foreground: light-dark(#8e8b86, #ada9a3);
   --editor-table-add-icon-size: 12px;
   /* The table of contents and the outline at the page's right edge, measured in Notion (dark): 14px
    * rows 30px tall, 24px a level, a 1px underline; scrolled to, a heading lands 64px down. The outline:
@@ -75,6 +74,38 @@
   --editor-menu-group-label-weight: 500;
   --editor-menu-group-label-color: light-dark(#7d7a75, #ada9a3);
   --editor-menu-group-label-padding: 6px 8px 8px;
+  --editor-menu-label-padding: 6px 8px 8px;
+  /* Text colors and highlights, measured in Notion's color menus: the text colors are the same in
+   * both modes; each swatch has a 1px inner ring tinted by its color. */
+  --editor-color-gray: rgb(125 122 117);
+  --editor-color-brown: rgb(159 118 90);
+  --editor-color-orange: rgb(210 123 45);
+  --editor-color-yellow: rgb(203 148 52);
+  --editor-color-green: rgb(80 148 110);
+  --editor-color-blue: rgb(56 125 201);
+  --editor-color-purple: rgb(154 107 180);
+  --editor-color-pink: rgb(193 76 138);
+  --editor-color-red: rgb(207 81 72);
+  --editor-highlight-gray: light-dark(rgb(240 239 237), rgb(56 56 54));
+  --editor-highlight-brown: light-dark(rgb(245 237 233), rgb(69 54 45));
+  --editor-highlight-orange: light-dark(rgb(251 235 222), rgb(83 54 31));
+  --editor-highlight-yellow: light-dark(rgb(249 243 220), rgb(80 68 37));
+  --editor-highlight-green: light-dark(rgb(232 241 236), rgb(38 61 48));
+  --editor-highlight-blue: light-dark(rgb(229 242 252), rgb(35 56 80));
+  --editor-highlight-purple: light-dark(rgb(243 235 249), rgb(60 45 71));
+  --editor-highlight-pink: light-dark(rgb(250 233 241), rgb(78 43 60));
+  --editor-highlight-red: light-dark(rgb(252 233 231), rgb(80 44 41));
+  --editor-swatch-ring: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
+  --editor-swatch-ring-gray: var(--editor-swatch-ring);
+  --editor-swatch-ring-brown: light-dark(rgb(127 51 0 / 0.157), rgb(255 177 129 / 0.192));
+  --editor-swatch-ring-orange: light-dark(rgb(196 88 0 / 0.204), rgb(255 147 75 / 0.28));
+  --editor-swatch-ring-yellow: light-dark(rgb(209 156 0 / 0.282), rgb(255 205 75 / 0.24));
+  --editor-swatch-ring-green: light-dark(rgb(0 96 38 / 0.157), rgb(108 255 172 / 0.157));
+  --editor-swatch-ring-blue: light-dark(rgb(0 118 217 / 0.204), rgb(67 155 255 / 0.24));
+  --editor-swatch-ring-purple: light-dark(rgb(92 0 163 / 0.14), rgb(200 125 255 / 0.2));
+  --editor-swatch-ring-pink: light-dark(rgb(183 0 78 / 0.153), rgb(255 103 177 / 0.23));
+  --editor-swatch-ring-red: light-dark(rgb(206 24 0 / 0.165), rgb(255 104 92 / 0.24));
+  --editor-swatch-checked-ring: light-dark(rgb(44 44 43), rgb(95 94 89));
   --editor-menu-separator-color: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
   --editor-menu-separator-height: 1px;
   --editor-menu-separator-inset: 8px;
@@ -128,6 +159,8 @@
   --editor-link-input-radius: 6px;
   --editor-link-input-background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
   --editor-link-input-focus-shadow: #2383e2 0 0 0 1px inset, #2383e2 0 0 0 1px;
+  /* Its "Recents" under the field: an 18px page icon in Notion's icon grey. */
+  --editor-link-suggestion-icon: light-dark(rgb(142 139 134), rgb(173 169 163));
   /* The block menu's switch (Wrap code): 30 by 18, a 14px knob 2px in, blue when on. */
   --editor-switch-width: 30px;
   --editor-switch-height: 18px;
@@ -186,6 +219,17 @@
   --editor-menu-item-height: 28px;
   --editor-menu-separator-margin: 3px;
   --editor-menu-separator-margin-after: 3px;
+}
+
+/* The block menu's Color: 220px, 28px rows, a 26px swatch with 6px corners, the name 8px after it. */
+.style-notion [data-menu="color"] {
+  --editor-color-menu-width: 220px;
+  --editor-menu-item-height: 28px;
+  --editor-menu-item-icon-size: 26px;
+  --editor-menu-item-padding-y: 1px;
+  --editor-color-swatch-size: 26px;
+  --editor-color-swatch-radius: 6px;
+  --editor-color-swatch-font-size: 16px;
 }
 
 /* The `@` menu: 330px wide, 28px rows. */
