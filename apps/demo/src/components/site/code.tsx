@@ -2,7 +2,7 @@ import * as React from "react";
 import type { Lang, RegisteredHighlighter } from "@pierre/highlights";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
 import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
-import { SFDocumentOnDocument } from "sf-symbols-lib/monochrome/SFDocumentOnDocument";
+import { SFRectangleOnRectangle } from "sf-symbols-lib/monochrome/SFRectangleOnRectangle";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -98,7 +98,7 @@ export function CopyButton({ text, className }: { text: string; className?: stri
           />
         }
       >
-        {copied ? <SFCheckmark className="size-[13px]" /> : <SFDocumentOnDocument className="size-[14.5px]" />}
+        {copied ? <SFCheckmark className="size-[13px]" /> : <SFRectangleOnRectangle className="size-[14.5px]" />}
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>

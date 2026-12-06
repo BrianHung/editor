@@ -1,7 +1,7 @@
 import * as React from "react";
 import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
-import { SFDocumentOnDocument } from "sf-symbols-lib/monochrome/SFDocumentOnDocument";
+import { SFRectangleOnRectangle } from "sf-symbols-lib/monochrome/SFRectangleOnRectangle";
 import { ClaudeIcon, MarkdownIcon, OpenAIIcon } from "./brand-icons";
 import { SFArrowLeft } from "sf-symbols-lib/monochrome/SFArrowLeft";
 import { SFArrowRight } from "sf-symbols-lib/monochrome/SFArrowRight";
@@ -44,7 +44,7 @@ function CopyPage({ md, className }: { md: string; className?: string }) {
   return (
     <ButtonGroup className={cn("shrink-0", className)}>
       <Button variant="secondary" size="sm" onClick={copy} aria-live="polite" className="bg-clip-border max-sm:h-10">
-        {copied ? <SFCheckmark className="size-3" /> : <SFDocumentOnDocument className="size-[13px]" />}
+        {copied ? <SFCheckmark className="size-3" /> : <SFRectangleOnRectangle className="size-[13px]" />}
         {copied ? "Copied" : "Copy Page"}
       </Button>
       <DropdownMenu>

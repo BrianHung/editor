@@ -15,8 +15,8 @@ export function DocsNav({ className, linkClassName }: { className?: string; link
     <nav aria-label="Docs" className={cn("flex flex-col gap-4", className)}>
       {SIDEBAR.map((group) => (
         <div key={group.label} className="flex flex-col">
-          <p className="flex h-7 items-center px-2 text-xs font-medium text-muted-foreground">{group.label}</p>
-          <ul className="flex flex-col">
+          <p className="flex h-8 items-center px-2.5 text-xs font-medium text-muted-foreground">{group.label}</p>
+          <ul className="flex flex-col gap-0.5">
             {group.links.map((link) => {
               const active = link.href === current;
               return (
@@ -25,7 +25,7 @@ export function DocsNav({ className, linkClassName }: { className?: string; link
                     href={link.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex h-7 w-fit items-center rounded-md border border-transparent px-2 text-[0.8rem] font-medium text-foreground/80 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 aria-[current=page]:border-accent aria-[current=page]:bg-accent aria-[current=page]:text-foreground",
+                      "flex h-[30px] w-fit items-center rounded-md border border-transparent px-2.5 text-[0.8rem] font-medium text-foreground/80 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 aria-[current=page]:border-accent aria-[current=page]:bg-accent aria-[current=page]:text-foreground",
                       linkClassName,
                     )}
                   >
@@ -54,7 +54,7 @@ export function DocsLayout({ toc = false, children }: { toc?: boolean; children:
   }, []);
   return (
     <div className="flex items-start lg:pl-2">
-      <aside className="sticky top-16 hidden h-[calc(100svh-4rem)] w-64 shrink-0 overflow-y-auto overscroll-contain pt-6 pb-6 pl-2 [scrollbar-width:thin] lg:block">
+      <aside className="sticky top-16 hidden h-[calc(100svh-4rem)] w-64 shrink-0 overflow-y-auto overscroll-contain pt-6 pb-6 pl-4 [scrollbar-width:thin] lg:block">
         <DocsNav />
       </aside>
       <main ref={content} className="mx-auto w-full max-w-3xl min-w-0 flex-1 px-4 pt-8 sm:px-6 lg:pt-10">

@@ -8,6 +8,7 @@ const doc = (id: string, title: string): DocLink => ({ id, title, href: `/docs/$
 
 export const SECTIONS: DocLink[] = [
   { id: "introduction", title: "Introduction", href: "/" },
+  doc("components", "Components"),
   doc("installation", "Installation"),
   doc("styling", "Styling"),
   doc("extensions", "Extensions"),
