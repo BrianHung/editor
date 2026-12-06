@@ -93,6 +93,7 @@ export const hooks: [string, string][] = [
 
 export const registry: [string, string][] = [
   ["page-editor", "A page: the text, a `/` menu, a toolbar over the selection, a handle beside each block, tables, equations, code and find."],
+  ["page-header", "A page's cover, icon, and Add icon and Add cover above its title, and the typeface, Small text and Full width for a page menu."],
   ["message-composer", "A message box: Enter sends, Shift+Enter breaks the line, with `@`, `/` and `:` menus."],
   ["slash-menu", "The `/` menu of blocks. Offers only the blocks the editor's schema has."],
   [
@@ -156,6 +157,7 @@ export const pageEditorProps: PropRow[] = [
   { name: "slashMenu", type: "ReactNode", description: "Your own `/` menu; `null` for none." },
   { name: "slashItems", type: "SlashItem[]", default: "`basicBlocks`", description: "The blocks the default `/` menu offers." },
   { name: "mediaBreakout", type: "boolean", default: "`true`", description: "Whether an image's align menu offers Wide and Page width, past the text column." },
+  { name: "header", type: "ReactNode", description: "Just before the text, inside the editor, such as a `PageHeader`." },
   { name: "className", type: "string", description: "Classes for the text." },
   { name: "children", type: "ReactNode", description: "More parts inside the editor, such as a `MentionMenu`." },
 ];
@@ -170,6 +172,7 @@ export const definePageOptions: PropRow[] = [
   },
   { name: "mentions", type: "MentionsOptions", description: "Options for `defineMentions`." },
   { name: "images", type: "ImageOptions", description: "Options for `defineImage`: `upload`, for pasted, dropped and chosen files." },
+  { name: "title", type: "string", description: "A title as the page's first node, with this placeholder. None when unset." },
 ];
 
 export const messageComposerProps: PropRow[] = [
@@ -352,6 +355,37 @@ export const pageTokens: string[][] = [
   ["`--editor-page-wide-width`", "the content width", "How wide a `wide` block is, at most."],
   ["`--editor-page-gutter`", "`0px`", "The room at each edge of the page."],
   ["`--editor-page-inset`", "(read only)", "The text column's distance from the page's edge."],
+];
+
+export const pageAttrs: string[][] = [
+  ["`fullWidth`", "`false`", "The text column widens to the page, less its gutters."],
+  ["`cover`", "`null`", "An image's URL, drawn across the top of the page."],
+  ["`coverPosition`", "`50`", "Which part of a tall cover shows, from `0` (its top) to `100`."],
+  ["`icon`", "`null`", "An emoji, or an image's URL."],
+  ["`font`", '`"default"`', 'The typeface: `"default"`, `"serif"` or `"mono"`.'],
+  ["`smallText`", "`false`", "The text is set a size smaller."],
+];
+
+export const pageHeaderTokens: string[][] = [
+  ["`--editor-page-cover-height`", "`30vh`", "The cover's height."],
+  ["`--editor-page-icon-size`", "`78px`", "The icon's size. Over a cover, it overlaps the cover's lower edge by about half."],
+  ["`--editor-page-header-padding`", "`80px`", "The room above the header when the page has no cover."],
+  ["`--editor-page-title-size`, `-weight`", "`2.5rem`, `700`", "The title's size and weight."],
+  ["`--editor-page-font-serif`, `-mono`", "`ui-serif, …`, the mono font", "The Serif and Mono typefaces."],
+  ["`--editor-page-small-font-size`", "`0.875rem`", "The text's size with Small text."],
+];
+
+export const pageHeaderProps: PropRow[] = [
+  { name: "covers", type: "PageCover[]", default: "`PAGE_COVERS`", description: "The covers the gallery offers, and Add cover picks from: `{ label, url }`." },
+  { name: "className", type: "string", description: "Classes for the header." },
+];
+
+export const pageHeaderParts: [string, string][] = [
+  ["PageHeader.Root", "The header, on the page's grid: `data-cover`, `data-icon`, `data-full-width` and `data-repositioning` as they apply. Put it just before `Editor.Content`."],
+  ["PageHeader.Cover", "The cover image at its position. While repositioning, a vertical slider: drag, or ↑ and ↓, then Enter keeps it and Escape puts it back."],
+  ["PageHeader.Icon", "The icon, an emoji or an image, hidden from assistive technology; put it in a button that says what it does."],
+  ["usePageHeader()", "Inside the header: the settings, `set`, and `reposition()`, `savePosition()` and `cancelReposition()`."],
+  ["usePageAttrs()", "Anywhere in the editor: the settings and `set`, for a settings menu."],
 ];
 
 export const tableKeys: string[][] = [
@@ -559,7 +593,7 @@ export const packages: string[][] = [
   ["`@editor-components/extensions`", "Nodes, marks, keys and input rules, one extension per feature."],
   ["`@editor-components/react`", "Headless parts and hooks, and the tokens and stylesheets."],
   ["`@editor-components/table`", "Tables, and row and column controls for React."],
-  ["`@editor-components/page`", "A page's grid, with room past the text column, and its settings on the `doc` node, such as full width."],
+  ["`@editor-components/page`", "A page's grid, with room past the text column, a title node, its settings on the `doc` node (full width, cover, icon, typeface, small text), and a header for React."],
   ["`@editor-components/math`", "Inline and block equations, rendered with KaTeX."],
   ["`@editor-components/media`", "What image, video, file and embed blocks share: captions, resizing, alignment, a picker, uploads."],
   ["`@editor-components/image`", "Image blocks with captions, resizing and alignment, and images in a line; paste, drop and upload."],
