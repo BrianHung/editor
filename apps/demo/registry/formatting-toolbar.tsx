@@ -231,7 +231,7 @@ export function LinkButton({ onLink }: { onLink: (view: EditorView) => void }) {
  * has. From the text, Alt+F10 moves focus into it, the arrows move along it, and Escape goes back.
  */
 export function BubbleToolbar({ className, placement = "above", offset, marks, onLink, actions, children }: BubbleToolbarProps) {
-  const { open, anchor, endAnchor, menuProps, partProps } = useBubbleMenu();
+  const { open, anchor, endAnchor, popupProps, partProps } = useBubbleMenu();
   const container = usePortalContainer();
   const after = placement === "after";
   return (
@@ -249,7 +249,7 @@ export function BubbleToolbar({ className, placement = "above", offset, marks, o
           className="z-50"
         >
           <Popover.Popup
-            {...menuProps}
+            {...popupProps}
             initialFocus={false}
             finalFocus={false}
             role="presentation"

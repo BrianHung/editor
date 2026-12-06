@@ -58,7 +58,7 @@ test("the language button opens the menu at itself; pick sets the language and h
   expect(menu.open).toBe(true);
   expect(button.getAttribute("aria-expanded")).toBe("true");
   expect(menu.language).toBe("typescript");
-  expect(menu.anchor()).toBe(button);
+  expect(menu.anchor?.contextElement).toBe(button);
   await act(async () => menu.pick("python"));
   expect(menu.open).toBe(false);
   expect(view.state.doc.firstChild!.attrs.language).toBe("python");

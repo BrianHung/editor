@@ -1,5 +1,5 @@
 import { CODE_LANGUAGES, closeCodeLanguageMenu, codeLanguageMenu, languageLabel, setCodeLanguage } from "@editor-components/code-block";
-import { useEditorState, useEditorView } from "@editor-components/react";
+import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
 
 /** A language a code block can be in: its id and the name shown for it. */
@@ -24,7 +24,7 @@ export interface UseCodeLanguageMenu {
   /** Close. The text gets focus back unless `focusText` is false (a click went elsewhere). */
   close: (focusText?: boolean) => void;
   /** The open block's language button, to position the menu against. */
-  anchor: () => Element | null;
+  anchor: VirtualAnchor | null;
 }
 
 /**
@@ -71,9 +71,12 @@ export function useCodeLanguageMenu({
     },
     [view, pos, onPick],
   );
-  const anchor = useCallback(() => {
-    const dom = pos === null ? null : view?.nodeDOM(pos);
-    return dom instanceof Element ? dom.querySelector("[data-slot=code-language]") : null;
+  const anchor = useMemo(() => {
+    if (!view || pos === null) return null;
+    return elementAnchor(() => {
+      const dom = view.isDestroyed ? null : view.nodeDOM(pos);
+      return dom instanceof Element ? dom.querySelector("[data-slot=code-language]") : null;
+    }, view.dom);
   }, [view, pos]);
   return { open: pos !== null, language, languages: offered, pick, close, anchor };
 }

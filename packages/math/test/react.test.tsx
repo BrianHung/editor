@@ -124,7 +124,7 @@ function Grab() {
   return null;
 }
 
-test("close() puts an inline equation back and keeps a block's edit; anchor() is the equation's element", async () => {
+test("close() puts an inline equation back and keeps a block's edit; its anchor is the equation", async () => {
   render(
     <Editor.Root extension={extension} defaultContent='<p>a <span data-math-inline data-latex="x"></span></p><div data-math-block data-latex="y"></div>'>
       <Probe />
@@ -135,14 +135,14 @@ test("close() puts an inline equation back and keeps a block's edit; anchor() is
   );
   await act(async () => {});
   await run(openMath(3));
-  expect(editor.anchor()).toBe(inline());
+  expect(editor.anchor?.contextElement).toBe(inline());
   await type("z");
   await act(async () => editor.close(false));
   expect(mathEditing(view.state)).toBeNull();
   expect(inline().getAttribute("data-latex")).toBe("x");
 
   await run(openMath(5));
-  expect(editor.anchor()).toBe(block());
+  expect(editor.anchor?.contextElement).toBe(block());
   await type("w");
   await act(async () => editor.close(false));
   expect(mathEditing(view.state)).toBeNull();

@@ -1,5 +1,13 @@
 import { type NodeViewComponentProps, useEditable, useEditorState, useEditorView } from "@editor-components/react";
-import { codeLanguageMenu, deleteCodeBlock, languageLabel, setCodeCaption, toggleCodeLanguageMenu, toggleCodeWrap } from "@editor-components/code-block";
+import {
+  closeCodeLanguageMenu,
+  codeLanguageMenu,
+  deleteCodeBlock,
+  languageLabel,
+  setCodeCaption,
+  toggleCodeLanguageMenu,
+  toggleCodeWrap,
+} from "@editor-components/code-block";
 import type { Node } from "prosemirror-model";
 import {
   type ButtonHTMLAttributes,
@@ -27,7 +35,8 @@ export interface UseCodeBlock {
   editable: boolean;
   /** Its language menu is open. */
   menuOpen: boolean;
-  toggleMenu: () => void;
+  /** Open or close its language menu. Does nothing in a read-only editor. */
+  setMenuOpen: (open: boolean) => void;
   /** Its text went to the clipboard in the last moment, for a "Copied" label. */
   copied: boolean;
   copy: () => void;
@@ -73,7 +82,7 @@ export const CodeBlockLanguageButton = forwardRef<HTMLButtonElement, ButtonProps
   { children, onMouseDown, onClick, ...props },
   ref,
 ) {
-  const { label, editable, menuOpen, toggleMenu } = useCodeBlock();
+  const { label, editable, menuOpen, setMenuOpen } = useCodeBlock();
   return (
     <button
       type="button"
@@ -85,7 +94,7 @@ export const CodeBlockLanguageButton = forwardRef<HTMLButtonElement, ButtonProps
       {...props}
       onMouseDown={keepFocus(onMouseDown)}
       ref={ref}
-      onClick={then(onClick, toggleMenu)}
+      onClick={then(onClick, () => setMenuOpen(!menuOpen))}
     >
       {children ?? label}
     </button>
@@ -200,10 +209,14 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?:
     const [copied, setCopied] = useState(false);
     const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
     useEffect(() => () => clearTimeout(timer.current), []);
-    const toggleMenu = useCallback(() => {
-      // A read-only editor shows the language but doesn't change it.
-      if (editable && view) toggleCodeLanguageMenu(getPos())(view.state, view.dispatch);
-    }, [view, editable, getPos]);
+    const setMenuOpen = useCallback(
+      (open: boolean) => {
+        // A read-only editor shows the language but doesn't change it.
+        if (!editable || !view || open === (codeLanguageMenu(view.state) === getPos())) return;
+        (open ? toggleCodeLanguageMenu(getPos()) : closeCodeLanguageMenu())(view.state, view.dispatch);
+      },
+      [view, editable, getPos],
+    );
     const copy = useCallback(() => {
       const text = view?.state.doc.nodeAt(getPos())?.textContent ?? "";
       navigator.clipboard?.writeText(text).then(
@@ -233,7 +246,7 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?:
       label: languageLabel(language) || "Plain text",
       editable,
       menuOpen,
-      toggleMenu,
+      setMenuOpen,
       copied,
       copy,
       wrap,

@@ -47,12 +47,10 @@ export function FindBar({ replace = true, className }: { replace?: boolean; clas
   const corner = useMemo(
     () => ({
       getBoundingClientRect: () => {
-        const box = anchor()?.getBoundingClientRect() ?? new DOMRect();
+        const box = anchor?.getBoundingClientRect() ?? new DOMRect();
         return new DOMRect(box.right, Math.min(Math.max(box.top, 0), box.bottom), 0, 0);
       },
-      get contextElement() {
-        return anchor() ?? undefined;
-      },
+      contextElement: anchor?.contextElement,
     }),
     [anchor],
   );

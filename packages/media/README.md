@@ -84,7 +84,7 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 
 Resize handles are separators you can move with the arrow keys. A centred block grows on both sides. Drag events pass through a block's frame, so a block can be dropped onto a picture.
 
-`useMediaToolbar(names?)` gives the block selected or under the pointer, with `anchor`, `hoverProps`, `setAlign`, `setSize`, `toggleCaption`, `replace` and `remove`. `useMediaPicker(names?)` gives the open picker, with `submit(url, attrs?)`, `upload(file, attrs?)` and `close`. The registry's `media-controls` builds a toolbar and a picker from them, on Base UI.
+`useMediaToolbar(names?)` gives the block selected or under the pointer, with `anchor`, `popupProps`, `setAlign`, `setSize`, `toggleCaption`, `replace` and `remove`. `useMediaPicker(names?)` gives the open picker, with `submit(url, attrs?)`, `upload(file, attrs?)` and `close`. The registry's `media-controls` builds a toolbar and a picker from them, on Base UI.
 
 ## License
 

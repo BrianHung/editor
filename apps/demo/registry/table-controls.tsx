@@ -137,13 +137,7 @@ export function TableControls() {
           </EditorTooltip>
         </Placed>
       </Parts.Root>
-      <Menu.Root
-        open={!!menu}
-        onOpenChange={(next, { reason }) => {
-          // A click elsewhere leaves focus where it went; Escape gives it back to the text.
-          if (!next && menu) controls.closeMenu(reason === "escape-key");
-        }}
-      >
+      <Menu.Root open={controls.menuOpen} onOpenChange={controls.setMenuOpen}>
         <Menu.Portal container={container}>
           <Menu.Positioner anchor={menu?.anchor} side="bottom" align="start" sideOffset={4} collisionPadding={8} className="z-50">
             <Menu.Popup

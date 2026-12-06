@@ -1,13 +1,29 @@
 import type { EditorView } from "prosemirror-view";
 
 /**
- * Something a popover can be positioned against without being an element: a box in the text.
- * The shape Base UI's `anchor` and Floating UI's virtual references take.
+ * What a popover is positioned against: the shape Base UI's `anchor` and Floating UI's virtual
+ * references take. Every hook gives its `anchor` as one of these, or null while there is nothing to
+ * anchor to: a new object when what it stands for changes, so a positioner re-anchors, and measured
+ * each time it is asked, so it follows edits and scrolling.
  */
 export interface VirtualAnchor {
   getBoundingClientRect: () => DOMRect;
-  /** The element whose scrolling moves it, so the popover follows. */
+  /** The element whose scrolling and resizing move it, so the popover follows. */
   contextElement?: Element;
+}
+
+/**
+ * An element as an anchor, looked up each time it is measured: one a node view draws after the hook
+ * runs, or redraws, is still found. `contextElement` is the element (else `fallback`, the editor's), so a
+ * positioner follows it as it resizes.
+ */
+export function elementAnchor(find: () => Element | null | undefined, fallback?: Element): VirtualAnchor {
+  return {
+    getBoundingClientRect: () => find()?.getBoundingClientRect() ?? new DOMRect(),
+    get contextElement() {
+      return find() ?? fallback;
+    },
+  };
 }
 
 /** The screen box of a document range, or null where the view has no layout (tests, hidden). */

@@ -22,7 +22,7 @@ export interface UseLinkPopover {
   /** Whether the text can be changed, so Edit and Remove apply. */
   editable: boolean;
   /** The link's box, or the selection's while editing selected text: Base UI's `anchor`. */
-  anchor: () => VirtualAnchor | null;
+  anchor: VirtualAnchor | null;
   setHref: (href: string) => void;
   /**
    * Link the text to the typed href, or to `href` when given (a suggestion picked), normalized
@@ -40,7 +40,7 @@ export interface UseLinkPopover {
    */
   close: (focusText?: boolean) => void;
   /** Spread on the popover's popup: its ref, `data-slot`, `data-mode`, and the blur that closes it. */
-  popoverProps: {
+  popupProps: {
     ref: (element: HTMLElement | null) => void;
     "data-slot": "link-popover";
     "data-mode": "view" | "edit";
@@ -59,7 +59,7 @@ const FOCUSABLE = "a[href], button:not(:disabled), input:not(:disabled), [tabind
 /**
  * When a popover for the link at the cursor should show, in which mode, and what it does. Call it
  * once, put its result in `<LinkPopover.Provider>` for the parts, and put those in a popover of
- * your own, open while `open`, anchored to `anchor`, with `popoverProps` spread on its popup.
+ * your own, open while `open`, anchored to `anchor`, with `popupProps` spread on its popup.
  */
 export function useLinkPopover(): UseLinkPopover {
   const view = useEditorView();
@@ -203,7 +203,7 @@ export function useLinkPopover(): UseLinkPopover {
     link,
     invalid,
     editable: !!view && view.editable !== false,
-    anchor: useCallback(() => (view ? rangeAnchor(view, from, to) : null), [view, from, to]),
+    anchor: useMemo(() => (view ? rangeAnchor(view, from, to) : null), [view, from, to]),
     setHref: useCallback((href: string) => {
       setDraft(href);
       setInvalid(false);
@@ -212,6 +212,6 @@ export function useLinkPopover(): UseLinkPopover {
     remove,
     edit,
     close,
-    popoverProps: { ref: popoverRef, "data-slot": "link-popover", "data-mode": mode, onBlur },
+    popupProps: { ref: popoverRef, "data-slot": "link-popover", "data-mode": mode, onBlur },
   };
 }

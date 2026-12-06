@@ -23,7 +23,7 @@ function Popover() {
   if (!link.open) return null;
   return (
     <LinkPopover.Provider value={link}>
-      <div {...link.popoverProps}>
+      <div {...link.popupProps}>
         {link.mode === "edit" ? (
           <LinkPopover.Input />
         ) : (

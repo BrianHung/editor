@@ -34,7 +34,7 @@ export const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(f
           {toc.headings.map((heading) => (
             <a
               key={heading.id ?? heading.pos}
-              {...toc.linkProps(heading)}
+              {...toc.getLinkProps(heading)}
               className="block cursor-pointer truncate px-0.5 py-1.5 hover:bg-[var(--editor-toc-hover,var(--editor-menu-highlight))]"
             >
               <span className="ms-[calc(var(--editor-toc-depth)*var(--editor-toc-indent))] bg-[linear-gradient(var(--editor-toc-underline),var(--editor-toc-underline))] bg-bottom bg-repeat-x bg-size-[100%_1px]">

@@ -2,7 +2,7 @@
 
 import { PreviewCard } from "@base-ui/react/preview-card";
 import { type HoverPreviewOptions, type PreviewTarget, useHoverPreview } from "@editor-components/hover-preview/react";
-import { usePortalContainer } from "@editor-components/react";
+import { usePortalContainer, type VirtualAnchor } from "@editor-components/react";
 import { type ReactNode, Suspense, use, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +28,7 @@ type Entry = { ready: true; value: ReactNode } | { ready: false; promise: Promis
 const keyOf = (target: PreviewTarget) => (target.kind === "link" ? `link:${target.href}` : `${target.mentionKind}:${target.id}`);
 
 /** What the card shows: its content and the element it hangs from. */
-type Shown = { key: string; anchor: Element | null; content: ReactNode };
+type Shown = { key: string; anchor: VirtualAnchor | null; content: ReactNode };
 
 /**
  * A card under the link or mention the pointer rests on, in a Base UI preview card. You say what it

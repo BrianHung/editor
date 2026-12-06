@@ -39,7 +39,7 @@ export default function Page() {
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useEditable`, `useCommand`, `useCompartment`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `chipAnchor`, `rectOf`, `PortalContainer`, `usePortalContainer`, `shallowEqual` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useEditable`, `useCommand`, `useCompartment`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `chipAnchor`, `elementAnchor`, `rectOf`, `PortalContainer`, `usePortalContainer`, `shallowEqual` |
 | `/tokens.css` | Design tokens (`--editor-*`), light and dark |
 | `/content.css` | Typography for the document, at zero specificity |
 | `/theme.css` | Tailwind v4 utilities for the tokens |
@@ -48,7 +48,13 @@ export default function Page() {
 
 `Editor.Content` renders no styles; it is a `role="textbox"` with `aria-multiline`.
 
-Nothing here floats or positions itself. `rangeAnchor`, `lineAnchor`, `chipAnchor` and `rectOf` give a box in the text, for a popover of your own: Base UI's `Popover` takes it as `anchor`, and so does any Floating UI reference. `PortalContainer` and `usePortalContainer` say where such a popover renders.
+Nothing here floats or positions itself. `rangeAnchor`, `lineAnchor`, `chipAnchor` and `rectOf` give a box in the text, and `elementAnchor` an element found again each time it is measured, for a popover of your own: Base UI's `Popover` takes it as `anchor`, and so does any Floating UI reference. `PortalContainer` and `usePortalContainer` say where such a popover renders.
+
+The hooks in the other packages share one shape for a popover of your own:
+
+- `open` says whether it shows; `anchor` is a `VirtualAnchor`, or null, to pass to the positioner as it is. It is a new object when what it stands for changes, and measures each time it is asked.
+- `popupProps` go on the popover's popup, `partProps` on every popup it opens, and `<part>Props` on a part (`dragProps`, `handleProps`). Props that depend on an argument come from a function, `get<Part>Props(arg)`.
+- A menu the hook keeps is `menuOpen` with `setMenuOpen(open)`, Base UI's `open` and `onOpenChange`. A popover the editor opens closes with `close()`.
 
 ## Related packages
 
