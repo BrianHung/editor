@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-/** Show a style's scene: the docs page shows one at a time, under its tab. */
+/** Show a style's scene: the looks page shows one at a time, under its tab. */
 async function openStyle(page: import("@playwright/test").Page, name: string) {
   await page.getByRole("tab", { name }).click();
   return page.getByRole("region", { name });

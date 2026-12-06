@@ -1,6 +1,5 @@
 import * as React from "react";
-import { CodeBlock, CopyButton } from "@/components/site/code";
-import { Collapsible, Tabs } from "@/components/site/docs";
+import { ClientOnly, CodeBlock, Collapsible, CopyButton, Tabs } from "@/components/showcase";
 import { registrySource, type SceneView, STYLES, type StyleId, styleById, styleSource } from "@/styles";
 
 /** The files behind a appStyle: the registry item, the scene that places it, and the appStyle's tokens. */
@@ -48,7 +47,9 @@ export function Hero() {
               ]}
             />
           ) : null}
-          <appStyle.Scene key={`${id}:${view}`} view={appStyle.chat ? view : "home"} />
+          <ClientOnly>
+            <appStyle.Scene key={`${id}:${view}`} view={appStyle.chat ? view : "home"} />
+          </ClientOnly>
         </div>
         <div className="border-t border-border bg-code">
           <div className="flex h-10 items-center gap-2 pr-1.5 pl-4">

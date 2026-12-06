@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("a Mermaid code block draws its diagram under the code, and shows only the diagram or only the code from its header", async ({ page }) => {
-  await page.goto("/docs/code-block/");
+  await page.goto("/examples/code-block/");
   const text = page.getByLabel("Mermaid demo");
   const block = text.locator("pre[data-language=mermaid]");
   const code = block.locator("> code");
@@ -25,7 +25,7 @@ test("a Mermaid code block draws its diagram under the code, and shows only the 
 });
 
 test("a diagram expands over the page, zooms by halves from its bar or a click, closes with Escape, and downloads as a JPEG", async ({ page }) => {
-  await page.goto("/docs/code-block/");
+  await page.goto("/examples/code-block/");
   const block = page.getByLabel("Mermaid demo").locator("pre[data-language=mermaid]");
   await block.scrollIntoViewIfNeeded();
   await expect(block.getByRole("img", { name: "Diagram" }).locator("svg")).toBeVisible();

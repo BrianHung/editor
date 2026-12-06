@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("resting on a page mention loads a small read-only copy of the page under it; moving onto the card keeps it; a link switches it at once; typing closes it", async ({
   page,
 }) => {
-  await page.goto("/docs/hover-preview/");
+  await page.goto("/examples/hover-preview/");
   const text = page.getByLabel("Hover preview demo");
   // The card is in Base UI's portal; the page's own copy of the demo's code is not.
   const card = page.locator("[data-base-ui-portal]");

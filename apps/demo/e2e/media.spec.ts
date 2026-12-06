@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test.use({ viewport: { width: 1280, height: 1600 } });
 
 test("a block dropped over the middle of an image moves next to it", async ({ page }) => {
-  await page.goto("/docs/image/");
+  await page.goto("/examples/image/");
   const editor = page.getByLabel("Image demo");
   await editor.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 120));
   const blocks = editor.locator(":scope > *");
@@ -32,7 +32,7 @@ test("a block dropped over the middle of an image moves next to it", async ({ pa
 });
 
 test("an empty image takes a link at once; its alt text comes from its toolbar after", async ({ page }) => {
-  await page.goto("/docs/image/");
+  await page.goto("/examples/image/");
   const editor = page.getByLabel("Image demo");
   const empty = editor.locator("[data-image-block][data-empty]");
   await empty.getByRole("button", { name: "Add an image" }).click();
@@ -51,7 +51,7 @@ test("an empty image takes a link at once; its alt text comes from its toolbar a
 });
 
 test("/video takes a file link and plays it; a YouTube link makes an embed", async ({ page }) => {
-  await page.goto("/docs/video/");
+  await page.goto("/examples/video/");
   const editor = page.getByLabel("Video demo");
   await editor.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 120));
   const link = async (url: string) => {

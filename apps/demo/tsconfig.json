@@ -3,7 +3,7 @@
   "compilerOptions": {
     "baseUrl": ".",
     "resolveJsonModule": true,
-    "types": ["vite/client", "node", "mdx"],
+    "types": ["vite/client", "node"],
     "paths": {
       "@/registry/*": ["./registry/*"],
       "@/components/ui/*": ["./registry/*", "./src/components/ui/*"],
@@ -11,5 +11,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "registry", "plugins", "e2e", "vite.config.ts", "playwright.config.ts"]
+  "include": ["src", "registry", "e2e", "vite.config.ts", "playwright.config.ts"]
 }

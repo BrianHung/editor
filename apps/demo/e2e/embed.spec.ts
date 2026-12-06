@@ -21,7 +21,7 @@ async function dragBlock(page: Page, block: Locator, target: Locator, y: (box: {
 test.use({ viewport: { width: 1280, height: 1600 } });
 
 test("/embed takes a link and embeds it; its handle drags it, and drags it again", async ({ page }) => {
-  await page.goto("/docs/embed/");
+  await page.goto("/examples/embed/");
   const editor = page.getByLabel("Embed demo");
   // Clear of the sticky header.
   await editor.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 120));

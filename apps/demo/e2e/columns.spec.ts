@@ -14,7 +14,7 @@ async function drag(page: Page, block: Locator, to: { x: number; y: number }) {
 }
 
 test("a block dropped past another's right edge goes beside it, and again beside a column", async ({ page }) => {
-  await page.goto("/docs/columns/");
+  await page.goto("/examples/columns/");
   const text = page.getByLabel("Columns demo");
   const line = text.locator(":scope > p", { hasText: "Drag this line" });
   const below = text.locator(":scope > p", { hasText: "Or type /" });

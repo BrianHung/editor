@@ -1,8 +1,7 @@
 import { Editor, useEditorState, useEditorView } from "@editor-components/react";
 import { TextSelection } from "prosemirror-state";
 import * as React from "react";
-import { CodeBlock, CopyButton, type Lang } from "@/components/site/code";
-import { Tabs } from "@/components/site/docs";
+import { ClientOnly, CodeBlock, CopyButton, type Lang, Tabs } from "@/components/showcase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormattingToolbar } from "@/components/ui/formatting-toolbar";
@@ -55,7 +54,9 @@ function GalleryCard({
         className={cn("flex min-h-[300px] flex-1 flex-col justify-center p-6", appStyle && `style-${appStyle.id}`, previewClassName)}
         style={appStyle ? { color: appStyle.surface.color } : undefined}
       >
-        <MenuBoundary.Provider value={preview}>{appStyle ? <StylePortal styleId={appStyle.id}>{children}</StylePortal> : children}</MenuBoundary.Provider>
+        <ClientOnly>
+          <MenuBoundary.Provider value={preview}>{appStyle ? <StylePortal styleId={appStyle.id}>{children}</StylePortal> : children}</MenuBoundary.Provider>
+        </ClientOnly>
       </CardContent>
       <CardFooter className="gap-2 border-t px-3 py-2">
         <Button
@@ -120,10 +121,12 @@ const tabFromHash = (): StyleId => {
 };
 
 export function GalleryPage() {
-  const [styleId, setStyleId] = React.useState<StyleId>(tabFromHash);
+  // The docs site renders the page without a hash, so the URL's tab is picked once it is in the browser.
+  const [styleId, setStyleId] = React.useState<StyleId>(STYLES[0]!.id);
   const appStyle = styleById(styleId);
   React.useEffect(() => {
     const sync = () => setStyleId(tabFromHash());
+    sync();
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);

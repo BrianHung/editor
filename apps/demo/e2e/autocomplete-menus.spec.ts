@@ -111,7 +111,7 @@ test("Linear's / menu: groups split by lines, no headings, keys in boxes", async
 });
 
 test("Mentions: one @ menu lists people, pages and issues under headings; each picks into its own chip", async ({ page }) => {
-  await page.goto("/docs/mention-menu/");
+  await page.goto("/examples/mention-menu/");
   const text = page.getByLabel("Mentions demo");
   await text.locator(":scope > p").last().click();
   await page.keyboard.type("@");

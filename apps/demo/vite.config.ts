@@ -1,14 +1,36 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
-import { markdownDocs } from "./plugins/markdown-docs";
-import { mdx } from "./plugins/mdx";
-import { entries as pages, site } from "./plugins/site";
 
 const registry = fileURLToPath(new URL("./registry/", import.meta.url));
 const src = fileURLToPath(new URL("./src/", import.meta.url));
+
+const pages = { main: "index.html", gallery: "gallery/index.html", examples: "examples/index.html" };
+const examples = readdirSync(`${src}pages/examples`, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+
+/**
+ * `/examples/<id>/` is one page, examples/index.html, which reads the id from the path: the dev
+ * server serves it for every id, and the build writes a copy for each.
+ */
+const examplePages: Plugin = {
+  name: "example-pages",
+  enforce: "post",
+  configureServer(server) {
+    server.middlewares.use((req, _res, next) => {
+      if (req.url && /^\/examples\/[\w-]+\/(?:index\.html)?(?:[?#].*)?$/.test(req.url)) req.url = "/examples/index.html";
+      next();
+    });
+  },
+  generateBundle(_options, bundle) {
+    const page = bundle["examples/index.html"];
+    if (page?.type !== "asset") return;
+    for (const id of examples) this.emitFile({ type: "asset", fileName: `examples/${id}/index.html`, source: page.source });
+  },
+};
 
 /**
  * `@/components/ui/<name>` (a part) and `@/components/<name>` (a block) are the registry's file when
@@ -29,7 +51,7 @@ const components: Plugin = {
 
 // The packages' sources, not their builds, so the site shows every change at once.
 export default defineConfig({
-  plugins: [components, mdx(), react(), tailwindcss(), markdownDocs(), site()],
+  plugins: [components, examplePages, react(), tailwindcss()],
   resolve: {
     conditions: ["@editor-components/source"],
     // The registry's files import each other as they will once installed: `@/components/ui/…`,
@@ -40,7 +62,7 @@ export default defineConfig({
     ],
   },
   build: { rollupOptions: { input: pages } },
-  // Every page, and the components its MDX imports, which the scan can't read through: a dependency it
-  // missed is found on a page's first visit, and optimizing it then reloads every open page.
+  // Every page and the components the examples page loads by glob, which the scan can't read through:
+  // a dependency it missed is found on a page's first visit, and optimizing it then reloads every open page.
   optimizeDeps: { entries: [...Object.values(pages), "src/**/*.tsx", "registry/**/*.tsx"] },
 });

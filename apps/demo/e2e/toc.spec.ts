@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("a table of contents link jumps to its heading; the outline lights it and opens from the keyboard", async ({ page }) => {
-  await page.goto("/docs/table-of-contents/");
+  await page.goto("/examples/table-of-contents/");
   const text = page.getByLabel("Table of contents demo");
   const box = text.locator("xpath=..");
   const outline = page.getByRole("navigation", { name: "Outline" });

@@ -128,13 +128,15 @@ We leave:
 | `registry/` | Components for the shadcn CLI, written with the token utilities and Base UI: a Notion-like page, a message box, toolbars and menus | your app |
 | `examples/automerge` | Syncing an editor with Automerge (`@automerge/prosemirror`) as one more extension | example |
 
-## The docs site
+## The docs
 
-The site is the gallery, like emoji.brianhung.me's:
+The docs site, editor-components.brianhung.me, is its own repository, github.com/BrianHung/docs.
+It pins this one as a submodule and renders what lives here: the packages from source, the
+registry's components, an example per component (`apps/demo/src/pages/examples/<id>/`), and the
+gallery with its looks. The prose, the props tables and the site's chrome live there.
 
-- Every part is shown in every style, with the code. The styles are Notion, Linear, Slack, Claude and
-  ChatGPT, each a set of CSS tokens. We measure each against its product, but don't copy any assets.
-- Each page has a live demo, an "Add with shadcn" command, and the extension's keys.
+`apps/demo` keeps what this repository's tests cover. Its pages are bare: the looks (`/`), the
+gallery (`/gallery/`) and each example (`/examples/<id>/`), which the end-to-end tests drive.
 
 ## Coauthor
 
@@ -162,7 +164,6 @@ With this library, coauthor uses one editor:
    - `page-links` and `mentions`: inline chips with an id, made from the `[[` and `@` triggers.
 3. Markdown in and out, on remark-prosemirror. Then emoji (from emoji-components), hashtags,
    text color and highlight, sub- and superscript, alignment, images and embeds, focus mode.
-4. Deploy the gallery with docs pages. `1.0.0-alpha.0` is on npm; the next alpha waits on a review
-   of the code.
+4. `1.0.0-alpha.0` is on npm; the next alpha waits on a review of the code.
 5. Coauthor on editor-components. Coauthor now shares one extension list between its page and its
    message boxes (BrianHung/coauthor#63), which maps onto these packages one for one.
