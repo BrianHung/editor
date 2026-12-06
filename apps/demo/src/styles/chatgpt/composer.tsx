@@ -24,7 +24,8 @@ import { HOVER } from "./colors";
 import { ChatGPTMention, ChatGPTMenus, type Command, defineChatGPTMenus, insertApp, TOOLS, type Tool } from "./menus";
 
 const RING = "outline-none focus-visible:ring-2 focus-visible:ring-[#0285ff]";
-const ICON = `inline-flex size-9 flex-none items-center justify-center rounded-full text-(--editor-foreground) ${RING} ${HOVER}`;
+/** `+` and the mic: 36px circles, their glyphs in the tertiary text color. */
+const ICON = `inline-flex size-9 flex-none items-center justify-center rounded-full text-(--editor-muted) ${RING} ${HOVER}`;
 const OPEN = "data-popup-open:bg-[light-dark(rgb(0_0_0/0.05),rgb(255_255_255/0.1))]";
 const EFFORTS = ["Light", "Medium", "High"];
 const MODELS = [
@@ -93,7 +94,7 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
               <ModelPicker open={modelOpen} onOpenChange={setModelOpen} side={menuSide} finalFocus={backToText} />
               <Hint label="Dictate" keys="⌃⇧D">
                 <button type="button" aria-label="Dictate" onMouseDown={(e) => e.preventDefault()} className={ICON}>
-                  <SFMicrophone size={20} />
+                  <SFMicrophone size={18} />
                 </button>
               </Hint>
             </>
@@ -148,7 +149,7 @@ function PlusMenu({
     <EditorMenu>
       <Hint label="Add files and more" keys="@">
         <EditorMenuTrigger aria-label="Add files and more" className={`${ICON} ${OPEN} order-first`}>
-          <SFPlus size={20} />
+          <SFPlus size={15} />
         </EditorMenuTrigger>
       </Hint>
       <EditorMenuContent
@@ -202,11 +203,11 @@ function ModelPicker({
       <Hint label="Thinking effort" keys="⌃⇧M">
         <Popover.Trigger
           aria-label="Select ChatGPT model"
-          className={`ml-auto inline-flex h-9 flex-none items-center gap-2 rounded-full pr-3 pl-4 text-(--editor-muted) ${RING} ${HOVER} ${OPEN}`}
+          className={`ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full pr-3 pl-4 text-(--editor-muted) text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`}
         >
           {open ? "Thinking effort" : EFFORTS[effort]}
           <span aria-hidden className="flex size-4 items-center justify-center">
-            <SFChevronDown size={12} />
+            <SFChevronDown size={9} />
           </span>
         </Popover.Trigger>
       </Hint>
@@ -311,7 +312,7 @@ function SendOrVoice({ onSend, tool }: { onSend: (text: string) => void; tool: T
   if (empty && !tool)
     return (
       <button type="button" aria-label="Start Voice" onMouseDown={(e) => e.preventDefault()} className={button}>
-        <SFWaveform size={20} />
+        <SFWaveform size={15} />
       </button>
     );
   return (

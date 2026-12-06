@@ -92,7 +92,12 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
             footerClassName="px-1.5 py-1.5"
             header={formatting ? <Formatting /> : null}
             actions={<Actions formatting={formatting} onFormatting={() => setFormatting((on) => !on)} />}
-            sendButton={<SendNow onSend={onSend} />}
+            sendButton={
+              <>
+                <ManageDrafts />
+                <SendNow onSend={onSend} />
+              </>
+            }
             sendOptions={<ScheduleButton />}
           >
             <TextElement onElement={setText} />
@@ -355,6 +360,19 @@ function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatti
   );
 }
 
+/** A pencil left of send while there is a draft: 34 by 28, 4px before the send button. */
+function ManageDrafts() {
+  const empty = useEditorState((state) => !state.doc.textContent.trim());
+  if (empty) return null;
+  return (
+    <WithTip tip={{ label: "Manage drafts", align: "end" }}>
+      <button type="button" aria-label="Manage drafts" className={`${ICON} mr-1 w-[34px]`}>
+        <EditorIcons.edit className="size-[18px]" />
+      </button>
+    </WithTip>
+  );
+}
+
 /** The send button, "Send now": green once there's text, its tooltip the key that does the same. */
 function SendNow({ onSend }: { onSend: StyleComposerProps["onSend"] }) {
   const empty = useEditorState((state) => !state.doc.textContent.trim());
@@ -390,7 +408,8 @@ function ScheduleButton() {
           disabled={empty}
           className="relative inline-flex h-7 w-7 flex-none items-center justify-center rounded-r-[4px] bg-editor-send-background text-editor-send-foreground before:absolute before:top-1 before:left-0 before:h-5 before:w-px before:bg-white/40 disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground disabled:before:hidden"
         >
-          <EditorIcons.chevronDown className="size-[10px]" />
+          {/* Its chevron's ink is 7px wide, under the plane's 14px. */}
+          <EditorIcons.chevronDown className="size-[8.5px]" />
         </Menu.Trigger>
       </WithTip>
       <Menu.Portal container={container}>

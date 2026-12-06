@@ -47,7 +47,7 @@ import {
   EditorSubmenu,
   EditorSubmenuTrigger,
 } from "@/components/ui/editor-menu";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { defineMessage, MessageComposer, SendButton } from "@/components/message-composer";
 import { cn } from "@/lib/utils";
 import type { StyleComposerProps } from "../style";
 import { HOVER, MUTED, TEXT } from "./colors";
@@ -505,13 +505,18 @@ export function PermissionMenu({ size = "large", side = "bottom" }: { size?: "sm
 }
 
 /** With nothing to send, the send button's place has voice mode. */
-function VoiceMode({ className }: { className: string }) {
+function SendOrVoice({ onSend }: { onSend: (text: string) => void }) {
   const empty = useEditorState((state) => !state.doc.textContent.trim());
-  if (!empty) return null;
+  if (!empty)
+    return (
+      <SendButton onSend={onSend}>
+        <SFArrowUp size={14} />
+      </SendButton>
+    );
   return (
     <Tip label="Use voice mode">
-      <button type="button" aria-label="Use voice mode" className={className}>
-        <SFWaveform size={16} />
+      <button type="button" aria-label="Use voice mode" className={ICON}>
+        <SFWaveform size={14} />
       </button>
     </Tip>
   );
@@ -581,14 +586,13 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
       emoji={false}
       className="min-h-[103px] w-full border-0"
       contentClassName="pt-[3.3px]"
-      sendIcon={<SFArrowUp size={14} />}
+      sendButton={<SendOrVoice onSend={onSend} />}
       actions={
         <span className="flex w-full items-center gap-2" style={{ color: TEXT }}>
           <AddMenu trigger={ICON} />
           <span className="ml-auto flex items-center gap-2">
             <Dictate />
             <Microphone />
-            <VoiceMode className={ICON} />
           </span>
         </span>
       }
