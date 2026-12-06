@@ -34,7 +34,7 @@ const extension = union(defineDoc(), defineText(), defineParagraph(), defineCode
 
 Code copied from VS Code pastes as a block in its language. HTML from GitHub, GitLab and syntax highlighters (`language-*`, `lang-*`) keeps its language. Languages are stored lower case with common aliases resolved (`ts` is `typescript`).
 
-Commands: `setCodeBlock`, `setCodeLanguage`, `deleteCodeBlock`, `setCodeWrap`, `toggleCodeWrap`, `setCodeCaption`, `toggleCodeCaption`, `indentCode`, `outdentCode`, `newlineKeepingIndent`, `codeBlockToParagraph`. `CODE_LANGUAGES`, `languageLabel` and `normalizeLanguage` describe the languages. The node is `code_block`, with `attrs.language`, `attrs.wrap` (long lines wrap rather than scroll; `data-wrap` in HTML) and `attrs.caption` (null for none; `data-caption`).
+Commands are creators that return a ProseMirror `Command`: `setCodeBlock(attrs?)`, `setCodeLanguage(pos, language)`, `deleteCodeBlock(pos)`, `setCodeWrap(wrap, pos?)`, `toggleCodeWrap(pos?)`, `setCodeCaption(caption, pos?)`, `toggleCodeCaption(pos?)`, `indentCode()`, `outdentCode()`, `newlineKeepingIndent()`, `leaveAfterBlankLines()` and `codeBlockToParagraph()`. `CODE_LANGUAGES`, `languageLabel` and `normalizeLanguage` describe the languages. The node is `code_block`, with `attrs.language`, `attrs.wrap` (long lines wrap rather than scroll; `data-wrap` in HTML) and `attrs.caption` (null for none; `data-caption`).
 
 ## Header and language menu
 

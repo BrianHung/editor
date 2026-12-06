@@ -25,7 +25,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 
 | Extension | Shortcuts |
 |---|---|
-| Heading | `#`–`###` then space (up to `levels`, at most 6); ⌘⌥1–⌘⌥3 |
+| Heading | Levels 1–6, each with its own size; `#`–`###` then space (up to `levels`, at most 6); ⌘⌥1–⌘⌥3 |
 | Paragraph | ⌘⌥0 |
 | Lists | `-`, `*`, `1.` then space; ⌘⇧8, ⌘⇧7; Tab and Shift+Tab nest |
 | To-do | `[]` then space; ⌘Enter or a click on the box toggles, in an editable editor |
@@ -42,7 +42,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | Inactive selection | Selected text stays shaded while focus is in a popover or menu |
 | Gap cursor | The arrows and a click reach the places between blocks that hold no text, such as before an image or table that starts the page or after one that ends it; typing there starts a paragraph. Drawn as `.ProseMirror-gapcursor`. A node spec's `allowGapCursor: false` keeps it out of that node |
 | Click below | A click in the room below the last block puts the cursor in an empty text block at the end, adding one unless the last block is one; the room is the editor's own padding |
-| Trailing node | Keeps a paragraph after a last block that isn't one; opt-in with `defineTrailingNode()` |
+| Trailing node | Keeps a paragraph after a last block that isn't one, added in the same undo step as that block; opt-in with `defineTrailingNode()` |
 | Link | ⌘K opens the link editor; a URL pasted over a selection links it; only http, https, mailto, tel and relative links are kept |
 
 ### Links

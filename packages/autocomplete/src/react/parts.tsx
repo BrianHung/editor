@@ -85,13 +85,13 @@ export function useAutocomplete<C extends Completion = Completion>(): UseAutocom
   const accept = useCallback(
     (index: number) => {
       if (!view) return;
-      acceptCompletion(view.state, view.dispatch, view, index);
+      acceptCompletion(index)(view.state, view.dispatch, view);
       view.focus();
     },
     [view],
   );
   const close = useCallback(() => {
-    if (view) closeCompletion(view.state, view.dispatch, view);
+    if (view) closeCompletion()(view.state, view.dispatch, view);
   }, [view]);
   return {
     open: !!open,

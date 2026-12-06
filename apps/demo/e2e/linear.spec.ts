@@ -65,7 +65,9 @@ test("Linear: Enter with no results keeps the text and sends nothing", async ({ 
   const { scene, box } = await comment(page);
   const before = await scene.locator("article").count();
   await page.keyboard.type("/zzzz");
-  await expect(page.getByRole("listbox", { name: "Blocks" })).toContainText("No results found");
+  // Said by the live region beside the list, which holds only options.
+  await expect(page.getByRole("status").filter({ hasText: "No results found" })).toBeVisible();
+  await expect(page.getByRole("listbox", { name: "Blocks" }).getByRole("option")).toHaveCount(0);
   await page.keyboard.press("Enter");
   await expect(box).toHaveText("/zzzz");
   await expect(scene.locator("article")).toHaveCount(before);

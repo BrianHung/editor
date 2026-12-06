@@ -48,6 +48,7 @@
     "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/media": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
+    "prosemirror-history": "^1.5.0",
     "prosemirror-model": "^1.25.7",
     "prosemirror-state": "^1.4.4",
     "prosemirror-view": "^1.41.7",
@@ -65,9 +66,6 @@
       "optional": true
     }
   },
-  "dependencies": {
-    "prosemirror-history": "^1.5.0"
-  },
   "devDependencies": {
     "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/extensions": "^1.0.0-alpha.0",
@@ -78,6 +76,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "jsdom": "^26.1.0",
+    "prosemirror-history": "^1.5.0",
     "prosemirror-model": "^1.25.7",
     "prosemirror-state": "^1.4.4",
     "prosemirror-view": "^1.41.7",

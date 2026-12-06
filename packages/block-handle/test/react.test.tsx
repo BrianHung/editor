@@ -77,3 +77,24 @@ test("a drag ends even when the button that started it is gone, so the handle co
   });
   expect(handle.dragging).toBe(false);
 });
+
+test("the handle stays on its block through a collaborator's edit, and hides when you type", async () => {
+  render(<App />);
+  await act(async () => {});
+  // The pointer over "three".
+  view.posAtCoords = () => ({ pos: 16, inside: -1 });
+  await act(async () => {
+    view.dom.dispatchEvent(new MouseEvent("mousemove", { clientX: 1, clientY: 1 }));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  });
+  expect(handle.open).toBe(true);
+  expect(view.state.doc.nodeAt(handle.block!.from)?.textContent).toBe("three");
+  // Someone else adds a block above it.
+  await act(async () => {
+    view.dispatch(view.state.tr.insert(0, view.state.schema.nodes.paragraph!.create(null, view.state.schema.text("zero"))).setMeta("addToHistory", false));
+  });
+  expect(handle.open).toBe(true);
+  expect(view.state.doc.nodeAt(handle.block!.from)?.textContent).toBe("three");
+  await act(async () => void view.dispatch(view.state.tr.insertText("x")));
+  expect(handle.open).toBe(false);
+});

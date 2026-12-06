@@ -1,6 +1,6 @@
-import { Priority, defineKeymap, withPriority } from "@editor-components/core";
+import { Priority, defineKeymap, definePlugin, withPriority } from "@editor-components/core";
 import { type BlockRange, blockRange, blockRangeAt } from "@editor-components/extensions/block-actions";
-import { NodeSelection, Selection, TextSelection } from "prosemirror-state";
+import { NodeSelection, Plugin, Selection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useEditable, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
@@ -53,7 +53,8 @@ function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
 /**
  * The handle beside a block (`⋮⋮`): which block the pointer is on, a way to drag it, and its menu.
  *
- * The handle shows for the block under the pointer and hides while you type. Put it in a popover
+ * The handle shows for the block under the pointer and hides while you type; a collaborator's edit
+ * (one with `addToHistory: false`) moves it with its block. Put it in a popover
  * of your own, open while `open` and anchored to `anchor` (to the block's left), and spread
  * `partProps` on it and on every popup it opens, so moving onto them doesn't count as leaving.
  * Spread `dragProps` on the button that drags. Dragging moves the block where it's dropped; add
@@ -83,11 +84,36 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
     (a, b) => a?.from === b?.from && a?.to === b?.to && a?.parent === b?.parent,
   );
 
-  // Typing hides the handle, as the pointer hasn't moved to a block since.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `doc` is the trigger.
-  useEffect(() => {
-    if (!dragging) setHovered(null);
-  }, [doc]);
+  // Typing hides the handle, as the pointer hasn't moved to a block since. An edit kept out of
+  // history (a collaborator's, a sync's) only moves the block, so the handle follows it there.
+  const draggingRef = useRef(false);
+  draggingRef.current = dragging;
+  useExtension(
+    useMemo(
+      () =>
+        definePlugin(
+          new Plugin({
+            appendTransaction(trs) {
+              if (!trs.some((tr) => tr.docChanged)) return null;
+              setHovered((pos) => {
+                for (const tr of trs) {
+                  if (pos === null || !tr.docChanged) continue;
+                  if (tr.getMeta("addToHistory") !== false) {
+                    if (!draggingRef.current) pos = null;
+                    continue;
+                  }
+                  const mapped = tr.mapping.mapResult(pos, 1);
+                  pos = mapped.deletedAfter ? null : mapped.pos;
+                }
+                return pos;
+              });
+              return null;
+            },
+          }),
+        ),
+      [],
+    ),
+  );
 
   useEffect(() => {
     const dom = view?.dom;
@@ -136,7 +162,7 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
   );
 
   const pos = menuOpen ? selected : hovered;
-  // The block where it is in this document; a hovered one is forgotten on any change, a selected one follows the selection.
+  // The block where it is in this document; a hovered one is forgotten when you type and mapped through a collaborator's edit, a selected one follows the selection.
   const block: BlockRange | null = useMemo(() => {
     if (pos === null || !view || pos > doc.content.size) return null;
     const one = blockRangeAt(view.state, pos);

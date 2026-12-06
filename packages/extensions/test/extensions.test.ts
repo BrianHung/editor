@@ -133,6 +133,12 @@ describe("Markdown as you type", () => {
     type("## Plan");
     expect(view.state.doc.firstChild!.attrs.level).toBe(2);
   });
+
+  test("headings keep levels 4 to 6 from HTML, past the three offered by #s and keys", () => {
+    const { view } = page("<h4>a</h4><h6>b</h6>");
+    expect([view.state.doc.child(0).attrs.level, view.state.doc.child(1).attrs.level]).toEqual([4, 6]);
+    expect(getHTML(view.state.doc)).toBe("<h4>a</h4><h6>b</h6>");
+  });
 });
 
 describe("keys", () => {
@@ -437,6 +443,16 @@ describe("hardening", () => {
     const twice = union(defineBasicExtension(), defineTrailingNode(), defineTrailingNode({ node: "heading" }));
     const { view, doc } = (current = setup(twice, "<p>a</p>"));
     view.dispatch(view.state.tr.insert(view.state.doc.content.size, view.state.schema.nodes.horizontal_rule!.create()));
+    expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph)');
+  });
+
+  test("the trailing paragraph is part of the edit that needed it: undo takes both back, redo brings both", () => {
+    const { view, press, doc } = (current = setup(union(defineBasicExtension(), defineTrailingNode()), "<p>a</p>"));
+    view.dispatch(view.state.tr.insert(view.state.doc.content.size, view.state.schema.nodes.horizontal_rule!.create()));
+    expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph)');
+    press("Mod-z");
+    expect(doc()).toBe('doc(paragraph("a"))');
+    press("Mod-Shift-z");
     expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph)');
   });
 

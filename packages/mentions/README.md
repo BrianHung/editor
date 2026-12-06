@@ -53,7 +53,7 @@ In HTML it is `<span data-mention data-kind="person" data-id="u1">@<span data-me
 ## Commands
 
 - `insertMention(attrs, range?)` puts a mention in, followed by a space. It replaces `range` if given (a completion's trigger and query), otherwise the selection.
-- `deleteMentionBefore()`, `selectMentionBefore()` and `mentionToText()` are what Backspace does after a mention with `backspace` set to `"delete"` (the default), `"select"` and `"text"`. `mentionToText` turns the mention back into text; run autocomplete's `startCompletion` after it to open the list on that text.
+- `deleteMentionBefore()`, `selectMentionBefore()` and `mentionToText()` are what Backspace does after a mention with `backspace` set to `"delete"` (the default), `"select"` and `"text"`. `mentionToText` turns the mention back into text; run autocomplete's `startCompletion()` after it to open the list on that text.
 
 For an editor not built with `@editor-components/core`, `mentionSpec(kinds)` is the `NodeSpec` and `pageLinkRule(schema, resolvePage)` the input rule.
 

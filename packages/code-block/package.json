@@ -47,6 +47,8 @@
     "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
     "@handlewithcare/react-prosemirror": "^3.0.6",
+    "prosemirror-commands": "^1.7.1",
+    "prosemirror-inputrules": "^1.5.1",
     "prosemirror-model": "^1.25.7",
     "prosemirror-state": "^1.4.4",
     "prosemirror-view": "^1.41.7",
@@ -67,21 +69,19 @@
       "optional": true
     }
   },
-  "dependencies": {
-    "prosemirror-commands": "^1.7.1",
-    "prosemirror-inputrules": "^1.5.1"
-  },
   "devDependencies": {
     "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/extensions": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
-    "@handlewithcare/react-prosemirror": "^3.0.6",
     "@editor-components/test-utils": "*",
+    "@handlewithcare/react-prosemirror": "^3.0.6",
     "@testing-library/react": "^16.3.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "jsdom": "^26.1.0",
+    "prosemirror-commands": "^1.7.1",
     "prosemirror-history": "^1.5.0",
+    "prosemirror-inputrules": "^1.5.1",
     "prosemirror-model": "^1.25.7",
     "prosemirror-state": "^1.4.4",
     "prosemirror-view": "^1.41.7",

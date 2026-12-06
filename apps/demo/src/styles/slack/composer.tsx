@@ -50,7 +50,7 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
         defineKeymap({
           Backspace: (state, dispatch, view) => {
             if (!mentionToText()(state, dispatch)) return false;
-            if (view) startCompletion(view.state, view.dispatch, view);
+            if (view) startCompletion()(view.state, view.dispatch, view);
             return true;
           },
         }),

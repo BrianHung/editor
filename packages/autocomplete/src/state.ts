@@ -200,7 +200,7 @@ export interface AutocompleteOptions {
   /** Where completions come from: tried in order, every one shown, grouped by section. */
   // biome-ignore lint/suspicious/noExplicitAny: each source has its own completion type.
   sources: readonly CompletionSource<any>[];
-  /** Ask the sources as you type. Otherwise only ⌃Space (or `startCompletion`) does. Default true. */
+  /** Ask the sources as you type. Otherwise only ⌃Space (or `startCompletion()`) does. Default true. */
   activateOnTyping?: boolean;
   /** Close the list when the text loses focus. Default true. */
   closeOnBlur?: boolean;
@@ -339,7 +339,7 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         const value = key.getState(view.state);
         const open = value?.open;
         if (event.isComposing || !value) return false;
-        if (event.key === " " && event.ctrlKey && !event.metaKey && !open) return startCompletion(view.state, view.dispatch, view);
+        if (event.key === " " && event.ctrlKey && !event.metaKey && !open) return startCompletion()(view.state, view.dispatch, view);
         const accepts = (event.key === "Enter" || event.key === "Tab") && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey;
         // Typed fast, Enter can come before a slow source's first answer, while no list shows yet: it
         // waits for the answer, then picks from the list or, if none opens, goes on to the text.
@@ -362,12 +362,12 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
             // While the list is waiting with nothing to pick, Enter waits for it, rather than breaking the line.
             // An empty list kept open (keepEmpty) is dismissed, rather than Enter going on to the text.
             return (
-              acceptCompletion(view.state, view.dispatch, view) ||
+              acceptCompletion()(view.state, view.dispatch, view) ||
               (open.pending && hold(view, event)) ||
-              (!open.options.length && closeCompletion(view.state, view.dispatch, view))
+              (!open.options.length && closeCompletion()(view.state, view.dispatch, view))
             );
           case "Escape":
-            return closeCompletion(view.state, view.dispatch, view);
+            return closeCompletion()(view.state, view.dispatch, view);
         }
         return false;
       },
@@ -426,20 +426,20 @@ function release(view: EditorView) {
   const event = value?.held;
   if (!event || value.active.some((a) => a.state === PENDING)) return;
   view.dispatch(view.state.tr.setMeta(key, { type: "hold", event: null } satisfies Meta));
-  if (value.open?.options.length) acceptCompletion(view.state, view.dispatch, view);
-  else if (value.open) closeCompletion(view.state, view.dispatch, view);
+  if (value.open?.options.length) acceptCompletion()(view.state, view.dispatch, view);
+  else if (value.open) closeCompletion()(view.state, view.dispatch, view);
   else view.someProp("handleKeyDown", (f) => f(view, event));
 }
 
 /** Open the list where the cursor is, asking every source: ⌃Space. */
-export const startCompletion: Command = (state, dispatch) => {
+export const startCompletion = (): Command => (state, dispatch) => {
   if (!key.getState(state)) return false;
   dispatch?.(state.tr.setMeta(key, { type: "start" } satisfies Meta));
   return true;
 };
 
 /** Close the list, and keep it closed while you go on typing the same word: Escape. */
-export const closeCompletion: Command = (state, dispatch) => {
+export const closeCompletion = (): Command => (state, dispatch) => {
   if (!key.getState(state)?.open) return false;
   dispatch?.(state.tr.setMeta(key, { type: "close", dismiss: true } satisfies Meta));
   return true;
@@ -472,23 +472,25 @@ export function setSelectedCompletion(index: number): Command {
 }
 
 /** Pick the highlighted option (or the one at `index`): Enter and Tab, or a click. The close option closes the list, as Escape does. */
-export function acceptCompletion(state: EditorState, dispatch?: (tr: Transaction) => void, view?: EditorView, index?: number): boolean {
-  const value = key.getState(state);
-  const open = value?.open;
-  if (open?.closeOption && (index ?? open.selected) === open.options.length) return closeCompletion(state, dispatch, view);
-  const option = open?.options[index ?? open.selected];
-  if (!value || !open || !option || !view) return false;
-  if (!dispatch) return true;
-  const result = value.active[option.source]?.result;
-  if (!result) return false;
-  const from = result.from;
-  const to = Math.max(cursor(state) ?? from, result.to ?? from);
-  view.dispatch(state.tr.setMeta(key, { type: "close", dismiss: false } satisfies Meta));
-  const { completion } = option;
-  const apply = completion.apply ?? completion.label;
-  if (typeof apply === "string") view.dispatch(view.state.tr.insertText(apply, from, to).scrollIntoView());
-  else apply(view, completion, from, to);
-  return true;
+export function acceptCompletion(index?: number): Command {
+  return (state, dispatch, view) => {
+    const value = key.getState(state);
+    const open = value?.open;
+    if (open?.closeOption && (index ?? open.selected) === open.options.length) return closeCompletion()(state, dispatch, view);
+    const option = open?.options[index ?? open.selected];
+    if (!value || !open || !option || !view) return false;
+    if (!dispatch) return true;
+    const result = value.active[option.source]?.result;
+    if (!result) return false;
+    const from = result.from;
+    const to = Math.max(cursor(state) ?? from, result.to ?? from);
+    view.dispatch(state.tr.setMeta(key, { type: "close", dismiss: false } satisfies Meta));
+    const { completion } = option;
+    const apply = completion.apply ?? completion.label;
+    if (typeof apply === "string") view.dispatch(view.state.tr.insertText(apply, from, to).scrollIntoView());
+    else apply(view, completion, from, to);
+    return true;
+  };
 }
 
 /** "active" while the list is open with answers, "pending" while a source is still answering, or null. */

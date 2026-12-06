@@ -69,7 +69,7 @@ While the list is open it takes these keys before any other binding, so Enter pi
 
 ## State
 
-`completionStatus(state)` (`"active"`, `"pending"` or null), `openCompletion(state)`, `currentCompletions(state)`, `selectedCompletion(state)`, `completionId(state)`, and the commands `startCompletion`, `closeCompletion`, `acceptCompletion`, `moveCompletionSelection(forward, by)` and `setSelectedCompletion(index)`.
+`completionStatus(state)` (`"active"`, `"pending"` or null), `openCompletion(state)`, `currentCompletions(state)`, `selectedCompletion(state)`, `completionId(state)`, and the commands, each a creator that returns a ProseMirror `Command`: `startCompletion()`, `closeCompletion()`, `acceptCompletion(index?)`, `moveCompletionSelection(forward, by)` and `setSelectedCompletion(index)`.
 
 While the list is open the text has `aria-expanded`, `aria-haspopup="listbox"`, `aria-autocomplete="list"`, `aria-controls` and `aria-activedescendant`. The trigger and query are in a `[data-autocomplete-query]` span whose value is the trigger (`[data-autocomplete-query="@"]`), and the placeholder in `.autocomplete-placeholder`, to style as a chip.
 
