@@ -11,7 +11,7 @@ import {
   type Option,
   openCompletion,
   setSelectedCompletion,
-} from "../index";
+} from "@editor-components/autocomplete";
 
 /** The open list's options under their sections, in order, each with its index in the list. */
 export interface Group<C extends Completion = Completion> {

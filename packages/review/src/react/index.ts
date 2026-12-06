@@ -1,8 +1,7 @@
 import { rangeAnchor, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useMemo } from "react";
-import type { ReviewChange } from "../diff";
-import { acceptAll, acceptChange, rejectAll, rejectChange, reviewOf, selectChange } from "../review";
+import { acceptAll, acceptChange, type ReviewChange, rejectAll, rejectChange, reviewOf, selectChange } from "@editor-components/review";
 
 /** A change, with where it is on screen. */
 export interface ReviewItem extends ReviewChange {
