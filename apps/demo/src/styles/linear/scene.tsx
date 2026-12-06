@@ -11,6 +11,7 @@ import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 import { defineMessage, MessageComposer } from "@/components/message-composer";
 import { definePage, PageEditor } from "@/components/page-editor";
 import { Avatar, ld, SceneFrame } from "../kit";
+import { palette } from "./palette";
 import { LinearKeys, LinearToolbar } from "./blocks";
 import { LinearMenus, linearMentions } from "./menus";
 
@@ -80,6 +81,7 @@ export function LinearScene() {
                 label="Issue description"
                 slashMenu={null}
                 toolbar={<LinearToolbar />}
+                palette={palette}
                 mediaBreakout={false}
               >
                 <LinearKeys />

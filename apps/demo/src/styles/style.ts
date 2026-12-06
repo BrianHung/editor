@@ -1,3 +1,4 @@
+import type { Palette } from "@editor-components/extensions/color";
 import type { Node } from "prosemirror-model";
 import type { ComponentType, ReactNode } from "react";
 import type { MentionSection } from "@/components/ui/mention-menu";
@@ -23,6 +24,8 @@ export interface Style {
   chat?: boolean;
   /** The product's own page colors, light and dark, for a surface shown alone. */
   surface: { background: string; color: string };
+  /** Its colors for text and backgrounds, from its folder's palette.ts. */
+  palette: Palette;
 }
 
 /** What a style's message box takes. */

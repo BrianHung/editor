@@ -15,6 +15,7 @@ import {
   definePlaceholder,
   defineTypography,
 } from "@editor-components/extensions";
+import type { Palette } from "@editor-components/extensions/color";
 import { openLinkEditor } from "@editor-components/extensions/link";
 import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
@@ -216,6 +217,8 @@ export interface PageEditorProps {
   slashItems?: SlashItem[];
   /** What the host adds to each block's menu: its comment, suggestion, last edit and own actions. */
   blockMenu?: BlockMenuOptions;
+  /** The colors the toolbar's and the block menu's Color offer. Default `palette` from color-palette. */
+  palette?: Palette;
   /** Pages offered under the link field (⌘K), "Recents"; none when unset. */
   linkSuggestions?: LinkSuggestion[];
   /** An image's placements include Wide and Full width, past the text column (its `layout`). Default true. */
@@ -240,6 +243,7 @@ export function PageEditor({
   slashMenu,
   slashItems,
   blockMenu,
+  palette,
   linkSuggestions,
   mediaBreakout = true,
   header,
@@ -250,9 +254,9 @@ export function PageEditor({
       {header}
       <Editor.Content className={cn(findHighlights, className)} aria-label={label} />
       {slashMenu === undefined ? <SlashMenu items={slashItems} /> : slashMenu}
-      <BlockHandle {...blockMenu} />
+      <BlockHandle palette={palette} {...blockMenu} />
       <EmojiMenu />
-      {toolbar ?? <BubbleToolbar onLink={openLink} />}
+      {toolbar ?? <BubbleToolbar onLink={openLink} palette={palette} />}
       <LinkPopover suggestions={linkSuggestions} />
       <MathEditor />
       <ImageControls breakout={mediaBreakout} />

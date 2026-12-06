@@ -36,7 +36,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | Divider | `---` |
 | Bold, italic, underline, strike, code | ⌘B, ⌘I, ⌘U, ⌘⇧S or ⌘⇧X, ⌘E; `**`, `*` or `_`, `~~`, `` ` `` |
 | Subscript, superscript | ⌘, and ⌘.; each takes the other off |
-| Color | ⌘⇧H highlights; `setTextColor` and `setHighlight` take a name from `COLORS` |
+| Color | ⌘⇧H toggles a background; `setColor` and `setBackground` take a palette's name or a CSS color |
 | Block actions | ⌘⇧↑ and ⌘⇧↓ (or ⌥⇧↑ and ⌥⇧↓) move the blocks the selection is in; ⌘D duplicates them |
 | Alignment | ⌘⇧L, ⌘⇧E, ⌘⇧R, ⌘⇧J; opt-in with `defineTextAlign()` |
 | Inactive selection | Selected text stays shaded while focus is in a popover or menu |
@@ -61,7 +61,31 @@ A toggle list's items and toggle headings fold away the blocks under their first
 
 ### Colors
 
-Colors are stored by name (`gray`, `brown`, `orange`, `yellow`, `green`, `blue`, `purple`, `pink`, `red`), not by value, so each theme draws them with its own `--editor-color-<name>` and `--editor-highlight-<name>`, and a menu can name them. `textColorOf(state)` and `highlightOf(state)` return the selection's, or null when there is none or a mix.
+`defineColor()` gives text a `color` mark with two attributes, `color` and `background`, each set on its own. A value is stored as written: a palette's name (`"red"`) or a CSS color (`"#e03e3e"`, `"rgb(…)"`, `"oklch(…)"`). The package has no list of colors and checks values against none.
+
+```ts
+setColor("#e03e3e")(view.state, view.dispatch); // a raw color, drawn as it is
+setBackground("yellow")(view.state, view.dispatch); // a name, drawn from the app's palette
+```
+
+A resolver turns a value into CSS. The default passes CSS colors through and makes a name `var(--editor-color-<name>)` or `var(--editor-background-<name>)`. CSS keywords such as `red` count as names; write a raw color as a hex or a function. The text is written as a `<span>`, or a `<mark>` when it has a background, with `data-color`, `data-background` and the resolved `style`. Pass `resolve` to draw values your own way. `colorOf(state)` and `backgroundOf(state)` return the selection's, or null when there is none or a mix.
+
+With `blocks`, those node types take the same two attributes: `defineColor({ blocks: ["paragraph", "heading"] })`, then `setBlockColor({ background: "gray" })` and `blockColorOf(state)`.
+
+A palette is data the app brings: names in the order a menu lists them, each with a text color and a background, one value or one for each scheme.
+
+```ts
+const palette: Palette = {
+  red: { color: "#e03e3e", background: { light: "#fdebec", dark: "#522e2a" } },
+};
+const css = paletteCSS(palette); // --editor-color-red and --editor-background-red, with light-dark()
+```
+
+The variables use `light-dark()`, so the `color-scheme` where the text is drawn picks light or dark with no script. Set the variables under your own selectors for more variants. Light and dark are never stored in the document.
+
+For HTML read outside the editor, write the values out for one scheme: `getHTML(doc, { serializer: colorSerializer(doc.type.schema, { palette, scheme: "light" }) })`.
+
+HTML from earlier versions, `<span data-text-color>` and `<mark data-color>`, reads as the same colors, and a pasted `<mark>` is a yellow background.
 
 ## License
 

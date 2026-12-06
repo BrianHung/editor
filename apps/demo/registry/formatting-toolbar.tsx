@@ -3,6 +3,7 @@
 import { Popover } from "@base-ui/react/popover";
 import { isActive } from "@editor-components/core";
 import { toggleBlockquote } from "@editor-components/extensions";
+import type { Palette } from "@editor-components/extensions/color";
 import { useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { Command, EditorState } from "prosemirror-state";
@@ -69,11 +70,11 @@ export function MarkButtons({ marks = MARKS.map((m) => m.mark) }: { marks?: stri
 }
 
 /** A formatting row, for above a message box or anywhere: the marks, then color when the editor has it. */
-export function FormattingToolbar({ className, children, marks }: { className?: string; children?: ReactNode; marks?: string[] }) {
+export function FormattingToolbar({ className, children, marks, palette }: { className?: string; children?: ReactNode; marks?: string[]; palette?: Palette }) {
   return (
     <Toolbar.Root aria-label="Formatting" className={cn("flex items-center gap-(--editor-toolbar-gap)", className)}>
       <MarkButtons marks={marks} />
-      <ColorMenu className={toolbarButton} />
+      <ColorMenu palette={palette} className={toolbarButton} />
       {children}
     </Toolbar.Root>
   );
@@ -207,6 +208,8 @@ export interface BubbleToolbarProps {
   onLink?: (view: EditorView) => void;
   /** Your actions after the formatting: comment, Ask AI. */
   actions?: ReactNode;
+  /** The colors the color menu offers. Default `palette` from color-palette. */
+  palette?: Palette;
   /** Your own buttons instead of the default row: `BlockMenu`, `MarkButtons`, `LinkButton`, in any order. */
   children?: ReactNode;
 }
@@ -241,7 +244,7 @@ export function LinkButton({ onLink }: { onLink: (view: EditorView) => void }) {
  * quote and code block, a list menu, and your actions. It offers only what the editor's schema
  * has. From the text, Alt+F10 moves focus into it, the arrows move along it, and Escape goes back.
  */
-export function BubbleToolbar({ className, placement = "above", offset, marks, onLink, actions, children }: BubbleToolbarProps) {
+export function BubbleToolbar({ className, placement = "above", offset, marks, onLink, actions, palette, children }: BubbleToolbarProps) {
   const { open, anchor, endAnchor, popupProps, partProps } = useBubbleMenu();
   const container = usePortalContainer();
   const after = placement === "after";
@@ -274,7 +277,9 @@ export function BubbleToolbar({ className, placement = "above", offset, marks, o
                 className,
               )}
             >
-              <BubblePart.Provider value={partProps}>{children ?? <DefaultButtons marks={marks} onLink={onLink} actions={actions} />}</BubblePart.Provider>
+              <BubblePart.Provider value={partProps}>
+                {children ?? <DefaultButtons marks={marks} onLink={onLink} actions={actions} palette={palette} />}
+              </BubblePart.Provider>
             </Toolbar.Root>
           </Popover.Popup>
         </Popover.Positioner>
@@ -284,7 +289,7 @@ export function BubbleToolbar({ className, placement = "above", offset, marks, o
 }
 
 /** The default row: "Turn into", the marks and a link, quote, code block and lists, then your actions. */
-function DefaultButtons({ marks, onLink, actions }: Pick<BubbleToolbarProps, "marks" | "onLink" | "actions">) {
+function DefaultButtons({ marks, onLink, actions, palette }: Pick<BubbleToolbarProps, "marks" | "onLink" | "actions" | "palette">) {
   const partProps = useContext(BubblePart);
   return (
     <>
@@ -297,7 +302,7 @@ function DefaultButtons({ marks, onLink, actions }: Pick<BubbleToolbarProps, "ma
       <Toolbar.Group aria-label="Text style" className="flex items-center gap-(--editor-toolbar-gap)">
         <MarkButtons marks={marks} />
         {onLink && <LinkButton onLink={onLink} />}
-        <ColorMenu className={toolbarButton} partProps={partProps} />
+        <ColorMenu palette={palette} className={toolbarButton} partProps={partProps} />
       </Toolbar.Group>
       <Toolbar.Separator className={toolbarSeparator} />
       <Toolbar.Group aria-label="Blocks" className="flex items-center gap-(--editor-toolbar-gap)">

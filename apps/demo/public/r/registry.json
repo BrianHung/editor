@@ -202,10 +202,25 @@
       ]
     },
     {
+      "name": "color-palette",
+      "type": "registry:ui",
+      "title": "Color Palette",
+      "description": "Nine named colors for text and backgrounds, light and dark, and PaletteStyle, which writes them as the CSS variables defineColor's names resolve to. Edit it, or bring your own.",
+      "dependencies": [
+        "@editor-components/extensions@1.0.0-alpha.0"
+      ],
+      "files": [
+        {
+          "path": "registry/color-palette.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "color-menu",
       "type": "registry:ui",
       "title": "Color Menu",
-      "description": "Text colors and highlights by name, as radio items with a swatch: a toolbar button for the selection, and ColorItems for a menu of your own. Needs defineColor.",
+      "description": "A palette's text colors and backgrounds, as radio items with a swatch: a toolbar button for the selection, and ColorItems for a menu of your own. Needs defineColor.",
       "dependencies": [
         "@editor-components/core@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
@@ -214,6 +229,7 @@
         "prosemirror-view"
       ],
       "registryDependencies": [
+        "https://editor-components.brianhung.me/r/color-palette.json",
         "https://editor-components.brianhung.me/r/editor-menu.json",
         "https://editor-components.brianhung.me/r/editor-icons.json"
       ],
@@ -704,6 +720,7 @@
       "title": "Table of Contents",
       "description": "The table of contents block: a link to each heading, indented by its level, that scrolls to it. Needs defineTableOfContents.",
       "dependencies": [
+        "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
         "@editor-components/toc@1.0.0-alpha.0"
       ],

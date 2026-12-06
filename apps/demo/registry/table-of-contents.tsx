@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveColor } from "@editor-components/extensions/color";
 import type { NodeViewComponentProps } from "@editor-components/react";
 import { defineTableOfContentsViews, useTableOfContents } from "@editor-components/toc/react";
 import { type CSSProperties, forwardRef } from "react";
@@ -8,11 +9,11 @@ import { cn } from "@/lib/utils";
 /**
  * A table of contents block: a link to each heading, indented by its depth and underlined, that
  * scrolls to it. With no headings, a line that says how to make one. Styled by the --editor-toc-*
- * tokens; a block color (`setTableOfContentsColor`) takes the --editor-color-<name> of its text.
+ * tokens; a block color (`setTableOfContentsColor`), a palette's name or a CSS color, colors its text.
  */
 export const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(function TableOfContents({ nodeProps, children: _, className, ...props }, ref) {
   const toc = useTableOfContents(nodeProps);
-  const style = toc.color ? ({ ...props.style, color: `var(--editor-color-${toc.color})` } as CSSProperties) : props.style;
+  const style = toc.color ? ({ ...props.style, color: resolveColor(toc.color, "color") } as CSSProperties) : props.style;
   return (
     <nav
       {...props}

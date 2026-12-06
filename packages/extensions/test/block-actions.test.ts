@@ -1,4 +1,4 @@
-import { union } from "@editor-components/core";
+import { getHTML, union } from "@editor-components/core";
 import { defineTable } from "@editor-components/table";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
@@ -11,12 +11,17 @@ import {
   defineTextAlign,
   defineTrailingNode,
   deleteBlock,
-  highlightOf,
+  backgroundOf,
+  colorOf,
+  colorSerializer,
+  defineColor,
   moveBlock,
+  paletteCSS,
   selectBlock,
+  setBackground,
+  setBlockColor,
+  setColor,
   setTextAlign,
-  setTextColor,
-  textColorOf,
 } from "../src";
 import { setup } from "@editor-components/test-utils";
 
@@ -151,26 +156,58 @@ describe("a paragraph at the end", () => {
 });
 
 describe("colors", () => {
-  test("color and highlight the selection by name, and read them back", () => {
+  test("text color and background are set apart, by a palette's name or a CSS color, and read back", () => {
     const { view, run, select, press } = page("<p>hello</p>");
     select(1, 6);
-    run(setTextColor("red"));
+    run(setColor("red"));
     press("Mod-Shift-h");
-    expect(textColorOf(view.state)).toBe("red");
-    expect(highlightOf(view.state)).toBe("yellow");
-    expect(view.dom.querySelector('[data-text-color="red"] mark[data-color="yellow"]')?.textContent).toBe("hello");
-    run(setTextColor(null));
-    press("Mod-Shift-h");
-    expect(textColorOf(view.state)).toBeNull();
-    expect(highlightOf(view.state)).toBeNull();
+    expect([colorOf(view.state), backgroundOf(view.state)]).toEqual(["red", "yellow"]);
+    const mark = view.dom.querySelector("mark");
+    expect(mark?.dataset).toMatchObject({ color: "red", background: "yellow" });
+    expect([mark?.style.color, mark?.style.backgroundColor]).toEqual(["var(--editor-color-red)", "var(--editor-background-yellow)"]);
+    run(setBackground("#ffee00"));
+    run(setColor(null));
+    expect(view.dom.querySelector<HTMLElement>("[data-background]")?.style.cssText).toBe("background-color: rgb(255, 238, 0);");
+    run(setBackground(null));
+    expect(view.state.doc.rangeHasMark(1, 6, view.state.schema.marks.color!)).toBe(false);
   });
 
   test("a mixed selection has no one color", () => {
     const { view, run, select } = page("<p>hello</p>");
     select(1, 3);
-    run(setTextColor("blue"));
+    run(setColor("blue"));
     select(1, 6);
-    expect(textColorOf(view.state)).toBeNull();
+    expect(colorOf(view.state)).toBeNull();
+  });
+
+  test("HTML from earlier versions keeps its colors", () => {
+    const { view } = page('<p><span data-text-color="red"><mark data-color="blue">a</mark></span><mark>b</mark></p>');
+    const marks = (pos: number) =>
+      view.state.doc
+        .resolve(pos)
+        .marks()
+        .map((m) => m.attrs);
+    expect(marks(2)).toEqual([{ color: "red", background: "blue" }]);
+    expect(marks(3)).toEqual([{ color: null, background: "yellow" }]);
+  });
+
+  test("a palette is CSS for both schemes, and HTML for one", () => {
+    const palette = { red: { color: "#e03e3e", background: { light: "#fdebec", dark: "#522e2a" } } };
+    expect(paletteCSS(palette, ".app")).toBe(".app {\n  --editor-color-red: #e03e3e;\n  --editor-background-red: light-dark(#fdebec, #522e2a);\n}\n");
+    const { view, run, select } = page("<p>hi</p>");
+    select(1, 3);
+    run(setBackground("red"));
+    const html = getHTML(view.state.doc, { serializer: colorSerializer(view.state.schema, { palette, scheme: "dark" }) });
+    expect(html).toContain('<mark data-background="red" style="background-color: rgb(82, 46, 42);">hi</mark>');
+    expect(getHTML(view.state.doc)).toContain("var(--editor-background-red)");
+  });
+
+  test("blocks given colors keep them beside their other styles", () => {
+    current = setup(union(defineDoc(), defineText(), defineParagraph(), defineTextAlign(), defineColor({ blocks: ["paragraph"] })), "<p>x</p>");
+    current.run(setTextAlign("center"));
+    current.run(setBlockColor({ background: "gray" }));
+    const { style } = current.view.dom.querySelector("p")!;
+    expect([style.textAlign, style.backgroundColor]).toEqual(["center", "var(--editor-background-gray)"]);
   });
 
   test("subscript and superscript replace each other", () => {

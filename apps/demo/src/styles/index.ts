@@ -9,6 +9,7 @@ import { LINEAR_MENTIONS } from "./linear/menus";
 import { LinearScene } from "./linear/scene";
 import { NOTION_MENTIONS } from "./notion/menus";
 import { NotionScene } from "./notion/scene";
+import { PALETTES } from "./palettes";
 import { people } from "./people";
 import { SlackComposer } from "./slack/composer";
 import { SlackScene } from "./slack/scene";
@@ -18,6 +19,7 @@ export type { SceneView, Style, StyleComposerProps, StyleId } from "./style";
 export const STYLES: Style[] = [
   {
     id: "notion",
+    palette: PALETTES.notion!,
     label: "Notion",
     item: "page-editor",
     Scene: NotionScene,
@@ -26,6 +28,7 @@ export const STYLES: Style[] = [
   },
   {
     id: "linear",
+    palette: PALETTES.linear!,
     label: "Linear",
     item: "page-editor",
     Scene: LinearScene,
@@ -35,6 +38,7 @@ export const STYLES: Style[] = [
   },
   {
     id: "slack",
+    palette: PALETTES.slack!,
     label: "Slack",
     item: "message-composer",
     Scene: SlackScene,
@@ -44,6 +48,7 @@ export const STYLES: Style[] = [
   },
   {
     id: "claude",
+    palette: PALETTES.claude!,
     label: "Claude",
     item: "message-composer",
     Scene: ClaudeScene,
@@ -53,6 +58,7 @@ export const STYLES: Style[] = [
   },
   {
     id: "chatgpt",
+    palette: PALETTES.chatgpt!,
     label: "ChatGPT",
     item: "message-composer",
     Scene: ChatGPTScene,

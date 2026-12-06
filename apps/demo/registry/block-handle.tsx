@@ -5,7 +5,7 @@ import { BLOCK_ID, findBlock } from "@editor-components/block-ids";
 import { CODE_LANGUAGES, languageLabel, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
 import { defineKeymap, definePlugin, insertParagraph, sequence } from "@editor-components/core";
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlock } from "@editor-components/extensions/block-actions";
-import { highlightOf, setHighlight, setTextColor, textColorOf } from "@editor-components/extensions/color";
+import { backgroundOf, colorOf, type Palette, setBackground, setColor } from "@editor-components/extensions/color";
 import { useBlockHandle } from "@editor-components/block-handle/react";
 import { isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { shallowEqual, useEditorState, useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
@@ -289,6 +289,8 @@ export interface BlockMenuOptions {
   onSuggestEdits?: (block: BlockRange) => void;
   /** The address of a block, from its id (`defineBlockIds`): this page with `#id` by default. */
   linkTo?: (id: string) => string;
+  /** The colors Color offers. Default `palette` from color-palette. */
+  palette?: Palette;
 }
 
 const defaultLink = (id: string) => `${location.origin}${location.pathname}${location.search}#${id}`;
@@ -436,6 +438,7 @@ export function BlockMenuItems({
   onComment,
   onSuggestEdits,
   linkTo = defaultLink,
+  palette,
   focusAfter,
 }: BlockMenuItemsProps) {
   const [query, setQuery] = useState("");
@@ -513,22 +516,23 @@ export function BlockMenuItems({
           {show("Language", languageLabel(info.language)) && <LanguageSubmenu block={block} language={info.language} run={run} submenuProps={submenuProps} />}
         </>
       ) : (
-        schema.marks.text_color &&
+        schema.marks.color &&
         show("Color") && (
           <EditorSubmenu>
             <EditorSubmenuTrigger icon={<EditorIcons.color className="size-4" />}>Color</EditorSubmenuTrigger>
             <EditorMenuContent side="right" align="start" data-menu="color" className="w-[var(--editor-color-menu-width,auto)]" {...submenuProps}>
               <ColorItems
+                palette={palette}
                 text={current.text}
                 background={current.background}
                 recent={recentColors}
                 onText={(color) => {
                   rememberColor({ kind: "text", color });
-                  run(onBlock(block, setTextColor(color), { text: true }));
+                  run(onBlock(block, setColor(color), { text: true }));
                 }}
                 onBackground={(color) => {
                   rememberColor({ kind: "background", color });
-                  run(onBlock(block, setHighlight(color), { text: true }));
+                  run(onBlock(block, setBackground(color), { text: true }));
                 }}
               />
             </EditorMenuContent>
@@ -680,7 +684,7 @@ function useBlockKinds(block: BlockRange | null, open: boolean) {
   const current = useEditorState((state) => {
     if (!block || !open) return { kind: null, text: null, background: null };
     const whole = withBlockSelected(state, block);
-    return { kind: currentChoice(whole, kinds)?.label ?? null, text: textColorOf(whole), background: highlightOf(whole) };
+    return { kind: currentChoice(whole, kinds)?.label ?? null, text: colorOf(whole), background: backgroundOf(whole) };
   }, shallowEqual);
   return { kinds, current };
 }

@@ -8,6 +8,8 @@
   --editor-muted: light-dark(#737373, #a3a3a3);
   /* Unset, with a fallback: --editor-placeholder, to --editor-muted */
   --editor-accent: light-dark(#2563eb, #60a5fa);
+  /* An error's text: a diagram that doesn't parse */
+  --editor-error: light-dark(#b91c1c, #f87171);
   --editor-link: currentColor;
   --editor-border: light-dark(#e5e5e5, #2e2e2e);
   --editor-code-background: light-dark(#f5f5f5, #262626);
@@ -197,25 +199,7 @@
      -foreground (to --editor-muted), -hover-foreground (to --editor-foreground) and
      -active-foreground (to --editor-accent) */
 
-  /* Text colors and highlights, by the names `defineColor` stores; each text color reads at 4.5:1 on the default background */
-  --editor-color-gray: light-dark(#6b7280, #9ca3af);
-  --editor-color-brown: light-dark(#8a5a3b, #c49a78);
-  --editor-color-orange: light-dark(#c2410c, #fb923c);
-  --editor-color-yellow: light-dark(#a16207, #facc15);
-  --editor-color-green: light-dark(#15803d, #4ade80);
-  --editor-color-blue: light-dark(#1d4ed8, #60a5fa);
-  --editor-color-purple: light-dark(#7e22ce, #c084fc);
-  --editor-color-pink: light-dark(#be185d, #f472b6);
-  --editor-color-red: light-dark(#b91c1c, #f87171);
-  --editor-highlight-gray: light-dark(#f1f1ef, rgb(255 255 255 / 0.1));
-  --editor-highlight-brown: light-dark(#f4eeee, rgb(140 100 70 / 0.35));
-  --editor-highlight-orange: light-dark(#fbecdd, rgb(234 88 12 / 0.3));
-  --editor-highlight-yellow: light-dark(#fbf3db, rgb(202 138 4 / 0.3));
-  --editor-highlight-green: light-dark(#edf3ec, rgb(22 163 74 / 0.3));
-  --editor-highlight-blue: light-dark(#e7f3f8, rgb(37 99 235 / 0.3));
-  --editor-highlight-purple: light-dark(#f6f3f9, rgb(147 51 234 / 0.3));
-  --editor-highlight-pink: light-dark(#faf1f5, rgb(219 39 119 / 0.3));
-  --editor-highlight-red: light-dark(#fdebec, rgb(220 38 38 / 0.3));
+  /* A text background's corners (`defineColor`). Its colors are the app's palette: --editor-color-<name> and --editor-background-<name> */
   --editor-highlight-radius: 3px;
   /* Selected text while focus is in a popover or menu */
   --editor-inactive-selection: light-dark(rgb(35 131 226 / 0.18), rgb(35 131 226 / 0.35));
