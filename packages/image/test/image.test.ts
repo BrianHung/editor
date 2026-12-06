@@ -4,7 +4,7 @@ import { Slice } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { defineImage, imageUploads, insertImage } from "../src";
-import { setup } from "./helpers";
+import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string, upload?: (file: File) => Promise<string>) => (current = setup(union(defineBasicExtension(), defineImage({ upload })), content));

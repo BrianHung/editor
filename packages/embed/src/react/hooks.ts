@@ -1,6 +1,7 @@
 import {
   closeEmbedPicker,
   convertEmbed,
+  genericProvider,
   type EmbedAlign,
   embedPicker,
   openEmbedPicker,
@@ -13,8 +14,7 @@ import {
   setEmbedURL,
   toggleEmbedCaption,
 } from "@editor-components/embed";
-import { shallowEqual, useEditorState, useEditorView } from "@editor-components/react";
-import type { Command } from "prosemirror-state";
+import { shallowEqual, useCommand, useEditorState, useEditorView } from "@editor-components/react";
 import { useCallback } from "react";
 
 const frameOf = (dom: unknown) => (dom instanceof Element ? (dom.querySelector("[data-slot=embed-frame],[data-slot=bookmark-card]") ?? dom) : null);
@@ -114,18 +114,11 @@ export function useEmbedToolbar(): UseEmbedToolbar {
       align: (node.attrs.align ?? "center") as EmbedAlign,
       sized: kind === "embed" && node.attrs.width !== null,
       caption: node.content.size > 0,
-      canConvert: kind === "embed" ? !!state.schema.nodes.bookmark : !!resolved && resolved.provider.name !== "iframe",
+      canConvert: kind === "embed" ? !!state.schema.nodes.bookmark : !!resolved && resolved.provider.name !== genericProvider.name,
     };
   }, shallowEqual);
   const pos = block?.pos ?? null;
-  const run = useCallback(
-    (command: Command, focus = true) => {
-      if (!view) return;
-      command(view.state, view.dispatch, view);
-      if (focus) view.focus();
-    },
-    [view],
-  );
+  const run = useCommand();
   return {
     open: !!block,
     kind: block?.kind ?? null,
@@ -137,7 +130,8 @@ export function useEmbedToolbar(): UseEmbedToolbar {
     canConvert: !!block?.canConvert,
     setAlign: useCallback((align: EmbedAlign) => pos !== null && run(setEmbedAttrs(pos, { align })), [run, pos]),
     toggleCaption: useCallback(() => run(toggleEmbedCaption()), [run]),
-    replace: useCallback(() => pos !== null && run(openEmbedPicker(pos), false), [run, pos]),
+    // The picker takes focus, not the text.
+    replace: useCallback(() => pos !== null && view && openEmbedPicker(pos)(view.state, view.dispatch), [view, pos]),
     convert: useCallback(() => pos !== null && block && run(convertEmbed(pos, block.kind === "embed" ? "bookmark" : "embed")), [run, pos, block]),
     remove: useCallback(() => pos !== null && run(removeEmbed(pos)), [run, pos]),
     anchor: useCallback(() => (pos === null ? null : frameOf(view?.nodeDOM(pos))), [view, pos]),

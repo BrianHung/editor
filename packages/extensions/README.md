@@ -19,18 +19,19 @@ const extension = union(defineDoc(), defineText(), defineParagraph(), defineList
 toggleBold()(view.state, view.dispatch);
 ```
 
-`defineBasicExtension()` includes every extension in this package. Each extension is also its own entry point: `@editor-components/extensions/bold`, `/list`, `/link`. Commands are creators that return a ProseMirror `Command`: `toggleBold()`, `setHeading({ level: 2 })`. Tables are in [`@editor-components/table`](../table/README.md).
+`defineBasicExtension()` includes every block and mark in this package; alignment (`defineTextAlign`), a trailing paragraph (`defineTrailingNode`), callouts (`defineCallout`) and placeholders (`definePlaceholder`) are opt-in. Each extension is also its own entry point: `@editor-components/extensions/bold`, `/list`, `/link`. Commands are creators that return a ProseMirror `Command`: `toggleBold()`, `setHeading({ level: 2 })`. Tables are in [`@editor-components/table`](../table/README.md).
 
-Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists, to-dos and toggle lists create `paragraph` and `list_item` nodes, so use them with `defineParagraph()` and `defineList()`.
+Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists and toggle lists hold `list_item` nodes of `paragraph`s, so use toggle lists with `defineParagraph()` and `defineList()`. A to-do is a `checklist_item` block of its own.
 
 | Extension | Shortcuts |
 |---|---|
 | Heading | `#`–`###` then space (up to `levels`, at most 6); ⌘⌥1–⌘⌥3 |
-| Lists | `-`, `1.` then space; Tab and Shift+Tab nest |
+| Paragraph | ⌘⌥0 |
+| Lists | `-`, `*`, `1.` then space; ⌘⇧8, ⌘⇧7; Tab and Shift+Tab nest |
 | To-do | `[]` then space; ⌘Enter or a click on the box toggles, in an editable editor |
 | Toggle list | `>` then space; ⌘Enter folds |
 | Toggle heading | `>` then space at the start of a heading; ⌘Enter folds; Backspace at its start makes it a plain heading |
-| Quote | `"` then space |
+| Quote | `>` then space, or `"` with `defineBlockquote({ trigger: '"' })`, as `defineBasicExtension` has it; ⌘⇧9 |
 | Code block | ```` ``` ````; Tab indents selected lines |
 | Divider | `---` |
 | Bold, italic, underline, strike, code | ⌘B, ⌘I, ⌘U, ⌘⇧S or ⌘⇧X, ⌘E; `**`, `*` or `_`, `~~`, `` ` `` |
@@ -41,15 +42,14 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | Inactive selection | Selected text stays shaded while focus is in a popover or menu |
 | Trailing node | Keeps a paragraph after a last block that isn't one; opt-in with `defineTrailingNode()` |
 | Link | ⌘K opens the link editor; a URL pasted over a selection links it; only http, https, mailto, tel and relative links are kept |
-| Trigger | Tracks a menu opened by a character such as `/` or `@` |
 
 ### Links
 
-`linkAt(state)` returns `{ from, to, href }` for the link around the cursor or selection, or null. `updateLink(href)` points that whole link somewhere else, or links the selection when there is no link; `removeLink()` takes the whole link off. Each is one undo step. `openLinkEditor()`, bound to ⌘K, opens the link editor for a selection or a link, and `linkEditorOpen(state)` reports whether it is open; moving the selection closes it. `normalizeHref(text)` turns what someone typed into an href: it adds `https://` to bare domains and `mailto:` to email addresses, keeps relative links, and returns null for anything else, including `javascript:` links. `@editor-components/react`'s `useLinkPopover()` builds a popover on these.
+`linkAt(state)` returns `{ from, to, href }` for the link around the cursor or selection, or null. `updateLink(href)` points that whole link somewhere else, or links the selection when there is no link; `removeLink()` takes the whole link off. Each is one undo step. `openLinkEditor()`, bound to ⌘K, opens the link editor for a selection or a link, and `linkEditorOpen(state)` reports whether it is open; moving the selection closes it. `normalizeHref(text)` turns what someone typed into an href: it adds `https://` to bare domains and `mailto:` to email addresses, keeps relative links, and returns null for anything else, including `javascript:` links. `@editor-components/link-popover/react`'s `useLinkPopover()` builds a popover on these.
 
 ### Blocks
 
-A block, to the block actions, is what a person sees as one: a list item rather than its first paragraph, and a quote rather than its only paragraph. `blockRange(state)` returns the blocks the selection is in, `{ from, to, parent, startIndex, endIndex }`, and `blockRangeAt(state, pos)` the block starting at `pos`. `moveBlock(-1 | 1)`, `duplicateBlock()` and `deleteBlock()` act on them and keep the selection with them, and `selectBlock(pos)` selects one as a node. Each is one undo step. `@editor-components/react`'s `useBlockHandle()` builds a drag handle and block menu on these.
+A block, to the block actions, is what a person sees as one: a list item rather than its first paragraph, and a quote rather than its only paragraph. `blockRange(state)` returns the blocks the selection is in, `{ from, to, parent, startIndex, endIndex }`, and `blockRangeAt(state, pos)` the block starting at `pos`. `moveBlock(-1 | 1)`, `duplicateBlock()` and `deleteBlock()` act on them and keep the selection with them, and `selectBlock(pos)` selects one as a node. Each is one undo step. `@editor-components/block-handle/react`'s `useBlockHandle()` builds a drag handle and block menu on these.
 
 ### Toggles
 

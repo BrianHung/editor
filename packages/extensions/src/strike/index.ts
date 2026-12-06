@@ -4,7 +4,7 @@ import { markRule } from "../utils/rules";
 /** Toggle strikethrough on the selection. */
 export const toggleStrike = () => toggleMark("strike");
 
-/** Strikethrough: ⌘⇧S (Notion's), `~~text~~` as you type, and `toggleStrike()`. */
+/** Strikethrough: ⌘⇧S, `~~text~~` as you type, and `toggleStrike()`. */
 export function defineStrike() {
   return union(
     defineMarks({

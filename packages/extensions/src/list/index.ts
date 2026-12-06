@@ -32,7 +32,7 @@ export const sinkListItem = () => sink;
 export const liftListItem = () => lift;
 
 /**
- * Bulleted and numbered lists, as in Notion: `- `, `* ` or `1. ` as you type; Enter starts the next
+ * Bulleted and numbered lists: `- `, `* ` or `1. ` as you type; Enter starts the next
  * item (on an empty item, leaves the list); Tab and Shift+Tab nest and un-nest; ⌘⇧8 and ⌘⇧7.
  */
 export function defineList() {

@@ -1,8 +1,9 @@
-import { type Node, type ResolvedPos, Slice } from "prosemirror-model";
+import { changedRanges } from "@editor-components/core";
+import { type Node, Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { ReplaceAroundStep } from "prosemirror-transform";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
-import { type ColumnSide, placeBeside } from "./commands";
+import { type ColumnSide, columnListDepth, placeBeside } from "./commands";
 
 /** Where dragged blocks would go beside another block: what the drop indicator shows. */
 export interface ColumnDrop {
@@ -33,21 +34,6 @@ const LEFT_EDGE = 40;
 /** How far from the text, either side, a side drop still counts. */
 const REACH = 160;
 
-/** The ranges a group of transactions changed, in the last one's document. */
-function changedRanges(transactions: readonly Transaction[]): [number, number][] {
-  let ranges: [number, number][] = [];
-  for (const tr of transactions) {
-    ranges = ranges.map(([from, to]) => [tr.mapping.map(from, -1), tr.mapping.map(to, 1)]);
-    tr.mapping.maps.forEach((map, i) => {
-      const rest = tr.mapping.slice(i + 1);
-      map.forEach((_a, _b, from, to) => {
-        ranges.push([rest.map(from, -1), rest.map(to, 1)]);
-      });
-    });
-  }
-  return ranges;
-}
-
 /**
  * Keep rows of columns whole after a change: a row left with one column gives way to its blocks,
  * a row inside a column is flattened into it, and a column with no width in a row whose others
@@ -59,12 +45,12 @@ function normalize(state: EditorState, transactions: readonly Transaction[]): Tr
   const doc = state.doc;
   const unwrap = new Set<number>();
   const widths: number[] = [];
-  for (const [from, to] of changedRanges(transactions)) {
+  for (const { from, to } of changedRanges(transactions)) {
     const a = Math.max(0, Math.min(from, doc.content.size));
     const b = Math.min(doc.content.size, Math.max(to, a + 1));
     doc.nodesBetween(a, b, (node, pos) => {
       if (node.type !== list) return !node.isTextblock;
-      if (node.childCount < 2 || inList(doc.resolve(pos))) unwrap.add(pos);
+      if (node.childCount < 2 || columnListDepth(doc.resolve(pos))) unwrap.add(pos);
       else if (node.content.content.some((c) => c.attrs.width === null) && node.content.content.some((c) => c.attrs.width !== null)) widths.push(pos);
       return true;
     });
@@ -101,12 +87,6 @@ function normalize(state: EditorState, transactions: readonly Transaction[]): Tr
   return tr.docChanged ? tr : null;
 }
 
-/** The position is inside a row of columns. */
-function inList($pos: ResolvedPos) {
-  for (let d = 1; d <= $pos.depth; d++) if ($pos.node(d).type.name === "column_list") return true;
-  return false;
-}
-
 /** The block a drag of the block handle carries: a whole block, selected. */
 function draggedBlock(view: EditorView): { from: number; to: number } | null {
   const { selection } = view.state;
@@ -114,7 +94,8 @@ function draggedBlock(view: EditorView): { from: number; to: number } | null {
   return { from: selection.from, to: selection.to };
 }
 
-const rectOf = (view: EditorView, pos: number) => {
+/** The screen box of the block at `pos`. */
+const blockRect = (view: EditorView, pos: number) => {
   const dom = view.nodeDOM(pos);
   return dom instanceof HTMLElement ? dom.getBoundingClientRect() : null;
 };
@@ -129,7 +110,7 @@ export function findColumnDrop(view: EditorView, x: number, y: number): ColumnDr
   let found: ColumnDrop | null = null;
   view.state.doc.forEach((node, offset) => {
     if (found) return;
-    const rect = rectOf(view, offset);
+    const rect = blockRect(view, offset);
     if (!rect || y < rect.top || y > rect.bottom) return;
     if (node.type.name !== "column_list") {
       if (x > rect.right) found = { pos: offset, side: "right" };
@@ -140,7 +121,7 @@ export function findColumnDrop(view: EditorView, x: number, y: number): ColumnDr
     let pos = offset + 1;
     const columns: { pos: number; rect: DOMRect }[] = [];
     node.forEach((col) => {
-      const r = rectOf(view, pos);
+      const r = blockRect(view, pos);
       if (r) columns.push({ pos, rect: r });
       pos += col.nodeSize;
     });

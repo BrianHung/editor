@@ -3,7 +3,7 @@ import { textblockRule } from "../utils/rules";
 
 /** Options for `defineHeading`. */
 export interface HeadingOptions {
-  /** How many levels are offered, by `#`s typed and ⌘⌥1…: 3 as Notion has, at most 6. */
+  /** How many levels are offered, by `#`s typed and ⌘⌥1…: 3 by default, at most 6. */
   levels?: number;
 }
 

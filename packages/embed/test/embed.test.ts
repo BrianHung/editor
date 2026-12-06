@@ -5,7 +5,7 @@ import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { builtinProviders, defineEmbed, type EmbedOptions, embedFrameAttrs, parseEmbedURL, pasteAs, pasteChoices, pastedLink, resolveEmbed } from "../src";
-import { setup } from "./helpers";
+import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string, options?: EmbedOptions) => (current = setup(union(defineBasicExtension(), defineEmbed(options)), content));

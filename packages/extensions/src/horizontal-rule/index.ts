@@ -4,7 +4,7 @@ import { InputRule } from "prosemirror-inputrules";
 /** Insert a horizontal rule at the selection. */
 export const insertHorizontalRule = () => insertNode("horizontal_rule");
 
-/** A divider: `---` on an empty line puts one above it, the cursor staying on the line, as in Notion. */
+/** A divider: `---` on an empty line puts one above it, the cursor staying on the line. */
 export function defineHorizontalRule() {
   return union(
     defineNodes({ horizontal_rule: { group: "block", parseDOM: [{ tag: "hr" }], toDOM: () => ["hr"] } }),

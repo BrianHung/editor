@@ -4,7 +4,7 @@ import { defineBasicExtension } from "@editor-components/extensions";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { defineEmoji, emojiCompletions, insertEmoji, searchEmoji } from "../src";
 import { emojiStore } from "./data";
-import { setup } from "./helpers";
+import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
 let store = emojiStore();

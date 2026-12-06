@@ -23,7 +23,7 @@ function Handle() {
 
 The editor needs `defineBlockActions`. Render `Handle` inside `Editor.Root`.
 
-`useBlockHandle()` returns `open`, `block`, `anchor`, `menuOpen`, `setMenuOpen`, `openedFromKeyboard`, `select`, `handleProps` and `dragProps`. Dragging moves the block where ProseMirror drops it; add `prosemirror-dropcursor` to show where. ⌘/ opens the menu for the block with the cursor, so every action on the handle has a key; `openedFromKeyboard` says to return focus to the text when the menu closes. The handle hides while you type.
+`useBlockHandle()` returns `open`, `block`, `anchor`, `menuOpen`, `setMenuOpen`, `openedFromKeyboard`, `select`, `dragging`, `handleProps` and `dragProps`. Dragging moves the block where ProseMirror drops it; add `prosemirror-dropcursor` to show where. ⌘/ opens the menu for the block with the cursor, so every action on the handle has a key; `openedFromKeyboard` says to return focus to the text when the menu closes. The handle hides while you type.
 
 ## Entry points
 

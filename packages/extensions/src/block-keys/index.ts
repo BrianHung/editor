@@ -5,8 +5,8 @@ import { type Command, TextSelection } from "prosemirror-state";
 const keepFocus: Command = () => true;
 
 /**
- * Backspace at the start of a heading, to-do or other textblock turns it into a paragraph first, as
- * Notion's does; the next Backspace joins it to the block above.
+ * Backspace at the start of a heading, to-do or other textblock turns it into a paragraph first;
+ * the next Backspace joins it to the block above.
  */
 const backspaceToParagraph: Command = (state, dispatch) => {
   const { $from, empty } = state.selection;
@@ -20,7 +20,7 @@ const backspaceToParagraph: Command = (state, dispatch) => {
   return true;
 };
 
-/** ⌘A selects the block's text first, then everything, as Notion's does. */
+/** ⌘A selects the block's text first, then everything. */
 const selectBlockThenAll: Command = (state, dispatch) => {
   const { $from, $to } = state.selection;
   if (!$from.parent.isTextblock || !$from.sameParent($to)) return false;
@@ -31,7 +31,7 @@ const selectBlockThenAll: Command = (state, dispatch) => {
   return true;
 };
 
-/** Notion's keys for blocks: Tab stays in the page, Backspace unformats before it joins, ⌘A grows. */
+/** Keys for a page of blocks: Tab stays in the page, Backspace unformats before it joins, ⌘A grows. */
 export function defineBlockKeys() {
   return union(
     deleteBackward.handler(backspaceToParagraph),

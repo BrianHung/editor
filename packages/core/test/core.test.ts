@@ -1,11 +1,14 @@
 import { InputRule, undoInputRule } from "prosemirror-inputrules";
-import { EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
+import { type Command, EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
 import {
   Priority,
   type Content,
   type Extension,
+  captionedBlockAt,
+  captionedBlockKeys,
+  changedRanges,
   createState,
   defineInputRule,
   defineKeymap,
@@ -129,6 +132,16 @@ describe("commands", () => {
   });
 });
 
+test("changedRanges: what a group of transactions wrote, in the last one's document", () => {
+  const state = createState(basics(), { content: "<p>hello</p><p>world</p>" });
+  const first = state.tr.insertText("XY", 8); // in "world"
+  const second = state.apply(first).tr.insertText("Z", 1); // before it, which moves it on by one
+  expect(changedRanges([first, second])).toEqual([
+    { from: 9, to: 11 },
+    { from: 1, to: 2 },
+  ]);
+});
+
 describe("input rules", () => {
   test("every extension's rules share one plugin, so undoInputRule takes any back", () => {
     const view = mount(
@@ -239,4 +252,48 @@ test("getText reads a leaf as its leafText, a line break as a newline, and any o
     paragraph!.create(null, schema.text("next")),
   ]);
   expect(getText(doc)).toBe("hi @Grace\nok\n\nnext");
+});
+
+describe("captioned blocks", () => {
+  const isFigure = (node: { type: { name: string } }) => node.type.name === "figure";
+  const figure = () =>
+    defineNodes({
+      figure: {
+        content: "inline*",
+        group: "block",
+        isolating: true,
+        selectable: true,
+        parseDOM: [{ tag: "figure" }],
+        toDOM: () => ["figure", 0],
+      },
+    });
+  const keys = captionedBlockKeys(isFigure);
+  const at = (content: string, pos: number) => {
+    const state = createState(union(basics(), figure()), { content });
+    return state.apply(state.tr.setSelection(TextSelection.create(state.doc, pos)));
+  };
+  const applied = (state: EditorState, command: Command) => {
+    let next = state;
+    command(state, (tr) => {
+      next = state.apply(tr);
+    });
+    return next;
+  };
+
+  test("the arrows select the block from the line beside it, then go into its caption", () => {
+    const selected = applied(at("<p>ab</p><figure>cap</figure>", 3), keys.ArrowDown);
+    expect(captionedBlockAt(selected, isFigure)).toMatchObject({ pos: 4, inCaption: false });
+    expect(captionedBlockAt(applied(selected, keys.ArrowDown), isFigure)).toMatchObject({ pos: 4, inCaption: true });
+  });
+
+  test("Enter in a caption starts a line below, taking the words after the cursor", () => {
+    const state = applied(at("<figure>capt</figure>", 4), keys.Enter);
+    expect(state.doc.toString()).toBe('doc(figure("cap"), paragraph("t"))');
+  });
+
+  test("Backspace on an empty line after a block selects the block and removes the line", () => {
+    const state = applied(at("<figure>cap</figure><p></p>", 6), keys.Backspace);
+    expect(state.doc.toString()).toBe('doc(figure("cap"))');
+    expect(captionedBlockAt(state, isFigure)).toMatchObject({ pos: 0, inCaption: false });
+  });
 });

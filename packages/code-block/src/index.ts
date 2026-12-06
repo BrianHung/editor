@@ -40,7 +40,7 @@ function codeRule(pattern: RegExp, type: NodeType, attrsOf: () => Attrs) {
 
 /** Options for `defineCodeBlock`. */
 export interface CodeBlockOptions {
-  /** The language a new block starts in, when ``` names none (Notion starts in the one last picked). */
+  /** The language a new block starts in, when ``` names none. */
   defaultLanguage?: () => string;
 }
 

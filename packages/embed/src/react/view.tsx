@@ -215,13 +215,14 @@ export const EmbedView = forwardRef<HTMLElement, NodeViewComponentProps & { "dat
         {labels.addEmbed}
       </button>
     );
-  else if (!frame)
+  else if (!frame) {
+    const href = parseEmbedURL(url)?.href;
     body = (
       // biome-ignore lint/a11y/noStaticElementInteractions: a press selects the block; the link inside opens the page.
       <div data-slot="embed-unsupported" onMouseDown={(e) => !(e.target as Element).closest("a") && press(e)}>
         <span>{labels.unsupported}</span>
-        {parseEmbedURL(url) ? (
-          <a href={parseEmbedURL(url)!.href} target="_blank" rel="noopener noreferrer">
+        {href ? (
+          <a href={href} target="_blank" rel="noopener noreferrer">
             {url}
           </a>
         ) : (
@@ -229,7 +230,7 @@ export const EmbedView = forwardRef<HTMLElement, NodeViewComponentProps & { "dat
         )}
       </div>
     );
-  else
+  } else
     body = (
       <>
         <iframe

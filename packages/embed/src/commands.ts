@@ -1,9 +1,9 @@
-import { facetValue } from "@editor-components/core";
+import { type CaptionedBlock, captionedBlockAt, facetValue } from "@editor-components/core";
 import { closeHistory } from "prosemirror-history";
 import type { Node, NodeType } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
 import { embedPicker, isCaptioned, onEmptyLine, type PastedLink, pastedLink, setEmbedPicker } from "./plugin";
-import { embedProviders, parseEmbedURL, type ResolvedEmbed, resolveEmbed } from "./providers";
+import { embedProviders, genericProvider, parseEmbedURL, type ResolvedEmbed, resolveEmbed } from "./providers";
 import type { BookmarkAttrs, EmbedAttrs } from "./schema";
 
 /** The link's frame, from the editor's providers; null when none takes it. */
@@ -19,21 +19,11 @@ const frameAttrs = (resolved: ResolvedEmbed) => ({
 });
 
 /** The embed or bookmark the selection is on: selected whole, or with the cursor in its caption. */
-export interface SelectedBlock {
-  pos: number;
-  node: Node;
-  inCaption: boolean;
-}
+export type SelectedBlock = CaptionedBlock;
 
-/** The embed or bookmark the selection is on, if it is on one. */
-export function selectedEmbed(state: EditorState, name?: "embed" | "bookmark"): SelectedBlock | null {
-  const { selection } = state;
-  const fits = (node: Node) => (name ? node.type.name === name : isCaptioned(node));
-  if (selection instanceof NodeSelection) return fits(selection.node) ? { pos: selection.from, node: selection.node, inCaption: false } : null;
-  const { $from, $to } = selection;
-  if ($from.depth > 0 && fits($from.parent) && $from.sameParent($to)) return { pos: $from.before(), node: $from.parent, inCaption: true };
-  return null;
-}
+/** The embed or bookmark (or only one kind, by `name`) the selection is on, if it is on one. */
+export const selectedEmbed = (state: EditorState, name?: "embed" | "bookmark"): SelectedBlock | null =>
+  captionedBlockAt(state, (node) => (name ? node.type.name === name : isCaptioned(node)));
 
 /**
  * Put `node` in for the empty line the cursor is on, or after the block the selection ends in,
@@ -205,7 +195,7 @@ export function pasteChoices(state: EditorState): { kind: PasteAs; provider: Res
   if (!pasted) return [];
   const resolved = resolveIn(state, pasted.url);
   const choices: { kind: PasteAs; provider: ResolvedEmbed["provider"] | null }[] = [];
-  if (resolved && resolved.provider.name !== "iframe" && state.schema.nodes.embed) choices.push({ kind: "embed", provider: resolved.provider });
+  if (resolved && resolved.provider.name !== genericProvider.name && state.schema.nodes.embed) choices.push({ kind: "embed", provider: resolved.provider });
   if (state.schema.nodes.bookmark) choices.push({ kind: "bookmark", provider: null });
   choices.push({ kind: "link", provider: null });
   // A link that is only a link has nothing to offer.

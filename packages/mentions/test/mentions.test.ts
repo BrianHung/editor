@@ -3,7 +3,7 @@ import { defineBasicExtension } from "@editor-components/extensions";
 import { DOMSerializer } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";
 import { defineMentions, deleteMentionBefore, insertMention } from "../src";
-import { setup } from "./helpers";
+import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
 const pages: Record<string, string> = { Roadmap: "p1" };

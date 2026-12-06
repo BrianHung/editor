@@ -35,7 +35,8 @@ export interface Facet<I, O = readonly I[]> {
   readonly default: O;
 }
 
-const sameItems = (a: readonly unknown[], b: readonly unknown[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+/** Two lists of the same items, in the same order. */
+export const sameItems = <T>(a: readonly T[], b: readonly T[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 let count = 0;
 

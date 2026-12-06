@@ -29,7 +29,7 @@ function LinkMenu() {
 
 Render it inside `Editor.Root`.
 
-`useLinkPopover()` returns `open`, `mode`, `href`, `anchor`, `setHref`, `submit`, `remove`, `edit`, `close` and `popoverProps`. In `"view"` mode the cursor rests in a link and focus stays in the text; Tab or ⌘K moves it into the popover. In `"edit"` mode, opened by ⌘K or `edit()`, the field has focus: Enter submits and Escape returns focus to the text.
+`useLinkPopover()` returns `open`, `mode`, `href`, `link`, `invalid`, `editable`, `anchor`, `setHref`, `submit`, `remove`, `edit`, `close` and `popoverProps`. In `"view"` mode the cursor rests in a link and focus stays in the text; Tab or ⌘K moves it into the popover. In `"edit"` mode, opened by ⌘K or `edit()`, the field has focus: Enter submits and Escape returns focus to the text.
 
 A submitted href is normalized (`example.com` becomes `https://example.com`), and one that isn't a link, such as `javascript:`, is refused; `.Open` renders nothing for one. The parts are built on React Aria's `useTextField`, `useLink` and `useButton`, and render no styles.
 

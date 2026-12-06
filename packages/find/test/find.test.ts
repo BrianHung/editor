@@ -2,7 +2,7 @@ import { union } from "@editor-components/core";
 import { defineBasicExtension, undo } from "@editor-components/extensions";
 import { afterEach, expect, test } from "vitest";
 import { closeFind, defineFind, findNext, findPrevious, findState, openFind, replaceAll, replaceCurrent, setFindQuery } from "../src";
-import { setup } from "./helpers";
+import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
 const editor = (content: string) => (current = setup(union(defineBasicExtension(), defineFind()), content));

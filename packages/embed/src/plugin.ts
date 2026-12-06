@@ -1,7 +1,8 @@
+import { changedRanges } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type EmbedProvider, parseEmbedURL, resolveEmbed } from "./providers";
+import { type EmbedProvider, genericProvider, parseEmbedURL, resolveEmbed } from "./providers";
 import type { BookmarkAttrs } from "./schema";
 
 /** What a page says about itself, for a bookmark's card. Any of it may be missing. */
@@ -17,7 +18,7 @@ export type FetchBookmark = (url: string, signal: AbortSignal) => Promise<Bookma
 export type EmbedPaste = "menu" | "embed" | "link";
 
 /** The block types whose caption is their content: embeds and bookmarks. */
-export const CAPTIONED = new Set(["embed", "bookmark"]);
+const CAPTIONED = new Set(["embed", "bookmark"]);
 export const isCaptioned = (node: Node | null | undefined): boolean => !!node && CAPTIONED.has(node.type.name);
 
 // ── The picker: the field an empty embed (or one being replaced) takes its link in ──
@@ -96,19 +97,6 @@ interface Options {
   toEmbed: (state: EditorState, link: PastedLink) => Transaction | null;
 }
 
-/** Ranges of the final document that the transactions wrote. */
-function changedRanges(trs: readonly Transaction[]): { from: number; to: number }[] {
-  let ranges: { from: number; to: number }[] = [];
-  for (const tr of trs)
-    for (const map of tr.mapping.maps) {
-      ranges = ranges.map(({ from, to }) => ({ from: map.map(from, -1), to: map.map(to, 1) }));
-      map.forEach((_a, _b, from, to) => {
-        ranges.push({ from, to });
-      });
-    }
-  return ranges;
-}
-
 /** Every node of a type in the ranges, once each. */
 function nodesIn(doc: Node, ranges: { from: number; to: number }[], name: string): { node: Node; pos: number }[] {
   const seen = new Set<number>();
@@ -149,24 +137,23 @@ export function embedPlugins(options: Options): Plugin[] {
         const text = event.clipboardData?.getData("text/plain")?.trim() ?? "";
         const url = lonePastedURL(text);
         if (!url || !onEmptyLine(view.state)) return false;
-        const href = text;
         const from = view.state.selection.from;
-        const link: PastedLink = { from, to: from + href.length, url: url.href };
+        const link: PastedLink = { from, to: from + text.length, url: url.href };
         if (options.paste === "embed") {
           if (
             !resolveEmbed(
               url.href,
-              options.providers.filter((p) => p.name !== "iframe"),
+              options.providers.filter((p) => p.name !== genericProvider.name),
             )
           )
             return false;
           // The link goes in first, so undo gives it back as text.
-          view.dispatch(insertLink(view.state, href));
+          view.dispatch(insertLink(view.state, text));
           const tr = options.toEmbed(view.state, link);
           if (tr) view.dispatch(tr);
           return true;
         }
-        view.dispatch(insertLink(view.state, href).setMeta(pastedKey, link));
+        view.dispatch(insertLink(view.state, text).setMeta(pastedKey, link));
         return true;
       },
     },

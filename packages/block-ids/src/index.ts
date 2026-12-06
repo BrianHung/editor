@@ -1,4 +1,4 @@
-import { defineNodeAttr, definePlugin, type Extension, union } from "@editor-components/core";
+import { changedRanges, defineNodeAttr, definePlugin, type Extension, union } from "@editor-components/core";
 import type { Node, NodeType, ResolvedPos, Schema } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 
@@ -68,19 +68,6 @@ function blockIdsPlugin(carriers: Set<NodeType>, generate: () => string): Plugin
       return tr.docChanged || stale ? tr.setMeta(blockIdsKey, true) : null;
     },
   });
-}
-
-/** Ranges of the final document that the transactions wrote. */
-function changedRanges(trs: readonly Transaction[]): { from: number; to: number }[] {
-  let ranges: { from: number; to: number }[] = [];
-  for (const tr of trs)
-    for (const map of tr.mapping.maps) {
-      ranges = ranges.map(({ from, to }) => ({ from: map.map(from, -1), to: map.map(to, 1) }));
-      map.forEach((_a, _b, from, to) => {
-        ranges.push({ from, to });
-      });
-    }
-  return ranges;
 }
 
 function startsBlockIn(doc: Node, from: number, to: number, carriers: Set<NodeType>): boolean {

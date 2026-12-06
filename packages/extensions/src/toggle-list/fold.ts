@@ -20,7 +20,7 @@ const isToggleNode = (node: Node, parent: Node | null) =>
   node.type.name === "toggle_heading" || (node.type.name === "list_item" && parent?.type.name === "toggle_list");
 
 /** Whether the node at `pos` is a toggle. */
-export const isToggleAt = (doc: Node, pos: number) => {
+const isToggleAt = (doc: Node, pos: number) => {
   const node = doc.nodeAt(pos);
   return !!node && isToggleNode(node, doc.resolve(pos).parent);
 };

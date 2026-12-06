@@ -10,7 +10,7 @@ export interface CalloutAttrs {
 export const wrapInCallout = (attrs?: Partial<CalloutAttrs>) => wrapIn("callout", attrs);
 
 /**
- * Callouts (Notion's): blocks in a tinted box with an emoji. The colour is a name your theme styles
+ * Callouts: blocks in a tinted box with an emoji. The colour is a name your theme styles
  * (`[data-color=yellow]`); the icon (`[data-callout-icon]`) is
  * decoration, hidden from screen readers; to let people change it, draw it as a button in a node view.
  */

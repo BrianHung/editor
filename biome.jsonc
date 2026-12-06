@@ -18,5 +18,21 @@
       "a11y": { "useSemanticElements": "off", "useFocusableInteractive": "off", "useKeyWithClickEvents": "off" }
     }
   },
-  "overrides": [{ "includes": ["**/*.md"], "formatter": { "enabled": false } }]
+  "overrides": [
+    { "includes": ["**/*.md"], "formatter": { "enabled": false } },
+    {
+      // A React entry is built on its own: a relative import of the root entry bundles a second copy of it, with a second plugin key.
+      "includes": ["packages/*/src/react/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": { "patterns": [{ "group": ["../*"], "message": "Import the package's root entry by its name." }] }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

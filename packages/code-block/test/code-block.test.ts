@@ -1,9 +1,9 @@
-import { union } from "@editor-components/core";
+import { definePlugin, union } from "@editor-components/core";
 import { defineBasicExtension, defineDoc, defineParagraph, defineText } from "@editor-components/extensions";
 import { Slice } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";
-import { defineCodeBlock, languageLabel, normalizeLanguage, setCodeLanguage } from "../src";
-import { setup } from "./helpers";
+import { codeLanguageMenu, codeLanguageMenuPlugin, defineCodeBlock, languageLabel, normalizeLanguage, setCodeLanguage, toggleCodeLanguageMenu } from "../src";
+import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
 // The basic set has code blocks, from this package.
@@ -74,4 +74,13 @@ test("setCodeLanguage sets a block's language, normalized; languages have labels
   expect(normalizeLanguage(" C++ ")).toBe("cpp");
   expect(languageLabel("csharp")).toBe("C#");
   expect(languageLabel("zig")).toBe("zig");
+});
+
+test("the language menu opens only where its plugin is", () => {
+  const { view } = page("<pre><code>x</code></pre>");
+  expect(toggleCodeLanguageMenu(0)(view.state)).toBe(false);
+  current?.destroy();
+  const withMenu = (current = setup(union(defineBasicExtension(), definePlugin(codeLanguageMenuPlugin())), "<pre><code>x</code></pre>"));
+  expect(withMenu.run(toggleCodeLanguageMenu(0))).toBe(true);
+  expect(codeLanguageMenu(withMenu.view.state)).toBe(0);
 });

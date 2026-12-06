@@ -5,7 +5,7 @@ import { Decoration, DecorationSet } from "prosemirror-view";
 
 /** Options for `definePlaceholder`. */
 export interface PlaceholderOptions {
-  /** The text, or a function of the empty block (Notion's "Heading 1" on an empty heading). */
+  /** The text, or a function of the empty block ("Heading 1" on an empty heading). */
   text: string | ((block: { type: string; attrs: Record<string, unknown> }, state: EditorState) => string | null);
   /** Where it shows: only when the whole document is empty, or on whichever empty block has the cursor. */
   strategy?: "doc" | "block";

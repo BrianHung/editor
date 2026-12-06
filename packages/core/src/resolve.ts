@@ -27,7 +27,7 @@ import {
   type PluginSource,
   Priority,
 } from "./extension";
-import { builtFor, byFacet, facetsPlugin } from "./facet";
+import { builtFor, byFacet, facetsPlugin, sameItems } from "./facet";
 
 /**
  * Every part in an extension tree, highest priority first, in the order given within a priority.
@@ -79,7 +79,6 @@ interface Made {
 }
 const madeFor = new WeakMap<Schema, Made>();
 
-const sameItems = <T>(a: readonly T[], b: readonly T[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 const sameRecord = (a: Components, b: Components) => sameItems(Object.keys(a), Object.keys(b)) && Object.keys(a).every((k) => a[k] === b[k]);
 const sameMap = <K, V>(a: ReadonlyMap<K, V>, b: ReadonlyMap<K, V>) => a.size === b.size && [...a].every(([k, v]) => b.get(k) === v);
 const NONE: Components = Object.freeze({});
@@ -207,8 +206,8 @@ function schemaOf(groups: Map<AnyFacet, Part[]>): Schema {
   for (const { name, spec } of valuesOf<{ name: string; spec: NodeSpec }>(groups, nodeSpecs)) if (!nodes.has(name)) nodes.set(name, spec);
   for (const { name, spec } of valuesOf<{ name: string; spec: MarkSpec }>(groups, markSpecs)) if (!marks.has(name)) marks.set(name, spec);
   const attrs = valuesOf<NodeAttr>(groups, nodeAttrs);
-  if (!nodes.has("doc")) throw new Error("No `doc` node: add defineDoc(), or a `doc` in defineNodes().");
-  if (!nodes.has("text")) throw new Error('No text node: add defineText(), or a node spec named "text".');
+  if (!nodes.has("doc")) throw new Error("No `doc` node: add defineDoc() from @editor-components/extensions, or a `doc` in defineNodes().");
+  if (!nodes.has("text")) throw new Error("No `text` node: add defineText() from @editor-components/extensions, or a `text` in defineNodes().");
   // A test of node types needs the types: build the schema once without the attributes to ask it.
   const probe = attrs.some((a) => typeof a.type === "function") ? new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) }) : null;
   const applies = (a: NodeAttr, name: string, spec: NodeSpec) =>

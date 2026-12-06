@@ -47,7 +47,7 @@ Commands: `insertEmbed`, `insertBookmark`, `setEmbedURL`, `setEmbedAttrs`, `remo
 
 `embed` has `url` (the link as given), `src` (the frame's address), `provider`, `width`, `height`, `aspect` and `align` (`left`, `center`, `right`). `bookmark` has `url`, `title`, `description`, `image` and `icon`. Both hold their caption as inline content, and both parse from and serialize to `<figure>` HTML, so they copy, paste and save as HTML. A pasted `<iframe>` with an `https:` source becomes an embed.
 
-Without `defineEmbedViews()` the nodes render as their HTML. The React views add the frame, the resize handles, the card and the caption's placeholder. They are unstyled: `[data-embed]` carries `data-url`, `data-provider`, `data-align`, `data-selected`, `data-empty`, `data-unsupported`, `data-loading` and `data-resizing`, and its size in `--embed-width`, `--embed-height` and `--embed-aspect`. `@editor-components/react`'s `content.css` styles them with the `--editor-embed-*` and `--editor-bookmark-*` tokens. For other words, wrap the editor in `<EmbedLabels.Provider value={…}>`.
+Without `defineEmbedViews()` the nodes render as their HTML. The React views add the frame, the resize handles, the card and the caption's placeholder. They are unstyled: `[data-embed]` carries `data-url`, `data-provider`, `data-align`, `data-selected`, `data-empty`, `data-unsupported`, `data-loading`, `data-caption="hidden"` and `data-resizing`, and its size in `--embed-width`, `--embed-height` and `--embed-aspect`. `@editor-components/react`'s `content.css` styles them with the `--editor-embed-*` and `--editor-bookmark-*` tokens. For other words, wrap the editor in `<EmbedLabels.Provider value={…}>`.
 
 ## Providers
 

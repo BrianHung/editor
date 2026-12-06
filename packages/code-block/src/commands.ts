@@ -4,7 +4,7 @@ import { TextSelection } from "prosemirror-state";
 import { normalizeLanguage } from "./languages";
 
 /** One level of indent in code: two spaces. */
-export const INDENT = "  ";
+const INDENT = "  ";
 
 /** Make the selected blocks code, in `language` (none by default). */
 export const setCodeBlock = (attrs?: { language: string }) => setBlockType("code_block", attrs && { language: normalizeLanguage(attrs.language) });
