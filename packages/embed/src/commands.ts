@@ -1,4 +1,4 @@
-import { facetValue } from "@editor-components/core";
+import { type CaptionedBlock, captionedBlockAt, facetValue } from "@editor-components/core";
 import { closeHistory } from "prosemirror-history";
 import type { Node, NodeType } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
@@ -19,21 +19,11 @@ const frameAttrs = (resolved: ResolvedEmbed) => ({
 });
 
 /** The embed or bookmark the selection is on: selected whole, or with the cursor in its caption. */
-export interface SelectedBlock {
-  pos: number;
-  node: Node;
-  inCaption: boolean;
-}
+export type SelectedBlock = CaptionedBlock;
 
-/** The embed or bookmark the selection is on, if it is on one. */
-export function selectedEmbed(state: EditorState, name?: "embed" | "bookmark"): SelectedBlock | null {
-  const { selection } = state;
-  const fits = (node: Node) => (name ? node.type.name === name : isCaptioned(node));
-  if (selection instanceof NodeSelection) return fits(selection.node) ? { pos: selection.from, node: selection.node, inCaption: false } : null;
-  const { $from, $to } = selection;
-  if ($from.depth > 0 && fits($from.parent) && $from.sameParent($to)) return { pos: $from.before(), node: $from.parent, inCaption: true };
-  return null;
-}
+/** The embed or bookmark (or only one kind, by `name`) the selection is on, if it is on one. */
+export const selectedEmbed = (state: EditorState, name?: "embed" | "bookmark"): SelectedBlock | null =>
+  captionedBlockAt(state, (node) => (name ? node.type.name === name : isCaptioned(node)));
 
 /**
  * Put `node` in for the empty line the cursor is on, or after the block the selection ends in,

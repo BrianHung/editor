@@ -31,6 +31,7 @@ export {
   plugins,
   type SpecMap,
 } from "./builtins";
+export { type CaptionedBlock, captionedBlockAt, captionedBlockKeys } from "./caption";
 export { type Compartment, defineCompartment } from "./compartment";
 export { defineFacet, type Facet, type FacetConfig, facetValue } from "./facet";
 export { type CommandOptions, defineCommand, deleteBackward, deleteForward, enter, handle, indent, type NamedCommand, outdent } from "./command";

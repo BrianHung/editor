@@ -39,6 +39,7 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `sequence` | Several commands as one transaction and one undo step. |
 | `isActive`, `isMarkActive`, `isBlockActive`, `isInside` | Read a state or a view. |
 | `getHTML`, `getText` | A document as HTML or text. |
+| `captionedBlockAt`, `captionedBlockKeys` | The block whose inline content is its caption (an image, an embed) that the selection is on, and the arrows, Enter and Backspace around such blocks. |
 | `changedRanges` | The ranges a group of transactions wrote, for an `appendTransaction` that normalizes only those. |
 
 HTML in and out needs a DOM; on a server, pass documents as JSON.

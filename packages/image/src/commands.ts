@@ -1,24 +1,13 @@
-import type { Node } from "prosemirror-model";
+import { type CaptionedBlock, captionedBlockAt } from "@editor-components/core";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import { blockImagePoint, setImagePicker } from "./plugin";
 import type { ImageAlign, ImageAttrs } from "./schema";
 
 /** The image block the selection is on (selected whole, or with the cursor in its caption). */
-export interface SelectedImage {
-  pos: number;
-  node: Node;
-  /** The cursor is in its caption, rather than the image selected whole. */
-  inCaption: boolean;
-}
+export type SelectedImage = CaptionedBlock;
 
 /** The image block the selection is on, if it is on one. */
-export function selectedImage(state: EditorState): SelectedImage | null {
-  const { selection } = state;
-  if (selection instanceof NodeSelection && selection.node.type.name === "image_block") return { pos: selection.from, node: selection.node, inCaption: false };
-  const { $from, $to } = selection;
-  if ($from.depth > 0 && $from.parent.type.name === "image_block" && $from.sameParent($to)) return { pos: $from.before(), node: $from.parent, inCaption: true };
-  return null;
-}
+export const selectedImage = (state: EditorState): SelectedImage | null => captionedBlockAt(state, (node) => node.type.name === "image_block");
 
 const isImageAt = (state: EditorState, pos: number) => state.doc.nodeAt(pos)?.type.name === "image_block";
 
