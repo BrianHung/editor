@@ -10,7 +10,7 @@ import {
   setImageAttrs,
   toggleImageCaption,
 } from "@editor-components/image";
-import { shallowEqual, useEditorState, useEditorView } from "@editor-components/react";
+import { shallowEqual, useCommand, useEditorState, useEditorView } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";
 import { useCallback } from "react";
 
@@ -52,15 +52,7 @@ export function useImageToolbar(): UseImageToolbar {
     return { pos: found.pos, src, alt, align, width, caption: found.inCaption || found.node.content.size > 0 };
   }, shallowEqual);
   const pos = image?.pos ?? null;
-  // Run against the view's current state, then give the text its focus back.
-  const run = useCallback(
-    (command: ReturnType<typeof removeImage>) => {
-      if (!view) return;
-      command(view.state, view.dispatch, view);
-      view.focus();
-    },
-    [view],
-  );
+  const run = useCommand();
   return {
     open: !!image,
     src: image?.src ?? "",
