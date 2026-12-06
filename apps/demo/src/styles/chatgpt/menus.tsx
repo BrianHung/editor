@@ -182,6 +182,15 @@ function Row({ icon: Icon, label, description, more }: { icon?: Icon; label: Rea
   );
 }
 
+/** The last row of `@` and `+`, scrolled with the list, measured in ChatGPT: 14px muted text, 5px by 8px, no rule over it. */
+export function SearchHint() {
+  return (
+    <div aria-hidden data-slot="search-hint" className="px-2 py-[5px] text-[14px] text-editor-menu-muted leading-5">
+      Type to search plugins
+    </div>
+  );
+}
+
 /** The `@` and `/` menus, as wide as the box: one list, named for what it holds. */
 export function ChatGPTMenus({ anchor }: { anchor: Element | null }) {
   const list = useAutocomplete<ChatGPTCompletion>();
@@ -191,6 +200,7 @@ export function ChatGPTMenus({ anchor }: { anchor: Element | null }) {
       aria-label={commands ? "Slash commands" : "Tools and apps"}
       anchor={anchor}
       className="max-h-[min(var(--available-height),378px)] w-(--anchor-width) text-[14px] leading-5"
+      end={!commands && !list.query && <SearchHint />}
     >
       {(option: Option<ChatGPTCompletion>) => (
         <Row icon={option.completion.glyph} label={<MenuLabel option={option} />} description={option.completion.detail} more={option.completion.more} />

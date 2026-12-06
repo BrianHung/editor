@@ -144,7 +144,7 @@
       "type": "registry:ui",
       "title": "Color Menu",
       "description": "Text colors and highlights by name, as radio items with a swatch: a toolbar button for the selection, and ColorItems for a menu of your own. Needs defineColor.",
-      "dependencies": ["@editor-components/extensions", "@editor-components/react", "prosemirror-state", "prosemirror-view"],
+      "dependencies": ["@editor-components/core", "@editor-components/extensions", "@editor-components/react", "prosemirror-state", "prosemirror-view"],
       "registryDependencies": ["https://editor-components.brianhung.me/r/editor-menu.json", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
         {
@@ -157,7 +157,7 @@
       "name": "block-handle",
       "type": "registry:ui",
       "title": "Block Handle",
-      "description": "The + and \u22ee\u22ee beside the block under the pointer: drag to move with a drop line, or open the block's menu (Turn into, Color, Duplicate, Move, Delete), also with \u2318/ from the text. On useBlockHandle and Base UI.",
+      "description": "The + and ⋮⋮ beside the block under the pointer: drag to move with a drop line, or open the block's menu (Turn into, Color, Duplicate, Move, Delete), also with ⌘/ from the text. On useBlockHandle and Base UI.",
       "dependencies": [
         "@base-ui/react",
         "@editor-components/block-handle",
@@ -357,7 +357,7 @@
       "name": "link-popover",
       "type": "registry:ui",
       "title": "Link Popover",
-      "description": "The link at the cursor in a Base UI popover: open, copy, edit or remove it; \u2318K edits. Needs defineLink.",
+      "description": "The link at the cursor in a Base UI popover: open, copy, edit or remove it; ⌘K edits. Needs defineLink.",
       "dependencies": ["@base-ui/react", "@editor-components/link-popover"],
       "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
@@ -404,7 +404,8 @@
         "https://editor-components.brianhung.me/r/slash-menu.json",
         "https://editor-components.brianhung.me/r/table-controls.json",
         "https://editor-components.brianhung.me/r/column-controls.json",
-        "https://editor-components.brianhung.me/r/table-of-contents.json"
+        "https://editor-components.brianhung.me/r/table-of-contents.json",
+        "https://editor-components.brianhung.me/r/color-menu.json"
       ],
       "files": [
         {

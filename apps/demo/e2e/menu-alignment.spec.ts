@@ -55,8 +55,8 @@ test("Gallery: an @ menu over a message box sits above the whole box, not over i
     await page.goto(`/gallery/#${style}`);
     const card = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { name: "Mention menu" }) });
     const box = card.locator("[data-slot=message-composer]");
-    // The bordered card around the list.
-    const menu = page.getByRole("listbox").locator("xpath=..");
+    // The bordered card around the list (the slash card's menu is open on the page too).
+    const menu = page.locator("[data-menu=people]");
     await card.scrollIntoViewIfNeeded();
     await expect(menu).toBeVisible();
     const b = (await box.boundingBox())!;

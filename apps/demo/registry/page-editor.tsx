@@ -26,6 +26,7 @@ import { BlockActionsButton, BlockHandle, type BlockMenuOptions } from "@/compon
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
+import { defineLastColorKey } from "@/components/ui/color-menu";
 import { ColumnControls } from "@/components/ui/column-controls";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { FindBar, findHighlights } from "@/components/ui/find-bar";
@@ -61,6 +62,7 @@ function CodeHeader() {
       <button
         type="button"
         data-slot="code-language"
+        className="inline-flex items-center gap-1 whitespace-nowrap"
         aria-label={`Language: ${label}`}
         aria-haspopup="dialog"
         aria-expanded={menuOpen}
@@ -110,12 +112,13 @@ function CodeHeader() {
 
 /**
  * A page's extensions: every block, highlighted code with a language menu, tables, equations,
- * images, columns, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder. The `/`, `@` and `:` menus add their
- * own completions.
+ * images, columns, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder;
+ * ⌘⇧H applies the color picked last. The `/`, `@` and `:` menus add their own completions.
  */
 export function definePage({ placeholder = "Write, or type '/' for commands…", mentions, images, blockIds = true }: PageOptions = {}) {
   return union(
     defineBasicExtension(),
+    defineLastColorKey(),
     defineCodeBlockView({ Header: CodeHeader }),
     // Code colors are `--editor-code-*` variables, so a style restyles code with CSS.
     defineCodeHighlights({ highlights: () => import("@pierre/highlights"), language: pierreLanguage, options: { theme: cssVariablesTheme } }),

@@ -21,7 +21,7 @@ import { EditorMenu, EditorMenuContent, EditorMenuItem, EditorMenuTrigger } from
 import { defineMessage, MessageComposer, send } from "@/components/message-composer";
 import type { StyleComposerProps } from "../style";
 import { HOVER } from "./colors";
-import { ChatGPTMention, ChatGPTMenus, type Command, defineChatGPTMenus, insertApp, TOOLS, type Tool } from "./menus";
+import { ChatGPTMention, ChatGPTMenus, type Command, defineChatGPTMenus, insertApp, SearchHint, TOOLS, type Tool } from "./menus";
 
 const RING = "outline-none focus-visible:ring-2 focus-visible:ring-[#0285ff]";
 /** `+` and the mic: 36px circles, their glyphs in the tertiary text color. */
@@ -164,6 +164,7 @@ function PlusMenu({
             {t.label}
           </EditorMenuItem>
         ))}
+        <SearchHint />
       </EditorMenuContent>
     </EditorMenu>
   );

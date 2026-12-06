@@ -184,6 +184,7 @@
       "title": "Color Menu",
       "description": "Text colors and highlights by name, as radio items with a swatch: a toolbar button for the selection, and ColorItems for a menu of your own. Needs defineColor.",
       "dependencies": [
+        "@editor-components/core@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
         "prosemirror-state",
@@ -503,7 +504,8 @@
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/slash-menu.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/table-controls.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/column-controls.json",
-        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/table-of-contents.json"
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/table-of-contents.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/color-menu.json"
       ],
       "files": [
         {

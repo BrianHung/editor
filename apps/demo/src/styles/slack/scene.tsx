@@ -96,17 +96,17 @@ function MessageText({ text, doc }: { text: string; doc?: Node }) {
   );
 }
 
+/** Measured in Slack's default theme: a sidebar tinted by the workspace's purple, the open channel in its deeper purple. */
+const SIDEBAR = { background: ld("rgb(254 252 255)", "rgb(30 15 33)"), color: ld("rgb(57 6 58 / 0.8)", "rgb(227 206 235 / 0.8)") };
+const SELECTED = { background: ld("#611f69", "#7d3986"), color: ld("#f9edff", "#efe1f5"), fontWeight: 700 };
+
 function Sidebar() {
   return (
-    <nav
-      aria-hidden
-      className="hidden w-[260px] shrink-0 flex-col @min-[880px]:flex"
-      style={{ background: ld("#3f0e40", "#19171d"), color: ld("rgb(255 255 255 / 0.7)", "#ababad") }}
-    >
-      <div className="flex h-[49px] items-center gap-1 px-4 font-black text-[18px] text-white" style={{ borderBottom: "1px solid rgb(255 255 255 / 0.1)" }}>
+    <nav aria-hidden className="hidden w-[260px] shrink-0 flex-col @min-[880px]:flex" style={SIDEBAR}>
+      <div className="flex h-[49px] items-center gap-1 px-4 font-black text-[18px]" style={{ color: ld("#39063a", "#f8f8f8") }}>
         Atlas
         <SFChevronDown size={10} />
-        <span className="ml-auto flex size-8 items-center justify-center rounded-full bg-white text-[#3f0e40]">
+        <span className="ml-auto flex size-7 items-center justify-center rounded-[8px]" style={{ color: SIDEBAR.color }}>
           <SFSquareAndPencil size={14} />
         </span>
       </div>
@@ -115,11 +115,7 @@ function Sidebar() {
         Channels
       </div>
       {CHANNELS.map((c) => (
-        <div
-          key={c}
-          className="mx-2 flex h-7 items-center gap-2 rounded-[6px] px-2.5 text-[15px]"
-          style={c === "general" ? { background: "#1164a3", color: "#fff", fontWeight: 700 } : undefined}
-        >
+        <div key={c} className="mx-2 flex h-7 items-center gap-2 rounded-[6px] px-2.5 text-[15px]" style={c === "general" ? SELECTED : undefined}>
           <span className="w-3 text-center opacity-80">#</span>
           {c}
         </div>
