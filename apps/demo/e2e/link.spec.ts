@@ -8,7 +8,8 @@ test("⌘K links the selection; the cursor in the link shows it; Tab moves in, E
   for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
 
   await page.keyboard.press("ControlOrMeta+k");
-  const field = page.getByRole("textbox", { name: "Link" });
+  // With suggestions under it, the field is a combobox: the highlighted one is read out.
+  const field = page.getByRole("combobox", { name: "Link" });
   await expect(field).toBeFocused();
   await expect(field).toHaveValue("");
   await page.keyboard.type("javascript:alert(1)");

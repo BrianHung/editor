@@ -137,7 +137,10 @@ function EditWithSuggestions({ link, suggestions, label }: { link: UseLinkPopove
       <div className={cn("flex items-center gap-1 p-(--editor-link-popover-padding)", shown.length > 0 && "pb-2")}>
         <Parts.Input
           className={field}
-          aria-controls={`${id}-list`}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={shown.length > 0}
+          aria-controls={shown.length > 0 ? `${id}-list` : undefined}
           aria-activedescendant={highlighted ? `${id}-${shown.indexOf(highlighted)}` : undefined}
           enterHref={() => {
             const { shown, active } = latest.current;
