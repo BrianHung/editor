@@ -93,15 +93,6 @@ defineEmbed({
 
 The editor makes no network requests of its own. `fetchBookmark` is asked once per link for each bookmark without a title, and what it returns is written outside the undo history. Only `https:` image and icon addresses are kept. Look pages up on your server: a browser can't read most sites' metadata, and a server can apply your own limits.
 
-## Changes in 0.x
-
-The block's behaviour moved to `@editor-components/media`, shared with image and video blocks.
-
-- Breaking: the `--editor-embed-*` tokens are now `--editor-media-*`, and the view's size is in `--media-width`, `--media-height` and `--media-aspect`. The frame's `data-slot` is `media-frame`.
-- Breaking: `useEmbedToolbar()` also returns the embed under the pointer, so a toolbar can show on hover; check `selected` for the selected one. `useEmbedPicker()` returns `submit(url)` and `upload(file)` like every media picker.
-- Changed: `align` also takes `full`. ⌘⌥M from a caption always goes back to the block. A video file's link given to an embed's picker makes a video, when `defineVideo()` is there.
-- Breaking: removed, with the media command to use instead: `setEmbedURL` (`setMediaLink`), `removeEmbed` (`removeMedia`), `openEmbedPicker` (`openMediaPicker`), `closeEmbedPicker` (`closeMediaPicker`), `toggleEmbedCaption` (`toggleMediaCaption`), `embedPicker` (`mediaPicker`) and `embedKeys`. `useEmbedPicker().url` is `src`.
-
 ## License
 
 MIT.

@@ -2,7 +2,8 @@ import { FAILED_ATTR, openMediaPicker, PREVIEW_ATTR, PROGRESS_ATTR, removeMedia,
 import { MediaBlock, useMediaPicker } from "@editor-components/media/react";
 import { type NodeViewComponentProps, useEditable, useEditorView } from "@editor-components/react";
 import { createContext, forwardRef, type ReactNode, useCallback, useContext } from "react";
-import { type FileAttrs, formatFileSize, isSafeFileSrc, setFileAttrs } from "@editor-components/file";
+import { type FileAttrs, formatFileSize, setFileAttrs } from "@editor-components/file";
+import { isSafeMediaSrc } from "@editor-components/media";
 
 /** The words a file block shows. */
 export interface FileLabels {
@@ -62,7 +63,7 @@ export interface UseFileBlock extends FileAttrs {
  * only name downloads from their own site.
  */
 export function downloadFile(src: string, name: string): void {
-  if (!isSafeFileSrc(src)) return;
+  if (!isSafeMediaSrc(src)) return;
   const link = document.createElement("a");
   link.href = src;
   link.download = name;
@@ -94,7 +95,7 @@ export function useFileBlock({ nodeProps, ...props }: Pick<NodeViewComponentProp
     status,
     sizeLabel: formatFileSize(attrs.size),
     progress,
-    href: status === "ready" && isSafeFileSrc(attrs.src) ? attrs.src : undefined,
+    href: status === "ready" && isSafeMediaSrc(attrs.src) ? attrs.src : undefined,
     labels,
     editable,
     pickerOpen: picker.open && picker.pos === getPos(),

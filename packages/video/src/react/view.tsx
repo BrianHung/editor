@@ -1,8 +1,7 @@
-import { PREVIEW_ATTR } from "@editor-components/media";
+import { isSafeMediaSrc, PREVIEW_ATTR } from "@editor-components/media";
 import { MediaBlock, useMediaBlockContext } from "@editor-components/media/react";
 import type { NodeViewComponentProps } from "@editor-components/react";
 import { createContext, forwardRef, useContext } from "react";
-import { isSafeVideoSrc } from "@editor-components/video";
 
 /** The words a video block shows. */
 export interface VideoLabels {
@@ -29,12 +28,12 @@ function Player() {
   const block = useMediaBlockContext();
   const labels = useContext(VideoLabels);
   const { poster, title } = block.node.attrs as { poster: string | null; title: string | null };
-  if (!isSafeVideoSrc(block.src)) return null;
+  if (!isSafeMediaSrc(block.src, "video")) return null;
   return (
     // biome-ignore lint/a11y/useMediaCaption: the block's caption is the figure's; captions for speech come with the file.
     <video
       src={block.src}
-      poster={poster && isSafeVideoSrc(poster) ? poster : undefined}
+      poster={poster && isSafeMediaSrc(poster, "video") ? poster : undefined}
       title={block.preview ? labels.uploading : (title ?? undefined)}
       controls
       preload="metadata"

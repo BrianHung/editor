@@ -1,7 +1,7 @@
 import { defineNodeComponent } from "@editor-components/react";
 import { ImageBlockView } from "./view";
 
-export { isEmbeddableURL, type UseImagePicker, type UseImageToolbar, useImagePicker, useImageToolbar } from "./hooks";
+export { type UseImagePicker, type UseImageToolbar, useImagePicker, useImageToolbar } from "./hooks";
 export { defaultImageLabels, ImageBlockView, ImageLabels, MIN_IMAGE_WIDTH } from "./view";
 
 /**

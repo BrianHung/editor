@@ -1,3 +1,4 @@
+import { isSafeMediaSrc } from "@editor-components/media";
 import type { DOMOutputSpec, NodeSpec } from "prosemirror-model";
 
 /** A file block's attributes, as they are in its JSON. */
@@ -11,9 +12,6 @@ export interface FileAttrs {
   /** Its type, `"application/pdf"`, or `null` when it isn't known. */
   mimeType: string | null;
 }
-
-/** An address a file may come from: `http(s)`, `blob:` or a `data:` URL. Anything else (`javascript:`) is dropped. */
-export const isSafeFileSrc = (src: string): boolean => /^(?:https?:|blob:|data:)/i.test(src.trim());
 
 /** The name a link gives a file: the last part of its path, decoded, or the host. */
 export function fileNameOf(url: string): string {
@@ -70,7 +68,7 @@ export const fileBlock: NodeSpec = {
       getAttrs: (dom) => {
         const link = dom.querySelector("a[href]");
         const href = link?.getAttribute("href") ?? "";
-        const src = isSafeFileSrc(href) ? href.trim() : "";
+        const src = isSafeMediaSrc(href) ? href.trim() : "";
         return {
           src,
           name: link?.getAttribute("download") || link?.textContent?.trim() || (src ? fileNameOf(src) : ""),
@@ -85,7 +83,7 @@ export const fileBlock: NodeSpec = {
     const attrs: Record<string, string> = { "data-file": "" };
     if (size !== null) attrs["data-size"] = String(size);
     if (mimeType) attrs["data-mime-type"] = mimeType;
-    const safe = isSafeFileSrc(src);
+    const safe = isSafeMediaSrc(src);
     return ["div", attrs, ["a", { ...(safe ? { href: src } : {}), download: name }, name || src]];
   },
   leafText: (node) => node.attrs.name as string,

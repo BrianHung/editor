@@ -30,7 +30,7 @@ export type MediaUpload = (file: File, options: { onProgress: (progress: MediaUp
 
 /**
  * Where files pasted, dropped or chosen in a picker go, for every media block without an `upload` of
- * its own. The last one added wins; without one, files become `data:` URLs.
+ * its own (`MediaBlockSpec.upload`). The last one added wins; without one, files become `data:` URLs.
  */
 export const mediaUpload: Facet<MediaUpload, MediaUpload | undefined> = defineFacet<MediaUpload, MediaUpload | undefined>({
   static: true,
@@ -151,10 +151,8 @@ const specFor = (state: EditorState, file: File) => facetValue(state, mediaBlock
 
 /** How a block's files upload: its own `upload`, else the app's (`defineMediaUpload`), else as `data:` URLs. */
 function uploaderOf(state: EditorState, spec: MediaBlockSpec): (file: File, onProgress: (progress: MediaUploadProgress) => void) => Promise<string> {
-  const own = spec.upload;
-  if (own) return (file) => own(file);
-  const app = facetValue(state, mediaUpload);
-  return app ? async (file, onProgress) => (await app(file, { onProgress })).src : readAsDataURL;
+  const upload = spec.upload ?? facetValue(state, mediaUpload);
+  return upload ? async (file, onProgress) => (await upload(file, { onProgress })).src : readAsDataURL;
 }
 const labelOf = (spec: MediaBlockSpec) => spec.uploadingLabel ?? "Uploading";
 

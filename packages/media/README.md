@@ -30,7 +30,7 @@ export const defineAudio = () =>
     defineMediaBlock({
       name: "audio",
       accept: (file) => file.type.startsWith("audio/"),
-      upload: async (file) => (await myStorage.put(file)).url,
+      upload: async (file, { onProgress }) => ({ src: await myStorage.put(file, { onProgress }) }),
       link: (url) => (/\.(mp3|ogg|wav)$/.test(url) ? { src: url } : null),
     }),
   );
@@ -42,7 +42,7 @@ A `MediaBlockSpec` says how a node takes its source:
 |---|---|
 | `name` | The node's name |
 | `source` | The attribute that holds its source. Default `src`; an empty one makes the block wait, with its picker open |
-| `accept`, `upload`, `uploadingLabel` | Which files it takes, how a file becomes the URL it keeps (the app's upload by default), and what screen readers hear while it uploads |
+| `accept`, `upload`, `uploadingLabel` | Which files it takes, where they upload (a `MediaUpload`; the app's by default), and what screen readers hear while one uploads. The image, video and file packages take these as their options (`MediaFileOptions`) |
 | `fileAttrs(file)` | The attributes a block takes from its file before it uploads. With it, a pasted or dropped file's block goes in at once, shows the upload's progress, and stays with Retry if it fails |
 | `link(url, state)` | The attributes a link gives this block, or `null` if it doesn't take the link |
 | `claimLinks` | Whether a link given to another kind's picker may become this kind. A video picker given a YouTube link makes an embed this way |
@@ -55,7 +55,9 @@ import { defineMediaUpload } from "@editor-components/media";
 defineMediaUpload(async (file, { onProgress }) => ({ src: await myStorage.put(file, { onProgress }) }));
 ```
 
-`defineMediaUpload` sets where every media block's files go: pasted, dropped, or chosen in a picker. It returns the URL the block keeps, and may report `onProgress({ loaded, total })`. A block with an `upload` of its own uses that instead. Without either, files become `data:` URLs.
+`defineMediaUpload` sets where every media block's files go: pasted, dropped, or chosen in a picker. It returns the URL the block keeps, and may report `onProgress({ loaded, total })`. A block with an `upload` of its own, of the same shape, uses that instead. Without either, files become `data:` URLs.
+
+`isFileURL(text, kind, extensions)` says whether a link names a file of a kind, and `isSafeMediaSrc(src, kind?)` whether a block may load it (`http(s)`, `blob:` or a `data:` URL).
 
 A block uploading into itself has `data-media-uploading`, and `data-media-progress` (`0` to `1`) once the upload reports it; one whose upload failed has `data-media-failed`. Its node view gets these as props. `retryMediaUpload(view, pos)` tries the failed file again.
 

@@ -1,6 +1,6 @@
 import { defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
 import { defineMediaBlock } from "@editor-components/media";
-import { type ImageOptions, imageDefaults, imagePlugin, isEmbeddableURL } from "./plugin";
+import { type ImageOptions, imagePlugin, isEmbeddableURL } from "./plugin";
 import { imageBlock, imageInline } from "./schema";
 
 export {
@@ -10,15 +10,7 @@ export {
   selectedImage,
   setImageAttrs,
 } from "./commands";
-export {
-  type ImageOptions,
-  imageDefaults,
-  imagePlugin,
-  isEmbeddableURL,
-  isImageURL,
-  PREVIEW_ATTR,
-  readAsDataURL,
-} from "./plugin";
+export { type ImageOptions, imagePlugin, isEmbeddableURL, isImageURL } from "./plugin";
 export { type ImageAlign, type ImageAttrs, imageBlock, imageInline } from "./schema";
 
 /**
@@ -31,8 +23,7 @@ export { type ImageAlign, type ImageAttrs, imageBlock, imageInline } from "./sch
  * The nodes render as plain `<figure>` and `<img>`. For resizing, alignment and the caption's
  * placeholder, add `defineImageViews()` from `@editor-components/image/react`.
  */
-export function defineImage(options: ImageOptions = {}) {
-  const { upload, accept, uploadingLabel } = imageDefaults(options);
+export function defineImage({ upload, accept = (file) => file.type.startsWith("image/"), uploadingLabel = "Uploading image" }: ImageOptions = {}) {
   return union(
     defineNodes({ image_block: imageBlock, image_inline: imageInline }),
     defineMediaBlock({

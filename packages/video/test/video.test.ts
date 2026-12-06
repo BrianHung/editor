@@ -10,7 +10,7 @@ import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { defineVideo, insertVideo } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
-const upload = vi.fn(async (file: File) => `https://cdn.example/${file.name}`);
+const upload = vi.fn(async (file: File) => ({ src: `https://cdn.example/${file.name}` }));
 const page = (content?: string) => (current = setup(union(defineBasicExtension(), defineImage({ upload }), defineVideo({ upload }), defineEmbed()), content));
 afterEach(() => current?.destroy());
 

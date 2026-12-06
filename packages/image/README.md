@@ -18,7 +18,7 @@ import { defineImageViews } from "@editor-components/image/react";
 
 const extension = union(
   defineBasicExtension(),
-  defineImage({ upload: async (file) => (await myStorage.put(file)).url }),
+  defineImage({ upload: async (file, { onProgress }) => ({ src: await myStorage.put(file, { onProgress }) }) }),
   defineImageViews(),
 );
 ```
@@ -51,16 +51,6 @@ For plain ProseMirror, the specs are exported as `imageBlock` and `imageInline`,
 `useImageToolbar()` gives the image selected or under the pointer, an `anchor` to position a toolbar against, and `setAlign`, `setSize`, `setAlt`, `toggleCaption`, `replace` and `remove`. `useImagePicker()` gives the open picker, with `submit(url, { alt })` and `upload(file, { alt })`. The registry's `image-controls` builds both on Base UI.
 
 Commands: `insertImage`, `insertImageInline` and `setImageAttrs`. For the rest, use the media commands, which work on any media block.
-
-## Changes in 0.x
-
-The block's behaviour moved to `@editor-components/media`, shared with video and embed blocks.
-
-- Breaking: the `--editor-image-*` tokens are now `--editor-media-*`. The view's `data-slot`s are `media-frame` and `media-resize`, its width is `--media-width`, and an uploading placeholder is `[data-media-uploading]`. `PREVIEW_ATTR` is `data-media-preview`.
-- Breaking: `imagePlugin()` takes no options and only handles a pasted address; `imageKey` is removed. Files are handled by the media plugin that `defineImage` adds.
-- Breaking: `useImagePicker().upload(file, alt)` is `upload(file, { alt })`. `useImageToolbar()` also returns the image under the pointer, so a toolbar can show on hover; check `selected` for the selected one.
-- Changed: ⌘⌥M from a caption always goes back to the image.
-- Breaking: removed, with the media command to use instead: `setImageAlign` (`setMediaAlign`), `editImageCaption` (`editMediaCaption`), `toggleImageCaption` (`toggleMediaCaption`), `removeImage` (`removeMedia`), `openImagePicker` (`openMediaPicker`), `closeImagePicker` (`closeMediaPicker`), `uploadImages` (`uploadMedia`), `replaceImage` (`replaceMedia`), `imagePicker`, `imageUploads`, `blockImagePoint` and `imageKeys`. `useImagePicker().embed` is `submit`.
 
 ## License
 

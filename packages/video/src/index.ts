@@ -1,31 +1,19 @@
 import { defineNodes, union } from "@editor-components/core";
-import { defineMediaBlock, insertMedia } from "@editor-components/media";
+import { defineMediaBlock, insertMedia, isFileURL, isSafeMediaSrc, type MediaFileOptions } from "@editor-components/media";
 import type { Command } from "prosemirror-state";
-import { isSafeVideoSrc, type VideoAttrs, videoBlock } from "./schema";
+import { type VideoAttrs, videoBlock } from "./schema";
 
-export { isSafeVideoSrc, type VideoAttrs, videoBlock } from "./schema";
+export { type VideoAttrs, videoBlock } from "./schema";
 
-/** Options for `defineVideo`. */
-export interface VideoOptions {
-  /**
-   * Turn a pasted, dropped or chosen file into the URL the video keeps. Default: the app's upload
-   * for every media block (`defineMediaUpload`), else a `data:` URL, so the document holds the video
-   * itself; store videos elsewhere, as they are large.
-   */
-  upload?: (file: File) => Promise<string>;
-  /** Which files are videos to take. Default: any `video/*`. */
-  accept?: (file: File) => boolean;
-  /** What a video shows while its file uploads, for screen readers. Default "Uploading video". */
-  uploadingLabel?: string;
-}
+/**
+ * Options for `defineVideo`: where its files upload (default: the app's upload for every media
+ * block, `defineMediaUpload`, else a `data:` URL; store videos elsewhere, as they are large), which
+ * files it takes (default any `video/*`), and what it says while one uploads (default "Uploading video").
+ */
+export type VideoOptions = MediaFileOptions;
 
 /** A link to a video file, by its extension (`.mp4`, `.webm`, `.mov`…), or a `data:video` URL. */
-export function isVideoURL(text: string): boolean {
-  const url = text.trim();
-  if (/\s/.test(url)) return false;
-  if (/^data:video\/[\w.+-]+[;,]/i.test(url)) return true;
-  return /^https?:\/\/\S+\.(?:mp4|m4v|webm|ogv|ogg|mov)(?:[?#]\S*)?$/i.test(url);
-}
+export const isVideoURL = (text: string): boolean => isFileURL(text, "video", ["mp4", "m4v", "webm", "ogv", "ogg", "mov"]);
 
 /**
  * A video block, selected, in place of an empty line or after the block the selection ends in.
@@ -52,7 +40,7 @@ export function defineVideo({ upload, accept = (file) => file.type.startsWith("v
       upload,
       accept,
       uploadingLabel,
-      link: (url) => (isVideoURL(url) && isSafeVideoSrc(url) ? { src: url.trim() } : null),
+      link: (url) => (isVideoURL(url) && isSafeMediaSrc(url, "video") ? { src: url.trim() } : null),
       claimLinks: true,
     }),
   );
