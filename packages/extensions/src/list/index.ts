@@ -9,9 +9,20 @@ const byName =
   (state, dispatch, view) =>
     make(state)?.(state, dispatch, view) ?? false;
 
-const split = byName((s) => (s.schema.nodes.list_item ? pmSplit(s.schema.nodes.list_item) : null));
-const sink = byName((s) => (s.schema.nodes.list_item ? pmSink(s.schema.nodes.list_item) : null));
 const lift = byName((s) => (s.schema.nodes.list_item ? pmLift(s.schema.nodes.list_item) : null));
+/** An empty item's line lifted out a level: out of the list from a top-level item. */
+const liftEmpty: Command = (state, dispatch, view) => {
+  const { $from, empty } = state.selection;
+  if (!empty || $from.parent.content.size || $from.depth < 2 || $from.node(-1).type !== state.schema.nodes.list_item) return false;
+  return lift(state, dispatch, view);
+};
+// ProseMirror's split leaves a top-level empty item to the next command; lifting it here makes the
+// command whole, for a key of its own (Shift+Enter in a message box).
+const split = chainCommands(
+  byName((s) => (s.schema.nodes.list_item ? pmSplit(s.schema.nodes.list_item) : null)),
+  liftEmpty,
+);
+const sink = byName((s) => (s.schema.nodes.list_item ? pmSink(s.schema.nodes.list_item) : null));
 
 /** The textblock at the selection's start made a paragraph, as an item starts with one: a heading or a to-do. */
 const paragraphFirst: Command = (state, dispatch) => {

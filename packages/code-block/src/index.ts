@@ -15,13 +15,22 @@ import {
 import { exitCode } from "prosemirror-commands";
 import { InputRule } from "prosemirror-inputrules";
 import type { Attrs, NodeType } from "prosemirror-model";
-import { codeBlockToParagraph, indentCode, newlineKeepingIndent, outdentCode, setCodeBlock } from "./commands";
+import { codeBlockToParagraph, indentCode, leaveAfterBlankLines, newlineKeepingIndent, outdentCode, setCodeBlock } from "./commands";
 import { normalizeLanguage } from "./languages";
 import { codeCaptionFocusPlugin, toggleCodeCaption } from "./options";
 import { vscodePastePlugin } from "./paste";
 import { codeBlock } from "./schema";
 
-export { codeBlockToParagraph, deleteCodeBlock, indentCode, newlineKeepingIndent, outdentCode, setCodeBlock, setCodeLanguage } from "./commands";
+export {
+  codeBlockToParagraph,
+  deleteCodeBlock,
+  indentCode,
+  leaveAfterBlankLines,
+  newlineKeepingIndent,
+  outdentCode,
+  setCodeBlock,
+  setCodeLanguage,
+} from "./commands";
 export { CODE_LANGUAGES, languageLabel, normalizeLanguage } from "./languages";
 export {
   clearCodeCaptionFocus,
@@ -52,22 +61,25 @@ function codeRule(pattern: RegExp, type: NodeType, attrsOf: () => Attrs) {
 export interface CodeBlockOptions {
   /** The language a new block starts in, when ``` names none. */
   defaultLanguage?: () => string;
+  /** Enter on a second blank line at the block's end leaves it (`leaveAfterBlankLines`). Default false: Enter is always a new line. */
+  leaveOnBlankLines?: boolean;
 }
 
 /**
  * Code blocks with a language. ```` ``` ```` makes one, at once, in `defaultLanguage`.
  * Tab and Shift+Tab indent, Enter keeps the line's indent, Backspace at the start makes it a
- * paragraph, ⌘Enter leaves it, ⌘⌥C makes one, ⌘⌥M goes to its caption. Long lines scroll unless
+ * paragraph, ⌘Enter leaves it (and, with `leaveOnBlankLines`, Enter on a second blank line at its end), ⌘⌥C makes one, ⌘⌥M goes to its caption. Long lines scroll unless
  * the block wraps them (`toggleCodeWrap`). Code pasted from VS Code comes in as a block in its
  * language, and GitHub's, GitLab's and highlighters' HTML keep theirs. No highlighting. On a page,
  * a block can sit wider than the text column (`setBlockWidth(pos, "wide" | "full")`).
  */
-export function defineCodeBlock({ defaultLanguage = () => "" }: CodeBlockOptions = {}) {
+export function defineCodeBlock({ defaultLanguage = () => "", leaveOnBlankLines = false }: CodeBlockOptions = {}) {
   return union(
     defineNodes({ code_block: codeBlock }),
     defineBlockWidth({ type: "code_block" }),
     indent.handler(indentCode),
     outdent.handler(outdentCode),
+    leaveOnBlankLines ? enter.handler(leaveAfterBlankLines) : union(),
     enter.handler(newlineKeepingIndent),
     deleteBackward.handler(codeBlockToParagraph),
     defineKeymap({

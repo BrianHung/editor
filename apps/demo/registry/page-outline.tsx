@@ -36,7 +36,7 @@ export function PageOutline({ className, label = "Outline", minHeadings = 2, con
   };
   const outline = (
     <div data-slot="page-outline" className={cn("group/outline absolute top-0 right-0 z-10", className)}>
-      <div aria-hidden className="flex w-14 flex-col items-end gap-3 pr-3.5 pb-3">
+      <div aria-hidden className="flex w-14 flex-col items-end gap-3 pr-5 pb-3">
         {list.map((heading) => (
           <span
             key={heading.id ?? heading.pos}

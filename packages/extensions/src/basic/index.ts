@@ -7,7 +7,7 @@ import { defineBold } from "../bold";
 import { defineChecklist } from "../checklist";
 import { defineClickBelow } from "../click-below";
 import { defineCode } from "../code";
-import { defineCodeBlock } from "../code-block";
+import { type CodeBlockOptions, defineCodeBlock } from "../code-block";
 import { defineColor } from "../color";
 import { defineDoc } from "../doc";
 import { defineGapCursor } from "../gap-cursor";
@@ -36,6 +36,8 @@ export interface BasicExtensionOptions {
    * as Markdown has it (toggle lists are then made with `toggleToggleList()` only).
    */
   quote?: '"' | ">";
+  /** Options for `defineCodeBlock`: its default language, and whether blank lines at its end leave it. */
+  codeBlock?: CodeBlockOptions;
 }
 
 /**
@@ -43,7 +45,7 @@ export interface BasicExtensionOptions {
  * duplicate blocks, the gap cursor, and a click below the last block to keep writing. Alignment (`defineTextAlign`) and a trailing paragraph (`defineTrailingNode`) are
  * opt-in, and tables are in `@editor-components/table`. Pick individual extensions instead for a smaller editor.
  */
-export function defineBasicExtension({ quote = '"' }: BasicExtensionOptions = {}) {
+export function defineBasicExtension({ quote = '"', codeBlock }: BasicExtensionOptions = {}) {
   return union(
     defineDoc(),
     defineText(),
@@ -54,7 +56,7 @@ export function defineBasicExtension({ quote = '"' }: BasicExtensionOptions = {}
     defineToggleHeading(),
     defineChecklist(),
     defineBlockquote({ trigger: quote }),
-    defineCodeBlock(),
+    defineCodeBlock(codeBlock),
     defineHorizontalRule(),
     defineHardBreak(),
     defineBold(),

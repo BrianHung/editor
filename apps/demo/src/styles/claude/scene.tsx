@@ -56,7 +56,7 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
       <ClaudeTools />
     </div>
   ) : (
-    <div className="flex w-full flex-col gap-2">
+    <div className="@container/claude-box flex w-full flex-col gap-2">
       <ClaudeComposer placeholder="How can I help you today?" onSend={send} />
       <div className="flex items-center px-1.5 font-[435] text-[14px]">
         <span aria-hidden className={`flex h-7 items-center gap-1.5 rounded-[8px] px-2.5 ${HOVER}`}>

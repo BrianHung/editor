@@ -703,6 +703,13 @@
 .style-notion [data-page-header] [data-slot="page-header-actions"] {
   margin-inline-start: -7px;
 }
+/* Add icon and Add cover, measured in Notion: #a19e99 (#7d7a75 in dark), on a faint fill while hovered. */
+.style-notion [data-page-header] [data-slot="page-header-actions"] button {
+  color: light-dark(#a19e99, #7d7a75);
+}
+.style-notion [data-page-header] [data-slot="page-header-actions"] button:is(:hover, [data-popup-open]) {
+  background: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
+}
 
 /*
  * Tables, measured in Notion: columns 120px until dragged by their border (a 3px blue line), cells

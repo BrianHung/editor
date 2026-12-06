@@ -22,6 +22,7 @@ import {
   defineText,
   setLink,
   setToggleHeading,
+  splitListItem,
   unsetLink,
 } from "../src";
 import { setup } from "@editor-components/test-utils";
@@ -184,15 +185,28 @@ describe("keys", () => {
     expect(doc()).toBe('doc(paragraph("plain"), code_block("x"))');
   });
 
-  test("Backspace at the start of a heading or to-do makes it text before it joins", () => {
-    const { type, press, doc } = page();
+  test("Backspace at the start of a to-do makes it text before it joins", () => {
+    const { type, press, doc, select } = page();
     type("above");
     press("Enter");
-    type("## Title");
-    for (let i = 0; i < 5; i++) press("ArrowLeft");
-    current!.select(8); // the heading's start
+    type("[] task");
+    select(8); // the to-do's start
     press("Backspace");
-    expect(doc()).toBe('doc(paragraph("above"), paragraph("Title"))');
+    expect(doc()).toBe('doc(paragraph("above"), paragraph("task"))');
+  });
+
+  test("Backspace at the start of a heading joins it to the block above at once", () => {
+    const { press, doc, select } = page("<p>above</p><h2>Title</h2>");
+    select(8);
+    press("Backspace");
+    expect(doc()).toBe('doc(paragraph("aboveTitle"))');
+  });
+
+  test("Enter on an empty list item leaves the list, and so does the list's own split command", () => {
+    const { run, select, doc } = page("<ul><li><p>a</p></li><li><p></p></li></ul>");
+    select(8);
+    expect(run(splitListItem())).toBe(true);
+    expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"))), paragraph)');
   });
 
   test("⌘A selects the block's text, then the page", () => {

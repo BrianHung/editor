@@ -1,4 +1,4 @@
-import { setBlockType } from "@editor-components/core";
+import { insertParagraph, sequence, setBlockType } from "@editor-components/core";
 import type { Command, EditorState } from "prosemirror-state";
 import { Selection, TextSelection } from "prosemirror-state";
 import { normalizeLanguage } from "./languages";
@@ -72,6 +72,22 @@ export const newlineKeepingIndent: Command = (state, dispatch) => {
   const indent = /^[ \t]*/.exec(before.slice(before.lastIndexOf("\n") + 1))![0];
   dispatch?.(state.tr.insertText(`\n${indent}`).scrollIntoView());
   return true;
+};
+
+/**
+ * Enter on a second blank line at the end of a code block leaves it: the blank lines go, and a
+ * paragraph starts after the block.
+ */
+export const leaveAfterBlankLines: Command = (state, dispatch, view) => {
+  const { $from, empty } = state.selection;
+  const block = $from.parent;
+  if (!empty || !block.type.spec.code || $from.parentOffset !== block.content.size || !block.textContent.endsWith("\n\n")) return false;
+  const end = $from.pos;
+  const dropBlankLines: Command = (s) => {
+    s.tr.delete(end - 2, end);
+    return true;
+  };
+  return sequence(dropBlankLines, insertParagraph($from.after() - 2))(state, dispatch, view);
 };
 
 /** Backspace at the very start of a code block turns it into a paragraph, keeping its text. */

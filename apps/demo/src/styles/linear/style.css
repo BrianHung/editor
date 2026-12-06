@@ -322,6 +322,31 @@
   padding-block-start: 12px;
 }
 
+/* The line numbers stay put while long lines scroll, measured in Linear: the code scrolls, not the
+ * block, so the block's room is its gutter's and its code's: 12px above and below, the gutter 16px
+ * in, and the code 16px from the right edge (16px from the left while lines wrap and the gutter hides). */
+.style-linear [data-slot="editor-content"] :where(pre[data-line-numbers]) {
+  padding: 0;
+  overflow-x: visible;
+}
+.style-linear [data-slot="editor-content"] :where(pre[data-line-numbers]) > [data-slot="code-gutter"] {
+  padding-block: 12px;
+  padding-inline-start: 16px;
+}
+.style-linear [data-slot="editor-content"] :where(pre[data-line-numbers]) > code {
+  width: auto;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 12px 16px;
+  padding-inline-start: 0;
+}
+.style-linear [data-slot="editor-content"] :where(pre[data-line-numbers][data-wrap]) > code {
+  padding-inline-start: 16px;
+}
+.style-linear [data-slot="editor-content"] :where(pre[data-line-numbers]) > [data-slot="code-preview"] {
+  padding: 0 16px 12px;
+}
+
 .style-linear [data-slot="editor-content"] [data-slot="code-header"] {
   inset: 6px 10px auto auto;
   justify-content: flex-end;

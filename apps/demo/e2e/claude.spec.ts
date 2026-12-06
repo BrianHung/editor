@@ -62,7 +62,7 @@ test("Claude: @ refers to an artifact, listed under its heading over the caret, 
   await expect(list).toBeHidden();
 });
 
-test("Claude: an empty box has voice mode where send goes; Shift+Enter in a list adds an item", async ({ page }) => {
+test("Claude: an empty box has voice mode where send goes; Shift+Enter in a list adds an item, and on an empty one leaves the list", async ({ page }) => {
   const { scene, box } = await claudeBox(page);
   await expect(scene.getByRole("button", { name: "Send" })).toBeHidden();
   await expect(scene.getByRole("button", { name: "Use voice mode" })).toBeVisible();
@@ -72,6 +72,11 @@ test("Claude: an empty box has voice mode where send goes; Shift+Enter in a list
   await page.keyboard.press("Shift+Enter");
   await page.keyboard.type("two");
   await expect(box.locator("ul > li")).toHaveText(["one", "two"]);
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("after");
+  await expect(box.locator("ul > li")).toHaveCount(2);
+  await expect(box.locator(":scope > p")).toHaveText("after");
 });
 
 test("Claude: the + menu's keys highlight in blue, the pointer in gray", async ({ page }) => {
@@ -109,6 +114,19 @@ test("Claude: hovering + names it; the permission menu checks its mode", async (
   await expect(page.locator("[data-side]").getByText("Add files, connectors, and more")).toBeVisible();
   await scene.getByRole("button", { name: "Permission mode: Auto" }).click();
   await expect(page.getByRole("menuitemradio", { name: /Auto/ })).toHaveAttribute("aria-checked", "true");
+});
+
+test("Claude: under a box narrower than 480px, the permission mode is its icon alone", async ({ page }) => {
+  const { scene, box } = await claudeBox(page);
+  const mode = scene.getByRole("button", { name: "Permission mode: Auto" });
+  await expect(mode.getByText("Auto")).toBeVisible();
+  // The box's column, as a window too narrow for it would leave it.
+  await box.evaluate((el) => {
+    (el.closest("[class*='@container/claude-box']") as HTMLElement).style.width = "470px";
+  });
+  await expect(mode.getByText("Auto")).toBeHidden();
+  await expect(mode.locator("svg")).toBeVisible();
+  await expect(mode).toHaveCSS("width", "30px");
 });
 
 test("Claude: a list taller than its menu fades 28px at each end with more past it", async ({ page }) => {
