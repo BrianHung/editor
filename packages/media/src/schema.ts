@@ -1,9 +1,20 @@
+import { blockWidthAttrs } from "@editor-components/core";
 import type { AttributeSpec } from "prosemirror-model";
 
-/** Where a media block sits in the column: against one side, in the middle, or across the whole width. */
-export type MediaAlign = "left" | "center" | "right" | "full";
+/**
+ * Where a media block sits: in the text column against one side, in the middle, or across the
+ * column's whole width (`full`); or on a page, past the column: `wide`, as wide as the page's wide
+ * blocks, or `page`, across the page to its edges. Outside a page those two are the column's width.
+ */
+export type MediaAlign = "left" | "center" | "right" | "full" | "wide" | "page";
 
-export const MEDIA_ALIGNS: readonly MediaAlign[] = ["left", "center", "right", "full"];
+export const MEDIA_ALIGNS: readonly MediaAlign[] = ["left", "center", "right", "full", "wide", "page"];
+
+/** Whether an alignment spans a width (the column's, or past it) rather than taking the block's own. */
+export const spansWidth = (align: unknown): boolean => align === "full" || align === "wide" || align === "page";
+
+/** `data-layout` for an alignment past the text column (`wide`, `page`), which a page's grid reads; nothing for the others. */
+export const mediaLayoutAttrs = (align: MediaAlign): Record<string, string> => blockWidthAttrs(align === "wide" ? "wide" : align === "page" ? "full" : null);
 
 const validateAlign = (value: unknown) => {
   if (!MEDIA_ALIGNS.includes(value as MediaAlign)) throw new RangeError(`Unknown media alignment: ${String(value)}`);

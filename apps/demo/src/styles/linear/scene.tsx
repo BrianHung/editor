@@ -66,7 +66,14 @@ export function LinearScene() {
               Menus open at the caret
             </h1>
             <div className={`mt-6 ${BODY}`}>
-              <PageEditor defaultContent={DESCRIPTION} extension={page} label="Issue description" slashMenu={null} toolbar={<LinearToolbar />}>
+              <PageEditor
+                defaultContent={DESCRIPTION}
+                extension={page}
+                label="Issue description"
+                slashMenu={null}
+                toolbar={<LinearToolbar />}
+                mediaBreakout={false}
+              >
                 <LinearKeys />
                 <LinearMenus />
                 {/* Inside the editor, so a picked emoji goes into the description. */}

@@ -1,5 +1,4 @@
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
-import { SFEllipsis } from "sf-symbols-lib/monochrome/SFEllipsis";
 import { SFHouse } from "sf-symbols-lib/monochrome/SFHouse";
 import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
@@ -17,6 +16,7 @@ import { basicBlocks, type SlashItem } from "@/components/ui/slash-menu";
 import { ld, SceneFrame } from "../kit";
 import { people } from "../people";
 import { NotionMenus } from "./menus";
+import { NotionPageMenu } from "./page-menu";
 import { NotionToolbar } from "./toolbar";
 
 const INK = ld("#2c2c2b", "#f0efed");
@@ -122,6 +122,8 @@ const RECENTS: LinkSuggestion[] = [
 export function NotionScene() {
   // The page's column, where the outline sits at the right edge, below the top bar.
   const [column, setColumn] = useState<HTMLDivElement | null>(null);
+  // Where the page menu's ⋯ goes, at the top bar's end.
+  const [menuSlot, setMenuSlot] = useState<HTMLSpanElement | null>(null);
   return (
     <SceneFrame
       label="Notion"
@@ -131,28 +133,31 @@ export function NotionScene() {
     >
       <Sidebar />
       <div ref={setColumn} className="relative flex min-w-0 flex-1 flex-col">
-        <TopBar />
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-8 [scrollbar-width:thin] @min-[640px]:px-24 @min-[640px]:pt-12">
-          <div className="mx-auto max-w-[708px]">
+        <TopBar menuSlot={setMenuSlot} />
+        {/* The page spans the scroller: its text column is the style's --editor-page-* tokens, and its gutters Notion's 96px (24px on a phone). */}
+        <div className="min-h-0 flex-1 overflow-y-auto pt-8 [--editor-page-gutter:24px] [scrollbar-width:thin] @min-[640px]:pt-12 @min-[640px]:[--editor-page-gutter:96px]">
+          <div data-page-title="">
             <div className="ml-[2px] flex size-[78px] items-center justify-center rounded-[4px] text-[64px] leading-none" aria-hidden>
               🚀
             </div>
             <h1 className="mt-2 mb-2 px-[2px] font-bold text-[40px] leading-[1.2]" style={{ color: INK }}>
               Launch plan
             </h1>
-            {/* The room below the last block is the page's own: a click there starts a block at the end. */}
-            <PageEditor
-              className="pb-24"
-              defaultContent={CONTENT}
-              extension={page}
-              slashMenu={null}
-              toolbar={<NotionToolbar blocks={blocks} />}
-              linkSuggestions={RECENTS}
-            >
-              <NotionMenus blocks={blocks} people={people} />
-              <PageOutline container={column} className="top-[174px] hidden @min-[880px]:block" />
-            </PageEditor>
           </div>
+          {/* The room below the last block is the page's own: a click there starts a block at the end. */}
+          <PageEditor
+            className="pb-24"
+            defaultContent={CONTENT}
+            extension={page}
+            slashMenu={null}
+            toolbar={<NotionToolbar blocks={blocks} />}
+            linkSuggestions={RECENTS}
+            mediaBreakout={false}
+          >
+            <NotionMenus blocks={blocks} people={people} />
+            <PageOutline container={column} className="top-[174px] hidden @min-[880px]:block" />
+            <NotionPageMenu container={menuSlot} />
+          </PageEditor>
         </div>
       </div>
     </SceneFrame>
@@ -200,32 +205,32 @@ function Sidebar() {
   );
 }
 
-function TopBar() {
+function TopBar({ menuSlot }: { menuSlot: (slot: HTMLSpanElement | null) => void }) {
   return (
-    <div className="flex h-11 shrink-0 items-center gap-1 px-3 text-[14px] leading-[1.2]" aria-hidden>
-      <span className="hidden h-6 items-center rounded-[4px] px-1.5 @min-[880px]:hidden @min-[480px]:flex" style={{ color: MUTED }}>
+    <div className="flex h-11 shrink-0 items-center gap-1 px-3 text-[14px] leading-[1.2]">
+      <span aria-hidden className="hidden h-6 items-center rounded-[4px] px-1.5 @min-[880px]:hidden @min-[480px]:flex" style={{ color: MUTED }}>
         Atlas
       </span>
-      <span className="hidden @min-[880px]:hidden @min-[480px]:inline" style={{ color: ld("rgb(55 53 47 / 0.35)", "rgb(255 255 255 / 0.2)") }}>
+      <span aria-hidden className="hidden @min-[880px]:hidden @min-[480px]:inline" style={{ color: ld("rgb(55 53 47 / 0.35)", "rgb(255 255 255 / 0.2)") }}>
         /
       </span>
-      <span className="flex h-6 items-center gap-1.5 rounded-[4px] px-1.5" style={{ color: INK }}>
+      <span aria-hidden className="flex h-6 items-center gap-1.5 rounded-[4px] px-1.5" style={{ color: INK }}>
         <span className="text-[16px] leading-none">🚀</span>
         Launch plan
       </span>
       <div className="ml-auto flex items-center gap-1">
-        <span className="hidden px-2 @min-[560px]:inline" style={{ color: FAINT }}>
-          Edited just now
+        <span aria-hidden className="contents">
+          <span className="hidden px-2 @min-[560px]:inline" style={{ color: FAINT }}>
+            Edited just now
+          </span>
+          <span className="flex h-7 items-center rounded-[4px] px-2" style={{ color: INK }}>
+            Share
+          </span>
+          <span className="flex size-7 items-center justify-center" style={{ color: INK }}>
+            <SFStar size={16} />
+          </span>
         </span>
-        <span className="flex h-7 items-center rounded-[4px] px-2" style={{ color: INK }}>
-          Share
-        </span>
-        <span className="flex size-7 items-center justify-center" style={{ color: INK }}>
-          <SFStar size={16} />
-        </span>
-        <span className="flex size-7 items-center justify-center" style={{ color: INK }}>
-          <SFEllipsis size={16} />
-        </span>
+        <span ref={menuSlot} className="contents" style={{ color: INK }} />
       </div>
     </div>
   );

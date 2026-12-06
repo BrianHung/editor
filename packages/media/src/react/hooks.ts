@@ -12,6 +12,7 @@ import {
   selectedMedia,
   setMediaAttrs,
   setMediaLink,
+  spansWidth,
 } from "@editor-components/media";
 import { shallowEqual, useCommand, useEditorState, useEditorView } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";
@@ -154,7 +155,7 @@ export function useMediaToolbar(types?: readonly string[]): UseMediaToolbar {
         const column = (view.nodeDOM(pos) as HTMLElement | null)?.clientWidth ?? 0;
         const attrs: Record<string, unknown> = { width: share === null || !column ? null : Math.round(column * share) };
         // A size means the block no longer spans the column.
-        if (share !== null && view.state.doc.nodeAt(pos)?.attrs.align === "full") attrs.align = "center";
+        if (share !== null && spansWidth(view.state.doc.nodeAt(pos)?.attrs.align)) attrs.align = "center";
         run(setMediaAttrs(pos, attrs));
       },
       [run, view, pos],

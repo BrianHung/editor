@@ -453,7 +453,8 @@
         "@editor-components/mermaid",
         "mermaid",
         "marked",
-        "@editor-components/toc"
+        "@editor-components/toc",
+        "@editor-components/page"
       ],
       "registryDependencies": [
         "utils",

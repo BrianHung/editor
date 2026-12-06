@@ -1,4 +1,4 @@
-import { alignOf, type MediaAlign, type MediaAttrs, mediaAttrs } from "@editor-components/media";
+import { alignOf, type MediaAlign, type MediaAttrs, mediaAttrs, mediaLayoutAttrs } from "@editor-components/media";
 import type { DOMOutputSpec, NodeSpec } from "prosemirror-model";
 import { EMBED_REFERRER_POLICY, isSafeEmbedSrc, parseEmbedURL } from "./providers";
 
@@ -92,7 +92,7 @@ export const embed: NodeSpec = {
   ],
   toDOM: (node): DOMOutputSpec => {
     const { url, src, provider, width, height, aspect, align } = node.attrs as EmbedAttrs;
-    const figure: Record<string, string> = { "data-embed": "", "data-url": url, "data-align": align };
+    const figure: Record<string, string> = { "data-embed": "", "data-url": url, "data-align": align, ...mediaLayoutAttrs(align) };
     if (provider) figure["data-provider"] = provider;
     if (width) figure["data-width"] = String(width);
     if (height) figure["data-height"] = String(height);

@@ -1,8 +1,9 @@
-import { Priority, defineKeymap, defineNodes, definePlugin, union, withPriority } from "@editor-components/core";
+import { Priority, defineKeymap, defineNodes, defineNodeView, definePlugin, union, withPriority } from "@editor-components/core";
 import { type Command, TextSelection, type Transaction } from "prosemirror-state";
 import {
   addColumnAfter,
   addRowAfter,
+  columnResizing,
   deleteColumn,
   deleteRow,
   deleteTable as pmDeleteTable,
@@ -11,6 +12,7 @@ import {
   tableEditing,
   tableNodes,
 } from "prosemirror-tables";
+import { TableView } from "./view";
 
 const nodes = tableNodes({ tableGroup: "block", cellContent: "inline*", cellAttributes: {} });
 
@@ -87,19 +89,44 @@ export const deleteTableColumn = () => deleteColumn;
 /** Delete the table the selection is in. */
 export const deleteTable = () => pmDeleteTable;
 
+export { TableView, writeColumns } from "./view";
+
+/** Options for `defineTable`. */
+export interface TableOptions {
+  /** Columns can be resized by dragging the border at their right. Default true. */
+  resizable?: boolean;
+  /** The narrowest a dragged column gets, in pixels. Default 32. */
+  minColumnWidth?: number;
+}
+
 /**
  * Tables whose cells hold text: Tab and Shift+Tab move between cells, and Tab in the last cell adds
  * a row. No header cells and no merged cells. The keys and cell selection run at high priority, so
  * Tab in a cell moves between cells before a list or code block's Tab sees it, wherever the table
  * comes in the union.
+ *
+ * Each table is drawn in a scroll area, `<div data-table>`, its columns `--editor-table-column-width`
+ * wide until one is dragged wider or narrower by its right border (kept in its cells' `colwidth`).
+ * A table wider than its area scrolls sideways; on a page, the stylesheet's `--editor-table-breakout-*`
+ * tokens let the area reach past the text column.
  */
-export function defineTable() {
+export function defineTable({ resizable = true, minColumnWidth = 32 }: TableOptions = {}) {
   return union(
     defineNodes({ table: { ...nodes.table } }),
     // A cell is a textblock, so a gap cursor would take the line between two cells for a place to
     // start one: rows allow none.
     defineNodes({ table_row: { ...nodes.table_row, content: "table_cell+", allowGapCursor: false } }),
     defineNodes({ table_cell: { ...nodes.table_cell } }),
-    withPriority(union(definePlugin(tableEditing()), defineKeymap({ Tab: tabAddingRows, "Shift-Tab": goToNextCell(-1) })), Priority.high),
+    // Resizing draws the table with its view, and comes before cell selection so a press on a border
+    // resizes; without it, the same view still draws the table.
+    resizable ? union() : defineNodeView("table", (node) => new TableView(node)),
+    withPriority(
+      union(
+        resizable ? definePlugin(columnResizing({ View: TableView, cellMinWidth: minColumnWidth })) : union(),
+        definePlugin(tableEditing()),
+        defineKeymap({ Tab: tabAddingRows, "Shift-Tab": goToNextCell(-1) }),
+      ),
+      Priority.high,
+    ),
   );
 }

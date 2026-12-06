@@ -1,4 +1,4 @@
-import { type MediaAlign, mediaPicker, openMediaPicker, PREVIEW_ATTR, setMediaAttrs } from "@editor-components/media";
+import { type MediaAlign, mediaLayoutAttrs, spansWidth, mediaPicker, openMediaPicker, PREVIEW_ATTR, setMediaAttrs } from "@editor-components/media";
 import { type NodeViewComponentProps, useEditable, useEditorState, useEditorView } from "@editor-components/react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
@@ -190,7 +190,7 @@ export function useMediaBlock(
       setLive(null);
       const attrs: Record<string, unknown> = side === "bottom" ? { height: next.height } : { width: next.width };
       // A width means the block no longer spans the column.
-      if (side !== "bottom" && align === "full") attrs.align = "center";
+      if (side !== "bottom" && spansWidth(align)) attrs.align = "center";
       const changed = side === "bottom" ? next.height !== startHeight : next.width !== width;
       if (changed) setMediaAttrs(getPos(), attrs)(view.state, view.dispatch);
     };
@@ -240,7 +240,7 @@ type RootProps = NodeViewComponentProps &
 
 /**
  * A media block's `<figure>`, for a node view: give it the view's props and ref. Unstyled; it has
- * `data-media`, the `kind` attribute, `data-align`, `data-selected`, `data-empty` (no source),
+ * `data-media`, the `kind` attribute, `data-align` (and `data-layout` past the text column), `data-selected`, `data-empty` (no source),
  * `data-caption="hidden"` (no caption and the cursor elsewhere), `data-resizing`,
  * `data-media-uploading` while its file uploads, and `data-fill` for one as wide as the column by
  * default. `--media-width` and `--media-height` hold its size.
@@ -251,7 +251,8 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
 ) {
   const block = useMediaBlock(nodeProps, { source, fill, minWidth, minHeight, preview: preview ?? null });
   const style: Record<string, string> = {};
-  if (block.width && block.align !== "full") style["--media-width"] = `${block.width}px`;
+  const layout = mediaLayoutAttrs(block.align);
+  if (block.width && !spansWidth(block.align)) style["--media-width"] = `${block.width}px`;
   if (block.height) style["--media-height"] = `${block.height}px`;
   return (
     <Context.Provider value={block}>
@@ -261,6 +262,7 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
         {...{ [kind]: "" }}
         data-media=""
         data-align={block.align}
+        {...layout}
         data-fill={fill ? "" : undefined}
         data-selected={block.selected ? "" : undefined}
         data-empty={block.empty ? "" : undefined}
@@ -313,7 +315,7 @@ export const Frame = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div"> 
  */
 export function Resize({ side, ...props }: ComponentPropsWithoutRef<"div"> & { side: MediaResizeSide }) {
   const block = useMediaBlockContext();
-  if (!block.editable || block.empty || (side !== "bottom" && block.align === "full")) return null;
+  if (!block.editable || block.empty || (side !== "bottom" && spansWidth(block.align))) return null;
   return <div {...props} data-slot="media-resize" data-side={side} aria-hidden onPointerDown={block.startResize(side)} />;
 }
 

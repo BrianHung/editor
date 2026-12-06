@@ -114,6 +114,11 @@ const ALIGNS: { align: MediaAlign; label: string; icon: ReactNode }[] = [
   { align: "right", label: "Right", icon: <EditorIcons.alignRight className="size-3.5" /> },
   { align: "full", label: "Full width", icon: <EditorIcons.fullWidth className="size-3.5" /> },
 ];
+/** Past the text column, on a page: wider than the text, or across the page. */
+const BREAKOUTS: { align: MediaAlign; label: string; icon: ReactNode }[] = [
+  { align: "wide", label: "Wide", icon: <EditorIcons.expand className="size-3.5" /> },
+  { align: "page", label: "Page width", icon: <EditorIcons.page className="size-3.5" /> },
+];
 
 const SIZES: { share: number | null; label: string }[] = [
   { share: 0.25, label: "Small" },
@@ -122,9 +127,13 @@ const SIZES: { share: number | null; label: string }[] = [
   { share: null, label: "Original size" },
 ];
 
-/** Alignment (and with `sizes`, a share of the column), in a menu from the toolbar. */
-export function MediaAlignMenu({ toolbar, sizes = false }: { toolbar: UseMediaToolbar; sizes?: boolean }) {
-  const current = ALIGNS.find((a) => a.align === toolbar.align) ?? ALIGNS[1]!;
+/**
+ * Alignment (and with `sizes`, a share of the column), in a menu from the toolbar. With `breakout`,
+ * also Wide and Page width, past the text column, for a page whose layout has room for them.
+ */
+export function MediaAlignMenu({ toolbar, sizes = false, breakout = false }: { toolbar: UseMediaToolbar; sizes?: boolean; breakout?: boolean }) {
+  const aligns = breakout ? [...ALIGNS, ...BREAKOUTS] : ALIGNS;
+  const current = [...ALIGNS, ...BREAKOUTS].find((a) => a.align === toolbar.align) ?? ALIGNS[1]!;
   const label = sizes ? "Alignment and size" : "Alignment";
   return (
     <EditorMenu>
@@ -136,7 +145,7 @@ export function MediaAlignMenu({ toolbar, sizes = false }: { toolbar: UseMediaTo
       <EditorMenuContent data-bubble-menu="" align="end">
         <EditorMenuRadioGroup value={toolbar.align} onValueChange={(value) => toolbar.setAlign(value as MediaAlign)}>
           <EditorMenuLabel>Align</EditorMenuLabel>
-          {ALIGNS.map((a) => (
+          {aligns.map((a) => (
             <EditorMenuRadioItem key={a.align} value={a.align} icon={a.icon}>
               {a.label}
             </EditorMenuRadioItem>

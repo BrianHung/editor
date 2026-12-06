@@ -40,6 +40,8 @@ export interface HoveredTable {
   /** The table's position in the document. */
   pos: number;
   rect: DOMRect;
+  /** The part of the table its scroll area shows: all of `rect`, unless it's wider than the area and scrolled. */
+  visible: DOMRect;
   row: { index: number; count: number; rect: DOMRect };
   column: { index: number; count: number; rect: DOMRect };
 }
@@ -47,7 +49,7 @@ export interface HoveredTable {
 /** The table under a point (or just beside it), and the row and column nearest it. */
 function measure(view: EditorView, x: number, y: number): HoveredTable | null {
   for (const table of view.dom.querySelectorAll("table")) {
-    const rect = table.getBoundingClientRect();
+    const rect = visibleRect(table);
     if (x < rect.left - REACH.left || x > rect.right + REACH.right || y < rect.top - REACH.top || y > rect.bottom + REACH.bottom) continue;
     return measureTable(view, table, x, y);
   }
@@ -61,9 +63,21 @@ function tableElement(view: EditorView, pos: number): HTMLTableElement | null {
   return dom instanceof HTMLElement ? dom.querySelector("table") : null;
 }
 
+/** The part of a table its scroll area (`[data-table]`, the table view's) shows, across. */
+function visibleRect(table: HTMLTableElement): DOMRect {
+  const rect = table.getBoundingClientRect();
+  const area = table.closest("[data-table]");
+  if (!area) return rect;
+  const clip = area.getBoundingClientRect();
+  const left = Math.max(rect.left, clip.left);
+  const right = Math.max(left, Math.min(rect.right, clip.right));
+  return new DOMRect(left, rect.top, right - left, rect.height);
+}
+
 /** A table and its row and column nearest a point, wherever the point is. */
 function measureTable(view: EditorView, table: HTMLTableElement, x: number, y: number): HoveredTable | null {
   const rect = table.getBoundingClientRect();
+  const visible = visibleRect(table);
   const rows = [...table.rows];
   const cells = rows[0] ? [...rows[0].cells] : [];
   if (!rows.length || !cells.length) return null;
@@ -83,6 +97,7 @@ function measureTable(view: EditorView, table: HTMLTableElement, x: number, y: n
   return {
     pos,
     rect,
+    visible,
     row: { index: row, count: rows.length, rect: rowRects[row]! },
     column: { index: column, count: cells.length, rect: cellRects[column]! },
   };
@@ -100,6 +115,7 @@ function same(a: HoveredTable | null, b: HoveredTable | null): boolean {
     a.column.index === b.column.index &&
     a.column.count === b.column.count &&
     sameRect(a.rect, b.rect) &&
+    sameRect(a.visible, b.visible) &&
     sameRect(a.row.rect, b.row.rect) &&
     sameRect(a.column.rect, b.column.rect)
   );
@@ -108,24 +124,41 @@ function same(a: HoveredTable | null, b: HoveredTable | null): boolean {
 /** Something to position a part against: `@editor-components/react`'s `VirtualAnchor`. */
 export type TableAnchor = VirtualAnchor;
 
+/** Whether two edges are the same, to within rounding. */
+const near = (a: number, b: number) => Math.abs(a - b) < 1;
+
 /**
  * Where a part of the hovered table's controls goes, as an edge of the table to place it on: a
  * grip on the left edge of the row (axis "row") or the top edge of the column ("column"); a "+"
  * bar along the bottom edge ("row") or the right edge ("column"); the corner, at the bottom right.
  * Zero-width or zero-height rects, so a part centred on one sits across the edge.
+ *
+ * A table wider than its scroll area places them on the part it shows, as if they scrolled with it:
+ * the row's grip and the row bar keep to what's in view, and `null` for a part scrolled out of view
+ * (the column's grip on a column out of view; the column bar and the corner until the table's right
+ * edge is in view). Don't show a part with no anchor.
  */
-export function tableAnchor(hovered: HoveredTable, part: "grip" | "add" | "corner", axis: TableAxis = "row"): TableAnchor {
-  const { rect, row, column } = hovered;
-  const box =
-    part === "corner"
-      ? new DOMRect(rect.right, rect.bottom, 0, 0)
-      : part === "grip"
-        ? axis === "row"
-          ? new DOMRect(rect.left, row.rect.top, 0, row.rect.height)
-          : new DOMRect(column.rect.left, rect.top, column.rect.width, 0)
-        : axis === "row"
-          ? new DOMRect(rect.left, rect.bottom, rect.width, 0)
-          : new DOMRect(rect.right, rect.top, 0, rect.height);
+export function tableAnchor(hovered: HoveredTable, part: "grip" | "add" | "corner", axis: TableAxis = "row"): TableAnchor | null {
+  const { rect, visible, row, column } = hovered;
+  const rightInView = near(rect.right, visible.right) || rect.right < visible.right;
+  let box: DOMRect;
+  if (part === "corner") {
+    if (!rightInView) return null;
+    box = new DOMRect(rect.right, rect.bottom, 0, 0);
+  } else if (part === "grip" && axis === "row") {
+    box = new DOMRect(visible.left, row.rect.top, 0, row.rect.height);
+  } else if (part === "grip") {
+    // The column's grip stays over the part of the column in view, or goes with it.
+    const left = Math.max(column.rect.left, visible.left);
+    const right = Math.min(column.rect.right, visible.right);
+    if (right - left < 1) return null;
+    box = new DOMRect(left, rect.top, right - left, 0);
+  } else if (axis === "row") {
+    box = new DOMRect(visible.left, rect.bottom, visible.width, 0);
+  } else {
+    if (!rightInView) return null;
+    box = new DOMRect(rect.right, rect.top, 0, rect.height);
+  }
   return { getBoundingClientRect: () => box };
 }
 

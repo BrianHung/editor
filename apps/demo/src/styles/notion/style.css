@@ -29,6 +29,15 @@
   --editor-table-add-hover: var(--editor-menu-highlight);
   --editor-table-add-foreground: light-dark(#8e8b86, #ada9a3);
   --editor-table-add-icon-size: 12px;
+  /* The page and its tables: see "The page" and "Tables" below. */
+  --editor-page-content-width: 708px;
+  --editor-page-wide-width: 708px;
+  --editor-table-width: 0px;
+  --editor-table-column-width: 120px;
+  --editor-table-cell-padding: 7px 9px;
+  --editor-table-resize-width: 3px;
+  --editor-table-resize-color: #2383e2;
+  --editor-table-scrollbar-color: rgb(125 122 117 / 0.5) transparent;
   /* The table of contents and the outline at the page's right edge, measured in Notion: 14px
    * rows 30px tall, 24px a level, a 1px underline; scrolled to, a heading lands 64px down. The outline:
    * lines 2px tall, 16/12/8px wide by level, the one being read lit (with a glow in dark); its list a
@@ -308,6 +317,9 @@
 
 .style-notion [data-slot="editor-content"] > * {
   margin-block-start: 0;
+}
+/* A table's scroll area pads itself to the page (--editor-table-breakout-inset-*). */
+.style-notion [data-slot="editor-content"] > :not([data-table], :has(> [data-table])) {
   padding-inline: 2px;
 }
 
@@ -652,4 +664,36 @@
   text-decoration-color: light-dark(rgb(55 53 47 / 0.25), rgb(55 55 55));
   text-decoration-thickness: 0.8px;
   text-underline-offset: 0.1em;
+}
+
+/*
+ * The page, measured in Notion: a 708px text column (720 less its blocks' 6px sides); Full width
+ * widens it to the gutters, which the scene sets (96px, 24px on a phone): a page editor alone in a
+ * card has none. Notion has no "wide"
+ * blocks, so the wide lines are the column's. The title above the text follows the same column.
+ */
+.style-notion [data-page-title] {
+  width: min(var(--editor-page-content-width), 100% - 2 * var(--editor-page-gutter));
+  margin-inline: auto;
+}
+.style-notion [data-page-title]:has(~ [data-full-width]) {
+  width: calc(100% - 2 * var(--editor-page-gutter));
+}
+
+/*
+ * Tables, measured in Notion: columns 120px until dragged by their border (a 3px blue line), cells
+ * 7px 9px of 14px text on 20px lines, and as wide as their columns. A table's scroll area spans the
+ * page from edge to edge, its first column 8px in from the text and the page's gutter after its last,
+ * so a table wider than the text reaches toward the page's right edge, and past it scrolls under a
+ * thin grey bar (measured in dark).
+ */
+.style-notion [data-slot="editor-content"] :is([data-table], :has(> [data-table])) {
+  --editor-table-breakout-start: full-start;
+  --editor-table-breakout-end: full-end;
+  --editor-table-breakout-inset-start: calc(var(--editor-page-inset) + 8px);
+  --editor-table-breakout-inset-end: var(--editor-page-inset);
+}
+.style-notion [data-slot="editor-content"] :is(td, th) {
+  font-size: 14px;
+  line-height: 20px;
 }
