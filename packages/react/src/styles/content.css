@@ -734,13 +734,13 @@
 :where([data-slot="editor-content"]) :where([data-media]) {
   display: grid;
   /* One column as wide as the block, so the caption under it is too. */
-  grid-template-columns: minmax(0, var(--media-width, max-content));
+  grid-template-columns: minmax(0, var(--editor-media-width, max-content));
   justify-content: center;
   margin-block: 0.25rem;
 }
 /* A player or a page is as wide as the column until it is given a width. */
 :where([data-slot="editor-content"]) :where([data-media][data-fill]) {
-  grid-template-columns: minmax(0, var(--media-width, 100%));
+  grid-template-columns: minmax(0, var(--editor-media-width, 100%));
 }
 :where([data-slot="editor-content"]) :where([data-media][data-align="left"]) {
   justify-content: start;
@@ -1036,8 +1036,8 @@
 
 /* Embeds: a frame of the provider's height, or its shape. */
 :where([data-slot="editor-content"]) :where([data-embed]) :where([data-slot="media-frame"]) {
-  height: var(--media-height, auto);
-  aspect-ratio: var(--media-aspect, auto);
+  height: var(--editor-media-height, auto);
+  aspect-ratio: var(--editor-media-aspect, auto);
   border-radius: var(--editor-media-radius);
   background: var(--editor-media-background);
 }
@@ -1164,13 +1164,13 @@
   object-fit: cover;
 }
 
-/* Columns, from @editor-components/columns: shares of the row in --column-width, the gaps between. */
+/* Columns, from @editor-components/columns: shares of the row in --editor-column-width, the gaps between. */
 :where([data-slot="editor-content"]) :where([data-column-list]) {
   display: flex;
   gap: var(--editor-column-gap);
 }
 :where([data-slot="editor-content"]) :where([data-column]) {
-  flex: var(--column-width, 1) 1 0;
+  flex: var(--editor-column-width, 1) 1 0;
   min-width: 0;
   padding-block: var(--editor-column-padding-block);
 }

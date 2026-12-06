@@ -11,9 +11,9 @@ import { colorName, type PickedColor, rememberColor, useRecentColors, useSelecti
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuRadioGroup, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
-import { BlockMenu, BubbleToolbar, type Choice, TOGGLE_HEADINGS, useBubblePart } from "@/components/ui/formatting-toolbar";
+import { BLOCKS } from "@/components/ui/block-types";
+import { BlockMenu, BubbleToolbar, useBubblePart } from "@/components/ui/formatting-toolbar";
 import { openLink } from "@/components/page-editor";
-import type { SlashItem } from "@/components/ui/slash-menu";
 
 /**
  * A 32×28 button in the panel's grid, radius 6, its icon in a 20px box. Hover and the pointer's
@@ -241,50 +241,18 @@ function EquationButton() {
   );
 }
 
-/** Notion's "Turn into", in its order, from the scene's own blocks. */
-const TURN_INTO = [
-  "Text",
-  "Heading 1",
-  "Heading 2",
-  "Heading 3",
-  "Bulleted list",
-  "Numbered list",
-  "To-do list",
-  "Toggle list",
-  "Code",
-  "Quote",
-  "Callout",
-  "Toggle heading 1",
-  "Toggle heading 2",
-  "Toggle heading 3",
-];
-
-const choicesOf = (blocks: SlashItem[]): Choice[] =>
-  TURN_INTO.flatMap((label) => {
-    const item = blocks.find((b) => b.label === label);
-    if (!item?.node) return [];
-    const toggle = TOGGLE_HEADINGS.find((c) => c.label === label);
-    if (toggle) return [toggle];
-    const level = /^Heading (\d)$/.exec(label)?.[1];
-    return [{ label, icon: item.icon, node: item.node, attrs: level ? { level: Number(level) } : undefined, command: item.command }];
-  });
-
-const cache = new WeakMap<SlashItem[], Choice[]>();
-
 /**
  * The panel by the selection: "Turn into" on top, then a grid of text color, bold, italic,
  * underline, clear format, link, strikethrough, code and equation. It opens 16px right of and below
  * where the selection ends. Alt+F10 from the text moves into it, the arrows move along it, Escape
  * goes back.
  */
-export function NotionToolbar({ blocks }: { blocks: SlashItem[] }) {
-  let choices = cache.get(blocks);
-  if (!choices) cache.set(blocks, (choices = choicesOf(blocks)));
+export function NotionToolbar() {
   return (
     <BubbleToolbar placement="after" className="w-[192px] flex-col items-stretch gap-0">
       <BlockMenu
         label="Turn into"
-        choices={choices}
+        choices={BLOCKS}
         openOnHover
         side="right"
         sideOffset={0}

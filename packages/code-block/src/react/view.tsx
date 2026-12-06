@@ -183,7 +183,7 @@ const lineNumbers = (text: string) => Array.from({ length: text.split("\n").leng
 /**
  * A code block with a header over it, drawing `Header` there, and `Preview` under the code when
  * given (a diagram drawn from it); with `numbered`, a gutter of line numbers before the code. See
- * `defineCodeBlockView`.
+ * `defineCodeBlockViews`.
  */
 export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?: ComponentType, numbered = false) {
   return forwardRef<HTMLPreElement, NodeViewComponentProps>(function CodeBlockView({ nodeProps, children, ...props }, ref) {

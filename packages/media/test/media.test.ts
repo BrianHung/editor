@@ -3,7 +3,7 @@ import { defineBasicExtension } from "@editor-components/extensions";
 import { setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, beforeAll, expect, test } from "vitest";
-import { defineMediaBlock, insertMedia, mediaAttrs, mediaPicker, mediaUploads, replaceMedia } from "../src";
+import { defineMediaBlock, insertMedia, type MediaUpload, mediaAttrs, mediaPicker, mediaUploads, replaceMedia } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
@@ -23,11 +23,11 @@ const audio = defineNodes({
     toDOM: () => ["figure", ["figcaption", 0]],
   },
 });
-const page = (upload: (file: File) => Promise<string>) =>
+const page = (upload: MediaUpload) =>
   (current = setup(union(defineBasicExtension(), audio, defineMediaBlock({ name: "audio", accept: (f) => f.type.startsWith("audio/"), upload })), "<p></p>"));
 
 test("a node of your own becomes a media block: its picker opens when it goes in, and closes as the selection leaves", () => {
-  const { view, doc, run, select } = page(async () => "https://cdn.example/a.mp3");
+  const { view, doc, run, select } = page(async () => ({ src: "https://cdn.example/a.mp3" }));
   select(1);
   run(insertMedia("audio"));
   expect(doc()).toBe("doc(audio, paragraph)");

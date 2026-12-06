@@ -7,11 +7,11 @@ npm install @editor-components/mermaid mermaid
 ```
 
 ```tsx
-import { defineCodeBlockView } from "@editor-components/code-block/react";
+import { defineCodeBlockViews } from "@editor-components/code-block/react";
 import { defineMermaid } from "@editor-components/mermaid";
 import { MermaidPreview } from "@editor-components/mermaid/react";
 
-const extension = union(defineBasicExtension(), defineCodeBlockView({ Preview: MermaidPreview }), defineMermaid());
+const extension = union(defineBasicExtension(), defineCodeBlockViews({ Preview: MermaidPreview }), defineMermaid());
 ```
 
 - A code block whose language is `mermaid` draws its diagram under its code. Mermaid loads the first time a diagram draws, and the diagram redraws once typing pauses. While the code can't be drawn, Mermaid's error shows in its place.

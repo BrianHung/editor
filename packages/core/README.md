@@ -35,7 +35,7 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `defineCommand`, `handle`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent` | Commands that extensions add handlers to. |
 | `createState`, `resolve`, `parseContent` | A state, or a schema and plugins, from an extension; content from a node, JSON or HTML. |
 | `toggleMark`, `setBlockType`, `toggleBlockType`, `wrapIn`, `toggleWrap`, `insertNode` | Commands by type name. Each returns a ProseMirror `Command`. |
-| `setCursor`, `setContent` | Commands that move the cursor, or replace the document. |
+| `setCursor`, `insertParagraph`, `setContent` | Commands that move the cursor, start a paragraph between blocks, or replace the document. |
 | `sequence` | Several commands as one transaction and one undo step. |
 | `isActive`, `isMarkActive`, `isBlockActive`, `isInside` | Read a state or a view. |
 | `getHTML`, `getText` | A document as HTML or text. |

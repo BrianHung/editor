@@ -32,7 +32,7 @@ export interface UseTableOfContents {
   /** The block's text color by name, or null. */
   color: string | null;
   labels: TableOfContentsLabels;
-  /** Props for a heading's link: its `href`, its depth as `--toc-depth`, and a click that scrolls to it. */
+  /** Props for a heading's link: its `href`, its depth as `--editor-toc-depth`, and a click that scrolls to it. */
   linkProps: (heading: Heading) => {
     href: string;
     "data-slot": "toc-link";
@@ -58,7 +58,7 @@ export function useTableOfContents({ node }: NodeViewComponentProps["nodeProps"]
       href: heading.id ? `#${heading.id}` : "#",
       "data-slot": "toc-link" as const,
       "data-level": heading.level,
-      style: { "--toc-depth": heading.level - minLevel } as CSSProperties,
+      style: { "--editor-toc-depth": heading.level - minLevel } as CSSProperties,
       onClick: (event: MouseEvent) => {
         event.preventDefault();
         if (view) scrollToHeading(heading.id ?? heading.pos, options)(view.state, view.dispatch, view);
@@ -73,7 +73,7 @@ export function useTableOfContents({ node }: NodeViewComponentProps["nodeProps"]
  * A table of contents: a `<nav>` of links, one to each heading, indented by its depth, or a line
  * saying how to make one. Unstyled: `[data-table-of-contents]` has `data-empty` and the block's
  * `data-text-color`; inside are `[data-slot=toc-list]`, `[data-slot=toc-link]` with `data-level` and
- * `--toc-depth`, and `[data-slot=toc-empty]`.
+ * `--editor-toc-depth`, and `[data-slot=toc-empty]`.
  */
 export const TableOfContentsView = forwardRef<HTMLElement, NodeViewComponentProps>(function TableOfContentsView({ nodeProps, children: _, ...props }, ref) {
   const toc = useTableOfContents(nodeProps);

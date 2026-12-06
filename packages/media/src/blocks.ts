@@ -1,7 +1,7 @@
 import { defineFacet, definePlugin, type Extension, type Facet, facetValue, Priority, withPriority } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import type { EditorState, Plugin } from "prosemirror-state";
-import { mediaPlugins } from "./plugin";
+import { type MediaUpload, mediaPlugins } from "./plugin";
 
 /**
  * A node type that is a media block: selected whole, with its caption as its inline content, a
@@ -14,11 +14,8 @@ export interface MediaBlockSpec {
   source?: string;
   /** Which files it takes, when pasted, dropped or chosen. None without it. */
   accept?: (file: File) => boolean;
-  /**
-   * Turn a file into the URL the block keeps. Default: the app's (`defineMediaUpload`), else a
-   * `data:` URL.
-   */
-  upload?: (file: File) => Promise<string>;
+  /** Where its files upload. Default: the app's (`defineMediaUpload`), else a `data:` URL. */
+  upload?: MediaUpload;
   /**
    * The attributes a block takes from its file before it uploads (its name, size and type). With
    * it, a pasted or dropped file's block goes in at once and shows the upload (`data-media-uploading`
@@ -36,6 +33,31 @@ export interface MediaBlockSpec {
    */
   claimLinks?: boolean;
 }
+
+/** The options a media package's `define*` takes for its files: `defineImage({ upload })`. */
+export type MediaFileOptions = Pick<MediaBlockSpec, "upload" | "accept" | "uploadingLabel">;
+
+/**
+ * Whether `text` is a lone link to a file of this kind: an `http(s)` URL ending in one of
+ * `extensions`, or a `data:` URL of the `kind` (`"image"`, `"video"`).
+ */
+export function isFileURL(text: string, kind: string, extensions: readonly string[]): boolean {
+  const url = text.trim();
+  if (/\s/.test(url)) return false;
+  if (new RegExp(`^data:${kind}/[\\w.+-]+[;,]`, "i").test(url)) return true;
+  return new RegExp(`^https?://\\S+\\.(?:${extensions.join("|")})(?:[?#]\\S*)?$`, "i").test(url);
+}
+
+/**
+ * Whether a media block may load `src`: `http(s)`, `blob:`, or a `data:` URL (of the `kind`, when
+ * given). Anything else, such as `javascript:`, is dropped.
+ */
+export const isSafeMediaSrc = (src: string, kind?: string): boolean =>
+  /^(?:https?:|blob:)/i.test(src.trim()) ||
+  src
+    .trim()
+    .toLowerCase()
+    .startsWith(kind ? `data:${kind}/` : "data:");
 
 /** The media blocks an editor has. `defineMediaBlock` adds to it, and brings the shared plugin and keys once. */
 export const mediaBlocks: Facet<MediaBlockSpec> = defineFacet<MediaBlockSpec>({

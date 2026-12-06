@@ -199,7 +199,7 @@ class DropBeside implements PluginView {
 /**
  * The plugin behind `defineColumns`: keeps rows whole, takes a dragged block dropped beside
  * another, and shows where it will go (`data-column-drop="left|right"` on that block) and the
- * widths of a row being resized (`--column-width` on its columns).
+ * widths of a row being resized (`--editor-column-width` on its columns).
  */
 export function columnsPlugin() {
   return new Plugin<ColumnsState>({
@@ -235,7 +235,7 @@ export function columnsPlugin() {
         if (preview && list?.type.name === "column_list") {
           let pos = preview.pos + 1;
           list.forEach((col, _, i) => {
-            decorations.push(Decoration.node(pos, pos + col.nodeSize, { style: `--column-width: ${preview.widths[i]}` }));
+            decorations.push(Decoration.node(pos, pos + col.nodeSize, { style: `--editor-column-width: ${preview.widths[i]}` }));
             pos += col.nodeSize;
           });
         }

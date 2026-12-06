@@ -1,4 +1,4 @@
-import { Priority, defineKeymap, definePlugin, union, withPriority } from "@editor-components/core";
+import { Priority, defineKeymap, definePlugin, insertParagraph, union, withPriority } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -72,22 +72,13 @@ const enterAtSummaryEnd: Command = (state, dispatch) => {
   const paragraph = state.schema.nodes.paragraph;
   if (!summary || !paragraph || !empty || $from.parentOffset !== $from.parent.content.size || $from.parent.content.size === 0) return false;
   const { pos, node } = summary;
-  let tr: Transaction;
-  let at: number;
-  if (!isFolded(state, pos)) {
-    at = pos + 1 + node.firstChild!.nodeSize;
-    tr = state.tr.insert(at, paragraph.create());
-  } else if (node.type.name === "list_item") {
-    at = pos + node.nodeSize;
-    tr = state.tr.insert(at, node.type.create(null, paragraph.create()));
-    at += 1;
-  } else {
-    at = pos + node.nodeSize;
-    const $after = state.doc.resolve(at);
-    if (!$after.parent.canReplaceWith($after.index(), $after.index(), paragraph)) return false;
-    tr = state.tr.insert(at, paragraph.create());
+  if (!isFolded(state, pos)) return insertParagraph(pos + 1 + node.firstChild!.nodeSize)(state, dispatch);
+  if (node.type.name !== "list_item") return insertParagraph(pos + node.nodeSize)(state, dispatch);
+  if (dispatch) {
+    const at = pos + node.nodeSize;
+    const tr = state.tr.insert(at, node.type.create(null, paragraph.create()));
+    dispatch(tr.setSelection(TextSelection.create(tr.doc, at + 2)).scrollIntoView());
   }
-  dispatch?.(tr.setSelection(TextSelection.create(tr.doc, at + 1)).scrollIntoView());
   return true;
 };
 
@@ -122,12 +113,10 @@ function emptyLine(view: EditorView, getPos: () => number | undefined) {
   line.contentEditable = "false";
   line.setAttribute("aria-hidden", "true");
   line.addEventListener("mousedown", (event) => {
-    const paragraph = view.state.schema.nodes.paragraph;
     const at = getPos();
-    if (event.button !== 0 || !paragraph || at === undefined) return;
+    if (event.button !== 0 || at === undefined) return;
     event.preventDefault();
-    const tr = view.state.tr.insert(at, paragraph.create());
-    view.dispatch(tr.setSelection(TextSelection.create(tr.doc, at + 1)).scrollIntoView());
+    insertParagraph(at)(view.state, view.dispatch);
     view.focus();
   });
   return line;

@@ -2,25 +2,13 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { isActive } from "@editor-components/core";
-import {
-  isToggleHeading,
-  setChecklist,
-  setCodeBlock,
-  setHeading,
-  setParagraph,
-  setToggleHeading,
-  toggleBlockquote,
-  toggleBulletList,
-  toggleOrderedList,
-  toggleToggleList,
-  turnInto,
-  wrapInCallout,
-} from "@editor-components/extensions";
+import { toggleBlockquote } from "@editor-components/extensions";
 import { useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { createContext, type ReactElement, type ReactNode, useContext, useRef } from "react";
+import { BLOCKS, type Choice, currentChoice, LISTS } from "@/components/ui/block-types";
 import { ColorMenu } from "@/components/ui/color-menu";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
@@ -34,102 +22,6 @@ const MARKS: { mark: string; label: string; icon: EditorIcon; keys: string }[] =
   { mark: "strike", label: "Strikethrough", icon: EditorIcons.strikethrough, keys: "⌘⇧S" },
   { mark: "code", label: "Code", icon: EditorIcons.code, keys: "⌘E" },
 ];
-
-export interface Choice {
-  label: string;
-  /** Shown instead of the label: the label in its heading's size. */
-  content?: ReactNode;
-  /** The keys that do the same, as shown: ⌘⌥1. */
-  shortcut?: string;
-  icon?: EditorIcon;
-  /** The node it makes; offered only when the schema has it. */
-  node: string;
-  attrs?: Record<string, unknown>;
-  /** Whether the selection is this kind of block, when `node` and `attrs` can't tell; it wins over the others then. */
-  active?: (state: EditorState) => boolean;
-  command: Command;
-}
-
-/** Whether a choice describes the selection. */
-export const isChoiceActive = (state: EditorState, c: Choice) => (c.active ? c.active(state) : isActive(state, c.node, c.attrs));
-
-/** The choice that says the most about the selection: its own test, then a block that wraps text (a list, a quote), then the rest. */
-export const currentChoice = <C extends Choice>(state: EditorState, choices: C[]) => {
-  const on = choices.filter((c) => isChoiceActive(state, c));
-  return on.find((c) => c.active) ?? on.find((c) => c.node !== "paragraph") ?? on[0];
-};
-
-/*
- * Each choice's command goes through `turnInto`, so it works from any block: a list item, quote,
- * callout or toggle heading leaves its wrapper and becomes the kind picked, in one undoable step.
- * A choice that wraps (a list, a quote) takes the block's children in with it.
- */
-const wraps = (node: string, command: Command) => turnInto(command, { into: node, children: true });
-
-/** "Turn into" choices for toggle headings of levels 1 to 3. */
-export const TOGGLE_HEADINGS: Choice[] = [1, 2, 3].map((level) => ({
-  label: `Toggle heading ${level}`,
-  icon: [EditorIcons.toggleHeading1, EditorIcons.toggleHeading2, EditorIcons.toggleHeading3][level - 1],
-  node: "toggle_heading",
-  active: (state: EditorState) => isToggleHeading(state, level),
-  command: wraps("toggle_heading", setToggleHeading({ level })),
-}));
-
-/** Text and headings of levels 1 to 3. */
-export const TEXT_BLOCKS: Choice[] = [
-  { label: "Text", icon: EditorIcons.text, node: "paragraph", command: turnInto(setParagraph()) },
-  ...[1, 2, 3].map((level) => ({
-    label: `Heading ${level}`,
-    icon: [EditorIcons.heading1, EditorIcons.heading2, EditorIcons.heading3][level - 1],
-    node: "heading",
-    attrs: { level },
-    command: turnInto(setHeading({ level })),
-  })),
-];
-
-/** Whether the selection starts in the title of an item of this list: a block further down an item is its child. */
-const itemOf = (list: string) => (state: EditorState) => {
-  const { $from } = state.selection;
-  return $from.depth >= 2 && $from.index(-1) === 0 && $from.node(-2).type.name === list;
-};
-
-/** Bulleted, numbered and to-do lists. */
-export const LISTS: Choice[] = [
-  {
-    label: "Bulleted list",
-    icon: EditorIcons.bulletList,
-    node: "bullet_list",
-    active: itemOf("bullet_list"),
-    command: wraps("bullet_list", toggleBulletList()),
-  },
-  {
-    label: "Numbered list",
-    icon: EditorIcons.orderedList,
-    node: "ordered_list",
-    active: itemOf("ordered_list"),
-    command: wraps("ordered_list", toggleOrderedList()),
-  },
-  { label: "To-do list", icon: EditorIcons.todoList, node: "checklist_item", command: turnInto(setChecklist()) },
-];
-
-/** A toggle list, for "Turn into"; the toolbar's list menu leaves it out. */
-export const TOGGLE_LIST: Choice = {
-  label: "Toggle list",
-  icon: EditorIcons.toggleList,
-  node: "toggle_list",
-  active: itemOf("toggle_list"),
-  command: wraps("toggle_list", toggleToggleList()),
-};
-
-/** Code, quote and callout. */
-export const OTHER_BLOCKS: Choice[] = [
-  { label: "Code", icon: EditorIcons.codeBlock, node: "code_block", command: turnInto(setCodeBlock()) },
-  { label: "Quote", icon: EditorIcons.quote, node: "blockquote", command: wraps("blockquote", toggleBlockquote()) },
-  { label: "Callout", icon: EditorIcons.callout, node: "callout", command: wraps("callout", wrapInCallout()) },
-];
-
-/** What "Turn into" offers, in this order, where the schema has it: text, headings, lists, code, quote, callout, toggle headings. */
-export const BLOCKS: Choice[] = [...TEXT_BLOCKS, ...LISTS, TOGGLE_LIST, ...OTHER_BLOCKS, ...TOGGLE_HEADINGS];
 
 /** A toolbar button, sized and colored by the --editor-toolbar-* tokens. */
 export const toolbarButton =

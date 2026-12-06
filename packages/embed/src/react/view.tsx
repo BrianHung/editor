@@ -83,7 +83,7 @@ function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrame
  * pointer, so a click selects the block and a drop lands in the editor.
  *
  * Unstyled. `[data-media][data-embed]` has the `MediaBlock.Root` attributes and `data-url`,
- * `data-provider`, `data-unsupported` and `data-loading`, and `--media-aspect` or `--media-height`.
+ * `data-provider`, `data-unsupported` and `data-loading`, and `--editor-media-aspect` or `--editor-media-height`.
  * Inside are `[data-slot=media-frame]`, `[data-slot=media-shield]`,
  * `[data-slot=media-resize][data-side]`, `[data-slot=media-placeholder]`,
  * `[data-slot=embed-unsupported]` and the `figcaption`.
@@ -98,8 +98,8 @@ export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nod
   const loading = !!frame && loaded !== frame.src;
   const aspect = resolved?.aspectRatio ?? null;
   const style: Record<string, string> = { ...(props.style as Record<string, string>) };
-  if (aspect) style["--media-aspect"] = String(aspect);
-  else if (resolved?.height) style["--media-height"] = `${resolved.height}px`;
+  if (aspect) style["--editor-media-aspect"] = String(aspect);
+  else if (resolved?.height) style["--editor-media-height"] = `${resolved.height}px`;
   return (
     <MediaBlock.Root
       {...props}

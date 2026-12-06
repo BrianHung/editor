@@ -21,7 +21,7 @@ export const columnList: NodeSpec = {
 /**
  * One column of a `column_list`, holding blocks. `width` is its share of the row, between 0 and 1,
  * or `null` for an equal share. In HTML it is `<div data-column data-width="0.5">`, with the share
- * in `--column-width` for the stylesheet.
+ * in `--editor-column-width` for the stylesheet.
  */
 export const column: NodeSpec = {
   content: "block+",
@@ -32,6 +32,6 @@ export const column: NodeSpec = {
   parseDOM: [{ tag: "div[data-column]", getAttrs: (dom) => ({ width: widthOf(dom) }) }],
   toDOM: (node): DOMOutputSpec => {
     const width = node.attrs.width as number | null;
-    return ["div", width === null ? { "data-column": "" } : { "data-column": "", "data-width": String(width), style: `--column-width: ${width}` }, 0];
+    return ["div", width === null ? { "data-column": "" } : { "data-column": "", "data-width": String(width), style: `--editor-column-width: ${width}` }, 0];
   },
 };

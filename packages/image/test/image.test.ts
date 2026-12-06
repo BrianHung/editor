@@ -3,12 +3,12 @@ import { defineBasicExtension } from "@editor-components/extensions";
 import { Slice } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
-import { mediaUploads } from "@editor-components/media";
+import { type MediaUpload, mediaUploads } from "@editor-components/media";
 import { defineImage, insertImage } from "../src";
 import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string, upload?: (file: File) => Promise<string>) => (current = setup(union(defineBasicExtension(), defineImage({ upload })), content));
+const page = (content?: string, upload?: MediaUpload) => (current = setup(union(defineBasicExtension(), defineImage({ upload })), content));
 afterEach(() => current?.destroy());
 
 beforeAll(() => {
@@ -38,14 +38,14 @@ test("figures, lone images and images among words read in, and write out as they
 
 test("a pasted image file uploads, with a placeholder where it will go until it is in", async () => {
   let finish!: (url: string) => void;
-  const upload = vi.fn(() => new Promise<string>((resolve) => (finish = resolve)));
+  const upload = vi.fn(() => new Promise<{ src: string }>((resolve) => (finish = (src) => resolve({ src }))));
   const { view, doc } = page("<p>Above</p><p></p>", upload);
   view.dispatch(view.state.tr.setSelection(NodeSelection.near(view.state.doc.resolve(8))));
   const file = new File(["png"], "chart.png", { type: "image/png" });
   const clipboardData = { files: [file], getData: () => "" };
   const handled = view.someProp("handlePaste", (f) => f(view, { clipboardData } as unknown as ClipboardEvent, Slice.empty));
   expect(handled).toBe(true);
-  expect(upload).toHaveBeenCalledWith(file);
+  expect(upload).toHaveBeenCalledWith(file, expect.anything());
   // Before the empty line, which stays below for the next words.
   expect(mediaUploads(view.state)).toEqual([7]);
   expect(doc()).toBe('doc(paragraph("Above"), paragraph)');
@@ -57,7 +57,7 @@ test("a pasted image file uploads, with a placeholder where it will go until it 
 });
 
 test("a dropped image file uploads where it lands; other files are left alone", async () => {
-  const upload = vi.fn(async (file: File) => `https://cdn.example/${file.name}`);
+  const upload = vi.fn(async (file: File) => ({ src: `https://cdn.example/${file.name}` }));
   const { view, doc } = page("<p>One</p><p>Two</p>", upload);
   view.posAtCoords = () => ({ pos: 2, inside: -1 });
   const drop = (files: File[]) =>

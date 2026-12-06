@@ -1,7 +1,7 @@
 "use client";
 
 import type { NodeViewComponentProps } from "@editor-components/react";
-import { defineTableOfContentsView, useTableOfContents } from "@editor-components/toc/react";
+import { defineTableOfContentsViews, useTableOfContents } from "@editor-components/toc/react";
 import { type CSSProperties, forwardRef } from "react";
 import { cn } from "@/lib/utils";
 
@@ -37,7 +37,7 @@ export const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(f
               {...toc.linkProps(heading)}
               className="block cursor-pointer truncate px-0.5 py-1.5 hover:bg-[var(--editor-toc-hover,var(--editor-menu-highlight))]"
             >
-              <span className="ms-[calc(var(--toc-depth)*var(--editor-toc-indent))] bg-[linear-gradient(var(--editor-toc-underline),var(--editor-toc-underline))] bg-bottom bg-repeat-x bg-size-[100%_1px]">
+              <span className="ms-[calc(var(--editor-toc-depth)*var(--editor-toc-indent))] bg-[linear-gradient(var(--editor-toc-underline),var(--editor-toc-underline))] bg-bottom bg-repeat-x bg-size-[100%_1px]">
                 {heading.text}
               </span>
             </a>
@@ -54,5 +54,5 @@ export const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(f
 
 /** Draws the `table_of_contents` block with `TableOfContents`. Add with `defineTableOfContents()`. */
 export function defineTableOfContentsBlock() {
-  return defineTableOfContentsView(TableOfContents);
+  return defineTableOfContentsViews(TableOfContents);
 }

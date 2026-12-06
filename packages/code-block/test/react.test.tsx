@@ -8,7 +8,7 @@ import {
   CodeBlockCopyButton,
   CodeBlockLanguageButton,
   CodeBlockWrapButton,
-  defineCodeBlockView,
+  defineCodeBlockViews,
   type UseCodeLanguageMenu,
   useCodeLanguageMenu,
 } from "../src/react";
@@ -31,7 +31,7 @@ function Menu() {
 
 async function mount(content = '<pre data-language="ts"><code>let a = 1</code></pre>', editable = true) {
   render(
-    <Editor.Root extension={union(defineBasicExtension(), defineCodeBlockView())} defaultContent={content} editable={editable}>
+    <Editor.Root extension={union(defineBasicExtension(), defineCodeBlockViews())} defaultContent={content} editable={editable}>
       <Probe />
       <Editor.Content />
       <Menu />
@@ -114,7 +114,7 @@ function Header() {
 test("a header's parts take a button's props and children, and run handlers given to them", async () => {
   clicks.length = 0;
   render(
-    <Editor.Root extension={union(defineBasicExtension(), defineCodeBlockView({ Header }))} defaultContent='<pre data-language="ts"><code>a</code></pre>'>
+    <Editor.Root extension={union(defineBasicExtension(), defineCodeBlockViews({ Header }))} defaultContent='<pre data-language="ts"><code>a</code></pre>'>
       <Probe />
       <Editor.Content />
       <Menu />
@@ -134,7 +134,7 @@ test("a header's parts take a button's props and children, and run handlers give
 
 test("with lineNumbers, a gutter numbers each line, outside the code, and keeps up as lines are added", async () => {
   render(
-    <Editor.Root extension={union(defineBasicExtension(), defineCodeBlockView({ lineNumbers: true }))} defaultContent={"<pre><code>a\nb</code></pre>"}>
+    <Editor.Root extension={union(defineBasicExtension(), defineCodeBlockViews({ lineNumbers: true }))} defaultContent={"<pre><code>a\nb</code></pre>"}>
       <Probe />
       <Editor.Content />
     </Editor.Root>,

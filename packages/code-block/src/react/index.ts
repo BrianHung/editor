@@ -6,9 +6,9 @@ import { defineCodeCaptions } from "./caption";
 import { codeBlockView } from "./view";
 
 export { type CodeLanguage, type UseCodeLanguageMenu, useCodeLanguageMenu } from "./menu";
-export { CodeBlockCopyButton, CodeBlockHeader, CodeBlockLanguageButton, CodeBlockWrapButton, codeBlockView, type UseCodeBlock, useCodeBlock } from "./view";
+export { CodeBlockCopyButton, CodeBlockHeader, CodeBlockLanguageButton, CodeBlockWrapButton, type UseCodeBlock, useCodeBlock } from "./view";
 
-/** Options for `defineCodeBlockView`. */
+/** Options for `defineCodeBlockViews`. */
 export interface CodeBlockViewOptions {
   /** Your own header, drawn from `useCodeBlock()`; `CodeBlockHeader` by default. */
   Header?: ComponentType;
@@ -27,6 +27,6 @@ export interface CodeBlockViewOptions {
  * `Header` to draw your own from `useCodeBlock()`, `Preview` for what shows under the code, and
  * `lineNumbers` for a gutter of line numbers.
  */
-export function defineCodeBlockView({ Header, Preview, lineNumbers = false }: CodeBlockViewOptions = {}) {
+export function defineCodeBlockViews({ Header, Preview, lineNumbers = false }: CodeBlockViewOptions = {}) {
   return union(defineNodeComponent("code_block", codeBlockView(Header, Preview, lineNumbers)), definePlugin(codeLanguageMenuPlugin()), defineCodeCaptions());
 }

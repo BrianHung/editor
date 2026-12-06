@@ -5,7 +5,6 @@ import { column, columnList } from "./schema";
 
 export {
   type ColumnSide,
-  columnListDepth,
   columnWidths,
   insertColumns,
   MIN_COLUMN_WIDTH,
@@ -14,7 +13,7 @@ export {
   wrapInColumns,
 } from "./commands";
 export { columnKeys } from "./keymap";
-export { type ColumnDrop, columnDrop, columnsKey, columnsPlugin, findColumnDrop, previewColumnWidths } from "./plugin";
+export { type ColumnDrop, columnsPlugin, previewColumnWidths } from "./plugin";
 export { column, columnList } from "./schema";
 
 /**

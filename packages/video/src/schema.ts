@@ -1,4 +1,4 @@
-import { alignOf, type MediaAttrs, mediaAttrs, mediaLayoutAttrs, sizeOf } from "@editor-components/media";
+import { alignOf, isSafeMediaSrc, type MediaAttrs, mediaAttrs, mediaLayoutAttrs, sizeOf } from "@editor-components/media";
 import type { DOMOutputSpec, NodeSpec } from "prosemirror-model";
 
 /** A video block's attributes, as they are in its JSON. */
@@ -12,10 +12,7 @@ export interface VideoAttrs extends MediaAttrs {
   width: number | null;
 }
 
-/** An address a video may load: `http(s)`, `blob:` or a `data:video` URL. Anything else (`javascript:`) is dropped. */
-export const isSafeVideoSrc = (src: string): boolean => /^(?:https?:|blob:|data:video\/)/i.test(src.trim());
-
-const safe = (value: string | null | undefined) => (value && isSafeVideoSrc(value) ? value.trim() : null);
+const safe = (value: string | null | undefined) => (value && isSafeMediaSrc(value, "video") ? value.trim() : null);
 
 /** The source of a `<video>`: its `src`, or its first `<source>`'s. */
 const srcOf = (video: Element) => safe(video.getAttribute("src")) ?? safe(video.querySelector("source[src]")?.getAttribute("src"));
@@ -64,8 +61,8 @@ export const videoBlock: NodeSpec = {
   toDOM: (node): DOMOutputSpec => {
     const { src, poster, title, width, align } = node.attrs as VideoAttrs;
     const video: Record<string, string> = { controls: "", preload: "metadata", playsinline: "" };
-    if (isSafeVideoSrc(src)) video.src = src;
-    if (poster && isSafeVideoSrc(poster)) video.poster = poster;
+    if (isSafeMediaSrc(src, "video")) video.src = src;
+    if (poster && isSafeMediaSrc(poster, "video")) video.poster = poster;
     if (title) video.title = title;
     if (width) video.width = String(width);
     return ["figure", { "data-video": "", "data-align": align, ...mediaLayoutAttrs(align) }, ["video", video], ["figcaption", 0]];

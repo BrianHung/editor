@@ -3,8 +3,6 @@ import { shallowEqual, useEditorState, useEditorView } from "@editor-components/
 import { NodeSelection } from "prosemirror-state";
 import { useCallback } from "react";
 
-export { isEmbeddableURL } from "@editor-components/image";
-
 const IMAGE = ["image_block"] as const;
 
 /** The image block a toolbar is for, and what can be done to it: the media toolbar, with alt text. */

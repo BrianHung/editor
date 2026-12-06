@@ -16,7 +16,7 @@ function themeFor(element: Element | null): string {
 }
 
 /**
- * The diagram of a Mermaid code block, under its code: for `defineCodeBlockView({ Preview })`.
+ * The diagram of a Mermaid code block, under its code: for `defineCodeBlockViews({ Preview })`.
  * Draws nothing for other languages, or while the block shows only its code. Mermaid loads the first
  * time a diagram draws, and the diagram redraws once typing pauses; while it can't be drawn, the
  * error shows in its place.

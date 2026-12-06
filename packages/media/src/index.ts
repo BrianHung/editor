@@ -3,13 +3,22 @@
  * a width and an alignment, a picker for its source, and files that upload into it. Each media
  * package defines its node and adds it with `defineMediaBlock`; the plugin and keys come once.
  */
-export { defineMediaBlock, isMedia, type MediaBlockSpec, mediaBlocks, mediaSource, mediaSpec } from "./blocks";
+export {
+  defineMediaBlock,
+  isFileURL,
+  isMedia,
+  isSafeMediaSrc,
+  type MediaBlockSpec,
+  type MediaFileOptions,
+  mediaBlocks,
+  mediaSource,
+  mediaSpec,
+} from "./blocks";
 export {
   acceptsMediaLink,
   closeMediaPicker,
   editMediaCaption,
   insertMedia,
-  mediaLinkTarget,
   openMediaPicker,
   removeMedia,
   type SelectedMedia,
@@ -37,7 +46,6 @@ export {
   readAsDataURL,
   replaceMedia,
   retryMediaUpload,
-  setMediaPicker,
   uploadMedia,
 } from "./plugin";
 export { alignOf, MEDIA_ALIGNS, type MediaAlign, type MediaAttrs, mediaAttrs, mediaLayoutAttrs, sizeOf, spansWidth } from "./schema";

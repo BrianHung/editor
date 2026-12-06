@@ -2,7 +2,8 @@ import { FAILED_ATTR, openMediaPicker, PREVIEW_ATTR, PROGRESS_ATTR, removeMedia,
 import { MediaBlock, useMediaPicker } from "@editor-components/media/react";
 import { type NodeViewComponentProps, useEditable, useEditorView } from "@editor-components/react";
 import { createContext, forwardRef, type ReactNode, useCallback, useContext } from "react";
-import { type FileAttrs, formatFileSize, isSafeFileSrc, setFileAttrs } from "@editor-components/file";
+import { type FileAttrs, formatFileSize, setFileAttrs } from "@editor-components/file";
+import { isSafeMediaSrc } from "@editor-components/media";
 
 /** The words a file block shows. */
 export interface FileLabels {
@@ -62,7 +63,7 @@ export interface UseFileBlock extends FileAttrs {
  * only name downloads from their own site.
  */
 export function downloadFile(src: string, name: string): void {
-  if (!isSafeFileSrc(src)) return;
+  if (!isSafeMediaSrc(src)) return;
   const link = document.createElement("a");
   link.href = src;
   link.download = name;
@@ -71,9 +72,8 @@ export function downloadFile(src: string, name: string): void {
   link.click();
 }
 
-/** The behaviour of a file block's node view, for a view of your own: pass the view's props. */
-export function useFileBlock({ nodeProps, ...props }: Pick<NodeViewComponentProps, "nodeProps"> & FileUploadProps): UseFileBlock {
-  const { node, getPos } = nodeProps;
+/** The behaviour of a file block's node view, for a view of your own: pass its `nodeProps`, and the upload's props it was given. */
+export function useFileBlock({ node, getPos }: Pick<NodeViewComponentProps["nodeProps"], "node" | "getPos">, props: FileUploadProps = {}): UseFileBlock {
   const view = useEditorView();
   const editable = useEditable();
   const labels = useContext(FileLabels);
@@ -94,7 +94,7 @@ export function useFileBlock({ nodeProps, ...props }: Pick<NodeViewComponentProp
     status,
     sizeLabel: formatFileSize(attrs.size),
     progress,
-    href: status === "ready" && isSafeFileSrc(attrs.src) ? attrs.src : undefined,
+    href: status === "ready" && isSafeMediaSrc(attrs.src) ? attrs.src : undefined,
     labels,
     editable,
     pickerOpen: picker.open && picker.pos === getPos(),
@@ -120,7 +120,7 @@ type Props = NodeViewComponentProps & FileUploadProps & { "data-placeholder"?: s
  * `file-retry`.
  */
 export const FileView = forwardRef<HTMLElement, Props>(function FileView({ nodeProps, children: _, ...props }, ref) {
-  const file = useFileBlock({ nodeProps, ...props });
+  const file = useFileBlock(nodeProps, props);
   return (
     <MediaBlock.Root {...props} ref={ref} nodeProps={nodeProps} kind="data-file" fill data-status={file.status}>
       <MediaBlock.Frame>

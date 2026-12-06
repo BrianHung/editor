@@ -26,7 +26,6 @@ export { CODE_LANGUAGES, languageLabel, normalizeLanguage } from "./languages";
 export {
   clearCodeCaptionFocus,
   codeCaptionFocus,
-  codeCaptionFocusPlugin,
   setCodeCaption,
   setCodeWrap,
   toggleCodeCaption,

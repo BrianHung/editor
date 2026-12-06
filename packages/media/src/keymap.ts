@@ -1,6 +1,6 @@
-import { captionedBlockKeys } from "@editor-components/core";
+import { captionedBlockKeys, insertParagraph } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
-import { type Command, NodeSelection, TextSelection } from "prosemirror-state";
+import { type Command, NodeSelection } from "prosemirror-state";
 import { closeMediaPicker, toggleMediaCaption } from "./commands";
 
 /**
@@ -15,13 +15,7 @@ export function mediaKeys(test: (node: Node) => boolean): Record<string, Command
   const keys = captionedBlockKeys(test);
   const enterOnBlock: Command = (state, dispatch) => {
     const { selection } = state;
-    const paragraph = state.schema.nodes.paragraph;
-    if (!(selection instanceof NodeSelection) || !test(selection.node) || !paragraph) return false;
-    if (dispatch) {
-      const tr = state.tr.insert(selection.to, paragraph.create());
-      dispatch(tr.setSelection(TextSelection.create(tr.doc, selection.to + 1)).scrollIntoView());
-    }
-    return true;
+    return selection instanceof NodeSelection && test(selection.node) && insertParagraph(selection.to)(state, dispatch);
   };
   return {
     ...keys,

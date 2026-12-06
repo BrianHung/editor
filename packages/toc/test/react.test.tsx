@@ -5,11 +5,11 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { defineTableOfContents, TARGET_ATTR } from "../src";
-import { defineTableOfContentsView } from "../src/react";
+import { defineTableOfContentsViews } from "../src/react";
 
 afterEach(cleanup);
 
-const extension = union(defineBasicExtension(), defineTableOfContents(), defineTableOfContentsView());
+const extension = union(defineBasicExtension(), defineTableOfContents(), defineTableOfContentsViews());
 
 let view: EditorView;
 function Probe() {
@@ -34,7 +34,7 @@ const links = (container: HTMLElement) => [...container.querySelectorAll<HTMLEle
 test("the block lists the headings as links, indented by depth, and follows edits", async () => {
   const { container, getByRole } = await mount("<nav data-table-of-contents></nav><h2>Goals</h2><h3>Detail</h3><p>Body</p>");
   expect(getByRole("navigation", { name: "Table of contents" })).toBeTruthy();
-  expect(links(container).map((a) => [a.textContent, a.style.getPropertyValue("--toc-depth")])).toEqual([
+  expect(links(container).map((a) => [a.textContent, a.style.getPropertyValue("--editor-toc-depth")])).toEqual([
     ["Goals", "0"],
     ["Detail", "1"],
   ]);

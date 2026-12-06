@@ -1,8 +1,8 @@
 import { defineNodeComponent } from "@editor-components/react";
 import { ImageBlockView } from "./view";
 
-export { isEmbeddableURL, type UseImagePicker, type UseImageToolbar, useImagePicker, useImageToolbar } from "./hooks";
-export { defaultImageLabels, ImageBlockView, ImageLabels, MIN_IMAGE_WIDTH } from "./view";
+export { type UseImagePicker, type UseImageToolbar, useImagePicker, useImageToolbar } from "./hooks";
+export { defaultImageLabels, ImageBlockView, ImageLabels } from "./view";
 
 /**
  * Image blocks drawn with React, on `@editor-components/media/react`: side handles to resize, the

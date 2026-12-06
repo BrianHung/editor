@@ -25,7 +25,7 @@ test("columns read in and write out as they came, widths and all", () => {
   expect(doc()).toBe('doc(column_list(column(paragraph("A")), column(paragraph("B"))))');
   expect(view.state.doc.firstChild!.content.content.map((c) => c.attrs.width)).toEqual([0.25, 0.75]);
   expect(getHTML(view.state.doc)).toBe(
-    '<div data-column-list=""><div data-column="" data-width="0.25" style="--column-width: 0.25;"><p>A</p></div><div data-column="" data-width="0.75" style="--column-width: 0.75;"><p>B</p></div></div>',
+    '<div data-column-list=""><div data-column="" data-width="0.25" style="--editor-column-width: 0.25;"><p>A</p></div><div data-column="" data-width="0.75" style="--editor-column-width: 0.75;"><p>B</p></div></div>',
   );
 });
 

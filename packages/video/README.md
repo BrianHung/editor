@@ -20,7 +20,7 @@ import { defineVideoViews } from "@editor-components/video/react";
 
 const extension = union(
   defineBasicExtension(),
-  defineVideo({ upload: async (file) => (await myStorage.put(file)).url }),
+  defineVideo({ upload: async (file, { onProgress }) => ({ src: await myStorage.put(file, { onProgress }) }) }),
   defineVideoViews(),
   defineEmbed(),
   defineEmbedViews(),

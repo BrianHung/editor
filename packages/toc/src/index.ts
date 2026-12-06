@@ -157,7 +157,7 @@ export interface TableOfContentsAttrs {
 /**
  * A block that lists the document's headings: an atom, so it holds nothing of its own and is drawn
  * from the headings as they are. In HTML it is an empty `<nav data-table-of-contents>`; its view
- * (`defineTableOfContentsView` from `@editor-components/toc/react`) fills it in.
+ * (`defineTableOfContentsViews` from `@editor-components/toc/react`) fills it in.
  */
 export const tableOfContents: NodeSpec = {
   group: "block",
@@ -209,7 +209,7 @@ export const setTableOfContentsColor =
  * and the mark on the heading `scrollToHeading` went to. Add `defineBlockIds()` from
  * `@editor-components/block-ids` for each heading's `id`.
  *
- * The block renders as an empty `<nav>`; add `defineTableOfContentsView()` from
+ * The block renders as an empty `<nav>`; add `defineTableOfContentsViews()` from
  * `@editor-components/toc/react` to draw it.
  */
 export function defineTableOfContents() {

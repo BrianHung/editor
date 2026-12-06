@@ -15,9 +15,9 @@ import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { defineBlockIds } from "@editor-components/block-ids";
 import { defineTableOfContents } from "@editor-components/toc";
-import { defineTableOfContentsView } from "@editor-components/toc/react";
+import { defineTableOfContentsViews } from "@editor-components/toc/react";
 
-const extension = union(defineBasicExtension(), defineBlockIds(), defineTableOfContents(), defineTableOfContentsView());
+const extension = union(defineBasicExtension(), defineBlockIds(), defineTableOfContents(), defineTableOfContentsViews());
 ```
 
 `defineBlockIds()` gives each heading a stable `id`. Without it, headings are still listed, with an `id` of `null`.
@@ -41,7 +41,7 @@ A heading is any node with a `level` attribute that is in the `heading` group or
 
 `table_of_contents` is a block with no content of its own. It is drawn from the headings as they are, so it is always current. `insertTableOfContents()` puts one in place of an empty line, and `setTableOfContentsColor(pos, "blue")` gives it a text color by name. In HTML it is `<nav data-table-of-contents>`.
 
-`TableOfContentsView` draws a `<nav>` of links, one to each heading, each indented by `--toc-depth`. Build a view of your own with `useTableOfContents`.
+`TableOfContentsView` draws a `<nav>` of links, one to each heading, each indented by `--editor-toc-depth`. Build a view of your own with `useTableOfContents`.
 
 ## The heading being read
 

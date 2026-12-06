@@ -4,12 +4,12 @@ import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
-import { enter, parseContent, Priority, resolve, union, withPriority } from "@editor-components/core";
+import { enter, insertParagraph, parseContent, Priority, resolve, union, withPriority } from "@editor-components/core";
 import { isImageIcon, pageTitle } from "@editor-components/page";
 import { usePageAttrs } from "@editor-components/page/react";
 import { useEditorState } from "@editor-components/react";
 import { defineCallout, toggleToggleList } from "@editor-components/extensions";
-import { type Command, TextSelection } from "prosemirror-state";
+import type { Command } from "prosemirror-state";
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { definePage, PageEditor } from "@/components/page-editor";
@@ -44,12 +44,7 @@ const leaveQuote: Command = (state, dispatch) => {
   if (!empty || $from.depth < 2 || $from.parentOffset !== $from.parent.content.size || $from.parent.content.size === 0) return false;
   const quote = $from.node(-1);
   if (quote.type.name !== "blockquote" || $from.index(-1) !== quote.childCount - 1) return false;
-  if (dispatch) {
-    const after = $from.after(-1);
-    const tr = state.tr.insert(after, state.schema.nodes.paragraph!.create());
-    dispatch(tr.setSelection(TextSelection.create(tr.doc, after + 1)).scrollIntoView());
-  }
-  return true;
+  return insertParagraph($from.after(-1))(state, dispatch);
 };
 
 // The `/` and `@` menus are Notion's own (NotionMenus). A mention is one character to the caret:
@@ -154,7 +149,7 @@ export function NotionScene() {
             extension={page}
             header={<PageHeader />}
             slashMenu={null}
-            toolbar={<NotionToolbar blocks={blocks} />}
+            toolbar={<NotionToolbar />}
             linkSuggestions={RECENTS}
             mediaBreakout={false}
           >
