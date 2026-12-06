@@ -1,4 +1,4 @@
-import { alignOf, type MediaAlign, type MediaAttrs, mediaAttrs } from "@editor-components/media";
+import { alignOf, type MediaAlign, type MediaAttrs, mediaAttrs, mediaLayoutAttrs } from "@editor-components/media";
 import type { DOMOutputSpec, NodeSpec, TagParseRule } from "prosemirror-model";
 
 /** Where a block image sits in the column: against one side, in the middle, or across the whole width. */
@@ -91,7 +91,7 @@ export const imageBlock: NodeSpec = {
     const { src, alt, title, width, align } = node.attrs as ImageAttrs;
     return [
       "figure",
-      { "data-image-block": "", "data-align": align },
+      { "data-image-block": "", "data-align": align, ...mediaLayoutAttrs(align) },
       ["img", { src, ...(alt === null ? {} : { alt }), ...(title ? { title } : {}), ...(width ? { width: String(width) } : {}) }],
       ["figcaption", 0],
     ];

@@ -49,12 +49,13 @@ export function VideoPicker({ className }: { className?: string }) {
  * The toolbar of a video, in its top corner while the pointer is on it or it is selected:
  * alignment and size, caption (⌘⌥M), the original file, replace and delete. Media Controls' parts,
  * on Base UI.
+ * With `breakout`, its alignments include Wide and Page width, for a page with room past its text column.
  */
-export function VideoToolbar({ className }: { className?: string }) {
+export function VideoToolbar({ className, breakout = false }: { className?: string; breakout?: boolean }) {
   const toolbar = useVideoToolbar();
   return (
     <MediaToolbar toolbar={toolbar} label="Video" className={className}>
-      <MediaAlignMenu toolbar={toolbar} sizes />
+      <MediaAlignMenu toolbar={toolbar} sizes breakout={breakout} />
       <MediaCaptionButton toolbar={toolbar} />
       <MediaViewOriginal href={toolbar.src} />
       <MediaReplaceButton toolbar={toolbar} />
@@ -64,10 +65,10 @@ export function VideoToolbar({ className }: { className?: string }) {
 }
 
 /** Everything a video needs around it: the toolbar of a selected one, and the picker of one waiting. Needs `defineVideo()` and `defineVideoViews()`. */
-export function VideoControls() {
+export function VideoControls({ breakout = false }: { breakout?: boolean } = {}) {
   return (
     <>
-      <VideoToolbar />
+      <VideoToolbar breakout={breakout} />
       <VideoPicker />
     </>
   );

@@ -1,4 +1,4 @@
-import { alignOf, type MediaAttrs, mediaAttrs, sizeOf } from "@editor-components/media";
+import { alignOf, type MediaAttrs, mediaAttrs, mediaLayoutAttrs, sizeOf } from "@editor-components/media";
 import type { DOMOutputSpec, NodeSpec } from "prosemirror-model";
 
 /** A video block's attributes, as they are in its JSON. */
@@ -68,6 +68,6 @@ export const videoBlock: NodeSpec = {
     if (poster && isSafeVideoSrc(poster)) video.poster = poster;
     if (title) video.title = title;
     if (width) video.width = String(width);
-    return ["figure", { "data-video": "", "data-align": align }, ["video", video], ["figcaption", 0]];
+    return ["figure", { "data-video": "", "data-align": align, ...mediaLayoutAttrs(align) }, ["video", video], ["figcaption", 0]];
   },
 };

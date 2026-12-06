@@ -152,12 +152,13 @@ function AltTextButton({ toolbar }: { toolbar: UseImageToolbar }) {
  * The toolbar of an image, in its top corner while the pointer is on it or it is selected:
  * alignment and size, caption (⌘⌥M), alt text, the original, replace and delete. Media Controls'
  * parts, on Base UI.
+ * With `breakout`, its alignments include Wide and Page width, for a page with room past its text column.
  */
-export function ImageToolbar({ className }: { className?: string }) {
+export function ImageToolbar({ className, breakout = false }: { className?: string; breakout?: boolean }) {
   const toolbar = useImageToolbar();
   return (
     <MediaToolbar toolbar={toolbar} label="Image" className={className}>
-      <MediaAlignMenu toolbar={toolbar} sizes />
+      <MediaAlignMenu toolbar={toolbar} sizes breakout={breakout} />
       <MediaCaptionButton toolbar={toolbar} />
       <AltTextButton toolbar={toolbar} />
       <MediaViewOriginal href={toolbar.src} />
@@ -168,10 +169,10 @@ export function ImageToolbar({ className }: { className?: string }) {
 }
 
 /** Everything an image needs around it: the toolbar of a selected one, and the picker of one waiting. Needs `defineImage()` and `defineImageViews()`. */
-export function ImageControls() {
+export function ImageControls({ breakout = false }: { breakout?: boolean } = {}) {
   return (
     <>
-      <ImageToolbar />
+      <ImageToolbar breakout={breakout} />
       <ImagePicker />
     </>
   );

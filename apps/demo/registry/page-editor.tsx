@@ -20,6 +20,7 @@ import { defineImage, type ImageOptions } from "@editor-components/image";
 import { defineImageViews } from "@editor-components/image/react";
 import { Editor, useEditorView } from "@editor-components/react";
 import { defineMath } from "@editor-components/math";
+import { definePageAttrs } from "@editor-components/page";
 import { defineMathViews } from "@editor-components/math/react";
 import { defineTable } from "@editor-components/table";
 import { defineTableOfContents, isHeading } from "@editor-components/toc";
@@ -126,13 +127,15 @@ function CodeHeader() {
 }
 
 /**
- * A page's extensions: every block, blocks selected as blocks, highlighted code with a language menu and Mermaid diagrams, pasted Markdown, arrows as you type, tables, equations,
+ * A page's extensions: a page's layout and settings (full width), every block, blocks selected as blocks, highlighted code with a language menu and Mermaid diagrams, pasted Markdown, arrows as you type, tables, equations,
  * images, files, columns, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder;
  * ⌘⇧H applies the color picked last. The `/`, `@` and `:` menus add their own completions.
  */
 export function definePage({ placeholder = "Write, or type '/' for commands…", mentions, images, blockIds = true, blockSelection = true }: PageOptions = {}) {
   return union(
     defineBasicExtension(),
+    // The page's grid, which a style's --editor-page-* tokens size, and its settings on the doc.
+    definePageAttrs(),
     defineLastColorKey(),
     blockSelection ? defineBlockSelection() : union(),
     // Pasted Markdown becomes blocks, and -> becomes →.
@@ -187,6 +190,8 @@ export interface PageEditorProps {
   blockMenu?: BlockMenuOptions;
   /** Pages offered under the link field (⌘K), "Recents"; none when unset. */
   linkSuggestions?: LinkSuggestion[];
+  /** An image's alignments include Wide and Page width, past the text column. Default true. */
+  mediaBreakout?: boolean;
   /** More parts inside the editor: a mention menu, an `EmojiPickerButton`. */
   children?: ReactNode;
 }
@@ -206,6 +211,7 @@ export function PageEditor({
   slashItems,
   blockMenu,
   linkSuggestions,
+  mediaBreakout = true,
   children,
 }: PageEditorProps) {
   return (
@@ -217,7 +223,7 @@ export function PageEditor({
       {toolbar ?? <BubbleToolbar onLink={openLink} />}
       <LinkPopover suggestions={linkSuggestions} />
       <MathEditor />
-      <ImageControls />
+      <ImageControls breakout={mediaBreakout} />
       <FilePicker />
       <ColumnControls />
       <CodeLanguageMenu />

@@ -52,13 +52,14 @@ export function EmbedPicker({ className }: { className?: string }) {
  * The toolbar of an embed or bookmark, inside its top corner while the pointer is on it or it is
  * selected: alignment, caption (⌘⌥M), the original page, show as a bookmark or an embed, replace
  * and delete. Media Controls' parts, on Base UI.
+ * With `breakout`, its alignments include Wide and Page width, for a page with room past its text column.
  */
-export function EmbedToolbar({ className }: { className?: string }) {
+export function EmbedToolbar({ className, breakout = false }: { className?: string; breakout?: boolean }) {
   const toolbar = useEmbedToolbar();
   const original = toolbar.provider ? `View on ${toolbar.provider}` : "View original";
   return (
     <MediaToolbar toolbar={toolbar} label={toolbar.kind === "bookmark" ? "Bookmark" : "Embed"} className={className}>
-      {toolbar.kind === "embed" && <MediaAlignMenu toolbar={toolbar} />}
+      {toolbar.kind === "embed" && <MediaAlignMenu toolbar={toolbar} breakout={breakout} />}
       <MediaCaptionButton toolbar={toolbar} />
       <MediaViewOriginal href={toolbar.url} label={original} />
       {toolbar.canConvert && (
@@ -118,10 +119,10 @@ export function PasteMenu({ className }: { className?: string }) {
 }
 
 /** Everything embeds and bookmarks need around them: the toolbar of a selected one, the picker of one waiting, and the paste menu. */
-export function EmbedControls() {
+export function EmbedControls({ breakout = false }: { breakout?: boolean } = {}) {
   return (
     <>
-      <EmbedToolbar />
+      <EmbedToolbar breakout={breakout} />
       <EmbedPicker />
       <PasteMenu />
     </>

@@ -21,17 +21,19 @@ const item =
 
 /**
  * One of the controls, placed on its edge of the hovered table by Base UI: across the edge for a
- * grip, beside it for a "+" bar. It stays on that edge rather than flipping.
+ * grip, beside it for a "+" bar. It stays on that edge rather than flipping, and goes while its edge
+ * is scrolled out of the table's scroll area.
  */
 function Placed({ controls, part, axis, children }: { controls: UseTableControls; part: "grip" | "add" | "corner"; axis: TableAxis; children: ReactNode }) {
   const container = usePortalContainer();
-  const { hovered } = controls;
+  const { hovered, dragging } = controls;
+  const anchor = hovered ? tableAnchor(hovered, part, axis, dragging) : null;
   const side = part === "grip" ? (axis === "row" ? "left" : "top") : axis === "row" ? "bottom" : "right";
   return (
-    <Popover.Root open={!!hovered}>
+    <Popover.Root open={!!anchor}>
       <Popover.Portal container={container}>
         <Popover.Positioner
-          anchor={hovered ? tableAnchor(hovered, part, axis) : undefined}
+          anchor={anchor ?? undefined}
           side={side}
           align={part === "add" ? "start" : "center"}
           // A grip is 16px across the edge, half of it outside the table, and the corner 16px square

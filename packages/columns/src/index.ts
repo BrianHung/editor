@@ -1,4 +1,4 @@
-import { Priority, defineKeymap, defineNodes, definePlugin, union, withPriority } from "@editor-components/core";
+import { Priority, defineBlockWidth, defineKeymap, defineNodes, definePlugin, union, withPriority } from "@editor-components/core";
 import { columnKeys } from "./keymap";
 import { columnsPlugin } from "./plugin";
 import { column, columnList } from "./schema";
@@ -25,10 +25,12 @@ export { column, columnList } from "./schema";
  *
  * The nodes render as plain `<div>`s; `@editor-components/react/content.css` lays them out. For
  * the handle that resizes columns, add `useColumnResize` from `@editor-components/columns/react`.
+ * On a page, a row can sit wider than the text column (`setBlockWidth(pos, "wide" | "full")`).
  */
 export function defineColumns() {
   return union(
     defineNodes({ column_list: columnList, column }),
+    defineBlockWidth({ type: "column_list" }),
     // Above the base keys, so arrows and Backspace at a column's edge come here first.
     withPriority(union(definePlugin(columnsPlugin()), defineKeymap(columnKeys)), Priority.high),
   );

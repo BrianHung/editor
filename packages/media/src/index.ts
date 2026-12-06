@@ -40,4 +40,4 @@ export {
   setMediaPicker,
   uploadMedia,
 } from "./plugin";
-export { alignOf, MEDIA_ALIGNS, type MediaAlign, type MediaAttrs, mediaAttrs, sizeOf } from "./schema";
+export { alignOf, MEDIA_ALIGNS, type MediaAlign, type MediaAttrs, mediaAttrs, mediaLayoutAttrs, sizeOf, spansWidth } from "./schema";

@@ -44,6 +44,10 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 
 HTML in and out needs a DOM; on a server, pass documents as JSON.
 
+## Block widths
+
+On a page (`@editor-components/page`), a block can sit wider than the text column. `defineBlockWidth({ type, widths })` lets top-level blocks of a type do so: it adds a `layout` attribute, `null` (in the column), `"wide"` or `"full"`, written and read as `data-layout`, and puts `data-layout` on the block's element whatever draws it (a node view too). `setBlockWidth(pos, width)` sets it. Each package declares its own blocks; `@editor-components/react/content.css` places them on the page's grid.
+
 ## Facets
 
 A facet is an extension point that any package can define. Extensions add inputs to it, and `facetValue(state, facet)` reads them combined, highest priority first:

@@ -1,4 +1,5 @@
 import {
+  defineBlockWidth,
   defineInputRule,
   defineKeymap,
   defineNodes,
@@ -59,11 +60,13 @@ export interface CodeBlockOptions {
  * Tab and Shift+Tab indent, Enter keeps the line's indent, Backspace at the start makes it a
  * paragraph, ⌘Enter leaves it, ⌘⌥C makes one, ⌘⌥M goes to its caption. Long lines scroll unless
  * the block wraps them (`toggleCodeWrap`). Code pasted from VS Code comes in as a block in its
- * language, and GitHub's, GitLab's and highlighters' HTML keep theirs. No highlighting.
+ * language, and GitHub's, GitLab's and highlighters' HTML keep theirs. No highlighting. On a page,
+ * a block can sit wider than the text column (`setBlockWidth(pos, "wide" | "full")`).
  */
 export function defineCodeBlock({ defaultLanguage = () => "" }: CodeBlockOptions = {}) {
   return union(
     defineNodes({ code_block: codeBlock }),
+    defineBlockWidth({ type: "code_block" }),
     indent.handler(indentCode),
     outdent.handler(outdentCode),
     enter.handler(newlineKeepingIndent),

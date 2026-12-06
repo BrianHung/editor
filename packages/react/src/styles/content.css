@@ -524,15 +524,91 @@
   padding: 1rem;
 }
 
-/* Tables, from defineTable */
+/*
+ * A page, from @editor-components/page's `data-page`: its blocks on a grid of named lines, a text
+ * column (content) with room either side of it (wide), then the gutters to the page's edges (full).
+ *
+ *   [full-start] gutter [wide-start] … [content-start] text [content-end] … [wide-end] gutter [full-end]
+ *
+ * Every block sits in the text column; one with `data-layout="wide"` or `"full"` (`defineBlockWidth`,
+ * a media block's alignment) spans to those lines. The tracks are the --editor-page-* tokens; their
+ * defaults make the text column the whole element, so a page is laid out as before until a style
+ * sets them. Full width (`data-full-width`) widens the text column to the gutters.
+ */
+:where([data-slot="editor-content"][data-page]) {
+  /* How far the text column is from the page's edge: a full-width block pads by it to line up with the text. */
+  --editor-page-inset: max(var(--editor-page-gutter), (100% - var(--editor-page-content-width)) / 2);
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(var(--editor-page-gutter), 1fr)
+    [wide-start] minmax(0, calc((var(--editor-page-wide-width) - var(--editor-page-content-width)) / 2))
+    [content-start] min(var(--editor-page-content-width), 100% - 2 * var(--editor-page-gutter))
+    [content-end] minmax(0, calc((var(--editor-page-wide-width) - var(--editor-page-content-width)) / 2))
+    [wide-end] minmax(var(--editor-page-gutter), 1fr) [full-end];
+  align-content: start;
+}
+:where([data-slot="editor-content"][data-page][data-full-width]) {
+  --editor-page-content-width: 100%;
+}
+:where([data-slot="editor-content"][data-page]) > :where(*) {
+  grid-column: content;
+  min-width: 0;
+}
+:where([data-slot="editor-content"][data-page]) > :where([data-layout="wide"]) {
+  grid-column: wide;
+}
+:where([data-slot="editor-content"][data-page]) > :where([data-layout="full"]) {
+  grid-column: full;
+}
+
+/*
+ * Tables, from defineTable: each in its scroll area, `[data-table]`, which scrolls sideways when the
+ * table is wider than it. Its columns are --editor-table-column-width until dragged by their border.
+ * On a page the area spans the grid from --editor-table-breakout-start to -end, padded by
+ * --editor-table-breakout-inset-start and -end so the first column stays under the text: a style that
+ * lets tables reach the page's edges sets the lines to full-start and full-end and the insets to
+ * the page's (`var(--editor-page-inset)`), on `[data-table]` and its block, where the page's inset is known.
+ */
+:where([data-slot="editor-content"]) :where([data-table]) {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-color: var(--editor-table-scrollbar-color);
+}
+/* The table's block (the scroll area, or the element a React editor wraps a node view in) spans the lines; the area pads. */
+:where([data-slot="editor-content"][data-page]) > :where([data-table], :has(> [data-table])) {
+  grid-column: var(--editor-table-breakout-start) / var(--editor-table-breakout-end);
+}
+:where([data-slot="editor-content"][data-page]) > :where(*) > :where([data-table]),
+:where([data-slot="editor-content"][data-page]) > :where([data-table]) {
+  padding-inline: var(--editor-table-breakout-inset-start) var(--editor-table-breakout-inset-end);
+}
 :where([data-slot="editor-content"]) :where(table) {
-  width: 100%;
+  width: var(--editor-table-width);
   border-collapse: collapse;
+  table-layout: fixed;
+}
+:where([data-slot="editor-content"]) :where(col) {
+  width: var(--editor-table-column-width);
 }
 :where([data-slot="editor-content"]) :where(td, th) {
+  position: relative;
   border: 1px solid var(--editor-border);
-  padding: 0.25rem 0.5rem;
+  padding: var(--editor-table-cell-padding);
   vertical-align: top;
+}
+/* A column's border while the pointer is on it, to drag it wider or narrower (prosemirror-tables' handle). */
+:where([data-slot="editor-content"]) :where(.column-resize-handle) {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  right: calc(var(--editor-table-resize-width) / -2 - 0.5px);
+  z-index: 1;
+  width: var(--editor-table-resize-width);
+  background: var(--editor-table-resize-color);
+  pointer-events: none;
+}
+:where([data-slot="editor-content"].resize-cursor) {
+  cursor: col-resize;
 }
 
 /* Equations, from @editor-components/math's views */
@@ -623,7 +699,7 @@
 :where([data-slot="editor-content"]) :where([data-media][data-align="right"]) {
   justify-content: end;
 }
-:where([data-slot="editor-content"]) :where([data-media]):where([data-align="full"], [data-empty]) {
+:where([data-slot="editor-content"]) :where([data-media]):where([data-align="full"], [data-layout], [data-empty]) {
   grid-template-columns: 100%;
 }
 :where([data-slot="editor-content"]) :where([data-slot="media-frame"]) {
