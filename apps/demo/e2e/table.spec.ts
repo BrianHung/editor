@@ -104,3 +104,17 @@ test("dragging the column bar adds columns as it goes, keeps them on release, on
   await page.getByRole("button", { name: "Column 1 options" }).click();
   await expect(page.getByRole("menu", { name: "Column 1" })).toBeVisible();
 });
+
+test("↓ from the last row of a table that ends the page leaves it for a new paragraph", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("/table");
+  await page.keyboard.press("Enter");
+  await expect(text.locator(":scope > :last-child table")).toHaveCount(1);
+  await text.locator("tr").last().locator("td").first().click();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.type("after");
+  await expect(text.locator(":scope > p").last()).toHaveText("after");
+  await expect(text.locator("table").last().locator("tr")).toHaveCount(3);
+});
