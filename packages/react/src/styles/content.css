@@ -278,6 +278,18 @@
     color: var(--editor-foreground);
   }
 }
+/* Delete, after a 1px rule, where a style shows it (--editor-code-delete-display). */
+:where([data-slot="editor-content"]) :where([data-slot="code-delete"]) {
+  display: var(--editor-code-delete-display);
+  align-items: center;
+}
+:where([data-slot="editor-content"]) :where([data-slot="code-delete"])::before {
+  content: "";
+  width: 1px;
+  height: 1rem;
+  margin-inline: 2px;
+  background: var(--editor-code-separator);
+}
 @media (prefers-reduced-motion: reduce) {
   :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button) {
     transition: none;

@@ -97,3 +97,78 @@ export function renderMermaid(
   queue = result;
   return result;
 }
+
+/** How far a diagram zooms when expanded: from half to four times the size that fits, a half at a time. */
+export const DIAGRAM_ZOOM = { min: 0.5, max: 4, step: 0.5 } as const;
+
+/** The zoom one step in (`1`) or out (`-1`) from `zoom`, within `DIAGRAM_ZOOM`. */
+export function zoomDiagram(zoom: number, dir: -1 | 1): number {
+  const { min, max, step } = DIAGRAM_ZOOM;
+  return Math.min(max, Math.max(min, Math.round((zoom + dir * step) / step) * step));
+}
+
+/** A diagram's size in its own units, from its `viewBox`, or as drawn when it has none. */
+export function diagramSize(svg: SVGSVGElement): { width: number; height: number } {
+  const box = svg.viewBox?.baseVal;
+  if (box?.width && box.height) return { width: box.width, height: box.height };
+  const rect = svg.getBoundingClientRect();
+  return { width: rect.width, height: rect.height };
+}
+
+/** Options for `diagramImage` and `downloadDiagram`. */
+export interface DiagramImageOptions {
+  /** `"image/svg+xml"` (the default), `"image/png"` or `"image/jpeg"`. */
+  type?: string;
+  /** Pixels per unit of a PNG or JPEG. Default 2. */
+  scale?: number;
+  /** What a PNG or JPEG is drawn on; a JPEG needs one. Default none for PNG, white for JPEG. */
+  background?: string;
+}
+
+/**
+ * A drawn diagram as an image file: its SVG, or a PNG or JPEG drawn from it. Where the browser won't
+ * draw the SVG to a canvas, it gives the SVG.
+ */
+export async function diagramImage(svg: SVGSVGElement, { type = "image/svg+xml", scale = 2, background }: DiagramImageOptions = {}): Promise<Blob> {
+  const { width, height } = diagramSize(svg);
+  const copy = svg.cloneNode(true) as SVGSVGElement;
+  copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  copy.setAttribute("width", String(width));
+  copy.setAttribute("height", String(height));
+  copy.style.maxWidth = "";
+  const text = new XMLSerializer().serializeToString(copy);
+  const file = new Blob([text], { type: "image/svg+xml" });
+  if (type === "image/svg+xml") return file;
+  try {
+    const image = new Image();
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.ceil(width * scale);
+    canvas.height = Math.ceil(height * scale);
+    const context = canvas.getContext("2d")!;
+    const fill = background ?? (type === "image/jpeg" ? "#fff" : undefined);
+    if (fill) {
+      context.fillStyle = fill;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.92));
+    return blob ?? file;
+  } catch {
+    return file;
+  }
+}
+
+const EXTENSIONS: Record<string, string> = { "image/svg+xml": "svg", "image/png": "png", "image/jpeg": "jpg" };
+
+/** Save a drawn diagram as `name` (default `"diagram"`), as an SVG, PNG or JPEG (`diagramImage`). */
+export async function downloadDiagram(svg: SVGSVGElement, { name = "diagram", ...options }: DiagramImageOptions & { name?: string } = {}): Promise<void> {
+  const blob = await diagramImage(svg, options);
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${name}.${EXTENSIONS[blob.type] ?? "svg"}`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

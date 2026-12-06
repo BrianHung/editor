@@ -304,12 +304,42 @@ function blocksInBox(view: EditorView, box: { left: number; right: number; top: 
   return first === null || last === null ? null : [first, last];
 }
 
-/** Drag a box from the margin to select the blocks it crosses; a click there puts the cursor in the nearest block. */
+/** The nearest ancestor of `element` that scrolls vertically, or null for the page itself. */
+function scroller(element: HTMLElement): HTMLElement | null {
+  for (let at = element.parentElement; at && at !== at.ownerDocument.documentElement; at = at.parentElement) {
+    const { overflowY } = getComputedStyle(at);
+    if ((overflowY === "auto" || overflowY === "scroll") && at.scrollHeight > at.clientHeight) return at;
+  }
+  return null;
+}
+
+/** How near the top or bottom of the visible page a box's corner starts scrolling it, in px, and its fastest step per frame. */
+const EDGE = 40;
+const SPEED = 20;
+
+/**
+ * Drag a box from the margin to select the blocks it crosses; a click there puts the cursor in the
+ * nearest block. Held near the top or bottom of the visible page, the box scrolls it, faster the
+ * nearer the edge, and keeps its start where it was on the page.
+ */
 function marquee(view: EditorView, margin: number) {
   const doc = view.dom.ownerDocument;
+  const win = doc.defaultView ?? window;
+  // Where the press was, in the scroller's content: client coordinates plus its scroll when pressed.
   let start: { x: number; y: number } | null = null;
+  let pointer = { x: 0, y: 0 };
   let band: HTMLElement | null = null;
   let before: Selection | null = null;
+  let scroll: HTMLElement | null = null;
+  let frame = 0;
+
+  const scrollTop = () => (scroll ? scroll.scrollTop : win.scrollY);
+  const scrollLeft = () => (scroll ? scroll.scrollLeft : win.scrollX);
+  /** The visible part of the scroller, in client coordinates. */
+  const viewport = () => {
+    const rect = scroll?.getBoundingClientRect();
+    return { top: Math.max(rect?.top ?? 0, 0), bottom: Math.min(rect?.bottom ?? win.innerHeight, win.innerHeight) };
+  };
 
   const startsBox = (e: MouseEvent) => {
     if (e.button !== 0 || e.shiftKey || e.metaKey || e.ctrlKey || !view.editable) return false;
@@ -321,22 +351,16 @@ function marquee(view: EditorView, margin: number) {
     return e.clientX >= rect.left - margin && e.clientX <= rect.right + margin && e.clientY >= rect.top && e.clientY <= rect.bottom;
   };
 
-  const move = (e: MouseEvent) => {
-    if (!start || view.isDestroyed) return;
-    if (!band) {
-      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 4) return;
-      band = doc.createElement("div");
-      band.setAttribute("data-block-selection-band", "");
-      band.style.cssText =
-        "position:fixed;pointer-events:none;z-index:40;background:var(--editor-block-selection-band,rgb(35 131 226 / 0.1));border-radius:var(--editor-block-selection-band-radius,0)";
-      (view.dom.parentElement ?? doc.body).append(band);
-      before = view.state.selection;
-    }
+  /** Draw the box from the press to the pointer, and select the blocks it crosses. */
+  const update = () => {
+    if (!start || !band || view.isDestroyed) return;
+    const x = start.x - scrollLeft();
+    const y = start.y - scrollTop();
     const box = {
-      left: Math.min(start.x, e.clientX),
-      right: Math.max(start.x, e.clientX),
-      top: Math.min(start.y, e.clientY),
-      bottom: Math.max(start.y, e.clientY),
+      left: Math.min(x, pointer.x),
+      right: Math.max(x, pointer.x),
+      top: Math.min(y, pointer.y),
+      bottom: Math.max(y, pointer.y),
     };
     Object.assign(band.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.right - box.left}px`, height: `${box.bottom - box.top}px` });
     // A box that only spans the margin's width still selects the blocks beside it.
@@ -346,10 +370,54 @@ function marquee(view: EditorView, margin: number) {
     if (next && !next.eq(view.state.selection)) view.dispatch(view.state.tr.setSelection(next.map(view.state.doc, view.state.tr.mapping)));
   };
 
-  const up = (e: MouseEvent) => {
+  /** Each frame the pointer is held near an edge: scroll toward it, and grow the box with the page. */
+  const tick = () => {
+    frame = 0;
+    if (!start || !band || view.isDestroyed) return;
+    const { top, bottom } = viewport();
+    const step =
+      pointer.y < top + EDGE
+        ? -Math.ceil(((top + EDGE - pointer.y) / EDGE) * SPEED)
+        : pointer.y > bottom - EDGE
+          ? Math.ceil(((pointer.y - bottom + EDGE) / EDGE) * SPEED)
+          : 0;
+    if (!step) return;
+    const was = scrollTop();
+    if (scroll) scroll.scrollTop += Math.max(-SPEED, Math.min(SPEED, step));
+    else win.scrollBy(0, Math.max(-SPEED, Math.min(SPEED, step)));
+    if (scrollTop() === was) return;
+    update();
+    frame = win.requestAnimationFrame(tick);
+  };
+
+  const move = (e: MouseEvent) => {
+    if (!start || view.isDestroyed) return;
+    pointer = { x: e.clientX, y: e.clientY };
+    if (!band) {
+      if (Math.hypot(e.clientX - (start.x - scrollLeft()), e.clientY - (start.y - scrollTop())) < 4) return;
+      band = doc.createElement("div");
+      band.setAttribute("data-block-selection-band", "");
+      band.style.cssText =
+        "position:fixed;pointer-events:none;z-index:40;background:var(--editor-block-selection-band,rgb(35 131 226 / 0.1));border-radius:var(--editor-block-selection-band-radius,0)";
+      (view.dom.parentElement ?? doc.body).append(band);
+      before = view.state.selection;
+    }
+    update();
+    if (!frame) frame = win.requestAnimationFrame(tick);
+  };
+
+  const stop = () => {
     doc.removeEventListener("mousemove", move);
     doc.removeEventListener("mouseup", up);
-    if (!start || view.isDestroyed) return;
+    if (frame) win.cancelAnimationFrame(frame);
+    frame = 0;
+    band?.remove();
+    band = null;
+    start = null;
+  };
+
+  const up = (e: MouseEvent) => {
+    if (!start || view.isDestroyed) return stop();
     if (!band) {
       // A click: the cursor goes to the end of the nearest block, as a click past a line's end does.
       const pos = nearestBlock(view, e.clientY);
@@ -358,16 +426,16 @@ function marquee(view: EditorView, margin: number) {
         view.dispatch(view.state.tr.setSelection(Selection.near(view.state.doc.resolve(end), -1)));
       }
     }
-    band?.remove();
-    band = null;
-    start = null;
+    stop();
     view.focus();
   };
 
   const down = (e: MouseEvent) => {
     if (!startsBox(e)) return;
     e.preventDefault();
-    start = { x: e.clientX, y: e.clientY };
+    scroll = scroller(view.dom);
+    start = { x: e.clientX + scrollLeft(), y: e.clientY + scrollTop() };
+    pointer = { x: e.clientX, y: e.clientY };
     doc.addEventListener("mousemove", move);
     doc.addEventListener("mouseup", up);
   };
@@ -376,9 +444,7 @@ function marquee(view: EditorView, margin: number) {
   return {
     destroy() {
       doc.removeEventListener("mousedown", down, true);
-      doc.removeEventListener("mousemove", move);
-      doc.removeEventListener("mouseup", up);
-      band?.remove();
+      stop();
     },
   };
 }
@@ -408,7 +474,8 @@ function shiftClick(view: EditorView, event: MouseEvent): boolean {
  * - Shift-↑ and Shift-↓ grow and shrink the selection, ↑ and ↓ select the block above or below, and
  *   Shift-click selects up to a block.
  * - ⌘A, once the block's text is all selected, selects every block.
- * - Pressing in the margin and dragging selects the blocks the box crosses (`marquee`).
+ * - Pressing in the margin and dragging selects the blocks the box crosses (`marquee`), scrolling
+ *   the page while it is held near the top or bottom.
  *
  * Delete and Backspace delete the blocks, typing replaces them, copy and cut take them whole, and
  * `defineBlockActions`' keys move and duplicate them. Each selected block gets `data-block-selected`,

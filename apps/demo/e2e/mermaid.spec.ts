@@ -23,3 +23,29 @@ test("a Mermaid code block draws its diagram under the code, and shows only the 
   await expect(code).toBeVisible();
   await expect(diagram).toBeHidden();
 });
+
+test("a diagram expands over the page, zooms by halves from its bar or a click, closes with Escape, and downloads as a JPEG", async ({ page }) => {
+  await page.goto("/docs/code-block/");
+  const block = page.getByLabel("Mermaid demo").locator("pre[data-language=mermaid]");
+  await block.scrollIntoViewIfNeeded();
+  await expect(block.getByRole("img", { name: "Diagram" }).locator("svg")).toBeVisible();
+
+  await block.hover();
+  const download = page.waitForEvent("download");
+  await block.getByRole("button", { name: "Download diagram as JPEG" }).click();
+  expect((await download).suggestedFilename()).toBe("diagram.jpg");
+
+  await block.hover();
+  await block.getByRole("button", { name: "Expand diagram" }).click();
+  const viewer = page.getByRole("dialog", { name: "Diagram" });
+  const zoom = viewer.getByRole("button", { name: "Reset zoom" });
+  await expect(zoom).toHaveText("100%");
+  await viewer.getByRole("button", { name: "Zoom in" }).click();
+  await expect(zoom).toHaveText("150%");
+  await viewer.getByRole("img", { name: "Diagram" }).click();
+  await expect(zoom).toHaveText("200%");
+  await zoom.click();
+  await expect(zoom).toHaveText("100%");
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+});

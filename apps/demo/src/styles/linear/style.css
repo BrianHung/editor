@@ -259,6 +259,21 @@
   padding: 0;
 }
 
+/* Its icons are muted until hovered, and Delete ends the row after a 1×16px rule, 2px either side
+ * (dark lch(17.873 1.93 272), measured; light a step past the block's border). */
+.style-linear [data-slot="editor-content"] {
+  --editor-code-delete-display: flex;
+  --editor-code-separator: light-dark(lch(89 0 282), lch(17.873 1.93 272));
+}
+
+.style-linear [data-slot="editor-content"] [data-slot="code-actions"] button {
+  color: light-dark(lch(40 1 282), lch(63.304 1.425 272));
+}
+
+.style-linear [data-slot="editor-content"] [data-slot="code-actions"] button:hover {
+  color: light-dark(lch(19.588 1.25 282), lch(90.826 1.425 272));
+}
+
 /* Code colors, read with code-highlights' cssVariablesTheme: muted hues on the page's grays. Names stay the text's color. */
 .style-linear {
   --editor-code-comment: light-dark(#8a8f98, #6b6f76);

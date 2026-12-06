@@ -1,4 +1,5 @@
 import { useCodeBlock } from "@editor-components/code-block/react";
+import { useEditorView } from "@editor-components/react";
 import { codePreviewOf, type MermaidResult, type RenderMermaidOptions, renderMermaid } from "@editor-components/mermaid";
 import { useEffect, useRef, useState } from "react";
 
@@ -62,6 +63,28 @@ export function MermaidPreview({ load, theme, delay = 300 }: MermaidPreviewProps
       ) : null}
     </div>
   );
+}
+
+/** The diagram of the code block a header is in, for Expand and Download. */
+export interface UseMermaidDiagram {
+  /** The block draws a diagram: it is in Mermaid and shows its preview. */
+  shown: boolean;
+  /** The diagram as drawn now, or null while it is drawing or can't be drawn. */
+  diagram: () => SVGSVGElement | null;
+}
+
+/** For a code block's header: whether it draws a diagram, and the diagram `MermaidPreview` drew. */
+export function useMermaidDiagram(): UseMermaidDiagram {
+  const { node, getPos } = useCodeBlock();
+  const view = useEditorView();
+  const mode = codePreviewOf(node);
+  return {
+    shown: mode === "preview" || mode === "split",
+    diagram: () => {
+      const dom = view?.nodeDOM(getPos());
+      return dom instanceof Element ? dom.querySelector<SVGSVGElement>("[data-mermaid-diagram] > svg") : null;
+    },
+  };
 }
 
 export type { CodePreview } from "@editor-components/mermaid";

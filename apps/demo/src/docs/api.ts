@@ -34,7 +34,7 @@ export const entryPoints: string[][] = [
   ["`@editor-components/hover-preview/react`", "`useHoverPreview`"],
   ["`@editor-components/block-handle/react`", "`useBlockHandle`"],
   ["`@editor-components/block-selection/react`", "`useSelectedBlocks`"],
-  ["`@editor-components/mermaid/react`", "`MermaidPreview`"],
+  ["`@editor-components/mermaid/react`", "`MermaidPreview`, `useMermaidDiagram`"],
   ["`@editor-components/autocomplete/react`", "`Autocomplete.*`, `useAutocomplete`"],
   ["`@editor-components/react/tokens.css`", "Design tokens (`--editor-*`), light and dark"],
   ["`@editor-components/react/content.css`", "Typography for the document, at zero specificity"],
@@ -117,6 +117,7 @@ export const registry: [string, string][] = [
   ["embed-controls", "A link picker for an embed, its toolbar, and the Paste as menu for a pasted link."],
   ["column-controls", "The handle between two columns, to share the row between them."],
   ["code-language-menu", "A combobox for a code block's language, under its language button."],
+  ["diagram-viewer", "Expand and Download for a diagram's code block: the diagram over the page, zoomed by a click or the bar near the bottom."],
   ["find-bar", "Find and replace in a popover at the editor's top right."],
   ["table-of-contents", "The table of contents block: a link to each heading, indented by its level, that scrolls to it."],
   ["page-outline", "A line for each heading at the page's right edge; pointing or tabbing opens the list of headings."],
@@ -477,10 +478,15 @@ export const codeCommands: [string, string][] = [
   ["setCodeBlock({ language }?), setCodeLanguage(pos, language)", "Makes the block code, or sets a block's language."],
   ["indentCode(), outdentCode(), newlineKeepingIndent()", "Tab, Shift+Tab and Enter inside a block."],
   ["codeBlockToParagraph()", "Turns the block back into paragraphs."],
+  ["deleteCodeBlock(pos)", "Deletes a block, the cursor going to the one that takes its place."],
   ["CODE_LANGUAGES, languageLabel(id), normalizeLanguage(name)", "The languages, their display names, and an alias such as `ts` resolved to `typescript`."],
   [
     "setCodePreview(mode, pos), codePreviewOf(node)",
     'From `@editor-components/mermaid`: shows a diagram\'s code, its diagram or both (`"code"`, `"preview"`, `"split"`).',
+  ],
+  [
+    "diagramImage(svg, options), downloadDiagram(svg, options), zoomDiagram(zoom, dir)",
+    "From `@editor-components/mermaid`: a drawn diagram as an SVG, PNG or JPEG, saved; and its zoom, by halves from 50% to 400%.",
   ],
 ];
 

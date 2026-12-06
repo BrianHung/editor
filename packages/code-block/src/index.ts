@@ -20,7 +20,7 @@ import { codeCaptionFocusPlugin, toggleCodeCaption } from "./options";
 import { vscodePastePlugin } from "./paste";
 import { codeBlock } from "./schema";
 
-export { codeBlockToParagraph, indentCode, newlineKeepingIndent, outdentCode, setCodeBlock, setCodeLanguage } from "./commands";
+export { codeBlockToParagraph, deleteCodeBlock, indentCode, newlineKeepingIndent, outdentCode, setCodeBlock, setCodeLanguage } from "./commands";
 export { CODE_LANGUAGES, languageLabel, normalizeLanguage } from "./languages";
 export {
   clearCodeCaptionFocus,

@@ -7,6 +7,7 @@ import {
   codeLanguageMenu,
   codeLanguageMenuPlugin,
   defineCodeBlock,
+  deleteCodeBlock,
   languageLabel,
   normalizeLanguage,
   setCodeCaption,
@@ -113,4 +114,12 @@ test("wrap and caption are the block's own and kept in its HTML; ⌘⌥M starts 
   const text = page("<p>x</p>");
   text.select(1);
   expect(toggleCodeWrap()(text.view.state)).toBe(false);
+});
+
+test("deleteCodeBlock takes the block out and leaves the cursor in the one after it; only code blocks", () => {
+  const { run, doc, view } = page("<p>a</p><pre><code>x</code></pre><p>b</p>");
+  expect(run(deleteCodeBlock(0))).toBe(false);
+  expect(run(deleteCodeBlock(3))).toBe(true);
+  expect(doc()).toBe('doc(paragraph("a"), paragraph("b"))');
+  expect(view.state.selection.$from.parent.textContent).toBe("b");
 });

@@ -17,5 +17,7 @@ const extension = union(defineBasicExtension(), defineCodeBlockView({ Preview: M
 - A code block whose language is `mermaid` draws its diagram under its code. Mermaid loads the first time a diagram draws, and the diagram redraws once typing pauses. While the code can't be drawn, Mermaid's error shows in its place.
 - `defineMermaid()` gives each code block a `preview` attribute: `"split"` (the code and the diagram, the default), `"preview"` (only the diagram) or `"code"`. `setCodePreview(mode, pos)` sets it, and `codePreviewOf(node)` reads it, null for other languages.
 - `renderMermaid(code, { load, theme })` draws a diagram to SVG without React. Mermaid runs at its `strict` security level.
+- `diagramImage(svg, { type, scale, background })` gives a drawn diagram as an SVG, PNG or JPEG file, and `downloadDiagram(svg, { name, ...options })` saves it. `zoomDiagram(zoom, dir)` steps a zoom by halves between `DIAGRAM_ZOOM.min` (50%) and `.max` (400%), for a viewer of the expanded diagram.
+- `useMermaidDiagram()`, in a code block's header, says whether the block draws a diagram and gives the one drawn, for Expand and Download buttons.
 
 The preview is unstyled: `[data-mermaid]` holds `[data-mermaid-diagram]` or `[data-mermaid-error]`; `content.css` styles them.

@@ -489,6 +489,28 @@
       ]
     },
     {
+      "name": "diagram-viewer",
+      "type": "registry:ui",
+      "title": "Diagram Viewer",
+      "description": "Expand and Download for a diagram's code block: the diagram over the page in Base UI's Dialog, zoomed by a click or the bar near the bottom (a Base UI Toolbar), and saved as a JPEG. Its look is the --editor-diagram-* tokens. Needs defineMermaid and MermaidPreview.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/mermaid",
+        "@editor-components/react@1.0.0-alpha.0"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://editor-components.brianhung.me/r/editor-tooltip.json",
+        "https://editor-components.brianhung.me/r/editor-icons.json"
+      ],
+      "files": [
+        {
+          "path": "registry/diagram-viewer.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "page-editor",
       "type": "registry:block",
       "title": "Page Editor",
@@ -530,7 +552,8 @@
         "https://editor-components.brianhung.me/r/table-controls.json",
         "https://editor-components.brianhung.me/r/column-controls.json",
         "https://editor-components.brianhung.me/r/table-of-contents.json",
-        "https://editor-components.brianhung.me/r/color-menu.json"
+        "https://editor-components.brianhung.me/r/color-menu.json",
+        "https://editor-components.brianhung.me/r/diagram-viewer.json"
       ],
       "files": [
         {

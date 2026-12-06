@@ -13,7 +13,7 @@ const extension = union(defineBasicExtension(), defineBlockSelection());
 ```
 
 - Escape selects the block with the cursor. Shift+↑ and Shift+↓ grow and shrink the selection, ↑ and ↓ select the block above or below, Shift-click selects up to a block, and ⌘A twice selects every block.
-- Pressing in the margin beside or between blocks and dragging selects the blocks the box crosses. Turn it off with `{ marquee: false }`.
+- Pressing in the margin beside or between blocks and dragging selects the blocks the box crosses; held near the top or bottom of the visible page, the box scrolls it. Turn it off with `{ marquee: false }`.
 - Delete and Backspace delete the blocks, typing replaces them, copy and cut take them whole, and `defineBlockActions`' keys (⌘D, ⌘⇧↑, ⌘⇧↓) duplicate and move them. Return goes back to the text.
 - Each selected block gets `data-block-selected`, which `content.css` shades with `--editor-block-selection`.
 

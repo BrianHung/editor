@@ -1,6 +1,9 @@
 import { DOMSerializer, type Node } from "prosemirror-model";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { SFBubbleLeft } from "sf-symbols-lib/monochrome/SFBubbleLeft";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
+import { SFDocumentBadgePlus } from "sf-symbols-lib/monochrome/SFDocumentBadgePlus";
+import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { ld, SceneFrame } from "../kit";
 import { people } from "../people";
@@ -40,12 +43,13 @@ export function SlackScene() {
     >
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex h-[49px] shrink-0 items-center gap-2 px-4" style={{ borderBottom: `1px solid ${DIVIDER}` }}>
+        <div className="flex h-[49px] shrink-0 items-center gap-2 px-4">
           <span className="font-black text-[18px] leading-6"># general</span>
           <span className="text-[13px]" style={{ color: MUTED }}>
             5 members
           </span>
         </div>
+        <Tabs />
         <div ref={list} className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2">
           <div className="mt-auto flex flex-col">
             {messages.map((m) => (
@@ -78,6 +82,32 @@ export function SlackScene() {
         </div>
       </div>
     </SceneFrame>
+  );
+}
+
+/**
+ * The channel's tabs under its name, measured in Slack: 38px tabs of a 16px icon and 13px bold
+ * label, 8px in and 4px apart, the open one underlined 2px in the theme's purple; the header's
+ * rule under them. Drawn, not working, like the sidebar.
+ */
+const TAB = { color: ld("rgb(69 68 71)", "rgb(185 186 189)") };
+const OPEN_TAB = { color: ld("#1d1c1d", "#f8f8f8"), boxShadow: `inset 0 -2px 0 0 ${ld("rgb(131 56 138)", "rgb(227 206 235)")}` };
+
+function Tabs() {
+  return (
+    <div aria-hidden className="flex h-[38px] shrink-0 gap-1 pl-4 font-bold text-[13px] leading-[16.25px]" style={{ boxShadow: `inset 0 -1px 0 0 ${DIVIDER}` }}>
+      <span className="flex items-center gap-1 p-2" style={OPEN_TAB}>
+        <SFBubbleLeft size={16} />
+        Messages
+      </span>
+      <span className="flex items-center gap-1 p-2" style={TAB}>
+        <SFDocumentBadgePlus size={16} />
+        Add canvas
+      </span>
+      <span className="flex w-8 items-center justify-center" style={TAB}>
+        <SFPlus size={14} />
+      </span>
+    </div>
   );
 }
 

@@ -1,6 +1,6 @@
 import { setBlockType } from "@editor-components/core";
 import type { Command, EditorState } from "prosemirror-state";
-import { TextSelection } from "prosemirror-state";
+import { Selection, TextSelection } from "prosemirror-state";
 import { normalizeLanguage } from "./languages";
 
 /** One level of indent in code: two spaces. */
@@ -87,3 +87,16 @@ export const codeBlockToParagraph: Command = (state, dispatch) => {
   }
   return true;
 };
+
+/** Delete the code block at `pos`, putting the cursor in the block that takes its place. */
+export const deleteCodeBlock =
+  (pos: number): Command =>
+  (state, dispatch) => {
+    const node = state.doc.nodeAt(pos);
+    if (!node?.type.spec.code) return false;
+    if (dispatch) {
+      const tr = state.tr.delete(pos, pos + node.nodeSize);
+      dispatch(tr.setSelection(Selection.near(tr.doc.resolve(Math.min(pos, tr.doc.content.size)))).scrollIntoView());
+    }
+    return true;
+  };

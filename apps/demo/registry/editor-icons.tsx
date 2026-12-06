@@ -12,6 +12,9 @@ import { SFArrowLeftAndRight } from "sf-symbols-lib/monochrome/SFArrowLeftAndRig
 import { SFArrowRight } from "sf-symbols-lib/monochrome/SFArrowRight";
 import { SFArrowTurnDownLeft } from "sf-symbols-lib/monochrome/SFArrowTurnDownLeft";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
+import { SFArrowDownRightAndArrowUpLeft } from "sf-symbols-lib/monochrome/SFArrowDownRightAndArrowUpLeft";
+import { SFArrowDownToLine } from "sf-symbols-lib/monochrome/SFArrowDownToLine";
+import { SFArrowUpLeftAndArrowDownRight } from "sf-symbols-lib/monochrome/SFArrowUpLeftAndArrowDownRight";
 import { SFArrowUpRight } from "sf-symbols-lib/monochrome/SFArrowUpRight";
 import { SFAsterisk } from "sf-symbols-lib/monochrome/SFAsterisk";
 import { SFAt } from "sf-symbols-lib/monochrome/SFAt";
@@ -43,6 +46,7 @@ import { SFListTriangle } from "sf-symbols-lib/monochrome/SFListTriangle";
 import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
 import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
 import { SFMinus } from "sf-symbols-lib/monochrome/SFMinus";
+import { SFMinusMagnifyingglass } from "sf-symbols-lib/monochrome/SFMinusMagnifyingglass";
 import { SFNumber } from "sf-symbols-lib/monochrome/SFNumber";
 import { SFPaintbrush } from "sf-symbols-lib/monochrome/SFPaintbrush";
 import { SFPaperplaneFill } from "sf-symbols-lib/monochrome/SFPaperplaneFill";
@@ -54,6 +58,7 @@ import { SFPerson2 } from "sf-symbols-lib/monochrome/SFPerson2";
 import { SFPhoto } from "sf-symbols-lib/monochrome/SFPhoto";
 import { SFPlayRectangle } from "sf-symbols-lib/monochrome/SFPlayRectangle";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
+import { SFPlusMagnifyingglass } from "sf-symbols-lib/monochrome/SFPlusMagnifyingglass";
 import { SFRadicandSquareroot } from "sf-symbols-lib/monochrome/SFRadicandSquareroot";
 import { SFRectangleOnRectangle } from "sf-symbols-lib/monochrome/SFRectangleOnRectangle";
 import { SFRectangleSplit1x2 } from "sf-symbols-lib/monochrome/SFRectangleSplit1x2";
@@ -113,6 +118,9 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
   SFArrowRight: [23.76, 18.92],
   SFArrowTurnDownLeft: [23.96, 20.69],
   SFArrowUp: [19.27, 23.68],
+  SFArrowDownRightAndArrowUpLeft: [24.97, 25.26],
+  SFArrowDownToLine: [19.27, 25.63],
+  SFArrowUpLeftAndArrowDownRight: [24.24, 23.9],
   SFArrowUpRight: [18.86, 18.47],
   SFAsterisk: [22.89, 26.08],
   SFAt: [26.46, 27.74],
@@ -145,6 +153,7 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
   SFMagnifyingglass: [24.77, 24.64],
   SFMicrophone: [17.96, 28.66],
   SFMinus: [20.92, 1.94],
+  SFMinusMagnifyingglass: [24.77, 24.64],
   SFNumber: [22.88, 24.72],
   SFPaintbrush: [26.75, 29.63],
   SFPaperplaneFill: [27.75, 27.37],
@@ -155,6 +164,7 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
   SFPhoto: [29.95, 22.96],
   SFPlayRectangle: [29.95, 22.96],
   SFPlus: [20.92, 20.58],
+  SFPlusMagnifyingglass: [24.77, 24.64],
   SFRadicandSquareroot: [26.16, 21.88],
   SFRectangleOnRectangle: [31.43, 25.09],
   SFRectangleSplit1x2: [29.95, 22.96],
@@ -294,6 +304,12 @@ export const EditorIcons = {
   showCode: sf(SFChevronLeftForwardslashChevronRight),
   showPreview: sf(SFPhoto),
   showSplit: sf(SFRectangleSplit1x2),
+  // An expanded diagram
+  expand: sf(SFArrowUpLeftAndArrowDownRight),
+  collapse: sf(SFArrowDownRightAndArrowUpLeft),
+  zoomIn: sf(SFPlusMagnifyingglass),
+  zoomOut: sf(SFMinusMagnifyingglass),
+  download: sf(SFArrowDownToLine),
   replace: sf(SFArrowClockwise),
   send: sf(SFArrowUp, { weight: 1 }),
   enter: sf(SFArrowTurnDownLeft),

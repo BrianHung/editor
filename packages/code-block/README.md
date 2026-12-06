@@ -32,7 +32,7 @@ const extension = union(defineDoc(), defineText(), defineParagraph(), defineCode
 
 Code copied from VS Code pastes as a block in its language. HTML from GitHub, GitLab and syntax highlighters (`language-*`, `lang-*`) keeps its language. Languages are stored lower case with common aliases resolved (`ts` is `typescript`).
 
-Commands: `setCodeBlock`, `setCodeLanguage`, `setCodeWrap`, `toggleCodeWrap`, `setCodeCaption`, `toggleCodeCaption`, `indentCode`, `outdentCode`, `newlineKeepingIndent`, `codeBlockToParagraph`. `CODE_LANGUAGES`, `languageLabel` and `normalizeLanguage` describe the languages. The node is `code_block`, with `attrs.language`, `attrs.wrap` (long lines wrap rather than scroll; `data-wrap` in HTML) and `attrs.caption` (null for none; `data-caption`).
+Commands: `setCodeBlock`, `setCodeLanguage`, `deleteCodeBlock`, `setCodeWrap`, `toggleCodeWrap`, `setCodeCaption`, `toggleCodeCaption`, `indentCode`, `outdentCode`, `newlineKeepingIndent`, `codeBlockToParagraph`. `CODE_LANGUAGES`, `languageLabel` and `normalizeLanguage` describe the languages. The node is `code_block`, with `attrs.language`, `attrs.wrap` (long lines wrap rather than scroll; `data-wrap` in HTML) and `attrs.caption` (null for none; `data-caption`).
 
 ## Header and language menu
 
@@ -42,7 +42,7 @@ import { defineCodeBlockView, useCodeLanguageMenu } from "@editor-components/cod
 const extension = union(defineBasicExtension(), defineCodeBlockView());
 ```
 
-Each block gets a header (`[data-slot=code-header]`) with its language button, Copy and Wrap, and a block with a caption gets a field under it (`[data-slot=code-caption]`) where Enter and ↓ go on to the next block and Escape goes back to the code. `content.css` styles them from the `--editor-code-header-*` and `--editor-code-caption-*` tokens. Pass `defineCodeBlockView({ Header })` to draw your own header from `useCodeBlock()`, which also gives `wrap`, `toggleWrap`, `caption` and `toggleCaption`.
+Each block gets a header (`[data-slot=code-header]`) with its language button, Copy and Wrap, and a block with a caption gets a field under it (`[data-slot=code-caption]`) where Enter and ↓ go on to the next block and Escape goes back to the code. `content.css` styles them from the `--editor-code-header-*` and `--editor-code-caption-*` tokens. Pass `defineCodeBlockView({ Header })` to draw your own header from `useCodeBlock()`, which also gives `wrap`, `toggleWrap`, `caption`, `toggleCaption` and `remove`.
 
 The button opens the block's language menu. `useCodeLanguageMenu({ languages, onPick })` gives what a combobox needs: `open`, the block's `language`, the `languages` to offer, `pick`, `close`, and an `anchor`, the button, to position it against. The registry's `code-language-menu` is a Base UI `Combobox` built on it. `onPick` hears each choice, to start the next block in the last language picked.
 

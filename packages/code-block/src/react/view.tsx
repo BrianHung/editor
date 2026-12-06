@@ -1,5 +1,5 @@
 import { type NodeViewComponentProps, useEditable, useEditorState, useEditorView } from "@editor-components/react";
-import { codeLanguageMenu, languageLabel, setCodeCaption, toggleCodeLanguageMenu, toggleCodeWrap } from "@editor-components/code-block";
+import { codeLanguageMenu, deleteCodeBlock, languageLabel, setCodeCaption, toggleCodeLanguageMenu, toggleCodeWrap } from "@editor-components/code-block";
 import type { Node } from "prosemirror-model";
 import { type ComponentType, createContext, forwardRef, type Ref, useCallback, useContext, useEffect, useRef, useState } from "react";
 
@@ -24,6 +24,8 @@ export interface UseCodeBlock {
   /** Its caption, or null for none; `toggleCaption` starts an empty one or takes it away. */
   caption: string | null;
   toggleCaption: () => void;
+  /** Delete the block, leaving the cursor where it was. Does nothing in a read-only editor. */
+  remove: () => void;
   /** Where the block is now, for commands of your own: a menu's. */
   getPos: () => number;
 }
@@ -118,6 +120,11 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?:
     const toggleCaption = useCallback(() => {
       if (editable && view) setCodeCaption(caption === null ? "" : null, getPos())(view.state, view.dispatch);
     }, [view, editable, getPos, caption]);
+    const remove = useCallback(() => {
+      if (!editable || !view) return;
+      deleteCodeBlock(getPos())(view.state, view.dispatch);
+      view.focus();
+    }, [view, editable, getPos]);
     const value: UseCodeBlock = {
       node,
       language,
@@ -131,6 +138,7 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?:
       toggleWrap,
       caption,
       toggleCaption,
+      remove,
       getPos,
     };
     return (
