@@ -85,8 +85,8 @@ test("the size menu sets a share of the column; alignment and alt text keep the 
 
   act(() => toolbar.setSize(0.5));
   expect(view.state.doc.firstChild!.attrs.width).toBe(350);
-  act(() => toolbar.setAlign("left"));
+  act(() => toolbar.setAlign("start"));
   act(() => toolbar.setAlt("Quarterly sales"));
-  expect(view.state.doc.firstChild!.attrs).toMatchObject({ width: 350, align: "left", alt: "Quarterly sales" });
+  expect(view.state.doc.firstChild!.attrs).toMatchObject({ width: 350, align: "start", alt: "Quarterly sales" });
   expect(toolbar.open).toBe(true);
 });

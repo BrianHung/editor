@@ -569,8 +569,8 @@
  *
  *   [full-start] gutter [wide-start] … [content-start] text [content-end] … [wide-end] gutter [full-end]
  *
- * Every block sits in the text column; one with `data-layout="wide"` or `"full"` (`defineBlockWidth`,
- * a media block's alignment) spans to those lines. The tracks are the --editor-page-* tokens; their
+ * Every block sits in the text column; one with `data-layout="wide"` or `"full"` (`defineBlockWidth`:
+ * code blocks, rows of columns, media) spans to those lines. The tracks are the --editor-page-* tokens; their
  * defaults make the text column the whole element, so a page is laid out as before until a style
  * sets them. Full width (`data-full-width`) widens the text column to the gutters. A page's header
  * (`data-page-header`, from @editor-components/page/react), just before the editor, is laid out on
@@ -754,13 +754,15 @@
 :where([data-slot="editor-content"]) :where([data-media][data-fill]) {
   grid-template-columns: minmax(0, var(--editor-media-width, 100%));
 }
-:where([data-slot="editor-content"]) :where([data-media][data-align="left"]) {
+/* Narrower than its column, at its start or end (logical sides, mirrored right to left). */
+:where([data-slot="editor-content"]) :where([data-media][data-align="start"]) {
   justify-content: start;
 }
-:where([data-slot="editor-content"]) :where([data-media][data-align="right"]) {
+:where([data-slot="editor-content"]) :where([data-media][data-align="end"]) {
   justify-content: end;
 }
-:where([data-slot="editor-content"]) :where([data-media]):where([data-align="full"], [data-layout], [data-empty]) {
+/* Past the text column on a page (`layout`), or empty: as wide as the space it has. `width: 100%` fills the column through --editor-media-width. */
+:where([data-slot="editor-content"]) :where([data-media]):where([data-layout], [data-empty]) {
   grid-template-columns: 100%;
 }
 :where([data-slot="editor-content"]) :where([data-slot="media-frame"]) {

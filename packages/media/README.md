@@ -73,7 +73,17 @@ defineMediaUpload(async (file, { onProgress }) => ({ src: await myStorage.put(fi
 
 A block uploading into itself has `data-media-uploading`, and `data-media-progress` (`0` to `1`) once the upload reports it; one whose upload failed has `data-media-failed`. Its node view gets these as props. `retryMediaUpload(view, pos)` tries the failed file again.
 
-`mediaAttrs` adds `width` (CSS pixels, or `null` for the natural width) and `align` (`left`, `center`, `right` or `full`, the column's width; or on a page, past the text column, `wide` or `page`). A `wide` or `page` block is written with `data-layout` (`mediaLayoutAttrs`), which a page's grid reads (`@editor-components/page`); outside a page it is as wide as the column.
+A block's place is three attributes, each about one thing:
+
+| Attribute | Values | Means |
+|---|---|---|
+| `align` | `start`, `center` (the default), `end` | Where a block narrower than its column sits in it. Logical sides: on a right-to-left page `start` is the right. |
+| `width` | CSS pixels, a percentage of the column, or `null` | How wide it is. `"100%"` fills the column; `null` is its natural width. |
+| `layout` | `null`, `wide`, `full` | How far past the text column it reaches on a page (`defineBlockWidth` from `@editor-components/core`, as for code blocks and tables), written as `data-layout`. Outside a page it stays in its column. |
+
+`mediaAttrs` adds `width` and `align`; each media package adds `layout` with `defineBlockWidth`. `spansWidth(attrs)` says whether a block fills its column or reaches past it, and so has no width of its own to drag.
+
+Earlier versions kept size in `align`. Their HTML reads in as it looked: `left` and `right` become `start` and `end`, `full` becomes `center` at `width: "100%"`, and `wide` and `page` become `center` at `layout` `wide` and `full`. `mediaPlacement(align)` gives that mapping, for JSON saved by an earlier version, and `placementOf(element)` reads it from `data-align`.
 
 | Input | Result |
 |---|---|
@@ -88,7 +98,7 @@ A block uploading into itself has `data-media-uploading`, and `data-media-progre
 
 Every command that takes `pos` works on the selected block when `pos` is left out.
 
-`insertMedia(name, attrs)`, `placeMedia(tr, from, to, block)` (how every block goes in: selected, with a line below it when it ends what it is in), `setMediaAttrs(pos, attrs)`, `setMediaAlign(align, pos?)`, `setMediaLink(pos, url, attrs?)`, `editMediaCaption(pos?)`, `toggleMediaCaption()`, `removeMedia(pos?)`, `openMediaPicker(pos?)` and `closeMediaPicker()`. `uploadMedia(view, files, { pos, attrs })`, `replaceMedia(view, pos, file, attrs)` and `retryMediaUpload(view, pos)` take the view. `selectedMedia(state, names?)` gives the selected block, and `mediaPicker(state)` the block whose picker is open.
+`insertMedia(name, attrs)`, `placeMedia(tr, from, to, block)` (how every block goes in: selected, with a line below it when it ends what it is in), `setMediaAttrs(pos, attrs)`, `setMediaAlign(align, pos?)` (`setBlockWidth(pos, layout)` from `@editor-components/core` for `layout`), `setMediaLink(pos, url, attrs?)`, `editMediaCaption(pos?)`, `toggleMediaCaption()`, `removeMedia(pos?)`, `openMediaPicker(pos?)` and `closeMediaPicker()`. `uploadMedia(view, files, { pos, attrs })`, `replaceMedia(view, pos, file, attrs)` and `retryMediaUpload(view, pos)` take the view. `selectedMedia(state, names?)` gives the selected block, and `mediaPicker(state)` the block whose picker is open.
 
 ## React
 
@@ -96,7 +106,7 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 
 Resize handles are focusable separators, labelled "Resize width" and "Resize height" (pass `aria-label` to `Resize` for other words), that the arrow keys move ten pixels a press, or fifty with Shift. A centred block grows on both sides. Drag events pass through a block's frame, so a block can be dropped onto a picture.
 
-`useMediaToolbar(names?)` gives the block selected or under the pointer, with `anchor`, `popupProps`, `setAlign`, `setSize`, `toggleCaption`, `replace` and `remove`. `useMediaPicker(names?)` gives the open picker, with `submit(url, attrs?)`, `upload(file, attrs?)` and `close`. The registry's `media-controls` builds a toolbar and a picker from them, on Base UI.
+`useMediaToolbar(names?)` gives the block selected or under the pointer, with `align`, `width`, `layout`, `anchor`, `popupProps`, `setAlign` (a block that spanned its column gets its own width back), `setSize` (a share of the column, in pixels), `setWidth` (`"100%"` fills the column), `setLayout` (past the text column, for a block at the top of the document), `toggleCaption`, `replace` and `remove`. `useMediaPicker(names?)` gives the open picker, with `submit(url, attrs?)`, `upload(file, attrs?)` and `close`. The registry's `media-controls` builds a toolbar and a picker from them, on Base UI.
 
 ## License
 

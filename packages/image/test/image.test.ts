@@ -19,13 +19,13 @@ beforeAll(() => {
 
 test("figures, lone images and images among words read in, and write out as they came", () => {
   const html =
-    '<figure data-align="left"><img src="/a.png" alt="A chart" width="320"><figcaption>Sales <strong>up</strong></figcaption></figure>' +
+    '<figure data-align="start"><img src="/a.png" alt="A chart" width="320"><figcaption>Sales <strong>up</strong></figcaption></figure>' +
     '<p><img src="/b.png" alt=""></p>' +
     '<p>An <img src="/c.png" alt="icon"> in a line</p>';
   const { view, doc } = page(html);
   expect(doc()).toBe('doc(image_block("Sales ", strong("up")), image_block, paragraph("An ", image_inline, " in a line"))');
   const [figure, lone, line] = [0, 1, 2].map((i) => view.state.doc.child(i));
-  expect(figure!.attrs).toEqual({ src: "/a.png", alt: "A chart", title: null, width: 320, align: "left" });
+  expect(figure!.attrs).toEqual({ src: "/a.png", alt: "A chart", title: null, width: 320, align: "start", layout: null });
   expect(lone!.attrs).toMatchObject({ src: "/b.png", alt: "", align: "center" });
   expect(line!.child(1).attrs).toEqual({ src: "/c.png", alt: "icon", title: null });
 
@@ -33,7 +33,23 @@ test("figures, lone images and images among words read in, and write out as they
   const again = page(getHTML(view.state.doc));
   expect(again.view.state.doc.toJSON()).toEqual(view.state.doc.toJSON());
   expect(view.state.schema.nodeFromJSON(view.state.doc.toJSON()).eq(view.state.doc)).toBe(true);
-  expect(getHTML(view.state.doc)).toContain('<figure data-image-block="" data-align="left"><img src="/a.png" alt="A chart" width="320"><figcaption>');
+  expect(getHTML(view.state.doc)).toContain('<figure data-image-block="" data-align="start"><img src="/a.png" alt="A chart" width="320"><figcaption>');
+});
+
+test("an earlier version's alignments read in as an alignment, a width or a layout, and look the same", () => {
+  const legacy = ["left", "right", "center", "full", "wide", "page"]
+    .map((align) => `<figure data-align="${align}"><img src="/${align}.png" width="320"><figcaption></figcaption></figure>`)
+    .join("");
+  const { view } = page(legacy);
+  expect(view.state.doc.content.content.map((n) => [n.attrs.align, n.attrs.width, n.attrs.layout])).toEqual([
+    ["start", 320, null],
+    ["end", 320, null],
+    ["center", 320, null],
+    ["center", "100%", null],
+    ["center", 320, "wide"],
+    ["center", 320, "full"],
+  ]);
+  expect(getHTML(view.state.doc)).toContain('<figure data-image-block="" data-align="center"><img src="/full.png" style="width: 100%;">');
 });
 
 test("a pasted image file uploads, with a placeholder where it will go until it is in", async () => {

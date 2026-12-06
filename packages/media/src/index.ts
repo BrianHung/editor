@@ -50,4 +50,17 @@ export {
   retryMediaUpload,
   uploadMedia,
 } from "./plugin";
-export { alignOf, MEDIA_ALIGNS, type MediaAlign, type MediaAttrs, mediaAttrs, mediaLayoutAttrs, sizeOf, spansWidth } from "./schema";
+export {
+  MEDIA_ALIGNS,
+  type MediaAlign,
+  type MediaAttrs,
+  type MediaPlacement,
+  type MediaWidth,
+  mediaAttrs,
+  mediaPlacement,
+  mediaWidthCSS,
+  placementOf,
+  sizeOf,
+  spansWidth,
+  widthOf,
+} from "./schema";

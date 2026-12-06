@@ -1,13 +1,15 @@
 import {
   closeMediaPicker,
   type MediaAlign,
-  mediaLayoutAttrs,
-  spansWidth,
+  type MediaWidth,
   mediaPicker,
+  mediaWidthCSS,
   openMediaPicker,
   PREVIEW_ATTR,
   setMediaAttrs,
+  spansWidth,
 } from "@editor-components/media";
+import { blockWidthAttrs } from "@editor-components/core";
 import { type NodeViewComponentProps, useEditable, useEditorState, useEditorView } from "@editor-components/react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
@@ -86,8 +88,10 @@ export interface UseMediaBlock {
   /** What it shows: the preview while uploading, else its source. */
   src: string;
   align: MediaAlign;
-  /** Its width now, live while a handle is dragged; null for its default. */
-  width: number | null;
+  /** Its width now, live while a handle is dragged: CSS pixels, a share of the column (`"100%"`), or null for its default. */
+  width: MediaWidth;
+  /** It spans its column (`width: "100%"`) or reaches past it (a `layout`): no width of its own to drag. */
+  spans: boolean;
   /** Its height now, live while the bottom handle is dragged; null for its default. */
   height: number | null;
   /** The least width and height its handles give, in CSS pixels. */
@@ -164,8 +168,11 @@ export function useMediaBlock(
     return !!frame.current && event.target instanceof globalThis.Node && frame.current.contains(event.target);
   });
 
-  const [live, setLive] = useState<{ width: number | null; height: number | null } | null>(null);
-  const { width, height, align } = node.attrs as { width: number | null; height?: number | null; align: MediaAlign };
+  const [live, setLive] = useState<{ width: MediaWidth; height: number | null } | null>(null);
+  const { width, height, align } = node.attrs as { width: MediaWidth; height?: number | null; align: MediaAlign };
+  const spans = spansWidth(node.attrs);
+  /** Its width in pixels, when it has one; a share of the column is measured instead. */
+  const px = typeof width === "number" ? width : null;
   const src = preview ?? ((node.attrs[source] as string) || "");
 
   const select = useCallback(() => {
@@ -182,7 +189,13 @@ export function useMediaBlock(
   );
 
   /** The size a handle moved by `dx`, `dy` from where it started gives, from the frame's size then. */
-  const sizeFor = (side: MediaResizeSide, rect: { width: number; height: number }, column: number, dx: number, dy: number) => {
+  const sizeFor = (
+    side: MediaResizeSide,
+    rect: { width: number; height: number },
+    column: number,
+    dx: number,
+    dy: number,
+  ): { width: MediaWidth; height: number | null } => {
     const startHeight = height ?? null;
     if (side === "bottom") return { width, height: Math.round(Math.max(minHeight, rect.height + dy)) };
     const pace = (align === "center" ? 2 : 1) * (side === "left" ? -1 : 1);
@@ -191,11 +204,10 @@ export function useMediaBlock(
     return { width: fill && w >= column ? null : w, height: startHeight };
   };
   /** Store a size a handle gave, when it changed. */
-  const commitSize = (side: MediaResizeSide, next: { width: number | null; height: number | null }) => {
+  const commitSize = (side: MediaResizeSide, next: { width: MediaWidth; height: number | null }) => {
     if (!view) return;
-    const attrs: Record<string, unknown> = side === "bottom" ? { height: next.height } : { width: next.width };
-    // A width means the block no longer spans the column.
-    if (side !== "bottom" && spansWidth(align)) attrs.align = "center";
+    // A width of its own puts a block that reached past the column back in it.
+    const attrs: Record<string, unknown> = side === "bottom" ? { height: next.height } : { width: next.width, layout: null };
     const changed = side === "bottom" ? next.height !== (height ?? null) : next.width !== width;
     if (changed) setMediaAttrs(getPos(), attrs)(view.state, view.dispatch);
   };
@@ -210,7 +222,7 @@ export function useMediaBlock(
     const rect = box.getBoundingClientRect();
     const column = (box.parentElement as HTMLElement).clientWidth;
     const start = { x: event.clientX, y: event.clientY };
-    let next: { width: number | null; height: number | null } = { width, height: height ?? null };
+    let next: { width: MediaWidth; height: number | null } = { width, height: height ?? null };
     const move = (e: globalThis.PointerEvent) => {
       next = sizeFor(side, rect, column, e.clientX - start.x, e.clientY - start.y);
       setLive(next);
@@ -237,7 +249,7 @@ export function useMediaBlock(
     const column = (box.parentElement as HTMLElement).clientWidth;
     const rect = box.getBoundingClientRect();
     // From its stored size, so keys pressed faster than it draws each count.
-    commitSize(side, sizeFor(side, { width: width ?? rect.width, height: height ?? rect.height }, column, step, step));
+    commitSize(side, sizeFor(side, { width: px ?? rect.width, height: height ?? rect.height }, column, step, step));
   };
 
   return {
@@ -252,6 +264,7 @@ export function useMediaBlock(
     src,
     align,
     width: live ? live.width : width,
+    spans,
     height: live ? live.height : (height ?? null),
     minWidth,
     minHeight,
@@ -295,8 +308,9 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
 ) {
   const block = useMediaBlock(nodeProps, { source, fill, minWidth, minHeight, preview: preview ?? null });
   const style: Record<string, string> = {};
-  const layout = mediaLayoutAttrs(block.align);
-  if (block.width && !spansWidth(block.align)) style["--editor-media-width"] = `${block.width}px`;
+  const layout = blockWidthAttrs(block.node.attrs.layout);
+  const width = mediaWidthCSS(block.width);
+  if (width && !block.node.attrs.layout) style["--editor-media-width"] = width;
   if (block.height) style["--editor-media-height"] = `${block.height}px`;
   return (
     <Context.Provider value={block}>
@@ -359,7 +373,7 @@ export const Frame = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div"> 
  */
 export function Resize({ side, ...props }: ComponentPropsWithoutRef<"div"> & { side: MediaResizeSide }) {
   const block = useMediaBlockContext();
-  if (!block.editable || block.empty || (side !== "bottom" && spansWidth(block.align))) return null;
+  if (!block.editable || block.empty || (side !== "bottom" && block.spans)) return null;
   const vertical = side !== "bottom";
   return (
     <div
@@ -367,7 +381,7 @@ export function Resize({ side, ...props }: ComponentPropsWithoutRef<"div"> & { s
       tabIndex={0}
       aria-orientation={vertical ? "vertical" : "horizontal"}
       aria-label={vertical ? "Resize width" : "Resize height"}
-      aria-valuenow={(vertical ? block.width : block.height) ?? undefined}
+      aria-valuenow={(vertical ? (typeof block.width === "number" ? block.width : null) : block.height) ?? undefined}
       aria-valuemin={vertical ? block.minWidth : block.minHeight}
       {...props}
       data-slot="media-resize"

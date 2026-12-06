@@ -22,7 +22,7 @@ beforeAll(() => {
 
 test("a video reads from <figure> and a bare <video>, and writes out as a player; unsafe sources are dropped", () => {
   const { view, doc } = page(
-    '<figure data-video data-align="left"><video src="https://cdn.example/a.mp4" poster="https://cdn.example/a.jpg" width="480"></video><figcaption>Launch</figcaption></figure>' +
+    '<figure data-video data-align="start"><video src="https://cdn.example/a.mp4" poster="https://cdn.example/a.jpg" width="480"></video><figcaption>Launch</figcaption></figure>' +
       '<video><source src="https://cdn.example/b.webm"></video><video src="javascript:alert(1)"></video>',
   );
   expect(doc()).toBe('doc(video("Launch"), video)');
@@ -31,11 +31,12 @@ test("a video reads from <figure> and a bare <video>, and writes out as a player
     poster: "https://cdn.example/a.jpg",
     title: null,
     width: 480,
-    align: "left",
+    align: "start",
+    layout: null,
   });
   expect(view.state.doc.child(1).attrs.src).toBe("https://cdn.example/b.webm");
   expect(getHTML(view.state.doc)).toContain(
-    '<figure data-video="" data-align="left"><video controls="" preload="metadata" playsinline="" src="https://cdn.example/a.mp4"',
+    '<figure data-video="" data-align="start"><video controls="" preload="metadata" playsinline="" src="https://cdn.example/a.mp4"',
   );
 });
 
