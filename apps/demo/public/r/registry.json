@@ -546,6 +546,30 @@
       ]
     },
     {
+      "name": "page-header",
+      "type": "registry:ui",
+      "title": "Page Header",
+      "description": "A page's header above its title: a cover across the page (Change cover, Reposition), an icon over its edge, and Add icon and Add cover on hover; and the page's appearance settings (typeface, small text, full width) for a menu. On Base UI.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/page@1.0.0-alpha.0",
+        "@editor-components/react@1.0.0-alpha.0"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://editor-components.brianhung.me/r/editor-icons.json",
+        "https://editor-components.brianhung.me/r/editor-menu.json",
+        "https://editor-components.brianhung.me/r/emoji-picker.json",
+        "https://editor-components.brianhung.me/r/media-controls.json"
+      ],
+      "files": [
+        {
+          "path": "registry/page-header.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "page-editor",
       "type": "registry:block",
       "title": "Page Editor",

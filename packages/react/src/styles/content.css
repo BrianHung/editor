@@ -533,9 +533,11 @@
  * Every block sits in the text column; one with `data-layout="wide"` or `"full"` (`defineBlockWidth`,
  * a media block's alignment) spans to those lines. The tracks are the --editor-page-* tokens; their
  * defaults make the text column the whole element, so a page is laid out as before until a style
- * sets them. Full width (`data-full-width`) widens the text column to the gutters.
+ * sets them. Full width (`data-full-width`) widens the text column to the gutters. A page's header
+ * (`data-page-header`, from @editor-components/page/react), just before the editor, is laid out on
+ * the same lines.
  */
-:where([data-slot="editor-content"][data-page]) {
+:where([data-slot="editor-content"][data-page], [data-page-header]) {
   /* How far the text column is from the page's edge: a full-width block pads by it to line up with the text. */
   --editor-page-inset: max(var(--editor-page-gutter), (100% - var(--editor-page-content-width)) / 2);
   display: grid;
@@ -547,18 +549,38 @@
     [wide-end] minmax(var(--editor-page-gutter), 1fr) [full-end];
   align-content: start;
 }
-:where([data-slot="editor-content"][data-page][data-full-width]) {
+:where([data-slot="editor-content"][data-page][data-full-width], [data-page-header][data-full-width]) {
   --editor-page-content-width: 100%;
 }
-:where([data-slot="editor-content"][data-page]) > :where(*) {
+:where([data-slot="editor-content"][data-page], [data-page-header]) > :where(*) {
   grid-column: content;
   min-width: 0;
 }
-:where([data-slot="editor-content"][data-page]) > :where([data-layout="wide"]) {
+:where([data-slot="editor-content"][data-page], [data-page-header]) > :where([data-layout="wide"]) {
   grid-column: wide;
 }
-:where([data-slot="editor-content"][data-page]) > :where([data-layout="full"]) {
+:where([data-slot="editor-content"][data-page], [data-page-header]) > :where([data-layout="full"]) {
   grid-column: full;
+}
+
+/*
+ * A page's settings, from @editor-components/page: its typeface (`data-font`, serif or mono) and
+ * small text (`data-small-text`), from the --editor-page-font-* tokens. The title
+ * (`definePageTitle`, `[data-page-title]`) is --editor-page-title-size, whatever the text's size.
+ */
+:where([data-slot="editor-content"][data-page][data-font="serif"]) {
+  --editor-font: var(--editor-page-font-serif);
+}
+:where([data-slot="editor-content"][data-page][data-font="mono"]) {
+  --editor-font: var(--editor-page-font-mono);
+}
+:where([data-slot="editor-content"][data-page][data-small-text]) {
+  --editor-font-size: var(--editor-page-small-font-size);
+}
+:where([data-slot="editor-content"]) > :where([data-page-title]) {
+  font-size: var(--editor-page-title-size);
+  font-weight: var(--editor-page-title-weight);
+  line-height: 1.2;
 }
 
 /*

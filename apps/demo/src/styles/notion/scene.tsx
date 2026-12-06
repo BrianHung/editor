@@ -4,12 +4,13 @@ import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
-import { enter, Priority, union, withPriority } from "@editor-components/core";
+import { enter, parseContent, Priority, resolve, union, withPriority } from "@editor-components/core";
 import { defineCallout, toggleToggleList } from "@editor-components/extensions";
 import { type Command, TextSelection } from "prosemirror-state";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { definePage, PageEditor } from "@/components/page-editor";
 import { EditorIcons } from "@/components/ui/editor-icons";
+import { PageHeader } from "@/components/ui/page-header";
 import type { LinkSuggestion } from "@/components/ui/link-popover";
 import { PageOutline } from "@/components/ui/page-outline";
 import { basicBlocks, type SlashItem } from "@/components/ui/slash-menu";
@@ -51,7 +52,7 @@ const leaveQuote: Command = (state, dispatch) => {
 // the arrows step over it rather than select it.
 const page = union(
   withPriority(enter.handler(leaveQuote), Priority.highest),
-  definePage({ mentions: { selectable: false }, placeholder: "Press / to insert blocks" }),
+  definePage({ mentions: { selectable: false }, placeholder: "Press / to insert blocks", title: "New page" }),
   defineCallout(),
 );
 
@@ -124,6 +125,11 @@ export function NotionScene() {
   const [column, setColumn] = useState<HTMLDivElement | null>(null);
   // Where the page menu's ⋯ goes, at the top bar's end.
   const [menuSlot, setMenuSlot] = useState<HTMLSpanElement | null>(null);
+  // The page's title is its first node, and its icon a setting on the document.
+  const content = useMemo(() => {
+    const doc = parseContent(resolve(page).schema, `<h1 data-page-title>Launch plan</h1>${CONTENT}`).toJSON();
+    return { ...doc, attrs: { ...doc.attrs, icon: "🚀" } };
+  }, []);
   return (
     <SceneFrame
       label="Notion"
@@ -135,20 +141,13 @@ export function NotionScene() {
       <div ref={setColumn} className="relative flex min-w-0 flex-1 flex-col">
         <TopBar menuSlot={setMenuSlot} />
         {/* The page spans the scroller: its text column is the style's --editor-page-* tokens, and its gutters Notion's 96px (24px on a phone). */}
-        <div className="min-h-0 flex-1 overflow-y-auto pt-8 [--editor-page-gutter:24px] [scrollbar-width:thin] @min-[640px]:pt-12 @min-[640px]:[--editor-page-gutter:96px]">
-          <div data-page-title="">
-            <div className="ml-[2px] flex size-[78px] items-center justify-center rounded-[4px] text-[64px] leading-none" aria-hidden>
-              🚀
-            </div>
-            <h1 className="mt-2 mb-2 px-[2px] font-bold text-[40px] leading-[1.2]" style={{ color: INK }}>
-              Launch plan
-            </h1>
-          </div>
+        <div className="min-h-0 flex-1 overflow-y-auto [--editor-page-gutter:24px] [--editor-page-header-padding:32px] [scrollbar-width:thin] @min-[640px]:[--editor-page-gutter:96px] @min-[640px]:[--editor-page-header-padding:48px]">
           {/* The room below the last block is the page's own: a click there starts a block at the end. */}
           <PageEditor
             className="pb-24"
-            defaultContent={CONTENT}
+            defaultContent={content}
             extension={page}
+            header={<PageHeader />}
             slashMenu={null}
             toolbar={<NotionToolbar blocks={blocks} />}
             linkSuggestions={RECENTS}

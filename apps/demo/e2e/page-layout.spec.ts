@@ -70,3 +70,56 @@ test("Full width in the page menu widens the text column and the title with it, 
   await expect(text).not.toHaveAttribute("data-full-width");
   expect(Math.round((await paragraph.boundingBox())!.width)).toBe(708);
 });
+
+test("the header adds a cover and an icon over the title, the page menu sets the typeface and small text, and each undoes in its own step", async ({
+  page,
+}) => {
+  const scene = await notion(page);
+  const text = scene.getByLabel("Page text");
+  const header = scene.locator("[data-page-header]");
+  const title = scene.getByRole("heading", { name: "Launch plan", level: 1 });
+  const paragraph = text.locator(":scope > p").first();
+
+  // The buttons show while the pointer is on the title.
+  await title.hover();
+  await header.getByRole("button", { name: "Add cover" }).click();
+  await expect(header.locator("img[data-page-cover]")).toBeVisible();
+  // The icon sits over the cover's lower edge.
+  const cover = (await header.locator("img[data-page-cover]").boundingBox())!;
+  const icon = header.getByRole("button", { name: "Change icon" });
+  const box = (await icon.boundingBox())!;
+  expect(box.y).toBeLessThan(cover.y + cover.height);
+  expect(box.y + box.height).toBeGreaterThan(cover.y + cover.height);
+
+  await icon.click();
+  await page.getByRole("dialog", { name: "Icon" }).getByRole("button", { name: "Remove" }).click();
+  await expect(header.locator("[data-page-icon]")).toHaveCount(0);
+  await title.hover();
+  await header.getByRole("button", { name: "Add icon" }).click();
+  await expect(header.locator("[data-page-icon]")).toHaveCount(1);
+
+  await scene.getByRole("button", { name: "Page settings" }).click();
+  await page.getByRole("menuitemradio", { name: "Serif" }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Small text" }).click();
+  await page.keyboard.press("Escape");
+  await expect(text).toHaveAttribute("data-font", "serif");
+  await expect(text).toHaveAttribute("data-small-text", "");
+  await expect(paragraph).toHaveCSS("font-size", "14px");
+  expect(await paragraph.evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Georgia");
+
+  // Five changes, five steps back: small text, the typeface, the added icon, the removed one, the cover.
+  await paragraph.click();
+  const undo = () => page.keyboard.press("ControlOrMeta+z");
+  await undo();
+  await expect(text).not.toHaveAttribute("data-small-text");
+  await expect(text).toHaveAttribute("data-font", "serif");
+  await undo();
+  await expect(text).not.toHaveAttribute("data-font");
+  await undo();
+  await expect(header.locator("[data-page-icon]")).toHaveCount(0);
+  await undo();
+  await expect(header.locator("[data-page-icon]")).toHaveText("🚀");
+  await undo();
+  await expect(header.locator("[data-page-cover]")).toHaveCount(0);
+  await expect(title).toHaveText("Launch plan");
+});
