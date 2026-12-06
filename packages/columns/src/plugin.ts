@@ -1,9 +1,9 @@
 import { changedRanges } from "@editor-components/core";
-import { type Node, type ResolvedPos, Slice } from "prosemirror-model";
+import { type Node, Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { ReplaceAroundStep } from "prosemirror-transform";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
-import { type ColumnSide, placeBeside } from "./commands";
+import { type ColumnSide, columnListDepth, placeBeside } from "./commands";
 
 /** Where dragged blocks would go beside another block: what the drop indicator shows. */
 export interface ColumnDrop {
@@ -50,7 +50,7 @@ function normalize(state: EditorState, transactions: readonly Transaction[]): Tr
     const b = Math.min(doc.content.size, Math.max(to, a + 1));
     doc.nodesBetween(a, b, (node, pos) => {
       if (node.type !== list) return !node.isTextblock;
-      if (node.childCount < 2 || inList(doc.resolve(pos))) unwrap.add(pos);
+      if (node.childCount < 2 || columnListDepth(doc.resolve(pos))) unwrap.add(pos);
       else if (node.content.content.some((c) => c.attrs.width === null) && node.content.content.some((c) => c.attrs.width !== null)) widths.push(pos);
       return true;
     });
@@ -87,12 +87,6 @@ function normalize(state: EditorState, transactions: readonly Transaction[]): Tr
   return tr.docChanged ? tr : null;
 }
 
-/** The position is inside a row of columns. */
-function inList($pos: ResolvedPos) {
-  for (let d = 1; d <= $pos.depth; d++) if ($pos.node(d).type.name === "column_list") return true;
-  return false;
-}
-
 /** The block a drag of the block handle carries: a whole block, selected. */
 function draggedBlock(view: EditorView): { from: number; to: number } | null {
   const { selection } = view.state;
@@ -100,7 +94,8 @@ function draggedBlock(view: EditorView): { from: number; to: number } | null {
   return { from: selection.from, to: selection.to };
 }
 
-const rectOf = (view: EditorView, pos: number) => {
+/** The screen box of the block at `pos`. */
+const blockRect = (view: EditorView, pos: number) => {
   const dom = view.nodeDOM(pos);
   return dom instanceof HTMLElement ? dom.getBoundingClientRect() : null;
 };
@@ -115,7 +110,7 @@ export function findColumnDrop(view: EditorView, x: number, y: number): ColumnDr
   let found: ColumnDrop | null = null;
   view.state.doc.forEach((node, offset) => {
     if (found) return;
-    const rect = rectOf(view, offset);
+    const rect = blockRect(view, offset);
     if (!rect || y < rect.top || y > rect.bottom) return;
     if (node.type.name !== "column_list") {
       if (x > rect.right) found = { pos: offset, side: "right" };
@@ -126,7 +121,7 @@ export function findColumnDrop(view: EditorView, x: number, y: number): ColumnDr
     let pos = offset + 1;
     const columns: { pos: number; rect: DOMRect }[] = [];
     node.forEach((col) => {
-      const r = rectOf(view, pos);
+      const r = blockRect(view, pos);
       if (r) columns.push({ pos, rect: r });
       pos += col.nodeSize;
     });
