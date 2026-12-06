@@ -5,8 +5,9 @@ import { type Command, TextSelection } from "prosemirror-state";
 const keepFocus: Command = () => true;
 
 /**
- * Backspace at the start of a heading, to-do or other textblock turns it into a paragraph first;
- * the next Backspace joins it to the block above.
+ * Backspace at the start of a to-do or other textblock turns it into a paragraph first; the next
+ * Backspace joins it to the block above. A heading joins at once, its text taking the type of the
+ * block above, unless it is the first block.
  */
 const backspaceToParagraph: Command = (state, dispatch) => {
   const { $from, empty } = state.selection;
@@ -14,6 +15,7 @@ const backspaceToParagraph: Command = (state, dispatch) => {
   if (!paragraph || !empty || $from.parentOffset !== 0 || !$from.parent.isTextblock) return false;
   const block = $from.parent;
   if (block.type === paragraph || block.type.spec.code) return false;
+  if (block.type.name === "heading" && $from.index(0) > 0) return false;
   // Only top-level blocks: a list item's paragraph has its own rules (the list's lift).
   if ($from.depth !== 1) return false;
   dispatch?.(state.tr.setBlockType($from.before(), $from.after(), paragraph));
