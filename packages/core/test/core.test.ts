@@ -139,6 +139,8 @@ test("isRemoteTransaction: what each collaboration binding marks its own with, a
   // y-prosemirror and prosemirror-collab mark theirs with these plugin keys.
   expect(isRemoteTransaction(tr().setMeta(new PluginKey("y-sync"), { isChangeOrigin: true }))).toBe(true);
   expect(isRemoteTransaction(tr().setMeta(new PluginKey("collab"), { version: 1 }).setMeta("addToHistory", false))).toBe(true);
+  expect(isRemoteTransaction(tr().setMeta(new PluginKey("loro-sync"), { type: "non-local-updates" }))).toBe(true);
+  expect(isRemoteTransaction(tr().setMeta(new PluginKey("loro-sync"), { type: "doc-changed" }))).toBe(false);
   expect(isRemoteTransaction(tr().setMeta("remote", true))).toBe(true);
   expect(isRemoteTransaction(tr().setMeta("addToHistory", false))).toBe(false);
   expect(isRemoteTransaction(tr())).toBe(false);

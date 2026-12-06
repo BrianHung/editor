@@ -110,7 +110,7 @@ const listKeys = withPriority(enter.handler(splitListItem()), Priority.high);
 
 ## Collaboration
 
-A collaboration binding (y-prosemirror, prosemirror-collab, Automerge, Loro) dispatches another peer's edits as transactions. `isRemoteTransaction(tr)` says whether a transaction is one of those. y-prosemirror's and prosemirror-collab's are recognised as they are; any other binding sets `tr.setMeta("remote", true)` on the transactions it dispatches.
+A collaboration binding (y-prosemirror, prosemirror-collab, Automerge, Loro) dispatches another peer's edits as transactions. `isRemoteTransaction(tr)` says whether a transaction is one of those. y-prosemirror's, prosemirror-collab's and loro-prosemirror's are recognised as they are; any other binding sets `tr.setMeta("remote", true)` on the transactions it dispatches. @automerge/prosemirror marks its own only with `addToHistory: false`, which local edits kept out of undo carry too, so its transactions aren't told apart.
 
 A plugin that writes in `appendTransaction` (an id, a normalized attribute) skips remote transactions, so only the peer that made an edit writes what follows from it:
 
