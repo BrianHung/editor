@@ -20,7 +20,7 @@ export const shortcuts: string[][] = [
 export const math: string[][] = [
   ["`$$x^2$$`", "Inline equation"],
   ["`$$` and a space on an empty line", "Block equation, open for editing"],
-  ["⌘⇧E", "The selected text as an inline equation"],
+  ["⌘⌥E", "The selected text as an inline equation"],
   ["Click, Enter on a selected equation, or an arrow key onto an inline one", "Opens it, with its TeX selected"],
 ];
 
