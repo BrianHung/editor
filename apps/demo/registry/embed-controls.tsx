@@ -113,7 +113,7 @@ export function PasteMenu({ className }: { className?: string }) {
   useExtension(useMemo(() => completionSources.of(pasteSource), []));
   // A paste opens the list, as a key asking for it would.
   useEffect(() => {
-    if (link && view && pasteChoices(view.state).length) startCompletion(view.state, view.dispatch, view);
+    if (link && view && pasteChoices(view.state).length) startCompletion()(view.state, view.dispatch, view);
   }, [link, view]);
   return <AutocompleteMenu<MenuCompletion> aria-label="Paste as" trigger="http" menu="paste" className={cn("w-50", className)} />;
 }

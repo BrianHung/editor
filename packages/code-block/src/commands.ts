@@ -40,7 +40,7 @@ function lineStarts(state: EditorState): number[] | null {
  * Tab in code indents two spaces: at the cursor when nothing is selected, or at the start of each
  * selected line.
  */
-export const indentCode: Command = (state, dispatch) => {
+export const indentCode = (): Command => (state, dispatch) => {
   const starts = lineStarts(state);
   if (!starts) return false;
   if (!dispatch) return true;
@@ -52,7 +52,7 @@ export const indentCode: Command = (state, dispatch) => {
 };
 
 /** Shift+Tab takes up to one indent off each line it touches. */
-export const outdentCode: Command = (state, dispatch) => {
+export const outdentCode = (): Command => (state, dispatch) => {
   const starts = lineStarts(state);
   if (!starts) return false;
   const tr = state.tr;
@@ -66,7 +66,7 @@ export const outdentCode: Command = (state, dispatch) => {
 };
 
 /** Enter in code starts the next line at the same indent as the one it leaves. */
-export const newlineKeepingIndent: Command = (state, dispatch) => {
+export const newlineKeepingIndent = (): Command => (state, dispatch) => {
   const { $from, $to } = state.selection;
   if (!$from.parent.type.spec.code || !$from.sameParent($to)) return false;
   const before = $from.parent.textBetween(0, $from.parentOffset);
@@ -79,7 +79,7 @@ export const newlineKeepingIndent: Command = (state, dispatch) => {
  * Enter on a second blank line at the end of a code block leaves it: the blank lines go, and a
  * paragraph starts after the block.
  */
-export const leaveAfterBlankLines: Command = (state, dispatch, view) => {
+export const leaveAfterBlankLines = (): Command => (state, dispatch, view) => {
   const { $from, empty } = state.selection;
   const block = $from.parent;
   if (!empty || !block.type.spec.code || $from.parentOffset !== block.content.size || !block.textContent.endsWith("\n\n")) return false;
@@ -92,7 +92,7 @@ export const leaveAfterBlankLines: Command = (state, dispatch, view) => {
 };
 
 /** Backspace at the very start of a code block turns it into a paragraph, keeping its text. */
-export const codeBlockToParagraph: Command = (state, dispatch) => {
+export const codeBlockToParagraph = (): Command => (state, dispatch) => {
   const { $cursor } = state.selection as TextSelection;
   const paragraph = state.schema.nodes.paragraph;
   if (!$cursor || $cursor.parentOffset > 0 || !$cursor.parent.type.spec.code || !paragraph) return false;
