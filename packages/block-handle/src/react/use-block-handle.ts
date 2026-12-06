@@ -2,7 +2,7 @@ import { Priority, defineKeymap, withPriority } from "@editor-components/core";
 import { type BlockRange, blockRange, blockRangeAt } from "@editor-components/extensions/block-actions";
 import { NodeSelection, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useEditable, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
 
 /** Options for `useBlockHandle`. */
@@ -70,6 +70,9 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
   const [menuOpen, setMenuOpenState] = useState(false);
   const [openedFromKeyboard, setOpenedFromKeyboard] = useState(false);
   const [dragging, setDragging] = useState(false);
+  // While the handle is pressed it stays on its block: the pointer leaves it before a drag begins,
+  // and a handle that followed it to another block would take the drag's source away with it.
+  const pressed = useRef(false);
   const doc = useEditorState((state) => state.doc);
   // While the menu is open it acts on the selection, so the handle stays on the selection's block.
   const selected = useEditorState((state) => (menuOpen ? (blockRange(state)?.from ?? null) : null));
@@ -87,12 +90,12 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
     const move = (e: MouseEvent) => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        if (!view.isDestroyed) setHovered(blockAtPoint(view, e.clientX, e.clientY));
+        if (!view.isDestroyed && !pressed.current) setHovered(blockAtPoint(view, e.clientX, e.clientY));
       });
     };
     const leave = (e: MouseEvent) => {
       cancelAnimationFrame(frame);
-      if (!inHandle(e.relatedTarget)) setHovered(null);
+      if (!pressed.current && !inHandle(e.relatedTarget)) setHovered(null);
     };
     dom.addEventListener("mousemove", move);
     dom.addEventListener("mouseleave", leave);
@@ -138,8 +141,24 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
     return true;
   }, [view, block]);
 
+  // The press ends at the button's release, or when it becomes a drag, which holds the block from then on.
+  const release = useCallback(() => {
+    pressed.current = false;
+    window.removeEventListener("mouseup", release, true);
+  }, []);
+  const onMouseDown = useCallback(
+    (e: ReactMouseEvent<HTMLElement>) => {
+      if (e.button !== 0) return;
+      pressed.current = true;
+      window.addEventListener("mouseup", release, true);
+    },
+    [release],
+  );
+  useEffect(() => release, [release]);
+
   const onDragStart = useCallback(
     (e: DragEvent<HTMLElement>) => {
+      release();
       if (!view || !block || !select()) return e.preventDefault();
       const slice = view.state.selection.content();
       const { dom, text } = view.serializeForClipboard(slice);
@@ -151,11 +170,11 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
       if (image instanceof Element) e.dataTransfer.setDragImage(image, 0, 0);
       // ProseMirror's own drop moves what `dragging` holds: the selected block.
       view.dragging = { slice, move: true };
-      // The press that started the drag opened the menu (menus open on press); a drag is not a click.
+      // A menu that opens on press opened with the press that started the drag; a drag is not a click.
       setMenuOpen(false);
       setDragging(true);
     },
-    [view, block, select, setMenuOpen],
+    [view, block, select, setMenuOpen, release],
   );
   const onDragEnd = useCallback(() => {
     if (view) view.dragging = null;
@@ -168,22 +187,25 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
   // A drop just above the first block, below the last, or in the gutter beside them lands outside the
   // editor's element, where ProseMirror never sees it. While a block is dragged, such an event is
   // passed on to the editor at the nearest point inside its first or last block, so the drop cursor
-  // shows there and the block moves to the start or the end.
+  // shows there and the block moves to the start or the end. It listens last (bubbling, on the
+  // window) and leaves alone what something nearer took first: a drop beside a block, which the
+  // columns plugin takes past a block's edge, would otherwise be pulled inside and land between blocks.
   useEffect(() => {
     if (!dragging || !view) return;
     const forward = (e: globalThis.DragEvent) => {
-      if (typeof DragEvent === "undefined" || view.isDestroyed || (e.target instanceof Node && view.dom.contains(e.target))) return;
+      if (typeof DragEvent === "undefined" || view.isDestroyed || e.defaultPrevented) return;
+      if (e.target instanceof Node && view.dom.contains(e.target)) return;
       const point = nearestInside(view.dom, e.clientX, e.clientY);
       if (!point) return;
       e.preventDefault();
       e.stopPropagation();
       view.dom.dispatchEvent(new DragEvent(e.type, { bubbles: true, cancelable: true, clientX: point.x, clientY: point.y, dataTransfer: e.dataTransfer }));
     };
-    window.addEventListener("dragover", forward, true);
-    window.addEventListener("drop", forward, true);
+    window.addEventListener("dragover", forward);
+    window.addEventListener("drop", forward);
     return () => {
-      window.removeEventListener("dragover", forward, true);
-      window.removeEventListener("drop", forward, true);
+      window.removeEventListener("dragover", forward);
+      window.removeEventListener("drop", forward);
     };
   }, [dragging, view]);
   useEffect(() => {
@@ -202,7 +224,7 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
   const onMouseLeave = useCallback(
     (e: ReactMouseEvent<HTMLElement>) => {
       const to = e.relatedTarget;
-      if (!menuOpen && !(to instanceof Node && view?.dom.contains(to)) && !inHandle(to)) setHovered(null);
+      if (!menuOpen && !pressed.current && !(to instanceof Node && view?.dom.contains(to)) && !inHandle(to)) setHovered(null);
     },
     [menuOpen, view],
   );
@@ -221,7 +243,7 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
     select,
     dragging,
     handleProps: { [BLOCK_HANDLE_PART]: "", onMouseLeave },
-    dragProps: { draggable: true as const, onDragStart, onDragEnd },
+    dragProps: { draggable: true as const, onMouseDown, onDragStart, onDragEnd },
   };
 }
 

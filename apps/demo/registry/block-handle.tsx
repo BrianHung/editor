@@ -123,6 +123,8 @@ export function BlockHandle({ className, slash = true }: BlockHandleProps) {
   // After an action the text has focus; Escape puts it back where the menu was opened from.
   const acted = useRef(false);
   const popup = useRef<HTMLDivElement>(null);
+  // Whether the menu was open when the handle was pressed, so the click that ends the press toggles it.
+  const openAtPress = useRef(false);
 
   const run = (command: Command) => {
     if (!view || !block) return;
@@ -186,7 +188,9 @@ export function BlockHandle({ className, slash = true }: BlockHandleProps) {
                 // From ⌘/ the first item takes focus, as a menu opened from the keyboard does.
                 if (open && handle.openedFromKeyboard) popup.current?.querySelector<HTMLElement>("[role^=menuitem]")?.focus();
               }}
-              onOpenChange={(open: boolean) => {
+              onOpenChange={(open: boolean, details: { event?: Event }) => {
+                // The handle is also what drags, so a press opens nothing: the click that ends it does, as Notion's does.
+                if (open && details.event?.type === "mousedown") return;
                 if (open) {
                   acted.current = false;
                   // From the handle the block is selected, as a drag selects it.
@@ -207,6 +211,17 @@ export function BlockHandle({ className, slash = true }: BlockHandleProps) {
                   aria-label="Block options"
                   className={cn(handleButton, "w-[var(--editor-handle-drag-width,1.25rem)] cursor-grab")}
                   {...handle.dragProps}
+                  onMouseDown={(e) => {
+                    openAtPress.current = handle.menuOpen;
+                    handle.dragProps.onMouseDown(e);
+                  }}
+                  onClick={(e) => {
+                    // A pointer's click (a key's has no detail, and the menu handles it); a drag ends in none.
+                    if (e.detail === 0 || openAtPress.current) return;
+                    acted.current = false;
+                    handle.select();
+                    handle.setMenuOpen(true);
+                  }}
                 >
                   <EditorIcons.gripVertical aria-hidden className={handleIcon} />
                 </EditorMenuTrigger>

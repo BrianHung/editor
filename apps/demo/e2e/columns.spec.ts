@@ -9,8 +9,8 @@ async function drag(page: Page, block: Locator, to: { x: number; y: number }) {
   await page.mouse.down();
   await page.mouse.move(to.x, to.y, { steps: 8 });
   await page.mouse.up();
-  // A press on the handle also opens the block's menu; close it, as a person would before the next drag.
-  if (await page.getByRole("menu", { name: "Block" }).isVisible()) await page.keyboard.press("Escape");
+  // A drag is not a click: the block's menu stays shut.
+  await expect(page.getByRole("menu", { name: "Block" })).toBeHidden();
 }
 
 test("a block dropped past another's right edge goes beside it, and again beside a column", async ({ page }) => {
