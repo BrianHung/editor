@@ -61,6 +61,9 @@
   --editor-h3-size: 1.25em;
   --editor-heading-weight: 600;
   --editor-radius: 6px;
+  /* The gap cursor, between blocks that hold no text. Unset, with a fallback: --editor-gap-cursor-color, to the text's color */
+  --editor-gap-cursor-width: 20px;
+  --editor-gap-cursor-thickness: 1px;
   /* Equations, from @editor-components/math */
   --editor-math-inline-radius: 4px;
   --editor-math-block-radius: 10px;

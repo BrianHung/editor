@@ -16,6 +16,7 @@ export { defineBlockquote, type BlockquoteOptions, toggleBlockquote } from "./bl
 export { defineBold, toggleBold } from "./bold";
 export { defineCallout, type CalloutAttrs, wrapInCallout } from "./callout";
 export { defineChecklist, toggleChecked, setChecklist } from "./checklist";
+export { defineClickBelow, type ClickBelowOptions } from "./click-below";
 export { defineCode, toggleCode } from "./code";
 export { defineCodeBlock, type CodeBlockOptions, setCodeBlock } from "./code-block";
 export {
@@ -30,6 +31,7 @@ export {
   toggleHighlight,
 } from "./color";
 export { defineDoc } from "./doc";
+export { defineGapCursor } from "./gap-cursor";
 export { defineHardBreak, insertHardBreak } from "./hard-break";
 export { defineHeading, type HeadingOptions, setHeading, toggleHeading } from "./heading";
 export { defineHistory, type HistoryOptions, undo, redo } from "./history";

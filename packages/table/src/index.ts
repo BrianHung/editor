@@ -96,7 +96,9 @@ export const deleteTable = () => pmDeleteTable;
 export function defineTable() {
   return union(
     defineNodes({ table: { ...nodes.table } }),
-    defineNodes({ table_row: { ...nodes.table_row, content: "table_cell+" } }),
+    // A cell is a textblock, so a gap cursor would take the line between two cells for a place to
+    // start one: rows allow none.
+    defineNodes({ table_row: { ...nodes.table_row, content: "table_cell+", allowGapCursor: false } }),
     defineNodes({ table_cell: { ...nodes.table_cell } }),
     withPriority(union(definePlugin(tableEditing()), defineKeymap({ Tab: tabAddingRows, "Shift-Tab": goToNextCell(-1) })), Priority.high),
   );

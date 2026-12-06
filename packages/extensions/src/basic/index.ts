@@ -5,10 +5,12 @@ import { defineBlockKeys } from "../block-keys";
 import { defineBlockquote } from "../blockquote";
 import { defineBold } from "../bold";
 import { defineChecklist } from "../checklist";
+import { defineClickBelow } from "../click-below";
 import { defineCode } from "../code";
 import { defineCodeBlock } from "../code-block";
 import { defineColor } from "../color";
 import { defineDoc } from "../doc";
+import { defineGapCursor } from "../gap-cursor";
 import { defineHardBreak } from "../hard-break";
 import { defineHeading } from "../heading";
 import { defineHistory } from "../history";
@@ -29,7 +31,7 @@ import { defineUnderline } from "../underline";
 
 /**
  * Every block and mark in this package, with their keys and input rules, the keys that move and
- * duplicate blocks. Alignment (`defineTextAlign`) and a trailing paragraph (`defineTrailingNode`) are
+ * duplicate blocks, the gap cursor, and a click below the last block to keep writing. Alignment (`defineTextAlign`) and a trailing paragraph (`defineTrailingNode`) are
  * opt-in, and tables are in `@editor-components/table`. Pick individual extensions instead for a smaller editor.
  */
 export function defineBasicExtension() {
@@ -60,6 +62,8 @@ export function defineBasicExtension() {
     defineBlockKeys(),
     defineBlockActions(),
     defineInactiveSelection(),
+    defineGapCursor(),
+    defineClickBelow(),
     defineBaseKeymap(),
   );
 }

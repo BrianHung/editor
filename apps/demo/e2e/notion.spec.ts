@@ -189,3 +189,79 @@ test.describe("motion", () => {
     expect(origin[0]).toBe(origin[1]);
   });
 });
+
+/** A click 24px below `block`, in the room the page leaves under its last block. */
+async function clickBelow(page: Page, block: import("@playwright/test").Locator) {
+  await block.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const box = (await block.boundingBox())!;
+  await page.mouse.click(box.x + 40, box.y + box.height + 24);
+}
+
+test("Enter at the end of a toggle heading's title starts the first block inside it when open, a text block after it when folded", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("## ");
+  await page.keyboard.type("> Plan");
+  const toggle = text.locator("[data-toggle-heading]");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("inside");
+  await expect(toggle.locator("p")).toHaveText("inside");
+  await toggle.locator("h2").click();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Meta+Enter");
+  await expect(toggle.getByRole("button", { name: "Contents" })).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("after");
+  await expect(text.locator(":scope > p").last()).toHaveText("after");
+  await expect(toggle.locator("p")).toHaveText("inside");
+});
+
+test("a click below the last block starts a text block after it: after a toggle heading, and after a code block", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("## ");
+  await page.keyboard.type("> Plan");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("inside");
+  const toggle = text.locator("[data-toggle-heading]");
+  await expect(text.locator(":scope > *").last()).toHaveAttribute("data-toggle-heading", "");
+  await clickBelow(page, toggle);
+  await page.keyboard.type("after the toggle");
+  await expect(text.locator(":scope > p").last()).toHaveText("after the toggle");
+  await expect(toggle.locator("p")).toHaveText("inside");
+
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("```");
+  const code = text.locator(":scope > pre");
+  await expect(text.locator(":scope > *").last()).toHaveJSProperty("tagName", "PRE");
+  await clickBelow(page, code);
+  await page.keyboard.type("after the code");
+  await expect(text.locator(":scope > p").last()).toHaveText("after the code");
+  // A click below an empty last line goes to it rather than adding another.
+  await page.keyboard.press("Enter");
+  const count = await text.locator(":scope > p").count();
+  await clickBelow(page, text.locator(":scope > p").last());
+  await expect(text.locator(":scope > p")).toHaveCount(count);
+});
+
+test("past an image that ends the page, ↓ shows a gap cursor in the text's color, and typing there starts a text block", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("/image");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  // Backspace on the empty line after it removes the line and selects the image: the page ends with it.
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.press("Backspace");
+  await expect(text.locator(":scope > *").last()).toHaveClass(/ProseMirror-selectednode/);
+  await page.keyboard.press("ArrowDown");
+  const gap = text.locator(".ProseMirror-gapcursor");
+  // Drawn while the text has focus: a line with no box of its own, so its display says it shows.
+  await expect(gap).toHaveCSS("display", "block");
+  const [line, color] = await gap.evaluate((el) => {
+    const after = getComputedStyle(el, "::after");
+    return [after.borderTopColor, getComputedStyle(el.closest("[data-slot=editor-content]")!).color];
+  });
+  expect(line).toBe(color);
+  await page.keyboard.type("next");
+  await expect(gap).toHaveCount(0);
+  await expect(text.locator(":scope > *").last()).toHaveText("next");
+  await expect(text.locator(":scope > p").last().locator("xpath=preceding-sibling::*[1]")).toHaveJSProperty("tagName", "FIGURE");
+});

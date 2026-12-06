@@ -59,6 +59,6 @@ test("a block dropped just above the first block or below the last goes first or
 
   const moved = (await texts())[1]!;
   await drag(1, (_, last) => last.y + last.height + 30);
-  // Last, before the empty line the page always ends with.
-  await expect.poll(async () => (await texts()).at(-2)).toBe(moved);
+  // Last, after the page's empty last line: the room below the last block is the page's own.
+  await expect.poll(async () => (await texts()).at(-1)).toBe(moved);
 });

@@ -8,6 +8,7 @@ import {
   defineCode,
   defineCodeBlock,
   defineDoc,
+  defineGapCursor,
   defineHardBreak,
   defineHistory,
   defineItalic,
@@ -79,6 +80,8 @@ export function defineMessage({ placeholder = "Message", onSend, mentions }: Mes
     defineMentionViews(),
     defineHistory(),
     defineSelectionSync(),
+    // A cursor before or after a code block that starts or ends the message.
+    defineGapCursor(),
     defineBaseKeymap(),
     definePlaceholder({ text: placeholder, strategy: "doc" }),
   );

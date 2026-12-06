@@ -42,7 +42,8 @@ const select = (state: EditorState, pos: number) => state.tr.setSelection(NodeSe
  * The keys around captioned blocks (those that pass `test`), for a keymap of their own:
  *
  * - Arrows reach a block as a whole: from the line beside it they select it, and from it they go on
- *   past it, or into its caption when it has one. Back out of a caption, they select it.
+ *   past it, or into its caption when it has one. Back out of a caption, they select it. Past the
+ *   first or last block of the page they are left to the next handler, such as the gap cursor's.
  * - Enter in a caption starts a new line below the block, taking the words after the cursor; it never
  *   splits the block in two.
  * - Backspace at the start of a caption selects its block; at the start of the line after one, it
@@ -71,8 +72,9 @@ export function captionedBlockKeys(
           forward && node.content.size
             ? TextSelection.create(state.doc, from + 1)
             : Selection.findFrom(state.doc.resolve(forward ? to : from), forward ? 1 : -1, true);
-        // At the end of the page, it stays selected.
-        dispatch?.((next ? state.tr.setSelection(next) : state.tr).scrollIntoView());
+        // At the start or end of the page the key goes on: a gap cursor's handler puts one beside it.
+        if (!next) return false;
+        dispatch?.(state.tr.setSelection(next).scrollIntoView());
         return true;
       }
       const $cursor = atEdge(state, view, dir);
