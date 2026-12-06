@@ -4,7 +4,19 @@ import { DOMParser, Slice } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { builtinProviders, defineEmbed, type EmbedOptions, embedFrameAttrs, parseEmbedURL, pasteAs, pasteChoices, pastedLink, resolveEmbed } from "../src";
+import {
+  builtinProviders,
+  defineEmbed,
+  type EmbedOptions,
+  embedFrameAttrs,
+  insertEmbed,
+  parseEmbedURL,
+  pasteAs,
+  pasteChoices,
+  pastedLink,
+  resolveEmbed,
+  setEmbedAttrs,
+} from "../src";
 import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -84,4 +96,14 @@ test("with paste: embed a supported link embeds at once, and any other link stay
   const next = page("<p></p>", { paste: "embed" });
   pasteText(next.view, "https://example.com/page");
   expect(next.doc()).not.toContain("embed");
+});
+
+test("setEmbedAttrs changes what it is given, leaves what is undefined, and never the url", () => {
+  const { view, run, select } = page("<p></p>");
+  select(1);
+  run(insertEmbed("https://www.youtube.com/watch?v=dQw4w9WgXcQ"));
+  const before = view.state.doc.firstChild!.attrs;
+  expect(run(setEmbedAttrs(0, { height: 240, aspect: undefined, url: "https://example.com" }))).toBe(true);
+  expect(view.state.doc.firstChild!.attrs).toEqual({ ...before, height: 240 });
+  expect(view.state.selection).toBeInstanceOf(NodeSelection);
 });

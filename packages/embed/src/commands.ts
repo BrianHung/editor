@@ -7,6 +7,7 @@ import {
   removeMedia,
   type SelectedMedia,
   selectedMedia,
+  setMediaAttrs,
   setMediaLink,
   toggleMediaCaption,
 } from "@editor-components/media";
@@ -71,20 +72,11 @@ export const setEmbedURL =
   (state, dispatch) =>
     state.doc.nodeAt(pos)?.type.name === "embed" && setMediaLink(pos, url)(state, dispatch);
 
-/** Change an embed's size or alignment, or a bookmark's card; the block stays selected if it was. */
+/** Change an embed's size or alignment, or a bookmark's card, not its `url`; the block stays selected if it was. */
 export const setEmbedAttrs =
   (pos: number, attrs: Partial<EmbedAttrs> | Partial<BookmarkAttrs>): Command =>
-  (state, dispatch) => {
-    const node = state.doc.nodeAt(pos);
-    if (!node || !isCaptioned(node)) return false;
-    if (dispatch) {
-      const tr = state.tr;
-      for (const [name, value] of Object.entries(attrs)) if (name in node.attrs && name !== "url") tr.setNodeAttribute(pos, name, value);
-      if (state.selection instanceof NodeSelection && state.selection.from === pos) tr.setSelection(NodeSelection.create(tr.doc, pos));
-      dispatch(tr);
-    }
-    return true;
-  };
+  (state, dispatch) =>
+    isCaptioned(state.doc.nodeAt(pos)) && setMediaAttrs(pos, Object.fromEntries(Object.entries(attrs).filter(([name]) => name !== "url")))(state, dispatch);
 
 /** @deprecated Use `removeMedia(pos?)` from `@editor-components/media`. `pos` is now optional, the selected block by default. */
 export const removeEmbed =
