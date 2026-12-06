@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "color-palette",
+  "title": "Color Palette",
+  "description": "Nine named colors for text and backgrounds, light and dark, and PaletteStyle, which writes them as the CSS variables defineColor's names resolve to. Edit it, or bring your own.",
+  "dependencies": [
+    "@editor-components/extensions@1.0.0-alpha.0"
+  ],
+  "files": [
+    {
+      "path": "registry/color-palette.tsx",
+      "content": "import { type Palette, paletteCSS } from \"@editor-components/extensions/color\";\n\n/**\n * Nine colors for text and backgrounds, light and dark: what `ColorMenu` lists and documents store by\n * name. Each text color reads at 4.5:1 on the default background. Edit it, or pass your own.\n */\nexport const palette: Palette = {\n  gray: { color: { light: \"#6b7280\", dark: \"#9ca3af\" }, background: { light: \"#f1f1ef\", dark: \"rgb(255 255 255 / 0.1)\" } },\n  brown: { color: { light: \"#8a5a3b\", dark: \"#c49a78\" }, background: { light: \"#f4eeee\", dark: \"rgb(140 100 70 / 0.35)\" } },\n  orange: { color: { light: \"#c2410c\", dark: \"#fb923c\" }, background: { light: \"#fbecdd\", dark: \"rgb(234 88 12 / 0.3)\" } },\n  yellow: { color: { light: \"#a16207\", dark: \"#facc15\" }, background: { light: \"#fbf3db\", dark: \"rgb(202 138 4 / 0.3)\" } },\n  green: { color: { light: \"#15803d\", dark: \"#4ade80\" }, background: { light: \"#edf3ec\", dark: \"rgb(22 163 74 / 0.3)\" } },\n  blue: { color: { light: \"#1d4ed8\", dark: \"#60a5fa\" }, background: { light: \"#e7f3f8\", dark: \"rgb(37 99 235 / 0.3)\" } },\n  purple: { color: { light: \"#7e22ce\", dark: \"#c084fc\" }, background: { light: \"#f6f3f9\", dark: \"rgb(147 51 234 / 0.3)\" } },\n  pink: { color: { light: \"#be185d\", dark: \"#f472b6\" }, background: { light: \"#faf1f5\", dark: \"rgb(219 39 119 / 0.3)\" } },\n  red: { color: { light: \"#b91c1c\", dark: \"#f87171\" }, background: { light: \"#fdebec\", dark: \"rgb(220 38 38 / 0.3)\" } },\n};\n\n/**\n * A palette's CSS variables, `--editor-color-<name>` and `--editor-background-<name>`, on `selector`\n * (the whole page by default). Render it once, where colored text is shown, editable or not.\n */\nexport function PaletteStyle({ palette: colors = palette, selector }: { palette?: Palette; selector?: string }) {\n  return <style>{paletteCSS(colors, selector)}</style>;\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

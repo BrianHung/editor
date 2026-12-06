@@ -93,12 +93,17 @@ export function setContent(content: Content): Command {
   };
 }
 
+/** Options for `getHTML`. */
+export interface GetHTMLOptions {
+  /** Writes the nodes and marks instead of the schema's own: one that inlines colors, say. */
+  serializer?: DOMSerializer;
+}
+
 /**
  * A document as HTML, from its schema's `toDOM`. It works without a DOM too, so a server can render a
  * page read-only: `<div data-slot="editor-content" dangerouslySetInnerHTML={{ __html: getHTML(doc) }} />`.
  */
-export function getHTML(doc: Node): string {
-  const serializer = DOMSerializer.fromSchema(doc.type.schema);
+export function getHTML(doc: Node, { serializer = DOMSerializer.fromSchema(doc.type.schema) }: GetHTMLOptions = {}): string {
   if (typeof document === "undefined") {
     // A `toDOM` that makes real elements (rather than returning a spec) can't run here.
     const fragment = serializer.serializeFragment(doc.content, { document: htmlDocument as unknown as Document });

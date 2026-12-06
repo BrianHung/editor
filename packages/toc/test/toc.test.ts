@@ -82,7 +82,7 @@ test("inserting takes the empty line's place, leaves the cursor on the next line
   expect(state.selection.$from.parent.type.name).toBe("paragraph");
 
   const html = getHTML(state.doc);
-  expect(html).toContain('<nav data-table-of-contents="" data-text-color="blue"></nav>');
+  expect(html).toContain('<nav data-table-of-contents="" data-color="blue" style="color: var(--editor-color-blue);"></nav>');
   expect(createState(extension, { content: html }).doc.child(1).attrs.color).toBe("blue");
 });
 

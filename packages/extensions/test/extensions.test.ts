@@ -54,18 +54,7 @@ describe("the basic page", () => {
         "hard_break",
       ]),
     );
-    expect(Object.keys(view.state.schema.marks)).toEqual([
-      "strong",
-      "em",
-      "underline",
-      "strike",
-      "code",
-      "subscript",
-      "superscript",
-      "text_color",
-      "highlight",
-      "link",
-    ]);
+    expect(Object.keys(view.state.schema.marks)).toEqual(["strong", "em", "underline", "strike", "code", "subscript", "superscript", "color", "link"]);
     expect(doc()).toBe("doc(paragraph)");
   });
 });

@@ -1,7 +1,16 @@
 "use client";
 
 import { defineKeymap, Priority, withPriority } from "@editor-components/core";
-import { COLORS, highlightOf, setHighlight, setTextColor, textColorOf, toggleHighlight } from "@editor-components/extensions/color";
+import {
+  backgroundOf,
+  colorOf,
+  type Palette,
+  paletteLabel,
+  resolveColor,
+  setBackground,
+  setColor,
+  toggleBackground,
+} from "@editor-components/extensions/color";
 import { shallowEqual, useEditorState, useEditorView } from "@editor-components/react";
 import type { Command } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -18,13 +27,16 @@ import {
   EditorMenuTrigger,
 } from "@/components/ui/editor-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
+import { palette as defaultPalette } from "@/components/ui/color-palette";
 
-const name = (color: string) => color[0]!.toUpperCase() + color.slice(1);
+/** A color's name in the palette, or the color itself when it isn't one. */
+const labelOf = (palette: Palette, color: string) => (color in palette ? paletteLabel(palette, color) : color);
 
 /**
- * A letter in a text color over a highlight: what a color looks like, beside its name. Its size and
- * corners are --editor-color-swatch-size and -radius; its 1px inner ring --editor-swatch-ring-<color>,
- * by the highlight's color or else the text's, falling back to --editor-menu-border.
+ * A letter in a text color over a background: what a color looks like, beside its name. Each is a
+ * palette's name or a CSS color. Its size and corners are --editor-color-swatch-size and -radius; its
+ * 1px inner ring --editor-swatch-ring-<name>, by the background or else the text color, falling back
+ * to --editor-menu-border.
  */
 export function ColorSwatch({ color, background }: { color?: string | null; background?: string | null }) {
   const tint = background ?? color;
@@ -33,8 +45,8 @@ export function ColorSwatch({ color, background }: { color?: string | null; back
       aria-hidden
       className="flex size-[var(--editor-color-swatch-size,20px)] items-center justify-center rounded-[var(--editor-color-swatch-radius,4px)] font-medium text-[length:var(--editor-color-swatch-font-size,0.8rem)]"
       style={{
-        color: color ? `var(--editor-color-${color})` : undefined,
-        background: background ? `var(--editor-highlight-${background})` : undefined,
+        color: color ? resolveColor(color, "color") : undefined,
+        background: background ? resolveColor(background, "background") : undefined,
         boxShadow: `inset 0 0 0 1px ${tint ? `var(--editor-swatch-ring-${tint}, var(--editor-menu-border))` : "var(--editor-swatch-ring, var(--editor-menu-border))"}`,
       }}
     >
@@ -43,10 +55,10 @@ export function ColorSwatch({ color, background }: { color?: string | null; back
   );
 }
 
-/** A color picked for text or for a highlight. */
+/** A color picked for text or for a background. */
 export interface PickedColor {
   kind: "text" | "background";
-  /** A color's name, or null for the default. */
+  /** A palette's name or a CSS color, or null for the default. */
   color: string | null;
 }
 
@@ -71,24 +83,27 @@ export function useRecentColors(): PickedColor[] {
   );
 }
 
-/** Color the selection with the color picked last (`rememberColor`); before any pick, toggle a yellow highlight. */
+/** Color the selection with the color picked last (`rememberColor`); before any pick, toggle a yellow background. */
 export const applyLastColor: Command = (state, dispatch) => {
   const last = recent[0];
-  if (!last) return toggleHighlight()(state, dispatch);
-  return (last.kind === "text" ? setTextColor : setHighlight)(last.color)(state, dispatch);
+  if (!last) return toggleBackground()(state, dispatch);
+  return (last.kind === "text" ? setColor : setBackground)(last.color)(state, dispatch);
 };
 
-/** ⌘⇧H applies the color picked last, ahead of `defineColor`'s highlight on the same keys. */
+/** ⌘⇧H applies the color picked last, ahead of `defineColor`'s background on the same keys. */
 export const defineLastColorKey = () => withPriority(defineKeymap({ "Mod-Shift-h": applyLastColor }), Priority.high);
 
 /** A picked color's name: "Red text", "Default background". */
-export const colorName = ({ kind, color }: PickedColor) => `${color ? name(color) : "Default"} ${kind === "text" ? "text" : "background"}`;
+export const colorName = ({ kind, color }: PickedColor, palette: Palette = defaultPalette) =>
+  `${color ? labelOf(palette, color) : "Default"} ${kind === "text" ? "text" : "background"}`;
 
 export interface ColorItemsProps {
-  /** The current text color and highlight, or null for none (or a mix). */
+  /** The colors to offer, in order. Default `palette` from color-palette. */
+  palette?: Palette;
+  /** The current text color and background, or null for none (or a mix). */
   text: string | null;
   background: string | null;
-  /** Called with a color's name, or null for the default. */
+  /** Called with a palette's name, or null for the default. */
   onText: (color: string | null) => void;
   onBackground: (color: string | null) => void;
   /** Shown first, under "Last used", when given and not empty: the color picked last, with ⌘⇧H, which applies it (`defineLastColorKey`). */
@@ -98,11 +113,12 @@ export interface ColorItemsProps {
 const DEFAULT = "default";
 
 /**
- * Two sets of radio items, "Text color" and "Background color", each a color by name with a swatch,
- * checked where it is the current one; first, given `recent`, the color picked last under "Last
- * used". For a menu or a submenu of your own.
+ * Two sets of radio items, "Text color" and "Background color", each of the palette's colors with a
+ * swatch, checked where it is the current one; first, given `recent`, the color picked last under
+ * "Last used". For a menu or a submenu of your own.
  */
-export function ColorItems({ text, background, onText, onBackground, recent }: ColorItemsProps) {
+export function ColorItems({ palette = defaultPalette, text, background, onText, onBackground, recent }: ColorItemsProps) {
+  const names = Object.keys(palette);
   return (
     <>
       {!!recent?.length && (
@@ -117,7 +133,7 @@ export function ColorItems({ text, background, onText, onBackground, recent }: C
                 icon={picked.kind === "text" ? <ColorSwatch color={picked.color} /> : <ColorSwatch background={picked.color} />}
                 onClick={() => (picked.kind === "text" ? onText : onBackground)(picked.color)}
               >
-                {colorName(picked)}
+                {colorName(picked, palette)}
               </EditorMenuItem>
             ))}
           </EditorMenuGroup>
@@ -130,9 +146,9 @@ export function ColorItems({ text, background, onText, onBackground, recent }: C
           <EditorMenuRadioItem value={DEFAULT} closeOnClick icon={<ColorSwatch />}>
             Default text
           </EditorMenuRadioItem>
-          {COLORS.map((color) => (
+          {names.map((color) => (
             <EditorMenuRadioItem key={color} value={color} closeOnClick icon={<ColorSwatch color={color} />}>
-              {name(color)} text
+              {paletteLabel(palette, color)} text
             </EditorMenuRadioItem>
           ))}
         </EditorMenuRadioGroup>
@@ -144,9 +160,9 @@ export function ColorItems({ text, background, onText, onBackground, recent }: C
           <EditorMenuRadioItem value={DEFAULT} closeOnClick icon={<ColorSwatch />}>
             Default background
           </EditorMenuRadioItem>
-          {COLORS.map((color) => (
+          {names.map((color) => (
             <EditorMenuRadioItem key={color} value={color} closeOnClick icon={<ColorSwatch background={color} />}>
-              {name(color)} background
+              {paletteLabel(palette, color)} background
             </EditorMenuRadioItem>
           ))}
         </EditorMenuRadioGroup>
@@ -155,12 +171,14 @@ export function ColorItems({ text, background, onText, onBackground, recent }: C
   );
 }
 
-/** The selection's text color and highlight, and commands that set them; for `ColorItems`. */
+/** The selection's text color and background; for `ColorItems`. */
 export function useSelectionColors() {
-  return useEditorState((state) => ({ text: textColorOf(state), background: highlightOf(state) }), shallowEqual);
+  return useEditorState((state) => ({ text: colorOf(state), background: backgroundOf(state) }), shallowEqual);
 }
 
 export interface ColorMenuProps {
+  /** The colors to offer, in order. Default `palette` from color-palette. */
+  palette?: Palette;
   /** Classes for the trigger: a toolbar's button. */
   className?: string;
   /** Spread on the popup when the menu opens from a bubble toolbar (`useBubbleMenu().partProps`). */
@@ -168,13 +186,13 @@ export interface ColorMenuProps {
 }
 
 /**
- * A toolbar button that opens text colors and highlights for the selection, by name. Picking one
- * colors the selection and gives the text its focus back; Escape gives it back to the button.
+ * A toolbar button that opens the palette's text colors and backgrounds for the selection. Picking
+ * one colors the selection and gives the text its focus back; Escape gives it back to the button.
  * Needs `defineColor`.
  */
-export function ColorMenu({ className, partProps }: ColorMenuProps) {
+export function ColorMenu({ palette = defaultPalette, className, partProps }: ColorMenuProps) {
   const view = useEditorView();
-  const has = useEditorState((state) => !!state.schema.marks.text_color);
+  const has = useEditorState((state) => !!state.schema.marks.color);
   const { text, background } = useSelectionColors();
   const picked = useRef<EditorView | null>(null);
   if (!has) return null;
@@ -183,7 +201,7 @@ export function ColorMenu({ className, partProps }: ColorMenuProps) {
     picked.current = view;
     command(view.state, view.dispatch, view);
   };
-  const current = [text && name(text), background && `${name(background)} background`].filter(Boolean).join(", ");
+  const current = [text && labelOf(palette, text), background && `${labelOf(palette, background)} background`].filter(Boolean).join(", ");
   return (
     <EditorMenu
       onOpenChange={(open: boolean) => {
@@ -195,7 +213,7 @@ export function ColorMenu({ className, partProps }: ColorMenuProps) {
         <EditorIcons.chevronDown aria-hidden className="size-3 opacity-60" />
       </EditorMenuTrigger>
       <EditorMenuContent {...partProps} aria-label="Color" sideOffset={6} finalFocus={() => picked.current?.dom ?? true}>
-        <ColorItems text={text} background={background} onText={(c) => run(setTextColor(c))} onBackground={(c) => run(setHighlight(c))} />
+        <ColorItems palette={palette} text={text} background={background} onText={(c) => run(setColor(c))} onBackground={(c) => run(setBackground(c))} />
       </EditorMenuContent>
     </EditorMenu>
   );

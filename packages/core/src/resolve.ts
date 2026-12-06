@@ -264,7 +264,7 @@ function withAttrs(spec: NodeSpec, extra: { attr: string; spec: NodeAttrSpec }[]
           const value = node.attrs[attr];
           if (value === null || value === undefined || !a.toDOM) continue;
           if (typeof a.toDOM === "string") written[a.toDOM] = String(value);
-          else Object.assign(written, a.toDOM(value));
+          else for (const [k, v] of Object.entries(a.toDOM(value) ?? {})) written[k] = joinAttr(k, written[k], v);
         }
         return Object.keys(written).length ? addAttrs(out, written) : out;
       }
@@ -278,11 +278,20 @@ function addAttrs(out: DOMOutputSpec, written: Record<string, string>): DOMOutpu
     const [tag, second, ...rest] = out as unknown as [string, ...unknown[]];
     const isAttrs = second && typeof second === "object" && !Array.isArray(second) && !(second as { nodeType?: number }).nodeType;
     return (
-      isAttrs ? [tag, { ...(second as object), ...written }, ...rest] : [tag, written, ...(second === undefined ? [] : [second]), ...rest]
+      isAttrs ? [tag, mergeAttrs(second as Record<string, string>, written), ...rest] : [tag, written, ...(second === undefined ? [] : [second]), ...rest]
     ) as DOMOutputSpec;
   }
   if (typeof out !== "object" || out === null) return out;
   const dom = "dom" in out ? (out as { dom: unknown }).dom : out;
-  if (dom instanceof HTMLElement) for (const [k, v] of Object.entries(written)) dom.setAttribute(k, v);
+  if (dom instanceof HTMLElement) for (const [k, v] of Object.entries(written)) dom.setAttribute(k, joinAttr(k, dom.getAttribute(k) ?? undefined, v));
   return out;
 }
+
+/** An attribute's value with another's added: styles join, so two attributes can each write one. */
+const joinAttr = (name: string, before: string | undefined, value: string) => (name === "style" && before ? `${before}; ${value}` : value);
+
+const mergeAttrs = (attrs: Record<string, string>, written: Record<string, string>) => {
+  const out = { ...attrs };
+  for (const [k, v] of Object.entries(written)) out[k] = joinAttr(k, out[k], v);
+  return out;
+};

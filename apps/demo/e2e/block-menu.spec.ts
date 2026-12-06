@@ -40,13 +40,13 @@ test("text color from the toolbar applies to the selection and the menu shows it
   await toolbar.getByRole("button", { name: /^Color/ }).click();
   const red = page.getByRole("menuitemradio", { name: /^Red/ }).first();
   await red.click();
-  await expect(text.locator("p").last().locator("[data-text-color]")).toHaveText("me");
+  await expect(text.locator("p").last().locator("[data-color]")).toHaveText("me");
   await expect(text).toBeFocused();
   // ⌘⇧H applies the color picked last.
   for (let i = 0; i < 2; i++) await page.keyboard.press("ArrowLeft");
   for (let i = 0; i < 5; i++) await page.keyboard.press("Shift+ArrowLeft");
   await page.keyboard.press("ControlOrMeta+Shift+h");
-  await expect(text.locator("p").last().locator("[data-text-color]").first()).toHaveText("paint");
+  await expect(text.locator("p").last().locator("[data-color]").first()).toHaveText("paint");
   await toolbar.getByRole("button", { name: /^Color/ }).click();
   await expect(page.getByRole("menuitemradio", { name: /^Red/ }).first()).toHaveAttribute("aria-checked", "true");
 });

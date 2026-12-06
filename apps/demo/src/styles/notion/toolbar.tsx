@@ -1,5 +1,5 @@
 import { Menu } from "@base-ui/react/menu";
-import { COLORS, setHighlight, setTextColor } from "@editor-components/extensions/color";
+import { paletteLabel, resolveColor, setBackground, setColor } from "@editor-components/extensions/color";
 import { insertMathInline } from "@editor-components/math";
 import { useEditorState, useEditorView } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
@@ -14,6 +14,7 @@ import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { BLOCKS } from "@/components/ui/block-types";
 import { BlockMenu, BubbleToolbar, useBubblePart } from "@/components/ui/formatting-toolbar";
 import { openLink } from "@/components/page-editor";
+import { palette } from "./palette";
 
 /**
  * A 32×28 button in the panel's grid, radius 6, its icon in a 20px box. Hover and the pointer's
@@ -71,7 +72,8 @@ const clearFormat: Command = (state, dispatch) => {
 };
 
 const DEFAULT = "default";
-const name = (color: string) => color[0]!.toUpperCase() + color.slice(1);
+const name = (color: string) => paletteLabel(palette, color);
+const NAMES = Object.keys(palette);
 /** A swatch's 1px inner ring, tinted by its color (--editor-swatch-ring-<color>). */
 const ringOf = (color?: string) => (color && color !== DEFAULT ? `var(--editor-swatch-ring-${color}, var(--editor-swatch-ring))` : "var(--editor-swatch-ring)");
 
@@ -84,8 +86,8 @@ function SwatchFace({ text, background }: { text?: string; background?: string }
       style={
         {
           "--ring": ringOf(background ?? text),
-          color: text && text !== DEFAULT ? `var(--editor-color-${text})` : undefined,
-          background: background && background !== DEFAULT ? `var(--editor-highlight-${background})` : undefined,
+          color: text && text !== DEFAULT ? resolveColor(text, "color") : undefined,
+          background: background && background !== DEFAULT ? resolveColor(background, "background") : undefined,
         } as CSSProperties
       }
     >
@@ -122,7 +124,7 @@ const grid = "grid grid-cols-[repeat(5,30px)] gap-1";
 function ColorButton() {
   const view = useEditorView();
   const partProps = useBubblePart();
-  const has = useEditorState((state) => !!state.schema.marks.text_color);
+  const has = useEditorState((state) => !!state.schema.marks.color);
   const { text, background } = useSelectionColors();
   const recent = useRecentColors();
   const picked = useRef<EditorView | null>(null);
@@ -134,7 +136,7 @@ function ColorButton() {
   };
   const pick = (color: PickedColor) => {
     rememberColor(color);
-    run(color.kind === "text" ? setTextColor(color.color) : setHighlight(color.color));
+    run(color.kind === "text" ? setColor(color.color) : setBackground(color.color));
   };
   const current = [text && name(text), background && `${name(background)} background`].filter(Boolean).join(", ");
   return (
@@ -151,8 +153,8 @@ function ColorButton() {
             style={
               {
                 "--ring": ringOf(background ?? text ?? undefined),
-                color: text ? `var(--editor-color-${text})` : undefined,
-                background: background ? `var(--editor-highlight-${background})` : undefined,
+                color: text ? resolveColor(text, "color") : undefined,
+                background: background ? resolveColor(background, "background") : undefined,
               } as CSSProperties
             }
           >
@@ -171,7 +173,13 @@ function ColorButton() {
           <SwatchGroup label="Recently used">
             <div className={grid}>
               {recent.map((color) => (
-                <Menu.Item key={`${color.kind}-${color.color}`} closeOnClick aria-label={colorName(color)} className={cell} onClick={() => pick(color)}>
+                <Menu.Item
+                  key={`${color.kind}-${color.color}`}
+                  closeOnClick
+                  aria-label={colorName(color, palette)}
+                  className={cell}
+                  onClick={() => pick(color)}
+                >
                   {color.kind === "text" ? <SwatchFace text={color.color ?? DEFAULT} /> : <SwatchFace background={color.color ?? DEFAULT} />}
                 </Menu.Item>
               ))}
@@ -181,7 +189,7 @@ function ColorButton() {
         <SwatchGroup label="Text color">
           <EditorMenuRadioGroup className={grid} value={text ?? DEFAULT} onValueChange={(v: string) => pick({ kind: "text", color: v === DEFAULT ? null : v })}>
             <Swatch value={DEFAULT} label="Default" text={DEFAULT} />
-            {COLORS.map((c) => (
+            {NAMES.map((c) => (
               <Swatch key={c} value={c} label={name(c)} text={c} />
             ))}
           </EditorMenuRadioGroup>
@@ -193,7 +201,7 @@ function ColorButton() {
             onValueChange={(v: string) => pick({ kind: "background", color: v === DEFAULT ? null : v })}
           >
             <Swatch value={DEFAULT} label="Default background" background={DEFAULT} />
-            {COLORS.map((c) => (
+            {NAMES.map((c) => (
               <Swatch key={c} value={c} label={`${name(c)} background`} background={c} />
             ))}
           </EditorMenuRadioGroup>
