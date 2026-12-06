@@ -22,7 +22,7 @@ export function Tips({ children }: { children: ReactNode }) {
   const container = usePortalContainer();
   return (
     <Handle.Provider value={handle}>
-      <Tooltip.Provider delay={300} closeDelay={0}>
+      <Tooltip.Provider delay={500} closeDelay={0}>
         {children}
         <Tooltip.Root handle={handle}>
           {({ payload }) =>

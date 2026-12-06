@@ -47,3 +47,20 @@ test("⌘K links the selection; the cursor in the link shows it; Tab moves in, E
   await expect(text.locator(":scope > p").last()).toHaveText("see docs");
   await expect(text).toBeFocused();
 });
+
+test("Notion's ⌘K lists Recents under the field: typing narrows them, Enter links to the highlighted one", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("see the plan");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.press("ControlOrMeta+k");
+  const recents = page.getByRole("listbox", { name: "Recents" });
+  await expect(recents.getByRole("option").first()).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.type("r");
+  await expect(recents.getByRole("option")).toHaveText(["Roadmap", "Reading list"]);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(text.locator('a[href="https://www.notion.so/reading-list"]')).toHaveText("plan");
+  await expect(text).toBeFocused();
+});

@@ -25,11 +25,11 @@ export interface UseLinkPopover {
   anchor: () => VirtualAnchor | null;
   setHref: (href: string) => void;
   /**
-   * Link the text to the typed href, normalized (`example.com` is `https://example.com`), and give
-   * the text its focus back. An empty field removes the link. Returns false, and sets `invalid`,
-   * when the href isn't one.
+   * Link the text to the typed href, or to `href` when given (a suggestion picked), normalized
+   * (`example.com` is `https://example.com`), and give the text its focus back. An empty field
+   * removes the link. Returns false, and sets `invalid`, when the href isn't one.
    */
-  submit: () => boolean;
+  submit: (href?: string) => boolean;
   /** Take the link off, all of it, and give the text its focus back. */
   remove: () => void;
   /** Switch to edit mode, the field filled with the link's href. */
@@ -140,22 +140,26 @@ export function useLinkPopover(): UseLinkPopover {
     view.focus();
   }, [view]);
 
-  const submit = useCallback(() => {
-    if (!view) return false;
-    if (!draft.trim()) {
-      if (linkAt(view.state)) remove();
-      else close();
+  const submit = useCallback(
+    (picked?: string) => {
+      if (!view) return false;
+      const value = picked ?? draft;
+      if (!value.trim()) {
+        if (linkAt(view.state)) remove();
+        else close();
+        return true;
+      }
+      const href = normalizeHref(value);
+      if (!href) {
+        setInvalid(true);
+        return false;
+      }
+      if (!updateLink(href)(view.state, view.dispatch)) closeLinkEditor()(view.state, view.dispatch);
+      view.focus();
       return true;
-    }
-    const href = normalizeHref(draft);
-    if (!href) {
-      setInvalid(true);
-      return false;
-    }
-    if (!updateLink(href)(view.state, view.dispatch)) closeLinkEditor()(view.state, view.dispatch);
-    view.focus();
-    return true;
-  }, [view, draft, remove, close]);
+    },
+    [view, draft, remove, close],
+  );
 
   const edit = useCallback(() => {
     if (view) openLinkEditor()(view.state, view.dispatch);

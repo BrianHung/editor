@@ -23,7 +23,7 @@ import { dropCursor } from "prosemirror-dropcursor";
 import { type Command, type EditorState, Selection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { ColorItems } from "@/components/ui/color-menu";
+import { ColorItems, rememberColor, useRecentColors } from "@/components/ui/color-menu";
 import {
   EditorMenu,
   EditorMenuCheckboxItem,
@@ -422,6 +422,7 @@ export function BlockMenuItems({
   focusAfter,
 }: BlockMenuItemsProps) {
   const [query, setQuery] = useState("");
+  const recentColors = useRecentColors();
   const view = useEditorView();
   const schema = useEditorState((state) => state.schema);
   const info = useEditorState((state) => {
@@ -503,12 +504,19 @@ export function BlockMenuItems({
         show("Color") && (
           <EditorSubmenu>
             <EditorSubmenuTrigger icon={<EditorIcons.color className="size-4" />}>Color</EditorSubmenuTrigger>
-            <EditorMenuContent side="right" align="start" {...submenuProps}>
+            <EditorMenuContent side="right" align="start" data-menu="color" className="w-[var(--editor-color-menu-width,auto)]" {...submenuProps}>
               <ColorItems
                 text={current.text}
                 background={current.background}
-                onText={(color) => run(onBlock(block, setTextColor(color)))}
-                onBackground={(color) => run(onBlock(block, setHighlight(color)))}
+                recent={recentColors}
+                onText={(color) => {
+                  rememberColor({ kind: "text", color });
+                  run(onBlock(block, setTextColor(color)));
+                }}
+                onBackground={(color) => {
+                  rememberColor({ kind: "background", color });
+                  run(onBlock(block, setHighlight(color)));
+                }}
               />
             </EditorMenuContent>
           </EditorSubmenu>

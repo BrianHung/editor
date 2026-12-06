@@ -5,9 +5,9 @@ import { useEditorState, useEditorView } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import type { Command } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ReactElement, type ReactNode, useRef } from "react";
+import { type CSSProperties, type ReactElement, type ReactNode, useRef } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
-import { useSelectionColors } from "@/components/ui/color-menu";
+import { colorName, type PickedColor, rememberColor, useRecentColors, useSelectionColors } from "@/components/ui/color-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuRadioGroup, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
@@ -72,35 +72,45 @@ const clearFormat: Command = (state, dispatch) => {
 
 const DEFAULT = "default";
 const name = (color: string) => color[0]!.toUpperCase() + color.slice(1);
-const ring = "shadow-[inset_0_0_0_1px_light-dark(rgb(28_19_1/0.11),rgb(255_255_235/0.1))]";
+/** A swatch's 1px inner ring, tinted by its color (--editor-swatch-ring-<color>). */
+const ringOf = (color?: string) => (color && color !== DEFAULT ? `var(--editor-swatch-ring-${color}, var(--editor-swatch-ring))` : "var(--editor-swatch-ring)");
 
 /** A 30px cell with its 26px swatch: an `A` in the color, or a square of the background. */
-function Swatch({ value, label, text, background }: { value: string; label: string; text?: string; background?: string }) {
+function SwatchFace({ text, background }: { text?: string; background?: string }) {
   return (
-    <Menu.RadioItem
-      value={value}
-      closeOnClick
-      aria-label={label}
-      className="group/swatch flex size-[30px] items-center justify-center rounded-[6px] outline-none data-highlighted:bg-editor-toolbar-hover"
-    >
-      <span
-        aria-hidden
-        className={`flex size-[26px] items-center justify-center rounded-[6px] font-medium text-[16px] ${ring} group-data-checked/swatch:shadow-[inset_0_0_0_2px_light-dark(#a19e99,#5f5e59)]`}
-        style={{
+    <span
+      aria-hidden
+      className="flex size-[26px] items-center justify-center rounded-[6px] font-medium text-[16px] shadow-[inset_0_0_0_1px_var(--ring)] group-data-checked/swatch:shadow-[inset_0_0_0_2px_var(--editor-swatch-checked-ring)]"
+      style={
+        {
+          "--ring": ringOf(background ?? text),
           color: text && text !== DEFAULT ? `var(--editor-color-${text})` : undefined,
           background: background && background !== DEFAULT ? `var(--editor-highlight-${background})` : undefined,
-        }}
-      >
-        {text && "A"}
-      </span>
+        } as CSSProperties
+      }
+    >
+      {text && "A"}
+    </span>
+  );
+}
+
+const cell = "group/swatch flex size-[30px] items-center justify-center rounded-[6px] outline-none data-highlighted:bg-editor-menu-highlight";
+
+function Swatch({ value, label, text, background }: { value: string; label: string; text?: string; background?: string }) {
+  return (
+    <Menu.RadioItem value={value} closeOnClick aria-label={label} className={cell}>
+      <SwatchFace text={text} background={background} />
     </Menu.RadioItem>
   );
 }
 
+/** A heading 10px under the last row (or the top), its swatches 22px under its top; 13px under the last group. */
 function SwatchGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <EditorMenuGroup className="px-3 pt-2.5 pb-1 last:pb-3">
-      <Menu.GroupLabel className="mb-2 h-[15px] font-medium text-[12px] text-editor-menu-muted leading-[15px]">{label}</Menu.GroupLabel>
+    <EditorMenuGroup className="px-3 pt-2.5 pb-[5px] last:pb-[13px]">
+      <Menu.GroupLabel className="mb-[7.6px] h-[14.4px] font-medium text-(--editor-menu-group-label-color) text-[12px] leading-[14.4px]">
+        {label}
+      </Menu.GroupLabel>
       {children}
     </EditorMenuGroup>
   );
@@ -108,18 +118,23 @@ function SwatchGroup({ label, children }: { label: string; children: ReactNode }
 
 const grid = "grid grid-cols-[repeat(5,30px)] gap-1";
 
-/** "Text color": the selection's color as an `A` in a box, opening a grid of text colors and backgrounds. */
+/** "Text color": the selection's color as an `A` in a box, opening "Recently used" (once a color is), then text colors and backgrounds. */
 function ColorButton() {
   const view = useEditorView();
   const partProps = useBubblePart();
   const has = useEditorState((state) => !!state.schema.marks.text_color);
   const { text, background } = useSelectionColors();
+  const recent = useRecentColors();
   const picked = useRef<EditorView | null>(null);
   if (!has) return null;
   const run = (command: Command) => {
     if (!view) return;
     picked.current = view;
     command(view.state, view.dispatch, view);
+  };
+  const pick = (color: PickedColor) => {
+    rememberColor(color);
+    run(color.kind === "text" ? setTextColor(color.color) : setHighlight(color.color));
   };
   const current = [text && name(text), background && `${name(background)} background`].filter(Boolean).join(", ");
   return (
@@ -132,8 +147,14 @@ function ColorButton() {
         <EditorMenuTrigger aria-label={current ? `Color: ${current}` : "Color"} className={button}>
           <span
             aria-hidden
-            className={`flex size-5 items-center justify-center rounded-[6px] font-medium text-[12px] ${ring}`}
-            style={{ color: text ? `var(--editor-color-${text})` : undefined, background: background ? `var(--editor-highlight-${background})` : undefined }}
+            className="flex size-5 items-center justify-center rounded-[6px] font-medium text-[12px] shadow-[inset_0_0_0_1px_var(--ring)]"
+            style={
+              {
+                "--ring": ringOf(background ?? text ?? undefined),
+                color: text ? `var(--editor-color-${text})` : undefined,
+                background: background ? `var(--editor-highlight-${background})` : undefined,
+              } as CSSProperties
+            }
           >
             A
           </span>
@@ -146,8 +167,19 @@ function ColorButton() {
         className="w-[190px] min-w-0 p-0 [--editor-menu-radius:10px]"
         finalFocus={() => picked.current?.dom ?? true}
       >
+        {!!recent.length && (
+          <SwatchGroup label="Recently used">
+            <div className={grid}>
+              {recent.map((color) => (
+                <Menu.Item key={`${color.kind}-${color.color}`} closeOnClick aria-label={colorName(color)} className={cell} onClick={() => pick(color)}>
+                  {color.kind === "text" ? <SwatchFace text={color.color ?? DEFAULT} /> : <SwatchFace background={color.color ?? DEFAULT} />}
+                </Menu.Item>
+              ))}
+            </div>
+          </SwatchGroup>
+        )}
         <SwatchGroup label="Text color">
-          <EditorMenuRadioGroup className={grid} value={text ?? DEFAULT} onValueChange={(v: string) => run(setTextColor(v === DEFAULT ? null : v))}>
+          <EditorMenuRadioGroup className={grid} value={text ?? DEFAULT} onValueChange={(v: string) => pick({ kind: "text", color: v === DEFAULT ? null : v })}>
             <Swatch value={DEFAULT} label="Default" text={DEFAULT} />
             {COLORS.map((c) => (
               <Swatch key={c} value={c} label={name(c)} text={c} />
@@ -155,7 +187,11 @@ function ColorButton() {
           </EditorMenuRadioGroup>
         </SwatchGroup>
         <SwatchGroup label="Background color">
-          <EditorMenuRadioGroup className={grid} value={background ?? DEFAULT} onValueChange={(v: string) => run(setHighlight(v === DEFAULT ? null : v))}>
+          <EditorMenuRadioGroup
+            className={grid}
+            value={background ?? DEFAULT}
+            onValueChange={(v: string) => pick({ kind: "background", color: v === DEFAULT ? null : v })}
+          >
             <Swatch value={DEFAULT} label="Default background" background={DEFAULT} />
             {COLORS.map((c) => (
               <Swatch key={c} value={c} label={`${name(c)} background`} background={c} />

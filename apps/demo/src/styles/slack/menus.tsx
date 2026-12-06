@@ -131,7 +131,7 @@ const SHORTCUTS: Shortcut[] = [
   { name: "/open", usage: "channel", description: "Open a channel" },
   { name: "/remind", usage: "[someone or #channel] [what] [when]", description: "Set a reminder" },
   { name: "/shrug", usage: "your message", description: "Appends ¯\\_(ツ)_/¯ to your message" },
-  { name: "/status", usage: "[:your_status_emoji:] [your status message] or [clear]", description: "Set or clear your custom status" },
+  { name: "/who", description: "List members of the current channel" },
 ];
 
 /** Slack's mark: four rounded strokes in its four colors, for its built-in shortcuts. */
@@ -198,7 +198,7 @@ function Row({ option }: { option: Option<SlackOption> }) {
   if (c.kind === "shortcut")
     return (
       <>
-        <span aria-hidden className="mx-2 mt-1">
+        <span aria-hidden className="mt-1 ml-2">
           <SlackMark />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">

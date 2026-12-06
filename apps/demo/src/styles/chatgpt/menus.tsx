@@ -5,14 +5,17 @@ import { MentionView } from "@editor-components/mentions/react";
 import type { NodeViewComponentProps } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentType, forwardRef, type ReactNode } from "react";
+import { SFBinoculars } from "sf-symbols-lib/monochrome/SFBinoculars";
 import { SFBookPages } from "sf-symbols-lib/monochrome/SFBookPages";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { SFCube } from "sf-symbols-lib/monochrome/SFCube";
 import { SFExclamationmarkBubble } from "sf-symbols-lib/monochrome/SFExclamationmarkBubble";
 import { SFFolder } from "sf-symbols-lib/monochrome/SFFolder";
 import { SFGlobe } from "sf-symbols-lib/monochrome/SFGlobe";
+import { SFMacwindowOnRectangle } from "sf-symbols-lib/monochrome/SFMacwindowOnRectangle";
 import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
 import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
+import { SFPencilLine } from "sf-symbols-lib/monochrome/SFPencilLine";
 import { SFPhoto } from "sf-symbols-lib/monochrome/SFPhoto";
 import { SFPhotoStack } from "sf-symbols-lib/monochrome/SFPhotoStack";
 import { SFRectangle } from "sf-symbols-lib/monochrome/SFRectangle";
@@ -43,8 +46,12 @@ export const TOOLS: Tool[] = [
   { id: "files", label: "Add photos & files", description: "Upload from computer", icon: SFPaperclip, kind: "action" },
   { id: "library", label: "Add from library", description: "Browse and search your files", icon: SFPhotoStack, kind: "action" },
   { id: "image", label: "Create image", description: "Visualize anything", icon: SFPhoto, kind: "tool", pill: "Image" },
+  { id: "tabs", label: "Add browser tabs", description: "Use open tabs", icon: SFMacwindowOnRectangle, kind: "action" },
   { id: "search", label: "Web search", description: "Find real-time news and info", icon: SFGlobe, kind: "tool" },
+  { id: "project", label: "Work in a project", description: "Start a chat in a project", icon: SFFolder, kind: "action" },
+  { id: "research", label: "Deep research", description: "Get a detailed report", icon: SFBinoculars, kind: "tool" },
   { id: "sketch", label: "Sketch", description: "Draw and attach an image", icon: SFScribble, kind: "tool" },
+  { id: "writing", label: "Writing Style", description: "Write with context from your own writing", icon: SFPencilLine, kind: "tool" },
   { id: "documents", label: "Documents", description: "Create and edit documents", icon: SFTextDocument, kind: "app" },
   { id: "spreadsheets", label: "Spreadsheets", description: "Create and edit spreadsheets", icon: SFTablecells, kind: "app" },
   { id: "presentations", label: "Presentations", description: "Create and edit presentations", icon: SFRectangleOnRectangle, kind: "app" },

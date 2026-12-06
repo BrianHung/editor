@@ -76,8 +76,9 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
       ),
     ),
   );
-  // Menus open over the box, their bottom edge just inside the text's top and their left edge just outside the box's.
-  const anchor = useMemo(() => ({ element: text, sideOffset: -3, alignOffset: -5 }), [text]);
+  // Menus open over the box, their bottom edge just inside the text's top, and along the line at the
+  // trigger: their left edge 17px left of its glyph.
+  const anchor = useMemo(() => ({ element: text, sideOffset: -3, alignOffset: -17, followChip: true }), [text]);
   return (
     <MenuAnchor.Provider value={anchor}>
       <Tips>
@@ -155,8 +156,8 @@ function Formatting() {
   return (
     <FormattingToolbar
       marks={[]}
-      // Faded until the box has focus; a hover brightens the icon, with no background.
-      className="h-[38px] items-start gap-1 rounded-t-[8px] p-1 *:mt-0.5 [&_button:hover]:text-editor-toolbar-active [&>button]:opacity-30 group-focus-within/composer:[&>button]:opacity-100"
+      // Faded until the box has focus; a hover changes nothing, but on a button that's on.
+      className="h-[38px] items-start gap-1 rounded-t-[8px] p-1 *:mt-0.5 [&>button]:opacity-30 group-focus-within/composer:[&>button]:opacity-100"
     >
       {MARKS.map((m) => (
         <TipButton key={m.mark} tip={{ label: m.label, keys: m.keys }}>
@@ -284,7 +285,7 @@ function TextStyleMenu() {
 }
 
 const ICON =
-  "inline-flex size-7 items-center justify-center rounded-[4px] text-editor-toolbar-foreground outline-none hover:text-editor-toolbar-active focus-visible:ring-2 focus-visible:ring-(--editor-focus-ring) disabled:text-(--editor-toolbar-disabled) disabled:opacity-30";
+  "inline-flex size-7 items-center justify-center rounded-[4px] text-editor-toolbar-foreground outline-none hover:bg-[light-dark(#eaeaea,#212428)] hover:text-editor-toolbar-active focus-visible:ring-2 focus-visible:ring-(--editor-focus-ring) disabled:text-(--editor-toolbar-disabled) disabled:opacity-30";
 
 /** Types `text` at the caret, after a space if the caret follows a word, and opens its menu. */
 function useTypeTrigger(text: string) {
@@ -309,7 +310,11 @@ function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatti
   return (
     <span className="flex items-center gap-1">
       <WithTip tip={{ label: "Attach", note: "Tip: double click to upload" }}>
-        <button type="button" aria-label="Attach" className={`${ICON} -mr-0.5 rounded-full bg-[light-dark(rgb(29_28_29/0.06),rgb(248_248_248/0.06))]`}>
+        <button
+          type="button"
+          aria-label="Attach"
+          className={`${ICON} -mr-0.5 rounded-full bg-[light-dark(rgb(29_28_29/0.06),rgb(248_248_248/0.06))] hover:bg-[light-dark(rgb(29_28_29/0.06),rgb(248_248_248/0.06))] hover:[background-image:linear-gradient(light-dark(rgb(29_28_29/0.22),rgb(248_248_248/0.08)),light-dark(rgb(29_28_29/0.22),rgb(248_248_248/0.08)))]`}
+        >
           <EditorIcons.plus className="size-[16px]" />
         </button>
       </WithTip>
@@ -385,7 +390,7 @@ function SendNow({ onSend }: { onSend: StyleComposerProps["onSend"] }) {
         disabled={empty}
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => run(send(onSend))}
-        className="inline-flex h-(--editor-send-size) w-(--editor-send-width) flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground"
+        className="inline-flex h-(--editor-send-size) w-(--editor-send-width) flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground enabled:hover:bg-[#148567] disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground"
       >
         <EditorIcons.sendPlane className="size-[16px] rotate-45" />
       </button>

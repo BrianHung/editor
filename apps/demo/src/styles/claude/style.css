@@ -4,9 +4,14 @@
   --claude-tooltip-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(0 0 0 / 0.08);
   /* A toolbar button's hover and open fill */
   --claude-button-hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.075));
+  --claude-button-active: light-dark(rgb(0 0 0 / 0.145), rgb(255 255 255 / 0.144));
   /* A button's tooltip: near-black in both modes */
   --claude-tip-background: #0b0b0b;
   --claude-tip-shadow: 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(11 11 11 / 0.08);
+  /* The keys' command described beside the `/` list: a tooltip in light, a raised card in dark */
+  --claude-note-background: light-dark(#0b0b0b, #303030);
+  --claude-note-foreground: light-dark(#fff, rgb(255 255 255 / 0.93));
+  --claude-note-shadow: var(--claude-tip-shadow);
   /* What a command makes, by its color: a doc, slides, a design, a dashboard, a sheet */
   --claude-tint-blue: light-dark(#1757ac, #6aabf1);
   --claude-tint-orange: light-dark(#90370f, #f18a59);
@@ -108,6 +113,7 @@
 
 .dark .style-claude {
   --claude-tooltip-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(0 0 0 / 0.24);
+  --claude-note-shadow: var(--claude-tooltip-shadow);
   --editor-menu-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
   --editor-composer-shadow: 0 4px 20px rgb(0 0 0 / 0.035), inset 0 0 0 1px rgb(255 255 255 / 0.08);
   --editor-composer-focus-shadow: 0 4px 20px rgb(0 0 0 / 0.075), inset 0 0 0 1px rgb(255 255 255 / 0.08);
@@ -124,9 +130,9 @@
   margin: 0;
 }
 
-/* The keys' row has a 1px ring inside its fill, in the link blue */
+/* In dark, the keys' row has a 1px ring inside its fill, in the link blue; in light, none */
 .style-claude [data-slot="autocomplete-item"][data-highlighted][data-focus-visible] {
-  outline: 1px solid var(--claude-tint-blue);
+  outline: 1px solid light-dark(transparent, var(--claude-tint-blue));
   outline-offset: -1px;
 }
 

@@ -4,11 +4,12 @@ import { COLORS, highlightOf, setHighlight, setTextColor, textColorOf } from "@e
 import { shallowEqual, useEditorState, useEditorView } from "@editor-components/react";
 import type { Command } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { useRef } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import {
   EditorMenu,
   EditorMenuContent,
   EditorMenuGroup,
+  EditorMenuItem,
   EditorMenuLabel,
   EditorMenuRadioGroup,
   EditorMenuRadioItem,
@@ -19,21 +20,58 @@ import { EditorIcons } from "@/components/ui/editor-icons";
 
 const name = (color: string) => color[0]!.toUpperCase() + color.slice(1);
 
-/** A letter in a text color over a highlight: what a color looks like, beside its name. */
+/**
+ * A letter in a text color over a highlight: what a color looks like, beside its name. Its size and
+ * corners are --editor-color-swatch-size and -radius; its 1px inner ring --editor-swatch-ring-<color>,
+ * by the highlight's color or else the text's, falling back to --editor-menu-border.
+ */
 export function ColorSwatch({ color, background }: { color?: string | null; background?: string | null }) {
+  const tint = background ?? color;
   return (
     <span
       aria-hidden
-      className="flex size-5 items-center justify-center rounded-[4px] border border-editor-menu-border font-medium text-[0.8rem]"
+      className="flex size-[var(--editor-color-swatch-size,20px)] items-center justify-center rounded-[var(--editor-color-swatch-radius,4px)] font-medium text-[length:var(--editor-color-swatch-font-size,0.8rem)]"
       style={{
         color: color ? `var(--editor-color-${color})` : undefined,
         background: background ? `var(--editor-highlight-${background})` : undefined,
+        boxShadow: `inset 0 0 0 1px ${tint ? `var(--editor-swatch-ring-${tint}, var(--editor-menu-border))` : "var(--editor-swatch-ring, var(--editor-menu-border))"}`,
       }}
     >
       A
     </span>
   );
 }
+
+/** A color picked for text or for a highlight. */
+export interface PickedColor {
+  kind: "text" | "background";
+  /** A color's name, or null for the default. */
+  color: string | null;
+}
+
+let recent: PickedColor[] = [];
+const listeners = new Set<() => void>();
+
+/** Note a pick, for "Last used" lists: most recent first, each color once, five at most. */
+export function rememberColor(picked: PickedColor) {
+  recent = [picked, ...recent.filter((p) => p.kind !== picked.kind || p.color !== picked.color)].slice(0, 5);
+  for (const listener of listeners) listener();
+}
+
+/** The colors picked lately, most recent first, as `rememberColor` noted them. */
+export function useRecentColors(): PickedColor[] {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => recent,
+    () => recent,
+  );
+}
+
+/** A picked color's name: "Red text", "Default background". */
+export const colorName = ({ kind, color }: PickedColor) => `${color ? name(color) : "Default"} ${kind === "text" ? "text" : "background"}`;
 
 export interface ColorItemsProps {
   /** The current text color and highlight, or null for none (or a mix). */
@@ -42,33 +80,54 @@ export interface ColorItemsProps {
   /** Called with a color's name, or null for the default. */
   onText: (color: string | null) => void;
   onBackground: (color: string | null) => void;
+  /** Shown first, under "Last used", when given and not empty: the colors picked lately. */
+  recent?: PickedColor[];
 }
 
 const DEFAULT = "default";
 
 /**
- * Two sets of radio items, "Text color" and "Background", each a color by name with a swatch,
- * checked where it is the current one. For a menu or a submenu of your own.
+ * Two sets of radio items, "Text color" and "Background color", each a color by name with a swatch,
+ * checked where it is the current one; first, given `recent`, the colors picked lately under "Last
+ * used". For a menu or a submenu of your own.
  */
-export function ColorItems({ text, background, onText, onBackground }: ColorItemsProps) {
+export function ColorItems({ text, background, onText, onBackground, recent }: ColorItemsProps) {
   return (
     <>
+      {!!recent?.length && (
+        <>
+          <EditorMenuGroup>
+            <EditorMenuLabel>Last used</EditorMenuLabel>
+            {recent.map((picked) => (
+              <EditorMenuItem
+                key={`${picked.kind}-${picked.color}`}
+                closeOnClick
+                icon={picked.kind === "text" ? <ColorSwatch color={picked.color} /> : <ColorSwatch background={picked.color} />}
+                onClick={() => (picked.kind === "text" ? onText : onBackground)(picked.color)}
+              >
+                {colorName(picked)}
+              </EditorMenuItem>
+            ))}
+          </EditorMenuGroup>
+          <EditorMenuSeparator />
+        </>
+      )}
       <EditorMenuGroup>
         <EditorMenuLabel>Text color</EditorMenuLabel>
         <EditorMenuRadioGroup value={text ?? DEFAULT} onValueChange={(value: string) => onText(value === DEFAULT ? null : value)}>
           <EditorMenuRadioItem value={DEFAULT} closeOnClick icon={<ColorSwatch />}>
-            Default
+            Default text
           </EditorMenuRadioItem>
           {COLORS.map((color) => (
             <EditorMenuRadioItem key={color} value={color} closeOnClick icon={<ColorSwatch color={color} />}>
-              {name(color)}
+              {name(color)} text
             </EditorMenuRadioItem>
           ))}
         </EditorMenuRadioGroup>
       </EditorMenuGroup>
       <EditorMenuSeparator />
       <EditorMenuGroup>
-        <EditorMenuLabel>Background</EditorMenuLabel>
+        <EditorMenuLabel>Background color</EditorMenuLabel>
         <EditorMenuRadioGroup value={background ?? DEFAULT} onValueChange={(value: string) => onBackground(value === DEFAULT ? null : value)}>
           <EditorMenuRadioItem value={DEFAULT} closeOnClick icon={<ColorSwatch />}>
             Default background
