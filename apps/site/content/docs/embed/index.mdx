@@ -87,7 +87,7 @@ A link pasted on an empty line goes in as a link (an image's or video's address 
 
 Embeds and bookmarks are media blocks, as images and videos are (`@editor-components/media`): the same keys, captions, toolbar and picker. A video file's link given to an embed's picker becomes a [Video](/docs/video/) when the editor has one.
 
-The nodes are `embed` and `bookmark`. In HTML they are `<figure data-embed data-url="…"><iframe …></iframe><figcaption>…</figcaption></figure>` and `<figure data-bookmark><a href="…">…</a><figcaption>…</figcaption></figure>`.
+The nodes are `embed` and `bookmark`. An embed stores only its link and its box: `url`, `width`, `align`, `aspectRatio` (its provider's shape as it goes in), `height` and `layout`; its frame, provider and sandbox come from the link each time it is drawn. In HTML they are `<figure data-embed data-url="…"><iframe …></iframe><figcaption>…</figcaption></figure>` and `<figure data-bookmark><a href="…">…</a><figcaption>…</figcaption></figure>`.
 
 ### Providers
 

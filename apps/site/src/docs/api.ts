@@ -174,7 +174,7 @@ export const definePageOptions: PropRow[] = [
     description: "The menus typing opens, by character.",
   },
   { name: "mentions", type: "MentionsOptions", description: "Options for `defineMentions`." },
-  { name: "images", type: "ImageOptions", description: "Options for `defineImage`: `upload`, for pasted, dropped and chosen files." },
+  { name: "images", type: "MediaFileOptions", description: "Options for `defineImage`: `upload`, for pasted, dropped and chosen files." },
   { name: "title", type: "string", description: "A title as the page's first node, with this placeholder. None when unset." },
 ];
 
@@ -431,37 +431,38 @@ export const embedProviders: string[][] = [
 export const embedCommands: [string, string][] = [
   ["insertEmbed(url?)", "Inserts an embed; without a link, it opens its picker."],
   ["insertBookmark(url)", "Inserts a bookmark card."],
-  ["setEmbedAttrs(pos, attrs)", "Changes an embed's width, height or alignment (`start`, `center`, `end`), or a bookmark's card."],
+  ["setEmbedAttrs(attrs, pos?)", "Changes an embed's width, height or alignment (`start`, `center`, `end`), or a bookmark's card; never its link."],
   ["pasteAs(kind)", "Turns the link just pasted into an embed or a bookmark, or keeps it."],
-  ["convertEmbed(pos, to)", "Shows an embed as a bookmark, or a bookmark as an embed."],
+  ["convertEmbed(to, pos)", "Shows an embed as a bookmark, or a bookmark as an embed."],
 ];
 
 /** The commands every media block shares, from `@editor-components/media`. */
 export const mediaCommands: [string, string][] = [
-  ["setMediaLink(pos, url, attrs?)", "Gives a block a link from its picker; a link another kind claims (a YouTube link to a video) turns it into that kind."],
-  ["setMediaAttrs(pos, attrs), setMediaAlign(align, pos?)", "Changes a block's width (pixels, or `\"100%\"` to fill the column), alignment (`start`, `center`, `end`) or other attributes; it stays selected. `setBlockWidth(pos, \"wide\" | \"full\" | null)` from core sets its `layout` past the text column."],
+  ["setMediaLink(url, attrs?, pos?)", "Gives a block a link from its picker; a link another kind claims (a YouTube link to a video) turns it into that kind."],
+  ["setMediaAttrs(attrs, pos?), setMediaAlign(align, pos?)", "Changes a block's width (pixels, or `\"100%\"` to fill the column), alignment (`start`, `center`, `end`) or other attributes; it stays selected. `setBlockWidth(pos, \"wide\" | \"full\" | null)` from core sets its `layout` past the text column."],
   ["openMediaPicker(pos?), closeMediaPicker()", "Opens a block's picker, selecting it; closes it."],
   ["editMediaCaption(pos?), toggleMediaCaption()", "Goes to the caption; ⌘⌥M, to it and back."],
   ["removeMedia(pos?)", "Removes a block. Without `pos`, the selected one."],
-  ["uploadMedia(view, files, options?), replaceMedia(view, pos, file)", "Uploads files as the blocks that take them, or as a block's new source."],
+  ["uploadMedia(view, files, options?), replaceMedia(view, file, pos?)", "Uploads files as the blocks that take them, each in at once, or as a block's new source in one undo step."],
+  ["retryMediaUpload(view, pos?)", "Uploads a failed block's file again."],
+  ["mediaUploadAt(state, pos)", "A block's upload: `uploading` or `failed`, whether this peer runs it, and here its preview and progress."],
 ];
 
 export const videoOptions: PropRow[] = [
   {
     name: "upload",
-    type: "(file: File, { onProgress }) => Promise<{ src: string }>",
+    type: "(file: File, { onProgress, signal }) => Promise<{ src: string }>",
     default: "the app's `defineMediaUpload`, else `readAsDataURL`",
-    description: "Where a pasted, dropped or chosen file uploads, returning the URL the video keeps, in the shape of `defineMediaUpload`. A rejection removes its placeholder.",
+    description: "Where a pasted, dropped or chosen file uploads, returning the URL the video keeps, in the shape of `defineMediaUpload`.",
   },
   { name: "accept", type: "(file: File) => boolean", default: "any `video/*`", description: "Which files are videos to take." },
-  { name: "uploadingLabel", type: "string", default: '`"Uploading video"`', description: "What a placeholder says to screen readers." },
 ];
 
 export const videoInput: string[][] = [
   ["/ menu, Video", "An empty video block, its picker open: Upload or Link"],
   ["A link to a video file in the picker", "The file, in the browser's player"],
   ["A YouTube, Vimeo or Loom link in the picker", "An embed, with `defineEmbed()`"],
-  ["Pasting or dropping video files", "Each uploads with a placeholder, then goes in as a block"],
+  ["Pasting or dropping video files", "Each goes in at once, showing the file and its progress, and takes its address when the upload is done"],
   ["Pasting a video file's address on an empty line", "The video, as a block"],
   ["Click, or an arrow key from the line beside it", "Selects it; the player then takes the pointer"],
   ["⌘⌥M", "Goes to and from the caption"],
@@ -478,17 +479,16 @@ export const mathKeys: string[][] = [
 export const imageOptions: PropRow[] = [
   {
     name: "upload",
-    type: "(file: File, { onProgress }) => Promise<{ src: string }>",
+    type: "(file: File, { onProgress, signal }) => Promise<{ src: string }>",
     default: "the app's `defineMediaUpload`, else `readAsDataURL`",
-    description: "Where a pasted, dropped or chosen file uploads, returning the URL the image keeps, in the shape of `defineMediaUpload`. A rejection removes its placeholder.",
+    description: "Where a pasted, dropped or chosen file uploads, returning the URL the image keeps, in the shape of `defineMediaUpload`.",
   },
   { name: "accept", type: "(file: File) => boolean", default: "any `image/*`", description: "Which files are images to take." },
-  { name: "uploadingLabel", type: "string", default: '`"Uploading image"`', description: "What a placeholder says to screen readers." },
 ];
 
 export const imageInput: string[][] = [
   ["/ menu, Image", "An empty image block, its picker open: Upload or Link, then alt text"],
-  ["Pasting or dropping image files", "Each uploads with a placeholder, then goes in as a block"],
+  ["Pasting or dropping image files", "Each goes in at once, showing the file and its progress, and takes its address when the upload is done"],
   ["Pasting an image's address on an empty line", "The image, as a block"],
   ["Pasting HTML with images", "`<figure>` and lone `<img>` as blocks, `<img>` among words inline"],
 ];
@@ -604,10 +604,7 @@ export const packages: string[][] = [
   ["`@editor-components/table`", "Tables, and row and column controls for React."],
   ["`@editor-components/page`", "A page's grid, with room past the text column, a title node, its settings on the `doc` node (full width, cover, icon, typeface, small text), and a header for React."],
   ["`@editor-components/math`", "Inline and block equations, rendered with KaTeX."],
-  ["`@editor-components/media`", "What image, video, file and embed blocks share: captions, resizing, alignment, a picker, uploads."],
-  ["`@editor-components/image`", "Image blocks with captions, resizing and alignment, and images in a line; paste, drop and upload."],
-  ["`@editor-components/video`", "Video files in the browser's player, uploaded or linked."],
-  ["`@editor-components/file`", "File attachments: a file's icon, name and size, downloaded by a click; paste, drop, upload or link one."],
+  ["`@editor-components/media`", "Images, videos and files, with captions, resizing, alignment, a picker and uploads; the layer embeds share."],
   ["`@editor-components/character-count`", "Characters and words in the document or the selection, and a limit."],
   ["`@editor-components/block-selection`", "Blocks selected as blocks: from the keyboard, Shift-click or a box dragged from the margin."],
   ["`@editor-components/hover-preview`", "When to show a card for the link or mention under the pointer."],
@@ -684,20 +681,19 @@ export const pageOutlineProps: PropRow[] = [
 export const fileOptions: PropRow[] = [
   {
     name: "upload",
-    type: "(file: File, { onProgress }) => Promise<{ src: string }>",
+    type: "(file: File, { onProgress, signal }) => Promise<{ src: string }>",
     default: "the app's `defineMediaUpload`, else `readAsDataURL`",
     description: "Where a pasted, dropped or chosen file uploads, returning the URL the block keeps.",
   },
   { name: "accept", type: "(file: File) => boolean", default: "any file", description: "Which files become file blocks. Images and videos go to their own blocks first, when the editor has them." },
-  { name: "uploadingLabel", type: "string", default: '`"Uploading file"`', description: "What an uploading block says to screen readers." },
 ];
 
 export const mediaUploadOptions: PropRow[] = [
   {
     name: "upload",
-    type: "(file: File, { onProgress }) => Promise<{ src: string }>",
+    type: "(file: File, { onProgress, signal }) => Promise<{ src: string }>",
     description:
-      "Where every pasted, dropped or chosen file goes, for image, video and file blocks alike. Returns the URL the block keeps; `onProgress({ loaded, total })` moves the block's progress. A block's own `upload` option comes first.",
+      "Where every pasted, dropped or chosen file goes, for image, video and file blocks alike. Returns the URL the block keeps; `onProgress({ loaded, total })` moves the block's progress, and `signal` aborts when the block is deleted or undone. A block's own `upload` option comes first.",
   },
 ];
 
@@ -712,10 +708,9 @@ export const fileInput: string[][] = [
 
 export const fileCommands: [string, string][] = [
   ["insertFile(attrs?)", "An empty file block, selected, with its picker open; with `attrs`, that file."],
-  ["setFileAttrs(pos, attrs)", "Changes a file block's attributes: `{ name }` renames it."],
+  ["setFileAttrs(attrs, pos?)", "Changes a file block's attributes: `{ name }` renames it."],
   ["formatFileSize(bytes)", "A size as people read it: `18 B`, `24.5 KB`."],
   ["fileAttrsOf(file)", "A `File`'s attributes: its name, size and type."],
-  ["retryMediaUpload(view, pos)", "Uploads a failed block's file again."],
 ];
 
 export const characterCountOptions: PropRow[] = [

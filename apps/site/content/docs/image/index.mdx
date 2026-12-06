@@ -31,7 +31,7 @@ Adds `components/ui/image-controls.tsx` and `media-controls.tsx`, and installs t
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/image @editor-components/media @editor-components/toolbar @base-ui/react sf-symbols-lib" />
+<PackageManagers install="@editor-components/media @editor-components/toolbar @base-ui/react sf-symbols-lib" />
 
 </Step>
 
@@ -54,9 +54,9 @@ It uses `editor-menu`, `editor-tooltip` and `editor-icons`; add them the same wa
 
 <TabPanel label="Headless">
 
-<PackageManagers install="@editor-components/image" />
+<PackageManagers install="@editor-components/media" />
 
-The package alone is the nodes, paste and drop, uploads and commands, with no React. `@editor-components/image/react` adds the image block's view and the `useImageToolbar` and `useImagePicker` hooks.
+The package alone is the image, video and file nodes, paste and drop, uploads and commands, with no React. `@editor-components/media/react` adds their views and the `useImageToolbar` and `useImagePicker` hooks.
 
 </TabPanel>
 
@@ -67,8 +67,8 @@ The package alone is the nodes, paste and drop, uploads and commands, with no Re
 ```tsx
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
-import { defineImage } from "@editor-components/image";
-import { defineImageViews } from "@editor-components/image/react";
+import { defineImage } from "@editor-components/media";
+import { defineImageViews } from "@editor-components/media/react";
 import { ImageControls } from "@/components/ui/image-controls";
 
 const extension = union(
@@ -93,7 +93,7 @@ Without `upload`, files become `data:` URLs, so the document holds the image its
 
 An image has handles on its sides: drag one to resize it, keeping its shape. A centered image grows on both sides at once. The toolbar shows in its corner while the pointer is on it or it is selected; its alignment and size menu (Start, Center, End, Column width, and on a page Wide and Full width, then Small, Medium, Large and Original size) does the same as the handles from the keyboard.
 
-The nodes are `image_block` and `image_inline`. An image block's caption is its inline content; its attributes are `src`, `alt`, `title`, `width` (CSS pixels, a percentage of the column such as `"100%"`, or `null` for its natural width), `align` (`start`, `center` or `end`) and `layout` (`null`, or on a page `wide` or `full`); see [Media blocks](/docs/video/#media-blocks). In HTML a block is `<figure data-align="…" data-layout="…"><img><figcaption>…</figcaption></figure>`, and an image in a line is `<img data-image-inline>`.
+The nodes are `image` and `image_inline`. An image's caption is its inline content; its attributes are `src`, `alt`, `title`, `width` (CSS pixels, a percentage of the column such as `"100%"`, or `null` for its natural width), `align` (`start`, `center` or `end`), `aspectRatio`, `layout` (`null`, or on a page `wide` or `full`) and `upload`; see [Media blocks](/docs/video/#media-blocks). In HTML an image is `<figure data-image data-align="…" data-aspect-ratio="…"><img width="…" height="…"><figcaption>…</figcaption></figure>`, and an image in a line is `<img data-image-inline>`.
 
 `alt` is `null` until someone writes it, and `""` for a decorative image. Once an image is in, its toolbar's alt text button asks for one or the other, and marks an image that has neither.
 
@@ -104,17 +104,17 @@ The nodes are `image_block` and `image_inline`. An image block's caption is its 
 `useImageToolbar()` gives the image under the pointer or selected, and what can be done to it, with an `anchor` for a toolbar of your own. `useImagePicker()` does the same for an empty block's picker. Both are the media hooks (`useMediaToolbar`, `useMediaPicker` from `@editor-components/media/react`) with alt text added.
 
 ```tsx
-import { useImagePicker, useImageToolbar } from "@editor-components/image/react";
+import { useImagePicker, useImageToolbar } from "@editor-components/media/react";
 
 function ImageToolbar() {
   const image = useImageToolbar();
   // Show a toolbar at `image.anchor` while `image.open`, with buttons that call:
-  // image.setAlign("left"), image.setSize(0.5), image.setAlt("…"), image.toggleCaption(), image.remove()
+  // image.setAlign("start"), image.setSize(0.5), image.setAlt("…"), image.toggleCaption(), image.remove()
   // Spread image.popupProps on its popup, so moving the pointer onto it keeps it open.
 }
 ```
 
-The view is `[data-media][data-image-block]`, built from `MediaBlock`'s parts, with `data-align`, `data-layout`, `data-selected`, `data-empty`, `data-caption="hidden"`, `data-resizing` and `data-media-uploading`, and `--editor-media-width` when the image has a width. `content.css` draws it from the `--editor-media-*` tokens, shared with videos and embeds.
+The view is `[data-media][data-image]`, built from `MediaBlock`'s parts, with `data-align`, `data-layout`, `data-selected`, `data-status` (`empty`, `uploading`, `failed` or `ready`), `data-caption="hidden"` and `data-resizing`, and `--editor-media-width` and `--editor-media-aspect` for its size. `content.css` draws it from the `--editor-media-*` tokens, shared with videos and embeds.
 
 ## API Reference
 

@@ -31,7 +31,7 @@ Adds `components/ui/video-controls.tsx` and `media-controls.tsx`, and installs t
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/video @editor-components/media @editor-components/toolbar @base-ui/react sf-symbols-lib" />
+<PackageManagers install="@editor-components/media @editor-components/toolbar @base-ui/react sf-symbols-lib" />
 
 </Step>
 
@@ -54,9 +54,9 @@ It uses `editor-menu`, `editor-tooltip` and `editor-icons`; add them the same wa
 
 <TabPanel label="Headless">
 
-<PackageManagers install="@editor-components/video" />
+<PackageManagers install="@editor-components/media" />
 
-The package alone is the `video` node, its uploads and `insertVideo`, with no React. `@editor-components/video/react` adds the view and the `useVideoToolbar` and `useVideoPicker` hooks.
+The package alone is the image, video and file nodes, their uploads and commands, with no React. `@editor-components/media/react` adds their views and the `useVideoToolbar` and `useVideoPicker` hooks.
 
 </TabPanel>
 
@@ -67,13 +67,13 @@ The package alone is the `video` node, its uploads and `insertVideo`, with no Re
 ```tsx
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
-import { defineVideo } from "@editor-components/video";
-import { defineVideoViews } from "@editor-components/video/react";
+import { defineVideo } from "@editor-components/media";
+import { defineVideoViews } from "@editor-components/media/react";
 import { VideoControls } from "@/components/ui/video-controls";
 
 const extension = union(
   defineBasicExtension(),
-  defineVideo({ upload: async (file, { onProgress }) => ({ src: await myStorage.put(file, { onProgress }) }) }),
+  defineVideo({ upload: async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) }) }),
   defineVideoViews(),
 );
 ```
@@ -89,15 +89,17 @@ Without `upload`, files become `data:` URLs, so the document holds the video its
 
 <AttrTable head={["Input", "Result"]} rows={api.videoInput} />
 
-The node is `video`. Its caption is its inline content; its attributes are `src`, `poster`, `title`, `width` (CSS pixels, a percentage of the column such as `"100%"`, or `null` for its natural width), `align` (`start`, `center` or `end`) and `layout` (`null`, or on a page `wide` or `full`). In HTML it is `<figure data-video data-align="…" data-layout="…"><video controls preload="metadata"></video><figcaption>…</figcaption></figure>`, and a bare `<video>` reads as one. Only `http(s)`, `blob:` and `data:video` sources play.
+The node is `video`. Its caption is its inline content; its attributes are `src`, `poster`, `title`, `width` (CSS pixels, a percentage of the column such as `"100%"`, or `null` for its natural width), `align` (`start`, `center` or `end`), `aspectRatio`, `layout` (`null`, or on a page `wide` or `full`) and `upload`. In HTML it is `<figure data-video data-align="…" data-aspect-ratio="…"><video controls preload="metadata"></video><figcaption>…</figcaption></figure>`, and a bare `<video>` reads as one. Only `http(s)`, `blob:` and `data:video` sources play.
 
 A link to a video site isn't a file the browser can play. Given to a video's picker, it becomes an embed when the editor has [Embed](/docs/embed/), which plays it in the site's own player.
 
 ## Media blocks
 
-Images, videos and embeds are media blocks, from `@editor-components/media`: each is selected whole, has a caption, a width and an alignment, a picker for its source, and the same keys.
+Images, videos, files and embeds are media blocks, from `@editor-components/media`: each is selected whole, has a picker for its source and the same keys, and all but files have a caption, a width and an alignment.
 
-A media block's place is three attributes, each about one thing. `align` is where a block narrower than its column sits: `start`, `center` (the default) or `end`, logical sides that mirror on a right-to-left page. `width` is how wide it is: CSS pixels, a percentage of the column (`"100%"` fills it), or `null` for its natural width. `layout` is how far past the text column it reaches on a page, `wide` or `full`, set with `setBlockWidth` as for code blocks and columns. HTML from an earlier version reads in as it looked: `left` and `right` become `start` and `end`, `full` becomes `width: "100%"`, and `wide` and `page` become `layout` `wide` and `full`; `mediaPlacement(align)` maps saved JSON the same way. `useMediaToolbar` and `useMediaPicker` work for any of them, and `MediaBlock`'s headless parts draw a block of your own.
+A media block's place is three attributes, each about one thing. `align` is where a block narrower than its column sits: `start`, `center` (the default) or `end`, logical sides that mirror on a right-to-left page. `width` is how wide it is: CSS pixels, a percentage of the column (`"100%"` fills it), or `null` for its natural width. `layout` is how far past the text column it reaches on a page, `wide` or `full`, set with `setBlockWidth` as for code blocks and columns. `aspectRatio` is its shape, width over height, so it keeps its box before its file loads: taken from the file as its upload starts, or from a link's source, by the peer that put it in.
+
+A file uploads into a block that is already in the document. Its `upload` attribute holds the upload's id until it is done, so every peer sees it uploading rather than empty; the peer uploading it also shows the file and its progress. Deleting or undoing the block aborts the upload's `signal`. A failed upload leaves the block as it was, with Retry on that peer. `useMediaToolbar` and `useMediaPicker` work for any of them, and `MediaBlock`'s headless parts draw a block of your own.
 
 <DefList rows={api.mediaCommands} />
 

@@ -31,7 +31,7 @@ Adds `components/ui/file-block.tsx` and `media-controls.tsx`, and installs the p
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/file @editor-components/media @base-ui/react sf-symbols-lib" />
+<PackageManagers install="@editor-components/media @base-ui/react sf-symbols-lib" />
 
 </Step>
 
@@ -54,9 +54,9 @@ It uses `editor-menu` and `editor-icons`; add them the same way.
 
 <TabPanel label="Headless">
 
-<PackageManagers install="@editor-components/file" />
+<PackageManagers install="@editor-components/media" />
 
-The package alone is the `file` node and `insertFile`, with no React. `@editor-components/file/react` adds the row, `useFileBlock` for a view of your own, and `useFilePicker`.
+The package alone is the image, video and file nodes, their uploads and commands, with no React. `@editor-components/media/react` adds their views, `FileRow` and `useFileBlock` for a view of your own, and `useFilePicker`.
 
 </TabPanel>
 
@@ -67,9 +67,7 @@ The package alone is the `file` node and `insertFile`, with no React. `@editor-c
 ```tsx
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
-import { defineFile } from "@editor-components/file";
-import { defineImage } from "@editor-components/image";
-import { defineMediaUpload } from "@editor-components/media";
+import { defineFile, defineImage, defineMediaUpload } from "@editor-components/media";
 import { defineFileBlock, FilePicker } from "@/components/ui/file-block";
 
 const extension = union(
@@ -77,7 +75,7 @@ const extension = union(
   defineImage(),
   defineFile(),
   defineFileBlock(),
-  defineMediaUpload(async (file, { onProgress }) => ({ src: await myStorage.put(file, { onProgress }) })),
+  defineMediaUpload(async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) })),
 );
 ```
 
@@ -88,13 +86,13 @@ const extension = union(
 </Editor.Root>
 ```
 
-`defineMediaUpload` is where every pasted, dropped or chosen file goes, images and videos included. It returns the URL the block keeps and may report `onProgress({ loaded, total })`. Without it, files become `data:` URLs, so the document holds the file itself.
+`defineMediaUpload` is where every pasted, dropped or chosen file goes, images and videos included. It returns the URL the block keeps, may report `onProgress({ loaded, total })`, and should stop when `signal` aborts: the block was deleted or undone. Without it, files become `data:` URLs, so the document holds the file itself.
 
 <AttrTable head={["Input", "Result"]} rows={api.fileInput} />
 
-The node is `file`, an atom with `src`, `name`, `size` (bytes) and `mimeType`. In HTML it is `<div data-file data-size="…" data-mime-type="…"><a href="…" download="…">name</a></div>`. Only `http(s)`, `blob:` and `data:` sources are kept. Its text is its name, so it counts and copies as that.
+The node is `file`, an atom with `src`, `name`, `size` (bytes), `mimeType` and `upload`. In HTML it is `<div data-file data-size="…" data-mime-type="…"><a href="…" download="…">name</a></div>`. Only `http(s)`, `blob:` and `data:` sources are kept. Its text is its name, so it counts and copies as that.
 
-While a file uploads, the block is already in the document with its name and size; the upload's progress and a failure live beside the document, not in it, so a collaborator or a saved copy never sees a half-done upload.
+While a file uploads, the block is already in the document with its name and size, and its `upload` attribute says so, so a collaborator sees it uploading. The progress and a failure live beside the document, on the peer that uploads it.
 
 ## API Reference
 
