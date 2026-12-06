@@ -37,6 +37,8 @@ Set tokens on `:root` to change every editor, or on any ancestor to change the e
 
 The colors use `light-dark()`, so they follow the `color-scheme` of the element they are used in. Set `color-scheme: light dark` on the page to follow the system, or `color-scheme: dark` on a container for a dark editor inside a light page.
 
+Text colors and backgrounds are your palette's, not tokens: a color named `red` in a document is drawn as `var(--editor-color-red)`, which you set, by hand or with `paletteCSS(palette)` from `@editor-components/extensions/color`. Set them again under a selector of your own for another variant.
+
 ## Tailwind CSS
 
 Import `theme.css` after Tailwind and the tokens:

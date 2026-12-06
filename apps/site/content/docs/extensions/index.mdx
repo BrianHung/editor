@@ -68,7 +68,31 @@ import { marked } from "marked";
 const extension = union(defineBasicExtension(), defineTypography(), defineMarkdownPaste({ toHTML: (md) => marked.parse(md, { async: false }) }));
 ```
 
-`getHTML(doc)` writes a document as HTML from its schema, with or without a DOM, so a server can render a page read-only: `<div data-slot="editor-content" dangerouslySetInnerHTML={{ __html: getHTML(doc) }} />` is styled by `content.css`. Nodes drawn by React components show their `toDOM` there.
+### Colors
+
+`defineColor()`, part of `defineBasicExtension()`, gives text a color and a background, set apart. Each is stored as written: a palette's name or any CSS color. The package has no list of colors.
+
+```ts
+import { setBackground, setColor } from "@editor-components/extensions/color";
+
+setColor("#e03e3e")(view.state, view.dispatch); // drawn as it is
+setBackground("yellow")(view.state, view.dispatch); // drawn as var(--editor-background-yellow)
+```
+
+A name is drawn from CSS variables your app sets: `--editor-color-<name>` and `--editor-background-<name>`. Write them by hand, or from a palette with `paletteCSS`, which uses `light-dark()` so the `color-scheme` picks light or dark. Light and dark are never stored in the document.
+
+```ts
+import { type Palette, paletteCSS } from "@editor-components/extensions/color";
+
+const palette: Palette = {
+  red: { color: "#e03e3e", background: { light: "#fdebec", dark: "#522e2a" } },
+};
+const css = paletteCSS(palette); // :where(:root) { --editor-color-red: …; --editor-background-red: light-dark(…) }
+```
+
+Pass `resolve` to `defineColor` to turn values into CSS your own way, and `blocks` (`["paragraph", "heading"]`) for blocks with colors of their own, set with `setBlockColor({ background: "gray" })`. The `color-menu` component lists a palette's colors; `color-palette` is one to start from.
+
+`getHTML(doc)` writes a document as HTML from its schema, with or without a DOM, so a server can render a page read-only: `<div data-slot="editor-content" dangerouslySetInnerHTML={{ __html: getHTML(doc) }} />` is styled by `content.css`. Nodes drawn by React components show their `toDOM` there. For HTML read outside the editor, such as an email, write colors out for one scheme: `getHTML(doc, { serializer: colorSerializer(doc.type.schema, { palette, scheme: "light" }) })`.
 
 ## React
 

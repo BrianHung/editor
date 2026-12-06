@@ -123,7 +123,8 @@ export const registry: [string, string][] = [
   ["find-bar", "Find and replace in a popover at the editor's top right."],
   ["table-of-contents", "The table of contents block: a link to each heading, indented by its level, that scrolls to it."],
   ["page-outline", "A line for each heading at the page's right edge; pointing or tabbing opens the list of headings."],
-  ["color-menu", "Text colors and highlights, for a toolbar or a menu of your own."],
+  ["color-menu", "A palette's text colors and backgrounds, for a toolbar or a menu of your own."],
+  ["color-palette", "Nine named colors for text and backgrounds, light and dark, and `PaletteStyle`, which writes them as CSS variables."],
   ["editor-menu", "A menu in the editor's look: items with an icon, description and shortcut, radio items, submenus."],
   ["autocomplete-menu", "A completion list in a popover under the text it completes; the `/`, `@` and `:` menus are built on it."],
   ["editor-tooltip", "A hint over an editor button, with its keys."],
@@ -154,6 +155,7 @@ export const pageEditorProps: PropRow[] = [
   { name: "onDocChange", type: "(doc: Node) => void", description: "Called with each new document." },
   { name: "label", type: "string", default: '`"Page text"`', description: "The text's accessible name." },
   { name: "toolbar", type: "ReactNode", description: "The toolbar over selected text, in place of `BubbleToolbar`'s default row." },
+  { name: "palette", type: "Palette", default: "`palette` from color-palette", description: "The colors the toolbar's and the block menu's Color offer." },
   { name: "slashMenu", type: "ReactNode", description: "Your own `/` menu; `null` for none." },
   { name: "slashItems", type: "SlashItem[]", default: "`basicBlocks`", description: "The blocks the default `/` menu offers." },
   { name: "mediaBreakout", type: "boolean", default: "`true`", description: "Whether an image's align menu offers Wide and Full width, past the text column (its `layout`)." },
@@ -656,7 +658,7 @@ export const tocFunctions: [string, string][] = [
     "Puts the cursor at a heading's start and scrolls it to the top, marked with `data-toc-target` until the next edit or selection.",
   ],
   ["insertTableOfContents(attrs?)", "Puts a table of contents in place of the empty line, or after the block."],
-  ["setTableOfContentsColor(pos, color)", "Gives a table of contents a text color by name, or `null` for the default."],
+  ["setTableOfContentsColor(pos, color)", "Gives a table of contents a text color, a palette's name or a CSS color, or `null` for the default."],
   ["isHeading(type)", "Whether a node type is a heading: it has a `level` and is in the `heading` group or named for one."],
 ];
 
