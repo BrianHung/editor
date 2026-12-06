@@ -60,6 +60,14 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 
 <AttrTable head={["Extension", "Shortcuts"]} rows={api.shortcuts} />
 
+Two are left out of `defineBasicExtension()` for you to add. `defineTypography()` turns `->` and the like into arrows and signs. `defineMarkdownPaste({ toHTML })` reads pasted plain text as Markdown, with the converter you choose:
+
+```ts
+import { marked } from "marked";
+
+const extension = union(defineBasicExtension(), defineTypography(), defineMarkdownPaste({ toHTML: (md) => marked.parse(md, { async: false }) }));
+```
+
 ## React
 
 `@editor-components/react` is the parts and hooks over ProseMirror's state and view, built on [react-prosemirror](https://github.com/handlewithcarecollective/react-prosemirror).

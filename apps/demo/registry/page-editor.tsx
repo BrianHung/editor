@@ -7,7 +7,7 @@ import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code
 import { defineColumns } from "@editor-components/columns";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
 import { type Content, type Extension, union } from "@editor-components/core";
-import { defineBasicExtension, definePlaceholder } from "@editor-components/extensions";
+import { defineBasicExtension, defineMarkdownPaste, definePlaceholder, defineTypography } from "@editor-components/extensions";
 import { openLinkEditor } from "@editor-components/extensions/link";
 import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
@@ -22,6 +22,7 @@ import { defineMath } from "@editor-components/math";
 import { defineMathViews } from "@editor-components/math/react";
 import { defineTable } from "@editor-components/table";
 import { defineTableOfContents, isHeading } from "@editor-components/toc";
+import { marked } from "marked";
 import type { Node } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import type { ReactNode } from "react";
@@ -150,7 +151,7 @@ function CodeHeader() {
 }
 
 /**
- * A page's extensions: every block, blocks selected as blocks, highlighted code with a language menu and Mermaid diagrams, tables, equations,
+ * A page's extensions: every block, blocks selected as blocks, highlighted code with a language menu and Mermaid diagrams, pasted Markdown, arrows as you type, tables, equations,
  * images, columns, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder. The `/`, `@` and `:` menus add their
  * own completions.
  */
@@ -158,6 +159,9 @@ export function definePage({ placeholder = "Write, or type '/' for commands…",
   return union(
     defineBasicExtension(),
     blockSelection ? defineBlockSelection() : union(),
+    // Pasted Markdown becomes blocks, and -> becomes →.
+    defineMarkdownPaste({ toHTML: (markdown) => marked.parse(markdown, { async: false }) }),
+    defineTypography(),
     defineCodeBlockView({ Header: CodeHeader, Preview: MermaidPreview }),
     // A Mermaid code block draws its diagram; Mermaid loads with the first one.
     defineMermaid(),

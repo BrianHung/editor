@@ -51,6 +51,7 @@ export {
   unsetLink,
   updateLink,
 } from "./link";
+export { defineMarkdownPaste, looksLikeMarkdown, type MarkdownPasteOptions } from "./markdown-paste";
 export { defineList, toggleBulletList, toggleOrderedList, sinkListItem, liftListItem, splitListItem } from "./list";
 export { defineParagraph, setParagraph } from "./paragraph";
 export { definePlaceholder, type PlaceholderOptions } from "./placeholder";
@@ -63,4 +64,5 @@ export { ALIGNMENTS, type Alignment, defineTextAlign, setTextAlign, type TextAli
 export { toggleFold, isFolded, defineToggleList, toggleToggleList } from "./toggle-list";
 export { defineToggleHeading, isToggleHeading, setToggleHeading, unsetToggleHeading } from "./toggle-heading";
 export { defineTrailingNode, type TrailingNodeOptions } from "./trailing-node";
+export { defineTypography } from "./typography";
 export { defineUnderline, toggleUnderline } from "./underline";

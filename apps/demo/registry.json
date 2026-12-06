@@ -407,6 +407,7 @@
         "@editor-components/block-selection",
         "@editor-components/mermaid",
         "mermaid",
+        "marked",
         "@editor-components/toc"
       ],
       "registryDependencies": [

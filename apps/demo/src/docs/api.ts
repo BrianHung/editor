@@ -11,8 +11,10 @@ export const shortcuts: string[][] = [
   ["Quote", '`"` then space'],
   ["Code block", "` ``` `; Tab indents selected lines"],
   ["Divider", "`---`"],
-  ["Bold, italic, underline, strike, code", "⌘B, ⌘I, ⌘U, ⌘⇧S, ⌘E; `**`, `*` or `_`, `~~`, `` ` ``"],
+  ["Bold, italic, underline, strike, code", "⌘B, ⌘I, ⌘U, ⌘⇧S, ⌘E; `**`, `*` or `_`, `~~` or `~`, `` ` ``"],
   ["Link", "A URL pasted over a selection links it; only http, https, mailto, tel and relative links are kept"],
+  ["Arrows and signs", "`->`, `<-`, `>=`, `<=`, `!=` and `--` become →, ←, ≥, ≤, ≠ and — (`defineTypography`)"],
+  ["Pasted Markdown", "Headings, lists, to-dos, quotes, fenced code with its language, tables, dividers, links and marks (`defineMarkdownPaste`)"],
 ];
 
 export const math: string[][] = [
