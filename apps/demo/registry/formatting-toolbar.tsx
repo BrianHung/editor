@@ -8,7 +8,7 @@ import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { createContext, type ReactElement, type ReactNode, useContext, useRef } from "react";
-import { BLOCKS, type Choice, currentChoice, isChoiceActive, LISTS, TEXT_BLOCKS } from "@/components/ui/block-types";
+import { BLOCKS, type Choice, currentChoice, LISTS } from "@/components/ui/block-types";
 import { ColorMenu } from "@/components/ui/color-menu";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
