@@ -82,7 +82,7 @@ test("an image's address pasted on an empty line becomes the image; in an empty 
   select(1);
   expect(paste("https://example.com/page")).toBeFalsy();
   expect(paste("https://example.com/photo.jpg?w=800")).toBe(true);
-  expect(doc()).toBe("doc(image_block, paragraph, code_block)");
+  expect(doc()).toBe("doc(image_block, code_block)");
 });
 
 test("the / menu's Image takes an empty line's place and waits for its image; Enter in the caption starts the next line", () => {

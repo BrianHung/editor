@@ -1,6 +1,6 @@
 import { type CaptionedBlock, captionedBlockAt, facetValue } from "@editor-components/core";
 import { closeHistory } from "prosemirror-history";
-import type { NodeType } from "prosemirror-model";
+import type { Node, NodeType } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { isMedia, mediaBlocks, mediaSource, mediaSpec } from "./blocks";
 import { mediaInsertPoint, mediaPicker, setMediaPicker } from "./plugin";
@@ -27,6 +27,19 @@ const keepSelected = (state: EditorState, tr: Transaction, pos: number) =>
   state.selection instanceof NodeSelection && state.selection.from === pos ? tr.setSelection(NodeSelection.create(tr.doc, pos)) : tr;
 
 /**
+ * Put `block` in place of `from`–`to` (nothing, for an insertion), selected, with a line kept below
+ * it to write on when it ends what it is in (the page, a column, a list item). What every media block
+ * goes in by: `insertMedia`, a pasted link, an embed made from a link.
+ */
+export function placeMedia(tr: Transaction, from: number, to: number, block: Node): Transaction {
+  tr.replaceWith(from, to, block);
+  const after = from + block.nodeSize;
+  const paragraph = tr.doc.type.schema.nodes.paragraph;
+  if (paragraph && after === tr.doc.resolve(after).end()) tr.insert(after, paragraph.create());
+  return tr.setSelection(NodeSelection.create(tr.doc, from));
+}
+
+/**
  * A media block of type `name`, selected, in place of an empty line or after the block the selection
  * ends in, with a line kept below it to write on. Without a source it waits for one, its picker
  * open: the `/` menu's "Image", "Video" and "Embed".
@@ -43,10 +56,7 @@ export const insertMedia =
     // An empty line the block goes before is the line it was asked for on: it gives way.
     const emptyLine = $from.parent.isTextblock && !$from.parent.content.size && $from.depth > 0 && $from.before() === at;
     const block = type.create(attrs);
-    tr.replaceWith(at, emptyLine ? at + $from.parent.nodeSize : at, block);
-    const after = at + block.nodeSize;
-    if (after === tr.doc.resolve(after).end() && state.schema.nodes.paragraph) tr.insert(after, state.schema.nodes.paragraph.create());
-    tr.setSelection(NodeSelection.create(tr.doc, at));
+    placeMedia(tr, at, emptyLine ? at + $from.parent.nodeSize : at, block);
     if (!mediaSource(state, block)) setMediaPicker(tr, at);
     dispatch(tr.scrollIntoView());
     return true;

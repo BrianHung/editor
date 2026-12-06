@@ -1,5 +1,4 @@
-import { isFileURL, type MediaFileOptions, mediaInsertPoint, onEmptyLine } from "@editor-components/media";
-import { Plugin } from "prosemirror-state";
+import { isFileURL, type MediaFileOptions } from "@editor-components/media";
 
 /**
  * Options for `defineImage`: where its files upload (default: the app's upload for every media
@@ -19,24 +18,4 @@ export function isEmbeddableURL(text: string): boolean {
   } catch {
     return false;
   }
-}
-
-/** The plugin behind `defineImage`: an image's address pasted on an empty line becomes the image. Files go through the media plugin. */
-export function imagePlugin() {
-  return new Plugin({
-    props: {
-      handlePaste(view, event) {
-        const data = event.clipboardData;
-        const type = view.state.schema.nodes.image_block;
-        if (!data || !type || data.getData("text/html")) return false;
-        // An image's address pasted on an empty line becomes the image; anywhere else it stays text.
-        const text = data.getData("text/plain");
-        if (!onEmptyLine(view.state) || !isImageURL(text)) return false;
-        const at = mediaInsertPoint(view.state, view.state.selection.from, "image_block");
-        if (at === null) return false;
-        view.dispatch(view.state.tr.insert(at, type.create({ src: text.trim() })).scrollIntoView());
-        return true;
-      },
-    },
-  });
 }

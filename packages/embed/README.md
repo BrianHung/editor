@@ -32,7 +32,7 @@ The registry's `embed-controls` adds the link field, the toolbar on a selected e
 
 | Input | Result |
 |---|---|
-| An `https:` link pasted on an empty line | The link, with a menu to keep it or turn it into an embed or a bookmark. Undo turns it back. |
+| An `https:` link pasted on an empty line | The link, with a menu to keep it or turn it into an embed or a bookmark. Undo turns it back. An image's or video's address becomes that block first; see `@editor-components/media`. |
 | "Embed" in the slash menu (`insertEmbed()`) | An empty embed with its link field open |
 
 Arrows, Enter, Backspace, Escape and ⌘⌥M work as on every media block; see `@editor-components/media`.

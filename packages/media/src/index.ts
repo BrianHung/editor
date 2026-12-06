@@ -20,6 +20,7 @@ export {
   editMediaCaption,
   insertMedia,
   openMediaPicker,
+  placeMedia,
   removeMedia,
   type SelectedMedia,
   selectedMedia,
@@ -29,6 +30,7 @@ export {
   toggleMediaCaption,
 } from "./commands";
 export { mediaKeys } from "./keymap";
+export { pastedURL, pasteURL } from "./paste";
 export {
   defineMediaUpload,
   FAILED_ATTR,

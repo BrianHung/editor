@@ -1,7 +1,7 @@
 import { defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
 import { defineMediaBlock } from "@editor-components/media";
 import { frameAttrs, pasteAs, resolveIn } from "./commands";
-import { type EmbedPaste, embedPlugins, type FetchBookmark } from "./plugin";
+import { type EmbedPaste, embedPlugins, type FetchBookmark, pasteEmbedLink } from "./plugin";
 import { builtinProviders, type EmbedProvider, embedProviders, genericProvider } from "./providers";
 import { bookmark, embed } from "./schema";
 
@@ -49,7 +49,8 @@ export interface EmbedOptions {
   /**
    * What an `https:` link pasted on an empty line does: `"menu"` keeps it as a link and offers to
    * turn it into an embed or a bookmark (`pastedLink`, `pasteAs`); `"embed"` embeds it at once when
-   * a provider takes it; `"link"` leaves it a link. Undo after either turns it back into the link.
+   * a provider takes it; `"link"` leaves it to the text. Undo after either turns it back into the link.
+   * Image and video addresses go first (media's `pasteURL`).
    * Default `"menu"`.
    */
   paste?: EmbedPaste;
@@ -79,26 +80,20 @@ export function defineEmbed({ providers = builtinProviders, generic = false, pas
         return resolved && frameAttrs(resolved);
       },
       claimLinks: true,
+      pasteLink: pasteEmbedLink(paste, (state, link) => {
+        let out = null;
+        pasteAs("embed", link)(state, (tr) => {
+          out = tr;
+        });
+        return out;
+      }),
     }),
     defineMediaBlock({ name: "bookmark", source: "url" }),
     ...providers.map((provider) => embedProviders.of(provider)),
     // Last of all: any link the others don't take.
     ...(generic ? [withPriority(embedProviders.of(genericProvider), Priority.lowest)] : []),
     withPriority(
-      definePlugin(({ facet }) =>
-        embedPlugins({
-          providers: facet(embedProviders),
-          paste,
-          fetchBookmark,
-          toEmbed: (state, link) => {
-            let out = null;
-            pasteAs("embed", link)(state, (tr) => {
-              out = tr;
-            });
-            return out;
-          },
-        }),
-      ),
+      definePlugin(({ facet }) => embedPlugins({ providers: facet(embedProviders), fetchBookmark })),
       Priority.high,
     ),
   );

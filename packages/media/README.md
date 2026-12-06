@@ -46,6 +46,18 @@ A `MediaBlockSpec` says how a node takes its source:
 | `fileAttrs(file)` | The attributes a block takes from its file before it uploads. With it, a pasted or dropped file's block goes in at once, shows the upload's progress, and stays with Retry if it fails |
 | `link(url, state)` | The attributes a link gives this block, or `null` if it doesn't take the link |
 | `claimLinks` | Whether a link given to another kind's picker may become this kind. A video picker given a YouTube link makes an embed this way |
+| `fileURL(url)` | Whether a pasted link is the address of a file this kind shows, so it becomes the block |
+| `pasteLink(view, url)` | Puts in what a pasted link becomes (an embed), or returns `false` to pass it on |
+
+## Pasted links
+
+A link pasted alone on an empty line goes, in order:
+
+1. To the first kind whose `fileURL` takes it (an image's or a video's address): it becomes that block.
+2. To the first kind whose `pasteLink` takes it (an embed's): it becomes an embed, or a link a menu offers to turn into one.
+3. To the text, as a link pasted anywhere else does: over selected text the link mark links the text, and elsewhere it is pasted as it is.
+
+`pasteURL(view, url)` runs these steps, and `pastedURL(data)` reads a lone link from a paste.
 
 ## Uploads
 
@@ -76,7 +88,7 @@ A block uploading into itself has `data-media-uploading`, and `data-media-progre
 
 Every command that takes `pos` works on the selected block when `pos` is left out.
 
-`insertMedia(name, attrs)`, `setMediaAttrs(pos, attrs)`, `setMediaAlign(align, pos?)`, `setMediaLink(pos, url, attrs?)`, `editMediaCaption(pos?)`, `toggleMediaCaption()`, `removeMedia(pos?)`, `openMediaPicker(pos?)` and `closeMediaPicker()`. `uploadMedia(view, files, { pos, attrs })`, `replaceMedia(view, pos, file, attrs)` and `retryMediaUpload(view, pos)` take the view. `selectedMedia(state, names?)` gives the selected block, and `mediaPicker(state)` the block whose picker is open.
+`insertMedia(name, attrs)`, `placeMedia(tr, from, to, block)` (how every block goes in: selected, with a line below it when it ends what it is in), `setMediaAttrs(pos, attrs)`, `setMediaAlign(align, pos?)`, `setMediaLink(pos, url, attrs?)`, `editMediaCaption(pos?)`, `toggleMediaCaption()`, `removeMedia(pos?)`, `openMediaPicker(pos?)` and `closeMediaPicker()`. `uploadMedia(view, files, { pos, attrs })`, `replaceMedia(view, pos, file, attrs)` and `retryMediaUpload(view, pos)` take the view. `selectedMedia(state, names?)` gives the selected block, and `mediaPicker(state)` the block whose picker is open.
 
 ## React
 

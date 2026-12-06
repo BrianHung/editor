@@ -1,6 +1,7 @@
 import { defineFacet, definePlugin, type Extension, type Facet, facetValue, Priority, withPriority } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import type { EditorState, Plugin } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 import { type MediaUpload, mediaPlugins } from "./plugin";
 
 /**
@@ -32,6 +33,17 @@ export interface MediaBlockSpec {
    * a YouTube link given to a video becomes an embed. Off by default.
    */
   claimLinks?: boolean;
+  /**
+   * Whether a link pasted alone on an empty line is the address of a file this block shows (an
+   * image's, a video's): it becomes the block, with the link as its source. See `pasteURL`.
+   */
+  fileURL?: (url: string) => boolean;
+  /**
+   * A link pasted alone on an empty line that no block's `fileURL` takes: put in what it becomes
+   * (an embed, or a link a menu offers to turn into one) and return true, or return false to leave
+   * it to the text. See `pasteURL`.
+   */
+  pasteLink?: (view: EditorView, url: string) => boolean;
 }
 
 /** The options a media package's `define*` takes for its files: `defineImage({ upload })`. */

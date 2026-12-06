@@ -1,6 +1,7 @@
 import { defineNodes, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { setup } from "@editor-components/test-utils";
+import { Slice } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, beforeAll, expect, test } from "vitest";
 import { defineMediaBlock, insertMedia, type MediaUpload, mediaAttrs, mediaPicker, mediaUploads, replaceMedia } from "../src";
@@ -45,4 +46,35 @@ test("a file that fails to upload leaves its block as it was", async () => {
   expect(await pending).toBe(false);
   expect(mediaUploads(view.state)).toEqual([]);
   expect(view.state.doc.firstChild!.attrs.src).toBe("https://cdn.example/old.mp3");
+});
+
+test("a link pasted on an empty line becomes a file's block before a block that takes links has it; off an empty line the text has it", () => {
+  const card = defineNodes({ card: { group: "block", atom: true, attrs: { url: { default: "" } }, toDOM: () => ["div"] } });
+  const { view, doc, select } = (current = setup(
+    union(
+      defineBasicExtension(),
+      audio,
+      card,
+      defineMediaBlock({ name: "audio", fileURL: (url) => url.endsWith(".mp3") }),
+      defineMediaBlock({
+        name: "card",
+        source: "url",
+        pasteLink: (view, url) => insertMedia("card", { url })(view.state, view.dispatch),
+      }),
+    ),
+    "<p></p><p>text</p>",
+  ));
+  const paste = (text: string) =>
+    view.someProp("handlePaste", (f) =>
+      f(view, { clipboardData: { files: [], getData: (t: string) => (t === "text/plain" ? text : "") } } as unknown as ClipboardEvent, Slice.empty),
+    );
+  select(1);
+  expect(paste("https://cdn.example/a.mp3")).toBe(true);
+  expect(doc()).toBe('doc(audio, paragraph("text"))');
+  select(view.state.doc.content.size - 1);
+  expect(paste("https://example.com/page")).toBeFalsy();
+  view.dispatch(view.state.tr.insert(view.state.doc.content.size, view.state.schema.nodes.paragraph!.create()));
+  select(view.state.doc.content.size - 1);
+  expect(paste("https://example.com/page")).toBe(true);
+  expect(doc()).toBe('doc(audio, paragraph("text"), card, paragraph)');
 });
