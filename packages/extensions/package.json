@@ -194,6 +194,11 @@
       "types": "./dist/trailing-node/index.d.ts",
       "default": "./dist/trailing-node/index.js"
     },
+    "./turn-into": {
+      "@editor-components/source": "./src/turn-into/index.ts",
+      "types": "./dist/turn-into/index.d.ts",
+      "default": "./dist/turn-into/index.js"
+    },
     "./typography": {
       "@editor-components/source": "./src/typography/index.ts",
       "types": "./dist/typography/index.d.ts",
@@ -223,7 +228,8 @@
     "prosemirror-commands": "^1.7.1",
     "prosemirror-history": "^1.5.0",
     "prosemirror-inputrules": "^1.5.1",
-    "prosemirror-schema-list": "^1.5.1"
+    "prosemirror-schema-list": "^1.5.1",
+    "prosemirror-transform": "^1.12.8"
   },
   "devDependencies": {
     "@editor-components/code-block": "^1.0.0-alpha.0",

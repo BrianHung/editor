@@ -20,9 +20,10 @@ export const isToggleHeading = (state: EditorState, level?: number) => {
 
 /**
  * Make the textblock at `pos` a heading of `level` inside a toggle heading. A heading takes its
- * section in with it: the blocks after it, up to the next heading of `level` or higher.
+ * section in with it: the blocks after it, up to the next heading of `level` or higher. Blocks up to
+ * `until` (the selection's end) go in too.
  */
-function wrapInToggleHeading(tr: Transaction, pos: number, level: number): boolean {
+function wrapInToggleHeading(tr: Transaction, pos: number, level: number, until = pos): boolean {
   const { heading, toggle_heading: toggle } = tr.doc.type.schema.nodes;
   if (!heading || !toggle) return false;
   const $pos = tr.doc.resolve(pos);
@@ -37,6 +38,8 @@ function wrapInToggleHeading(tr: Transaction, pos: number, level: number): boole
       if (title?.type === heading && title.attrs.level <= level) break;
     }
   }
+  const $to = tr.doc.resolve(until);
+  if ($to.depth >= $pos.depth && $to.node($pos.depth - 1) === parent) end = Math.max(end, $to.indexAfter($pos.depth - 1));
   if (!parent.canReplaceWith(index, end, toggle)) return false;
   const from = $pos.before();
   const to = $pos.posAtIndex(end, -1);
@@ -50,7 +53,8 @@ function wrapInToggleHeading(tr: Transaction, pos: number, level: number): boole
 
 /**
  * Make the block at the cursor a toggle heading of `level`, or set the level of the toggle heading
- * it is already in. A heading keeps its section inside.
+ * it is already in. A heading keeps its section inside, and the other blocks the selection covers go
+ * inside too.
  */
 export const setToggleHeading =
   ({ level = 1 }: { level?: number } = {}): Command =>
@@ -63,7 +67,7 @@ export const setToggleHeading =
     const { $from } = state.selection;
     if (!$from.parent.isTextblock || $from.parent.type.spec.code || $from.depth < 1) return false;
     const tr = state.tr;
-    if (!wrapInToggleHeading(tr, $from.pos, level)) return false;
+    if (!wrapInToggleHeading(tr, $from.pos, level, state.selection.to)) return false;
     dispatch?.(tr.scrollIntoView());
     return true;
   };
