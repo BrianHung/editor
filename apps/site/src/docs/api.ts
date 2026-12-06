@@ -156,7 +156,7 @@ export const pageEditorProps: PropRow[] = [
   { name: "toolbar", type: "ReactNode", description: "The toolbar over selected text, in place of `BubbleToolbar`'s default row." },
   { name: "slashMenu", type: "ReactNode", description: "Your own `/` menu; `null` for none." },
   { name: "slashItems", type: "SlashItem[]", default: "`basicBlocks`", description: "The blocks the default `/` menu offers." },
-  { name: "mediaBreakout", type: "boolean", default: "`true`", description: "Whether an image's align menu offers Wide and Page width, past the text column." },
+  { name: "mediaBreakout", type: "boolean", default: "`true`", description: "Whether an image's align menu offers Wide and Full width, past the text column (its `layout`)." },
   { name: "header", type: "ReactNode", description: "Just before the text, inside the editor, such as a `PageHeader`." },
   { name: "className", type: "string", description: "Classes for the text." },
   { name: "children", type: "ReactNode", description: "More parts inside the editor, such as a `MentionMenu`." },
@@ -428,7 +428,7 @@ export const embedProviders: string[][] = [
 export const embedCommands: [string, string][] = [
   ["insertEmbed(url?)", "Inserts an embed; without a link, it opens its picker."],
   ["insertBookmark(url)", "Inserts a bookmark card."],
-  ["setEmbedAttrs(pos, attrs)", "Changes an embed's width, height or alignment, or a bookmark's card."],
+  ["setEmbedAttrs(pos, attrs)", "Changes an embed's width, height or alignment (`start`, `center`, `end`), or a bookmark's card."],
   ["pasteAs(kind)", "Turns the link just pasted into an embed or a bookmark, or keeps it."],
   ["convertEmbed(pos, to)", "Shows an embed as a bookmark, or a bookmark as an embed."],
 ];
@@ -436,7 +436,7 @@ export const embedCommands: [string, string][] = [
 /** The commands every media block shares, from `@editor-components/media`. */
 export const mediaCommands: [string, string][] = [
   ["setMediaLink(pos, url, attrs?)", "Gives a block a link from its picker; a link another kind claims (a YouTube link to a video) turns it into that kind."],
-  ["setMediaAttrs(pos, attrs), setMediaAlign(align, pos?)", "Changes a block's width, alignment or other attributes; it stays selected."],
+  ["setMediaAttrs(pos, attrs), setMediaAlign(align, pos?)", "Changes a block's width (pixels, or `\"100%\"` to fill the column), alignment (`start`, `center`, `end`) or other attributes; it stays selected. `setBlockWidth(pos, \"wide\" | \"full\" | null)` from core sets its `layout` past the text column."],
   ["openMediaPicker(pos?), closeMediaPicker()", "Opens a block's picker, selecting it; closes it."],
   ["editMediaCaption(pos?), toggleMediaCaption()", "Goes to the caption; ⌘⌥M, to it and back."],
   ["removeMedia(pos?)", "Removes a block. Without `pos`, the selected one."],

@@ -89,13 +89,15 @@ Without `upload`, files become `data:` URLs, so the document holds the video its
 
 <AttrTable head={["Input", "Result"]} rows={api.videoInput} />
 
-The node is `video`. Its caption is its inline content; its attributes are `src`, `poster`, `title`, `width` (CSS pixels, or `null` for its natural width) and `align`. In HTML it is `<figure data-video data-align="…"><video controls preload="metadata"></video><figcaption>…</figcaption></figure>`, and a bare `<video>` reads as one. Only `http(s)`, `blob:` and `data:video` sources play.
+The node is `video`. Its caption is its inline content; its attributes are `src`, `poster`, `title`, `width` (CSS pixels, a percentage of the column such as `"100%"`, or `null` for its natural width), `align` (`start`, `center` or `end`) and `layout` (`null`, or on a page `wide` or `full`). In HTML it is `<figure data-video data-align="…" data-layout="…"><video controls preload="metadata"></video><figcaption>…</figcaption></figure>`, and a bare `<video>` reads as one. Only `http(s)`, `blob:` and `data:video` sources play.
 
 A link to a video site isn't a file the browser can play. Given to a video's picker, it becomes an embed when the editor has [Embed](/docs/embed/), which plays it in the site's own player.
 
 ## Media blocks
 
-Images, videos and embeds are media blocks, from `@editor-components/media`: each is selected whole, has a caption, a width and an alignment, a picker for its source, and the same keys. `useMediaToolbar` and `useMediaPicker` work for any of them, and `MediaBlock`'s headless parts draw a block of your own.
+Images, videos and embeds are media blocks, from `@editor-components/media`: each is selected whole, has a caption, a width and an alignment, a picker for its source, and the same keys.
+
+A media block's place is three attributes, each about one thing. `align` is where a block narrower than its column sits: `start`, `center` (the default) or `end`, logical sides that mirror on a right-to-left page. `width` is how wide it is: CSS pixels, a percentage of the column (`"100%"` fills it), or `null` for its natural width. `layout` is how far past the text column it reaches on a page, `wide` or `full`, set with `setBlockWidth` as for code blocks and columns. HTML from an earlier version reads in as it looked: `left` and `right` become `start` and `end`, `full` becomes `width: "100%"`, and `wide` and `page` become `layout` `wide` and `full`; `mediaPlacement(align)` maps saved JSON the same way. `useMediaToolbar` and `useMediaPicker` work for any of them, and `MediaBlock`'s headless parts draw a block of your own.
 
 <DefList rows={api.mediaCommands} />
 

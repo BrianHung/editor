@@ -68,7 +68,7 @@ import { PageEditor } from "@/components/page-editor";
 
 ## Layout
 
-The page lays its blocks out on a grid with named lines, `[full-start] gutter [wide-start] … [content-start] text [content-end] … [wide-end] gutter [full-end]` (`@editor-components/page`). Every block sits in the text column; one with `data-layout="wide"` or `"full"` spans past it: a code block or a row of columns given a width with `setBlockWidth(pos, "wide")`, or an image, video or embed aligned Wide or Page width. A table's scroll area spans what its tokens say ([Table](/docs/table/)). The tracks are tokens, which a style sets:
+The page lays its blocks out on a grid with named lines, `[full-start] gutter [wide-start] … [content-start] text [content-end] … [wide-end] gutter [full-end]` (`@editor-components/page`). Every block sits in the text column; one with `data-layout="wide"` or `"full"` spans past it: a code block, a row of columns, an image, a video or an embed given a width with `setBlockWidth(pos, "wide")` (an image's menu calls these Wide and Full width). A table's scroll area spans what its tokens say ([Table](/docs/table/)). The tracks are tokens, which a style sets:
 
 <AttrTable head={["Token", "Default", "What it is"]} rows={api.pageTokens} />
 
