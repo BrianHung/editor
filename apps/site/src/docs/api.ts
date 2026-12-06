@@ -155,6 +155,7 @@ export const pageEditorProps: PropRow[] = [
   { name: "toolbar", type: "ReactNode", description: "The toolbar over selected text, in place of `BubbleToolbar`'s default row." },
   { name: "slashMenu", type: "ReactNode", description: "Your own `/` menu; `null` for none." },
   { name: "slashItems", type: "SlashItem[]", default: "`basicBlocks`", description: "The blocks the default `/` menu offers." },
+  { name: "mediaBreakout", type: "boolean", default: "`true`", description: "Whether an image's align menu offers Wide and Page width, past the text column." },
   { name: "className", type: "string", description: "Classes for the text." },
   { name: "children", type: "ReactNode", description: "More parts inside the editor, such as a `MentionMenu`." },
 ];
@@ -334,6 +335,23 @@ export const tableCommands: [string, string][] = [
     "resizeTable(tablePos, axis, delta)",
     "Adds `delta` rows or columns at the end, or with a negative `delta` removes up to that many trailing empty ones; one undo step. What dragging a + bar does.",
   ],
+];
+
+export const tableTokens: string[][] = [
+  ["`--editor-table-width`", "`100%`", "The table's width; never narrower than its columns. `0px` makes it as wide as its columns."],
+  ["`--editor-table-column-width`", "`100px`", "A column's width until it is dragged."],
+  ["`--editor-table-cell-padding`", "`0.25rem 0.5rem`", "A cell's padding."],
+  ["`--editor-table-resize-width`, `-color`", "`2px`, the accent", "The line on a column's border while it can be dragged."],
+  ["`--editor-table-scrollbar-color`", "`auto`", "The scroll area's `scrollbar-color`."],
+  ["`--editor-table-breakout-start`, `-end`", "`content-start`, `content-end`", "On a page, the grid lines the scroll area spans."],
+  ["`--editor-table-breakout-inset-start`, `-end`", "`0px`", "The scroll area's padding at each end."],
+];
+
+export const pageTokens: string[][] = [
+  ["`--editor-page-content-width`", "`100%`", "The text column's width, at most."],
+  ["`--editor-page-wide-width`", "the content width", "How wide a `wide` block is, at most."],
+  ["`--editor-page-gutter`", "`0px`", "The room at each edge of the page."],
+  ["`--editor-page-inset`", "(read only)", "The text column's distance from the page's edge."],
 ];
 
 export const tableKeys: string[][] = [
@@ -541,6 +559,7 @@ export const packages: string[][] = [
   ["`@editor-components/extensions`", "Nodes, marks, keys and input rules, one extension per feature."],
   ["`@editor-components/react`", "Headless parts and hooks, and the tokens and stylesheets."],
   ["`@editor-components/table`", "Tables, and row and column controls for React."],
+  ["`@editor-components/page`", "A page's grid, with room past the text column, and its settings on the `doc` node, such as full width."],
   ["`@editor-components/math`", "Inline and block equations, rendered with KaTeX."],
   ["`@editor-components/media`", "What image, video, file and embed blocks share: captions, resizing, alignment, a picker, uploads."],
   ["`@editor-components/image`", "Image blocks with captions, resizing and alignment, and images in a line; paste, drop and upload."],
