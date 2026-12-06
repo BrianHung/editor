@@ -2,7 +2,7 @@
   "name": "@editor-components/test-utils",
   "version": "0.0.0",
   "private": true,
-  "description": "The packages' test setup: a ProseMirror view of an extension, and a person at its keyboard.",
+  "description": "The packages' test setup: a ProseMirror view of an extension, a person at its keyboard, and peers editing one document.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
@@ -10,13 +10,18 @@
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "prosemirror-collab": "^1.3.1"
+  },
   "peerDependencies": {
     "@editor-components/core": "^1.0.0-alpha.0",
     "prosemirror-state": "^1.4.4",
+    "prosemirror-transform": "^1.12.8",
     "prosemirror-view": "^1.41.7"
   },
   "devDependencies": {
     "prosemirror-state": "^1.4.4",
+    "prosemirror-transform": "^1.12.8",
     "prosemirror-view": "^1.41.7"
   }
 }
