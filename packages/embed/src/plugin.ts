@@ -1,3 +1,4 @@
+import { changedRanges } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -94,19 +95,6 @@ interface Options {
   fetchBookmark: FetchBookmark | undefined;
   /** Makes the embed for a pasted link, for `paste: "embed"`. */
   toEmbed: (state: EditorState, link: PastedLink) => Transaction | null;
-}
-
-/** Ranges of the final document that the transactions wrote. */
-function changedRanges(trs: readonly Transaction[]): { from: number; to: number }[] {
-  let ranges: { from: number; to: number }[] = [];
-  for (const tr of trs)
-    for (const map of tr.mapping.maps) {
-      ranges = ranges.map(({ from, to }) => ({ from: map.map(from, -1), to: map.map(to, 1) }));
-      map.forEach((_a, _b, from, to) => {
-        ranges.push({ from, to });
-      });
-    }
-  return ranges;
 }
 
 /** Every node of a type in the ranges, once each. */

@@ -6,6 +6,7 @@ import {
   Priority,
   type Content,
   type Extension,
+  changedRanges,
   createState,
   defineInputRule,
   defineKeymap,
@@ -127,6 +128,16 @@ describe("commands", () => {
   test("a command for a type the schema doesn't have doesn't apply", () => {
     expect(toggleMark("italic")(createState(basics()))).toBe(false);
   });
+});
+
+test("changedRanges: what a group of transactions wrote, in the last one's document", () => {
+  const state = createState(basics(), { content: "<p>hello</p><p>world</p>" });
+  const first = state.tr.insertText("XY", 8); // in "world"
+  const second = state.apply(first).tr.insertText("Z", 1); // before it, which moves it on by one
+  expect(changedRanges([first, second])).toEqual([
+    { from: 9, to: 11 },
+    { from: 1, to: 2 },
+  ]);
 });
 
 describe("input rules", () => {

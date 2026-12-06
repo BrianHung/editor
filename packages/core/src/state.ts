@@ -1,5 +1,5 @@
 import { DOMParser, DOMSerializer, type Node, type Schema } from "prosemirror-model";
-import { type Command, EditorState, Selection } from "prosemirror-state";
+import { type Command, EditorState, Selection, type Transaction } from "prosemirror-state";
 import type { Extension } from "./extension";
 import { resolve } from "./resolve";
 
@@ -104,4 +104,20 @@ export function getText(doc: Node, separator = "\n\n"): string {
   // A leaf with its own `leafText` (a mention, an equation) reads as that, a line break
   // (`linebreakReplacement`) as a newline, and any other (an image, a divider) as nothing.
   return doc.textBetween(0, doc.content.size, separator, (leaf) => leaf.type.spec.leafText?.(leaf) ?? (leaf.type.spec.linebreakReplacement ? "\n" : ""));
+}
+
+/**
+ * The ranges of the last transaction's document that a group of transactions wrote: what an
+ * `appendTransaction` looks at to normalize only what changed.
+ */
+export function changedRanges(transactions: readonly Transaction[]): { from: number; to: number }[] {
+  let ranges: { from: number; to: number }[] = [];
+  for (const tr of transactions)
+    for (const map of tr.mapping.maps) {
+      ranges = ranges.map(({ from, to }) => ({ from: map.map(from, -1), to: map.map(to, 1) }));
+      map.forEach((_oldFrom, _oldTo, from, to) => {
+        ranges.push({ from, to });
+      });
+    }
+  return ranges;
 }

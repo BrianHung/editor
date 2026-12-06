@@ -2,7 +2,7 @@ import type { InputRule } from "prosemirror-inputrules";
 import type { AttributeSpec, MarkSpec, NodeSpec, NodeType } from "prosemirror-model";
 import type { Command, Plugin } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
-import { type Extension, type ExtensionContext, leaf, type PluginSource } from "./extension";
+import type { Extension, ExtensionContext, PluginSource } from "./extension";
 import { defineFacet } from "./facet";
 
 /*
@@ -112,5 +112,3 @@ export function defineNodeView(name: string, view: NodeViewConstructor): Extensi
 export function defineComponent(target: "node" | "mark", name: string, component: unknown): Extension<never, never> {
   return components.of({ target, name, component });
 }
-
-export { leaf };

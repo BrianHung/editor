@@ -34,10 +34,12 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `defineCompartment` | A part of the configuration that can change while the editor runs. |
 | `defineCommand`, `handle`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent` | Commands that extensions add handlers to. |
 | `createState`, `resolve`, `parseContent` | A state, or a schema and plugins, from an extension; content from a node, JSON or HTML. |
-| `toggleMark`, `setBlockType`, `toggleBlockType`, `wrapIn`, `toggleWrap`, `insertNode`, `setCursor`, `setContent` | Commands by type name. Each returns a ProseMirror `Command`. |
+| `toggleMark`, `setBlockType`, `toggleBlockType`, `wrapIn`, `toggleWrap`, `insertNode` | Commands by type name. Each returns a ProseMirror `Command`. |
+| `setCursor`, `setContent` | Commands that move the cursor, or replace the document. |
 | `sequence` | Several commands as one transaction and one undo step. |
 | `isActive`, `isMarkActive`, `isBlockActive`, `isInside` | Read a state or a view. |
 | `getHTML`, `getText` | A document as HTML or text. |
+| `changedRanges` | The ranges a group of transactions wrote, for an `appendTransaction` that normalizes only those. |
 
 HTML in and out needs a DOM; on a server, pass documents as JSON.
 
@@ -95,7 +97,7 @@ import { enter, prec } from "@editor-components/core";
 // Enter at the end of a quote's last line leaves the quote; other handlers and ProseMirror's own Enter run otherwise.
 const quoteKeys = enter.handler(leaveQuote);
 // A higher priority runs first.
-const listKeys = prec.high(enter.handler(splitListItem));
+const listKeys = prec.high(enter.handler(splitListItem()));
 ```
 
 `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent` are built in, bound to Enter, Backspace, Delete, Tab and Shift+Tab. The first three fall back to ProseMirror's base keymap commands. A plugin's `handleKeyDown` and a keymap at a priority above low still run before any handler, so an open menu takes Enter first. `handle(command, handler)` is the same as `command.handler(handler)`.

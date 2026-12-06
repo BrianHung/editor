@@ -14,6 +14,8 @@ const stateOf = (from: StateLike): EditorState => ("state" in from ? from.state 
 
 const nodeType = (schema: Schema, type: string | NodeType) => (typeof type === "string" ? schema.nodes[type] : type);
 const markType = (schema: Schema, type: string | MarkType) => (typeof type === "string" ? schema.marks[type] : type);
+/** Whether `attrs` has every attribute in `want` (any, when there is no `want`). */
+const hasAttrs = (attrs: Attrs, want?: Attrs | null) => !want || Object.entries(want).every(([k, v]) => attrs[k] === v);
 
 /** Toggle a mark on the selection (or the stored marks at the cursor). */
 export const toggleMark =
@@ -94,8 +96,7 @@ export function isMarkActive(source: StateLike, type: string | MarkType, attrs?:
   const mark = markType(state.schema, type);
   if (!mark) return false;
   const { from, to, empty, $from } = state.selection;
-  const matches = (marks: readonly { type: MarkType; attrs: Attrs }[]) =>
-    marks.some((m) => m.type === mark && (!attrs || Object.entries(attrs).every(([k, v]) => m.attrs[k] === v)));
+  const matches = (marks: readonly { type: MarkType; attrs: Attrs }[]) => marks.some((m) => m.type === mark && hasAttrs(m.attrs, attrs));
   if (empty) return matches(state.storedMarks ?? $from.marks());
   return state.doc.rangeHasMark(from, to, mark) && (!attrs || matches(state.doc.resolve(from + 1).marks()));
 }
@@ -110,20 +111,24 @@ export function isBlockActive(source: StateLike, type: string | NodeType, attrs?
   state.doc.nodesBetween(state.selection.from, state.selection.to, (n) => {
     if (!n.isTextblock) return true;
     any = true;
-    if (n.type !== node || (attrs && !Object.entries(attrs).every(([k, v]) => n.attrs[k] === v))) all = false;
+    if (n.type !== node || !hasAttrs(n.attrs, attrs)) all = false;
     return false;
   });
   return any && all;
 }
 
+/** Whether a node around the selection's start passes `test`. */
+const around = (state: EditorState, test: (node: Node) => boolean) => {
+  const { $from } = state.selection;
+  for (let d = $from.depth; d > 0; d--) if (test($from.node(d))) return true;
+  return false;
+};
+
 /** Whether the selection is inside a node of this type (a quote, a list). */
 export function isInside(source: StateLike, type: string | NodeType): boolean {
   const state = stateOf(source);
   const node = nodeType(state.schema, type);
-  if (!node) return false;
-  const { $from } = state.selection;
-  for (let d = $from.depth; d > 0; d--) if ($from.node(d).type === node) return true;
-  return false;
+  return !!node && around(state, (n) => n.type === node);
 }
 
 /**
@@ -137,12 +142,7 @@ export function isActive(source: StateLike, name: string, attrs?: Attrs): boolea
   const node = state.schema.nodes[name];
   if (!node) return false;
   if (node.isTextblock) return isBlockActive(state, node, attrs);
-  const matches = (n: Node) => n.type === node && (!attrs || Object.entries(attrs).every(([k, v]) => n.attrs[k] === v));
+  const matches = (n: Node) => n.type === node && hasAttrs(n.attrs, attrs);
   const { selection } = state;
-  if (selection instanceof NodeSelection && matches(selection.node)) return true;
-  const { $from } = selection;
-  for (let d = $from.depth; d > 0; d--) {
-    if (matches($from.node(d))) return true;
-  }
-  return false;
+  return (selection instanceof NodeSelection && matches(selection.node)) || around(state, matches);
 }
