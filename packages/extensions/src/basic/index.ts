@@ -1,7 +1,7 @@
 import { union } from "@editor-components/core";
 import { defineBaseKeymap } from "../base-keymap";
 import { defineBlockActions } from "../block-actions";
-import { defineBlockKeys } from "../block-keys";
+import { type BlockKeysOptions, defineBlockKeys } from "../block-keys";
 import { defineBlockquote } from "../blockquote";
 import { defineBold } from "../bold";
 import { defineChecklist } from "../checklist";
@@ -38,6 +38,8 @@ export interface BasicExtensionOptions {
   quote?: '"' | ">";
   /** Options for `defineCodeBlock`: its default language, and whether blank lines at its end leave it. */
   codeBlock?: CodeBlockOptions;
+  /** Options for `defineBlockKeys`: whether the first block's heading stays one on Backspace, and whether Tab nests a block in the one above. */
+  blockKeys?: BlockKeysOptions;
 }
 
 /**
@@ -45,7 +47,7 @@ export interface BasicExtensionOptions {
  * duplicate blocks, the gap cursor, and a click below the last block to keep writing. Alignment (`defineTextAlign`) and a trailing paragraph (`defineTrailingNode`) are
  * opt-in, and tables are in `@editor-components/table`. Pick individual extensions instead for a smaller editor.
  */
-export function defineBasicExtension({ quote = '"', codeBlock }: BasicExtensionOptions = {}) {
+export function defineBasicExtension({ quote = '"', codeBlock, blockKeys }: BasicExtensionOptions = {}) {
   return union(
     defineDoc(),
     defineText(),
@@ -70,7 +72,7 @@ export function defineBasicExtension({ quote = '"', codeBlock }: BasicExtensionO
     defineLink(),
     defineHistory(),
     defineSelectionSync(),
-    defineBlockKeys(),
+    defineBlockKeys(blockKeys),
     defineBlockActions(),
     defineInactiveSelection(),
     defineGapCursor(),

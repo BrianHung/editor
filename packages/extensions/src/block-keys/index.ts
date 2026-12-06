@@ -7,20 +7,22 @@ const keepFocus: Command = () => true;
 /**
  * Backspace at the start of a to-do or other textblock turns it into a paragraph first; the next
  * Backspace joins it to the block above. A heading joins at once, its text taking the type of the
- * block above, unless it is the first block.
+ * block above; the first block's heading turns into text, or with `keepFirstHeading` stays.
  */
-const backspaceToParagraph: Command = (state, dispatch) => {
-  const { $from, empty } = state.selection;
-  const paragraph = state.schema.nodes.paragraph;
-  if (!paragraph || !empty || $from.parentOffset !== 0 || !$from.parent.isTextblock) return false;
-  const block = $from.parent;
-  if (block.type === paragraph || block.type.spec.code) return false;
-  if (block.type.name === "heading" && $from.index(0) > 0) return false;
-  // Only top-level blocks: a list item's paragraph has its own rules (the list's lift).
-  if ($from.depth !== 1) return false;
-  dispatch?.(state.tr.setBlockType($from.before(), $from.after(), paragraph));
-  return true;
-};
+const backspaceToParagraph =
+  (keepFirstHeading: boolean): Command =>
+  (state, dispatch) => {
+    const { $from, empty } = state.selection;
+    const paragraph = state.schema.nodes.paragraph;
+    if (!paragraph || !empty || $from.parentOffset !== 0 || !$from.parent.isTextblock) return false;
+    const block = $from.parent;
+    if (block.type === paragraph || block.type.spec.code) return false;
+    // Only top-level blocks: a list item's paragraph has its own rules (the list's lift).
+    if ($from.depth !== 1) return false;
+    if (block.type.name === "heading" && ($from.index(0) > 0 || keepFirstHeading)) return $from.index(0) === 0;
+    dispatch?.(state.tr.setBlockType($from.before(), $from.after(), paragraph));
+    return true;
+  };
 
 /** ⌘A selects the block's text first, then everything. */
 const selectBlockThenAll: Command = (state, dispatch) => {
@@ -33,10 +35,48 @@ const selectBlockThenAll: Command = (state, dispatch) => {
   return true;
 };
 
+/**
+ * Move the textblock at the selection into the block above it, as its last block: under a list's
+ * last item, into a toggle, a toggle heading, a quote or a callout. False where the block above
+ * holds no blocks (a paragraph, a heading), and in a list item, a table cell or code, whose Tab is their own.
+ */
+export const nestInBlockAbove = (): Command => (state, dispatch) => {
+  const { $from, $to } = state.selection;
+  const block = $from.parent;
+  if (!block.isTextblock || block.type.spec.code || !$from.sameParent($to) || $from.depth < 1) return false;
+  const parent = $from.node(-1);
+  const index = $from.index(-1);
+  if (index === 0 || parent.type.name === "list_item" || parent.type.spec.tableRole) return false;
+  let target = parent.child(index - 1);
+  let end = $from.before() - 1; // the end of the block above's content
+  // Into a list's last item, however deep its lists go at their ends.
+  while (target.lastChild?.type.name === "list_item") {
+    target = target.lastChild;
+    end -= 1;
+  }
+  if (target.isTextblock || target.isAtom || !target.canReplaceWith(target.childCount, target.childCount, block.type)) return false;
+  if (dispatch) {
+    const start = $from.before();
+    const tr = state.tr.delete(start, $from.after()).insert(end, block);
+    tr.setSelection(TextSelection.create(tr.doc, end + ($from.pos - start), end + ($to.pos - start)));
+    dispatch(tr.scrollIntoView());
+  }
+  return true;
+};
+
+/** Options for `defineBlockKeys`. */
+export interface BlockKeysOptions {
+  /** Backspace at the start of a heading that is the first block leaves it a heading, rather than turning it into text. */
+  keepFirstHeading?: boolean;
+  /** Tab moves a block into the block above it, under a list's last item or into a toggle or quote (`nestInBlockAbove`). */
+  tabNests?: boolean;
+}
+
 /** Keys for a page of blocks: Tab stays in the page, Backspace unformats before it joins, ⌘A grows. */
-export function defineBlockKeys() {
+export function defineBlockKeys({ keepFirstHeading = false, tabNests = false }: BlockKeysOptions = {}) {
   return union(
-    deleteBackward.handler(backspaceToParagraph),
+    deleteBackward.handler(backspaceToParagraph(keepFirstHeading)),
+    tabNests ? withPriority(indent.handler(nestInBlockAbove()), Priority.low) : union(),
     defineKeymap({ "Mod-a": selectBlockThenAll }),
     withPriority(union(indent.handler(keepFocus), outdent.handler(keepFocus)), Priority.lowest),
   );

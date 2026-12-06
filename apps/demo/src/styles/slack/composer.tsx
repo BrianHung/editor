@@ -63,8 +63,8 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
       }),
       defineHeading(),
       defineHorizontalRule(),
-      // In a list, Shift+Enter starts the next item, and on an empty one leaves the list.
-      withPriority(defineKeymap({ "Shift-Enter": splitListItem() }), Priority.high),
+      // In a list, Shift+Enter starts the next item, and on an empty one, however deep, leaves the whole list.
+      withPriority(defineKeymap({ "Shift-Enter": splitListItem({ leave: "list" }) }), Priority.high),
     ),
   );
   // Menus open over the box, their bottom edge just inside the text's top, and along the line at the
