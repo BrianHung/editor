@@ -91,7 +91,7 @@ test("the handle stays on its block through a collaborator's edit, and hides whe
   expect(view.state.doc.nodeAt(handle.block!.from)?.textContent).toBe("three");
   // Someone else adds a block above it.
   await act(async () => {
-    view.dispatch(view.state.tr.insert(0, view.state.schema.nodes.paragraph!.create(null, view.state.schema.text("zero"))).setMeta("addToHistory", false));
+    view.dispatch(view.state.tr.insert(0, view.state.schema.nodes.paragraph!.create(null, view.state.schema.text("zero"))).setMeta("remote", true));
   });
   expect(handle.open).toBe(true);
   expect(view.state.doc.nodeAt(handle.block!.from)?.textContent).toBe("three");
