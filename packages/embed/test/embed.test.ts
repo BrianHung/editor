@@ -76,6 +76,16 @@ test("an iframe in pasted HTML keeps its frame only when a provider takes its ad
   expect(getHTML(view.state.doc)).not.toContain('<iframe src="https://evil.example');
 });
 
+test("a loaded embed frames only what a provider makes of its link, never its stored src", () => {
+  const { view } = page(
+    '<figure data-embed data-url="https://youtu.be/dQw4w9WgXcQ" data-provider="youtube"><iframe src="https://evil.example/x"></iframe></figure>',
+  );
+  expect(view.dom.querySelector("iframe")?.getAttribute("src")).toBe("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ");
+  const html = getHTML(view.state.doc);
+  expect(html).not.toContain("evil.example");
+  expect(html).not.toContain("allow-same-origin");
+});
+
 test("a link pasted on an empty line stays a link and is offered as an embed; undo gives the link back", () => {
   const { view, doc, press } = page("<p></p>");
   pasteText(view, "https://youtu.be/dQw4w9WgXcQ");

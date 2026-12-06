@@ -5,7 +5,7 @@ Nodes, marks, keys and input rules for `@editor-components/core`, one extension 
 ## Installation
 
 ```bash
-npm i @editor-components/extensions @editor-components/core
+npm i @editor-components/extensions @editor-components/core @editor-components/code-block
 ```
 
 ## Usage

@@ -1,7 +1,7 @@
 import { defineBlockIds } from "@editor-components/block-ids";
 import { createState, defineNodes, getHTML, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
-import { TextSelection } from "prosemirror-state";
+import { NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { defineTableOfContents, headings, insertTableOfContents, scrollToHeading, TARGET_ATTR, tocKey } from "../src";
@@ -84,4 +84,11 @@ test("inserting takes the empty line's place, leaves the cursor on the next line
   const html = getHTML(state.doc);
   expect(html).toContain('<nav data-table-of-contents="" data-text-color="blue"></nav>');
   expect(createState(extension, { content: html }).doc.child(1).attrs.color).toBe("blue");
+});
+
+test("with a block selected whole, inserting puts the table of contents after it", () => {
+  let state = createState(extension, { content: "<p>one</p><hr><p>two</p>" });
+  state = state.apply(state.tr.setSelection(NodeSelection.create(state.doc, 5)));
+  insertTableOfContents()(state, (tr) => (state = state.apply(tr)));
+  expect(state.doc.toString()).toBe('doc(paragraph("one"), horizontal_rule, table_of_contents, paragraph("two"))');
 });

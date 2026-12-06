@@ -1,6 +1,6 @@
-import { defineKeymap, Priority, withPriority } from "@editor-components/core";
+import { defineKeymap, definePlugin, Priority, union, withPriority } from "@editor-components/core";
 import { closeLinkEditor, linkAt, linkEditorOpen, normalizeHref, openLinkEditor, removeLink, updateLink } from "@editor-components/extensions/link";
-import type { EditorState } from "prosemirror-state";
+import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { type FocusEvent as ReactFocusEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { rangeAnchor, shallowEqual, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
 
@@ -54,6 +54,27 @@ const select = (state: EditorState) => {
   return { editing: linkEditorOpen(state), empty, from, to, linkFrom: link?.from ?? -1, linkTo: link?.to ?? -1, linkHref: link?.href ?? null };
 };
 
+/** A closed link's range, mapped through every edit, until the cursor is out of it. */
+type Dismissed = { from: number; to: number } | null;
+
+function dismissal(key: PluginKey<Dismissed>) {
+  return new Plugin<Dismissed>({
+    key,
+    state: {
+      init: () => null,
+      apply(tr, value, _, state) {
+        const meta = tr.getMeta(key) as Dismissed | undefined;
+        if (meta !== undefined) return meta;
+        if (!value) return value;
+        const range = { from: tr.mapping.map(value.from, 1), to: tr.mapping.map(value.to, -1) };
+        const link = linkAt(state);
+        // In another link, or none: the next one shows.
+        return link && link.from < Math.max(range.to, range.from + 1) && link.to > range.from ? range : null;
+      },
+    },
+  });
+}
+
 const FOCUSABLE = "a[href], button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex='-1'])";
 
 /**
@@ -65,7 +86,6 @@ export function useLinkPopover(): UseLinkPopover {
   const view = useEditorView();
   const s = useEditorState(select, shallowEqual);
   const link = useMemo(() => (s.linkHref === null ? null : { from: s.linkFrom, to: s.linkTo, href: s.linkHref }), [s.linkFrom, s.linkTo, s.linkHref]);
-  const key = link ? `${link.from}:${link.to}:${link.href}` : null;
   const mode = s.editing ? "edit" : "view";
 
   // The field's text, filled each time the editor opens.
@@ -80,13 +100,9 @@ export function useLinkPopover(): UseLinkPopover {
     }
   }
 
-  // Closing view mode holds until the cursor is in another link.
-  const [dismissed, setDismissed] = useState<string | null>(null);
-  const [seen, setSeen] = useState(key);
-  if (seen !== key) {
-    setSeen(key);
-    if (dismissed !== key) setDismissed(null);
-  }
+  // Closing view mode holds until the cursor is in another link, through edits that move this one.
+  const dismissedKey = useMemo(() => new PluginKey<Dismissed>("link-popover-dismissed"), []);
+  const dismissed = useEditorState((state) => !!dismissedKey.getState(state));
 
   // Shown while the text or the popover has focus.
   const popover = useRef<HTMLElement | null>(null);
@@ -110,7 +126,7 @@ export function useLinkPopover(): UseLinkPopover {
     };
   }, [view]);
 
-  const viewing = !s.editing && s.empty && !!link && focused && key !== dismissed;
+  const viewing = !s.editing && s.empty && !!link && focused && !dismissed;
   const open = !!view && (s.editing || viewing);
 
   // Focus leaving both the text and the popover leaves the editor too, as it was.
@@ -120,8 +136,8 @@ export function useLinkPopover(): UseLinkPopover {
 
   const dismissHere = useCallback(() => {
     const now = view && linkAt(view.state);
-    setDismissed(now ? `${now.from}:${now.to}:${now.href}` : null);
-  }, [view]);
+    if (view && now) view.dispatch(view.state.tr.setMeta(dismissedKey, { from: now.from, to: now.to }));
+  }, [view, dismissedKey]);
 
   const close = useCallback(
     (focusText = true) => {
@@ -184,7 +200,7 @@ export function useLinkPopover(): UseLinkPopover {
       ),
     [],
   );
-  useExtension(tab);
+  useExtension(useMemo(() => union(tab, definePlugin(dismissal(dismissedKey))), [tab, dismissedKey]));
 
   const onBlur = useCallback(
     (e: ReactFocusEvent<HTMLElement>) => {

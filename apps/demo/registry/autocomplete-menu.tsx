@@ -35,7 +35,7 @@ export const MenuBoundary = createContext<Element | null>(null);
 /**
  * What menus open against, instead of the query's chip: the whole message box. The offsets move the
  * menu from that element's edge (negative overlaps it). With `followChip`, only the side comes from
- * the element: along the line the menu stays at the chip, as Slack's do.
+ * the element: along the line the menu stays at the chip.
  */
 export const MenuAnchor = createContext<{
   element: Element | null;

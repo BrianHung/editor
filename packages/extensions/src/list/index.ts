@@ -48,20 +48,33 @@ const paragraphFirst: Command = (state, dispatch) => {
   return true;
 };
 
+/** The list the selection is in, nearest first: the parent of its nearest list item. */
+const nearestList = (state: EditorState) => {
+  const { $from } = state.selection;
+  for (let d = $from.depth - 1; d > 0; d--) if ($from.node(d + 1).type === state.schema.nodes.list_item) return { node: $from.node(d), pos: $from.before(d) };
+  return null;
+};
+
 /**
- * Wrap in the list type of this name, or lift out of it when the selection is already in one. A
- * heading or to-do becomes the item's paragraph.
+ * Wrap in the list type of this name, lift out of it when the selection is already in one, or turn
+ * the list it is in into one. A heading or to-do becomes the item's paragraph.
  */
 export const toggleListOf = (name: string): Command =>
   byName((s) => {
     const type = s.schema.nodes[name];
     if (!type) return null;
+    const list = nearestList(s);
+    if (list && list.node.type !== type && type.validContent(list.node.content))
+      return (state, dispatch) => {
+        dispatch?.(state.tr.setNodeMarkup(list.pos, type));
+        return true;
+      };
     return isInside(s, type) ? lift : chainCommands(wrapInList(type), sequence(paragraphFirst, wrapInList(type)));
   });
 
-/** Wrap the selection in a bulleted list, or lift it out of one. */
+/** Wrap the selection in a bulleted list, lift it out of one, or turn the list it is in into one. */
 export const toggleBulletList = () => toggleListOf("bullet_list");
-/** Wrap the selection in a numbered list, or lift it out of one. */
+/** Wrap the selection in a numbered list, lift it out of one, or turn the list it is in into one. */
 export const toggleOrderedList = () => toggleListOf("ordered_list");
 /** Options for `splitListItem`. */
 export interface SplitListItemOptions {

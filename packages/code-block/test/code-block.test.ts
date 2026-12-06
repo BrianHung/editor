@@ -135,3 +135,20 @@ test("deleteCodeBlock takes the block out and leaves the cursor in the one after
   expect(doc()).toBe('doc(paragraph("a"), paragraph("b"))');
   expect(view.state.selection.$from.parent.textContent).toBe("b");
 });
+
+test("commands given a position that is gone return false rather than throw", () => {
+  const { view } = page("<p>x</p>");
+  const past = view.state.doc.content.size + 5;
+  for (const command of [setCodeLanguage(past, "ts"), deleteCodeBlock(past), toggleCodeWrap(past), toggleCodeLanguageMenu(past)]) {
+    expect(command(view.state)).toBe(false);
+  }
+});
+
+test("a caption waiting for focus is dropped when its block is deleted", () => {
+  const { view, select } = page("<pre><code>a</code></pre><pre><code>b</code></pre>");
+  select(1);
+  toggleCodeCaption()(view.state, view.dispatch);
+  expect(codeCaptionFocus(view.state)).toBe(0);
+  view.dispatch(view.state.tr.delete(0, view.state.doc.firstChild!.nodeSize));
+  expect(codeCaptionFocus(view.state)).toBe(null);
+});

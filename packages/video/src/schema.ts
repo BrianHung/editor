@@ -12,14 +12,15 @@ export interface VideoAttrs extends MediaAttrs {
   width: number | null;
 }
 
-const safe = (value: string | null | undefined) => (value && isSafeMediaSrc(value, "video") ? value.trim() : null);
+const safe = (value: string | null | undefined, kind = "video") => (value && isSafeMediaSrc(value, kind) ? value.trim() : null);
 
 /** The source of a `<video>`: its `src`, or its first `<source>`'s. */
 const srcOf = (video: Element) => safe(video.getAttribute("src")) ?? safe(video.querySelector("source[src]")?.getAttribute("src"));
 
 const videoAttrs = (video: Element) => ({
   src: srcOf(video) ?? "",
-  poster: safe(video.getAttribute("poster")),
+  // A poster is a picture: a `data:` one is an image.
+  poster: safe(video.getAttribute("poster"), "image"),
   title: video.getAttribute("title"),
   width: sizeOf(video.getAttribute("width")),
 });
@@ -62,7 +63,7 @@ export const videoBlock: NodeSpec = {
     const { src, poster, title, width, align } = node.attrs as VideoAttrs;
     const video: Record<string, string> = { controls: "", preload: "metadata", playsinline: "" };
     if (isSafeMediaSrc(src, "video")) video.src = src;
-    if (poster && isSafeMediaSrc(poster, "video")) video.poster = poster;
+    if (poster && isSafeMediaSrc(poster, "image")) video.poster = poster;
     if (title) video.title = title;
     if (width) video.width = String(width);
     return ["figure", { "data-video": "", "data-align": align, ...mediaLayoutAttrs(align) }, ["video", video], ["figcaption", 0]];

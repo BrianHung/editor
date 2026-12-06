@@ -3,8 +3,9 @@ import { type MarkViewComponentProps, type NodeViewComponentProps, ProseMirror, 
 import type { Node } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentType, type ReactNode, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type ComponentType, type ReactNode, useCallback, useMemo, useRef, useState } from "react";
 import { EditorContext, createEditorStore } from "../context";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
 
 /** Props for `Editor.Root`. */
 export interface EditorRootProps {
@@ -57,7 +58,7 @@ export function EditorRoot({ extension: initial, defaultContent, onDocChange, on
   // The parts read the state from this store, and hear of a new one once it is rendered, so the
   // view and the parts agree.
   const [store] = useState(() => createEditorStore(state));
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (store.get() === state) return;
     store.set(state);
     store.notify();
@@ -100,7 +101,7 @@ export function EditorRoot({ extension: initial, defaultContent, onDocChange, on
   // plugins and components are the same objects until an extension comes or goes.
   const resolved = useMemo(() => resolve(union(extension, ...added), state.schema, { compartments: contents }), [extension, added, contents, state.schema]);
   // Before paint, as useExtension adds them, so a menu's keys are in the state before a key can come.
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     // Nothing added or swapped yet: the state already has the base's plugins.
     if (added === NONE && contents === NO_CONTENTS) return;
     const next = latest.current.reconfigure({ plugins: [...resolved.plugins, keys] });

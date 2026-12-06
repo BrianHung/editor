@@ -1,6 +1,6 @@
 import { alignOf, type MediaAlign, type MediaAttrs, mediaAttrs, mediaLayoutAttrs } from "@editor-components/media";
 import type { DOMOutputSpec, NodeSpec } from "prosemirror-model";
-import { EMBED_REFERRER_POLICY, isSafeEmbedSrc, parseEmbedURL } from "./providers";
+import { builtinProviders, EMBED_REFERRER_POLICY, isSafeEmbedSrc, parseEmbedURL, resolveEmbed } from "./providers";
 
 /** Where an embed narrower than the column sits, or `full` across it. */
 export type EmbedAlign = MediaAlign;
@@ -38,8 +38,14 @@ const num = (value: string | null): number | null => {
 };
 const safe = (value: string | null): string | null => (value && isSafeEmbedSrc(value) ? value : null);
 
-/** The sandbox an embed's frame has in HTML; a view replaces it with its provider's. */
-export const HTML_SANDBOX = "allow-scripts allow-same-origin allow-popups";
+/**
+ * The sandbox an embed's frame has in HTML: its provider's, without `allow-same-origin`, since the
+ * origin saved HTML is shown on isn't known. A view replaces it with its provider's.
+ */
+export const htmlSandbox = (sandbox: readonly string[]): string => sandbox.filter((token) => token !== "allow-same-origin").join(" ");
+
+/** The frame a link gets in plain HTML: what a built-in provider makes of it, never a stored address. */
+const htmlFrame = (url: string) => resolveEmbed(url, builtinProviders);
 
 /**
  * A page from another site in a frame, with an optional caption: `<figure data-embed><iframe>
@@ -68,12 +74,13 @@ export const embed: NodeSpec = {
       tag: "figure[data-embed]",
       getAttrs: (dom) => {
         const frame = dom.querySelector("iframe");
-        const src = safe(frame?.getAttribute("src") ?? null) ?? "";
-        const url = parseEmbedURL(dom.getAttribute("data-url") ?? "")?.href ?? src;
+        const url = parseEmbedURL(dom.getAttribute("data-url") ?? "")?.href ?? safe(frame?.getAttribute("src") ?? null) ?? "";
+        // The stored frame is never trusted: it is what a provider makes of the link, here and again in the plugin.
+        const resolved = htmlFrame(url);
         return {
           url,
-          src,
-          provider: dom.getAttribute("data-provider"),
+          src: resolved?.src ?? "",
+          provider: resolved?.provider.name ?? null,
           width: num(dom.getAttribute("data-width")),
           height: num(dom.getAttribute("data-height")),
           aspect: num(dom.getAttribute("data-aspect")),
@@ -91,14 +98,25 @@ export const embed: NodeSpec = {
     },
   ],
   toDOM: (node): DOMOutputSpec => {
-    const { url, src, provider, width, height, aspect, align } = node.attrs as EmbedAttrs;
+    const { url, provider, width, height, aspect, align } = node.attrs as EmbedAttrs;
     const figure: Record<string, string> = { "data-embed": "", "data-url": url, "data-align": align, ...mediaLayoutAttrs(align) };
     if (provider) figure["data-provider"] = provider;
     if (width) figure["data-width"] = String(width);
     if (height) figure["data-height"] = String(height);
     if (aspect) figure["data-aspect"] = String(aspect);
-    const frame: DOMOutputSpec | null = isSafeEmbedSrc(src)
-      ? ["iframe", { src, sandbox: HTML_SANDBOX, referrerpolicy: EMBED_REFERRER_POLICY, loading: "lazy", ...(provider ? { title: provider } : {}) }]
+    // Only what a built-in provider makes of the link is framed; a custom provider's frame needs its view.
+    const resolved = htmlFrame(url);
+    const frame: DOMOutputSpec | null = resolved
+      ? [
+          "iframe",
+          {
+            src: resolved.src,
+            sandbox: htmlSandbox(resolved.provider.sandbox),
+            referrerpolicy: EMBED_REFERRER_POLICY,
+            loading: "lazy",
+            title: resolved.provider.title,
+          },
+        ]
       : null;
     return frame ? ["figure", figure, frame, ["figcaption", 0]] : ["figure", figure, ["figcaption", 0]];
   },

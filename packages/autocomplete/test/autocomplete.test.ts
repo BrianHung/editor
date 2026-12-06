@@ -64,6 +64,22 @@ test("an edit that only sets an attribute elsewhere, like a block id written aft
   expect(labels(view.state)).toEqual(["Heading 1", "Heading 2"]);
 });
 
+test("a collaborator's edit in another block keeps the list open", () => {
+  const { view, type, select } = (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash] })), "<p>Other</p><p></p>"));
+  select(view.state.doc.content.size - 1);
+  type("/h");
+  view.dispatch(view.state.tr.insertText("x", 1).setMeta("addToHistory", false));
+  expect(labels(view.state)).toEqual(["Heading 1", "Heading 2"]);
+});
+
+test("an input method replacing the query's last character keeps the list open", () => {
+  const { view, type } = editor(slash);
+  type("/h");
+  const end = view.state.selection.from;
+  view.dispatch(view.state.tr.insertText("he", end - 1, end));
+  expect(labels(view.state)).toEqual(["Heading 1", "Heading 2"]);
+});
+
 test("after Escape, deleting the trigger and typing it again opens the list", () => {
   const { view, type, press } = editor(slash);
   type("/");

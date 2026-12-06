@@ -1,8 +1,18 @@
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
-import { FAILED_ATTR, type MediaUpload, type MediaUploadProgress, PROGRESS_ATTR, retryMediaUpload, uploadMedia } from "@editor-components/media";
+import {
+  FAILED_ATTR,
+  type MediaUpload,
+  type MediaUploadProgress,
+  PREVIEW_ATTR,
+  PROGRESS_ATTR,
+  replaceMedia,
+  retryMediaUpload,
+  uploadMedia,
+} from "@editor-components/media";
 import { setup } from "@editor-components/test-utils";
-import { afterEach, beforeAll, expect, test } from "vitest";
+import { closeHistory, undo } from "prosemirror-history";
+import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { defineFile } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -51,4 +61,49 @@ test("a failed upload keeps its block, marked failed, and Retry uploads the same
   expect(await retry).toBe(true);
   expect(view.state.doc.firstChild!.attrs.src).toBe("https://cdn.example/report.pdf");
   expect((view.nodeDOM(0) as HTMLElement).hasAttribute(FAILED_ATTR)).toBe(false);
+});
+
+test("replacing a file's upload is one undo step that gives back the old file, name and address together", async () => {
+  const { upload, calls } = controlled();
+  const { view, run } = (current = setup(
+    union(defineBasicExtension(), defineFile({ upload })),
+    '<div data-file><a href="https://cdn.example/old.pdf" download="old.pdf">old.pdf</a></div><p>hi</p>',
+  ));
+  view.dispatch(closeHistory(view.state.tr));
+  const done = replaceMedia(view, 0, pdf());
+  calls[0]!.finish("https://cdn.example/report.pdf");
+  await done;
+  expect(view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/report.pdf", name: "report.pdf" });
+  run(undo);
+  expect(view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/old.pdf", name: "old.pdf" });
+  expect(view.state.doc.lastChild!.textContent).toBe("hi");
+});
+
+test("Retry shows the failed file's preview, still alive, and the preview is let go once the upload is done", async () => {
+  vi.useFakeTimers();
+  const revoked: string[] = [];
+  let n = 0;
+  URL.createObjectURL = () => `blob:preview-${++n}`;
+  URL.revokeObjectURL = (url) => void revoked.push(url);
+  try {
+    const { upload, calls } = controlled();
+    const { view, select } = (current = setup(union(defineBasicExtension(), defineFile({ upload })), "<p></p>"));
+    select(1);
+    const first = uploadMedia(view, [pdf()]);
+    calls[0]!.fail();
+    await first;
+    vi.advanceTimersByTime(2000);
+    const retry = retryMediaUpload(view, 0);
+    const preview = (view.nodeDOM(0) as HTMLElement).getAttribute(PREVIEW_ATTR);
+    expect(preview).toBe("blob:preview-1");
+    expect(revoked).not.toContain(preview);
+    calls[1]!.finish("https://cdn.example/report.pdf");
+    await retry;
+    vi.advanceTimersByTime(2000);
+    expect(revoked).toEqual(["blob:preview-1"]);
+  } finally {
+    vi.useRealTimers();
+    URL.createObjectURL = () => "blob:preview";
+    URL.revokeObjectURL = () => {};
+  }
 });

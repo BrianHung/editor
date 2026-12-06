@@ -30,6 +30,9 @@ test("blocks with ids are matched by id: an edit keeps its id, a move is a remov
   const before = doc('<p data-id="a">One</p><p data-id="b">Two</p><p data-id="c">Three</p>', ids);
   const after = doc('<p data-id="b">Two!</p><p data-id="c">Three</p><p data-id="a">One</p>', ids);
   expect(diffBlocks(before, after).map((c) => c.id)).toEqual(["deleted:a", "changed:b", "inserted:a"]);
+  // A block without an id (a divider, say) doesn't stop the rest matching by theirs.
+  const withRule = doc('<p data-id="a">One</p><hr><p data-id="b">Two</p>', ids);
+  expect(diffBlocks(withRule, doc('<p data-id="a">One!</p><hr><p data-id="b">Two</p>', ids)).map((c) => c.id)).toEqual(["changed:a"]);
 });
 
 test("the review is drawn in place: changed blocks and words marked, removed ones as read-only widgets", () => {

@@ -1,8 +1,9 @@
 import type { Compartment, Extension } from "@editor-components/core";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { useCallback, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { useCallback, useRef, useSyncExternalStore } from "react";
 import { useEditorContext } from "./context";
+import { useIsomorphicLayoutEffect } from "./layout-effect";
 
 /*
  * Hooks over the nearest `<Editor.Root>`. They hand out ProseMirror's own state and view: read
@@ -81,7 +82,7 @@ export function useCommand(): (command: Command) => boolean {
 export function useExtension(extension: Extension | null | undefined): void {
   const { addExtension } = useEditorContext("useExtension");
   // Before paint, so the editor has it before the first key can reach it.
-  useLayoutEffect(() => (extension ? addExtension(extension) : undefined), [addExtension, extension]);
+  useIsomorphicLayoutEffect(() => (extension ? addExtension(extension) : undefined), [addExtension, extension]);
 }
 
 /**
@@ -95,5 +96,5 @@ export function useExtension(extension: Extension | null | undefined): void {
  */
 export function useCompartment(compartment: Compartment, extension: Extension): void {
   const { reconfigure } = useEditorContext("useCompartment");
-  useLayoutEffect(() => reconfigure(compartment, extension), [reconfigure, compartment, extension]);
+  useIsomorphicLayoutEffect(() => reconfigure(compartment, extension), [reconfigure, compartment, extension]);
 }

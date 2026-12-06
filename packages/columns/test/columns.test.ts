@@ -1,4 +1,4 @@
-import { getHTML, union } from "@editor-components/core";
+import { defineNodes, getHTML, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { NodeSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
@@ -106,4 +106,17 @@ test("Backspace at a column's start joins it to the column before, which then gi
   press("Backspace");
   expect(doc()).toBe('doc(paragraph("A"), paragraph("A2B"), paragraph("After"))');
   expect(view.state.selection.from).toBe(at(view, "A2B") + 3);
+});
+
+test("wrapInColumns works below a block that must stay first, like a page's title", () => {
+  const titled = union(
+    defineBasicExtension(),
+    defineColumns(),
+    withPriority(defineNodes({ doc: { content: "title block+" } }), Priority.high),
+    defineNodes({ title: { content: "text*", marks: "", parseDOM: [{ tag: "h1" }], toDOM: () => ["h1", 0] } }),
+  );
+  const { view, run, select } = (current = setup(titled, "<h1>T</h1><p>One</p>"));
+  select(at(view, "One") + 2);
+  expect(run(wrapInColumns(2))).toBe(true);
+  expect(view.state.doc.child(1).type.name).toBe("column_list");
 });

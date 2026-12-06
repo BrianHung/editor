@@ -58,7 +58,7 @@ export function Page() {
 |---|---|
 | `$$x^2$$` | Inline equation |
 | `$$` and a space on an empty line | Block equation, open for editing |
-| ⌘⇧E | The selected text as an inline equation, or a new empty one |
+| ⌘⌥E | The selected text as an inline equation, or a new empty one. `defineMath({ shortcut })` binds another key, or none with `null`. |
 | Click, Enter on a selected equation, or an arrow key onto an inline one | Opens it, with its TeX selected, in an editable editor |
 
 While an equation is open:

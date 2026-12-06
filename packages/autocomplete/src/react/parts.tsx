@@ -260,7 +260,10 @@ export function Label({ option, ...props }: { option: Option } & ComponentPropsW
   return <span {...props}>{parts}</span>;
 }
 
-/** Shown while a source is answering with nothing to show yet (`pending`), or when nothing matches (`empty`): a live region. */
+/**
+ * Shown while a source is answering with nothing to show yet (`pending`), or when nothing matches
+ * (`empty`): a live region. Render it beside the `List`, not in it: a listbox holds only options and groups.
+ */
 export function Status({ pending, empty, ...props }: { pending?: ReactNode; empty?: ReactNode } & ComponentPropsWithoutRef<"div">) {
   const list = useList("Status");
   const content = list.options.length ? null : list.pending ? pending : empty;

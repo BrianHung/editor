@@ -1,4 +1,4 @@
-import { type Extension, createState, union } from "@editor-components/core";
+import { type Extension, createState, defineNodes, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { closeHistory } from "prosemirror-history";
 import { NodeSelection, TextSelection } from "prosemirror-state";
@@ -213,4 +213,29 @@ test("→ at the end of a table that ends the page makes a paragraph after it; e
   expect(exitTable()(view.state, view.dispatch)).toBe(true);
   expect(view.state.selection.$head.parent.textContent).toBe("after");
   expect(view.state.doc.childCount).toBe(2);
+});
+
+test("duplicating a row or column beside merged cells copies it after the span and keeps every cell", () => {
+  const html = '<table><tr><td colspan="2">ab</td><td>c</td></tr><tr><td>d</td><td>e</td><td>f</td></tr></table>';
+  const columns = page(html);
+  tableLineAction(0, { axis: "column", index: 0 }, "duplicate")(columns.view.state, columns.view.dispatch);
+  expect(columns.view.state.doc.firstChild!.textContent).toBe("ababcdedf");
+  columns.view.destroy();
+  const rows = page('<table><tr><td rowspan="2">a</td><td>b</td></tr><tr><td>c</td></tr><tr><td>d</td><td>e</td></tr></table>');
+  tableLineAction(0, { axis: "row", index: 0 }, "duplicate")(rows.view.state, rows.view.dispatch);
+  expect(rows.view.state.doc.firstChild!.textContent).toBe("abcabde");
+});
+
+test("insertTable in an empty block that must stay first, like a page's title, goes after it", () => {
+  const titled = union(
+    defineBasicExtension(),
+    defineTable(),
+    withPriority(defineNodes({ doc: { content: "title block+" } }), Priority.high),
+    defineNodes({ title: { content: "text*", marks: "", toDOM: () => ["h1", 0] } }),
+  );
+  const { view } = setup(titled);
+  view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1)));
+  expect(insertTable()(view.state, view.dispatch)).toBe(true);
+  expect(view.state.doc.child(0).type.name).toBe("title");
+  expect(view.state.doc.child(1).type.name).toBe("table");
 });

@@ -39,6 +39,22 @@ function layout(container: HTMLElement, { image, column }: { image: number; colu
   for (const handle of container.querySelectorAll<HTMLElement>("[data-slot=media-resize]")) handle.setPointerCapture = () => {};
 }
 
+test("a side handle is a separator the arrow keys move, a step each", async () => {
+  const { container } = await mount('<figure><img src="/a.png" alt="A chart"><figcaption></figcaption></figure>');
+  layout(container, { image: 400, column: 700 });
+  const right = container.querySelector<HTMLElement>("[data-slot=media-resize][data-side=right]")!;
+  expect(right.getAttribute("role")).toBe("separator");
+  expect(right.tabIndex).toBe(0);
+  expect(right.hasAttribute("aria-hidden")).toBe(false);
+  expect(right.getAttribute("aria-label")).toBeTruthy();
+  // Centered, it grows on both sides: a 10px step is 20px wider.
+  fireEvent.keyDown(right, { key: "ArrowRight" });
+  expect(view.state.doc.firstChild!.attrs.width).toBe(420);
+  fireEvent.keyDown(right, { key: "ArrowLeft" });
+  expect(view.state.doc.firstChild!.attrs.width).toBe(400);
+  expect(right.getAttribute("aria-valuenow")).toBe("400");
+});
+
 test("dragging a side handle resizes the image, keeping its shape, and stores the width once", async () => {
   const { container } = await mount('<figure><img src="/a.png" alt="A chart"><figcaption></figcaption></figure>');
   layout(container, { image: 400, column: 700 });

@@ -17,7 +17,7 @@ const PAIRS: [RegExp, string][] = [
  */
 export function defineTypography() {
   return defineInputRule([
-    ...PAIRS.map(([pattern, to]) => new InputRule(pattern, to)),
-    new InputRule(/(?<!-)--([^-])$/, (state, match, start, end) => state.tr.insertText(`—${match[1]}`, start, end)),
+    ...PAIRS.map(([pattern, to]) => new InputRule(pattern, to, { inCodeMark: false })),
+    new InputRule(/(?<!-)--([^-])$/, (state, match, start, end) => state.tr.insertText(`—${match[1]}`, start, end), { inCodeMark: false }),
   ]);
 }

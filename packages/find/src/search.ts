@@ -23,6 +23,29 @@ export const defaultFindOptions: FindOptions = { caseSensitive: false, wholeWord
 const OBJECT = "￼";
 const SPECIAL = /[\\^$.*+?()[\]{}|/]/g;
 const WORD = "[\\p{L}\\p{N}\\p{M}_]";
+const SYNTAX = /[\\^$.*+?()[\]{}|/]/;
+
+/**
+ * `source` with escapes of punctuation that isn't regex syntax (`\-`, `\:`, `\"`) unescaped
+ * outside character classes, which the `u` flag otherwise rejects. Inside a class they stay.
+ */
+function looseEscapes(source: string): string {
+  let out = "";
+  let inClass = false;
+  for (let i = 0; i < source.length; i++) {
+    const ch = source[i]!;
+    if (ch === "\\" && i + 1 < source.length) {
+      const next = source[i + 1]!;
+      out += !inClass && !/[\p{L}\p{N}_]/u.test(next) && !SYNTAX.test(next) ? next : ch + next;
+      i++;
+      continue;
+    }
+    if (ch === "[") inClass = true;
+    else if (ch === "]") inClass = false;
+    out += ch;
+  }
+  return out;
+}
 
 /**
  * The query as a global regular expression, or the reason it isn't one. An empty query is null:
@@ -30,7 +53,7 @@ const WORD = "[\\p{L}\\p{N}\\p{M}_]";
  */
 export function compileQuery(query: string, options: FindOptions): { pattern: RegExp | null; error: string | null } {
   if (!query) return { pattern: null, error: null };
-  let source = options.regex ? query : query.replace(SPECIAL, "\\$&");
+  let source = options.regex ? looseEscapes(query) : query.replace(SPECIAL, "\\$&");
   if (options.wholeWord) source = `(?<!${WORD})(?:${source})(?!${WORD})`;
   try {
     return { pattern: new RegExp(source, options.caseSensitive ? "gu" : "giu"), error: null };

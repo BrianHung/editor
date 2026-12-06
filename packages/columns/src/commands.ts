@@ -1,4 +1,4 @@
-import { Fragment, type Node, type NodeType, type ResolvedPos } from "prosemirror-model";
+import { Fragment, type Node, type NodeRange, type NodeType, type ResolvedPos } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 
 /** Which side of a block, or of a column, dropped blocks go. */
@@ -82,12 +82,15 @@ export const wrapInColumns =
     if (!t?.paragraph || count < 2) return false;
     const { $from, $to } = state.selection;
     if (columnListDepth($from) || columnListDepth($to)) return false;
-    const range = $from.blockRange($to, (parent) => parent.type.contentMatch.matchType(t.list) !== null);
+    // The innermost range of whole blocks a row can stand in for, where it is (not only at the
+    // start of its parent: a page's title comes before it).
+    let range: NodeRange | null = null;
+    for (let d = $from.sharedDepth($to.pos); d >= 0 && !range; d--) {
+      const at = $from.blockRange($to, (node) => node === $from.node(d));
+      if (at?.parent.canReplaceWith(at.startIndex, at.endIndex, t.list)) range = at;
+    }
     if (!range) return false;
-    const blocks = range.parent.content.cut(
-      range.$from.posAtIndex(range.startIndex) - range.$from.start(range.depth),
-      range.$to.posAtIndex(range.endIndex) - range.$from.start(range.depth),
-    );
+    const blocks = range.parent.content.cut(range.start - range.$from.start(range.depth), range.end - range.$from.start(range.depth));
     if (!t.column.validContent(blocks)) return false;
     if (dispatch) {
       const columns = [t.column.create(null, blocks)];

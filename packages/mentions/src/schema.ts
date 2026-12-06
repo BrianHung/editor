@@ -49,7 +49,7 @@ export function mentionText(attrs: MentionAttrs, kinds: Record<string, MentionKi
 
 /**
  * A mention: an inline atom with `id`, `kind`, `label`, and optionally `icon`, `identifier`,
- * `status` and `url`. In HTML it is `<span data-mention data-kind data-id>@label</span>`, with
+ * `status` and `url`. In HTML it is `<span data-mention data-kind data-id>@<span data-mention-label>label</span></span>`, with
  * `data-icon`, `data-identifier`, `data-status` and `data-url` when set; as plain text, `@label`.
  * The `@` is its kind's prefix.
  */
@@ -83,7 +83,11 @@ export function mentionSpec(kinds: Record<string, MentionKind> = defaultMentionK
     toDOM: (node) => {
       const attrs: Record<string, string> = { "data-mention": "", "data-kind": node.attrs.kind, "data-id": node.attrs.id };
       for (const name of OPTIONAL) if (node.attrs[name] != null) attrs[`data-${name}`] = node.attrs[name];
-      return ["span", attrs, text(node.attrs as MentionAttrs)];
+      // The label in its own `[data-mention-label]`, as `MentionView` draws it, for a hover card to read without the prefix.
+      const { label } = node.attrs as MentionAttrs;
+      const before = text(node.attrs as MentionAttrs).slice(0, -label.length || undefined);
+      const labelled = ["span", { "data-mention-label": "" }, label];
+      return before ? ["span", attrs, before, labelled] : ["span", attrs, labelled];
     },
     leafText: (node) => text(node.attrs as MentionAttrs),
   };

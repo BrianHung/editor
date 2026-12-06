@@ -98,12 +98,13 @@ export function useBubbleMenu({ shouldShow = textSelected, focusKey = "Alt-F10" 
     const doc = dom.ownerDocument;
     setFocused(view.hasFocus());
     dom.addEventListener("pointerdown", down);
-    doc.addEventListener("pointerup", up);
+    // A press that turns into dragging the text ends in pointercancel and dragend, never pointerup.
+    for (const type of ["pointerup", "pointercancel", "dragend"]) doc.addEventListener(type, up);
     dom.addEventListener("focus", focus);
     dom.addEventListener("blur", blur);
     return () => {
       dom.removeEventListener("pointerdown", down);
-      doc.removeEventListener("pointerup", up);
+      for (const type of ["pointerup", "pointercancel", "dragend"]) doc.removeEventListener(type, up);
       dom.removeEventListener("focus", focus);
       dom.removeEventListener("blur", blur);
     };

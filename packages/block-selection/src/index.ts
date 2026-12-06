@@ -248,7 +248,8 @@ export const keepBlockSelection =
     return true;
   };
 
-const key = new PluginKey("block-selection");
+/** The plugin's state: while a margin drag runs, the selection from before it, kept mapped. */
+const key = new PluginKey<SelectionBookmark | null>("block-selection");
 
 /** Options for `defineBlockSelection`. */
 export interface BlockSelectionOptions {
@@ -329,7 +330,6 @@ function marquee(view: EditorView, margin: number) {
   let start: { x: number; y: number } | null = null;
   let pointer = { x: 0, y: 0 };
   let band: HTMLElement | null = null;
-  let before: Selection | null = null;
   let scroll: HTMLElement | null = null;
   let frame = 0;
 
@@ -366,8 +366,9 @@ function marquee(view: EditorView, margin: number) {
     // A box that only spans the margin's width still selects the blocks beside it.
     const rect = view.dom.getBoundingClientRect();
     const crossed = blocksInBox(view, { ...box, left: Math.min(box.left, rect.right - 1), right: Math.max(box.right, rect.left + 1) });
-    const next = crossed ? BlockSelection.create(view.state.doc, crossed[0], crossed[1]) : before;
-    if (next && !next.eq(view.state.selection)) view.dispatch(view.state.tr.setSelection(next.map(view.state.doc, view.state.tr.mapping)));
+    // Crossing none, the selection from before the drag, mapped through any edit since (a collaborator's).
+    const next = crossed ? BlockSelection.create(view.state.doc, crossed[0], crossed[1]) : key.getState(view.state)?.resolve(view.state.doc);
+    if (next && !next.eq(view.state.selection)) view.dispatch(view.state.tr.setSelection(next));
   };
 
   /** Each frame the pointer is held near an edge: scroll toward it, and grow the box with the page. */
@@ -400,17 +401,19 @@ function marquee(view: EditorView, margin: number) {
       band.style.cssText =
         "position:fixed;pointer-events:none;z-index:40;background:var(--editor-block-selection-band,rgb(35 131 226 / 0.1));border-radius:var(--editor-block-selection-band-radius,0)";
       (view.dom.parentElement ?? doc.body).append(band);
-      before = view.state.selection;
+      view.dispatch(view.state.tr.setMeta(key, view.state.selection.getBookmark()));
     }
     update();
     if (!frame) frame = win.requestAnimationFrame(tick);
   };
 
-  const stop = () => {
+  /** End the drag; `forget` the selection from before it, unless the editor is going. */
+  const stop = (forget = true) => {
     doc.removeEventListener("mousemove", move);
     doc.removeEventListener("mouseup", up);
     if (frame) win.cancelAnimationFrame(frame);
     frame = 0;
+    if (band && forget && !view.isDestroyed) view.dispatch(view.state.tr.setMeta(key, null));
     band?.remove();
     band = null;
     start = null;
@@ -448,7 +451,7 @@ function marquee(view: EditorView, margin: number) {
   return {
     destroy() {
       doc.removeEventListener("mousedown", down, true);
-      stop();
+      stop(false);
     },
   };
 }
@@ -488,8 +491,15 @@ function shiftClick(view: EditorView, event: MouseEvent): boolean {
 export function defineBlockSelection({ marquee: box = true, margin = 120 }: BlockSelectionOptions = {}) {
   return union(
     definePlugin(
-      new Plugin({
+      new Plugin<SelectionBookmark | null>({
         key,
+        state: {
+          init: () => null,
+          apply: (tr, before) => {
+            const meta = tr.getMeta(key) as SelectionBookmark | null | undefined;
+            return meta !== undefined ? meta : before && tr.docChanged ? before.map(tr.mapping) : before;
+          },
+        },
         props: {
           decorations(state) {
             const { selection } = state;

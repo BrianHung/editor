@@ -57,6 +57,11 @@ interface Upload {
   progress?: number;
   /** It failed; the block says so, with Retry. */
   failed?: boolean;
+  /**
+   * The attributes the file's (`fileAttrs`) replaced, when it replaces a block's source: the new
+   * ones go in at once outside the history, and with the source as one undo step once it is up.
+   */
+  before?: Record<string, unknown>;
 }
 
 type Meta = { add: Upload[] } | { done: object } | { update: Upload } | { picker: number | null };
@@ -182,18 +187,38 @@ async function uploadInto(view: EditorView, spec: MediaBlockSpec, upload: Upload
   } catch {
     // Said below, on the block that keeps the file, or nothing changes.
   }
-  if (view.isDestroyed) return false;
+  if (view.isDestroyed) {
+    URL.revokeObjectURL(preview);
+    return false;
+  }
   const found = findUpload(view.state, id);
   const tr = view.state.tr;
+  const failed = !!(found && !src && spec.fileAttrs);
   if (found && src) {
-    for (const [name, value] of Object.entries({ ...attrs, [spec.source ?? "src"]: src })) tr.setNodeAttribute(found.from, name, value);
-    // One change with the block going in: Undo takes the block out, not its source.
-    tr.setMeta("addToHistory", false);
-    tr.setMeta(mediaKey, { done: id } satisfies Meta);
-  } else if (found && spec.fileAttrs) tr.setMeta(mediaKey, { update: { ...upload, pos: found.from, failed: true, progress: undefined } } satisfies Meta);
-  else tr.setMeta(mediaKey, { done: id } satisfies Meta);
-  view.dispatch(tr);
-  setTimeout(() => URL.revokeObjectURL(preview), 1000);
+    let next = { ...attrs, [spec.source ?? "src"]: src };
+    if (upload.before) {
+      // A replaced source: the file's attributes go back for a moment, outside the history, so the
+      // new ones and the source are one undo step that gives the old file back.
+      const node = view.state.doc.nodeAt(found.from)!;
+      next = { ...Object.fromEntries(Object.keys(upload.before).map((name) => [name, node.attrs[name]])), ...next };
+      const restore = view.state.tr;
+      for (const [name, value] of Object.entries(upload.before)) restore.setNodeAttribute(found.from, name, value);
+      if (restore.docChanged) view.dispatch(restore.setMeta("addToHistory", false));
+    } else {
+      // One change with the block going in: Undo takes the block out, not its source.
+      tr.setMeta("addToHistory", false);
+    }
+    const at = upload.before ? view.state.tr : tr;
+    for (const [name, value] of Object.entries(next)) at.setNodeAttribute(found.from, name, value);
+    view.dispatch(at.setMeta(mediaKey, { done: id } satisfies Meta));
+  } else {
+    if (failed) tr.setMeta(mediaKey, { update: { ...upload, pos: found!.from, failed: true, progress: undefined } } satisfies Meta);
+    else tr.setMeta(mediaKey, { done: id } satisfies Meta);
+    view.dispatch(tr);
+  }
+  // The block draws from its own URL now; give the preview's memory back once it has. A failed
+  // upload keeps it for Retry, until the block gives the upload up.
+  if (!failed) setTimeout(() => URL.revokeObjectURL(preview), 1000);
   return !!(found && src);
 }
 
@@ -270,13 +295,21 @@ export async function uploadMedia(
 export async function replaceMedia(view: EditorView, pos: number, file: File, attrs: Record<string, unknown> = {}): Promise<boolean> {
   const node = view.state.doc.nodeAt(pos);
   const spec = node && mediaSpec(view.state, node.type.name);
-  if (!mediaKey.getState(view.state) || !spec?.accept?.(file)) return false;
-  const upload = { id: {}, pos, preview: URL.createObjectURL(file), type: file.type, label: labelOf(spec), replace: true, file };
+  if (!node || !mediaKey.getState(view.state) || !spec?.accept?.(file)) return false;
+  const fileAttrs = spec.fileAttrs?.(file) ?? {};
+  // Replacing a source is undone in one step, old file and attributes together; a block waiting
+  // for its first file takes them as it is.
+  const before = node.attrs[spec.source ?? "src"] ? Object.fromEntries(Object.keys(fileAttrs).map((name) => [name, node.attrs[name]])) : undefined;
+  const upload = { id: {}, pos, preview: URL.createObjectURL(file), type: file.type, label: labelOf(spec), replace: true, file, before };
   // A failed upload into this block gives way to this one.
   const failed = mediaKey.getState(view.state)!.uploads.find(pos, pos + 1, (s) => !!s.upload?.failed)[0];
-  if (failed) view.dispatch(view.state.tr.setMeta(mediaKey, { done: failed.spec.id } satisfies Meta));
+  if (failed) {
+    view.dispatch(view.state.tr.setMeta(mediaKey, { done: failed.spec.id } satisfies Meta));
+    URL.revokeObjectURL((failed.spec.upload as Upload).preview);
+  }
   const tr = view.state.tr;
-  for (const [name, value] of Object.entries(spec.fileAttrs?.(file) ?? {})) tr.setNodeAttribute(pos, name, value);
+  for (const [name, value] of Object.entries(fileAttrs)) tr.setNodeAttribute(pos, name, value);
+  if (before) tr.setMeta("addToHistory", false);
   view.dispatch(tr.setMeta(mediaKey, { add: [upload] } satisfies Meta));
   return uploadInto(view, spec, upload, attrs);
 }
@@ -300,6 +333,13 @@ export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
   const files = (state: EditorState, data: DataTransfer | null) => Array.from(data?.files ?? []).filter((file) => specFor(state, file));
   const plugin = new Plugin<MediaState>({
     key: mediaKey,
+    view: (editor) => ({
+      // Failed uploads hold their previews for Retry; nothing will retry them now.
+      destroy() {
+        const failed = mediaKey.getState(editor.state)?.uploads.find(undefined, undefined, (spec) => !!spec.upload?.failed) ?? [];
+        for (const decoration of failed) URL.revokeObjectURL((decoration.spec.upload as Upload).preview);
+      },
+    }),
     state: {
       init: () => ({ uploads: DecorationSet.empty, picker: null }),
       apply(tr, prev, _old, state) {

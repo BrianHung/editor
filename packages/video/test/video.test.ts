@@ -39,6 +39,13 @@ test("a video reads from <figure> and a bare <video>, and writes out as a player
   );
 });
 
+test("a poster is checked as a picture: a data: image is kept", () => {
+  const poster = "data:image/png;base64,iVBORw0KGgo=";
+  const { view } = page(`<figure data-video><video src="https://cdn.example/a.mp4" poster="${poster}"></video></figure>`);
+  expect(view.state.doc.firstChild!.attrs.poster).toBe(poster);
+  expect(getHTML(view.state.doc)).toContain(`poster="${poster}"`);
+});
+
 test("dropped files become the block that takes each: an image, a video; others are left alone", async () => {
   const { view, doc } = page("<p>One</p>");
   view.posAtCoords = () => ({ pos: 2, inside: -1 });

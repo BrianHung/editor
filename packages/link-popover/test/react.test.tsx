@@ -110,3 +110,33 @@ test("a script link from stored JSON shows no link to open", async () => {
   expect(screen.getByRole("button", { name: "Edit link" })).toBeTruthy();
   expect(screen.queryByRole("link")).toBe(null);
 });
+
+let closer: ReturnType<typeof useLinkPopover>;
+function Closable() {
+  closer = useLinkPopover();
+  return closer.open ? <div {...closer.popupProps}>popover</div> : null;
+}
+
+test("a closed popover stays closed through edits that move its link, and opens again in another link", async () => {
+  render(
+    <Editor.Root extension={extension} defaultContent={'<p>read the <a href="https://a.com">guide</a> and <a href="https://b.com">this</a></p>'}>
+      <Probe />
+      <Editor.Content />
+      <Closable />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  await act(async () => {
+    view.dom.focus();
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 12)));
+  });
+  expect(screen.queryByText("popover")).not.toBe(null);
+  await act(async () => closer.close());
+  expect(screen.queryByText("popover")).toBe(null);
+  // A collaborator types before the link, and the cursor types in it.
+  await act(async () => void view.dispatch(view.state.tr.insertText("x", 1).setMeta("addToHistory", false)));
+  await act(async () => void view.dispatch(view.state.tr.insertText("u")));
+  expect(screen.queryByText("popover")).toBe(null);
+  await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, view.state.doc.content.size - 3))));
+  expect(screen.queryByText("popover")).not.toBe(null);
+});

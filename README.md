@@ -8,7 +8,7 @@
 The packages are in prerelease (`1.0.0-alpha`); the API can change between alphas.
 
 ```bash
-npm i @editor-components/react @editor-components/core @editor-components/extensions
+npm i @editor-components/react @editor-components/core @editor-components/extensions @editor-components/code-block
 ```
 
 ## Usage
@@ -61,6 +61,7 @@ The state and view are ProseMirror's own, and commands are ProseMirror commands.
 | [`@editor-components/media`](packages/media/README.md) | The shared layer of image, video, file and embed blocks: selection, captions, pickers, uploads |
 | [`@editor-components/mentions`](packages/mentions/README.md) | Inline mentions of people and pages |
 | [`@editor-components/mermaid`](packages/mermaid/README.md) | Mermaid diagrams drawn from code blocks |
+| [`@editor-components/page`](packages/page/README.md) | A page layout, title and header, with the page's settings on the `doc` node |
 | [`@editor-components/review`](packages/review/README.md) | The changes between two documents, block by block, with accept and reject |
 | [`@editor-components/table`](packages/table/README.md) | Tables, on prosemirror-tables |
 | [`@editor-components/toc`](packages/toc/README.md) | The page's headings as a table of contents |

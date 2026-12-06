@@ -38,6 +38,13 @@ test("splitting a block keeps its id on the first half and gives the second a ne
   expect(second).toMatch(/^new/);
 });
 
+test("Return at the start of a block keeps its id on its text, and the empty line above gets a new one", () => {
+  let state = load('<p data-block-id="a">Hello</p>');
+  state = apply(state, state.tr.split(1));
+  expect(findBlock(state.doc, "a")?.node.textContent).toBe("Hello");
+  expect(ids(state)[0]).toMatch(/^new/);
+});
+
 test("a pasted copy of a block gets a new id, wherever it lands, and the original keeps its own", () => {
   let state = load('<p data-block-id="a">One</p><p data-block-id="b">Two</p>');
   const copied = state.doc.slice(0, 5);

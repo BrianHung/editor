@@ -42,7 +42,7 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `captionedBlockAt`, `captionedBlockKeys` | The block whose inline content is its caption (an image, an embed) that the selection is on, and the arrows, Enter and Backspace around such blocks. |
 | `changedRanges` | The ranges a group of transactions wrote, for an `appendTransaction` that normalizes only those. |
 
-HTML in and out needs a DOM; on a server, pass documents as JSON.
+`getHTML` and `getText` work anywhere. Parsing HTML (`parseContent`, or `content` given as a string) needs a DOM; on a server, pass documents as JSON.
 
 ## Block widths
 

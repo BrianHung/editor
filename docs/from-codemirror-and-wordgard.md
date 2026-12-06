@@ -19,7 +19,7 @@ A second pass took the best of ProseKit and Tiptap as well, and kept core thin:
 - **Compartments.** Item 6, as below. `defineCompartment()` gives `of`, `reconfigure(state, extension)` and `get(state)`. React has `useCompartment`.
 - **Types.** An extension's type carries its node and mark names, so `resolve(...).schema` is a typed `Schema<Nodes, Marks>`. (ProseKit's typed extensions, without its typed command registry: commands stay ProseMirror `Command`s.)
 
-What changed in behaviour: the handlers for those keys run where the low-priority keymap is. A plugin's `handleKeyDown` or a keymap above low priority (an open menu, a table's Tab, an equation's Enter) therefore still runs before every handler, even a handler at the highest priority. That is why Notion's quote no longer has to check for an open menu.
+What changed in behaviour: the handlers for those keys run where the low-priority keymap is. A plugin's `handleKeyDown` or a keymap above low priority (an open menu, a table's Tab, an equation's Enter) therefore still runs before every handler, even a handler at the highest priority. That is why the quote extension no longer has to check for an open menu.
 
 ## Where we were
 

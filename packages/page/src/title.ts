@@ -1,5 +1,5 @@
-import { defineNodes, definePlugin, type Extension, Priority, union, withPriority } from "@editor-components/core";
-import { type EditorState, Plugin } from "prosemirror-state";
+import { defineKeymap, defineNodes, definePlugin, type Extension, Priority, union, withPriority } from "@editor-components/core";
+import { type Command, type EditorState, Plugin, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
 /** Options for `definePageTitle`. */
@@ -23,10 +23,13 @@ export function definePageTitle({ placeholder = "Untitled" }: PageTitleOptions =
         content: "text*",
         marks: "",
         defining: true,
+        // Never node-selected: Backspace below it would select it and the next one erase it.
+        selectable: false,
         parseDOM: [{ tag: "h1[data-page-title]", priority: 60 }],
         toDOM: () => ["h1", { "data-page-title": "" }, 0],
       },
     }),
+    withPriority(defineKeymap({ Backspace: backspaceIntoTitle }), Priority.high),
     definePlugin(
       new Plugin({
         props: {
@@ -40,6 +43,25 @@ export function definePageTitle({ placeholder = "Untitled" }: PageTitleOptions =
     ),
   ) as Extension<"title", never>;
 }
+
+/**
+ * Backspace at the start of the block just below the title. Text joins the title as usual, but
+ * content a title can't hold (a line break, a mention) would turn the join into selecting the
+ * title, and the next Backspace would erase it; so the cursor moves to the title's end instead.
+ */
+const backspaceIntoTitle: Command = (state, dispatch) => {
+  const { $cursor } = state.selection as TextSelection;
+  const title = state.doc.firstChild;
+  if (!$cursor || $cursor.parentOffset > 0 || title?.type.name !== "title") return false;
+  if ($cursor.before(1) !== title.nodeSize || $cursor.depth !== 1) return false;
+  let plain = true;
+  $cursor.parent.forEach((child) => {
+    if (!child.isText) plain = false;
+  });
+  if (plain) return false;
+  dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, title.nodeSize - 1)).scrollIntoView());
+  return true;
+};
 
 /** The page's title as text, or null when the page has no title node (no `definePageTitle`). */
 export const pageTitle = (state: EditorState): string | null => {

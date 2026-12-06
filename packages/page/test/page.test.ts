@@ -63,3 +63,15 @@ test("a title is the page's first node: every page has one, and blocks don't mov
   const inFirst = parsed.apply(parsed.tr.setSelection(TextSelection.create(parsed.doc, parsed.doc.firstChild!.nodeSize + 1)));
   expect(moveBlock(-1)(inFirst)).toBe(false);
 });
+
+test("Backspace at the start of the first block never selects or erases the title", () => {
+  const titled = union(defineBasicExtension(), definePageTitle());
+  const view = new EditorView(document.createElement("div"), { state: createState(titled, { content: "<h1 data-page-title>Title</h1><p>a<br>b</p>" }) });
+  const backspace = () => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "Backspace" })));
+  view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, view.state.doc.firstChild!.nodeSize + 1)));
+  backspace();
+  backspace();
+  expect(view.state.doc.firstChild!.textContent).toBe("Title");
+  expect(view.state.selection.empty).toBe(true);
+  view.destroy();
+});

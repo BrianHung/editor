@@ -1,7 +1,7 @@
 import { union } from "@editor-components/core";
 import { defineBasicExtension, undo } from "@editor-components/extensions";
 import { afterEach, expect, test } from "vitest";
-import { closeFind, defineFind, findNext, findPrevious, findState, openFind, replaceAll, replaceCurrent, setFindQuery } from "../src";
+import { closeFind, compileQuery, defineFind, findNext, findPrevious, findState, openFind, replaceAll, replaceCurrent, setFindQuery } from "../src";
 import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -83,4 +83,10 @@ test("matches stay right through edits, and replacing moves to the next", () => 
   expect(view.state.doc.textContent).toBe("fish red fishblue codold fi-sh");
   expect(findState(view.state).current).toBe(0);
   run(closeFind());
+});
+
+test("a regex may escape punctuation that isn't syntax, as most regex flavours allow", () => {
+  const options = { regex: true, caseSensitive: false, wholeWord: false };
+  expect(compileQuery("a\\-b\\:", options).pattern?.test("a-b:")).toBe(true);
+  expect(compileQuery("[a\\-z]", options).pattern?.test("-")).toBe(true);
 });

@@ -1,4 +1,4 @@
-import { createState, isMarkActive, union } from "@editor-components/core";
+import { createState, getHTML, isMarkActive, parseContent, union } from "@editor-components/core";
 import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
@@ -9,6 +9,9 @@ import {
   toggleFocusMode,
   defineTrailingNode,
   defineBlockquote,
+  defineTypography,
+  toggleBlockquote,
+  toggleOrderedList,
   defineDoc,
   defineHistory,
   defineParagraph,
@@ -102,6 +105,20 @@ describe("Markdown as you type", () => {
     const { type, doc } = page();
     type("a **b** *i* ~~s~~ `c` end");
     expect(doc()).toBe('doc(paragraph("a ", strong("b"), " ", em("i"), " ", strike("s"), " ", code("c"), " end"))');
+  });
+
+  test("**…** over a line break or an existing mark keeps both", () => {
+    const { view, type, doc } = page("<p>**a<br>b <em>c</em>*</p>");
+    view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)));
+    type("*");
+    expect(doc()).toBe('doc(paragraph(strong("a"), strong(hard_break), strong("b "), strong(em("c"))))');
+  });
+
+  test("typography rules leave inline code alone", () => {
+    const { view, type, doc } = (current = setup(union(defineBasicExtension(), defineTypography()), "<p><code>a-</code></p>"));
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
+    type(">");
+    expect(doc()).toBe('doc(paragraph(code("a->")))');
   });
 
   test("no Markdown inside code", () => {
@@ -428,6 +445,29 @@ describe("hardening", () => {
     type("a");
     press("Mod-z");
     expect(doc()).toBe("doc(paragraph)");
+  });
+});
+
+describe("lists and quotes", () => {
+  test("a toggle list survives HTML", () => {
+    const { type, view } = page();
+    type("> a");
+    const back = parseContent(view.state.schema, getHTML(view.state.doc));
+    expect(back.toString()).toBe(view.state.doc.toString());
+  });
+
+  test("the numbered-list command turns a bulleted list into one", () => {
+    const { run, select, doc } = page("<ul><li><p>a</p></li></ul>");
+    select(3);
+    expect(run(toggleOrderedList())).toBe(true);
+    expect(doc()).toBe('doc(ordered_list(list_item(paragraph("a"))))');
+  });
+
+  test("toggling the quote off in a list inside a quote removes the quote, not the list", () => {
+    const { run, select, doc } = page("<blockquote><ul><li><p>a</p></li></ul></blockquote>");
+    select(4);
+    run(toggleBlockquote());
+    expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"))))');
   });
 });
 

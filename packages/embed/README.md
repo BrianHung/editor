@@ -43,7 +43,7 @@ Commands: `insertEmbed`, `insertBookmark`, `setEmbedAttrs`, `pasteAs` and `conve
 
 ## Nodes
 
-`embed` has `url` (the link as given), `src` (the frame's address), `provider`, `width`, `height`, `aspect` and `align` (`left`, `center`, `right`, `full`). `bookmark` has `url`, `title`, `description`, `image` and `icon`. Both hold their caption as inline content, and both parse from and serialize to `<figure>` HTML, so they copy, paste and save as HTML. A pasted `<iframe>` with an `https:` source becomes an embed.
+`embed` has `url` (the link as given), `src` (the frame's address), `provider`, `width`, `height`, `aspect` and `align`: `left`, `center`, `right`, `full` (the column's width), or on a page `wide` or `page` (see `@editor-components/media`). `bookmark` has `url`, `title`, `description`, `image` and `icon`. Both hold their caption as inline content, and both parse from and serialize to `<figure>` HTML, so they copy, paste and save as HTML. A pasted `<iframe>` with an `https:` source becomes an embed.
 
 Without `defineEmbedViews()` the nodes render as their HTML. The React views add the frame, the resize handles, the card and the caption's placeholder. They are unstyled: `[data-embed]` carries `data-url`, `data-provider`, `data-align`, `data-selected`, `data-empty`, `data-unsupported`, `data-loading`, `data-caption="hidden"` and `data-resizing`, and `data-media` with the shared media attributes, and its size in `--editor-media-width`, `--editor-media-height` and `--editor-media-aspect`. `@editor-components/react`'s `content.css` styles them with the `--editor-media-*` and `--editor-bookmark-*` tokens. For other words, wrap the editor in `<EmbedLabels.Provider value={…}>`.
 
@@ -76,7 +76,7 @@ Every frame is built from the link by its provider. The `src` in a document is n
 - `loading="lazy"` loads a frame only when it comes near the screen.
 - YouTube uses its no-cookie domain; Vimeo and X are asked not to track (`dnt`).
 
-The serialized HTML has the same `sandbox`, `referrerpolicy` and `loading` attributes, so a page that renders saved HTML gets the same protection. Sanitize saved HTML before rendering it anyway.
+The serialized HTML frames only what a built-in provider makes of each link, whatever `src` the document holds; an embed from a provider you added is saved without a frame, as its link. Its frame has the provider's `sandbox` without `allow-same-origin`, since the page that renders saved HTML may share the frame's origin, and the same `referrerpolicy` and `loading`. Sanitize saved HTML before rendering it anyway.
 
 ## Bookmarks
 
@@ -91,7 +91,7 @@ defineEmbed({
 });
 ```
 
-The editor makes no network requests of its own. `fetchBookmark` is asked once per link for each bookmark without a title, and what it returns is written outside the undo history. Only `https:` image and icon addresses are kept. Look pages up on your server: a browser can't read most sites' metadata, and a server can apply your own limits.
+The embed package makes no network requests of its own. `fetchBookmark` is asked once per link for each bookmark without a title, and what it returns is written outside the undo history. Only `https:` image and icon addresses are kept. Look pages up on your server: a browser can't read most sites' metadata, and a server can apply your own limits.
 
 ## License
 

@@ -63,6 +63,19 @@ function tableElement(view: EditorView, pos: number): HTMLTableElement | null {
   return dom instanceof HTMLElement ? dom.querySelector("table") : null;
 }
 
+/**
+ * Where a drawn table's node is now, or -1 when it's no longer in the editor. Read when acting
+ * rather than kept from when the controls opened: edits above the table (a collaborator's, say)
+ * move it in the meantime.
+ */
+function tablePos(view: EditorView, table: HTMLTableElement): number {
+  const cell = table.rows[0]?.cells[0];
+  if (!cell || !view.dom.contains(cell)) return -1;
+  const $inside = view.state.doc.resolve(view.posAtDOM(cell, 0));
+  for (let d = $inside.depth; d > 0; d--) if ($inside.node(d).type.spec.tableRole === "table") return $inside.before(d);
+  return -1;
+}
+
 /** The part of a table its scroll area (`[data-table]`, the table view's) shows, across. */
 function visibleRect(table: HTMLTableElement): DOMRect {
   const rect = table.getBoundingClientRect();
@@ -90,9 +103,7 @@ function measureTable(view: EditorView, table: HTMLTableElement, x: number, y: n
   const cellRects = cells.map((c) => c.getBoundingClientRect());
   const row = nearest(rowRects, y, "bottom");
   const column = nearest(cellRects, x, "right");
-  const $inside = view.state.doc.resolve(view.posAtDOM(cells[0]!, 0));
-  let pos = -1;
-  for (let d = $inside.depth; d > 0; d--) if ($inside.node(d).type.spec.tableRole === "table") pos = $inside.before(d);
+  const pos = tablePos(view, table);
   if (pos < 0) return null;
   return {
     pos,
@@ -173,6 +184,7 @@ export function tableAnchor(
 
 /** A row's or column's menu, open: which line of which table, and the grip it hangs from. */
 export interface OpenTableMenu {
+  /** The table's position when the menu opened; `act` finds it again, so edits meanwhile don't matter. */
   pos: number;
   line: TableLine;
   /** How many lines of this axis the table has: the only one can't be deleted. */
@@ -234,8 +246,8 @@ interface Drag {
   pointerId: number;
   x: number;
   y: number;
-  /** The table's position; lines come and go only at its end, so it stays put. */
-  pos: number;
+  /** The table's element, to find its node however the document around it changes. */
+  table: HTMLTableElement;
   axes: readonly TableAxis[];
   /** How far the pointer goes per line. */
   step: Lines;
@@ -260,6 +272,7 @@ export function useTableControls(): UseTableControls {
   // While a menu is open its grip stays put (the menu hangs from it). A ref, so a measure right
   // after an action already sees the menu closed.
   const menuOpen = useRef(false);
+  const menuTable = useRef<HTMLTableElement | null>(null);
 
   const drag = useRef<Drag | null>(null);
   // A drag just ended, so the click its release makes isn't one.
@@ -272,7 +285,7 @@ export function useTableControls(): UseTableControls {
       if (menuOpen.current) return;
       const p = pointer.current;
       // While dragging, the controls stay on the dragged table however far the pointer goes.
-      const table = drag.current && tableElement(view, drag.current.pos);
+      const table = drag.current?.table;
       setHovered(p ? (table ? measureTable(view, table, p.x, p.y) : measure(view, p.x, p.y)) : null);
     };
     const move = (e: PointerEvent) => {
@@ -300,7 +313,7 @@ export function useTableControls(): UseTableControls {
   useLayoutEffect(() => {
     const p = pointer.current;
     if (!view || !p || menuOpen.current) return;
-    const table = drag.current && tableElement(view, drag.current.pos);
+    const table = drag.current?.table;
     setHovered(table ? measureTable(view, table, p.x, p.y) : measure(view, p.x, p.y));
   }, [view, doc, setHovered]);
 
@@ -322,6 +335,7 @@ export function useTableControls(): UseTableControls {
       const line = { axis, index: at.index };
       if (!selectTableLine(hovered.pos, line)(view.state, view.dispatch)) return;
       menuOpen.current = true;
+      menuTable.current = tableElement(view, hovered.pos);
       setMenu({ pos: hovered.pos, line, count: at.count, anchor: elementAnchor(() => trigger) });
     },
     [view, hovered, closeMenu],
@@ -330,7 +344,8 @@ export function useTableControls(): UseTableControls {
     (action: TableLineAction) => {
       if (!view || !menu) return;
       closeMenu(false);
-      tableLineAction(menu.pos, menu.line, action)(view.state, view.dispatch);
+      const pos = menuTable.current ? tablePos(view, menuTable.current) : -1;
+      if (pos >= 0) tableLineAction(pos, menu.line, action)(view.state, view.dispatch);
       view.focus();
     },
     [view, menu, closeMenu],
@@ -346,8 +361,10 @@ export function useTableControls(): UseTableControls {
   const resize = useCallback(
     (d: Drag, target: Lines, history: boolean) => {
       if (!view || view.isDestroyed) return;
+      const pos = tablePos(view, d.table);
+      if (pos < 0) return;
       const tr = view.state.tr;
-      for (const axis of d.axes) d.applied[axis] += resizeTableIn(tr, d.pos, axis, target[axis] - d.applied[axis]);
+      for (const axis of d.axes) d.applied[axis] += resizeTableIn(tr, pos, axis, target[axis] - d.applied[axis]);
       if (tr.docChanged) view.dispatch(history ? closeHistory(tr) : tr.setMeta("addToHistory", false));
     },
     [view],
@@ -379,14 +396,16 @@ export function useTableControls(): UseTableControls {
         if (e.button !== 0 || e.pointerType === "touch" || drag.current || !view?.editable || !hovered) return;
         const table = view.state.doc.nodeAt(hovered.pos);
         if (table?.type.spec.tableRole !== "table") return;
-        const rows = tableElement(view, hovered.pos)?.rows;
-        const rowHeight = rows?.[rows.length - 1]?.getBoundingClientRect().height;
+        const element = tableElement(view, hovered.pos);
+        if (!element) return;
+        const rows = element.rows;
+        const rowHeight = rows[rows.length - 1]?.getBoundingClientRect().height;
         e.currentTarget.setPointerCapture?.(e.pointerId);
         drag.current = {
           pointerId: e.pointerId,
           x: e.clientX,
           y: e.clientY,
-          pos: hovered.pos,
+          table: element,
           axes,
           step: { row: rowHeight || ROW_STEP, column: COLUMN_STEP },
           removable: { row: emptyTrailingLines(table, "row"), column: emptyTrailingLines(table, "column") },

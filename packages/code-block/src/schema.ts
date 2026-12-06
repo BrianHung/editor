@@ -1,5 +1,12 @@
-import type { NodeSpec, TagParseRule } from "prosemirror-model";
+import type { Node, NodeSpec, TagParseRule } from "prosemirror-model";
 import { normalizeLanguage } from "./languages";
+
+/** The code block at `pos` in `doc`, or null when there is none, `pos` past the end included. */
+export function codeBlockAt(doc: Node, pos: number): Node | null {
+  if (pos < 0 || pos >= doc.content.size) return null;
+  const node = doc.nodeAt(pos);
+  return node?.type.spec.code ? node : null;
+}
 
 /** The language a class names: `language-ts`, `lang-ts`, or GitHub's `highlight-source-ts`. */
 const languageInClass = (className: string) => /(?:^|\s)(?:language-|lang-|highlight-source-)([\w+#.-]+)/.exec(className)?.[1];

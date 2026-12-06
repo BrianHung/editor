@@ -41,7 +41,7 @@ Arrows, Enter, Backspace, Escape and ⌘⌥M work as on every media block; see `
 
 ## Node
 
-`video` has `src` (empty while it waits for a video), `poster`, `title`, `width` in CSS pixels (`null` for the column's width) and `align`. In HTML it is `<figure data-video data-align="…"><video controls preload="metadata"></video><figcaption>…</figcaption></figure>`; a bare `<video>` parses too. Only `http:`, `https:`, `blob:` and `data:video` sources are kept.
+`video` has `src` (empty while it waits for a video), `poster`, `title`, `width` in CSS pixels (`null` for its natural width, never wider than the column) and `align`: `left`, `center`, `right`, `full` (the column's width), or on a page `wide` or `page` (see `@editor-components/media`). In HTML it is `<figure data-video data-align="…"><video controls preload="metadata"></video><figcaption>…</figcaption></figure>`; a bare `<video>` parses too. Only `http:`, `https:`, `blob:` and `data:video` sources are kept, and for `poster` `data:image`.
 
 ## React
 

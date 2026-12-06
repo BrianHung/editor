@@ -49,7 +49,7 @@ export const nestInBlockAbove = (): Command => (state, dispatch) => {
   if (index === 0 || parent.type.name === "list_item" || parent.type.spec.tableRole) return false;
   let target = parent.child(index - 1);
   let end = $from.before() - 1; // the end of the block above's content
-  // Into a list's last item, however deep its lists go at their ends.
+  // Into a list's last item: one level, so a list nested at the end of that item doesn't take it.
   while (target.lastChild?.type.name === "list_item") {
     target = target.lastChild;
     end -= 1;
