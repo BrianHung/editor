@@ -15,7 +15,15 @@ import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
-const MARKS: { mark: string; label: string; icon: EditorIcon; keys: string }[] = [
+/** A mark the toolbar offers: its name in the schema, its label, icon and keys. */
+export interface MarkType {
+  mark: string;
+  label: string;
+  icon: EditorIcon;
+  keys: string;
+}
+
+const MARKS: MarkType[] = [
   { mark: "strong", label: "Bold", icon: EditorIcons.bold, keys: "⌘B" },
   { mark: "em", label: "Italic", icon: EditorIcons.italic, keys: "⌘I" },
   { mark: "underline", label: "Underline", icon: EditorIcons.underline, keys: "⌘U" },
@@ -40,10 +48,13 @@ function Hint({ title, children }: { title: string; children: ReactElement }) {
   );
 }
 
+/** The marks the toolbar knows, of those asked for, in that order. Give them a style's words with `restyle`. */
+export const markTypes = (names: readonly string[]): MarkType[] => names.flatMap((name) => MARKS.filter((m) => m.mark === name));
+
 /** The marks the editor's schema has, of those asked for. */
 const useMarks = (names: string[]) => {
   const schema = useEditorState((state) => state.schema);
-  return MARKS.filter((m) => names.includes(m.mark) && schema.marks[m.mark]).sort((a, b) => names.indexOf(a.mark) - names.indexOf(b.mark));
+  return markTypes(names).filter((m) => schema.marks[m.mark]);
 };
 
 /** Buttons for the marks the editor has. Pass `marks` to choose and order them. */
