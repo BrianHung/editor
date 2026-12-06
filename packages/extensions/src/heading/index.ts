@@ -3,7 +3,10 @@ import { textblockRule } from "../utils/rules";
 
 /** Options for `defineHeading`. */
 export interface HeadingOptions {
-  /** How many levels are offered, by `#`s typed and ⌘⌥1…: 3 by default, at most 6. */
+  /**
+   * How many levels are offered, by `#`s typed and ⌘⌥1…: 3 by default, at most 6. Content keeps
+   * every level from 1 to 6, so a pasted `<h5>` stays a level-5 heading.
+   */
   levels?: number;
 }
 
@@ -12,7 +15,7 @@ export const setHeading = (attrs: { level: number } = { level: 1 }) => setBlockT
 /** Make the selected textblocks headings of `level`, or paragraphs again when they already are. */
 export const toggleHeading = (attrs: { level: number } = { level: 1 }) => toggleBlockType("heading", attrs);
 
-/** Headings: `# ` to `### ` as you type, ⌘⌥1 to ⌘⌥3, and `toggleHeading({ level })`. */
+/** Headings, levels 1 to 6: `# ` to `### ` as you type, ⌘⌥1 to ⌘⌥3, and `toggleHeading({ level })`. */
 export function defineHeading(options: HeadingOptions = {}) {
   const levels = Math.max(1, Math.min(6, options.levels ?? 3));
   const range = Array.from({ length: levels }, (_, i) => i + 1);
@@ -23,7 +26,7 @@ export function defineHeading(options: HeadingOptions = {}) {
         content: "inline*",
         group: "block",
         defining: true,
-        parseDOM: [1, 2, 3, 4, 5, 6].map((level) => ({ tag: `h${level}`, attrs: { level: Math.min(level, levels) } })),
+        parseDOM: [1, 2, 3, 4, 5, 6].map((level) => ({ tag: `h${level}`, attrs: { level } })),
         toDOM: (node) => [`h${node.attrs.level}`, 0],
       },
     }),

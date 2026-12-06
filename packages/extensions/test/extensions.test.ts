@@ -133,6 +133,12 @@ describe("Markdown as you type", () => {
     type("## Plan");
     expect(view.state.doc.firstChild!.attrs.level).toBe(2);
   });
+
+  test("headings keep levels 4 to 6 from HTML, past the three offered by #s and keys", () => {
+    const { view } = page("<h4>a</h4><h6>b</h6>");
+    expect([view.state.doc.child(0).attrs.level, view.state.doc.child(1).attrs.level]).toEqual([4, 6]);
+    expect(getHTML(view.state.doc)).toBe("<h4>a</h4><h6>b</h6>");
+  });
 });
 
 describe("keys", () => {

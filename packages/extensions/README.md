@@ -25,7 +25,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 
 | Extension | Shortcuts |
 |---|---|
-| Heading | `#`–`###` then space (up to `levels`, at most 6); ⌘⌥1–⌘⌥3 |
+| Heading | Levels 1–6, each with its own size; `#`–`###` then space (up to `levels`, at most 6); ⌘⌥1–⌘⌥3 |
 | Paragraph | ⌘⌥0 |
 | Lists | `-`, `*`, `1.` then space; ⌘⇧8, ⌘⇧7; Tab and Shift+Tab nest |
 | To-do | `[]` then space; ⌘Enter or a click on the box toggles, in an editable editor |
