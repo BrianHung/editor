@@ -31,7 +31,8 @@ import { type Tip, Tips, WithTip } from "./tips";
 const DIVIDER_LINE = "h-5 w-px flex-none bg-editor-toolbar-border";
 
 export function SlackComposer({ placeholder = "Message #general", onSend, children }: StyleComposerProps) {
-  const [formatting, setFormatting] = useState(true);
+  // On a phone the box starts as one line, its formatting a tap on "Aa" away, as Slack's mobile one does.
+  const [formatting, setFormatting] = useState(() => typeof matchMedia === "undefined" || !matchMedia("(max-width: 639px)").matches);
   const [text, setText] = useState<HTMLElement | null>(null);
   // Enter sends to the latest onSend, though the extension is made once.
   const latest = useRef(onSend);
@@ -157,7 +158,7 @@ function Formatting() {
     <FormattingToolbar
       marks={[]}
       // Faded until the box has focus; a hover changes nothing, but on a button that's on.
-      className="h-[38px] items-start gap-1 rounded-t-[8px] p-1 *:mt-0.5 [&>button]:opacity-30 group-focus-within/composer:[&>button]:opacity-100"
+      className="h-[38px] items-start gap-1 rounded-t-[8px] p-1 *:mt-0.5 max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:[scrollbar-width:none] max-sm:*:shrink-0 [&>button]:opacity-30 group-focus-within/composer:[&>button]:opacity-100"
     >
       {MARKS.map((m) => (
         <TipButton key={m.mark} tip={{ label: m.label, keys: m.keys }}>

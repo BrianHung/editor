@@ -291,7 +291,7 @@ function ClaudeCompletions() {
         // `/` over the whole box; `@` at its glyph, a pixel above the line rather than clear of the box.
         anchor={slash ? view?.dom.closest("[data-slot='message-composer']") : list.anchor}
         sideOffset={slash ? -2 : 1}
-        className={slash ? "w-60" : "w-[420px]"}
+        className={slash ? "w-60" : "w-[min(420px,var(--available-width))]"}
       >
         {(option) => <Row option={option} />}
       </AutocompleteMenu>
@@ -629,10 +629,11 @@ export function ClaudeTools() {
         </button>
       </Tip>
       <Microphone small />
-      <span className="flex-1 text-center font-normal text-[13px] leading-[17px]" style={{ color: "var(--claude-faint)" }}>
+      {/* Too narrow for the note between the buttons, it goes, as it does in Claude's narrow view. */}
+      <span className="flex-1 text-center font-normal text-[13px] leading-[17px] @max-[560px]:hidden" style={{ color: "var(--claude-faint)" }}>
         Claude is AI and can make mistakes.
       </span>
-      <span className="flex items-center gap-1">
+      <span className="ml-auto flex items-center gap-1 whitespace-nowrap">
         <ModelMenu size="small" side="top" />
         <PermissionMenu size="small" side="top" />
       </span>

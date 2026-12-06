@@ -33,6 +33,8 @@ function useTheme(): [Theme, () => void] {
   const theme: Theme = stored ?? (systemDark ? "dark" : "light");
   React.useLayoutEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
+    // The browser's bar takes the page's color, the one picked here rather than the system's.
+    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) meta.content = theme === "dark" ? "#0a0a0a" : "#ffffff";
   }, [theme]);
   const toggle = () => {
     const next: Theme = theme === "dark" ? "light" : "dark";
