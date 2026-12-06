@@ -209,6 +209,33 @@ describe("keys", () => {
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"))), paragraph)');
   });
 
+  test("with keepFirstHeading, Backspace at the start of the first block's heading leaves it a heading", () => {
+    const { press, doc, select } = (current = setup(defineBasicExtension({ blockKeys: { keepFirstHeading: true } }), "<h2>Title</h2>"));
+    select(1);
+    press("Backspace");
+    expect(doc()).toBe('doc(heading("Title"))');
+  });
+
+  test('splitListItem({ leave: "list" }) takes an empty nested item out of every list at once', () => {
+    const { run, select, doc } = page("<ul><li><p>a</p><ul><li><p>b</p></li><li><p></p></li></ul></li></ul>");
+    select(13);
+    expect(run(splitListItem({ leave: "list" }))).toBe(true);
+    expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"), bullet_list(list_item(paragraph("b"))))), paragraph)');
+  });
+
+  test("with tabNests, Tab moves a paragraph under the list above, and does nothing under a paragraph", () => {
+    const { press, doc, select } = (current = setup(
+      defineBasicExtension({ blockKeys: { tabNests: true } }),
+      "<p>c</p><p>d</p><ul><li><p>a</p></li></ul><p>b</p>",
+    ));
+    select(5);
+    press("Tab");
+    expect(doc()).toBe('doc(paragraph("c"), paragraph("d"), bullet_list(list_item(paragraph("a"))), paragraph("b"))');
+    select(14);
+    press("Tab");
+    expect(doc()).toBe('doc(paragraph("c"), paragraph("d"), bullet_list(list_item(paragraph("a"), paragraph("b"))))');
+  });
+
   test("⌘A selects the block's text, then the page", () => {
     const { press, view, select } = page("<p>one</p><p>two</p>");
     select(7);

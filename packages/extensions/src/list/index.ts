@@ -2,7 +2,7 @@ import { defineInputRule, defineKeymap, defineNodes, enter, indent, isInside, ou
 import { chainCommands } from "prosemirror-commands";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { liftListItem as pmLift, sinkListItem as pmSink, splitListItem as pmSplit, wrapInList } from "prosemirror-schema-list";
-import type { Command } from "prosemirror-state";
+import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 
 const byName =
   (make: (state: Parameters<Command>[0]) => Command | null): Command =>
@@ -10,18 +10,33 @@ const byName =
     make(state)?.(state, dispatch, view) ?? false;
 
 const lift = byName((s) => (s.schema.nodes.list_item ? pmLift(s.schema.nodes.list_item) : null));
-/** An empty item's line lifted out a level: out of the list from a top-level item. */
-const liftEmpty: Command = (state, dispatch, view) => {
+/** Whether the selection is an empty line that is a list item's own. */
+const inEmptyItem = (state: EditorState) => {
   const { $from, empty } = state.selection;
-  if (!empty || $from.parent.content.size || $from.depth < 2 || $from.node(-1).type !== state.schema.nodes.list_item) return false;
-  return lift(state, dispatch, view);
+  return empty && !$from.parent.content.size && $from.depth >= 2 && $from.node(-1).type === state.schema.nodes.list_item;
+};
+/** An empty item's line lifted out a level: out of the list from a top-level item. */
+const liftEmpty: Command = (state, dispatch, view) => inEmptyItem(state) && lift(state, dispatch, view);
+/** An empty item's line lifted out of every list it is in, as one change. */
+const leaveEmpty: Command = (state, dispatch) => {
+  if (!inEmptyItem(state) || !lift(state)) return false;
+  if (!dispatch) return true;
+  const tr = state.tr;
+  let at = state;
+  const apply = (step: Transaction) => {
+    for (const s of step.steps) tr.step(s);
+    at = at.apply(step);
+  };
+  let more = true;
+  while (more) more = inEmptyItem(at) && lift(at, apply);
+  dispatch(tr.setSelection(TextSelection.create(tr.doc, at.selection.from)).scrollIntoView());
+  return true;
 };
 // ProseMirror's split leaves a top-level empty item to the next command; lifting it here makes the
 // command whole, for a key of its own (Shift+Enter in a message box).
-const split = chainCommands(
-  byName((s) => (s.schema.nodes.list_item ? pmSplit(s.schema.nodes.list_item) : null)),
-  liftEmpty,
-);
+const pmSplitItem = byName((s) => (s.schema.nodes.list_item ? pmSplit(s.schema.nodes.list_item) : null));
+const split = chainCommands(pmSplitItem, liftEmpty);
+const splitLeaving = chainCommands(leaveEmpty, pmSplitItem);
 const sink = byName((s) => (s.schema.nodes.list_item ? pmSink(s.schema.nodes.list_item) : null));
 
 /** The textblock at the selection's start made a paragraph, as an item starts with one: a heading or a to-do. */
@@ -48,8 +63,14 @@ export const toggleListOf = (name: string): Command =>
 export const toggleBulletList = () => toggleListOf("bullet_list");
 /** Wrap the selection in a numbered list, or lift it out of one. */
 export const toggleOrderedList = () => toggleListOf("ordered_list");
-/** Start the next list item at the selection, or leave the list from an empty one (Enter). */
-export const splitListItem = () => split;
+/** Options for `splitListItem`. */
+export interface SplitListItemOptions {
+  /** Where an empty item goes: out one level (the default, as Enter does), or out of the whole list. */
+  leave?: "level" | "list";
+}
+
+/** Start the next list item at the selection, or move an empty one out a level, or out of the list (Enter). */
+export const splitListItem = ({ leave = "level" }: SplitListItemOptions = {}) => (leave === "list" ? splitLeaving : split);
 /** Nest the list item at the selection one level deeper (Tab). */
 export const sinkListItem = () => sink;
 /** Move the list item at the selection one level out (Shift+Tab). */

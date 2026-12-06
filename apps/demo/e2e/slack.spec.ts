@@ -71,14 +71,16 @@ test("Slack: # mentions a channel; / at the start offers shortcuts", async ({ pa
   await expect(shortcuts).toHaveCount(0);
 });
 
-test("Slack: Shift+Enter continues a list and leaves it from an empty item; ## and ¶ make headings", async ({ page }) => {
+test("Slack: Shift+Enter continues a list and leaves the whole list from an empty item, nested or not; ## and ¶ make headings", async ({ page }) => {
   const { slack, box } = await slackBox(page);
   await page.keyboard.type("- one");
   await page.keyboard.press("Shift+Enter");
+  await page.keyboard.press("Tab");
   await page.keyboard.type("two");
   await page.keyboard.press("Shift+Enter");
   await page.keyboard.press("Shift+Enter");
-  await expect(box.locator("li")).toHaveText(["one", "two"]);
+  await expect(box.locator("li")).toHaveText(["onetwo", "two"]);
+  await expect(box.locator(":scope > p")).toHaveCount(1);
   await page.keyboard.type("## Plan");
   await expect(box.locator("h2")).toHaveText("Plan");
 

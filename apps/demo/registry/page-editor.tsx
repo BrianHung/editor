@@ -7,7 +7,14 @@ import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code
 import { defineColumns } from "@editor-components/columns";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
 import { type Content, type Extension, union } from "@editor-components/core";
-import { type CodeBlockOptions, defineBasicExtension, defineMarkdownPaste, definePlaceholder, defineTypography } from "@editor-components/extensions";
+import {
+  type BlockKeysOptions,
+  type CodeBlockOptions,
+  defineBasicExtension,
+  defineMarkdownPaste,
+  definePlaceholder,
+  defineTypography,
+} from "@editor-components/extensions";
 import { openLinkEditor } from "@editor-components/extensions/link";
 import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
@@ -64,6 +71,8 @@ export interface PageOptions {
   quote?: '"' | ">";
   /** Options for code blocks (`defineCodeBlock`): `leaveOnBlankLines` for Enter on two blank lines at the end to leave one. */
   codeBlock?: CodeBlockOptions;
+  /** Options for the page's keys (`defineBlockKeys`): `keepFirstHeading` for Backspace to leave the first block's heading one, `tabNests` for Tab to nest a block in the one above. */
+  blockKeys?: BlockKeysOptions;
 }
 
 const PREVIEW_MODES = [
@@ -146,9 +155,10 @@ export function definePage({
   title,
   quote,
   codeBlock,
+  blockKeys,
 }: PageOptions = {}) {
   return union(
-    defineBasicExtension({ quote, codeBlock }),
+    defineBasicExtension({ quote, codeBlock, blockKeys }),
     // The page's grid, which a style's --editor-page-* tokens size, and its settings on the doc.
     definePageAttrs(),
     title === undefined ? union() : definePageTitle({ placeholder: title }),

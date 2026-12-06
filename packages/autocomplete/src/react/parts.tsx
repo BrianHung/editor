@@ -32,6 +32,8 @@ export interface UseAutocomplete<C extends Completion = Completion> {
   pending: boolean;
   options: readonly Option<C>[];
   groups: Group<C>[];
+  /** Whether the list ends with an option that closes it (its source's `closeOption`), at index `options.length`. */
+  closeOption: boolean;
   /** What has been typed after the trigger: `ad` in `@ad`. */
   query: string;
   /** The highlighted option's index, or -1. */
@@ -96,6 +98,7 @@ export function useAutocomplete<C extends Completion = Completion>(): UseAutocom
     pending: open?.pending ?? false,
     options,
     groups,
+    closeOption: open?.closeOption ?? false,
     query,
     selected: open?.selected ?? -1,
     active: open && open.selected >= 0 ? (options[open.selected] ?? null) : null,
@@ -142,6 +145,7 @@ export function List({ onMouseDown, children, ...props }: ListProps) {
       {...props}
       id={list.id}
       role="listbox"
+      aria-owns={list.closeOption ? list.optionId(list.options.length) : undefined}
       aria-busy={list.pending || undefined}
       data-pending={list.pending || undefined}
       onMouseDown={(e) => {
@@ -210,6 +214,28 @@ export function Item({ index, onMouseMove, onClick, ...props }: ItemProps) {
       onClick={(e) => {
         list.accept(index);
         onClick?.(e);
+      }}
+    />
+  );
+}
+
+/**
+ * The option that closes the list, after the others (a source's `closeOption`): highlighted and
+ * picked as an `Item` is, and Enter on it closes the list as Escape does. Renders only while the
+ * list has one. It goes after the `List`, outside its scroll, and the `List` owns it (`aria-owns`).
+ */
+export function CloseItem({ onMouseDown, ...props }: Omit<ItemProps, "index">) {
+  const list = useList("CloseItem");
+  if (!list.closeOption) return null;
+  return (
+    <Item
+      data-slot="autocomplete-close"
+      {...props}
+      index={list.options.length}
+      onMouseDown={(e) => {
+        // Outside the list, a press keeps the text's focus all the same.
+        e.preventDefault();
+        onMouseDown?.(e);
       }}
     />
   );

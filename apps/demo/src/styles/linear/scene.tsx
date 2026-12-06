@@ -15,8 +15,11 @@ import { LinearKeys, LinearToolbar } from "./blocks";
 import { LinearMenus, linearMentions } from "./menus";
 
 // The description's and the comment box's `/` and `@` menus are Linear's own (LinearMenus); `> ` makes a quote,
-// and Enter on two blank lines at a code block's end leaves it.
-const page = union(definePage({ blockSelection: false, quote: ">", codeBlock: { leaveOnBlankLines: true } }), linearMentions);
+// Enter on two blank lines at a code block's end leaves it, and Backspace leaves a heading that opens the description one.
+const page = union(
+  definePage({ blockSelection: false, quote: ">", codeBlock: { leaveOnBlankLines: true }, blockKeys: { keepFirstHeading: true } }),
+  linearMentions,
+);
 
 const PLACEHOLDER = "Leave a comment…";
 

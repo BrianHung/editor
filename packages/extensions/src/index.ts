@@ -11,7 +11,7 @@ export {
   moveBlock,
   selectBlock,
 } from "./block-actions";
-export { defineBlockKeys } from "./block-keys";
+export { type BlockKeysOptions, defineBlockKeys, nestInBlockAbove } from "./block-keys";
 export { defineBlockquote, type BlockquoteOptions, toggleBlockquote } from "./blockquote";
 export { defineBold, toggleBold } from "./bold";
 export { defineCallout, type CalloutAttrs, wrapInCallout } from "./callout";
@@ -55,7 +55,7 @@ export {
 } from "./link";
 export { defineFocusMode, type FocusModeOptions, isFocusMode, toggleFocusMode } from "./focus-mode";
 export { defineMarkdownPaste, looksLikeMarkdown, type MarkdownPasteOptions } from "./markdown-paste";
-export { defineList, toggleBulletList, toggleOrderedList, sinkListItem, liftListItem, splitListItem } from "./list";
+export { defineList, toggleBulletList, toggleOrderedList, sinkListItem, liftListItem, splitListItem, type SplitListItemOptions } from "./list";
 export { defineParagraph, setParagraph } from "./paragraph";
 export { definePlaceholder, type PlaceholderOptions } from "./placeholder";
 export { syncSelection, defineSelectionSync } from "./selection-sync";

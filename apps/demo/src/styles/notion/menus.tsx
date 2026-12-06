@@ -2,7 +2,7 @@ import { type CompletionResult, type CompletionSource, defineAutocomplete } from
 import type { Extension } from "@editor-components/core";
 import { useExtension } from "@editor-components/react";
 import type { ReactNode } from "react";
-import { AutocompleteMenu, type MenuCompletion, MenuFooterItem, MenuSkeleton } from "@/components/ui/autocomplete-menu";
+import { AutocompleteMenu, type MenuCompletion, MenuSkeleton } from "@/components/ui/autocomplete-menu";
 import { applyMention, type MentionSection, mentionTrigger, type Person, peopleCompletions, personMention } from "@/components/ui/mention-menu";
 import { type BlockCompletion, blockCompletion, type SlashItem, slashCompletions } from "@/components/ui/slash-menu";
 
@@ -171,13 +171,22 @@ function toBlock(item: SlashItem, section: string, badge?: string): Block {
   });
 }
 
-/** Notion's `/` list: Suggested while the query is empty, then the blocks in their sections. */
+/**
+ * Notion's `/` list: Suggested while the query is empty, then the blocks in their sections, and
+ * "Close menu" last. With nothing matching, "Close menu" stays alone for three more characters.
+ */
 function slashSource(items: SlashItem[]): CompletionSource<Block> {
   const suggested = Object.entries(SUGGESTED).flatMap(([label, badge]) => {
     const item = items.find((i) => i.label === label);
     return item ? [toBlock(item, "Suggested", badge)] : [];
   });
-  return slashCompletions(items, { toCompletion: (item) => toBlock(item, item.group), suggested, placeholder: "Type to search" });
+  return slashCompletions(items, {
+    toCompletion: (item) => toBlock(item, item.group),
+    suggested,
+    placeholder: "Type to search",
+    keepEmpty: 3,
+    closeOption: true,
+  });
 }
 
 interface Page {
@@ -306,13 +315,7 @@ export function NotionMenus({ blocks, people }: { blocks: SlashItem[]; people: P
   useExtension(useMenus(blocks, people));
   return (
     <>
-      <AutocompleteMenu<Block>
-        aria-label="Blocks"
-        trigger="/"
-        menu="blocks"
-        empty="No results"
-        footer={(close) => <MenuFooterItem label="Close menu" hint="esc" onClick={close} />}
-      />
+      <AutocompleteMenu<Block> aria-label="Blocks" trigger="/" menu="blocks" closeOption={{ label: "Close menu", hint: "esc" }} />
       <AutocompleteMenu aria-label="People" trigger="@" menu="people" pending={<MenuSkeleton />} pendingSection={LINK_TO_PAGE} />
     </>
   );

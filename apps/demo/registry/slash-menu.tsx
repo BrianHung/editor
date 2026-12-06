@@ -189,8 +189,10 @@ export interface SlashCompletionsOptions {
   toCompletion?: (item: SlashItem) => BlockCompletion;
   /** Rows before the blocks while nothing is typed after `/`: a Suggested section. */
   suggested?: BlockCompletion[];
-  /** Keep the list up when nothing matches, for the menu's `empty`. */
-  keepEmpty?: boolean;
+  /** Keep the list up when nothing matches, for the menu's `empty`: always, or for this many characters past the last match. */
+  keepEmpty?: boolean | number;
+  /** End the list with an option that closes it, for the menu's `closeOption` row. */
+  closeOption?: boolean;
   /** Shown after `/` while nothing is typed: "Type to search". */
   placeholder?: string;
 }
@@ -201,7 +203,7 @@ export interface SlashCompletionsOptions {
  */
 export function slashCompletions(
   items: SlashItem[],
-  { toCompletion = (item) => blockCompletion(item), suggested = [], keepEmpty, placeholder }: SlashCompletionsOptions = {},
+  { toCompletion = (item) => blockCompletion(item), suggested = [], keepEmpty, closeOption, placeholder }: SlashCompletionsOptions = {},
 ): CompletionSource<BlockCompletion> {
   const blocks = items.map(toCompletion);
   return (ctx) => {
@@ -216,6 +218,7 @@ export function slashCompletions(
       // Asked again when the query starts or empties, for the suggested rows to come and go.
       validFor: suggested.length ? (query: string) => !query === !at.query : /^\S*$/,
       keepEmpty,
+      closeOption,
       placeholder,
     } satisfies CompletionResult<BlockCompletion>;
   };
