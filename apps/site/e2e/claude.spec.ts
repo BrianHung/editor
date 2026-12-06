@@ -110,3 +110,17 @@ test("Claude: hovering + names it; the permission menu checks its mode", async (
   await scene.getByRole("button", { name: "Permission mode: Auto" }).click();
   await expect(page.getByRole("menuitemradio", { name: /Auto/ })).toHaveAttribute("aria-checked", "true");
 });
+
+test.describe("motion", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("Claude: the box's shadow deepens over 200ms as it takes focus; the + menu opens at once", async ({ page }) => {
+    const { scene } = await claudeBox(page);
+    const composer = scene.locator("[data-slot=message-composer]");
+    await expect(composer).toHaveCSS("transition-duration", "0.2s");
+    await scene.getByRole("button", { name: "Add files, connectors, and more" }).click();
+    const menu = page.getByRole("menu");
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveCSS("transition-duration", "0s");
+  });
+});
