@@ -69,6 +69,11 @@
       "types": "./dist/checklist/index.d.ts",
       "default": "./dist/checklist/index.js"
     },
+    "./click-below": {
+      "@editor-components/source": "./src/click-below/index.ts",
+      "types": "./dist/click-below/index.d.ts",
+      "default": "./dist/click-below/index.js"
+    },
     "./code": {
       "@editor-components/source": "./src/code/index.ts",
       "types": "./dist/code/index.d.ts",
@@ -93,6 +98,11 @@
       "@editor-components/source": "./src/focus-mode/index.ts",
       "types": "./dist/focus-mode/index.d.ts",
       "default": "./dist/focus-mode/index.js"
+    },
+    "./gap-cursor": {
+      "@editor-components/source": "./src/gap-cursor/index.ts",
+      "types": "./dist/gap-cursor/index.d.ts",
+      "default": "./dist/gap-cursor/index.js"
     },
     "./hard-break": {
       "@editor-components/source": "./src/hard-break/index.ts",
@@ -139,6 +149,7 @@
       "types": "./dist/markdown-paste/index.d.ts",
       "default": "./dist/markdown-paste/index.js"
     },
+    "./package.json": "./package.json",
     "./paragraph": {
       "@editor-components/source": "./src/paragraph/index.ts",
       "types": "./dist/paragraph/index.d.ts",
@@ -203,8 +214,7 @@
       "@editor-components/source": "./src/underline/index.ts",
       "types": "./dist/underline/index.d.ts",
       "default": "./dist/underline/index.js"
-    },
-    "./package.json": "./package.json"
+    }
   },
   "scripts": {
     "build": "tsup",
@@ -221,6 +231,7 @@
   },
   "dependencies": {
     "prosemirror-commands": "^1.7.1",
+    "prosemirror-gapcursor": "^1.3.2",
     "prosemirror-history": "^1.5.0",
     "prosemirror-inputrules": "^1.5.1",
     "prosemirror-schema-list": "^1.5.1"

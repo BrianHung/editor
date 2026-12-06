@@ -419,8 +419,12 @@ function marquee(view: EditorView, margin: number) {
   const up = (e: MouseEvent) => {
     if (!start || view.isDestroyed) return stop();
     if (!band) {
-      // A click: the cursor goes to the end of the nearest block, as a click past a line's end does.
-      const pos = nearestBlock(view, e.clientY);
+      // A click: the editor's own click handlers first (a click below the last block starts one
+      // there), as ProseMirror would have run them; otherwise the cursor goes to the end of the
+      // nearest block, as a click past a line's end does.
+      const at = view.posAtCoords({ left: e.clientX, top: e.clientY });
+      const handled = !!at && !!view.someProp("handleClick", (f) => f(view, at.pos, e));
+      const pos = handled ? null : nearestBlock(view, e.clientY);
       if (pos !== null) {
         const end = pos + (view.state.doc.nodeAt(pos)?.nodeSize ?? 0);
         view.dispatch(view.state.tr.setSelection(Selection.near(view.state.doc.resolve(end), -1)));

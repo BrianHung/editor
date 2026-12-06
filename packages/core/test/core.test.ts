@@ -294,6 +294,15 @@ describe("captioned blocks", () => {
     expect(captionedBlockAt(applied(selected, keys.ArrowDown), isFigure)).toMatchObject({ pos: 4, inCaption: true });
   });
 
+  test("past the page's first or last block the arrows are left to the next handler, such as the gap cursor's", () => {
+    const last = applied(at("<p>ab</p><figure></figure>", 3), keys.ArrowDown);
+    expect(captionedBlockAt(last, isFigure)).toMatchObject({ pos: 4, inCaption: false });
+    expect(keys.ArrowDown(last)).toBe(false);
+    const first = applied(at("<figure>cap</figure><p>ab</p>", 6), keys.ArrowUp);
+    expect(captionedBlockAt(first, isFigure)).toMatchObject({ pos: 0, inCaption: false });
+    expect(keys.ArrowUp(first)).toBe(false);
+  });
+
   test("Enter in a caption starts a line below, taking the words after the cursor", () => {
     const state = applied(at("<figure>capt</figure>", 4), keys.Enter);
     expect(state.doc.toString()).toBe('doc(figure("cap"), paragraph("t"))');

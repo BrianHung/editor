@@ -346,6 +346,34 @@
   caret-color: transparent;
 }
 
+/*
+ * The gap cursor (`defineGapCursor`, prosemirror-gapcursor): a blinking line where a block can start
+ * between blocks that hold no text, such as after a table or code block at the end. Hidden unless
+ * the text is focused.
+ */
+:where([data-slot="editor-content"]) :where(.ProseMirror-gapcursor) {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+}
+:where([data-slot="editor-content"].ProseMirror-focused) :where(.ProseMirror-gapcursor) {
+  display: block;
+}
+:where([data-slot="editor-content"]) :where(.ProseMirror-gapcursor)::after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: calc(var(--editor-gap-cursor-thickness) * -2);
+  width: var(--editor-gap-cursor-width);
+  border-top: var(--editor-gap-cursor-thickness) solid var(--editor-gap-cursor-color, currentColor);
+  animation: editor-gap-cursor-blink 1.1s steps(2, start) infinite;
+}
+@keyframes editor-gap-cursor-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
 /* Focus mode (`defineFocusMode`): every block but the one being written in fades. */
 :where([data-slot="editor-content"][data-focus-mode]) > :where(:not([data-focused])) {
   opacity: var(--editor-focus-mode-opacity);

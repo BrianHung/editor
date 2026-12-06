@@ -53,6 +53,8 @@ export const tokens = stylex.defineVars({
   "--editor-h3-size": "1.25em",
   "--editor-heading-weight": "600",
   "--editor-radius": "6px",
+  "--editor-gap-cursor-width": "20px",
+  "--editor-gap-cursor-thickness": "1px",
   "--editor-math-inline-radius": "4px",
   "--editor-math-block-radius": "10px",
   "--editor-math-hover-background": "var(--editor-code-background)",

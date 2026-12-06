@@ -19,7 +19,7 @@ const extension = union(defineDoc(), defineText(), defineParagraph(), defineList
 toggleBold()(view.state, view.dispatch);
 ```
 
-`defineBasicExtension()` includes every block and mark in this package; alignment (`defineTextAlign`), a trailing paragraph (`defineTrailingNode`), callouts (`defineCallout`) and placeholders (`definePlaceholder`) are opt-in. Each extension is also its own entry point: `@editor-components/extensions/bold`, `/list`, `/link`. Commands are creators that return a ProseMirror `Command`: `toggleBold()`, `setHeading({ level: 2 })`. Tables are in [`@editor-components/table`](../table/README.md).
+`defineBasicExtension()` includes every block and mark in this package, the gap cursor (`defineGapCursor`) and a click below the last block (`defineClickBelow`); alignment (`defineTextAlign`), a trailing paragraph (`defineTrailingNode`), callouts (`defineCallout`) and placeholders (`definePlaceholder`) are opt-in. Each extension is also its own entry point: `@editor-components/extensions/bold`, `/list`, `/link`. Commands are creators that return a ProseMirror `Command`: `toggleBold()`, `setHeading({ level: 2 })`. Tables are in [`@editor-components/table`](../table/README.md).
 
 Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists and toggle lists hold `list_item` nodes of `paragraph`s, so use toggle lists with `defineParagraph()` and `defineList()`. A to-do is a `checklist_item` block of its own.
 
@@ -40,6 +40,8 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | Block actions | ⌘⇧↑ and ⌘⇧↓ (or ⌥⇧↑ and ⌥⇧↓) move the blocks the selection is in; ⌘D duplicates them |
 | Alignment | ⌘⇧L, ⌘⇧E, ⌘⇧R, ⌘⇧J; opt-in with `defineTextAlign()` |
 | Inactive selection | Selected text stays shaded while focus is in a popover or menu |
+| Gap cursor | The arrows and a click reach the places between blocks that hold no text, such as before an image or table that starts the page or after one that ends it; typing there starts a paragraph. Drawn as `.ProseMirror-gapcursor`. A node spec's `allowGapCursor: false` keeps it out of that node |
+| Click below | A click in the room below the last block puts the cursor in an empty text block at the end, adding one unless the last block is one; the room is the editor's own padding |
 | Trailing node | Keeps a paragraph after a last block that isn't one; opt-in with `defineTrailingNode()` |
 | Link | ⌘K opens the link editor; a URL pasted over a selection links it; only http, https, mailto, tel and relative links are kept |
 

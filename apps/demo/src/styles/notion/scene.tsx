@@ -130,7 +130,7 @@ export function NotionScene() {
       <Sidebar />
       <div ref={setColumn} className="relative flex min-w-0 flex-1 flex-col">
         <TopBar />
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-8 pb-24 [scrollbar-width:thin] @min-[640px]:px-24 @min-[640px]:pt-12">
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-8 [scrollbar-width:thin] @min-[640px]:px-24 @min-[640px]:pt-12">
           <div className="mx-auto max-w-[708px]">
             <div className="ml-[2px] flex size-[78px] items-center justify-center rounded-[4px] text-[64px] leading-none" aria-hidden>
               🚀
@@ -138,7 +138,15 @@ export function NotionScene() {
             <h1 className="mt-2 mb-2 px-[2px] font-bold text-[40px] leading-[1.2]" style={{ color: INK }}>
               Launch plan
             </h1>
-            <PageEditor defaultContent={CONTENT} extension={page} slashMenu={null} toolbar={<NotionToolbar blocks={blocks} />} linkSuggestions={RECENTS}>
+            {/* The room below the last block is the page's own: a click there starts a block at the end. */}
+            <PageEditor
+              className="pb-24"
+              defaultContent={CONTENT}
+              extension={page}
+              slashMenu={null}
+              toolbar={<NotionToolbar blocks={blocks} />}
+              linkSuggestions={RECENTS}
+            >
               <NotionMenus blocks={blocks} people={people} />
               <PageOutline container={column} className="top-[174px] hidden @min-[880px]:block" />
             </PageEditor>

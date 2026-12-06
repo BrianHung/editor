@@ -20,7 +20,7 @@ const extension = union(defineBasicExtension(), defineTable());
 insertTable({ rows: 3, columns: 3 })(view.state, view.dispatch);
 ```
 
-Cells hold text. Tab and Shift+Tab move between cells, and Tab in the last cell adds a row. The table's keys run before other extensions' Tab, wherever it comes in the union.
+Cells hold text. Tab and Shift+Tab move between cells, and Tab in the last cell adds a row. The table's keys run before other extensions' Tab, wherever it comes in the union. Rows allow no gap cursor between their cells.
 
 Commands: `insertTable`, `addTableRowAfter`, `addTableColumnAfter`, `deleteTableRow`, `deleteTableColumn`, `deleteTable`, and for a whole row or column `selectTableLine`, `tableLineAction` (insert before or after, duplicate, clear, delete, each one undo step) and `appendTableLine`. The nodes are `table`, `table_row` and `table_cell`.
 

@@ -1,0 +1,11 @@
+import { definePlugin } from "@editor-components/core";
+import { gapCursor } from "prosemirror-gapcursor";
+
+/**
+ * ProseMirror's gap cursor: a cursor between two blocks where no text can go, such as before a
+ * code block, table or image at the start of the document, after one at the end, or between two of
+ * them. The arrows and a click reach it, and typing there starts a paragraph. It is drawn as
+ * `.ProseMirror-gapcursor`, which `@editor-components/react`'s content styles draw with the
+ * `--editor-gap-cursor-*` tokens.
+ */
+export const defineGapCursor = () => definePlugin(gapCursor());
