@@ -24,7 +24,7 @@ const view = new EditorView(document.body, { state: createState(extension, { con
 isActive(view, "strong");
 ```
 
-An extension is a value made of facet inputs. Nodes, marks, plugins, keys, input rules and node views are inputs to built-in facets (`nodeSpecs`, `markSpecs`, `nodeAttrs`, `plugins`, `keymaps`, `inputRules`, `nodeViews`, `components`), and `defineNodes`, `defineMarks`, `defineNodeAttr`, `definePlugin`, `defineKeymap`, `defineInputRule`, `defineNodeView` and `defineComponent` are shorthand for their `of`. `union` combines extensions, and `withPriority` (or `prec.high(…)` and the like) orders them by `Priority`. A part added twice, by the same object, is kept once, at its highest place. `resolve(extension)` returns ProseMirror's `{ schema, plugins }`; `createState` returns an `EditorState`.
+An extension is a value made of facet inputs. Nodes, marks, plugins, keys, input rules and node views are inputs to the built-in facets in `facets` (`facets.nodes`, `facets.marks`, `facets.nodeAttrs`, `facets.plugins`, `facets.keymaps`, `facets.inputRules`, `facets.nodeViews`, `facets.components`), and `defineNodes`, `defineMarks`, `defineNodeAttr`, `definePlugin`, `defineKeymap`, `defineInputRule`, `defineNodeView` and `defineComponent` are shorthand for their `of`. `union` combines extensions, and `withPriority(extension, Priority.high)` orders them. A part added twice, by the same object, is kept once, at its highest place. `resolve(extension)` returns ProseMirror's `{ schema, plugins }`; `createState` returns an `EditorState`.
 
 An extension's type carries the names of the nodes and marks it defines, so `resolve(extension).schema` is a `Schema<"doc" | "paragraph" | …, "strong" | …>` and `schema.nodes.heading` is checked.
 
@@ -32,17 +32,18 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 |---|---|
 | `defineFacet`, `facetValue` | Extension points, and their values in a state. |
 | `defineCompartment` | A part of the configuration that can change while the editor runs. |
-| `defineCommand`, `handle`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent` | Commands that extensions add handlers to. |
+| `defineCommand`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent` | Commands that extensions add handlers to, with `command.handler(fn)`. |
 | `createState`, `resolve`, `parseContent` | A state, or a schema and plugins, from an extension; content from a node, JSON or HTML. |
 | `toggleMark`, `setBlockType`, `toggleBlockType`, `wrapIn`, `toggleWrap`, `insertNode` | Commands by type name. Each returns a ProseMirror `Command`. |
 | `setCursor`, `insertParagraph`, `setContent` | Commands that move the cursor, start a paragraph between blocks, or replace the document. |
 | `sequence` | Several commands as one transaction and one undo step. |
-| `isActive`, `isMarkActive`, `isBlockActive`, `isInside` | Read a state or a view. |
+| `isActive`, `isInside` | Read a state or a view. |
 | `getHTML`, `getText` | A document as HTML or text. `getHTML(doc, { serializer })` writes it with a `DOMSerializer` of your own. |
 | `captionedBlockAt`, `captionedBlockKeys` | The block whose inline content is its caption (an image, an embed) that the selection is on, and the arrows, Enter and Backspace around such blocks. |
-| `changedRanges` | The ranges a group of transactions wrote, for an `appendTransaction` that normalizes only those. |
+| `changedRanges` | The ranges a group of transactions wrote, for an `appendTransaction` that normalizes only those; `changedRanges(transactions, include)` counts only the transactions `include` passes. |
+| `isRemoteTransaction` | Whether a transaction brings in another peer's edit. See [Collaboration](#collaboration). |
 
-`getHTML` and `getText` work anywhere. Parsing HTML (`parseContent`, or `content` given as a string) needs a DOM; on a server, pass documents as JSON.
+`getHTML` and `getText` work anywhere. Parsing HTML (`parseContent`, or `content` given as a string) needs a DOM; on a server, pass documents as JSON. In React, `Editor.Root` waits for the browser to parse HTML content.
 
 ## Block widths
 
@@ -72,7 +73,7 @@ const buttons = facetValue(view.state, toolbarButtons);
 A facet defined with `static: true` takes only `of` inputs. Its value is known while plugins are made, so a plugin function reads it from its context:
 
 ```ts
-const help = definePlugin((ctx) => helpPlugin(ctx.facet(keymaps)));
+const help = definePlugin((ctx) => helpPlugin(ctx.facet(facets.keymaps)));
 ```
 
 The values live in one plugin per configuration, so `state.reconfigure` with a different configuration starts them afresh.
@@ -97,15 +98,36 @@ view.updateState(spelling.reconfigure(view.state, union()));
 `defineCommand(name, { keys, fallback })` returns a ProseMirror `Command` that extensions add handlers to. Run, it tries each handler in priority order until one applies, then the fallback. Its keys are bound once, at low priority, as soon as an extension adds a handler, so a key and a button run the same chain:
 
 ```ts
-import { enter, prec } from "@editor-components/core";
+import { enter, Priority, withPriority } from "@editor-components/core";
 
 // Enter at the end of a quote's last line leaves the quote; other handlers and ProseMirror's own Enter run otherwise.
 const quoteKeys = enter.handler(leaveQuote);
 // A higher priority runs first.
-const listKeys = prec.high(enter.handler(splitListItem()));
+const listKeys = withPriority(enter.handler(splitListItem()), Priority.high);
 ```
 
-`enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent` are built in, bound to Enter, Backspace, Delete, Tab and Shift+Tab. The first three fall back to ProseMirror's base keymap commands. A plugin's `handleKeyDown` and a keymap at a priority above low still run before any handler, so an open menu takes Enter first. `handle(command, handler)` is the same as `command.handler(handler)`.
+`enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent` are built in, bound to Enter, Backspace, Delete, Tab and Shift+Tab. The first three fall back to ProseMirror's base keymap commands. A plugin's `handleKeyDown` and a keymap at a priority above low still run before any handler, so an open menu takes Enter first.
+
+## Collaboration
+
+A collaboration binding (y-prosemirror, prosemirror-collab, Automerge, Loro) dispatches another peer's edits as transactions. `isRemoteTransaction(tr)` says whether a transaction is one of those. y-prosemirror's, prosemirror-collab's and loro-prosemirror's are recognised as they are; any other binding sets `tr.setMeta("remote", true)` on the transactions it dispatches. @automerge/prosemirror marks its own only with `addToHistory: false`, which local edits kept out of undo carry too, so its transactions aren't told apart.
+
+A plugin that writes in `appendTransaction` (an id, a normalized attribute) skips remote transactions, so only the peer that made an edit writes what follows from it:
+
+```ts
+import { changedRanges, definePlugin, isRemoteTransaction } from "@editor-components/core";
+import { Plugin } from "prosemirror-state";
+
+const ids = definePlugin(
+  new Plugin({
+    appendTransaction(transactions, _old, state) {
+      // Only what this peer's own transactions wrote; a remote one's ranges still move them.
+      const ranges = changedRanges(transactions, (tr) => !isRemoteTransaction(tr));
+      return ranges.length ? giveIds(state, ranges) : null;
+    },
+  }),
+);
+```
 
 ## License
 

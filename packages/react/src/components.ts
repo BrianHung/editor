@@ -9,11 +9,11 @@ export type { MarkViewComponentProps, NodeViewComponentProps };
  * component must pass its `ref` to its outer element, and `nodeProps.contentDOMRef` to the element
  * that holds `children` if the node has content.
  */
-export function defineNodeComponent(name: string, component: ComponentType<NodeViewComponentProps>): Extension {
+export function defineNodeComponent(name: string, component: ComponentType<NodeViewComponentProps>): Extension<never, never> {
   return defineComponent("node", name, component);
 }
 
 /** Draw a mark type with a React component; it must pass its `ref` to the element that holds `children`. */
-export function defineMarkComponent(name: string, component: ComponentType<MarkViewComponentProps>): Extension {
+export function defineMarkComponent(name: string, component: ComponentType<MarkViewComponentProps>): Extension<never, never> {
   return defineComponent("mark", name, component);
 }

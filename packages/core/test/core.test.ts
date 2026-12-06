@@ -19,14 +19,13 @@ import {
   defineNodes,
   definePlugin,
   getText,
-  isMarkActive,
+  isActive,
   resolve,
   setBlockType,
   toggleMark,
   union,
   withPriority,
 } from "../src";
-import { flatten } from "../src/resolve";
 
 const doc = () => defineNodes({ doc: { content: "block+" } });
 const text = () => defineNodes({ text: { group: "inline" } });
@@ -92,14 +91,6 @@ describe("createState", () => {
 });
 
 describe("priority", () => {
-  test("higher runs first; within a priority, the order given", () => {
-    const order = (e: Parameters<typeof flatten>[0]) => flatten(e).map((f) => Object.keys(f.value as object)[0]);
-    const k = (key: string) => defineKeymap({ [key]: () => true });
-    expect(order(union(k("a"), withPriority(k("b"), Priority.high), k("c"), withPriority(k("d"), Priority.low)))).toEqual(["b", "a", "c", "d"]);
-    // A union's priority is its children's, unless they set their own.
-    expect(order(union(k("a"), withPriority(union(k("b"), withPriority(k("c"), Priority.lowest)), Priority.highest)))).toEqual(["b", "a", "c"]);
-  });
-
   test("a key handled by a higher extension never reaches a lower one", () => {
     const seen: string[] = [];
     const view = mount(
@@ -120,9 +111,9 @@ describe("commands", () => {
     const view = mount(basics(), "<p>hello</p>");
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
     expect(toggleMark("bold")(view.state)).toBe(true); // can it? (no dispatch)
-    expect(isMarkActive(view, "bold")).toBe(false);
+    expect(isActive(view, "bold")).toBe(false);
     expect(toggleMark("bold")(view.state, view.dispatch)).toBe(true);
-    expect(isMarkActive(view, "bold")).toBe(true);
+    expect(isActive(view, "bold")).toBe(true);
     expect(setBlockType("heading", { level: 2 })(view.state, view.dispatch)).toBe(true);
     expect(view.state.doc.toString()).toBe('doc(heading(bold("hello")))');
     view.destroy();
@@ -148,6 +139,8 @@ test("isRemoteTransaction: what each collaboration binding marks its own with, a
   // y-prosemirror and prosemirror-collab mark theirs with these plugin keys.
   expect(isRemoteTransaction(tr().setMeta(new PluginKey("y-sync"), { isChangeOrigin: true }))).toBe(true);
   expect(isRemoteTransaction(tr().setMeta(new PluginKey("collab"), { version: 1 }).setMeta("addToHistory", false))).toBe(true);
+  expect(isRemoteTransaction(tr().setMeta(new PluginKey("loro-sync"), { type: "non-local-updates" }))).toBe(true);
+  expect(isRemoteTransaction(tr().setMeta(new PluginKey("loro-sync"), { type: "doc-changed" }))).toBe(false);
   expect(isRemoteTransaction(tr().setMeta("remote", true))).toBe(true);
   expect(isRemoteTransaction(tr().setMeta("addToHistory", false))).toBe(false);
   expect(isRemoteTransaction(tr())).toBe(false);
@@ -194,28 +187,6 @@ describe("node attributes", () => {
   });
 });
 
-describe("plugins", () => {
-  test("are made once the schema is known, in priority order", () => {
-    const made: string[] = [];
-    const { plugins } = resolve(
-      union(
-        basics(),
-        definePlugin(({ schema }) => (made.push(Object.keys(schema.marks).join()), [])),
-      ),
-    );
-    expect(made).toEqual(["bold"]);
-    expect(plugins.length).toBeGreaterThan(0);
-  });
-
-  test("one with a key that two extensions bring is in the state once", () => {
-    const key = new PluginKey("shared");
-    const shared = () => definePlugin(new Plugin({ key }));
-    const { plugins } = resolve(union(basics(), shared(), shared(), definePlugin(new Plugin({ key: new PluginKey("shared") }))));
-    expect(plugins.filter((p) => p.spec.key === key)).toHaveLength(1);
-    expect(plugins.filter((p) => p.spec.key)).toHaveLength(2);
-  });
-});
-
 describe("resolving again", () => {
   const rule = () => defineInputRule(new InputRule(/->$/, "→"));
 
@@ -230,13 +201,15 @@ describe("resolving again", () => {
     expect(resolve(ext, first.schema).plugins.every((p, i) => p === first.plugins[i])).toBe(true);
   });
 
-  test("of two plugins with one key, the first is kept, so a later extension can override an earlier one's options", () => {
+  test("of plugins with one key, the first is kept, so a later extension can override an earlier one's options", () => {
     const key = new PluginKey("one");
     const a = new Plugin({ key });
     const b = new Plugin({ key });
-    const { plugins } = resolve(union(basics(), definePlugin(a), definePlugin(b)));
+    const { plugins } = resolve(union(basics(), definePlugin(a), definePlugin(b), definePlugin(new Plugin({ key: new PluginKey("one") }))));
     expect(plugins).toContain(a);
     expect(plugins).not.toContain(b);
+    // A key made apart is another key, however it is named.
+    expect(plugins.filter((p) => p.spec.key)).toHaveLength(2);
     expect(() => EditorState.create({ schema: resolve(basics()).schema, plugins })).not.toThrow();
   });
 

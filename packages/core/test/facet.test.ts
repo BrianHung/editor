@@ -11,10 +11,11 @@ import {
   defineNodes,
   definePlugin,
   facetValue,
-  keymaps,
-  prec,
+  facets,
+  Priority,
   resolve,
   union,
+  withPriority,
 } from "../src";
 
 const base = defineNodes({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
@@ -23,7 +24,9 @@ describe("facets", () => {
   test("inputs combine highest priority first, then in the order given; nothing added gives combine([])", () => {
     const names = defineFacet<string>();
     const first = defineFacet<string, string>({ combine: (inputs) => inputs[0] ?? "none" });
-    const state = createState(union(base, names.of("a"), prec.high(names.of("b")), names.of("c"), prec.low(union(names.of("d"), first.of("x")))));
+    const state = createState(
+      union(base, names.of("a"), withPriority(names.of("b"), Priority.high), names.of("c"), withPriority(union(names.of("d"), first.of("x")), Priority.low)),
+    );
     expect(facetValue(state, names)).toEqual(["b", "a", "c", "d"]);
     expect(facetValue(state, first)).toBe("x");
     expect(facetValue(createState(base), first)).toBe("none");
@@ -63,7 +66,7 @@ describe("facets", () => {
       return new Plugin({});
     });
     const items = defineFacet<string>({ enables: plugin });
-    const { plugins } = resolve(union(base, items.of("a"), items.of("b"), prec.high(items.of("c"))));
+    const { plugins } = resolve(union(base, items.of("a"), items.of("b"), withPriority(items.of("c"), Priority.high)));
     expect(made).toBe(1);
     // That plugin and the facets plugin.
     expect(plugins).toHaveLength(2);
@@ -110,7 +113,7 @@ describe("static facets", () => {
   test("a plugin reads them while it is made", () => {
     let bound: string[] = [];
     const help = definePlugin((ctx) => {
-      bound = ctx.facet(keymaps).flatMap((k) => Object.keys(k));
+      bound = ctx.facet(facets.keymaps).flatMap((k) => Object.keys(k));
       return [];
     });
     resolve(union(base, help, defineKeymap({ "Mod-b": () => true }), defineKeymap({ "Mod-i": () => true })));
@@ -164,7 +167,14 @@ describe("named commands", () => {
         return applies;
       };
     const go = defineCommand("go", { fallback: step("fallback", true) });
-    const state = createState(union(base, go.handler(step("default")), prec.high(go.handler(step("high"))), prec.lowest(go.handler(step("lowest")))));
+    const state = createState(
+      union(
+        base,
+        go.handler(step("default")),
+        withPriority(go.handler(step("high")), Priority.high),
+        withPriority(go.handler(step("lowest")), Priority.lowest),
+      ),
+    );
     expect(go(state)).toBe(true);
     expect(seen).toEqual(["high", "default", "lowest", "fallback"]);
     seen.length = 0;

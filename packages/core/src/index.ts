@@ -1,17 +1,5 @@
+export { type Extension, type ExtensionContext, type MarksOf, type NodesOf, type PluginSource, Priority, union, withPriority } from "./extension";
 export {
-  type Extension,
-  type ExtensionContext,
-  type MarksOf,
-  type NodesOf,
-  type Part,
-  type PluginSource,
-  Priority,
-  prec,
-  union,
-  withPriority,
-} from "./extension";
-export {
-  components,
   defineComponent,
   defineInputRule,
   defineKeymap,
@@ -20,21 +8,15 @@ export {
   defineNodes,
   defineNodeView,
   definePlugin,
-  inputRules,
-  keymaps,
-  markSpecs,
   type NodeAttrSpec,
   type NodeAttrTarget,
-  nodeAttrs,
-  nodeSpecs,
-  nodeViews,
-  plugins,
   type SpecMap,
 } from "./builtins";
+export * as facets from "./facets";
 export { type CaptionedBlock, captionedBlockAt, captionedBlockKeys } from "./caption";
 export { type Compartment, defineCompartment } from "./compartment";
 export { defineFacet, type Facet, type FacetConfig, facetValue } from "./facet";
-export { type CommandOptions, defineCommand, deleteBackward, deleteForward, enter, handle, indent, type NamedCommand, outdent } from "./command";
+export { type CommandOptions, defineCommand, deleteBackward, deleteForward, enter, indent, type NamedCommand, outdent } from "./command";
 export {
   type Content,
   type CreateStateOptions,
@@ -54,9 +36,7 @@ export {
   type InsertParagraphOptions,
   insertParagraph,
   isActive,
-  isBlockActive,
   isInside,
-  isMarkActive,
   type StateLike,
   setBlockType,
   setCursor,

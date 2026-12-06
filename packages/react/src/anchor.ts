@@ -26,8 +26,11 @@ export function elementAnchor(find: () => Element | null | undefined, fallback?:
   };
 }
 
+/** A range of the document; a position is a range whose `from` and `to` are the same. */
+type DocRange = { from: number; to: number };
+
 /** The screen box of a document range, or null where the view has no layout (tests, hidden). */
-export function rectOf(view: EditorView, from: number, to = from): DOMRect | null {
+export function rectOf(view: EditorView, { from, to }: DocRange): DOMRect | null {
   // A popover may measure its anchor after the editor has gone.
   if (view.isDestroyed) return null;
   try {
@@ -42,8 +45,9 @@ export function rectOf(view: EditorView, from: number, to = from): DOMRect | nul
 }
 
 /** A range of the document as an anchor, measured each time it is asked. */
-export function rangeAnchor(view: EditorView, from: number, to = from): VirtualAnchor {
-  return { getBoundingClientRect: () => rectOf(view, from, to) ?? new DOMRect(), contextElement: view.dom };
+export function rangeAnchor(view: EditorView, range: DocRange): VirtualAnchor {
+  const { from, to } = range;
+  return { getBoundingClientRect: () => rectOf(view, { from, to }) ?? new DOMRect(), contextElement: view.dom };
 }
 
 /**
@@ -55,7 +59,7 @@ export function chipAnchor(view: EditorView, pos: number, selector: string): Vir
   return {
     getBoundingClientRect: () => {
       const chip = view.isDestroyed ? null : view.dom.querySelector(selector);
-      return chip?.getBoundingClientRect() ?? rectOf(view, pos) ?? new DOMRect();
+      return chip?.getBoundingClientRect() ?? rectOf(view, { from: pos, to: pos }) ?? new DOMRect();
     },
     contextElement: view.dom,
   };
@@ -68,7 +72,7 @@ export function chipAnchor(view: EditorView, pos: number, selector: string): Vir
 export function lineAnchor(view: EditorView, pos: number): VirtualAnchor {
   return {
     getBoundingClientRect: () => {
-      const caret = rectOf(view, pos) ?? new DOMRect();
+      const caret = rectOf(view, { from: pos, to: pos }) ?? new DOMRect();
       if (view.isDestroyed) return caret;
       const $pos = view.state.doc.resolve(Math.min(pos, view.state.doc.content.size));
       const dom = $pos.depth > 0 ? view.nodeDOM($pos.before()) : null;

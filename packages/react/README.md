@@ -33,13 +33,13 @@ export default function Page() {
 }
 ```
 
-`extension` and `defaultContent` are read on mount. `useEditorState(select, equal?)` re-renders a component only when its selected value changes. `useCommand()` runs a ProseMirror command on the view and returns focus to the text. `useExtension(extension)` adds plugins and keys while a component is mounted.
+`extension` and `defaultContent` are read on mount. HTML content needs a DOM to parse, so a server renders the editor empty and the browser fills it in as it hydrates; to render the content on the server too, pass it as JSON (`doc.toJSON()`). `useEditorState(select, equal?)` re-renders a component only when its selected value changes. `useCommand()` runs a ProseMirror command on the view and returns focus to the text. `useExtension(extension)` adds plugins and keys while a component is mounted; when two components add the same extension, it stays until both have unmounted.
 
 ## Entry points
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useEditable`, `useCommand`, `useCompartment`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `chipAnchor`, `elementAnchor`, `rectOf`, `PortalContainer`, `usePortalContainer`, `shallowEqual` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useEditable`, `useCommand`, `useCompartment`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `chipAnchor`, `elementAnchor`, `rectOf`, `PortalContainerProvider`, `usePortalContainer`, `shallowEqual` |
 | `/tokens.css` | Design tokens (`--editor-*`), light and dark |
 | `/content.css` | Typography for the document, at zero specificity |
 | `/theme.css` | Tailwind v4 utilities for the tokens |
@@ -48,7 +48,7 @@ export default function Page() {
 
 `Editor.Content` renders no styles; it is a `role="textbox"` with `aria-multiline`.
 
-Nothing here floats or positions itself. `rangeAnchor`, `lineAnchor`, `chipAnchor` and `rectOf` give a box in the text, and `elementAnchor` an element found again each time it is measured, for a popover of your own: Base UI's `Popover` takes it as `anchor`, and so does any Floating UI reference. `PortalContainer` and `usePortalContainer` say where such a popover renders.
+Nothing here floats or positions itself. `rangeAnchor(view, { from, to })`, `lineAnchor(view, pos)`, `chipAnchor` and `rectOf(view, { from, to })` give a box in the text, and `elementAnchor` an element found again each time it is measured, for a popover of your own: Base UI's `Popover` takes it as `anchor`, and so does any Floating UI reference. `<PortalContainerProvider container={element}>` and `usePortalContainer()` say where such a popover renders.
 
 The hooks in the other packages share one shape for a popover of your own:
 

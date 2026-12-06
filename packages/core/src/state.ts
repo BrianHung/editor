@@ -143,9 +143,11 @@ export function changedRanges(transactions: readonly Transaction[], include?: (t
 
 /**
  * Whether a transaction brings in another peer's edit rather than one made here. A collaboration
- * binding marks its own: y-prosemirror (`ySyncPluginKey` meta with `isChangeOrigin`) and
- * prosemirror-collab (`receiveTransaction`) are recognised as they are; any other binding (Automerge,
- * Loro, your own) sets `tr.setMeta("remote", true)` on the transactions it dispatches.
+ * binding marks its own: y-prosemirror (`ySyncPluginKey` meta with `isChangeOrigin`),
+ * prosemirror-collab (`receiveTransaction`) and loro-prosemirror (`loroSyncPluginKey` meta) are
+ * recognised as they are; any other binding sets `tr.setMeta("remote", true)` on the transactions it
+ * dispatches. @automerge/prosemirror marks its own only with `addToHistory: false`, so they aren't
+ * told apart.
  *
  * A plugin that writes in `appendTransaction` (an id, a normalized attribute) skips these: the peer
  * that made the edit already wrote what it needed, and writing it again here would make every peer
@@ -154,8 +156,11 @@ export function changedRanges(transactions: readonly Transaction[], include?: (t
  */
 export function isRemoteTransaction(tr: Transaction): boolean {
   if (tr.getMeta("remote") === true) return true;
-  // The keys of `new PluginKey("y-sync")` and `new PluginKey("collab")`, read by name so neither
-  // binding is a dependency.
+  // The keys of `new PluginKey("y-sync")`, `new PluginKey("collab")` and `new PluginKey("loro-sync")`,
+  // read by name so no binding is a dependency. Loro's initial load of the shared document is
+  // `update-state`; a peer's edit, `non-local-updates`.
   if (tr.getMeta("y-sync$")?.isChangeOrigin) return true;
+  const loro = tr.getMeta("loro-sync$")?.type;
+  if (loro === "non-local-updates" || loro === "update-state") return true;
   return tr.getMeta("collab$") != null;
 }

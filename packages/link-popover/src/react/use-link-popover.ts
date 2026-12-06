@@ -219,7 +219,7 @@ export function useLinkPopover(): UseLinkPopover {
     link,
     invalid,
     editable: !!view && view.editable !== false,
-    anchor: useMemo(() => (view ? rangeAnchor(view, from, to) : null), [view, from, to]),
+    anchor: useMemo(() => (view ? rangeAnchor(view, { from, to }) : null), [view, from, to]),
     setHref: useCallback((href: string) => {
       setDraft(href);
       setInvalid(false);

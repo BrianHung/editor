@@ -41,9 +41,6 @@ export function defineCommand(name: string, { keys = [], fallback }: CommandOpti
   return Object.assign(command, { handlers, handler: (handler: Command) => handlers.of(handler), keymap: bound }) as NamedCommand;
 }
 
-/** An extension that adds a handler to a command: `handle(enter, leaveQuote)`, the same as `enter.handler(leaveQuote)`. */
-export const handle = (command: NamedCommand, handler: Command): Extension => command.handler(handler);
-
 /** Enter: handlers, then ProseMirror's own (a new line in code, split the block, lift an empty one). */
 export const enter = defineCommand("enter", { keys: ["Enter"], fallback: baseKeymap.Enter });
 /** Backspace: handlers, then ProseMirror's own (delete the selection, join backward, select the node before). */

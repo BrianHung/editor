@@ -91,7 +91,7 @@ export const insertNode =
 
 /** Options for `insertParagraph`. */
 export interface InsertParagraphOptions {
-  /** The textblock to insert. Default `paragraph`. */
+  /** The textblock to insert. By default the plain block: `paragraph`, or else the schema's first textblock that isn't code. */
   type?: string | NodeType;
   /** What it holds. Empty by default. */
   content?: Fragment;
@@ -102,9 +102,9 @@ export interface InsertParagraphOptions {
  * selected image, or after a table that ends the page. Fails where one can't go.
  */
 export const insertParagraph =
-  (pos: number, { type = "paragraph", content }: InsertParagraphOptions = {}): Command =>
+  (pos: number, { type, content }: InsertParagraphOptions = {}): Command =>
   (state, dispatch) => {
-    const node = nodeType(state.schema, type);
+    const node = type ? nodeType(state.schema, type) : plainBlock(state.schema);
     if (!node) return false;
     const $pos = state.doc.resolve(pos);
     if (!$pos.parent.canReplaceWith($pos.index(), $pos.index(), node)) return false;
@@ -127,7 +127,7 @@ export const setCursor =
  * Whether a mark is anywhere in the selection, or stored at the cursor: what `toggleMark` takes off
  * when it runs.
  */
-export function isMarkActive(source: StateLike, type: string | MarkType, attrs?: Attrs): boolean {
+function isMarkActive(source: StateLike, type: string | MarkType, attrs?: Attrs): boolean {
   const state = stateOf(source);
   const mark = markType(state.schema, type);
   if (!mark) return false;
@@ -138,7 +138,7 @@ export function isMarkActive(source: StateLike, type: string | MarkType, attrs?:
 }
 
 /** Whether every selected textblock is this type (with these attrs). */
-export function isBlockActive(source: StateLike, type: string | NodeType, attrs?: Attrs): boolean {
+function isBlockActive(source: StateLike, type: string | NodeType, attrs?: Attrs): boolean {
   const state = stateOf(source);
   const node = nodeType(state.schema, type);
   if (!node) return false;

@@ -3,18 +3,7 @@ import { keymap } from "prosemirror-keymap";
 import { type DOMOutputSpec, type MarkSpec, type Node, type NodeSpec, type NodeType, Schema, type TagParseRule } from "prosemirror-model";
 import { Plugin, type PluginKey } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
-import {
-  components as componentsFacet,
-  inputRules as inputRulesFacet,
-  keymaps,
-  markSpecs,
-  type NodeAttrSpec,
-  type NodeAttrTarget,
-  nodeAttrs,
-  nodeSpecs,
-  nodeViews,
-  plugins as pluginsFacet,
-} from "./builtins";
+import type { NodeAttrSpec, NodeAttrTarget } from "./builtins";
 import {
   type AnyFacet,
   type CompartmentRef,
@@ -28,6 +17,7 @@ import {
   Priority,
 } from "./extension";
 import { builtFor, byFacet, facetsPlugin, sameItems } from "./facet";
+import * as facets from "./facets";
 
 /**
  * Every part in an extension tree, highest priority first, in the order given within a priority.
@@ -145,18 +135,18 @@ export function resolve<E extends Extension>(
   for (const part of parts) {
     const { value } = part;
     const facet: unknown = part.facet;
-    if (facet === pluginsFacet) {
+    if (facet === facets.plugins) {
       const source = value as PluginSource;
       plugins.push(...once(part, () => [typeof source === "function" ? source(ctx) : source].flat()));
-    } else if (facet === keymaps) plugins.push(...once(part, () => [keymap(value as Record<string, never>)]));
-    else if (facet === inputRulesFacet) {
+    } else if (facet === facets.keymaps) plugins.push(...once(part, () => [keymap(value as Record<string, never>)]));
+    else if (facet === facets.inputRules) {
       if (rulesAt < 0) rulesAt = plugins.length;
       const source = value as InputRule | InputRule[] | ((ctx: ExtensionContext) => InputRule | InputRule[]);
       rules.push(...once(part, () => [typeof source === "function" ? source(ctx) : source].flat()));
-    } else if (facet === nodeViews) {
+    } else if (facet === facets.nodeViews) {
       const { name, view } = value as { name: string; view: NodeViewConstructor };
       views[name] ??= view;
-    } else if (facet === componentsFacet) {
+    } else if (facet === facets.components) {
       const { target, name, component } = value as { target: "node" | "mark"; name: string; component: unknown };
       drawn[target][name] ??= component;
     }
@@ -205,9 +195,9 @@ function assertIn(schema: Schema, groups: Map<AnyFacet, Part[]>) {
   const fail = (what: string) => {
     throw new Error(`"${what}" isn't in this editor's schema, which is fixed when the state is made. Add it to the editor's own extension.`);
   };
-  for (const { name } of valuesOf<{ name: string }>(groups, nodeSpecs)) if (!schema.nodes[name]) fail(name);
-  for (const { name } of valuesOf<{ name: string }>(groups, markSpecs)) if (!schema.marks[name]) fail(name);
-  for (const { type, attr } of valuesOf<NodeAttr>(groups, nodeAttrs)) {
+  for (const { name } of valuesOf<{ name: string }>(groups, facets.nodes)) if (!schema.nodes[name]) fail(name);
+  for (const { name } of valuesOf<{ name: string }>(groups, facets.marks)) if (!schema.marks[name]) fail(name);
+  for (const { type, attr } of valuesOf<NodeAttr>(groups, facets.nodeAttrs)) {
     if (typeof type === "string" && type !== "*" && !(attr in (schema.nodes[type]?.spec.attrs ?? {}))) fail(`${type}.${attr}`);
     if (typeof type === "function" && Object.values(schema.nodes).some((t) => type(t) && !(attr in (t.spec.attrs ?? {})))) fail(`(node test).${attr}`);
   }
@@ -217,9 +207,9 @@ function schemaOf(groups: Map<AnyFacet, Part[]>): Schema {
   const nodes = new Map<string, NodeSpec>();
   const marks = new Map<string, MarkSpec>();
   // The first (highest) definition of a name wins, so an app can replace an extension's node.
-  for (const { name, spec } of valuesOf<{ name: string; spec: NodeSpec }>(groups, nodeSpecs)) if (!nodes.has(name)) nodes.set(name, spec);
-  for (const { name, spec } of valuesOf<{ name: string; spec: MarkSpec }>(groups, markSpecs)) if (!marks.has(name)) marks.set(name, spec);
-  const attrs = valuesOf<NodeAttr>(groups, nodeAttrs);
+  for (const { name, spec } of valuesOf<{ name: string; spec: NodeSpec }>(groups, facets.nodes)) if (!nodes.has(name)) nodes.set(name, spec);
+  for (const { name, spec } of valuesOf<{ name: string; spec: MarkSpec }>(groups, facets.marks)) if (!marks.has(name)) marks.set(name, spec);
+  const attrs = valuesOf<NodeAttr>(groups, facets.nodeAttrs);
   if (!nodes.has("doc")) throw new Error("No `doc` node: add defineDoc() from @editor-components/extensions, or a `doc` in defineNodes().");
   if (!nodes.has("text")) throw new Error("No `text` node: add defineText() from @editor-components/extensions, or a `text` in defineNodes().");
   // A test of node types needs the types: build the schema once without the attributes to ask it.
@@ -283,7 +273,8 @@ function addAttrs(out: DOMOutputSpec, written: Record<string, string>): DOMOutpu
   }
   if (typeof out !== "object" || out === null) return out;
   const dom = "dom" in out ? (out as { dom: unknown }).dom : out;
-  if (dom instanceof HTMLElement) for (const [k, v] of Object.entries(written)) dom.setAttribute(k, joinAttr(k, dom.getAttribute(k) ?? undefined, v));
+  if (typeof HTMLElement !== "undefined" && dom instanceof HTMLElement)
+    for (const [k, v] of Object.entries(written)) dom.setAttribute(k, joinAttr(k, dom.getAttribute(k) ?? undefined, v));
   return out;
 }
 

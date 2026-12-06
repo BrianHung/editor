@@ -150,7 +150,7 @@ export function useBubbleMenu({ shouldShow = textSelected, focusKey = "Alt-F10" 
   );
   return {
     open: !!view && focused && !dragging && view.editable !== false && show,
-    anchor: useMemo(() => (view ? rangeAnchor(view, from, to) : null), [view, from, to]),
+    anchor: useMemo(() => (view ? rangeAnchor(view, { from, to }) : null), [view, from, to]),
     endAnchor: useMemo(() => (view ? endOf(view, to) : null), [view, to]),
     popupProps: { "data-slot": "bubble-menu", [BUBBLE_MENU_PART]: "", ref, onBlur, onKeyDown },
     partProps: { [BUBBLE_MENU_PART]: "" },

@@ -34,7 +34,7 @@ function elementOf(view: EditorView, id: string): Element | null {
 }
 
 function anchorOf(view: EditorView, change: ReviewChange): VirtualAnchor {
-  const range = rangeAnchor(view, change.after.from, change.after.to);
+  const range = rangeAnchor(view, change.after);
   return {
     getBoundingClientRect: () => elementOf(view, change.id)?.getBoundingClientRect() ?? range.getBoundingClientRect(),
     contextElement: view.dom,
