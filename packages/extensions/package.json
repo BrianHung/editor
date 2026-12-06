@@ -213,6 +213,7 @@
   "devDependencies": {
     "@editor-components/code-block": "^1.0.0-alpha.0",
     "@editor-components/core": "^1.0.0-alpha.0",
+    "@editor-components/test-utils": "*",
     "jsdom": "^26.1.0",
     "prosemirror-model": "^1.25.7",
     "prosemirror-state": "^1.4.4",

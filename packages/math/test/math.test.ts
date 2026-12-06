@@ -3,7 +3,7 @@ import { defineBasicExtension } from "@editor-components/extensions";
 import { NodeSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import { cancelMath, commitMath, defineMath, insertMathBlock, insertMathInline, mathEditing, setMathDraft } from "../src";
-import { setup } from "./helpers";
+import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string) => (current = setup(union(defineBasicExtension(), defineMath()), content));

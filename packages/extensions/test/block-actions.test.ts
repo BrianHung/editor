@@ -16,7 +16,7 @@ import {
   setTextColor,
   textColorOf,
 } from "../src";
-import { setup } from "./helpers";
+import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string) => (current = setup(defineBasicExtension(), content));

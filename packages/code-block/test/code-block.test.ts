@@ -3,7 +3,7 @@ import { defineBasicExtension, defineDoc, defineParagraph, defineText } from "@e
 import { Slice } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";
 import { defineCodeBlock, languageLabel, normalizeLanguage, setCodeLanguage } from "../src";
-import { setup } from "./helpers";
+import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
 // The basic set has code blocks, from this package.

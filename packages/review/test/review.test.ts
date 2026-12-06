@@ -2,7 +2,7 @@ import { createState, defineNodeAttr, parseContent, union } from "@editor-compon
 import { defineBasicExtension, undo } from "@editor-components/extensions";
 import { afterEach, expect, test } from "vitest";
 import { acceptChange, defineReview, diffBlocks, rejectAll, rejectChange, reviewOf, showReview } from "../src";
-import { setup } from "./helpers";
+import { setup } from "@editor-components/test-utils";
 
 const extension = union(defineBasicExtension(), defineReview());
 const schema = createState(extension).schema;
