@@ -74,7 +74,10 @@ const words = (text: string) =>
 export function C({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <code
-      className={cn("rounded-[0.3em] bg-muted px-[0.3em] py-[0.125em] font-mono text-[0.85em] text-foreground [overflow-wrap:normal] [box-decoration-break:clone]", className)}
+      className={cn(
+        "rounded-[0.3em] bg-muted px-[0.3em] py-[0.125em] font-mono text-[0.85em] text-foreground [overflow-wrap:normal] [box-decoration-break:clone]",
+        className,
+      )}
     >
       {typeof children === "string" ? words(children) : children}
     </code>
