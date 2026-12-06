@@ -1,0 +1,76 @@
+---
+title: Link Popover
+description: The link at the cursor, to open, copy, edit or remove.
+---
+
+import * as api from "@/docs/api";
+import { LinkPopoverDemo } from "./demo";
+import demo from "./demo.tsx?raw";
+import source from "@/registry/link-popover.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <LinkPopoverDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/link-popover.json" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="@editor-components/react @editor-components/core @editor-components/extensions @editor-components/link-popover @base-ui/react sf-symbols-lib" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/link-popover.tsx" label="link-popover.tsx" code={source} />
+</CodeTabs>
+
+It uses `editor-icons`; add it the same way.
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/).
+
+## Usage
+
+```tsx
+import { LinkPopover } from "@/components/ui/link-popover";
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <LinkPopover />
+</Editor.Root>
+```
+
+The popover shows while the cursor is in a link. ⌘K opens it to edit, or to add a link to the selected text. A URL pasted over selected text links it; only http, https, mailto, tel and relative links are kept.
+
+To build your own, `useLinkPopover()` from `@editor-components/link-popover/react` gives the link at the cursor, its mode, and submit, remove and close.
+
+## API Reference
+
+### LinkPopover
+
+<PropsTable rows={api.classNameOnly} />

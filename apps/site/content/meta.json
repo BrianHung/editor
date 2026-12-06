@@ -1,0 +1,33 @@
+{
+  "pages": [
+    "---Sections---",
+    "[Introduction](/)",
+    "docs/installation",
+    "docs/styling",
+    "docs/extensions",
+    "docs/prosemirror",
+    "docs/registry",
+    "---Components---",
+    "docs/page-editor",
+    "docs/message-composer",
+    "docs/slash-menu",
+    "docs/mention-menu",
+    "docs/formatting-toolbar",
+    "docs/block-handle",
+    "docs/toggle-heading",
+    "docs/link-popover",
+    "docs/hover-preview",
+    "docs/table",
+    "docs/math",
+    "docs/image",
+    "docs/video",
+    "docs/embed",
+    "docs/columns",
+    "docs/table-of-contents",
+    "docs/code-block",
+    "docs/emoji",
+    "docs/find",
+    "---Examples---",
+    "examples/message-box"
+  ]
+}

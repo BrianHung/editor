@@ -1,0 +1,65 @@
+---
+title: Editor Components
+description: Unstyled, composable rich-text editor for React, on ProseMirror.
+---
+
+import * as api from "@/docs/api";
+
+<Section>
+
+## Introduction
+
+Editor Components is a rich-text editor for React made of small parts: extensions that add nodes, marks and keys, headless React parts that render no styles, and styled components you copy into your project with the shadcn/ui CLI. The editor is ProseMirror's own state and view, so any ProseMirror command or plugin works with it.
+
+The packages are in prerelease (`1.0.0-alpha`), and the API can change between alphas.
+
+</Section>
+
+<Section>
+
+## Get started
+
+Add the page editor with the shadcn/ui CLI:
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/page-editor.json" />
+
+Then import the stylesheets into your CSS:
+
+```css title="app/globals.css"
+@import "tailwindcss";
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/theme.css";
+@import "@editor-components/react/shadcn.css";
+@import "@editor-components/react/content.css";
+@import "@editor-components/math/katex.css";
+```
+
+```tsx title="app/page.tsx"
+import { PageEditor } from "@/components/page-editor";
+
+export default function Page() {
+  return <PageEditor defaultContent="<h1>Launch plan</h1><p></p>" />;
+}
+```
+
+[Installation](/docs/installation/) covers manual setup and the headless parts. [Styling](/docs/styling/) covers plain CSS, Tailwind CSS and StyleX.
+
+</Section>
+
+<Section>
+
+## Components
+
+<ComponentLinks />
+
+</Section>
+
+<Section>
+
+## Packages
+
+Each feature is its own package; install only the ones you use.
+
+<AttrTable head={["Package", "Contents"]} rows={api.packages} />
+
+</Section>

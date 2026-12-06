@@ -1,0 +1,124 @@
+---
+title: Math
+description: Inline and block equations in TeX, rendered with KaTeX and edited in a popover.
+---
+
+import * as api from "@/docs/api";
+import { MathDemo } from "./demo";
+import demo from "./demo.tsx?raw";
+import source from "@/registry/math-editor.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <MathDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/math-editor.json" />
+
+Adds `components/ui/math-editor.tsx` and installs the packages it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="@editor-components/math @base-ui/react sf-symbols-lib" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/math-editor.tsx" label="math-editor.tsx" code={source} />
+</CodeTabs>
+
+It uses `editor-icons`; add it the same way.
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Headless">
+
+<PackageManagers install="@editor-components/math" />
+
+The package alone is the nodes, input rules and commands, with no React. `@editor-components/math/react` adds the KaTeX views and the unstyled `MathEditor` parts.
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/), with `@import "@editor-components/math/katex.css";` for equations. KaTeX comes with `@editor-components/math`.
+
+## Usage
+
+```tsx
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
+import { defineMath } from "@editor-components/math";
+import { defineMathViews } from "@editor-components/math/react";
+import { MathEditor } from "@/components/ui/math-editor";
+
+const extension = union(defineBasicExtension(), defineMath(), defineMathViews());
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <MathEditor />
+</Editor.Root>
+```
+
+<AttrTable head={["Input", "Result"]} rows={api.math} />
+
+While an equation is open, its draft previews in place, and each edit is one undo step. TeX that doesn't parse can't be committed.
+
+<AttrTable head={["Key", "Inline", "Block"]} rows={api.mathKeys} />
+
+The nodes are `math_inline` and `math_block`, with the source in `attrs.latex`. In HTML they are `<span data-math-inline data-latex="…">` and `<div data-math-block data-latex="…">`.
+
+## Examples
+
+### Your own popover
+
+`useMathEditor()` gives `open` and an `anchor` for a popover of your own; put the parts inside it.
+
+```tsx
+import { MathEditor, useMathEditor } from "@editor-components/math/react";
+
+function EquationPopover() {
+  const { open, anchor, close } = useMathEditor();
+  // Show a popover at `anchor` while `open`, containing:
+  return (
+    <>
+      <MathEditor.Input />
+      <MathEditor.Error />
+      <MathEditor.Done />
+    </>
+  );
+}
+```
+
+The views are `[data-math-inline]` and `[data-math-block]`, with `data-empty`, `data-editing` and `data-invalid`.
+
+## API Reference
+
+### MathEditor
+
+<PropsTable rows={api.classNameOnly} />
+
+### Commands
+
+<DefList rows={api.mathCommands} />

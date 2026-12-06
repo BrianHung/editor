@@ -1,0 +1,127 @@
+---
+title: Embed
+description: Videos, designs, maps and songs from a pasted link, in sandboxed frames; links as bookmark cards.
+---
+
+import * as api from "@/docs/api";
+import { EmbedDemo } from "./demo";
+import demo from "./demo.tsx?raw";
+import source from "@/registry/embed-controls.tsx?raw";
+import media from "@/registry/media-controls.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <EmbedDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/embed-controls.json" />
+
+Adds `components/ui/embed-controls.tsx` and `media-controls.tsx`, and installs the packages they use.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="@editor-components/embed @editor-components/media @editor-components/autocomplete @editor-components/toolbar @base-ui/react sf-symbols-lib" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/embed-controls.tsx" label="embed-controls.tsx" code={source} />
+  <Code title="components/ui/media-controls.tsx" label="media-controls.tsx" code={media} />
+</CodeTabs>
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Headless">
+
+<PackageManagers install="@editor-components/embed" />
+
+The package alone is the `embed` and `bookmark` nodes, the providers, the paste handling and the commands, with no React. `@editor-components/embed/react` adds the views and the `useEmbedPicker`, `useEmbedToolbar` and `usePastedLink` hooks.
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/); the frame, its handles and the bookmark card are styled by `content.css` and the `--editor-media-*` and `--editor-bookmark-*` tokens.
+
+## Usage
+
+```tsx
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
+import { defineEmbed } from "@editor-components/embed";
+import { defineEmbedViews } from "@editor-components/embed/react";
+import { EmbedControls } from "@/components/ui/embed-controls";
+
+const extension = union(defineBasicExtension(), defineEmbed(), defineEmbedViews());
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <EmbedControls />
+</Editor.Root>
+```
+
+<AttrTable head={["Input", "Result"]} rows={api.embed} />
+
+A link pasted on an empty line goes in as a link, with a menu under it: Embed (when a provider takes the link), Bookmark, or URL. Escape keeps the link; undo after a choice gives the link back. `defineEmbed({ paste: "embed" })` embeds supported links at once instead.
+
+Embeds and bookmarks are media blocks, as images and videos are (`@editor-components/media`): the same keys, captions, toolbar and picker. A video file's link given to an embed's picker becomes a [Video](/docs/video/) when the editor has one.
+
+The nodes are `embed` and `bookmark`. In HTML they are `<figure data-embed data-url="…"><iframe …></iframe><figcaption>…</figcaption></figure>` and `<figure data-bookmark><a href="…">…</a><figcaption>…</figcaption></figure>`.
+
+### Providers
+
+<AttrTable head={["Provider", "Links"]} rows={api.embedProviders} />
+
+Add your own with `embedProviders.of({ name, title, match, sandbox, allow })`: `match(url)` returns the frame's `src` and its `aspectRatio` or starting `height`, or null. `defineEmbed({ generic: true })` embeds any other `https:` page.
+
+### Security
+
+Every frame is `sandbox`ed with only its provider's allowances, loads lazily, and sends `referrerpolicy="strict-origin-when-cross-origin"`. Only `https:` links embed; `http:`, `javascript:`, `data:` and links with credentials never do. The frame is always what a provider makes of the link now, so an iframe pasted from elsewhere keeps no address of its own. A frame on the page's own origin never gets `allow-same-origin`.
+
+### Bookmarks
+
+`defineEmbed({ fetchBookmark })` fills in a bookmark's title, description, picture and icon. It's yours to write, usually a call to your server, which reads the page's `<meta>` tags; the editor never fetches anything itself. Without it, a bookmark shows its link.
+
+```ts
+defineEmbed({
+  fetchBookmark: async (url, signal) => {
+    const res = await fetch(`/api/unfurl?url=${encodeURIComponent(url)}`, { signal });
+    return res.ok ? res.json() : null; // { title, description, image, icon }
+  },
+});
+```
+
+## API Reference
+
+### EmbedControls
+
+<PropsTable rows={api.classNameOnly} />
+
+### Commands
+
+<DefList rows={api.embedCommands} />
+
+What every media block shares, from `@editor-components/media`:
+
+<DefList rows={api.mediaCommands} />

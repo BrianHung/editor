@@ -1,0 +1,24 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap");
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@editor-components/math/katex.css";
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/theme.css";
+@import "@editor-components/react/content.css";
+@import "../../../../vendor/editor/apps/demo/src/styles/notion/style.css";
+@import "../../../../vendor/editor/apps/demo/src/styles/linear/style.css";
+@import "../../../../vendor/editor/apps/demo/src/styles/slack/style.css";
+@import "../../../../vendor/editor/apps/demo/src/styles/claude/style.css";
+@import "../../../../vendor/editor/apps/demo/src/styles/chatgpt/style.css";
+@import "@brianhung/docs-ui/styles.css";
+
+/*
+ * No shadcn.css: it resolves the editor's tokens from the site theme once, at :root, so a style
+ * couldn't take its own light and dark. The tokens' defaults follow color-scheme instead.
+ */
+
+/* editor-components' registry and the gallery's looks, read from the submodule, and the docs' chrome */
+@source "../../../../vendor/editor/apps/demo/registry";
+@source "../../../../vendor/editor/apps/demo/src/styles";
+@source "../../content";
+
