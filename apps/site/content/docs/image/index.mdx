@@ -73,7 +73,7 @@ import { ImageControls } from "@/components/ui/image-controls";
 
 const extension = union(
   defineBasicExtension(),
-  defineImage({ upload: (file) => myStorage.put(file) }),
+  defineImage({ upload: async (file, { onProgress }) => ({ src: await myStorage.put(file, { onProgress }) }) }),
   defineImageViews(),
 );
 ```
@@ -114,7 +114,7 @@ function ImageToolbar() {
 }
 ```
 
-The view is `[data-media][data-image-block]`, built from `MediaBlock`'s parts, with `data-align`, `data-selected`, `data-empty`, `data-caption="hidden"`, `data-resizing` and `data-media-uploading`, and `--media-width` when the image has a width. `content.css` draws it from the `--editor-media-*` tokens, shared with videos and embeds.
+The view is `[data-media][data-image-block]`, built from `MediaBlock`'s parts, with `data-align`, `data-selected`, `data-empty`, `data-caption="hidden"`, `data-resizing` and `data-media-uploading`, and `--editor-media-width` when the image has a width. `content.css` draws it from the `--editor-media-*` tokens, shared with videos and embeds.
 
 ## API Reference
 

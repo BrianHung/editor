@@ -96,10 +96,10 @@ A heading is any node with a `level` attribute that is in the `heading` group or
 
 ### Your own block
 
-`useTableOfContents(nodeProps)` gives the headings, the block's color and `linkProps(heading)` for each link: its `href`, its depth as `--toc-depth`, and a click that scrolls to it.
+`useTableOfContents(nodeProps)` gives the headings, the block's color and `linkProps(heading)` for each link: its `href`, its depth as `--editor-toc-depth`, and a click that scrolls to it.
 
 ```tsx
-import { defineTableOfContentsView, useTableOfContents } from "@editor-components/toc/react";
+import { defineTableOfContentsViews, useTableOfContents } from "@editor-components/toc/react";
 
 const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeProps, children, ...props }, ref) => {
   const toc = useTableOfContents(nodeProps);
@@ -114,7 +114,7 @@ const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeP
   );
 });
 
-const extension = union(defineBasicExtension(), defineTableOfContents(), defineTableOfContentsView(TableOfContents));
+const extension = union(defineBasicExtension(), defineTableOfContents(), defineTableOfContentsViews(TableOfContents));
 ```
 
 ## API Reference

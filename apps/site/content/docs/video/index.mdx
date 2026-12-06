@@ -73,7 +73,7 @@ import { VideoControls } from "@/components/ui/video-controls";
 
 const extension = union(
   defineBasicExtension(),
-  defineVideo({ upload: (file) => myStorage.put(file) }),
+  defineVideo({ upload: async (file, { onProgress }) => ({ src: await myStorage.put(file, { onProgress }) }) }),
   defineVideoViews(),
 );
 ```

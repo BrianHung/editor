@@ -446,9 +446,9 @@ export const mediaCommands: [string, string][] = [
 export const videoOptions: PropRow[] = [
   {
     name: "upload",
-    type: "(file: File) => Promise<string>",
+    type: "(file: File, { onProgress }) => Promise<{ src: string }>",
     default: "the app's `defineMediaUpload`, else `readAsDataURL`",
-    description: "Turns a pasted, dropped or chosen file into the URL the video keeps. A rejection removes its placeholder.",
+    description: "Where a pasted, dropped or chosen file uploads, returning the URL the video keeps, in the shape of `defineMediaUpload`. A rejection removes its placeholder.",
   },
   { name: "accept", type: "(file: File) => boolean", default: "any `video/*`", description: "Which files are videos to take." },
   { name: "uploadingLabel", type: "string", default: '`"Uploading video"`', description: "What a placeholder says to screen readers." },
@@ -474,9 +474,9 @@ export const mathKeys: string[][] = [
 export const imageOptions: PropRow[] = [
   {
     name: "upload",
-    type: "(file: File) => Promise<string>",
+    type: "(file: File, { onProgress }) => Promise<{ src: string }>",
     default: "the app's `defineMediaUpload`, else `readAsDataURL`",
-    description: "Turns a pasted, dropped or chosen file into the URL the image keeps. A rejection removes its placeholder.",
+    description: "Where a pasted, dropped or chosen file uploads, returning the URL the image keeps, in the shape of `defineMediaUpload`. A rejection removes its placeholder.",
   },
   { name: "accept", type: "(file: File) => boolean", default: "any `image/*`", description: "Which files are images to take." },
   { name: "uploadingLabel", type: "string", default: '`"Uploading image"`', description: "What a placeholder says to screen readers." },
@@ -660,7 +660,7 @@ export const tocFunctions: [string, string][] = [
 ];
 
 export const tocReact: [string, string][] = [
-  ["defineTableOfContentsView(Component?)", "Draws the block with React: `TableOfContentsView`, or your own."],
+  ["defineTableOfContentsViews(Component?)", "Draws the block with React: `TableOfContentsView`, or your own."],
   ["useTableOfContents(nodeProps)", "A block's headings, color and labels, and `linkProps(heading)` for each link."],
   ["useHeadings()", "The headings, redrawn only when one changes."],
   ["useActiveHeading(headings, { line? })", "The heading being read: the last above a line a third of the way down. Watched with an IntersectionObserver."],
@@ -678,6 +678,12 @@ export const pageOutlineProps: PropRow[] = [
 ];
 
 export const fileOptions: PropRow[] = [
+  {
+    name: "upload",
+    type: "(file: File, { onProgress }) => Promise<{ src: string }>",
+    default: "the app's `defineMediaUpload`, else `readAsDataURL`",
+    description: "Where a pasted, dropped or chosen file uploads, returning the URL the block keeps.",
+  },
   { name: "accept", type: "(file: File) => boolean", default: "any file", description: "Which files become file blocks. Images and videos go to their own blocks first, when the editor has them." },
   { name: "uploadingLabel", type: "string", default: '`"Uploading file"`', description: "What an uploading block says to screen readers." },
 ];
