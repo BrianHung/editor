@@ -272,7 +272,7 @@ describe("captioned blocks", () => {
     const state = createState(union(basics(), figure()), { content });
     return state.apply(state.tr.setSelection(TextSelection.create(state.doc, pos)));
   };
-  const after = (state: EditorState, command: Command) => {
+  const applied = (state: EditorState, command: Command) => {
     let next = state;
     command(state, (tr) => {
       next = state.apply(tr);
@@ -281,18 +281,18 @@ describe("captioned blocks", () => {
   };
 
   test("the arrows select the block from the line beside it, then go into its caption", () => {
-    const selected = after(at("<p>ab</p><figure>cap</figure>", 3), keys.ArrowDown);
+    const selected = applied(at("<p>ab</p><figure>cap</figure>", 3), keys.ArrowDown);
     expect(captionedBlockAt(selected, isFigure)).toMatchObject({ pos: 4, inCaption: false });
-    expect(captionedBlockAt(after(selected, keys.ArrowDown), isFigure)).toMatchObject({ pos: 4, inCaption: true });
+    expect(captionedBlockAt(applied(selected, keys.ArrowDown), isFigure)).toMatchObject({ pos: 4, inCaption: true });
   });
 
   test("Enter in a caption starts a line below, taking the words after the cursor", () => {
-    const state = after(at("<figure>capt</figure>", 4), keys.Enter);
+    const state = applied(at("<figure>capt</figure>", 4), keys.Enter);
     expect(state.doc.toString()).toBe('doc(figure("cap"), paragraph("t"))');
   });
 
   test("Backspace on an empty line after a block selects the block and removes the line", () => {
-    const state = after(at("<figure>cap</figure><p></p>", 6), keys.Backspace);
+    const state = applied(at("<figure>cap</figure><p></p>", 6), keys.Backspace);
     expect(state.doc.toString()).toBe('doc(figure("cap"))');
     expect(captionedBlockAt(state, isFigure)).toMatchObject({ pos: 0, inCaption: false });
   });
