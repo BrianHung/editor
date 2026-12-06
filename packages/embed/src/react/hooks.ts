@@ -47,7 +47,7 @@ export function useEmbedToolbar(): UseEmbedToolbar {
     kind,
     url: src,
     sized: kind === "embed" && toolbar.width !== null && toolbar.width !== "100%" && !toolbar.layout,
-    convert: useCallback(() => pos !== null && kind && run(convertEmbed(pos, kind === "embed" ? "bookmark" : "embed")), [run, pos, kind]),
+    convert: useCallback(() => pos !== null && kind && run(convertEmbed(kind === "embed" ? "bookmark" : "embed", pos)), [run, pos, kind]),
   };
 }
 

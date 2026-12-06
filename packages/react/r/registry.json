@@ -110,9 +110,7 @@
         "@editor-components/autocomplete@1.0.0-alpha.0",
         "@editor-components/embed@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
-        "@editor-components/image@1.0.0-alpha.0",
-        "@editor-components/video@1.0.0-alpha.0",
-        "@editor-components/file@1.0.0-alpha.0",
+        "@editor-components/media@1.0.0-alpha.0",
         "@editor-components/math@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
         "@editor-components/table@1.0.0-alpha.0",
@@ -352,10 +350,10 @@
       "name": "image-controls",
       "type": "registry:ui",
       "title": "Image Controls",
-      "description": "An image's toolbar (alignment and size, caption, alt text, the original, replace, delete) and the picker of an image block waiting for one, on Media Controls. Needs defineImage and defineImageViews.",
+      "description": "An image's toolbar (alignment and size, caption, alt text, the original, replace, delete) and the picker of an image block waiting for one, on Media Controls. Needs defineImage and defineImageViews from @editor-components/media.",
       "dependencies": [
         "@base-ui/react",
-        "@editor-components/image@1.0.0-alpha.0",
+        "@editor-components/media@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0"
       ],
       "registryDependencies": [
@@ -375,9 +373,9 @@
       "name": "video-controls",
       "type": "registry:ui",
       "title": "Video Controls",
-      "description": "A video's toolbar (alignment and size, caption, the original, replace, delete) and the picker of a video block waiting for one: Upload, or a link to a file or a video site. On Media Controls. Needs defineVideo and defineVideoViews.",
+      "description": "A video's toolbar (alignment and size, caption, the original, replace, delete) and the picker of a video block waiting for one: Upload, or a link to a file or a video site. On Media Controls. Needs defineVideo and defineVideoViews from @editor-components/media.",
       "dependencies": [
-        "@editor-components/video@1.0.0-alpha.0"
+        "@editor-components/media@1.0.0-alpha.0"
       ],
       "registryDependencies": [
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/media-controls.json"
@@ -393,10 +391,9 @@
       "name": "file-block",
       "type": "registry:ui",
       "title": "File Block",
-      "description": "A file block: the file's icon, name and size in a row that downloads it, a ⋯ menu (Download, View original, Rename, Replace, Delete), the upload's progress and Retry, and the picker of a block waiting for a file: Upload, or a link. On Media Controls. Needs defineFile.",
+      "description": "A file block: the file's icon, name and size in a row that downloads it, a ⋯ menu (Download, View original, Rename, Replace, Delete), the upload's progress and Retry, and the picker of a block waiting for a file: Upload, or a link. On Media Controls. Needs defineFile from @editor-components/media.",
       "dependencies": [
         "@base-ui/react",
-        "@editor-components/file@1.0.0-alpha.0",
         "@editor-components/media@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0"
       ],
@@ -620,8 +617,7 @@
         "@editor-components/emoji@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/find@1.0.0-alpha.0",
-        "@editor-components/file@1.0.0-alpha.0",
-        "@editor-components/image@1.0.0-alpha.0",
+        "@editor-components/media@1.0.0-alpha.0",
         "@editor-components/math@1.0.0-alpha.0",
         "@editor-components/mentions@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",

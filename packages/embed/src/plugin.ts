@@ -1,8 +1,8 @@
-import { changedRanges, facetValue } from "@editor-components/core";
+import { changedRanges, facetValue, isRemoteTransaction } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type EmbedProvider, embedProviders, genericProvider, parseEmbedURL, resolveEmbed } from "./providers";
+import { embedProviders, genericProvider, parseEmbedURL, resolveEmbed } from "./providers";
 import type { BookmarkAttrs } from "./schema";
 
 /** What a page says about itself, for a bookmark's card. Any of it may be missing. */
@@ -50,13 +50,6 @@ function insertLink(state: EditorState, href: string): Transaction {
   return tr.setSelection(TextSelection.create(tr.doc, from + href.length));
 }
 
-// ── The plugin ──
-
-interface Options {
-  providers: readonly EmbedProvider[];
-  fetchBookmark: FetchBookmark | undefined;
-}
-
 /**
  * What embeds do with a link pasted alone on an empty line, as media's `pasteURL` asks them (after
  * image and video files): with `"menu"` it goes in as a link that `pastedLink` offers to turn into an
@@ -101,14 +94,12 @@ function nodesIn(doc: Node, ranges: { from: number; to: number }[], name: string
   return out;
 }
 
-const bookmarkLookups = new PluginKey("embed-bookmarks");
+/** Bookmarks put in here without a card, to look up; each with a running count. */
+type Lookups = readonly { serial: number; url: string }[];
+const bookmarkLookups = new PluginKey<Lookups>("embed-bookmarks");
 
-/**
- * Embeds and bookmarks: links pasted on empty lines, embeds kept in step with
- * the providers (an embed pasted from elsewhere frames only what a provider takes), and bookmark
- * cards filled in by `fetchBookmark`.
- */
-export function embedPlugins(options: Options): Plugin[] {
+/** Embeds and bookmarks: links pasted on empty lines, and bookmark cards filled in by `fetchBookmark`. */
+export function embedPlugins({ fetchBookmark }: { fetchBookmark: FetchBookmark | undefined }): Plugin[] {
   const pasted = new Plugin<PastedLink | null>({
     key: pastedKey,
     state: {
@@ -121,53 +112,43 @@ export function embedPlugins(options: Options): Plugin[] {
       },
     },
   });
-
-  const normalize: Plugin = new Plugin({
-    appendTransaction(trs, _before, state) {
-      if (!trs.some((tr) => tr.docChanged) || trs.some((tr) => tr.getMeta(normalize))) return null;
-      const ranges = changedRanges(trs);
-      let tr: Transaction | null = null;
-      for (const { node, pos } of nodesIn(state.doc, ranges, "embed")) {
-        if (!node.attrs.url) continue;
-        // The frame is always what a provider makes of the link now: never an address from elsewhere.
-        const resolved = resolveEmbed(node.attrs.url, options.providers);
-        const want = { src: resolved?.src ?? "", provider: resolved?.provider.name ?? null, aspect: resolved?.aspectRatio ?? null };
-        if (want.src === node.attrs.src && want.provider === node.attrs.provider && want.aspect === node.attrs.aspect) continue;
-        tr ??= state.tr;
-        tr.setNodeMarkup(pos, undefined, { ...node.attrs, ...want });
-      }
-      return tr?.setMeta(normalize, true).setMeta("addToHistory", false) ?? null;
-    },
-  });
-
-  const plugins = [pasted, normalize];
-  const { fetchBookmark } = options;
-  if (fetchBookmark) plugins.push(bookmarkPlugin(fetchBookmark));
-  return plugins;
+  return fetchBookmark ? [pasted, bookmarkPlugin(fetchBookmark)] : [pasted];
 }
 
-/** Fills in bookmark cards without a title, asking `fetchBookmark` once per link. */
+/**
+ * Fills in the cards of bookmarks put in here without a title, asking `fetchBookmark` once per link.
+ * Only the peer that put a bookmark in looks it up; the others get its card with the edit.
+ */
 function bookmarkPlugin(fetchBookmark: FetchBookmark) {
-  return new Plugin<null>({
+  return new Plugin<Lookups>({
     key: bookmarkLookups,
+    state: {
+      init: () => [],
+      apply(tr, lookups) {
+        if (!tr.docChanged || isRemoteTransaction(tr)) return lookups;
+        let serial = lookups.at(-1)?.serial ?? 0;
+        const add = nodesIn(tr.doc, changedRanges([tr]), "bookmark")
+          .filter(({ node }) => node.attrs.url && node.attrs.title === null)
+          .map(({ node }) => ({ serial: ++serial, url: node.attrs.url as string }));
+        return add.length ? [...lookups, ...add].slice(-32) : lookups;
+      },
+    },
     view(view) {
       const asked = new Set<string>();
       const controller = new AbortController();
-      const look = (doc: Node, ranges: { from: number; to: number }[]) => {
-        for (const { node } of nodesIn(doc, ranges, "bookmark")) {
-          const url = node.attrs.url as string;
-          if (!url || node.attrs.title !== null || asked.has(url)) continue;
-          asked.add(url);
-          fetchBookmark(url, controller.signal).then(
-            (meta) => meta && !view.isDestroyed && fill(view, url, meta),
-            () => {},
-          );
-        }
-      };
-      look(view.state.doc, [{ from: 0, to: view.state.doc.content.size }]);
+      let seen = bookmarkLookups.getState(view.state)?.at(-1)?.serial ?? 0;
       return {
-        update(view, prev) {
-          if (view.state.doc !== prev.doc) look(view.state.doc, [{ from: 0, to: view.state.doc.content.size }]);
+        update(view) {
+          for (const { serial, url } of bookmarkLookups.getState(view.state) ?? []) {
+            if (serial <= seen) continue;
+            seen = serial;
+            if (asked.has(url)) continue;
+            asked.add(url);
+            fetchBookmark(url, controller.signal).then(
+              (meta) => meta && !view.isDestroyed && fill(view, url, meta),
+              () => {},
+            );
+          }
         },
         destroy: () => controller.abort(),
       };

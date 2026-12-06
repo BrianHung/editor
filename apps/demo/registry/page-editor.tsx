@@ -23,9 +23,8 @@ import { type CodePreview, codePreviewOf, defineMermaid, setCodePreview } from "
 import { MermaidPreview } from "@editor-components/mermaid/react";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { defineFind } from "@editor-components/find";
-import { defineFile } from "@editor-components/file";
-import { defineImage, type ImageOptions } from "@editor-components/image";
-import { defineImageViews } from "@editor-components/image/react";
+import { defineFile, defineImage, type MediaFileOptions } from "@editor-components/media";
+import { defineImageViews } from "@editor-components/media/react";
 import { Editor, useEditorView } from "@editor-components/react";
 import { defineMath } from "@editor-components/math";
 import { definePageAttrs, definePageTitle } from "@editor-components/page";
@@ -61,7 +60,7 @@ export interface PageOptions {
   /** Options for `defineMentions`: whether a mention can be selected, what Backspace after one does. */
   mentions?: MentionsOptions;
   /** Options for `defineImage`: where pasted, dropped and chosen image files are uploaded. */
-  images?: ImageOptions;
+  images?: MediaFileOptions;
   /** Ids on every block, for links to a block (Copy link). Default true; false gives only headings ids, for the table of contents. */
   blockIds?: boolean;
   /** Blocks selected as blocks: Escape, Shift-↑ and ↓, and a box dragged from the margin. Default true. */

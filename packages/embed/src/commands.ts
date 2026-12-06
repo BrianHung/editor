@@ -1,8 +1,8 @@
 import { facetValue } from "@editor-components/core";
-import { insertMedia, placeMedia, type SelectedMedia, selectedMedia, setMediaAttrs } from "@editor-components/media";
+import { insertMedia, placeMedia, setMediaAttrs } from "@editor-components/media";
 import { closeHistory } from "prosemirror-history";
 import type { NodeType } from "prosemirror-model";
-import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
+import { type Command, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
 import { isCaptioned, type PastedLink, pastedLink } from "./plugin";
 import { embedProviders, genericProvider, parseEmbedURL, type ResolvedEmbed, resolveEmbed } from "./providers";
 import type { BookmarkAttrs, EmbedAttrs } from "./schema";
@@ -10,20 +10,8 @@ import type { BookmarkAttrs, EmbedAttrs } from "./schema";
 /** The link's frame, from the editor's providers; null when none takes it. */
 export const resolveIn = (state: EditorState, url: string): ResolvedEmbed | null => resolveEmbed(url, facetValue(state, embedProviders));
 
-/** An embed's attributes for a resolved link: a new frame starts at its provider's size. */
-export const frameAttrs = (resolved: ResolvedEmbed) => ({
-  url: resolved.url,
-  src: resolved.src,
-  provider: resolved.provider.name,
-  aspect: resolved.aspectRatio,
-  height: null,
-});
-
-/** The embed or bookmark the selection is on: selected whole, or with the cursor in its caption. */
-export type SelectedBlock = SelectedMedia;
-
-/** The embed or bookmark (or only one kind, by `name`) the selection is on, if it is on one. */
-export const selectedEmbed = (state: EditorState, name?: "embed" | "bookmark"): SelectedBlock | null => selectedMedia(state, name ?? ["embed", "bookmark"]);
+/** An embed's attributes for a resolved link: a new frame starts at its provider's size and shape. */
+export const frameAttrs = (resolved: ResolvedEmbed): Partial<EmbedAttrs> => ({ url: resolved.url, aspectRatio: resolved.aspectRatio, height: null });
 
 /**
  * An embed, selected, in place of an empty line or after the block the selection ends in. With a
@@ -46,11 +34,17 @@ export const insertBookmark =
     return !!href && insertMedia("bookmark", { url: href })(state, dispatch);
   };
 
-/** Change an embed's size or alignment, or a bookmark's card, not its `url`; the block stays selected if it was. */
+/**
+ * Change an embed's size or alignment, or a bookmark's card, not its `url` (the selected block's by
+ * default); the block stays selected if it was. `setMediaLink` gives it another link.
+ */
 export const setEmbedAttrs =
-  (pos: number, attrs: Partial<EmbedAttrs> | Partial<BookmarkAttrs>): Command =>
-  (state, dispatch) =>
-    isCaptioned(state.doc.nodeAt(pos)) && setMediaAttrs(pos, Object.fromEntries(Object.entries(attrs).filter(([name]) => name !== "url")))(state, dispatch);
+  (attrs: Partial<EmbedAttrs> | Partial<BookmarkAttrs>, pos?: number): Command =>
+  (state, dispatch) => {
+    const at = pos ?? (state.selection instanceof NodeSelection ? state.selection.from : -1);
+    const rest = Object.fromEntries(Object.entries(attrs).filter(([name]) => name !== "url"));
+    return at >= 0 && isCaptioned(state.doc.nodeAt(at)) && setMediaAttrs(rest, at)(state, dispatch);
+  };
 
 /** Turn the block at `pos` into `type` with `attrs`, keeping its caption, as a step of its own in the history. */
 function convert(state: EditorState, pos: number, type: NodeType, attrs: Record<string, unknown>): Transaction {
@@ -104,7 +98,7 @@ export function pasteChoices(state: EditorState): { kind: PasteAs; provider: Res
 
 /** Turn the embed or bookmark at `pos` into the other kind, keeping its link and caption. */
 export const convertEmbed =
-  (pos: number, to: "embed" | "bookmark"): Command =>
+  (to: "embed" | "bookmark", pos: number): Command =>
   (state, dispatch) => {
     const node = state.doc.nodeAt(pos);
     const type = state.schema.nodes[to];

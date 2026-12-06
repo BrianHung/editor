@@ -3,8 +3,8 @@ import { defineBasicExtension } from "@editor-components/extensions";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
-import { afterEach, beforeAll, expect, test } from "vitest";
-import { defineMediaBlock, insertMedia, type MediaUpload, mediaAttrs, mediaPicker, mediaUploads, replaceMedia } from "../src";
+import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import { defineMediaBlock, insertMedia, type MediaSize, type MediaUpload, mediaAttrs, mediaPicker, mediaUploadAt, replaceMedia, setMediaLink } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
@@ -20,12 +20,19 @@ const audio = defineNodes({
     content: "inline*",
     isolating: true,
     selectable: true,
-    attrs: { src: { default: "" }, ...mediaAttrs },
+    attrs: { src: { default: "" }, ...mediaAttrs, upload: { default: null } },
     toDOM: () => ["figure", ["figcaption", 0]],
   },
 });
-const page = (upload: MediaUpload) =>
-  (current = setup(union(defineBasicExtension(), audio, defineMediaBlock({ name: "audio", accept: (f) => f.type.startsWith("audio/"), upload })), "<p></p>"));
+const page = (upload: MediaUpload, measure?: (src: string) => Promise<MediaSize | null>) =>
+  (current = setup(
+    union(
+      defineBasicExtension(),
+      audio,
+      defineMediaBlock({ name: "audio", accept: (f) => f.type.startsWith("audio/"), link: (src) => ({ src }), upload, measure }),
+    ),
+    "<p></p>",
+  ));
 
 test("a node of your own becomes a media block: its picker opens when it goes in, and closes as the selection leaves", () => {
   const { view, doc, run, select } = page(async () => ({ src: "https://cdn.example/a.mp3" }));
@@ -37,15 +44,30 @@ test("a node of your own becomes a media block: its picker opens when it goes in
   expect(mediaPicker(view.state)).toBeNull();
 });
 
-test("a file that fails to upload leaves its block as it was", async () => {
+test("a file that fails to replace a block's source leaves the block as it was", async () => {
   const { view, run, select } = page(() => Promise.reject(new Error("offline")));
   select(1);
   run(insertMedia("audio", { src: "https://cdn.example/old.mp3" }));
-  const pending = replaceMedia(view, 0, new File(["mp3"], "new.mp3", { type: "audio/mpeg" }));
-  expect(mediaUploads(view.state)).toEqual([0]);
+  const pending = replaceMedia(view, new File(["mp3"], "new.mp3", { type: "audio/mpeg" }), 0);
+  expect(mediaUploadAt(view.state, 0)?.status).toBe("uploading");
   expect(await pending).toBe(false);
-  expect(mediaUploads(view.state)).toEqual([]);
-  expect(view.state.doc.firstChild!.attrs.src).toBe("https://cdn.example/old.mp3");
+  expect(mediaUploadAt(view.state, 0)?.status).toBe("failed");
+  expect(view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/old.mp3", upload: null });
+});
+
+test("a source given without its shape is measured, and keeps its box: its shape, and its width when it has none", async () => {
+  const measure = vi.fn(async () => ({ width: 640, height: 360 }));
+  const { view, run, select } = page(async () => ({ src: "" }), measure);
+  select(1);
+  run(insertMedia("audio"));
+  run(setMediaLink("https://cdn.example/a.mp3"));
+  await vi.waitFor(() => expect(view.state.doc.firstChild!.attrs).toMatchObject({ aspectRatio: 1.7778, width: 640 }));
+  expect(measure).toHaveBeenCalledTimes(1);
+  expect(measure).toHaveBeenCalledWith("https://cdn.example/a.mp3");
+  // Another source is measured again; a width of its own stays.
+  run(setMediaLink("https://cdn.example/b.mp3", { width: 200 }, 0));
+  await vi.waitFor(() => expect(view.state.doc.firstChild!.attrs).toMatchObject({ aspectRatio: 1.7778, width: 200 }));
+  expect(measure).toHaveBeenCalledTimes(2);
 });
 
 test("a link pasted on an empty line becomes a file's block before a block that takes links has it; off an empty line the text has it", () => {

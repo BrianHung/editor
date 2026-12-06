@@ -1,7 +1,8 @@
 /**
- * The shared layer of media blocks (images, videos, embeds): a block selected whole, with a caption,
- * a width and an alignment, a picker for its source, and files that upload into it. Each media
- * package defines its node and adds it with `defineMediaBlock`; the plugin and keys come once.
+ * Media blocks: images, videos and files, and the shared layer under them and embeds. A media block
+ * is selected whole and has an optional caption, a width and an alignment, a picker for its source,
+ * and files that upload into it. `defineImage`, `defineVideo` and `defineFile` add each kind;
+ * `defineMediaBlock` makes a node of your own one.
  */
 export {
   defineMediaBlock,
@@ -10,9 +11,8 @@ export {
   isSafeMediaSrc,
   type MediaBlockSpec,
   type MediaFileOptions,
-  mediaBlocks,
+  type MediaSize,
   mediaSource,
-  mediaSpec,
 } from "./blocks";
 export {
   acceptsMediaLink,
@@ -29,38 +29,33 @@ export {
   setMediaLink,
   toggleMediaCaption,
 } from "./commands";
-export { mediaKeys } from "./keymap";
+export { defineFile, type FileAttrs, fileAttrsOf, fileNameOf, fileNode, formatFileSize, insertFile, isSafeFileSrc, setFileAttrs } from "./file";
+export { defineImage, type ImageAttrs, imageInlineNode, imageNode, insertImage, insertImageInline, isImageSrc, isImageURL, setImageAttrs } from "./image";
 export { pastedURL, pasteURL } from "./paste";
-export {
-  defineMediaUpload,
-  FAILED_ATTR,
-  type MediaUpload,
-  type MediaUploadProgress,
-  mediaInsertPoint,
-  mediaKey,
-  mediaPicker,
-  mediaPlugins,
-  mediaUpload,
-  mediaUploads,
-  onEmptyLine,
-  PREVIEW_ATTR,
-  PROGRESS_ATTR,
-  readAsDataURL,
-  replaceMedia,
-  retryMediaUpload,
-  uploadMedia,
-} from "./plugin";
 export {
   MEDIA_ALIGNS,
   type MediaAlign,
   type MediaAttrs,
-  type MediaPlacement,
   type MediaWidth,
   mediaAttrs,
-  mediaPlacement,
+  mediaFigureAttrs,
   mediaWidthCSS,
-  placementOf,
-  sizeOf,
+  parseMediaFigure,
+  parseSize,
+  parseWidth,
   spansWidth,
-  widthOf,
+  uploadAttrs,
 } from "./schema";
+export { mediaPicker } from "./state";
+export {
+  defineMediaUpload,
+  type MediaUpload,
+  type MediaUploadOptions,
+  type MediaUploadProgress,
+  type MediaUploadState,
+  mediaUploadAt,
+  replaceMedia,
+  retryMediaUpload,
+  uploadMedia,
+} from "./upload";
+export { defineVideo, insertVideo, isVideoURL, setVideoAttrs, type VideoAttrs, videoNode } from "./video";

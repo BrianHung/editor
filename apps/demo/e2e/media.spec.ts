@@ -8,8 +8,8 @@ test("a block dropped over the middle of an image moves next to it", async ({ pa
   const editor = page.getByLabel("Image demo");
   await editor.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 120));
   const blocks = editor.locator(":scope > *");
-  const tags = () => blocks.evaluateAll((els) => els.map((el) => (el.matches("[data-image-block]") ? "IMG" : el.tagName)));
-  const image = editor.locator("[data-image-block]").first();
+  const tags = () => blocks.evaluateAll((els) => els.map((el) => (el.matches("[data-image]") ? "IMG" : el.tagName)));
+  const image = editor.locator("[data-image]").first();
   await expect(image.locator("img")).toBeVisible();
   const before = await tags();
   const line = blocks.nth(before.indexOf("IMG") + 1);
@@ -27,14 +27,14 @@ test("a block dropped over the middle of an image moves next to it", async ({ pa
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 4, { steps: 10 });
   await page.mouse.up();
 
-  await expect.poll(async () => blocks.evaluateAll((els) => els.findIndex((el) => el.matches("[data-image-block]")))).toBe(before.indexOf("IMG") + 1);
+  await expect.poll(async () => blocks.evaluateAll((els) => els.findIndex((el) => el.matches("[data-image]")))).toBe(before.indexOf("IMG") + 1);
   await expect(blocks.nth(before.indexOf("IMG"))).toHaveText(text);
 });
 
 test("an empty image takes a link at once; its alt text comes from its toolbar after", async ({ page }) => {
   await page.goto("/examples/image/");
   const editor = page.getByLabel("Image demo");
-  const empty = editor.locator("[data-image-block][data-empty]");
+  const empty = editor.locator("[data-image][data-empty]");
   await empty.getByRole("button", { name: "Add an image" }).click();
   await page.getByRole("tab", { name: "Link" }).click();
   await expect(page.getByText("Paste a link that starts with https://.")).toBeHidden();
@@ -42,7 +42,7 @@ test("an empty image takes a link at once; its alt text comes from its toolbar a
   await page.getByRole("textbox", { name: "Link" }).fill(src);
   await page.keyboard.press("Enter");
 
-  const image = editor.locator(`[data-image-block] img[src='${src}']`);
+  const image = editor.locator(`[data-image] img[src='${src}']`);
   await expect(image).not.toHaveAttribute("alt");
   await page.getByRole("button", { name: "Add alt text" }).click();
   await page.getByRole("textbox", { name: "Alt text" }).fill("A leaf");

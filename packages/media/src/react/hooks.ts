@@ -4,9 +4,9 @@ import {
   editMediaCaption,
   isMedia,
   type MediaAlign,
-  type MediaWidth,
   mediaPicker,
   mediaSource,
+  type MediaWidth,
   openMediaPicker,
   removeMedia,
   replaceMedia,
@@ -34,7 +34,7 @@ function posOf(view: EditorView, el: Element): number | null {
 }
 
 /** What a toolbar is positioned against: the block's frame, or the block. */
-const frameOf = (dom: unknown) => (dom instanceof Element ? (dom.querySelector("[data-slot=media-frame],[data-slot=bookmark-card]") ?? dom) : null);
+const frameOf = (dom: unknown) => (dom instanceof Element ? (dom.querySelector("[data-slot=media-frame]") ?? dom) : null);
 
 /** The frame of the block at `pos` as an anchor, found again each time it is measured. */
 const useFrameAnchor = (view: EditorView | null, pos: number | null) =>
@@ -84,7 +84,7 @@ export interface UseMediaToolbar {
   selected: boolean;
   /** It is under the pointer: show the toolbar even while the editor hasn't focus. */
   hovered: boolean;
-  /** Its node type: `"image_block"`, `"video"`, `"embed"`. */
+  /** Its node type: `"image"`, `"video"`, `"embed"`. */
   type: string | null;
   /** Its position. */
   pos: number | null;
@@ -122,7 +122,7 @@ export interface UseMediaToolbar {
 
 /**
  * The media block in the nearest `<Editor.Root>` that a toolbar is for: the one selected whole, or
- * else the one under the pointer. Pass `types` for a toolbar of only some kinds (`["image_block"]`).
+ * else the one under the pointer. Pass `types` for a toolbar of only some kinds (`["image"]`).
  */
 export function useMediaToolbar(types?: readonly string[]): UseMediaToolbar {
   const view = useEditorView();
@@ -171,7 +171,7 @@ export function useMediaToolbar(types?: readonly string[]): UseMediaToolbar {
     setAlign: useCallback(
       (align: MediaAlign) => {
         const node = pos === null || !view ? null : view.state.doc.nodeAt(pos);
-        if (pos !== null && node) run(setMediaAttrs(pos, spansWidth(node.attrs) ? { align, width: null, layout: null } : { align }));
+        if (pos !== null && node) run(setMediaAttrs(spansWidth(node.attrs) ? { align, width: null, layout: null } : { align }, pos));
       },
       [run, view, pos],
     ),
@@ -180,11 +180,11 @@ export function useMediaToolbar(types?: readonly string[]): UseMediaToolbar {
         if (pos === null || !view) return;
         const column = (view.nodeDOM(pos) as HTMLElement | null)?.clientWidth ?? 0;
         // A size of its own puts a block that reached past the column back in it.
-        run(setMediaAttrs(pos, { width: share === null || !column ? null : Math.round(column * share), layout: null }));
+        run(setMediaAttrs({ width: share === null || !column ? null : Math.round(column * share), layout: null }, pos));
       },
       [run, view, pos],
     ),
-    setWidth: useCallback((width: MediaWidth) => pos !== null && run(setMediaAttrs(pos, { width, layout: null })), [run, pos]),
+    setWidth: useCallback((width: MediaWidth) => pos !== null && run(setMediaAttrs({ width, layout: null }, pos)), [run, pos]),
     setLayout: useCallback((layout: BlockWidth | null) => pos !== null && run(setBlockWidth(pos, layout)), [run, pos]),
     toggleCaption: useCallback(() => {
       if (pos === null || !view) return;
@@ -202,7 +202,7 @@ export function useMediaToolbar(types?: readonly string[]): UseMediaToolbar {
 /** The open media picker, where an empty block (or one being replaced) takes its source. */
 export interface UseMediaPicker {
   open: boolean;
-  /** The block's node type: `"image_block"`, `"video"`, `"embed"`. */
+  /** The block's node type: `"image"`, `"video"`, `"embed"`. */
   type: string | null;
   /** The block's position. */
   pos: number | null;
@@ -255,11 +255,11 @@ export function useMediaPicker(types?: readonly string[]): UseMediaPicker {
     pos,
     replacing: !!picker?.src,
     src: picker?.src ?? "",
-    accepts: useCallback((url: string) => !!view && pos !== null && acceptsMediaLink(view.state, pos, url), [view, pos]),
+    accepts: useCallback((url: string) => !!view && pos !== null && acceptsMediaLink(view.state, url, pos), [view, pos]),
     submit: useCallback(
       (url: string, attrs?: Record<string, unknown>) => {
         if (!view || pos === null) return false;
-        const done = setMediaLink(pos, url, attrs)(view.state, view.dispatch);
+        const done = setMediaLink(url, attrs, pos)(view.state, view.dispatch);
         if (done) view.focus();
         return done;
       },
@@ -272,7 +272,7 @@ export function useMediaPicker(types?: readonly string[]): UseMediaPicker {
         for (const [name, value] of Object.entries(attrs ?? {})) if (value !== undefined) tr.setNodeAttribute(pos, name, value);
         view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, pos)));
         close();
-        void replaceMedia(view, pos, file);
+        void replaceMedia(view, file, pos);
       },
       [view, pos, close],
     ),

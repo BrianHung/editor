@@ -39,13 +39,13 @@ Arrows, Enter, Backspace, Escape and ⌘⌥M work as on every media block; see `
 
 `defineEmbed({ paste: "embed" })` embeds a supported link at once instead of offering the menu; `paste: "link"` leaves pasted links alone.
 
-Commands: `insertEmbed`, `insertBookmark`, `setEmbedAttrs`, `pasteAs` and `convertEmbed`. To set a link, open the picker or remove a block, use the media commands (`setMediaLink`, `openMediaPicker`, `removeMedia`), which work on any media block.
+Commands: `insertEmbed(url?)`, `insertBookmark(url)`, `setEmbedAttrs(attrs, pos?)`, `pasteAs(kind)` and `convertEmbed(to, pos)`. To set a link, open the picker or remove a block, use the media commands (`setMediaLink`, `openMediaPicker`, `removeMedia`), which work on any media block.
 
 ## Nodes
 
-`embed` has `url` (the link as given), `src` (the frame's address), `provider`, `width` (CSS pixels, a percentage of the column, or `null` for the column's width), `height`, `aspect`, `align` (`start`, `center` or `end`) and `layout` (`null`, or on a page `wide` or `full`); see `@editor-components/media`. `bookmark` has `url`, `title`, `description`, `image` and `icon`. Both hold their caption as inline content, and both parse from and serialize to `<figure>` HTML, so they copy, paste and save as HTML. A pasted `<iframe>` with an `https:` source becomes an embed.
+`embed` stores only its link and its box: `url` (the link as given), `width` (CSS pixels, a percentage of the column, or `null` for the column's width), `aspectRatio` (its provider's shape when it goes in, for a frame that keeps one), `height` (for a frame with a fixed height), `align` (`start`, `center` or `end`) and `layout` (`null`, or on a page `wide` or `full`); see `@editor-components/media`. What the frame loads, its provider and its sandbox are worked out from the link each time it is drawn. `bookmark` has `url`, `title`, `description`, `image` and `icon`. Both hold their caption as inline content, and both parse from and serialize to `<figure>` HTML, so they copy, paste and save as HTML. A pasted `<iframe>` with an `https:` source becomes an embed of its address.
 
-Without `defineEmbedViews()` the nodes render as their HTML. The React views add the frame, the resize handles, the card and the caption's placeholder. They are unstyled: `[data-embed]` carries `data-url`, `data-provider`, `data-align`, `data-layout`, `data-selected`, `data-empty`, `data-unsupported`, `data-loading`, `data-caption="hidden"` and `data-resizing`, and `data-media` with the shared media attributes, and its size in `--editor-media-width`, `--editor-media-height` and `--editor-media-aspect`. `@editor-components/react`'s `content.css` styles them with the `--editor-media-*` and `--editor-bookmark-*` tokens. For other words, wrap the editor in `<EmbedLabels.Provider value={…}>`.
+Without `defineEmbedViews()` the nodes render as their HTML. It takes `{ component, bookmark }` for views of your own. The React views add the frame, the resize handles, the card and the caption's placeholder. They are unstyled: `[data-embed]` carries `data-url`, `data-provider`, `data-align`, `data-layout`, `data-selected`, `data-empty`, `data-unsupported`, `data-loading`, `data-caption="hidden"` and `data-resizing`, and `data-media` with the shared media attributes, and its size in `--editor-media-width`, `--editor-media-height` and `--editor-media-aspect`. `@editor-components/react`'s `content.css` styles them with the `--editor-media-*` and `--editor-bookmark-*` tokens. For other words, wrap the editor in `<EmbedLabels.Provider value={…}>`.
 
 ## Providers
 
@@ -60,13 +60,13 @@ Without `defineEmbedViews()` the nodes render as their HTML. The React views add
 | `spotify` | tracks, episodes, albums, playlists, shows, artists | 152px for one track or episode, 352px otherwise |
 | `x` | posts on `x.com` and `twitter.com` | `platform.twitter.com` with `dnt=true`, 560px |
 
-A provider is `{ name, title, match(url), sandbox, allow? }`; `match` returns `{ src, aspectRatio?, height? }` for a link it takes, or `null`. Add one with `embedProviders.of(provider)`, or pass `providers` to replace the list. The first provider to match wins.
+A provider is `{ name, title, match(url), sandbox, allow? }`; `match` returns `{ src, aspectRatio?, height? }` for a link it takes, or `null`. The built-in ones are `builtinProviders`, and by name in `providers` (`providers.youtube`). Add one with `embedProviders.of(provider)`, or pass `providers` to `defineEmbed` to replace the list. The first provider to match wins.
 
 `defineEmbed({ generic: true })` also embeds any `https:` page no provider takes. It is off by default, since most sites refuse to be framed and an arbitrary page is the least trusted content an editor can show.
 
 ## Security
 
-Every frame is built from the link by its provider. The `src` in a document is never trusted: an embed pasted or loaded from elsewhere is resolved again, and one no provider takes shows its link instead of a frame.
+Every frame is built from the link by its provider, each time it is drawn; a document holds no frame address to trust. An embed whose link no provider takes shows its link instead of a frame.
 
 - Only `https:` links embed. `javascript:`, `data:`, `http:`, links with credentials or control characters, and hosts without a dot are rejected.
 - Every frame has a `sandbox`. Players get `allow-scripts allow-same-origin allow-popups allow-presentation`; pages get `allow-scripts allow-same-origin allow-popups`, and CodePen also `allow-forms`. No frame gets `allow-top-navigation`, `allow-modals` or `allow-downloads`.
@@ -76,7 +76,7 @@ Every frame is built from the link by its provider. The `src` in a document is n
 - `loading="lazy"` loads a frame only when it comes near the screen.
 - YouTube uses its no-cookie domain; Vimeo and X are asked not to track (`dnt`).
 
-The serialized HTML frames only what a built-in provider makes of each link, whatever `src` the document holds; an embed from a provider you added is saved without a frame, as its link. Its frame has the provider's `sandbox` without `allow-same-origin`, since the page that renders saved HTML may share the frame's origin, and the same `referrerpolicy` and `loading`. Sanitize saved HTML before rendering it anyway.
+The serialized HTML frames only what a built-in provider makes of each link; an embed from a provider you added is saved without a frame, as its link. Its frame has the provider's `sandbox` without `allow-same-origin`, since the page that renders saved HTML may share the frame's origin, and the same `referrerpolicy` and `loading`. Sanitize saved HTML before rendering it anyway.
 
 ## Bookmarks
 

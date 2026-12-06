@@ -1,0 +1,75 @@
+import { getHTML, union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
+import { setup } from "@editor-components/test-utils";
+import { Slice } from "prosemirror-model";
+import { NodeSelection } from "prosemirror-state";
+import { afterEach, expect, test } from "vitest";
+import { defineFile, defineImage, defineVideo, insertImage } from "../src";
+
+let current: ReturnType<typeof setup> | undefined;
+const page = (content?: string) => (current = setup(union(defineBasicExtension(), defineImage(), defineVideo(), defineFile()), content));
+afterEach(() => current?.destroy());
+
+test("images, videos and files read in from HTML with their shape, write out as they came, and drop unsafe sources", () => {
+  const html =
+    '<figure data-align="start" data-aspect-ratio="1.7778"><img src="/a.png" alt="A chart" width="320"><figcaption>Sales <strong>up</strong></figcaption></figure>' +
+    '<p><img src="/b.png" alt="" width="400" height="300"></p>' +
+    '<p>An <img src="/c.png" alt="icon"> in a line</p>' +
+    '<figure data-video><video src="https://cdn.example/a.mp4" poster="data:image/png;base64,iVBORw0KGgo="></video><figcaption>Launch</figcaption></figure>' +
+    '<video><source src="https://cdn.example/b.webm"></video><video src="javascript:alert(1)"></video><figure data-video><video src="javascript:alert(1)"></video></figure>' +
+    '<div data-file data-size="4"><a href="https://cdn.example/r.pdf" download="r.pdf">r.pdf</a></div>';
+  const { view, doc } = page(html);
+  expect(doc()).toBe('doc(image("Sales ", strong("up")), image, paragraph("An ", image_inline, " in a line"), video("Launch"), video, video, file)');
+  const [figure, lone, line, video, bare, unsafe, file] = view.state.doc.children;
+  expect(figure!.attrs).toEqual({ src: "/a.png", alt: "A chart", title: null, width: 320, align: "start", aspectRatio: 1.7778, layout: null, upload: null });
+  expect(lone!.attrs).toMatchObject({ src: "/b.png", alt: "", width: 400, aspectRatio: 1.3333 });
+  expect(line!.child(1).attrs).toEqual({ src: "/c.png", alt: "icon", title: null });
+  expect(video!.attrs).toMatchObject({ src: "https://cdn.example/a.mp4", poster: "data:image/png;base64,iVBORw0KGgo=" });
+  expect([bare!.attrs.src, unsafe!.attrs.src]).toEqual(["https://cdn.example/b.webm", ""]);
+  expect(file!.attrs).toMatchObject({ src: "https://cdn.example/r.pdf", name: "r.pdf", size: 4 });
+
+  // Its height from its shape, so a page keeps the box before the picture loads.
+  expect(getHTML(view.state.doc)).toContain(
+    '<figure data-image="" data-align="start" data-aspect-ratio="1.7778"><img src="/a.png" alt="A chart" width="320" height="180">',
+  );
+  // Out and back in, and through JSON, nothing changes.
+  const again = page(getHTML(view.state.doc));
+  expect(again.view.state.doc.toJSON()).toEqual(view.state.doc.toJSON());
+  expect(view.state.schema.nodeFromJSON(view.state.doc.toJSON()).eq(view.state.doc)).toBe(true);
+});
+
+test("an image's address pasted on an empty line becomes the image; elsewhere, and in a code block, it stays text", () => {
+  const { view, doc, select } = page("<p></p><pre><code></code></pre>");
+  const paste = (text: string) =>
+    view.someProp("handlePaste", (f) =>
+      f(view, { clipboardData: { files: [], getData: (t: string) => (t === "text/plain" ? text : "") } } as unknown as ClipboardEvent, Slice.empty),
+    );
+  select(3);
+  expect(paste("https://example.com/photo.jpg")).toBeFalsy();
+  select(1);
+  expect(paste("https://example.com/page")).toBeFalsy();
+  expect(paste("https://example.com/photo.jpg?w=800")).toBe(true);
+  expect(doc()).toBe("doc(image, code_block)");
+});
+
+test("a media block's keys: ⌘⌥M goes to and from its caption, Enter in the caption or on the selected block starts a line below", () => {
+  const { view, doc, run, press, type, select } = page("<p></p>");
+  select(1);
+  run(insertImage());
+  expect(doc()).toBe("doc(image, paragraph)");
+  expect(view.state.selection).toBeInstanceOf(NodeSelection);
+
+  press("Mod-Alt-m");
+  type("Hills");
+  expect(press("Mod-Alt-m")).toBe(true);
+  expect(view.state.selection).toBeInstanceOf(NodeSelection);
+  press("Enter");
+  type("Next");
+  expect(doc()).toBe('doc(image("Hills"), paragraph("Next"), paragraph)');
+
+  // In the caption, at its end.
+  select(6);
+  press("Enter");
+  expect(doc()).toBe('doc(image("Hills"), paragraph, paragraph("Next"), paragraph)');
+  expect(view.state.selection.$from.parent.type.name).toBe("paragraph");
+});
