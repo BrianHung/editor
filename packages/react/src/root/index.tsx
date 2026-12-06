@@ -1,20 +1,24 @@
-import { type Compartment, type Content, type Extension, createState, resolve, union } from "@editor-components/core";
+import { type Compartment, type Content, type Extension, createState, parseContent, resolve, union } from "@editor-components/core";
 import { type MarkViewComponentProps, type NodeViewComponentProps, ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
-import type { EditorState, Transaction } from "prosemirror-state";
+import { EditorState, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentType, type ReactNode, useCallback, useMemo, useRef, useState } from "react";
+import { type ComponentType, type ReactNode, useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { EditorContext, createEditorStore } from "../context";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 
 /** Props for `Editor.Root`. */
-export interface EditorRootProps {
+export interface RootProps {
   /**
    * What the editor is made of: its nodes, marks, keys and plugins. Read once, when the Root
    * mounts, like `defaultContent`; to change the plugins of a running editor, use `useExtension`.
    */
   extension: Extension;
-  /** What it starts with: a ProseMirror node, its JSON, or HTML. Read once. */
+  /**
+   * What it starts with: a ProseMirror node, its JSON, or HTML. Read once. HTML needs a DOM to parse,
+   * so a server renders the editor empty and the browser fills it in once it hydrates; pass JSON
+   * to render the content on the server too.
+   */
   defaultContent?: Content;
   /** Called after every change to the document (not on selection moves). */
   onDocChange?: (doc: Node, state: EditorState) => void;
@@ -32,6 +36,10 @@ const NO_CONTENTS: ReadonlyMap<Compartment, Extension> = new Map();
 type NodeViewComponents = Record<string, ComponentType<NodeViewComponentProps>>;
 type MarkViewComponents = Record<string, ComponentType<MarkViewComponentProps>>;
 
+const subscribeNever = () => () => {};
+const onClient = () => true;
+const onServer = () => false;
+
 /** Hands the mounted view up to the Root. */
 function ViewBridge({ onView }: { onView: (view: EditorView | null) => void }) {
   useEditorEffect((view) => {
@@ -46,13 +54,17 @@ function ViewBridge({ onView }: { onView: (view: EditorView | null) => void }) {
  * `<Editor.Content>` for the text, and any toolbar or menu, which read the state with
  * `useEditorState` and run commands on the view.
  */
-export function EditorRoot({ extension: initial, defaultContent, onDocChange, onStateChange, editable = true, children }: EditorRootProps) {
+export function Root({ extension: initial, defaultContent, onDocChange, onStateChange, editable = true, children }: RootProps) {
   // The base extension, as it was on mount; a new value of the prop later is not read.
   const [extension] = useState(() => initial);
   // react-prosemirror keys its React node views with this plugin; one instance, so its state is kept.
   const [keys] = useState(() => reactKeys());
+  // HTML can't be parsed on a server, and hydrating must render what the server did: until the
+  // editor is on the page in a browser, HTML content waits, and the document is empty.
+  const onPage = useSyncExternalStore(subscribeNever, onClient, onServer);
+  const [waiting] = useState(() => typeof defaultContent === "string" && !onPage);
   const [state, setState] = useState(() => {
-    const made = createState(extension, { content: defaultContent });
+    const made = createState(extension, { content: waiting ? undefined : defaultContent });
     return made.reconfigure({ plugins: [...made.plugins, keys] });
   });
   // The parts read the state from this store, and hear of a new one once it is rendered, so the
@@ -68,6 +80,16 @@ export function EditorRoot({ extension: initial, defaultContent, onDocChange, on
   // to the newest state, kept here, and the callbacks run once per transaction, outside React's updater.
   const latest = useRef(state);
   latest.current = state;
+  const filled = useRef(!waiting);
+  useIsomorphicLayoutEffect(() => {
+    if (filled.current || !onPage) return;
+    filled.current = true;
+    // A new state rather than a transaction: the content is where the editor starts, not an edit to undo.
+    const { schema, plugins } = latest.current;
+    const next = EditorState.create({ schema, plugins, doc: parseContent(schema, defaultContent!) });
+    latest.current = next;
+    setState(next);
+  }, [onPage]);
   const callbacks = useRef({ onDocChange, onStateChange });
   callbacks.current = { onDocChange, onStateChange };
   const dispatchTransaction = (tr: Transaction) => {
@@ -83,7 +105,12 @@ export function EditorRoot({ extension: initial, defaultContent, onDocChange, on
   const [added, setAdded] = useState<readonly Extension[]>(NONE);
   const addExtension = useCallback((more: Extension) => {
     setAdded((list) => [...list, more]);
-    return () => setAdded((list) => list.filter((e) => e !== more));
+    // Take away this one addition: another component may have added the same extension, and keeps it.
+    return () =>
+      setAdded((list) => {
+        const at = list.indexOf(more);
+        return at < 0 ? list : [...list.slice(0, at), ...list.slice(at + 1)];
+      });
   }, []);
   // What compartments hold now, where it isn't what the tree gives them (from useCompartment).
   const [contents, setContents] = useState<ReadonlyMap<Compartment, Extension>>(NO_CONTENTS);

@@ -1,4 +1,4 @@
-import { PortalContainer } from "@editor-components/react";
+import { PortalContainerProvider } from "@editor-components/react";
 import * as React from "react";
 import { PaletteStyle } from "@/components/ui/color-palette";
 import { cn } from "@/lib/utils";
@@ -59,10 +59,10 @@ export function StylePortal({ styleId, children }: { styleId: string; children: 
   }, [styleId]);
   const palette = PALETTES[styleId];
   return (
-    <PortalContainer.Provider value={container}>
+    <PortalContainerProvider container={container}>
       {palette && <PaletteStyle palette={palette} selector={`.style-${styleId}`} />}
       {children}
-    </PortalContainer.Provider>
+    </PortalContainerProvider>
   );
 }
 

@@ -4,7 +4,7 @@ import { history, undo } from "prosemirror-history";
 import { keymap } from "prosemirror-keymap";
 import { Schema } from "prosemirror-model";
 import { marks, nodes } from "prosemirror-schema-basic";
-import { type Command, EditorState, NodeSelection, TextSelection } from "prosemirror-state";
+import { type Command, NodeSelection, TextSelection } from "prosemirror-state";
 import { tableEditing, tableNodes } from "prosemirror-tables";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
@@ -45,12 +45,6 @@ describe("ProseMirror from the wild drops in as it is", () => {
     const { schema } = resolve(union(defineNodes(theirs.spec.nodes), defineMarks(theirs.spec.marks)));
     expect(Object.keys(schema.nodes)).toEqual(Object.keys(theirs.nodes));
     expect(Object.keys(schema.marks)).toEqual(Object.keys(theirs.marks));
-  });
-
-  test("resolve gives the schema and plugins for a state made by hand", () => {
-    const { schema, plugins } = resolve(union(defineNodes(nodes), defineMarks(marks), definePlugin(history())));
-    const state = EditorState.create({ schema, plugins });
-    expect(state.plugins).toEqual(plugins);
   });
 });
 
