@@ -7,6 +7,7 @@ import * as api from "@/docs/api";
 import { EmbedDemo } from "./demo";
 import demo from "./demo.tsx?raw";
 import source from "@/registry/embed-controls.tsx?raw";
+import media from "@/registry/media-controls.tsx?raw";
 
 <ComponentPreview code={demo}>
   <EmbedDemo />
@@ -20,7 +21,7 @@ import source from "@/registry/embed-controls.tsx?raw";
 
 <PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/embed-controls.json" />
 
-Adds `components/ui/embed-controls.tsx` and installs the packages it uses.
+Adds `components/ui/embed-controls.tsx` and `media-controls.tsx`, and installs the packages they use.
 
 </TabPanel>
 
@@ -30,7 +31,7 @@ Adds `components/ui/embed-controls.tsx` and installs the packages it uses.
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/embed @editor-components/autocomplete @editor-components/toolbar @base-ui/react sf-symbols-lib" />
+<PackageManagers install="@editor-components/embed @editor-components/media @editor-components/autocomplete @editor-components/toolbar @base-ui/react sf-symbols-lib" />
 
 </Step>
 
@@ -38,6 +39,7 @@ Adds `components/ui/embed-controls.tsx` and installs the packages it uses.
 
 <CodeTabs collapse={10}>
   <Code title="components/ui/embed-controls.tsx" label="embed-controls.tsx" code={source} />
+  <Code title="components/ui/media-controls.tsx" label="media-controls.tsx" code={media} />
 </CodeTabs>
 
 </Step>
@@ -58,7 +60,7 @@ The package alone is the `embed` and `bookmark` nodes, the providers, the paste 
 
 </TabPanels>
 
-Set up the stylesheets once, as in [Installation](/docs/installation/); the frame, its handles and the bookmark card are styled by `content.css` and the `--editor-embed-*` and `--editor-bookmark-*` tokens.
+Set up the stylesheets once, as in [Installation](/docs/installation/); the frame, its handles and the bookmark card are styled by `content.css` and the `--editor-media-*` and `--editor-bookmark-*` tokens.
 
 ## Usage
 
@@ -82,6 +84,8 @@ const extension = union(defineBasicExtension(), defineEmbed(), defineEmbedViews(
 <AttrTable head={["Input", "Result"]} rows={api.embed} />
 
 A link pasted on an empty line goes in as a link, with a menu under it: Embed (when a provider takes the link), Bookmark, or URL. Escape keeps the link; undo after a choice gives the link back. `defineEmbed({ paste: "embed" })` embeds supported links at once instead.
+
+Embeds and bookmarks are media blocks, as images and videos are (`@editor-components/media`): the same keys, captions, toolbar and picker. A video file's link given to an embed's picker becomes a [Video](/docs/video/) when the editor has one.
 
 The nodes are `embed` and `bookmark`. In HTML they are `<figure data-embed data-url="…"><iframe …></iframe><figcaption>…</figcaption></figure>` and `<figure data-bookmark><a href="…">…</a><figcaption>…</figcaption></figure>`.
 
@@ -117,3 +121,7 @@ defineEmbed({
 ### Commands
 
 <DefList rows={api.embedCommands} />
+
+What every media block shares, from `@editor-components/media`:
+
+<DefList rows={api.mediaCommands} />

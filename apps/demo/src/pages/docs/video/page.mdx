@@ -1,0 +1,106 @@
+---
+title: Video
+description: Video files in the browser's own player, uploaded or linked, with a caption, alignment and a width. Links to video sites become embeds.
+---
+
+import * as api from "@/docs/api";
+import { VideoDemo } from "./demo";
+import demo from "./demo.tsx?raw";
+import source from "@/registry/video-controls.tsx?raw";
+import media from "@/registry/media-controls.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <VideoDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/video-controls.json" />
+
+Adds `components/ui/video-controls.tsx` and `media-controls.tsx`, and installs the packages they use.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="@editor-components/video @editor-components/media @editor-components/toolbar @base-ui/react sf-symbols-lib" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/video-controls.tsx" label="video-controls.tsx" code={source} />
+  <Code title="components/ui/media-controls.tsx" label="media-controls.tsx" code={media} />
+</CodeTabs>
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+It uses `editor-menu`, `editor-tooltip` and `editor-icons`; add them the same way.
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Headless">
+
+<PackageManagers install="@editor-components/video" />
+
+The package alone is the `video` node, its uploads and `insertVideo`, with no React. `@editor-components/video/react` adds the view and the `useVideoToolbar` and `useVideoPicker` hooks.
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
+import { defineVideo } from "@editor-components/video";
+import { defineVideoViews } from "@editor-components/video/react";
+import { VideoControls } from "@/components/ui/video-controls";
+
+const extension = union(
+  defineBasicExtension(),
+  defineVideo({ upload: (file) => myStorage.put(file) }),
+  defineVideoViews(),
+);
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <VideoControls />
+</Editor.Root>
+```
+
+Without `upload`, files become `data:` URLs, so the document holds the video itself. Videos are large: pass your own.
+
+<AttrTable head={["Input", "Result"]} rows={api.videoInput} />
+
+The node is `video`. Its caption is its inline content; its attributes are `src`, `poster`, `title`, `width` (CSS pixels, or `null` for its natural width) and `align`. In HTML it is `<figure data-video data-align="…"><video controls preload="metadata"></video><figcaption>…</figcaption></figure>`, and a bare `<video>` reads as one. Only `http(s)`, `blob:` and `data:video` sources play.
+
+A link to a video site isn't a file the browser can play. Given to a video's picker, it becomes an embed when the editor has [Embed](/docs/embed/), which plays it in the site's own player.
+
+## Media blocks
+
+Images, videos and embeds are media blocks, from `@editor-components/media`: each is selected whole, has a caption, a width and an alignment, a picker for its source, and the same keys. `useMediaToolbar` and `useMediaPicker` work for any of them, and `MediaBlock`'s headless parts draw a block of your own.
+
+<DefList rows={api.mediaCommands} />
+
+## API Reference
+
+### defineVideo
+
+<PropsTable rows={api.videoOptions} />

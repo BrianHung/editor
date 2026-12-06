@@ -7,7 +7,7 @@ export default defineConfig([
     format: ["esm"],
     dts: true,
     sourcemap: true,
-    external: ["react", "@editor-components/react", "@editor-components/embed", "@handlewithcare/react-prosemirror"],
+    external: ["react", "@editor-components/react", "@editor-components/media", "@editor-components/embed", "@handlewithcare/react-prosemirror"],
     // The view and hooks are client components.
     banner: { js: '"use client";' },
   },

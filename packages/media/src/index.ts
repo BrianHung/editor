@@ -1,0 +1,35 @@
+/**
+ * The shared layer of media blocks (images, videos, embeds): a block selected whole, with a caption,
+ * a width and an alignment, a picker for its source, and files that upload into it. Each media
+ * package defines its node and adds it with `defineMediaBlock`; the plugin and keys come once.
+ */
+export { defineMediaBlock, isMedia, type MediaBlockSpec, mediaBlocks, mediaSource, mediaSpec } from "./blocks";
+export {
+  acceptsMediaLink,
+  closeMediaPicker,
+  editMediaCaption,
+  insertMedia,
+  mediaLinkTarget,
+  openMediaPicker,
+  removeMedia,
+  type SelectedMedia,
+  selectedMedia,
+  setMediaAlign,
+  setMediaAttrs,
+  setMediaLink,
+  toggleMediaCaption,
+} from "./commands";
+export { mediaKeys } from "./keymap";
+export {
+  mediaInsertPoint,
+  mediaKey,
+  mediaPicker,
+  mediaPlugins,
+  mediaUploads,
+  PREVIEW_ATTR,
+  readAsDataURL,
+  replaceMedia,
+  setMediaPicker,
+  uploadMedia,
+} from "./plugin";
+export { alignOf, MEDIA_ALIGNS, type MediaAlign, type MediaAttrs, mediaAttrs, sizeOf } from "./schema";

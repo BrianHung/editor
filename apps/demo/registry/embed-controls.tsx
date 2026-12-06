@@ -1,185 +1,74 @@
 "use client";
 
-import { Field } from "@base-ui/react/field";
-import { Popover } from "@base-ui/react/popover";
-import { Toolbar } from "@base-ui/react/toolbar";
 import { type CompletionSource, completionSources, startCompletion } from "@editor-components/autocomplete";
-import { type EmbedAlign, embedPicker, type PasteAs, pasteAs, pasteChoices, pastedLink, selectedEmbed } from "@editor-components/embed";
+import { type PasteAs, pasteAs, pasteChoices, pastedLink } from "@editor-components/embed";
 import { useEmbedPicker, useEmbedToolbar, usePastedLink } from "@editor-components/embed/react";
-import { useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
-import { useBubbleMenu } from "@editor-components/toolbar/react";
-import type { EditorState } from "prosemirror-state";
-import { type FormEvent, type ReactNode, useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useEditorView, useExtension } from "@editor-components/react";
+import { type ReactNode, useEffect, useMemo } from "react";
 import { AutocompleteMenu, type MenuCompletion } from "@/components/ui/autocomplete-menu";
-import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { EditorIcons } from "@/components/ui/editor-icons";
+import {
+  MediaAlignMenu,
+  MediaCaptionButton,
+  MediaDeleteButton,
+  MediaLinkForm,
+  MediaPicker,
+  MediaReplaceButton,
+  MediaToolbar,
+  MediaToolbarButton,
+  MediaViewOriginal,
+} from "@/components/ui/media-controls";
 import { cn } from "@/lib/utils";
 
-const button =
-  "inline-flex h-6 min-w-6 items-center justify-center gap-1 rounded-[4px] px-1 text-editor-menu-muted outline-none hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground focus-visible:ring-2 focus-visible:ring-ring aria-pressed:text-editor-accent";
-const surface =
-  "rounded-editor-menu border border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-editor-menu outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0";
-
-/** The embed picker under an embed waiting for a link, or one being replaced: a field for the link and a button that embeds it. */
+/** The picker under an embed waiting for a link, or one being replaced: a field for the link and a button that embeds it. */
 export function EmbedPicker({ className }: { className?: string }) {
   const picker = useEmbedPicker();
-  const container = usePortalContainer();
   return (
-    <Popover.Root open={picker.open} onOpenChange={(next, { reason }) => !next && picker.close(reason === "escape-key")}>
-      <Popover.Portal container={container}>
-        <Popover.Positioner anchor={picker.anchor} side="bottom" align="center" sideOffset={6} collisionPadding={8} className="z-50">
-          <Popover.Popup
-            aria-label={picker.replacing ? "Replace embed" : "Embed a link"}
-            finalFocus={false}
-            className={cn("w-[min(var(--available-width),18.75rem)] origin-(--transform-origin) p-2 text-sm", surface, className)}
-          >
-            {/* Remount per block, so a field never carries over to the next embed. */}
-            {picker.open && <PickerForm key={picker.url} picker={picker} />}
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+    <MediaPicker
+      picker={picker}
+      label={picker.replacing ? "Replace embed" : "Embed a link"}
+      className={className}
+      tabs={[
+        {
+          value: "link",
+          label: "Link",
+          content: (
+            <MediaLinkForm
+              initial={picker.src}
+              placeholder="Paste in https://…"
+              submitLabel={picker.replacing ? "Replace link" : "Embed link"}
+              hint="Works with YouTube, Vimeo, Loom, Figma, Google Maps and more."
+              error="This link can't be embedded. Try one from YouTube, Vimeo, Loom, Figma, CodePen, Google Maps, Spotify or X."
+              onSubmit={picker.submit}
+            />
+          ),
+        },
+      ]}
+    />
   );
 }
-
-function PickerForm({ picker }: { picker: ReturnType<typeof useEmbedPicker> }) {
-  const [url, setUrl] = useState(picker.url);
-  const [error, setError] = useState(false);
-  const hint = useId();
-  // Takes focus as it opens; a stable ref, so it doesn't take it back on each keystroke.
-  const focusOnMount = useCallback((input: HTMLInputElement | null) => {
-    input?.focus({ preventScroll: true });
-    input?.select();
-  }, []);
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!picker.submit(url)) setError(true);
-  };
-  return (
-    // The providers say what embeds, not the browser: a bare `youtu.be/…` is fine.
-    <form noValidate className="flex flex-col gap-2" onSubmit={submit}>
-      <Field.Root invalid={error} className="flex flex-col gap-1.5">
-        <Field.Label className="sr-only">Link</Field.Label>
-        <Field.Control
-          ref={focusOnMount}
-          type="url"
-          value={url}
-          placeholder="Paste in https://…"
-          aria-describedby={hint}
-          onValueChange={(value) => {
-            setUrl(value);
-            setError(false);
-          }}
-          className="h-7 w-full min-w-0 rounded-md bg-editor-menu-highlight/40 px-1.5 text-base outline-none ring-1 ring-editor-menu-border placeholder:text-editor-menu-muted focus-visible:ring-editor-accent data-invalid:ring-destructive sm:text-sm"
-        />
-        <Field.Error match className="text-destructive text-xs">
-          This link can't be embedded. Try one from YouTube, Vimeo, Loom, Figma, CodePen, Google Maps, Spotify or X.
-        </Field.Error>
-      </Field.Root>
-      <button
-        type="submit"
-        className="inline-flex h-7 w-full items-center justify-center rounded-md bg-primary px-2 font-medium text-primary-foreground text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {picker.replacing ? "Replace link" : "Embed link"}
-      </button>
-      <p id={hint} className="text-center text-editor-menu-muted text-xs leading-4">
-        Works with YouTube, Vimeo, Loom, Figma, Google Maps and more.
-      </p>
-    </form>
-  );
-}
-
-const ALIGNS: { align: EmbedAlign; label: string; icon: ReactNode }[] = [
-  { align: "left", label: "Align left", icon: <EditorIcons.alignLeft className="size-3.5" /> },
-  { align: "center", label: "Align center", icon: <EditorIcons.alignCenter className="size-3.5" /> },
-  { align: "right", label: "Align right", icon: <EditorIcons.alignRight className="size-3.5" /> },
-];
-
-/** An embed or bookmark selected whole, with no picker open over it. */
-const blockSelected = (state: EditorState) => {
-  const found = selectedEmbed(state);
-  return !!found && !found.inCaption && !!found.node.attrs.url && embedPicker(state) === null;
-};
 
 /**
- * The toolbar of a selected embed or bookmark, inside its top corner: alignment (for a resized
- * embed), caption (⌘⌥M), the original page, replace, show as a bookmark or an embed, and delete.
- * Alt+F10 from the text moves focus into it; Escape goes back. A Base UI toolbar, styled by the
- * --editor-toolbar-* tokens.
+ * The toolbar of an embed or bookmark, inside its top corner while the pointer is on it or it is
+ * selected: alignment, caption (⌘⌥M), the original page, show as a bookmark or an embed, replace
+ * and delete. Media Controls' parts, on Base UI.
  */
 export function EmbedToolbar({ className }: { className?: string }) {
   const toolbar = useEmbedToolbar();
-  const { open, menuProps } = useBubbleMenu({ shouldShow: blockSelected });
-  const container = usePortalContainer();
+  const original = toolbar.provider ? `View on ${toolbar.provider}` : "View original";
   return (
-    <Popover.Root open={open && toolbar.open}>
-      <Popover.Portal container={container}>
-        <Popover.Positioner
-          anchor={toolbar.anchor}
-          side="top"
-          align="end"
-          // Inside the frame's top corner, 6px in.
-          sideOffset={({ positioner }) => -positioner.height - 6}
-          alignOffset={6}
-          collisionAvoidance={{ side: "none", align: "shift", fallbackAxisSide: "none" }}
-          className="z-40"
-        >
-          <Popover.Popup {...menuProps} initialFocus={false} finalFocus={false} role="presentation" className="font-editor outline-none">
-            <Toolbar.Root
-              aria-label={toolbar.kind === "bookmark" ? "Bookmark" : "Embed"}
-              className={cn(
-                "flex items-center gap-0.5 rounded-md border border-editor-toolbar-border bg-editor-toolbar-background p-0.5 text-editor-menu-foreground shadow-editor-toolbar",
-                className,
-              )}
-            >
-              {toolbar.sized &&
-                ALIGNS.map((a) => (
-                  <EditorTooltip key={a.align} label={a.label}>
-                    <Toolbar.Button aria-label={a.label} aria-pressed={toolbar.align === a.align} className={button} onClick={() => toolbar.setAlign(a.align)}>
-                      {a.icon}
-                    </Toolbar.Button>
-                  </EditorTooltip>
-                ))}
-              <EditorTooltip label="Caption" keys={["⌘", "⌥", "M"]}>
-                <Toolbar.Button aria-label="Caption" aria-pressed={toolbar.caption} className={button} onClick={toolbar.toggleCaption}>
-                  <EditorIcons.caption className="size-3.5" />
-                </Toolbar.Button>
-              </EditorTooltip>
-              <EditorTooltip label={toolbar.provider ? `View on ${toolbar.provider}` : "View original"}>
-                <Toolbar.Link
-                  aria-label={toolbar.provider ? `View on ${toolbar.provider}` : "View original"}
-                  href={toolbar.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={button}
-                >
-                  <EditorIcons.viewOriginal className="size-3.25" />
-                </Toolbar.Link>
-              </EditorTooltip>
-              {toolbar.canConvert && (
-                <EditorTooltip label={toolbar.kind === "embed" ? "Show as bookmark" : "Show as embed"}>
-                  <Toolbar.Button aria-label={toolbar.kind === "embed" ? "Show as bookmark" : "Show as embed"} className={button} onClick={toolbar.convert}>
-                    {toolbar.kind === "embed" ? <EditorIcons.convert className="size-3.5" /> : <EditorIcons.videoEmbed className="size-3.5" />}
-                  </Toolbar.Button>
-                </EditorTooltip>
-              )}
-              {toolbar.kind === "embed" && (
-                <EditorTooltip label="Replace">
-                  <Toolbar.Button aria-label="Replace" className={button} onClick={toolbar.replace}>
-                    <EditorIcons.replace className="size-3.5" />
-                  </Toolbar.Button>
-                </EditorTooltip>
-              )}
-              <EditorTooltip label="Delete">
-                <Toolbar.Button aria-label="Delete" className={button} onClick={toolbar.remove}>
-                  <EditorIcons.trash className="size-3.5" />
-                </Toolbar.Button>
-              </EditorTooltip>
-            </Toolbar.Root>
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+    <MediaToolbar toolbar={toolbar} label={toolbar.kind === "bookmark" ? "Bookmark" : "Embed"} className={className}>
+      {toolbar.kind === "embed" && <MediaAlignMenu toolbar={toolbar} />}
+      <MediaCaptionButton toolbar={toolbar} />
+      <MediaViewOriginal href={toolbar.url} label={original} />
+      {toolbar.canConvert && (
+        <MediaToolbarButton label={toolbar.kind === "embed" ? "Show as bookmark" : "Show as embed"} onClick={toolbar.convert}>
+          {toolbar.kind === "embed" ? <EditorIcons.convert className="size-3.5" /> : <EditorIcons.videoEmbed className="size-3.5" />}
+        </MediaToolbarButton>
+      )}
+      {toolbar.kind === "embed" && <MediaReplaceButton toolbar={toolbar} />}
+      <MediaDeleteButton toolbar={toolbar} />
+    </MediaToolbar>
   );
 }
 

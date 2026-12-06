@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "video-controls",
+  "title": "Video Controls",
+  "description": "A video's toolbar (alignment and size, caption, the original, replace, delete) and the picker of a video block waiting for one: Upload, or a link to a file or a video site. On Media Controls. Needs defineVideo and defineVideoViews.",
+  "dependencies": [
+    "@editor-components/video@1.0.0-alpha.0"
+  ],
+  "registryDependencies": [
+    "https://editor-components.brianhung.me/r/media-controls.json"
+  ],
+  "files": [
+    {
+      "path": "registry/video-controls.tsx",
+      "content": "\"use client\";\n\nimport { useVideoPicker, useVideoToolbar } from \"@editor-components/video/react\";\nimport {\n  MediaAlignMenu,\n  MediaCaptionButton,\n  MediaDeleteButton,\n  MediaLinkForm,\n  MediaPicker,\n  MediaReplaceButton,\n  MediaToolbar,\n  MediaUploadButton,\n  MediaViewOriginal,\n} from \"@/components/ui/media-controls\";\n\n/**\n * The picker of a video block waiting for a video (or one being replaced), flush under it: Upload,\n * or a Link to a video file or a video site. A YouTube, Vimeo or Loom link makes an embed, when the\n * editor has `defineEmbed()`.\n */\nexport function VideoPicker({ className }: { className?: string }) {\n  const picker = useVideoPicker();\n  return (\n    <MediaPicker\n      picker={picker}\n      label={picker.replacing ? \"Replace video\" : \"Add a video\"}\n      className={className}\n      tabs={[\n        { value: \"upload\", label: \"Upload\", content: <MediaUploadButton accept=\"video/*\" label=\"Choose a video\" onFile={(file) => picker.upload(file)} /> },\n        {\n          value: \"link\",\n          label: \"Link\",\n          content: (\n            <MediaLinkForm\n              placeholder=\"Paste the video link…\"\n              submitLabel=\"Embed video\"\n              hint=\"Works with YouTube, Vimeo, Loom and video files.\"\n              error=\"Paste a link to a video file, or to YouTube, Vimeo or Loom.\"\n              onSubmit={picker.submit}\n            />\n          ),\n        },\n      ]}\n    />\n  );\n}\n\n/**\n * The toolbar of a video, in its top corner while the pointer is on it or it is selected:\n * alignment and size, caption (⌘⌥M), the original file, replace and delete. Media Controls' parts,\n * on Base UI.\n */\nexport function VideoToolbar({ className }: { className?: string }) {\n  const toolbar = useVideoToolbar();\n  return (\n    <MediaToolbar toolbar={toolbar} label=\"Video\" className={className}>\n      <MediaAlignMenu toolbar={toolbar} sizes />\n      <MediaCaptionButton toolbar={toolbar} />\n      <MediaViewOriginal href={toolbar.src} />\n      <MediaReplaceButton toolbar={toolbar} />\n      <MediaDeleteButton toolbar={toolbar} />\n    </MediaToolbar>\n  );\n}\n\n/** Everything a video needs around it: the toolbar of a selected one, and the picker of one waiting. Needs `defineVideo()` and `defineVideoViews()`. */\nexport function VideoControls() {\n  return (\n    <>\n      <VideoToolbar />\n      <VideoPicker />\n    </>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

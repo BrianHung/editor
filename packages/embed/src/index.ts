@@ -1,6 +1,6 @@
-import { defineKeymap, defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
-import { pasteAs } from "./commands";
-import { embedKeys } from "./keymap";
+import { defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
+import { defineMediaBlock } from "@editor-components/media";
+import { frameAttrs, pasteAs, resolveIn } from "./commands";
 import { type EmbedPaste, embedPlugins, type FetchBookmark } from "./plugin";
 import { builtinProviders, type EmbedProvider, embedProviders, genericProvider } from "./providers";
 import { bookmark, embed } from "./schema";
@@ -70,7 +70,9 @@ export interface EmbedOptions {
  * Embeds and bookmarks. `embed` frames a page from a provider (YouTube, Vimeo, Loom, Figma,
  * CodePen, Google Maps, Spotify, X) in a sandboxed iframe; `bookmark` shows a link as a card. Both
  * take a caption. A link pasted on an empty line can become either; arrows select them whole,
- * Enter in a caption starts the next line, ⌘⌥M goes to and from the caption.
+ * Enter in a caption starts the next line, ⌘⌥M goes to and from the caption: what every media
+ * block shares, from `@editor-components/media`. A link a provider takes, given to another media
+ * block's picker (a YouTube link to a video's), makes an embed.
  *
  * The nodes render as plain `<figure>`s. For the frame with its provider's sandbox, resizing, the
  * card and the caption's placeholder, add `defineEmbedViews()` from `@editor-components/embed/react`.
@@ -78,27 +80,33 @@ export interface EmbedOptions {
 export function defineEmbed({ providers = builtinProviders, generic = false, paste = "menu", fetchBookmark }: EmbedOptions = {}) {
   return union(
     defineNodes({ embed, bookmark }),
+    defineMediaBlock({
+      name: "embed",
+      source: "url",
+      link: (url, state) => {
+        const resolved = resolveIn(state, url);
+        return resolved && frameAttrs(resolved);
+      },
+      claimLinks: true,
+    }),
+    defineMediaBlock({ name: "bookmark", source: "url" }),
     ...providers.map((provider) => embedProviders.of(provider)),
     // Last of all: any link the others don't take.
     ...(generic ? [withPriority(embedProviders.of(genericProvider), Priority.lowest)] : []),
-    // Above the base keys, so Enter in a caption and the arrows around a block come here first.
     withPriority(
-      union(
-        definePlugin(({ facet }) =>
-          embedPlugins({
-            providers: facet(embedProviders),
-            paste,
-            fetchBookmark,
-            toEmbed: (state, link) => {
-              let out = null;
-              pasteAs("embed", link)(state, (tr) => {
-                out = tr;
-              });
-              return out;
-            },
-          }),
-        ),
-        defineKeymap(embedKeys),
+      definePlugin(({ facet }) =>
+        embedPlugins({
+          providers: facet(embedProviders),
+          paste,
+          fetchBookmark,
+          toEmbed: (state, link) => {
+            let out = null;
+            pasteAs("embed", link)(state, (tr) => {
+              out = tr;
+            });
+            return out;
+          },
+        }),
       ),
       Priority.high,
     ),

@@ -3,6 +3,7 @@ import { defineBasicExtension } from "@editor-components/extensions";
 import { defineImage } from "@editor-components/image";
 import { defineImageViews } from "@editor-components/image/react";
 import { Editor } from "@editor-components/react";
+import { BlockHandle } from "@/components/ui/block-handle";
 import { ImageControls } from "@/components/ui/image-controls";
 
 // Files become data: URLs here; pass `upload` to send them to your storage instead.
@@ -18,7 +19,8 @@ const content = `
 export function ImageDemo() {
   return (
     <Editor.Root extension={extension} defaultContent={content}>
-      <Editor.Content aria-label="Image demo" className="w-full max-w-xl" />
+      <Editor.Content aria-label="Image demo" className="w-full max-w-xl pl-12" />
+      <BlockHandle />
       <ImageControls />
     </Editor.Root>
   );

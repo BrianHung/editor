@@ -1,0 +1,174 @@
+import { type CaptionedBlock, captionedBlockAt, facetValue } from "@editor-components/core";
+import { closeHistory } from "prosemirror-history";
+import type { NodeType } from "prosemirror-model";
+import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { isMedia, mediaBlocks, mediaSource, mediaSpec } from "./blocks";
+import { mediaInsertPoint, mediaPicker, setMediaPicker } from "./plugin";
+import type { MediaAlign, MediaAttrs } from "./schema";
+
+/** A media block the selection is on: selected whole, or with the cursor in its caption. */
+export type SelectedMedia = CaptionedBlock;
+
+/** The media block (or one of type `name`) the selection is on, if it is on one. */
+export const selectedMedia = (state: EditorState, name?: string | readonly string[]): SelectedMedia | null =>
+  captionedBlockAt(state, (node) =>
+    name === undefined ? isMedia(state, node) : typeof name === "string" ? node.type.name === name : name.includes(node.type.name),
+  );
+
+/** The media block at `pos`, or the selected one when `pos` is left out. */
+function mediaAt(state: EditorState, pos?: number) {
+  const at = pos ?? selectedMedia(state)?.pos;
+  const node = at === undefined ? null : state.doc.nodeAt(at);
+  return at !== undefined && isMedia(state, node) ? { pos: at, node } : null;
+}
+
+/** Keep a block selected whole if it was. */
+const keepSelected = (state: EditorState, tr: Transaction, pos: number) =>
+  state.selection instanceof NodeSelection && state.selection.from === pos ? tr.setSelection(NodeSelection.create(tr.doc, pos)) : tr;
+
+/**
+ * A media block of type `name`, selected, in place of an empty line or after the block the selection
+ * ends in, with a line kept below it to write on. Without a source it waits for one, its picker
+ * open: the `/` menu's "Image", "Video" and "Embed".
+ */
+export const insertMedia =
+  (name: string, attrs: Record<string, unknown> = {}): Command =>
+  (state, dispatch) => {
+    const type = state.schema.nodes[name];
+    const at = type && mediaInsertPoint(state, state.selection.to, name);
+    if (!type || at == null) return false;
+    if (!dispatch) return true;
+    const { $from } = state.selection;
+    const tr = state.tr;
+    // An empty line the block goes before is the line it was asked for on: it gives way.
+    const emptyLine = $from.parent.isTextblock && !$from.parent.content.size && $from.depth > 0 && $from.before() === at;
+    const block = type.create(attrs);
+    tr.replaceWith(at, emptyLine ? at + $from.parent.nodeSize : at, block);
+    const after = at + block.nodeSize;
+    if (after === tr.doc.resolve(after).end() && state.schema.nodes.paragraph) tr.insert(after, state.schema.nodes.paragraph.create());
+    tr.setSelection(NodeSelection.create(tr.doc, at));
+    if (!mediaSource(state, block)) setMediaPicker(tr, at);
+    dispatch(tr.scrollIntoView());
+    return true;
+  };
+
+/** Change some of a media block's attributes (its `width`, `align`, `alt`…); it stays selected if it was. */
+export const setMediaAttrs =
+  (pos: number, attrs: Partial<MediaAttrs> & Record<string, unknown>): Command =>
+  (state, dispatch) => {
+    const node = state.doc.nodeAt(pos);
+    if (!isMedia(state, node)) return false;
+    if (dispatch) {
+      const tr = state.tr;
+      for (const [name, value] of Object.entries(attrs)) if (name in node.attrs && value !== undefined) tr.setNodeAttribute(pos, name, value);
+      dispatch(keepSelected(state, tr, pos));
+    }
+    return true;
+  };
+
+/** Align a media block, the selected one by default; `full` spans the column. */
+export const setMediaAlign =
+  (align: MediaAlign, pos?: number): Command =>
+  (state, dispatch) => {
+    const block = mediaAt(state, pos);
+    return !!block && setMediaAttrs(block.pos, { align })(state, dispatch);
+  };
+
+/** Remove a media block, the selected one by default, the cursor going to the nearest line. */
+export const removeMedia =
+  (pos?: number): Command =>
+  (state, dispatch) => {
+    const block = mediaAt(state, pos);
+    if (!block) return false;
+    if (dispatch) {
+      const tr = state.tr.delete(block.pos, block.pos + block.node.nodeSize);
+      tr.setSelection(Selection.near(tr.doc.resolve(Math.min(block.pos, tr.doc.content.size))));
+      dispatch(tr.scrollIntoView());
+    }
+    return true;
+  };
+
+/** Put the cursor at the end of a media block's caption (the selected block's by default), which shows while it is there. */
+export const editMediaCaption =
+  (pos?: number): Command =>
+  (state, dispatch) => {
+    const block = mediaAt(state, pos);
+    if (!block) return false;
+    dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, block.pos + 1 + block.node.content.size)).scrollIntoView());
+    return true;
+  };
+
+/**
+ * ⌘⌥M: from a selected media block to the end of its caption; from the caption back to the block.
+ * An empty caption hides again once the cursor leaves it.
+ */
+export const toggleMediaCaption = (): Command => (state, dispatch) => {
+  const found = selectedMedia(state);
+  if (!found) return false;
+  if (!found.inCaption) return editMediaCaption(found.pos)(state, dispatch);
+  dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, found.pos)).scrollIntoView());
+  return true;
+};
+
+/** Open the picker of a media block (the selected one by default), selecting it: to give it a source, or another one. */
+export const openMediaPicker =
+  (pos?: number): Command =>
+  (state, dispatch) => {
+    const block = mediaAt(state, pos);
+    if (!block) return false;
+    dispatch?.(setMediaPicker(state.tr.setSelection(NodeSelection.create(state.doc, block.pos)), block.pos));
+    return true;
+  };
+
+/** Close the media picker. Fails when none is open, so Escape goes on to others. */
+export const closeMediaPicker = (): Command => (state, dispatch) => {
+  if (mediaPicker(state) === null) return false;
+  dispatch?.(setMediaPicker(state.tr, null));
+  return true;
+};
+
+/**
+ * Which media block a link given to the block at `pos` makes: the block's own type when it takes
+ * the link, or another that claims it (`claimLinks`), with its attributes; null when none does.
+ */
+export function mediaLinkTarget(state: EditorState, pos: number, url: string): { type: NodeType; attrs: Record<string, unknown> } | null {
+  const node = state.doc.nodeAt(pos);
+  const own = node && mediaSpec(state, node.type.name);
+  if (!node || !own) return null;
+  const attrs = own.link?.(url, state);
+  if (attrs) return { type: node.type, attrs };
+  for (const spec of facetValue(state, mediaBlocks)) {
+    const type = state.schema.nodes[spec.name];
+    const claimed = spec.claimLinks && spec.name !== own.name && type && spec.link?.(url, state);
+    if (claimed) return { type, attrs: claimed };
+  }
+  return null;
+}
+
+/**
+ * Give the media block at `pos` a link as its source, from its picker, and close the picker. A link
+ * the block doesn't take but another claims turns it into that block, keeping its caption, width
+ * and alignment. Fails, changing nothing, when no block takes the link.
+ */
+export const setMediaLink =
+  (pos: number, url: string, attrs: Record<string, unknown> = {}): Command =>
+  (state, dispatch) => {
+    const node = state.doc.nodeAt(pos);
+    const target = mediaLinkTarget(state, pos, url);
+    if (!node || !target) return false;
+    if (dispatch) {
+      const next = { ...attrs, ...target.attrs };
+      let tr: Transaction;
+      if (target.type === node.type) {
+        tr = state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, ...next });
+      } else {
+        const kept = Object.fromEntries(["width", "align"].filter((name) => name in node.attrs).map((name) => [name, node.attrs[name]]));
+        tr = closeHistory(state.tr).replaceWith(pos, pos + node.nodeSize, target.type.create({ ...kept, ...next }, node.content));
+      }
+      dispatch(setMediaPicker(tr.setSelection(NodeSelection.create(tr.doc, pos)), null).scrollIntoView());
+    }
+    return true;
+  };
+
+/** Whether a link would go in the media block at `pos`, as itself or as a block that claims it. */
+export const acceptsMediaLink = (state: EditorState, pos: number, url: string): boolean => !!mediaLinkTarget(state, pos, url);

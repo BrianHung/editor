@@ -1,6 +1,6 @@
 import { changedRanges } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
-import { type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
+import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type EmbedProvider, genericProvider, parseEmbedURL, resolveEmbed } from "./providers";
 import type { BookmarkAttrs } from "./schema";
@@ -20,37 +20,6 @@ export type EmbedPaste = "menu" | "embed" | "link";
 /** The block types whose caption is their content: embeds and bookmarks. */
 const CAPTIONED = new Set(["embed", "bookmark"]);
 export const isCaptioned = (node: Node | null | undefined): boolean => !!node && CAPTIONED.has(node.type.name);
-
-// ── The picker: the field an empty embed (or one being replaced) takes its link in ──
-
-type PickerMeta = { open: number } | { close: true };
-const pickerKey = new PluginKey<number | null>("embed-picker");
-
-/** The position of the embed whose picker is open, or null. */
-export const embedPicker = (state: EditorState): number | null => pickerKey.getState(state) ?? null;
-
-/** Open the picker for the embed at `pos` in `tr`. */
-export const setEmbedPicker = (tr: Transaction, pos: number | null) =>
-  tr.setMeta(pickerKey, (pos === null ? { close: true } : { open: pos }) satisfies PickerMeta);
-
-const pickerPlugin = () =>
-  new Plugin<number | null>({
-    key: pickerKey,
-    state: {
-      init: () => null,
-      apply(tr, pos, _old, state) {
-        const meta = tr.getMeta(pickerKey) as PickerMeta | undefined;
-        if (meta) return "open" in meta ? meta.open : null;
-        if (pos === null) return null;
-        const mapped = tr.mapping.mapResult(pos);
-        if (mapped.deleted || state.doc.nodeAt(mapped.pos)?.type.name !== "embed") return null;
-        // It stays open while its embed is selected; a click or key elsewhere closes it.
-        const { selection } = state;
-        if (tr.selectionSet && !(selection instanceof NodeSelection && selection.from === mapped.pos)) return null;
-        return mapped.pos;
-      },
-    },
-  });
 
 // ── A link just pasted on an empty line, for a menu to offer it as an embed or a bookmark ──
 
@@ -115,7 +84,7 @@ function nodesIn(doc: Node, ranges: { from: number; to: number }[], name: string
 const bookmarkLookups = new PluginKey("embed-bookmarks");
 
 /**
- * Embeds and bookmarks: the picker's state, links pasted on empty lines, embeds kept in step with
+ * Embeds and bookmarks: links pasted on empty lines, embeds kept in step with
  * the providers (an embed pasted from elsewhere frames only what a provider takes), and bookmark
  * cards filled in by `fetchBookmark`.
  */
@@ -177,7 +146,7 @@ export function embedPlugins(options: Options): Plugin[] {
     },
   });
 
-  const plugins = [pickerPlugin(), pasted, normalize];
+  const plugins = [pasted, normalize];
   const { fetchBookmark } = options;
   if (fetchBookmark) plugins.push(bookmarkPlugin(fetchBookmark));
   return plugins;

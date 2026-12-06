@@ -1,0 +1,76 @@
+# @editor-components/media
+
+The shared layer under image, video and embed blocks for `@editor-components/core`. A media block is selected whole and has an optional caption, a width and an alignment. It can have a picker for its source and take files that upload into it. Each media package defines its own node and registers it here. The plugin, the keys and the commands are added once and work on every kind.
+
+You rarely install this package yourself: `@editor-components/image`, `@editor-components/video` and `@editor-components/embed` depend on it. Use it to write commands that work on any media block, or to build a new kind of block.
+
+## Installation
+
+```bash
+npm i @editor-components/media
+```
+
+## A media block
+
+```ts
+import { defineNodes, union } from "@editor-components/core";
+import { defineMediaBlock, mediaAttrs } from "@editor-components/media";
+
+const audio = {
+  group: "block",
+  content: "inline*",
+  marks: "",
+  attrs: { src: { default: "" }, ...mediaAttrs },
+  // parseDOM, toDOM…
+};
+
+export const defineAudio = () =>
+  union(
+    defineNodes({ audio }),
+    defineMediaBlock({
+      name: "audio",
+      accept: (file) => file.type.startsWith("audio/"),
+      upload: async (file) => (await myStorage.put(file)).url,
+      link: (url) => (/\.(mp3|ogg|wav)$/.test(url) ? { src: url } : null),
+    }),
+  );
+```
+
+A `MediaBlockSpec` says how a node takes its source:
+
+| Field | Meaning |
+|---|---|
+| `name` | The node's name |
+| `source` | The attribute that holds its source. Default `src`; an empty one makes the block wait, with its picker open |
+| `accept`, `upload`, `uploadingLabel` | Which files it takes, how a file becomes the URL it keeps, and what screen readers hear while it uploads |
+| `link(url, state)` | The attributes a link gives this block, or `null` if it doesn't take the link |
+| `claimLinks` | Whether a link given to another kind's picker may become this kind. A video picker given a YouTube link makes an embed this way |
+
+`mediaAttrs` adds `width` (CSS pixels, or `null` for the natural width) and `align` (`left`, `center`, `right` or `full`).
+
+| Input | Result |
+|---|---|
+| Pasting or dropping files | Each goes to the first kind that accepts it, uploads, then goes in as a block. A placeholder shows where it will go |
+| An arrow key from the line beside a block | Selects the block |
+| Enter on a selected block, or in its caption | A new line below it |
+| Backspace at the start of a caption | Selects the block |
+| ⌘⌥M | From the block to its caption, and from the caption back to the block |
+| Escape | Closes the picker |
+
+## Commands
+
+Every command that takes `pos` works on the selected block when `pos` is left out.
+
+`insertMedia(name, attrs)`, `setMediaAttrs(pos, attrs)`, `setMediaAlign(align, pos?)`, `setMediaLink(pos, url, attrs?)`, `editMediaCaption(pos?)`, `toggleMediaCaption()`, `removeMedia(pos?)`, `openMediaPicker(pos?)` and `closeMediaPicker()`. `uploadMedia(view, files, { pos, attrs })` and `replaceMedia(view, pos, file, attrs)` take the view. `selectedMedia(state, names?)` gives the selected block, and `mediaPicker(state)` the block whose picker is open.
+
+## React
+
+`@editor-components/media/react` has the headless parts of a media node view, `MediaBlock.Root`, `Frame`, `Resize`, `Shield`, `Placeholder` and `Caption`, and `useMediaBlock(props, options)` to build your own. They have no look: the root carries `data-media`, `data-align`, `data-selected`, `data-empty`, `data-caption="hidden"`, `data-resizing` and `aria-busy`, and its size in `--media-width` and `--media-height`. `@editor-components/react/content.css` styles them from the `--editor-media-*` tokens.
+
+Resize handles are separators you can move with the arrow keys. A centred block grows on both sides. Drag events pass through a block's frame, so a block can be dropped onto a picture.
+
+`useMediaToolbar(names?)` gives the block selected or under the pointer, with `anchor`, `hoverProps`, `setAlign`, `setSize`, `toggleCaption`, `replace` and `remove`. `useMediaPicker(names?)` gives the open picker, with `submit(url, attrs?)`, `upload(file, attrs?)` and `close`. The registry's `media-controls` builds a toolbar and a picker from them, on Base UI.
+
+## License
+
+MIT.

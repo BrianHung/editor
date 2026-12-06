@@ -1,8 +1,19 @@
-import { type CaptionedBlock, captionedBlockAt, facetValue } from "@editor-components/core";
+import { facetValue } from "@editor-components/core";
+import {
+  closeMediaPicker,
+  insertMedia,
+  mediaPicker,
+  openMediaPicker,
+  removeMedia,
+  type SelectedMedia,
+  selectedMedia,
+  setMediaLink,
+  toggleMediaCaption,
+} from "@editor-components/media";
 import { closeHistory } from "prosemirror-history";
-import type { Node, NodeType } from "prosemirror-model";
+import type { NodeType } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
-import { embedPicker, isCaptioned, onEmptyLine, type PastedLink, pastedLink, setEmbedPicker } from "./plugin";
+import { isCaptioned, type PastedLink, pastedLink } from "./plugin";
 import { embedProviders, genericProvider, parseEmbedURL, type ResolvedEmbed, resolveEmbed } from "./providers";
 import type { BookmarkAttrs, EmbedAttrs } from "./schema";
 
@@ -10,7 +21,7 @@ import type { BookmarkAttrs, EmbedAttrs } from "./schema";
 export const resolveIn = (state: EditorState, url: string): ResolvedEmbed | null => resolveEmbed(url, facetValue(state, embedProviders));
 
 /** An embed's attributes for a resolved link: a new frame starts at its provider's size. */
-const frameAttrs = (resolved: ResolvedEmbed) => ({
+export const frameAttrs = (resolved: ResolvedEmbed) => ({
   url: resolved.url,
   src: resolved.src,
   provider: resolved.provider.name,
@@ -19,29 +30,16 @@ const frameAttrs = (resolved: ResolvedEmbed) => ({
 });
 
 /** The embed or bookmark the selection is on: selected whole, or with the cursor in its caption. */
-export type SelectedBlock = CaptionedBlock;
+export type SelectedBlock = SelectedMedia;
 
 /** The embed or bookmark (or only one kind, by `name`) the selection is on, if it is on one. */
-export const selectedEmbed = (state: EditorState, name?: "embed" | "bookmark"): SelectedBlock | null =>
-  captionedBlockAt(state, (node) => (name ? node.type.name === name : isCaptioned(node)));
+export const selectedEmbed = (state: EditorState, name?: "embed" | "bookmark"): SelectedBlock | null => selectedMedia(state, name ?? ["embed", "bookmark"]);
 
-/**
- * Put `node` in for the empty line the cursor is on, or after the block the selection ends in,
- * selected. Keeps a line below it to write on.
- */
-function placeBlock(state: EditorState, node: Node): Transaction | null {
-  const { $to } = state.selection;
-  const block = $to.depth === 0 ? null : $to.node(1);
-  const emptyLine = onEmptyLine(state) && $to.depth === 1;
-  const at = !block ? $to.pos : emptyLine ? $to.before(1) : $to.after(1);
-  const $at = state.doc.resolve(at);
-  if (!$at.parent.canReplaceWith($at.index(), $at.index() + (emptyLine ? 1 : 0), node.type)) return null;
-  const tr = state.tr.replaceWith(at, emptyLine ? at + block!.nodeSize : at, node);
-  const after = at + node.nodeSize;
-  const paragraph = state.schema.nodes.paragraph;
-  if (after === tr.doc.content.size && paragraph) tr.insert(after, paragraph.create());
-  return tr.setSelection(NodeSelection.create(tr.doc, at)).scrollIntoView();
-}
+/** An embed's or bookmark's position: `pos`, or the selected one's. */
+const blockAt = (state: EditorState, pos?: number) => {
+  const at = pos ?? selectedEmbed(state)?.pos;
+  return at !== undefined && isCaptioned(state.doc.nodeAt(at)) ? at : undefined;
+};
 
 /**
  * An embed, selected, in place of an empty line or after the block the selection ends in. With a
@@ -51,45 +49,27 @@ function placeBlock(state: EditorState, node: Node): Transaction | null {
 export const insertEmbed =
   (url?: string): Command =>
   (state, dispatch) => {
-    const type = state.schema.nodes.embed;
-    if (!type) return false;
     const resolved = url === undefined ? null : resolveIn(state, url);
     if (url !== undefined && !resolved) return false;
-    const tr = placeBlock(state, type.create(resolved ? frameAttrs(resolved) : null));
-    if (!tr) return false;
-    if (dispatch) dispatch(resolved ? tr : setEmbedPicker(tr, tr.selection.from));
-    return true;
+    return insertMedia("embed", resolved ? frameAttrs(resolved) : {})(state, dispatch);
   };
 
 /** A bookmark of `url`, selected, in place of an empty line or after the block the selection ends in. */
 export const insertBookmark =
   (url: string): Command =>
   (state, dispatch) => {
-    const type = state.schema.nodes.bookmark;
     const href = parseEmbedURL(url)?.href;
-    if (!type || !href) return false;
-    const tr = placeBlock(state, type.create({ url: href }));
-    if (!tr) return false;
-    dispatch?.(tr);
-    return true;
+    return !!href && insertMedia("bookmark", { url: href })(state, dispatch);
   };
 
 /**
- * Embed `url` in the embed at `pos`, keeping its width, alignment and caption. Fails, changing
- * nothing, unless a provider takes the link. Closes the picker.
+ * @deprecated Use `setMediaLink(pos, url)` from `@editor-components/media`, which also turns a
+ * video file's link into a video block when `defineVideo` is there.
  */
 export const setEmbedURL =
   (pos: number, url: string): Command =>
-  (state, dispatch) => {
-    const node = state.doc.nodeAt(pos);
-    const resolved = resolveIn(state, url);
-    if (node?.type.name !== "embed" || !resolved) return false;
-    if (dispatch) {
-      const tr = state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, ...frameAttrs(resolved) });
-      dispatch(setEmbedPicker(tr.setSelection(NodeSelection.create(tr.doc, pos)), null));
-    }
-    return true;
-  };
+  (state, dispatch) =>
+    state.doc.nodeAt(pos)?.type.name === "embed" && setMediaLink(pos, url)(state, dispatch);
 
 /** Change an embed's size or alignment, or a bookmark's card; the block stays selected if it was. */
 export const setEmbedAttrs =
@@ -106,45 +86,32 @@ export const setEmbedAttrs =
     return true;
   };
 
-/** Remove the embed or bookmark at `pos`, leaving the cursor where it was. */
+/** @deprecated Use `removeMedia(pos?)` from `@editor-components/media`. `pos` is now optional, the selected block by default. */
 export const removeEmbed =
-  (pos: number): Command =>
+  (pos?: number): Command =>
   (state, dispatch) => {
-    const node = state.doc.nodeAt(pos);
-    if (!node || !isCaptioned(node)) return false;
-    if (dispatch) {
-      const tr = state.tr.delete(pos, pos + node.nodeSize);
-      dispatch(tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(pos, tr.doc.content.size)))).scrollIntoView());
-    }
-    return true;
+    const at = blockAt(state, pos);
+    return at !== undefined && removeMedia(at)(state, dispatch);
   };
 
-/** Open the picker of the embed at `pos`, to give it a link or another one. */
+/** @deprecated Use `openMediaPicker(pos?)` from `@editor-components/media`. `pos` is now optional, the selected embed by default. */
 export const openEmbedPicker =
-  (pos: number): Command =>
+  (pos?: number): Command =>
   (state, dispatch) => {
-    if (state.doc.nodeAt(pos)?.type.name !== "embed") return false;
-    dispatch?.(setEmbedPicker(state.tr.setSelection(NodeSelection.create(state.doc, pos)), pos));
-    return true;
+    const at = blockAt(state, pos);
+    return at !== undefined && state.doc.nodeAt(at)?.type.name === "embed" && openMediaPicker(at)(state, dispatch);
   };
 
-/** Close the embed picker. */
-export const closeEmbedPicker = (): Command => (state, dispatch) => {
-  if (embedPicker(state) === null) return false;
-  dispatch?.(setEmbedPicker(state.tr, null));
-  return true;
-};
+/** @deprecated Use `closeMediaPicker()` from `@editor-components/media`. */
+export const closeEmbedPicker = closeMediaPicker;
 
-/** Go to the caption of the selected embed or bookmark (at its end), or back to the block from an empty one (⌘⌥M). */
-export const toggleEmbedCaption = (): Command => (state, dispatch) => {
-  const found = selectedEmbed(state);
-  if (!found) return false;
-  if (dispatch) {
-    const { pos, node, inCaption } = found;
-    const selection = inCaption ? NodeSelection.create(state.doc, pos) : TextSelection.create(state.doc, pos + 1 + node.content.size);
-    dispatch(state.tr.setSelection(selection).scrollIntoView());
-  }
-  return true;
+/** @deprecated Use `toggleMediaCaption()` from `@editor-components/media`. */
+export const toggleEmbedCaption = (): Command => (state, dispatch) => !!selectedEmbed(state) && toggleMediaCaption()(state, dispatch);
+
+/** @deprecated Use `mediaPicker` from `@editor-components/media`. The embed whose picker is open. */
+export const embedPicker = (state: EditorState): number | null => {
+  const pos = mediaPicker(state);
+  return pos !== null && state.doc.nodeAt(pos)?.type.name === "embed" ? pos : null;
 };
 
 /** Turn the block at `pos` into `type` with `attrs`, keeping its caption, as a step of its own in the history. */
@@ -214,5 +181,3 @@ export const convertEmbed =
     dispatch?.(convert(state, pos, type, resolved ? frameAttrs(resolved) : { url: node.attrs.url }));
     return true;
   };
-
-export { embedPicker };

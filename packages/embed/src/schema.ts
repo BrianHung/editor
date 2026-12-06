@@ -1,17 +1,12 @@
+import { alignOf, type MediaAlign, type MediaAttrs, mediaAttrs } from "@editor-components/media";
 import type { DOMOutputSpec, NodeSpec } from "prosemirror-model";
 import { EMBED_REFERRER_POLICY, isSafeEmbedSrc, parseEmbedURL } from "./providers";
 
-/** Where an embed narrower than the column sits. */
-export type EmbedAlign = "left" | "center" | "right";
-
-const ALIGNS: readonly EmbedAlign[] = ["left", "center", "right"];
-
-function validateAlign(value: unknown) {
-  if (!ALIGNS.includes(value as EmbedAlign)) throw new RangeError(`Unknown embed alignment: ${String(value)}`);
-}
+/** Where an embed narrower than the column sits, or `full` across it. */
+export type EmbedAlign = MediaAlign;
 
 /** An embed's attributes, as they are in its JSON. */
-export interface EmbedAttrs {
+export interface EmbedAttrs extends MediaAttrs {
   /** The link as given: what the embed shows, and what it is resolved from again when drawn. Empty while it waits for one. */
   url: string;
   /** The address the frame loads, as its provider made it from `url`. Empty when no provider takes it. */
@@ -24,7 +19,6 @@ export interface EmbedAttrs {
   height: number | null;
   /** Width over height, for a frame that keeps its shape (a video); null for one with a height. */
   aspect: number | null;
-  align: EmbedAlign;
 }
 
 /** A link shown as a card: its page's title, description, picture and icon, when they are known. */
@@ -65,10 +59,9 @@ export const embed: NodeSpec = {
     url: { default: "", validate: "string" },
     src: { default: "", validate: "string" },
     provider: { default: null, validate: "string|null" },
-    width: { default: null, validate: "number|null" },
+    ...mediaAttrs,
     height: { default: null, validate: "number|null" },
     aspect: { default: null, validate: "number|null" },
-    align: { default: "center", validate: validateAlign },
   },
   parseDOM: [
     {
@@ -77,7 +70,6 @@ export const embed: NodeSpec = {
         const frame = dom.querySelector("iframe");
         const src = safe(frame?.getAttribute("src") ?? null) ?? "";
         const url = parseEmbedURL(dom.getAttribute("data-url") ?? "")?.href ?? src;
-        const align = dom.getAttribute("data-align") as EmbedAlign | null;
         return {
           url,
           src,
@@ -85,7 +77,7 @@ export const embed: NodeSpec = {
           width: num(dom.getAttribute("data-width")),
           height: num(dom.getAttribute("data-height")),
           aspect: num(dom.getAttribute("data-aspect")),
-          align: align && ALIGNS.includes(align) ? align : "center",
+          align: alignOf(dom),
         };
       },
       contentElement: (dom) => dom.querySelector("figcaption") ?? dom.ownerDocument.createElement("figcaption"),

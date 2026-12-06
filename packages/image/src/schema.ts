@@ -1,16 +1,11 @@
+import { alignOf, type MediaAlign, type MediaAttrs, mediaAttrs } from "@editor-components/media";
 import type { DOMOutputSpec, NodeSpec, TagParseRule } from "prosemirror-model";
 
 /** Where a block image sits in the column: against one side, in the middle, or across the whole width. */
-export type ImageAlign = "left" | "center" | "right" | "full";
-
-const ALIGNS: readonly ImageAlign[] = ["left", "center", "right", "full"];
-
-function validateAlign(value: unknown) {
-  if (!ALIGNS.includes(value as ImageAlign)) throw new RangeError(`Unknown image alignment: ${String(value)}`);
-}
+export type ImageAlign = MediaAlign;
 
 /** An image block's attributes, as they are in its JSON. */
-export interface ImageAttrs {
+export interface ImageAttrs extends MediaAttrs {
   /** Where the image is; empty for a block waiting for one. */
   src: string;
   /** Its text alternative. `null` until someone writes one; `""` when it is decorative. */
@@ -18,7 +13,6 @@ export interface ImageAttrs {
   title: string | null;
   /** Its width in CSS pixels, or `null` for its natural width (never wider than the column). */
   width: number | null;
-  align: ImageAlign;
 }
 
 const attr = (dom: HTMLElement, name: string) => dom.getAttribute(name);
@@ -62,8 +56,7 @@ export const imageBlock: NodeSpec = {
     src: { default: "", validate: "string" },
     alt: { default: null, validate: "string|null" },
     title: { default: null, validate: "string|null" },
-    width: { default: null, validate: "number|null" },
-    align: { default: "center", validate: validateAlign },
+    ...mediaAttrs,
   },
   parseDOM: [
     {
@@ -71,8 +64,7 @@ export const imageBlock: NodeSpec = {
       getAttrs: (dom) => {
         const img = dom.querySelector("img[src]");
         if (!img) return false;
-        const align = attr(dom, "data-align") as ImageAlign | null;
-        return { ...imgAttrs(img as HTMLElement), width: widthOf(img as HTMLElement), align: align && ALIGNS.includes(align) ? align : "center" };
+        return { ...imgAttrs(img as HTMLElement), width: widthOf(img as HTMLElement), align: alignOf(dom) };
       },
       // The caption's words are the content; with no caption, nothing is.
       contentElement: (dom) => dom.querySelector("figcaption") ?? dom.ownerDocument.createElement("figcaption"),
