@@ -1,24 +1,20 @@
-import { type MediaAlign, type MediaAttrs, type MediaWidth, mediaAttrs, placementOf, widthOf } from "@editor-components/media";
+import { type MediaAttrs, type MediaWidth, mediaAttrs, mediaFigureAttrs, parseMediaFigure, parseSize, parseWidth } from "@editor-components/media";
 import type { DOMOutputSpec, NodeSpec } from "prosemirror-model";
 import { builtinProviders, EMBED_REFERRER_POLICY, isSafeEmbedSrc, parseEmbedURL, resolveEmbed } from "./providers";
 
-/** Where an embed narrower than its column sits in it: `start`, `center` or `end`. */
-export type EmbedAlign = MediaAlign;
-
-/** An embed's attributes, as they are in its JSON. */
+/**
+ * An embed's attributes, as they are in its JSON: the link, and its box. What the frame loads, and
+ * under which sandbox, is never stored: it is what a provider makes of the link each time it is drawn.
+ */
 export interface EmbedAttrs extends MediaAttrs {
-  /** The link as given: what the embed shows, and what it is resolved from again when drawn. Empty while it waits for one. */
+  /** The link as given. Empty while it waits for one. */
   url: string;
-  /** The address the frame loads, as its provider made it from `url`. Empty when no provider takes it. */
-  src: string;
-  /** The provider that took the link (`"youtube"`), or null. */
-  provider: string | null;
   /** Its width in CSS pixels or as a share of the column (`"100%"`), or null for the column's width. */
   width: MediaWidth;
   /** Its height in CSS pixels, for a frame without an aspect ratio; null for its provider's. */
   height: number | null;
-  /** Width over height, for a frame that keeps its shape (a video); null for one with a height. */
-  aspect: number | null;
+  /** Width over height, for a frame that keeps its shape (a video), from its provider; null for one with a height. */
+  aspectRatio: number | null;
 }
 
 /** A link shown as a card: its page's title, description, picture and icon, when they are known. */
@@ -32,12 +28,6 @@ export interface BookmarkAttrs {
   icon: string | null;
 }
 
-const num = (value: string | null): number | null => {
-  const n = value === null ? Number.NaN : Number.parseFloat(value);
-  return Number.isFinite(n) && n > 0 ? n : null;
-};
-/** A width: a share of the column as it is (`"100%"`), else pixels. */
-const widthAttr = (value: string | null): MediaWidth => (value?.trim().endsWith("%") ? widthOf(value) : num(value));
 const safe = (value: string | null): string | null => (value && isSafeEmbedSrc(value) ? value : null);
 
 /**
@@ -65,28 +55,20 @@ export const embed: NodeSpec = {
   draggable: true,
   attrs: {
     url: { default: "", validate: "string" },
-    src: { default: "", validate: "string" },
-    provider: { default: null, validate: "string|null" },
     ...mediaAttrs,
     height: { default: null, validate: "number|null" },
-    aspect: { default: null, validate: "number|null" },
   },
   parseDOM: [
     {
       tag: "figure[data-embed]",
       getAttrs: (dom) => {
         const frame = dom.querySelector("iframe");
-        const url = parseEmbedURL(dom.getAttribute("data-url") ?? "")?.href ?? safe(frame?.getAttribute("src") ?? null) ?? "";
-        // The stored frame is never trusted: it is what a provider makes of the link, here and again in the plugin.
-        const resolved = htmlFrame(url);
         return {
-          url,
-          src: resolved?.src ?? "",
-          provider: resolved?.provider.name ?? null,
-          width: widthAttr(dom.getAttribute("data-width")),
-          height: num(dom.getAttribute("data-height")),
-          aspect: num(dom.getAttribute("data-aspect")),
-          ...placementOf(dom),
+          // The stored frame is never trusted: only its address is kept, as the link.
+          url: parseEmbedURL(dom.getAttribute("data-url") ?? "")?.href ?? safe(frame?.getAttribute("src") ?? null) ?? "",
+          width: parseWidth(dom.getAttribute("data-width")),
+          height: parseSize(dom.getAttribute("data-height")),
+          ...parseMediaFigure(dom),
         };
       },
       contentElement: (dom) => dom.querySelector("figcaption") ?? dom.ownerDocument.createElement("figcaption"),
@@ -94,20 +76,19 @@ export const embed: NodeSpec = {
     {
       tag: "iframe[src]",
       getAttrs: (dom) => {
-        const src = safe(dom.getAttribute("src"));
-        return src ? { url: src, src, width: widthAttr(dom.getAttribute("width")), height: num(dom.getAttribute("height")) } : false;
+        const url = safe(dom.getAttribute("src"));
+        return url ? { url, width: parseWidth(dom.getAttribute("width")), height: parseSize(dom.getAttribute("height")) } : false;
       },
     },
   ],
   toDOM: (node): DOMOutputSpec => {
-    const { url, provider, width, height, aspect, align } = node.attrs as EmbedAttrs;
-    const figure: Record<string, string> = { "data-embed": "", "data-url": url, "data-align": align };
-    if (provider) figure["data-provider"] = provider;
-    if (width) figure["data-width"] = String(width);
-    if (height) figure["data-height"] = String(height);
-    if (aspect) figure["data-aspect"] = String(aspect);
+    const { url, width, height } = node.attrs as EmbedAttrs;
     // Only what a built-in provider makes of the link is framed; a custom provider's frame needs its view.
     const resolved = htmlFrame(url);
+    const figure: Record<string, string> = { "data-embed": "", "data-url": url, ...mediaFigureAttrs(node.attrs as EmbedAttrs) };
+    if (resolved) figure["data-provider"] = resolved.provider.name;
+    if (width) figure["data-width"] = String(width);
+    if (height) figure["data-height"] = String(height);
     const frame: DOMOutputSpec | null = resolved
       ? [
           "iframe",

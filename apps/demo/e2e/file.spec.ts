@@ -32,7 +32,7 @@ test("a pasted file becomes a file block that shows its upload, then downloads b
   const file = editor.locator("[data-file]", { hasText: "notes.txt" });
   // At once, before its upload is done: its name, and how far it has got.
   await expect(file.getByRole("progressbar")).toBeVisible();
-  await expect(editor.locator("[data-image-block], [data-media-uploading] img")).toHaveCount(1);
+  await expect(editor.locator("[data-image], [data-status=uploading] img")).toHaveCount(1);
   const link = file.getByRole("link", { name: /notes\.txt/ });
   await expect(link).toContainText("18 B");
   const download = page.waitForEvent("download");

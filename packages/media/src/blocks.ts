@@ -2,14 +2,21 @@ import { defineFacet, definePlugin, type Extension, type Facet, facetValue, Prio
 import type { Node } from "prosemirror-model";
 import type { EditorState, Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type MediaUpload, mediaPlugins } from "./plugin";
+import { mediaPlugins } from "./plugin";
+import type { MediaUpload } from "./upload";
+
+/** A picture's or a player's size in CSS pixels, as it loads. */
+export interface MediaSize {
+  width: number;
+  height: number;
+}
 
 /**
  * A node type that is a media block: selected whole, with its caption as its inline content, a
- * picker for its source, and (with `upload`) files that become one. Add with `defineMediaBlock`.
+ * picker for its source, and (with `accept`) files that become one. Add with `defineMediaBlock`.
  */
 export interface MediaBlockSpec {
-  /** The node's name: `"image_block"`. */
+  /** The node's name: `"image"`. */
   name: string;
   /** The attribute that holds its source, empty while it waits for one. Default `"src"`. */
   source?: string;
@@ -17,15 +24,14 @@ export interface MediaBlockSpec {
   accept?: (file: File) => boolean;
   /** Where its files upload. Default: the app's (`defineMediaUpload`), else a `data:` URL. */
   upload?: MediaUpload;
-  /**
-   * The attributes a block takes from its file before it uploads (its name, size and type). With
-   * it, a pasted or dropped file's block goes in at once and shows the upload (`data-media-uploading`
-   * and `data-media-progress`), and a failed one stays, marked `data-media-failed`, for Retry.
-   * Without it, a placeholder shows where the block will go, and a failed file leaves nothing.
-   */
+  /** The attributes a block takes from its file as it goes in (its name, size and type). */
   fileAttrs?: (file: File) => Record<string, unknown>;
-  /** What a block says while its file uploads, for screen readers. */
-  uploadingLabel?: string;
+  /**
+   * How big a source is, loaded off the page: a file as it starts uploading, a link as it goes in.
+   * The block stores the shape it gives as `aspectRatio` (and its width, when it has none), so it
+   * keeps its box before it loads. Only the peer that put the source in measures it.
+   */
+  measure?: (src: string) => Promise<MediaSize | null>;
   /** The attributes for a link given in its picker, or null when it doesn't take the link. */
   link?: (url: string, state: EditorState) => Record<string, unknown> | null;
   /**
@@ -46,8 +52,8 @@ export interface MediaBlockSpec {
   pasteLink?: (view: EditorView, url: string) => boolean;
 }
 
-/** The options a media package's `define*` takes for its files: `defineImage({ upload })`. */
-export type MediaFileOptions = Pick<MediaBlockSpec, "upload" | "accept" | "uploadingLabel">;
+/** The options `defineImage`, `defineVideo` and `defineFile` take for their files: `defineImage({ upload })`. */
+export type MediaFileOptions = Pick<MediaBlockSpec, "upload" | "accept">;
 
 /**
  * Whether `text` is a lone link to a file of this kind: an `http(s)` URL ending in one of
@@ -93,5 +99,8 @@ export const isMedia = (state: EditorState, node: Node | null | undefined): node
 /** A media block's source: its `src` (or the spec's `source`), empty while it waits for one. */
 export const mediaSource = (state: EditorState, node: Node): string => (node.attrs[mediaSpec(state, node.type.name)?.source ?? "src"] as string) ?? "";
 
-/** Make `name` a media block. Added once per node type; the shared plugin and keys come with the first. */
+/**
+ * Make `name` a media block. Added once per node type; the shared plugin and keys come with the
+ * first. A block that takes files (`accept`) has `uploadAttrs` among its attributes.
+ */
 export const defineMediaBlock = (spec: MediaBlockSpec): Extension<never, never> => mediaBlocks.of(spec);

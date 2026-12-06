@@ -132,7 +132,7 @@
      -shadow (a 1px ring in --editor-menu-border), -focus-shadow (a 1px ring in --editor-accent) and
      -placeholder (to --editor-menu-muted), --editor-media-primary-background (to --editor-accent)
      and -hover-background (it, 12% darker) */
-  /* Files, from @editor-components/file: a row with the file's icon, name and size, and its upload */
+  /* Files, from @editor-components/media: a row with the file's icon, name and size, and its upload */
   --editor-file-padding: 6px;
   --editor-file-row-height: 28px;
   --editor-file-radius: 4px;

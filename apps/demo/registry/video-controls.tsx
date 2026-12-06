@@ -1,6 +1,6 @@
 "use client";
 
-import { useVideoPicker, useVideoToolbar } from "@editor-components/video/react";
+import { useVideoPicker, useVideoToolbar } from "@editor-components/media/react";
 import {
   MediaAlignMenu,
   MediaCaptionButton,
@@ -64,7 +64,7 @@ export function VideoToolbar({ className, breakout = false }: { className?: stri
   );
 }
 
-/** Everything a video needs around it: the toolbar of a selected one, and the picker of one waiting. Needs `defineVideo()` and `defineVideoViews()`. */
+/** Everything a video needs around it: the toolbar of a selected one, and the picker of one waiting. Needs `defineVideo()` and `defineVideoViews()` from `@editor-components/media`. */
 export function VideoControls({ breakout = false }: { breakout?: boolean } = {}) {
   return (
     <>

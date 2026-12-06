@@ -3,8 +3,8 @@
 import { Checkbox } from "@base-ui/react/checkbox";
 import { Popover } from "@base-ui/react/popover";
 import { Toolbar } from "@base-ui/react/toolbar";
-import { isEmbeddableURL } from "@editor-components/image";
-import { type UseImageToolbar, useImagePicker, useImageToolbar } from "@editor-components/image/react";
+import { isImageSrc } from "@editor-components/media";
+import { type UseImageToolbar, useImagePicker, useImageToolbar } from "@editor-components/media/react";
 import { usePortalContainer } from "@editor-components/react";
 import { useId, useState } from "react";
 import {
@@ -91,7 +91,7 @@ export function ImagePicker({ className }: { className?: string }) {
               submitLabel="Embed image"
               hint="Works with any image from the web"
               error="Paste a link that starts with https://."
-              onSubmit={(url) => isEmbeddableURL(url) && picker.submit(url, { alt: picker.alt })}
+              onSubmit={(url) => isImageSrc(url) && picker.submit(url, { alt: picker.alt })}
             />
           ),
         },
@@ -168,7 +168,7 @@ export function ImageToolbar({ className, breakout = false }: { className?: stri
   );
 }
 
-/** Everything an image needs around it: the toolbar of a selected one, and the picker of one waiting. Needs `defineImage()` and `defineImageViews()`. */
+/** Everything an image needs around it: the toolbar of a selected one, and the picker of one waiting. Needs `defineImage()` and `defineImageViews()` from `@editor-components/media`. */
 export function ImageControls({ breakout = false }: { breakout?: boolean } = {}) {
   return (
     <>

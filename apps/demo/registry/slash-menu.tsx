@@ -5,9 +5,7 @@ import { type CompletionResult, type CompletionSource, completionSources, type O
 import { useExtension } from "@editor-components/react";
 import { insertEmbed } from "@editor-components/embed";
 import { insertColumns } from "@editor-components/columns";
-import { insertImage } from "@editor-components/image";
-import { insertVideo } from "@editor-components/video";
-import { insertFile } from "@editor-components/file";
+import { insertFile, insertImage, insertVideo } from "@editor-components/media";
 import { insertMathBlock, insertMathInline } from "@editor-components/math";
 import { insertTable } from "@editor-components/table";
 import { insertTableOfContents } from "@editor-components/toc";
@@ -100,7 +98,7 @@ export const basicBlocks: SlashItem[] = [
     icon: EditorIcons.image,
     keywords: "picture photo img figure",
     command: insertImage(),
-    node: "image_block",
+    node: "image",
   },
   {
     label: "Video",

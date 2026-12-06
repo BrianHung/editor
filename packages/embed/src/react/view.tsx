@@ -4,12 +4,10 @@ import { MediaBlock, useMediaBlockContext } from "@editor-components/media/react
 import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";
 import { createContext, forwardRef, useContext, useMemo, useState } from "react";
 
-/** The words embeds and bookmarks show. */
+/** The words embeds show; their captions take `MediaLabels`' from `@editor-components/media/react`. */
 export interface EmbedLabels {
   /** An embed with no link yet: the button that opens its picker. */
   addEmbed: string;
-  /** An empty caption with the cursor in it. */
-  caption: string;
   /** An embed whose link no provider takes: said above the link. */
   unsupported: string;
   /** A frame still loading, for screen readers. */
@@ -19,17 +17,16 @@ export interface EmbedLabels {
 /** The English labels. */
 export const defaultEmbedLabels: EmbedLabels = {
   addEmbed: "Embed a link (YouTube, Figma, Google Maps, Spotify…)",
-  caption: "Write a caption…",
   unsupported: "This link can't be embedded",
   loading: "Loading embed",
 };
 
-/** Other words for embeds and bookmarks: wrap the editor in `<EmbedLabels.Provider value={…}>`. */
+/** Other words for embeds: wrap the editor in `<EmbedLabels.Provider value={…}>`. */
 export const EmbedLabels = createContext<EmbedLabels>(defaultEmbedLabels);
 
 /** The narrowest and shortest a dragged frame gets, in CSS pixels. */
-export const MIN_EMBED_WIDTH = 160;
-export const MIN_EMBED_HEIGHT = 80;
+const MIN_EMBED_WIDTH = 160;
+const MIN_EMBED_HEIGHT = 80;
 
 type Props = NodeViewComponentProps & { "data-placeholder"?: string };
 
@@ -83,20 +80,22 @@ function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrame
  * pointer, so a click selects the block and a drop lands in the editor.
  *
  * Unstyled. `[data-media][data-embed]` has the `MediaBlock.Root` attributes and `data-url`,
- * `data-provider`, `data-unsupported` and `data-loading`, and `--editor-media-aspect` or `--editor-media-height`.
+ * `data-provider`, `data-unsupported` and `data-loading`, and `--editor-media-aspect` (its stored
+ * `aspectRatio`, else its provider's) or `--editor-media-height`.
  * Inside are `[data-slot=media-frame]`, `[data-slot=media-shield]`,
  * `[data-slot=media-resize][data-side]`, `[data-slot=media-placeholder]`,
  * `[data-slot=embed-unsupported]` and the `figcaption`.
  */
 export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nodeProps, children, ...props }, ref) {
   const labels = useContext(EmbedLabels);
-  const { url } = nodeProps.node.attrs as { url: string };
+  const { url, aspectRatio } = nodeProps.node.attrs as { url: string; aspectRatio: number | null };
   const providers = useEditorState((state) => facetValue(state, embedProviders));
   const resolved = useMemo(() => (url ? resolveEmbed(url, providers) : null), [url, providers]);
   const frame = useMemo(() => resolved && embedFrameAttrs(resolved), [resolved]);
   const [loaded, setLoaded] = useState<string | null>(null);
   const loading = !!frame && loaded !== frame.src;
-  const aspect = resolved?.aspectRatio ?? null;
+  const aspect = aspectRatio ?? resolved?.aspectRatio ?? null;
+  // What the block's own attributes don't say, its provider does.
   const style: Record<string, string> = { ...(props.style as Record<string, string>) };
   if (aspect) style["--editor-media-aspect"] = String(aspect);
   else if (resolved?.height) style["--editor-media-height"] = `${resolved.height}px`;
@@ -120,9 +119,7 @@ export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nod
         {url ? <Frame frame={frame} loading={loading} onLoad={setLoaded} /> : <MediaBlock.Placeholder>{labels.addEmbed}</MediaBlock.Placeholder>}
         {url && frame && !aspect && <MediaBlock.Resize side="bottom" />}
       </MediaBlock.Frame>
-      <MediaBlock.Caption nodeProps={nodeProps} placeholder={labels.caption}>
-        {children}
-      </MediaBlock.Caption>
+      <MediaBlock.Caption nodeProps={nodeProps}>{children}</MediaBlock.Caption>
     </MediaBlock.Root>
   );
 });
@@ -136,16 +133,13 @@ export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nod
  * and `-image`.
  */
 export const BookmarkView = forwardRef<HTMLElement, Props>(function BookmarkView({ nodeProps, children, ...props }, ref) {
-  const labels = useContext(EmbedLabels);
   const { title } = nodeProps.node.attrs as { title: string | null };
   return (
     <MediaBlock.Root {...props} ref={ref} nodeProps={nodeProps} kind="data-bookmark" source="url" fill data-loading={title === null ? "" : undefined}>
       <MediaBlock.Frame>
         <Card />
       </MediaBlock.Frame>
-      <MediaBlock.Caption nodeProps={nodeProps} placeholder={labels.caption}>
-        {children}
-      </MediaBlock.Caption>
+      <MediaBlock.Caption nodeProps={nodeProps}>{children}</MediaBlock.Caption>
     </MediaBlock.Root>
   );
 });

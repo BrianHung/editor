@@ -1,8 +1,18 @@
-import type { EditorView } from "prosemirror-view";
 import { facetValue } from "@editor-components/core";
-import { mediaBlocks } from "./blocks";
+import type { EditorState } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import { isMedia, mediaBlocks } from "./blocks";
 import { insertMedia } from "./commands";
-import { onEmptyLine } from "./plugin";
+
+/**
+ * Whether the cursor is on an empty line a pasted link may stand in place of: an empty textblock
+ * that isn't code or a media block's caption.
+ */
+export function onEmptyLine(state: EditorState): boolean {
+  const { $from, empty } = state.selection;
+  const line = $from.parent;
+  return empty && $from.depth > 0 && line.isTextblock && !line.type.spec.code && line.content.size === 0 && !isMedia(state, line);
+}
 
 /** The link a paste is, when its text is one link and nothing else: `http(s)` or a `data:` URL. */
 export function pastedURL(data: DataTransfer | null): string | null {

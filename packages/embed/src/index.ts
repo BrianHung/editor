@@ -5,40 +5,22 @@ import { type EmbedPaste, embedPlugins, type FetchBookmark, pasteEmbedLink } fro
 import { builtinProviders, type EmbedProvider, embedProviders, genericProvider } from "./providers";
 import { bookmark, embed } from "./schema";
 
-export {
-  convertEmbed,
-  insertBookmark,
-  insertEmbed,
-  type PasteAs,
-  pasteAs,
-  pasteChoices,
-  resolveIn,
-  type SelectedBlock,
-  selectedEmbed,
-  setEmbedAttrs,
-} from "./commands";
+export { convertEmbed, insertBookmark, insertEmbed, type PasteAs, pasteAs, pasteChoices, resolveIn, setEmbedAttrs } from "./commands";
 export { type BookmarkMetadata, type EmbedPaste, type FetchBookmark, type PastedLink, pastedLink } from "./plugin";
 export {
   builtinProviders,
-  codepen,
   type EmbedMatch,
   type EmbedProvider,
   embedFrameAttrs,
   embedProviders,
-  figma,
   genericProvider,
-  googleMaps,
   isSafeEmbedSrc,
-  loom,
   parseEmbedURL,
+  providers,
   type ResolvedEmbed,
   resolveEmbed,
-  spotify,
-  vimeo,
-  x,
-  youtube,
 } from "./providers";
-export { type BookmarkAttrs, bookmark, type EmbedAlign, type EmbedAttrs, embed } from "./schema";
+export { type BookmarkAttrs, bookmark, type EmbedAttrs, embed } from "./schema";
 
 /** Options for `defineEmbed`. */
 export interface EmbedOptions {
@@ -54,13 +36,17 @@ export interface EmbedOptions {
    * Default `"menu"`.
    */
   paste?: EmbedPaste;
-  /** Looks up a bookmarked page's title, description, picture and icon. Without it, a bookmark shows its link. */
+  /**
+   * Looks up a bookmarked page's title, description, picture and icon, for a bookmark put in on this
+   * peer. Without it, a bookmark shows its link.
+   */
   fetchBookmark?: FetchBookmark;
 }
 
 /**
  * Embeds and bookmarks. `embed` frames a page from a provider (YouTube, Vimeo, Loom, Figma,
- * CodePen, Google Maps, Spotify, X) in a sandboxed iframe; `bookmark` shows a link as a card. Both
+ * CodePen, Google Maps, Spotify, X) in a sandboxed iframe; it stores only the link and its box, and
+ * the frame is what a provider makes of the link each time. `bookmark` shows a link as a card. Both
  * take a caption. A link pasted on an empty line can become either; arrows select them whole,
  * Enter in a caption starts the next line, ⌘⌥M goes to and from the caption: what every media
  * block shares, from `@editor-components/media`. A link a provider takes, given to another media
@@ -69,7 +55,7 @@ export interface EmbedOptions {
  * The nodes render as plain `<figure>`s. For the frame with its provider's sandbox, resizing, the
  * card and the caption's placeholder, add `defineEmbedViews()` from `@editor-components/embed/react`.
  */
-export function defineEmbed({ providers = builtinProviders, generic = false, paste = "menu", fetchBookmark }: EmbedOptions = {}) {
+export function defineEmbed({ providers: given = builtinProviders, generic = false, paste = "menu", fetchBookmark }: EmbedOptions = {}) {
   return union(
     defineNodes({ embed, bookmark }),
     // On a page, past the text column: `layout` `wide` or `full`, as tables and code blocks have.
@@ -91,11 +77,11 @@ export function defineEmbed({ providers = builtinProviders, generic = false, pas
       }),
     }),
     defineMediaBlock({ name: "bookmark", source: "url" }),
-    ...providers.map((provider) => embedProviders.of(provider)),
+    ...given.map((provider) => embedProviders.of(provider)),
     // Last of all: any link the others don't take.
     ...(generic ? [withPriority(embedProviders.of(genericProvider), Priority.lowest)] : []),
     withPriority(
-      definePlugin(({ facet }) => embedPlugins({ providers: facet(embedProviders), fetchBookmark })),
+      definePlugin(() => embedPlugins({ fetchBookmark })),
       Priority.high,
     ),
   );
