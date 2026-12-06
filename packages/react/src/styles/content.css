@@ -761,6 +761,114 @@
 :where([data-slot="editor-content"]) :where([data-embed] [data-slot="media-placeholder"])::before {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E");
 }
+/* Files: a row with the file's icon, name and size, that downloads it on click. */
+:where([data-slot="editor-content"]) :where([data-media][data-file]) {
+  margin-block: 1px;
+}
+:where([data-slot="editor-content"]) :where([data-media][data-file]:not([data-empty])) {
+  padding: var(--editor-file-padding);
+}
+:where([data-slot="editor-content"]) :where([data-file] [data-slot="media-placeholder"])::before {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M12 12v6'/%3E%3Cpath d='m15 15-3-3-3 3'/%3E%3C/svg%3E");
+}
+:where([data-slot="editor-content"]) :where([data-file]) :where([data-slot="media-frame"]) {
+  display: flex;
+  align-items: center;
+  border-radius: var(--editor-file-radius);
+  transition: background-color 20ms ease-in;
+}
+@media (hover: hover) and (pointer: fine) {
+  :where([data-slot="editor-content"]) :where([data-file]:not([data-empty])) :where([data-slot="media-frame"]):hover {
+    background: var(--editor-file-hover-background);
+  }
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-link"]) {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--editor-file-gap);
+  min-width: 0;
+  min-height: var(--editor-file-row-height);
+  padding: 2px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-link"])::before {
+  content: "";
+  flex: none;
+  width: var(--editor-file-icon-size);
+  height: var(--editor-file-icon-size);
+  background: var(--editor-file-icon, currentColor);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M12 12v6'/%3E%3Cpath d='m15 15-3-3-3 3'/%3E%3C/svg%3E")
+    center / 80% no-repeat;
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-name"]) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-size"]) {
+  flex: none;
+  margin-inline-start: 3px;
+  color: var(--editor-file-size-foreground);
+  font-size: var(--editor-file-size-font-size);
+  line-height: 16px;
+  white-space: pre;
+}
+/* Uploading: the name, dimmed, and how far it has got. */
+:where([data-slot="editor-content"]) :where([data-file][data-media-uploading]) :where([data-slot="file-link"]) {
+  cursor: default;
+}
+:where([data-slot="editor-content"]) :where([data-file][data-media-uploading]) :where([data-slot="file-name"]) {
+  opacity: 0.6;
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-progress"]) {
+  flex: none;
+  width: 64px;
+  height: 4px;
+  margin-inline-start: 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 2px;
+  appearance: none;
+  background: var(--editor-file-progress-track);
+  color: var(--editor-file-progress-fill);
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-progress"])::-webkit-progress-bar {
+  background: transparent;
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-progress"])::-webkit-progress-value {
+  background: var(--editor-file-progress-fill);
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-progress"])::-moz-progress-bar {
+  background: var(--editor-file-progress-fill);
+}
+/* Failed: says so, with Retry. */
+:where([data-slot="editor-content"]) :where([data-slot="file-error"]) {
+  flex: none;
+  margin-inline-start: 6px;
+  color: var(--editor-file-error-foreground);
+  font-size: var(--editor-file-size-font-size);
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-retry"]) {
+  flex: none;
+  margin-inline-start: 4px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--editor-file-radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--editor-file-size-font-size);
+  text-decoration: underline;
+  cursor: pointer;
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-retry"]):focus-visible {
+  outline: 2px solid var(--editor-accent);
+}
 /* In a line: as tall as the text. */
 :where([data-slot="editor-content"]) :where(img[data-image-inline]) {
   display: inline;

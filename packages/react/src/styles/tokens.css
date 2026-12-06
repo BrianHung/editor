@@ -119,6 +119,19 @@
      -shadow (a 1px ring in --editor-menu-border), -focus-shadow (a 1px ring in --editor-accent) and
      -placeholder (to --editor-menu-muted), --editor-media-primary-background (to --editor-accent)
      and -hover-background (it, 12% darker) */
+  /* Files, from @editor-components/file: a row with the file's icon, name and size, and its upload */
+  --editor-file-padding: 6px;
+  --editor-file-row-height: 28px;
+  --editor-file-radius: 4px;
+  --editor-file-hover-background: light-dark(rgb(55 53 47 / 0.06), rgb(255 255 255 / 0.055));
+  --editor-file-icon-size: 22px;
+  --editor-file-gap: 3px;
+  --editor-file-size-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
+  --editor-file-size-font-size: 12px;
+  --editor-file-error-foreground: light-dark(rgb(205 60 58), rgb(230 91 85));
+  --editor-file-progress-track: light-dark(rgb(55 53 47 / 0.09), rgb(255 255 255 / 0.09));
+  --editor-file-progress-fill: var(--editor-accent);
+  /* Unset, with a fallback: --editor-file-icon, the row's icon (to its text's color) */
   /* Bookmarks, from @editor-components/embed */
   --editor-bookmark-border: light-dark(rgb(55 53 47 / 0.16), rgb(255 255 235 / 0.1));
   --editor-bookmark-radius: 10px;

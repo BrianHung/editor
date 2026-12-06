@@ -15,6 +15,7 @@ import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFArrowDownRightAndArrowUpLeft } from "sf-symbols-lib/monochrome/SFArrowDownRightAndArrowUpLeft";
 import { SFArrowDownToLine } from "sf-symbols-lib/monochrome/SFArrowDownToLine";
 import { SFArrowUpLeftAndArrowDownRight } from "sf-symbols-lib/monochrome/SFArrowUpLeftAndArrowDownRight";
+import { SFArrowUpDocument } from "sf-symbols-lib/monochrome/SFArrowUpDocument";
 import { SFArrowUpRight } from "sf-symbols-lib/monochrome/SFArrowUpRight";
 import { SFAsterisk } from "sf-symbols-lib/monochrome/SFAsterisk";
 import { SFAt } from "sf-symbols-lib/monochrome/SFAt";
@@ -121,6 +122,7 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
   SFArrowDownRightAndArrowUpLeft: [24.97, 25.26],
   SFArrowDownToLine: [19.27, 25.63],
   SFArrowUpLeftAndArrowDownRight: [24.24, 23.9],
+  SFArrowUpDocument: [21.33, 26.92],
   SFArrowUpRight: [18.86, 18.47],
   SFAsterisk: [22.89, 26.08],
   SFAt: [26.46, 27.74],
@@ -311,6 +313,8 @@ export const EditorIcons = {
   zoomOut: sf(SFMinusMagnifyingglass),
   download: sf(SFArrowDownToLine),
   replace: sf(SFArrowClockwise),
+  // Files
+  file: sf(SFArrowUpDocument),
   send: sf(SFArrowUp, { weight: 1 }),
   enter: sf(SFArrowTurnDownLeft),
   open: sf(SFGlobe, { weight: 0 }),

@@ -21,15 +21,22 @@ export {
 } from "./commands";
 export { mediaKeys } from "./keymap";
 export {
+  defineMediaUpload,
+  FAILED_ATTR,
+  type MediaUpload,
+  type MediaUploadProgress,
   mediaInsertPoint,
   mediaKey,
   mediaPicker,
   mediaPlugins,
+  mediaUpload,
   mediaUploads,
   onEmptyLine,
   PREVIEW_ATTR,
+  PROGRESS_ATTR,
   readAsDataURL,
   replaceMedia,
+  retryMediaUpload,
   setMediaPicker,
   uploadMedia,
 } from "./plugin";

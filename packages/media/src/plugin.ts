@@ -1,4 +1,5 @@
-import { facetValue } from "@editor-components/core";
+import { defineFacet, type Extension, type Facet, facetValue } from "@editor-components/core";
+import type { Node } from "prosemirror-model";
 import { keymap } from "prosemirror-keymap";
 import { type EditorState, NodeSelection, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { insertPoint } from "prosemirror-transform";
@@ -15,6 +16,31 @@ export const readAsDataURL = (file: File) =>
     reader.readAsDataURL(file);
   });
 
+/** How far a file has uploaded, as an `XMLHttpRequest`'s progress event says it. */
+export interface MediaUploadProgress {
+  loaded: number;
+  total: number;
+}
+
+/**
+ * The app's upload: send a file to its storage and give back the URL the block keeps. Call
+ * `onProgress` as it goes, for blocks that show it. A rejected promise is a failed upload.
+ */
+export type MediaUpload = (file: File, options: { onProgress: (progress: MediaUploadProgress) => void }) => Promise<{ src: string }>;
+
+/**
+ * Where files pasted, dropped or chosen in a picker go, for every media block without an `upload` of
+ * its own. The last one added wins; without one, files become `data:` URLs.
+ */
+export const mediaUpload: Facet<MediaUpload, MediaUpload | undefined> = defineFacet<MediaUpload, MediaUpload | undefined>({
+  static: true,
+  name: "mediaUpload",
+  combine: (inputs) => inputs[inputs.length - 1],
+});
+
+/** The app's upload, for every media block: `defineMediaUpload(async (file) => ({ src: await put(file) }))`. */
+export const defineMediaUpload = (upload: MediaUpload): Extension<never, never> => mediaUpload.of(upload);
+
 interface Upload {
   id: object;
   pos: number;
@@ -22,14 +48,20 @@ interface Upload {
   /** The file's type, for a placeholder that shows it (`image/png`). */
   type: string;
   label: string;
-  /** It replaces the source of the block at `pos`, rather than going in as a new one. */
+  /** It uploads into the block at `pos`, rather than going in as a new one. */
   replace?: boolean;
+  /** The file, kept for Retry while the block shows a failure. */
+  file?: File;
+  /** The share uploaded, 0 to 1, once the upload has said. */
+  progress?: number;
+  /** It failed; the block says so, with Retry. */
+  failed?: boolean;
 }
 
-type Meta = { add: Upload[] } | { done: object } | { picker: number | null };
+type Meta = { add: Upload[] } | { done: object } | { update: Upload } | { picker: number | null };
 
 interface MediaState {
-  /** Files still uploading: widgets where each new block will go, or a mark on the block it replaces. */
+  /** Files still uploading: widgets where each new block will go, or a mark on the block it uploads into. */
   uploads: DecorationSet;
   /** The block whose picker is open. */
   picker: number | null;
@@ -42,6 +74,10 @@ let widgets = 0;
 
 /** The attribute a media block uploading a new file gets, with the file's preview URL. */
 export const PREVIEW_ATTR = "data-media-preview";
+/** The attribute a media block uploading a file gets, with the share uploaded (`"0.42"`) once known. */
+export const PROGRESS_ATTR = "data-media-progress";
+/** The attribute a media block whose file failed to upload gets; `retryMediaUpload` tries again. */
+export const FAILED_ATTR = "data-media-failed";
 
 /** What shows where a new block's file is uploading: the file itself, dimmed. */
 function placeholder({ preview, type, label }: Upload) {
@@ -63,14 +99,23 @@ function placeholder({ preview, type, label }: Upload) {
   return dom;
 }
 
+/** The decoration of an upload into the block at `upload.pos` of `doc`. */
+function blockDecoration(doc: Node, upload: Upload) {
+  const node = doc.nodeAt(upload.pos);
+  if (!node) return null;
+  const attrs: Record<string, string> = upload.failed ? { [FAILED_ATTR]: "" } : { "data-media-uploading": "", [PREVIEW_ATTR]: upload.preview };
+  if (!upload.failed && upload.progress !== undefined) attrs[PROGRESS_ATTR] = String(upload.progress);
+  return Decoration.node(upload.pos, upload.pos + node.nodeSize, attrs, { id: upload.id, upload });
+}
+
 /** The media block whose picker is open, if one is. */
 export const mediaPicker = (state: EditorState): number | null => mediaKey.getState(state)?.picker ?? null;
 
-/** Positions of files still uploading: where each new block will go, or the block a file replaces. */
+/** Positions of files still uploading: where each new block will go, or the block a file goes into. Failed ones are left out. */
 export const mediaUploads = (state: EditorState): number[] =>
   mediaKey
     .getState(state)
-    ?.uploads.find()
+    ?.uploads.find(undefined, undefined, (spec) => !spec.upload?.failed)
     .map((d) => d.from) ?? [];
 
 /** Open the picker of the media block at `pos` in `tr`, or close it with `null`. */
@@ -104,14 +149,61 @@ export function onEmptyLine(state: EditorState): boolean {
 /** The first media block that takes a file. */
 const specFor = (state: EditorState, file: File) => facetValue(state, mediaBlocks).find((spec) => spec.accept?.(file));
 
-const uploadOf = (spec: MediaBlockSpec) => spec.upload ?? readAsDataURL;
+/** How a block's files upload: its own `upload`, else the app's (`defineMediaUpload`), else as `data:` URLs. */
+function uploaderOf(state: EditorState, spec: MediaBlockSpec): (file: File, onProgress: (progress: MediaUploadProgress) => void) => Promise<string> {
+  const own = spec.upload;
+  if (own) return (file) => own(file);
+  const app = facetValue(state, mediaUpload);
+  return app ? async (file, onProgress) => (await app(file, { onProgress })).src : readAsDataURL;
+}
 const labelOf = (spec: MediaBlockSpec) => spec.uploadingLabel ?? "Uploading";
+
+/** The upload decoration with `id`, if it is still there. */
+const findUpload = (state: EditorState, id: object) => mediaKey.getState(state)?.uploads.find(undefined, undefined, (s) => s.id === id)[0];
+
+/**
+ * Upload a file into the block its decoration (`id`) is on, saying how far it has got, and set its
+ * source. A block that took the file's attributes before (`fileAttrs`) shows a failure, with Retry;
+ * any other keeps what it had. Resolves with whether the source is set.
+ */
+async function uploadInto(view: EditorView, spec: MediaBlockSpec, upload: Upload & { file: File }, attrs: Record<string, unknown>): Promise<boolean> {
+  const { id, file, preview } = upload;
+  let src: string | null = null;
+  let last = -1;
+  const onProgress = ({ loaded, total }: MediaUploadProgress) => {
+    const found = !view.isDestroyed && findUpload(view.state, id);
+    const share = total > 0 ? Math.min(1, Math.max(0, loaded / total)) : 0;
+    // Whole percents: a progress event per packet needn't be a transaction per packet.
+    if (!found || Math.round(share * 100) === last) return;
+    last = Math.round(share * 100);
+    view.dispatch(view.state.tr.setMeta(mediaKey, { update: { ...upload, pos: found.from, progress: last / 100 } } satisfies Meta));
+  };
+  try {
+    src = await uploaderOf(view.state, spec)(file, onProgress);
+  } catch {
+    // Said below, on the block that keeps the file, or nothing changes.
+  }
+  if (view.isDestroyed) return false;
+  const found = findUpload(view.state, id);
+  const tr = view.state.tr;
+  if (found && src) {
+    for (const [name, value] of Object.entries({ ...attrs, [spec.source ?? "src"]: src })) tr.setNodeAttribute(found.from, name, value);
+    // One change with the block going in: Undo takes the block out, not its source.
+    tr.setMeta("addToHistory", false);
+    tr.setMeta(mediaKey, { done: id } satisfies Meta);
+  } else if (found && spec.fileAttrs) tr.setMeta(mediaKey, { update: { ...upload, pos: found.from, failed: true, progress: undefined } } satisfies Meta);
+  else tr.setMeta(mediaKey, { done: id } satisfies Meta);
+  view.dispatch(tr);
+  setTimeout(() => URL.revokeObjectURL(preview), 1000);
+  return !!(found && src);
+}
 
 /**
  * Upload files and put each in as the media block that takes it (an image file as an image, a
- * video as a video), where it was dropped or pasted, with a placeholder there meanwhile. A file no
- * block takes is left out, and one that fails to upload leaves nothing behind. Resolves when every
- * file is in, with whether any was taken.
+ * video as a video, any other file as a file block), where it was dropped or pasted. A block that
+ * takes its file's attributes (`fileAttrs`) goes in at once and shows the upload; for any other, a
+ * placeholder shows where it will go. A file no block takes is left out. Resolves when every file
+ * is in, with whether any was taken.
  */
 export async function uploadMedia(
   view: EditorView,
@@ -119,63 +211,87 @@ export async function uploadMedia(
   { pos, attrs = {} }: { pos?: number; attrs?: Record<string, unknown> } = {},
 ): Promise<boolean> {
   if (!mediaKey.getState(view.state)) return false;
-  const taken = [...files].flatMap((file) => {
-    const spec = specFor(view.state, file);
-    const at = spec && mediaInsertPoint(view.state, pos ?? view.state.selection.from, spec.name);
-    return spec && at != null ? [{ file, spec, id: {}, pos: at, preview: URL.createObjectURL(file) }] : [];
-  });
-  if (!taken.length) return false;
-  view.dispatch(
-    view.state.tr.setMeta(mediaKey, {
-      add: taken.map(({ id, pos, preview, file, spec }) => ({ id, pos, preview, type: file.type, label: labelOf(spec) })),
-    } satisfies Meta),
-  );
-  await Promise.all(
-    taken.map(async ({ file, spec, id, preview }) => {
+  const { state } = view;
+  const tr = state.tr;
+  const adds: Upload[] = [];
+  const now: { spec: MediaBlockSpec; upload: Upload & { file: File } }[] = [];
+  const later: { spec: MediaBlockSpec; file: File; id: object; preview: string }[] = [];
+  // Blocks that go in at once go one after another, from where the first goes.
+  let next: number | null = null;
+  for (const file of files) {
+    const spec = specFor(state, file);
+    if (!spec) continue;
+    const at = mediaInsertPoint(state, pos ?? state.selection.from, spec.name);
+    if (at == null) continue;
+    const id = {};
+    const preview = URL.createObjectURL(file);
+    if (spec.fileAttrs) {
+      const block = state.schema.nodes[spec.name]!.create({ ...attrs, ...spec.fileAttrs(file) });
+      const where: number = next ?? tr.mapping.map(at);
+      tr.insert(where, block);
+      next = where + block.nodeSize;
+      const upload = { id, pos: where, preview, type: file.type, label: labelOf(spec), replace: true, file };
+      adds.push(upload);
+      now.push({ spec, upload });
+    } else {
+      adds.push({ id, pos: tr.mapping.map(at), preview, type: file.type, label: labelOf(spec) });
+      later.push({ spec, file, id, preview });
+    }
+  }
+  if (!adds.length) return false;
+  view.dispatch(tr.setMeta(mediaKey, { add: adds } satisfies Meta).scrollIntoView());
+  await Promise.all([
+    ...now.map(({ spec, upload }) => uploadInto(view, spec, upload, {})),
+    ...later.map(async ({ file, spec, id, preview }) => {
       let src: string | null = null;
       try {
-        src = await uploadOf(spec)(file);
+        src = await uploaderOf(view.state, spec)(file, () => {});
       } catch {
         // Nothing to show for a file that didn't upload; its placeholder goes.
       }
       if (view.isDestroyed) return URL.revokeObjectURL(preview);
-      const found = mediaKey.getState(view.state)?.uploads.find(undefined, undefined, (s) => s.id === id)[0];
-      const tr = view.state.tr.setMeta(mediaKey, { done: id } satisfies Meta);
+      const found = findUpload(view.state, id);
+      const done = view.state.tr.setMeta(mediaKey, { done: id } satisfies Meta);
       // A placeholder whose place was deleted is a cancelled upload.
-      if (found && src) tr.insert(found.from, view.state.schema.nodes[spec.name]!.create({ ...attrs, [spec.source ?? "src"]: src }));
-      view.dispatch(tr);
+      if (found && src) done.insert(found.from, view.state.schema.nodes[spec.name]!.create({ ...attrs, [spec.source ?? "src"]: src }));
+      view.dispatch(done);
       // The block draws from its own URL now; give the preview's memory back once it has.
       setTimeout(() => URL.revokeObjectURL(preview), 1000);
     }),
-  );
+  ]);
   return true;
 }
 
 /**
  * Upload a file as the source of the media block at `pos`: a replacement, or the first file of one
  * waiting for it. The block shows the file meanwhile (`data-media-uploading`, its preview URL in
- * `PREVIEW_ATTR`). Returns whether it took the file.
+ * `PREVIEW_ATTR`, how far it has got in `PROGRESS_ATTR`) and takes the file's attributes at once
+ * (`fileAttrs`). Returns whether it took the file.
  */
 export async function replaceMedia(view: EditorView, pos: number, file: File, attrs: Record<string, unknown> = {}): Promise<boolean> {
   const node = view.state.doc.nodeAt(pos);
   const spec = node && mediaSpec(view.state, node.type.name);
   if (!mediaKey.getState(view.state) || !spec?.accept?.(file)) return false;
-  const id = {};
-  const preview = URL.createObjectURL(file);
-  view.dispatch(view.state.tr.setMeta(mediaKey, { add: [{ id, pos, preview, type: file.type, label: labelOf(spec), replace: true }] } satisfies Meta));
-  let src: string | null = null;
-  try {
-    src = await uploadOf(spec)(file);
-  } catch {
-    // The block keeps what it had.
-  }
-  if (view.isDestroyed) return false;
-  const found = mediaKey.getState(view.state)?.uploads.find(undefined, undefined, (s) => s.id === id)[0];
-  const tr = view.state.tr.setMeta(mediaKey, { done: id } satisfies Meta);
-  if (found && src) for (const [name, value] of Object.entries({ ...attrs, [spec.source ?? "src"]: src })) tr.setNodeAttribute(found.from, name, value);
-  view.dispatch(tr);
-  setTimeout(() => URL.revokeObjectURL(preview), 1000);
-  return !!(found && src);
+  const upload = { id: {}, pos, preview: URL.createObjectURL(file), type: file.type, label: labelOf(spec), replace: true, file };
+  // A failed upload into this block gives way to this one.
+  const failed = mediaKey.getState(view.state)!.uploads.find(pos, pos + 1, (s) => !!s.upload?.failed)[0];
+  if (failed) view.dispatch(view.state.tr.setMeta(mediaKey, { done: failed.spec.id } satisfies Meta));
+  const tr = view.state.tr;
+  for (const [name, value] of Object.entries(spec.fileAttrs?.(file) ?? {})) tr.setNodeAttribute(pos, name, value);
+  view.dispatch(tr.setMeta(mediaKey, { add: [upload] } satisfies Meta));
+  return uploadInto(view, spec, upload, attrs);
+}
+
+/** Upload again the file that failed to upload into the media block at `pos`. Returns whether it uploaded. */
+export async function retryMediaUpload(view: EditorView, pos: number): Promise<boolean> {
+  const failed = mediaKey.getState(view.state)?.uploads.find(pos, pos + 1, (s) => !!s.upload?.failed)[0];
+  const node = view.state.doc.nodeAt(pos);
+  const spec = node && mediaSpec(view.state, node.type.name);
+  const upload = failed?.spec.upload as Upload | undefined;
+  if (!failed || !spec || !upload?.file) return false;
+  const again = { ...upload, file: upload.file, pos, failed: false, progress: undefined };
+  view.dispatch(view.state.tr.setMeta(mediaKey, { update: again } satisfies Meta));
+  return uploadInto(view, spec, again, {});
 }
 
 /** The shared plugins of media blocks: uploads with placeholders, files pasted and dropped, the picker's state, and the keys. */
@@ -194,18 +310,16 @@ export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
         if (meta && "add" in meta) {
           uploads = uploads.add(
             tr.doc,
-            meta.add.map((upload) =>
-              upload.replace
-                ? // The block itself shows the preview: its view reads it from these attributes.
-                  Decoration.node(
-                    upload.pos,
-                    upload.pos + tr.doc.nodeAt(upload.pos)!.nodeSize,
-                    { "data-media-uploading": "", [PREVIEW_ATTR]: upload.preview },
-                    { id: upload.id },
-                  )
-                : Decoration.widget(upload.pos, () => placeholder(upload), { id: upload.id, side: 1, key: `media-upload-${++widgets}` }),
-            ),
+            meta.add.flatMap((upload) => {
+              // The block itself shows the upload: its view reads it from these attributes.
+              if (upload.replace) return blockDecoration(tr.doc, upload) ?? [];
+              return Decoration.widget(upload.pos, () => placeholder(upload), { id: upload.id, side: 1, key: `media-upload-${++widgets}` });
+            }),
           );
+        } else if (meta && "update" in meta) {
+          const old = uploads.find(undefined, undefined, (spec) => spec.id === meta.update.id);
+          const next = old.length ? blockDecoration(tr.doc, { ...meta.update, pos: old[0]!.from }) : null;
+          if (next) uploads = uploads.remove(old).add(tr.doc, [next]);
         } else if (meta && "done" in meta) {
           uploads = uploads.remove(uploads.find(undefined, undefined, (spec) => spec.id === meta.done));
         }

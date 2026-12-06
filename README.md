@@ -47,16 +47,18 @@ The state and view are ProseMirror's own, and commands are ProseMirror commands.
 | [`@editor-components/block-selection`](packages/block-selection/README.md) | Blocks selected as blocks, to delete, move, copy or turn into something else |
 | [`@editor-components/code-block`](packages/code-block/README.md) | Code blocks with a language, and a header with a language menu and Copy |
 | [`@editor-components/code-highlights`](packages/code-highlights/README.md) | Syntax highlighting for code blocks, re-tokenizing only the lines an edit changes |
+| [`@editor-components/character-count`](packages/character-count/README.md) | Characters and words in the document or the selection, and an optional limit |
 | [`@editor-components/columns`](packages/columns/README.md) | Blocks side by side, with widths you drag |
 | [`@editor-components/comments`](packages/comments/README.md) | Comment anchors that map through every change; storage is yours |
 | [`@editor-components/embed`](packages/embed/README.md) | Videos, designs, maps and more in sandboxed frames, from a pasted link |
 | [`@editor-components/emoji`](packages/emoji/README.md) | `:shortcode:` conversion, completions and a picker |
+| [`@editor-components/file`](packages/file/README.md) | File attachments with their name and size, uploaded or linked, with progress and Retry |
 | [`@editor-components/find`](packages/find/README.md) | Find and replace, with case, whole-word and regular-expression options |
 | [`@editor-components/hover-preview`](packages/hover-preview/README.md) | Which link or mention the pointer rests on, and when to show its card |
 | [`@editor-components/image`](packages/image/README.md) | Image blocks with captions, resizing and alignment, and images in a line |
 | [`@editor-components/link-popover`](packages/link-popover/README.md) | The link at the cursor: open, copy, edit or remove it |
 | [`@editor-components/math`](packages/math/README.md) | Inline and block equations, rendered with KaTeX |
-| [`@editor-components/media`](packages/media/README.md) | The shared layer of image, video and embed blocks: selection, captions, pickers, uploads |
+| [`@editor-components/media`](packages/media/README.md) | The shared layer of image, video, file and embed blocks: selection, captions, pickers, uploads |
 | [`@editor-components/mentions`](packages/mentions/README.md) | Inline mentions of people and pages |
 | [`@editor-components/mermaid`](packages/mermaid/README.md) | Mermaid diagrams drawn from code blocks |
 | [`@editor-components/review`](packages/review/README.md) | The changes between two documents, block by block, with accept and reject |

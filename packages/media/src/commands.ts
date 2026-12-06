@@ -93,7 +93,8 @@ export const editMediaCaption =
   (pos?: number): Command =>
   (state, dispatch) => {
     const block = mediaAt(state, pos);
-    if (!block) return false;
+    // A block with no caption (a file, an atom) has nowhere to go.
+    if (!block?.node.type.inlineContent) return false;
     dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, block.pos + 1 + block.node.content.size)).scrollIntoView());
     return true;
   };

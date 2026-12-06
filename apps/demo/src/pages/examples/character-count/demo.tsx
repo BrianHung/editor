@@ -1,0 +1,39 @@
+import { defineCharacterCount } from "@editor-components/character-count";
+import { useCharacterCount } from "@editor-components/character-count/react";
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
+import { Editor } from "@editor-components/react";
+import { cn } from "@/lib/utils";
+
+const LIMIT = 280;
+
+const extension = union(defineBasicExtension(), defineCharacterCount({ limit: LIMIT }));
+
+/** The count under the text: the selection's while there is one, else the document's, and what is left. */
+function Count() {
+  const { characters, words, selection, remaining } = useCharacterCount();
+  const shown = selection ?? { characters, words };
+  return (
+    <p aria-live="polite" className="flex w-full max-w-xl justify-between text-muted-foreground text-xs tabular-nums">
+      <span>
+        {selection ? "Selected: " : ""}
+        {shown.characters} characters, {shown.words} words
+      </span>
+      <span className={cn(remaining !== null && remaining <= 20 && "text-destructive")}>
+        {characters}/{LIMIT}
+      </span>
+    </p>
+  );
+}
+
+export function CharacterCountDemo() {
+  return (
+    <Editor.Root
+      extension={extension}
+      defaultContent="<p>Type here: the count follows, and typing stops at 280 characters. Select some words to count them.</p>"
+    >
+      <Editor.Content aria-label="Character count demo" className="w-full max-w-xl" />
+      <Count />
+    </Editor.Root>
+  );
+}

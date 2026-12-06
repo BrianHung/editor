@@ -15,6 +15,7 @@ import { type CodePreview, codePreviewOf, defineMermaid, setCodePreview } from "
 import { MermaidPreview } from "@editor-components/mermaid/react";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { defineFind } from "@editor-components/find";
+import { defineFile } from "@editor-components/file";
 import { defineImage, type ImageOptions } from "@editor-components/image";
 import { defineImageViews } from "@editor-components/image/react";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -36,6 +37,7 @@ import { defineLastColorKey } from "@/components/ui/color-menu";
 import { ColumnControls } from "@/components/ui/column-controls";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { FindBar, findHighlights } from "@/components/ui/find-bar";
+import { defineFileBlock, FilePicker } from "@/components/ui/file-block";
 import { ImageControls } from "@/components/ui/image-controls";
 import { cn } from "@/lib/utils";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
@@ -125,7 +127,7 @@ function CodeHeader() {
 
 /**
  * A page's extensions: every block, blocks selected as blocks, highlighted code with a language menu and Mermaid diagrams, pasted Markdown, arrows as you type, tables, equations,
- * images, columns, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder;
+ * images, files, columns, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder;
  * ⌘⇧H applies the color picked last. The `/`, `@` and `:` menus add their own completions.
  */
 export function definePage({ placeholder = "Write, or type '/' for commands…", mentions, images, blockIds = true, blockSelection = true }: PageOptions = {}) {
@@ -147,6 +149,9 @@ export function definePage({ placeholder = "Write, or type '/' for commands…",
     defineMathViews(),
     defineImage(images),
     defineImageViews(),
+    // Any other file pasted or dropped is a file block, after images.
+    defineFile(),
+    defineFileBlock(),
     defineColumns(),
     defineEmoji(),
     defineMentions(mentions),
@@ -213,6 +218,7 @@ export function PageEditor({
       <LinkPopover suggestions={linkSuggestions} />
       <MathEditor />
       <ImageControls />
+      <FilePicker />
       <ColumnControls />
       <CodeLanguageMenu />
       <TableControls />

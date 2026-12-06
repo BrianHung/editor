@@ -92,6 +92,7 @@
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/image@1.0.0-alpha.0",
         "@editor-components/video@1.0.0-alpha.0",
+        "@editor-components/file@1.0.0-alpha.0",
         "@editor-components/math@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
         "@editor-components/table@1.0.0-alpha.0",
@@ -350,6 +351,30 @@
       ]
     },
     {
+      "name": "file-block",
+      "type": "registry:ui",
+      "title": "File Block",
+      "description": "A file block: the file's icon, name and size in a row that downloads it, a ⋯ menu (Download, View original, Rename, Replace, Delete), the upload's progress and Retry, and the picker of a block waiting for a file: Upload, or a link. On Media Controls. Needs defineFile.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/file@1.0.0-alpha.0",
+        "@editor-components/media@1.0.0-alpha.0",
+        "@editor-components/react@1.0.0-alpha.0"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/media-controls.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-menu.json"
+      ],
+      "files": [
+        {
+          "path": "registry/file-block.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "embed-controls",
       "type": "registry:ui",
       "title": "Embed Controls",
@@ -532,6 +557,7 @@
         "@editor-components/emoji@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/find@1.0.0-alpha.0",
+        "@editor-components/file@1.0.0-alpha.0",
         "@editor-components/image@1.0.0-alpha.0",
         "@editor-components/math@1.0.0-alpha.0",
         "@editor-components/mentions@1.0.0-alpha.0",
@@ -561,6 +587,7 @@
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/slash-menu.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/table-controls.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/column-controls.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/file-block.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/table-of-contents.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/color-menu.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/diagram-viewer.json",

@@ -1,5 +1,5 @@
 import { defineNodes, union } from "@editor-components/core";
-import { defineMediaBlock, insertMedia, readAsDataURL } from "@editor-components/media";
+import { defineMediaBlock, insertMedia } from "@editor-components/media";
 import type { Command } from "prosemirror-state";
 import { isSafeVideoSrc, type VideoAttrs, videoBlock } from "./schema";
 
@@ -8,8 +8,9 @@ export { isSafeVideoSrc, type VideoAttrs, videoBlock } from "./schema";
 /** Options for `defineVideo`. */
 export interface VideoOptions {
   /**
-   * Turn a pasted, dropped or chosen file into the URL the video keeps. Default: a `data:` URL, so
-   * the document holds the video itself; pass your own to store files elsewhere, as videos are large.
+   * Turn a pasted, dropped or chosen file into the URL the video keeps. Default: the app's upload
+   * for every media block (`defineMediaUpload`), else a `data:` URL, so the document holds the video
+   * itself; store videos elsewhere, as they are large.
    */
   upload?: (file: File) => Promise<string>;
   /** Which files are videos to take. Default: any `video/*`. */
@@ -43,11 +44,7 @@ export const insertVideo = (attrs: Partial<VideoAttrs> = {}): Command => insertM
  * The node renders as a plain `<figure>` with a `<video controls>`. For resizing, the caption's
  * placeholder and the picker's button, add `defineVideoViews()` from `@editor-components/video/react`.
  */
-export function defineVideo({
-  upload = readAsDataURL,
-  accept = (file) => file.type.startsWith("video/"),
-  uploadingLabel = "Uploading video",
-}: VideoOptions = {}) {
+export function defineVideo({ upload, accept = (file) => file.type.startsWith("video/"), uploadingLabel = "Uploading video" }: VideoOptions = {}) {
   return union(
     defineNodes({ video: videoBlock }),
     defineMediaBlock({
