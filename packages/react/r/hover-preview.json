@@ -5,7 +5,7 @@
   "description": "A card under the link or mention the pointer rests on, in a Base UI preview card. You say what it holds, from the link's address or the mention's id; it can load.",
   "dependencies": [
     "@base-ui/react",
-    "@editor-components/hover-preview",
+    "@editor-components/hover-preview@1.0.0-alpha.0",
     "@editor-components/react@1.0.0-alpha.0"
   ],
   "registryDependencies": [

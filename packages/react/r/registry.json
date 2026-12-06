@@ -210,7 +210,7 @@
       "dependencies": [
         "@base-ui/react",
         "@editor-components/block-handle@1.0.0-alpha.0",
-        "@editor-components/block-selection",
+        "@editor-components/block-selection@1.0.0-alpha.0",
         "@editor-components/core@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
@@ -442,7 +442,7 @@
       "description": "A card under the link or mention the pointer rests on, in a Base UI preview card. You say what it holds, from the link's address or the mention's id; it can load.",
       "dependencies": [
         "@base-ui/react",
-        "@editor-components/hover-preview",
+        "@editor-components/hover-preview@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0"
       ],
       "registryDependencies": [
@@ -503,7 +503,7 @@
       "description": "Expand and Download for a diagram's code block: the diagram over the page in Base UI's Dialog, zoomed by a click or the bar near the bottom (a Base UI Toolbar), and saved as a JPEG. Its look is the --editor-diagram-* tokens. Needs defineMermaid and MermaidPreview.",
       "dependencies": [
         "@base-ui/react",
-        "@editor-components/mermaid",
+        "@editor-components/mermaid@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0"
       ],
       "registryDependencies": [
@@ -540,8 +540,8 @@
         "@pierre/highlights",
         "@editor-components/columns@1.0.0-alpha.0",
         "@editor-components/block-ids@1.0.0-alpha.0",
-        "@editor-components/block-selection",
-        "@editor-components/mermaid",
+        "@editor-components/block-selection@1.0.0-alpha.0",
+        "@editor-components/mermaid@1.0.0-alpha.0",
         "mermaid",
         "marked",
         "@editor-components/toc@1.0.0-alpha.0"

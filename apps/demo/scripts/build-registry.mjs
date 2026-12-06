@@ -9,31 +9,11 @@ import { fileURLToPath } from "node:url";
 const demo = fileURLToPath(new URL("..", import.meta.url));
 const root = join(demo, "../..");
 const json = (file) => JSON.parse(readFileSync(file, "utf8"));
+// Every published package, at the version this release has.
 const versions = Object.fromEntries(
-  [
-    "core",
-    "extensions",
-    "code-block",
-    "code-highlights",
-    "table",
-    "math",
-    "media",
-    "image",
-    "video",
-    "embed",
-    "columns",
-    "mentions",
-    "find",
-    "emoji",
-    "autocomplete",
-    "react",
-    "toolbar",
-    "link-popover",
-    "block-handle",
-    "block-ids",
-    "toc",
-  ]
+  readdirSync(join(root, "packages"))
     .map((dir) => json(join(root, "packages", dir, "package.json")))
+    .filter((p) => !p.private)
     .map((p) => [p.name, p.version]),
 );
 const SITE = "https://editor-components.brianhung.me/r/";
