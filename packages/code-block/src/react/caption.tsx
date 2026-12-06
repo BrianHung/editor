@@ -112,7 +112,7 @@ export const defineCodeCaptions = () =>
           state.doc.descendants((node, pos) => {
             if (node.type.spec.code && node.isTextblock && node.attrs.caption !== null && node.attrs.caption !== undefined) {
               widgets.push(
-                widget(pos + node.nodeSize, CodeCaption as never, {
+                widget(pos + node.nodeSize, CodeCaption, {
                   side: -1,
                   key: `code-caption-${pos}`,
                   stopEvent: () => true,
