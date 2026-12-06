@@ -1,4 +1,4 @@
-import { defineNodes, union } from "@editor-components/core";
+import { defineBlockWidth, defineNodes, union } from "@editor-components/core";
 import { defineMediaBlock } from "@editor-components/media";
 import { type ImageOptions, isEmbeddableURL, isImageURL } from "./plugin";
 import { imageBlock, imageInline } from "./schema";
@@ -26,6 +26,8 @@ export { type ImageAlign, type ImageAttrs, imageBlock, imageInline } from "./sch
 export function defineImage({ upload, accept = (file) => file.type.startsWith("image/"), uploadingLabel = "Uploading image" }: ImageOptions = {}) {
   return union(
     defineNodes({ image_block: imageBlock, image_inline: imageInline }),
+    // On a page, past the text column: `layout` `wide` or `full`, as tables and code blocks have.
+    defineBlockWidth({ type: "image_block" }),
     defineMediaBlock({
       name: "image_block",
       upload,

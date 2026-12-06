@@ -49,7 +49,7 @@ export function VideoPicker({ className }: { className?: string }) {
  * The toolbar of a video, in its top corner while the pointer is on it or it is selected:
  * alignment and size, caption (⌘⌥M), the original file, replace and delete. Media Controls' parts,
  * on Base UI.
- * With `breakout`, its alignments include Wide and Page width, for a page with room past its text column.
+ * With `breakout`, its placements include Wide and Full width (its `layout`), for a page with room past its text column.
  */
 export function VideoToolbar({ className, breakout = false }: { className?: string; breakout?: boolean }) {
   const toolbar = useVideoToolbar();

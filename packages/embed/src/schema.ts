@@ -1,8 +1,8 @@
-import { alignOf, type MediaAlign, type MediaAttrs, mediaAttrs, mediaLayoutAttrs } from "@editor-components/media";
+import { type MediaAlign, type MediaAttrs, type MediaWidth, mediaAttrs, placementOf, widthOf } from "@editor-components/media";
 import type { DOMOutputSpec, NodeSpec } from "prosemirror-model";
 import { builtinProviders, EMBED_REFERRER_POLICY, isSafeEmbedSrc, parseEmbedURL, resolveEmbed } from "./providers";
 
-/** Where an embed narrower than the column sits, or `full` across it. */
+/** Where an embed narrower than its column sits in it: `start`, `center` or `end`. */
 export type EmbedAlign = MediaAlign;
 
 /** An embed's attributes, as they are in its JSON. */
@@ -13,8 +13,8 @@ export interface EmbedAttrs extends MediaAttrs {
   src: string;
   /** The provider that took the link (`"youtube"`), or null. */
   provider: string | null;
-  /** Its width in CSS pixels, or null for the column's width. */
-  width: number | null;
+  /** Its width in CSS pixels or as a share of the column (`"100%"`), or null for the column's width. */
+  width: MediaWidth;
   /** Its height in CSS pixels, for a frame without an aspect ratio; null for its provider's. */
   height: number | null;
   /** Width over height, for a frame that keeps its shape (a video); null for one with a height. */
@@ -36,6 +36,8 @@ const num = (value: string | null): number | null => {
   const n = value === null ? Number.NaN : Number.parseFloat(value);
   return Number.isFinite(n) && n > 0 ? n : null;
 };
+/** A width: a share of the column as it is (`"100%"`), else pixels. */
+const widthAttr = (value: string | null): MediaWidth => (value?.trim().endsWith("%") ? widthOf(value) : num(value));
 const safe = (value: string | null): string | null => (value && isSafeEmbedSrc(value) ? value : null);
 
 /**
@@ -81,10 +83,10 @@ export const embed: NodeSpec = {
           url,
           src: resolved?.src ?? "",
           provider: resolved?.provider.name ?? null,
-          width: num(dom.getAttribute("data-width")),
+          width: widthAttr(dom.getAttribute("data-width")),
           height: num(dom.getAttribute("data-height")),
           aspect: num(dom.getAttribute("data-aspect")),
-          align: alignOf(dom),
+          ...placementOf(dom),
         };
       },
       contentElement: (dom) => dom.querySelector("figcaption") ?? dom.ownerDocument.createElement("figcaption"),
@@ -93,13 +95,13 @@ export const embed: NodeSpec = {
       tag: "iframe[src]",
       getAttrs: (dom) => {
         const src = safe(dom.getAttribute("src"));
-        return src ? { url: src, src, width: num(dom.getAttribute("width")), height: num(dom.getAttribute("height")) } : false;
+        return src ? { url: src, src, width: widthAttr(dom.getAttribute("width")), height: num(dom.getAttribute("height")) } : false;
       },
     },
   ],
   toDOM: (node): DOMOutputSpec => {
     const { url, provider, width, height, aspect, align } = node.attrs as EmbedAttrs;
-    const figure: Record<string, string> = { "data-embed": "", "data-url": url, "data-align": align, ...mediaLayoutAttrs(align) };
+    const figure: Record<string, string> = { "data-embed": "", "data-url": url, "data-align": align };
     if (provider) figure["data-provider"] = provider;
     if (width) figure["data-width"] = String(width);
     if (height) figure["data-height"] = String(height);

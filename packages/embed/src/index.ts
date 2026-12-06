@@ -1,4 +1,4 @@
-import { defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
+import { defineBlockWidth, defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
 import { defineMediaBlock } from "@editor-components/media";
 import { frameAttrs, pasteAs, resolveIn } from "./commands";
 import { type EmbedPaste, embedPlugins, type FetchBookmark, pasteEmbedLink } from "./plugin";
@@ -72,6 +72,8 @@ export interface EmbedOptions {
 export function defineEmbed({ providers = builtinProviders, generic = false, paste = "menu", fetchBookmark }: EmbedOptions = {}) {
   return union(
     defineNodes({ embed, bookmark }),
+    // On a page, past the text column: `layout` `wide` or `full`, as tables and code blocks have.
+    defineBlockWidth({ type: "embed" }),
     defineMediaBlock({
       name: "embed",
       source: "url",

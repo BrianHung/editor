@@ -218,7 +218,7 @@ export interface PageEditorProps {
   blockMenu?: BlockMenuOptions;
   /** Pages offered under the link field (⌘K), "Recents"; none when unset. */
   linkSuggestions?: LinkSuggestion[];
-  /** An image's alignments include Wide and Page width, past the text column. Default true. */
+  /** An image's placements include Wide and Full width, past the text column (its `layout`). Default true. */
   mediaBreakout?: boolean;
   /** What goes just before the text, inside the editor: a `<PageHeader />`. */
   header?: ReactNode;

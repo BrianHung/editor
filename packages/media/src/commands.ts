@@ -76,7 +76,7 @@ export const setMediaAttrs =
     return true;
   };
 
-/** Align a media block, the selected one by default; `full` spans the column. */
+/** Align a media block narrower than its column, the selected one by default: `start`, `center` or `end`. */
 export const setMediaAlign =
   (align: MediaAlign, pos?: number): Command =>
   (state, dispatch) => {
@@ -173,7 +173,7 @@ export const setMediaLink =
       if (target.type === node.type) {
         tr = state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, ...next });
       } else {
-        const kept = Object.fromEntries(["width", "align"].filter((name) => name in node.attrs).map((name) => [name, node.attrs[name]]));
+        const kept = Object.fromEntries(["width", "align", "layout"].filter((name) => name in node.attrs).map((name) => [name, node.attrs[name]]));
         tr = closeHistory(state.tr).replaceWith(pos, pos + node.nodeSize, target.type.create({ ...kept, ...next }, node.content));
       }
       dispatch(setMediaPicker(tr.setSelection(NodeSelection.create(tr.doc, pos)), null).scrollIntoView());
