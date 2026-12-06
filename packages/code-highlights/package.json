@@ -5,6 +5,7 @@
   "keywords": [
     "prosemirror",
     "editor",
+    "rich-text",
     "code-block",
     "syntax-highlighting",
     "highlights"
@@ -63,8 +64,12 @@
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
   },
-  "homepage": "https://github.com/BrianHung/editor/tree/v3",
+  "homepage": "https://editor-components.brianhung.me",
+  "bugs": {
+    "url": "https://github.com/BrianHung/editor/issues"
+  },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   }
 }

@@ -1,0 +1,93 @@
+# Releases every @editor-components package together, from the changesets on the branch it runs on.
+#
+# It runs only when started by hand (Actions → Release → Run workflow), never on a push.
+#
+# - Without `publish` (the default) it rehearses and publishes nothing. While there are changesets,
+#   it opens or updates a "Version packages" pull request that applies them (versions and
+#   changelogs). Then it builds every package and packs every tarball, as a publish would.
+# - With `publish`, after the version pull request is merged, it publishes every version that isn't
+#   on npm yet, under the prerelease's dist-tag (`alpha`). That needs the repository variable
+#   `RELEASE_ENABLED` set to `true` and the `npm` environment's approval; otherwise the run stops
+#   before anything is published.
+#
+# Published versions carry npm provenance, linking each tarball to the run that built it. npm takes
+# either trusted publishing (configured per package on npmjs.com, no token) or an `NPM_TOKEN`
+# secret in the `npm` environment.
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to npm (otherwise a rehearsal that publishes nothing)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  rehearse:
+    name: Version pull request and dry run
+    if: ${{ !inputs.publish }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # the version pull request's branch
+      pull-requests: write # the version pull request
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: What the changesets would release
+        run: npx changeset status --verbose || true
+      - name: Open or update the version pull request
+        uses: changesets/action@v1
+        with:
+          version: npm run version-packages
+          title: Version packages
+          commit: Version packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build
+        run: npm run build
+      - name: Pack every package, publishing nothing
+        run: |
+          npm run release:prepare
+          npm pack --dry-run --ignore-scripts --workspaces
+
+  publish:
+    name: Publish to npm
+    if: ${{ inputs.publish }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # npm provenance and trusted publishing
+    steps:
+      - name: Refuse unless releases are turned on
+        if: vars.RELEASE_ENABLED != 'true'
+        run: |
+          echo "::error::Publishing is turned off. Set the repository variable RELEASE_ENABLED to true to allow it."
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - name: Publish the versions npm doesn't have yet
+        run: npm run release
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: "true"
