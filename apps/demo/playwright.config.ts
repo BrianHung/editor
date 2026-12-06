@@ -8,5 +8,7 @@ export default defineConfig({
   // A trace of any failure, to open with `npx playwright show-trace`.
   use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: { command: `npx vite --port ${port} --strictPort`, port, reuseExistingServer: true },
+  // A server already on the port is only reused when asked (E2E_REUSE=1, for a dev server you
+  // started); otherwise a port another app holds fails at once instead of testing that app.
+  webServer: { command: `npx vite --port ${port} --strictPort`, port, reuseExistingServer: process.env.E2E_REUSE === "1" },
 });
