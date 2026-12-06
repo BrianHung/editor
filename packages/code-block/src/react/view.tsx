@@ -1,5 +1,5 @@
 import { type NodeViewComponentProps, useEditable, useEditorState, useEditorView } from "@editor-components/react";
-import { codeLanguageMenu, languageLabel, toggleCodeLanguageMenu } from "@editor-components/code-block";
+import { codeLanguageMenu, languageLabel, setCodeCaption, toggleCodeLanguageMenu, toggleCodeWrap } from "@editor-components/code-block";
 import { type ComponentType, createContext, forwardRef, type Ref, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 /** A code block, as its header reads it. */
@@ -15,6 +15,14 @@ export interface UseCodeBlock {
   /** Its text went to the clipboard in the last moment, for a "Copied" label. */
   copied: boolean;
   copy: () => void;
+  /** Its long lines wrap rather than scroll. */
+  wrap: boolean;
+  toggleWrap: () => void;
+  /** Its caption, or null for none; `toggleCaption` starts an empty one or takes it away. */
+  caption: string | null;
+  toggleCaption: () => void;
+  /** Where the block is now, for commands of your own: a menu's. */
+  getPos: () => number;
 }
 
 const Context = createContext<UseCodeBlock | null>(null);
@@ -27,11 +35,12 @@ export function useCodeBlock(): UseCodeBlock {
 }
 
 /**
- * The header's default: the language, which opens the language menu, and Copy. Unstyled: style
- * `[data-slot=code-header]`, `[data-slot=code-language]` and `[data-slot=code-copy]`.
+ * The header's default: the language, which opens the language menu, Copy, and Wrap. Unstyled:
+ * style `[data-slot=code-header]`, `[data-slot=code-language]`, `[data-slot=code-copy]` and
+ * `[data-slot=code-wrap]`.
  */
 export function CodeBlockHeader() {
-  const { label, editable, menuOpen, toggleMenu, copied, copy } = useCodeBlock();
+  const { label, editable, menuOpen, toggleMenu, copied, copy, wrap, toggleWrap } = useCodeBlock();
   return (
     <>
       <button
@@ -56,6 +65,11 @@ export function CodeBlockHeader() {
       >
         {copied ? "Copied" : "Copy"}
       </button>
+      {editable && (
+        <button type="button" data-slot="code-wrap" aria-label="Wrap code" aria-pressed={wrap} onMouseDown={(e) => e.preventDefault()} onClick={toggleWrap}>
+          Wrap
+        </button>
+      )}
     </>
   );
 }
@@ -67,6 +81,8 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader) {
     const view = useEditorView();
     const editable = useEditable();
     const language = node.attrs.language as string;
+    const wrap = !!node.attrs.wrap;
+    const caption = (node.attrs.caption as string | null | undefined) ?? null;
     const menuOpen = useEditorState((state) => {
       const open = codeLanguageMenu(state);
       return open !== null && open === getPos();
@@ -90,11 +106,38 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader) {
         () => {},
       );
     }, [view, getPos]);
+    const toggleWrap = useCallback(() => {
+      if (editable && view) toggleCodeWrap(getPos())(view.state, view.dispatch);
+    }, [view, editable, getPos]);
+    const toggleCaption = useCallback(() => {
+      if (editable && view) setCodeCaption(caption === null ? "" : null, getPos())(view.state, view.dispatch);
+    }, [view, editable, getPos, caption]);
+    const value: UseCodeBlock = {
+      language,
+      label: languageLabel(language) || "Plain text",
+      editable,
+      menuOpen,
+      toggleMenu,
+      copied,
+      copy,
+      wrap,
+      toggleWrap,
+      caption,
+      toggleCaption,
+      getPos,
+    };
     return (
-      <pre {...props} ref={ref} data-language={language || undefined} data-menu-open={menuOpen ? "" : undefined}>
+      <pre
+        {...props}
+        ref={ref}
+        data-language={language || undefined}
+        data-wrap={wrap ? "" : undefined}
+        data-captioned={caption === null ? undefined : ""}
+        data-menu-open={menuOpen ? "" : undefined}
+      >
         {/* Outside the code, so it is never copied or edited with it. */}
         <div data-slot="code-header" contentEditable={false}>
-          <Context.Provider value={{ language, label: languageLabel(language) || "Plain text", editable, menuOpen, toggleMenu, copied, copy }}>
+          <Context.Provider value={value}>
             <Header />
           </Context.Provider>
         </div>

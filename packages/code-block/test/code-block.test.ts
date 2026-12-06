@@ -2,7 +2,16 @@ import { union } from "@editor-components/core";
 import { defineBasicExtension, defineDoc, defineParagraph, defineText } from "@editor-components/extensions";
 import { Slice } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";
-import { defineCodeBlock, languageLabel, normalizeLanguage, setCodeLanguage } from "../src";
+import {
+  codeCaptionFocus,
+  defineCodeBlock,
+  languageLabel,
+  normalizeLanguage,
+  setCodeLanguage,
+  setCodeCaption,
+  toggleCodeCaption,
+  toggleCodeWrap,
+} from "../src";
 import { setup } from "./helpers";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -74,4 +83,22 @@ test("setCodeLanguage sets a block's language, normalized; languages have labels
   expect(normalizeLanguage(" C++ ")).toBe("cpp");
   expect(languageLabel("csharp")).toBe("C#");
   expect(languageLabel("zig")).toBe("zig");
+});
+
+test("wrap and caption are the block's own and kept in its HTML; ⌘⌥M starts a caption and takes an empty one away", () => {
+  const { view, select } = page('<pre data-wrap="" data-caption="Note"><code>x</code></pre>');
+  expect(view.state.doc.firstChild!.attrs).toMatchObject({ wrap: true, caption: "Note" });
+  select(1);
+  expect(toggleCodeWrap()(view.state, view.dispatch)).toBe(true);
+  expect(view.state.doc.firstChild!.attrs.wrap).toBe(false);
+  expect(setCodeCaption(null)(view.state, view.dispatch)).toBe(true);
+  expect(toggleCodeCaption()(view.state, view.dispatch)).toBe(true);
+  expect(view.state.doc.firstChild!.attrs.caption).toBe("");
+  expect(codeCaptionFocus(view.state)).toBe(0);
+  toggleCodeCaption()(view.state, view.dispatch);
+  expect(view.state.doc.firstChild!.attrs.caption).toBe(null);
+
+  const text = page("<p>x</p>");
+  text.select(1);
+  expect(toggleCodeWrap()(text.view.state)).toBe(false);
 });

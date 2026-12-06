@@ -9,7 +9,10 @@ const code = (attrs: (dom: HTMLElement) => string | undefined | false, rule: Omi
   ...rule,
   getAttrs: (dom) => {
     const language = attrs(dom);
-    return language === false ? false : { language: normalizeLanguage(language) };
+    if (language === false) return false;
+    // Ours also keep whether lines wrap and the caption.
+    const caption = dom.getAttribute("data-caption");
+    return { language: normalizeLanguage(language), wrap: dom.hasAttribute("data-wrap"), caption };
   },
 });
 
@@ -26,14 +29,24 @@ const parseDOM: TagParseRule[] = [
   }),
 ];
 
-/** A block of code in a language (`attrs.language`, '' for plain text), with no marks. */
+/**
+ * A block of code in a language (`attrs.language`, '' for plain text), with no marks. `wrap` says
+ * whether long lines wrap or scroll; `caption` is the words under it, or null for none.
+ */
 export const codeBlock: NodeSpec = {
-  attrs: { language: { default: "", validate: "string" } },
+  attrs: { language: { default: "", validate: "string" }, wrap: { default: false, validate: "boolean" }, caption: { default: null, validate: "string|null" } },
   content: "text*",
   marks: "",
   group: "block",
   code: true,
   defining: true,
   parseDOM,
-  toDOM: (node) => ["pre", node.attrs.language ? { "data-language": node.attrs.language } : {}, ["code", 0]],
+  toDOM: (node) => {
+    const { language, wrap, caption } = node.attrs;
+    const attrs: Record<string, string> = {};
+    if (language) attrs["data-language"] = language;
+    if (wrap) attrs["data-wrap"] = "";
+    if (caption !== null) attrs["data-caption"] = caption;
+    return ["pre", attrs, ["code", 0]];
+  },
 };

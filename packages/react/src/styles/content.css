@@ -157,6 +157,40 @@
   padding: 0;
   font-size: 1em;
 }
+/* Long lines scroll sideways unless the block wraps them (`data-wrap`). */
+:where([data-slot="editor-content"]) :where(pre:not([data-wrap])) {
+  overflow-x: auto;
+}
+:where([data-slot="editor-content"]) :where(pre:not([data-wrap]) > code) {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  white-space: pre;
+}
+/* A code block's caption: a field under the block, in the text's font. */
+:where([data-slot="editor-content"]) :where([data-slot="code-caption"]) {
+  padding: var(--editor-code-caption-padding);
+  user-select: none;
+  -webkit-user-select: none;
+}
+:where([data-slot="editor-content"]) :where([data-slot="code-caption"] textarea) {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--editor-code-caption-foreground);
+  font-family: var(--editor-font);
+  font-size: var(--editor-code-caption-font-size);
+  line-height: var(--editor-code-caption-line-height);
+  field-sizing: content;
+  resize: none;
+  outline: none;
+}
+:where([data-slot="editor-content"]) :where([data-slot="code-caption"] textarea::placeholder) {
+  color: var(--editor-placeholder, var(--editor-muted));
+}
 
 /* A code block's header, from @editor-components/code-block's view: the language and Copy, quiet until
    the block is hovered or focused. The block leaves room for it above the first line. */
