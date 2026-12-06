@@ -100,7 +100,7 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
             </>
           }
         >
-          <ChatGPTMenus anchor={box} />
+          <ChatGPTMenus anchor={box} side={menuSide} />
           {children}
         </MessageComposer>
       </div>
