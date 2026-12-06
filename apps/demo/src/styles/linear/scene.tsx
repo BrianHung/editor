@@ -14,8 +14,8 @@ import { Avatar, ld, SceneFrame } from "../kit";
 import { LinearKeys, LinearToolbar } from "./blocks";
 import { LinearMenus, linearMentions } from "./menus";
 
-// The description's and the comment box's `/` and `@` menus are Linear's own (LinearMenus).
-const page = union(definePage({ blockSelection: false }), linearMentions);
+// The description's and the comment box's `/` and `@` menus are Linear's own (LinearMenus); `> ` makes a quote.
+const page = union(definePage({ blockSelection: false, quote: ">" }), linearMentions);
 
 const PLACEHOLDER = "Leave a comment…";
 
@@ -31,6 +31,10 @@ const C = {
   cardBorder: ld("lch(91.9 0 282)", "lch(16.793 1.93 272)"),
   divider: ld("lch(89.84 0 282)", "lch(18.48 1.48 272)"),
   status: ld("lch(64.64 1.25 282)", "lch(61.8 1.2 272)"),
+  // A comment's text, author and time, measured in Linear: a step off the description's.
+  comment: ld("lch(20 1 282)", "lch(90.826 1.425 272)"),
+  author: ld("lch(10 0 282)", "lch(100 0 272)"),
+  time: ld("lch(40 1 282)", "lch(63.304 1.425 272)"),
 };
 const FONT = "'Inter Variable', Inter, 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 const CARD_SHADOW = "shadow-[0_3px_6px_-2px_lch(0_0_0/0.02),0_1px_1px_lch(0_0_0/0.04)] dark:shadow-[0_0.5px_1px_1px_lch(0_0_0/0.3)]";
@@ -115,14 +119,16 @@ export function LinearScene() {
                 >
                   <header className="flex h-5 items-center gap-2">
                     <Avatar name={c.author} size={20} color={c.color} fontSize={9} />
-                    <span className="font-medium text-[13px]" style={{ color: C.text }}>
+                    <span className="font-medium text-[13px]" style={{ color: C.author }}>
                       {c.author}
                     </span>
-                    <span className="font-medium text-[12px]" style={{ color: C.muted }}>
+                    <span className="font-[450] text-[13px]" style={{ color: C.time }}>
                       {c.time}
                     </span>
                   </header>
-                  <p className={`mt-2 whitespace-pre-wrap ${BODY}`}>{c.text}</p>
+                  <p className={`mt-2 whitespace-pre-wrap ${BODY}`} style={{ color: C.comment }}>
+                    {c.text}
+                  </p>
                 </article>
               ))}
             </div>

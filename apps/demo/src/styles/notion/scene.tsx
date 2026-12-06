@@ -5,9 +5,13 @@ import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
 import { enter, parseContent, Priority, resolve, union, withPriority } from "@editor-components/core";
+import { isImageIcon, pageTitle } from "@editor-components/page";
+import { usePageAttrs } from "@editor-components/page/react";
+import { useEditorState } from "@editor-components/react";
 import { defineCallout, toggleToggleList } from "@editor-components/extensions";
 import { type Command, TextSelection } from "prosemirror-state";
 import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { definePage, PageEditor } from "@/components/page-editor";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { PageHeader } from "@/components/ui/page-header";
@@ -123,8 +127,9 @@ const RECENTS: LinkSuggestion[] = [
 export function NotionScene() {
   // The page's column, where the outline sits at the right edge, below the top bar.
   const [column, setColumn] = useState<HTMLDivElement | null>(null);
-  // Where the page menu's ⋯ goes, at the top bar's end.
+  // Where the page menu's ⋯ goes, at the top bar's end, and where the page's icon and title go, at its start.
   const [menuSlot, setMenuSlot] = useState<HTMLSpanElement | null>(null);
+  const [crumbSlot, setCrumbSlot] = useState<HTMLSpanElement | null>(null);
   // The page's title is its first node, and its icon a setting on the document.
   const content = useMemo(() => {
     const doc = parseContent(resolve(page).schema, `<h1 data-page-title>Launch plan</h1>${CONTENT}`).toJSON();
@@ -139,9 +144,9 @@ export function NotionScene() {
     >
       <Sidebar />
       <div ref={setColumn} className="relative flex min-w-0 flex-1 flex-col">
-        <TopBar menuSlot={setMenuSlot} />
-        {/* The page spans the scroller: its text column is the style's --editor-page-* tokens, and its gutters Notion's 96px (24px on a phone). */}
-        <div className="min-h-0 flex-1 overflow-y-auto [--editor-page-gutter:24px] [--editor-page-header-padding:32px] [scrollbar-width:thin] @min-[640px]:[--editor-page-gutter:96px] @min-[640px]:[--editor-page-header-padding:48px]">
+        <TopBar menuSlot={setMenuSlot} crumbSlot={setCrumbSlot} />
+        {/* The page spans the scroller: its text column is the style's --editor-page-* tokens, and its gutters Notion's 96px (24px on a phone, with less room above the header). */}
+        <div className="min-h-0 flex-1 overflow-y-auto [--editor-page-gutter:24px] [--editor-page-header-padding:32px] [--editor-page-icon-padding:32px] [scrollbar-width:thin] @min-[640px]:[--editor-page-gutter:96px] @min-[640px]:[--editor-page-header-padding:80px] @min-[640px]:[--editor-page-icon-padding:96px]">
           {/* The room below the last block is the page's own: a click there starts a block at the end. */}
           <PageEditor
             className="pb-24"
@@ -154,8 +159,9 @@ export function NotionScene() {
             mediaBreakout={false}
           >
             <NotionMenus blocks={blocks} people={people} />
-            <PageOutline container={column} className="top-[174px] hidden @min-[880px]:block" />
+            <Outline container={column} />
             <NotionPageMenu container={menuSlot} />
+            <PageCrumb container={crumbSlot} />
           </PageEditor>
         </div>
       </div>
@@ -204,7 +210,37 @@ function Sidebar() {
   );
 }
 
-function TopBar({ menuSlot }: { menuSlot: (slot: HTMLSpanElement | null) => void }) {
+/** The outline at the page's right edge, below the cover while the page has one. */
+function Outline({ container }: { container: HTMLElement | null }) {
+  const { cover } = usePageAttrs();
+  return (
+    <PageOutline
+      container={container}
+      className={`hidden @min-[880px]:block ${cover ? "top-[calc(44px+var(--editor-page-cover-height)+32px)]" : "top-[174px]"}`}
+    />
+  );
+}
+
+/** The top bar's page: its icon and title as the page has them, "New page" while untitled. */
+function PageCrumb({ container }: { container: HTMLElement | null }) {
+  const { icon } = usePageAttrs();
+  const title = useEditorState(pageTitle);
+  if (!container) return null;
+  return createPortal(
+    <>
+      {icon &&
+        (isImageIcon(icon) ? (
+          <img src={icon} alt="" className="size-4 rounded-[3px] object-cover" />
+        ) : (
+          <span className="text-[16px] leading-none">{icon}</span>
+        ))}
+      <span className="truncate">{title || "New page"}</span>
+    </>,
+    container,
+  );
+}
+
+function TopBar({ menuSlot, crumbSlot }: { menuSlot: (slot: HTMLSpanElement | null) => void; crumbSlot: (slot: HTMLSpanElement | null) => void }) {
   return (
     <div className="flex h-11 shrink-0 items-center gap-1 px-3 text-[14px] leading-[1.2]">
       <span aria-hidden className="hidden h-6 items-center rounded-[4px] px-1.5 @min-[880px]:hidden @min-[480px]:flex" style={{ color: MUTED }}>
@@ -213,10 +249,7 @@ function TopBar({ menuSlot }: { menuSlot: (slot: HTMLSpanElement | null) => void
       <span aria-hidden className="hidden @min-[880px]:hidden @min-[480px]:inline" style={{ color: ld("rgb(55 53 47 / 0.35)", "rgb(255 255 255 / 0.2)") }}>
         /
       </span>
-      <span aria-hidden className="flex h-6 items-center gap-1.5 rounded-[4px] px-1.5" style={{ color: INK }}>
-        <span className="text-[16px] leading-none">🚀</span>
-        Launch plan
-      </span>
+      <span ref={crumbSlot} aria-hidden className="flex h-6 min-w-0 items-center gap-1.5 rounded-[4px] px-1.5" style={{ color: INK }} />
       <div className="ml-auto flex items-center gap-1">
         <span aria-hidden className="contents">
           <span className="hidden px-2 @min-[560px]:inline" style={{ color: FAINT }}>

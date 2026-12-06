@@ -191,14 +191,15 @@ export function SearchHint() {
   );
 }
 
-/** The `@` and `/` menus, as wide as the box: one list, named for what it holds. */
-export function ChatGPTMenus({ anchor }: { anchor: Element | null }) {
+/** The `@` and `/` menus, as wide as the box, on `side` of it: one list, named for what it holds. */
+export function ChatGPTMenus({ anchor, side }: { anchor: Element | null; side?: "top" | "bottom" }) {
   const list = useAutocomplete<ChatGPTCompletion>();
   const commands = !!list.options[0]?.completion.command;
   return (
     <AutocompleteMenu<ChatGPTCompletion>
       aria-label={commands ? "Slash commands" : "Tools and apps"}
       anchor={anchor}
+      side={side}
       className="max-h-[min(var(--available-height),378px)] w-(--anchor-width) text-[14px] leading-5"
       end={!commands && !list.query && <SearchHint />}
     >

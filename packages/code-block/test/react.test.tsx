@@ -131,3 +131,19 @@ test("a header's parts take a button's props and children, and run handlers give
   fireEvent.click(screen.getByRole("button", { name: "Copy code" }));
   expect(clicks).toEqual(["language", "wrap", "copy"]);
 });
+
+test("with lineNumbers, a gutter numbers each line, outside the code, and keeps up as lines are added", async () => {
+  render(
+    <Editor.Root extension={union(defineBasicExtension(), defineCodeBlockView({ lineNumbers: true }))} defaultContent={"<pre><code>a\nb</code></pre>"}>
+      <Probe />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  const gutter = () => document.querySelector("pre[data-line-numbers] > [data-slot=code-gutter]")!;
+  expect(gutter().textContent).toBe("1\n2");
+  expect(gutter().getAttribute("aria-hidden")).toBe("true");
+  await act(async () => void view.dispatch(view.state.tr.insertText("\nc", view.state.doc.content.size - 1)));
+  expect(gutter().textContent).toBe("1\n2\n3");
+  expect(view.state.doc.textContent).toBe("a\nb\nc");
+});

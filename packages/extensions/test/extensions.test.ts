@@ -84,6 +84,12 @@ describe("Markdown as you type", () => {
     expect(doc()).toBe(`doc(paragraph("${typed.replace(/"/g, '\\"')}"))`);
   });
 
+  test('with `quote: ">"`, `> ` makes a quote and no toggle list', () => {
+    current = setup(defineBasicExtension({ quote: ">" }));
+    current.type("> ");
+    expect(current.doc()).toBe("doc(blockquote(paragraph))");
+  });
+
   test("`---` puts a divider above the line, and the cursor stays on it", () => {
     const { type, doc } = page();
     type("---");

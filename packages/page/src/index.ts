@@ -1,7 +1,7 @@
 import { defineNodeAttr, definePlugin, type Extension, union } from "@editor-components/core";
 import { type Command, type EditorState, Plugin } from "prosemirror-state";
 
-export { definePageTitle, type PageTitleOptions } from "./title";
+export { definePageTitle, type PageTitleOptions, pageTitle } from "./title";
 
 /** The typeface a page's text is set in. */
 export type PageFont = "default" | "serif" | "mono";

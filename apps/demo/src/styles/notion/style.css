@@ -14,6 +14,12 @@
   --editor-page-small-font-size: 14px;
   --editor-page-title-size: 40px;
   --editor-page-title-weight: 700;
+  /* The page's header: see "The page" below. */
+  --editor-page-cover-height: min(30vh, 280px);
+  --editor-page-icon-size: 78px;
+  --editor-page-icon-overlap: 42px;
+  --editor-page-header-padding: 80px;
+  --editor-page-icon-padding: 96px;
   --editor-muted: light-dark(rgb(55 53 47 / 0.5), rgb(255 255 255 / 0.28));
   --editor-font-mono: SFMono-Regular, Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace;
   --editor-code-background: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
@@ -678,11 +684,24 @@
  * card has none. Notion has no "wide" blocks, so the wide lines are the column's. The header above
  * the title is on the same lines. The title is 40px bold on 48px lines, 8px above the text; Small
  * text is 14px; Serif and Mono are Notion's faces.
+ *
+ * Its header, measured in Notion: a cover 30vh tall, at most 280px; a 78px icon 42px over the cover's
+ * edge, or 96px down without one; Add icon and Add cover 28px tall, 80px down with neither, 16px under
+ * a cover, 8px under an icon, and 4px above the title (the tokens are with the page's, above).
  */
 .style-notion [data-slot="editor-content"] > h1[data-page-title] {
-  padding-block: 3px 0;
+  padding-block: 0;
   margin-block-end: 8px;
+  font-size: var(--editor-page-title-size);
+  font-weight: var(--editor-page-title-weight);
   line-height: 1.2;
+}
+/* The icon lines up with the title's text, and the buttons' labels 9px in from their edge before it. */
+.style-notion [data-page-header] [data-slot="page-icon"] {
+  margin-inline-start: 2px;
+}
+.style-notion [data-page-header] [data-slot="page-header-actions"] {
+  margin-inline-start: -7px;
 }
 
 /*

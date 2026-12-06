@@ -44,6 +44,8 @@ const extension = union(defineBasicExtension(), defineCodeBlockView());
 
 Each block gets a header (`[data-slot=code-header]`): its language button at the start, and Copy and Wrap grouped at the end (`[data-slot=code-actions]`) as icon buttons, and a block with a caption gets a field under it (`[data-slot=code-caption]`) where Enter and ↓ go on to the next block and Escape goes back to the code. `content.css` styles them from the `--editor-code-header-*` and `--editor-code-caption-*` tokens. Pass `defineCodeBlockView({ Header })` to draw your own: compose the parts, `CodeBlockLanguageButton`, `CodeBlockCopyButton` and `CodeBlockWrapButton` (each wired to its block, taking a button's props and your own icon as children), or read `useCodeBlock()`, which also gives `wrap`, `toggleWrap`, `caption`, `toggleCaption` and `remove`.
 
+`defineCodeBlockView({ lineNumbers: true })` adds a gutter of line numbers before the code (`[data-slot=code-gutter]`, not part of the text). It is hidden until a style sets `--editor-code-line-numbers-display: block`, and while lines wrap; `--editor-code-line-number-foreground` and `--editor-code-gutter-gap` style it.
+
 The button opens the block's language menu. `useCodeLanguageMenu({ languages, onPick })` gives what a combobox needs: `open`, the block's `language`, the `languages` to offer, `pick`, `close`, and an `anchor`, the button, to position it against. The registry's `code-language-menu` is a Base UI `Combobox` built on it. `onPick` hears each choice, to start the next block in the last language picked.
 
 ## License

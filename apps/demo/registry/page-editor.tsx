@@ -60,6 +60,8 @@ export interface PageOptions {
   blockSelection?: boolean;
   /** A title as the page's first node (`definePageTitle`), with this placeholder; none when unset. */
   title?: string;
+  /** What `> ` makes as you type: a toggle list (default, `" ` making a quote) or a quote. */
+  quote?: '"' | ">";
 }
 
 const PREVIEW_MODES = [
@@ -140,9 +142,10 @@ export function definePage({
   blockIds = true,
   blockSelection = true,
   title,
+  quote,
 }: PageOptions = {}) {
   return union(
-    defineBasicExtension(),
+    defineBasicExtension({ quote }),
     // The page's grid, which a style's --editor-page-* tokens size, and its settings on the doc.
     definePageAttrs(),
     title === undefined ? union() : definePageTitle({ placeholder: title }),
@@ -151,7 +154,8 @@ export function definePage({
     // Pasted Markdown becomes blocks, and -> becomes →.
     defineMarkdownPaste({ toHTML: (markdown) => marked.parse(markdown, { async: false }) }),
     defineTypography(),
-    defineCodeBlockView({ Header: CodeHeader, Preview: MermaidPreview }),
+    // Line numbers show where a style sets --editor-code-line-numbers-display.
+    defineCodeBlockView({ Header: CodeHeader, Preview: MermaidPreview, lineNumbers: true }),
     // A Mermaid code block draws its diagram; Mermaid loads with the first one.
     defineMermaid(),
     // Code colors are `--editor-code-*` variables, so a style restyles code with CSS.

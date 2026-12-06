@@ -5,7 +5,7 @@ import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { CellSelection } from "prosemirror-tables";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { appendTableLine, defineTable, dragLineCount, insertTable, resizeTable, selectTableLine, tableLineAction } from "../src";
+import { appendTableLine, defineTable, dragLineCount, exitTable, insertTable, resizeTable, selectTableLine, tableLineAction } from "../src";
 
 let view: EditorView | undefined;
 afterEach(() => view?.destroy());
@@ -198,4 +198,19 @@ test("resizeTable adds several columns in one step, as a drag's release does", (
     ["a", "b"],
     ["c", "d"],
   ]);
+});
+
+test("→ at the end of a table that ends the page makes a paragraph after it; exitTable moves to a block that follows", () => {
+  const { view, press, type, doc } = page(grid([["a", "b"]]));
+  const end = view.state.doc.firstChild!.nodeSize - 3;
+  view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, end)));
+  expect(press("ArrowRight")).toBe(true);
+  type("after");
+  expect(doc()).toBe('doc(table(table_row(table_cell("a"), table_cell("b"))), paragraph("after"))');
+  // From the first cell, → is the browser's; exitTable still leaves, to the paragraph now there.
+  view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
+  expect(press("ArrowRight")).toBe(false);
+  expect(exitTable()(view.state, view.dispatch)).toBe(true);
+  expect(view.state.selection.$head.parent.textContent).toBe("after");
+  expect(view.state.doc.childCount).toBe(2);
 });

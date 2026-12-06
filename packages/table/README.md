@@ -20,7 +20,7 @@ const extension = union(defineBasicExtension(), defineTable());
 insertTable({ rows: 3, columns: 3 })(view.state, view.dispatch);
 ```
 
-Cells hold text. Tab and Shift+Tab move between cells, and Tab in the last cell adds a row. The table's keys run before other extensions' Tab, wherever it comes in the union. Rows allow no gap cursor between their cells.
+Cells hold text. Tab and Shift+Tab move between cells, and Tab in the last cell adds a row. ↓ in the last row and → at the end of the last cell leave the table for the block after it, or a new paragraph when the table ends the page; `exitTable()` does the same from anywhere in a table. The table's keys run before other extensions' Tab, wherever it comes in the union. Rows allow no gap cursor between their cells.
 
 ## Width and scrolling
 
