@@ -64,14 +64,16 @@ export const TOGGLE_HEADINGS: Choice[] = [1, 2, 3].map((level) => ({
   command: setToggleHeading({ level }),
 }));
 
-/** What "Turn into" offers: the textblocks. */
-export const BLOCKS: Choice[] = [
+/** Text and headings of levels 1 to 3. */
+export const TEXT_BLOCKS: Choice[] = [
   { label: "Text", icon: EditorIcons.text, node: "paragraph", command: setParagraph() },
   { label: "Heading 1", icon: EditorIcons.heading1, node: "heading", attrs: { level: 1 }, command: setHeading({ level: 1 }) },
   { label: "Heading 2", icon: EditorIcons.heading2, node: "heading", attrs: { level: 2 }, command: setHeading({ level: 2 }) },
   { label: "Heading 3", icon: EditorIcons.heading3, node: "heading", attrs: { level: 3 }, command: setHeading({ level: 3 }) },
-  ...TOGGLE_HEADINGS,
 ];
+
+/** What "Turn into" offers: the textblocks. */
+export const BLOCKS: Choice[] = [...TEXT_BLOCKS, ...TOGGLE_HEADINGS];
 
 export const LISTS: Choice[] = [
   { label: "Bulleted list", icon: EditorIcons.bulletList, node: "bullet_list", command: toggleBulletList() },

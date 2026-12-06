@@ -50,3 +50,14 @@ test("text color from the toolbar applies to the selection and the menu shows it
   await toolbar.getByRole("button", { name: /^Color/ }).click();
   await expect(page.getByRole("menuitemradio", { name: /^Red/ }).first()).toHaveAttribute("aria-checked", "true");
 });
+
+test("a list item's Turn into says it is a list, as the toolbar does", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("- groceries");
+  await page.keyboard.press("ControlOrMeta+/");
+  await page.getByRole("menuitem", { name: "Turn into" }).click();
+  await expect(page.getByRole("menuitemradio", { name: "Bulleted list" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("menuitemradio", { name: "Text" })).toHaveAttribute("aria-checked", "false");
+});

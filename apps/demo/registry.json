@@ -176,7 +176,8 @@
         "https://editor-components.brianhung.me/r/color-menu.json",
         "https://editor-components.brianhung.me/r/editor-menu.json",
         "https://editor-components.brianhung.me/r/editor-tooltip.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "https://editor-components.brianhung.me/r/editor-icons.json",
+        "https://editor-components.brianhung.me/r/formatting-toolbar.json"
       ],
       "files": [
         {

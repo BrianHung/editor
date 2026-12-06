@@ -3,18 +3,8 @@
 import { Popover } from "@base-ui/react/popover";
 import { BLOCK_ID, findBlock } from "@editor-components/block-ids";
 import { CODE_LANGUAGES, languageLabel, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
-import { defineKeymap, definePlugin, isActive, sequence } from "@editor-components/core";
-import {
-  isToggleHeading,
-  setChecklist,
-  setCodeBlock,
-  setHeading,
-  setParagraph,
-  setToggleHeading,
-  toggleBlockquote,
-  toggleBulletList,
-  toggleOrderedList,
-} from "@editor-components/extensions";
+import { defineKeymap, definePlugin, sequence } from "@editor-components/core";
+import { setCodeBlock, toggleBlockquote } from "@editor-components/extensions";
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlock } from "@editor-components/extensions/block-actions";
 import { highlightOf, setHighlight, setTextColor, textColorOf } from "@editor-components/extensions/color";
 import { useBlockHandle } from "@editor-components/block-handle/react";
@@ -37,46 +27,22 @@ import {
   EditorSubmenu,
   EditorSubmenuTrigger,
 } from "@/components/ui/editor-menu";
+import { type Choice, currentChoice, LISTS, TEXT_BLOCKS, TOGGLE_HEADINGS } from "@/components/ui/formatting-toolbar";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
-import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
+import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
 /** Where a dragged block will land: a line in the accent color. */
 const dropLine = definePlugin(dropCursor({ color: "var(--editor-accent)", width: 2 }));
 
-interface TurnInto {
-  label: string;
-  icon: EditorIcon;
-  node: string;
-  attrs?: Record<string, unknown>;
-  active?: (state: EditorState) => boolean;
-  command: Command;
-}
-
-const TURN_INTO: TurnInto[] = [
-  { label: "Text", icon: EditorIcons.text, node: "paragraph", command: setParagraph() },
-  { label: "Heading 1", icon: EditorIcons.heading1, node: "heading", attrs: { level: 1 }, command: setHeading({ level: 1 }) },
-  { label: "Heading 2", icon: EditorIcons.heading2, node: "heading", attrs: { level: 2 }, command: setHeading({ level: 2 }) },
-  { label: "Heading 3", icon: EditorIcons.heading3, node: "heading", attrs: { level: 3 }, command: setHeading({ level: 3 }) },
-  { label: "Bulleted list", icon: EditorIcons.bulletList, node: "bullet_list", command: toggleBulletList() },
-  { label: "Numbered list", icon: EditorIcons.orderedList, node: "ordered_list", command: toggleOrderedList() },
-  { label: "To-do list", icon: EditorIcons.todoList, node: "checklist_item", command: setChecklist() },
+/** The toolbar's "Turn into" choices, with quotes and code. */
+const TURN_INTO: Choice[] = [
+  ...TEXT_BLOCKS,
+  ...LISTS,
   { label: "Quote", icon: EditorIcons.quote, node: "blockquote", command: toggleBlockquote() },
   { label: "Code", icon: EditorIcons.codeBlock, node: "code_block", command: setCodeBlock() },
-  ...[1, 2, 3].map((level) => ({
-    label: `Toggle heading ${level}`,
-    icon: [EditorIcons.toggleHeading1, EditorIcons.toggleHeading2, EditorIcons.toggleHeading3][level - 1]!,
-    node: "toggle_heading",
-    active: (state: EditorState) => isToggleHeading(state, level),
-    command: setToggleHeading({ level }),
-  })),
+  ...TOGGLE_HEADINGS,
 ];
-
-/** The kind the block is: one with its own test (a toggle heading) says more than its heading does. */
-const kindOf = (state: EditorState, kinds: TurnInto[]) => {
-  const on = kinds.filter((c) => (c.active ? c.active(state) : isActive(state, c.node, c.attrs)));
-  return on.find((c) => c.active) ?? on[0];
-};
 
 /** A transaction selecting the block's text. */
 const selectedText = (state: EditorState, block: BlockRange) =>
@@ -406,7 +372,7 @@ const blockMenuSurface = "w-(--editor-block-menu-width) flex flex-col gap-(--edi
 interface BlockMenuItemsProps extends BlockMenuOptions {
   block: BlockRange;
   run: (command: Command) => void;
-  kinds: TurnInto[];
+  kinds: Choice[];
   current: { kind: string | null; text: string | null; background: string | null };
   /** Props for each submenu's popup, so the pointer moving onto one keeps the handle. */
   submenuProps?: object;
@@ -468,7 +434,7 @@ export function BlockMenuItems({
               }}
             >
               {kinds.map((choice) => (
-                <EditorMenuRadioItem key={choice.label} value={choice.label} closeOnClick icon={<choice.icon className="size-4" />}>
+                <EditorMenuRadioItem key={choice.label} value={choice.label} closeOnClick icon={choice.icon && <choice.icon className="size-4" />}>
                   {choice.label}
                 </EditorMenuRadioItem>
               ))}
@@ -662,7 +628,7 @@ function useBlockKinds(block: BlockRange | null, open: boolean) {
   const current = useEditorState((state) => {
     if (!block || !open) return { kind: null, text: null, background: null };
     const whole = withBlockSelected(state, block);
-    return { kind: kindOf(whole, kinds)?.label ?? null, text: textColorOf(whole), background: highlightOf(whole) };
+    return { kind: currentChoice(whole, kinds)?.label ?? null, text: textColorOf(whole), background: highlightOf(whole) };
   }, shallowEqual);
   return { kinds, current };
 }
