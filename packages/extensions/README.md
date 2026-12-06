@@ -85,7 +85,7 @@ The variables use `light-dark()`, so the `color-scheme` where the text is drawn 
 
 For HTML read outside the editor, write the values out for one scheme: `getHTML(doc, { serializer: colorSerializer(doc.type.schema, { palette, scheme: "light" }) })`.
 
-HTML from earlier versions, `<span data-text-color>` and `<mark data-color>`, reads as the same colors, and a pasted `<mark>` is a yellow background.
+A pasted `<mark>` is a yellow background.
 
 ## License
 

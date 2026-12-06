@@ -180,17 +180,6 @@ describe("colors", () => {
     expect(colorOf(view.state)).toBeNull();
   });
 
-  test("HTML from earlier versions keeps its colors", () => {
-    const { view } = page('<p><span data-text-color="red"><mark data-color="blue">a</mark></span><mark>b</mark></p>');
-    const marks = (pos: number) =>
-      view.state.doc
-        .resolve(pos)
-        .marks()
-        .map((m) => m.attrs);
-    expect(marks(2)).toEqual([{ color: "red", background: "blue" }]);
-    expect(marks(3)).toEqual([{ color: null, background: "yellow" }]);
-  });
-
   test("a palette is CSS for both schemes, and HTML for one", () => {
     const palette = { red: { color: "#e03e3e", background: { light: "#fdebec", dark: "#522e2a" } } };
     expect(paletteCSS(palette, ".app")).toBe(".app {\n  --editor-color-red: #e03e3e;\n  --editor-background-red: light-dark(#fdebec, #522e2a);\n}\n");

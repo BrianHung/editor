@@ -172,8 +172,7 @@ export interface ColorOptions {
  * palette's name or a CSS color, written as `data-color` and `data-background` with the resolved
  * `style`; a span, or a `<mark>` when it has a background. ⌘⇧H toggles a background; `setColor`
  * and `setBackground` set either. With `blocks`, those blocks take the same two attributes
- * (`setBlockColor`). HTML from earlier versions (`data-text-color`, `<mark data-color>`) reads as
- * the same colors, and a pasted `<mark>` is a yellow background.
+ * (`setBlockColor`). A pasted `<mark>` is a yellow background.
  */
 export function defineColor({ resolve = resolveColor, blocks = [], highlightKey = "Mod-Shift-h", highlight = "yellow" }: ColorOptions = {}) {
   const nodeTypes = new Set(blocks);
@@ -196,18 +195,8 @@ export function defineColor({ resolve = resolveColor, blocks = [], highlightKey 
             tag: "span[data-color], span[data-background]",
             getAttrs: (dom) => ({ color: attrOf(dom, "data-color"), background: attrOf(dom, "data-background") }),
           },
-          {
-            tag: "mark",
-            getAttrs: (dom) =>
-              dom.hasAttribute("data-background")
-                ? { color: attrOf(dom, "data-color"), background: attrOf(dom, "data-background") }
-                : // Earlier HTML: a `<mark data-color>` highlight, perhaps in a `data-text-color` span; or anyone's `<mark>`.
-                  {
-                    color: dom.parentElement?.closest("[data-text-color]")?.getAttribute("data-text-color") ?? null,
-                    background: attrOf(dom, "data-color") ?? "yellow",
-                  },
-          },
-          { tag: "span[data-text-color]", getAttrs: (dom) => ({ color: attrOf(dom, "data-text-color"), background: null }) },
+          // A `<mark>` from elsewhere is a yellow background.
+          { tag: "mark", getAttrs: (dom) => ({ color: attrOf(dom, "data-color"), background: attrOf(dom, "data-background") ?? "yellow" }) },
         ],
         toDOM: (mark) => [mark.attrs.background ? "mark" : "span", colorDOMAttrs(mark.attrs, writing ?? resolve), 0],
       },

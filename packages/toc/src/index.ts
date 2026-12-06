@@ -166,13 +166,7 @@ export const tableOfContents: NodeSpec = {
   selectable: true,
   draggable: true,
   attrs: { color: { default: null, validate: "string|null" } },
-  parseDOM: [
-    {
-      tag: "nav[data-table-of-contents]",
-      // `data-text-color` is how earlier versions wrote it.
-      getAttrs: (dom) => ({ color: (dom as HTMLElement).getAttribute("data-color") ?? (dom as HTMLElement).getAttribute("data-text-color") }),
-    },
-  ],
+  parseDOM: [{ tag: "nav[data-table-of-contents]", getAttrs: (dom) => ({ color: (dom as HTMLElement).getAttribute("data-color") }) }],
   toDOM: (node) => {
     const color = node.attrs.color as string | null;
     const css = color ? resolveColor(color, "color") : undefined;
