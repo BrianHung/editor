@@ -22,7 +22,8 @@ import { SFListNumber } from "sf-symbols-lib/monochrome/SFListNumber";
 import { SFMinus } from "sf-symbols-lib/monochrome/SFMinus";
 import { SFQuoteOpening } from "sf-symbols-lib/monochrome/SFQuoteOpening";
 import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
-import { BlockMenu, BubbleToolbar, type Choice, CodeBlockButton, LinkButton, MarkButtons, QuoteButton } from "@/components/ui/formatting-toolbar";
+import type { Choice } from "@/components/ui/block-types";
+import { BlockMenu, BubbleToolbar, CodeBlockButton, LinkButton, MarkButtons, QuoteButton } from "@/components/ui/formatting-toolbar";
 import { openLink } from "@/components/page-editor";
 import type { SlashItem } from "@/components/ui/slash-menu";
 

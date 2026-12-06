@@ -26,7 +26,8 @@ import {
   EditorSubmenu,
   EditorSubmenuTrigger,
 } from "@/components/ui/editor-menu";
-import { BLOCKS, type Choice, currentChoice, useRunnable } from "@/components/ui/formatting-toolbar";
+import { BLOCKS, type Choice, currentChoice } from "@/components/ui/block-types";
+import { useRunnable } from "@/components/ui/formatting-toolbar";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";

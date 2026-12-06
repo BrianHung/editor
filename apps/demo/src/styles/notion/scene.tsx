@@ -149,7 +149,7 @@ export function NotionScene() {
             extension={page}
             header={<PageHeader />}
             slashMenu={null}
-            toolbar={<NotionToolbar blocks={blocks} />}
+            toolbar={<NotionToolbar />}
             linkSuggestions={RECENTS}
             mediaBreakout={false}
           >
