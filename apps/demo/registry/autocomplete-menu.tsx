@@ -379,7 +379,10 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
                 <Autocomplete.List
                   aria-label={label}
                   onMouseMove={(e) => (e.movementX || e.movementY) && setPointer(true)}
-                  className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain p-(--editor-menu-padding) [scrollbar-width:thin]", bare && "p-0")}
+                  className={cn(
+                    "min-h-0 flex-1 overflow-y-auto overscroll-contain p-(--editor-menu-padding) [scrollbar-width:thin]",
+                    (bare || (!groups.length && !end)) && "p-0",
+                  )}
                 >
                   {groups.map((group, i) => (
                     <Fragment key={group.section?.name ?? ""}>
@@ -409,13 +412,14 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
                       </Autocomplete.Group>
                     </Fragment>
                   ))}
-                  <Autocomplete.Status
-                    pending={inSection ? undefined : pending}
-                    empty={empty}
-                    className="flex min-h-(--editor-menu-item-height) flex-col justify-center px-(--editor-menu-item-padding-x) text-(length:--editor-menu-font-size) text-editor-menu-muted empty:hidden"
-                  />
                   {end}
                 </Autocomplete.List>
+                {/* Beside the listbox, which holds only options: in the list's padding while the list is empty. */}
+                <Autocomplete.Status
+                  pending={inSection ? undefined : pending}
+                  empty={empty}
+                  className="m-(--editor-menu-padding) flex min-h-(--editor-menu-item-height) flex-none flex-col justify-center px-(--editor-menu-item-padding-x) text-(length:--editor-menu-font-size) text-editor-menu-muted empty:hidden"
+                />
                 {(footer || closeRow) && (
                   <div
                     className={cn(
