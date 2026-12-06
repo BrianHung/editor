@@ -27,13 +27,13 @@ import { Toolbar } from "@editor-components/toolbar/react";
 
 ## Over the selection
 
-`useBubbleMenu()` says whether a toolbar over the selected text should show, and returns its `anchor` (or `endAnchor`, where the selection ends) for a popover of your own: Base UI's `Popover` takes it as `anchor`, as does any Floating UI reference. Spread `menuProps` on the popover, so focus moving into it doesn't close it. Alt+F10 in the text moves focus into the toolbar; Escape there returns it.
+`useBubbleMenu()` says whether a toolbar over the selected text should show, and returns its `anchor` (or `endAnchor`, where the selection ends) for a popover of your own: Base UI's `Popover` takes it as `anchor`, as does any Floating UI reference. Spread `menuProps` on the popover, so focus moving into it doesn't close it, and `partProps` on any popup the toolbar opens in a portal of its own. Alt+F10 (`focusKey`) in the text moves focus into the toolbar; Escape there returns it. By default it shows while text outside code is selected; `shouldShow(state)` decides otherwise.
 
 ## Entry points
 
 | Import | Contents |
 |---|---|
-| `@editor-components/toolbar/react` | `Toolbar.*`, `useBubbleMenu`, `BUBBLE_MENU_PART` |
+| `@editor-components/toolbar/react` | `Toolbar.*`, `useBubbleMenu`, `UseBubbleMenuOptions`, `BUBBLE_MENU_PART` |
 
 ## License
 

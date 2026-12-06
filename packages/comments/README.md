@@ -56,7 +56,7 @@ Load the anchors you stored with `setComments(anchors)` once the editor is ready
 
 A comment's anchor is `{ id, from, to }`, held in plugin state and mapped through every transaction. Text typed at either edge stays outside it. When its text is deleted, the anchor collapses to where the text was and is reported with `orphaned: true`; it isn't removed, so the app decides what happens to the thread.
 
-Anchor changes aren't part of the undo history, and undoing a deletion doesn't restore an orphaned anchor's range.
+Adding, moving and removing anchors isn't part of the undo history. Undoing the deletion that orphaned an anchor puts it back on its text, and redoing it orphans it again.
 
 | Command | Does |
 |---|---|
