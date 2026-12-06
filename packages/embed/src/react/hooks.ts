@@ -1,6 +1,7 @@
 import {
   closeEmbedPicker,
   convertEmbed,
+  genericProvider,
   type EmbedAlign,
   embedPicker,
   openEmbedPicker,
@@ -113,7 +114,7 @@ export function useEmbedToolbar(): UseEmbedToolbar {
       align: (node.attrs.align ?? "center") as EmbedAlign,
       sized: kind === "embed" && node.attrs.width !== null,
       caption: node.content.size > 0,
-      canConvert: kind === "embed" ? !!state.schema.nodes.bookmark : !!resolved && resolved.provider.name !== "iframe",
+      canConvert: kind === "embed" ? !!state.schema.nodes.bookmark : !!resolved && resolved.provider.name !== genericProvider.name,
     };
   }, shallowEqual);
   const pos = block?.pos ?? null;

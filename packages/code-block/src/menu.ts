@@ -24,11 +24,11 @@ export const codeLanguageMenuPlugin = () =>
     },
   });
 
-/** Open the language menu of the code block at `pos`, or close it if it is open. */
+/** Open the language menu of the code block at `pos`, or close it if it is open. Needs the menu's plugin (`defineCodeBlockView` adds it). */
 export const toggleCodeLanguageMenu =
   (pos: number): Command =>
   (state, dispatch) => {
-    if (!state.doc.nodeAt(pos)?.type.spec.code) return false;
+    if (key.getState(state) === undefined || !state.doc.nodeAt(pos)?.type.spec.code) return false;
     dispatch?.(state.tr.setMeta(key, codeLanguageMenu(state) === pos ? { close: true } : { open: pos }));
     return true;
   };

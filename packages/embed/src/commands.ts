@@ -3,7 +3,7 @@ import { closeHistory } from "prosemirror-history";
 import type { Node, NodeType } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
 import { embedPicker, isCaptioned, onEmptyLine, type PastedLink, pastedLink, setEmbedPicker } from "./plugin";
-import { embedProviders, parseEmbedURL, type ResolvedEmbed, resolveEmbed } from "./providers";
+import { embedProviders, genericProvider, parseEmbedURL, type ResolvedEmbed, resolveEmbed } from "./providers";
 import type { BookmarkAttrs, EmbedAttrs } from "./schema";
 
 /** The link's frame, from the editor's providers; null when none takes it. */
@@ -195,7 +195,7 @@ export function pasteChoices(state: EditorState): { kind: PasteAs; provider: Res
   if (!pasted) return [];
   const resolved = resolveIn(state, pasted.url);
   const choices: { kind: PasteAs; provider: ResolvedEmbed["provider"] | null }[] = [];
-  if (resolved && resolved.provider.name !== "iframe" && state.schema.nodes.embed) choices.push({ kind: "embed", provider: resolved.provider });
+  if (resolved && resolved.provider.name !== genericProvider.name && state.schema.nodes.embed) choices.push({ kind: "embed", provider: resolved.provider });
   if (state.schema.nodes.bookmark) choices.push({ kind: "bookmark", provider: null });
   choices.push({ kind: "link", provider: null });
   // A link that is only a link has nothing to offer.

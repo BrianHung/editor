@@ -2,7 +2,7 @@ import { changedRanges } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type EmbedProvider, parseEmbedURL, resolveEmbed } from "./providers";
+import { type EmbedProvider, genericProvider, parseEmbedURL, resolveEmbed } from "./providers";
 import type { BookmarkAttrs } from "./schema";
 
 /** What a page says about itself, for a bookmark's card. Any of it may be missing. */
@@ -143,7 +143,7 @@ export function embedPlugins(options: Options): Plugin[] {
           if (
             !resolveEmbed(
               url.href,
-              options.providers.filter((p) => p.name !== "iframe"),
+              options.providers.filter((p) => p.name !== genericProvider.name),
             )
           )
             return false;
