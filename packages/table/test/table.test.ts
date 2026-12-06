@@ -179,3 +179,23 @@ test("a drag counts a line a quarter step past its start, then one a step; resiz
   expect(cells(view)).toEqual([["a"], [""], ["b"]]);
   expect(resizeTable(0, "column", -1)(view.state)).toBe(false);
 });
+
+test("resizeTable adds several columns in one step, as a drag's release does", () => {
+  const { view, press } = page(
+    grid([
+      ["a", "b"],
+      ["c", "d"],
+    ]),
+  );
+  view.dispatch(closeHistory(view.state.tr));
+  expect(resizeTable(0, "column", 3)(view.state, view.dispatch)).toBe(true);
+  expect(cells(view)).toEqual([
+    ["a", "b", "", "", ""],
+    ["c", "d", "", "", ""],
+  ]);
+  press("Mod-z");
+  expect(cells(view)).toEqual([
+    ["a", "b"],
+    ["c", "d"],
+  ]);
+});

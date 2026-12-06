@@ -28,3 +28,82 @@ test("resting on a page mention loads a small read-only copy of the page under i
   await page.keyboard.type("x");
   await expect(card.getByText("https://prosemirror.net")).toBeHidden();
 });
+
+test("the card is never visible without its content: it loads while the pointer rests, opens once at its size, switches without an empty frame, opens at once from the cache, and never shows for a pass-by", async ({
+  page,
+}) => {
+  await page.goto("/examples/hover-preview/");
+  const text = page.getByLabel("Hover preview demo");
+  const card = page.locator("[data-base-ui-portal]");
+  // Every frame, note what an open card holds: its text, whether a placeholder pulses, its size.
+  await page.evaluate(() => {
+    const frames: { text: string; pulse: boolean; width: number; height: number }[] = [];
+    (window as unknown as { frames_: typeof frames }).frames_ = frames;
+    const tick = () => {
+      const popup = document.querySelector("[data-base-ui-portal] [data-open]");
+      if (popup) {
+        const { width, height } = popup.getBoundingClientRect();
+        frames.push({ text: popup.textContent ?? "", pulse: !!popup.querySelector(".animate-pulse"), width, height });
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  const frames = () =>
+    page.evaluate(() => (window as unknown as { frames_: { text: string; pulse: boolean; width: number; height: number }[] }).frames_.splice(0));
+
+  // Passing over a mention without resting shows nothing.
+  const roadmap = text.locator("[data-mention][data-id=roadmap]");
+  const ada = text.locator("[data-mention][data-id=ada]");
+  await roadmap.hover();
+  await page.waitForTimeout(150);
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(900);
+  expect(await frames()).toEqual([]);
+
+  // Resting: the lookup runs during the delay, so the card opens once, already full, at one size.
+  await roadmap.hover();
+  await expect(card.getByText("What ships this quarter")).toBeVisible();
+  await page.waitForTimeout(400);
+  let seen = await frames();
+  expect(seen.length).toBeGreaterThan(0);
+  for (const frame of seen) {
+    expect(frame.pulse).toBe(false);
+    expect(frame.text).toContain("What ships this quarter");
+  }
+  expect(new Set(seen.map((f) => `${Math.round(f.width)}x${Math.round(f.height)}`)).size).toBe(1);
+
+  // Moving to the person: the card keeps the page until the person is ready, never empty between.
+  await ada.hover();
+  await expect(card.getByText("Engineering")).toBeVisible();
+  seen = await frames();
+  for (const frame of seen) {
+    expect(frame.pulse).toBe(false);
+    expect(frame.text.includes("What ships this quarter") || frame.text.includes("Engineering")).toBe(true);
+  }
+
+  // Off and back on: the page is cached, so the card opens full right after the 500ms delay, not
+  // after the 300ms lookup too.
+  await page.mouse.move(0, 0);
+  await expect(card.getByText("Engineering")).toBeHidden();
+  await frames();
+  const opened = page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const mention = document.querySelector("[aria-label='Hover preview demo'] [data-mention][data-id=roadmap]")!;
+        mention.addEventListener(
+          "pointerover",
+          () => {
+            const start = performance.now();
+            const tick = () => (document.querySelector("[data-base-ui-portal] [data-open]") ? resolve(performance.now() - start) : requestAnimationFrame(tick));
+            tick();
+          },
+          { once: true },
+        );
+      }),
+  );
+  await roadmap.hover();
+  expect(await opened).toBeLessThan(700);
+  await expect(card.getByText("What ships this quarter")).toBeVisible();
+  for (const frame of await frames()) expect(frame.text).toContain("What ships this quarter");
+});

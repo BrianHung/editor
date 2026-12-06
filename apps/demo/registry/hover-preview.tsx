@@ -3,7 +3,7 @@
 import { PreviewCard } from "@base-ui/react/preview-card";
 import { type HoverPreviewOptions, type PreviewTarget, useHoverPreview } from "@editor-components/hover-preview/react";
 import { usePortalContainer } from "@editor-components/react";
-import { type ReactNode, Suspense, use, useMemo } from "react";
+import { type ReactNode, Suspense, use, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export type { PreviewTarget };
@@ -11,30 +11,95 @@ export type { PreviewTarget };
 export interface HoverPreviewProps extends HoverPreviewOptions {
   /**
    * What the card says for a link or mention: a page's title and first lines, a person's name and
-   * role. A promise shows `fallback` until it settles. Return null for no card.
+   * role. Called once per link or mention, as soon as the pointer rests on it, so a lookup runs
+   * during the delay. Return null for no card.
    */
   children: (target: PreviewTarget) => ReactNode | Promise<ReactNode>;
-  /** Shown while `children` is loading. */
+  /** How long past the delay a card waits for a slow lookup before it opens with `fallback`, in ms. Default 1000. */
+  maxWait?: number;
+  /** Shown in a card whose lookup is still going after `maxWait`. */
   fallback?: ReactNode;
   className?: string;
 }
 
+/** What `children` gave for a link or mention: ready, or a promise still settling. */
+type Entry = { ready: true; value: ReactNode } | { ready: false; promise: Promise<ReactNode> };
+
+const keyOf = (target: PreviewTarget) => (target.kind === "link" ? `link:${target.href}` : `${target.mentionKind}:${target.id}`);
+
+/** What the card shows: its content and the element it hangs from. */
+type Shown = { key: string; anchor: Element | null; content: ReactNode };
+
 /**
  * A card under the link or mention the pointer rests on, in a Base UI preview card. You say what it
- * holds; it says when to show it, keeps it while the pointer moves onto it, and closes it on Escape
- * or when typing starts.
+ * holds; it looks that up while the pointer rests, opens once the delay has passed and the content
+ * is ready (at its final size, never empty), keeps it while the pointer moves onto it, and closes it
+ * on Escape or when typing starts. Each link's or mention's content is kept, so the next hover is
+ * ready at once.
  */
-export function HoverPreview({ children, fallback, className, delay, closeDelay }: HoverPreviewProps) {
+export function HoverPreview({ children, fallback, maxWait = 1000, className, delay, closeDelay }: HoverPreviewProps) {
   const preview = useHoverPreview({ delay, closeDelay });
   const container = usePortalContainer();
-  const key = preview.target ? (preview.target.kind === "link" ? `link:${preview.target.href}` : `${preview.target.mentionKind}:${preview.target.id}`) : "";
-  // One call per link or mention, not per render.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the key is what identifies the target.
-  const content = useMemo(() => (preview.target ? children(preview.target) : null), [key]);
+  const [, settled] = useReducer((n: number) => n + 1, 0);
+  const entries = useRef(new Map<string, Entry>());
+  const childrenRef = useRef(children);
+  childrenRef.current = children;
+
+  // Start a lookup once per link or mention: while the pointer rests, or when the card switches to it.
+  const load = (target: PreviewTarget | null) => {
+    if (!target) return null;
+    const key = keyOf(target);
+    let entry = entries.current.get(key);
+    if (!entry) {
+      const value = childrenRef.current(target);
+      if (value instanceof Promise) {
+        entry = { ready: false, promise: value };
+        // A failed lookup is no card.
+        value
+          .then(
+            (resolved) => entries.current.set(key, { ready: true, value: resolved }),
+            () => entries.current.set(key, { ready: true, value: null }),
+          )
+          .finally(settled);
+      } else entry = { ready: true, value };
+      entries.current.set(key, entry);
+    }
+    return entry;
+  };
+  load(preview.pending);
+  const target = preview.target;
+  const key = target ? keyOf(target) : null;
+  const entry = load(target);
+
+  // A lookup slower than the delay gets `maxWait` more before the card opens with the fallback.
+  const [overdue, setOverdue] = useState<string | null>(null);
+  const waiting = key && entry && !entry.ready ? key : null;
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => setOverdue(waiting), maxWait);
+    return () => clearTimeout(timer);
+  }, [waiting, maxWait]);
+
+  // While a switch to another link or mention waits for its content, the card stays as it was.
+  const last = useRef<Shown | null>(null);
+  let shown: Shown | null = null;
+  if (key && entry) {
+    if (entry.ready) shown = entry.value == null ? null : { key, anchor: preview.anchor, content: entry.value };
+    else if (overdue === key) shown = { key, anchor: preview.anchor, content: <Pending promise={entry.promise} fallback={fallback} /> };
+    else shown = last.current;
+  }
+  // Closing, the card fades out with what it last held rather than going empty first.
+  const held = useRef<Shown | null>(null);
+  const drawn = shown ?? held.current;
+  useLayoutEffect(() => {
+    last.current = shown;
+    if (shown) held.current = shown;
+  });
+
   return (
-    <PreviewCard.Root open={preview.open && content !== null} onOpenChange={(next) => !next && preview.close()}>
+    <PreviewCard.Root open={!!shown} onOpenChange={(next) => !next && preview.close()}>
       <PreviewCard.Portal container={container}>
-        <PreviewCard.Positioner anchor={preview.anchor} side="bottom" align="start" sideOffset={6} collisionPadding={8} className="z-50">
+        <PreviewCard.Positioner anchor={drawn?.anchor} side="bottom" align="start" sideOffset={6} collisionPadding={8} className="z-50">
           <PreviewCard.Popup
             {...preview.popupProps}
             className={cn(
@@ -44,7 +109,7 @@ export function HoverPreview({ children, fallback, className, delay, closeDelay 
               className,
             )}
           >
-            {content instanceof Promise ? <Pending promise={content} fallback={fallback} /> : content}
+            {drawn?.content}
           </PreviewCard.Popup>
         </PreviewCard.Positioner>
       </PreviewCard.Portal>

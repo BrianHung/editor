@@ -14,6 +14,11 @@ export interface UseHoverPreview {
   open: boolean;
   /** What it is for. */
   target: PreviewTarget | null;
+  /**
+   * The link or mention the pointer is resting on before its card opens, so its content can load
+   * during the delay; null once the card opens or the pointer moves off.
+   */
+  pending: PreviewTarget | null;
   /** The link or mention to place the card against. */
   anchor: Element | null;
   /** Spread on the card, so the pointer can move onto it and stay. */
@@ -23,13 +28,15 @@ export interface UseHoverPreview {
 }
 
 /**
- * The link or mention under the pointer in the editor, once the pointer has rested on it. Moving
+ * The link or mention under the pointer in the editor, once the pointer has rested on it, and the
+ * one it is resting on before then (`pending`), to start loading what its card holds. Moving
  * from one to another while a card shows switches at once. Typing closes the card. Only where the
  * pointer can hover: touch screens get no card.
  */
 export function useHoverPreview({ delay = 500, closeDelay = 150 }: HoverPreviewOptions = {}): UseHoverPreview {
   const view = useEditorView();
   const [anchor, setAnchor] = useState<Element | null>(null);
+  const [resting, setResting] = useState<Element | null>(null);
   const shown = useRef<Element | null>(null);
   const opening = useRef<ReturnType<typeof setTimeout>>(undefined);
   const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -41,11 +48,13 @@ export function useHoverPreview({ delay = 500, closeDelay = 150 }: HoverPreviewO
     clearTimeout(closing.current);
     if (!element) onCard.current = false;
     shown.current = element;
+    setResting(null);
     setAnchor(element);
   }, []);
   const stay = useCallback(() => clearTimeout(closing.current), []);
   const leave = useCallback(() => {
     clearTimeout(opening.current);
+    setResting(null);
     if (onCard.current) return;
     clearTimeout(closing.current);
     closing.current = setTimeout(() => show(null), closeDelay);
@@ -62,7 +71,10 @@ export function useHoverPreview({ delay = 500, closeDelay = 150 }: HoverPreviewO
       if (element === shown.current) return;
       clearTimeout(opening.current);
       if (shown.current) show(element);
-      else opening.current = setTimeout(() => show(element), delay);
+      else {
+        setResting(element);
+        opening.current = setTimeout(() => show(element), delay);
+      }
     };
     dom.addEventListener("pointerover", over);
     dom.addEventListener("pointerleave", leave);
@@ -79,6 +91,7 @@ export function useHoverPreview({ delay = 500, closeDelay = 150 }: HoverPreviewO
   // An edit that removes the link or mention takes its card with it.
   const live = anchor?.isConnected ? anchor : null;
   const target = live && view ? previewTarget(live, view.dom) : null;
+  const pending = resting?.isConnected && view ? previewTarget(resting, view.dom) : null;
   const popupProps = useMemo(
     () => ({
       onPointerEnter: () => {
@@ -92,7 +105,7 @@ export function useHoverPreview({ delay = 500, closeDelay = 150 }: HoverPreviewO
     }),
     [stay, leave],
   );
-  return { open: !!target, target, anchor: target ? live : null, popupProps, close };
+  return { open: !!target, target, pending, anchor: target ? live : null, popupProps, close };
 }
 
 export type { PreviewTarget } from "@editor-components/hover-preview";

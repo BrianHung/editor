@@ -1,6 +1,7 @@
 import { closeHistory } from "prosemirror-history";
 import type { Node } from "prosemirror-model";
 import type { Command, EditorState, Transaction } from "prosemirror-state";
+import { Transform } from "prosemirror-transform";
 import {
   addColumn,
   addColumnAfter,
@@ -155,8 +156,15 @@ export function resizeTableIn(tr: Transaction, tablePos: number, axis: TableAxis
   const steps = delta > 0 ? delta : Math.min(-delta, emptyTrailingLines(first.table, axis));
   for (let i = 0; i < steps; i++) {
     const rect = at()!;
-    if (delta > 0) axis === "row" ? addRow(tr, rect, rect.map.height) : addColumn(tr, rect, rect.map.width);
-    else axis === "row" ? removeRow(tr, rect, rect.map.height - 1) : removeColumn(tr, rect, rect.map.width - 1);
+    if (delta > 0 && axis === "row") addRow(tr, rect, rect.map.height);
+    else if (delta > 0) {
+      // prosemirror-tables' addColumn maps its positions through all of the transaction's steps, not
+      // only its own, so a second column in one transaction lands out of place: add each in a
+      // transform of its own, then take its steps.
+      const column = new Transform(tr.doc);
+      addColumn(column as Transaction, rect, rect.map.width);
+      for (const step of column.steps) tr.step(step);
+    } else axis === "row" ? removeRow(tr, rect, rect.map.height - 1) : removeColumn(tr, rect, rect.map.width - 1);
   }
   return delta > 0 ? steps : -steps;
 }

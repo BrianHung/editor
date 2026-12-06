@@ -9,10 +9,11 @@ npm install @editor-components/hover-preview
 ```tsx
 import { useHoverPreview } from "@editor-components/hover-preview/react";
 
-const { open, target, anchor, popupProps, close } = useHoverPreview();
+const { open, target, pending, anchor, popupProps, close } = useHoverPreview();
 ```
 
 - `target` is `{ kind: "link", href, text }` or `{ kind: "mention", id, mentionKind, label }`.
+- `pending` is the target the pointer is resting on before its card opens, in the same shape, so what the card holds can load during the delay; null once the card opens or the pointer moves off. Open the card when `open` and its content is ready, and it shows once, at its final size.
 - `anchor` is the element to place the card against; spread `popupProps` on the card so the pointer can move onto it.
 - The card opens after 500ms (`delay`), switches at once between targets while it shows, and closes 150ms after the pointer leaves (`closeDelay`), on typing, or with `close()`. Screens without hover get none.
 

@@ -62,3 +62,45 @@ test("dragging the row bar adds rows as it goes, one undo takes them back, and t
   await page.getByRole("button", { name: "Row 1 options" }).click();
   await expect(page.getByRole("menu", { name: "Row 1" })).toBeVisible();
 });
+
+test("dragging the column bar adds columns as it goes, keeps them on release, one undo takes them back, and the controls still work after", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("/table");
+  await page.keyboard.press("Enter");
+  const table = text.locator("table").last();
+  const columns = table.locator("tr").first().locator("td, th");
+  await expect(columns).toHaveCount(3);
+
+  // In the last column the bar at the table's right shows; the drag goes 120px a column.
+  await table.locator("tr").first().locator("td, th").last().hover();
+  const bar = page.getByRole("button", { name: "Add a column" });
+  await expect(bar).toHaveCSS("opacity", "1");
+  const box = (await bar.boundingBox())!;
+  const step = 120;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + step, box.y + box.height / 2, { steps: 5 });
+  await expect(columns).toHaveCount(4);
+  await page.mouse.move(box.x + box.width / 2 + step * 2.5, box.y + box.height / 2, { steps: 5 });
+  await expect(columns).toHaveCount(6);
+  await page.mouse.up();
+  await expect(columns).toHaveCount(6);
+  // Still there once the release has settled, not only in the frame after it.
+  await page.waitForTimeout(300);
+  await expect(columns).toHaveCount(6);
+
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(columns).toHaveCount(3);
+
+  // After the drag the bar still clicks, once, and a grip still opens its menu.
+  await table.locator("tr").first().locator("td, th").last().hover();
+  await bar.click();
+  await expect(columns).toHaveCount(4);
+  await table.locator("td, th").first().hover();
+  await page.getByRole("button", { name: "Column 1 options" }).click();
+  await expect(page.getByRole("menu", { name: "Column 1" })).toBeVisible();
+});
