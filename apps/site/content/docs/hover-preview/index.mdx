@@ -51,7 +51,7 @@ import pagePreviewSource from "@/registry/page-preview.tsx?raw";
 
 <PackageManagers install="@editor-components/hover-preview" />
 
-`previewTarget(element)` reads which link or mention an element is, with no React. `@editor-components/hover-preview/react` adds `useHoverPreview()`: the target, the element to place a card against, and when to show it.
+`previewTarget(element)` reads which link or mention an element is, with no React. `@editor-components/hover-preview/react` adds `useHoverPreview()`: the target, the element to place a card against, when to show it, and the target the pointer is resting on before then, to start loading.
 
 </TabPanel>
 
@@ -76,9 +76,9 @@ import { HoverPreview } from "@/components/ui/hover-preview";
 </Editor.Root>
 ```
 
-The card opens after the pointer rests for half a second, and moving to another link or mention while it shows switches at once. It stays while the pointer is on it, and closes on Escape or when typing starts. Screens without hover get no card.
+The lookup starts as soon as the pointer rests on a link or mention, and the card opens once it has rested half a second and the content is ready: once, at its final size, never empty. A pointer that passes by opens nothing. A lookup slower than that gets up to `maxWait` (a second) more, after which the card opens with `fallback` until it settles. Each link's or mention's content is kept, so the next hover opens right after the delay. Moving to another link or mention while a card shows switches as soon as the new content is ready, keeping the old card until then. It stays while the pointer is on it, and closes on Escape or when typing starts. Screens without hover get no card.
 
-A mention gives its `id`, `mentionKind` and `label`; a link gives its `href` and `text`. Return a promise to load, and `fallback` shows until it settles. Return null for no card.
+A mention gives its `id`, `mentionKind` and `label`; a link gives its `href` and `text`. Return a promise to load. Return null for no card.
 
 ### A page's preview
 

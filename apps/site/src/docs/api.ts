@@ -284,9 +284,10 @@ export const hoverPreviewProps: PropRow[] = [
   {
     name: "children",
     type: "(target: PreviewTarget) => ReactNode | Promise<ReactNode>",
-    description: "What the card holds for a link (`href`, `text`) or a mention (`id`, `mentionKind`, `label`). Null for no card.",
+    description: "What the card holds for a link (`href`, `text`) or a mention (`id`, `mentionKind`, `label`). Called once per link or mention, as the pointer comes to rest on it. Null for no card.",
   },
-  { name: "fallback", type: "ReactNode", description: "Shown while a promise from `children` is loading." },
+  { name: "fallback", type: "ReactNode", description: "Shown in a card whose promise from `children` is still loading after `maxWait`." },
+  { name: "maxWait", type: "number", default: "`1000`", description: "How long past `delay` a card waits for a slow lookup before it opens with `fallback`, in ms." },
   { name: "delay", type: "number", default: "`500`", description: "How long the pointer rests before the card opens, in ms." },
   { name: "closeDelay", type: "number", default: "`150`", description: "How long the pointer may be off the link and the card before it closes, in ms." },
   { name: "className", type: "string", description: "Classes for the card." },
