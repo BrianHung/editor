@@ -1,0 +1,83 @@
+import { expect, type Page, test } from "@playwright/test";
+
+/** The Linear scene's comment box, empty and focused. */
+async function comment(page: Page) {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Linear" }).click();
+  const scene = page.getByRole("region", { name: "Linear" });
+  const box = scene.getByRole("textbox").last();
+  await box.click();
+  return { scene, box };
+}
+
+test("Linear: / opens its blocks below the caret, and marks the query", async ({ page }) => {
+  const { box } = await comment(page);
+  await page.keyboard.type("/numb");
+  const menu = page.getByRole("listbox", { name: "Blocks" });
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole("option")).toHaveText([/Numbered list/]);
+  await expect(box.locator("[data-autocomplete-query]")).toHaveText("/numb");
+  const caret = await box.boundingBox();
+  const at = await menu.boundingBox();
+  expect(at?.y ?? 0).toBeGreaterThan(caret?.y ?? 0);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(box).toHaveText("/numb");
+  await expect(box.locator("[data-autocomplete-query]")).toHaveCount(0);
+});
+
+test("Linear: Enter in the comment box's menu picks the block and sends nothing", async ({ page }) => {
+  const { scene, box } = await comment(page);
+  const before = await scene.locator("article").count();
+  await page.keyboard.type("/numb");
+  await expect(page.getByRole("listbox", { name: "Blocks" }).getByRole("option")).toHaveText([/Numbered list/]);
+  await page.keyboard.press("Enter");
+  await expect(box.locator("ol")).toHaveCount(1);
+  await expect(scene.locator("article")).toHaveCount(before);
+});
+
+test("Linear: Enter with no results keeps the text and sends nothing", async ({ page }) => {
+  const { scene, box } = await comment(page);
+  const before = await scene.locator("article").count();
+  await page.keyboard.type("/zzzz");
+  await expect(page.getByRole("listbox", { name: "Blocks" })).toContainText("No results found");
+  await page.keyboard.press("Enter");
+  await expect(box).toHaveText("/zzzz");
+  await expect(scene.locator("article")).toHaveCount(before);
+});
+
+test("Linear: a mention is one atom, and one Backspace deletes it", async ({ page }) => {
+  const { box } = await comment(page);
+  await page.keyboard.type("hi @gra");
+  await expect(page.getByRole("listbox", { name: "People" })).toContainText("Users");
+  await page.keyboard.press("Enter");
+  await expect(box.locator("[data-mention]")).toHaveText("@Grace Hopper");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Backspace");
+  await expect(box.locator("[data-mention]")).toHaveCount(0);
+  await expect(box).toHaveText("hi ");
+});
+
+test("Linear: ⌘⇧9 makes a numbered list", async ({ page }) => {
+  const { box } = await comment(page);
+  await page.keyboard.type("one");
+  await page.keyboard.press("ControlOrMeta+Shift+9");
+  await expect(box.locator("ol li")).toHaveText("one");
+});
+
+test("Linear: the selection toolbar runs in Linear's order", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Linear" }).click();
+  const text = page.getByRole("region", { name: "Linear" }).getByLabel("Issue description");
+  await text.locator("p").first().click();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Shift+Home");
+  const bar = page.getByRole("toolbar", { name: "Formatting" });
+  await expect(bar).toBeVisible();
+  const labels = await bar.locator(":scope > *").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+  expect(labels).toEqual(["Text style: Regular text", "Bold", "Italic", "Strikethrough", "Underline", "Link", "Quote", "Code", "Code block", "List"]);
+  await bar.getByRole("button", { name: /Text style/ }).click();
+  await expect(page.getByRole("menuitemradio")).toHaveText([/Regular text/, /Heading 1/, /Heading 2/, /Heading 3/]);
+  await page.keyboard.press("Escape");
+  await expect(text).toBeFocused();
+});

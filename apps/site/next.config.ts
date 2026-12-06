@@ -32,7 +32,8 @@ function alias(request: string): string | undefined {
 const config: NextConfig = {
   output: "export",
   trailingSlash: true,
-  reactStrictMode: true,
+  // As the Vite site rendered: the editor's views mount once
+  reactStrictMode: false,
   images: { unoptimized: true },
   transpilePackages: ["@brianhung/docs-ui", "@editor-components/*"],
   experimental: { externalDir: true },

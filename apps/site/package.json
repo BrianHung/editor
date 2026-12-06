@@ -6,7 +6,7 @@
     "assets": "node scripts/assets.ts",
     "dev": "node scripts/assets.ts && next dev --webpack -p 5270",
     "build": "node scripts/assets.ts && next build --webpack",
-    "start": "npx serve out -l 5271",
+    "start": "node scripts/serve.ts 5271",
     "typecheck": "fumadocs-mdx && tsc --noEmit",
     "test:e2e": "playwright test",
     "deploy": "pnpm build && npx wrangler deploy"
