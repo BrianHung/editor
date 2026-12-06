@@ -37,6 +37,10 @@ export interface Open {
   from: number | null;
   queryFrom: number | null;
   placeholder: string | undefined;
+  /** Whether the list ends with an option that closes it; its index is `options.length`. */
+  closeOption: boolean;
+  /** How long the query was when options last matched it, for `keepEmpty` given as a number. */
+  matched: number;
 }
 
 interface AutocompleteState {
@@ -151,23 +155,33 @@ function buildOpen(active: readonly Active[], state: EditorState, previous: Open
   const shown = active.filter((a) => a.result);
   if (!shown.length && !isPending) return null;
   const options = sortOptions(active, state);
-  if (!options.length && !isPending && !shown.some((a) => a.result!.keepEmpty)) return null;
+  const first = shown.map((a) => a.result!).sort((a, b) => a.from - b.from)[0];
+  const queryFrom = first ? (first.queryFrom ?? first.from) : (previous?.queryFrom ?? null);
+  const length = queryFrom === null ? 0 : Math.max(0, (cursor(state) ?? queryFrom) - queryFrom);
+  const matched = options.length ? length : (previous?.matched ?? 0);
+  if (!options.length && !isPending) {
+    // How many characters past the last match the list stays open: some, or any.
+    const keeps = shown.map((a) => a.result!.keepEmpty).filter((k) => k !== undefined && k !== false);
+    if (!keeps.length || length - matched > Math.max(...keeps.map((k) => (k === true ? Infinity : (k as number))))) return null;
+  }
   // Waiting for a source that has said nothing yet: show "searching" only if it was asked for, or something was showing.
   if (!shown.length && !previous && !active.some((a) => a.state === PENDING && a.explicit)) return null;
-  let selected = options.length ? 0 : -1;
+  const closeOption = shown.some((a) => a.result!.closeOption);
+  let selected = options.length || closeOption ? 0 : -1;
   if (previous && previous.selected >= 0) {
     const was = previous.options[previous.selected]?.completion;
     const at = options.findIndex((o) => o.completion === was);
     if (at >= 0) selected = at;
   }
-  const first = shown.map((a) => a.result!).sort((a, b) => a.from - b.from)[0];
   return {
     options,
     selected,
     pending: isPending,
     from: first ? first.from : (previous?.from ?? null),
-    queryFrom: first ? (first.queryFrom ?? first.from) : (previous?.queryFrom ?? null),
+    queryFrom,
     placeholder: shown.map((a) => a.result!.placeholder).find(Boolean),
+    closeOption,
+    matched,
   };
 }
 
@@ -242,7 +256,7 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         const changed = active.some((a, i) => a !== value.active[i]);
         let open = changed ? buildOpen(active, state, value.open) : value.open;
         if (open && !changed && tr.docChanged) open = buildOpen(active, state, value.open);
-        if (open && selected !== null && selected >= 0 && selected < open.options.length) open = { ...open, selected };
+        if (open && selected !== null && selected >= 0 && selected < open.options.length + (open.closeOption ? 1 : 0)) open = { ...open, selected };
         if (!changed && open === value.open && dismissed === value.dismissed && held === value.held) return value;
         return { ...value, active, open, dismissed, held };
       },
@@ -320,6 +334,9 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         // Typed fast, Enter can come before a slow source's first answer, while no list shows yet: it
         // waits for the answer, then picks from the list or, if none opens, goes on to the text.
         if (!open) return accepts && value.active.some((a) => a.state === PENDING) && hold(view, event);
+        // A list that ends with a close option is a menu: Home and End stay with it, rather than moving the caret out of the query.
+        if ((event.key === "Home" || event.key === "End") && open.closeOption && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey)
+          return true;
         switch (event.key) {
           case "ArrowDown":
             return moveCompletionSelection(true)(view.state, view.dispatch, view);
@@ -418,12 +435,12 @@ export const closeCompletion: Command = (state, dispatch) => {
   return true;
 };
 
-/** Move the highlight by one option, or by a page; it wraps from the last to the first. */
+/** Move the highlight by one option, or by a page; it wraps from the last to the first, through the close option where the list has one. */
 export function moveCompletionSelection(forward: boolean, by: "option" | "page" = "option"): Command {
   return (state, dispatch) => {
     const open = key.getState(state)?.open;
     if (!open) return false;
-    const count = open.options.length;
+    const count = open.options.length + (open.closeOption ? 1 : 0);
     if (!count) return true;
     const step = by === "page" ? 8 : 1;
     let index = open.selected + (forward ? step : -step);
@@ -438,16 +455,17 @@ export function moveCompletionSelection(forward: boolean, by: "option" | "page" 
 export function setSelectedCompletion(index: number): Command {
   return (state, dispatch) => {
     const open = key.getState(state)?.open;
-    if (!open || index < 0 || index >= open.options.length) return false;
+    if (!open || index < 0 || index >= open.options.length + (open.closeOption ? 1 : 0)) return false;
     if (index !== open.selected) dispatch?.(state.tr.setMeta(key, { type: "select", index } satisfies Meta));
     return true;
   };
 }
 
-/** Pick the highlighted option (or the one at `index`): Enter and Tab, or a click. */
+/** Pick the highlighted option (or the one at `index`): Enter and Tab, or a click. The close option closes the list, as Escape does. */
 export function acceptCompletion(state: EditorState, dispatch?: (tr: Transaction) => void, view?: EditorView, index?: number): boolean {
   const value = key.getState(state);
   const open = value?.open;
+  if (open?.closeOption && (index ?? open.selected) === open.options.length) return closeCompletion(state, dispatch, view);
   const option = open?.options[index ?? open.selected];
   if (!value || !open || !option || !view) return false;
   if (!dispatch) return true;

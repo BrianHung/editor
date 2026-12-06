@@ -104,7 +104,12 @@ export interface AutocompleteMenuProps<C extends MenuCompletion> {
   empty?: ReactNode;
   /** After the rows, inside the list's scroll: a hint such as "Type to search". */
   end?: ReactNode;
-  /** Below the list, outside its scroll: a "Close menu  esc" row, given the function that closes the list. */
+  /**
+   * The row of the option that closes the list, where its source sets `closeOption`: below the
+   * list, outside its scroll, and alone while nothing matches. "Close menu", and `esc` at its end.
+   */
+  closeOption?: { label: ReactNode; hint?: ReactNode };
+  /** Below the list, outside its scroll, given the function that closes the list. */
   footer?: ReactNode | ((close: () => void) => ReactNode);
   /** Names the menu for a style, as `data-menu`: `"blocks"`, `"people"`. */
   menu?: string;
@@ -257,6 +262,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   pendingSection,
   empty,
   end,
+  closeOption,
   footer,
   menu,
   className,
@@ -292,7 +298,10 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
     return (typeof trigger === "string" ? [trigger] : trigger).some((t) => text.startsWith(t));
   });
   const inSection = !!(pendingSection && list.pending && pending);
-  const nothing = !list.options.length && !(list.pending ? pending : empty);
+  const closeRow = !!closeOption && list.closeOption;
+  // Nothing to list: with a close row, that row is all that shows.
+  const bare = !list.options.length && !(list.pending ? pending : empty);
+  const nothing = bare && !closeRow;
   const shown = list.open && mine && !nothing;
   const preview = shown ? list.active?.completion.preview : undefined;
   const card = useRef<HTMLDivElement>(null);
@@ -370,7 +379,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
                 <Autocomplete.List
                   aria-label={label}
                   onMouseMove={(e) => (e.movementX || e.movementY) && setPointer(true)}
-                  className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-(--editor-menu-padding) [scrollbar-width:thin]"
+                  className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain p-(--editor-menu-padding) [scrollbar-width:thin]", bare && "p-0")}
                 >
                   {groups.map((group, i) => (
                     <Fragment key={group.section?.name ?? ""}>
@@ -407,8 +416,25 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
                   />
                   {end}
                 </Autocomplete.List>
-                {footer && (
-                  <div className="flex-none border-editor-menu-separator border-t-[length:var(--editor-menu-footer-border-width,1px)] p-(--editor-menu-padding)">
+                {(footer || closeRow) && (
+                  <div
+                    className={cn(
+                      "flex-none border-editor-menu-separator border-t-[length:var(--editor-menu-footer-border-width,1px)] p-(--editor-menu-padding)",
+                      bare && "border-t-0",
+                    )}
+                  >
+                    {closeRow && (
+                      <Autocomplete.CloseItem
+                        data-focus-visible={(!pointer && list.selected === list.options.length) || undefined}
+                        onMouseMove={(e) => (e.movementX || e.movementY) && setPointer(true)}
+                        className={cn(menuItem, itemClassName)}
+                      >
+                        <span className="flex-1 truncate">{closeOption.label}</span>
+                        {closeOption.hint && (
+                          <kbd className="ml-auto flex-none font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted">{closeOption.hint}</kbd>
+                        )}
+                      </Autocomplete.CloseItem>
+                    )}
                     {typeof footer === "function" ? footer(list.close) : footer}
                   </div>
                 )}
@@ -428,21 +454,5 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>
-  );
-}
-
-/** A footer row: what it does, and its key at the end ("Close menu", "esc"). A click does it. */
-export function MenuFooterItem({ label, hint, onClick }: { label: ReactNode; hint?: ReactNode; onClick?: () => void }) {
-  return (
-    <button
-      type="button"
-      tabIndex={-1}
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={onClick}
-      className={cn(menuItem, "w-full text-left hover:bg-editor-menu-hover")}
-    >
-      <span className="flex-1 truncate">{label}</span>
-      {hint && <kbd className="ml-auto flex-none font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted">{hint}</kbd>}
-    </button>
   );
 }

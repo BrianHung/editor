@@ -55,9 +55,16 @@ export interface CompletionResult<C extends Completion = Completion> {
   placeholder?: string;
   /**
    * Keep the list open when nothing matches the query, for a "No results" row; Enter and Tab then
-   * close it, as Escape does, and leave the text. By default the list closes.
+   * close it, as Escape does, and leave the text. A number keeps it open for that many characters
+   * past the last query that matched, then closes it. By default the list closes.
    */
-  keepEmpty?: boolean;
+  keepEmpty?: boolean | number;
+  /**
+   * End the list with an option that closes it, as Escape does ("Close menu"): ↑ from the first
+   * option and ↓ from the last land on it, Enter on it closes the list and leaves the text, and it
+   * is highlighted alone while nothing matches. Home and End then stay with the list.
+   */
+  closeOption?: boolean;
 }
 
 /** Gives completions for a context, now or later; null when it has none here. */

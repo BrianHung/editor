@@ -96,6 +96,21 @@ test("the `/` menu has Notion's toggle list, toggle headings and callout", async
   await expect(menu.getByRole("option")).toHaveText([/Toggle list/, /Toggle heading 1/, /Toggle heading 2/, /Toggle heading 3/]);
 });
 
+test("the `/` menu ends with Close menu: ↑ from the first row lands on it, and alone it lasts three characters past a match", async ({ page }) => {
+  await atEnd(page);
+  await page.keyboard.type("/");
+  const close = page.getByRole("option", { name: /Close menu/ });
+  await page.keyboard.press("ArrowUp");
+  await expect(close).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("End");
+  await expect(close).toBeVisible();
+  await page.keyboard.type("headzzz");
+  await expect(page.getByRole("listbox", { name: "Blocks" }).getByRole("option")).toHaveCount(0);
+  await expect(close).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.type("z");
+  await expect(close).toBeHidden();
+});
+
 test("a quote is one block: Shift+Enter breaks its line, Enter starts a text block after it", async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type('" first');

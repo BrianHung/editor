@@ -10,6 +10,7 @@ import {
   completionStatus,
   currentCompletions,
   defineAutocomplete,
+  openCompletion,
   selectedCompletion,
 } from "../src";
 import { setup } from "@editor-components/test-utils";
@@ -141,6 +142,34 @@ test("keepEmpty keeps a list nothing matches open, and Enter closes it without t
   press("Enter");
   expect(completionStatus(view.state)).toBeNull();
   expect(text(view)).toBe("/zz");
+});
+
+test("a close option ends the list: ↑ from the first lands on it, Enter on it closes, and alone it lasts three characters past a match", () => {
+  const { view, type, press } = editor((ctx) => {
+    const t = ctx.trigger("/");
+    return t && { from: t.from, queryFrom: t.queryFrom, options: BLOCKS, validFor: /^\w*$/, keepEmpty: 3, closeOption: true };
+  });
+  type("/h");
+  press("ArrowUp");
+  expect(openCompletion(view.state)?.selected).toBe(2);
+  expect(selectedCompletion(view.state)).toBeNull();
+  press("ArrowDown");
+  expect(selectedCompletion(view.state)?.label).toBe("Heading 1");
+  press("Home");
+  expect(completionStatus(view.state)).toBe("active");
+  type("zzz");
+  expect(labels(view.state)).toEqual([]);
+  expect(openCompletion(view.state)?.selected).toBe(0);
+  type("z");
+  expect(completionStatus(view.state)).toBeNull();
+  const end = view.state.selection.from;
+  view.dispatch(view.state.tr.delete(end - 1, end));
+  expect(completionStatus(view.state)).toBeNull();
+  type(" /h");
+  press("ArrowUp");
+  press("Enter");
+  expect(completionStatus(view.state)).toBeNull();
+  expect(text(view)).toBe("/hzzz /h");
 });
 
 test("every source is asked, even after one answers nothing", () => {
