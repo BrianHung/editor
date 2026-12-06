@@ -95,6 +95,11 @@ function TypeOnMount({ text }: { text: string }) {
 
 const page = definePage();
 
+/** The `@` menu with what the style's own lists: users and issues, people and pages. */
+function StyleMentions({ appStyle }: { appStyle: Style }) {
+  return appStyle.mentions ? <MentionMenu sections={appStyle.mentions} /> : <MentionMenu people={people} />;
+}
+
 const SAMPLES = {
   page: "<h2>Launch plan</h2><p>Type <code>/</code> for blocks, <code>@</code> to mention someone, or select text for the toolbar.</p><ul><li><p>Write the one-pager</p></li><li><p>Ship the gallery</p></li></ul><p></p>",
   slash: "<p>Pick a block, or keep typing to filter.</p><p></p>",
@@ -155,7 +160,7 @@ export function GalleryPage() {
           previewClassName="justify-start pl-14 md:min-h-[520px]"
         >
           <PageEditor defaultContent={SAMPLES.page} label={`${appStyle.label} page editor`}>
-            <MentionMenu people={people} />
+            <StyleMentions appStyle={appStyle} />
           </PageEditor>
         </GalleryCard>
         <GalleryCard
@@ -174,7 +179,7 @@ export function GalleryPage() {
           ))}
           <Composer placeholder={placeholder(appStyle)} onSend={(text) => setSent((s) => [...s, text])}>
             {/* A style's own composer has its own `@`. */}
-            {!appStyle.Composer && <MentionMenu people={people} />}
+            {!appStyle.Composer && <StyleMentions appStyle={appStyle} />}
           </Composer>
         </GalleryCard>
         <GalleryCard
@@ -203,14 +208,14 @@ export function GalleryPage() {
         </GalleryCard>
         <GalleryCard
           title="Mention menu"
-          description="People to mention, filtered as you type after @."
+          description="People, pages, issues and more, filtered as you type after @."
           code={registrySource("mention-menu")}
           file="components/ui/mention-menu.tsx"
           appStyle={appStyle}
           previewClassName="justify-end pt-[220px]"
         >
           <Composer placeholder={placeholder(appStyle)} onSend={() => {}}>
-            {!appStyle.Composer && <MentionMenu people={people} />}
+            {!appStyle.Composer && <StyleMentions appStyle={appStyle} />}
             <TypeOnMount text="@" />
           </Composer>
         </GalleryCard>

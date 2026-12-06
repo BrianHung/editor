@@ -3,7 +3,7 @@ import type { Extension } from "@editor-components/core";
 import { useExtension } from "@editor-components/react";
 import type { ReactNode } from "react";
 import { AutocompleteMenu, type MenuCompletion, MenuFooterItem, MenuSkeleton } from "@/components/ui/autocomplete-menu";
-import { applyMention, mentionTrigger, type Person, peopleCompletions } from "@/components/ui/mention-menu";
+import { applyMention, type MentionSection, mentionTrigger, type Person, peopleCompletions, personMention } from "@/components/ui/mention-menu";
 import { type BlockCompletion, blockCompletion, type SlashItem, slashCompletions } from "@/components/ui/slash-menu";
 
 type Block = BlockCompletion;
@@ -221,6 +221,16 @@ export function searchPages(query: string, signal: AbortSignal, delay = latency(
   });
 }
 
+/** Notion's `@` list, for a `MentionMenu`: people, then pages from the search. */
+export const NOTION_MENTIONS = (people: Person[]): MentionSection[] => [
+  { name: "People", items: people.map(personMention) },
+  {
+    name: "Link to page",
+    search: async (query, signal) =>
+      (await searchPages(query, signal)).map((page) => ({ id: page.id, kind: "page", label: page.title, icon: page.icon, detail: page.path })),
+  },
+];
+
 const DATE = { name: "Date", rank: 0 };
 const PEOPLE = { name: "People", rank: 1 };
 export const LINK_TO_PAGE = { name: "Link to page", rank: 2 };
@@ -236,8 +246,8 @@ const dateSource: CompletionSource = (ctx) => {
     queryFrom: found.queryFrom,
     validFor: /^[\w ]*$/,
     options: [
-      { label: "Today", section: DATE, apply: applyMention({ id: day(0), kind: "date", label: day(0) }) },
-      { label: "Remind me", detail: "Tomorrow 9am", section: DATE, apply: applyMention({ id: day(1), kind: "date", label: `${day(1)} 9:00 AM` }) },
+      { label: "Today", section: DATE, apply: applyMention({ id: day(0), kind: "date", label: "Today" }) },
+      { label: "Remind me", detail: "Tomorrow 9am", section: DATE, apply: applyMention({ id: day(1), kind: "date", label: "Tomorrow 9:00 AM" }) },
     ],
   };
 };
@@ -266,7 +276,7 @@ const pageSource: CompletionSource<MenuCompletion> = async (ctx) => {
       detail: page.path,
       section: found.query ? { ...LINK_TO_PAGE, rank: -1 } : LINK_TO_PAGE,
       icon: <span className="text-[16px] leading-none">{page.icon}</span>,
-      apply: applyMention({ id: page.id, kind: "page", label: page.title }),
+      apply: applyMention({ id: page.id, kind: "page", label: page.title, icon: page.icon }),
     })),
   } satisfies CompletionResult<MenuCompletion>;
 };

@@ -230,3 +230,19 @@
   --editor-code-attribute: light-dark(#0e7c86, #6fd3d9);
   --editor-code-tag: light-dark(#c93c5b, #ff8fa3);
 }
+
+/* An issue mention: a grey pill of its status, its identifier (muted) and its title. */
+.style-linear [data-slot="editor-content"] [data-mention][data-kind="issue"] {
+  --editor-mention-icon-size: 15px;
+  --editor-mention-icon-gap: 4px;
+  --editor-mention-identifier-color: light-dark(lch(40 1 282), lch(62 1.2 272));
+  border-radius: 4px;
+  padding: 1.5px 4.5px 1.5px 3px;
+  background: light-dark(lch(93 0 282), lch(16 1.3 272));
+  color: light-dark(lch(20 1 282), lch(90 1.2 272));
+  font-weight: 450;
+}
+.style-linear [data-slot="editor-content"] [data-mention][data-kind="issue"] [data-mention-icon] svg {
+  width: 15px;
+  height: 15px;
+}

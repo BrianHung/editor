@@ -5,11 +5,11 @@ import { defaultMentionKinds, type MentionKind, mentionSpec } from "./schema";
 
 export { deleteMentionBefore, insertMention, mentionToText, selectMentionBefore } from "./commands";
 export { pageLinkRule, type ResolvePage } from "./rules";
-export { defaultMentionKinds, type MentionAttrs, type MentionKind, mentionSpec } from "./schema";
+export { defaultMentionKinds, type MentionAttrs, type MentionKind, mentionSpec, mentionText } from "./schema";
 
 /** Options for `defineMentions`. */
 export interface MentionsOptions {
-  /** How each kind reads as plain text. Defaults to `@` before people and nothing before pages. */
+  /** How each kind reads as plain text. Defaults to `@` before people, groups and dates, `#` before channels, and nothing before the rest. */
   kinds?: Record<string, MentionKind>;
   /** Turn a typed `[[Title]]` into a mention of the page this finds. Without it, `[[` is text. */
   resolvePage?: ResolvePage;
@@ -26,7 +26,7 @@ export interface MentionsOptions {
 }
 
 /**
- * Mentions of people and pages: the `mention` node, and Backspace after one deleting it whole
+ * Mentions of people, pages, issues, channels or any kind of your own: the `mention` node, and Backspace after one deleting it whole
  * (`backspace: "select"` selects it first; `"text"` turns it back into text). Insert one with
  * `insertMention` from an `@` completion.
  */

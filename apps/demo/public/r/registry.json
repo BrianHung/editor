@@ -115,16 +115,18 @@
       "name": "mention-menu",
       "type": "registry:ui",
       "title": "Mention Menu",
-      "description": "An @ menu of people, on Autocomplete Menu: peopleCompletions and applyMention for a list of your own.",
+      "description": "An @ menu of people, pages, issues, channels or any kind of your own, under their headings, on Autocomplete Menu. mentionCompletions, searchMentions and applyMention for sources of your own.",
       "dependencies": [
         "@editor-components/autocomplete@1.0.0-alpha.0",
+        "@editor-components/core@1.0.0-alpha.0",
         "@editor-components/mentions@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
         "prosemirror-view"
       ],
       "registryDependencies": [
         "utils",
-        "https://editor-components.brianhung.me/r/autocomplete-menu.json"
+        "https://editor-components.brianhung.me/r/autocomplete-menu.json",
+        "https://editor-components.brianhung.me/r/editor-icons.json"
       ],
       "files": [
         {

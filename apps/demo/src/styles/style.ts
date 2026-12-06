@@ -1,5 +1,6 @@
 import type { Node } from "prosemirror-model";
 import type { ComponentType, ReactNode } from "react";
+import type { MentionSection } from "@/components/ui/mention-menu";
 
 export type StyleId = "notion" | "linear" | "slack" | "claude" | "chatgpt";
 
@@ -14,6 +15,8 @@ export interface Style {
   Scene: ComponentType<{ view?: SceneView }>;
   /** The product's message box, composed from the registry's parts; `MessageComposer` when unset. */
   Composer?: ComponentType<StyleComposerProps>;
+  /** What its `@` menu lists, under its headings: users and issues, people and pages. People alone when unset. */
+  mentions?: MentionSection[];
   /** The scene also has a conversation view, beside its new-chat page. */
   chat?: boolean;
   /** The product's own page colors, light and dark, for a surface shown alone. */
@@ -25,6 +28,6 @@ export interface StyleComposerProps {
   placeholder?: string;
   /** Gets the text, and the document for showing it with its marks and mentions. */
   onSend: (text: string, doc?: Node) => void;
-  /** Menus: `<MentionMenu people={…} />`. */
+  /** Menus: `<MentionMenu people={…} />` or `<MentionMenu sections={…} />`. */
   children?: ReactNode;
 }
