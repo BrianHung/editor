@@ -8,7 +8,7 @@ export const shortcuts: string[][] = [
   ["To-do", "`[]` then space; ⌘Enter toggles"],
   ["Toggle list", "`>` then space; ⌘Enter folds"],
   ["Toggle heading", "`>` then space at the start of a heading; ⌘Enter folds"],
-  ["Quote", '`"` then space'],
+  ["Quote", '`"` then space; `>` with `defineBasicExtension({ quote: ">" })`, which leaves toggle lists to the `/` menu'],
   ["Code block", "` ``` `; Tab indents selected lines"],
   ["Divider", "`---`"],
   ["Bold, italic, underline, strike, code", "⌘B, ⌘I, ⌘U, ⌘⇧S, ⌘E; `**`, `*` or `_`, `~~` or `~`, `` ` ``"],
@@ -334,6 +334,7 @@ export const tableCommands: [string, string][] = [
     "Selects a whole row or column, or inserts before or after it, duplicates, clears or deletes it, as one undo step.",
   ],
   ["appendTableLine(tablePos, axis)", "Adds a row or column at the end."],
+  ["exitTable()", "Leaves the table for the block after it, or a new paragraph when nothing follows."],
   [
     "resizeTable(tablePos, axis, delta)",
     "Adds `delta` rows or columns at the end, or with a negative `delta` removes up to that many trailing empty ones; one undo step. What dragging a + bar does.",
@@ -368,8 +369,10 @@ export const pageAttrs: string[][] = [
 
 export const pageHeaderTokens: string[][] = [
   ["`--editor-page-cover-height`", "`30vh`", "The cover's height."],
-  ["`--editor-page-icon-size`", "`78px`", "The icon's size. Over a cover, it overlaps the cover's lower edge by about half."],
-  ["`--editor-page-header-padding`", "`80px`", "The room above the header when the page has no cover."],
+  ["`--editor-page-icon-size`", "`78px`", "The icon's size."],
+  ["`--editor-page-icon-overlap`", "about half the icon", "How far the icon sits over the cover's lower edge."],
+  ["`--editor-page-header-padding`", "`80px`", "Without a cover, the room above Add icon and Add cover."],
+  ["`--editor-page-icon-padding`", "the header padding", "Without a cover, the room above the icon."],
   ["`--editor-page-title-size`, `-weight`", "`2.5rem`, `700`", "The title's size and weight."],
   ["`--editor-page-font-serif`, `-mono`", "`ui-serif, …`, the mono font", "The Serif and Mono typefaces."],
   ["`--editor-page-small-font-size`", "`0.875rem`", "The text's size with Small text."],
@@ -386,11 +389,13 @@ export const pageHeaderParts: [string, string][] = [
   ["PageHeader.Icon", "The icon, an emoji or an image, hidden from assistive technology; put it in a button that says what it does."],
   ["usePageHeader()", "Inside the header: the settings, `set`, and `reposition()`, `savePosition()` and `cancelReposition()`."],
   ["usePageAttrs()", "Anywhere in the editor: the settings and `set`, for a settings menu."],
+  ["pageTitle(state)", "From `@editor-components/page`: the title as text, for a tab or a breadcrumb; null without a title node."],
 ];
 
 export const tableKeys: string[][] = [
   ["Tab, Shift+Tab", "Moves to the next or previous cell"],
   ["Tab in the last cell", "Adds a row"],
+  ["↓ in the last row, → at the end of the last cell", "Leaves the table, starting a paragraph after it when it ends the page"],
 ];
 
 export const mathCommands: [string, string][] = [
