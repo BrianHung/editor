@@ -261,6 +261,7 @@ export const tokens = stylex.defineVars({
   "--editor-toolbar-scale": "1",
   "--editor-composer-background": "light-dark(#ffffff, #171717)",
   "--editor-composer-border": "light-dark(#e5e5e5, #2e2e2e)",
+  "--editor-composer-border-width": "1px",
   "--editor-composer-focus-border": "light-dark(#d4d4d4, #404040)",
   "--editor-composer-radius": "12px",
   "--editor-composer-shadow": "none",

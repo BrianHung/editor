@@ -49,7 +49,11 @@ const leaveQuote: Command = (state, dispatch) => {
 
 // The `/` and `@` menus are Notion's own (NotionMenus). A mention is one character to the caret:
 // the arrows step over it rather than select it.
-const page = union(withPriority(enter.handler(leaveQuote), Priority.highest), definePage({ mentions: { selectable: false } }), defineCallout());
+const page = union(
+  withPriority(enter.handler(leaveQuote), Priority.highest),
+  definePage({ mentions: { selectable: false }, placeholder: "Press / to insert blocks" }),
+  defineCallout(),
+);
 
 const toggle: SlashItem = {
   label: "Toggle list",

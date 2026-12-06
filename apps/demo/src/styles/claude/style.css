@@ -3,6 +3,9 @@
    * over 200ms as it takes focus. */
   --editor-menu-duration: 0ms;
   --editor-menu-exit-duration: 0ms;
+  /* A long menu's edges fade over 28px where there's more to scroll, eased. */
+  --editor-menu-scroll-fade: 28px;
+  --editor-menu-scroll-fade-curve: ease;
   --editor-composer-duration: 200ms;
   --editor-composer-easing: ease;
   --claude-hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));

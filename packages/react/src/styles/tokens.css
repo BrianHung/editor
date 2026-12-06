@@ -204,6 +204,11 @@
   --editor-menu-easing: ease-out;
   --editor-menu-scale: 0.98;
   --editor-menu-exit-duration: 150ms;
+  /* Unset, with fallbacks: a long menu's edges fade where there is more to scroll by
+     --editor-menu-scroll-fade (the fade's length; none when unset), -mode (`edge`, growing over the
+     first length of scroll from each end, or `progress`, trading off along the whole scroll) and -curve
+     (`linear` or `ease`) */
+  /* Unset, with a fallback: --editor-menu-origin, where a menu grows from (to the side it opens from); `center` grows it from its middle */
   --editor-menu-icon-radius: 6px;
   /* An option's row */
   --editor-menu-item-height: 1.75rem;
@@ -345,6 +350,7 @@
   /* The message box */
   --editor-composer-background: light-dark(#ffffff, #171717);
   --editor-composer-border: light-dark(#e5e5e5, #2e2e2e);
+  --editor-composer-border-width: 1px;
   --editor-composer-focus-border: light-dark(#d4d4d4, #404040);
   /* Unset, with a fallback: --editor-composer-focus-shadow, to --editor-composer-shadow */
   --editor-composer-radius: 12px;

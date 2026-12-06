@@ -123,6 +123,10 @@ body {
 ::selection {
   background: color-mix(in oklab, var(--foreground) 15%, transparent);
 }
+/* A host's scene shows the system's highlight, as a page without its own does, unless its style sets one. */
+:where([class^="style-"], [class*=" style-"]) ::selection {
+  background: Highlight;
+}
 input,
 textarea,
 [contenteditable] {

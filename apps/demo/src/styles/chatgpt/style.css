@@ -2,6 +2,9 @@
   /* Motion, measured in ChatGPT: its menus, `/` and +, open and close at once. */
   --editor-menu-duration: 0ms;
   --editor-menu-exit-duration: 0ms;
+  /* A long menu's edges fade over 16px, trading off as it scrolls from top to bottom. */
+  --editor-menu-scroll-fade: 16px;
+  --editor-menu-scroll-fade-mode: progress;
   --editor-font: ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
   --editor-foreground: light-dark(#0d0d0d, #ededed);
   --editor-font-size: 16px;
