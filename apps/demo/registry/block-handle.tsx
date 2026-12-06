@@ -4,7 +4,6 @@ import { Popover } from "@base-ui/react/popover";
 import { BLOCK_ID, findBlock } from "@editor-components/block-ids";
 import { CODE_LANGUAGES, languageLabel, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
 import { defineKeymap, definePlugin, sequence } from "@editor-components/core";
-import { setCodeBlock, toggleBlockquote } from "@editor-components/extensions";
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlock } from "@editor-components/extensions/block-actions";
 import { highlightOf, setHighlight, setTextColor, textColorOf } from "@editor-components/extensions/color";
 import { useBlockHandle } from "@editor-components/block-handle/react";
@@ -27,22 +26,13 @@ import {
   EditorSubmenu,
   EditorSubmenuTrigger,
 } from "@/components/ui/editor-menu";
-import { type Choice, currentChoice, LISTS, TEXT_BLOCKS, TOGGLE_HEADINGS } from "@/components/ui/formatting-toolbar";
+import { BLOCKS, type Choice, currentChoice, useRunnable } from "@/components/ui/formatting-toolbar";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
 /** Where a dragged block will land: a line in the accent color. */
 const dropLine = definePlugin(dropCursor({ color: "var(--editor-accent)", width: 2 }));
-
-/** The toolbar's "Turn into" choices, with quotes and code. */
-const TURN_INTO: Choice[] = [
-  ...TEXT_BLOCKS,
-  ...LISTS,
-  { label: "Quote", icon: EditorIcons.quote, node: "blockquote", command: toggleBlockquote() },
-  { label: "Code", icon: EditorIcons.codeBlock, node: "code_block", command: setCodeBlock() },
-  ...TOGGLE_HEADINGS,
-];
 
 /** A transaction selecting the block's text. */
 const selectedText = (state: EditorState, block: BlockRange) =>
@@ -487,11 +477,7 @@ export function BlockMenuItems({
                 if (choice) run(onBlock(block, choice.command, { text: true }));
               }}
             >
-              {kinds.map((choice) => (
-                <EditorMenuRadioItem key={choice.label} value={choice.label} closeOnClick icon={choice.icon && <choice.icon className="size-4" />}>
-                  {choice.label}
-                </EditorMenuRadioItem>
-              ))}
+              <KindItems block={block} kinds={kinds} />
             </EditorMenuRadioGroup>
           </EditorMenuContent>
         </EditorSubmenu>
@@ -675,10 +661,26 @@ function LanguageSubmenu({
   );
 }
 
+/** "Turn into"'s items, each enabled only while its command can run on the block. */
+function KindItems({ block, kinds }: { block: BlockRange; kinds: Choice[] }) {
+  const runnable = useRunnable(kinds, (state, command) => onBlock(block, command, { text: true })(state));
+  return kinds.map((choice) => (
+    <EditorMenuRadioItem
+      key={choice.label}
+      value={choice.label}
+      closeOnClick
+      disabled={!runnable.includes(choice.label)}
+      icon={choice.icon && <choice.icon className="size-4" />}
+    >
+      {choice.label}
+    </EditorMenuRadioItem>
+  ));
+}
+
 /** The kinds a block can be turned into, and which it is, for a menu on `block`. */
 function useBlockKinds(block: BlockRange | null, open: boolean) {
   const schema = useEditorState((state) => state.schema);
-  const kinds = useMemo(() => TURN_INTO.filter((c) => schema.nodes[c.node]), [schema]);
+  const kinds = useMemo(() => BLOCKS.filter((c) => schema.nodes[c.node]), [schema]);
   const current = useEditorState((state) => {
     if (!block || !open) return { kind: null, text: null, background: null };
     const whole = withBlockSelected(state, block);

@@ -10,6 +10,7 @@ import {
   toggleBlockquote,
   toggleBulletList,
   toggleOrderedList,
+  turnInto,
   wrapInCallout,
 } from "@editor-components/extensions";
 import { type CompletionResult, type CompletionSource, completionSources, type Option } from "@editor-components/autocomplete";
@@ -38,7 +39,7 @@ export interface SlashItem {
   icon: EditorIcon;
   /** Other words it is found by. */
   keywords?: string;
-  /** What it does: any ProseMirror command. */
+  /** What it does: any ProseMirror command. A block's goes through `turnInto`, so it works from a list item or quote too. */
   command: Command;
   /** The node it makes; the item shows only when the editor's schema has it. */
   node?: string;
@@ -53,7 +54,7 @@ export const basicBlocks: SlashItem[] = [
     description: "Just start writing with plain text.",
     icon: EditorIcons.text,
     keywords: "paragraph",
-    command: setParagraph(),
+    command: turnInto(setParagraph()),
     node: "paragraph",
   },
   {
@@ -63,7 +64,7 @@ export const basicBlocks: SlashItem[] = [
     description: "Big section heading.",
     icon: EditorIcons.heading1,
     keywords: "h1 title",
-    command: setHeading({ level: 1 }),
+    command: turnInto(setHeading({ level: 1 })),
     node: "heading",
   },
   {
@@ -73,7 +74,7 @@ export const basicBlocks: SlashItem[] = [
     description: "Medium section heading.",
     icon: EditorIcons.heading2,
     keywords: "h2 subtitle",
-    command: setHeading({ level: 2 }),
+    command: turnInto(setHeading({ level: 2 })),
     node: "heading",
   },
   {
@@ -83,7 +84,7 @@ export const basicBlocks: SlashItem[] = [
     description: "Small section heading.",
     icon: EditorIcons.heading3,
     keywords: "h3",
-    command: setHeading({ level: 3 }),
+    command: turnInto(setHeading({ level: 3 })),
     node: "heading",
   },
   {
@@ -92,7 +93,7 @@ export const basicBlocks: SlashItem[] = [
     description: "Hide content inside a large heading.",
     icon: EditorIcons.toggleHeading1,
     keywords: "h1 collapse expand fold",
-    command: setToggleHeading({ level: 1 }),
+    command: turnInto(setToggleHeading({ level: 1 }), { into: "toggle_heading", children: true }),
     node: "toggle_heading",
   },
   {
@@ -101,7 +102,7 @@ export const basicBlocks: SlashItem[] = [
     description: "Hide content inside a medium heading.",
     icon: EditorIcons.toggleHeading2,
     keywords: "h2 collapse expand fold",
-    command: setToggleHeading({ level: 2 }),
+    command: turnInto(setToggleHeading({ level: 2 }), { into: "toggle_heading", children: true }),
     node: "toggle_heading",
   },
   {
@@ -110,7 +111,7 @@ export const basicBlocks: SlashItem[] = [
     description: "Hide content inside a small heading.",
     icon: EditorIcons.toggleHeading3,
     keywords: "h3 collapse expand fold",
-    command: setToggleHeading({ level: 3 }),
+    command: turnInto(setToggleHeading({ level: 3 }), { into: "toggle_heading", children: true }),
     node: "toggle_heading",
   },
   {
@@ -120,7 +121,7 @@ export const basicBlocks: SlashItem[] = [
     description: "Create a simple bulleted list.",
     icon: EditorIcons.bulletList,
     keywords: "ul unordered",
-    command: toggleBulletList(),
+    command: turnInto(toggleBulletList(), { into: "bullet_list", children: true }),
     node: "bullet_list",
   },
   {
@@ -130,7 +131,7 @@ export const basicBlocks: SlashItem[] = [
     description: "Create a list with numbering.",
     icon: EditorIcons.orderedList,
     keywords: "ol ordered",
-    command: toggleOrderedList(),
+    command: turnInto(toggleOrderedList(), { into: "ordered_list", children: true }),
     node: "ordered_list",
   },
   {
@@ -139,7 +140,7 @@ export const basicBlocks: SlashItem[] = [
     description: "Track tasks with a to-do list.",
     icon: EditorIcons.todoList,
     keywords: "todo checkbox task",
-    command: setChecklist(),
+    command: turnInto(setChecklist()),
     node: "checklist_item",
   },
   {
@@ -149,7 +150,7 @@ export const basicBlocks: SlashItem[] = [
     description: "Capture a quote.",
     icon: EditorIcons.quote,
     keywords: "blockquote",
-    command: toggleBlockquote(),
+    command: turnInto(toggleBlockquote(), { into: "blockquote", children: true }),
     node: "blockquote",
   },
   {
@@ -159,7 +160,7 @@ export const basicBlocks: SlashItem[] = [
     description: "Capture a code snippet.",
     icon: EditorIcons.codeBlock,
     keywords: "codeblock pre",
-    command: setCodeBlock(),
+    command: turnInto(setCodeBlock()),
     node: "code_block",
   },
   {
@@ -168,7 +169,7 @@ export const basicBlocks: SlashItem[] = [
     description: "Make writing stand out.",
     icon: EditorIcons.callout,
     keywords: "note aside",
-    command: wrapInCallout(),
+    command: turnInto(wrapInCallout(), { into: "callout", children: true }),
     node: "callout",
   },
   {

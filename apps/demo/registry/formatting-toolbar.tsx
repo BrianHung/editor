@@ -5,12 +5,16 @@ import { isActive } from "@editor-components/core";
 import {
   isToggleHeading,
   setChecklist,
+  setCodeBlock,
   setHeading,
   setParagraph,
   setToggleHeading,
   toggleBlockquote,
   toggleBulletList,
   toggleOrderedList,
+  toggleToggleList,
+  turnInto,
+  wrapInCallout,
 } from "@editor-components/extensions";
 import { useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
@@ -55,31 +59,77 @@ export const currentChoice = <C extends Choice>(state: EditorState, choices: C[]
   return on.find((c) => c.active) ?? on.find((c) => c.node !== "paragraph") ?? on[0];
 };
 
+/*
+ * Each choice's command goes through `turnInto`, so it works from any block: a list item, quote,
+ * callout or toggle heading leaves its wrapper and becomes the kind picked, in one undoable step.
+ * A choice that wraps (a list, a quote) takes the block's children in with it.
+ */
+const wraps = (node: string, command: Command) => turnInto(command, { into: node, children: true });
+
 /** "Turn into" choices for toggle headings of levels 1 to 3. */
 export const TOGGLE_HEADINGS: Choice[] = [1, 2, 3].map((level) => ({
   label: `Toggle heading ${level}`,
   icon: [EditorIcons.toggleHeading1, EditorIcons.toggleHeading2, EditorIcons.toggleHeading3][level - 1],
   node: "toggle_heading",
   active: (state: EditorState) => isToggleHeading(state, level),
-  command: setToggleHeading({ level }),
+  command: wraps("toggle_heading", setToggleHeading({ level })),
 }));
 
 /** Text and headings of levels 1 to 3. */
 export const TEXT_BLOCKS: Choice[] = [
-  { label: "Text", icon: EditorIcons.text, node: "paragraph", command: setParagraph() },
-  { label: "Heading 1", icon: EditorIcons.heading1, node: "heading", attrs: { level: 1 }, command: setHeading({ level: 1 }) },
-  { label: "Heading 2", icon: EditorIcons.heading2, node: "heading", attrs: { level: 2 }, command: setHeading({ level: 2 }) },
-  { label: "Heading 3", icon: EditorIcons.heading3, node: "heading", attrs: { level: 3 }, command: setHeading({ level: 3 }) },
+  { label: "Text", icon: EditorIcons.text, node: "paragraph", command: turnInto(setParagraph()) },
+  ...[1, 2, 3].map((level) => ({
+    label: `Heading ${level}`,
+    icon: [EditorIcons.heading1, EditorIcons.heading2, EditorIcons.heading3][level - 1],
+    node: "heading",
+    attrs: { level },
+    command: turnInto(setHeading({ level })),
+  })),
 ];
 
-/** What "Turn into" offers: the textblocks. */
-export const BLOCKS: Choice[] = [...TEXT_BLOCKS, ...TOGGLE_HEADINGS];
+/** Whether the selection starts in the title of an item of this list: a block further down an item is its child. */
+const itemOf = (list: string) => (state: EditorState) => {
+  const { $from } = state.selection;
+  return $from.depth >= 2 && $from.index(-1) === 0 && $from.node(-2).type.name === list;
+};
 
+/** Bulleted, numbered and to-do lists. */
 export const LISTS: Choice[] = [
-  { label: "Bulleted list", icon: EditorIcons.bulletList, node: "bullet_list", command: toggleBulletList() },
-  { label: "Numbered list", icon: EditorIcons.orderedList, node: "ordered_list", command: toggleOrderedList() },
-  { label: "To-do list", icon: EditorIcons.todoList, node: "checklist_item", command: setChecklist() },
+  {
+    label: "Bulleted list",
+    icon: EditorIcons.bulletList,
+    node: "bullet_list",
+    active: itemOf("bullet_list"),
+    command: wraps("bullet_list", toggleBulletList()),
+  },
+  {
+    label: "Numbered list",
+    icon: EditorIcons.orderedList,
+    node: "ordered_list",
+    active: itemOf("ordered_list"),
+    command: wraps("ordered_list", toggleOrderedList()),
+  },
+  { label: "To-do list", icon: EditorIcons.todoList, node: "checklist_item", command: turnInto(setChecklist()) },
 ];
+
+/** A toggle list, for "Turn into"; the toolbar's list menu leaves it out. */
+export const TOGGLE_LIST: Choice = {
+  label: "Toggle list",
+  icon: EditorIcons.toggleList,
+  node: "toggle_list",
+  active: itemOf("toggle_list"),
+  command: wraps("toggle_list", toggleToggleList()),
+};
+
+/** Code, quote and callout. */
+export const OTHER_BLOCKS: Choice[] = [
+  { label: "Code", icon: EditorIcons.codeBlock, node: "code_block", command: turnInto(setCodeBlock()) },
+  { label: "Quote", icon: EditorIcons.quote, node: "blockquote", command: wraps("blockquote", toggleBlockquote()) },
+  { label: "Callout", icon: EditorIcons.callout, node: "callout", command: wraps("callout", wrapInCallout()) },
+];
+
+/** What "Turn into" offers, in this order, where the schema has it: text, headings, lists, code, quote, callout, toggle headings. */
+export const BLOCKS: Choice[] = [...TEXT_BLOCKS, ...LISTS, TOGGLE_LIST, ...OTHER_BLOCKS, ...TOGGLE_HEADINGS];
 
 /** A toolbar button, sized and colored by the --editor-toolbar-* tokens. */
 export const toolbarButton =
@@ -210,22 +260,36 @@ export function BlockMenu({
             choice.command(view.state, view.dispatch, view);
           }}
         >
-          {items.map((choice) => (
-            <EditorMenuRadioItem
-              key={choice.label}
-              value={choice.label}
-              closeOnClick
-              icon={choice.icon && <choice.icon className="size-4" />}
-              shortcut={choice.shortcut}
-              aria-label={choice.content ? choice.label : undefined}
-            >
-              {choice.content ?? choice.label}
-            </EditorMenuRadioItem>
-          ))}
+          <ChoiceItems items={items} />
         </EditorMenuRadioGroup>
       </EditorMenuContent>
     </EditorMenu>
   );
+}
+
+/** The labels of the choices whose commands can run now, by a dry run of each. */
+export const useRunnable = (choices: Choice[], run: (state: EditorState, command: Command) => boolean = (state, command) => command(state)) =>
+  useEditorState(
+    (state) => choices.filter((c) => run(state, c.command)).map((c) => c.label),
+    (a, b) => a.length === b.length && a.every((label, i) => label === b[i]),
+  );
+
+/** A menu's choices, each enabled only while its command can run. Mounted only while the menu is open. */
+function ChoiceItems({ items }: { items: Choice[] }) {
+  const runnable = useRunnable(items);
+  return items.map((choice) => (
+    <EditorMenuRadioItem
+      key={choice.label}
+      value={choice.label}
+      closeOnClick
+      disabled={!runnable.includes(choice.label)}
+      icon={choice.icon && <choice.icon className="size-4" />}
+      shortcut={choice.shortcut}
+      aria-label={choice.content ? choice.label : undefined}
+    >
+      {choice.content ?? choice.label}
+    </EditorMenuRadioItem>
+  ));
 }
 
 export interface BubbleToolbarProps {

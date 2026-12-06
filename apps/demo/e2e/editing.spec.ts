@@ -97,6 +97,34 @@ test("the toolbar floats over the selection and toggles bold", async ({ page }) 
   await expect(toolbar).toBeVisible();
 });
 
+test("Turn into from a bulleted item: the toolbar says Bulleted list, Heading 1 makes it a top-level heading, one undo restores it", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("- before");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("milk");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("after");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("End");
+  await expect(text.locator("li").filter({ hasText: /^milk$/ })).toHaveCount(1);
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
+
+  const turnInto = page.locator("[data-slot=bubble-menu]").getByRole("button", { name: /^Turn into/ });
+  await expect(turnInto).toHaveAccessibleName("Turn into: Bulleted list");
+  await turnInto.click();
+  await expect(page.getByRole("menuitemradio", { name: "Bulleted list" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("menuitemradio", { name: "Text", exact: true })).toHaveAttribute("aria-checked", "false");
+  await page.getByRole("menuitemradio", { name: "Heading 1", exact: true }).click();
+
+  await expect(text.locator(":scope > h1")).toHaveText("milk");
+  await expect(text.locator("li").filter({ hasText: /^milk$/ })).toHaveCount(0);
+  await expect(text.locator("li").filter({ hasText: /^(before|after)$/ })).toHaveCount(2);
+
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(text.locator("h1").filter({ hasText: "milk" })).toHaveCount(0);
+  await expect(text.locator("li").filter({ hasText: /^milk$/ })).toHaveCount(1);
+});
+
 test("the message box is the same editor with fewer extensions: Enter sends, Shift+Enter breaks the line", async ({ page }) => {
   const slack = await openStyle(page, "Slack");
   const box = slack.getByLabel("Message #general");
