@@ -3,7 +3,7 @@ import { keymap } from "prosemirror-keymap";
 import { type EditorState, NodeSelection, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { insertPoint } from "prosemirror-transform";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
-import { type MediaBlockSpec, mediaBlocks, mediaSpec } from "./blocks";
+import { isMedia, type MediaBlockSpec, mediaBlocks, mediaSpec } from "./blocks";
 import { mediaKeys } from "./keymap";
 
 /** A file as a `data:` URL: the default `upload`. */
@@ -89,6 +89,16 @@ export function mediaInsertPoint(state: EditorState, pos: number, name: string):
   if (depth === 0) return insertPoint(state.doc, pos, type);
   const empty = $pos.node(depth).content.size === 0;
   return insertPoint(state.doc, empty ? $pos.before(depth) : $pos.after(depth), type);
+}
+
+/**
+ * Whether the cursor is on an empty line a pasted link may stand in place of: an empty textblock
+ * that isn't code or a media block's caption.
+ */
+export function onEmptyLine(state: EditorState): boolean {
+  const { $from, empty } = state.selection;
+  const line = $from.parent;
+  return empty && $from.depth > 0 && line.isTextblock && !line.type.spec.code && line.content.size === 0 && !isMedia(state, line);
 }
 
 /** The first media block that takes a file. */

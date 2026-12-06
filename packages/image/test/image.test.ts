@@ -70,16 +70,18 @@ test("a dropped image file uploads where it lands; other files are left alone", 
   expect(view.state.doc.child(1).attrs.src).toBe("https://cdn.example/cat.gif");
 });
 
-test("an image's address pasted on an empty line becomes the image", () => {
-  const { view, doc, select } = page("<p></p>");
-  select(1);
+test("an image's address pasted on an empty line becomes the image; in an empty code block it stays text", () => {
+  const { view, doc, select } = page("<p></p><pre><code></code></pre>");
   const paste = (text: string) =>
     view.someProp("handlePaste", (f) =>
       f(view, { clipboardData: { files: [], getData: (t: string) => (t === "text/plain" ? text : "") } } as unknown as ClipboardEvent, Slice.empty),
     );
+  select(3);
+  expect(paste("https://example.com/photo.jpg")).toBeFalsy();
+  select(1);
   expect(paste("https://example.com/page")).toBeFalsy();
   expect(paste("https://example.com/photo.jpg?w=800")).toBe(true);
-  expect(doc()).toBe("doc(image_block, paragraph)");
+  expect(doc()).toBe("doc(image_block, paragraph, code_block)");
 });
 
 test("the / menu's Image takes an empty line's place and waits for its image; Enter in the caption starts the next line", () => {

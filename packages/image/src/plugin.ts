@@ -1,4 +1,4 @@
-import { mediaInsertPoint, mediaPicker, mediaUploads, readAsDataURL, replaceMedia, uploadMedia } from "@editor-components/media";
+import { mediaInsertPoint, mediaPicker, mediaUploads, onEmptyLine, readAsDataURL, replaceMedia, uploadMedia } from "@editor-components/media";
 import { type EditorState, Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
@@ -52,9 +52,8 @@ export function imagePlugin() {
         if (!data || !type || data.getData("text/html")) return false;
         // An image's address pasted on an empty line becomes the image; anywhere else it stays text.
         const text = data.getData("text/plain");
-        const { $from, empty } = view.state.selection;
-        if (!empty || !$from.parent.isTextblock || $from.parent.content.size || !isImageURL(text)) return false;
-        const at = mediaInsertPoint(view.state, $from.pos, "image_block");
+        if (!onEmptyLine(view.state) || !isImageURL(text)) return false;
+        const at = mediaInsertPoint(view.state, view.state.selection.from, "image_block");
         if (at === null) return false;
         view.dispatch(view.state.tr.insert(at, type.create({ src: text.trim() })).scrollIntoView());
         return true;

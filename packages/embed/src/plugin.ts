@@ -1,4 +1,5 @@
 import { changedRanges } from "@editor-components/core";
+import { onEmptyLine } from "@editor-components/media";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -48,12 +49,6 @@ function insertLink(state: EditorState, href: string): Transaction {
   const tr = state.tr.insertText(href, from);
   if (link) tr.addMark(from, from + href.length, link.create({ href }));
   return tr.setSelection(TextSelection.create(tr.doc, from + href.length));
-}
-
-/** Whether the cursor is on an empty line that a block could stand in place of. */
-export function onEmptyLine(state: EditorState): boolean {
-  const { $from, empty } = state.selection;
-  return empty && $from.depth > 0 && $from.parent.isTextblock && !$from.parent.type.spec.code && $from.parent.content.size === 0 && !isCaptioned($from.parent);
 }
 
 // ── The plugin ──

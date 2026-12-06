@@ -26,6 +26,7 @@ export {
   mediaPicker,
   mediaPlugins,
   mediaUploads,
+  onEmptyLine,
   PREVIEW_ATTR,
   readAsDataURL,
   replaceMedia,
