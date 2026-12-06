@@ -1,5 +1,6 @@
 import type * as React from "react";
 import { createRoot } from "react-dom/client";
+import { PaletteStyle } from "@/components/ui/color-palette";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import "@/globals.css";
@@ -24,6 +25,8 @@ export function mount(page: React.ReactNode, { wide = false }: { wide?: boolean 
   const here = location.pathname;
   createRoot(document.getElementById("root")!).render(
     <TooltipProvider>
+      {/* The registry's colors for the whole page; each look sets its own over them. */}
+      <PaletteStyle />
       <main className={cn("mx-auto w-full min-w-0 px-4 pt-6 pb-24 sm:px-6", wide ? "max-w-[1400px]" : "max-w-3xl")}>
         <nav aria-label="Demo pages" className="mb-8 flex gap-4 text-sm">
           {PAGES.map((p) => (

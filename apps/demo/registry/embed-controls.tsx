@@ -52,7 +52,7 @@ export function EmbedPicker({ className }: { className?: string }) {
  * The toolbar of an embed or bookmark, inside its top corner while the pointer is on it or it is
  * selected: alignment, caption (⌘⌥M), the original page, show as a bookmark or an embed, replace
  * and delete. Media Controls' parts, on Base UI.
- * With `breakout`, its alignments include Wide and Page width, for a page with room past its text column.
+ * With `breakout`, its placements include Wide and Full width (its `layout`), for a page with room past its text column.
  */
 export function EmbedToolbar({ className, breakout = false }: { className?: string; breakout?: boolean }) {
   const toolbar = useEmbedToolbar();

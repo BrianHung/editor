@@ -19,6 +19,7 @@ import type { LinkSuggestion } from "@/components/ui/link-popover";
 import { PageOutline } from "@/components/ui/page-outline";
 import { basicBlocks, type SlashItem } from "@/components/ui/slash-menu";
 import { ld, SceneFrame } from "../kit";
+import { palette } from "./palette";
 import { people } from "../people";
 import { NotionMenus } from "./menus";
 import { NotionPageMenu } from "./page-menu";
@@ -151,6 +152,7 @@ export function NotionScene() {
             header={<PageHeader />}
             slashMenu={null}
             toolbar={<NotionToolbar />}
+            palette={palette}
             linkSuggestions={RECENTS}
             mediaBreakout={false}
           >

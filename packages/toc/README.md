@@ -39,7 +39,7 @@ A heading is any node with a `level` attribute that is in the `heading` group or
 
 ## The block
 
-`table_of_contents` is a block with no content of its own. It is drawn from the headings as they are, so it is always current. `insertTableOfContents()` puts one in place of an empty line, and `setTableOfContentsColor(pos, "blue")` gives it a text color by name. In HTML it is `<nav data-table-of-contents>`.
+`table_of_contents` is a block with no content of its own. It is drawn from the headings as they are, so it is always current. `insertTableOfContents()` puts one in place of an empty line, and `setTableOfContentsColor(pos, "blue")` gives it a text color: a palette's name or a CSS color, as `defineColor` resolves them. In HTML it is `<nav data-table-of-contents>`.
 
 `TableOfContentsView` draws a `<nav>` of links, one to each heading, each indented by `--editor-toc-depth`. Build a view of your own with `useTableOfContents`.
 

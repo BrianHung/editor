@@ -1,4 +1,5 @@
 import { defineFacet, defineNodes, definePlugin, facetValue, union } from "@editor-components/core";
+import { resolveColor } from "@editor-components/extensions/color";
 import type { Attrs, Node, NodeSpec, NodeType } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, Selection, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -150,7 +151,7 @@ export const scrollToHeading =
 
 /** The table of contents block's attributes. */
 export interface TableOfContentsAttrs {
-  /** A text color by name (`gray`, `blue`; see `COLORS` in `@editor-components/extensions/color`), or null for the muted default. */
+  /** A text color: a palette's name (`"blue"`) or a CSS color, as `defineColor` takes them; null for the muted default. */
   color: string | null;
 }
 
@@ -165,8 +166,12 @@ export const tableOfContents: NodeSpec = {
   selectable: true,
   draggable: true,
   attrs: { color: { default: null, validate: "string|null" } },
-  parseDOM: [{ tag: "nav[data-table-of-contents]", getAttrs: (dom) => ({ color: (dom as HTMLElement).getAttribute("data-text-color") }) }],
-  toDOM: (node) => ["nav", { "data-table-of-contents": "", ...(node.attrs.color ? { "data-text-color": node.attrs.color } : {}) }],
+  parseDOM: [{ tag: "nav[data-table-of-contents]", getAttrs: (dom) => ({ color: (dom as HTMLElement).getAttribute("data-color") }) }],
+  toDOM: (node) => {
+    const color = node.attrs.color as string | null;
+    const css = color ? resolveColor(color, "color") : undefined;
+    return ["nav", { "data-table-of-contents": "", ...(color ? { "data-color": color } : {}), ...(css ? { style: `color: ${css}` } : {}) }];
+  },
 };
 
 /**
@@ -197,7 +202,7 @@ export const insertTableOfContents =
     return true;
   };
 
-/** Give a table of contents at `pos` a text color by name, or null for the default. */
+/** Give a table of contents at `pos` a text color, a palette's name or a CSS color, or null for the default. */
 export const setTableOfContentsColor =
   (pos: number, color: string | null): Command =>
   (state, dispatch) => {

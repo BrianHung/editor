@@ -108,17 +108,28 @@ export function MediaToolbarButton({
   );
 }
 
-const ALIGNS: { align: MediaAlign; label: string; icon: ReactNode }[] = [
-  { align: "left", label: "Left", icon: <EditorIcons.alignLeft className="size-3.5" /> },
-  { align: "center", label: "Center", icon: <EditorIcons.alignCenter className="size-3.5" /> },
-  { align: "right", label: "Right", icon: <EditorIcons.alignRight className="size-3.5" /> },
-  { align: "full", label: "Full width", icon: <EditorIcons.fullWidth className="size-3.5" /> },
+/** Where the block sits: an alignment, the column's width, or (on a page) past the text column. */
+type Placement = MediaAlign | "column" | NonNullable<UseMediaToolbar["layout"]>;
+
+const ALIGNS: { value: Placement; label: string; icon: ReactNode }[] = [
+  { value: "start", label: "Start", icon: <EditorIcons.alignLeft className="size-3.5" /> },
+  { value: "center", label: "Center", icon: <EditorIcons.alignCenter className="size-3.5" /> },
+  { value: "end", label: "End", icon: <EditorIcons.alignRight className="size-3.5" /> },
+  { value: "column", label: "Column width", icon: <EditorIcons.fullWidth className="size-3.5" /> },
 ];
-/** Past the text column, on a page: wider than the text, or across the page. */
-const BREAKOUTS: { align: MediaAlign; label: string; icon: ReactNode }[] = [
-  { align: "wide", label: "Wide", icon: <EditorIcons.expand className="size-3.5" /> },
-  { align: "page", label: "Page width", icon: <EditorIcons.page className="size-3.5" /> },
+/** Past the text column, on a page (the block's `layout`): wider than the text, or across the page. */
+const BREAKOUTS: { value: Placement; label: string; icon: ReactNode }[] = [
+  { value: "wide", label: "Wide", icon: <EditorIcons.expand className="size-3.5" /> },
+  { value: "full", label: "Full width", icon: <EditorIcons.page className="size-3.5" /> },
 ];
+
+const placementOf = (toolbar: UseMediaToolbar): Placement => toolbar.layout ?? (toolbar.width === "100%" ? "column" : toolbar.align);
+
+function place(toolbar: UseMediaToolbar, value: Placement) {
+  if (value === "column") toolbar.setWidth("100%");
+  else if (value === "wide" || value === "full") toolbar.setLayout(value);
+  else toolbar.setAlign(value);
+}
 
 const SIZES: { share: number | null; label: string }[] = [
   { share: 0.25, label: "Small" },
@@ -128,12 +139,14 @@ const SIZES: { share: number | null; label: string }[] = [
 ];
 
 /**
- * Alignment (and with `sizes`, a share of the column), in a menu from the toolbar. With `breakout`,
- * also Wide and Page width, past the text column, for a page whose layout has room for them.
+ * Alignment (Start, Center, End) or the column's width (and with `sizes`, a share of the column), in a
+ * menu from the toolbar. With `breakout`, also Wide and Full width, past the text column, for a page
+ * whose layout has room for them.
  */
 export function MediaAlignMenu({ toolbar, sizes = false, breakout = false }: { toolbar: UseMediaToolbar; sizes?: boolean; breakout?: boolean }) {
   const aligns = breakout ? [...ALIGNS, ...BREAKOUTS] : ALIGNS;
-  const current = [...ALIGNS, ...BREAKOUTS].find((a) => a.align === toolbar.align) ?? ALIGNS[1]!;
+  const value = placementOf(toolbar);
+  const current = [...ALIGNS, ...BREAKOUTS].find((a) => a.value === value) ?? ALIGNS[1]!;
   const label = sizes ? "Alignment and size" : "Alignment";
   return (
     <EditorMenu>
@@ -143,10 +156,10 @@ export function MediaAlignMenu({ toolbar, sizes = false, breakout = false }: { t
         </Toolbar.Button>
       </EditorTooltip>
       <EditorMenuContent data-bubble-menu="" align="end">
-        <EditorMenuRadioGroup value={toolbar.align} onValueChange={(value) => toolbar.setAlign(value as MediaAlign)}>
+        <EditorMenuRadioGroup value={value} onValueChange={(next) => place(toolbar, next as Placement)}>
           <EditorMenuLabel>Align</EditorMenuLabel>
           {aligns.map((a) => (
-            <EditorMenuRadioItem key={a.align} value={a.align} icon={a.icon}>
+            <EditorMenuRadioItem key={a.value} value={a.value} icon={a.icon}>
               {a.label}
             </EditorMenuRadioItem>
           ))}

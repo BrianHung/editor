@@ -20,15 +20,27 @@ export { defineClickBelow, type ClickBelowOptions } from "./click-below";
 export { defineCode, toggleCode } from "./code";
 export { defineCodeBlock, type CodeBlockOptions, setCodeBlock } from "./code-block";
 export {
-  COLORS,
-  type ColorName,
+  backgroundOf,
+  blockColorOf,
+  type ColorAttrs,
+  type ColorKind,
   type ColorOptions,
+  type ColorResolver,
+  colorOf,
+  colorSerializer,
   defineColor,
-  highlightOf,
-  setHighlight,
-  setTextColor,
-  textColorOf,
-  toggleHighlight,
+  isCSSColor,
+  type Palette,
+  type PaletteEntry,
+  type PaletteValue,
+  paletteCSS,
+  paletteLabel,
+  paletteResolver,
+  resolveColor,
+  setBackground,
+  setBlockColor,
+  setColor,
+  toggleBackground,
 } from "./color";
 export { defineDoc } from "./doc";
 export { defineGapCursor } from "./gap-cursor";

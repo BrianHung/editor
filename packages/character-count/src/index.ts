@@ -1,4 +1,4 @@
-import { defineFacet, definePlugin, type Extension, type Facet, facetValue } from "@editor-components/core";
+import { defineFacet, definePlugin, type Extension, type Facet, facetValue, isRemoteTransaction } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 
@@ -76,14 +76,15 @@ export const limitOf = (state: EditorState): number | null => facetValue(state, 
  * A change that would take the document past `limit` characters doesn't happen: typing stops at the
  * limit, and a paste that goes past it is turned down whole. A change that shortens a document
  * already over it (one loaded that way) goes through, as does one not made by the person typing
- * (`addToHistory: false`: a collaborator's, a sync's).
+ * (`addToHistory: false`, or another peer's: refusing it would leave this copy of the document
+ * different from everyone else's).
  */
 function limitPlugin(limit: number | null): Plugin[] {
   if (limit === null) return [];
   return [
     new Plugin({
       filterTransaction(tr, state) {
-        if (!tr.docChanged || tr.getMeta("addToHistory") === false) return true;
+        if (!tr.docChanged || tr.getMeta("addToHistory") === false || isRemoteTransaction(tr)) return true;
         const after = countText(tr.doc).characters;
         return after <= limit || after <= countText(state.doc).characters;
       },

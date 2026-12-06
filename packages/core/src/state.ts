@@ -93,12 +93,17 @@ export function setContent(content: Content): Command {
   };
 }
 
+/** Options for `getHTML`. */
+export interface GetHTMLOptions {
+  /** Writes the nodes and marks instead of the schema's own: one that inlines colors, say. */
+  serializer?: DOMSerializer;
+}
+
 /**
  * A document as HTML, from its schema's `toDOM`. It works without a DOM too, so a server can render a
  * page read-only: `<div data-slot="editor-content" dangerouslySetInnerHTML={{ __html: getHTML(doc) }} />`.
  */
-export function getHTML(doc: Node): string {
-  const serializer = DOMSerializer.fromSchema(doc.type.schema);
+export function getHTML(doc: Node, { serializer = DOMSerializer.fromSchema(doc.type.schema) }: GetHTMLOptions = {}): string {
   if (typeof document === "undefined") {
     // A `toDOM` that makes real elements (rather than returning a spec) can't run here.
     const fragment = serializer.serializeFragment(doc.content, { document: htmlDocument as unknown as Document });
@@ -118,16 +123,44 @@ export function getText(doc: Node, separator = "\n\n"): string {
 
 /**
  * The ranges of the last transaction's document that a group of transactions wrote: what an
- * `appendTransaction` looks at to normalize only what changed.
+ * `appendTransaction` looks at to normalize only what changed. With `include`, only the
+ * transactions it passes count as writing; the rest still move the ranges.
  */
-export function changedRanges(transactions: readonly Transaction[]): { from: number; to: number }[] {
+export function changedRanges(transactions: readonly Transaction[], include?: (tr: Transaction) => boolean): { from: number; to: number }[] {
   let ranges: { from: number; to: number }[] = [];
-  for (const tr of transactions)
+  for (const tr of transactions) {
+    const writes = !include || include(tr);
     for (const map of tr.mapping.maps) {
       ranges = ranges.map(({ from, to }) => ({ from: map.map(from, -1), to: map.map(to, 1) }));
-      map.forEach((_oldFrom, _oldTo, from, to) => {
-        ranges.push({ from, to });
-      });
+      if (writes)
+        map.forEach((_oldFrom, _oldTo, from, to) => {
+          ranges.push({ from, to });
+        });
     }
+  }
   return ranges;
+}
+
+/**
+ * Whether a transaction brings in another peer's edit rather than one made here. A collaboration
+ * binding marks its own: y-prosemirror (`ySyncPluginKey` meta with `isChangeOrigin`),
+ * prosemirror-collab (`receiveTransaction`) and loro-prosemirror (`loroSyncPluginKey` meta) are
+ * recognised as they are; any other binding sets `tr.setMeta("remote", true)` on the transactions it
+ * dispatches. @automerge/prosemirror marks its own only with `addToHistory: false`, so they aren't
+ * told apart.
+ *
+ * A plugin that writes in `appendTransaction` (an id, a normalized attribute) skips these: the peer
+ * that made the edit already wrote what it needed, and writing it again here would make every peer
+ * write it differently. Don't use `addToHistory: false` for this; local edits kept out of undo carry
+ * it too.
+ */
+export function isRemoteTransaction(tr: Transaction): boolean {
+  if (tr.getMeta("remote") === true) return true;
+  // The keys of `new PluginKey("y-sync")`, `new PluginKey("collab")` and `new PluginKey("loro-sync")`,
+  // read by name so no binding is a dependency. Loro's initial load of the shared document is
+  // `update-state`; a peer's edit, `non-local-updates`.
+  if (tr.getMeta("y-sync$")?.isChangeOrigin) return true;
+  const loro = tr.getMeta("loro-sync$")?.type;
+  if (loro === "non-local-updates" || loro === "update-state") return true;
+  return tr.getMeta("collab$") != null;
 }

@@ -1,4 +1,5 @@
 import { type Heading, headings, type ScrollToHeadingOptions, scrollToHeading } from "@editor-components/toc";
+import { resolveColor } from "@editor-components/extensions/color";
 import { type NodeViewComponentProps, useEditorState, useEditorView } from "@editor-components/react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
 import { createContext, type CSSProperties, forwardRef, type MouseEvent, useCallback, useContext } from "react";
@@ -29,7 +30,7 @@ export interface UseTableOfContents {
   headings: readonly Heading[];
   /** The smallest level among them, which is drawn flush: a heading's depth is `level - minLevel`. */
   minLevel: number;
-  /** The block's text color by name, or null. */
+  /** The block's text color as stored (a palette's name or a CSS color), or null. */
   color: string | null;
   labels: TableOfContentsLabels;
   /** Props for a heading's link: its `href`, its depth as `--editor-toc-depth`, and a click that scrolls to it. */
@@ -72,7 +73,7 @@ export function useTableOfContents({ node }: NodeViewComponentProps["nodeProps"]
 /**
  * A table of contents: a `<nav>` of links, one to each heading, indented by its depth, or a line
  * saying how to make one. Unstyled: `[data-table-of-contents]` has `data-empty` and the block's
- * `data-text-color`; inside are `[data-slot=toc-list]`, `[data-slot=toc-link]` with `data-level` and
+ * `data-color`, with the color as its `style`; inside are `[data-slot=toc-list]`, `[data-slot=toc-link]` with `data-level` and
  * `--editor-toc-depth`, and `[data-slot=toc-empty]`.
  */
 export const TableOfContentsView = forwardRef<HTMLElement, NodeViewComponentProps>(function TableOfContentsView({ nodeProps, children: _, ...props }, ref) {
@@ -84,7 +85,8 @@ export const TableOfContentsView = forwardRef<HTMLElement, NodeViewComponentProp
       aria-label={toc.labels.label}
       contentEditable={false}
       data-table-of-contents=""
-      data-text-color={toc.color ?? undefined}
+      data-color={toc.color ?? undefined}
+      style={toc.color ? { ...props.style, color: resolveColor(toc.color, "color") } : props.style}
       data-empty={toc.headings.length ? undefined : ""}
     >
       {toc.headings.length ? (

@@ -1,4 +1,4 @@
-import { alignOf, isSafeMediaSrc, type MediaAttrs, mediaAttrs, mediaLayoutAttrs, sizeOf } from "@editor-components/media";
+import { isSafeMediaSrc, type MediaAttrs, type MediaWidth, mediaAttrs, placementOf, widthOf } from "@editor-components/media";
 import type { DOMOutputSpec, NodeSpec } from "prosemirror-model";
 
 /** A video block's attributes, as they are in its JSON. */
@@ -8,8 +8,8 @@ export interface VideoAttrs extends MediaAttrs {
   /** A picture shown before it plays, or `null` for its first frame. */
   poster: string | null;
   title: string | null;
-  /** Its width in CSS pixels, or `null` for its natural width (never wider than the column). */
-  width: number | null;
+  /** Its width in CSS pixels or as a share of the column (`"100%"` fills it), or `null` for its natural width (never wider than the column). */
+  width: MediaWidth;
 }
 
 const safe = (value: string | null | undefined, kind = "video") => (value && isSafeMediaSrc(value, kind) ? value.trim() : null);
@@ -22,7 +22,7 @@ const videoAttrs = (video: Element) => ({
   // A poster is a picture: a `data:` one is an image.
   poster: safe(video.getAttribute("poster"), "image"),
   title: video.getAttribute("title"),
-  width: sizeOf(video.getAttribute("width")),
+  width: widthOf(video.getAttribute("width") ?? /(?:^|;)\s*width:\s*([\d.]+%)/.exec(video.getAttribute("style") ?? "")?.[1] ?? null),
 });
 
 /**
@@ -50,7 +50,7 @@ export const videoBlock: NodeSpec = {
       tag: "figure[data-video]",
       getAttrs: (dom) => {
         const video = dom.querySelector("video");
-        return { ...(video ? videoAttrs(video) : { src: "" }), align: alignOf(dom) };
+        return { ...(video ? videoAttrs(video) : { src: "" }), ...placementOf(dom) };
       },
       contentElement: (dom) => dom.querySelector("figcaption") ?? dom.ownerDocument.createElement("figcaption"),
     },
@@ -65,7 +65,8 @@ export const videoBlock: NodeSpec = {
     if (isSafeMediaSrc(src, "video")) video.src = src;
     if (poster && isSafeMediaSrc(poster, "image")) video.poster = poster;
     if (title) video.title = title;
-    if (width) video.width = String(width);
-    return ["figure", { "data-video": "", "data-align": align, ...mediaLayoutAttrs(align) }, ["video", video], ["figcaption", 0]];
+    if (typeof width === "number") video.width = String(width);
+    else if (width) video.style = `width: ${width}`;
+    return ["figure", { "data-video": "", "data-align": align }, ["video", video], ["figcaption", 0]];
   },
 };

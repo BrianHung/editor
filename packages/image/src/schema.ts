@@ -1,7 +1,7 @@
-import { alignOf, type MediaAlign, type MediaAttrs, mediaAttrs, mediaLayoutAttrs } from "@editor-components/media";
+import { type MediaAlign, type MediaAttrs, type MediaWidth, mediaAttrs, placementOf, widthOf as parseWidth } from "@editor-components/media";
 import type { DOMOutputSpec, NodeSpec, TagParseRule } from "prosemirror-model";
 
-/** Where a block image sits in the column: against one side, in the middle, or across the whole width. */
+/** Where a block image narrower than its column sits in it: `start`, `center` or `end`. */
 export type ImageAlign = MediaAlign;
 
 /** An image block's attributes, as they are in its JSON. */
@@ -11,18 +11,21 @@ export interface ImageAttrs extends MediaAttrs {
   /** Its text alternative. `null` until someone writes one; `""` when it is decorative. */
   alt: string | null;
   title: string | null;
-  /** Its width in CSS pixels, or `null` for its natural width (never wider than the column). */
-  width: number | null;
+  /** Its width in CSS pixels or as a share of the column (`"100%"` fills it), or `null` for its natural width (never wider than the column). */
+  width: MediaWidth;
 }
 
 const attr = (dom: HTMLElement, name: string) => dom.getAttribute(name);
 
-/** A width from `width="320"` or `style="width: 320px"`; percentages and other units are dropped. */
-function widthOf(img: HTMLElement): number | null {
-  const raw = attr(img, "width") ?? /(?:^|;)\s*width:\s*([\d.]+)px/.exec(attr(img, "style") ?? "")?.[1] ?? null;
-  const width = raw === null ? Number.NaN : Number.parseFloat(raw);
-  return Number.isFinite(width) && width > 0 ? Math.round(width) : null;
+/** A width from `width="320"`, `style="width: 320px"` or `style="width: 100%"`; other units are dropped. */
+function widthOf(img: HTMLElement): MediaWidth {
+  const style = /(?:^|;)\s*width:\s*([\d.]+)(px|%)/.exec(attr(img, "style") ?? "");
+  return parseWidth(attr(img, "width") ?? (style ? (style[2] === "%" ? `${style[1]}%` : style[1]!) : null));
 }
+
+/** A width in HTML: pixels as `width`, a share of the column as a style. */
+const sizeAttrs = (width: MediaWidth): Record<string, string> =>
+  width === null ? {} : typeof width === "number" ? { width: String(width) } : { style: `width: ${width}` };
 
 const imgAttrs = (img: HTMLElement) => ({ src: attr(img, "src") ?? "", alt: attr(img, "alt"), title: attr(img, "title") });
 
@@ -64,7 +67,7 @@ export const imageBlock: NodeSpec = {
       getAttrs: (dom) => {
         const img = dom.querySelector("img[src]");
         if (!img) return false;
-        return { ...imgAttrs(img as HTMLElement), width: widthOf(img as HTMLElement), align: alignOf(dom) };
+        return { ...imgAttrs(img as HTMLElement), width: widthOf(img as HTMLElement), ...placementOf(dom) };
       },
       // The caption's words are the content; with no caption, nothing is.
       contentElement: (dom) => dom.querySelector("figcaption") ?? dom.ownerDocument.createElement("figcaption"),
@@ -91,8 +94,8 @@ export const imageBlock: NodeSpec = {
     const { src, alt, title, width, align } = node.attrs as ImageAttrs;
     return [
       "figure",
-      { "data-image-block": "", "data-align": align, ...mediaLayoutAttrs(align) },
-      ["img", { src, ...(alt === null ? {} : { alt }), ...(title ? { title } : {}), ...(width ? { width: String(width) } : {}) }],
+      { "data-image-block": "", "data-align": align },
+      ["img", { src, ...(alt === null ? {} : { alt }), ...(title ? { title } : {}), ...sizeAttrs(width) }],
       ["figcaption", 0],
     ];
   },

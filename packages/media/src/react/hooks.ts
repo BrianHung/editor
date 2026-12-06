@@ -4,6 +4,7 @@ import {
   editMediaCaption,
   isMedia,
   type MediaAlign,
+  type MediaWidth,
   mediaPicker,
   mediaSource,
   openMediaPicker,
@@ -14,6 +15,7 @@ import {
   setMediaLink,
   spansWidth,
 } from "@editor-components/media";
+import { type BlockWidth, isBlockWidth, setBlockWidth } from "@editor-components/core";
 import { elementAnchor, shallowEqual, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -88,14 +90,25 @@ export interface UseMediaToolbar {
   pos: number | null;
   /** Its source: an image's or video's `src`, an embed's `url`. */
   src: string;
+  /** Where it sits in the column, when it is narrower: `start`, `center` or `end`. */
   align: MediaAlign;
-  /** Its width in CSS pixels, or `null` for its default. */
-  width: number | null;
+  /** Its width in CSS pixels or as a share of the column (`"100%"` fills it), or `null` for its default. */
+  width: MediaWidth;
+  /** How far past the text column it reaches on a page (`wide`, `full`), or `null` in the column. */
+  layout: BlockWidth | null;
   /** It has a caption, or the cursor is in one. */
   caption: boolean;
+  /** Align it; one that spans its column (or reaches past it) gets its own width back. */
   setAlign: (align: MediaAlign) => void;
-  /** Size it to a share of the column (`0.5`), or its default width with `null`. */
+  /** Size it to a share of the column (`0.5`) in pixels, or its default width with `null`. It goes back in the column. */
   setSize: (share: number | null) => void;
+  /** Set its width as stored (`"100%"` fills the column), back in the column. */
+  setWidth: (width: MediaWidth) => void;
+  /**
+   * Let it reach past the text column, on a page (`wide`, `full`), or put it back with `null`
+   * (`setBlockWidth`). Only a block at the top of the document can.
+   */
+  setLayout: (layout: BlockWidth | null) => void;
   /** Go to the caption, or from it back to the block. */
   toggleCaption: () => void;
   /** Open its picker, for another source. */
@@ -133,7 +146,8 @@ export function useMediaToolbar(types?: readonly string[]): UseMediaToolbar {
         type: node.type.name,
         src,
         align: node.attrs.align as MediaAlign,
-        width: node.attrs.width as number | null,
+        width: node.attrs.width as MediaWidth,
+        layout: isBlockWidth(node.attrs.layout) ? node.attrs.layout : null,
         caption: inCaption || node.content.size > 0,
         inCaption,
       };
@@ -151,19 +165,27 @@ export function useMediaToolbar(types?: readonly string[]): UseMediaToolbar {
     src: block?.src ?? "",
     align: block?.align ?? "center",
     width: block?.width ?? null,
+    layout: block?.layout ?? null,
     caption: !!block?.caption,
-    setAlign: useCallback((align: MediaAlign) => pos !== null && run(setMediaAttrs(pos, { align })), [run, pos]),
+    // Aligned, a block that spanned its column or reached past it takes its own width again.
+    setAlign: useCallback(
+      (align: MediaAlign) => {
+        const node = pos === null || !view ? null : view.state.doc.nodeAt(pos);
+        if (pos !== null && node) run(setMediaAttrs(pos, spansWidth(node.attrs) ? { align, width: null, layout: null } : { align }));
+      },
+      [run, view, pos],
+    ),
     setSize: useCallback(
       (share: number | null) => {
         if (pos === null || !view) return;
         const column = (view.nodeDOM(pos) as HTMLElement | null)?.clientWidth ?? 0;
-        const attrs: Record<string, unknown> = { width: share === null || !column ? null : Math.round(column * share) };
-        // A size means the block no longer spans the column.
-        if (share !== null && spansWidth(view.state.doc.nodeAt(pos)?.attrs.align)) attrs.align = "center";
-        run(setMediaAttrs(pos, attrs));
+        // A size of its own puts a block that reached past the column back in it.
+        run(setMediaAttrs(pos, { width: share === null || !column ? null : Math.round(column * share), layout: null }));
       },
       [run, view, pos],
     ),
+    setWidth: useCallback((width: MediaWidth) => pos !== null && run(setMediaAttrs(pos, { width, layout: null })), [run, pos]),
+    setLayout: useCallback((layout: BlockWidth | null) => pos !== null && run(setBlockWidth(pos, layout)), [run, pos]),
     toggleCaption: useCallback(() => {
       if (pos === null || !view) return;
       if (block?.inCaption) run((state, dispatch) => (dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, pos))), true));

@@ -1,4 +1,4 @@
-import { createState, getHTML, isMarkActive, parseContent, union } from "@editor-components/core";
+import { createState, getHTML, isActive, parseContent, union } from "@editor-components/core";
 import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
@@ -54,18 +54,7 @@ describe("the basic page", () => {
         "hard_break",
       ]),
     );
-    expect(Object.keys(view.state.schema.marks)).toEqual([
-      "strong",
-      "em",
-      "underline",
-      "strike",
-      "code",
-      "subscript",
-      "superscript",
-      "text_color",
-      "highlight",
-      "link",
-    ]);
+    expect(Object.keys(view.state.schema.marks)).toEqual(["strong", "em", "underline", "strike", "code", "subscript", "superscript", "color", "link"]);
     expect(doc()).toBe("doc(paragraph)");
   });
 });
@@ -152,10 +141,10 @@ describe("keys", () => {
       ["Mod-Shift-s", "strike"],
     ]) {
       expect(press(key!)).toBe(true);
-      expect(isMarkActive(view.state, mark!)).toBe(true);
+      expect(isActive(view.state, mark!)).toBe(true);
     }
     expect(press("Mod-e")).toBe(true);
-    expect(isMarkActive(view.state, "code")).toBe(true);
+    expect(isActive(view.state, "code")).toBe(true);
   });
 
   test("Enter continues a list, and on an empty item leaves it", () => {

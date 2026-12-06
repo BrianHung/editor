@@ -2,6 +2,8 @@ import { defineCompartment, defineFacet, defineKeymap, facetValue, isActive, uni
 import { defineBasicExtension, defineDoc, defineParagraph, defineText, toggleBold } from "@editor-components/extensions";
 import { StrictMode } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
@@ -89,25 +91,30 @@ function Menu() {
   return null;
 }
 
-function Host({ open }: { open: boolean }) {
+function Host({ open, also = false }: { open: boolean; also?: boolean }) {
   return (
     <Editor.Root extension={extension} defaultContent="<p>hi</p>">
       <Probe />
       {open && <Menu />}
+      {also && <Menu />}
       <Editor.Content />
     </Editor.Root>
   );
 }
 
-test("useExtension adds an extension while a component is mounted, and takes it away after", async () => {
+test("useExtension adds an extension while a component is mounted, and takes it away when the last one that added it goes", async () => {
   const press = () => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })));
-  const { rerender } = render(<Host open={true} />);
+  const { rerender } = render(<Host open={true} also={true} />);
+  await act(async () => {});
+  expect(press()).toBe(true);
+  // Another component added the same extension, so it stays.
+  rerender(<Host open={true} />);
   await act(async () => {});
   expect(press()).toBe(true);
   rerender(<Host open={false} />);
   await act(async () => {});
   expect(press()).toBeFalsy();
-  expect(f2Seen).toEqual(["F2"]);
+  expect(f2Seen).toEqual(["F2", "F2"]);
   // Typing still works after the plugins changed under React.
   await act(async () => {
     view.dispatch(view.state.tr.insertText("!", 3));
@@ -211,4 +218,32 @@ test("useCompartment swaps what a compartment holds, and unmounting gives back t
   );
   await act(async () => {});
   expect(facetValue(view.state, label)).toBe("tree");
+});
+
+test("hydrating a server render of HTML content matches it, then fills in the content, outside the undo history", async () => {
+  const app = (
+    <Editor.Root extension={extension} defaultContent="<p>hello</p>">
+      <Probe />
+      <Editor.Content />
+    </Editor.Root>
+  );
+  const container = document.createElement("div");
+  document.body.append(container);
+  // As on a server, with no DOM to parse the HTML with.
+  const dom = Object.getOwnPropertyDescriptor(globalThis, "document")!;
+  Object.defineProperty(globalThis, "document", { value: undefined, configurable: true });
+  try {
+    container.innerHTML = renderToString(app);
+  } finally {
+    Object.defineProperty(globalThis, "document", dom);
+  }
+  const errors: unknown[] = [];
+  await act(async () => {
+    hydrateRoot(container, app, { onRecoverableError: (error) => errors.push(error) });
+  });
+  expect(errors).toEqual([]);
+  expect(container.querySelector("[data-slot=editor-content]")!.textContent).toBe("hello");
+  expect(view.state.doc.textContent).toBe("hello");
+  expect(view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "z", ctrlKey: true })))).toBeFalsy();
+  container.remove();
 });

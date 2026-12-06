@@ -8,7 +8,7 @@ import { defineChecklist } from "../checklist";
 import { defineClickBelow } from "../click-below";
 import { defineCode } from "../code";
 import { type CodeBlockOptions, defineCodeBlock } from "../code-block";
-import { defineColor } from "../color";
+import { type ColorOptions, defineColor } from "../color";
 import { defineDoc } from "../doc";
 import { defineGapCursor } from "../gap-cursor";
 import { defineHardBreak } from "../hard-break";
@@ -40,6 +40,8 @@ export interface BasicExtensionOptions {
   codeBlock?: CodeBlockOptions;
   /** Options for `defineBlockKeys`: whether the first block's heading stays one on Backspace, and whether Tab nests a block in the one above. */
   blockKeys?: BlockKeysOptions;
+  /** Options for `defineColor`: how a color's value becomes CSS, and which blocks take colors. */
+  color?: ColorOptions;
 }
 
 /**
@@ -47,7 +49,7 @@ export interface BasicExtensionOptions {
  * duplicate blocks, the gap cursor, and a click below the last block to keep writing. Alignment (`defineTextAlign`) and a trailing paragraph (`defineTrailingNode`) are
  * opt-in, and tables are in `@editor-components/table`. Pick individual extensions instead for a smaller editor.
  */
-export function defineBasicExtension({ quote = '"', codeBlock, blockKeys }: BasicExtensionOptions = {}) {
+export function defineBasicExtension({ quote = '"', codeBlock, blockKeys, color }: BasicExtensionOptions = {}) {
   return union(
     defineDoc(),
     defineText(),
@@ -68,7 +70,7 @@ export function defineBasicExtension({ quote = '"', codeBlock, blockKeys }: Basi
     defineCode(),
     defineSubscript(),
     defineSuperscript(),
-    defineColor(),
+    defineColor(color),
     defineLink(),
     defineHistory(),
     defineSelectionSync(),

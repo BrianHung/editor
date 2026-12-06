@@ -83,14 +83,5 @@ export function withPriority<E extends Extension>(extension: E, priority: Priori
   return { ...extension, priority };
 }
 
-/** `withPriority` by level, as CodeMirror's `Prec`: `prec.high(extension)`. */
-export const prec = {
-  highest: <E extends Extension>(extension: E) => withPriority(extension, Priority.highest),
-  high: <E extends Extension>(extension: E) => withPriority(extension, Priority.high),
-  default: <E extends Extension>(extension: E) => withPriority(extension, Priority.default),
-  low: <E extends Extension>(extension: E) => withPriority(extension, Priority.low),
-  lowest: <E extends Extension>(extension: E) => withPriority(extension, Priority.lowest),
-} as const;
-
 /** What a plugin source is: a plugin, several, or a function that makes them once the schema is known. */
 export type PluginSource = Plugin | readonly Plugin[] | ((ctx: ExtensionContext) => Plugin | readonly Plugin[]);

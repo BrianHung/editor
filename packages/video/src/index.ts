@@ -1,4 +1,4 @@
-import { defineNodes, union } from "@editor-components/core";
+import { defineBlockWidth, defineNodes, union } from "@editor-components/core";
 import { defineMediaBlock, insertMedia, isFileURL, isSafeMediaSrc, type MediaFileOptions } from "@editor-components/media";
 import type { Command } from "prosemirror-state";
 import { type VideoAttrs, videoBlock } from "./schema";
@@ -35,6 +35,8 @@ export const insertVideo = (attrs: Partial<VideoAttrs> = {}): Command => insertM
 export function defineVideo({ upload, accept = (file) => file.type.startsWith("video/"), uploadingLabel = "Uploading video" }: VideoOptions = {}) {
   return union(
     defineNodes({ video: videoBlock }),
+    // On a page, past the text column: `layout` `wide` or `full`, as tables and code blocks have.
+    defineBlockWidth({ type: "video" }),
     defineMediaBlock({
       name: "video",
       upload,

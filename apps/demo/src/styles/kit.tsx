@@ -1,6 +1,8 @@
-import { PortalContainer } from "@editor-components/react";
+import { PortalContainerProvider } from "@editor-components/react";
 import * as React from "react";
+import { PaletteStyle } from "@/components/ui/color-palette";
 import { cn } from "@/lib/utils";
+import { PALETTES } from "./palettes";
 
 /** A color for light and dark: the scene follows the site's color scheme. */
 export const ld = (light: string, dark: string) => `light-dark(${light}, ${dark})`;
@@ -41,7 +43,8 @@ export function SceneFrame({
 
 /**
  * Gives the editor's floating parts inside a portal target with the style's class on it, at the end
- * of the body, so menus get the style's tokens without being clipped by the frame.
+ * of the body, so menus get the style's tokens without being clipped by the frame; and the style's
+ * palette, for the text and the menus both.
  */
 export function StylePortal({ styleId, children }: { styleId: string; children: React.ReactNode }) {
   const [container, setContainer] = React.useState<HTMLElement | null>(null);
@@ -54,7 +57,13 @@ export function StylePortal({ styleId, children }: { styleId: string; children: 
     setContainer(el);
     return () => el.remove();
   }, [styleId]);
-  return <PortalContainer.Provider value={container}>{children}</PortalContainer.Provider>;
+  const palette = PALETTES[styleId];
+  return (
+    <PortalContainerProvider container={container}>
+      {palette && <PaletteStyle palette={palette} selector={`.style-${styleId}`} />}
+      {children}
+    </PortalContainerProvider>
+  );
 }
 
 export function Avatar({ name, size, color, radius = "9999px", fontSize }: { name: string; size: number; color: string; radius?: string; fontSize?: number }) {
