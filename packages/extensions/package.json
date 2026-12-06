@@ -89,6 +89,11 @@
       "types": "./dist/doc/index.d.ts",
       "default": "./dist/doc/index.js"
     },
+    "./focus-mode": {
+      "@editor-components/source": "./src/focus-mode/index.ts",
+      "types": "./dist/focus-mode/index.d.ts",
+      "default": "./dist/focus-mode/index.js"
+    },
     "./hard-break": {
       "@editor-components/source": "./src/hard-break/index.ts",
       "types": "./dist/hard-break/index.d.ts",
@@ -128,6 +133,11 @@
       "@editor-components/source": "./src/list/index.ts",
       "types": "./dist/list/index.d.ts",
       "default": "./dist/list/index.js"
+    },
+    "./markdown-paste": {
+      "@editor-components/source": "./src/markdown-paste/index.ts",
+      "types": "./dist/markdown-paste/index.d.ts",
+      "default": "./dist/markdown-paste/index.js"
     },
     "./paragraph": {
       "@editor-components/source": "./src/paragraph/index.ts",
@@ -184,6 +194,11 @@
       "types": "./dist/trailing-node/index.d.ts",
       "default": "./dist/trailing-node/index.js"
     },
+    "./typography": {
+      "@editor-components/source": "./src/typography/index.ts",
+      "types": "./dist/typography/index.d.ts",
+      "default": "./dist/typography/index.js"
+    },
     "./underline": {
       "@editor-components/source": "./src/underline/index.ts",
       "types": "./dist/underline/index.d.ts",
@@ -213,8 +228,10 @@
   "devDependencies": {
     "@editor-components/code-block": "^1.0.0-alpha.0",
     "@editor-components/core": "^1.0.0-alpha.0",
+    "@editor-components/table": "^1.0.0-alpha.0",
     "@editor-components/test-utils": "*",
     "jsdom": "^26.1.0",
+    "marked": "^16.4.2",
     "prosemirror-model": "^1.25.7",
     "prosemirror-state": "^1.4.4",
     "prosemirror-view": "^1.41.7",

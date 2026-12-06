@@ -1,29 +1,34 @@
 "use client";
 
 import { defineBlockIds } from "@editor-components/block-ids";
+import { defineBlockSelection } from "@editor-components/block-selection";
 import { defineCodeBlockView, useCodeBlock } from "@editor-components/code-block/react";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { defineColumns } from "@editor-components/columns";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
 import { type Content, type Extension, union } from "@editor-components/core";
-import { defineBasicExtension, definePlaceholder } from "@editor-components/extensions";
+import { defineBasicExtension, defineMarkdownPaste, definePlaceholder, defineTypography } from "@editor-components/extensions";
 import { openLinkEditor } from "@editor-components/extensions/link";
 import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
+import { type CodePreview, codePreviewOf, defineMermaid, setCodePreview } from "@editor-components/mermaid";
+import { MermaidPreview } from "@editor-components/mermaid/react";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { defineFind } from "@editor-components/find";
 import { defineImage, type ImageOptions } from "@editor-components/image";
 import { defineImageViews } from "@editor-components/image/react";
-import { Editor } from "@editor-components/react";
+import { Editor, useEditorView } from "@editor-components/react";
 import { defineMath } from "@editor-components/math";
 import { defineMathViews } from "@editor-components/math/react";
 import { defineTable } from "@editor-components/table";
 import { defineTableOfContents, isHeading } from "@editor-components/toc";
+import { marked } from "marked";
 import type { Node } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import type { ReactNode } from "react";
 import { BlockActionsButton, BlockHandle, type BlockMenuOptions } from "@/components/ui/block-handle";
 import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
 import { defineLastColorKey } from "@/components/ui/color-menu";
@@ -47,13 +52,49 @@ export interface PageOptions {
   images?: ImageOptions;
   /** Ids on every block, for links to a block (Copy link). Default true; false gives only headings ids, for the table of contents. */
   blockIds?: boolean;
+  /** Blocks selected as blocks: Escape, Shift-↑ and ↓, and a box dragged from the margin. Default true. */
+  blockSelection?: boolean;
 }
 
 const headerIcon = "inline-flex size-(--editor-code-header-height) items-center justify-center p-0";
 
+const PREVIEW_MODES = [
+  { mode: "code", label: "Code", icon: EditorIcons.showCode },
+  { mode: "preview", label: "Preview", icon: EditorIcons.showPreview },
+  { mode: "split", label: "Split", icon: EditorIcons.showSplit },
+] as const;
+
+/** For a diagram's code block (Mermaid): show its code, its diagram, or both. */
+function CodePreviewMenu() {
+  const { node, getPos } = useCodeBlock();
+  const view = useEditorView();
+  const mode = codePreviewOf(node);
+  const current = PREVIEW_MODES.find((m) => m.mode === mode);
+  if (!current) return null;
+  return (
+    <EditorMenu>
+      <EditorTooltip label="Code, preview or both">
+        <EditorMenuTrigger aria-label={`Show: ${current.label}`} className={headerIcon} onMouseDown={(e) => e.preventDefault()}>
+          <current.icon aria-hidden className="size-4" />
+        </EditorMenuTrigger>
+      </EditorTooltip>
+      <EditorMenuContent align="end" finalFocus={() => view?.dom ?? true}>
+        <EditorMenuRadioGroup value={mode} onValueChange={(next: CodePreview) => view && setCodePreview(next, getPos())(view.state, view.dispatch)}>
+          {PREVIEW_MODES.map((m) => (
+            <EditorMenuRadioItem key={m.mode} value={m.mode} closeOnClick icon={<m.icon className="size-4" />}>
+              {m.label}
+            </EditorMenuRadioItem>
+          ))}
+        </EditorMenuRadioGroup>
+      </EditorMenuContent>
+    </EditorMenu>
+  );
+}
+
 /**
  * A code block's header: its language, which opens the language menu, and Copy, Wrap and the
- * block's menu (⋯), shown while the block is hovered or focused.
+ * block's menu (⋯), shown while the block is hovered or focused. A diagram's block adds Code,
+ * Preview or Split.
  */
 function CodeHeader() {
   const { label, editable, menuOpen, toggleMenu, copied, copy, wrap, toggleWrap, getPos } = useCodeBlock();
@@ -74,6 +115,7 @@ function CodeHeader() {
         <EditorIcons.chevronDown aria-hidden className="size-2.5" />
       </button>
       <span data-slot="code-actions" className="flex">
+        {editable && <CodePreviewMenu />}
         <EditorTooltip label={copied ? "Copied" : "Copy code"}>
           <button
             type="button"
@@ -111,15 +153,21 @@ function CodeHeader() {
 }
 
 /**
- * A page's extensions: every block, highlighted code with a language menu, tables, equations,
+ * A page's extensions: every block, blocks selected as blocks, highlighted code with a language menu and Mermaid diagrams, pasted Markdown, arrows as you type, tables, equations,
  * images, columns, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder;
  * ⌘⇧H applies the color picked last. The `/`, `@` and `:` menus add their own completions.
  */
-export function definePage({ placeholder = "Write, or type '/' for commands…", mentions, images, blockIds = true }: PageOptions = {}) {
+export function definePage({ placeholder = "Write, or type '/' for commands…", mentions, images, blockIds = true, blockSelection = true }: PageOptions = {}) {
   return union(
     defineBasicExtension(),
     defineLastColorKey(),
-    defineCodeBlockView({ Header: CodeHeader }),
+    blockSelection ? defineBlockSelection() : union(),
+    // Pasted Markdown becomes blocks, and -> becomes →.
+    defineMarkdownPaste({ toHTML: (markdown) => marked.parse(markdown, { async: false }) }),
+    defineTypography(),
+    defineCodeBlockView({ Header: CodeHeader, Preview: MermaidPreview }),
+    // A Mermaid code block draws its diagram; Mermaid loads with the first one.
+    defineMermaid(),
     // Code colors are `--editor-code-*` variables, so a style restyles code with CSS.
     defineCodeHighlights({ highlights: () => import("@pierre/highlights"), language: pierreLanguage, options: { theme: cssVariablesTheme } }),
     defineTable(),

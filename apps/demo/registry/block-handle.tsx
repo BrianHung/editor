@@ -18,6 +18,7 @@ import {
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlock } from "@editor-components/extensions/block-actions";
 import { highlightOf, setHighlight, setTextColor, textColorOf } from "@editor-components/extensions/color";
 import { useBlockHandle } from "@editor-components/block-handle/react";
+import { isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { shallowEqual, useEditorState, useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
 import { dropCursor } from "prosemirror-dropcursor";
 import { type Command, type EditorState, Selection, TextSelection } from "prosemirror-state";
@@ -92,8 +93,18 @@ const selectText =
     return true;
   };
 
-/** A command for the selection, run on the whole block. */
-const onBlock = (block: BlockRange, command: Command) => sequence(selectText(block), command);
+/**
+ * A command for the selection, run on the whole block. On blocks selected as blocks it runs on them as
+ * they are; one that acts on their text (`text`, Turn into, Color) leaves them selected after.
+ */
+const onBlock =
+  (block: BlockRange, command: Command, { text = false } = {}): Command =>
+  (state, dispatch, view) => {
+    const { selection } = state;
+    if (isBlockSelection(selection) && selection.from === block.from && selection.to === block.to)
+      return (text ? keepBlockSelection(command) : command)(state, dispatch, view);
+    return sequence(selectText(block), command)(state, dispatch, view);
+  };
 
 const handleButton =
   "flex h-[var(--editor-handle-height,1.5rem)] items-center justify-center rounded-[var(--editor-handle-radius,var(--editor-toolbar-button-radius))] text-[var(--editor-handle-foreground,var(--editor-muted))] outline-none transition-[background] duration-[20ms] ease-in hover:bg-editor-toolbar-hover focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-editor-toolbar-hover";
@@ -453,7 +464,7 @@ export function BlockMenuItems({
               value={current.kind}
               onValueChange={(label: string) => {
                 const choice = kinds.find((c) => c.label === label);
-                if (choice) run(onBlock(block, choice.command));
+                if (choice) run(onBlock(block, choice.command, { text: true }));
               }}
             >
               {kinds.map((choice) => (
@@ -511,11 +522,11 @@ export function BlockMenuItems({
                 recent={recentColors}
                 onText={(color) => {
                   rememberColor({ kind: "text", color });
-                  run(onBlock(block, setTextColor(color)));
+                  run(onBlock(block, setTextColor(color), { text: true }));
                 }}
                 onBackground={(color) => {
                   rememberColor({ kind: "background", color });
-                  run(onBlock(block, setHighlight(color)));
+                  run(onBlock(block, setHighlight(color), { text: true }));
                 }}
               />
             </EditorMenuContent>

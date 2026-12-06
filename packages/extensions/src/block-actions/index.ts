@@ -60,7 +60,12 @@ export function blockRangeAt(state: EditorState, pos: number): BlockRange | null
 /** Put the selection back where it was, shifted by `offset`, on the moved or copied blocks. */
 function shiftSelection(tr: Transaction, selection: Selection, offset: number) {
   if (selection instanceof NodeSelection) return tr.setSelection(NodeSelection.create(tr.doc, selection.from + offset));
-  return tr.setSelection(TextSelection.between(tr.doc.resolve(selection.anchor + offset), tr.doc.resolve(selection.head + offset)));
+  if (selection instanceof TextSelection)
+    return tr.setSelection(TextSelection.between(tr.doc.resolve(selection.anchor + offset), tr.doc.resolve(selection.head + offset)));
+  // Another kind (blocks selected as blocks) moves through its JSON, which holds its anchor and head.
+  const json = selection.toJSON();
+  if (typeof json.anchor !== "number" || typeof json.head !== "number") return tr;
+  return tr.setSelection(Selection.fromJSON(tr.doc, { ...json, anchor: json.anchor + offset, head: json.head + offset }));
 }
 
 /**

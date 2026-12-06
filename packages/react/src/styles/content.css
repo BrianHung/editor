@@ -192,6 +192,44 @@
   color: var(--editor-placeholder, var(--editor-muted));
 }
 
+/* What a code block draws under its code (`defineCodeBlockView({ Preview })`): a Mermaid diagram, in
+   the text's font, staying in view as long lines scroll. Showing only the diagram hides the code. */
+:where([data-slot="editor-content"]) :where([data-slot="code-preview"]) {
+  position: sticky;
+  inset-inline-start: 0;
+  font-family: var(--editor-font);
+  white-space: normal;
+  user-select: none;
+  -webkit-user-select: none;
+}
+:where([data-slot="editor-content"]) :where([data-slot="code-preview"]:empty) {
+  display: none;
+}
+:where([data-slot="editor-content"]) :where([data-mermaid]) {
+  display: flex;
+  justify-content: center;
+  min-height: 2rem;
+  padding-block-start: 1rem;
+  overflow-x: auto;
+}
+:where([data-slot="editor-content"]) :where([data-mermaid][data-mode="preview"]) {
+  padding-block-start: 0;
+}
+:where([data-slot="editor-content"]) :where([data-mermaid-diagram] > svg) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+:where([data-slot="editor-content"]) :where([data-mermaid-error]) {
+  margin: 0;
+  color: var(--editor-color-red);
+  font-size: 0.875em;
+  white-space: pre-wrap;
+}
+:where([data-slot="editor-content"]) :where(pre:has(> [data-slot="code-preview"] > [data-mode="preview"]) > code) {
+  display: none;
+}
+
 /* A code block's header, from @editor-components/code-block's view: the language and Copy, quiet until
    the block is hovered or focused. The block leaves room for it above the first line. */
 :where([data-slot="editor-content"]) :where(pre:has(> [data-slot="code-header"])) {
@@ -263,6 +301,25 @@
 /* Selected text while focus is elsewhere (`defineInactiveSelection`) */
 :where([data-slot="editor-content"]) :where([data-inactive-selection]) {
   background: var(--editor-inactive-selection);
+}
+
+/* Blocks selected as blocks (`defineBlockSelection`): a tint over each, under its text, whatever its own background. */
+:where([data-slot="editor-content"]) :where([data-block-selected]) {
+  border-radius: var(--editor-block-selection-radius);
+  box-shadow: inset 0 0 0 100vmax var(--editor-block-selection);
+}
+/* While blocks are selected the browser's selection is hidden; above an app's own ::selection. */
+.ProseMirror-hideselection *::selection {
+  background: transparent;
+}
+:where([data-slot="editor-content"].ProseMirror-hideselection) {
+  caret-color: transparent;
+}
+
+/* Focus mode (`defineFocusMode`): every block but the one being written in fades. */
+:where([data-slot="editor-content"][data-focus-mode]) > :where(:not([data-focused])) {
+  opacity: var(--editor-focus-mode-opacity);
+  transition: opacity 150ms ease;
 }
 
 /* Text colors and highlights (`defineColor`), and sub- and superscript */

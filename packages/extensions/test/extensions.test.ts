@@ -5,6 +5,8 @@ import { TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
 import {
   defineBasicExtension,
+  defineFocusMode,
+  toggleFocusMode,
   defineTrailingNode,
   defineBlockquote,
   defineDoc,
@@ -420,5 +422,22 @@ describe("parsing", () => {
     expect(state.doc.child(2).attrs.order).toBe(3);
     expect(state.doc.child(3).attrs.checked).toBe(true);
     expect(state.doc.child(4).attrs.language).toBe("typescript");
+  });
+});
+
+describe("focus mode", () => {
+  test("marks the block with the cursor while it's on, and nothing while it's off", () => {
+    const s = setup(union(defineBasicExtension(), defineFocusMode()), "<p>one</p><p>two</p>");
+    const focused = () => [...s.view.dom.querySelectorAll("[data-focused]")].map((el) => el.textContent);
+    s.select(7);
+    expect(focused()).toEqual([]);
+    s.run(toggleFocusMode());
+    expect(s.view.dom.hasAttribute("data-focus-mode")).toBe(true);
+    expect(focused()).toEqual(["two"]);
+    s.select(2);
+    expect(focused()).toEqual(["one"]);
+    s.run(toggleFocusMode(false));
+    expect(focused()).toEqual([]);
+    s.destroy();
   });
 });

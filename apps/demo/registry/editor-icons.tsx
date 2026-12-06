@@ -290,6 +290,10 @@ export const EditorIcons = {
   // Code blocks
   wrap: sf(SFArrowTurnDownLeft),
   language: sf(SFCurlybraces),
+  // A diagram's code block: its code, its diagram, or both
+  showCode: sf(SFChevronLeftForwardslashChevronRight),
+  showPreview: sf(SFPhoto),
+  showSplit: sf(SFRectangleSplit1x2),
   replace: sf(SFArrowClockwise),
   send: sf(SFArrowUp, { weight: 1 }),
   enter: sf(SFArrowTurnDownLeft),

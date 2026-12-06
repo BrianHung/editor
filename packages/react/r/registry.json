@@ -209,6 +209,7 @@
       "dependencies": [
         "@base-ui/react",
         "@editor-components/block-handle@1.0.0-alpha.0",
+        "@editor-components/block-selection",
         "@editor-components/core@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
@@ -448,6 +449,26 @@
       ]
     },
     {
+      "name": "page-preview",
+      "type": "registry:ui",
+      "title": "Page Preview",
+      "description": "A linked page drawn small: a read-only editor of its content at 40% scale that fades out at the bottom. For a hover preview's card on a page mention or link.",
+      "dependencies": [
+        "@editor-components/core@1.0.0-alpha.0",
+        "@editor-components/extensions@1.0.0-alpha.0",
+        "@editor-components/react@1.0.0-alpha.0"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/page-preview.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "link-popover",
       "type": "registry:ui",
       "title": "Link Popover",
@@ -489,6 +510,10 @@
         "@pierre/highlights",
         "@editor-components/columns@1.0.0-alpha.0",
         "@editor-components/block-ids@1.0.0-alpha.0",
+        "@editor-components/block-selection",
+        "@editor-components/mermaid",
+        "mermaid",
+        "marked",
         "@editor-components/toc@1.0.0-alpha.0"
       ],
       "registryDependencies": [

@@ -11,8 +11,10 @@ export const shortcuts: string[][] = [
   ["Quote", '`"` then space'],
   ["Code block", "` ``` `; Tab indents selected lines"],
   ["Divider", "`---`"],
-  ["Bold, italic, underline, strike, code", "⌘B, ⌘I, ⌘U, ⌘⇧S, ⌘E; `**`, `*` or `_`, `~~`, `` ` ``"],
+  ["Bold, italic, underline, strike, code", "⌘B, ⌘I, ⌘U, ⌘⇧S, ⌘E; `**`, `*` or `_`, `~~` or `~`, `` ` ``"],
   ["Link", "A URL pasted over a selection links it; only http, https, mailto, tel and relative links are kept"],
+  ["Arrows and signs", "`->`, `<-`, `>=`, `<=`, `!=` and `--` become →, ←, ≥, ≤, ≠ and — (`defineTypography`)"],
+  ["Pasted Markdown", "Headings, lists, to-dos, quotes, fenced code with its language, tables, dividers, links and marks (`defineMarkdownPaste`)"],
 ];
 
 export const math: string[][] = [
@@ -31,6 +33,8 @@ export const entryPoints: string[][] = [
   ["`@editor-components/link-popover/react`", "`LinkPopover.*`, `useLinkPopover`"],
   ["`@editor-components/hover-preview/react`", "`useHoverPreview`"],
   ["`@editor-components/block-handle/react`", "`useBlockHandle`"],
+  ["`@editor-components/block-selection/react`", "`useSelectedBlocks`"],
+  ["`@editor-components/mermaid/react`", "`MermaidPreview`"],
   ["`@editor-components/autocomplete/react`", "`Autocomplete.*`, `useAutocomplete`"],
   ["`@editor-components/react/tokens.css`", "Design tokens (`--editor-*`), light and dark"],
   ["`@editor-components/react/content.css`", "Typography for the document, at zero specificity"],
@@ -104,6 +108,7 @@ export const registry: [string, string][] = [
   ["block-handle", "The + and ⋮⋮ beside the block under the pointer: drag to move it, or open its menu."],
   ["link-popover", "The link at the cursor: open, copy, edit or remove it. ⌘K edits."],
   ["hover-preview", "A card under the link or mention the pointer rests on, holding what you choose."],
+  ["page-preview", "A linked page drawn small and read-only, for a hover card."],
   ["table-controls", "Grips on the hovered table's rows and columns, each with a menu, and + bars to add a line."],
   ["math-editor", "A popover for an equation's TeX, previewed in place as you type."],
   ["media-controls", "What image, video and embed controls share: a corner toolbar, and a picker with tabs, a link field and an upload button."],
@@ -286,6 +291,13 @@ export const hoverPreviewProps: PropRow[] = [
   { name: "className", type: "string", description: "Classes for the card." },
 ];
 
+export const pagePreviewProps: PropRow[] = [
+  { name: "content", type: "Content", description: "The page's content: HTML, ProseMirror JSON or a node. A new value redraws it." },
+  { name: "label", type: "string", description: "The page's name, for assistive technology." },
+  { name: "extension", type: "Extension", default: "`defineBasicExtension()`", description: "The page's extensions, so its blocks draw as on the page." },
+  { name: "className", type: "string", description: "Classes for the preview; `--page-preview-width` and `--page-preview-height` size it (16rem by 10rem)." },
+];
+
 export const findBarProps: PropRow[] = [
   { name: "replace", type: "boolean", default: "`true`", description: "Whether to show the replace field and buttons." },
   { name: "className", type: "string", description: "Classes for the bar." },
@@ -466,6 +478,10 @@ export const codeCommands: [string, string][] = [
   ["indentCode(), outdentCode(), newlineKeepingIndent()", "Tab, Shift+Tab and Enter inside a block."],
   ["codeBlockToParagraph()", "Turns the block back into paragraphs."],
   ["CODE_LANGUAGES, languageLabel(id), normalizeLanguage(name)", "The languages, their display names, and an alias such as `ts` resolved to `typescript`."],
+  [
+    "setCodePreview(mode, pos), codePreviewOf(node)",
+    'From `@editor-components/mermaid`: shows a diagram\'s code, its diagram or both (`"code"`, `"preview"`, `"split"`).',
+  ],
 ];
 
 export const emojiInput: string[][] = [
@@ -473,6 +489,18 @@ export const emojiInput: string[][] = [
   ["`:smi`", "The `:` menu, with emoji whose shortcodes or keywords match"],
   ["`:)`", "Text; the menu closes, so Enter reaches the editor"],
   ["Backspace right after a conversion", "The shortcode again"],
+];
+
+export const blockSelectionKeys: string[][] = [
+  ["Escape", "Selects the block with the cursor, or the blocks the selection is in"],
+  ["Shift+↑, Shift+↓", "Grows or shrinks the selected blocks; past a list's edge, takes in the list"],
+  ["↑, ↓", "Selects the block above or below"],
+  ["Shift-click", "Selects up to the clicked block"],
+  ["⌘A, twice", "Selects every block, once the block's text is all selected"],
+  ["Drag from the margin", "Selects the blocks the box crosses"],
+  ["Return", "Puts the cursor at the end of the last block"],
+  ["Delete, Backspace, typing", "Deletes the blocks, or replaces them with what you type"],
+  ["⌘C, ⌘X, ⌘D, ⌘⇧↑, ⌘⇧↓", "Copies, cuts, duplicates and moves them"],
 ];
 
 export const findKeys: string[][] = [
@@ -509,11 +537,13 @@ export const packages: string[][] = [
   ["`@editor-components/media`", "What image, video and embed blocks share: captions, resizing, alignment, a picker, uploads."],
   ["`@editor-components/image`", "Image blocks with captions, resizing and alignment, and images in a line; paste, drop and upload."],
   ["`@editor-components/video`", "Video files in the browser's player, uploaded or linked."],
+  ["`@editor-components/block-selection`", "Blocks selected as blocks: from the keyboard, Shift-click or a box dragged from the margin."],
   ["`@editor-components/hover-preview`", "When to show a card for the link or mention under the pointer."],
   ["`@editor-components/embed`", "Embeds in sandboxed frames, and bookmark cards."],
   ["`@editor-components/columns`", "Blocks side by side, made by dropping a block beside another, with widths you drag."],
   ["`@editor-components/code-block`", "Code blocks: languages, indenting, a header with a language menu."],
   ["`@editor-components/code-highlights`", "Syntax highlighting for code blocks."],
+  ["`@editor-components/mermaid`", "Mermaid diagrams drawn from code blocks: the code, the diagram, or both."],
   ["`@editor-components/mentions`", "Mentions of people, pages, issues, channels and kinds of your own."],
   ["`@editor-components/emoji`", "`:shortcode:` emoji, a menu and a picker."],
   ["`@editor-components/find`", "Find and replace."],

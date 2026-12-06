@@ -121,6 +121,8 @@ We leave:
 | `@editor-components/code-block` | Code blocks with a language, VS Code paste; `/react` adds a header with a language menu and Copy. The basic set includes it | any JS, React for `/react` |
 | `@editor-components/code-highlights` | Highlighting with `@pierre/highlights`: a live tokenizer per block, sent only the edit, so only the changed lines get new decorations | any JS |
 | `@editor-components/table` | Tables, on prosemirror-tables; its own package so only apps with tables install that | any JS |
+| `@editor-components/block-selection` | Blocks selected as blocks (`BlockSelection`): Escape, Shift-arrows, ⌘A twice and a box dragged from the margin; `/react` adds `useSelectedBlocks` | any JS, React for `/react` |
+| `@editor-components/mermaid` | Mermaid diagrams under code blocks, showing the code, the diagram or both; Mermaid loads with the first diagram | any JS, React for `/react` |
 | `@editor-components/math` | Inline and block equations in TeX; `/react` adds KaTeX views and the equation editor | any JS, React for `/react` |
 | `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, the headless parts (toolbar, suggestion menu, `useBubbleMenu`; block handle, link popover next), and `tokens.css`, `content.css`, `theme.css`, `shadcn.css` | React |
 | `registry/` | Components for the shadcn CLI, written with the token utilities and Base UI: a Notion-like page, a message box, toolbars and menus | your app |

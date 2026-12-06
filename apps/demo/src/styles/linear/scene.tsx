@@ -15,7 +15,7 @@ import { LinearKeys, LinearToolbar } from "./blocks";
 import { LinearMenus, linearMentions } from "./menus";
 
 // The description's and the comment box's `/` and `@` menus are Linear's own (LinearMenus).
-const page = union(definePage(), linearMentions);
+const page = union(definePage({ blockSelection: false }), linearMentions);
 
 const PLACEHOLDER = "Leave a comment…";
 

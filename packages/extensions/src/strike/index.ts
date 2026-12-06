@@ -4,7 +4,7 @@ import { markRule } from "../utils/rules";
 /** Toggle strikethrough on the selection. */
 export const toggleStrike = () => toggleMark("strike");
 
-/** Strikethrough: ⌘⇧S, `~~text~~` as you type, and `toggleStrike()`. */
+/** Strikethrough: ⌘⇧S, `~~text~~` or `~text~` as you type, and `toggleStrike()`. */
 export function defineStrike() {
   return union(
     defineMarks({
@@ -14,6 +14,9 @@ export function defineStrike() {
       },
     }),
     defineKeymap({ "Mod-Shift-s": toggleStrike(), "Mod-Shift-x": toggleStrike() }),
-    defineInputRule(({ schema }) => markRule(/~~([^~\s](?:[^~]*[^~\s])?)~~$/, schema.marks.strike!)),
+    defineInputRule(({ schema }) => [
+      markRule(/~~([^~\s](?:[^~]*[^~\s])?)~~$/, schema.marks.strike!),
+      markRule(/(?<![~\w])~([^~\s](?:[^~]*[^~\s])?)~$/, schema.marks.strike!),
+    ]),
   );
 }

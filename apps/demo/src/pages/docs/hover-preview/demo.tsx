@@ -4,6 +4,7 @@ import { defineMentions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { HoverPreview, type PreviewTarget } from "@/components/ui/hover-preview";
+import { PagePreview } from "@/components/ui/page-preview";
 
 const extension = union(defineBasicExtension(), defineMentions(), defineMentionViews());
 
@@ -12,8 +13,12 @@ const content = `
 `;
 
 // Your app looks these up: a page from its store, a person from the directory.
-const pages: Record<string, { title: string; text: string }> = {
-  roadmap: { title: "🗺️ Roadmap", text: "What ships this quarter, and what waits for the next one." },
+const pages: Record<string, { title: string; content: string }> = {
+  roadmap: {
+    title: "🗺️ Roadmap",
+    content:
+      "<h1>🗺️ Roadmap</h1><p>What ships this quarter, and what waits for the next one.</p><h2>This quarter</h2><ul><li><p>Comments on any block</p></li><li><p>Offline editing</p></li><li><p>Faster search</p></li></ul><h2>Next</h2><p>Templates, and pages shared outside the team.</p>",
+  },
 };
 const people: Record<string, { name: string; role: string }> = { ada: { name: "Ada Lovelace", role: "Engineering" } };
 
@@ -21,14 +26,7 @@ async function preview(target: PreviewTarget) {
   if (target.kind === "link") return <p className="truncate text-editor-menu-muted">{target.href}</p>;
   await new Promise((resolve) => setTimeout(resolve, 300));
   const page = target.mentionKind === "page" ? pages[target.id] : undefined;
-  if (page) {
-    return (
-      <>
-        <p className="font-medium">{page.title}</p>
-        <p className="mt-1 text-editor-menu-muted">{page.text}</p>
-      </>
-    );
-  }
+  if (page) return <PagePreview content={page.content} label={page.title} />;
   const person = people[target.id];
   return person ? (
     <>
@@ -42,7 +40,7 @@ export function HoverPreviewDemo() {
   return (
     <Editor.Root extension={extension} defaultContent={content}>
       <Editor.Content aria-label="Hover preview demo" className="w-full max-w-xl" />
-      <HoverPreview>{preview}</HoverPreview>
+      <HoverPreview className="w-auto">{preview}</HoverPreview>
     </Editor.Root>
   );
 }
