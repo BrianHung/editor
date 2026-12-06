@@ -1,46 +1,22 @@
-import { shallowEqual, useEditorState } from "@editor-components/react";
-import { type CharacterCount, countSelection, countText, limitOf } from "@editor-components/character-count";
-import type { EditorState } from "prosemirror-state";
+import { type CharacterCountState, characterCountState } from "@editor-components/character-count";
+import { useEditorState } from "@editor-components/react";
 
-/** The count of the nearest `<Editor.Root>`'s document, and of its selection. */
-export interface UseCharacterCount extends CharacterCount {
-  /** The selection's count, or null when nothing is selected. */
-  selection: CharacterCount | null;
-  /** The limit from `defineCharacterCount({ limit })`, or null. */
-  limit: number | null;
-  /** Characters left before the limit, or null without one. */
-  remaining: number | null;
-}
+const sameCount = (a: { characters: number; words: number } | null, b: { characters: number; words: number } | null) =>
+  a === b || (!!a && !!b && a.characters === b.characters && a.words === b.words);
 
-const select = (state: EditorState) => {
-  const doc = countText(state.doc);
-  const selection = state.selection.empty ? null : countSelection(state);
-  const limit = limitOf(state);
-  return {
-    characters: doc.characters,
-    words: doc.words,
-    selectionCharacters: selection?.characters ?? -1,
-    selectionWords: selection?.words ?? -1,
-    limit,
-  };
-};
+const same = (a: CharacterCountState, b: CharacterCountState) =>
+  sameCount(a, b) && sameCount(a.selection, b.selection) && a.maxCharacters === b.maxCharacters && a.maxWords === b.maxWords;
 
 /**
- * The characters and words of the document in the nearest `<Editor.Root>`, and of the selection.
- * The component re-renders only when a count changes, not on every keystroke that moves the cursor.
+ * The characters and words of the document in the nearest `<Editor.Root>` and of its selection, and
+ * the limits from `defineCharacterCount`, as `characterCountState` reads them. The component
+ * re-renders only when one of them changes, not on every keystroke that moves the cursor.
  *
  * ```tsx
- * const { characters, limit } = useCharacterCount();
- * return <span>{characters}/{limit}</span>;
+ * const { characters, maxCharacters } = useCharacterCount();
+ * return <span>{characters}/{maxCharacters}</span>;
  * ```
  */
-export function useCharacterCount(): UseCharacterCount {
-  const count = useEditorState(select, shallowEqual);
-  return {
-    characters: count.characters,
-    words: count.words,
-    selection: count.selectionCharacters < 0 ? null : { characters: count.selectionCharacters, words: count.selectionWords },
-    limit: count.limit,
-    remaining: count.limit === null ? null : count.limit - count.characters,
-  };
+export function useCharacterCount(): CharacterCountState {
+  return useEditorState(characterCountState, same);
 }

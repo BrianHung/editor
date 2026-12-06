@@ -7,11 +7,12 @@ import { cn } from "@/lib/utils";
 
 const LIMIT = 280;
 
-const extension = union(defineBasicExtension(), defineCharacterCount({ limit: LIMIT }));
+const extension = union(defineBasicExtension(), defineCharacterCount({ maxCharacters: LIMIT }));
 
 /** The count under the text: the selection's while there is one, else the document's, and what is left. */
 function Count() {
-  const { characters, words, selection, remaining } = useCharacterCount();
+  const { characters, words, selection, maxCharacters } = useCharacterCount();
+  const remaining = maxCharacters === null ? null : maxCharacters - characters;
   const shown = selection ?? { characters, words };
   return (
     <p aria-live="polite" className="flex w-full max-w-xl justify-between text-muted-foreground text-xs tabular-nums">
