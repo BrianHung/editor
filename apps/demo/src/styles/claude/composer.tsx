@@ -3,6 +3,7 @@ import { Tooltip } from "@base-ui/react/tooltip";
 import { type Completion, type CompletionSource, defineAutocomplete, type Option } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
+import { splitListItem } from "@editor-components/extensions";
 import { defaultMentionKinds, defineMentions, insertMention } from "@editor-components/mentions";
 import { defineNodeComponent, type NodeViewComponentProps, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { type Command, NodeSelection } from "prosemirror-state";
@@ -19,7 +20,9 @@ import { SFDesktopcomputer } from "sf-symbols-lib/monochrome/SFDesktopcomputer";
 import { SFDocument } from "sf-symbols-lib/monochrome/SFDocument";
 import { SFExternaldrive } from "sf-symbols-lib/monochrome/SFExternaldrive";
 import { SFFolder } from "sf-symbols-lib/monochrome/SFFolder";
+import { SFForward } from "sf-symbols-lib/monochrome/SFForward";
 import { SFGaugeWithDotsNeedle33percent } from "sf-symbols-lib/monochrome/SFGaugeWithDotsNeedle33percent";
+import { SFHandRaised } from "sf-symbols-lib/monochrome/SFHandRaised";
 import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
 import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
 import { SFPaintpalette } from "sf-symbols-lib/monochrome/SFPaintpalette";
@@ -178,14 +181,14 @@ const ClaudeMention = forwardRef<HTMLSpanElement, NodeViewComponentProps>(functi
   );
 });
 
-/** Shift+Enter starts a new paragraph, or a new item in a list, rather than a line break. */
-const splitHere: Command = (state, dispatch) => {
+/** Shift+Enter starts a new paragraph rather than a line break; in a list, the next item, and on an empty one it leaves the list. */
+const splitHere: Command = (state, dispatch, view) => {
+  if (splitListItem()(state, dispatch, view)) return true;
   const { $from, $to } = state.selection;
   if (!$from.sameParent($to) || !$from.parent.isTextblock) return false;
-  const inItem = $from.depth >= 2 && $from.node(-1).type.name === "list_item";
   if (dispatch) {
     const tr = state.tr.deleteSelection();
-    tr.split(tr.mapping.map($from.pos), inItem ? 2 : 1);
+    tr.split(tr.mapping.map($from.pos));
     dispatch(tr.scrollIntoView());
   }
   return true;
@@ -480,19 +483,27 @@ export function ModelMenu({ size = "large", side = "bottom" }: { size?: "small" 
 }
 
 const MODES = [
-  { id: "Manual", description: "Claude asks before using new tools or opening new sites." },
-  { id: "Auto", description: "Claude runs on its own and pauses to ask if anything looks unsafe." },
+  { id: "Manual", description: "Claude asks before using new tools or opening new sites.", Icon: SFHandRaised },
+  { id: "Auto", description: "Claude runs on its own and pauses to ask if anything looks unsafe.", Icon: SFForward },
 ];
 
-/** How much Claude does on its own: its tooltip says what the current mode means. */
+/**
+ * How much Claude does on its own: its tooltip says what the current mode means. Under a new chat's
+ * box narrower than 480px (the scene's `claude-box` container), it shows the mode's icon alone, as Claude does.
+ */
 export function PermissionMenu({ size = "large", side = "bottom" }: { size?: "small" | "large"; side?: "top" | "bottom" }) {
   const [mode, setMode] = useState("Auto");
-  const button = size === "large" ? `${BUTTON} h-7 rounded-[8px] px-2.5 text-[14px] leading-5` : `${BUTTON} h-6 rounded-[6px] px-2 text-[13px] leading-[19px]`;
+  const current = MODES.find((m) => m.id === mode)!;
+  const button =
+    size === "large"
+      ? `${BUTTON} h-7 rounded-[8px] px-2.5 text-[14px] leading-5 @max-[480px]/claude-box:px-[5px]`
+      : `${BUTTON} h-6 rounded-[6px] px-2 text-[13px] leading-[19px]`;
   return (
     <EditorMenu>
-      <Tip label={MODES.find((m) => m.id === mode)!.description}>
+      <Tip label={current.description}>
         <EditorMenuTrigger aria-label={`Permission mode: ${mode}`} className={button}>
-          {mode}
+          {size === "large" && <current.Icon aria-hidden size={16} className="hidden size-5 @max-[480px]/claude-box:block" />}
+          <span className={size === "large" ? "@max-[480px]/claude-box:hidden" : undefined}>{mode}</span>
         </EditorMenuTrigger>
       </Tip>
       <EditorMenuContent side={side} align="end" className="w-72">
