@@ -33,11 +33,13 @@ import { cn } from "@/lib/utils";
 export const mediaButton =
   "inline-flex h-6 min-w-6 items-center justify-center gap-1 rounded-[4px] px-1 text-editor-menu-muted outline-none hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground focus-visible:ring-2 focus-visible:ring-ring aria-pressed:text-editor-accent data-popup-open:bg-editor-toolbar-hover";
 export const mediaSurface =
-  "rounded-editor-menu border border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-editor-menu outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0";
+  "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-editor-menu outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0";
+/** A field in a media popover, drawn by the --editor-media-field-* tokens. */
 export const mediaField =
-  "h-7 w-full min-w-0 rounded-md bg-editor-menu-highlight/40 px-1.5 text-base outline-none ring-1 ring-editor-menu-border placeholder:text-editor-menu-muted focus-visible:ring-editor-accent data-invalid:ring-destructive sm:text-sm";
+  "h-(--editor-media-field-height) w-full min-w-0 rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] bg-[var(--editor-media-field-background,color-mix(in_srgb,var(--editor-menu-highlight)_40%,transparent))] px-(--editor-media-field-padding-x) text-base outline-none shadow-[var(--editor-media-field-shadow,0_0_0_1px_var(--editor-menu-border))] placeholder:text-[var(--editor-media-field-placeholder,var(--editor-menu-muted))] focus:shadow-[var(--editor-media-field-focus-shadow,0_0_0_1px_var(--editor-accent))] data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm";
+/** The button that does what a media popover is for (Embed, Save), in --editor-media-primary-*. */
 export const mediaPrimary =
-  "inline-flex h-7 items-center justify-center rounded-md bg-editor-accent px-2 font-medium text-sm text-white outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-ring aria-disabled:opacity-40";
+  "inline-flex h-(--editor-media-field-height) items-center justify-center rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] bg-[var(--editor-media-primary-background,var(--editor-accent))] px-2 font-medium text-(--editor-media-primary-foreground) text-sm outline-none transition-[background-color,opacity] duration-100 hover:bg-[var(--editor-media-primary-hover-background,color-mix(in_srgb,var(--editor-media-primary-background,var(--editor-accent))_88%,black))] focus-visible:ring-2 focus-visible:ring-ring aria-disabled:opacity-40";
 
 /**
  * A media block's toolbar, inside its top corner, 4px in: shown while the block is under the
@@ -204,9 +206,10 @@ export interface MediaPickerTab {
 }
 
 /**
- * A media picker, flush under the block it is for: tabs (Upload, Link…) over their panels, in a
- * Base UI popover. Escape or a click elsewhere closes it. `width` in pixels: 540 for images, 300
- * otherwise.
+ * A media picker, flush under the block it is for and centred on it: tabs (Upload, Link…) over
+ * their panels, in a Base UI popover that flips above the block or shifts along it when there is no
+ * room. Escape or a click elsewhere closes it. `width` in pixels: 540 for images, 300 otherwise.
+ * Drawn by the --editor-media-picker-*, -tab(s)-* and the menus' tokens.
  */
 export function MediaPicker({
   picker,
@@ -235,7 +238,7 @@ export function MediaPicker({
             aria-label={label}
             finalFocus={false}
             style={{ width: `min(var(--available-width), ${width}px)` }}
-            className={cn("origin-(--transform-origin) p-0 text-sm", mediaSurface, className)}
+            className={cn("origin-(--transform-origin) p-0 font-editor text-sm", mediaSurface, className)}
           >
             {/* Remount per block, so a field never carries over to the next one. */}
             {picker.open && <PickerTabs key={`${picker.pos}:${picker.src}`} tabs={tabs} />}
@@ -248,19 +251,19 @@ export function MediaPicker({
 
 function PickerTabs({ tabs }: { tabs: MediaPickerTab[] }) {
   const tab =
-    "relative h-7 rounded-md px-2 text-editor-menu-muted text-sm outline-none hover:bg-editor-toolbar-hover focus-visible:ring-2 focus-visible:ring-ring data-active:text-editor-menu-foreground";
+    "relative h-(--editor-media-tab-height) rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] px-(--editor-media-tab-padding-x) text-[var(--editor-media-tab-foreground,var(--editor-menu-muted))] text-sm outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:ring-2 focus-visible:ring-ring data-active:text-editor-menu-foreground";
   return (
     <Tabs.Root defaultValue={tabs[0]?.value}>
-      <Tabs.List className="relative flex h-10 items-center gap-1 border-editor-menu-border border-b px-2">
+      <Tabs.List className="relative flex h-(--editor-media-tabs-height) items-center gap-(--editor-media-tabs-gap) px-(--editor-media-tabs-padding-x) shadow-[inset_0_-1px_0_var(--editor-media-tabs-border,var(--editor-menu-border))]">
         {tabs.map((t) => (
           <Tabs.Tab key={t.value} value={t.value} className={tab}>
             {t.label}
           </Tabs.Tab>
         ))}
-        <Tabs.Indicator className="absolute bottom-0 left-(--active-tab-left) h-0.5 w-(--active-tab-width) bg-editor-menu-foreground transition-[left,width] duration-150 ease-out" />
+        <Tabs.Indicator className="absolute bottom-0 left-[calc(var(--active-tab-left)+var(--editor-media-tab-indicator-inset))] h-0.5 w-[calc(var(--active-tab-width)-2*var(--editor-media-tab-indicator-inset))] bg-editor-menu-foreground transition-[left,width] duration-150 ease-out" />
       </Tabs.List>
       {tabs.map((t) => (
-        <Tabs.Panel key={t.value} value={t.value} className="p-2 outline-none">
+        <Tabs.Panel key={t.value} value={t.value} className="p-(--editor-media-picker-padding) outline-none">
           {t.content}
         </Tabs.Panel>
       ))}
@@ -304,7 +307,7 @@ export function MediaLinkForm({
   };
   return (
     // The blocks say what goes in, not the browser: a bare `youtu.be/…` is fine.
-    <form noValidate className="flex flex-col gap-2" onSubmit={submit}>
+    <form noValidate className="flex flex-col gap-(--editor-media-picker-gap)" onSubmit={submit}>
       <Field.Root invalid={invalid} className="flex flex-col gap-1.5">
         <Field.Label className="sr-only">Link</Field.Label>
         <Field.Control
@@ -319,16 +322,16 @@ export function MediaLinkForm({
           }}
           className={mediaField}
         />
-        <Field.Error match className="text-destructive text-xs">
+        <Field.Error match={invalid} className="text-destructive text-xs">
           {error}
         </Field.Error>
       </Field.Root>
       {children}
-      <button type="submit" className={cn(mediaPrimary, "w-full")}>
+      <button type="submit" className={cn(mediaPrimary, "w-(--editor-media-primary-width) max-w-full self-center")}>
         {submitLabel}
       </button>
       {hint && (
-        <p id={hintId} className="text-center text-editor-menu-muted text-xs leading-4">
+        <p id={hintId} className="text-center text-[var(--editor-media-hint-foreground,var(--editor-menu-muted))] text-xs leading-[1.4]">
           {hint}
         </p>
       )}
@@ -336,16 +339,15 @@ export function MediaLinkForm({
   );
 }
 
-/** A button that chooses a file from the device, as wide as the picker. */
-export function MediaUploadButton({ accept, label, disabled, onFile }: { accept: string; label: string; disabled?: boolean; onFile: (file: File) => void }) {
+/** A button that chooses a file from the device, as wide as the picker, drawn by the --editor-media-upload-* tokens. */
+export function MediaUploadButton({ accept, label, onFile }: { accept: string; label: string; onFile: (file: File) => void }) {
   const input = useRef<HTMLInputElement>(null);
   return (
-    <>
+    <div className="p-(--editor-media-upload-margin)">
       <button
         type="button"
-        aria-disabled={disabled || undefined}
-        className="inline-flex h-8 w-full items-center justify-center rounded-md border border-editor-menu-border font-medium text-sm outline-none hover:bg-editor-toolbar-hover focus-visible:ring-2 focus-visible:ring-ring aria-disabled:opacity-40"
-        onClick={() => !disabled && input.current?.click()}
+        className="inline-flex h-(--editor-media-upload-height) w-full items-center justify-center rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] border border-[var(--editor-media-upload-border,var(--editor-menu-border))] px-3 font-medium text-editor-menu-foreground text-sm outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:ring-2 focus-visible:ring-ring"
+        onClick={() => input.current?.click()}
       >
         {label}
       </button>
@@ -361,6 +363,6 @@ export function MediaUploadButton({ accept, label, disabled, onFile }: { accept:
           if (file) onFile(file);
         }}
       />
-    </>
+    </div>
   );
 }

@@ -82,6 +82,30 @@
   --editor-media-handle-border: rgb(255 255 255 / 0.9);
   --editor-media-caption-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
   --editor-media-caption-size: 0.875em;
+  /* Unset, with a fallback: --editor-media-placeholder-icon, the empty block's icon (to its foreground) */
+  /* The picker under an empty block: its tabs, the panel under them, a link field and the buttons */
+  --editor-media-picker-padding: 0.5rem;
+  --editor-media-picker-gap: 0.5rem;
+  --editor-media-tabs-height: 2.5rem;
+  --editor-media-tabs-padding-x: 0.5rem;
+  --editor-media-tabs-gap: 0.25rem;
+  --editor-media-tab-height: 1.75rem;
+  --editor-media-tab-padding-x: 0.5rem;
+  /* How far the active tab's underline is in from its sides */
+  --editor-media-tab-indicator-inset: 0px;
+  --editor-media-field-height: 1.75rem;
+  --editor-media-field-padding-x: 0.375rem;
+  --editor-media-upload-height: 2rem;
+  --editor-media-upload-margin: 0px;
+  --editor-media-primary-width: 100%;
+  --editor-media-primary-foreground: #fff;
+  /* Unset, with fallbacks: --editor-media-tabs-border (the rule under the tabs) and
+     --editor-media-upload-border (to --editor-menu-border), --editor-media-tab-foreground and
+     --editor-media-hint-foreground (to --editor-menu-muted), --editor-media-button-radius (to
+     --editor-menu-item-radius), --editor-media-field-background (the menu's highlight at 40%),
+     -shadow (a 1px ring in --editor-menu-border), -focus-shadow (a 1px ring in --editor-accent) and
+     -placeholder (to --editor-menu-muted), --editor-media-primary-background (to --editor-accent)
+     and -hover-background (it, 12% darker) */
   /* Bookmarks, from @editor-components/embed */
   --editor-bookmark-border: light-dark(rgb(55 53 47 / 0.16), rgb(255 255 235 / 0.1));
   --editor-bookmark-radius: 10px;

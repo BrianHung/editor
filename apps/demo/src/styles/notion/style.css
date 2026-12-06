@@ -202,6 +202,33 @@
   --editor-toolbar-active: #2783de;
   --editor-toolbar-active-background: transparent;
   --notion-toolbar-muted: light-dark(#8e8b86, #ada9a3);
+  /* An empty image, video or embed and its picker, measured in Notion: a 49px bar (12px in, a 25px
+   * icon 12px from 14px text) with no hover change; under it a 540px card, centred and flush, with
+   * 28px tabs in a 40px row over a hairline, the active one underlined 2px under its text; Upload a
+   * 32px outlined button 16px in, Link a 28px field 8px in, a 300px blue button and a 12px note,
+   * 12px apart. The card is the menus' surface, radius and shadow. */
+  --editor-media-placeholder-background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
+  --editor-media-placeholder-hover-background: var(--editor-media-placeholder-background);
+  --editor-media-placeholder-foreground: light-dark(#7d7a75, #ada9a3);
+  --editor-media-placeholder-icon: light-dark(#8e8b86, #ada9a3);
+  --editor-media-picker-padding: 12px 8px 8px;
+  --editor-media-picker-gap: 12px;
+  --editor-media-tabs-gap: 0px;
+  --editor-media-tabs-border: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
+  --editor-media-tab-foreground: #8e8b86;
+  --editor-media-tab-indicator-inset: 8px;
+  --editor-media-button-radius: 6px;
+  --editor-media-field-background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
+  --editor-media-field-shadow: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1)) 0 0 0 1px;
+  --editor-media-field-focus-shadow: #2383e2 0 0 0 1px inset, #2383e2 0 0 0 1px;
+  --editor-media-field-placeholder: color-mix(in srgb, currentColor 37.5%, transparent);
+  --editor-media-upload-margin: 4px 8px;
+  --editor-media-upload-border: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
+  --editor-media-primary-width: 300px;
+  --editor-media-primary-background: #2783de;
+  --editor-media-primary-hover-background: #1f76cc;
+  --editor-media-primary-foreground: #f3f9fd;
+  --editor-media-hint-foreground: light-dark(#7d7a75, #ada9a3);
   --editor-math-selected-background: rgb(35 131 226 / 0.14);
   --editor-mention-background: transparent;
   --editor-mention-foreground: light-dark(rgb(55 53 47 / 0.65), rgb(255 255 255 / 0.46));

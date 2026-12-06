@@ -4,7 +4,7 @@ import { Checkbox } from "@base-ui/react/checkbox";
 import { Popover } from "@base-ui/react/popover";
 import { Toolbar } from "@base-ui/react/toolbar";
 import { isEmbeddableURL } from "@editor-components/image";
-import { type UseImagePicker, type UseImageToolbar, useImagePicker, useImageToolbar } from "@editor-components/image/react";
+import { type UseImageToolbar, useImagePicker, useImageToolbar } from "@editor-components/image/react";
 import { usePortalContainer } from "@editor-components/react";
 import { useId, useState } from "react";
 import {
@@ -66,7 +66,7 @@ function AltField({ alt, onAltChange }: { alt: string | null; onAltChange: (alt:
 
 /**
  * The picker of an image block waiting for an image (or one being replaced), flush under it: Upload
- * or Link, each asking for alt text, or the image marked decorative.
+ * or Link. Alt text is the image's own, from its toolbar once it is in.
  */
 export function ImagePicker({ className }: { className?: string }) {
   const picker = useImagePicker();
@@ -77,35 +77,26 @@ export function ImagePicker({ className }: { className?: string }) {
       width={540}
       className={className}
       tabs={[
-        { value: "upload", label: "Upload", content: <UploadPanel picker={picker} /> },
-        { value: "link", label: "Link", content: <LinkPanel picker={picker} /> },
+        {
+          value: "upload",
+          label: "Upload",
+          content: <MediaUploadButton accept="image/*" label="Upload file" onFile={(file) => picker.upload(file, { alt: picker.alt })} />,
+        },
+        {
+          value: "link",
+          label: "Link",
+          content: (
+            <MediaLinkForm
+              placeholder="Paste the image link…"
+              submitLabel="Embed image"
+              hint="Works with any image from the web"
+              error="Paste a link that starts with https://."
+              onSubmit={(url) => isEmbeddableURL(url) && picker.submit(url, { alt: picker.alt })}
+            />
+          ),
+        },
       ]}
     />
-  );
-}
-
-function UploadPanel({ picker }: { picker: UseImagePicker }) {
-  const [alt, setAlt] = useState<string | null>(picker.alt);
-  return (
-    <div className="flex flex-col gap-3">
-      <AltField alt={alt} onAltChange={setAlt} />
-      <MediaUploadButton accept="image/*" label="Upload file" disabled={alt === null} onFile={(file) => picker.upload(file, { alt })} />
-    </div>
-  );
-}
-
-function LinkPanel({ picker }: { picker: UseImagePicker }) {
-  const [alt, setAlt] = useState<string | null>(picker.alt);
-  return (
-    <MediaLinkForm
-      placeholder="Paste the image link…"
-      submitLabel="Embed image"
-      hint="Works with any image from the web."
-      error="Paste a link that starts with https://."
-      onSubmit={(url) => alt !== null && isEmbeddableURL(url) && picker.submit(url, { alt })}
-    >
-      <AltField alt={alt} onAltChange={setAlt} />
-    </MediaLinkForm>
   );
 }
 
