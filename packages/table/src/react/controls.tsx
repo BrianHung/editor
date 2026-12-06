@@ -1,4 +1,4 @@
-import { useEditorState, useEditorView } from "@editor-components/react";
+import { useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { closeHistory } from "prosemirror-history";
 import type { EditorView } from "prosemirror-view";
 import {
@@ -105,10 +105,8 @@ function same(a: HoveredTable | null, b: HoveredTable | null): boolean {
   );
 }
 
-/** Something to position a part against, as Base UI's `anchor` and Floating UI's virtual elements take. */
-export interface TableAnchor {
-  getBoundingClientRect: () => DOMRect;
-}
+/** Something to position a part against: `@editor-components/react`'s `VirtualAnchor`. */
+export type TableAnchor = VirtualAnchor;
 
 /**
  * Where a part of the hovered table's controls goes, as an edge of the table to place it on: a

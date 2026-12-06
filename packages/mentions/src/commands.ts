@@ -1,4 +1,4 @@
-import { type Command, NodeSelection, TextSelection } from "prosemirror-state";
+import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
 import type { MentionAttrs } from "./schema";
 
 /**
@@ -24,20 +24,27 @@ export const insertMention =
     return true;
   };
 
-/** Backspace just after a mention selects it, so the next Backspace deletes it. */
-export const selectMentionBefore = (): Command => (state, dispatch) => {
+/** The mention just before the cursor, if there is one. */
+const mentionBefore = (state: EditorState) => {
   const { selection } = state;
   const before = selection.empty ? selection.$from.nodeBefore : null;
-  if (before?.type.name !== "mention") return false;
+  return before?.type.name === "mention" ? before : null;
+};
+
+/** Backspace just after a mention selects it, so the next Backspace deletes it. */
+export const selectMentionBefore = (): Command => (state, dispatch) => {
+  const before = mentionBefore(state);
+  if (!before) return false;
+  const { selection } = state;
   if (dispatch) dispatch(state.tr.setSelection(NodeSelection.create(state.doc, selection.from - before.nodeSize)));
   return true;
 };
 
 /** Backspace just after a mention deletes it whole, in one press. */
 export const deleteMentionBefore = (): Command => (state, dispatch) => {
+  const before = mentionBefore(state);
+  if (!before) return false;
   const { selection } = state;
-  const before = selection.empty ? selection.$from.nodeBefore : null;
-  if (before?.type.name !== "mention") return false;
   if (dispatch) dispatch(state.tr.delete(selection.from - before.nodeSize, selection.from).scrollIntoView());
   return true;
 };
@@ -48,9 +55,9 @@ export const deleteMentionBefore = (): Command => (state, dispatch) => {
  * so the next pick replaces it.
  */
 export const mentionToText = (): Command => (state, dispatch) => {
+  const before = mentionBefore(state);
+  if (!before) return false;
   const { selection } = state;
-  const before = selection.empty ? selection.$from.nodeBefore : null;
-  if (before?.type.name !== "mention") return false;
   if (dispatch) {
     const from = selection.from - before.nodeSize;
     const text = (before.type.spec.leafText?.(before) ?? before.attrs.label).slice(0, -1);
