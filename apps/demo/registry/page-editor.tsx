@@ -1,6 +1,7 @@
 "use client";
 
 import { defineBlockIds } from "@editor-components/block-ids";
+import { defineBlockSelection } from "@editor-components/block-selection";
 import { defineCodeBlockView, useCodeBlock } from "@editor-components/code-block/react";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { defineColumns } from "@editor-components/columns";
@@ -46,6 +47,8 @@ export interface PageOptions {
   images?: ImageOptions;
   /** Ids on every block, for links to a block (Copy link). Default true; false gives only headings ids, for the table of contents. */
   blockIds?: boolean;
+  /** Blocks selected as blocks: Escape, Shift-↑ and ↓, and a box dragged from the margin. Default true. */
+  blockSelection?: boolean;
 }
 
 const headerIcon = "inline-flex size-(--editor-code-header-height) items-center justify-center p-0";
@@ -109,13 +112,14 @@ function CodeHeader() {
 }
 
 /**
- * A page's extensions: every block, highlighted code with a language menu, tables, equations,
+ * A page's extensions: every block, blocks selected as blocks, highlighted code with a language menu, tables, equations,
  * images, columns, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder. The `/`, `@` and `:` menus add their
  * own completions.
  */
-export function definePage({ placeholder = "Write, or type '/' for commands…", mentions, images, blockIds = true }: PageOptions = {}) {
+export function definePage({ placeholder = "Write, or type '/' for commands…", mentions, images, blockIds = true, blockSelection = true }: PageOptions = {}) {
   return union(
     defineBasicExtension(),
+    blockSelection ? defineBlockSelection() : union(),
     defineCodeBlockView({ Header: CodeHeader }),
     // Code colors are `--editor-code-*` variables, so a style restyles code with CSS.
     defineCodeHighlights({ highlights: () => import("@pierre/highlights"), language: pierreLanguage, options: { theme: cssVariablesTheme } }),

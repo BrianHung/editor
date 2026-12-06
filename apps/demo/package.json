@@ -16,6 +16,7 @@
     "@editor-components/autocomplete": "^1.0.0-alpha.0",
     "@editor-components/block-handle": "^1.0.0-alpha.0",
     "@editor-components/block-ids": "^1.0.0-alpha.0",
+    "@editor-components/block-selection": "^1.0.0-alpha.0",
     "@editor-components/code-block": "^1.0.0-alpha.0",
     "@editor-components/code-highlights": "^1.0.0-alpha.0",
     "@editor-components/columns": "^1.0.0-alpha.0",

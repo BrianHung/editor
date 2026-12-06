@@ -1,0 +1,43 @@
+import { expect, test } from "@playwright/test";
+
+test("blocks selected from the keyboard or a box in the margin move together by the handle, and delete together", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  const blocks = text.locator(":scope > *");
+  const selected = text.locator("[data-block-selected]");
+  const texts = () => blocks.evaluateAll((els) => els.map((el) => el.textContent ?? ""));
+  // A paragraph, "This week", two to-dos, "Launch", …
+  const [, week, first, second, launch] = await texts();
+
+  // Escape selects the block with the cursor, Shift-↓ takes in the next.
+  await text.getByText(first!).click();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect(selected).toHaveText([first!, second!]);
+
+  // Dragged by either one's handle, both land below "Launch".
+  const handle = page.getByRole("button", { name: "Block options" });
+  const box = (await blocks.nth(3).boundingBox())!;
+  await page.mouse.move(box.x + 30, box.y + 8);
+  await expect.poll(async () => Math.abs(((await handle.boundingBox())?.y ?? -999) - box.y)).toBeLessThan(30);
+  const grip = (await handle.boundingBox())!;
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await page.mouse.down();
+  const target = (await blocks.nth(4).boundingBox())!;
+  await page.mouse.move(target.x + 60, target.y + target.height - 2, { steps: 10 });
+  await page.mouse.up();
+  await expect.poll(async () => (await texts()).slice(1, 5)).toEqual([week, launch, first, second]);
+
+  // A box dragged from the right margin across the first two blocks selects them; Backspace deletes them.
+  await page.mouse.click(10, 10);
+  const top = (await blocks.nth(0).boundingBox())!;
+  const next = (await blocks.nth(1).boundingBox())!;
+  await page.mouse.move(top.x + top.width + 40, top.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(top.x + top.width - 40, next.y + 10, { steps: 8 });
+  await page.mouse.up();
+  await expect(selected).toHaveCount(2);
+  await page.keyboard.press("Backspace");
+  await expect.poll(async () => (await texts())[0]).toBe(launch);
+});

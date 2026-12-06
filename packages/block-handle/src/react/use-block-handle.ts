@@ -1,6 +1,6 @@
 import { Priority, defineKeymap, withPriority } from "@editor-components/core";
 import { type BlockRange, blockRange, blockRangeAt } from "@editor-components/extensions/block-actions";
-import { NodeSelection, Selection } from "prosemirror-state";
+import { NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useEditable, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
@@ -76,6 +76,11 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
   const doc = useEditorState((state) => state.doc);
   // While the menu is open it acts on the selection, so the handle stays on the selection's block.
   const selected = useEditorState((state) => (menuOpen ? (blockRange(state)?.from ?? null) : null));
+  // Blocks selected whole (a block selection, a selected node): the handle of any of them is for all of them.
+  const whole = useEditorState(
+    (state) => (state.selection instanceof TextSelection ? null : blockRange(state)),
+    (a, b) => a?.from === b?.from && a?.to === b?.to && a?.parent === b?.parent,
+  );
 
   // Typing hides the handle, as the pointer hasn't moved to a block since.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `doc` is the trigger.
@@ -130,16 +135,22 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
 
   const pos = menuOpen ? selected : hovered;
   // The block where it is in this document; a hovered one is forgotten on any change, a selected one follows the selection.
-  const block: BlockRange | null = useMemo(() => (pos === null || !view || pos > doc.content.size ? null : blockRangeAt(view.state, pos)), [pos, view, doc]);
+  const block: BlockRange | null = useMemo(() => {
+    if (pos === null || !view || pos > doc.content.size) return null;
+    const one = blockRangeAt(view.state, pos);
+    return one && whole && whole.from <= one.from && one.to <= whole.to ? whole : one;
+  }, [pos, view, doc, whole]);
 
   /** Select the block as a node, so the menu's actions and a drag act on it. */
   const select = useCallback(() => {
     if (!view || block === null) return false;
+    // Blocks already selected whole stay selected, so the menu and a drag act on all of them.
+    if (block === whole) return true;
     const node = view.state.doc.nodeAt(block.from);
     if (!node || !NodeSelection.isSelectable(node)) return false;
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, block.from)));
     return true;
-  }, [view, block]);
+  }, [view, block, whole]);
 
   // The press ends at the button's release, or when it becomes a drag, which holds the block from then on.
   const release = useCallback(() => {
@@ -166,8 +177,8 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
       e.dataTransfer.setData("text/html", dom.innerHTML);
       e.dataTransfer.setData("text/plain", text);
       e.dataTransfer.effectAllowed = "copyMove";
-      const image = view.nodeDOM(block.from);
-      if (image instanceof Element) e.dataTransfer.setDragImage(image, 0, 0);
+      const image = dragImage(view, block);
+      if (image) e.dataTransfer.setDragImage(image, 0, 0);
       // ProseMirror's own drop moves what `dragging` holds: the selected block.
       view.dragging = { slice, move: true };
       // A menu that opens on press opened with the press that started the drag; a drag is not a click.
@@ -248,6 +259,28 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
 }
 
 export type UseBlockHandle = ReturnType<typeof useBlockHandle>;
+
+/**
+ * What a drag shows under the pointer: the block, or for several a copy of them all, put in the page
+ * for the moment the browser takes its picture.
+ */
+function dragImage(view: EditorView, block: BlockRange): Element | null {
+  const first = view.nodeDOM(block.from);
+  if (!(first instanceof HTMLElement) || block.endIndex - block.startIndex < 2) return first instanceof Element ? first : null;
+  const stack = document.createElement("div");
+  stack.style.cssText = `position:fixed;top:-10000px;left:0;width:${first.offsetWidth}px;pointer-events:none`;
+  stack.className = view.dom.className;
+  stack.setAttribute("data-slot", view.dom.getAttribute("data-slot") ?? "");
+  for (let i = block.startIndex, pos = block.from; i < block.endIndex; i++) {
+    const dom = view.nodeDOM(pos);
+    if (dom instanceof HTMLElement) stack.append(dom.cloneNode(true));
+    pos += block.parent.child(i).nodeSize;
+  }
+  // Inside the editor's parent, so its tokens and styles apply to the copy.
+  (view.dom.parentElement ?? document.body).append(stack);
+  setTimeout(() => stack.remove());
+  return stack;
+}
 
 /** How far outside the editor a drop still counts as near it: beside it (the handle's gutter), above and below. */
 const NEAR = { side: 64, above: 120, below: 240 };

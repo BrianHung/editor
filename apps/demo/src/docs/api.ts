@@ -31,6 +31,7 @@ export const entryPoints: string[][] = [
   ["`@editor-components/link-popover/react`", "`LinkPopover.*`, `useLinkPopover`"],
   ["`@editor-components/hover-preview/react`", "`useHoverPreview`"],
   ["`@editor-components/block-handle/react`", "`useBlockHandle`"],
+  ["`@editor-components/block-selection/react`", "`useSelectedBlocks`"],
   ["`@editor-components/autocomplete/react`", "`Autocomplete.*`, `useAutocomplete`"],
   ["`@editor-components/react/tokens.css`", "Design tokens (`--editor-*`), light and dark"],
   ["`@editor-components/react/content.css`", "Typography for the document, at zero specificity"],
@@ -475,6 +476,18 @@ export const emojiInput: string[][] = [
   ["Backspace right after a conversion", "The shortcode again"],
 ];
 
+export const blockSelectionKeys: string[][] = [
+  ["Escape", "Selects the block with the cursor, or the blocks the selection is in"],
+  ["Shift+↑, Shift+↓", "Grows or shrinks the selected blocks; past a list's edge, takes in the list"],
+  ["↑, ↓", "Selects the block above or below"],
+  ["Shift-click", "Selects up to the clicked block"],
+  ["⌘A, twice", "Selects every block, once the block's text is all selected"],
+  ["Drag from the margin", "Selects the blocks the box crosses"],
+  ["Return", "Puts the cursor at the end of the last block"],
+  ["Delete, Backspace, typing", "Deletes the blocks, or replaces them with what you type"],
+  ["⌘C, ⌘X, ⌘D, ⌘⇧↑, ⌘⇧↓", "Copies, cuts, duplicates and moves them"],
+];
+
 export const findKeys: string[][] = [
   ["⌘F", "Opens find and selects the find field. Selected text becomes the query."],
   ["Return, Shift+Return", "The next or previous match, in the find field"],
@@ -509,6 +522,7 @@ export const packages: string[][] = [
   ["`@editor-components/media`", "What image, video and embed blocks share: captions, resizing, alignment, a picker, uploads."],
   ["`@editor-components/image`", "Image blocks with captions, resizing and alignment, and images in a line; paste, drop and upload."],
   ["`@editor-components/video`", "Video files in the browser's player, uploaded or linked."],
+  ["`@editor-components/block-selection`", "Blocks selected as blocks: from the keyboard, Shift-click or a box dragged from the margin."],
   ["`@editor-components/hover-preview`", "When to show a card for the link or mention under the pointer."],
   ["`@editor-components/embed`", "Embeds in sandboxed frames, and bookmark cards."],
   ["`@editor-components/columns`", "Blocks side by side, made by dropping a block beside another, with widths you drag."],

@@ -265,6 +265,19 @@
   background: var(--editor-inactive-selection);
 }
 
+/* Blocks selected as blocks (`defineBlockSelection`): a tint over each, under its text, whatever its own background. */
+:where([data-slot="editor-content"]) :where([data-block-selected]) {
+  border-radius: var(--editor-block-selection-radius);
+  box-shadow: inset 0 0 0 100vmax var(--editor-block-selection);
+}
+/* While blocks are selected the browser's selection is hidden; above an app's own ::selection. */
+.ProseMirror-hideselection *::selection {
+  background: transparent;
+}
+:where([data-slot="editor-content"].ProseMirror-hideselection) {
+  caret-color: transparent;
+}
+
 /* Text colors and highlights (`defineColor`), and sub- and superscript */
 :where([data-slot="editor-content"]) :where([data-text-color="gray"]) {
   color: var(--editor-color-gray);

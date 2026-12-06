@@ -208,6 +208,7 @@
       "dependencies": [
         "@base-ui/react",
         "@editor-components/block-handle@1.0.0-alpha.0",
+        "@editor-components/block-selection",
         "@editor-components/core@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
@@ -488,6 +489,7 @@
         "@pierre/highlights",
         "@editor-components/columns@1.0.0-alpha.0",
         "@editor-components/block-ids@1.0.0-alpha.0",
+        "@editor-components/block-selection",
         "@editor-components/toc@1.0.0-alpha.0"
       ],
       "registryDependencies": [

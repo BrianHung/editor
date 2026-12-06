@@ -128,6 +128,10 @@
   --editor-highlight-radius: 3px;
   /* Selected text while focus is in a popover or menu */
   --editor-inactive-selection: light-dark(rgb(35 131 226 / 0.18), rgb(35 131 226 / 0.35));
+  /* Blocks selected as blocks (`defineBlockSelection`), and the box dragged from the margin to select them */
+  --editor-block-selection: rgb(35 131 226 / 0.14);
+  --editor-block-selection-radius: 4px;
+  --editor-block-selection-band: rgb(35 131 226 / 0.1);
 
   /* Menus: `/`, `@`, the bubble toolbar */
   --editor-menu-background: light-dark(#ffffff, #171717);
