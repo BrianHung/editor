@@ -40,7 +40,7 @@ The editor's element gets `data-font` and `data-small-text`, which `content.css`
 
 ## Title
 
-`definePageTitle()` makes the `doc` hold `title block+`: a title as the first node, text without marks, written `<h1 data-page-title>`. An empty title shows its placeholder (default "Untitled") as `data-placeholder`. The title has no block handle, and blocks don't move above it. Give HTML its title as the first element; HTML without one puts its first line of text in the title.
+`definePageTitle()` makes the `doc` hold `title block+`: a title as the first node, text without marks, written `<h1 data-page-title>`. An empty title shows its placeholder (default "Untitled") as `data-placeholder`. The title has no block handle, and blocks don't move above it. Give HTML its title as the first element; HTML without one puts its first line of text in the title. `pageTitle(state)` reads it as text, for a tab or a breadcrumb, or null without a title node.
 
 ```ts
 const extension = union(defineBasicExtension(), definePageAttrs(), definePageTitle({ placeholder: "New page" }));

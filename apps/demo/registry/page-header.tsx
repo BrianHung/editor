@@ -54,9 +54,9 @@ const isImageURL = (url: string) => /^(https?:\/\/\S+|data:image\/\S+|\/\S*)$/.t
 
 /** The header's buttons: Add icon, Add cover, and the cover's own. */
 const headerButton =
-  "inline-flex h-7 items-center gap-1.5 rounded-[6px] px-1.5 font-editor text-[14px] text-editor-muted outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-editor-menu-hover";
+  "inline-flex h-7 items-center gap-1.5 rounded-[6px] px-2 font-editor text-[14px] text-editor-muted outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-editor-menu-hover";
 const coverButton =
-  "inline-flex h-6 items-center px-1.5 font-editor text-[12px] text-editor-menu-foreground outline-none hover:bg-editor-menu-hover focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-editor-menu-hover";
+  "inline-flex h-6 items-center rounded-[4px] px-1.5 font-editor text-[14px] text-editor-menu-muted outline-none hover:bg-editor-menu-hover focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-editor-menu-hover";
 const removeButton =
   "h-7 rounded-[6px] px-2 text-editor-menu-muted text-sm outline-none hover:bg-editor-menu-hover focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -224,7 +224,7 @@ function Cover({ covers }: { covers: PageCover[] }) {
       {page.editable && (
         <div
           className={cn(
-            "absolute end-(--editor-page-inset) bottom-2.5 flex overflow-hidden rounded-[4px] bg-editor-menu-background shadow-editor-menu [&>*+*]:border-editor-menu-border [&>*+*]:border-s",
+            "absolute end-3 top-3 flex gap-0.5 rounded-[6px] bg-editor-menu-background p-0.5 shadow-editor-menu",
             !page.repositioning &&
               "opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/cover:opacity-100 has-data-popup-open:opacity-100",
           )}
@@ -240,7 +240,14 @@ function Cover({ covers }: { covers: PageCover[] }) {
             </>
           ) : (
             <>
-              <CoverPicker covers={covers} trigger={<Popover.Trigger className={coverButton}>Change cover</Popover.Trigger>} />
+              <CoverPicker
+                covers={covers}
+                trigger={
+                  <Popover.Trigger aria-label="Change cover" className={coverButton}>
+                    Change
+                  </Popover.Trigger>
+                }
+              />
               <button type="button" className={coverButton} onClick={page.reposition}>
                 Reposition
               </button>
@@ -264,7 +271,8 @@ export interface PageHeaderProps {
  * its lower edge (a picker of emoji or an image link), and Add icon and Add cover while the pointer
  * is on the header or the title. Put it inside `Editor.Root`, just before `Editor.Content`, with
  * `definePageAttrs()` and `definePageTitle()` in the editor. Sized by the --editor-page-cover-height,
- * --editor-page-icon-size and --editor-page-header-padding (the room above an icon without a cover) tokens.
+ * --editor-page-icon-size and --editor-page-icon-overlap (how far it sits over the cover) tokens, and
+ * without a cover, --editor-page-header-padding above the buttons and --editor-page-icon-padding above an icon.
  */
 export function PageHeader({ covers = PAGE_COVERS, className }: PageHeaderProps) {
   return (
@@ -279,9 +287,9 @@ function HeaderBody({ covers }: { covers: PageCover[] }) {
   const page = usePageHeader();
   const icon = page.icon;
   return (
-    <div className={cn("flex flex-col items-start", page.cover ? "pt-0" : "pt-(--editor-page-header-padding)")}>
+    <div className={cn("flex flex-col items-start", !page.cover && (icon ? "pt-(--editor-page-icon-padding)" : "pt-(--editor-page-header-padding)"))}>
       {icon && (
-        <div className={cn("relative z-[1]", page.cover && "-mt-[calc(var(--editor-page-icon-size)*0.55)]")}>
+        <div data-slot="page-icon" className={cn("relative z-[1]", page.cover && "-mt-(--editor-page-icon-overlap)")}>
           {page.editable ? (
             <IconPicker
               trigger={
@@ -300,28 +308,28 @@ function HeaderBody({ covers }: { covers: PageCover[] }) {
           )}
         </div>
       )}
-      {page.editable && (!icon || !page.cover) && (
-        <div
-          data-slot="page-header-actions"
-          className={cn(
-            "flex gap-0.5 opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/page-header:opacity-100 group-[:has(+*>[data-page-title]:hover)]/page-header:opacity-100",
-            icon || page.cover ? "mt-2" : "",
-          )}
-        >
-          {!icon && (
-            <button type="button" className={headerButton} onClick={() => page.set({ icon: pick(ICONS) })}>
-              <EditorIcons.emoji aria-hidden className="size-4" />
-              Add icon
-            </button>
-          )}
-          {!page.cover && (
-            <button type="button" className={headerButton} onClick={() => page.set({ cover: pick(covers).url, coverPosition: 50 })}>
-              <EditorIcons.image aria-hidden className="size-4" />
-              Add cover
-            </button>
-          )}
-        </div>
-      )}
+      {/* The row keeps its room when it has nothing to offer, so the title doesn't move as the icon and cover come and go. */}
+      <div
+        data-slot="page-header-actions"
+        className={cn(
+          "flex h-7 opacity-0 transition-opacity duration-100 focus-within:opacity-100 group-hover/page-header:opacity-100 group-[:has(+*>[data-page-title]:hover)]/page-header:opacity-100",
+          icon ? "mt-2" : page.cover ? "mt-4" : "",
+          "mb-1",
+        )}
+      >
+        {page.editable && !icon && (
+          <button type="button" className={headerButton} onClick={() => page.set({ icon: pick(ICONS) })}>
+            <EditorIcons.emoji aria-hidden className="size-4" />
+            Add icon
+          </button>
+        )}
+        {page.editable && !page.cover && (
+          <button type="button" className={headerButton} onClick={() => page.set({ cover: pick(covers).url, coverPosition: 50 })}>
+            <EditorIcons.image aria-hidden className="size-4" />
+            Add cover
+          </button>
+        )}
+      </div>
     </div>
   );
 }

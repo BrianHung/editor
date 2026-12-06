@@ -1,5 +1,5 @@
 import { defineNodes, definePlugin, type Extension, Priority, union, withPriority } from "@editor-components/core";
-import { Plugin } from "prosemirror-state";
+import { type EditorState, Plugin } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
 /** Options for `definePageTitle`. */
@@ -40,3 +40,9 @@ export function definePageTitle({ placeholder = "Untitled" }: PageTitleOptions =
     ),
   ) as Extension<"title", never>;
 }
+
+/** The page's title as text, or null when the page has no title node (no `definePageTitle`). */
+export const pageTitle = (state: EditorState): string | null => {
+  const first = state.doc.firstChild;
+  return first?.type.name === "title" ? first.textContent : null;
+};

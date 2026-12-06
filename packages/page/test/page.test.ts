@@ -7,7 +7,7 @@ import { EditorView } from "prosemirror-view";
 import { expect, test } from "vitest";
 import { moveBlock } from "@editor-components/extensions/block-actions";
 import { TextSelection } from "prosemirror-state";
-import { definePageAttrs, definePageTitle, PAGE_ATTRS, pageAttrs, setPageAttrs } from "../src";
+import { definePageAttrs, definePageTitle, PAGE_ATTRS, pageAttrs, pageTitle, setPageAttrs } from "../src";
 
 const extension = union(defineBasicExtension(), definePageAttrs());
 
@@ -58,6 +58,8 @@ test("a title is the page's first node: every page has one, and blocks don't mov
   expect(state.doc.toJSON().content).toEqual([{ type: "title" }, { type: "paragraph" }]);
   const parsed = createState(titled, { content: "<h1 data-page-title>Notes</h1><p>One</p>" });
   expect(parsed.doc.firstChild?.textContent).toBe("Notes");
+  expect(pageTitle(parsed)).toBe("Notes");
+  expect(pageTitle(createState(defineBasicExtension()))).toBe(null);
   const inFirst = parsed.apply(parsed.tr.setSelection(TextSelection.create(parsed.doc, parsed.doc.firstChild!.nodeSize + 1)));
   expect(moveBlock(-1)(inFirst)).toBe(false);
 });
