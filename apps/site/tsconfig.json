@@ -24,7 +24,8 @@
     "allowImportingTsExtensions": true,
     "types": [
       "node",
-      "mdx"
+      "mdx",
+      "@brianhung/docs-ui/env"
     ],
     "plugins": [
       {

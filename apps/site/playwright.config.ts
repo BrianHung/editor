@@ -10,5 +10,5 @@ export default defineConfig({
   // reduced unless a test of the motion asks for it (`reducedMotion: "no-preference"`).
   use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure", reducedMotion: "reduce" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: { command: `node scripts/serve.ts ${port}`, port, reuseExistingServer: process.env.E2E_REUSE === "1" },
+  webServer: { command: `pnpm exec docs-ui-serve ${port}`, port, reuseExistingServer: process.env.E2E_REUSE === "1" },
 });

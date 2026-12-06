@@ -2,10 +2,10 @@
 // registry at /r/, the favicon, the demos' images), copied from the submodule so they have one
 // source, and the site as text: every page as Markdown (/docs/<id>.md…), llms.txt, robots.txt and
 // sitemap.xml. Text files rather than route handlers, so /docs/<id>.md can sit beside /docs/<id>/.
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, posix } from "node:path";
+import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
+import { join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
-import { mdxToMarkdown, type MarkdownRules } from "@brianhung/docs-ui/markdown";
+import { type MarkdownRules, mdxPage, pageMarkdown, robotsTxt, sitemapXml, writeFiles } from "@brianhung/docs-ui/markdown";
 import * as api from "../src/docs/api.ts";
 
 const SITE = "https://editor-components.brianhung.me";
@@ -23,7 +23,6 @@ cpSync(join(demo, "public"), out, { recursive: true });
 
 // --- Pages, in the sidebar's order (content/meta.json) ---
 
-type Page = { title: string; description: string; body: string };
 type Link = { id: string; title: string; href: string };
 
 const read = (path: string) => readFileSync(path, "utf8");
@@ -39,13 +38,7 @@ const rules: MarkdownRules = {
   blocks: { ComponentLinks: () => docIndex(group("Components")), ComponentGrid: () => docIndex(group("Components")) },
 };
 
-function page(path: string): Page {
-  const dir = join(content, path);
-  const source = read(join(dir, "index.mdx"));
-  const [, yaml = "", rest = source] = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/) ?? [];
-  const fm = Object.fromEntries(yaml.split("\n").map((line) => line.split(/:\s*(.*)/s).slice(0, 2)));
-  return { title: fm.title ?? path, description: fm.description ?? "", body: mdxToMarkdown(dir, rest, rules) };
-}
+const page = (path: string) => mdxPage(join(content, path), rules);
 
 function group(label: string): Link[] {
   const start = meta.indexOf(`---${label}---`);
@@ -70,8 +63,6 @@ const docIndex = (links: Link[]) =>
     .map((l) => `- [${l.title}](${SITE}/docs/${l.id}.md): ${frontmatter(`docs/${l.id}`).description}`)
     .join("\n");
 
-const document = (p: Page, url: string) => `# ${p.title}\n\n${p.description}\n\n${url}\n\n${p.body}\n`;
-
 // In the sidebar's order
 const DOCS = meta.filter((item) => item.startsWith("docs/")).map((item) => posix.basename(item));
 const EXAMPLES = group("Examples");
@@ -84,10 +75,10 @@ const home = page(".");
 const PAGES = ["/", "/gallery/", "/examples/", ...EXAMPLES.map((e) => e.href), ...DOCS.map((id) => `/docs/${id}/`)];
 
 const files: Record<string, string> = {
-  "docs.md": document(home, `Live docs: ${SITE}/`),
+  "docs.md": pageMarkdown(home, `Live docs: ${SITE}/`),
   "examples.md": `# Examples\n\nRecipes and integrations to copy into your app.\n\n${examples((id) => `${SITE}/examples/${id}.md`)}\n`,
-  ...Object.fromEntries(EXAMPLES.map((e) => [`examples/${e.id}.md`, document(page(`examples/${e.id}`), `Live example: ${SITE}/examples/${e.id}/`)])),
-  ...Object.fromEntries(DOCS.map((id) => [`docs/${id}.md`, document(page(`docs/${id}`), `Live docs: ${SITE}/docs/${id}/`)])),
+  ...Object.fromEntries(EXAMPLES.map((e) => [`examples/${e.id}.md`, pageMarkdown(page(`examples/${e.id}`), `Live example: ${SITE}/examples/${e.id}/`)])),
+  ...Object.fromEntries(DOCS.map((id) => [`docs/${id}.md`, pageMarkdown(page(`docs/${id}`), `Live docs: ${SITE}/docs/${id}/`)])),
   "llms.txt": `# ${NAME}
 
 > ${home.description.replace(/\.$/, "")} (@editor-components/react).
@@ -129,12 +120,9 @@ ${docIndex(group("Components"))}
 ${examples((id) => `${SITE}/examples/${id}.md`)}
 - [Source](${REPO}): the packages and this site.
 `,
-  "robots.txt": `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`,
-  "sitemap.xml": `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join("\n")}\n</urlset>\n`,
+  "robots.txt": robotsTxt(SITE),
+  "sitemap.xml": sitemapXml(SITE, PAGES),
 };
 
-for (const [name, text] of Object.entries(files)) {
-  mkdirSync(dirname(join(out, name)), { recursive: true });
-  writeFileSync(join(out, name), text);
-}
+writeFiles(out, files);
 console.log(`public/: ${Object.keys(files).length} text files, and editor-components' registry`);

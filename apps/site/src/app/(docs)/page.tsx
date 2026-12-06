@@ -1,10 +1,9 @@
 import { DocsMain, PageHeader } from "@brianhung/docs-ui";
-import { JsonLd, pageMetadata, softwareLd } from "@brianhung/docs-ui/server";
+import { JsonLd, pageMetadata, softwareLd, tocOf } from "@brianhung/docs-ui/server";
 import { SceneFonts } from "@/components/fonts";
 import { homeComponents } from "@/components/home/components";
 import { Hero } from "@/pages/home/hero";
 import { PACKAGE, REPO, site } from "@/lib/site";
-import { tocOf } from "@/lib/routes";
 import { homePage } from "@/lib/source";
 import * as mdx from "../../../content/index.mdx?collection=docs";
 

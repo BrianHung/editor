@@ -6,7 +6,7 @@
     "assets": "node scripts/assets.ts",
     "dev": "node scripts/routes.ts && node scripts/assets.ts && next dev --webpack -p 5270",
     "build": "node scripts/routes.ts && node scripts/assets.ts && next build --webpack",
-    "start": "node scripts/serve.ts 5271",
+    "start": "docs-ui-serve 5271",
     "typecheck": "node scripts/routes.ts && fumadocs-mdx && tsc --noEmit",
     "test:e2e": "playwright test",
     "deploy": "pnpm build && npx wrangler deploy"
