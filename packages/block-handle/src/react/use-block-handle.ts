@@ -55,13 +55,14 @@ function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
  *
  * The handle shows for the block under the pointer and hides while you type. Put it in a popover
  * of your own, open while `open` and anchored to `anchor` (to the block's left), and spread
- * `handleProps` on it and on its menu's popup, so moving onto them doesn't count as leaving.
+ * `partProps` on it and on every popup it opens, so moving onto them doesn't count as leaving.
  * Spread `dragProps` on the button that drags. Dragging moves the block where it's dropped; add
  * `prosemirror-dropcursor` to show where.
  *
  * Its menu acts on the selection: opening it from the handle selects the block (`select()`), and
  * ⌘/ (`menuKey`) opens it from the text for the block with the cursor, so a keyboard reaches every
- * action the handle has. `openedFromKeyboard` says to put focus back in the text when it closes.
+ * action the handle has. `menuOpen` and `setMenuOpen` are Base UI's `open` and `onOpenChange`.
+ * `openedFromKeyboard` says to put focus back in the text when it closes.
  */
 export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}): UseBlockHandle {
   const view = useEditorView();
@@ -111,8 +112,8 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
     };
   }, [view]);
 
-  const setMenuOpen = useCallback((open: boolean, { keyboard = false }: { keyboard?: boolean } = {}) => {
-    setOpenedFromKeyboard(open && keyboard);
+  const setMenuOpen = useCallback((open: boolean) => {
+    setOpenedFromKeyboard(false);
     setMenuOpenState(open);
   }, []);
 
@@ -123,13 +124,14 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
           defineKeymap({
             [menuKey]: (state) => {
               if (!blockRange(state)) return false;
-              setMenuOpen(true, { keyboard: true });
+              setMenuOpenState(true);
+              setOpenedFromKeyboard(true);
               return true;
             },
           }),
           Priority.high,
         ),
-      [menuKey, setMenuOpen],
+      [menuKey],
     ),
   );
 
@@ -249,7 +251,7 @@ export function useBlockHandle({ menuKey = "Mod-/" }: UseBlockHandleOptions = {}
     openedFromKeyboard,
     select,
     dragging,
-    handleProps: { [BLOCK_HANDLE_PART]: "", onMouseLeave },
+    partProps: { [BLOCK_HANDLE_PART]: "", onMouseLeave },
     dragProps: { draggable: true as const, onMouseDown, onDragStart, onDragEnd },
   };
 }
@@ -263,15 +265,15 @@ export interface UseBlockHandle {
   /** The block's first line, a new object for each block, so a positioner re-anchors when it changes. */
   anchor: VirtualAnchor | null;
   menuOpen: boolean;
-  /** Open or close the menu; pass `{ keyboard: true }` when a key opened it. */
-  setMenuOpen: (open: boolean, options?: { keyboard?: boolean }) => void;
-  /** The menu was opened from the keyboard: put focus back in the text when it closes. */
+  /** Open or close the menu: Base UI's `onOpenChange`. */
+  setMenuOpen: (open: boolean) => void;
+  /** The menu was opened from the keyboard (`menuKey`): put focus back in the text when it closes. */
   openedFromKeyboard: boolean;
   /** Select the handle's blocks, as the menu acts on the selection. Returns whether it could. */
   select: () => boolean;
   dragging: boolean;
-  /** Spread on the handle and its menu's popup. */
-  handleProps: { [BLOCK_HANDLE_PART]: ""; onMouseLeave: (e: ReactMouseEvent<HTMLElement>) => void };
+  /** Spread on the handle's popup and every popup it opens (its menu, a submenu). */
+  partProps: { [BLOCK_HANDLE_PART]: ""; onMouseLeave: (e: ReactMouseEvent<HTMLElement>) => void };
   /** Spread on the button that drags. */
   dragProps: {
     draggable: true;

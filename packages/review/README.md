@@ -73,7 +73,7 @@ Commands:
 
 ## React
 
-`useReview()` from `/react` returns the changes, the current one, `next` and `previous` (which wrap around), and the commands above bound to the view. Each change has an `anchor()` for a popover or a margin note. It ships no markup or styles.
+`useReview()` from `/react` returns the changes, the current one, `next` and `previous` (which wrap around), and the commands above bound to the view. Each change has an `anchor` for a popover or a margin note. It ships no markup or styles.
 
 ## Planned
 

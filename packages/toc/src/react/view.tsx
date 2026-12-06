@@ -33,7 +33,7 @@ export interface UseTableOfContents {
   color: string | null;
   labels: TableOfContentsLabels;
   /** Props for a heading's link: its `href`, its depth as `--editor-toc-depth`, and a click that scrolls to it. */
-  linkProps: (heading: Heading) => {
+  getLinkProps: (heading: Heading) => {
     href: string;
     "data-slot": "toc-link";
     "data-level": number;
@@ -53,7 +53,7 @@ export function useTableOfContents({ node }: NodeViewComponentProps["nodeProps"]
   const labels = useContext(TableOfContentsLabels);
   useStopEvent((_view, event) => event.target instanceof Element && !!event.target.closest("[data-slot=toc-link]"));
   const minLevel = list.reduce((min, h) => Math.min(min, h.level), Number.POSITIVE_INFINITY);
-  const linkProps = useCallback(
+  const getLinkProps = useCallback(
     (heading: Heading) => ({
       href: heading.id ? `#${heading.id}` : "#",
       "data-slot": "toc-link" as const,
@@ -66,7 +66,7 @@ export function useTableOfContents({ node }: NodeViewComponentProps["nodeProps"]
     }),
     [view, minLevel, options],
   );
-  return { headings: list, minLevel, color: (node.attrs.color as string | null) ?? null, labels, linkProps };
+  return { headings: list, minLevel, color: (node.attrs.color as string | null) ?? null, labels, getLinkProps };
 }
 
 /**
@@ -90,7 +90,7 @@ export const TableOfContentsView = forwardRef<HTMLElement, NodeViewComponentProp
       {toc.headings.length ? (
         <div data-slot="toc-list">
           {toc.headings.map((heading) => (
-            <a key={heading.id ?? heading.pos} {...toc.linkProps(heading)}>
+            <a key={heading.id ?? heading.pos} {...toc.getLinkProps(heading)}>
               {heading.text}
             </a>
           ))}

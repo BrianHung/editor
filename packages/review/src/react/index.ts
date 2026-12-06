@@ -6,7 +6,7 @@ import { acceptAll, acceptChange, type ReviewChange, rejectAll, rejectChange, re
 /** A change, with where it is on screen. */
 export interface ReviewItem extends ReviewChange {
   /** The change's box: its block, or the widget showing what was removed. Null before the view mounts. */
-  anchor: () => VirtualAnchor | null;
+  anchor: VirtualAnchor | null;
 }
 
 /** What `useReview` returns. */
@@ -44,7 +44,7 @@ function anchorOf(view: EditorView, change: ReviewChange): VirtualAnchor {
 /**
  * The review in the nearest `Editor.Root`: its changes, the current one, and how to move between
  * them and accept or reject them. Behaviour only; draw the list, the counter and the buttons as you
- * like, and anchor a popover to a change with its `anchor()`.
+ * like, and anchor a popover to a change with its `anchor`.
  */
 export function useReview(): UseReview {
   const view = useEditorView();
@@ -53,7 +53,7 @@ export function useReview(): UseReview {
   const head = useEditorState((state) => state.selection.head);
 
   const changes = useMemo<ReviewItem[]>(
-    () => (review?.changes ?? []).map((change) => ({ ...change, anchor: () => (view ? anchorOf(view, change) : null) })),
+    () => (review?.changes ?? []).map((change) => ({ ...change, anchor: view ? anchorOf(view, change) : null })),
     [review, view],
   );
   const index = changes.findIndex((c) => c.id === review?.current);

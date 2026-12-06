@@ -35,7 +35,7 @@ test("useComments lists the anchors with a box to position against, and follows 
   await act(async () => {});
   await act(async () => void addComment("a", 7, 12)(view.state, view.dispatch));
   expect(screen.getByRole("listitem").textContent).toBe("a");
-  expect(hook.comments[0]!.anchor()?.contextElement).toBe(view.dom);
+  expect(hook.comments[0]!.anchor?.contextElement).toBe(view.dom);
 
   await act(async () => hook.setActive("a"));
   expect(screen.getByRole("listitem").getAttribute("aria-current")).toBe("true");

@@ -72,7 +72,7 @@ export function LinkPopover({
             className="z-50"
           >
             <Popover.Popup
-              {...link.popoverProps}
+              {...link.popupProps}
               aria-label={link.mode === "edit" ? "Edit link" : "Link"}
               initialFocus={false}
               finalFocus={false}

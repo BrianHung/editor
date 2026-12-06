@@ -1,5 +1,5 @@
-import { useEditorState, useEditorView } from "@editor-components/react";
-import { type ComponentPropsWithoutRef, type KeyboardEvent, useCallback, useEffect, useRef } from "react";
+import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { type ComponentPropsWithoutRef, type KeyboardEvent, useCallback, useEffect, useMemo, useRef } from "react";
 import { cancelMath, closeMath, commitMath, mathEditing, setMathDraft } from "@editor-components/math";
 import { renderMath } from "./render";
 
@@ -25,8 +25,8 @@ export interface UseMathEditor {
   close: (focusText?: boolean) => void;
   /** Leave on one side with the arrow keys: keep the draft if it parses, and put the cursor there. */
   exit: (side: "before" | "after") => void;
-  /** The open equation's element, to position a popover against (Base UI's `anchor`, Floating UI's reference). */
-  anchor: () => Element | null;
+  /** The open equation, to position a popover against (Base UI's `anchor`, Floating UI's reference). */
+  anchor: VirtualAnchor | null;
 }
 
 /** The equation open for editing in the nearest `<Editor.Root>`, to build your own editor from. */
@@ -60,9 +60,12 @@ export function useMathEditor(): UseMathEditor {
     cancel: useCallback(() => void run(cancelMath()), [run]),
     close: useCallback((focusText = true) => void run(closeMath(), focusText), [run]),
     exit: useCallback((side: "before" | "after") => void run(error ? cancelMath(side) : commitMath(side)), [run, error]),
-    anchor: useCallback(() => {
-      const dom = pos === null ? null : view?.nodeDOM(pos);
-      return dom instanceof Element ? dom : null;
+    anchor: useMemo(() => {
+      if (!view || pos === null) return null;
+      return elementAnchor(() => {
+        const dom = view.isDestroyed ? null : view.nodeDOM(pos);
+        return dom instanceof Element ? dom : null;
+      }, view.dom);
     }, [view, pos]),
   };
 }

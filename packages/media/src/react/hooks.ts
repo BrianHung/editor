@@ -14,10 +14,10 @@ import {
   setMediaLink,
   spansWidth,
 } from "@editor-components/media";
-import { shallowEqual, useCommand, useEditorState, useEditorView } from "@editor-components/react";
+import { elementAnchor, shallowEqual, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 /** The position of the media block drawn by `el`, if it is one. */
 function posOf(view: EditorView, el: Element): number | null {
@@ -33,6 +33,10 @@ function posOf(view: EditorView, el: Element): number | null {
 
 /** What a toolbar is positioned against: the block's frame, or the block. */
 const frameOf = (dom: unknown) => (dom instanceof Element ? (dom.querySelector("[data-slot=media-frame],[data-slot=bookmark-card]") ?? dom) : null);
+
+/** The frame of the block at `pos` as an anchor, found again each time it is measured. */
+const useFrameAnchor = (view: EditorView | null, pos: number | null) =>
+  useMemo(() => (view && pos !== null ? elementAnchor(() => frameOf(view.isDestroyed ? null : view.nodeDOM(pos)), view.dom) : null), [view, pos]);
 
 /** How long the pointer may be off a block, on its way to the toolbar, before the toolbar goes. */
 const HOVER_GRACE = 150;
@@ -67,7 +71,7 @@ function useHoveredMedia(view: EditorView | null) {
       clearTimeout(leave.current);
     };
   }, [view, stay, go]);
-  return { hovered: hovered?.isConnected ? hovered : null, hoverProps: { onPointerEnter: stay, onPointerLeave: go } };
+  return { hovered: hovered?.isConnected ? hovered : null, popupProps: { onPointerEnter: stay, onPointerLeave: go } };
 }
 
 /** The media block a toolbar is for, and what can be done to it. */
@@ -98,9 +102,9 @@ export interface UseMediaToolbar {
   replace: () => void;
   remove: () => void;
   /** Its frame, to position a toolbar against (Base UI's `anchor`). */
-  anchor: () => Element | null;
+  anchor: VirtualAnchor | null;
   /** Spread on the toolbar's popup: the pointer moving onto it keeps it open. */
-  hoverProps: { onPointerEnter: () => void; onPointerLeave: () => void };
+  popupProps: { onPointerEnter: () => void; onPointerLeave: () => void };
 }
 
 /**
@@ -110,7 +114,7 @@ export interface UseMediaToolbar {
 export function useMediaToolbar(types?: readonly string[]): UseMediaToolbar {
   const view = useEditorView();
   const run = useCommand();
-  const { hovered, hoverProps } = useHoveredMedia(view);
+  const { hovered, popupProps } = useHoveredMedia(view);
   const select = useCallback(
     (state: Parameters<typeof selectedMedia>[0]) => {
       const found = selectedMedia(state, types);
@@ -168,8 +172,8 @@ export function useMediaToolbar(types?: readonly string[]): UseMediaToolbar {
     // The picker takes focus, not the text.
     replace: useCallback(() => pos !== null && view && openMediaPicker(pos)(view.state, view.dispatch), [view, pos]),
     remove: useCallback(() => pos !== null && run(removeMedia(pos)), [run, pos]),
-    anchor: useCallback(() => (pos === null ? null : frameOf(view?.nodeDOM(pos))), [view, pos]),
-    hoverProps,
+    anchor: useFrameAnchor(view, pos),
+    popupProps,
   };
 }
 
@@ -196,7 +200,7 @@ export interface UseMediaPicker {
   /** Close. The text gets focus back unless `focusText` is false (a click went elsewhere). */
   close: (focusText?: boolean) => void;
   /** The block, to position the picker against. */
-  anchor: () => Element | null;
+  anchor: VirtualAnchor | null;
 }
 
 /** The media picker open in the nearest `<Editor.Root>`; `types` limits it to some kinds. It has no look: put fields of your own in a popover while `open`. */
@@ -251,9 +255,6 @@ export function useMediaPicker(types?: readonly string[]): UseMediaPicker {
       [view, pos, close],
     ),
     close,
-    anchor: useCallback(() => {
-      const dom = pos === null ? null : view?.nodeDOM(pos);
-      return frameOf(dom);
-    }, [view, pos]),
+    anchor: useFrameAnchor(view, pos),
   };
 }

@@ -1,9 +1,8 @@
-import { changedRanges } from "@editor-components/core";
-import { onEmptyLine } from "@editor-components/media";
+import { changedRanges, facetValue } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type EmbedProvider, genericProvider, parseEmbedURL, resolveEmbed } from "./providers";
+import { type EmbedProvider, embedProviders, genericProvider, parseEmbedURL, resolveEmbed } from "./providers";
 import type { BookmarkAttrs } from "./schema";
 
 /** What a page says about itself, for a bookmark's card. Any of it may be missing. */
@@ -55,10 +54,36 @@ function insertLink(state: EditorState, href: string): Transaction {
 
 interface Options {
   providers: readonly EmbedProvider[];
-  paste: EmbedPaste;
   fetchBookmark: FetchBookmark | undefined;
-  /** Makes the embed for a pasted link, for `paste: "embed"`. */
-  toEmbed: (state: EditorState, link: PastedLink) => Transaction | null;
+}
+
+/**
+ * What embeds do with a link pasted alone on an empty line, as media's `pasteURL` asks them (after
+ * image and video files): with `"menu"` it goes in as a link that `pastedLink` offers to turn into an
+ * embed or a bookmark; with `"embed"` one a provider (other than the generic one) takes is embedded,
+ * and undo gives the link back; with `"link"` it is left to the text.
+ */
+export function pasteEmbedLink(
+  paste: EmbedPaste,
+  toEmbed: (state: EditorState, link: PastedLink) => Transaction | null,
+): (view: EditorView, url: string) => boolean {
+  return (view, text) => {
+    const url = paste === "link" ? null : lonePastedURL(text);
+    if (!url) return false;
+    const from = view.state.selection.from;
+    const link: PastedLink = { from, to: from + text.length, url: url.href };
+    if (paste === "menu") {
+      view.dispatch(insertLink(view.state, text).setMeta(pastedKey, link));
+      return true;
+    }
+    const providers = facetValue(view.state, embedProviders).filter((p) => p.name !== genericProvider.name);
+    if (!resolveEmbed(url.href, providers)) return false;
+    // The link goes in first, so undo gives it back as text.
+    view.dispatch(insertLink(view.state, text));
+    const tr = toEmbed(view.state, link);
+    if (tr) view.dispatch(tr);
+    return true;
+  };
 }
 
 /** Every node of a type in the ranges, once each. */
@@ -93,32 +118,6 @@ export function embedPlugins(options: Options): Plugin[] {
         if (meta) return meta;
         // Typing, a click or another paste: it is just a link now.
         return link && (tr.docChanged || tr.selectionSet) ? null : link;
-      },
-    },
-    props: {
-      handlePaste(view, event) {
-        if (options.paste === "link") return false;
-        const text = event.clipboardData?.getData("text/plain")?.trim() ?? "";
-        const url = lonePastedURL(text);
-        if (!url || !onEmptyLine(view.state)) return false;
-        const from = view.state.selection.from;
-        const link: PastedLink = { from, to: from + text.length, url: url.href };
-        if (options.paste === "embed") {
-          if (
-            !resolveEmbed(
-              url.href,
-              options.providers.filter((p) => p.name !== genericProvider.name),
-            )
-          )
-            return false;
-          // The link goes in first, so undo gives it back as text.
-          view.dispatch(insertLink(view.state, text));
-          const tr = options.toEmbed(view.state, link);
-          if (tr) view.dispatch(tr);
-          return true;
-        }
-        view.dispatch(insertLink(view.state, text).setMeta(pastedKey, link));
-        return true;
       },
     },
   });

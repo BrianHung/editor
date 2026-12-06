@@ -6,8 +6,6 @@ import {
   defineHorizontalRule,
   insertHorizontalRule,
   liftListItem,
-  setHeading,
-  setParagraph,
   splitListItem,
   toggleBlockquote,
   toggleBulletList,
@@ -20,7 +18,8 @@ import { Toolbar } from "@editor-components/toolbar/react";
 import { type ReactElement, useEffect, useMemo, useRef, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
-import { FormattingToolbar, toolbarButton } from "@/components/ui/formatting-toolbar";
+import { restyle, TEXT_BLOCKS } from "@/components/ui/block-types";
+import { FormattingToolbar, markTypes, toolbarButton } from "@/components/ui/formatting-toolbar";
 import { defineMessage, MessageComposer, send } from "@/components/message-composer";
 import { MenuAnchor } from "@/components/ui/autocomplete-menu";
 import type { StyleComposerProps } from "../style";
@@ -136,12 +135,13 @@ function NewLineHint() {
   );
 }
 
-const MARKS = [
-  { mark: "strong", label: "Bold", keys: ["⌘", "B"], icon: EditorIcons.bold },
-  { mark: "em", label: "Italic", keys: ["⌘", "I"], icon: EditorIcons.italic },
-  { mark: "underline", label: "Underline", keys: ["⌘", "U"], icon: EditorIcons.underline },
-  { mark: "strike", label: "Strikethrough", keys: ["⌘", "Shift", "X"], icon: EditorIcons.strikethrough },
-];
+/** The marks in Slack's order, with its keys spelled as its tooltips spell them. */
+const MARKS = restyle(markTypes(["strong", "em", "underline", "strike"]), [
+  { keys: ["⌘", "B"] },
+  { keys: ["⌘", "I"] },
+  { keys: ["⌘", "U"] },
+  { keys: ["⌘", "Shift", "X"] },
+]);
 
 /** A toolbar button and its tooltip: name and keys. */
 function TipButton({ tip, children }: { tip: Tip; children: ReactElement }) {
@@ -219,12 +219,13 @@ function Formatting() {
   );
 }
 
-const TEXT_STYLES = [
-  { value: "p", label: "Paragraph", glyph: <EditorIcons.paragraph className="size-[16px]" />, command: setParagraph() },
-  { value: "h1", label: "Big heading", glyph: <Heading level={1} />, command: setHeading({ level: 1 }) },
-  { value: "h2", label: "Medium heading", glyph: <Heading level={2} />, command: setHeading({ level: 2 }) },
-  { value: "h3", label: "Small heading", glyph: <Heading level={3} />, command: setHeading({ level: 3 }) },
-];
+/** Text and headings in Slack's words, each with its glyph. */
+const TEXT_STYLES = restyle(TEXT_BLOCKS, [
+  { value: "p", label: "Paragraph", glyph: <EditorIcons.paragraph className="size-[16px]" /> },
+  { value: "h1", label: "Big heading", glyph: <Heading level={1} /> },
+  { value: "h2", label: "Medium heading", glyph: <Heading level={2} /> },
+  { value: "h3", label: "Small heading", glyph: <Heading level={3} /> },
+]);
 
 function Heading({ level }: { level: number }) {
   return (

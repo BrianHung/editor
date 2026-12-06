@@ -32,6 +32,7 @@ const extension = union(
 | Input | Result |
 |---|---|
 | Pasting or dropping video files | Each uploads, then goes in as a block |
+| Pasting a video file's address on an empty line | The video, as a block |
 | `insertVideo()` | An empty block, selected, with its picker open |
 | A link to a video file in the picker | The video |
 | A YouTube, Vimeo or Loom link in the picker | An embed, when `defineEmbed()` is there |

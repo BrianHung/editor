@@ -39,6 +39,13 @@ export interface Choice {
   command: Command;
 }
 
+/**
+ * Choices in a style's own words: each override, by position, replaces what it names (a label, a
+ * shortcut, an icon) or adds a field of the style's own, and the commands stay these.
+ */
+export const restyle = <C extends object, X extends object>(choices: readonly C[], overrides: readonly X[]): (Omit<C, keyof X> & X)[] =>
+  choices.map((choice, i): Omit<C, keyof X> & X => ({ ...choice, ...(overrides[i] as X) }));
+
 /** Whether a choice describes the selection. */
 export const isChoiceActive = (state: EditorState, c: Choice) => (c.active ? c.active(state) : isActive(state, c.node, c.attrs));
 

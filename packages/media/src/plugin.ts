@@ -6,6 +6,7 @@ import { insertPoint } from "prosemirror-transform";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { isMedia, type MediaBlockSpec, mediaBlocks, mediaSpec } from "./blocks";
 import { mediaKeys } from "./keymap";
+import { pastedURL, pasteURL } from "./paste";
 
 /** A file as a `data:` URL: the default `upload`. */
 export const readAsDataURL = (file: File) =>
@@ -339,9 +340,12 @@ export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
         // A copied web image comes with its HTML too: keep its URL rather than upload a copy.
         if (!data || /<img[\s>]/i.test(data.getData("text/html"))) return false;
         const taken = files(view.state, data);
-        if (!taken.length) return false;
-        void uploadMedia(view, taken);
-        return true;
+        if (taken.length) {
+          void uploadMedia(view, taken);
+          return true;
+        }
+        const url = pastedURL(data);
+        return !!url && pasteURL(view, url);
       },
       handleDrop(view, event, _slice, moved) {
         if (moved) return false;

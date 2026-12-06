@@ -42,7 +42,7 @@ Arrows, Enter, Backspace, Escape and ⌘⌥M work as on every media block; see `
 
 `alt` is `null` until someone writes it, and `""` for a decorative image.
 
-For plain ProseMirror, the specs are exported as `imageBlock` and `imageInline`, and pasting an image's address as `imagePlugin()`. Files go through `@editor-components/media`.
+For plain ProseMirror, the specs are exported as `imageBlock` and `imageInline`. Files and pasted addresses go through `@editor-components/media`.
 
 ## React
 

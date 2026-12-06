@@ -1,4 +1,13 @@
-import { type MediaAlign, mediaLayoutAttrs, spansWidth, mediaPicker, openMediaPicker, PREVIEW_ATTR, setMediaAttrs } from "@editor-components/media";
+import {
+  closeMediaPicker,
+  type MediaAlign,
+  mediaLayoutAttrs,
+  spansWidth,
+  mediaPicker,
+  openMediaPicker,
+  PREVIEW_ATTR,
+  setMediaAttrs,
+} from "@editor-components/media";
 import { type NodeViewComponentProps, useEditable, useEditorState, useEditorView } from "@editor-components/react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
@@ -86,7 +95,8 @@ export interface UseMediaBlock {
   dragging: boolean;
   /** Select the block whole. */
   select: () => void;
-  openPicker: () => void;
+  /** Open or close its picker. */
+  setPickerOpen: (open: boolean) => void;
   /** Start dragging a handle, from its `pointerdown`. */
   startResize: (side: MediaResizeSide) => (event: ReactPointerEvent<HTMLElement>) => void;
   /** The element the content is drawn in, which handles resize. */
@@ -157,9 +167,13 @@ export function useMediaBlock(
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, getPos())));
     view.focus();
   }, [view, getPos]);
-  const openPicker = useCallback(() => {
-    if (view) openMediaPicker(getPos())(view.state, view.dispatch);
-  }, [view, getPos]);
+  const setPickerOpen = useCallback(
+    (open: boolean) => {
+      if (!view || open === (mediaPicker(view.state) === getPos())) return;
+      (open ? openMediaPicker(getPos()) : closeMediaPicker())(view.state, view.dispatch);
+    },
+    [view, getPos],
+  );
 
   const startResize = (side: MediaResizeSide) => (event: ReactPointerEvent<HTMLElement>) => {
     const box = frame.current;
@@ -215,7 +229,7 @@ export function useMediaBlock(
     resizing: !!live,
     dragging,
     select,
-    openPicker,
+    setPickerOpen,
     startResize,
     frameRef,
   };
@@ -344,7 +358,7 @@ export function Placeholder({ children, ...props }: ComponentPropsWithoutRef<"bu
       disabled={!block.editable}
       // Keep the text's focus: the picker takes it.
       onMouseDown={(event) => event.preventDefault()}
-      onClick={block.openPicker}
+      onClick={() => block.setPickerOpen(true)}
     >
       {children}
     </button>

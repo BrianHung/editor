@@ -10,7 +10,7 @@ import {
   replaceCurrent,
   setFindQuery,
 } from "@editor-components/find";
-import { shallowEqual, useEditorState, useEditorView } from "@editor-components/react";
+import { elementAnchor, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { Command } from "prosemirror-state";
 import { useCallback, useMemo } from "react";
 
@@ -33,7 +33,7 @@ export interface UseFind extends FindState {
   /** Close find. The text gets focus back, with the current match selected, unless `focusText` is false. */
   close: (focusText?: boolean) => void;
   /** The editor's element, to position a find bar against. */
-  anchor: () => Element | null;
+  anchor: VirtualAnchor | null;
 }
 
 /** Find in the nearest `<Editor.Root>`, to build your own find bar from. Add `defineFind()` to the editor. */
@@ -42,7 +42,7 @@ export function useFind(): UseFind {
   const find = useEditorState(findState, shallowEqual);
   const run = useCallback((command: Command) => !!view && command(view.state, view.dispatch, view), [view]);
   const { query } = find;
-  const anchor = useCallback(() => view?.dom ?? null, [view]);
+  const anchor = useMemo(() => (view ? elementAnchor(() => view.dom) : null), [view]);
   return useMemo(
     () => ({
       ...find,

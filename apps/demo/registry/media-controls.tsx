@@ -47,7 +47,7 @@ export const mediaPrimary =
  * Escape goes back. A Base UI toolbar in a popover, styled by the --editor-toolbar-* tokens.
  */
 export function MediaToolbar({ toolbar, label, children, className }: { toolbar: UseMediaToolbar; label: string; children: ReactNode; className?: string }) {
-  const { open, menuProps } = useBubbleMenu({ shouldShow: () => toolbar.selected });
+  const { open, popupProps } = useBubbleMenu({ shouldShow: () => toolbar.selected });
   const container = usePortalContainer();
   return (
     <Popover.Root open={toolbar.open && (toolbar.hovered || open)}>
@@ -62,8 +62,8 @@ export function MediaToolbar({ toolbar, label, children, className }: { toolbar:
           className="z-40"
         >
           <Popover.Popup
-            {...menuProps}
-            {...toolbar.hoverProps}
+            {...popupProps}
+            {...toolbar.popupProps}
             initialFocus={false}
             finalFocus={false}
             role="presentation"

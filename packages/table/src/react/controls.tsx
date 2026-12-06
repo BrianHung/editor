@@ -1,4 +1,4 @@
-import { useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { closeHistory } from "prosemirror-history";
 import type { EditorView } from "prosemirror-view";
 import {
@@ -178,17 +178,31 @@ export interface OpenTableMenu {
   /** How many lines of this axis the table has: the only one can't be deleted. */
   count: number;
   /** The grip it hangs from, to position the menu against. */
-  anchor: Element;
+  anchor: VirtualAnchor;
+}
+
+/**
+ * Why the menu opens or closes: Base UI's `onOpenChange` details, or, to open it, which line's grip
+ * (`axis`, of the hovered table) and the element to hang it from (`trigger`).
+ */
+export interface TableMenuChange {
+  reason?: string;
+  axis?: TableAxis;
+  trigger?: Element | null;
 }
 
 /** The hovered table and its open menu, and what can be done to them; what `TableControls`' parts are built from. */
 export interface UseTableControls {
   hovered: HoveredTable | null;
+  /** The line the menu is open for. */
   menu: OpenTableMenu | null;
-  /** Select a line and open its menu. */
-  openMenu: (pos: number, line: TableLine, count: number, anchor: Element) => void;
-  /** Close the menu. The text gets focus back unless `focusText` is false (a click went elsewhere). */
-  closeMenu: (focusText?: boolean) => void;
+  menuOpen: boolean;
+  /**
+   * Base UI's `onOpenChange`. Opening takes the hovered table's line on `details.axis`, selects it,
+   * and hangs the menu from `details.trigger`; a grip does this. Closing gives the text its focus
+   * back, unless a click or focus went elsewhere.
+   */
+  setMenuOpen: (open: boolean, details?: TableMenuChange) => void;
   /** Run an action on the open menu's line, close the menu, and give the text its focus back. */
   act: (action: TableLineAction) => void;
   /** Add a row under the hovered table, or a column at its right. */
@@ -200,10 +214,10 @@ export interface UseTableControls {
    * (or columns) live, dragging back in removes the empty ones at the end, never one with something
    * in it. The whole drag is one undo step. A press that doesn't move stays a click.
    */
-  dragProps: (axes: readonly TableAxis[]) => TableDragProps;
+  getDragProps: (axes: readonly TableAxis[]) => TableDragProps;
 }
 
-/** What `dragProps` gives a part to spread on itself. */
+/** What `getDragProps` gives a part to spread on itself. */
 export interface TableDragProps {
   onPointerDown: (e: ReactPointerEvent<Element>) => void;
   onPointerMove: (e: ReactPointerEvent<Element>) => void;
@@ -291,20 +305,26 @@ export function useTableControls(): UseTableControls {
   }, [view, doc, setHovered]);
 
   const closeMenu = useCallback(
-    (focusText = true) => {
+    (focusText: boolean) => {
+      if (!menuOpen.current) return;
       menuOpen.current = false;
       setMenu(null);
       if (focusText) view?.focus();
     },
     [view],
   );
-  const openMenu = useCallback(
-    (pos: number, line: TableLine, count: number, anchor: Element) => {
-      if (!view?.editable || !selectTableLine(pos, line)(view.state, view.dispatch)) return;
+  const setMenuOpen = useCallback(
+    (open: boolean, details: TableMenuChange = {}) => {
+      if (!open) return closeMenu(details.reason !== "outside-press" && details.reason !== "focus-out");
+      const { axis = "row", trigger } = details;
+      if (!view?.editable || !hovered || !trigger) return;
+      const at = axis === "row" ? hovered.row : hovered.column;
+      const line = { axis, index: at.index };
+      if (!selectTableLine(hovered.pos, line)(view.state, view.dispatch)) return;
       menuOpen.current = true;
-      setMenu({ pos, line, count, anchor });
+      setMenu({ pos: hovered.pos, line, count: at.count, anchor: elementAnchor(() => trigger) });
     },
-    [view],
+    [view, hovered, closeMenu],
   );
   const act = useCallback(
     (action: TableLineAction) => {
@@ -351,7 +371,7 @@ export function useTableControls(): UseTableControls {
     [resize],
   );
 
-  const dragProps = useCallback(
+  const getDragProps = useCallback(
     (axes: readonly TableAxis[]): TableDragProps => ({
       onPointerDown: (e) => {
         dragged.current = false;
@@ -424,7 +444,7 @@ export function useTableControls(): UseTableControls {
   finishRef.current = finish;
   useEffect(() => () => finishRef.current(false), []);
 
-  return { hovered, menu, openMenu, closeMenu, act, append, dragging, dragProps };
+  return { hovered, menu, menuOpen: menu !== null, setMenuOpen, act, append, dragging, getDragProps };
 }
 
 const Context = createContext<UseTableControls | null>(null);
@@ -456,8 +476,9 @@ function useControls(part: string) {
  * column, which selects the line and opens its menu, and "+" bars that add a row or column at the
  * end. The parts are buttons with their behaviour and labels, not placed: put each where
  * `tableAnchor(controls.hovered, part, axis, controls.dragging)` says (Base UI's `Positioner anchor`), shown while
- * `controls.hovered` is. The menu is yours too: open while `controls.menu` is, anchored to its
- * `anchor`, its items calling `controls.act`.
+ * `controls.hovered` is. The menu is yours too: open while `controls.menuOpen` (Base UI's `open`,
+ * with `controls.setMenuOpen` its `onOpenChange`), anchored to `controls.menu.anchor`, its items
+ * calling `controls.act`.
  */
 export function Root({ controls, children }: { controls: UseTableControls; children?: ReactNode }) {
   return <Context.Provider value={controls}>{children}</Context.Provider>;
@@ -465,7 +486,7 @@ export function Root({ controls, children }: { controls: UseTableControls; child
 
 /** The grip of the hovered row (axis "row") or column (axis "column"), which opens its menu. */
 export function Grip({ axis, onClick, ...props }: { axis: TableAxis } & ComponentPropsWithoutRef<"button">) {
-  const { hovered: h, menu, openMenu, dragging } = useControls("Grip");
+  const { hovered: h, menu, setMenuOpen, dragging } = useControls("Grip");
   if (!h || dragging) return null;
   const line = axis === "row" ? h.row : h.column;
   return (
@@ -482,7 +503,7 @@ export function Grip({ axis, onClick, ...props }: { axis: TableAxis } & Componen
       onMouseDown={(e) => e.preventDefault()}
       onClick={(e) => {
         onClick?.(e);
-        if (!e.defaultPrevented) openMenu(h.pos, { axis, index: line.index }, line.count, e.currentTarget);
+        if (!e.defaultPrevented) setMenuOpen(true, { axis, trigger: e.currentTarget });
       }}
     />
   );
@@ -494,7 +515,7 @@ export function Grip({ axis, onClick, ...props }: { axis: TableAxis } & Componen
  * while the pointer is in the last column (or the last row, outside the last column); `data-dragging` while it's dragged.
  */
 export function Add({ axis, onClick, ...props }: { axis: TableAxis } & ComponentPropsWithoutRef<"button">) {
-  const { hovered: h, append, dragging, dragProps } = useControls("Add");
+  const { hovered: h, append, dragging, getDragProps } = useControls("Add");
   if (!h) return null;
   const lastColumn = h.column.index === h.column.count - 1;
   const near = axis === "column" ? lastColumn : h.row.index === h.row.count - 1 && !lastColumn;
@@ -502,7 +523,7 @@ export function Add({ axis, onClick, ...props }: { axis: TableAxis } & Component
     <button
       type="button"
       aria-label={axis === "row" ? "Add a row" : "Add a column"}
-      {...withDrag(props, dragProps([axis]))}
+      {...withDrag(props, getDragProps([axis]))}
       data-slot="table-add"
       data-axis={axis}
       data-near={near ? "" : undefined}
@@ -524,7 +545,7 @@ const BOTH: readonly TableAxis[] = ["row", "column"];
  * keyboard adds and deletes lines from the grips' menus, so it's hidden from assistive technology.
  */
 export function Corner(props: ComponentPropsWithoutRef<"div">) {
-  const { hovered, dragging, dragProps } = useControls("Corner");
+  const { hovered, dragging, getDragProps } = useControls("Corner");
   if (!hovered) return null;
-  return <div aria-hidden {...withDrag(props, dragProps(BOTH))} data-slot="table-corner" data-dragging={dragging?.length === 2 ? "" : undefined} />;
+  return <div aria-hidden {...withDrag(props, getDragProps(BOTH))} data-slot="table-corner" data-dragging={dragging?.length === 2 ? "" : undefined} />;
 }

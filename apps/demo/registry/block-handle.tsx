@@ -125,7 +125,7 @@ export function BlockHandle({ className, slash = true, ...menu }: BlockHandlePro
           className="z-30"
         >
           <Popover.Popup
-            {...handle.handleProps}
+            {...handle.partProps}
             ref={handlePopup}
             data-leaving={moving.leaving || undefined}
             data-arrived={moving.arrived || undefined}
@@ -173,7 +173,7 @@ export function BlockHandle({ className, slash = true, ...menu }: BlockHandlePro
                   // From the handle the block is selected, as a drag selects it.
                   if (!handle.openedFromKeyboard) handle.select();
                 }
-                handle.setMenuOpen(open, { keyboard: open ? false : handle.openedFromKeyboard });
+                handle.setMenuOpen(open);
               }}
             >
               <EditorTooltip
@@ -204,7 +204,7 @@ export function BlockHandle({ className, slash = true, ...menu }: BlockHandlePro
                 </EditorMenuTrigger>
               </EditorTooltip>
               <EditorMenuContent
-                {...handle.handleProps}
+                {...handle.partProps}
                 aria-label="Block"
                 data-menu="block"
                 side="left"
@@ -214,7 +214,7 @@ export function BlockHandle({ className, slash = true, ...menu }: BlockHandlePro
                 finalFocus={focusAfterClose(focusAfter, () => (acted.current || handle.openedFromKeyboard ? (view?.dom ?? true) : true))}
               >
                 {block && (
-                  <BlockMenuItems block={block} run={run} kinds={kinds} current={current} submenuProps={handle.handleProps} focusAfter={focusAfter} {...menu} />
+                  <BlockMenuItems block={block} run={run} kinds={kinds} current={current} submenuProps={handle.partProps} focusAfter={focusAfter} {...menu} />
                 )}
               </EditorMenuContent>
             </EditorMenu>

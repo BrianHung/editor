@@ -1,6 +1,6 @@
-import { defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
+import { defineNodes, union } from "@editor-components/core";
 import { defineMediaBlock } from "@editor-components/media";
-import { type ImageOptions, imagePlugin, isEmbeddableURL } from "./plugin";
+import { type ImageOptions, isEmbeddableURL, isImageURL } from "./plugin";
 import { imageBlock, imageInline } from "./schema";
 
 export {
@@ -10,7 +10,7 @@ export {
   selectedImage,
   setImageAttrs,
 } from "./commands";
-export { type ImageOptions, imagePlugin, isEmbeddableURL, isImageURL } from "./plugin";
+export { type ImageOptions, isEmbeddableURL, isImageURL } from "./plugin";
 export { type ImageAlign, type ImageAttrs, imageBlock, imageInline } from "./schema";
 
 /**
@@ -32,7 +32,7 @@ export function defineImage({ upload, accept = (file) => file.type.startsWith("i
       accept,
       uploadingLabel,
       link: (url) => (isEmbeddableURL(url) ? { src: url.trim() } : null),
+      fileURL: isImageURL,
     }),
-    withPriority(definePlugin(imagePlugin()), Priority.high),
   );
 }

@@ -26,7 +26,7 @@ function ActiveThread() {
   return (
     <Popover.Root open={!!comment} onOpenChange={(open) => !open && setActive(null)}>
       <Popover.Portal>
-        <Popover.Positioner anchor={comment?.anchor()} side="bottom" align="start" sideOffset={8}>
+        <Popover.Positioner anchor={comment?.anchor} side="bottom" align="start" sideOffset={8}>
           <Popover.Popup initialFocus={false}>{comment && <Thread id={comment.id} />}</Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -97,7 +97,7 @@ Commented text is wrapped in an inline decoration with `data-comment` and the id
 
 `useComments()` from `@editor-components/comments/react` returns:
 
-- `comments`: each comment with `anchor()`, a `VirtualAnchor` measured from its text when called. Pass it to a popover's `anchor`, or read `anchor()?.getBoundingClientRect().top` to place a thread in a margin.
+- `comments`: each comment with `anchor`, a `VirtualAnchor` measured from its text each time it is asked. Pass it to a popover's `anchor`, or read `anchor?.getBoundingClientRect().top` to place a thread in a margin.
 - `active`: the active comment's id, or null.
 - `setActive(id | null)` and `remove(id)`.
 

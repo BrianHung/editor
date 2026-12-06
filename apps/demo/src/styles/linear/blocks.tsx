@@ -4,7 +4,6 @@ import {
   setChecklist,
   setCodeBlock,
   setHeading,
-  setParagraph,
   toggleBlockquote,
   toggleBulletList,
   toggleOrderedList,
@@ -22,7 +21,7 @@ import { SFListNumber } from "sf-symbols-lib/monochrome/SFListNumber";
 import { SFMinus } from "sf-symbols-lib/monochrome/SFMinus";
 import { SFQuoteOpening } from "sf-symbols-lib/monochrome/SFQuoteOpening";
 import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
-import type { Choice } from "@/components/ui/block-types";
+import { LISTS as LIST_BLOCKS, restyle, TEXT_BLOCKS } from "@/components/ui/block-types";
 import { BlockMenu, BubbleToolbar, CodeBlockButton, LinkButton, MarkButtons, QuoteButton } from "@/components/ui/formatting-toolbar";
 import { openLink } from "@/components/page-editor";
 import type { SlashItem } from "@/components/ui/slash-menu";
@@ -104,23 +103,22 @@ export function LinearKeys() {
   return null;
 }
 
-const TEXT: Choice[] = [
-  { label: "Regular text", shortcut: "⌘⌥0", node: "paragraph", command: setParagraph() },
+/** Text and headings in Linear's words and keys, with no icons. */
+const TEXT = restyle(TEXT_BLOCKS, [
+  { label: "Regular text", shortcut: "⌘⌥0", icon: undefined },
   ...[1, 2, 3].map((level) => ({
-    label: `Heading ${level}`,
     content: <span className={`font-semibold leading-5 ${["", "text-[15px]", "text-[14px]", "text-[13px]"][level]}`}>{`Heading ${level}`}</span>,
     shortcut: `⌘⌥${level}`,
-    node: "heading",
-    attrs: { level },
-    command: setHeading({ level }),
+    icon: undefined,
   })),
-];
+]);
 
-const LISTS: Choice[] = [
-  { label: "List", icon: SFListBullet, node: "bullet_list", command: toggleBulletList() },
-  { label: "Numbered list", icon: SFListNumber, node: "ordered_list", command: toggleOrderedList() },
-  { label: "Checklist", icon: SFChecklist, node: "checklist_item", command: setChecklist() },
-];
+/** Lists in Linear's words, with its icons. */
+const LISTS = restyle(LIST_BLOCKS, [
+  { label: "List", icon: SFListBullet },
+  { label: "Numbered list", icon: SFListNumber },
+  { label: "Checklist", icon: SFChecklist },
+]);
 
 /** Linear's dropdowns are smaller than its `/` menu: 200px wide, 28px rows, radius 8. */
 const DROPDOWN =

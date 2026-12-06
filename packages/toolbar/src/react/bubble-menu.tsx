@@ -39,11 +39,11 @@ const textSelected = (state: EditorState) => {
 export interface UseBubbleMenu {
   open: boolean;
   /** The selection's box. */
-  anchor: () => VirtualAnchor | null;
+  anchor: VirtualAnchor | null;
   /** Where the selection ends: a zero-width box at the end of its last line, for a menu that opens after the text rather than over it. */
-  endAnchor: () => VirtualAnchor | null;
+  endAnchor: VirtualAnchor | null;
   /** Spread on the toolbar's popup. */
-  menuProps: {
+  popupProps: {
     "data-slot": "bubble-menu";
     [BUBBLE_MENU_PART]: "";
     ref: RefCallback<HTMLElement>;
@@ -74,7 +74,7 @@ const endOf = (view: EditorView, to: number): VirtualAnchor => ({
  * selection.
  *
  * Put the toolbar in a popover of your own, open while `open` and anchored to `anchor`, and spread
- * `menuProps` on it, so moving focus into it doesn't count as leaving. Spread `partProps` on any
+ * `popupProps` on it, so moving focus into it doesn't count as leaving. Spread `partProps` on any
  * popup the toolbar opens in its own portal.
  *
  * From the keyboard: Alt+F10 (`focusKey`) in the text moves focus to the toolbar's first button, and
@@ -149,9 +149,9 @@ export function useBubbleMenu({ shouldShow = textSelected, focusKey = "Alt-F10" 
   );
   return {
     open: !!view && focused && !dragging && view.editable !== false && show,
-    anchor: useCallback(() => (view ? rangeAnchor(view, from, to) : null), [view, from, to]),
-    endAnchor: useCallback(() => (view ? endOf(view, to) : null), [view, to]),
-    menuProps: { "data-slot": "bubble-menu", [BUBBLE_MENU_PART]: "", ref, onBlur, onKeyDown },
+    anchor: useMemo(() => (view ? rangeAnchor(view, from, to) : null), [view, from, to]),
+    endAnchor: useMemo(() => (view ? endOf(view, to) : null), [view, to]),
+    popupProps: { "data-slot": "bubble-menu", [BUBBLE_MENU_PART]: "", ref, onBlur, onKeyDown },
     partProps: { [BUBBLE_MENU_PART]: "" },
   };
 }

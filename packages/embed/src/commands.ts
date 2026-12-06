@@ -1,8 +1,8 @@
 import { facetValue } from "@editor-components/core";
-import { insertMedia, type SelectedMedia, selectedMedia, setMediaAttrs } from "@editor-components/media";
+import { insertMedia, placeMedia, type SelectedMedia, selectedMedia, setMediaAttrs } from "@editor-components/media";
 import { closeHistory } from "prosemirror-history";
 import type { NodeType } from "prosemirror-model";
-import { type Command, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
+import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { isCaptioned, type PastedLink, pastedLink } from "./plugin";
 import { embedProviders, genericProvider, parseEmbedURL, type ResolvedEmbed, resolveEmbed } from "./providers";
 import type { BookmarkAttrs, EmbedAttrs } from "./schema";
@@ -56,12 +56,7 @@ export const setEmbedAttrs =
 function convert(state: EditorState, pos: number, type: NodeType, attrs: Record<string, unknown>): Transaction {
   const node = state.doc.nodeAt(pos)!;
   const content = isCaptioned(node) ? node.content : undefined;
-  const block = type.create(attrs, content);
-  const tr = closeHistory(state.tr).replaceWith(pos, pos + node.nodeSize, block);
-  // Keep a line below it to write on.
-  const after = pos + block.nodeSize;
-  if (after === tr.doc.content.size && state.schema.nodes.paragraph) tr.insert(after, state.schema.nodes.paragraph.create());
-  return tr.setSelection(NodeSelection.create(tr.doc, pos)).scrollIntoView();
+  return placeMedia(closeHistory(state.tr), pos, pos + node.nodeSize, type.create(attrs, content)).scrollIntoView();
 }
 
 /** What a pasted link can become. */

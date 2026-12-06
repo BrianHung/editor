@@ -1,5 +1,5 @@
 import { type PreviewTarget, previewElement, previewTarget } from "@editor-components/hover-preview";
-import { useEditorView } from "@editor-components/react";
+import { elementAnchor, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 export interface HoverPreviewOptions {
@@ -20,7 +20,7 @@ export interface UseHoverPreview {
    */
   pending: PreviewTarget | null;
   /** The link or mention to place the card against. */
-  anchor: Element | null;
+  anchor: VirtualAnchor | null;
   /** Spread on the card, so the pointer can move onto it and stay. */
   popupProps: { onPointerEnter: () => void; onPointerLeave: () => void };
   /** Close the card now (Escape, or a click inside it that goes elsewhere). */
@@ -35,7 +35,7 @@ export interface UseHoverPreview {
  */
 export function useHoverPreview({ delay = 500, closeDelay = 150 }: HoverPreviewOptions = {}): UseHoverPreview {
   const view = useEditorView();
-  const [anchor, setAnchor] = useState<Element | null>(null);
+  const [shownElement, setShownElement] = useState<Element | null>(null);
   const [resting, setResting] = useState<Element | null>(null);
   const shown = useRef<Element | null>(null);
   const opening = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -49,7 +49,7 @@ export function useHoverPreview({ delay = 500, closeDelay = 150 }: HoverPreviewO
     if (!element) onCard.current = false;
     shown.current = element;
     setResting(null);
-    setAnchor(element);
+    setShownElement(element);
   }, []);
   const stay = useCallback(() => clearTimeout(closing.current), []);
   const leave = useCallback(() => {
@@ -89,7 +89,7 @@ export function useHoverPreview({ delay = 500, closeDelay = 150 }: HoverPreviewO
   }, [view, delay, show, stay, leave, close]);
 
   // An edit that removes the link or mention takes its card with it.
-  const live = anchor?.isConnected ? anchor : null;
+  const live = shownElement?.isConnected ? shownElement : null;
   const target = live && view ? previewTarget(live, view.dom) : null;
   const pending = resting?.isConnected && view ? previewTarget(resting, view.dom) : null;
   const popupProps = useMemo(
@@ -105,7 +105,9 @@ export function useHoverPreview({ delay = 500, closeDelay = 150 }: HoverPreviewO
     }),
     [stay, leave],
   );
-  return { open: !!target, target, pending, anchor: target ? live : null, popupProps, close };
+  const element = target ? live : null;
+  const anchor = useMemo(() => (element ? elementAnchor(() => element) : null), [element]);
+  return { open: !!target, target, pending, anchor, popupProps, close };
 }
 
 export type { PreviewTarget } from "@editor-components/hover-preview";

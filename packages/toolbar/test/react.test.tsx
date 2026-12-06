@@ -20,9 +20,9 @@ function Probe() {
 
 /** A bubble menu with no popover: shown while open, its anchor the selection. */
 function Bubble() {
-  const { open, anchor, menuProps } = useBubbleMenu({ shouldShow: (s) => !s.selection.empty });
+  const { open, anchor, popupProps } = useBubbleMenu({ shouldShow: (s) => !s.selection.empty });
   return open ? (
-    <div {...menuProps} data-anchored={anchor() ? "" : undefined}>
+    <div {...popupProps} data-anchored={anchor ? "" : undefined}>
       bubble <button type="button">Bubble bold</button>
     </div>
   ) : null;

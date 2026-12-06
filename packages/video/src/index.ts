@@ -24,7 +24,7 @@ export const insertVideo = (attrs: Partial<VideoAttrs> = {}): Command => insertM
 /**
  * Videos: `video`, a video file on its own line in the browser's own player, with an optional
  * caption, a width and an alignment. Pasting or dropping video files uploads them
- * (`options.upload`); a link to a video file in its picker plays that file. A link to a video
+ * (`options.upload`); a video file's address pasted on an empty line, or given to its picker, plays that file. A link to a video
  * site (YouTube, Vimeo, Loom) given to its picker makes an embed, when `defineEmbed` is there.
  * Arrows, Enter, Backspace and ⌘⌥M are what every media block shares, from
  * `@editor-components/media`.
@@ -42,6 +42,7 @@ export function defineVideo({ upload, accept = (file) => file.type.startsWith("v
       uploadingLabel,
       link: (url) => (isVideoURL(url) && isSafeMediaSrc(url, "video") ? { src: url.trim() } : null),
       claimLinks: true,
+      fileURL: (url) => isVideoURL(url) && isSafeMediaSrc(url, "video"),
     }),
   );
 }

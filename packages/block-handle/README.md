@@ -17,13 +17,13 @@ import { useBlockHandle } from "@editor-components/block-handle/react";
 function Handle() {
   const handle = useBlockHandle();
   if (!handle.open) return null;
-  // Position a button at handle.anchor, and spread handle.handleProps and handle.dragProps on it.
+  // Position a button at handle.anchor, and spread handle.partProps and handle.dragProps on it.
 }
 ```
 
 The editor needs `defineBlockActions`. Render `Handle` inside `Editor.Root`.
 
-`useBlockHandle()` returns `open`, `block`, `anchor`, `menuOpen`, `setMenuOpen`, `openedFromKeyboard`, `select`, `dragging`, `handleProps` and `dragProps`. Dragging moves the block where ProseMirror drops it; add `prosemirror-dropcursor` to show where. ⌘/ opens the menu for the block with the cursor, so every action on the handle has a key; `openedFromKeyboard` says to return focus to the text when the menu closes. The handle hides while you type.
+`useBlockHandle()` returns `open`, `block`, `anchor`, `menuOpen`, `setMenuOpen`, `openedFromKeyboard`, `select`, `dragging`, `partProps` and `dragProps`. Dragging moves the block where ProseMirror drops it; add `prosemirror-dropcursor` to show where. ⌘/ opens the menu for the block with the cursor, so every action on the handle has a key; `openedFromKeyboard` says to return focus to the text when the menu closes. The handle hides while you type.
 
 ## Entry points
 

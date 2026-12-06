@@ -48,7 +48,7 @@ test("hovering a table shows its grips; a grip opens its line's menu, whose acti
   const grip = screen.getByRole("button", { name: "Row 1 options" });
   await act(async () => void fireEvent.click(grip));
   expect(controls.menu?.line).toEqual({ axis: "row", index: 0 });
-  expect(controls.menu?.anchor).toBe(grip);
+  expect(controls.menu?.anchor.contextElement).toBe(grip);
   await act(async () => controls.act("duplicate"));
   expect(controls.menu).toBeNull();
   expect(view.state.doc.firstChild!.childCount).toBe(2);

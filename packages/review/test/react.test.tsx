@@ -43,7 +43,7 @@ test("useReview steps through the changes, wrapping around, and anchors each to 
   act(() => review.previous());
   expect(review.current?.kind).toBe("inserted");
 
-  const anchor = review.current!.anchor()!;
+  const anchor = review.current!.anchor!;
   expect(anchor.contextElement).toBe(view.dom);
   act(() => review.accept(review.current!.id));
   expect(review.changes.map((c) => c.kind)).toEqual(["changed"]);
