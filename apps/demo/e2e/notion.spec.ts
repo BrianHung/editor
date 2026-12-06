@@ -158,7 +158,8 @@ test.describe("motion", () => {
 
   test("the handle fades out before it moves to the next block, then shows there at once; its menu grows from its middle", async ({ page }) => {
     const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
-    const blocks = text.locator(":scope > *");
+    // The title has no handle: the blocks are after it.
+    const blocks = text.locator(":scope > :not([data-page-title])");
     const handle = page.locator("[data-block-handle][role=presentation]");
     await blocks.nth(0).hover();
     await expect(handle).toHaveCSS("opacity", "1");

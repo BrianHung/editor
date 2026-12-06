@@ -250,7 +250,7 @@ export function MediaPicker({
             className={cn("origin-(--transform-origin) p-0 font-editor text-sm", mediaSurface, className)}
           >
             {/* Remount per block, so a field never carries over to the next one. */}
-            {picker.open && <PickerTabs key={`${picker.pos}:${picker.src}`} tabs={tabs} />}
+            {picker.open && <MediaPickerTabs key={`${picker.pos}:${picker.src}`} tabs={tabs} />}
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -258,7 +258,8 @@ export function MediaPicker({
   );
 }
 
-function PickerTabs({ tabs }: { tabs: MediaPickerTab[] }) {
+/** A picker's tabs over their panels, with `actions` (Remove) at the end of the tab row. */
+export function MediaPickerTabs({ tabs, actions }: { tabs: MediaPickerTab[]; actions?: ReactNode }) {
   const tab =
     "relative h-(--editor-media-tab-height) rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] px-(--editor-media-tab-padding-x) text-[var(--editor-media-tab-foreground,var(--editor-menu-muted))] text-sm outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:ring-2 focus-visible:ring-ring data-active:text-editor-menu-foreground";
   return (
@@ -270,6 +271,7 @@ function PickerTabs({ tabs }: { tabs: MediaPickerTab[] }) {
           </Tabs.Tab>
         ))}
         <Tabs.Indicator className="absolute bottom-0 left-[calc(var(--active-tab-left)+var(--editor-media-tab-indicator-inset))] h-0.5 w-[calc(var(--active-tab-width)-2*var(--editor-media-tab-indicator-inset))] bg-editor-menu-foreground transition-[left,width] duration-150 ease-out" />
+        {actions && <span className="ms-auto flex items-center">{actions}</span>}
       </Tabs.List>
       {tabs.map((t) => (
         <Tabs.Panel key={t.value} value={t.value} className="p-(--editor-media-picker-padding) outline-none">

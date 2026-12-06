@@ -20,7 +20,7 @@ import { defineImage, type ImageOptions } from "@editor-components/image";
 import { defineImageViews } from "@editor-components/image/react";
 import { Editor, useEditorView } from "@editor-components/react";
 import { defineMath } from "@editor-components/math";
-import { definePageAttrs } from "@editor-components/page";
+import { definePageAttrs, definePageTitle } from "@editor-components/page";
 import { defineMathViews } from "@editor-components/math/react";
 import { defineTable } from "@editor-components/table";
 import { defineTableOfContents, isHeading } from "@editor-components/toc";
@@ -58,6 +58,8 @@ export interface PageOptions {
   blockIds?: boolean;
   /** Blocks selected as blocks: Escape, Shift-↑ and ↓, and a box dragged from the margin. Default true. */
   blockSelection?: boolean;
+  /** A title as the page's first node (`definePageTitle`), with this placeholder; none when unset. */
+  title?: string;
 }
 
 const PREVIEW_MODES = [
@@ -127,15 +129,23 @@ function CodeHeader() {
 }
 
 /**
- * A page's extensions: a page's layout and settings (full width), every block, blocks selected as blocks, highlighted code with a language menu and Mermaid diagrams, pasted Markdown, arrows as you type, tables, equations,
+ * A page's extensions: a page's layout and settings (full width, cover, icon, font), a title with `title`, every block, blocks selected as blocks, highlighted code with a language menu and Mermaid diagrams, pasted Markdown, arrows as you type, tables, equations,
  * images, files, columns, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder;
  * ⌘⇧H applies the color picked last. The `/`, `@` and `:` menus add their own completions.
  */
-export function definePage({ placeholder = "Write, or type '/' for commands…", mentions, images, blockIds = true, blockSelection = true }: PageOptions = {}) {
+export function definePage({
+  placeholder = "Write, or type '/' for commands…",
+  mentions,
+  images,
+  blockIds = true,
+  blockSelection = true,
+  title,
+}: PageOptions = {}) {
   return union(
     defineBasicExtension(),
     // The page's grid, which a style's --editor-page-* tokens size, and its settings on the doc.
     definePageAttrs(),
+    title === undefined ? union() : definePageTitle({ placeholder: title }),
     defineLastColorKey(),
     blockSelection ? defineBlockSelection() : union(),
     // Pasted Markdown becomes blocks, and -> becomes →.
@@ -163,7 +173,8 @@ export function definePage({ placeholder = "Write, or type '/' for commands…",
     defineBlockIds(blockIds ? {} : { types: isHeading }),
     defineTableOfContents(),
     defineTableOfContentsBlock(),
-    definePlaceholder({ text: (block) => (block.type === "heading" ? `Heading ${block.attrs.level}` : placeholder) }),
+    // The title shows its own placeholder.
+    definePlaceholder({ text: (block) => (block.type === "title" ? null : block.type === "heading" ? `Heading ${block.attrs.level}` : placeholder) }),
   );
 }
 
@@ -192,6 +203,8 @@ export interface PageEditorProps {
   linkSuggestions?: LinkSuggestion[];
   /** An image's alignments include Wide and Page width, past the text column. Default true. */
   mediaBreakout?: boolean;
+  /** What goes just before the text, inside the editor: a `<PageHeader />`. */
+  header?: ReactNode;
   /** More parts inside the editor: a mention menu, an `EmojiPickerButton`. */
   children?: ReactNode;
 }
@@ -212,10 +225,12 @@ export function PageEditor({
   blockMenu,
   linkSuggestions,
   mediaBreakout = true,
+  header,
   children,
 }: PageEditorProps) {
   return (
     <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange}>
+      {header}
       <Editor.Content className={cn(findHighlights, className)} aria-label={label} />
       {slashMenu === undefined ? <SlashMenu items={slashItems} /> : slashMenu}
       <BlockHandle {...blockMenu} />

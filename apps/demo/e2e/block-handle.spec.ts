@@ -4,7 +4,7 @@ test("the handle follows the hovered block and centres on its first line; its me
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   const options = page.getByRole("button", { name: "Block options" });
-  const blocks = text.locator(":scope > *");
+  const blocks = text.locator(":scope > :not([data-page-title])");
 
   for (const i of [0, 1, 2, 4]) {
     const block = blocks.nth(i);
@@ -38,7 +38,7 @@ test("a block dropped just above the first block or below the last goes first or
   await page.setViewportSize({ width: 1280, height: 1600 });
   await page.goto("/");
   const editor = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
-  const blocks = editor.locator(":scope > *");
+  const blocks = editor.locator(":scope > :not([data-page-title])");
   const handle = page.getByRole("button", { name: "Block options" });
   const texts = () => blocks.evaluateAll((els) => els.map((el) => el.textContent ?? ""));
   const drag = async (index: number, to: (first: DOMRect, last: DOMRect) => number) => {

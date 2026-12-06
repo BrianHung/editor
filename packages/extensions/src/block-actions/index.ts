@@ -21,6 +21,9 @@ const rangeAt = ($from: ResolvedPos, $to: ResolvedPos, depth: number): BlockRang
   endIndex: $to.indexAfter(depth),
 });
 
+/** A node at the document's top outside the `block` group, such as a page's title, is no block: it has no handle, and blocks don't move past it. */
+const isFixed = (node: Node, parent: Node) => parent.type === parent.type.schema.topNodeType && !node.type.spec.group?.split(" ").includes("block");
+
 /**
  * The blocks a selection is in, as a person sees them: a list item rather than its first paragraph,
  * and a quote rather than its only paragraph. A selected block node is itself.
@@ -46,7 +49,9 @@ export function blockRange(state: EditorState, selection: Selection = state.sele
     if (!whole && !firstOfItem) break;
     depth--;
   }
-  return rangeAt($from, $to, depth);
+  const range = rangeAt($from, $to, depth);
+  for (let i = range.startIndex; i < range.endIndex; i++) if (isFixed(range.parent.child(i), range.parent)) return null;
+  return range;
 }
 
 /** The block that starts at `pos`, as `blockRange` reads it: a list item's first paragraph stands for the item. */
@@ -80,6 +85,7 @@ export const moveBlock =
     const index = dir < 0 ? range.startIndex - 1 : range.endIndex;
     if (index < 0 || index >= range.parent.childCount) return false;
     const neighbour = range.parent.child(index);
+    if (isFixed(neighbour, range.parent)) return false;
     if (dispatch) {
       const slice = state.doc.slice(range.from, range.to);
       const tr = state.tr.delete(range.from, range.to);

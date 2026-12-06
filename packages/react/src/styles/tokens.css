@@ -144,6 +144,16 @@
   --editor-page-content-width: 100%;
   --editor-page-wide-width: var(--editor-page-content-width);
   --editor-page-gutter: 0px;
+  /* A page's settings and header, from @editor-components/page: the serif and mono typefaces, small
+     text's size, the title, the cover's height, the icon's size and the room above the header without a cover. */
+  --editor-page-font-serif: ui-serif, Georgia, Cambria, serif;
+  --editor-page-font-mono: var(--editor-font-mono);
+  --editor-page-small-font-size: 0.875rem;
+  --editor-page-title-size: 2.5rem;
+  --editor-page-title-weight: 700;
+  --editor-page-cover-height: 30vh;
+  --editor-page-icon-size: 78px;
+  --editor-page-header-padding: 80px;
   /* Tables, from @editor-components/table: as wide as the text (each column at least its width), and
      on a page, in the text column; a style lets them reach the page's edges with the breakout lines and insets */
   --editor-table-width: 100%;

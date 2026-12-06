@@ -4,7 +4,7 @@ test("Notion: the handle's buttons say what they do, under them, after the point
   await page.goto("/");
   await page.getByRole("tab", { name: "Notion" }).click();
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
-  await text.locator(":scope > *").first().hover();
+  await text.locator(":scope > :not([data-page-title])").first().hover();
   const drag = page.getByRole("button", { name: "Block options" });
   const box = (await drag.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 2 });

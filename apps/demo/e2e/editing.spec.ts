@@ -116,7 +116,7 @@ test("Turn into from a bulleted item: the toolbar says Bulleted list, Heading 1 
   await expect(page.getByRole("menuitemradio", { name: "Text", exact: true })).toHaveAttribute("aria-checked", "false");
   await page.getByRole("menuitemradio", { name: "Heading 1", exact: true }).click();
 
-  await expect(text.locator(":scope > h1")).toHaveText("milk");
+  await expect(text.locator(":scope > h1:not([data-page-title])")).toHaveText("milk");
   await expect(text.locator("li").filter({ hasText: /^milk$/ })).toHaveCount(0);
   await expect(text.locator("li").filter({ hasText: /^(before|after)$/ })).toHaveCount(2);
 
