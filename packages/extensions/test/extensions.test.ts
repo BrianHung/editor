@@ -391,7 +391,7 @@ describe("hardening", () => {
 });
 
 describe("blockquote", () => {
-  test("`> ` is a quote where there are no toggles (Markdown's and Slack's)", () => {
+  test("`> ` is a quote where there are no toggles (as in Markdown)", () => {
     const { type, doc } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineBlockquote())));
     type("> ");
     expect(doc()).toBe("doc(blockquote(paragraph))");

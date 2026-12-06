@@ -34,7 +34,7 @@ Dragging needs a handle that drags whole blocks, such as `useBlockHandle` from `
 
 ## Nodes
 
-`column_list` is a row of two or more `column`s. A `column` holds blocks; its `width` is its share of the row, between 0 and 1, or `null` for an equal share. Columns don't nest. In HTML a row is `<div data-column-list>` and a column `<div data-column data-width="0.5">`, with the share in `--column-width`.
+`column_list` is a row of two or more `column`s. A `column` holds blocks; its `width` is its share of the row, between 0 and 1, or `null` for an equal share. Columns don't nest. In HTML a row is `<div data-column-list>` and a column `<div data-column data-width="0.5">`, with the share in `--editor-column-width`.
 
 For plain ProseMirror, the specs are exported as `columnList` and `column`, the keys as `columnKeys`, and the rest as `columnsPlugin()`.
 

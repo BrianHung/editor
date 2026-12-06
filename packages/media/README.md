@@ -80,7 +80,7 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 
 ## React
 
-`@editor-components/media/react` has the headless parts of a media node view, `MediaBlock.Root`, `Frame`, `Resize`, `Shield`, `Placeholder` and `Caption`, and `useMediaBlock(props, options)` to build your own. They have no look: the root carries `data-media`, `data-align`, `data-layout` (past the text column), `data-selected`, `data-empty`, `data-caption="hidden"`, `data-resizing` and `aria-busy`, and its size in `--media-width` and `--media-height`. `@editor-components/react/content.css` styles them from the `--editor-media-*` tokens.
+`@editor-components/media/react` has the headless parts of a media node view, `MediaBlock.Root`, `Frame`, `Resize`, `Shield`, `Placeholder` and `Caption`, and `useMediaBlock(props, options)` to build your own. They have no look: the root carries `data-media`, `data-align`, `data-layout` (past the text column), `data-selected`, `data-empty`, `data-caption="hidden"`, `data-resizing` and `aria-busy`, and its size in `--editor-media-width` and `--editor-media-height`. `@editor-components/react/content.css` styles them from the `--editor-media-*` tokens.
 
 Resize handles are separators you can move with the arrow keys. A centred block grows on both sides. Drag events pass through a block's frame, so a block can be dropped onto a picture.
 

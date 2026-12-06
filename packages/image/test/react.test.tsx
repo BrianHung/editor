@@ -48,7 +48,7 @@ test("dragging a side handle resizes the image, keeping its shape, and stores th
   // Centered, it grows on both sides: 50px to the right is 100px wider.
   fireEvent.pointerDown(right, { button: 0, clientX: 500, pointerId: 1 });
   fireEvent.pointerMove(right, { clientX: 550, pointerId: 1 });
-  expect(container.querySelector("figure")!.style.getPropertyValue("--media-width")).toBe("500px");
+  expect(container.querySelector("figure")!.style.getPropertyValue("--editor-media-width")).toBe("500px");
   expect(view.state.doc).toBe(steps);
   fireEvent.pointerUp(right, { clientX: 550, pointerId: 1 });
   expect(view.state.doc.firstChild!.attrs.width).toBe(500);

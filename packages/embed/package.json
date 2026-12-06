@@ -75,7 +75,6 @@
     "@editor-components/react": "^1.0.0-alpha.0",
     "@editor-components/test-utils": "*",
     "@handlewithcare/react-prosemirror": "^3.0.6",
-    "@testing-library/react": "^16.3.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "jsdom": "^26.1.0",

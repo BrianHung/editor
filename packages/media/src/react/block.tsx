@@ -243,7 +243,7 @@ type RootProps = NodeViewComponentProps &
  * `data-media`, the `kind` attribute, `data-align` (and `data-layout` past the text column), `data-selected`, `data-empty` (no source),
  * `data-caption="hidden"` (no caption and the cursor elsewhere), `data-resizing`,
  * `data-media-uploading` while its file uploads, and `data-fill` for one as wide as the column by
- * default. `--media-width` and `--media-height` hold its size.
+ * default. `--editor-media-width` and `--editor-media-height` hold its size.
  */
 export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
   { nodeProps, children, kind, source, fill, minWidth, minHeight, [PREVIEW_ATTR]: preview, "data-placeholder": _placeholder, ...props },
@@ -252,8 +252,8 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
   const block = useMediaBlock(nodeProps, { source, fill, minWidth, minHeight, preview: preview ?? null });
   const style: Record<string, string> = {};
   const layout = mediaLayoutAttrs(block.align);
-  if (block.width && !spansWidth(block.align)) style["--media-width"] = `${block.width}px`;
-  if (block.height) style["--media-height"] = `${block.height}px`;
+  if (block.width && !spansWidth(block.align)) style["--editor-media-width"] = `${block.width}px`;
+  if (block.height) style["--editor-media-height"] = `${block.height}px`;
   return (
     <Context.Provider value={block}>
       <figure

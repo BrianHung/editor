@@ -76,7 +76,7 @@ test("dragging the row bar adds rows live and keeps them as one undo step; the b
   await pointer(window, "pointermove", 0);
   const rows = () => view.state.doc.firstChild!.childCount;
   let bar = screen.getByRole("button", { name: "Add a row" });
-  // Unlaid out, a row's step is Notion's 32px: 100px down is three rows, shown as it goes.
+  // Unlaid out, a row's step is 32px: 100px down is three rows, shown as it goes.
   await pointer(bar, "pointerdown", 0);
   await pointer(bar, "pointermove", 50);
   expect(rows()).toBe(3);
