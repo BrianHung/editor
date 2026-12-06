@@ -51,6 +51,7 @@ export {
   unsetLink,
   updateLink,
 } from "./link";
+export { defineFocusMode, type FocusModeOptions, isFocusMode, toggleFocusMode } from "./focus-mode";
 export { defineMarkdownPaste, looksLikeMarkdown, type MarkdownPasteOptions } from "./markdown-paste";
 export { defineList, toggleBulletList, toggleOrderedList, sinkListItem, liftListItem, splitListItem } from "./list";
 export { defineParagraph, setParagraph } from "./paragraph";

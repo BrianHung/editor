@@ -111,6 +111,7 @@ export const tokens = stylex.defineVars({
   "--editor-block-selection": "rgb(35 131 226 / 0.14)",
   "--editor-block-selection-radius": "4px",
   "--editor-block-selection-band": "rgb(35 131 226 / 0.1)",
+  "--editor-focus-mode-opacity": "0.3",
   "--editor-menu-background": "light-dark(#ffffff, #171717)",
   "--editor-menu-foreground": "light-dark(#171717, #fafafa)",
   "--editor-menu-muted": "light-dark(#737373, #a3a3a3)",

@@ -132,6 +132,8 @@
   --editor-block-selection: rgb(35 131 226 / 0.14);
   --editor-block-selection-radius: 4px;
   --editor-block-selection-band: rgb(35 131 226 / 0.1);
+  /* Blocks other than the one being written in, in focus mode (`defineFocusMode`) */
+  --editor-focus-mode-opacity: 0.3;
 
   /* Menus: `/`, `@`, the bubble toolbar */
   --editor-menu-background: light-dark(#ffffff, #171717);

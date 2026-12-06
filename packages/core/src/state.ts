@@ -1,6 +1,7 @@
 import { DOMParser, DOMSerializer, type Node, type Schema } from "prosemirror-model";
 import { type Command, EditorState, Selection, type Transaction } from "prosemirror-state";
 import type { Extension } from "./extension";
+import { htmlDocument } from "./html";
 import { resolve } from "./resolve";
 
 /*
@@ -92,10 +93,19 @@ export function setContent(content: Content): Command {
   };
 }
 
-/** A document as HTML, from its schema's `toDOM`. */
+/**
+ * A document as HTML, from its schema's `toDOM`. It works without a DOM too, so a server can render a
+ * page read-only: `<div data-slot="editor-content" dangerouslySetInnerHTML={{ __html: getHTML(doc) }} />`.
+ */
 export function getHTML(doc: Node): string {
-  const el = dom("getHTML").createElement("div");
-  el.append(DOMSerializer.fromSchema(doc.type.schema).serializeFragment(doc.content));
+  const serializer = DOMSerializer.fromSchema(doc.type.schema);
+  if (typeof document === "undefined") {
+    // A `toDOM` that makes real elements (rather than returning a spec) can't run here.
+    const fragment = serializer.serializeFragment(doc.content, { document: htmlDocument as unknown as Document });
+    return String(fragment);
+  }
+  const el = document.createElement("div");
+  el.append(serializer.serializeFragment(doc.content));
   return el.innerHTML;
 }
 

@@ -89,6 +89,11 @@
       "types": "./dist/doc/index.d.ts",
       "default": "./dist/doc/index.js"
     },
+    "./focus-mode": {
+      "@editor-components/source": "./src/focus-mode/index.ts",
+      "types": "./dist/focus-mode/index.d.ts",
+      "default": "./dist/focus-mode/index.js"
+    },
     "./hard-break": {
       "@editor-components/source": "./src/hard-break/index.ts",
       "types": "./dist/hard-break/index.d.ts",

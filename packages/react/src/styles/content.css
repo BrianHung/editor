@@ -316,6 +316,12 @@
   caret-color: transparent;
 }
 
+/* Focus mode (`defineFocusMode`): every block but the one being written in fades. */
+:where([data-slot="editor-content"][data-focus-mode]) > :where(:not([data-focused])) {
+  opacity: var(--editor-focus-mode-opacity);
+  transition: opacity 150ms ease;
+}
+
 /* Text colors and highlights (`defineColor`), and sub- and superscript */
 :where([data-slot="editor-content"]) :where([data-text-color="gray"]) {
   color: var(--editor-color-gray);
