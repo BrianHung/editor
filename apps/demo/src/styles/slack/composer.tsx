@@ -77,8 +77,8 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
     ),
   );
   // Menus open over the box, their bottom edge just inside the text's top, and along the line at the
-  // trigger: their left edge 17px left of its glyph (the chip starts a pixel past the glyph).
-  const anchor = useMemo(() => ({ element: text, sideOffset: -3, alignOffset: -18, followChip: true }), [text]);
+  // trigger: their left edge 17px left of its glyph.
+  const anchor = useMemo(() => ({ element: text, sideOffset: -3, alignOffset: -17, followChip: true }), [text]);
   return (
     <MenuAnchor.Provider value={anchor}>
       <Tips>
