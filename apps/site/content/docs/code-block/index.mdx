@@ -6,6 +6,8 @@ description: Code blocks with syntax highlighting, a language menu and Copy.
 import * as api from "@/docs/api";
 import { CodeBlockDemo } from "./demo";
 import demo from "./demo.tsx?raw";
+import { MermaidDemo } from "./mermaid-demo";
+import mermaidDemo from "./mermaid-demo.tsx?raw";
 import source from "@/registry/code-language-menu.tsx?raw";
 
 <ComponentPreview code={demo}>
@@ -107,6 +109,25 @@ With `cssVariablesTheme`, each token's color is a `--editor-code-*` variable, so
 ```
 
 Leave `options` out for Pierre Light and Pierre Dark, or pass any Shiki-compatible theme.
+
+### Diagrams
+
+<ComponentPreview code={mermaidDemo}>
+  <MermaidDemo />
+</ComponentPreview>
+
+`@editor-components/mermaid` draws a code block in Mermaid as its diagram. `defineMermaid()` keeps whether each block shows its code, the diagram or both (`setCodePreview`), and `MermaidPreview` draws the diagram under the code. Mermaid loads the first time a diagram draws.
+
+<PackageManagers install="@editor-components/mermaid mermaid" />
+
+```tsx
+import { defineMermaid } from "@editor-components/mermaid";
+import { MermaidPreview } from "@editor-components/mermaid/react";
+
+const extension = union(defineBasicExtension(), defineCodeBlockView({ Preview: MermaidPreview }), defineMermaid());
+```
+
+The Page Editor's code header adds the Code, Preview and Split menu with `codePreviewOf(node)` and `setCodePreview(mode, pos)`.
 
 ## API Reference
 

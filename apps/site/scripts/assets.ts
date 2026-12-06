@@ -34,7 +34,7 @@ const rules: MarkdownRules = {
   tables: api as unknown as MarkdownRules["tables"],
   // `@/registry/x.tsx` is editor-components' registry; anything else is beside the page
   resolve: (dir, path) => (path.startsWith("@/registry/") ? join(demo, path.slice(2)) : posix.join(dir, path)),
-  blocks: { ComponentLinks: () => docIndex(group("Components")) },
+  blocks: { ComponentLinks: () => docIndex(group("Components")), ComponentGrid: () => docIndex(group("Components")) },
 };
 
 function page(path: string): Page {

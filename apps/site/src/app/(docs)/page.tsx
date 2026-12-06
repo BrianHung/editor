@@ -1,10 +1,12 @@
 import { DocsMain, PageHeader } from "@brianhung/docs-ui";
-import { JsonLd, pageMetadata, softwareLd, tocItems } from "@brianhung/docs-ui/server";
+import { JsonLd, pageMetadata, softwareLd } from "@brianhung/docs-ui/server";
 import { SceneFonts } from "@/components/fonts";
 import { homeComponents } from "@/components/home/components";
 import { Hero } from "@/components/home/hero";
 import { PACKAGE, REPO, site } from "@/lib/site";
+import { tocOf } from "@/lib/routes";
 import { homePage } from "@/lib/source";
+import * as mdx from "../../../content/index.mdx?collection=docs";
 
 const page = homePage();
 const meta = {
@@ -17,9 +19,9 @@ const meta = {
 export const metadata = pageMetadata(site, meta);
 
 export default function Home() {
-  const Content = page.data.body;
+  const Content = mdx.default;
   return (
-    <DocsMain toc={tocItems(page.data.toc)}>
+    <DocsMain toc={tocOf(mdx)}>
       <SceneFonts />
       <JsonLd
         data={softwareLd(site, meta, {

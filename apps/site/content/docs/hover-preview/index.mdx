@@ -7,6 +7,7 @@ import * as api from "@/docs/api";
 import { HoverPreviewDemo } from "./demo";
 import demo from "./demo.tsx?raw";
 import source from "@/registry/hover-preview.tsx?raw";
+import pagePreviewSource from "@/registry/page-preview.tsx?raw";
 
 <ComponentPreview code={demo}>
   <HoverPreviewDemo />
@@ -79,8 +80,32 @@ The card opens after the pointer rests for half a second, and moving to another 
 
 A mention gives its `id`, `mentionKind` and `label`; a link gives its `href` and `text`. Return a promise to load, and `fallback` shows until it settles. Return null for no card.
 
+### A page's preview
+
+`PagePreview` draws a linked page small: a read-only editor of its content at 40% scale, fading out at the bottom. Give it the page's content and, so its blocks draw as on the page, the page's extensions.
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/page-preview.json" />
+
+```tsx
+<HoverPreview className="w-auto">
+  {async (target) =>
+    target.kind === "mention" && target.mentionKind === "page" ? (
+      <PagePreview content={(await getPage(target.id)).content} label={target.label} extension={page} />
+    ) : null
+  }
+</HoverPreview>
+```
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/page-preview.tsx" label="page-preview.tsx" code={pagePreviewSource} />
+</CodeTabs>
+
 ## API Reference
 
 ### HoverPreview
 
 <PropsTable rows={api.hoverPreviewProps} />
+
+### PagePreview
+
+<PropsTable rows={api.pagePreviewProps} />

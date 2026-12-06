@@ -2,6 +2,7 @@
   "pages": [
     "---Sections---",
     "[Introduction](/)",
+    "docs/components",
     "docs/installation",
     "docs/styling",
     "docs/extensions",

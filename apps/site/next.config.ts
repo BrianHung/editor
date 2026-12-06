@@ -59,6 +59,7 @@ const config: NextConfig = {
         enforce: "pre",
         use: [path("./loaders/use-client.cjs")],
       },
+      { test: /server\.ts$/, include: [path("./.source/")], enforce: "pre", use: [path("./loaders/frontmatter-only.cjs")] },
       {
         test: /\.tsx?$/,
         include: [`${demo}src/styles/`],
