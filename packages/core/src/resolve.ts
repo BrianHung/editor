@@ -1,7 +1,7 @@
 import { inputRules, type InputRule } from "prosemirror-inputrules";
 import { keymap } from "prosemirror-keymap";
 import { type DOMOutputSpec, type MarkSpec, type Node, type NodeSpec, type NodeType, Schema, type TagParseRule } from "prosemirror-model";
-import { Plugin } from "prosemirror-state";
+import { Plugin, type PluginKey } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
 import {
   components as componentsFacet,
@@ -172,11 +172,12 @@ export function resolve<E extends Extension>(
   return { schema: schema as Schema<NodesOf<E>, MarksOf<E>>, plugins: out, components: made.components };
 }
 
-/** Keyed plugins (`history$`, `trigger$`) may be in a state once: keep the first of each. */
+/** A plugin with a `PluginKey` (history's) may be in a state once: keep the first of each. */
 function firstOfEachKey(plugins: Plugin[]): Plugin[] {
-  const seen = new Set<string>();
+  const seen = new Set<PluginKey>();
   return plugins.filter((p) => {
-    const key = (p as unknown as { key: string }).key;
+    const key = p.spec.key;
+    if (!key) return true;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;

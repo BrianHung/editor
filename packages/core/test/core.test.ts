@@ -195,6 +195,14 @@ describe("plugins", () => {
     expect(made).toEqual(["bold"]);
     expect(plugins.length).toBeGreaterThan(0);
   });
+
+  test("one with a key that two extensions bring is in the state once", () => {
+    const key = new PluginKey("shared");
+    const shared = () => definePlugin(new Plugin({ key }));
+    const { plugins } = resolve(union(basics(), shared(), shared(), definePlugin(new Plugin({ key: new PluginKey("shared") }))));
+    expect(plugins.filter((p) => p.spec.key === key)).toHaveLength(1);
+    expect(plugins.filter((p) => p.spec.key)).toHaveLength(2);
+  });
 });
 
 describe("resolving again", () => {
