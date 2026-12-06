@@ -79,11 +79,6 @@
       "types": "./dist/code/index.d.ts",
       "default": "./dist/code/index.js"
     },
-    "./code-block": {
-      "@editor-components/source": "./src/code-block/index.ts",
-      "types": "./dist/code-block/index.d.ts",
-      "default": "./dist/code-block/index.js"
-    },
     "./color": {
       "@editor-components/source": "./src/color/index.ts",
       "types": "./dist/color/index.d.ts",

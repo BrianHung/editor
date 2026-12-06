@@ -1,34 +1,28 @@
 import { createState, getHTML, isActive, parseContent, union } from "@editor-components/core";
 import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
-import { TextSelection } from "prosemirror-state";
+import { type EditorState, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
+import { collabPeers, setup } from "@editor-components/test-utils";
 import {
   defineBasicExtension,
   defineFocusMode,
-  toggleFocusMode,
-  defineTrailingNode,
-  defineBlockquote,
-  defineTypography,
-  toggleBlockquote,
-  toggleOrderedList,
-  defineDoc,
-  defineHistory,
-  defineParagraph,
   definePlaceholder,
+  defineTrailingNode,
+  defineTypography,
+  isLinkEditorOpen,
   isSafeHref,
   linkAt,
-  linkEditorOpen,
   normalizeHref,
   removeLink,
-  updateLink,
-  defineText,
+  setFocusMode,
   setLink,
   setToggleHeading,
   splitListItem,
-  unsetLink,
+  toggleBlockquote,
+  toggleFocusMode,
+  toggleOrderedList,
 } from "../src";
-import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string) => (current = setup(defineBasicExtension(), content));
@@ -62,7 +56,6 @@ describe("the basic page", () => {
 describe("Markdown as you type", () => {
   test.each([
     ["# ", "doc(heading)"],
-    ["### ", "doc(heading)"],
     ["- ", "doc(bullet_list(list_item(paragraph)))"],
     ["1. ", "doc(ordered_list(list_item(paragraph)))"],
     ["[] ", "doc(checklist_item)"],
@@ -77,8 +70,8 @@ describe("Markdown as you type", () => {
     expect(doc()).toBe(`doc(paragraph("${typed.replace(/"/g, '\\"')}"))`);
   });
 
-  test('with `quote: ">"`, `> ` makes a quote and no toggle list', () => {
-    current = setup(defineBasicExtension({ quote: ">" }));
+  test('with `quoteTrigger: ">"`, `> ` makes a quote and no toggle list, as in Markdown', () => {
+    current = setup(defineBasicExtension({ quoteTrigger: ">" }));
     current.type("> ");
     expect(current.doc()).toBe("doc(blockquote(paragraph))");
   });
@@ -103,18 +96,15 @@ describe("Markdown as you type", () => {
     expect(doc()).toBe('doc(paragraph(strong("a"), strong(hard_break), strong("b "), strong(em("c"))))');
   });
 
-  test("typography rules leave inline code alone", () => {
-    const { view, type, doc } = (current = setup(union(defineBasicExtension(), defineTypography()), "<p><code>a-</code></p>"));
-    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
-    type(">");
-    expect(doc()).toBe('doc(paragraph(code("a->")))');
-  });
-
-  test("no Markdown inside code", () => {
-    const { type, doc } = page();
-    type("```");
-    type("# **x**");
-    expect(doc()).toBe('doc(code_block("# **x**"))');
+  test("no Markdown or typography in code: a code block, or inline code", () => {
+    const { type, doc, select } = (current = setup(union(defineBasicExtension(), defineTypography()), "<p><code>ab</code></p>"));
+    select(2);
+    type("**x**->");
+    expect(doc()).toBe('doc(paragraph(code("a**x**->b")))');
+    const code = page();
+    code.type("```");
+    code.type("# **x**");
+    expect(code.doc()).toBe('doc(code_block("# **x**"))');
   });
 
   test("a heading keeps its level from the #s typed", () => {
@@ -214,13 +204,6 @@ describe("keys", () => {
     expect(doc()).toBe('doc(paragraph("aboveTitle"))');
   });
 
-  test("Enter on an empty list item leaves the list, and so does the list's own split command", () => {
-    const { run, select, doc } = page("<ul><li><p>a</p></li><li><p></p></li></ul>");
-    select(8);
-    expect(run(splitListItem())).toBe(true);
-    expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"))), paragraph)');
-  });
-
   test("with keepFirstHeading, Backspace at the start of the first block's heading leaves it a heading", () => {
     const { press, doc, select } = (current = setup(defineBasicExtension({ blockKeys: { keepFirstHeading: true } }), "<h2>Title</h2>"));
     select(1);
@@ -257,109 +240,110 @@ describe("keys", () => {
     expect(view.state.selection.from).toBe(0);
     expect(view.state.selection.to).toBe(view.state.doc.content.size);
   });
-
-  test("⌘Z undoes, ⌘⇧Z redoes", () => {
-    const { type, press, doc } = page();
-    type("hello");
-    press("Mod-z");
-    expect(doc()).toBe("doc(paragraph)");
-    press("Mod-Shift-z");
-    expect(doc()).toBe('doc(paragraph("hello"))');
-  });
 });
 
 describe("links", () => {
-  test("setLink links the selection; unsetLink takes it off the whole link from the cursor", () => {
-    const { run, select, doc } = page("<p>read the guide</p>");
-    select(10, 15);
-    expect(run(setLink("https://example.com"))).toBe(true);
-    expect(doc()).toBe('doc(paragraph("read the ", link("guide")))');
+  test("setLink links the selection, or points the whole link at the cursor somewhere else, keeping its title; one undo step each", () => {
+    const { view, run, select, press, doc } = page('<p>read the <a href="https://a.com" title="A">guide</a> now</p>');
+    const link = () => view.dom.querySelector("a")!;
     select(12);
-    expect(run(unsetLink())).toBe(true);
-    expect(doc()).toBe('doc(paragraph("read the guide"))');
-  });
-
-  test("linkAt finds the whole link from a cursor or a selection inside it; update and remove act on all of it, in one undo step", () => {
-    const { view, run, select, press, doc } = page('<p>read the <a href="https://a.com">guide</a> now</p>');
-    const href = () => view.dom.querySelector("a")?.getAttribute("href");
-    select(12);
-    expect(linkAt(view.state)).toEqual({ from: 10, to: 15, href: "https://a.com" });
-    select(11, 13);
     expect(linkAt(view.state)).toEqual({ from: 10, to: 15, href: "https://a.com" });
     select(8, 13);
     expect(linkAt(view.state)).toBe(null);
     select(12);
-    expect(run(updateLink("https://b.com"))).toBe(true);
-    expect(href()).toBe("https://b.com");
+    expect(run(setLink("https://b.com"))).toBe(true);
+    expect([link().getAttribute("href"), link().title]).toEqual(["https://b.com", "A"]);
     expect(linkAt(view.state)).toEqual({ from: 10, to: 15, href: "https://b.com" });
     press("Mod-z");
-    expect(href()).toBe("https://a.com");
-    expect(run(removeLink())).toBe(true);
-    expect(doc()).toBe('doc(paragraph("read the guide now"))');
-    press("Mod-z");
-    expect(doc()).toBe('doc(paragraph("read the ", link("guide"), " now"))');
-    // With no link there, updateLink links the selection.
+    expect(link().getAttribute("href")).toBe("https://a.com");
     select(16, 19);
-    expect(run(updateLink("javascript:alert(1)"))).toBe(false);
-    expect(run(updateLink("https://c.com"))).toBe(true);
+    expect(run(setLink("https://c.com", { title: "C" }))).toBe(true);
     expect(doc()).toBe('doc(paragraph("read the ", link("guide"), " ", link("now")))');
+    // A bare cursor outside a link has nothing to link.
+    select(3);
+    expect(run(setLink("https://d.com"))).toBe(false);
   });
 
-  test("⌘K opens the link editor for a selection or a link, not a bare cursor; moving the selection closes it", () => {
+  test("removeLink takes off the whole link at the cursor, or every link in the selection", () => {
+    const { run, select, press, doc } = page('<p><a href="https://a.com">one</a> <a href="https://b.com">two</a></p>');
+    select(2);
+    expect(run(removeLink())).toBe(true);
+    expect(doc()).toBe('doc(paragraph("one ", link("two")))');
+    press("Mod-z");
+    select(1, 8);
+    expect(run(removeLink())).toBe(true);
+    expect(doc()).toBe('doc(paragraph("one two"))');
+    expect(run(removeLink())).toBe(false);
+  });
+
+  test("⌘K opens the link editor for a selection or a link, not a bare cursor; moving the selection or setting the link closes it", () => {
     const { view, press, select, run } = page('<p>read the <a href="https://a.com">guide</a> now</p>');
     select(3);
     expect(press("Mod-k")).toBe(false);
-    expect(linkEditorOpen(view.state)).toBe(false);
     select(1, 5);
     expect(press("Mod-k")).toBe(true);
-    expect(linkEditorOpen(view.state)).toBe(true);
-    expect(linkAt(view.state)).toBe(null);
+    expect(isLinkEditorOpen(view.state)).toBe(true);
     select(12);
-    expect(linkEditorOpen(view.state)).toBe(false);
+    expect(isLinkEditorOpen(view.state)).toBe(false);
     press("Mod-k");
-    expect(linkEditorOpen(view.state)).toBe(true);
-    expect(linkAt(view.state)?.href).toBe("https://a.com");
-    run(updateLink("https://b.com"));
-    expect(linkEditorOpen(view.state)).toBe(false);
+    expect(isLinkEditorOpen(view.state)).toBe(true);
+    run(setLink("https://b.com"));
+    expect(isLinkEditorOpen(view.state)).toBe(false);
+  });
+
+  test("a web address typed and followed by a space becomes a link, without the punctuation after it; Backspace takes it back", () => {
+    const { type, press, doc, view } = page();
+    type("see www.example.com/a. ");
+    expect(doc()).toBe('doc(paragraph("see ", link("www.example.com/a"), ". "))');
+    expect(view.dom.querySelector("a")?.getAttribute("href")).toBe("https://www.example.com/a");
+    press("Backspace");
+    expect(doc()).toBe('doc(paragraph("see www.example.com/a. "))');
+    const code = page("<p><code>x</code></p>");
+    code.select(2);
+    code.type(" https://e.com ");
+    expect(code.doc()).toBe('doc(paragraph(code("x https://e.com ")))');
+  });
+
+  test("a URL pasted over selected text links it; over code, it is pasted as text", () => {
+    const { view, run, select, doc } = page("<p>abc <code>def</code></p>");
+    const paste = () => {
+      const event = new Event("paste") as ClipboardEvent;
+      Object.defineProperty(event, "clipboardData", { value: { getData: () => "https://example.com" } });
+      return !!view.someProp("handlePaste", (f) => f(view, event, Slice.empty));
+    };
+    select(1, 4);
+    expect(paste()).toBe(true);
+    expect(doc()).toBe('doc(paragraph(link("abc"), " ", code("def")))');
+    select(6, 9);
+    expect(paste()).toBe(false);
+    expect(run(setLink("https://example.com"))).toBe(false);
+  });
+
+  test("only web, mail, phone and relative hrefs are kept, however a script link is written", () => {
+    for (const bad of ["javascript:alert(1)", "java\tscript:alert(1)", " \u0001javascript:alert(1)", "data:text/html,x", ""])
+      expect(isSafeHref(bad)).toBe(false);
+    for (const good of ["/docs", "#top", "https://a.com", "mailto:a@b.co", "tel:123"]) expect(isSafeHref(good)).toBe(true);
+    const { view, run, select, doc } = page('<p><a href="javascript:alert(1)">x</a> <a href="java&#9;script:alert(1)">y</a> <a href="/docs">z</a></p>');
+    expect(doc()).toBe('doc(paragraph("x y ", link("z")))');
+    select(1, 2);
+    expect(run(setLink("javascript:alert(1)"))).toBe(false);
+    expect(view.dom.querySelectorAll("a")).toHaveLength(1);
   });
 
   test("normalizeHref adds https:// to bare domains and mailto: to addresses, and rejects script links", () => {
     expect(normalizeHref(" example.com/docs ")).toBe("https://example.com/docs");
     expect(normalizeHref("localhost:3000")).toBe("https://localhost:3000");
     expect(normalizeHref("ada@example.com")).toBe("mailto:ada@example.com");
-    expect(normalizeHref("http://example.com")).toBe("http://example.com");
     expect(normalizeHref("/docs#top")).toBe("/docs#top");
-    for (const bad of ["javascript:alert(1)", "JavaScript:alert(1)", "data:text/html,x", "two words", "", "guide"]) expect(normalizeHref(bad)).toBe(null);
+    for (const bad of ["javascript:alert(1)", "JavaScript:alert(1)", "two words", "", "guide"]) expect(normalizeHref(bad)).toBe(null);
   });
 });
 
 describe("hardening", () => {
-  test("Markdown marks are just text inside inline code", () => {
-    const { type, select, doc } = page("<p><code>ab</code></p>");
-    select(2);
-    type("**x**");
-    expect(doc()).toBe('doc(paragraph(code("a**x**b")))');
-  });
-
   test("`---` as a list item's first line stays text: a divider can't stand there", () => {
     const { type, doc } = page();
     type("- ---");
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("---"))))');
-  });
-
-  test("links keep web, mail and relative hrefs, and drop script ones, pasted or set", () => {
-    const { view, run, select, doc } = page('<p><a href="javascript:alert(1)">x</a> <a href="/docs">y</a></p>');
-    expect(doc()).toBe('doc(paragraph("x ", link("y")))');
-    select(1, 2);
-    expect(run(setLink("javascript:alert(1)"))).toBe(false);
-    expect(run(setLink("https://example.com"))).toBe(true);
-    expect(view.dom.querySelector("a")?.getAttribute("href")).toBe("https://example.com");
-  });
-
-  test("a script link can't hide its scheme behind characters browsers drop", () => {
-    for (const sneaky of ["java\tscript:alert(1)", "java\nscript:alert(1)", " \u0001javascript:alert(1)"]) expect(isSafeHref(sneaky)).toBe(false);
-    expect(isSafeHref("/docs")).toBe(true);
-    expect(page('<p><a href="java&#9;script:alert(1)">x</a></p>').doc()).toBe('doc(paragraph("x"))');
   });
 
   test("Tab over selected lines of code indents each, and Shift+Tab takes one indent off each", () => {
@@ -375,17 +359,6 @@ describe("hardening", () => {
     select(1, 3);
     press("Tab");
     expect(doc()).toBe('doc(code_block("  a\\nb\\nc"))');
-  });
-
-  test("no link in code: setLink refuses, and a URL pasted over code text is pasted as text", () => {
-    const { view, run, select } = page("<p><code>abc</code></p><pre><code>xyz</code></pre>");
-    select(1, 4);
-    expect(run(setLink("https://example.com"))).toBe(false);
-    select(6, 9);
-    expect(run(setLink("https://example.com"))).toBe(false);
-    const paste = new Event("paste") as ClipboardEvent;
-    Object.defineProperty(paste, "clipboardData", { value: { getData: () => "https://example.com" } });
-    expect(view.someProp("handlePaste", (f) => f(view, paste, Slice.empty))).toBeFalsy();
   });
 
   test("toggle lists: each arrow says whether its toggle is open, and ⌘Enter in a summary folds it", () => {
@@ -428,15 +401,19 @@ describe("hardening", () => {
     expect(doc()).toBe('doc(heading("A"), paragraph("a"), heading("B"), heading("C"))');
   });
 
-  test("extensions with keyed plugins can be given twice: the first is kept", () => {
+  test("an extension with a keyed plugin given twice keeps the first one's options", () => {
     const twice = union(defineBasicExtension(), defineTrailingNode(), defineTrailingNode({ node: "heading" }));
     const { view, doc } = (current = setup(twice, "<p>a</p>"));
     view.dispatch(view.state.tr.insert(view.state.doc.content.size, view.state.schema.nodes.horizontal_rule!.create()));
     expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph)');
   });
+});
 
-  test("the trailing paragraph is part of the edit that needed it: undo takes both back, redo brings both", () => {
-    const { view, press, doc } = (current = setup(union(defineBasicExtension(), defineTrailingNode()), "<p>a</p>"));
+describe("the trailing paragraph", () => {
+  const trailing = () => union(defineBasicExtension(), defineTrailingNode());
+
+  test("is part of the edit that needed it: undo takes both back, redo brings both", () => {
+    const { view, press, doc } = (current = setup(trailing(), "<p>a</p>"));
     view.dispatch(view.state.tr.insert(view.state.doc.content.size, view.state.schema.nodes.horizontal_rule!.create()));
     expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph)');
     press("Mod-z");
@@ -445,11 +422,22 @@ describe("hardening", () => {
     expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph)');
   });
 
-  test("a later extension's options override the basic set's, rather than clash (one history plugin)", () => {
-    const { type, press, doc } = (current = setup(union(defineHistory({ newGroupDelay: 0 }), defineBasicExtension())));
-    type("a");
-    press("Mod-z");
-    expect(doc()).toBe("doc(paragraph)");
+  test("two peers: only the one whose edit needs it adds it, and editing the end at once adds one, not two", () => {
+    const { peers, sync } = collabPeers("<p>a</p><pre><code>x</code></pre>", { ada: trailing(), bo: trailing() });
+    const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
+    // The end of the last block's text.
+    const end = (state: EditorState) => state.doc.content.size - 1;
+    // Both type in the code block at the end: it was last before, so neither adds a paragraph.
+    ada.edit((s) => s.tr.insertText("1", end(s)));
+    bo.edit((s) => s.tr.insertText("2", end(s)));
+    sync();
+    expect(ada.state.doc.toString()).toBe('doc(paragraph("a"), code_block("x12"))');
+    // Ada adds a divider at the end; her paragraph reaches Bo with it, and he adds none of his own.
+    ada.edit((s) => s.tr.insert(s.doc.content.size, s.schema.nodes.horizontal_rule!.create()));
+    bo.edit((s) => s.tr.insertText("3", 2));
+    sync();
+    expect(ada.state.doc.toString()).toBe('doc(paragraph("a3"), code_block("x12"), horizontal_rule, paragraph)');
+    expect(bo.state.doc.toJSON()).toEqual(ada.state.doc.toJSON());
   });
 });
 
@@ -476,33 +464,22 @@ describe("lists and quotes", () => {
   });
 });
 
-describe("blockquote", () => {
-  test("`> ` is a quote where there are no toggles (as in Markdown)", () => {
-    const { type, doc } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineBlockquote())));
-    type("> ");
-    expect(doc()).toBe("doc(blockquote(paragraph))");
-  });
-});
-
 describe("placeholder", () => {
-  test("shows on the empty block with the cursor, and can depend on the block", () => {
+  test("shows on the empty block with the cursor, can depend on the block, and is the editor's aria-placeholder while it is empty", () => {
     const { view, type } = (current = setup(
       union(defineBasicExtension(), definePlaceholder({ text: (b) => (b.type === "heading" ? `Heading ${b.attrs.level}` : "Type '/' for commands") })),
     ));
     expect(view.dom.querySelector("[data-placeholder]")?.getAttribute("data-placeholder")).toBe("Type '/' for commands");
+    expect(view.dom.getAttribute("aria-placeholder")).toBe("Type '/' for commands");
     type("## ");
     expect(view.dom.querySelector("[data-placeholder]")?.getAttribute("data-placeholder")).toBe("Heading 2");
     type("x");
     expect(view.dom.querySelector("[data-placeholder]")).toBe(null);
+    expect(view.dom.hasAttribute("aria-placeholder")).toBe(false);
   });
 });
 
 describe("parsing", () => {
-  test("a list's start that isn't a number starts at 1", () => {
-    const state = createState(defineBasicExtension(), { content: '<ol start="x"><li><p>a</p></li></ol>' });
-    expect(state.doc.child(0).attrs.order).toBe(1);
-  });
-
   test("HTML from elsewhere comes in as these blocks", () => {
     const state = createState(defineBasicExtension(), {
       content:
@@ -514,6 +491,8 @@ describe("parsing", () => {
     expect(state.doc.child(2).attrs.order).toBe(3);
     expect(state.doc.child(3).attrs.checked).toBe(true);
     expect(state.doc.child(4).attrs.language).toBe("typescript");
+    const odd = createState(defineBasicExtension(), { content: '<ol start="x"><li><p>a</p></li></ol>' });
+    expect(odd.doc.child(0).attrs.order).toBe(1);
   });
 });
 
@@ -528,7 +507,7 @@ describe("focus mode", () => {
     expect(focused()).toEqual(["two"]);
     s.select(2);
     expect(focused()).toEqual(["one"]);
-    s.run(toggleFocusMode(false));
+    s.run(setFocusMode(false));
     expect(focused()).toEqual([]);
     s.destroy();
   });

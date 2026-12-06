@@ -1,5 +1,5 @@
 import { defineKeymap, definePlugin, Priority, union, withPriority } from "@editor-components/core";
-import { closeLinkEditor, linkAt, linkEditorOpen, normalizeHref, openLinkEditor, removeLink, updateLink } from "@editor-components/extensions/link";
+import { closeLinkEditor, isLinkEditorOpen, linkAt, normalizeHref, openLinkEditor, removeLink, setLink } from "@editor-components/extensions/link";
 import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { type FocusEvent as ReactFocusEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { rangeAnchor, shallowEqual, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
@@ -51,7 +51,7 @@ export interface UseLinkPopover {
 const select = (state: EditorState) => {
   const link = linkAt(state);
   const { from, to, empty } = state.selection;
-  return { editing: linkEditorOpen(state), empty, from, to, linkFrom: link?.from ?? -1, linkTo: link?.to ?? -1, linkHref: link?.href ?? null };
+  return { editing: isLinkEditorOpen(state), empty, from, to, linkFrom: link?.from ?? -1, linkTo: link?.to ?? -1, linkHref: link?.href ?? null };
 };
 
 /** A closed link's range, mapped through every edit, until the cursor is out of it. */
@@ -151,8 +151,8 @@ export function useLinkPopover(): UseLinkPopover {
 
   const remove = useCallback(() => {
     if (!view) return;
-    removeLink()(view.state, view.dispatch);
-    closeLinkEditor()(view.state, view.dispatch);
+    // Taking the link off closes the editor; with no link there, close it all the same.
+    if (!removeLink()(view.state, view.dispatch)) closeLinkEditor()(view.state, view.dispatch);
     view.focus();
   }, [view]);
 
@@ -170,7 +170,7 @@ export function useLinkPopover(): UseLinkPopover {
         setInvalid(true);
         return false;
       }
-      if (!updateLink(href)(view.state, view.dispatch)) closeLinkEditor()(view.state, view.dispatch);
+      if (!setLink(href)(view.state, view.dispatch)) closeLinkEditor()(view.state, view.dispatch);
       view.focus();
       return true;
     },

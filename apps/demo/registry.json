@@ -22,7 +22,7 @@
       "type": "registry:ui",
       "title": "Block Types",
       "description": "The kinds of block text can be (text, headings, lists, to-dos, toggles, code, quote, callout), each with its icon, its command through turnInto and how to tell the selection is one: what the formatting toolbar, a block's Turn into and the / menu offer.",
-      "dependencies": ["@editor-components/core", "@editor-components/extensions", "prosemirror-state"],
+      "dependencies": ["@editor-components/code-block", "@editor-components/core", "@editor-components/extensions", "prosemirror-state"],
       "registryDependencies": ["https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
         {
@@ -544,6 +544,7 @@
       "title": "Message Composer",
       "description": "A message box: Enter sends, Shift+Enter breaks the line, with @, / and : menus.",
       "dependencies": [
+        "@editor-components/code-block",
         "@editor-components/core",
         "@editor-components/emoji",
         "@editor-components/extensions",

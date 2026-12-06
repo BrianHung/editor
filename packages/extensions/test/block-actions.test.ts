@@ -9,7 +9,6 @@ import {
   defineParagraph,
   defineText,
   defineTextAlign,
-  defineTrailingNode,
   deleteBlock,
   backgroundOf,
   colorOf,
@@ -57,15 +56,11 @@ describe("moving blocks from the keyboard", () => {
     expect(blocks(view).slice(0, 3)).toEqual(["two", "one", "three"]);
     expect(view.state.selection.$from.parent.textContent).toBe("two");
     expect(view.state.selection.$from.parentOffset).toBe(2);
+    // Not past the start of their container.
+    expect(press("Mod-Shift-ArrowUp")).toBe(false);
     press("Alt-Shift-ArrowDown");
     press("Alt-Shift-ArrowDown");
     expect(blocks(view).slice(0, 3)).toEqual(["one", "three", "two"]);
-  });
-
-  test("don't apply past the start or end of their container", () => {
-    const { press, select } = page("<p>one</p><p>two</p>");
-    select(2);
-    expect(press("Mod-Shift-ArrowUp")).toBe(false);
   });
 
   test("a list item moves as a whole, within its list", () => {
@@ -145,16 +140,6 @@ describe("duplicating and deleting blocks", () => {
   });
 });
 
-describe("a paragraph at the end", () => {
-  test("follows a last block that isn't one", () => {
-    current = setup(union(defineBasicExtension(), defineTrailingNode()), "<p>x</p>");
-    const { view, type } = current;
-    view.dispatch(view.state.tr.delete(0, view.state.doc.content.size));
-    type("```");
-    expect(view.state.doc.toString()).toBe("doc(code_block, paragraph)");
-  });
-});
-
 describe("colors", () => {
   test("text color and background are set apart, by a palette's name or a CSS color, and read back", () => {
     const { view, run, select, press } = page("<p>hello</p>");
@@ -170,10 +155,7 @@ describe("colors", () => {
     expect(view.dom.querySelector<HTMLElement>("[data-background]")?.style.cssText).toBe("background-color: rgb(255, 238, 0);");
     run(setBackground(null));
     expect(view.state.doc.rangeHasMark(1, 6, view.state.schema.marks.color!)).toBe(false);
-  });
-
-  test("a mixed selection has no one color", () => {
-    const { view, run, select } = page("<p>hello</p>");
+    // A selection of mixed colors has no one color.
     select(1, 3);
     run(setColor("blue"));
     select(1, 6);

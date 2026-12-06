@@ -1,19 +1,19 @@
 "use client";
 
+import { setCodeBlock } from "@editor-components/code-block";
 import { isActive } from "@editor-components/core";
 import {
   isToggleHeading,
   setChecklist,
-  setCodeBlock,
   setHeading,
   setParagraph,
   setToggleHeading,
   toggleBlockquote,
   toggleBulletList,
   toggleOrderedList,
+  toggleCallout,
   toggleToggleList,
   turnInto,
-  wrapInCallout,
 } from "@editor-components/extensions";
 import type { Command, EditorState } from "prosemirror-state";
 import type { ReactNode } from "react";
@@ -121,7 +121,7 @@ export const TOGGLE_LIST: Choice = {
 export const OTHER_BLOCKS: Choice[] = [
   { label: "Code", icon: EditorIcons.codeBlock, node: "code_block", command: turnInto(setCodeBlock()) },
   { label: "Quote", icon: EditorIcons.quote, node: "blockquote", command: wraps("blockquote", toggleBlockquote()) },
-  { label: "Callout", icon: EditorIcons.callout, node: "callout", command: wraps("callout", wrapInCallout()) },
+  { label: "Callout", icon: EditorIcons.callout, node: "callout", command: wraps("callout", toggleCallout()) },
 ];
 
 /** What "Turn into" offers, in this order, where the schema has it: text, headings, lists, code, quote, callout, toggle headings. */

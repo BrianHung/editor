@@ -49,15 +49,29 @@ const pressToTick = () =>
   });
 
 /** Tick or untick the to-do the cursor is in (⌘Enter). */
-export const toggleChecked = () => tick;
+export const toggleChecked = (): Command => tick;
 /** Make the selected textblocks to-dos. */
 export const setChecklist = () => setBlockType("checklist_item");
+
+/** Words a to-do's box has, for people who can't see it. */
+export interface ChecklistLabels {
+  /** The box's name, read with whether it is ticked. Default "Done". */
+  checkbox: string;
+}
+
+export const defaultChecklistLabels: ChecklistLabels = { checkbox: "Done" };
+
+/** Options for `defineChecklist`. */
+export interface ChecklistOptions {
+  labels?: Partial<ChecklistLabels>;
+}
 
 /**
  * To-dos: `[] ` (or `[x] `) as you type, Enter continues them and ends them on an
  * empty one, ⌘Enter ticks, and a click on the box ticks. Each is a block of its own, not a list.
  */
-export function defineChecklist() {
+export function defineChecklist({ labels }: ChecklistOptions = {}) {
+  const { checkbox } = { ...defaultChecklistLabels, ...labels };
   return union(
     defineNodes({
       checklist_item: {
@@ -76,8 +90,9 @@ export function defineChecklist() {
               contenteditable: "false",
               role: "checkbox",
               "aria-checked": String(!!node.attrs.checked),
-              "aria-label": "Done",
-              // Ticked from the keyboard on its line; the box itself isn't a tab stop, as Tab stays in the text.
+              "aria-label": checkbox,
+              // Ticked from the keyboard on its line: focusable, but not a tab stop, as Tab stays in the text.
+              tabindex: "-1",
               "aria-keyshortcuts": "Meta+Enter Control+Enter",
             },
           ],
