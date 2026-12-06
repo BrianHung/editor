@@ -48,7 +48,7 @@ export function P({ children, className }: { children: React.ReactNode; classNam
   return (
     <p
       className={cn(
-        "text-[15px] leading-7 text-muted-foreground [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:decoration-foreground/25 [&_a]:underline-offset-[5px] [&_a]:transition-colors [&_a]:hover:decoration-foreground [&_a:has(>code)]:underline-offset-[7px]",
+        "text-[15px] leading-[1.75] text-foreground [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:decoration-foreground/25 [&_a]:underline-offset-[5px] [&_a]:transition-colors [&_a]:hover:decoration-foreground [&_a:has(>code)]:underline-offset-[7px]",
         className,
       )}
     >
@@ -74,7 +74,7 @@ const words = (text: string) =>
 export function C({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <code
-      className={cn("rounded-md bg-muted px-1.5 py-0.5 font-mono text-[13px] text-foreground [overflow-wrap:normal] [box-decoration-break:clone]", className)}
+      className={cn("rounded-[0.3em] bg-muted px-[0.3em] py-[0.125em] font-mono text-[0.85em] text-foreground [overflow-wrap:normal] [box-decoration-break:clone]", className)}
     >
       {typeof children === "string" ? words(children) : children}
     </code>
