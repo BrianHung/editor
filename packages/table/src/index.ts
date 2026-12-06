@@ -1,4 +1,4 @@
-import { Priority, defineKeymap, defineNodes, defineNodeView, definePlugin, union, withPriority } from "@editor-components/core";
+import { Priority, defineKeymap, defineNodes, defineNodeView, definePlugin, insertParagraph, union, withPriority } from "@editor-components/core";
 import { type Command, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import {
   addColumnAfter,
@@ -93,13 +93,7 @@ export const exitTable = (): Command => (state, dispatch) => {
     dispatch?.(state.tr.setSelection(next).scrollIntoView());
     return true;
   }
-  const paragraph = state.schema.nodes.paragraph;
-  if (!paragraph || !$after.parent.canReplaceWith($after.index(), $after.index(), paragraph)) return false;
-  if (dispatch) {
-    const tr = state.tr.insert(at.after, paragraph.create());
-    dispatch(tr.setSelection(TextSelection.create(tr.doc, at.after + 1)).scrollIntoView());
-  }
-  return true;
+  return insertParagraph(at.after)(state, dispatch);
 };
 
 /** ↓ on the last line of the last row, and → at the end of the last cell, leave the table. */

@@ -1,5 +1,5 @@
 import { setBlockType as pmSetBlockType, toggleMark as pmToggleMark, wrapIn as pmWrapIn, lift } from "prosemirror-commands";
-import type { Attrs, MarkType, Node, NodeType, Schema } from "prosemirror-model";
+import type { Attrs, Fragment, MarkType, Node, NodeType, Schema } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
 
 /*
@@ -75,6 +75,32 @@ export const insertNode =
       const at = tr.selection.from;
       if (node.isAtom && tr.doc.nodeAt(at - node.nodeSize)?.eq(node)) tr.setSelection(NodeSelection.create(tr.doc, at - node.nodeSize));
       dispatch(tr.scrollIntoView());
+    }
+    return true;
+  };
+
+/** Options for `insertParagraph`. */
+export interface InsertParagraphOptions {
+  /** The textblock to insert. Default `paragraph`. */
+  type?: string | NodeType;
+  /** What it holds. Empty by default. */
+  content?: Fragment;
+}
+
+/**
+ * Insert a paragraph between blocks at `pos` and put the cursor at its start: the line below a
+ * selected image, or after a table that ends the page. Fails where one can't go.
+ */
+export const insertParagraph =
+  (pos: number, { type = "paragraph", content }: InsertParagraphOptions = {}): Command =>
+  (state, dispatch) => {
+    const node = nodeType(state.schema, type);
+    if (!node) return false;
+    const $pos = state.doc.resolve(pos);
+    if (!$pos.parent.canReplaceWith($pos.index(), $pos.index(), node)) return false;
+    if (dispatch) {
+      const tr = state.tr.insert(pos, node.create(null, content));
+      dispatch(tr.setSelection(TextSelection.create(tr.doc, pos + 1)).scrollIntoView());
     }
     return true;
   };

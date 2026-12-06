@@ -1,4 +1,4 @@
-import { Priority, definePlugin, withPriority } from "@editor-components/core";
+import { Priority, definePlugin, insertParagraph, withPriority } from "@editor-components/core";
 import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
@@ -41,10 +41,7 @@ export function defineClickBelow({ node = "paragraph" }: ClickBelowOptions = {})
                 view.dispatch(view.state.tr.setSelection(TextSelection.create(doc, end - 1)).scrollIntoView());
                 return true;
               }
-              if (!doc.canReplaceWith(doc.childCount, doc.childCount, type)) return false;
-              const tr = view.state.tr.insert(end, type.create());
-              view.dispatch(tr.setSelection(TextSelection.create(tr.doc, end + 1)).scrollIntoView());
-              return true;
+              return insertParagraph(end, { type })(view.state, view.dispatch);
             },
           },
         }),

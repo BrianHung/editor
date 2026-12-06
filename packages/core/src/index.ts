@@ -39,6 +39,8 @@ export { type Content, type CreateStateOptions, changedRanges, createState, getH
 export { type Components, resolve, type ResolveOptions, type Resolved } from "./resolve";
 export {
   insertNode,
+  type InsertParagraphOptions,
+  insertParagraph,
   isActive,
   isBlockActive,
   isInside,

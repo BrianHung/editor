@@ -3,7 +3,7 @@
 import { Popover } from "@base-ui/react/popover";
 import { BLOCK_ID, findBlock } from "@editor-components/block-ids";
 import { CODE_LANGUAGES, languageLabel, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
-import { defineKeymap, definePlugin, sequence } from "@editor-components/core";
+import { defineKeymap, definePlugin, insertParagraph, sequence } from "@editor-components/core";
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlock } from "@editor-components/extensions/block-actions";
 import { highlightOf, setHighlight, setTextColor, textColorOf } from "@editor-components/extensions/color";
 import { useBlockHandle } from "@editor-components/block-handle/react";
@@ -106,12 +106,7 @@ export function BlockHandle({ className, slash = true, ...menu }: BlockHandlePro
 
   const add = (above: boolean) => {
     if (!view || !block) return;
-    const paragraph = view.state.schema.nodes.paragraph;
-    if (!paragraph) return;
-    const pos = above ? block.from : block.to;
-    const tr = view.state.tr.insert(pos, paragraph.create());
-    tr.setSelection(TextSelection.create(tr.doc, pos + 1));
-    view.dispatch(tr.scrollIntoView());
+    if (!insertParagraph(above ? block.from : block.to)(view.state, view.dispatch)) return;
     // Typed into the new block, as a person would, so the slash menu opens on it.
     if (slash) view.dispatch(view.state.tr.insertText("/"));
     view.focus();
@@ -307,8 +302,8 @@ function blockAtSelection(state: EditorState): BlockRange | null {
   return { from: $from.before(1), to: $from.after(1), parent: state.doc, startIndex: $from.index(0), endIndex: $from.index(0) + 1 };
 }
 
-/** The block's range from the position before it. */
-export function blockRangeAt(state: EditorState, pos: number): BlockRange | null {
+/** The range of the node at `pos`, itself rather than the item it stands for (as `blockRangeAt` reads it). */
+function nodeRangeAt(state: EditorState, pos: number): BlockRange | null {
   const node = state.doc.nodeAt(pos);
   if (!node) return null;
   const $pos = state.doc.resolve(pos);
@@ -697,7 +692,7 @@ export function BlockActionsButton({ getPos, className, ...options }: BlockMenuO
   const view = useEditorView();
   const [open, setOpen] = useState(false);
   const block = useEditorState(
-    (state) => (open ? blockRangeAt(state, getPos()) : null),
+    (state) => (open ? nodeRangeAt(state, getPos()) : null),
     (a, b) => a?.from === b?.from && a?.to === b?.to,
   );
   const { kinds, current } = useBlockKinds(block, open);
