@@ -270,8 +270,9 @@
 }
 
 /* The block menu, measured in Notion (dark): 265px, a 28px search field 12px in, 28px rows 1px
- * apart, a section heading per block type, rules with 4px either side. */
+ * apart, a section heading per block type, rules with 4px either side; it grows from its middle. */
 .style-notion [data-menu="block"] {
+  --editor-menu-origin: center;
   --editor-block-menu-width: 265px;
   --editor-block-menu-search-margin: 8px 8px 4px;
   --editor-block-menu-footer-padding: 8px;

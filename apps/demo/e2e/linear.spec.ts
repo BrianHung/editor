@@ -10,6 +10,31 @@ async function comment(page: Page) {
   return { scene, box };
 }
 
+test("Linear: a description's headings are 22, 19 and 17px, 48, 32 and 24px under the text above; text sits 16px under a title, 6px under a subheading", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Linear" }).click();
+  const text = page.getByRole("region", { name: "Linear" }).getByRole("textbox", { name: "Issue description" });
+  await text.click();
+  await page.keyboard.press("ControlOrMeta+End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter"); // out of the list it ends with
+  for (const line of ["# One", "under one", "## Two", "under two", "### Three", "under three"]) {
+    await page.keyboard.type(line);
+    await page.keyboard.press("Enter");
+  }
+  await page.keyboard.press("Backspace");
+  const blocks = text.locator(":scope > *");
+  const css = await blocks.evaluateAll((els) =>
+    els
+      .slice(els.findIndex((el) => el.textContent === "One"))
+      .slice(0, 6)
+      .map((el) => `${el.tagName} ${getComputedStyle(el).fontSize} ${getComputedStyle(el).marginTop}`),
+  );
+  expect(css).toEqual(["H1 22px 48px", "P 15px 16px", "H2 19px 32px", "P 15px 16px", "H3 17px 24px", "P 15px 6px"]);
+});
+
 test("Linear: / opens its blocks below the caret, and marks the query", async ({ page }) => {
   const { box } = await comment(page);
   await page.keyboard.type("/numb");

@@ -124,3 +124,17 @@ test("ChatGPT's model button opens an effort slider under the box; the name abov
   await page.keyboard.press("Enter");
   await expect(panel).toBeVisible();
 });
+test("ChatGPT: a list taller than its menu fades 16px at each end with more past it", async ({ page }) => {
+  await chatgpt(page);
+  await page.keyboard.type("/");
+  const list = page.locator("[data-slot=autocomplete-list]");
+  await expect(list.getByRole("option").first()).toBeVisible();
+  await list.evaluate((el) => {
+    el.style.maxHeight = "120px"; // shorter than its rows
+  });
+  await expect.poll(() => list.evaluate((el) => el.style.maskImage)).toMatch(/rgb\(0, 0, 0\) 0px, .*rgb\(0, 0, 0\) calc\(100% - 16px\)/);
+  await list.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  await expect.poll(() => list.evaluate((el) => el.style.maskImage)).toMatch(/rgb\(0, 0, 0\) 16px, rgb\(0, 0, 0\) calc\(100% - 0px\)/);
+});

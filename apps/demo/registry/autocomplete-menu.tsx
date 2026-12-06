@@ -4,9 +4,24 @@ import { Popover } from "@base-ui/react/popover";
 import { type Completion, type CompletionSection, type Option, openCompletion } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { useEditorState, useEditorView, usePortalContainer, type VirtualAnchor } from "@editor-components/react";
-import { type ComponentProps, createContext, Fragment, type ReactNode, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { menuEnter, menuItem, tokenPx } from "@/components/ui/editor-menu";
+import {
+  type ComponentProps,
+  createContext,
+  Fragment,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { menuEnter, menuItem, tokenPx, useScrollFade } from "@/components/ui/editor-menu";
 import { cn } from "@/lib/utils";
+
+/** The part of a menu that scrolls: its list. */
+const scrollingList = (menu: HTMLElement) => menu.querySelector<HTMLElement>("[data-slot=autocomplete-list]");
 
 /**
  * Which side of the query menus open on. A page opens them below the line; a message box sits at
@@ -281,6 +296,14 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   const shown = list.open && mine && !nothing;
   const preview = shown ? list.active?.completion.preview : undefined;
   const card = useRef<HTMLDivElement>(null);
+  const fade = useScrollFade(scrollingList);
+  const cardRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      card.current = node;
+      fade(node);
+    },
+    [fade],
+  );
   // The highlighted row's middle, from the card's top, for the preview to center on.
   const [middle, setMiddle] = useState<number | null>(null);
   const selected = list.selected;
@@ -336,7 +359,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
           <Popover.Popup initialFocus={false} finalFocus={false} role="presentation" className={cn("relative font-editor outline-none", menuEnter)}>
             <Autocomplete.Provider value={list}>
               <div
-                ref={card}
+                ref={cardRef}
                 data-menu={menu}
                 className={cn(
                   "relative flex max-h-[min(var(--available-height),var(--editor-menu-max-height,22rem))] w-[min(var(--editor-menu-width),var(--available-width))] flex-col overflow-hidden",

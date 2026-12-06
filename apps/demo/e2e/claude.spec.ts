@@ -111,6 +111,21 @@ test("Claude: hovering + names it; the permission menu checks its mode", async (
   await expect(page.getByRole("menuitemradio", { name: /Auto/ })).toHaveAttribute("aria-checked", "true");
 });
 
+test("Claude: a list taller than its menu fades 28px at each end with more past it", async ({ page }) => {
+  await claudeBox(page);
+  await page.keyboard.type("/");
+  const list = page.locator("[data-slot=autocomplete-list]");
+  await expect(list.getByRole("option").first()).toBeVisible();
+  await list.evaluate((el) => {
+    el.style.maxHeight = "120px"; // shorter than its rows
+  });
+  await expect.poll(() => list.evaluate((el) => el.style.maskImage)).toMatch(/rgb\(0, 0, 0\) 0px, .*rgb\(0, 0, 0\) calc\(100% - 28px\)/);
+  await list.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  await expect.poll(() => list.evaluate((el) => el.style.maskImage)).toMatch(/rgb\(0, 0, 0\) 28px, rgb\(0, 0, 0\) calc\(100% - 0px\)/);
+});
+
 test.describe("motion", () => {
   test.use({ reducedMotion: "no-preference" });
 

@@ -13,7 +13,7 @@ import { shallowEqual, useEditorState, useEditorView, useExtension, usePortalCon
 import { dropCursor } from "prosemirror-dropcursor";
 import { type Command, type EditorState, Selection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { ColorItems, rememberColor, useRecentColors } from "@/components/ui/color-menu";
 import {
   EditorMenu,
@@ -93,6 +93,8 @@ export interface BlockHandleProps extends BlockMenuOptions {
  */
 export function BlockHandle({ className, slash = true, ...menu }: BlockHandleProps) {
   const handle = useBlockHandle();
+  const handlePopup = useRef<HTMLDivElement>(null);
+  const moving = useHandleMove(handle, handlePopup);
   const view = useEditorView();
   const container = usePortalContainer();
   useExtension(dropLine);
@@ -129,7 +131,7 @@ export function BlockHandle({ className, slash = true, ...menu }: BlockHandlePro
     <Popover.Root open={handle.open}>
       <Popover.Portal container={container}>
         <Popover.Positioner
-          anchor={handle.anchor}
+          anchor={moving.anchor}
           side="left"
           align="center"
           // The handle belongs in the block's left margin: never flipped to its right where the margin is narrow.
@@ -138,14 +140,18 @@ export function BlockHandle({ className, slash = true, ...menu }: BlockHandlePro
         >
           <Popover.Popup
             {...handle.handleProps}
+            ref={handlePopup}
+            data-leaving={moving.leaving || undefined}
+            data-arrived={moving.arrived || undefined}
             initialFocus={false}
             finalFocus={false}
             role="presentation"
             // The gap to the text is the handle's own padding, so the pointer crossing it stays on the handle.
             className={cn(
               "flex items-center pr-[var(--editor-handle-offset,4px)] font-editor outline-none",
-              // Fades in and out by --editor-handle-duration and -easing, at once by default.
-              "transition-opacity duration-(--editor-handle-duration) ease-(--editor-handle-easing) data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
+              // Fades in and out by --editor-handle-duration and -easing, at once by default. Moving to
+              // another block it fades out where it was, then shows at the new block at once.
+              "transition-opacity duration-(--editor-handle-duration) ease-(--editor-handle-easing) data-ending-style:opacity-0 data-starting-style:opacity-0 data-leaving:pointer-events-none data-leaving:opacity-0 data-arrived:transition-none motion-reduce:transition-none",
               className,
             )}
           >
@@ -231,6 +237,49 @@ export function BlockHandle({ className, slash = true, ...menu }: BlockHandlePro
       </Popover.Portal>
     </Popover.Root>
   );
+}
+
+/**
+ * Where the handle shows. When the pointer moves to another block while it shows, and the style
+ * fades it (--editor-handle-duration), it fades out where it was (`leaving`) and then shows beside the
+ * new block at once (`arrived`, for a frame), so it doesn't slide or blink between blocks.
+ */
+function useHandleMove(handle: ReturnType<typeof useBlockHandle>, popup: RefObject<HTMLDivElement | null>) {
+  const { anchor, block, open, menuOpen } = handle;
+  const [shown, setShown] = useState(anchor);
+  const [leaving, setLeaving] = useState(false);
+  const [arrived, setArrived] = useState(false);
+  const from = block?.from ?? null;
+  const shownFrom = useRef(from);
+  useEffect(() => {
+    const el = popup.current;
+    const style = el ? getComputedStyle(el) : null;
+    const fade = style && style.transitionProperty !== "none" ? Number.parseFloat(style.transitionDuration) * 1000 : 0;
+    const moved = shownFrom.current !== null && from !== null && shownFrom.current !== from;
+    if (!moved || !open || menuOpen || !(fade > 0)) {
+      shownFrom.current = from;
+      setShown(anchor);
+      setLeaving(false);
+      return;
+    }
+    setLeaving(true);
+    const timer = setTimeout(() => {
+      shownFrom.current = from;
+      setShown(anchor);
+      setLeaving(false);
+      setArrived(true);
+    }, fade);
+    return () => clearTimeout(timer);
+  }, [anchor, from, open, menuOpen, popup]);
+  useEffect(() => {
+    if (!arrived) return;
+    // Two frames: the new place is painted at full opacity before the fade comes back.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setArrived(false));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [arrived]);
+  return { anchor: shown, leaving, arrived };
 }
 
 /** Who last changed a block and when, as the host knows it: authorship lives outside the document. */

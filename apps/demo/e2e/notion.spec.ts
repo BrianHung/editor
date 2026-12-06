@@ -77,6 +77,11 @@ test("`@` lists people under the line; a mention is one unit the caret steps ove
   await expect(line2).toHaveText("ask x@Ada Lovelace ");
 });
 
+test("an empty line asks for `/`", async ({ page }) => {
+  const text = await atEnd(page);
+  await expect(text.locator(":scope > p").last()).toHaveAttribute("data-placeholder", "Press / to insert blocks");
+});
+
 test("the `/` menu has Notion's toggle list, toggle headings and callout", async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type("/call");
@@ -149,5 +154,38 @@ test.describe("motion", () => {
     await expect(bar).toBeVisible();
     expect(await bar.evaluate(transition)).toBe("0.1s ease 0.03s");
     await expect(text).toBeFocused();
+  });
+
+  test("the handle fades out before it moves to the next block, then shows there at once; its menu grows from its middle", async ({ page }) => {
+    const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+    const blocks = text.locator(":scope > *");
+    const handle = page.locator("[data-block-handle][role=presentation]");
+    await blocks.nth(0).hover();
+    await expect(handle).toHaveCSS("opacity", "1");
+    // Each frame: where the handle is, and whether it is on its way out.
+    await handle.evaluate((el) => {
+      const frames: [number, boolean][] = [];
+      (window as unknown as { frames_: typeof frames }).frames_ = frames;
+      const step = () => {
+        frames.push([Math.round(el.getBoundingClientRect().y), el.hasAttribute("data-leaving")]);
+        if (frames.length < 60) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+    await blocks.nth(1).hover();
+    const recorded = () => page.evaluate(() => (window as unknown as { frames_: [number, boolean][] }).frames_);
+    await expect.poll(async () => (await recorded()).length).toBe(60);
+    const frames = await recorded();
+    const first = frames[0]![0];
+    const leaving = frames.filter(([, out]) => out);
+    expect(leaving.length).toBeGreaterThan(0);
+    expect(leaving.every(([y]) => y === first)).toBe(true);
+    expect(frames.at(-1)![0]).toBeGreaterThan(first);
+
+    await page.getByRole("button", { name: "Block options" }).click();
+    const menu = page.getByRole("menu");
+    await expect(menu).toBeVisible();
+    const origin = await menu.evaluate((el: HTMLElement) => [getComputedStyle(el).transformOrigin, `${el.offsetWidth / 2}px ${el.offsetHeight / 2}px`]);
+    expect(origin[0]).toBe(origin[1]);
   });
 });

@@ -2,7 +2,7 @@
 
 import { Menu } from "@base-ui/react/menu";
 import { usePortalContainer } from "@editor-components/react";
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useCallback, useEffect, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +36,69 @@ export function tokenPx(element: Element | null | undefined, token: string, fall
   return Number.isNaN(value) ? fallback : value;
 }
 
+/** A fade's eased ramp, as fractions of its length and the opacity there. */
+const EASED_RAMP = [
+  [0.15, 0.05],
+  [0.3, 0.15],
+  [0.45, 0.3],
+  [0.6, 0.5],
+  [0.75, 0.7],
+  [0.87, 0.85],
+] as const;
+
+/**
+ * Fades a scrolling menu's top and bottom where there is more to scroll, as the style says:
+ * --editor-menu-scroll-fade is the fade's length (none at 0, the default); --editor-menu-scroll-fade-mode
+ * `edge` (each fade grows over the first length of scroll from its end) or `progress` (they trade off
+ * along the whole scroll); --editor-menu-scroll-fade-curve `linear` or `ease`.
+ */
+export function scrollFade(el: HTMLElement) {
+  const style = getComputedStyle(el);
+  const size = Number.parseFloat(style.getPropertyValue("--editor-menu-scroll-fade")) || 0;
+  const range = el.scrollHeight - el.clientHeight;
+  if (size <= 0 || range < 1) {
+    el.style.maskImage = "";
+    return;
+  }
+  const at = Math.min(Math.max(el.scrollTop, 0), range);
+  const progress = style.getPropertyValue("--editor-menu-scroll-fade-mode").trim() === "progress";
+  const top = progress ? (size * at) / range : Math.min(at, size);
+  const bottom = progress ? size * (1 - at / range) : Math.min(range - at, size);
+  const ramp = style.getPropertyValue("--editor-menu-scroll-fade-curve").trim() === "ease" ? EASED_RAMP : [];
+  const opening = ramp.map(([f, alpha]) => `rgb(0 0 0 / ${alpha}) ${top * f}px`);
+  const closing = ramp.map(([f, alpha]) => `rgb(0 0 0 / ${alpha}) calc(100% - ${bottom * f}px)`).reverse();
+  const stops = ["transparent", ...opening, `#000 ${top}px`, `#000 calc(100% - ${bottom}px)`, ...closing, "transparent"];
+  el.style.maskImage = `linear-gradient(to bottom, ${stops.join(", ")})`;
+}
+
+/**
+ * A ref for a menu that scrolls, fading its edges by `scrollFade` as it scrolls, resizes and changes.
+ * `list` finds the element that scrolls inside it, when that isn't the menu itself.
+ */
+export function useScrollFade(list?: (menu: HTMLElement) => HTMLElement | null) {
+  const [menu, setMenu] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const update = () => {
+      const el = list ? list(menu) : menu;
+      if (el) scrollFade(el);
+    };
+    update();
+    const resized = new ResizeObserver(update);
+    resized.observe(menu);
+    const changed = new MutationObserver(update);
+    changed.observe(menu, { childList: true, subtree: true });
+    // Scrolling doesn't bubble; the menu hears its list's while capturing.
+    menu.addEventListener("scroll", update, { capture: true, passive: true });
+    return () => {
+      resized.disconnect();
+      changed.disconnect();
+      menu.removeEventListener("scroll", update, { capture: true });
+    };
+  }, [menu, list]);
+  return setMenu;
+}
+
 /** The menu's surface, for menus and other popups that should look like one. */
 export const menuSurface =
   "font-editor rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background p-(--editor-menu-padding) font-(--editor-menu-font-weight) text-editor-menu-foreground shadow-editor-menu outline-none";
@@ -46,7 +109,7 @@ export const menuSurface =
  * its rows go with the query.
  */
 export const menuEnter =
-  "origin-(--transform-origin) transition-[opacity,scale] duration-(--editor-menu-duration) ease-(--editor-menu-easing) data-starting-style:scale-(--editor-menu-scale) data-starting-style:opacity-0 motion-reduce:transition-none";
+  "origin-[var(--editor-menu-origin,var(--transform-origin))] transition-[opacity,scale] duration-(--editor-menu-duration) ease-(--editor-menu-easing) data-starting-style:scale-(--editor-menu-scale) data-starting-style:opacity-0 motion-reduce:transition-none";
 
 /** How a menu opens and closes: `menuEnter`, then the same back over --editor-menu-exit-duration. */
 export const menuMotion = `${menuEnter} data-ending-style:scale-(--editor-menu-scale) data-ending-style:opacity-0 data-ending-style:duration-(--editor-menu-exit-duration)`;
@@ -65,13 +128,23 @@ export interface EditorMenuContentProps extends Omit<ComponentProps<typeof Menu.
 }
 
 /** The popup, positioned by its trigger (or `anchor`) and kept on screen. */
-export function EditorMenuContent({ className, side = "bottom", align = "start", sideOffset = 4, anchor, ...props }: EditorMenuContentProps) {
+export function EditorMenuContent({ className, side = "bottom", align = "start", sideOffset = 4, anchor, ref, ...props }: EditorMenuContentProps) {
   const container = usePortalContainer();
+  const fade = useScrollFade();
+  const popupRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      fade(node);
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [fade, ref],
+  );
   return (
     <Menu.Portal container={container}>
       <Menu.Positioner side={side} align={align} sideOffset={sideOffset} anchor={anchor} collisionPadding={8} className="z-50">
         <Menu.Popup
           {...props}
+          ref={popupRef}
           className={cn(menuSurface, "max-h-(--available-height) min-w-44 overflow-y-auto [scrollbar-width:thin]", menuMotion, className)}
         />
       </Menu.Positioner>
