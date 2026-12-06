@@ -1,8 +1,8 @@
 # @editor-components/media
 
-The shared layer under image, video and embed blocks for `@editor-components/core`. A media block is selected whole and has an optional caption, a width and an alignment. It can have a picker for its source and take files that upload into it. Each media package defines its own node and registers it here. The plugin, the keys and the commands are added once and work on every kind.
+The shared layer under image, video, file and embed blocks for `@editor-components/core`. A media block is selected whole and has an optional caption, a width and an alignment. It can have a picker for its source and take files that upload into it. Each media package defines its own node and registers it here. The plugin, the keys and the commands are added once and work on every kind.
 
-You rarely install this package yourself: `@editor-components/image`, `@editor-components/video` and `@editor-components/embed` depend on it. Use it to write commands that work on any media block, or to build a new kind of block.
+You rarely install this package yourself: `@editor-components/image`, `@editor-components/video`, `@editor-components/file` and `@editor-components/embed` depend on it. Use it to write commands that work on any media block, or to build a new kind of block.
 
 ## Installation
 
@@ -42,15 +42,28 @@ A `MediaBlockSpec` says how a node takes its source:
 |---|---|
 | `name` | The node's name |
 | `source` | The attribute that holds its source. Default `src`; an empty one makes the block wait, with its picker open |
-| `accept`, `upload`, `uploadingLabel` | Which files it takes, how a file becomes the URL it keeps, and what screen readers hear while it uploads |
+| `accept`, `upload`, `uploadingLabel` | Which files it takes, how a file becomes the URL it keeps (the app's upload by default), and what screen readers hear while it uploads |
+| `fileAttrs(file)` | The attributes a block takes from its file before it uploads. With it, a pasted or dropped file's block goes in at once, shows the upload's progress, and stays with Retry if it fails |
 | `link(url, state)` | The attributes a link gives this block, or `null` if it doesn't take the link |
 | `claimLinks` | Whether a link given to another kind's picker may become this kind. A video picker given a YouTube link makes an embed this way |
+
+## Uploads
+
+```ts
+import { defineMediaUpload } from "@editor-components/media";
+
+defineMediaUpload(async (file, { onProgress }) => ({ src: await myStorage.put(file, { onProgress }) }));
+```
+
+`defineMediaUpload` sets where every media block's files go: pasted, dropped, or chosen in a picker. It returns the URL the block keeps, and may report `onProgress({ loaded, total })`. A block with an `upload` of its own uses that instead. Without either, files become `data:` URLs.
+
+A block uploading into itself has `data-media-uploading`, and `data-media-progress` (`0` to `1`) once the upload reports it; one whose upload failed has `data-media-failed`. Its node view gets these as props. `retryMediaUpload(view, pos)` tries the failed file again.
 
 `mediaAttrs` adds `width` (CSS pixels, or `null` for the natural width) and `align` (`left`, `center`, `right` or `full`).
 
 | Input | Result |
 |---|---|
-| Pasting or dropping files | Each goes to the first kind that accepts it, uploads, then goes in as a block. A placeholder shows where it will go |
+| Pasting or dropping files | Each goes to the first kind that accepts it and uploads. A kind with `fileAttrs` goes in at once; for another, a placeholder shows where it will go |
 | An arrow key from the line beside a block | Selects the block |
 | Enter on a selected block, or in its caption | A new line below it |
 | Backspace at the start of a caption | Selects the block |
@@ -61,7 +74,7 @@ A `MediaBlockSpec` says how a node takes its source:
 
 Every command that takes `pos` works on the selected block when `pos` is left out.
 
-`insertMedia(name, attrs)`, `setMediaAttrs(pos, attrs)`, `setMediaAlign(align, pos?)`, `setMediaLink(pos, url, attrs?)`, `editMediaCaption(pos?)`, `toggleMediaCaption()`, `removeMedia(pos?)`, `openMediaPicker(pos?)` and `closeMediaPicker()`. `uploadMedia(view, files, { pos, attrs })` and `replaceMedia(view, pos, file, attrs)` take the view. `selectedMedia(state, names?)` gives the selected block, and `mediaPicker(state)` the block whose picker is open.
+`insertMedia(name, attrs)`, `setMediaAttrs(pos, attrs)`, `setMediaAlign(align, pos?)`, `setMediaLink(pos, url, attrs?)`, `editMediaCaption(pos?)`, `toggleMediaCaption()`, `removeMedia(pos?)`, `openMediaPicker(pos?)` and `closeMediaPicker()`. `uploadMedia(view, files, { pos, attrs })`, `replaceMedia(view, pos, file, attrs)` and `retryMediaUpload(view, pos)` take the view. `selectedMedia(state, names?)` gives the selected block, and `mediaPicker(state)` the block whose picker is open.
 
 ## React
 

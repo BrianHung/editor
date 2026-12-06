@@ -69,6 +69,7 @@ const COLUMNS = ["2 columns", "3 columns", "4 columns", "5 columns"];
 const GROUP: Record<string, string> = {
   Image: "Media",
   Code: "Media",
+  File: "Media",
   "Table of contents": "Advanced blocks",
   "Block equation": "Advanced blocks",
   ...Object.fromEntries(COLUMNS.map((label) => [label, "Advanced blocks"])),
@@ -93,6 +94,7 @@ const ORDER = [
   "Divider",
   "Image",
   "Code",
+  "File",
   "Table of contents",
   "Block equation",
   ...COLUMNS,

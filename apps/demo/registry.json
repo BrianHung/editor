@@ -70,6 +70,7 @@
         "@editor-components/extensions",
         "@editor-components/image",
         "@editor-components/video",
+        "@editor-components/file",
         "@editor-components/math",
         "@editor-components/react",
         "@editor-components/table",
@@ -281,6 +282,25 @@
       ]
     },
     {
+      "name": "file-block",
+      "type": "registry:ui",
+      "title": "File Block",
+      "description": "A file block: the file's icon, name and size in a row that downloads it, a ⋯ menu (Download, View original, Rename, Replace, Delete), the upload's progress and Retry, and the picker of a block waiting for a file: Upload, or a link. On Media Controls. Needs defineFile.",
+      "dependencies": ["@base-ui/react", "@editor-components/file", "@editor-components/media", "@editor-components/react"],
+      "registryDependencies": [
+        "utils",
+        "https://editor-components.brianhung.me/r/media-controls.json",
+        "https://editor-components.brianhung.me/r/editor-icons.json",
+        "https://editor-components.brianhung.me/r/editor-menu.json"
+      ],
+      "files": [
+        {
+          "path": "registry/file-block.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "embed-controls",
       "type": "registry:ui",
       "title": "Embed Controls",
@@ -418,6 +438,7 @@
         "@editor-components/emoji",
         "@editor-components/extensions",
         "@editor-components/find",
+        "@editor-components/file",
         "@editor-components/image",
         "@editor-components/math",
         "@editor-components/mentions",
@@ -447,6 +468,7 @@
         "https://editor-components.brianhung.me/r/slash-menu.json",
         "https://editor-components.brianhung.me/r/table-controls.json",
         "https://editor-components.brianhung.me/r/column-controls.json",
+        "https://editor-components.brianhung.me/r/file-block.json",
         "https://editor-components.brianhung.me/r/table-of-contents.json",
         "https://editor-components.brianhung.me/r/color-menu.json",
         "https://editor-components.brianhung.me/r/diagram-viewer.json",

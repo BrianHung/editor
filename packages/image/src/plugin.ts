@@ -1,4 +1,4 @@
-import { mediaInsertPoint, onEmptyLine, readAsDataURL } from "@editor-components/media";
+import { mediaInsertPoint, onEmptyLine } from "@editor-components/media";
 import { Plugin } from "prosemirror-state";
 
 export { PREVIEW_ATTR, readAsDataURL } from "@editor-components/media";
@@ -6,8 +6,9 @@ export { PREVIEW_ATTR, readAsDataURL } from "@editor-components/media";
 /** Options for `defineImage`. */
 export interface ImageOptions {
   /**
-   * Turn a pasted, dropped or chosen file into the URL the image keeps. Default: a `data:` URL, so
-   * the document holds the image itself; pass your own to store files elsewhere.
+   * Turn a pasted, dropped or chosen file into the URL the image keeps. Default: the app's upload
+   * for every media block (`defineMediaUpload`), else a `data:` URL, so the document holds the image
+   * itself.
    */
   upload?: (file: File) => Promise<string>;
   /** Which files are images to take. Default: any `image/*`. */
@@ -17,8 +18,8 @@ export interface ImageOptions {
 }
 
 /** The defaults `defineImage` fills in. */
-export const imageDefaults = (options: ImageOptions = {}): Required<ImageOptions> => ({
-  upload: options.upload ?? readAsDataURL,
+export const imageDefaults = (options: ImageOptions = {}): Required<Omit<ImageOptions, "upload">> & Pick<ImageOptions, "upload"> => ({
+  upload: options.upload,
   accept: options.accept ?? ((file) => file.type.startsWith("image/")),
   uploadingLabel: options.uploadingLabel ?? "Uploading image",
 });

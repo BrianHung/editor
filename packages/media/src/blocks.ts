@@ -14,8 +14,18 @@ export interface MediaBlockSpec {
   source?: string;
   /** Which files it takes, when pasted, dropped or chosen. None without it. */
   accept?: (file: File) => boolean;
-  /** Turn a file into the URL the block keeps. Default: a `data:` URL. */
+  /**
+   * Turn a file into the URL the block keeps. Default: the app's (`defineMediaUpload`), else a
+   * `data:` URL.
+   */
   upload?: (file: File) => Promise<string>;
+  /**
+   * The attributes a block takes from its file before it uploads (its name, size and type). With
+   * it, a pasted or dropped file's block goes in at once and shows the upload (`data-media-uploading`
+   * and `data-media-progress`), and a failed one stays, marked `data-media-failed`, for Retry.
+   * Without it, a placeholder shows where the block will go, and a failed file leaves nothing.
+   */
+  fileAttrs?: (file: File) => Record<string, unknown>;
   /** What a block says while its file uploads, for screen readers. */
   uploadingLabel?: string;
   /** The attributes for a link given in its picker, or null when it doesn't take the link. */

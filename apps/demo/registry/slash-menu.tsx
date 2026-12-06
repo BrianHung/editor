@@ -19,6 +19,7 @@ import { insertEmbed } from "@editor-components/embed";
 import { insertColumns } from "@editor-components/columns";
 import { insertImage } from "@editor-components/image";
 import { insertVideo } from "@editor-components/video";
+import { insertFile } from "@editor-components/file";
 import { insertMathBlock, insertMathInline } from "@editor-components/math";
 import { insertTable } from "@editor-components/table";
 import { insertTableOfContents } from "@editor-components/toc";
@@ -45,7 +46,7 @@ export interface SlashItem {
   node?: string;
 }
 
-/** The basic blocks: text, headings and toggle headings, lists, to-dos, quote, code, callout, divider, equations, a table, an image, a video, an embed, columns and a table of contents. */
+/** The basic blocks: text, headings and toggle headings, lists, to-dos, quote, code, callout, divider, equations, a table, an image, a video, a file, an embed, columns and a table of contents. */
 export const basicBlocks: SlashItem[] = [
   {
     label: "Text",
@@ -226,6 +227,15 @@ export const basicBlocks: SlashItem[] = [
     keywords: "movie film clip mp4 player",
     command: insertVideo(),
     node: "video",
+  },
+  {
+    label: "File",
+    group: "Media",
+    description: "Upload or embed with a link.",
+    icon: EditorIcons.file,
+    keywords: "attachment upload pdf document download",
+    command: insertFile(),
+    node: "file",
   },
   {
     label: "Embed",
