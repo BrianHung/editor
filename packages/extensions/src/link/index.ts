@@ -105,7 +105,7 @@ export const setLink =
     const range = linkTarget(state);
     if (!type || !range || !isSafeHref(href) || !canMark(state, range.from, range.to, type)) return false;
     if (dispatch) {
-      const old = linkAt(state) && type.isInSet(state.doc.nodeAt(range.from)?.marks ?? []);
+      const old = linkAt(state) ? type.isInSet(state.doc.nodeAt(range.from)?.marks ?? []) : undefined;
       const mark = type.create({ href, title: title === undefined ? (old?.attrs.title ?? null) : title });
       dispatch(closeEditor(state.tr.removeMark(range.from, range.to, type).addMark(range.from, range.to, mark)));
     }
