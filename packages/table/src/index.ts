@@ -130,7 +130,7 @@ export const deleteTableColumn = () => deleteColumn;
 /** Delete the table the selection is in. */
 export const deleteTable = () => pmDeleteTable;
 
-export { TableView, writeColumns } from "./view";
+export { TableView } from "./view";
 
 /** Options for `defineTable`. */
 export interface TableOptions {

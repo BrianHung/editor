@@ -14,8 +14,6 @@ export {
   type MathExit,
   mathEditing,
   openMath,
-  openMathIn,
-  openSelectedMath,
   setMathDraft,
 } from "./editing";
 export { mathBlock, mathInline } from "./schema";

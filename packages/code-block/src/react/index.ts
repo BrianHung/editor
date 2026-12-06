@@ -6,7 +6,7 @@ import { defineCodeCaptions } from "./caption";
 import { codeBlockView } from "./view";
 
 export { type CodeLanguage, type UseCodeLanguageMenu, useCodeLanguageMenu } from "./menu";
-export { CodeBlockCopyButton, CodeBlockHeader, CodeBlockLanguageButton, CodeBlockWrapButton, codeBlockView, type UseCodeBlock, useCodeBlock } from "./view";
+export { CodeBlockCopyButton, CodeBlockHeader, CodeBlockLanguageButton, CodeBlockWrapButton, type UseCodeBlock, useCodeBlock } from "./view";
 
 /** Options for `defineCodeBlockViews`. */
 export interface CodeBlockViewOptions {

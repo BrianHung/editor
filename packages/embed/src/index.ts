@@ -21,8 +21,6 @@ export { type BookmarkMetadata, type EmbedPaste, type FetchBookmark, type Pasted
 export {
   builtinProviders,
   codepen,
-  DEFAULT_HEIGHT,
-  EMBED_REFERRER_POLICY,
   type EmbedMatch,
   type EmbedProvider,
   embedFrameAttrs,
@@ -40,7 +38,7 @@ export {
   x,
   youtube,
 } from "./providers";
-export { type BookmarkAttrs, bookmark, type EmbedAlign, type EmbedAttrs, embed, HTML_SANDBOX } from "./schema";
+export { type BookmarkAttrs, bookmark, type EmbedAlign, type EmbedAttrs, embed } from "./schema";
 
 /** Options for `defineEmbed`. */
 export interface EmbedOptions {

@@ -19,7 +19,6 @@ export {
   closeMediaPicker,
   editMediaCaption,
   insertMedia,
-  mediaLinkTarget,
   openMediaPicker,
   removeMedia,
   type SelectedMedia,
@@ -47,7 +46,6 @@ export {
   readAsDataURL,
   replaceMedia,
   retryMediaUpload,
-  setMediaPicker,
   uploadMedia,
 } from "./plugin";
 export { alignOf, MEDIA_ALIGNS, type MediaAlign, type MediaAttrs, mediaAttrs, mediaLayoutAttrs, sizeOf, spansWidth } from "./schema";
