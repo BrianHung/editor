@@ -9,7 +9,7 @@ export { isFolded, toggleFold } from "./fold";
 export const toggleToggleList = () => toggleListOf("toggle_list");
 
 /**
- * Toggle lists (Notion's): `> ` as you type, so pair with `defineBlockquote({ trigger: '"' })`.
+ * Toggle lists: `> ` as you type, so pair with `defineBlockquote({ trigger: '"' })`.
  * Items are ordinary list items (needs defineList), so Enter, Tab and Shift+Tab work as in any
  * list; an item's first block is its summary and the rest folds away. The arrow before a summary is
  * a button with `aria-expanded`; ⌘Enter in a summary folds it too.

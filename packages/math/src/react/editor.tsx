@@ -68,7 +68,7 @@ export function useMathEditor(): UseMathEditor {
 }
 
 /** The TeX source of the equation you'd write a block with: a placeholder for block equations. */
-export const blockPlaceholder = "|x| = \\begin{cases}\n  x, &\\quad x \\geq 0 \\\\\n -x, &\\quad x < 0\n\\end{cases}";
+const blockPlaceholder = "|x| = \\begin{cases}\n  x, &\\quad x \\geq 0 \\\\\n -x, &\\quad x < 0\n\\end{cases}";
 
 /**
  * The parts of an equation editor, each reading the open equation from the editor: put them in a

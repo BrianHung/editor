@@ -76,7 +76,6 @@ export interface EmbedOptions {
  * card and the caption's placeholder, add `defineEmbedViews()` from `@editor-components/embed/react`.
  */
 export function defineEmbed({ providers = builtinProviders, generic = false, paste = "menu", fetchBookmark }: EmbedOptions = {}) {
-  const all = generic ? [...providers, genericProvider] : providers;
   return union(
     defineNodes({ embed, bookmark }),
     ...providers.map((provider) => embedProviders.of(provider)),
@@ -87,7 +86,7 @@ export function defineEmbed({ providers = builtinProviders, generic = false, pas
       union(
         definePlugin(({ facet }) =>
           embedPlugins({
-            providers: facet(embedProviders).length ? facet(embedProviders) : all,
+            providers: facet(embedProviders),
             paste,
             fetchBookmark,
             toEmbed: (state, link) => {

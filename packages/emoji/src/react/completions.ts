@@ -9,7 +9,7 @@ import { useEditorEmojiStore } from "./store";
  * autocomplete, with emoji-components' store supplied to it. Show them with
  * `@editor-components/autocomplete/react`'s `useAutocomplete`.
  */
-export function useEmojiCompletions({ limit = 8, minQuery = 2 }: EmojiCompletionsOptions = {}): void {
+export function useEmojiCompletions({ limit, minQuery }: EmojiCompletionsOptions = {}): void {
   useEditorEmojiStore();
   useExtension(useMemo(() => completionSources.of(emojiCompletions({ limit, minQuery })), [limit, minQuery]));
 }

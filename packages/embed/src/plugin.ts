@@ -18,7 +18,7 @@ export type FetchBookmark = (url: string, signal: AbortSignal) => Promise<Bookma
 export type EmbedPaste = "menu" | "embed" | "link";
 
 /** The block types whose caption is their content: embeds and bookmarks. */
-export const CAPTIONED = new Set(["embed", "bookmark"]);
+const CAPTIONED = new Set(["embed", "bookmark"]);
 export const isCaptioned = (node: Node | null | undefined): boolean => !!node && CAPTIONED.has(node.type.name);
 
 // ── The picker: the field an empty embed (or one being replaced) takes its link in ──
@@ -137,9 +137,8 @@ export function embedPlugins(options: Options): Plugin[] {
         const text = event.clipboardData?.getData("text/plain")?.trim() ?? "";
         const url = lonePastedURL(text);
         if (!url || !onEmptyLine(view.state)) return false;
-        const href = text;
         const from = view.state.selection.from;
-        const link: PastedLink = { from, to: from + href.length, url: url.href };
+        const link: PastedLink = { from, to: from + text.length, url: url.href };
         if (options.paste === "embed") {
           if (
             !resolveEmbed(
@@ -149,12 +148,12 @@ export function embedPlugins(options: Options): Plugin[] {
           )
             return false;
           // The link goes in first, so undo gives it back as text.
-          view.dispatch(insertLink(view.state, href));
+          view.dispatch(insertLink(view.state, text));
           const tr = options.toEmbed(view.state, link);
           if (tr) view.dispatch(tr);
           return true;
         }
-        view.dispatch(insertLink(view.state, href).setMeta(pastedKey, link));
+        view.dispatch(insertLink(view.state, text).setMeta(pastedKey, link));
         return true;
       },
     },

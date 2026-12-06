@@ -177,7 +177,7 @@ export const resizeTable =
 
 /**
  * How many lines a drag of `distance` pixels past where it started adds (negative: removes), when
- * each line is `step` pixels: as Notion counts, a line once the pointer is a quarter of one past the
+ * each line is `step` pixels: a line once the pointer is a quarter of one past the
  * start, then one more every `step`.
  */
 export function dragLineCount(distance: number, step: number): number {

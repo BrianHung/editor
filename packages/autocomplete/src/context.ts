@@ -1,5 +1,4 @@
 import type { EditorState } from "prosemirror-state";
-import type { EditorView } from "prosemirror-view";
 
 /** What a source is asked about: the state, where the cursor is, and whether a key asked for it. */
 export class CompletionContext {
@@ -12,8 +11,6 @@ export class CompletionContext {
     readonly pos: number,
     /** Whether it was asked for (⌃Space, `startCompletion`) rather than opened by typing. */
     readonly explicit: boolean,
-    /** The view, when there is one. */
-    readonly view?: EditorView,
   ) {}
 
   /** The text of the cursor's block before the cursor, with any inline node as `￼`. */

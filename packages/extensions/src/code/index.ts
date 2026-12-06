@@ -4,7 +4,7 @@ import { markRule } from "../utils/rules";
 /** Toggle inline code on the selection. */
 export const toggleCode = () => toggleMark("code");
 
-/** Inline code: ⌘E (Notion's), `` `text` `` as you type, and `toggleCode()`. Other marks stay off it. */
+/** Inline code: ⌘E, `` `text` `` as you type, and `toggleCode()`. Other marks stay off it. */
 export function defineCode() {
   return union(
     defineMarks({ code: { excludes: "_", code: true, parseDOM: [{ tag: "code" }], toDOM: () => ["code", 0] } }),

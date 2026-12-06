@@ -54,7 +54,7 @@ export const toggleChecked = () => tick;
 export const setChecklist = () => setBlockType("checklist_item");
 
 /**
- * To-dos, as in Notion: `[] ` (or `[x] `) as you type, Enter continues them and ends them on an
+ * To-dos: `[] ` (or `[x] `) as you type, Enter continues them and ends them on an
  * empty one, ⌘Enter ticks, and a click on the box ticks. Each is a block of its own, not a list.
  */
 export function defineChecklist() {

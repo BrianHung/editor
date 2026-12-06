@@ -28,9 +28,9 @@ import {
 
 /** How far outside a table the pointer still counts as on it: room for its grips and "+" bars. */
 const REACH = { left: 16, top: 16, right: 28, bottom: 28 };
-/** How far a drag goes per column it adds: Notion's, its new columns' width. Rows go by the last row's height. */
+/** How far a drag goes per column it adds: its new columns' width. Rows go by the last row's height. */
 const COLUMN_STEP = 120;
-/** A row's step when the table isn't laid out (Notion's). */
+/** A row's step when the table isn't laid out. */
 const ROW_STEP = 32;
 /** How far the pointer moves on a "+" bar before the press is a drag rather than a click. */
 const DRAG_SLOP = 3;
@@ -451,8 +451,7 @@ export function Grip({ axis, onClick, ...props }: { axis: TableAxis } & Componen
 /**
  * The "+" bar that adds a row under the hovered table (axis "row") or a column at its right
  * ("column"); dragged, it adds several, or back in removes the empty ones at the end. `data-near`
- * while the pointer is in the last column (or the last row, outside the last column), as Notion
- * shows its bars; `data-dragging` while it's dragged.
+ * while the pointer is in the last column (or the last row, outside the last column); `data-dragging` while it's dragged.
  */
 export function Add({ axis, onClick, ...props }: { axis: TableAxis } & ComponentPropsWithoutRef<"button">) {
   const { hovered: h, append, dragging, dragProps } = useControls("Add");
