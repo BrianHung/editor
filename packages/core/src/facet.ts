@@ -1,91 +1,259 @@
-/**
- * Let's port over the CodeMirror extensions system to ProseMirror plugins.
- * Idea credit to prosekit (https://prosekit.dev/guide/extensions).
- *
- * For a brief introduction, read https://marijnhaverbeke.nl/blog/facets.html.
- * https://github.com/codemirror/state/blob/main/src/facet.ts
- */
+import { type EditorState, Plugin, type Transaction } from "prosemirror-state";
+import { type AnyFacet, type CompartmentRef, type Extension, leaf, type Part, union } from "./extension";
 
-import { Command, EditorStateConfig, Plugin } from 'prosemirror-state';
-
-/// Extensions can be nested in arrays
-/// arbitrarily deep—they will be flattened when processed.
-export type Extension = { extension: Extension } | readonly Extension[];
-
-const Prec_ = { lowest: 4, low: 3, default: 2, high: 1, highest: 0 };
-
-function prec(value: number) {
-	return (ext: Extension) => new PrecExtension(ext, value) as Extension;
+/** How a facet's inputs become its value. */
+export interface FacetConfig<I, O> {
+  /** Its inputs, highest priority first, as one value. By default, the array of inputs. `combine([])` is the value when nothing adds to it. */
+  combine?: (inputs: readonly I[]) => O;
+  /** Whether two outputs are the same; a recomputed one that is keeps the old value. By default `===`, or the same items for the default `combine`. */
+  compare?: (a: O, b: O) => boolean;
+  /** An extension added, once, to any editor that has an input to this facet. */
+  enables?: Extension;
+  /** Only `of` inputs, no `derive`: its value is known while plugins are made (`ctx.facet(f)`). */
+  static?: boolean;
+  /** A name for debugging. */
+  name?: string;
 }
-
-export const Prec = {
-	highest: prec(Prec_.highest),
-	high: prec(Prec_.high),
-	default: prec(Prec_.default),
-	low: prec(Prec_.low),
-	lowest: prec(Prec_.lowest),
-};
-
-class PrecExtension {
-	constructor(
-		readonly inner: Extension,
-		readonly prec: number
-	) {}
-	extension!: Extension;
-}
-
-function flatten(extension: Extension) {
-	let result: Extension[][] = [[], [], [], [], []];
-	function inner(ext: Extension, prec: number) {
-		if (Array.isArray(ext)) {
-			for (let e of ext) inner(e, prec);
-		} else if (ext instanceof PrecExtension) {
-			inner(ext.inner, ext.prec);
-		} else {
-			result[prec].push(ext);
-		}
-	}
-	inner(extension, Prec_.default);
-	return result.reduce((a, b) => a.concat(b));
-}
-
-export function definePlugin(plugin: Plugin | Plugin[] | ((config: EditorStateConfig) => Plugin | Plugin[])) {
-	if (plugin instanceof Plugin) {
-		return [() => [plugin]];
-	}
-
-	if (Array.isArray(plugin) && plugin.every(p => p instanceof Plugin)) {
-		return [() => plugin];
-	}
-
-	if (typeof plugin === 'function') {
-		return [plugin];
-	}
-
-	throw new TypeError('Invalid plugin');
-}
-
-import { toggleMark } from 'prosemirror-commands';
-import { Schema } from 'prosemirror-model';
-
-// export function buildKeymap(plugin: Plugin | Plugin[] | ((config: EditorStateConfig) => Plugin | Plugin[]) {
-// 	plugin = definePlugin(plugin)
-// 	return (config: EditorStateConfig) => {
-// 		let keys: {[key: string]: Command} = {}
-
-// 		return keymap(keys)
-// 	}
-// }
 
 /**
- * https://github.com/ProseMirror/prosemirror-example-setup/blob/master/src/keymap.ts#L38
+ * An extension point: extensions add inputs with `of` (a value) or `derive` (a value read from each
+ * state), and `facetValue(state, facet)` reads them combined, as CodeMirror's and Wordgard's facets.
  */
-export interface Keymap {
-	[key: string]: Command;
+export interface Facet<I, O = readonly I[]> {
+  readonly name: string;
+  /** An extension that adds `value` to the facet. */
+  of(value: I): Extension<never, never>;
+  /**
+   * An extension that adds a value read from the state. It is read again only when something it
+   * read last time changed: the document, the selection, the stored marks, a plugin's state (through
+   * its key's `getState`) or another facet's value. No list of dependencies to keep up to date.
+   */
+  derive(get: (state: EditorState) => I): Extension<never, never>;
+  /** Inputs as one value; `combine([])` is the default. */
+  combine(inputs: readonly I[]): O;
+  /** The value when nothing adds to the facet. */
+  readonly default: O;
 }
 
-export function defineKeymap(keymap: Keymap | (({ schema }: { schema: Schema }) => Keymap)) {}
+/** Two lists of the same items, in the same order. */
+export const sameItems = <T>(a: readonly T[], b: readonly T[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
-export const defineBoldKeymap = defineKeymap(({ schema, markType = 'bold' }) => ({
-	'Mod-b': toggleMark(schema.marks[markType]),
-}));
+let count = 0;
+
+/** A new facet: `const completionSources = defineFacet<CompletionSource>()`. */
+export function defineFacet<I, O = readonly I[]>(config: FacetConfig<I, O> = {}): Facet<I, O> {
+  const combine = config.combine ?? ((inputs: readonly I[]) => inputs as unknown as O);
+  const compare =
+    config.compare ?? (config.combine ? (a: O, b: O) => a === b : (a: O, b: O) => sameItems(a as unknown as unknown[], b as unknown as unknown[]));
+  let fallback: { value: O } | undefined;
+  const withEnables = (input: Extension<never, never>): Extension<never, never> =>
+    config.enables ? (union(input, config.enables) as Extension<never, never>) : input;
+  const facet: Facet<I, O> & AnyFacet = {
+    name: config.name ?? `facet${++count}`,
+    enables: config.enables,
+    static: !!config.static,
+    combine,
+    compare: compare as (a: unknown, b: unknown) => boolean,
+    get default() {
+      fallback ??= { value: combine([]) };
+      return fallback.value;
+    },
+    of: (value) => withEnables(leaf({ facet, value })),
+    derive: (get) => {
+      if (config.static) throw new Error(`"${facet.name}" is static: add to it with of(), not derive().`);
+      return withEnables(leaf({ facet, value: undefined, get }));
+    },
+  } as Facet<I, O> & AnyFacet;
+  return facet;
+}
+
+/** What a derived input read last time, so a transaction that changed none of it doesn't read it again. */
+interface Reads {
+  doc: boolean;
+  selection: boolean;
+  storedMarks: boolean;
+  /** Plugin keys whose state it read (`key.getState(state)` reads `state[key]`). */
+  keys: Set<string>;
+  /** Derived facets it read; static ones never change. */
+  facets: boolean;
+}
+
+/** The reads of the derived input being computed now, for `facetValue` to note a facet read. */
+let reading: Reads | null = null;
+
+const PLUGIN_KEY = /\$\d*$/;
+
+/** `get(state)`, noting what of the state it reads. */
+function track<T>(get: (state: EditorState) => T, state: EditorState): { value: T; reads: Reads } {
+  const reads: Reads = { doc: false, selection: false, storedMarks: false, keys: new Set(), facets: false };
+  const seen = new Proxy(state, {
+    get(target, prop) {
+      if (prop === "doc" || prop === "tr") reads.doc = true;
+      else if (prop === "selection") reads.selection = true;
+      else if (prop === "storedMarks") reads.storedMarks = true;
+      else if (typeof prop === "string" && PLUGIN_KEY.test(prop)) reads.keys.add(prop);
+      return Reflect.get(target, prop, target);
+    },
+  });
+  const outer = reading;
+  reading = reads;
+  try {
+    return { value: get(seen), reads };
+  } finally {
+    reading = outer;
+  }
+}
+
+/** Whether `tr` changed anything a derived input read. */
+function changed(reads: Reads, tr: Transaction, old: EditorState, state: EditorState): boolean {
+  if (reads.facets) return true;
+  if (reads.doc && tr.docChanged) return true;
+  if (reads.selection && (tr.docChanged || tr.selectionSet)) return true;
+  if (reads.storedMarks && old.storedMarks !== state.storedMarks) return true;
+  for (const key of reads.keys) if ((old as unknown as Record<string, unknown>)[key] !== (state as unknown as Record<string, unknown>)[key]) return true;
+  return false;
+}
+
+/** One configuration: its facets' values that never change, and the inputs read from each state. */
+export interface Built {
+  plugin: Plugin<FacetState>;
+  statics: Map<AnyFacet, unknown>;
+  /** Facets with a derived input, by their index in `FacetState.slots`. */
+  dynamic: Map<AnyFacet, number>;
+  slots: { facet: AnyFacet; inputs: Part[] }[];
+  /** What it was resolved from, for `compartment.reconfigure`: the whole tree, what each compartment holds, and the plugins it made. */
+  root: Extension;
+  contents: ReadonlyMap<CompartmentRef, Extension>;
+  plugins: readonly Plugin[];
+}
+
+interface Slot {
+  values: readonly unknown[];
+  /** Per derived input, what it read. */
+  reads: (Reads | null)[];
+}
+
+interface FacetState {
+  /** Every derived facet's output. */
+  outputs: Map<AnyFacet, unknown>;
+  slots: readonly Slot[];
+}
+
+const builtOf = new WeakMap<Plugin, Built>();
+
+function readSlot(inputs: readonly Part[], state: EditorState, prev: Slot | null, tr: Transaction | null, old: EditorState | null): Slot {
+  const values: unknown[] = [];
+  const reads: (Reads | null)[] = [];
+  inputs.forEach((input, i) => {
+    if (!input.get) {
+      values.push(input.value);
+      reads.push(null);
+    } else if (prev && tr && old && !changed(prev.reads[i]!, tr, old, state)) {
+      values.push(prev.values[i]);
+      reads.push(prev.reads[i]!);
+    } else {
+      const { value, reads: r } = track(input.get, state);
+      values.push(value);
+      reads.push(r);
+    }
+  });
+  return { values, reads };
+}
+
+/** Facet inputs grouped by facet, in the order given. */
+export function byFacet(parts: readonly Part[]): Map<AnyFacet, Part[]> {
+  const out = new Map<AnyFacet, Part[]>();
+  for (const part of parts) {
+    const list = out.get(part.facet);
+    if (list) list.push(part);
+    else out.set(part.facet, [part]);
+  }
+  return out;
+}
+
+/**
+ * The plugin that holds a configuration's facet values. A new configuration gets a new plugin, so
+ * `state.reconfigure` starts it fresh rather than carrying old values over by key.
+ */
+export function facetsPlugin(
+  groups: Map<AnyFacet, Part[]>,
+  statics: Map<AnyFacet, unknown>,
+  root: Extension,
+  contents: ReadonlyMap<CompartmentRef, Extension>,
+): Plugin {
+  const dynamic = new Map<AnyFacet, number>();
+  const slots: Built["slots"] = [];
+  for (const [facet, list] of groups) {
+    if (!list.some((i) => i.get)) continue;
+    dynamic.set(facet, slots.length);
+    slots.push({ facet, inputs: list });
+  }
+  const plugin = new Plugin<FacetState>({
+    state: {
+      init(_, state) {
+        const outputs = new Map<AnyFacet, unknown>();
+        const read = slots.map((slot) => {
+          const s = readSlot(slot.inputs, state, null, null, null);
+          outputs.set(slot.facet, slot.facet.combine(s.values));
+          return s;
+        });
+        return { outputs, slots: read };
+      },
+      apply(tr, prev, old, state) {
+        if (!slots.length) return prev;
+        let outputs: Map<AnyFacet, unknown> | null = null;
+        let next: Slot[] | null = null;
+        slots.forEach((slot, n) => {
+          const before = prev.slots[n]!;
+          const s = readSlot(slot.inputs, state, before, tr, old);
+          if (sameItems(s.values, before.values)) return;
+          next ??= [...prev.slots];
+          next[n] = s;
+          const out = slot.facet.combine(s.values);
+          if (slot.facet.compare(out, prev.outputs.get(slot.facet))) return;
+          outputs ??= new Map(prev.outputs);
+          outputs.set(slot.facet, out);
+        });
+        return next ? { outputs: outputs ?? prev.outputs, slots: next } : prev;
+      },
+    },
+  });
+  builtOf.set(plugin, { plugin, statics, dynamic, slots, root, contents, plugins: [] });
+  return plugin;
+}
+
+/** The configuration a facets plugin belongs to. */
+export const builtFor = (plugin: Plugin) => builtOf.get(plugin);
+
+/** The facets plugin of a configuration, found once per `state.plugins` (which every state of a configuration shares). */
+const located = new WeakMap<readonly Plugin[], Built | null>();
+
+export function locate(state: EditorState): Built | null {
+  let built = located.get(state.plugins);
+  if (built === undefined) {
+    built = null;
+    for (const plugin of state.plugins) {
+      const found = builtOf.get(plugin);
+      if (found) {
+        built = found;
+        break;
+      }
+    }
+    located.set(state.plugins, built);
+  }
+  return built;
+}
+
+/** A facet's value in a state, as CodeMirror's `state.facet(f)`: `facetValue(state, completionSources)`. */
+export function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O {
+  const f = facet as unknown as AnyFacet;
+  const built = locate(state);
+  if (!built) return facet.default;
+  if (built.statics.has(f)) return built.statics.get(f) as O;
+  const n = built.dynamic.get(f);
+  if (n === undefined) return facet.default;
+  if (reading) reading.facets = true;
+  const value = built.plugin.getState(state);
+  // A state still being made (another plugin's `init` or `apply` asking) has no value yet: work it out.
+  return (value ? value.outputs.get(f) : f.combine(readSlot(built.slots[n]!.inputs, state, null, null, null).values)) as O;
+}

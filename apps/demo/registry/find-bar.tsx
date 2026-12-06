@@ -1,0 +1,119 @@
+"use client";
+
+import { Popover } from "@base-ui/react/popover";
+import { Find, useFind } from "@editor-components/find/react";
+import { usePortalContainer } from "@editor-components/react";
+import { useMemo } from "react";
+import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
+import { cn } from "@/lib/utils";
+
+/**
+ * Marks for the matches in the text: put it on `Editor.Content`. Every match gets a tint of the
+ * accent; the current one a stronger tint and an outline.
+ */
+export const findHighlights = cn(
+  "[&_[data-find-match]]:rounded-[2px] [&_[data-find-match]]:bg-editor-accent/20",
+  "[&_[data-find-current]]:bg-editor-accent/40 [&_[data-find-current]]:outline-2 [&_[data-find-current]]:outline-editor-accent",
+);
+
+const OPTIONS: { option: "caseSensitive" | "wholeWord" | "regex"; label: string; icon: EditorIcon }[] = [
+  { option: "caseSensitive", label: "Match case", icon: EditorIcons.matchCase },
+  { option: "wholeWord", label: "Match whole word", icon: EditorIcons.wholeWord },
+  { option: "regex", label: "Use regular expression", icon: EditorIcons.regex },
+];
+
+const button =
+  "inline-flex size-(--editor-toolbar-button-size) flex-none items-center justify-center rounded-editor-toolbar-button text-editor-toolbar-foreground outline-none hover:bg-editor-toolbar-hover focus-visible:ring-2 focus-visible:ring-ring data-disabled:opacity-40 data-disabled:hover:bg-transparent";
+
+const field =
+  "flex h-(--editor-toolbar-button-size) min-w-0 flex-1 items-center rounded-editor-menu-item border border-editor-menu-border bg-transparent focus-within:border-editor-accent";
+
+const input =
+  "h-full min-w-0 flex-1 bg-transparent px-2 text-base outline-none placeholder:text-editor-menu-muted sm:text-sm [&::-webkit-search-cancel-button]:hidden";
+
+const text =
+  "inline-flex h-(--editor-toolbar-button-size) flex-none items-center rounded-editor-toolbar-button px-2 text-editor-toolbar-foreground text-sm outline-none hover:bg-editor-toolbar-hover focus-visible:ring-2 focus-visible:ring-ring data-disabled:opacity-40 data-disabled:hover:bg-transparent";
+
+/**
+ * Find and replace in a Base UI popover at the editor's top right, open while find is (⌘F). It stays
+ * open while you click in the text, and Escape closes it. Needs `defineFind()`; put `findHighlights`
+ * on `Editor.Content` to see the matches. Styled by the --editor-menu-* and --editor-toolbar-* tokens.
+ */
+export function FindBar({ replace = true, className }: { replace?: boolean; className?: string }) {
+  const find = useFind();
+  const container = usePortalContainer();
+  const { anchor } = find;
+  // The editor's top right corner, kept on screen while the top of a long page is scrolled away.
+  const corner = useMemo(
+    () => ({
+      getBoundingClientRect: () => {
+        const box = anchor?.getBoundingClientRect() ?? new DOMRect();
+        return new DOMRect(box.right, Math.min(Math.max(box.top, 0), box.bottom), 0, 0);
+      },
+      contextElement: anchor?.contextElement,
+    }),
+    [anchor],
+  );
+  return (
+    <Popover.Root
+      open={find.open}
+      onOpenChange={(next, { reason }) => {
+        // Clicks in the text leave it open; Escape, handled by Find.Root, closes it.
+        if (!next && reason === "escape-key") find.close();
+      }}
+    >
+      <Popover.Portal container={container}>
+        <Popover.Positioner anchor={corner} side="bottom" align="end" sideOffset={8} alignOffset={8} collisionPadding={8} sticky className="z-50">
+          <Popover.Popup
+            aria-label="Find and replace"
+            initialFocus={false}
+            finalFocus={false}
+            className={cn(
+              "w-[min(var(--available-width),24rem)] origin-(--transform-origin) outline-none",
+              "rounded-editor-menu border border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-editor-menu",
+              "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0",
+              className,
+            )}
+          >
+            <Find.Root className="flex flex-col gap-1 p-(--editor-menu-padding)">
+              <div className="flex items-center gap-1">
+                <div className={cn(field, "has-[[data-invalid]]:border-destructive")}>
+                  <Find.Input className={input} />
+                  {OPTIONS.map(({ option, label, icon: Icon }) => (
+                    <Find.Toggle
+                      key={option}
+                      option={option}
+                      title={label}
+                      className={cn(button, "size-6 text-editor-menu-muted data-selected:bg-editor-menu-highlight data-selected:text-editor-toolbar-active")}
+                    >
+                      <Icon aria-hidden className="size-(--editor-toolbar-icon-size)" />
+                    </Find.Toggle>
+                  ))}
+                </div>
+                <Find.Count className="min-w-16 flex-none text-center text-editor-menu-muted text-xs tabular-nums data-empty:text-destructive/80" />
+                <Find.Previous title="Previous match ⇧⌘G" className={button}>
+                  <EditorIcons.chevronUp aria-hidden className="size-(--editor-toolbar-icon-size)" />
+                </Find.Previous>
+                <Find.Next title="Next match ⌘G" className={button}>
+                  <EditorIcons.chevronDown aria-hidden className="size-(--editor-toolbar-icon-size)" />
+                </Find.Next>
+                <Find.Close title="Close Esc" className={button}>
+                  <EditorIcons.close aria-hidden className="size-(--editor-toolbar-icon-size)" />
+                </Find.Close>
+              </div>
+              {replace && (
+                <div className="flex items-center gap-1">
+                  <div className={field}>
+                    <Find.ReplaceInput className={input} />
+                  </div>
+                  <Find.Replace className={text}>Replace</Find.Replace>
+                  <Find.ReplaceAll className={text}>All</Find.ReplaceAll>
+                </div>
+              )}
+            </Find.Root>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}

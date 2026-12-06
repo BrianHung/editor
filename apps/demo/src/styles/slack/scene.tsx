@@ -1,0 +1,165 @@
+import { DOMSerializer, type Node } from "prosemirror-model";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { SFBubbleLeft } from "sf-symbols-lib/monochrome/SFBubbleLeft";
+import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
+import { SFDocumentBadgePlus } from "sf-symbols-lib/monochrome/SFDocumentBadgePlus";
+import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
+import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
+import { ld, SceneFrame } from "../kit";
+import { people } from "../people";
+import { SlackComposer } from "./composer";
+
+type Message = { id: number; author: string; color: string; time: string; text: string; doc?: Node };
+
+const INITIAL: Message[] = [
+  { id: 1, author: "Grace Hopper", color: "#2d9ee0", time: "9:58 AM", text: "standup in 2, who's taking notes?" },
+  { id: 2, author: "Alan Turing", color: "#1264a3", time: "9:59 AM", text: "I can. Agenda's in the canvas." },
+  {
+    id: 3,
+    author: "Ada Lovelace",
+    color: "#e8912d",
+    time: "10:02 AM",
+    text: "Shipping the editor gallery today 🎉 Try ⌘B, a list, or an @mention in the box below.",
+  },
+];
+
+const MUTED = ld("#616061", "#ababad");
+const DIVIDER = ld("#dddddd", "#35373b");
+const CHANNELS = ["announcements", "design", "general", "random"];
+
+export function SlackScene() {
+  const [messages, setMessages] = useState(INITIAL);
+  const list = useRef<HTMLDivElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scrolls to the newest message
+  useEffect(() => {
+    list.current?.scrollTo({ top: list.current.scrollHeight });
+  }, [messages.length]);
+  return (
+    <SceneFrame
+      label="Slack"
+      styleId="slack"
+      className="flex-row border-[#dddddd] dark:border-[#35373b]"
+      style={{ background: ld("#fff", "#1a1d21"), color: ld("#1d1c1d", "#d1d2d3"), fontFamily: "Lato, ui-sans-serif, system-ui, sans-serif" }}
+    >
+      <Sidebar />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex h-[49px] shrink-0 items-center gap-2 px-4">
+          <span className="font-black text-[18px] leading-6"># general</span>
+          <span className="text-[13px]" style={{ color: MUTED }}>
+            5 members
+          </span>
+        </div>
+        <Tabs />
+        <div ref={list} className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2">
+          <div className="mt-auto flex flex-col">
+            {messages.map((m) => (
+              <div key={m.id} className="flex gap-2 px-5 py-2 hover:bg-[light-dark(#f8f8f8,#222529)]">
+                <span
+                  className="flex size-9 flex-none items-center justify-center rounded-[8px] font-bold text-[15px] text-white"
+                  style={{ background: m.color }}
+                  aria-hidden
+                >
+                  {m.author[0]}
+                </span>
+                <div className="-mt-1 min-w-0 flex-1">
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-black text-[15px] text-[light-dark(#1d1c1d,#f8f8f8)] leading-[22.5px]">{m.author}</span>
+                    <span className="text-[12px] leading-[18px]" style={{ color: MUTED }}>
+                      {m.time}
+                    </span>
+                  </div>
+                  <MessageText text={m.text} doc={m.doc} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        {/* The hint under the box ("Shift + Return to add a new line") takes the 24px below it. */}
+        <div className="shrink-0 px-5 pb-1">
+          <SlackComposer
+            onSend={(text, doc) => setMessages((m) => [...m, { id: Date.now(), author: "Ada Lovelace", color: "#e8912d", time: "now", text, doc }])}
+          />
+        </div>
+      </div>
+    </SceneFrame>
+  );
+}
+
+/**
+ * The channel's tabs under its name, measured in Slack: 38px tabs of a 16px icon and 13px bold
+ * label, 8px in and 4px apart, the open one underlined 2px in the theme's purple; the header's
+ * rule under them. Drawn, not working, like the sidebar.
+ */
+const TAB = { color: ld("rgb(69 68 71)", "rgb(185 186 189)") };
+const OPEN_TAB = { color: ld("#1d1c1d", "#f8f8f8"), boxShadow: `inset 0 -2px 0 0 ${ld("rgb(131 56 138)", "rgb(227 206 235)")}` };
+
+function Tabs() {
+  return (
+    <div aria-hidden className="flex h-[38px] shrink-0 gap-1 pl-4 font-bold text-[13px] leading-[16.25px]" style={{ boxShadow: `inset 0 -1px 0 0 ${DIVIDER}` }}>
+      <span className="flex items-center gap-1 p-2" style={OPEN_TAB}>
+        <SFBubbleLeft size={16} />
+        Messages
+      </span>
+      <span className="flex items-center gap-1 p-2" style={TAB}>
+        <SFDocumentBadgePlus size={16} />
+        Add canvas
+      </span>
+      <span className="flex w-8 items-center justify-center" style={TAB}>
+        <SFPlus size={14} />
+      </span>
+    </div>
+  );
+}
+
+/** A message's text: as typed, or as the box drew it (marks, lists, mentions) for one just sent. */
+function MessageText({ text, doc }: { text: string; doc?: Node }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element || !doc) return;
+    element.replaceChildren(DOMSerializer.fromSchema(doc.type.schema).serializeFragment(doc.content, { document: element.ownerDocument }));
+  }, [doc]);
+  return (
+    <div ref={ref} data-slot="message-text" className="whitespace-pre-wrap break-words text-[15px] leading-[22.5px]">
+      {doc ? null : text}
+    </div>
+  );
+}
+
+/** Measured in Slack's default theme: a sidebar tinted by the workspace's purple, the open channel in its deeper purple. */
+const SIDEBAR = { background: ld("rgb(254 252 255)", "rgb(30 15 33)"), color: ld("rgb(57 6 58 / 0.8)", "rgb(227 206 235 / 0.8)") };
+const SELECTED = { background: ld("#611f69", "#7d3986"), color: ld("#f9edff", "#efe1f5"), fontWeight: 700 };
+
+function Sidebar() {
+  return (
+    <nav aria-hidden className="hidden w-[260px] shrink-0 flex-col @min-[880px]:flex" style={SIDEBAR}>
+      <div className="flex h-[49px] items-center gap-1 px-4 font-black text-[18px]" style={{ color: ld("#39063a", "#f8f8f8") }}>
+        Atlas
+        <SFChevronDown size={10} />
+        <span className="ml-auto flex size-7 items-center justify-center rounded-[8px]" style={{ color: SIDEBAR.color }}>
+          <SFSquareAndPencil size={14} />
+        </span>
+      </div>
+      <div className="mt-3 flex h-7 items-center gap-1.5 px-4 text-[15px]">
+        <SFChevronDown size={9} />
+        Channels
+      </div>
+      {CHANNELS.map((c) => (
+        <div key={c} className="mx-2 flex h-7 items-center gap-2 rounded-[6px] px-2.5 text-[15px]" style={c === "general" ? SELECTED : undefined}>
+          <span className="w-3 text-center opacity-80">#</span>
+          {c}
+        </div>
+      ))}
+      <div className="mt-3 flex h-7 items-center gap-1.5 px-4 text-[15px]">
+        <SFChevronDown size={9} />
+        Direct messages
+      </div>
+      {people.slice(1, 4).map((p) => (
+        <div key={p.id} className="mx-2 flex h-7 items-center gap-2 rounded-[6px] px-2.5 text-[15px]">
+          <span className="flex size-5 items-center justify-center rounded-[4px] bg-[#e8912d] font-bold text-[11px] text-white">{p.name[0]}</span>
+          {p.name}
+        </div>
+      ))}
+    </nav>
+  );
+}

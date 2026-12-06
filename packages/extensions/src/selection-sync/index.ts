@@ -1,0 +1,45 @@
+import { Priority, definePlugin, withPriority } from "@editor-components/core";
+import { Plugin, TextSelection } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+
+/**
+ * Read the browser's selection into the editor's state now. ProseMirror reads it on `selectionchange`,
+ * which fires a moment after a click, so a key pressed right away would act where the cursor was
+ * before. Exported for commands that run from outside the editor (a toolbar button) to call first.
+ */
+export function syncSelection(view: EditorView): void {
+  if (!(view.state.selection instanceof TextSelection) || view.composing || !view.hasFocus()) return;
+  // A shadow root has getSelection in Chromium, though not in the DOM types.
+  const dom = (view.root as Document).getSelection?.();
+  if (!dom?.anchorNode || !dom.focusNode || !view.dom.contains(dom.anchorNode) || !view.dom.contains(dom.focusNode)) return;
+  let anchor: number;
+  let head: number;
+  try {
+    anchor = view.posAtDOM(dom.anchorNode, dom.anchorOffset);
+    head = view.posAtDOM(dom.focusNode, dom.focusOffset);
+  } catch {
+    return;
+  }
+  const { doc, selection } = view.state;
+  if (anchor === selection.anchor && head === selection.head) return;
+  const $anchor = doc.resolve(anchor);
+  const $head = doc.resolve(head);
+  if (!$anchor.parent.inlineContent || !$head.parent.inlineContent) return;
+  view.dispatch(view.state.tr.setSelection(TextSelection.between($anchor, $head)));
+}
+
+/** Keys pressed the moment after a click act where you clicked. Runs before every other key handler. */
+export const defineSelectionSync = () =>
+  withPriority(
+    definePlugin(
+      new Plugin({
+        props: {
+          handleDOMEvents: {
+            keydown: (view) => (syncSelection(view), false),
+            beforeinput: (view) => (syncSelection(view), false),
+          },
+        },
+      }),
+    ),
+    Priority.highest,
+  );

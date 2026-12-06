@@ -1,0 +1,283 @@
+import { expect, type Page, test } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+});
+
+/** The cursor on the Notion page's last line, which the demo leaves empty. */
+async function atEnd(page: Page) {
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  return text;
+}
+
+test("`> ` makes a toggle: Enter goes inside, a click on the arrow folds it and keeps the cursor in the text", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("> Details");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("hidden");
+  const item = text.locator("[data-toggle-list] > li");
+  const arrow = item.getByRole("button", { name: "Contents" });
+  await expect(arrow).toHaveAttribute("aria-expanded", "true");
+  await expect(item.locator("p").last()).toHaveText("hidden");
+  const box = (await item.boundingBox())!;
+  // The arrow sits in the item's indent, left of its text.
+  await page.mouse.click(box.x + 12, box.y + 20);
+  await expect(arrow).toHaveAttribute("aria-expanded", "false");
+  await expect(item.locator("p").last()).toBeHidden();
+  await expect(text).toBeFocused();
+});
+
+test("`## ` then `> ` makes a toggle heading: its arrow is centered on the heading's line, just before the text", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("## ");
+  await page.keyboard.type("> Plan");
+  const toggle = text.locator("[data-toggle-heading]");
+  const heading = toggle.locator("h2");
+  const arrow = toggle.getByRole("button", { name: "Contents" });
+  await expect(toggle.locator("[data-toggle-placeholder]")).toBeVisible();
+  const h = (await heading.boundingBox())!;
+  const a = (await arrow.boundingBox())!;
+  expect(a.width).toBe(24);
+  expect(Math.abs(a.x + a.width - h.x)).toBeLessThanOrEqual(1);
+  // 31.2px line under 28px of space; the 24px button in its middle.
+  const line = h.y + Number.parseFloat(await heading.evaluate((e) => getComputedStyle(e).paddingTop));
+  expect(Math.abs(a.y + a.height / 2 - (line + 15.6))).toBeLessThanOrEqual(1);
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("step");
+  await expect(toggle.locator("p")).toHaveText("step");
+  await arrow.click();
+  await expect(arrow).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle.locator("p")).toBeHidden();
+});
+
+test("`@` lists people under the line; a mention is one unit the caret steps over and one Backspace deletes", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("ask @ada");
+  const menu = page.getByRole("listbox", { name: "People" });
+  await expect(menu.getByRole("group", { name: "People" })).toBeVisible();
+  const line = (await text.locator("p").last().boundingBox())!;
+  expect((await menu.boundingBox())!.y).toBeGreaterThanOrEqual(line.y + line.height - 1);
+  await page.keyboard.press("Enter");
+  const line2 = text.locator("p").last();
+  const mention = line2.locator("[data-mention]");
+  await expect(mention).toHaveText("@Ada Lovelace");
+  await expect(mention).toHaveAttribute("contenteditable", "false");
+  await page.keyboard.press("Backspace");
+  await expect(line2).toHaveText("ask @Ada Lovelace");
+  await page.keyboard.press("Backspace");
+  await expect(mention).toHaveCount(0);
+  await expect(line2).toHaveText("ask ");
+  // Left once over the space, once over the whole mention, then type before it.
+  await page.keyboard.type("@ada");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.type("x");
+  await expect(line2).toHaveText("ask x@Ada Lovelace ");
+});
+
+test("an empty line asks for `/`", async ({ page }) => {
+  const text = await atEnd(page);
+  await expect(text.locator(":scope > p").last()).toHaveAttribute("data-placeholder", "Press / to insert blocks");
+});
+
+test("the `/` menu has Notion's toggle list, toggle headings and callout", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("/call");
+  const menu = page.getByRole("listbox", { name: "Blocks" });
+  await expect(menu.getByRole("option")).toHaveText([/Callout/]);
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Heads up");
+  await expect(text.locator("[data-callout]")).toHaveText(/Heads up/);
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("/toggle");
+  await expect(menu.getByRole("option")).toHaveText([/Toggle list/, /Toggle heading 1/, /Toggle heading 2/, /Toggle heading 3/]);
+});
+
+test("the `/` menu ends with Close menu: ↑ from the first row lands on it, and alone it lasts three characters past a match", async ({ page }) => {
+  await atEnd(page);
+  await page.keyboard.type("/");
+  const close = page.getByRole("option", { name: /Close menu/ });
+  await page.keyboard.press("ArrowUp");
+  await expect(close).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("End");
+  await expect(close).toBeVisible();
+  await page.keyboard.type("headzzz");
+  await expect(page.getByRole("listbox", { name: "Blocks" }).getByRole("option")).toHaveCount(0);
+  await expect(close).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.type("z");
+  await expect(close).toBeHidden();
+});
+
+test("a quote is one block: Shift+Enter breaks its line, Enter starts a text block after it", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type('" first');
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("second");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("after");
+  const quote = text.locator("blockquote").last();
+  await expect(quote.locator("p")).toHaveCount(1);
+  await expect(quote.locator("br:not(.ProseMirror-trailingBreak)")).toHaveCount(1);
+  await expect(text.locator(":scope > p").last()).toHaveText("after");
+});
+
+test("the selection's panel opens 16px after where the selection ends, Turn into over the formatting grid", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("select the end");
+  await expect(text.locator("p").last()).toHaveText("select the end");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowLeft");
+  const bar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" });
+  await expect(bar).toBeVisible();
+  const labels = await bar.getByRole("button").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+  expect(labels).toEqual(["Turn into: Text", "Color", "Bold", "Italic", "Underline", "Clear format", "Link", "Strikethrough", "Code", "Equation"]);
+  const end = await page.evaluate(() => {
+    const r = getSelection()!.getRangeAt(0).getBoundingClientRect();
+    return { right: r.right, bottom: r.bottom };
+  });
+  const box = (await bar.boundingBox())!;
+  expect(box.x - end.right).toBeCloseTo(16, 0);
+  expect(box.y - end.bottom).toBeCloseTo(16, 0);
+});
+
+test.describe("motion", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  /** How the popup around `el` comes in: `0.2s ease 0s`. */
+  const transition = (el: Element) => {
+    const s = getComputedStyle(el.closest("[role=presentation]")!);
+    return `${s.transitionDuration} ${s.transitionTimingFunction} ${s.transitionDelay}`;
+  };
+
+  test("menus fade in from 96% over 200ms and go at once; keys ring their row; the selection's panel fades in 30ms late", async ({ page }) => {
+    const text = await atEnd(page);
+    await page.keyboard.type("/");
+    const menu = page.getByRole("listbox", { name: "Blocks" });
+    await expect(menu).toBeVisible();
+    expect(await menu.evaluate(transition)).toBe("0.2s ease 0s");
+    await page.keyboard.press("ArrowDown");
+    const row = menu.locator("[data-highlighted]");
+    await expect(row).toHaveCSS("box-shadow", /rgb\(35, 131, 226\) 0px 0px 0px 4px/);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Backspace");
+
+    await page.keyboard.type("select the end");
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowLeft");
+    const bar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" });
+    await expect(bar).toBeVisible();
+    expect(await bar.evaluate(transition)).toBe("0.1s ease 0.03s");
+    await expect(text).toBeFocused();
+  });
+
+  test("the handle fades out before it moves to the next block, then shows there at once; its menu grows from its middle", async ({ page }) => {
+    const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+    // The title has no handle: the blocks are after it.
+    const blocks = text.locator(":scope > :not([data-page-title])");
+    const handle = page.locator("[data-block-handle][role=presentation]");
+    await blocks.nth(0).hover();
+    await expect(handle).toHaveCSS("opacity", "1");
+    // Each frame: where the handle is, and whether it is on its way out.
+    await handle.evaluate((el) => {
+      const frames: [number, boolean][] = [];
+      (window as unknown as { frames_: typeof frames }).frames_ = frames;
+      const step = () => {
+        frames.push([Math.round(el.getBoundingClientRect().y), el.hasAttribute("data-leaving")]);
+        if (frames.length < 60) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+    await blocks.nth(1).hover();
+    const recorded = () => page.evaluate(() => (window as unknown as { frames_: [number, boolean][] }).frames_);
+    await expect.poll(async () => (await recorded()).length).toBe(60);
+    const frames = await recorded();
+    const first = frames[0]![0];
+    const leaving = frames.filter(([, out]) => out);
+    expect(leaving.length).toBeGreaterThan(0);
+    expect(leaving.every(([y]) => y === first)).toBe(true);
+    expect(frames.at(-1)![0]).toBeGreaterThan(first);
+
+    await page.getByRole("button", { name: "Block options" }).click();
+    const menu = page.getByRole("menu");
+    await expect(menu).toBeVisible();
+    const origin = await menu.evaluate((el: HTMLElement) => [getComputedStyle(el).transformOrigin, `${el.offsetWidth / 2}px ${el.offsetHeight / 2}px`]);
+    expect(origin[0]).toBe(origin[1]);
+  });
+});
+
+/** A click 24px below `block`, in the room the page leaves under its last block. */
+async function clickBelow(page: Page, block: import("@playwright/test").Locator) {
+  await block.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const box = (await block.boundingBox())!;
+  await page.mouse.click(box.x + 40, box.y + box.height + 24);
+}
+
+test("Enter at the end of a toggle heading's title starts the first block inside it when open, a text block after it when folded", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("## ");
+  await page.keyboard.type("> Plan");
+  const toggle = text.locator("[data-toggle-heading]");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("inside");
+  await expect(toggle.locator("p")).toHaveText("inside");
+  await toggle.locator("h2").click();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Meta+Enter");
+  await expect(toggle.getByRole("button", { name: "Contents" })).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("after");
+  await expect(text.locator(":scope > p").last()).toHaveText("after");
+  await expect(toggle.locator("p")).toHaveText("inside");
+});
+
+test("a click below the last block starts a text block after it: after a toggle heading, and after a code block", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("## ");
+  await page.keyboard.type("> Plan");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("inside");
+  const toggle = text.locator("[data-toggle-heading]");
+  await expect(text.locator(":scope > *").last()).toHaveAttribute("data-toggle-heading", "");
+  await clickBelow(page, toggle);
+  await page.keyboard.type("after the toggle");
+  await expect(text.locator(":scope > p").last()).toHaveText("after the toggle");
+  await expect(toggle.locator("p")).toHaveText("inside");
+
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("```");
+  const code = text.locator(":scope > pre");
+  await expect(text.locator(":scope > *").last()).toHaveJSProperty("tagName", "PRE");
+  await clickBelow(page, code);
+  await page.keyboard.type("after the code");
+  await expect(text.locator(":scope > p").last()).toHaveText("after the code");
+  // A click below an empty last line goes to it rather than adding another.
+  await page.keyboard.press("Enter");
+  const count = await text.locator(":scope > p").count();
+  await clickBelow(page, text.locator(":scope > p").last());
+  await expect(text.locator(":scope > p")).toHaveCount(count);
+});
+
+test("past an image that ends the page, ↓ shows a gap cursor in the text's color, and typing there starts a text block", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("/image");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  // Backspace on the empty line after it removes the line and selects the image: the page ends with it.
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.press("Backspace");
+  await expect(text.locator(":scope > *").last()).toHaveClass(/ProseMirror-selectednode/);
+  await page.keyboard.press("ArrowDown");
+  const gap = text.locator(".ProseMirror-gapcursor");
+  // Drawn while the text has focus: a line with no box of its own, so its display says it shows.
+  await expect(gap).toHaveCSS("display", "block");
+  const [line, color] = await gap.evaluate((el) => {
+    const after = getComputedStyle(el, "::after");
+    return [after.borderTopColor, getComputedStyle(el.closest("[data-slot=editor-content]")!).color];
+  });
+  expect(line).toBe(color);
+  await page.keyboard.type("next");
+  await expect(gap).toHaveCount(0);
+  await expect(text.locator(":scope > *").last()).toHaveText("next");
+  await expect(text.locator(":scope > p").last().locator("xpath=preceding-sibling::*[1]")).toHaveJSProperty("tagName", "FIGURE");
+});

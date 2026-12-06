@@ -1,0 +1,111 @@
+.style-chatgpt {
+  /* Motion, measured in ChatGPT: its menus, `/` and +, open and close at once. */
+  --editor-menu-duration: 0ms;
+  --editor-menu-exit-duration: 0ms;
+  /* A long menu's edges fade over 16px, trading off as it scrolls from top to bottom. */
+  --editor-menu-scroll-fade: 16px;
+  --editor-menu-scroll-fade-mode: progress;
+  --editor-font: ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
+  --editor-foreground: light-dark(#0d0d0d, #ededed);
+  --editor-font-size: 16px;
+  --editor-line-height: 26px;
+  --editor-muted: light-dark(#8f8f8f, #afafaf);
+  --editor-code-background: light-dark(#ececec, #424242);
+  --editor-code-foreground: inherit;
+  --editor-accent: light-dark(#0169cc, #339cff);
+  --editor-mention-background: transparent;
+  --editor-mention-foreground: var(--editor-accent);
+  --editor-mention-selected-background: transparent;
+  --editor-mention-radius: 0;
+  --editor-mention-padding: 0;
+  --editor-mention-font-weight: 500;
+  --editor-menu-background: light-dark(#fff, #212121);
+  --editor-menu-border: transparent;
+  --editor-menu-border-width: 0px;
+  --editor-menu-foreground: light-dark(#0d0d0d, #ededed);
+  --editor-menu-muted: light-dark(#8f8f8f, #afafaf);
+  --editor-menu-radius: 20px;
+  --editor-menu-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+  --editor-menu-highlight: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+  --editor-menu-item-radius: 12px;
+  --editor-menu-padding: 8px;
+  --editor-menu-font-size: 14px;
+  --editor-menu-width: 48rem;
+  --editor-menu-icon-size: 20px;
+  --editor-menu-icon-background: transparent;
+  --editor-menu-icon-border: transparent;
+  --editor-menu-description-display: inline;
+  --editor-menu-description-gap: 8px;
+  --editor-menu-icon-foreground: var(--editor-menu-foreground);
+  --editor-menu-match-color: var(--editor-menu-foreground);
+  --editor-toolbar-background: light-dark(#fff, #212121);
+  --editor-toolbar-border: transparent;
+  --editor-toolbar-radius: 20px;
+  --editor-toolbar-shadow: 0 4px 16px rgb(0 0 0 / 0.08), 0 0 1px rgb(0 0 0 / 0.62);
+  --editor-toolbar-button-size: 36px;
+  --editor-toolbar-button-radius: 9999px;
+  --editor-toolbar-foreground: light-dark(#5d5d5d, #afafaf);
+  --editor-toolbar-hover: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+  --editor-toolbar-active: light-dark(#0d0d0d, #fff);
+  --editor-toolbar-active-background: transparent;
+  --editor-composer-background: light-dark(#fff, #212121);
+  --editor-composer-border: transparent;
+  --editor-composer-focus-border: transparent;
+  --editor-composer-radius: 26px;
+  --editor-composer-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+  --editor-composer-padding: 8px;
+  --editor-composer-gap: 0 4px;
+  --editor-composer-text-inset: 0;
+  --editor-send-background: #2c67c5;
+  --editor-send-foreground: light-dark(#fff, #ededed);
+  --editor-send-radius: 9999px;
+  --editor-send-size: 36px;
+  --editor-send-disabled-background: #2c67c5;
+  --editor-send-disabled-foreground: var(--editor-send-foreground);
+  --editor-menu-item-height: 36px;
+  --editor-menu-item-padding-x: 8px;
+  --editor-menu-item-gap: 12px;
+  --editor-menu-icon-glyph-size: 20px;
+  --editor-menu-group-label-size: 14px;
+  --editor-menu-separator-margin: 0px;
+  --editor-composer-max-height: 286px;
+  /* The model's panel: lighter than the menus, and a little less round. */
+  --chatgpt-panel-background: light-dark(rgb(255 255 255 / 0.9), #303030);
+  --chatgpt-panel-shadow: var(--editor-composer-shadow);
+}
+
+.dark .style-chatgpt {
+  --editor-menu-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+  --editor-toolbar-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+  --editor-composer-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+  --chatgpt-panel-shadow: inset 0 0 1px rgb(255 255 255 / 0.25), 0 8px 16px -4px rgb(0 0 0 / 0.12);
+}
+
+/* With a query, `@` sorts its results under headings that stay at the top as the list scrolls. */
+.style-chatgpt [data-slot="autocomplete-group-label"] {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 8px 4px;
+  line-height: 20px;
+  background: var(--editor-menu-background);
+}
+
+.style-chatgpt [data-slot="autocomplete-group"]:first-child > [data-slot="autocomplete-group-label"] {
+  padding-top: 4px;
+}
+
+/* Once the text has the top row to itself, the box rounds a little more. */
+.style-chatgpt [data-expanded] {
+  --editor-composer-radius: 28px;
+}
+
+.style-chatgpt [data-slot="editor-content"] strong {
+  font-weight: 600;
+}
+
+.style-chatgpt [data-slot="editor-content"] :not(pre) > code {
+  border-radius: 4px;
+  padding: 2px 4px;
+  font-size: 14px;
+}

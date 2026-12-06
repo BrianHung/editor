@@ -1,53 +1,38 @@
-import { canInsert, Node } from '@brianhung/editor';
-import type { Node as PMNode } from 'prosemirror-model';
-export * from './markdown';
+import { defineNodes, union } from "@editor-components/core";
+import { defineMediaBlock } from "@editor-components/media";
+import { type ImageOptions, isEmbeddableURL, isImageURL } from "./plugin";
+import { imageBlock, imageInline } from "./schema";
+
+export {
+  insertImage,
+  insertImageInline,
+  type SelectedImage,
+  selectedImage,
+  setImageAttrs,
+} from "./commands";
+export { type ImageOptions, isEmbeddableURL, isImageURL } from "./plugin";
+export { type ImageAlign, type ImageAttrs, imageBlock, imageInline } from "./schema";
 
 /**
- * https://github.com/ProseMirror/prosemirror-schema-basic/blob/master/src/schema-basic.js
+ * Images: `image_block`, on its own line with an optional caption, and `image_inline`, in a line of
+ * text. Pasting or dropping image files uploads them (`options.upload`) and puts them in as blocks,
+ * with a placeholder while each uploads; an image's address pasted on an empty line becomes the
+ * image. Arrows select an image block whole, Enter in its caption starts the next line, ⌘⌥M goes
+ * to and from the caption: what every media block shares, from `@editor-components/media`.
+ *
+ * The nodes render as plain `<figure>` and `<img>`. For resizing, alignment and the caption's
+ * placeholder, add `defineImageViews()` from `@editor-components/image/react`.
  */
-export const Image = (options?: Partial<Node>) =>
-	Node({
-		name: 'image',
-
-		attrs: {
-			src: { default: null },
-			alt: { default: null },
-			title: { default: null },
-		},
-		inline: false,
-		group: 'block',
-		draggable: true,
-		parseDOM: [
-			{
-				tag: 'img[src]',
-				getAttrs(dom: HTMLElement) {
-					return {
-						src: dom.getAttribute('src'),
-						title: dom.getAttribute('title'),
-						alt: dom.getAttribute('alt'),
-					};
-				},
-			},
-		],
-		toDOM(node: PMNode) {
-			return ['img', node.attrs];
-		},
-
-		/**
-		 * Taken from `enable` and `run`.
-		 * https://github.com/ProseMirror/prosemirror-example-setup/blob/master/src/menu.js
-		 */
-		commands({ nodeType }) {
-			return {
-				image: attrs => (state, dispatch) => {
-					if (!canInsert(state, nodeType)) return false;
-					dispatch(state.tr.replaceSelectionWith(nodeType.createAndFill(attrs)));
-					return true;
-				},
-			};
-		},
-
-		...options,
-	});
-
-export default Image;
+export function defineImage({ upload, accept = (file) => file.type.startsWith("image/"), uploadingLabel = "Uploading image" }: ImageOptions = {}) {
+  return union(
+    defineNodes({ image_block: imageBlock, image_inline: imageInline }),
+    defineMediaBlock({
+      name: "image_block",
+      upload,
+      accept,
+      uploadingLabel,
+      link: (url) => (isEmbeddableURL(url) ? { src: url.trim() } : null),
+      fileURL: isImageURL,
+    }),
+  );
+}

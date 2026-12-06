@@ -1,0 +1,116 @@
+import { facetValue } from "@editor-components/core";
+import { insertMedia, placeMedia, type SelectedMedia, selectedMedia, setMediaAttrs } from "@editor-components/media";
+import { closeHistory } from "prosemirror-history";
+import type { NodeType } from "prosemirror-model";
+import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
+import { isCaptioned, type PastedLink, pastedLink } from "./plugin";
+import { embedProviders, genericProvider, parseEmbedURL, type ResolvedEmbed, resolveEmbed } from "./providers";
+import type { BookmarkAttrs, EmbedAttrs } from "./schema";
+
+/** The link's frame, from the editor's providers; null when none takes it. */
+export const resolveIn = (state: EditorState, url: string): ResolvedEmbed | null => resolveEmbed(url, facetValue(state, embedProviders));
+
+/** An embed's attributes for a resolved link: a new frame starts at its provider's size. */
+export const frameAttrs = (resolved: ResolvedEmbed) => ({
+  url: resolved.url,
+  src: resolved.src,
+  provider: resolved.provider.name,
+  aspect: resolved.aspectRatio,
+  height: null,
+});
+
+/** The embed or bookmark the selection is on: selected whole, or with the cursor in its caption. */
+export type SelectedBlock = SelectedMedia;
+
+/** The embed or bookmark (or only one kind, by `name`) the selection is on, if it is on one. */
+export const selectedEmbed = (state: EditorState, name?: "embed" | "bookmark"): SelectedBlock | null => selectedMedia(state, name ?? ["embed", "bookmark"]);
+
+/**
+ * An embed, selected, in place of an empty line or after the block the selection ends in. With a
+ * link it embeds it, and fails unless a provider takes it; without, it waits for one with its
+ * picker open: the `/` menu's "Embed".
+ */
+export const insertEmbed =
+  (url?: string): Command =>
+  (state, dispatch) => {
+    const resolved = url === undefined ? null : resolveIn(state, url);
+    if (url !== undefined && !resolved) return false;
+    return insertMedia("embed", resolved ? frameAttrs(resolved) : {})(state, dispatch);
+  };
+
+/** A bookmark of `url`, selected, in place of an empty line or after the block the selection ends in. */
+export const insertBookmark =
+  (url: string): Command =>
+  (state, dispatch) => {
+    const href = parseEmbedURL(url)?.href;
+    return !!href && insertMedia("bookmark", { url: href })(state, dispatch);
+  };
+
+/** Change an embed's size or alignment, or a bookmark's card, not its `url`; the block stays selected if it was. */
+export const setEmbedAttrs =
+  (pos: number, attrs: Partial<EmbedAttrs> | Partial<BookmarkAttrs>): Command =>
+  (state, dispatch) =>
+    isCaptioned(state.doc.nodeAt(pos)) && setMediaAttrs(pos, Object.fromEntries(Object.entries(attrs).filter(([name]) => name !== "url")))(state, dispatch);
+
+/** Turn the block at `pos` into `type` with `attrs`, keeping its caption, as a step of its own in the history. */
+function convert(state: EditorState, pos: number, type: NodeType, attrs: Record<string, unknown>): Transaction {
+  const node = state.doc.nodeAt(pos)!;
+  const content = isCaptioned(node) ? node.content : undefined;
+  return placeMedia(closeHistory(state.tr), pos, pos + node.nodeSize, type.create(attrs, content)).scrollIntoView();
+}
+
+/** What a pasted link can become. */
+export type PasteAs = "embed" | "bookmark" | "link";
+
+/**
+ * Turn the link just pasted on an empty line (`pastedLink`) into an embed or a bookmark, or keep
+ * it as a link. Each is a step of its own, so undo gives the link back. Fails for an embed when no
+ * provider takes the link, or when there is no pasted link.
+ */
+export const pasteAs =
+  (kind: PasteAs, link?: PastedLink): Command =>
+  (state, dispatch) => {
+    const pasted = link ?? pastedLink(state);
+    if (!pasted) return false;
+    const $line = state.doc.resolve(pasted.from);
+    if ($line.depth === 0 || !$line.parent.isTextblock) return false;
+    const pos = $line.before();
+    if (kind === "link") {
+      // Already a link: only the menu closes, with the cursor after it.
+      dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, pasted.to)));
+      return true;
+    }
+    const type = state.schema.nodes[kind];
+    if (!type) return false;
+    const resolved = kind === "embed" ? resolveIn(state, pasted.url) : null;
+    if (kind === "embed" && !resolved) return false;
+    if (!$line.node(-1).canReplaceWith($line.index(-1), $line.index(-1) + 1, type)) return false;
+    dispatch?.(convert(state, pos, type, resolved ? frameAttrs(resolved) : { url: pasted.url }));
+    return true;
+  };
+
+/** The paste-as menu's choices for the pasted link: an embed only when a provider (other than the generic one) takes it. */
+export function pasteChoices(state: EditorState): { kind: PasteAs; provider: ResolvedEmbed["provider"] | null }[] {
+  const pasted = pastedLink(state);
+  if (!pasted) return [];
+  const resolved = resolveIn(state, pasted.url);
+  const choices: { kind: PasteAs; provider: ResolvedEmbed["provider"] | null }[] = [];
+  if (resolved && resolved.provider.name !== genericProvider.name && state.schema.nodes.embed) choices.push({ kind: "embed", provider: resolved.provider });
+  if (state.schema.nodes.bookmark) choices.push({ kind: "bookmark", provider: null });
+  choices.push({ kind: "link", provider: null });
+  // A link that is only a link has nothing to offer.
+  return choices.length > 1 ? choices : [];
+}
+
+/** Turn the embed or bookmark at `pos` into the other kind, keeping its link and caption. */
+export const convertEmbed =
+  (pos: number, to: "embed" | "bookmark"): Command =>
+  (state, dispatch) => {
+    const node = state.doc.nodeAt(pos);
+    const type = state.schema.nodes[to];
+    if (!node || !isCaptioned(node) || !type || node.type === type || !node.attrs.url) return false;
+    const resolved = to === "embed" ? resolveIn(state, node.attrs.url) : null;
+    if (to === "embed" && !resolved) return false;
+    dispatch?.(convert(state, pos, type, resolved ? frameAttrs(resolved) : { url: node.attrs.url }));
+    return true;
+  };

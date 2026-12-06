@@ -1,0 +1,60 @@
+/*
+ * Tailwind v4 utilities for the tokens: `bg-editor-menu-background`, `rounded-editor-menu`,
+ * `shadow-editor-menu`, `font-editor`. Import after tailwindcss and tokens.css.
+ */
+@theme inline {
+  --color-editor-foreground: var(--editor-foreground);
+  --color-editor-muted: var(--editor-muted);
+  --color-editor-accent: var(--editor-accent);
+  --color-editor-link: var(--editor-link);
+  --color-editor-border: var(--editor-border);
+  --color-editor-code-background: var(--editor-code-background);
+  --color-editor-code-foreground: var(--editor-code-foreground);
+  --font-editor: var(--editor-font);
+  --font-editor-mono: var(--editor-font-mono);
+  --radius-editor: var(--editor-radius);
+  --color-editor-menu-background: var(--editor-menu-background);
+  --color-editor-menu-foreground: var(--editor-menu-foreground);
+  --color-editor-menu-muted: var(--editor-menu-muted);
+  --color-editor-menu-border: var(--editor-menu-border);
+  --color-editor-menu-highlight: var(--editor-menu-highlight);
+  --color-editor-menu-highlight-foreground: var(--editor-menu-highlight-foreground);
+  --color-editor-menu-hover: var(--editor-menu-hover, var(--editor-menu-highlight));
+  --color-editor-menu-hover-foreground: var(--editor-menu-hover-foreground, var(--editor-menu-highlight-foreground));
+  --color-editor-menu-icon-foreground: var(--editor-menu-icon-foreground, var(--editor-menu-muted));
+  --color-editor-menu-separator: var(--editor-menu-separator-color, var(--editor-menu-border));
+  --radius-editor-menu: var(--editor-menu-radius);
+  --radius-editor-menu-item: var(--editor-menu-item-radius);
+  --color-editor-menu-enter-background: var(--editor-menu-enter-background);
+  --color-editor-menu-enter-foreground: var(--editor-menu-enter-foreground);
+  --shadow-editor-menu: var(--editor-menu-shadow);
+  --color-editor-menu-icon-background: var(--editor-menu-icon-background);
+  --color-editor-menu-icon-foreground: var(--editor-menu-icon-foreground);
+  --color-editor-menu-icon-border: var(--editor-menu-icon-border);
+  --radius-editor-menu-icon: var(--editor-menu-icon-radius);
+  --color-editor-toolbar-background: var(--editor-toolbar-background);
+  --color-editor-toolbar-border: var(--editor-toolbar-border);
+  --radius-editor-toolbar: var(--editor-toolbar-radius);
+  --shadow-editor-toolbar: var(--editor-toolbar-shadow);
+  --color-editor-toolbar-foreground: var(--editor-toolbar-foreground);
+  --color-editor-toolbar-hover: var(--editor-toolbar-hover);
+  --color-editor-toolbar-active: var(--editor-toolbar-active);
+  --radius-editor-toolbar-button: var(--editor-toolbar-button-radius);
+  --color-editor-composer-background: var(--editor-composer-background);
+  --color-editor-composer-border: var(--editor-composer-border);
+  --color-editor-composer-focus-border: var(--editor-composer-focus-border);
+  --radius-editor-composer: var(--editor-composer-radius);
+  --shadow-editor-composer: var(--editor-composer-shadow);
+  --shadow-editor-composer-focus: var(--editor-composer-focus-shadow, var(--editor-composer-shadow));
+  --color-editor-send-background: var(--editor-send-background);
+  --color-editor-send-foreground: var(--editor-send-foreground);
+  --color-editor-send-disabled-background: var(--editor-send-disabled-background);
+  --color-editor-send-disabled-foreground: var(--editor-send-disabled-foreground);
+  --radius-editor-send: var(--editor-send-radius);
+  --color-editor-mention-background: var(--editor-mention-background);
+  --color-editor-mention-foreground: var(--editor-mention-foreground);
+  --radius-editor-mention: var(--editor-mention-radius);
+  --color-editor-avatar-background: var(--editor-avatar-background);
+  --color-editor-avatar-foreground: var(--editor-avatar-foreground);
+  --radius-editor-avatar: var(--editor-avatar-radius);
+}

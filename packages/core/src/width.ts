@@ -1,0 +1,96 @@
+import type { Node } from "prosemirror-model";
+import { type Command, Plugin, PluginKey } from "prosemirror-state";
+import { Decoration, DecorationSet } from "prosemirror-view";
+import { defineNodeAttr, definePlugin } from "./builtins";
+import { type Extension, union } from "./extension";
+import { defineFacet, type Facet } from "./facet";
+
+/**
+ * How wide a block sits on a page, past its text column: `"wide"`, a little wider than the text, or
+ * `"full"`, across the page. A block in the column has none. The DOM gets it as `data-layout`, which a
+ * page's layout reads (a block outside a page stays in its column).
+ */
+export type BlockWidth = "wide" | "full";
+
+export const BLOCK_WIDTHS: readonly BlockWidth[] = ["wide", "full"];
+
+export const isBlockWidth = (value: unknown): value is BlockWidth => value === "wide" || value === "full";
+
+/** `data-layout` for a block's DOM, or nothing in the column. */
+export const blockWidthAttrs = (width: unknown): Record<string, string> => (isBlockWidth(width) ? { "data-layout": width } : {});
+
+/** The node types that take a width, and which widths each takes. */
+type WidthInput = { type: string; widths: readonly BlockWidth[] };
+const widthTypes: Facet<WidthInput> = defineFacet<WidthInput>({
+  static: true,
+  name: "blockWidths",
+  enables: definePlugin((ctx) => {
+    const types = new Set(ctx.facet(widthTypes).map((w) => w.type));
+    // The attribute goes on the node view's own element too, whatever draws it: a decoration.
+    const decorate = (doc: Node) => {
+      const decorations: Decoration[] = [];
+      doc.forEach((node, pos) => {
+        if (types.has(node.type.name) && isBlockWidth(node.attrs.layout))
+          decorations.push(Decoration.node(pos, pos + node.nodeSize, { "data-layout": node.attrs.layout }));
+      });
+      return DecorationSet.create(doc, decorations);
+    };
+    const key = new PluginKey<DecorationSet>("blockWidths");
+    return new Plugin<DecorationSet>({
+      key,
+      state: {
+        init: (_, state) => decorate(state.doc),
+        apply: (tr, set) => (tr.docChanged ? decorate(tr.doc) : set),
+      },
+      props: { decorations: (state) => key.getState(state) },
+    });
+  }),
+});
+
+/** Options for `defineBlockWidth`. */
+export interface BlockWidthOptions {
+  /** The node type that takes a width. */
+  type: string;
+  /** The widths it takes. Default both. */
+  widths?: readonly BlockWidth[];
+}
+
+/**
+ * Lets a top-level block of `type` sit wider than the page's text column: a `layout` attribute,
+ * `null` (the column), `"wide"` or `"full"`, written and read as `data-layout`. Each package declares
+ * its own blocks' widths; `setBlockWidth` changes one.
+ */
+export function defineBlockWidth({ type, widths = BLOCK_WIDTHS }: BlockWidthOptions): Extension<never, never> {
+  return union(
+    widthTypes.of({ type, widths }),
+    defineNodeAttr({
+      type,
+      attr: "layout",
+      default: null,
+      validate: (value: unknown) => {
+        if (value !== null && !(isBlockWidth(value) && widths.includes(value))) throw new RangeError(`A ${type} can't be ${String(value)} wide`);
+      },
+      toDOM: (value) => blockWidthAttrs(value),
+      parseDOM: (dom) => {
+        const value = dom.getAttribute("data-layout");
+        return isBlockWidth(value) && widths.includes(value) ? value : null;
+      },
+    }),
+  ) as Extension<never, never>;
+}
+
+/** Set the width of the top-level block at `pos`, or put it back in the column with null. Fails where the block takes no such width. */
+export const setBlockWidth =
+  (pos: number, width: BlockWidth | null): Command =>
+  (state, dispatch) => {
+    const node = state.doc.nodeAt(pos);
+    if (!node || !("layout" in node.attrs) || state.doc.resolve(pos).depth !== 0) return false;
+    if (node.attrs.layout === width) return true;
+    try {
+      node.type.create({ ...node.attrs, layout: width });
+    } catch {
+      return false;
+    }
+    dispatch?.(state.tr.setNodeAttribute(pos, "layout", width));
+    return true;
+  };

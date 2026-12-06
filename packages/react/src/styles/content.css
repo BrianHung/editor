@@ -1,0 +1,1232 @@
+/*
+ * The text's typography: blocks inside `[data-slot=editor-content]`, from the tokens. Plain CSS in
+ * :where(), so it has no specificity and any class of yours wins. Import after tokens.css.
+ */
+:where([data-slot="editor-content"]) {
+  min-height: 1lh;
+  outline: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  font-family: var(--editor-font);
+  font-size: var(--editor-font-size);
+  line-height: var(--editor-line-height);
+  font-weight: var(--editor-font-weight);
+  letter-spacing: var(--editor-letter-spacing);
+  color: var(--editor-foreground);
+}
+
+:where([data-slot="editor-content"]) :where(*) {
+  margin: 0;
+}
+:where([data-slot="editor-content"]) > :where(* + *),
+:where([data-slot="editor-content"]) :where(li) {
+  margin-block-start: var(--editor-block-gap);
+}
+
+:where([data-slot="editor-content"]) :where(h1, h2, h3) {
+  font-weight: var(--editor-heading-weight);
+  line-height: 1.25;
+}
+/* A heading lands this far below the top when scrolled to (`scrollToHeading`), and is marked until the next edit or selection. */
+:where([data-slot="editor-content"]) :where(h1, h2, h3, h4, h5, h6, [data-toc-target]) {
+  scroll-margin-top: var(--editor-heading-scroll-margin);
+}
+:where([data-slot="editor-content"]) :where([data-toc-target]) {
+  border-radius: 4px;
+  background: var(--editor-toc-target-background);
+}
+:where([data-slot="editor-content"]) :where(h1) {
+  font-size: var(--editor-h1-size);
+  margin-block-start: 1.4em;
+}
+:where([data-slot="editor-content"]) :where(h2) {
+  font-size: var(--editor-h2-size);
+  margin-block-start: 1.2em;
+}
+:where([data-slot="editor-content"]) :where(h3) {
+  font-size: var(--editor-h3-size);
+  margin-block-start: 1em;
+}
+:where([data-slot="editor-content"]) > :where(:first-child) {
+  margin-block-start: 0;
+}
+
+:where([data-slot="editor-content"]) :where(ul, ol) {
+  padding-inline-start: 1.6em;
+}
+:where([data-slot="editor-content"]) :where(ul) {
+  list-style: disc;
+}
+:where([data-slot="editor-content"]) :where(ol) {
+  list-style: decimal;
+}
+:where([data-slot="editor-content"]) :where(li > p) {
+  margin: 0;
+}
+:where([data-slot="editor-content"]) :where([data-toggle-list]) {
+  list-style: none;
+}
+/* A toggle heading's blocks sit under its text, as a toggle list item's do. */
+:where([data-slot="editor-content"]) :where([data-toggle-heading]) {
+  padding-inline-start: var(--editor-toggle-indent);
+}
+:where([data-slot="editor-content"]) > :where([data-toggle-heading]:first-child) > :where(:first-child) {
+  margin-block-start: 0;
+}
+/* The arrow sits just before the summary's text, centered on its first line. */
+:where([data-slot="editor-content"]) :where([data-toggle-list] > li, [data-toggle-heading]) > :where(:first-child) {
+  position: relative;
+}
+:where([data-slot="editor-content"]) :where([data-toggle-button]) {
+  position: absolute;
+  inset-inline-end: calc(100% + var(--editor-toggle-gap));
+  top: calc((1lh - var(--editor-toggle-size)) / 2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--editor-toggle-size);
+  height: var(--editor-toggle-size);
+  border-radius: var(--editor-toggle-radius);
+  color: var(--editor-toggle-foreground);
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--editor-toggle-hover-duration) ease-in;
+}
+:where([data-slot="editor-content"]) :where([data-toggle-button]:hover) {
+  background: var(--editor-toggle-hover-background);
+}
+:where([data-slot="editor-content"]) :where([data-toggle-button])::before {
+  content: "";
+  width: var(--editor-toggle-icon-size);
+  height: var(--editor-toggle-icon-size);
+  background: currentColor;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 2.05v11.9L14 8z'/%3E%3C/svg%3E") center / contain
+    no-repeat;
+  rotate: 90deg;
+  transition: rotate var(--editor-toggle-duration) var(--editor-toggle-easing);
+}
+:where([data-slot="editor-content"]) :where([data-toggle-button][aria-expanded="false"])::before {
+  rotate: 0deg;
+}
+:where([data-slot="editor-content"]) :where([data-folded] > :not(:first-child)) {
+  display: none;
+}
+/* A widget may come wrapped in an inline span; the line is a block of its own. */
+:where([data-slot="editor-content"]) :where(span:has(> [data-toggle-placeholder])) {
+  display: contents;
+}
+:where([data-slot="editor-content"]) :where([data-toggle-placeholder]) {
+  padding-block: var(--editor-toggle-placeholder-padding);
+  color: var(--editor-placeholder, var(--editor-muted));
+  cursor: pointer;
+  user-select: none;
+}
+:where([data-slot="editor-content"]) :where([data-toggle-placeholder])::before {
+  content: var(--editor-toggle-placeholder, "Empty toggle. Click or drop blocks inside.");
+}
+@media (prefers-reduced-motion: reduce) {
+  :where([data-slot="editor-content"]) :where([data-toggle-button])::before {
+    transition: none;
+  }
+}
+
+:where([data-slot="editor-content"]) :where(blockquote) {
+  border-inline-start: 3px solid currentColor;
+  padding-inline-start: 0.9em;
+}
+
+:where([data-slot="editor-content"]) :where(code) {
+  border-radius: 0.25em;
+  background: var(--editor-code-background);
+  color: var(--editor-code-foreground);
+  padding: 0.1em 0.3em;
+  font-family: var(--editor-font-mono);
+  font-size: 0.85em;
+}
+:where([data-slot="editor-content"]) :where(pre) {
+  border-radius: var(--editor-radius);
+  background: var(--editor-code-background);
+  padding: 1rem;
+  font-family: var(--editor-font-mono);
+  font-size: 0.85em;
+}
+:where([data-slot="editor-content"]) :where(pre code) {
+  background: none;
+  color: inherit;
+  padding: 0;
+  font-size: 1em;
+}
+/* Long lines scroll sideways unless the block wraps them (`data-wrap`). */
+:where([data-slot="editor-content"]) :where(pre:not([data-wrap])) {
+  overflow-x: auto;
+}
+:where([data-slot="editor-content"]) :where(pre:not([data-wrap]) > code) {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  white-space: pre;
+}
+/* A code block's line numbers (`data-line-numbers`): a gutter before the code, one number a line,
+   shown where a style sets --editor-code-line-numbers-display, and hidden while lines wrap. */
+:where([data-slot="editor-content"]) :where(pre[data-line-numbers]) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+:where([data-slot="editor-content"]) :where(pre[data-line-numbers] > code) {
+  grid-area: 1 / 2;
+}
+:where([data-slot="editor-content"]) :where(pre[data-line-numbers] > [data-slot="code-preview"]) {
+  grid-column: 1 / -1;
+}
+:where([data-slot="editor-content"]) :where([data-slot="code-gutter"]) {
+  display: var(--editor-code-line-numbers-display);
+  grid-area: 1 / 1;
+  box-sizing: content-box;
+  min-width: 2ch;
+  padding-inline-end: var(--editor-code-gutter-gap);
+  color: var(--editor-code-line-number-foreground);
+  text-align: end;
+  white-space: pre;
+  user-select: none;
+  -webkit-user-select: none;
+}
+:where([data-slot="editor-content"]) :where(pre[data-wrap] > [data-slot="code-gutter"]) {
+  display: none;
+}
+/* A code block's caption: a field under the block, in the text's font. */
+:where([data-slot="editor-content"]) :where([data-slot="code-caption"]) {
+  padding: var(--editor-code-caption-padding);
+  user-select: none;
+  -webkit-user-select: none;
+}
+:where([data-slot="editor-content"]) :where([data-slot="code-caption"] textarea) {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--editor-code-caption-foreground);
+  font-family: var(--editor-font);
+  font-size: var(--editor-code-caption-font-size);
+  line-height: var(--editor-code-caption-line-height);
+  field-sizing: content;
+  resize: none;
+  outline: none;
+}
+:where([data-slot="editor-content"]) :where([data-slot="code-caption"] textarea::placeholder) {
+  color: var(--editor-placeholder, var(--editor-muted));
+}
+
+/* What a code block draws under its code (`defineCodeBlockView({ Preview })`): a Mermaid diagram, in
+   the text's font, staying in view as long lines scroll. Showing only the diagram hides the code. */
+:where([data-slot="editor-content"]) :where([data-slot="code-preview"]) {
+  position: sticky;
+  inset-inline-start: 0;
+  font-family: var(--editor-font);
+  white-space: normal;
+  user-select: none;
+  -webkit-user-select: none;
+}
+:where([data-slot="editor-content"]) :where([data-slot="code-preview"]:empty) {
+  display: none;
+}
+:where([data-slot="editor-content"]) :where([data-mermaid]) {
+  display: flex;
+  justify-content: center;
+  min-height: 2rem;
+  padding-block-start: 1rem;
+  overflow-x: auto;
+}
+:where([data-slot="editor-content"]) :where([data-mermaid][data-mode="preview"]) {
+  padding-block-start: 0;
+}
+:where([data-slot="editor-content"]) :where([data-mermaid-diagram] > svg) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+:where([data-slot="editor-content"]) :where([data-mermaid-error]) {
+  margin: 0;
+  color: var(--editor-color-red);
+  font-size: 0.875em;
+  white-space: pre-wrap;
+}
+:where([data-slot="editor-content"]) :where(pre:has(> [data-slot="code-preview"] > [data-mode="preview"]) > code) {
+  display: none;
+}
+
+/* A code block's header, from @editor-components/code-block's view: the language at the start and
+   its actions (Copy, Wrap) grouped at the end as square icon buttons, quiet until the block is
+   hovered or focused, and always reachable by Tab. The block leaves room for it above the first
+   line. Unset, with fallbacks: --editor-code-header-foreground (to --editor-muted) and
+   --editor-code-header-radius (4px). */
+:where([data-slot="editor-content"]) :where(pre:has(> [data-slot="code-header"])) {
+  position: relative;
+  padding-block-start: calc(1rem + var(--editor-code-header-height));
+}
+:where([data-slot="editor-content"]) :where([data-slot="code-header"]) {
+  position: absolute;
+  inset: 0.375rem 0.375rem auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  font-family: var(--editor-font);
+  font-size: 0.75rem;
+  line-height: var(--editor-code-header-height);
+  white-space: normal;
+  user-select: none;
+  -webkit-user-select: none;
+}
+:where([data-slot="editor-content"]) :where([data-slot="code-actions"]) {
+  display: flex;
+  margin-inline-start: auto;
+}
+:where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button) {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--editor-code-header-height);
+  padding: 0 0.375rem;
+  border: 0;
+  border-radius: var(--editor-code-header-radius, 4px);
+  background: transparent;
+  color: var(--editor-code-header-foreground, var(--editor-muted));
+  font: inherit;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms cubic-bezier(0.23, 1, 0.32, 1);
+  touch-action: manipulation;
+}
+:where([data-slot="editor-content"]) :where([data-slot="code-actions"]) :where(button) {
+  width: var(--editor-code-header-height);
+  padding: 0;
+}
+:where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button[aria-pressed="true"]) {
+  color: var(--editor-foreground);
+}
+:where([data-slot="editor-content"]) :where(pre:hover, pre:focus-within, pre[data-menu-open]) > :where([data-slot="code-header"]) :where(button),
+:where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button:focus-visible, [data-copied]) {
+  opacity: 1;
+}
+@media (hover: none) {
+  :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button) {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button:hover) {
+    background: var(--editor-code-header-hover);
+    color: var(--editor-foreground);
+  }
+}
+/* Delete, after a 1px rule, where a style shows it (--editor-code-delete-display). */
+:where([data-slot="editor-content"]) :where([data-slot="code-delete"]) {
+  display: var(--editor-code-delete-display);
+  align-items: center;
+}
+:where([data-slot="editor-content"]) :where([data-slot="code-delete"])::before {
+  content: "";
+  width: 1px;
+  height: 1rem;
+  margin-inline: 2px;
+  background: var(--editor-code-separator);
+}
+@media (prefers-reduced-motion: reduce) {
+  :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button) {
+    transition: none;
+  }
+}
+
+:where([data-slot="editor-content"]) :where(hr) {
+  margin-block: 0.75rem;
+  border: 0;
+  border-block-start: 1px solid var(--editor-border);
+}
+
+:where([data-slot="editor-content"]) :where(a) {
+  color: var(--editor-link);
+  text-decoration: underline;
+  text-decoration-color: var(--editor-muted);
+  text-underline-offset: 3px;
+}
+
+/* Mentions, from @editor-components/mentions */
+/* Selected text while focus is elsewhere (`defineInactiveSelection`) */
+:where([data-slot="editor-content"]) :where([data-inactive-selection]) {
+  background: var(--editor-inactive-selection);
+}
+
+/* Blocks selected as blocks (`defineBlockSelection`): a tint over each, under its text, whatever its own background. */
+:where([data-slot="editor-content"]) :where([data-block-selected]) {
+  border-radius: var(--editor-block-selection-radius);
+  box-shadow: inset 0 0 0 100vmax var(--editor-block-selection);
+}
+/* While blocks are selected the browser's selection is hidden; above an app's own ::selection. */
+.ProseMirror-hideselection *::selection {
+  background: transparent;
+}
+:where([data-slot="editor-content"].ProseMirror-hideselection) {
+  caret-color: transparent;
+}
+
+/*
+ * The gap cursor (`defineGapCursor`, prosemirror-gapcursor): a blinking line where a block can start
+ * between blocks that hold no text, such as after a table or code block at the end. Hidden unless
+ * the text is focused.
+ */
+:where([data-slot="editor-content"]) :where(.ProseMirror-gapcursor) {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+}
+:where([data-slot="editor-content"].ProseMirror-focused) :where(.ProseMirror-gapcursor) {
+  display: block;
+}
+:where([data-slot="editor-content"]) :where(.ProseMirror-gapcursor)::after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: calc(var(--editor-gap-cursor-thickness) * -2);
+  width: var(--editor-gap-cursor-width);
+  border-top: var(--editor-gap-cursor-thickness) solid var(--editor-gap-cursor-color, currentColor);
+  animation: editor-gap-cursor-blink 1.1s steps(2, start) infinite;
+}
+@keyframes editor-gap-cursor-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* Focus mode (`defineFocusMode`): every block but the one being written in fades. */
+:where([data-slot="editor-content"][data-focus-mode]) > :where(:not([data-focused])) {
+  opacity: var(--editor-focus-mode-opacity);
+  transition: opacity 150ms ease;
+}
+
+/* Text colors and highlights (`defineColor`), and sub- and superscript */
+:where([data-slot="editor-content"]) :where([data-text-color="gray"]) {
+  color: var(--editor-color-gray);
+}
+:where([data-slot="editor-content"]) :where([data-text-color="brown"]) {
+  color: var(--editor-color-brown);
+}
+:where([data-slot="editor-content"]) :where([data-text-color="orange"]) {
+  color: var(--editor-color-orange);
+}
+:where([data-slot="editor-content"]) :where([data-text-color="yellow"]) {
+  color: var(--editor-color-yellow);
+}
+:where([data-slot="editor-content"]) :where([data-text-color="green"]) {
+  color: var(--editor-color-green);
+}
+:where([data-slot="editor-content"]) :where([data-text-color="blue"]) {
+  color: var(--editor-color-blue);
+}
+:where([data-slot="editor-content"]) :where([data-text-color="purple"]) {
+  color: var(--editor-color-purple);
+}
+:where([data-slot="editor-content"]) :where([data-text-color="pink"]) {
+  color: var(--editor-color-pink);
+}
+:where([data-slot="editor-content"]) :where([data-text-color="red"]) {
+  color: var(--editor-color-red);
+}
+:where([data-slot="editor-content"]) :where(mark) {
+  color: inherit;
+  border-radius: var(--editor-highlight-radius);
+  background: var(--editor-highlight-yellow);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+:where([data-slot="editor-content"]) :where(mark[data-color="gray"]) {
+  background: var(--editor-highlight-gray);
+}
+:where([data-slot="editor-content"]) :where(mark[data-color="brown"]) {
+  background: var(--editor-highlight-brown);
+}
+:where([data-slot="editor-content"]) :where(mark[data-color="orange"]) {
+  background: var(--editor-highlight-orange);
+}
+:where([data-slot="editor-content"]) :where(mark[data-color="green"]) {
+  background: var(--editor-highlight-green);
+}
+:where([data-slot="editor-content"]) :where(mark[data-color="blue"]) {
+  background: var(--editor-highlight-blue);
+}
+:where([data-slot="editor-content"]) :where(mark[data-color="purple"]) {
+  background: var(--editor-highlight-purple);
+}
+:where([data-slot="editor-content"]) :where(mark[data-color="pink"]) {
+  background: var(--editor-highlight-pink);
+}
+:where([data-slot="editor-content"]) :where(mark[data-color="red"]) {
+  background: var(--editor-highlight-red);
+}
+:where([data-slot="editor-content"]) :where(sub, sup) {
+  font-size: 0.75em;
+  line-height: 0;
+}
+
+:where([data-slot="editor-content"]) :where([data-mention]) {
+  border-radius: var(--editor-mention-radius);
+  padding: var(--editor-mention-padding);
+  background: var(--editor-mention-background);
+  color: var(--editor-mention-foreground);
+  font-weight: var(--editor-mention-font-weight);
+  white-space: nowrap;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+:where([data-slot="editor-content"]) :where([data-mention-prefix]) {
+  opacity: var(--editor-mention-prefix-opacity);
+}
+:where([data-slot="editor-content"]) :where([data-mention-icon]) {
+  display: inline-block;
+  width: var(--editor-mention-icon-size);
+  margin-right: var(--editor-mention-icon-gap);
+  line-height: 1;
+  text-align: center;
+  vertical-align: -0.125em;
+}
+:where([data-slot="editor-content"]) :where([data-mention-icon] img) {
+  width: var(--editor-mention-icon-size);
+  height: var(--editor-mention-icon-size);
+  border-radius: var(--editor-avatar-radius);
+  object-fit: cover;
+}
+:where([data-slot="editor-content"]) :where([data-mention-identifier]) {
+  color: var(--editor-mention-identifier-color);
+}
+:where([data-slot="editor-content"]) :where([data-mention]):where([data-selected], .ProseMirror-selectednode) {
+  background: var(--editor-mention-selected-background);
+}
+
+/* The empty block's hint, from definePlaceholder */
+:where([data-slot="editor-content"]) :where([data-placeholder])::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--editor-placeholder, var(--editor-muted));
+}
+
+/* To-dos, from defineChecklist */
+:where([data-slot="editor-content"]) :where([data-checklist]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+:where([data-slot="editor-content"]) :where([data-checklist-box]) {
+  flex: none;
+  margin-block-start: calc((1lh - 1em) / 2 + 0.05em);
+  width: 1em;
+  height: 1em;
+  border: 1.5px solid currentColor;
+  border-radius: 0.2em;
+  cursor: pointer;
+}
+:where([data-slot="editor-content"]) :where([data-checked="true"] [data-checklist-box]) {
+  border-color: var(--editor-accent);
+  background: var(--editor-accent);
+}
+:where([data-slot="editor-content"]) :where([data-checklist-text]) {
+  flex: 1;
+  min-width: 0;
+}
+:where([data-slot="editor-content"]) :where([data-checked="true"] [data-checklist-text]) {
+  color: var(--editor-muted);
+  text-decoration: line-through;
+}
+
+/* Callouts, from defineCallout */
+:where([data-slot="editor-content"]) :where([data-callout]) {
+  display: flex;
+  gap: 0.5rem;
+  border-radius: var(--editor-radius);
+  background: var(--editor-code-background);
+  padding: 1rem;
+}
+
+/*
+ * A page, from @editor-components/page's `data-page`: its blocks on a grid of named lines, a text
+ * column (content) with room either side of it (wide), then the gutters to the page's edges (full).
+ *
+ *   [full-start] gutter [wide-start] … [content-start] text [content-end] … [wide-end] gutter [full-end]
+ *
+ * Every block sits in the text column; one with `data-layout="wide"` or `"full"` (`defineBlockWidth`,
+ * a media block's alignment) spans to those lines. The tracks are the --editor-page-* tokens; their
+ * defaults make the text column the whole element, so a page is laid out as before until a style
+ * sets them. Full width (`data-full-width`) widens the text column to the gutters. A page's header
+ * (`data-page-header`, from @editor-components/page/react), just before the editor, is laid out on
+ * the same lines.
+ */
+:where([data-slot="editor-content"][data-page], [data-page-header]) {
+  /* How far the text column is from the page's edge: a full-width block pads by it to line up with the text. */
+  --editor-page-inset: max(var(--editor-page-gutter), (100% - var(--editor-page-content-width)) / 2);
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(var(--editor-page-gutter), 1fr)
+    [wide-start] minmax(0, calc((var(--editor-page-wide-width) - var(--editor-page-content-width)) / 2))
+    [content-start] min(var(--editor-page-content-width), 100% - 2 * var(--editor-page-gutter))
+    [content-end] minmax(0, calc((var(--editor-page-wide-width) - var(--editor-page-content-width)) / 2))
+    [wide-end] minmax(var(--editor-page-gutter), 1fr) [full-end];
+  align-content: start;
+}
+:where([data-slot="editor-content"][data-page][data-full-width], [data-page-header][data-full-width]) {
+  --editor-page-content-width: 100%;
+}
+:where([data-slot="editor-content"][data-page], [data-page-header]) > :where(*) {
+  grid-column: content;
+  min-width: 0;
+}
+:where([data-slot="editor-content"][data-page], [data-page-header]) > :where([data-layout="wide"]) {
+  grid-column: wide;
+}
+:where([data-slot="editor-content"][data-page], [data-page-header]) > :where([data-layout="full"]) {
+  grid-column: full;
+}
+
+/*
+ * A page's settings, from @editor-components/page: its typeface (`data-font`, serif or mono) and
+ * small text (`data-small-text`), from the --editor-page-font-* tokens. The title
+ * (`definePageTitle`, `[data-page-title]`) is --editor-page-title-size, whatever the text's size.
+ */
+:where([data-slot="editor-content"][data-page][data-font="serif"]) {
+  --editor-font: var(--editor-page-font-serif);
+}
+:where([data-slot="editor-content"][data-page][data-font="mono"]) {
+  --editor-font: var(--editor-page-font-mono);
+}
+:where([data-slot="editor-content"][data-page][data-small-text]) {
+  --editor-font-size: var(--editor-page-small-font-size);
+}
+:where([data-slot="editor-content"]) > :where([data-page-title]) {
+  font-size: var(--editor-page-title-size);
+  font-weight: var(--editor-page-title-weight);
+  line-height: 1.2;
+}
+
+/*
+ * Tables, from defineTable: each in its scroll area, `[data-table]`, which scrolls sideways when the
+ * table is wider than it. Its columns are --editor-table-column-width until dragged by their border.
+ * On a page the area spans the grid from --editor-table-breakout-start to -end, padded by
+ * --editor-table-breakout-inset-start and -end so the first column stays under the text: a style that
+ * lets tables reach the page's edges sets the lines to full-start and full-end and the insets to
+ * the page's (`var(--editor-page-inset)`), on `[data-table]` and its block, where the page's inset is known.
+ */
+:where([data-slot="editor-content"]) :where([data-table]) {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-color: var(--editor-table-scrollbar-color);
+}
+/* The table's block (the scroll area, or the element a React editor wraps a node view in) spans the lines; the area pads. */
+:where([data-slot="editor-content"][data-page]) > :where([data-table], :has(> [data-table])) {
+  grid-column: var(--editor-table-breakout-start) / var(--editor-table-breakout-end);
+}
+:where([data-slot="editor-content"][data-page]) > :where(*) > :where([data-table]),
+:where([data-slot="editor-content"][data-page]) > :where([data-table]) {
+  padding-inline: var(--editor-table-breakout-inset-start) var(--editor-table-breakout-inset-end);
+}
+:where([data-slot="editor-content"]) :where(table) {
+  width: var(--editor-table-width);
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+:where([data-slot="editor-content"]) :where(col) {
+  width: var(--editor-table-column-width);
+}
+:where([data-slot="editor-content"]) :where(td, th) {
+  position: relative;
+  border: 1px solid var(--editor-border);
+  padding: var(--editor-table-cell-padding);
+  vertical-align: top;
+}
+/* A column's border while the pointer is on it, to drag it wider or narrower (prosemirror-tables' handle). */
+:where([data-slot="editor-content"]) :where(.column-resize-handle) {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  right: calc(var(--editor-table-resize-width) / -2 - 0.5px);
+  z-index: 1;
+  width: var(--editor-table-resize-width);
+  background: var(--editor-table-resize-color);
+  pointer-events: none;
+}
+:where([data-slot="editor-content"].resize-cursor) {
+  cursor: col-resize;
+}
+
+/* Equations, from @editor-components/math's views */
+:where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]) {
+  cursor: pointer;
+  white-space: normal;
+}
+:where([data-slot="editor-content"]) :where([data-math-inline]) {
+  border-radius: var(--editor-math-inline-radius);
+  padding-inline: 0.25em;
+}
+:where([data-slot="editor-content"]) :where([data-math-block]) {
+  margin-block: 0.5rem;
+  border-radius: var(--editor-math-block-radius);
+  padding: 0.25rem 0.5rem;
+  overflow-x: auto;
+  text-align: center;
+}
+@media (hover: hover) and (pointer: fine) {
+  :where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]):hover {
+    background: var(--editor-math-hover-background);
+  }
+}
+:where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]):where([data-editing], .ProseMirror-selectednode) {
+  background: var(--editor-math-selected-background);
+}
+/* Nothing to render: a chip in the line, a box for a block, each with an icon. */
+:where([data-slot="editor-content"]) :where([data-math-inline]):where([data-empty], [data-invalid]) {
+  display: inline-flex;
+  align-items: center;
+  background: var(--editor-math-placeholder-background);
+  color: var(--editor-math-placeholder-foreground);
+}
+:where([data-slot="editor-content"]) :where([data-math-inline]):where([data-empty], [data-invalid])::before {
+  content: "";
+  width: 1.1em;
+  height: 1.1em;
+  margin-inline-end: 0.2em;
+  background: currentColor;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h3.28a1 1 0 0 1 .948.684l2.298 7.934a.5.5 0 0 0 .96-.044L13.82 4.771A1 1 0 0 1 14.792 4H21'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+:where([data-slot="editor-content"]) :where([data-math-block][data-empty]) {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 2.25rem 0.75rem 0.75rem;
+  background: var(--editor-math-placeholder-background);
+  color: var(--editor-math-placeholder-foreground);
+  font-size: 0.875rem;
+  text-align: start;
+}
+:where([data-slot="editor-content"]) :where([data-math-block][data-empty])::before {
+  content: "";
+  flex: none;
+  width: 25px;
+  height: 25px;
+  margin-inline-end: 0.75rem;
+  background: currentColor;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+:where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]):where([data-invalid]) {
+  background: var(--editor-math-invalid-background);
+  color: var(--editor-math-invalid-foreground);
+}
+:where([data-slot="editor-content"]) :where([data-math-block][data-invalid]) {
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+/* Media blocks (images, videos, embeds, bookmarks), from @editor-components/media's parts */
+:where([data-slot="editor-content"]) :where([data-media]) {
+  display: grid;
+  /* One column as wide as the block, so the caption under it is too. */
+  grid-template-columns: minmax(0, var(--editor-media-width, max-content));
+  justify-content: center;
+  margin-block: 0.25rem;
+}
+/* A player or a page is as wide as the column until it is given a width. */
+:where([data-slot="editor-content"]) :where([data-media][data-fill]) {
+  grid-template-columns: minmax(0, var(--editor-media-width, 100%));
+}
+:where([data-slot="editor-content"]) :where([data-media][data-align="left"]) {
+  justify-content: start;
+}
+:where([data-slot="editor-content"]) :where([data-media][data-align="right"]) {
+  justify-content: end;
+}
+:where([data-slot="editor-content"]) :where([data-media]):where([data-align="full"], [data-layout], [data-empty]) {
+  grid-template-columns: 100%;
+}
+:where([data-slot="editor-content"]) :where([data-slot="media-frame"]) {
+  position: relative;
+  min-width: 0;
+  cursor: default;
+}
+:where([data-slot="editor-content"]) :where([data-slot="media-frame"]) > :where(img, video) {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--editor-media-radius);
+}
+/* Without the views, as the HTML has it. */
+:where([data-slot="editor-content"]) :where([data-image-block] > img, [data-video] > video) {
+  display: block;
+  max-width: 100%;
+  margin-inline: auto;
+  border-radius: var(--editor-media-radius);
+}
+:where([data-slot="editor-content"]) :where([data-slot="media-frame"]) > :where(video) {
+  background: var(--editor-media-background);
+  object-fit: contain;
+}
+/* Selected whole: a tint over it, reaching a little past its edges. */
+:where([data-slot="editor-content"]) :where([data-media][data-selected]:not([data-empty])) :where([data-slot="media-frame"])::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: -6px;
+  border-radius: 4px;
+  background: var(--editor-media-selected-overlay);
+  pointer-events: none;
+}
+:where([data-slot="editor-content"]) [data-media][data-selected] ::selection,
+:where([data-slot="editor-content"]) :where([data-media][data-selected] [data-inactive-selection]) {
+  /* Selected whole, the block shows it; its caption's text isn't highlighted too. Above an app's own ::selection. */
+  background: transparent;
+}
+/* A caption: muted, as wide as the block, and gone while it is empty and the cursor is elsewhere. */
+:where([data-slot="editor-content"]) :where([data-media] figcaption) {
+  width: 0;
+  min-width: 100%;
+  padding: 6px 0 6px 2px;
+  color: var(--editor-media-caption-foreground);
+  font-size: var(--editor-media-caption-size);
+  line-height: 1.4;
+}
+:where([data-slot="editor-content"]) :where([data-media][data-caption="hidden"] figcaption) {
+  display: none;
+}
+/* Over a player or a page until the block is selected, so a click selects it and a drop lands in the text. */
+:where([data-slot="editor-content"]) :where([data-slot="media-shield"]) {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  cursor: default;
+}
+/* The handles: a zone along each side, with a pill that shows while the pointer is on the block. */
+:where([data-slot="editor-content"]) :where([data-slot="media-resize"]) {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+:where([data-slot="editor-content"]) :where([data-slot="media-resize"]):where([data-side="left"], [data-side="right"]) {
+  inset-block: 0;
+  width: 15px;
+  cursor: col-resize;
+}
+:where([data-slot="editor-content"]) :where([data-slot="media-resize"][data-side="left"]) {
+  left: 0;
+}
+:where([data-slot="editor-content"]) :where([data-slot="media-resize"][data-side="right"]) {
+  right: 0;
+}
+:where([data-slot="editor-content"]) :where([data-slot="media-resize"][data-side="bottom"]) {
+  inset-inline: 0;
+  bottom: 0;
+  height: 15px;
+  cursor: row-resize;
+}
+:where([data-slot="editor-content"]) :where([data-slot="media-resize"])::after {
+  content: "";
+  width: 6px;
+  height: 48px;
+  max-height: 50%;
+  border: 1px solid var(--editor-media-handle-border);
+  border-radius: 20px;
+  background: var(--editor-media-handle-background);
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out;
+}
+:where([data-slot="editor-content"]) :where([data-slot="media-resize"][data-side="bottom"])::after {
+  width: 48px;
+  max-width: 50%;
+  height: 6px;
+}
+:where([data-slot="editor-content"]) :where([data-media]:where([data-selected], [data-resizing]) [data-slot="media-resize"])::after,
+:where([data-slot="editor-content"]) :where([data-slot="media-resize"]:focus-visible)::after {
+  opacity: 1;
+}
+:where([data-slot="editor-content"]) :where([data-slot="media-resize"]:focus-visible) {
+  outline: none;
+}
+:where([data-slot="editor-content"]) :where([data-slot="media-resize"]:focus-visible)::after {
+  outline: 2px solid var(--editor-accent);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  :where([data-slot="editor-content"]) :where([data-slot="media-frame"]:hover [data-slot="media-resize"])::after {
+    opacity: 1;
+  }
+}
+:where([data-slot="editor-content"]) :where([data-media][data-resizing]) {
+  user-select: none;
+}
+/* A file uploading: the file itself, dimmed, where its block will go or in the block it replaces. */
+:where([data-slot="editor-content"]) :where([data-media][data-media-uploading]) :where(img, video) {
+  opacity: 0.5;
+}
+:where([data-slot="editor-content"]) :where(div[data-media-uploading]) {
+  display: flex;
+  justify-content: center;
+  margin-block: 0.25rem;
+}
+:where([data-slot="editor-content"]) :where(div[data-media-uploading]) > :where(img, video) {
+  max-width: 100%;
+  border-radius: var(--editor-media-radius);
+  opacity: 0.5;
+}
+/* No source yet: a wide button, with the kind's icon, that opens the picker. */
+:where([data-slot="editor-content"]) :where([data-slot="media-placeholder"]) {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 12px 36px 12px 12px;
+  border: 0;
+  border-radius: var(--editor-media-placeholder-radius);
+  background: var(--editor-media-placeholder-background);
+  color: var(--editor-media-placeholder-foreground);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: start;
+  cursor: pointer;
+}
+:where([data-slot="editor-content"]) :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]) {
+  background: var(--editor-media-placeholder-hover-background);
+}
+:where([data-slot="editor-content"]) :where([data-slot="media-placeholder"]):focus-visible {
+  outline: 2px solid var(--editor-accent);
+  outline-offset: 2px;
+}
+:where([data-slot="editor-content"]) :where([data-slot="media-placeholder"])::before {
+  content: "";
+  flex: none;
+  width: 25px;
+  height: 25px;
+  margin-inline-end: 12px;
+  background: var(--editor-media-placeholder-icon, currentColor);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2' ry='2'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+:where([data-slot="editor-content"]) :where([data-video] [data-slot="media-placeholder"])::before {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2'/%3E%3Cpath d='m10 8.5 5 3.5-5 3.5z'/%3E%3C/svg%3E");
+}
+:where([data-slot="editor-content"]) :where([data-embed] [data-slot="media-placeholder"])::before {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E");
+}
+/* Files: a row with the file's icon, name and size, that downloads it on click. */
+:where([data-slot="editor-content"]) :where([data-media][data-file]) {
+  margin-block: 1px;
+}
+:where([data-slot="editor-content"]) :where([data-media][data-file]:not([data-empty])) {
+  padding: var(--editor-file-padding);
+}
+:where([data-slot="editor-content"]) :where([data-file] [data-slot="media-placeholder"])::before {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M12 12v6'/%3E%3Cpath d='m15 15-3-3-3 3'/%3E%3C/svg%3E");
+}
+:where([data-slot="editor-content"]) :where([data-file]) :where([data-slot="media-frame"]) {
+  display: flex;
+  align-items: center;
+  border-radius: var(--editor-file-radius);
+  transition: background-color 20ms ease-in;
+}
+@media (hover: hover) and (pointer: fine) {
+  :where([data-slot="editor-content"]) :where([data-file]:not([data-empty])) :where([data-slot="media-frame"]):hover {
+    background: var(--editor-file-hover-background);
+  }
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-link"]) {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--editor-file-gap);
+  min-width: 0;
+  min-height: var(--editor-file-row-height);
+  padding: 2px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-link"])::before {
+  content: "";
+  flex: none;
+  width: var(--editor-file-icon-size);
+  height: var(--editor-file-icon-size);
+  background: var(--editor-file-icon, currentColor);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M12 12v6'/%3E%3Cpath d='m15 15-3-3-3 3'/%3E%3C/svg%3E")
+    center / 80% no-repeat;
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-name"]) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-size"]) {
+  flex: none;
+  margin-inline-start: 3px;
+  color: var(--editor-file-size-foreground);
+  font-size: var(--editor-file-size-font-size);
+  line-height: 16px;
+  white-space: pre;
+}
+/* Uploading: the name, dimmed, and how far it has got. */
+:where([data-slot="editor-content"]) :where([data-file][data-media-uploading]) :where([data-slot="file-link"]) {
+  cursor: default;
+}
+:where([data-slot="editor-content"]) :where([data-file][data-media-uploading]) :where([data-slot="file-name"]) {
+  opacity: 0.6;
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-progress"]) {
+  flex: none;
+  width: 64px;
+  height: 4px;
+  margin-inline-start: 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 2px;
+  appearance: none;
+  background: var(--editor-file-progress-track);
+  color: var(--editor-file-progress-fill);
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-progress"])::-webkit-progress-bar {
+  background: transparent;
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-progress"])::-webkit-progress-value {
+  background: var(--editor-file-progress-fill);
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-progress"])::-moz-progress-bar {
+  background: var(--editor-file-progress-fill);
+}
+/* Failed: says so, with Retry. */
+:where([data-slot="editor-content"]) :where([data-slot="file-error"]) {
+  flex: none;
+  margin-inline-start: 6px;
+  color: var(--editor-file-error-foreground);
+  font-size: var(--editor-file-size-font-size);
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-retry"]) {
+  flex: none;
+  margin-inline-start: 4px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--editor-file-radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--editor-file-size-font-size);
+  text-decoration: underline;
+  cursor: pointer;
+}
+:where([data-slot="editor-content"]) :where([data-slot="file-retry"]):focus-visible {
+  outline: 2px solid var(--editor-accent);
+}
+/* In a line: as tall as the text. */
+:where([data-slot="editor-content"]) :where(img[data-image-inline]) {
+  display: inline;
+  height: 1.2em;
+  width: auto;
+  vertical-align: -0.2em;
+  border-radius: 2px;
+}
+:where([data-slot="editor-content"]) :where(img[data-image-inline].ProseMirror-selectednode) {
+  outline: 2px solid var(--editor-accent);
+}
+
+/* Embeds: a frame of the provider's height, or its shape. */
+:where([data-slot="editor-content"]) :where([data-embed]) :where([data-slot="media-frame"]) {
+  height: var(--editor-media-height, auto);
+  aspect-ratio: var(--editor-media-aspect, auto);
+  border-radius: var(--editor-media-radius);
+  background: var(--editor-media-background);
+}
+:where([data-slot="editor-content"]) :where([data-embed][data-empty], [data-embed][data-unsupported]) :where([data-slot="media-frame"]) {
+  height: auto;
+  aspect-ratio: auto;
+  background: none;
+}
+:where([data-slot="editor-content"]) :where([data-embed]) :where(iframe) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+}
+/* Loading: a spinner in the middle of the frame until it has loaded. */
+:where([data-slot="editor-content"]) :where([data-embed][data-loading]) :where([data-slot="media-frame"])::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 1rem;
+  height: 1rem;
+  margin: -0.5rem;
+  border: 2px solid var(--editor-media-placeholder-foreground);
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: editor-embed-spin 0.8s linear infinite;
+}
+@keyframes editor-embed-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where([data-slot="editor-content"]) :where([data-embed][data-loading]) :where([data-slot="media-frame"])::before {
+    animation-duration: 2.4s;
+  }
+}
+/* A link no provider takes: the link, muted. */
+:where([data-slot="editor-content"]) :where([data-slot="embed-unsupported"]) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  min-height: 3rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: var(--editor-media-placeholder-radius);
+  background: var(--editor-media-placeholder-background);
+  color: var(--editor-media-placeholder-foreground);
+  font-size: 0.875rem;
+}
+:where([data-slot="editor-content"]) :where([data-slot="embed-unsupported"]) :where(a) {
+  color: var(--editor-foreground);
+  overflow-wrap: anywhere;
+}
+/* A bookmark's card: the page's words on the left, its picture on the right. */
+:where([data-slot="editor-content"]) :where([data-slot="bookmark-card"]) {
+  display: flex;
+  min-height: 6.75rem;
+  overflow: hidden;
+  border: 1px solid var(--editor-bookmark-border);
+  border-radius: var(--editor-bookmark-radius);
+  color: inherit;
+  text-decoration: none;
+  user-select: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  :where([data-slot="editor-content"]) :where([data-slot="bookmark-card"]):hover {
+    background: var(--editor-bookmark-hover-background);
+  }
+}
+:where([data-slot="editor-content"]) :where([data-slot="bookmark-text"]) {
+  display: flex;
+  flex: 4 1 180px;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.75rem 0.875rem 0.875rem;
+}
+:where([data-slot="editor-content"]) :where([data-slot="bookmark-title"]) {
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+:where([data-slot="editor-content"]) :where([data-bookmark][data-loading]) :where([data-slot="bookmark-title"]) {
+  color: var(--editor-muted);
+}
+:where([data-slot="editor-content"]) :where([data-slot="bookmark-description"]) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--editor-muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+:where([data-slot="editor-content"]) :where([data-slot="bookmark-url"]) {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: auto;
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  white-space: nowrap;
+}
+:where([data-slot="editor-content"]) :where([data-slot="bookmark-url"]) > :where(span) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:where([data-slot="editor-content"]) :where([data-slot="bookmark-icon"]) {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+}
+:where([data-slot="editor-content"]) :where([data-slot="bookmark-image"]) {
+  flex: 1 1 180px;
+  max-width: 250px;
+  min-height: 100%;
+  margin: 0;
+  object-fit: cover;
+}
+
+/* Columns, from @editor-components/columns: shares of the row in --editor-column-width, the gaps between. */
+:where([data-slot="editor-content"]) :where([data-column-list]) {
+  display: flex;
+  gap: var(--editor-column-gap);
+}
+:where([data-slot="editor-content"]) :where([data-column]) {
+  flex: var(--editor-column-width, 1) 1 0;
+  min-width: 0;
+  padding-block: var(--editor-column-padding-block);
+}
+:where([data-slot="editor-content"]) :where([data-column]) > :where(* + *) {
+  margin-block-start: var(--editor-block-gap);
+}
+/* Narrow, the columns stand one under another. */
+@media (max-width: 40rem) {
+  :where([data-slot="editor-content"]) :where([data-column-list]) {
+    flex-direction: column;
+    gap: 0;
+  }
+  :where([data-slot="editor-content"]) :where([data-column]) {
+    flex: none;
+    padding-block: 0;
+  }
+  :where([data-slot="editor-content"]) :where([data-column] + [data-column]) {
+    margin-block-start: var(--editor-block-gap);
+  }
+}
+/* Where a dragged block will go beside another: a line down that side. */
+:where([data-slot="editor-content"]) :where([data-column-drop]) {
+  position: relative;
+}
+:where([data-slot="editor-content"]) :where([data-column-drop])::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: var(--editor-column-drop-width);
+  background: var(--editor-column-drop-color);
+  pointer-events: none;
+}
+:where([data-slot="editor-content"]) :where([data-column-drop="left"])::after {
+  inset-inline-start: calc(-2 * var(--editor-column-drop-width));
+}
+:where([data-slot="editor-content"]) :where([data-column-drop="right"])::after {
+  inset-inline-end: calc(-2 * var(--editor-column-drop-width));
+}
+/* Beside a column, in the middle of the gap. */
+:where([data-slot="editor-content"]) :where([data-column][data-column-drop="left"])::after {
+  inset-inline-start: calc((var(--editor-column-gap) + var(--editor-column-drop-width)) / -2);
+}
+:where([data-slot="editor-content"]) :where([data-column][data-column-drop="right"])::after {
+  inset-inline-end: calc((var(--editor-column-gap) + var(--editor-column-drop-width)) / -2);
+}
+
+/* A table of contents (@editor-components/toc): its links are drawn by its view, not as the text's. */
+:where([data-slot="editor-content"]) :where([data-table-of-contents]) :where(a) {
+  color: inherit;
+  text-decoration: none;
+}

@@ -1,0 +1,109 @@
+# @editor-components/emoji
+
+Emoji for `@editor-components/core`. Type `:smile:` and it becomes 😄; type `:smi` and a menu offers matching emoji; open a picker to browse them all. Emoji go into the document as plain Unicode text, so the content stays portable: it reads the same in HTML, Markdown, plain text, and any other editor.
+
+The data, search, and picker come from [emoji-components](https://emoji.brianhung.me).
+
+## Installation
+
+```bash
+npm i @editor-components/emoji
+```
+
+For the `:` menu, also install `@editor-components/autocomplete`; for the React picker, `emoji-components`.
+
+```bash
+npm i @editor-components/autocomplete emoji-components
+```
+
+## Usage
+
+```tsx
+import { union } from "@editor-components/core";
+import { useAutocomplete } from "@editor-components/autocomplete/react";
+import { defineBasicExtension } from "@editor-components/extensions";
+import { defineEmoji } from "@editor-components/emoji";
+import { EmojiPicker, useEmojiCompletions } from "@editor-components/emoji/react";
+
+const extension = union(defineBasicExtension(), defineEmoji());
+
+function EmojiMenu() {
+  useEmojiCompletions();
+  const list = useAutocomplete();
+  // Put list's options in a popover anchored to its anchor, as with any autocomplete menu.
+}
+
+function Picker() {
+  return (
+    <EmojiPicker.Root>
+      <EmojiPicker.Search>
+        <EmojiPicker.SearchInput />
+      </EmojiPicker.Search>
+      <EmojiPicker.CategoryNav />
+      <EmojiPicker.Viewport style={{ height: 320 }} />
+    </EmojiPicker.Root>
+  );
+}
+```
+
+Render `EmojiMenu` and `Picker` inside `Editor.Root`.
+
+| Input | Result |
+|---|---|
+| `:smile:` | 😄, when the closing colon is typed |
+| `:smi` | The `:` menu, with emoji whose shortcodes or keywords match |
+| `:)` | Text; the menu closes, so Enter reaches the editor |
+| Backspace right after a conversion | The shortcode again |
+
+Shortcodes convert at the start of a block or after a space or an opening bracket, so times such as `10:30:` stay as text. Unknown shortcodes stay as text, as does anything in code.
+
+## Emoji data
+
+`defineEmoji` reads an emoji store from `@emoji-components/core`. In React, leave it out: the menu and the picker supply emoji-components' store (an `EmojiProvider`'s, or its shared one) to the editor, so the shortcode rule, the menu, and the picker share one skin tone and one list of frequently used emoji. By default the store fetches the English dataset from jsDelivr the first time it is needed.
+
+Without React, create a store and pass it in.
+
+```ts
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
+import { createEmojiStore, defineEmoji } from "@editor-components/emoji";
+
+const store = createEmojiStore({ locale: "fr" });
+const extension = union(defineBasicExtension(), defineEmoji({ store }));
+```
+
+Until the data has loaded, shortcodes stay as text and searches return nothing.
+
+## Core
+
+- `defineEmoji({ store? })` adds the `:shortcode:` input rule and holds the editor's store.
+- `emojiCompletions({ limit?, minQuery? })` is the `:` completion source for `@editor-components/autocomplete`: emoji whose shortcodes or keywords match, best first. Picking one counts it as used and inserts it. An emoticon such as `:)` offers nothing, so the keys after it reach the editor. `limit` defaults to 8; `minQuery`, the characters to wait for after the colon, defaults to 2, so `:D` stays text.
+- `insertEmoji(emoji, range?)` inserts an emoji as text. It replaces `range` if given, otherwise the selection. The emoji takes the marks of the text around it.
+- `searchEmoji(store, query, { limit? })` returns up to `limit` (8 by default) `EmojiMatch` objects, best first: shortcodes the query starts, ranked by relevance and by how often each has been picked, then emoji whose names or keywords match. Each match has `emoji` (in the store's skin tone), `unified`, `name`, and the `shortcode` that matched.
+- `getEmojiStore(state)` and `supplyEmojiStore(state, store)` read and supply the editor's store.
+- `emojiShortcodeRule(getStore)` is the input rule on its own, for an editor not built with `@editor-components/core`.
+
+## React
+
+### `useEmojiCompletions(options?)`
+
+Adds `emojiCompletions(options)` to the editor while the component is mounted, with the store the picker uses. Read the open list with `useAutocomplete()` from `@editor-components/autocomplete/react`.
+
+### `EmojiPicker`
+
+The parts of emoji-components' picker: a search field, category navigation, a virtualized emoji grid with two-dimensional arrow-key navigation, a skin tone menu, and a preview. `EmojiPicker.Root` inserts what is picked at the editor's selection and returns focus to the text.
+
+- `recents`: a "Frequently used" section first. `true` shows 16, a number shows that many, and `false` leaves the section out. Defaults to `true`. emoji-components keeps the list in `localStorage`; to keep it elsewhere, wrap the editor in its `EmojiProvider` with `frequents` and `onFrequentsChange`.
+- `onSelect(selection, view)`: replaces the default insertion.
+
+The parts are unstyled. See the [emoji-components docs](https://emoji.brianhung.me) for each part's data attributes and CSS variables.
+
+### `useEditorEmojiStore()`
+
+The store the editor uses, which re-renders the component when its data loads.
+
+`EmojiProvider`, `Emoji`, and `emojiPickerInitialFocus` are re-exported from emoji-components.
+
+## License
+
+MIT.

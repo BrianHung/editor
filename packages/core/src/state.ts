@@ -1,0 +1,133 @@
+import { DOMParser, DOMSerializer, type Node, type Schema } from "prosemirror-model";
+import { type Command, EditorState, Selection, type Transaction } from "prosemirror-state";
+import type { Extension } from "./extension";
+import { htmlDocument } from "./html";
+import { resolve } from "./resolve";
+
+/*
+ * Thin helpers over ProseMirror's EditorState and EditorView: there is no editor object of ours.
+ * Make a state from extensions, then use it as ProseMirror does.
+ */
+
+/** Content: a ProseMirror node, its JSON, or HTML. */
+export type Content = Node | Record<string, unknown> | string;
+
+const isNode = (content: Content): content is Node => typeof (content as Node).nodeSize === "number";
+
+function dom(what: string): Document {
+  if (typeof document === "undefined") throw new Error(`${what} needs a DOM. On the server, pass the document as JSON instead.`);
+  return document;
+}
+
+/**
+ * A document in `schema` from a node, its JSON, or HTML (parsed by the schema's `parseDOM` rules,
+ * so it needs a DOM). A node from another schema is carried over through its JSON.
+ */
+export function parseContent(schema: Schema, content: Content): Node {
+  if (typeof content === "string") {
+    const el = dom("Parsing HTML").createElement("div");
+    el.innerHTML = content;
+    return DOMParser.fromSchema(schema).parse(el);
+  }
+  if (isNode(content)) return content.type.schema === schema ? content : schema.nodeFromJSON(content.toJSON());
+  return schema.nodeFromJSON(content);
+}
+
+/** Options for `createState`. */
+export interface CreateStateOptions {
+  /** What it holds. An empty document by default. */
+  content?: Content;
+  /** Where the cursor starts. */
+  selection?: "start" | "end";
+}
+
+/**
+ * An `EditorState` with the schema and plugins the extension makes:
+ * `new EditorView(place, { state: createState(extension, { content: "<p>Hi</p>" }) })`.
+ */
+export function createState(extension: Extension, { content, selection }: CreateStateOptions = {}): EditorState {
+  const { schema, plugins } = resolve(extension);
+  const doc = content === undefined ? schema.topNodeType.createAndFill()! : parseContent(schema, content);
+  const at = selection === "end" ? Selection.atEnd(doc) : selection === "start" ? Selection.atStart(doc) : undefined;
+  return EditorState.create({ schema, plugins, doc, selection: at });
+}
+
+/**
+ * Commands as one: each sees the document and selection the one before left, they make one
+ * transaction, so undo takes them back together, and if one doesn't apply, none do.
+ * `sequence(toggleBold(), setLink(url))(view.state, view.dispatch)`.
+ *
+ * The commands share a transaction through a stand-in state, as Tiptap's chain does, so they must
+ * build on `state.tr` and pass it to `dispatch`, as ProseMirror's own commands do. One that reads
+ * `view.state` after dispatching, or plugin state changed by an earlier command, won't see it.
+ * Asked without `dispatch` (can it run?), the commands still run against the stand-in, so each is
+ * asked of the state the earlier ones leave; nothing is dispatched. So a command in a sequence
+ * must be free of side effects until it dispatches (no `view.focus()` or prompts in it), as a
+ * toolbar asks it on every change.
+ */
+export function sequence(...commands: Command[]): Command {
+  return (state, dispatch, view) => {
+    const tr = state.tr;
+    // A state that reads from the shared transaction, so later commands see earlier ones' changes.
+    const current = new Proxy(state, {
+      get: (target, key) => {
+        if (key === "tr") return tr;
+        if (key === "doc") return tr.doc;
+        if (key === "selection") return tr.selection;
+        if (key === "storedMarks") return tr.storedMarks ?? (tr.docChanged || tr.selectionSet ? null : state.storedMarks);
+        return Reflect.get(target, key);
+      },
+    });
+    if (!commands.every((command) => command(current, () => {}, view))) return false;
+    if (dispatch && (tr.docChanged || tr.selectionSet || tr.storedMarksSet)) dispatch(tr);
+    return true;
+  };
+}
+
+/** Replace the whole document, in one undoable step. */
+export function setContent(content: Content): Command {
+  return (state, dispatch) => {
+    const doc = parseContent(state.schema, content);
+    dispatch?.(state.tr.replaceWith(0, state.doc.content.size, doc.content));
+    return true;
+  };
+}
+
+/**
+ * A document as HTML, from its schema's `toDOM`. It works without a DOM too, so a server can render a
+ * page read-only: `<div data-slot="editor-content" dangerouslySetInnerHTML={{ __html: getHTML(doc) }} />`.
+ */
+export function getHTML(doc: Node): string {
+  const serializer = DOMSerializer.fromSchema(doc.type.schema);
+  if (typeof document === "undefined") {
+    // A `toDOM` that makes real elements (rather than returning a spec) can't run here.
+    const fragment = serializer.serializeFragment(doc.content, { document: htmlDocument as unknown as Document });
+    return String(fragment);
+  }
+  const el = document.createElement("div");
+  el.append(serializer.serializeFragment(doc.content));
+  return el.innerHTML;
+}
+
+/** A document's text, blocks separated by `separator` (a blank line), line breaks as newlines. */
+export function getText(doc: Node, separator = "\n\n"): string {
+  // A leaf with its own `leafText` (a mention, an equation) reads as that, a line break
+  // (`linebreakReplacement`) as a newline, and any other (an image, a divider) as nothing.
+  return doc.textBetween(0, doc.content.size, separator, (leaf) => leaf.type.spec.leafText?.(leaf) ?? (leaf.type.spec.linebreakReplacement ? "\n" : ""));
+}
+
+/**
+ * The ranges of the last transaction's document that a group of transactions wrote: what an
+ * `appendTransaction` looks at to normalize only what changed.
+ */
+export function changedRanges(transactions: readonly Transaction[]): { from: number; to: number }[] {
+  let ranges: { from: number; to: number }[] = [];
+  for (const tr of transactions)
+    for (const map of tr.mapping.maps) {
+      ranges = ranges.map(({ from, to }) => ({ from: map.map(from, -1), to: map.map(to, 1) }));
+      map.forEach((_oldFrom, _oldTo, from, to) => {
+        ranges.push({ from, to });
+      });
+    }
+  return ranges;
+}

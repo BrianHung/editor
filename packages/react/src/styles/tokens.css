@@ -1,0 +1,448 @@
+/*
+ * The editor's style, as component tokens. Every part reads these; set any of them on an ancestor
+ * (or :root) to restyle it. Defaults follow the light or dark color scheme.
+ */
+:where(:root) {
+  /* The text */
+  --editor-foreground: light-dark(#171717, #fafafa);
+  --editor-muted: light-dark(#737373, #a3a3a3);
+  /* Unset, with a fallback: --editor-placeholder, to --editor-muted */
+  --editor-accent: light-dark(#2563eb, #60a5fa);
+  --editor-link: currentColor;
+  --editor-border: light-dark(#e5e5e5, #2e2e2e);
+  --editor-code-background: light-dark(#f5f5f5, #262626);
+  --editor-code-foreground: currentColor;
+  /* A code block's header: its row, and so each action's square button */
+  --editor-code-header-height: 1.5rem;
+  --editor-code-header-hover: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
+  /* A code block's Delete, after a rule, at the end of its header: hidden unless a style shows it (flex) */
+  --editor-code-delete-display: none;
+  --editor-code-separator: var(--editor-border);
+  /* A code block's line numbers (defineCodeBlockView({ lineNumbers })): hidden unless a style shows them (block),
+     their color, and the room between them and the code */
+  --editor-code-line-numbers-display: none;
+  --editor-code-line-number-foreground: var(--editor-muted);
+  --editor-code-gutter-gap: 1rem;
+  /* An expanded diagram, over the page: the backdrop, the room around it, and the zoom bar near the bottom */
+  --editor-diagram-backdrop: rgb(15 15 15 / 0.8);
+  --editor-diagram-inset: 32px;
+  --editor-diagram-bar-offset: 30px;
+  --editor-diagram-bar-background: rgb(0 0 0 / 0.62);
+  --editor-diagram-bar-foreground: rgb(240 239 237);
+  --editor-diagram-bar-muted: rgb(255 255 255 / 0.5);
+  --editor-diagram-bar-hover: rgb(255 255 255 / 0.1);
+  --editor-diagram-bar-radius: 4px;
+  /* A code block's caption, under it */
+  --editor-code-caption-padding: 0.375rem 0 0.375rem 0.125rem;
+  --editor-code-caption-foreground: var(--editor-muted);
+  --editor-code-caption-font-size: 0.875em;
+  --editor-code-caption-line-height: 1.4;
+  /* Code's colors, with @editor-components/code-highlights' cssVariablesTheme; Pierre Light and Dark */
+  --editor-code-text: currentColor;
+  --editor-code-comment: #737373;
+  --editor-code-keyword: light-dark(#d32a61, #ff678d);
+  --editor-code-operator: #08c0ef;
+  --editor-code-punctuation: #636363;
+  --editor-code-string: light-dark(#199f43, #5ecc71);
+  --editor-code-regex: light-dark(#17a5af, #64d1db);
+  --editor-code-number: light-dark(#1ca1c7, #68cdf2);
+  --editor-code-constant: light-dark(#d5a910, #ffd452);
+  --editor-code-function: light-dark(#693acf, #9d6afb);
+  --editor-code-type: light-dark(#a631be, #d568ea);
+  --editor-code-variable: light-dark(#d47628, #ffa359);
+  --editor-code-property: light-dark(#d47628, #ffa359);
+  --editor-code-attribute: light-dark(#18a46c, #60d199);
+  --editor-code-tag: light-dark(#d5512f, #ff855e);
+  /* --font-sans and --font-mono are Tailwind's theme variables, when the page has them */
+  --editor-font: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  --editor-font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  --editor-font-size: 1rem;
+  --editor-line-height: 1.5;
+  --editor-font-weight: 400;
+  --editor-letter-spacing: normal;
+  --editor-block-gap: 0.125rem;
+  --editor-h1-size: 1.875em;
+  --editor-h2-size: 1.5em;
+  --editor-h3-size: 1.25em;
+  --editor-heading-weight: 600;
+  --editor-radius: 6px;
+  /* The gap cursor, between blocks that hold no text. Unset, with a fallback: --editor-gap-cursor-color, to the text's color */
+  --editor-gap-cursor-width: 20px;
+  --editor-gap-cursor-thickness: 1px;
+  /* Equations, from @editor-components/math */
+  --editor-math-inline-radius: 4px;
+  --editor-math-block-radius: 10px;
+  --editor-math-hover-background: var(--editor-code-background);
+  --editor-math-selected-background: light-dark(rgb(35 131 226 / 0.14), rgb(35 56 80));
+  --editor-math-placeholder-background: light-dark(rgb(135 131 120 / 0.15), rgb(56 56 54));
+  --editor-math-placeholder-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
+  --editor-math-invalid-background: light-dark(rgb(253 235 236), rgb(80 44 41));
+  --editor-math-invalid-foreground: light-dark(rgb(212 76 71), rgb(229 100 88));
+  /* Toggles: the arrow before a toggle's first line, and the line in an empty one */
+  --editor-toggle-indent: 1.6em;
+  --editor-toggle-size: 1.25rem;
+  --editor-toggle-icon-size: 0.75rem;
+  --editor-toggle-gap: 0.125rem;
+  --editor-toggle-radius: 4px;
+  --editor-toggle-foreground: currentColor;
+  --editor-toggle-hover-background: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
+  --editor-toggle-hover-duration: 20ms;
+  --editor-toggle-duration: 150ms;
+  --editor-toggle-easing: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Unset, with a fallback: --editor-toggle-placeholder, what an empty open toggle says, as a CSS string */
+  --editor-toggle-placeholder-padding: 0.125rem;
+  /* Media blocks (images, videos, embeds), from @editor-components/media */
+  --editor-media-radius: 2px;
+  --editor-media-background: light-dark(rgb(55 53 47 / 0.04), rgb(255 255 255 / 0.03));
+  --editor-media-selected-overlay: rgb(35 131 226 / 0.14);
+  --editor-media-placeholder-radius: 10px;
+  --editor-media-placeholder-background: light-dark(rgb(135 131 120 / 0.08), rgb(252 252 252 / 0.03));
+  --editor-media-placeholder-hover-background: light-dark(rgb(135 131 120 / 0.15), rgb(252 252 252 / 0.06));
+  --editor-media-placeholder-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
+  --editor-media-handle-background: rgb(15 15 15 / 0.6);
+  --editor-media-handle-border: rgb(255 255 255 / 0.9);
+  --editor-media-caption-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
+  --editor-media-caption-size: 0.875em;
+  /* Unset, with a fallback: --editor-media-placeholder-icon, the empty block's icon (to its foreground) */
+  /* The picker under an empty block: its tabs, the panel under them, a link field and the buttons */
+  --editor-media-picker-padding: 0.5rem;
+  --editor-media-picker-gap: 0.5rem;
+  --editor-media-tabs-height: 2.5rem;
+  --editor-media-tabs-padding-x: 0.5rem;
+  --editor-media-tabs-gap: 0.25rem;
+  --editor-media-tab-height: 1.75rem;
+  --editor-media-tab-padding-x: 0.5rem;
+  /* How far the active tab's underline is in from its sides */
+  --editor-media-tab-indicator-inset: 0px;
+  --editor-media-field-height: 1.75rem;
+  --editor-media-field-padding-x: 0.375rem;
+  --editor-media-upload-height: 2rem;
+  --editor-media-upload-margin: 0px;
+  --editor-media-primary-width: 100%;
+  --editor-media-primary-foreground: #fff;
+  /* Unset, with fallbacks: --editor-media-tabs-border (the rule under the tabs) and
+     --editor-media-upload-border (to --editor-menu-border), --editor-media-tab-foreground and
+     --editor-media-hint-foreground (to --editor-menu-muted), --editor-media-button-radius (to
+     --editor-menu-item-radius), --editor-media-field-background (the menu's highlight at 40%),
+     -shadow (a 1px ring in --editor-menu-border), -focus-shadow (a 1px ring in --editor-accent) and
+     -placeholder (to --editor-menu-muted), --editor-media-primary-background (to --editor-accent)
+     and -hover-background (it, 12% darker) */
+  /* Files, from @editor-components/file: a row with the file's icon, name and size, and its upload */
+  --editor-file-padding: 6px;
+  --editor-file-row-height: 28px;
+  --editor-file-radius: 4px;
+  --editor-file-hover-background: light-dark(rgb(55 53 47 / 0.06), rgb(255 255 255 / 0.055));
+  --editor-file-icon-size: 22px;
+  --editor-file-gap: 3px;
+  --editor-file-size-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
+  --editor-file-size-font-size: 12px;
+  --editor-file-error-foreground: light-dark(rgb(205 60 58), rgb(230 91 85));
+  --editor-file-progress-track: light-dark(rgb(55 53 47 / 0.09), rgb(255 255 255 / 0.09));
+  --editor-file-progress-fill: var(--editor-accent);
+  /* Unset, with a fallback: --editor-file-icon, the row's icon (to its text's color) */
+  /* Bookmarks, from @editor-components/embed */
+  --editor-bookmark-border: light-dark(rgb(55 53 47 / 0.16), rgb(255 255 235 / 0.1));
+  --editor-bookmark-radius: 10px;
+  --editor-bookmark-hover-background: light-dark(rgb(55 53 47 / 0.03), rgb(255 255 255 / 0.03));
+  /* A page's grid, from @editor-components/page: the text column, how wide a "wide" block is, and the
+     gutters at the page's edges. The text column is the whole element until a style sets them. */
+  --editor-page-content-width: 100%;
+  --editor-page-wide-width: var(--editor-page-content-width);
+  --editor-page-gutter: 0px;
+  /* A page's settings and header, from @editor-components/page: the serif and mono typefaces, small
+     text's size, the title, the cover's height, the icon's size and how far it sits over a cover, and
+     without a cover, the room above the header's buttons and above an icon. */
+  --editor-page-font-serif: ui-serif, Georgia, Cambria, serif;
+  --editor-page-font-mono: var(--editor-font-mono);
+  --editor-page-small-font-size: 0.875rem;
+  --editor-page-title-size: 2.5rem;
+  --editor-page-title-weight: 700;
+  --editor-page-cover-height: 30vh;
+  --editor-page-icon-size: 78px;
+  --editor-page-icon-overlap: calc(var(--editor-page-icon-size) * 0.54);
+  --editor-page-header-padding: 80px;
+  --editor-page-icon-padding: var(--editor-page-header-padding);
+  /* Tables, from @editor-components/table: as wide as the text (each column at least its width), and
+     on a page, in the text column; a style lets them reach the page's edges with the breakout lines and insets */
+  --editor-table-width: 100%;
+  --editor-table-column-width: 100px;
+  --editor-table-cell-padding: 0.25rem 0.5rem;
+  --editor-table-resize-width: 2px;
+  --editor-table-resize-color: var(--editor-accent);
+  --editor-table-scrollbar-color: auto;
+  --editor-table-breakout-start: content-start;
+  --editor-table-breakout-end: content-end;
+  --editor-table-breakout-inset-start: 0px;
+  --editor-table-breakout-inset-end: 0px;
+  /* Columns, from @editor-components/columns */
+  --editor-column-gap: 46px;
+  --editor-column-padding-block: 12px;
+  --editor-column-resize-width: 4px;
+  --editor-column-resize-color: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
+  --editor-column-drop-width: 2px;
+  --editor-column-drop-color: var(--editor-accent);
+  /* A table of contents and the page outline, from @editor-components/toc */
+  --editor-toc-font-size: 0.875em;
+  --editor-toc-indent: 1.5rem;
+  --editor-toc-underline: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
+  --editor-toc-target-background: light-dark(rgb(35 131 226 / 0.14), rgb(35 131 226 / 0.2));
+  --editor-heading-scroll-margin: 4rem;
+  --editor-outline-line-glow: none;
+  /* Unset, with fallbacks: --editor-toc-foreground (to --editor-muted) and -hover (to
+     --editor-menu-highlight); --editor-outline-line (to --editor-placeholder, then --editor-muted),
+     -line-active (to --editor-foreground), -background, -shadow and -radius (to the menu's),
+     -foreground (to --editor-muted), -hover-foreground (to --editor-foreground) and
+     -active-foreground (to --editor-accent) */
+
+  /* Text colors and highlights, by the names `defineColor` stores; each text color reads at 4.5:1 on the default background */
+  --editor-color-gray: light-dark(#6b7280, #9ca3af);
+  --editor-color-brown: light-dark(#8a5a3b, #c49a78);
+  --editor-color-orange: light-dark(#c2410c, #fb923c);
+  --editor-color-yellow: light-dark(#a16207, #facc15);
+  --editor-color-green: light-dark(#15803d, #4ade80);
+  --editor-color-blue: light-dark(#1d4ed8, #60a5fa);
+  --editor-color-purple: light-dark(#7e22ce, #c084fc);
+  --editor-color-pink: light-dark(#be185d, #f472b6);
+  --editor-color-red: light-dark(#b91c1c, #f87171);
+  --editor-highlight-gray: light-dark(#f1f1ef, rgb(255 255 255 / 0.1));
+  --editor-highlight-brown: light-dark(#f4eeee, rgb(140 100 70 / 0.35));
+  --editor-highlight-orange: light-dark(#fbecdd, rgb(234 88 12 / 0.3));
+  --editor-highlight-yellow: light-dark(#fbf3db, rgb(202 138 4 / 0.3));
+  --editor-highlight-green: light-dark(#edf3ec, rgb(22 163 74 / 0.3));
+  --editor-highlight-blue: light-dark(#e7f3f8, rgb(37 99 235 / 0.3));
+  --editor-highlight-purple: light-dark(#f6f3f9, rgb(147 51 234 / 0.3));
+  --editor-highlight-pink: light-dark(#faf1f5, rgb(219 39 119 / 0.3));
+  --editor-highlight-red: light-dark(#fdebec, rgb(220 38 38 / 0.3));
+  --editor-highlight-radius: 3px;
+  /* Selected text while focus is in a popover or menu */
+  --editor-inactive-selection: light-dark(rgb(35 131 226 / 0.18), rgb(35 131 226 / 0.35));
+  /* Blocks selected as blocks (`defineBlockSelection`), and the box dragged from the margin to select them */
+  --editor-block-selection: rgb(35 131 226 / 0.14);
+  --editor-block-selection-radius: 4px;
+  --editor-block-selection-band: rgb(35 131 226 / 0.1);
+  /* Blocks other than the one being written in, in focus mode (`defineFocusMode`) */
+  --editor-focus-mode-opacity: 0.3;
+
+  /* Menus: `/`, `@`, the bubble toolbar */
+  --editor-menu-background: light-dark(#ffffff, #171717);
+  --editor-menu-foreground: light-dark(#171717, #fafafa);
+  --editor-menu-muted: light-dark(#737373, #a3a3a3);
+  --editor-menu-border: light-dark(#e5e5e5, #2e2e2e);
+  --editor-menu-highlight: light-dark(#f0f0f0, #2a2a2a);
+  --editor-menu-highlight-foreground: currentColor;
+  /*
+   * Unset unless a style sets them, each falling back where it is used (a default here would be
+   * this root's value, not a style's): the pointer's highlight, --editor-menu-hover and
+   * --editor-menu-hover-foreground, to the keys' (--editor-menu-highlight, -foreground).
+   */
+  --editor-menu-radius: 8px;
+  --editor-menu-item-radius: 6px;
+  --editor-menu-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
+  --editor-menu-padding: 0.25rem;
+  --editor-menu-width: 20rem;
+  /* From a trigger's chip to its menu, and the menu's edge from the chip's (negative: further left). */
+  --editor-menu-trigger-gap: 4px;
+  --editor-menu-trigger-shift: 0px;
+  --editor-menu-font-size: 0.875rem;
+  --editor-menu-font-weight: 400;
+  /* Unset: --editor-menu-line-height, an option's line height; it inherits the menu's without one */
+  --editor-menu-border-width: 1px;
+  --editor-menu-icon-size: 2.5rem;
+  --editor-menu-icon-background: light-dark(#ffffff, #171717);
+  --editor-menu-icon-border: light-dark(#e5e5e5, #2e2e2e);
+  /* How a menu opens: a fade from --editor-menu-scale, over --editor-menu-duration; and how long it
+     takes to go (0ms: at once). Menus a key or a click opens and the `/`, `@` and `:` lists alike. */
+  --editor-menu-duration: 150ms;
+  --editor-menu-easing: ease-out;
+  --editor-menu-scale: 0.98;
+  --editor-menu-exit-duration: 150ms;
+  /* Unset, with fallbacks: a long menu's edges fade where there is more to scroll by
+     --editor-menu-scroll-fade (the fade's length; none when unset), -mode (`edge`, growing over the
+     first length of scroll from each end, or `progress`, trading off along the whole scroll) and -curve
+     (`linear` or `ease`) */
+  /* Unset, with a fallback: --editor-menu-origin, where a menu grows from (to the side it opens from); `center` grows it from its middle */
+  --editor-menu-icon-radius: 6px;
+  /* An option's row */
+  --editor-menu-item-height: 1.75rem;
+  --editor-menu-item-padding-x: 0.5rem;
+  --editor-menu-item-gap: 0.5rem;
+  --editor-menu-avatar-size: 1.25rem;
+  --editor-menu-emoji-size: 1.15rem;
+  --editor-menu-emoji-width: 18rem;
+  --editor-menu-emoji-max-height: 18rem;
+  --editor-menu-people-width: var(--editor-menu-width);
+  --editor-menu-icon-glyph-size: 1.1rem;
+  /* Unset, with a fallback: a menu item's icon box, --editor-menu-item-icon-size (to the glyph size) */
+  --editor-menu-icon-foreground: var(--editor-menu-muted);
+  /* Between an item's label and its description, after a space */
+  --editor-menu-description-gap: 0.25rem;
+  /* A group's label ("Basic blocks") and the line between groups */
+  --editor-menu-group-label-display: block;
+  --editor-menu-group-label-size: 0.75rem;
+  --editor-menu-group-label-weight: 400;
+  --editor-menu-separator-margin: 0.25rem;
+  /* Unset, with fallbacks: --editor-menu-separator-color (to the border) and
+     --editor-menu-separator-height (to the border's width) */
+  --editor-menu-shortcut-size: 0.75rem;
+  --editor-menu-shortcut-weight: 400;
+  --editor-menu-shortcut-gap: 0px;
+  /* The letters a result matched, and the muted text of a highlighted option */
+  --editor-menu-match-color: inherit;
+  --editor-menu-match-weight: inherit;
+  --editor-menu-match-background: transparent;
+  --editor-menu-highlight-muted: var(--editor-menu-muted);
+  /* "Enter" on the highlighted option */
+  --editor-menu-enter-display: none;
+  --editor-menu-enter-background: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
+  --editor-menu-enter-foreground: var(--editor-menu-muted);
+  /* What a menu item shows besides its label: a style turns these on and off */
+  --editor-menu-description-display: block;
+  --editor-menu-shortcut-display: none;
+  --editor-menu-separator-display: block;
+  /* Between a menu's rows */
+  --editor-menu-item-spacing: 0px;
+  /* Unset, with fallbacks, in autocomplete menus: --editor-menu-max-height (22rem),
+     --editor-menu-group-label-padding and -color, --editor-menu-separator-inset and -margin-after,
+     --editor-menu-detail-size, --editor-menu-badge-* (a "New" pill), --editor-menu-skeleton and
+     -skeleton-height (rows while a source searches), and --editor-menu-preview-* (display none:
+     the card beside the highlighted row, where a style shows one) */
+
+  /* A code block's language menu */
+  --editor-language-menu-width: 12rem;
+  --editor-language-menu-offset: 4px;
+  --editor-language-search-height: 1.75rem;
+  --editor-language-search-margin: var(--editor-menu-padding) var(--editor-menu-padding) 0;
+  --editor-language-search-radius: var(--editor-menu-item-radius);
+  --editor-language-search-background: color-mix(in srgb, var(--editor-menu-highlight) 40%, transparent);
+  --editor-language-search-padding-x: 0.5rem;
+  --editor-language-search-font-size: var(--editor-menu-font-size);
+  --editor-language-search-placeholder: var(--editor-menu-muted);
+  --editor-language-search-focus-shadow: none;
+  /* Unset, with fallbacks: --editor-language-menu-max-height (15rem), --editor-language-item-height
+     and -item-padding-x (to the menus' --editor-menu-item-height and -padding-x), and
+     --editor-language-check-size (1rem) */
+  /* The link popover under a link: its width and padding, and its field. Unset, with fallbacks:
+     --editor-link-popover-align (start; center or end) and -offset (6px, its gap to the link) */
+  --editor-link-popover-width: 22rem;
+  --editor-link-popover-padding: var(--editor-toolbar-padding);
+  --editor-link-input-radius: var(--editor-toolbar-button-radius);
+  --editor-link-input-background: transparent;
+  --editor-link-input-focus-shadow: none;
+  /* The block menu: its width, search field (drawn with the --editor-language-search-* tokens) and footer */
+  --editor-block-menu-width: auto;
+  --editor-block-menu-search-margin: 0 0 var(--editor-menu-padding);
+  --editor-block-menu-footer-padding: 0.25rem var(--editor-menu-item-padding-x);
+  /* An on/off switch at a menu item's end: Wrap code */
+  --editor-switch-width: 1.875rem;
+  --editor-switch-height: 1.125rem;
+  --editor-switch-padding: 2px;
+  --editor-switch-background: var(--editor-border);
+  --editor-switch-checked-background: var(--editor-accent);
+  --editor-switch-thumb: #fff;
+  --editor-language-item-height: 1.75rem;
+  --editor-language-item-padding-x: 0.5rem;
+  --editor-language-check-size: 1rem;
+
+  /* Unset, with fallbacks: the block handle's --editor-handle-height (1.5rem), -add-width and
+     -drag-width (1.25rem), -icon-size (1rem) or -add-icon-size and -drag-icon-size for each,
+     -radius (to --editor-toolbar-button-radius), -foreground (to --editor-muted) and -offset (4px,
+     its gap to the text) */
+  /* How the handle fades in and out beside the block under the pointer (0ms: at once) */
+  --editor-handle-duration: 0ms;
+  --editor-handle-easing: ease-out;
+
+  /* A hint over an editor button, after the pointer rests on it */
+  --editor-tooltip-delay: 600ms;
+  /* Its fade in, after the delay (0ms: at once); it goes at once */
+  --editor-tooltip-duration: 0ms;
+  --editor-tooltip-easing: ease-out;
+  --editor-tooltip-offset: 6px;
+  /* Unset: --editor-tooltip-side, where a style puts them (top or bottom) */
+  --editor-tooltip-background: light-dark(#171717, #fafafa);
+  --editor-tooltip-foreground: light-dark(#fafafa, #171717);
+  --editor-tooltip-muted: var(--editor-tooltip-foreground);
+  --editor-tooltip-border: transparent;
+  --editor-tooltip-border-width: 0px;
+  --editor-tooltip-radius: 6px;
+  --editor-tooltip-shadow: none;
+  --editor-tooltip-padding-x: 8px;
+  --editor-tooltip-padding-y: 4px;
+  --editor-tooltip-font-size: 12px;
+  --editor-tooltip-font-weight: 400;
+  --editor-tooltip-line-height: 1.4;
+  --editor-tooltip-gap: 6px;
+  --editor-tooltip-key-height: 18px;
+  --editor-tooltip-key-gap: 2px;
+  --editor-tooltip-key-padding: 3px;
+  --editor-tooltip-key-radius: 3px;
+  --editor-tooltip-key-border: transparent;
+  --editor-tooltip-key-foreground: var(--editor-tooltip-muted);
+
+  /* Toolbars; a floating one is drawn like a menu unless a style says otherwise */
+  --editor-toolbar-background: var(--editor-menu-background);
+  --editor-toolbar-border: var(--editor-menu-border);
+  --editor-toolbar-border-width: 1px;
+  --editor-toolbar-radius: var(--editor-menu-radius);
+  --editor-toolbar-shadow: var(--editor-menu-shadow);
+  --editor-toolbar-padding: var(--editor-menu-padding);
+  --editor-toolbar-foreground: currentColor;
+  --editor-toolbar-hover: light-dark(#f0f0f0, #2a2a2a);
+  /* A mark that's on: the button stays pressed, as a shadcn Toggle */
+  --editor-toolbar-active: currentColor;
+  --editor-toolbar-active-background: var(--editor-toolbar-hover);
+  --editor-toolbar-button-size: 1.75rem;
+  --editor-toolbar-button-radius: 4px;
+  --editor-toolbar-icon-size: 1rem;
+  --editor-toolbar-gap: 0.125rem;
+  /* Unset, a hovered button keeps the toolbar's foreground: --editor-toolbar-hover-foreground */
+  /* How the toolbar over a selection appears: after --editor-toolbar-delay, a fade from
+     --editor-toolbar-scale over --editor-toolbar-duration (0ms: at once). It goes at once. */
+  --editor-toolbar-duration: 0ms;
+  --editor-toolbar-delay: 0ms;
+  --editor-toolbar-easing: ease;
+  --editor-toolbar-scale: 1;
+
+  /* The message box */
+  --editor-composer-background: light-dark(#ffffff, #171717);
+  --editor-composer-border: light-dark(#e5e5e5, #2e2e2e);
+  --editor-composer-border-width: 1px;
+  --editor-composer-focus-border: light-dark(#d4d4d4, #404040);
+  /* Unset, with a fallback: --editor-composer-focus-shadow, to --editor-composer-shadow */
+  --editor-composer-radius: 12px;
+  --editor-composer-shadow: none;
+  --editor-composer-padding: 0.75rem;
+  --editor-composer-gap: 0.5rem;
+  --editor-composer-text-inset: 0.25rem;
+  --editor-composer-max-height: 12rem;
+  /* How its border and shadow change as it takes and loses focus (0ms: at once) */
+  --editor-composer-duration: 0ms;
+  --editor-composer-easing: ease;
+  --editor-send-background: light-dark(#171717, #fafafa);
+  --editor-send-foreground: light-dark(#fafafa, #171717);
+  --editor-send-disabled-background: light-dark(#f5f5f5, #262626);
+  --editor-send-disabled-foreground: light-dark(#a3a3a3, #737373);
+  /* `none` hides the send button while there is nothing to send */
+  --editor-send-disabled-display: inline-flex;
+  --editor-send-radius: 9999px;
+  --editor-send-size: 2rem;
+  --editor-send-width: var(--editor-send-size);
+
+  /* Mentions in the text, from @editor-components/mentions */
+  --editor-mention-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.08));
+  --editor-mention-foreground: inherit;
+  --editor-mention-radius: 4px;
+  --editor-mention-padding: 0 0.125em;
+  --editor-mention-font-weight: 500;
+  --editor-mention-prefix-opacity: 1;
+  --editor-mention-selected-background: light-dark(rgb(35 131 226 / 0.14), rgb(35 131 226 / 0.28));
+  /* A mention's icon (an emoji or picture) and identifier (an issue's ENG-123) */
+  --editor-mention-icon-size: 1.1em;
+  --editor-mention-icon-gap: 0.2em;
+  --editor-mention-identifier-color: var(--editor-muted);
+
+  /* People in the `@` menu */
+  --editor-mention-weight: 500;
+  --editor-avatar-background: light-dark(#f5f5f5, #262626);
+  --editor-avatar-foreground: light-dark(#171717, #fafafa);
+  --editor-avatar-radius: 4px;
+}

@@ -1,0 +1,122 @@
+import { defineInputRule, defineNodes, deleteBackward, union } from "@editor-components/core";
+import { InputRule } from "prosemirror-inputrules";
+import { NodeRange } from "prosemirror-model";
+import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
+import { defineFolding } from "../toggle-list/fold";
+
+/** The toggle heading whose heading holds the cursor, if any. */
+function toggleHeadingAt(state: EditorState) {
+  const { $from } = state.selection;
+  if ($from.depth < 2 || $from.index(-1) !== 0 || $from.parent.type.name !== "heading") return null;
+  const node = $from.node(-1);
+  return node.type.name === "toggle_heading" ? { pos: $from.before(-1), node, heading: $from.parent } : null;
+}
+
+/** Whether the cursor is in a toggle heading's heading (of `level`, when given). */
+export const isToggleHeading = (state: EditorState, level?: number) => {
+  const at = toggleHeadingAt(state);
+  return !!at && (level === undefined || at.heading.attrs.level === level);
+};
+
+/**
+ * Make the textblock at `pos` a heading of `level` inside a toggle heading. A heading takes its
+ * section in with it: the blocks after it, up to the next heading of `level` or higher. Blocks up to
+ * `until` (the selection's end) go in too.
+ */
+function wrapInToggleHeading(tr: Transaction, pos: number, level: number, until = pos): boolean {
+  const { heading, toggle_heading: toggle } = tr.doc.type.schema.nodes;
+  if (!heading || !toggle) return false;
+  const $pos = tr.doc.resolve(pos);
+  const block = $pos.parent;
+  const parent = $pos.node(-1);
+  const index = $pos.index(-1);
+  let end = index + 1;
+  if (block.type === heading) {
+    for (; end < parent.childCount; end++) {
+      const next = parent.child(end);
+      const title = next.type === toggle ? next.firstChild : next;
+      if (title?.type === heading && title.attrs.level <= level) break;
+    }
+  }
+  const $to = tr.doc.resolve(until);
+  if ($to.depth >= $pos.depth && $to.node($pos.depth - 1) === parent) end = Math.max(end, $to.indexAfter($pos.depth - 1));
+  if (!parent.canReplaceWith(index, end, toggle)) return false;
+  const from = $pos.before();
+  const to = $pos.posAtIndex(end, -1);
+  // The same block, so attributes both types have (a block id) are kept.
+  const kept = Object.fromEntries(Object.entries(block.attrs).filter(([name]) => name in (heading.spec.attrs ?? {})));
+  tr.setBlockType(from, from + block.nodeSize, heading, { ...kept, level });
+  if (!toggle.validContent(tr.doc.slice(from, to).content)) return false;
+  tr.wrap(new NodeRange(tr.doc.resolve(from), tr.doc.resolve(to), $pos.depth - 1), [{ type: toggle }]);
+  return true;
+}
+
+/**
+ * Make the block at the cursor a toggle heading of `level`, or set the level of the toggle heading
+ * it is already in. A heading keeps its section inside, and the other blocks the selection covers go
+ * inside too.
+ */
+export const setToggleHeading =
+  ({ level = 1 }: { level?: number } = {}): Command =>
+  (state, dispatch) => {
+    const at = toggleHeadingAt(state);
+    if (at) {
+      dispatch?.(state.tr.setNodeMarkup(at.pos + 1, null, { ...at.heading.attrs, level }));
+      return true;
+    }
+    const { $from } = state.selection;
+    if (!$from.parent.isTextblock || $from.parent.type.spec.code || $from.depth < 1) return false;
+    const tr = state.tr;
+    if (!wrapInToggleHeading(tr, $from.pos, level, state.selection.to)) return false;
+    dispatch?.(tr.scrollIntoView());
+    return true;
+  };
+
+/** Make the toggle heading at the cursor a plain heading again: what was inside follows it. */
+export const unsetToggleHeading = (): Command => (state, dispatch) => {
+  const at = toggleHeadingAt(state);
+  if (!at) return false;
+  const { $from } = state.selection;
+  const offset = $from.parentOffset;
+  const tr = state.tr.replaceWith(at.pos, at.pos + at.node.nodeSize, at.node.content);
+  dispatch?.(tr.setSelection(TextSelection.create(tr.doc, at.pos + 1 + offset)).scrollIntoView());
+  return true;
+};
+
+/** Backspace at the start of a toggle heading makes it a plain heading first. */
+const backspaceToHeading: Command = (state, dispatch) => {
+  const { $from, empty } = state.selection;
+  if (!empty || $from.parentOffset !== 0) return false;
+  return unsetToggleHeading()(state, dispatch);
+};
+
+/**
+ * Toggle headings: a heading whose blocks fold away under it, as a toggle list's do. `> ` at the
+ * start of a heading makes it one, as does `setToggleHeading({ level })`; Enter at the end of an
+ * open one starts the first block inside, ⌘Enter folds it, and Backspace at its start makes it a
+ * plain heading again. Needs defineHeading; works with or without defineToggleList.
+ */
+export function defineToggleHeading() {
+  return union(
+    defineNodes({
+      toggle_heading: {
+        content: "heading block*",
+        group: "block",
+        defining: true,
+        parseDOM: [{ tag: "div[data-toggle-heading]" }],
+        toDOM: () => ["div", { "data-toggle-heading": "" }, 0],
+      },
+    }),
+    defineFolding(),
+    deleteBackward.handler(backspaceToHeading),
+    defineInputRule(
+      () =>
+        new InputRule(/^>\s$/, (state, _match, start, end) => {
+          const $start = state.doc.resolve(start);
+          if ($start.parent.type.name !== "heading" || toggleHeadingAt(state)) return null;
+          const tr = state.tr.delete(start, end);
+          return wrapInToggleHeading(tr, start, $start.parent.attrs.level) ? tr : null;
+        }),
+    ),
+  );
+}

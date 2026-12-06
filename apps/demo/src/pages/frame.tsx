@@ -1,0 +1,44 @@
+import type * as React from "react";
+import { createRoot } from "react-dom/client";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
+import "@/globals.css";
+
+// The demo app's pages: the packages and the registry at work, for the end-to-end tests and for
+// trying a change. The docs are github.com/BrianHung/docs, which renders the same demos.
+
+const dark = window.matchMedia("(prefers-color-scheme: dark)");
+const theme = () => document.documentElement.classList.toggle("dark", dark.matches);
+theme();
+dark.addEventListener("change", theme);
+if (/Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent)) document.documentElement.classList.add("apple");
+
+const PAGES = [
+  { href: "/", label: "Looks" },
+  { href: "/gallery/", label: "Gallery" },
+  { href: "/examples/", label: "Examples" },
+];
+
+/** Renders a page: links to the others above it, in a column (or wide, for the gallery). */
+export function mount(page: React.ReactNode, { wide = false }: { wide?: boolean } = {}) {
+  const here = location.pathname;
+  createRoot(document.getElementById("root")!).render(
+    <TooltipProvider>
+      <main className={cn("mx-auto w-full min-w-0 px-4 pt-6 pb-24 sm:px-6", wide ? "max-w-[1400px]" : "max-w-3xl")}>
+        <nav aria-label="Demo pages" className="mb-8 flex gap-4 text-sm">
+          {PAGES.map((p) => (
+            <a
+              key={p.href}
+              href={p.href}
+              aria-current={p.href === here ? "page" : undefined}
+              className="text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground"
+            >
+              {p.label}
+            </a>
+          ))}
+        </nav>
+        {page}
+      </main>
+    </TooltipProvider>,
+  );
+}

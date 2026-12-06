@@ -1,0 +1,57 @@
+# @editor-components/code-block
+
+Code blocks for `@editor-components/core`, with a language, indenting, soft wrap and a caption, and a header with a language menu, Copy and Wrap for React.
+
+## Installation
+
+```bash
+npm i @editor-components/code-block
+```
+
+`defineBasicExtension()` from `@editor-components/extensions` already includes `defineCodeBlock()`.
+
+## Usage
+
+```ts
+import { union } from "@editor-components/core";
+import { defineDoc, defineParagraph, defineText } from "@editor-components/extensions";
+import { defineCodeBlock } from "@editor-components/code-block";
+
+const extension = union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ defaultLanguage: () => "typescript" }));
+```
+
+| Key | Action |
+|---|---|
+| ```` ``` ```` | Code block, in `defaultLanguage` |
+| Tab, Shift+Tab | Indent or outdent the lines the selection touches |
+| Enter | New line at the current line's indent |
+| Backspace at the start | Turn the block into a paragraph, keeping its lines |
+| ⌘Enter | Leave the block |
+| ⌘⌥C | Make the block code |
+| ⌘⌥M | Go to the block's caption, starting one; in an empty caption, take it away |
+
+`defineCodeBlock({ leaveOnBlankLines: true })` also leaves the block when Enter is pressed on a second blank line at its end, removing the blank lines. It is off by default, so blank lines can be typed freely.
+
+Code copied from VS Code pastes as a block in its language. HTML from GitHub, GitLab and syntax highlighters (`language-*`, `lang-*`) keeps its language. Languages are stored lower case with common aliases resolved (`ts` is `typescript`).
+
+Commands: `setCodeBlock`, `setCodeLanguage`, `deleteCodeBlock`, `setCodeWrap`, `toggleCodeWrap`, `setCodeCaption`, `toggleCodeCaption`, `indentCode`, `outdentCode`, `newlineKeepingIndent`, `codeBlockToParagraph`. `CODE_LANGUAGES`, `languageLabel` and `normalizeLanguage` describe the languages. The node is `code_block`, with `attrs.language`, `attrs.wrap` (long lines wrap rather than scroll; `data-wrap` in HTML) and `attrs.caption` (null for none; `data-caption`).
+
+## Header and language menu
+
+```tsx
+import { defineCodeBlockViews, useCodeLanguageMenu } from "@editor-components/code-block/react";
+
+const extension = union(defineBasicExtension(), defineCodeBlockViews());
+```
+
+Each block gets a header (`[data-slot=code-header]`): its language button at the start, and Copy and Wrap grouped at the end (`[data-slot=code-actions]`) as icon buttons, and a block with a caption gets a field under it (`[data-slot=code-caption]`) where Enter and ↓ go on to the next block and Escape goes back to the code. `content.css` styles them from the `--editor-code-header-*` and `--editor-code-caption-*` tokens. Pass `defineCodeBlockViews({ Header })` to draw your own: compose the parts, `CodeBlockLanguageButton`, `CodeBlockCopyButton` and `CodeBlockWrapButton` (each wired to its block, taking a button's props and your own icon as children), or read `useCodeBlock()`, which also gives `menuOpen`, `setMenuOpen`, `wrap`, `toggleWrap`, `caption`, `toggleCaption` and `remove`.
+
+`defineCodeBlockViews({ Preview })` draws a component under the code (`[data-slot=code-preview]`, not part of the text), with `useCodeBlock()` available inside it; `MermaidPreview` from `@editor-components/mermaid/react` draws a diagram there.
+
+`defineCodeBlockViews({ lineNumbers: true })` adds a gutter of line numbers before the code (`[data-slot=code-gutter]`, not part of the text). It is hidden until a style sets `--editor-code-line-numbers-display: block`, and while lines wrap; `--editor-code-line-number-foreground` and `--editor-code-gutter-gap` style it.
+
+The button opens the block's language menu. `useCodeLanguageMenu({ languages, onPick })` gives what a combobox needs: `open`, the block's `language`, the `languages` to offer, `pick`, `close`, and an `anchor`, the button, to position it against. The registry's `code-language-menu` is a Base UI `Combobox` built on it. `onPick` hears each choice, to start the next block in the last language picked.
+
+## License
+
+MIT.

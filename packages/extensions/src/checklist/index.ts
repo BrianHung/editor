@@ -1,0 +1,93 @@
+import { defineInputRule, defineKeymap, defineNodes, definePlugin, enter, setBlockType, union } from "@editor-components/core";
+import { splitBlockAs } from "prosemirror-commands";
+import { type Command, Plugin } from "prosemirror-state";
+import { textblockRule } from "../utils/rules";
+
+/** Enter in a to-do starts the next one, unticked; on an empty to-do, ends the list (a paragraph). */
+const continueTodo: Command = (state, dispatch) => {
+  const { $from, empty } = state.selection;
+  const type = state.schema.nodes.checklist_item;
+  if (!type || $from.parent.type !== type || !empty) return false;
+  if ($from.parent.content.size === 0) return setBlockType("paragraph")(state, dispatch);
+  return splitBlockAs(() => ({ type, attrs: { checked: false } }))(state, dispatch);
+};
+
+/** Tick or untick the to-do the cursor is in. */
+const tick: Command = (state, dispatch) => {
+  const { $from } = state.selection;
+  if ($from.parent.type.name !== "checklist_item") return false;
+  dispatch?.(state.tr.setNodeMarkup($from.before(), undefined, { ...$from.parent.attrs, checked: !$from.parent.attrs.checked }));
+  return true;
+};
+
+/**
+ * Pressing a to-do's box ticks it, in an editor that can be edited. It acts on mousedown and keeps
+ * the default from happening, so the text keeps its focus and cursor, and a quick second press
+ * (which ProseMirror would count as a double click) ticks it back.
+ */
+const pressToTick = () =>
+  new Plugin({
+    props: {
+      handleDOMEvents: {
+        mousedown(view, event) {
+          if (!view.editable || event.button !== 0 || !(event.target instanceof Element)) return false;
+          const box = event.target.closest("[data-checklist-box]");
+          if (!box || !view.dom.contains(box)) return false;
+          // The to-do's text is its content, so a position in it resolves to the to-do.
+          const text = box.parentElement?.querySelector("[data-checklist-text]");
+          if (!text) return false;
+          const $pos = view.state.doc.resolve(view.posAtDOM(text, 0));
+          const node = $pos.parent;
+          if (node.type.name !== "checklist_item") return false;
+          const pos = $pos.before();
+          event.preventDefault();
+          view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, checked: !node.attrs.checked }));
+          return true;
+        },
+      },
+    },
+  });
+
+/** Tick or untick the to-do the cursor is in (⌘Enter). */
+export const toggleChecked = () => tick;
+/** Make the selected textblocks to-dos. */
+export const setChecklist = () => setBlockType("checklist_item");
+
+/**
+ * To-dos: `[] ` (or `[x] `) as you type, Enter continues them and ends them on an
+ * empty one, ⌘Enter ticks, and a click on the box ticks. Each is a block of its own, not a list.
+ */
+export function defineChecklist() {
+  return union(
+    defineNodes({
+      checklist_item: {
+        attrs: { checked: { default: false, validate: "boolean" } },
+        content: "inline*",
+        group: "block",
+        defining: true,
+        parseDOM: [{ tag: "div[data-checklist]", contentElement: "[data-checklist-text]", getAttrs: (dom) => ({ checked: dom.dataset.checked === "true" }) }],
+        toDOM: (node) => [
+          "div",
+          { "data-checklist": "", "data-checked": String(!!node.attrs.checked) },
+          [
+            "span",
+            {
+              "data-checklist-box": "",
+              contenteditable: "false",
+              role: "checkbox",
+              "aria-checked": String(!!node.attrs.checked),
+              "aria-label": "Done",
+              // Ticked from the keyboard on its line; the box itself isn't a tab stop, as Tab stays in the text.
+              "aria-keyshortcuts": "Meta+Enter Control+Enter",
+            },
+          ],
+          ["div", { "data-checklist-text": "" }, 0],
+        ],
+      },
+    }),
+    enter.handler(continueTodo),
+    defineKeymap({ "Mod-Enter": tick }),
+    defineInputRule(({ schema }) => textblockRule(/^\[( |x)?\]\s$/, schema.nodes.checklist_item!, (m) => ({ checked: m[1] === "x" }))),
+    definePlugin(pressToTick()),
+  );
+}

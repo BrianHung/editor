@@ -1,0 +1,171 @@
+import { defineKeymap } from "@editor-components/core";
+import { Fragment, type Node, type ResolvedPos } from "prosemirror-model";
+import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { titled } from "../utils/titled";
+
+/** A run of sibling blocks: what a block's handle, its menu and the move keys act on. */
+export interface BlockRange {
+  /** Where the first block starts and the last one ends. */
+  from: number;
+  to: number;
+  /** The node that holds them, and their indexes in it. */
+  parent: Node;
+  startIndex: number;
+  endIndex: number;
+}
+
+const rangeAt = ($from: ResolvedPos, $to: ResolvedPos, depth: number): BlockRange => ({
+  from: $from.before(depth + 1),
+  to: $to.after(depth + 1),
+  parent: $from.node(depth),
+  startIndex: $from.index(depth),
+  endIndex: $to.indexAfter(depth),
+});
+
+/**
+ * A node at the document's top outside the `block` group, such as a page's title, is no block: it
+ * has no handle, and blocks don't move past it. Nor is a table's row or cell: they move as lines.
+ */
+const isFixed = (node: Node, parent: Node) =>
+  node.type.spec.tableRole != null || (parent.type === parent.type.schema.topNodeType && !node.type.spec.group?.split(" ").includes("block"));
+
+/**
+ * The blocks a selection is in, as a person sees them: a list item rather than its first paragraph,
+ * a toggle heading rather than its heading, and a quote rather than its only paragraph. A selected
+ * block node is itself.
+ */
+export function blockRange(state: EditorState, selection: Selection = state.selection): BlockRange | null {
+  const { $from, $to } = selection;
+  if (selection instanceof NodeSelection && selection.node.isBlock) {
+    const $start = state.doc.resolve(selection.from);
+    if (isFixed(selection.node, $start.parent)) return null;
+    return { from: selection.from, to: selection.to, parent: $start.parent, startIndex: $start.index(), endIndex: $start.index() + 1 };
+  }
+  const nodeRange = $from.blockRange($to);
+  if (!nodeRange) return null;
+  let depth = nodeRange.depth;
+  // Up from a paragraph to the item or container it stands for.
+  while (depth > 0) {
+    const parent = $from.node(depth);
+    // A table cell's paragraphs move within it; cells don't move.
+    if (parent.type.spec.isolating) break;
+    const start = $from.index(depth);
+    const end = $to.indexAfter(depth);
+    const whole = start === 0 && end === parent.childCount;
+    const title = start === 0 && titled(parent);
+    if (!whole && !title) break;
+    depth--;
+  }
+  const range = rangeAt($from, $to, depth);
+  for (let i = range.startIndex; i < range.endIndex; i++) if (isFixed(range.parent.child(i), range.parent)) return null;
+  return range;
+}
+
+/** The block that starts at `pos`, as `blockRange` reads it: a list item's first paragraph stands for the item. */
+export function blockRangeAt(state: EditorState, pos: number): BlockRange | null {
+  const node = state.doc.nodeAt(pos);
+  if (!node?.isBlock) return null;
+  if (node.isTextblock) return blockRange(state, TextSelection.create(state.doc, pos + 1));
+  return blockRange(state, NodeSelection.create(state.doc, pos));
+}
+
+/** Put the selection back where it was, shifted by `offset`, on the moved or copied blocks. */
+function shiftSelection(tr: Transaction, selection: Selection, offset: number) {
+  if (selection instanceof NodeSelection) return tr.setSelection(NodeSelection.create(tr.doc, selection.from + offset));
+  if (selection instanceof TextSelection)
+    return tr.setSelection(TextSelection.between(tr.doc.resolve(selection.anchor + offset), tr.doc.resolve(selection.head + offset)));
+  // Another kind (blocks selected as blocks) moves through its JSON, which holds its anchor and head.
+  const json = selection.toJSON();
+  if (typeof json.anchor !== "number" || typeof json.head !== "number") return tr;
+  return tr.setSelection(Selection.fromJSON(tr.doc, { ...json, anchor: json.anchor + offset, head: json.head + offset }));
+}
+
+/**
+ * Move the selected blocks past the block above (`-1`) or below (`1`), keeping the selection on
+ * them. Doesn't apply at the start or end of their container.
+ */
+export const moveBlock =
+  (dir: -1 | 1): Command =>
+  (state, dispatch) => {
+    const range = blockRange(state);
+    if (!range) return false;
+    const index = dir < 0 ? range.startIndex - 1 : range.endIndex;
+    if (index < 0 || index >= range.parent.childCount) return false;
+    const neighbour = range.parent.child(index);
+    if (isFixed(neighbour, range.parent)) return false;
+    // The blocks and their neighbour swap places, if the container takes them in that order:
+    // a list item's paragraph stays its first block.
+    const moved = state.doc.slice(range.from, range.to).content;
+    const [lo, hi] = dir < 0 ? [index, range.endIndex] : [range.startIndex, index + 1];
+    const swapped = dir < 0 ? moved.append(Fragment.from(neighbour)) : Fragment.from(neighbour).append(moved);
+    if (!range.parent.canReplace(lo, hi, swapped)) return false;
+    if (dispatch) {
+      const slice = state.doc.slice(range.from, range.to);
+      const tr = state.tr.delete(range.from, range.to);
+      const target = dir < 0 ? range.from - neighbour.nodeSize : range.from + neighbour.nodeSize;
+      tr.insert(target, slice.content);
+      dispatch(shiftSelection(tr, state.selection, target - range.from).scrollIntoView());
+    }
+    return true;
+  };
+
+/** Copy the selected blocks below themselves and select the copy, as ⌘D does. */
+export const duplicateBlock = (): Command => (state, dispatch) => {
+  const range = blockRange(state);
+  if (!range) return false;
+  const slice = state.doc.slice(range.from, range.to);
+  if (!range.parent.canReplace(range.endIndex, range.endIndex, slice.content)) return false;
+  if (dispatch) {
+    const tr = state.tr.insert(range.to, slice.content);
+    dispatch(shiftSelection(tr, state.selection, range.to - range.from).scrollIntoView());
+  }
+  return true;
+};
+
+/** Delete the selected blocks, putting the cursor in the block that takes their place. */
+export const deleteBlock = (): Command => (state, dispatch) => {
+  const range = blockRange(state);
+  if (!range) return false;
+  if (dispatch) {
+    const tr = state.tr.delete(range.from, range.to);
+    const pos = Math.min(range.from, tr.doc.content.size);
+    dispatch(tr.setSelection(Selection.near(tr.doc.resolve(pos))).scrollIntoView());
+  }
+  return true;
+};
+
+/** Select the block at `pos` as a node, as a click on its handle does before a drag or a menu. */
+export const selectBlock =
+  (pos: number): Command =>
+  (state, dispatch) => {
+    const range = blockRangeAt(state, pos);
+    if (!range || range.endIndex - range.startIndex !== 1) return false;
+    if (!NodeSelection.isSelectable(state.doc.nodeAt(range.from)!)) return false;
+    dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, range.from)));
+    return true;
+  };
+
+/** Options for `defineBlockActions`. */
+export interface BlockActionsOptions {
+  /** Keys that move the selected blocks up and down. Default ⌘⇧↑ and ⌘⇧↓, and ⌥⇧↑ and ⌥⇧↓. */
+  moveUp?: string[];
+  moveDown?: string[];
+  /** Keys that duplicate them. Default ⌘D. */
+  duplicate?: string[];
+}
+
+/**
+ * Keys for whole blocks, so everything a block's handle does by dragging can be done from the
+ * keyboard: ⌘⇧↑ and ⌘⇧↓ move the blocks the selection is in, ⌘D duplicates them.
+ */
+export function defineBlockActions({
+  moveUp = ["Mod-Shift-ArrowUp", "Alt-Shift-ArrowUp"],
+  moveDown = ["Mod-Shift-ArrowDown", "Alt-Shift-ArrowDown"],
+  duplicate = ["Mod-d"],
+}: BlockActionsOptions = {}) {
+  const keys: Record<string, Command> = {};
+  for (const key of moveUp) keys[key] = moveBlock(-1);
+  for (const key of moveDown) keys[key] = moveBlock(1);
+  for (const key of duplicate) keys[key] = duplicateBlock();
+  return defineKeymap(keys);
+}

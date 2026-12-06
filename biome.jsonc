@@ -1,0 +1,38 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["**", "!**/package-lock.json", "!apps/demo/public/r", "!packages/react/r"] },
+  "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 160 },
+  "javascript": {
+    "formatter": { "quoteStyle": "double", "semicolons": "always", "trailingCommas": "all", "arrowParentheses": "always" }
+  },
+  "css": { "parser": { "tailwindDirectives": true } },
+  "assist": { "enabled": false },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "style": { "noNonNullAssertion": "off" },
+      "suspicious": { "noAssignInExpressions": "off" },
+      "complexity": { "noCommaOperator": "off" },
+      "a11y": { "useSemanticElements": "off", "useFocusableInteractive": "off", "useKeyWithClickEvents": "off" }
+    }
+  },
+  "overrides": [
+    { "includes": ["**/*.md"], "formatter": { "enabled": false } },
+    {
+      // A React entry is built on its own: a relative import of the root entry bundles a second copy of it, with a second plugin key.
+      "includes": ["packages/*/src/react/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": { "patterns": [{ "group": ["../*"], "message": "Import the package's root entry by its name." }] }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

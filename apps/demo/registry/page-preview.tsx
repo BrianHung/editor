@@ -1,0 +1,42 @@
+"use client";
+
+import type { Content, Extension } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
+import { Editor } from "@editor-components/react";
+import { cn } from "@/lib/utils";
+
+const basic = defineBasicExtension();
+
+export interface PagePreviewProps {
+  /** The page's content, as `Editor.Root` takes it: HTML, ProseMirror JSON or a node. A new value redraws it. */
+  content: Content;
+  /** The page's extensions, so its blocks draw as they do on the page. Default `defineBasicExtension()`. */
+  extension?: Extension;
+  /** The page's name, for assistive technology; the preview itself is a picture of it. */
+  label: string;
+  className?: string;
+}
+
+/**
+ * A linked page, drawn small: a read-only editor of its content at 40% scale, fading out at the
+ * bottom. For a hover card on a page mention or link: `<HoverPreview>{(t) => <PagePreview … />}</HoverPreview>`.
+ */
+export function PagePreview({ content, extension = basic, label, className }: PagePreviewProps) {
+  // Content is read when an editor mounts, so new content mounts a new one.
+  const key = typeof content === "string" ? content : JSON.stringify(content);
+  return (
+    <div
+      role="img"
+      aria-label={label}
+      data-slot="page-preview"
+      className={cn("relative h-(--page-preview-height,10rem) w-(--page-preview-width,16rem) overflow-hidden", className)}
+    >
+      <div inert className="pointer-events-none w-[250%] origin-top-left scale-[0.4] select-none">
+        <Editor.Root key={key} extension={extension} defaultContent={content} editable={false}>
+          <Editor.Content aria-hidden />
+        </Editor.Root>
+      </div>
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-b from-transparent to-editor-menu-background" />
+    </div>
+  );
+}

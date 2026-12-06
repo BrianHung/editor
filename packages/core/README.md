@@ -1,0 +1,112 @@
+# @editor-components/core
+
+Extensions for ProseMirror, and helpers over its state and view, with no UI.
+
+Core is a light layer over ProseMirror and never hides it: `EditorState`, `EditorView`, `Transaction`, `Plugin`, `Schema` and `Node` are ProseMirror's own, and every helper here takes and returns them.
+
+## Installation
+
+```bash
+npm i @editor-components/core
+```
+
+## Usage
+
+```ts
+import { createState, defineMarks, defineNodes, definePlugin, isActive, sequence, union } from "@editor-components/core";
+import { history } from "prosemirror-history";
+import { marks, nodes } from "prosemirror-schema-basic";
+import { EditorView } from "prosemirror-view";
+
+const extension = union(defineNodes(nodes), defineMarks(marks), definePlugin(history()));
+const view = new EditorView(document.body, { state: createState(extension, { content: "<p>Hello</p>" }) });
+
+isActive(view, "strong");
+```
+
+An extension is a value made of facet inputs. Nodes, marks, plugins, keys, input rules and node views are inputs to built-in facets (`nodeSpecs`, `markSpecs`, `nodeAttrs`, `plugins`, `keymaps`, `inputRules`, `nodeViews`, `components`), and `defineNodes`, `defineMarks`, `defineNodeAttr`, `definePlugin`, `defineKeymap`, `defineInputRule`, `defineNodeView` and `defineComponent` are shorthand for their `of`. `union` combines extensions, and `withPriority` (or `prec.high(…)` and the like) orders them by `Priority`. A part added twice, by the same object, is kept once, at its highest place. `resolve(extension)` returns ProseMirror's `{ schema, plugins }`; `createState` returns an `EditorState`.
+
+An extension's type carries the names of the nodes and marks it defines, so `resolve(extension).schema` is a `Schema<"doc" | "paragraph" | …, "strong" | …>` and `schema.nodes.heading` is checked.
+
+| API | Description |
+|---|---|
+| `defineFacet`, `facetValue` | Extension points, and their values in a state. |
+| `defineCompartment` | A part of the configuration that can change while the editor runs. |
+| `defineCommand`, `handle`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent` | Commands that extensions add handlers to. |
+| `createState`, `resolve`, `parseContent` | A state, or a schema and plugins, from an extension; content from a node, JSON or HTML. |
+| `toggleMark`, `setBlockType`, `toggleBlockType`, `wrapIn`, `toggleWrap`, `insertNode` | Commands by type name. Each returns a ProseMirror `Command`. |
+| `setCursor`, `insertParagraph`, `setContent` | Commands that move the cursor, start a paragraph between blocks, or replace the document. |
+| `sequence` | Several commands as one transaction and one undo step. |
+| `isActive`, `isMarkActive`, `isBlockActive`, `isInside` | Read a state or a view. |
+| `getHTML`, `getText` | A document as HTML or text. |
+| `captionedBlockAt`, `captionedBlockKeys` | The block whose inline content is its caption (an image, an embed) that the selection is on, and the arrows, Enter and Backspace around such blocks. |
+| `changedRanges` | The ranges a group of transactions wrote, for an `appendTransaction` that normalizes only those. |
+
+`getHTML` and `getText` work anywhere. Parsing HTML (`parseContent`, or `content` given as a string) needs a DOM; on a server, pass documents as JSON.
+
+## Block widths
+
+On a page (`@editor-components/page`), a block can sit wider than the text column. `defineBlockWidth({ type, widths })` lets top-level blocks of a type do so: it adds a `layout` attribute, `null` (in the column), `"wide"` or `"full"`, written and read as `data-layout`, and puts `data-layout` on the block's element whatever draws it (a node view too). `setBlockWidth(pos, width)` sets it. Each package declares its own blocks; `@editor-components/react/content.css` places them on the page's grid.
+
+## Facets
+
+A facet is an extension point that any package can define. Extensions add inputs to it, and `facetValue(state, facet)` reads them combined, highest priority first:
+
+```ts
+import { defineFacet, definePlugin, facetValue, union } from "@editor-components/core";
+
+// In a package: toolbar buttons that other extensions contribute. Any button turns the toolbar on.
+export const toolbarButtons = defineFacet<Button>({ enables: definePlugin(toolbarPlugin) });
+
+// In another package, or an app:
+const extension = union(basic, toolbarButtons.of(boldButton), toolbarButtons.of(linkButton));
+
+// Where it is needed, with a real EditorState:
+const buttons = facetValue(view.state, toolbarButtons);
+```
+
+`combine` turns the inputs into one value (by default, the array of them) and `combine([])` is the value when nothing adds to the facet. `enables` names an extension added once to any editor that uses the facet.
+
+`facet.derive(state => value)` adds an input read from each state. Core notes what it reads (the document, the selection, stored marks, a plugin's state through its key, another facet) and reads it again only when one of those changed, so there is no list of dependencies to keep. An output that `compare`s equal keeps the old value.
+
+A facet defined with `static: true` takes only `of` inputs. Its value is known while plugins are made, so a plugin function reads it from its context:
+
+```ts
+const help = definePlugin((ctx) => helpPlugin(ctx.facet(keymaps)));
+```
+
+The values live in one plugin per configuration, so `state.reconfigure` with a different configuration starts them afresh.
+
+## Compartments
+
+A compartment is a part of the configuration that can change while the editor runs:
+
+```ts
+import { defineCompartment, union } from "@editor-components/core";
+
+const spelling = defineCompartment();
+const state = createState(union(page, spelling.of(defineSpellcheck())));
+
+view.updateState(spelling.reconfigure(view.state, union()));
+```
+
+`reconfigure` returns a new `EditorState` from ProseMirror's own `state.reconfigure`. Plugins in both configurations keep their state, and plugins added outside the extension stay. The schema is fixed when a state is made, so a compartment holds plugins, keys, rules and facet inputs, not nodes or marks. In React, `useCompartment(spelling, extension)` does the same while a component is mounted.
+
+## Named commands
+
+`defineCommand(name, { keys, fallback })` returns a ProseMirror `Command` that extensions add handlers to. Run, it tries each handler in priority order until one applies, then the fallback. Its keys are bound once, at low priority, as soon as an extension adds a handler, so a key and a button run the same chain:
+
+```ts
+import { enter, prec } from "@editor-components/core";
+
+// Enter at the end of a quote's last line leaves the quote; other handlers and ProseMirror's own Enter run otherwise.
+const quoteKeys = enter.handler(leaveQuote);
+// A higher priority runs first.
+const listKeys = prec.high(enter.handler(splitListItem()));
+```
+
+`enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent` are built in, bound to Enter, Backspace, Delete, Tab and Shift+Tab. The first three fall back to ProseMirror's base keymap commands. A plugin's `handleKeyDown` and a keymap at a priority above low still run before any handler, so an open menu takes Enter first. `handle(command, handler)` is the same as `command.handler(handler)`.
+
+## License
+
+MIT.

@@ -1,0 +1,120 @@
+# @editor-components/react
+
+Unstyled, composable rich-text editor for React, on ProseMirror.
+
+The editor's root and content, and the hooks the other React packages build on, over ProseMirror's own state and view, built on [react-prosemirror](https://github.com/handlewithcarecollective/react-prosemirror).
+
+## Installation
+
+The packages are in prerelease (`1.0.0-alpha`); the API can change between alphas.
+
+```bash
+npm i @editor-components/react @editor-components/core @editor-components/extensions @editor-components/code-block
+```
+
+`prosemirror-model`, `prosemirror-state` and `prosemirror-view` are peer dependencies.
+
+## Usage
+
+```tsx
+"use client";
+
+import { defineBasicExtension } from "@editor-components/extensions";
+import { Editor } from "@editor-components/react";
+
+const extension = defineBasicExtension();
+
+export default function Page() {
+  return (
+    <Editor.Root extension={extension} defaultContent="<p>Hello</p>">
+      <Editor.Content />
+    </Editor.Root>
+  );
+}
+```
+
+`extension` and `defaultContent` are read on mount. `useEditorState(select, equal?)` re-renders a component only when its selected value changes. `useCommand()` runs a ProseMirror command on the view and returns focus to the text. `useExtension(extension)` adds plugins and keys while a component is mounted.
+
+## Entry points
+
+| Import | Contents |
+|---|---|
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useEditable`, `useCommand`, `useCompartment`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `chipAnchor`, `elementAnchor`, `rectOf`, `PortalContainer`, `usePortalContainer`, `shallowEqual` |
+| `/tokens.css` | Design tokens (`--editor-*`), light and dark |
+| `/content.css` | Typography for the document, at zero specificity |
+| `/theme.css` | Tailwind v4 utilities for the tokens |
+| `/shadcn.css` | The tokens from a shadcn/ui theme |
+| `/tokens.stylex` | The tokens as StyleX variables |
+
+`Editor.Content` renders no styles; it is a `role="textbox"` with `aria-multiline`.
+
+Nothing here floats or positions itself. `rangeAnchor`, `lineAnchor`, `chipAnchor` and `rectOf` give a box in the text, and `elementAnchor` an element found again each time it is measured, for a popover of your own: Base UI's `Popover` takes it as `anchor`, and so does any Floating UI reference. `PortalContainer` and `usePortalContainer` say where such a popover renders.
+
+The hooks in the other packages share one shape for a popover of your own:
+
+- `open` says whether it shows; `anchor` is a `VirtualAnchor`, or null, to pass to the positioner as it is. It is a new object when what it stands for changes, and measures each time it is asked.
+- `popupProps` go on the popover's popup, `partProps` on every popup it opens, and `<part>Props` on a part (`dragProps`, `handleProps`). Props that depend on an argument come from a function, `get<Part>Props(arg)`.
+- A menu the hook keeps is `menuOpen` with `setMenuOpen(open)`, Base UI's `open` and `onOpenChange`. A popover the editor opens closes with `close()`.
+
+## Related packages
+
+| Package | Contents |
+|---|---|
+| `@editor-components/toolbar` | `Toolbar.*` and `useBubbleMenu`, for a toolbar over the selection |
+| `@editor-components/link-popover` | `LinkPopover.*` and `useLinkPopover`, for the link at the cursor |
+| `@editor-components/block-handle` | `useBlockHandle`, for a handle beside each block |
+| `@editor-components/autocomplete` | `Autocomplete.*` and `useAutocomplete`, for the `/`, `@` and `:` menus |
+
+## Styling
+
+Every part reads the tokens in `tokens.css`, CSS variables named `--editor-*`, with defaults for light and dark. Set a token on the editor or any ancestor to restyle what is inside it:
+
+```css
+.compact {
+  --editor-font-size: 0.875rem;
+  --editor-menu-radius: 4px;
+  --editor-code-keyword: #7c3aed;
+}
+```
+
+### Tailwind
+
+Import `theme.css` after Tailwind and `tokens.css`. It adds a utility for each token:
+
+```css
+@import "tailwindcss";
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/theme.css";
+```
+
+```tsx
+<Editor.Content className="font-editor text-editor-foreground" />
+```
+
+### StyleX
+
+`@editor-components/react/tokens.stylex` defines the same variables, with the same defaults, through `stylex.defineVars`. Read a token by its name:
+
+```tsx
+import * as stylex from "@stylexjs/stylex";
+import { tokens } from "@editor-components/react/tokens.stylex";
+
+const styles = stylex.create({
+  content: {
+    color: tokens["--editor-foreground"],
+    fontFamily: tokens["--editor-font"],
+  },
+});
+
+<Editor.Content {...stylex.props(styles.content)} />;
+```
+
+Override tokens with `stylex.createTheme(tokens, { ... })`. The file is generated from `tokens.css` and ships as TypeScript source for the StyleX compiler; `tokens.css` is not needed with it.
+
+## Registry
+
+Styled components are in a shadcn registry: `npx shadcn@latest add https://cdn.jsdelivr.net/npm/@editor-components/react/r/page-editor.json`. The editors are `page-editor` and `message-composer`. The menus are `slash-menu`, `mention-menu`, `emoji-menu`, `emoji-picker`, `color-menu`, `code-language-menu` and `autocomplete-menu`, with `editor-menu` and `editor-tooltip` beneath them. The controls are `formatting-toolbar`, `block-handle`, `link-popover`, `find-bar`, `math-editor`, `media-controls` (with `image-controls`, `video-controls`, `file-block` and `embed-controls` on it), `table-controls`, `column-controls` and `diagram-viewer`. The cards are `hover-preview` and `page-preview`, the outlines `table-of-contents` and `page-outline`, `editor-icons` has the icons, and `block-types` the kinds of block the toolbar, the block menu and the slash menu offer. The floating ones are built on [Base UI](https://base-ui.com); the toolbar's keyboard handling is React Aria's.
+
+## License
+
+MIT.

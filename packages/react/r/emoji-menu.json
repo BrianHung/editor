@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "emoji-menu",
+  "title": "Emoji Menu",
+  "description": "The : menu of emoji, matched by shortcode and keyword, on Autocomplete Menu. Needs defineEmoji.",
+  "dependencies": [
+    "@editor-components/autocomplete@1.0.0-alpha.0",
+    "@editor-components/emoji@1.0.0-alpha.0",
+    "emoji-components@1.0.0-alpha.4"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/autocomplete-menu.json"
+  ],
+  "files": [
+    {
+      "path": "registry/emoji-menu.tsx",
+      "content": "\"use client\";\n\nimport type { EmojiCompletion } from \"@editor-components/emoji\";\nimport { useEmojiCompletions } from \"@editor-components/emoji/react\";\nimport { useAutocomplete } from \"@editor-components/autocomplete/react\";\nimport { AutocompleteMenu, EnterHint, Match } from \"@/components/ui/autocomplete-menu\";\nimport { cn } from \"@/lib/utils\";\n\n/**\n * The `:` menu of emoji, matched by shortcode and keyword, on `AutocompleteMenu`: it adds\n * `emojiCompletions()` to the editor while it is mounted. Needs `defineEmoji()`. It waits for two\n * characters after the colon, and stays closed while nothing matches.\n */\nexport function EmojiMenu({ className }: { className?: string }) {\n  useEmojiCompletions();\n  const { query } = useAutocomplete();\n  return (\n    <AutocompleteMenu<EmojiCompletion>\n      aria-label=\"Emoji\"\n      trigger=\":\"\n      menu=\"emoji\"\n      className={cn(\n        \"max-h-[min(var(--available-height),var(--editor-menu-emoji-max-height))] w-[min(var(--editor-menu-emoji-width),var(--available-width))]\",\n        className,\n      )}\n    >\n      {({ completion }) => (\n        <>\n          <span aria-hidden className=\"w-(--editor-menu-emoji-size) flex-none text-center text-(length:--editor-menu-emoji-size) leading-none\">\n            {completion.emoji?.emoji}\n          </span>\n          <span className=\"truncate\">\n            :<Match text={completion.label} query={query} />:\n          </span>\n          <EnterHint />\n        </>\n      )}\n    </AutocompleteMenu>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

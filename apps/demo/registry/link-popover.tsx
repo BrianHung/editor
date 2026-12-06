@@ -1,0 +1,196 @@
+"use client";
+
+import { Popover } from "@base-ui/react/popover";
+import { LinkPopover as Parts, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
+import { useEditorView, usePortalContainer } from "@editor-components/react";
+import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
+import { EditorIcons } from "@/components/ui/editor-icons";
+import { cn } from "@/lib/utils";
+
+const field =
+  "h-7 min-w-0 flex-1 rounded-(--editor-link-input-radius) bg-(--editor-link-input-background) px-1.5 text-base outline-none placeholder:text-editor-menu-muted focus:shadow-(--editor-link-input-focus-shadow) data-invalid:text-destructive sm:text-sm";
+
+const button =
+  "group inline-flex size-(--editor-toolbar-button-size) flex-none items-center justify-center rounded-editor-toolbar-button text-editor-menu-muted outline-none hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40";
+
+/** A page or site offered under the field while editing: a title, where it goes, and a line under it. */
+export interface LinkSuggestion {
+  title: string;
+  href: string;
+  description?: string;
+  icon?: ReactNode;
+}
+
+/**
+ * The link at the cursor, in a Base UI popover under it. With the cursor resting in a link it shows
+ * where the link goes, with Copy, Edit and Remove; focus stays in the text, and Tab moves it in.
+ * ⌘K, or Edit, shows a field for the href: Enter saves it, Escape goes back to the text. Styled by
+ * the --editor-menu-* and --editor-link-* tokens. Needs defineLink.
+ *
+ * Given `suggestions`, the field has a list under it ("Recents"), narrowed by the typed title: the
+ * arrows move its highlight, from the first row, and Enter or a click links to the highlighted one.
+ */
+export function LinkPopover({
+  className,
+  suggestions,
+  suggestionsLabel = "Recents",
+}: {
+  className?: string;
+  suggestions?: LinkSuggestion[];
+  suggestionsLabel?: string;
+}) {
+  const link = useLinkPopover();
+  const container = usePortalContainer();
+  const view = useEditorView();
+  // Where it sits, from the style: under the link's start, or centred under it.
+  const place = useMemo(() => {
+    const read = (token: string) => (view?.dom ? getComputedStyle(view.dom).getPropertyValue(token).trim() : "");
+    const align = read("--editor-link-popover-align");
+    return {
+      align: (align === "center" || align === "end" ? align : "start") as "start" | "center" | "end",
+      offset: Number.parseFloat(read("--editor-link-popover-offset")) || 6,
+    };
+  }, [view]);
+  return (
+    <Parts.Provider value={link}>
+      <Popover.Root
+        open={link.open}
+        onOpenChange={(next, { reason }) => {
+          // Escape gives the text its focus back. A click elsewhere is left to the selection and
+          // focus it moves, which close the popover when they leave the link.
+          if (!next && reason === "escape-key") link.close();
+        }}
+      >
+        <Popover.Portal container={container}>
+          <Popover.Positioner
+            anchor={link.anchor}
+            side="bottom"
+            align={place.align}
+            sideOffset={place.offset}
+            collisionPadding={8}
+            collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
+            className="z-50"
+          >
+            <Popover.Popup
+              {...link.popupProps}
+              aria-label={link.mode === "edit" ? "Edit link" : "Link"}
+              initialFocus={false}
+              finalFocus={false}
+              className={cn(
+                "flex w-[min(var(--available-width),var(--editor-link-popover-width))] origin-(--transform-origin) items-center gap-1 outline-none",
+                "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background p-(--editor-link-popover-padding) text-editor-menu-foreground text-sm shadow-editor-menu",
+                "transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
+                link.mode === "edit" && suggestions && "p-0",
+                className,
+              )}
+            >
+              {link.mode === "edit" ? (
+                suggestions ? (
+                  <EditWithSuggestions link={link} suggestions={suggestions} label={suggestionsLabel} />
+                ) : (
+                  <>
+                    <Parts.Input className={field} />
+                    <EditorIcons.enter aria-hidden className="me-1.5 size-3.5 flex-none text-editor-menu-muted" />
+                  </>
+                )
+              ) : (
+                <>
+                  <EditorIcons.open aria-hidden className="ms-1.5 size-3.5 flex-none text-editor-menu-muted" />
+                  <Parts.Open className="min-w-0 flex-1 truncate rounded-editor-toolbar-button px-1 py-1 text-editor-link underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring" />
+                  <Parts.Copy className={button}>
+                    <EditorIcons.copy aria-hidden className="size-(--editor-toolbar-icon-size) group-data-copied:hidden" />
+                    <EditorIcons.check aria-hidden className="hidden size-(--editor-toolbar-icon-size) group-data-copied:block" />
+                  </Parts.Copy>
+                  <Parts.Edit className={button}>
+                    <EditorIcons.edit aria-hidden className="size-(--editor-toolbar-icon-size)" />
+                  </Parts.Edit>
+                  <Parts.Remove className={button}>
+                    <EditorIcons.unlink aria-hidden className="size-(--editor-toolbar-icon-size)" />
+                  </Parts.Remove>
+                </>
+              )}
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    </Parts.Provider>
+  );
+}
+
+/**
+ * The field over its suggestions: the popover's padding goes around the field alone, 8px over the
+ * list, and the list keeps 4px to the popover's edges. Rows are 28px (45 with a description), 1px apart.
+ */
+function EditWithSuggestions({ link, suggestions, label }: { link: UseLinkPopover; suggestions: LinkSuggestion[]; label: string }) {
+  const id = useId();
+  const query = link.href.trim().toLowerCase();
+  const shown = useMemo(() => suggestions.filter((s) => !query || s.title.toLowerCase().includes(query)), [suggestions, query]);
+  const [active, setActive] = useState(0);
+  const latest = useRef({ shown, active });
+  latest.current = { shown, active };
+  // A new query highlights the first row again.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset when the query changes.
+  useEffect(() => setActive(0), [query]);
+  const highlighted = shown[Math.min(active, shown.length - 1)];
+  return (
+    <div className="flex min-w-0 flex-1 flex-col">
+      <div className={cn("flex items-center gap-1 p-(--editor-link-popover-padding)", shown.length > 0 && "pb-2")}>
+        <Parts.Input
+          className={field}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={shown.length > 0}
+          aria-controls={shown.length > 0 ? `${id}-list` : undefined}
+          aria-activedescendant={highlighted ? `${id}-${shown.indexOf(highlighted)}` : undefined}
+          enterHref={() => {
+            const { shown, active } = latest.current;
+            return shown[Math.min(active, shown.length - 1)]?.href;
+          }}
+          onKeyDown={(e) => {
+            const count = latest.current.shown.length;
+            if (!count || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
+            e.preventDefault();
+            setActive((at) => (Math.min(at, count - 1) + (e.key === "ArrowDown" ? 1 : count - 1)) % count);
+          }}
+        />
+      </div>
+      {shown.length > 0 && (
+        <div className="p-1">
+          <div
+            id={`${id}-label`}
+            className="mx-2 mt-1.5 mb-2 font-medium text-[12px] leading-[1.2] text-[var(--editor-menu-group-label-color,var(--editor-menu-muted))]"
+          >
+            {label}
+          </div>
+          <div role="listbox" id={`${id}-list`} aria-labelledby={`${id}-label`} className="flex flex-col gap-px">
+            {shown.map((s, i) => (
+              <div
+                key={s.href}
+                id={`${id}-${i}`}
+                role="option"
+                aria-selected={s === highlighted}
+                data-highlighted={s === highlighted ? "" : undefined}
+                tabIndex={-1}
+                onMouseDown={(e) => e.preventDefault()}
+                onMouseMove={() => setActive(i)}
+                onClick={() => link.submit(s.href)}
+                className="flex min-h-7 cursor-default items-center gap-[9px] rounded-(--editor-menu-item-radius) py-1 pr-2 pl-[9px] data-highlighted:bg-editor-menu-highlight"
+              >
+                <span
+                  aria-hidden
+                  className="flex size-[18px] flex-none items-center justify-center text-[var(--editor-link-suggestion-icon,var(--editor-menu-muted))]"
+                >
+                  {s.icon ?? <EditorIcons.page className="size-[18px]" />}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-[14px] leading-5">{s.title}</span>
+                  {s.description && <span className="truncate text-[12px] text-editor-menu-muted leading-[17px]">{s.description}</span>}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

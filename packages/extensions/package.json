@@ -1,0 +1,263 @@
+{
+  "name": "@editor-components/extensions",
+  "version": "1.0.0-alpha.0",
+  "description": "Nodes, marks, keys and input rules for @editor-components/core, one extension per feature.",
+  "keywords": [
+    "prosemirror",
+    "editor",
+    "rich-text",
+    "extensions"
+  ],
+  "license": "MIT",
+  "author": "Brian Hung",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BrianHung/editor.git",
+    "directory": "packages/extensions"
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "@editor-components/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./base-keymap": {
+      "@editor-components/source": "./src/base-keymap/index.ts",
+      "types": "./dist/base-keymap/index.d.ts",
+      "default": "./dist/base-keymap/index.js"
+    },
+    "./basic": {
+      "@editor-components/source": "./src/basic/index.ts",
+      "types": "./dist/basic/index.d.ts",
+      "default": "./dist/basic/index.js"
+    },
+    "./block-actions": {
+      "@editor-components/source": "./src/block-actions/index.ts",
+      "types": "./dist/block-actions/index.d.ts",
+      "default": "./dist/block-actions/index.js"
+    },
+    "./block-keys": {
+      "@editor-components/source": "./src/block-keys/index.ts",
+      "types": "./dist/block-keys/index.d.ts",
+      "default": "./dist/block-keys/index.js"
+    },
+    "./blockquote": {
+      "@editor-components/source": "./src/blockquote/index.ts",
+      "types": "./dist/blockquote/index.d.ts",
+      "default": "./dist/blockquote/index.js"
+    },
+    "./bold": {
+      "@editor-components/source": "./src/bold/index.ts",
+      "types": "./dist/bold/index.d.ts",
+      "default": "./dist/bold/index.js"
+    },
+    "./callout": {
+      "@editor-components/source": "./src/callout/index.ts",
+      "types": "./dist/callout/index.d.ts",
+      "default": "./dist/callout/index.js"
+    },
+    "./checklist": {
+      "@editor-components/source": "./src/checklist/index.ts",
+      "types": "./dist/checklist/index.d.ts",
+      "default": "./dist/checklist/index.js"
+    },
+    "./click-below": {
+      "@editor-components/source": "./src/click-below/index.ts",
+      "types": "./dist/click-below/index.d.ts",
+      "default": "./dist/click-below/index.js"
+    },
+    "./code": {
+      "@editor-components/source": "./src/code/index.ts",
+      "types": "./dist/code/index.d.ts",
+      "default": "./dist/code/index.js"
+    },
+    "./code-block": {
+      "@editor-components/source": "./src/code-block/index.ts",
+      "types": "./dist/code-block/index.d.ts",
+      "default": "./dist/code-block/index.js"
+    },
+    "./color": {
+      "@editor-components/source": "./src/color/index.ts",
+      "types": "./dist/color/index.d.ts",
+      "default": "./dist/color/index.js"
+    },
+    "./doc": {
+      "@editor-components/source": "./src/doc/index.ts",
+      "types": "./dist/doc/index.d.ts",
+      "default": "./dist/doc/index.js"
+    },
+    "./focus-mode": {
+      "@editor-components/source": "./src/focus-mode/index.ts",
+      "types": "./dist/focus-mode/index.d.ts",
+      "default": "./dist/focus-mode/index.js"
+    },
+    "./gap-cursor": {
+      "@editor-components/source": "./src/gap-cursor/index.ts",
+      "types": "./dist/gap-cursor/index.d.ts",
+      "default": "./dist/gap-cursor/index.js"
+    },
+    "./hard-break": {
+      "@editor-components/source": "./src/hard-break/index.ts",
+      "types": "./dist/hard-break/index.d.ts",
+      "default": "./dist/hard-break/index.js"
+    },
+    "./heading": {
+      "@editor-components/source": "./src/heading/index.ts",
+      "types": "./dist/heading/index.d.ts",
+      "default": "./dist/heading/index.js"
+    },
+    "./history": {
+      "@editor-components/source": "./src/history/index.ts",
+      "types": "./dist/history/index.d.ts",
+      "default": "./dist/history/index.js"
+    },
+    "./horizontal-rule": {
+      "@editor-components/source": "./src/horizontal-rule/index.ts",
+      "types": "./dist/horizontal-rule/index.d.ts",
+      "default": "./dist/horizontal-rule/index.js"
+    },
+    "./inactive-selection": {
+      "@editor-components/source": "./src/inactive-selection/index.ts",
+      "types": "./dist/inactive-selection/index.d.ts",
+      "default": "./dist/inactive-selection/index.js"
+    },
+    "./italic": {
+      "@editor-components/source": "./src/italic/index.ts",
+      "types": "./dist/italic/index.d.ts",
+      "default": "./dist/italic/index.js"
+    },
+    "./link": {
+      "@editor-components/source": "./src/link/index.ts",
+      "types": "./dist/link/index.d.ts",
+      "default": "./dist/link/index.js"
+    },
+    "./list": {
+      "@editor-components/source": "./src/list/index.ts",
+      "types": "./dist/list/index.d.ts",
+      "default": "./dist/list/index.js"
+    },
+    "./markdown-paste": {
+      "@editor-components/source": "./src/markdown-paste/index.ts",
+      "types": "./dist/markdown-paste/index.d.ts",
+      "default": "./dist/markdown-paste/index.js"
+    },
+    "./package.json": "./package.json",
+    "./paragraph": {
+      "@editor-components/source": "./src/paragraph/index.ts",
+      "types": "./dist/paragraph/index.d.ts",
+      "default": "./dist/paragraph/index.js"
+    },
+    "./placeholder": {
+      "@editor-components/source": "./src/placeholder/index.ts",
+      "types": "./dist/placeholder/index.d.ts",
+      "default": "./dist/placeholder/index.js"
+    },
+    "./selection-sync": {
+      "@editor-components/source": "./src/selection-sync/index.ts",
+      "types": "./dist/selection-sync/index.d.ts",
+      "default": "./dist/selection-sync/index.js"
+    },
+    "./strike": {
+      "@editor-components/source": "./src/strike/index.ts",
+      "types": "./dist/strike/index.d.ts",
+      "default": "./dist/strike/index.js"
+    },
+    "./subscript": {
+      "@editor-components/source": "./src/subscript/index.ts",
+      "types": "./dist/subscript/index.d.ts",
+      "default": "./dist/subscript/index.js"
+    },
+    "./superscript": {
+      "@editor-components/source": "./src/superscript/index.ts",
+      "types": "./dist/superscript/index.d.ts",
+      "default": "./dist/superscript/index.js"
+    },
+    "./text": {
+      "@editor-components/source": "./src/text/index.ts",
+      "types": "./dist/text/index.d.ts",
+      "default": "./dist/text/index.js"
+    },
+    "./text-align": {
+      "@editor-components/source": "./src/text-align/index.ts",
+      "types": "./dist/text-align/index.d.ts",
+      "default": "./dist/text-align/index.js"
+    },
+    "./toggle-heading": {
+      "@editor-components/source": "./src/toggle-heading/index.ts",
+      "types": "./dist/toggle-heading/index.d.ts",
+      "default": "./dist/toggle-heading/index.js"
+    },
+    "./toggle-list": {
+      "@editor-components/source": "./src/toggle-list/index.ts",
+      "types": "./dist/toggle-list/index.d.ts",
+      "default": "./dist/toggle-list/index.js"
+    },
+    "./trailing-node": {
+      "@editor-components/source": "./src/trailing-node/index.ts",
+      "types": "./dist/trailing-node/index.d.ts",
+      "default": "./dist/trailing-node/index.js"
+    },
+    "./turn-into": {
+      "@editor-components/source": "./src/turn-into/index.ts",
+      "types": "./dist/turn-into/index.d.ts",
+      "default": "./dist/turn-into/index.js"
+    },
+    "./typography": {
+      "@editor-components/source": "./src/typography/index.ts",
+      "types": "./dist/typography/index.d.ts",
+      "default": "./dist/typography/index.js"
+    },
+    "./underline": {
+      "@editor-components/source": "./src/underline/index.ts",
+      "types": "./dist/underline/index.d.ts",
+      "default": "./dist/underline/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@editor-components/code-block": "^1.0.0-alpha.0",
+    "@editor-components/core": "^1.0.0-alpha.0",
+    "prosemirror-model": "^1.25.7",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-view": "^1.41.7"
+  },
+  "dependencies": {
+    "prosemirror-commands": "^1.7.1",
+    "prosemirror-gapcursor": "^1.3.2",
+    "prosemirror-history": "^1.5.0",
+    "prosemirror-inputrules": "^1.5.1",
+    "prosemirror-schema-list": "^1.5.1",
+    "prosemirror-transform": "^1.12.8"
+  },
+  "devDependencies": {
+    "@editor-components/code-block": "^1.0.0-alpha.0",
+    "@editor-components/core": "^1.0.0-alpha.0",
+    "@editor-components/table": "^1.0.0-alpha.0",
+    "@editor-components/test-utils": "*",
+    "jsdom": "^26.1.0",
+    "marked": "^16.4.2",
+    "prosemirror-model": "^1.25.7",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-view": "^1.41.7",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "homepage": "https://github.com/BrianHung/editor/tree/v3",
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,69 @@
+import type { ResolvedPos } from "prosemirror-model";
+import { type Command, Selection, TextSelection } from "prosemirror-state";
+import { removeBlocks } from "./commands";
+
+type Dir = "up" | "down" | "left" | "right";
+
+/** The depth of the innermost column around a position, or 0. */
+function columnDepth($pos: ResolvedPos): number {
+  for (let d = $pos.depth; d > 0; d--) if ($pos.node(d).type.name === "column") return d;
+  return 0;
+}
+
+/**
+ * Arrows go through columns in reading order: past the end of a column's last line to the start
+ * of the next column, and back before its first line to the end of the one before, rather than
+ * out of the row by where the lines sit on screen.
+ */
+const arrow =
+  (dir: Dir): Command =>
+  (state, dispatch, view) => {
+    const { $cursor } = state.selection as TextSelection;
+    if (!$cursor) return false;
+    const depth = columnDepth($cursor);
+    if (!depth) return false;
+    const forward = dir === "down" || dir === "right";
+    const atEdge = forward ? $cursor.parentOffset === $cursor.parent.content.size : $cursor.parentOffset === 0;
+    if (view ? !view.endOfTextblock(dir, state) : !atEdge) return false;
+    // Another line in this column, in that direction: the browser goes there itself.
+    const line = forward ? $cursor.after() : $cursor.before();
+    const next = Selection.findFrom(state.doc.resolve(line), forward ? 1 : -1, true);
+    if (next && next.from > $cursor.start(depth) && next.to < $cursor.end(depth)) return false;
+    const out = Selection.findFrom(state.doc.resolve(forward ? $cursor.after(depth) : $cursor.before(depth)), forward ? 1 : -1, true);
+    if (!out) return false;
+    dispatch?.(state.tr.setSelection(out).scrollIntoView());
+    return true;
+  };
+
+/**
+ * Backspace at the start of a column's first line joins the line to the end of the column before,
+ * as it would join two lines on the page. A column it leaves empty goes; a row left with one
+ * column gives way to its blocks.
+ */
+const backspace: Command = (state, dispatch) => {
+  const { $cursor } = state.selection as TextSelection;
+  if (!$cursor || $cursor.parentOffset > 0) return false;
+  const depth = columnDepth($cursor);
+  if (!depth || $cursor.index(depth - 1) === 0) return false;
+  for (let d = depth; d < $cursor.depth; d++) if ($cursor.index(d) > 0) return false;
+  const prev = Selection.findFrom(state.doc.resolve($cursor.before(depth)), -1, true);
+  const line = $cursor.parent;
+  if (!(prev instanceof TextSelection) || !prev.$from.parent.type.compatibleContent(line.type)) return false;
+  if (dispatch) {
+    const end = prev.from;
+    // The line goes first (it is after `end`, so `end` holds), then its words go on the line before.
+    const tr = removeBlocks(state.tr, $cursor.before(), $cursor.after());
+    tr.insert(end, line.content);
+    dispatch(tr.setSelection(TextSelection.create(tr.doc, end)).scrollIntoView());
+  }
+  return true;
+};
+
+/** The keys in columns: arrows in reading order, Backspace across a column's start. */
+export const columnKeys: Record<string, Command> = {
+  ArrowUp: arrow("up"),
+  ArrowLeft: arrow("left"),
+  ArrowDown: arrow("down"),
+  ArrowRight: arrow("right"),
+  Backspace: backspace,
+};

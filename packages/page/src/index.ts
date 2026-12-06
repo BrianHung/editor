@@ -1,0 +1,100 @@
+import { defineNodeAttr, definePlugin, type Extension, union } from "@editor-components/core";
+import { type Command, type EditorState, Plugin } from "prosemirror-state";
+
+export { definePageTitle, type PageTitleOptions, pageTitle } from "./title";
+
+/** The typeface a page's text is set in. */
+export type PageFont = "default" | "serif" | "mono";
+
+/** Every `PageFont`, in the order a menu offers them. */
+export const PAGE_FONTS: readonly PageFont[] = ["default", "serif", "mono"];
+
+/**
+ * A page's own settings, kept as the `doc` node's attributes, so they travel with the document's
+ * JSON, merge as one value each in collaboration, and undo like any edit.
+ */
+export interface PageAttrs {
+  /** The text column takes the page's whole width, less its gutters. */
+  fullWidth: boolean;
+  /** The cover image's URL, across the top of the page; `null` for none. */
+  cover: string | null;
+  /** Which part of a cover taller than its band shows: 0 is its top, 100 its bottom. */
+  coverPosition: number;
+  /** The page's icon: an emoji, or an image's URL; `null` for none. */
+  icon: string | null;
+  /** The typeface of the page's text and title. */
+  font: PageFont;
+  /** The text is set a size smaller. */
+  smallText: boolean;
+}
+
+/** Each setting's value on a new page. */
+export const PAGE_ATTRS: Readonly<PageAttrs> = { fullWidth: false, cover: null, coverPosition: 50, icon: null, font: "default", smallText: false };
+
+const NAMES = Object.keys(PAGE_ATTRS) as (keyof PageAttrs)[];
+
+const VALIDATE: Record<keyof PageAttrs, string | ((value: unknown) => void)> = {
+  fullWidth: "boolean",
+  cover: "string|null",
+  coverPosition: (value) => {
+    if (typeof value !== "number" || !(value >= 0 && value <= 100)) throw new RangeError(`coverPosition must be from 0 to 100, not ${String(value)}`);
+  },
+  icon: "string|null",
+  font: (value) => {
+    if (!PAGE_FONTS.includes(value as PageFont)) throw new RangeError(`font must be one of ${PAGE_FONTS.join(", ")}, not ${String(value)}`);
+  },
+  smallText: "boolean",
+};
+
+/** Whether a page's icon is an image's URL rather than an emoji. */
+export const isImageIcon = (icon: string): boolean => /^(https?:|data:image\/|blob:|\/)/.test(icon);
+
+/** The page's settings in `state`, with the defaults for any the document doesn't have. */
+export const pageAttrs = (state: EditorState): PageAttrs => {
+  const attrs = state.doc.attrs;
+  return Object.fromEntries(NAMES.map((name) => [name, name in attrs ? attrs[name] : PAGE_ATTRS[name]])) as unknown as PageAttrs;
+};
+
+/**
+ * Change some of the page's settings, in one undoable step: `setPageAttrs({ fullWidth: true })`.
+ * Fails, changing nothing, when the editor has no `definePageAttrs()` or nothing would change.
+ */
+export const setPageAttrs =
+  (attrs: Partial<PageAttrs>): Command =>
+  (state, dispatch) => {
+    if (!NAMES.every((name) => name in state.doc.attrs)) return false;
+    const changed = (Object.entries(attrs) as [keyof PageAttrs, unknown][]).filter(
+      ([name, value]) => NAMES.includes(name) && value !== undefined && state.doc.attrs[name] !== value,
+    );
+    if (!changed.length) return false;
+    if (dispatch) {
+      const tr = state.tr;
+      for (const [name, value] of changed) tr.setDocAttribute(name, value);
+      dispatch(tr);
+    }
+    return true;
+  };
+
+/** The editor's element says it is a page (`data-page`), and how its settings lay it out. */
+const pageDOMAttrs = (state: EditorState): Record<string, string> => {
+  const { fullWidth, font, smallText } = pageAttrs(state);
+  return {
+    "data-page": "",
+    ...(fullWidth ? { "data-full-width": "" } : {}),
+    ...(font !== "default" ? { "data-font": font } : {}),
+    ...(smallText ? { "data-small-text": "" } : {}),
+  };
+};
+
+/**
+ * Makes the editor a page: its element gets `data-page`, which lays its blocks out on the page's
+ * grid (a text column with room either side, so a block can sit wider than the text), and the `doc`
+ * node gets the page's settings, `PageAttrs`, set with `setPageAttrs`. The element gets
+ * `data-full-width`, `data-font` and `data-small-text` for the settings that lay it out.
+ */
+export function definePageAttrs(): Extension<never, never> {
+  return union(
+    ...NAMES.map((attr) => defineNodeAttr({ type: "doc", attr, default: PAGE_ATTRS[attr], validate: VALIDATE[attr] })),
+    definePlugin(new Plugin({ props: { attributes: pageDOMAttrs } })),
+  ) as Extension<never, never>;
+}

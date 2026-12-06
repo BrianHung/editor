@@ -1,0 +1,114 @@
+# @editor-components/code-highlights
+
+Syntax highlighting for code blocks, with [`@pierre/highlights`](https://diffs.com/highlights): a WebAssembly highlighter with 190 languages and Shiki's themes.
+
+Each code block keeps a live tokenizer. An edit is sent to it as an edit, the tokenizer re-reads from the changed line until its state matches what it had before, and only those lines get new decorations. Typing in a long block costs about what it does in a short one.
+
+## Installation
+
+```bash
+npm i @editor-components/code-highlights @pierre/highlights
+```
+
+## Usage
+
+```ts
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
+import { defineCodeHighlights } from "@editor-components/code-highlights";
+import { pierreLanguage } from "@editor-components/code-highlights/languages";
+
+const extension = union(
+  defineBasicExtension(),
+  defineCodeHighlights({ highlights: () => import("@pierre/highlights"), language: pierreLanguage }),
+);
+```
+
+A block is highlighted in its `language`. One with no language, or one Pierre has no lexer for, stays plain.
+
+## Loading
+
+Code is plain until its highlighter arrives, then highlighted once, then kept up to date one edit at a time:
+
+1. `language` loads each language a page uses on its own, about 20 KB of Wasm, and highlights its blocks whole.
+2. `highlights` loads next, once the browser is idle, or straight away when the cursor is in code. It is Pierre's live tokenizer, which re-reads only the lines an edit changes, with every lexer in one module (about 190 KB compressed). If code is edited before it is here, colors move with the text they belong to until it arrives.
+
+A read-only editor never loads `highlights`. Without `language`, `highlights` loads the first time a block has a language and does both. Pass the module itself (`import * as highlights from "@pierre/highlights"`) to highlight from the first render.
+
+`pierreLanguage` imports each of Pierre's languages by name, each in its own chunk. Any function from a name to a language module works, such as one that lists only the languages a site uses.
+
+For an editor not built with `@editor-components/core`, `codeHighlightsPlugin(options)` is the same as a ProseMirror plugin. It highlights any node whose spec has `code: true`.
+
+## Themes
+
+There are two ways to color code: with a theme object in JavaScript, or with CSS variables.
+
+### A theme
+
+By default each token gets Pierre Light and Pierre Dark in one `light-dark()` color, so the page's `color-scheme` picks one and switching needs no re-highlight. They load with the first language, or with `highlights`.
+
+Any Pierre or Shiki-compatible theme works. `options` go to Pierre as they are:
+
+```ts
+import { githubDark, githubLight } from "@pierre/highlights";
+
+defineCodeHighlights({ highlights, options: { theme: githubDark } });
+defineCodeHighlights({ highlights, options: { themes: { light: githubLight, dark: githubDark }, defaultColor: "light-dark()" } });
+```
+
+With `defaultColor: false`, tokens get `--hls-light` and `--hls-dark` to choose between in your CSS. A theme is set when the editor is created; changing it means creating the extension again.
+
+### CSS variables
+
+`cssVariablesTheme` colors each token with a variable, `color: var(--editor-code-keyword, <fallback>)`:
+
+```ts
+import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
+
+defineCodeHighlights({ highlights, options: { theme: cssVariablesTheme } });
+```
+
+Set the variables on the editor or any ancestor. A class restyles one editor, with no re-highlight:
+
+```css
+.solarized {
+  --editor-code-keyword: #859900;
+  --editor-code-string: #2aa198;
+  --editor-code-comment: #93a1a1;
+}
+```
+
+| Variable | Colors |
+|---|---|
+| `--editor-code-text` | Code no token matched |
+| `--editor-code-comment` | Comments |
+| `--editor-code-keyword` | Keywords, `this`, preprocessor directives |
+| `--editor-code-operator` | Operators |
+| `--editor-code-punctuation` | Brackets and delimiters |
+| `--editor-code-string` | Strings |
+| `--editor-code-regex` | Regular expressions and escapes |
+| `--editor-code-number` | Numbers and booleans |
+| `--editor-code-constant` | Constants, enum members, symbols |
+| `--editor-code-function` | Functions and methods |
+| `--editor-code-type` | Types, classes, namespaces |
+| `--editor-code-variable` | Variables |
+| `--editor-code-property` | Properties and object keys |
+| `--editor-code-attribute` | Attributes |
+| `--editor-code-tag` | Tags and selectors |
+
+An unset variable falls back to Pierre Light's and Pierre Dark's color, listed in `codeTokens`. `@editor-components/react`'s `tokens.css` sets the same defaults.
+
+## Styling
+
+A token is `<span data-code-token style="color:…">`. The block gets the theme's colors as `--editor-code-theme-foreground` and `--editor-code-theme-background`, to use if you want the theme's background:
+
+```css
+.ProseMirror pre {
+  color: var(--editor-code-theme-foreground, inherit);
+  background: var(--editor-code-theme-background, transparent);
+}
+```
+
+## License
+
+MIT. `@pierre/highlights` is Apache-2.0.
