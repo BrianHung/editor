@@ -1,0 +1,187 @@
+# API conventions
+
+How the `@editor-components/*` packages name and shape their public API. New API follows these
+rules, and a change that breaks one needs a reason in its pull request. They describe what the
+packages already do; [Known exceptions](#known-exceptions) lists the places that don't yet.
+
+## Entries
+
+- A package's root entry is plain TypeScript over ProseMirror: nodes, marks, plugins, commands and
+  helpers. It never imports React.
+- A `/react` entry, where there is one, adds React node views, hooks and headless parts. It imports
+  its own root entry by package name (`@editor-components/table`, not `../index`), so the root
+  entry's plugin keys exist once. Biome enforces this.
+- `@editor-components/extensions` has one entry per feature (`/bold`, `/list`), so importing one
+  feature doesn't bring in the others.
+- An internal helper that nothing outside its package uses isn't exported.
+
+## Extensions: `define*`
+
+An extension is a value made by a function named `define<Feature>`:
+
+```ts
+defineHeading({ levels: 4 });
+defineCodeBlock();
+```
+
+- It takes one optional options object, typed `<Feature>Options` and destructured with defaults:
+  `defineBlockIds({ types, generate }: BlockIdsOptions = {})`.
+- It returns an `Extension`. Combine extensions with `union`, and set their order with
+  `withPriority`.
+- React node views come from `define<Kind>Views(options?)` in the `/react` entry, always plural, even
+  for one node: `defineCodeBlockViews()`, `defineTableOfContentsViews()`. Add them beside the root
+  extension: `union(defineMath(), defineMathViews())`.
+- An extension that has state an app reads exports functions of a state for it, never a mutable
+  object.
+
+## Commands
+
+A command is a ProseMirror `Command`, so it works with `prosemirror-commands` and with
+`view.dispatch`. Every exported command is a **command creator**: a function that takes the
+command's arguments and returns the `Command`.
+
+```ts
+toggleBold()(view.state, view.dispatch);
+setHeading({ level: 2 })(state, dispatch);
+indentCode();
+acceptCompletion(index);
+```
+
+- Call it even when it takes no arguments: `toggleBold()`, not `toggleBold`.
+- Called without `dispatch`, a command only answers whether it applies, and changes nothing. That is
+  how a toolbar disables a button.
+- Commands of several steps compose with `sequence(a, b)`: one transaction and one undo step, and if
+  one fails none apply.
+- **Named commands** are the exception. Core's `enter`, `deleteBackward`, `deleteForward`, `indent`
+  and `outdent`, and those made with `defineCommand(name, options)`, are plain `Command`s that other
+  extensions extend with `command.handler(fn)`. Keys bind to the named command, so a key, a button
+  and a mobile return key run the same handlers.
+- Helpers that read are functions of a state or a view, not commands: `isActive(view, "heading",
+  { level: 2 })`, `linkAt(state)`.
+
+## Hooks: `use*`
+
+- A hook is `use<Feature>(options?)`. Its options type is `Use<Feature>Options`, and a hook that
+  returns an object has a named return type `Use<Feature>`: `useBlockHandle(options?): UseBlockHandle`.
+- A hook for a node view takes the node view's props first, then its options:
+  `useTableOfContents(nodeProps, options)`.
+- A hook reads the editor through `useEditorState(select, equal?)` with a selector, so a component
+  re-renders only when what it selected changes.
+- A hook that needs keys or plugins while it is mounted adds them with `useExtension(extension)`.
+
+## Popovers, menus and props
+
+Nothing in the packages positions itself, dismisses itself or traps focus. A hook says when and
+where something shows; you put it in a popover of your own (Base UI's `Popover`, `Menu` or
+`Combobox`, or any Floating UI positioner). Every such hook returns the same shape:
+
+| Field | Meaning |
+|---|---|
+| `open` | Whether it shows. |
+| `anchor` | What to position against: a `VirtualAnchor`, or `null` while there is nothing to anchor to. Pass it to the positioner as it is. |
+| `popupProps` | Spread on the popover's popup: its ref, `data-slot`, and the handlers that keep it open while focus or the pointer is inside it. |
+| `partProps` | Spread on every other popup the widget opens in its own portal (a submenu, a color menu), so moving into one doesn't count as leaving. |
+| `<part>Props` | Spread on one part: `dragProps` on a drag handle. |
+| `get<Part>Props(arg)` | Props that depend on an argument, from a function: `getLinkProps(heading)`, `getDragProps(axis)`. |
+| `menuOpen`, `setMenuOpen(open)` | A menu the hook keeps: Base UI's `open` and `onOpenChange`. Others follow the same pattern (`pickerOpen`, `setPickerOpen`). |
+| `close()` | Closes a popover that the editor opened (the link popover, find). |
+
+### Anchors
+
+An anchor is a `VirtualAnchor` value from `@editor-components/react`: an object with
+`getBoundingClientRect()` and an optional `contextElement`, the shape Base UI's `anchor` and Floating
+UI's virtual references take.
+
+- It is a **value, not a function**. A hook gives a new object when what it stands for changes (another
+  block, another link), so a positioner re-anchors, and keeps the same object otherwise.
+- It measures each time it is asked, so it follows edits, scrolling and resizing.
+- Make one with `rangeAnchor(view, from, to)` (a range of text), `lineAnchor(view, pos)` (the cursor's
+  line), `chipAnchor(view, pos, selector)` (a trigger's query) or `elementAnchor(find, fallback)` (an
+  element looked up each time).
+
+### Parts
+
+Headless parts are components grouped under the feature's name: `Toolbar.Root`, `Find.Root`,
+`LinkPopover.Provider`. They render no classes.
+
+- Each part's element has `data-slot="<feature>-<part>"` (`autocomplete-item`), so a style can select
+  it.
+- State a style depends on is a `data-*` attribute: `data-highlighted`, `data-mode="edit"`,
+  `data-dragging`.
+- Words a part shows have English defaults that an app replaces with a `<Feature>Labels` context:
+  an interface and a context of the same name, plus `default<Feature>Labels`:
+  `<MediaLabels.Provider value={{ ...defaultMediaLabels, caption: "Légende" }}>`.
+
+## Options and names
+
+- Options are objects, never positional booleans: `splitListItem({ leave: "list" })`.
+- An option is named for what it does, not for the product it imitates: `tabNests`,
+  `keepFirstHeading`, `leaveOnBlankLines`.
+- Node and mark names are ProseMirror's own where one exists (`paragraph`, `strong`, `code_block`,
+  `bullet_list`), so documents stay portable. Node and mark names and their attributes are stored in
+  documents, so they are part of the public API: renaming one is a breaking change.
+
+## Dependencies
+
+| Kind | How it is declared | Why |
+|---|---|---|
+| ProseMirror modules (`prosemirror-*`) and `@handlewithcare/react-prosemirror` | Peer dependency, with a matching dev dependency, one range per module across the repository | Plugin keys, step types and selection classes must come from a single copy in the app. |
+| Other `@editor-components/*` packages | Peer dependency | One copy of each package's plugin keys and facets. |
+| `react`, `react-dom`, `@editor-components/react` | Peer dependency, optional (`peerDependenciesMeta`) when only the `/react` entry needs them | The root entry works without React. |
+| A large library the app may already have, or loads itself (`mermaid`, `@pierre/highlights`) | Peer dependency | The app picks its version and loads it once. |
+| A library used inside the package only (`katex`, `react-aria`) | Dependency | It needs no single instance, and the app needn't know about it. |
+
+- `@editor-components/*` ranges cover the current prerelease (`^1.0.0-alpha.0`); every package is
+  released at the same version.
+- A peer that only types use (`import type`) is still declared, so the types resolve.
+
+## Remote edits
+
+In a collaborative editor, a transaction can bring in another peer's edit: from y-prosemirror,
+prosemirror-collab, Automerge or Loro. Every peer runs the same plugins on that transaction, so a
+plugin that writes in response to it writes once per peer, and the peers disagree. These rules keep
+the packages safe under any collaboration binding:
+
+1. **Only the peer that made an edit derives from it.** A plugin that writes in `appendTransaction`
+   (an id for a new block, a normalized attribute, a trailing paragraph) skips transactions that
+   bring in another peer's edit. The peer that made the edit already wrote what it needed, and that
+   write arrives with it.
+2. **Make a normalizer idempotent.** Run on a document that is already normal, it writes nothing, so
+   two peers that both run it converge.
+3. **Never refuse a remote or composing transaction.** A `filterTransaction` that returns false for
+   another peer's edit leaves the documents different for good. One that returns false during IME
+   composition breaks typing in Chinese, Japanese and Korean. Limits (a character limit) refuse
+   local input only.
+4. **Tell remote from local with `isRemoteTransaction(tr)`** from core, never by `addToHistory`.
+   Local transactions that stay out of undo (selection-only updates, UI state, a normalizer) set
+   `addToHistory: false` too. `isRemoteTransaction` recognises y-prosemirror's and
+   prosemirror-collab's transactions as they are; any other binding (Automerge, Loro, your own) sets
+   `tr.setMeta("remote", true)` on the transactions it dispatches.
+5. **Map positions through every transaction.** Plugin state that holds positions (a hovered block,
+   a dismissed link, a comment anchor) maps them through `tr.mapping`, so another peer's edit above
+   moves them rather than breaking them.
+6. **Store only what can't be derived.** A node's attributes hold what the author chose (a URL, a
+   width), not what a peer computed from it (a provider, an aspect ratio), which two peers could
+   compute differently.
+7. **Keep in-progress state where peers can see it.** State that only the local peer has, such as an
+   upload's progress in a decoration, shows as an empty block to everyone else. Store a marker in the
+   document if other peers need to know.
+8. **UI state is not an edit.** Opening a menu or a find bar dispatches a transaction with plugin
+   meta, no document change, and `addToHistory: false`.
+
+Test a plugin that writes to the document with two peers (`test-utils` runs peers through
+prosemirror-collab): check that both documents end the same and that neither wrote anything twice.
+
+## Known exceptions
+
+These predate the conventions and change before `1.0.0`:
+
+- `Autocomplete.Provider` and `LinkPopover.Provider` take a hook's result as `value`, while
+  `Find.Root` calls its hook itself.
+- The bubble menu and the block handle mark their elements with `BUBBLE_MENU_PART` and
+  `BLOCK_HANDLE_PART` attributes rather than `data-slot` only.
+- The `columns` normalizer still writes on every peer, against rule 1.
+- `defineTableOfContentsViews(component?)` takes a component rather than an options object
+  (`defineImageViews({ component })` is the shape).
+- Some setters take the position first (`setCodeLanguage(pos, language)`) and others last
+  (`setCodeWrap(wrap, pos?)`).
