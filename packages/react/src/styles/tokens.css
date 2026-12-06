@@ -12,7 +12,8 @@
   --editor-border: light-dark(#e5e5e5, #2e2e2e);
   --editor-code-background: light-dark(#f5f5f5, #262626);
   --editor-code-foreground: currentColor;
-  --editor-code-header-height: 1.25rem;
+  /* A code block's header: its row, and so each action's square button */
+  --editor-code-header-height: 1.5rem;
   --editor-code-header-hover: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
   /* A code block's Delete, after a rule, at the end of its header: hidden unless a style shows it (flex) */
   --editor-code-delete-display: none;
@@ -251,7 +252,7 @@
      the card beside the highlighted row, where a style shows one) */
 
   /* A code block's language menu */
-  --editor-language-menu-width: 14rem;
+  --editor-language-menu-width: 12rem;
   --editor-language-menu-offset: 4px;
   --editor-language-search-height: 1.75rem;
   --editor-language-search-margin: var(--editor-menu-padding) var(--editor-menu-padding) 0;
@@ -261,6 +262,9 @@
   --editor-language-search-font-size: var(--editor-menu-font-size);
   --editor-language-search-placeholder: var(--editor-menu-muted);
   --editor-language-search-focus-shadow: none;
+  /* Unset, with fallbacks: --editor-language-menu-max-height (15rem), --editor-language-item-height
+     and -item-padding-x (to the menus' --editor-menu-item-height and -padding-x), and
+     --editor-language-check-size (1rem) */
   /* The link popover under a link: its width and padding, and its field. Unset, with fallbacks:
      --editor-link-popover-align (start; center or end) and -offset (6px, its gap to the link) */
   --editor-link-popover-width: 22rem;

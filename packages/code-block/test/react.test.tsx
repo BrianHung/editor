@@ -4,7 +4,14 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineCodeBlockView, type UseCodeLanguageMenu, useCodeLanguageMenu } from "../src/react";
+import {
+  CodeBlockCopyButton,
+  CodeBlockLanguageButton,
+  CodeBlockWrapButton,
+  defineCodeBlockView,
+  type UseCodeLanguageMenu,
+  useCodeLanguageMenu,
+} from "../src/react";
 
 afterEach(cleanup);
 
@@ -75,4 +82,52 @@ test("in a read-only editor the language button is disabled and opens nothing; C
   fireEvent.click(language);
   expect(menu.open).toBe(false);
   expect(screen.getByRole("button", { name: "Copy code" }).getAttribute("aria-disabled")).toBe(null);
+});
+
+test("the default header puts the language first and groups Copy and Wrap after it, as icon buttons", async () => {
+  await mount();
+  const header = document.querySelector("[data-slot=code-header]")!;
+  expect(header.firstElementChild!.getAttribute("data-slot")).toBe("code-language");
+  const actions = header.querySelector("[data-slot=code-actions]")!;
+  expect([...actions.children].map((b) => b.getAttribute("aria-label"))).toEqual(["Copy code", "Wrap code"]);
+  expect(actions.querySelectorAll("svg[aria-hidden]").length).toBe(2);
+  const wrap = screen.getByRole("button", { name: "Wrap code" });
+  expect(wrap.getAttribute("aria-pressed")).toBe("false");
+  await act(async () => void fireEvent.click(wrap));
+  expect(view.state.doc.firstChild!.attrs.wrap).toBe(true);
+  expect(wrap.getAttribute("aria-pressed")).toBe("true");
+});
+
+const clicks: string[] = [];
+function Header() {
+  return (
+    <>
+      <CodeBlockLanguageButton className="lang" onClick={() => clicks.push("language")}>
+        TS
+      </CodeBlockLanguageButton>
+      <CodeBlockCopyButton onClick={() => clicks.push("copy")}>Copy</CodeBlockCopyButton>
+      <CodeBlockWrapButton onClick={() => clicks.push("wrap")}>Wrap</CodeBlockWrapButton>
+    </>
+  );
+}
+
+test("a header's parts take a button's props and children, and run handlers given to them", async () => {
+  clicks.length = 0;
+  render(
+    <Editor.Root extension={union(defineBasicExtension(), defineCodeBlockView({ Header }))} defaultContent='<pre data-language="ts"><code>a</code></pre>'>
+      <Probe />
+      <Editor.Content />
+      <Menu />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  const language = screen.getByRole("button", { name: "Language: TypeScript" });
+  expect(language.className).toBe("lang");
+  expect(language.textContent).toBe("TS");
+  await act(async () => void fireEvent.click(language));
+  expect(menu.open).toBe(true);
+  await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Wrap code" })));
+  expect(view.state.doc.firstChild!.attrs.wrap).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Copy code" }));
+  expect(clicks).toEqual(["language", "wrap", "copy"]);
 });

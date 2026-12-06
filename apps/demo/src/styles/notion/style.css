@@ -178,6 +178,7 @@
   /* The code block's language menu: 240px, 8px from its button, a 28px search field in a 48px header. */
   --editor-language-menu-width: 240px;
   --editor-language-menu-offset: 8px;
+  --editor-language-menu-max-height: 20rem;
   --editor-language-search-margin: 12px 12px 8px;
   --editor-language-search-height: 28px;
   --editor-language-search-radius: 6px;

@@ -317,12 +317,13 @@
       "name": "code-language-menu",
       "type": "registry:ui",
       "title": "Code Language Menu",
-      "description": "A Base UI combobox for a code block's language, under its language button. Needs defineCodeBlockView.",
+      "description": "A code block's header, its language with Copy and Wrap as icon buttons, and a Base UI combobox for its language under the language button. Needs defineCodeBlockView.",
       "dependencies": ["@base-ui/react", "@editor-components/code-block", "@editor-components/react"],
       "registryDependencies": [
         "utils",
         "https://editor-components.brianhung.me/r/editor-menu.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "https://editor-components.brianhung.me/r/editor-icons.json",
+        "https://editor-components.brianhung.me/r/editor-tooltip.json"
       ],
       "files": [
         {

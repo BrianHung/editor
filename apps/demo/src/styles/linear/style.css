@@ -125,6 +125,7 @@
   /* The code block's language menu: narrow, 32px rows, and a search you type into without seeing. */
   --editor-language-menu-width: 176.5px;
   --editor-language-menu-offset: 4px;
+  --editor-language-menu-max-height: 20rem;
   --editor-language-item-height: 32px;
   --editor-language-item-padding-x: 10px;
 }

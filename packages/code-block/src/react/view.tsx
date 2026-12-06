@@ -1,7 +1,20 @@
 import { type NodeViewComponentProps, useEditable, useEditorState, useEditorView } from "@editor-components/react";
 import { codeLanguageMenu, deleteCodeBlock, languageLabel, setCodeCaption, toggleCodeLanguageMenu, toggleCodeWrap } from "@editor-components/code-block";
 import type { Node } from "prosemirror-model";
-import { type ComponentType, createContext, forwardRef, type Ref, useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+  type ButtonHTMLAttributes,
+  type ComponentType,
+  createContext,
+  forwardRef,
+  type MouseEvent,
+  type MouseEventHandler,
+  type Ref,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 /** A code block, as its header and preview read it. */
 export interface UseCodeBlock {
@@ -39,42 +52,127 @@ export function useCodeBlock(): UseCodeBlock {
   return context;
 }
 
+type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type">;
+
+// Pressing a header button leaves the selection, and focus, in the code. Handlers given (a
+// tooltip's) run too.
+const keepFocus = (onMouseDown?: MouseEventHandler<HTMLButtonElement>) => (e: MouseEvent<HTMLButtonElement>) => {
+  e.preventDefault();
+  onMouseDown?.(e);
+};
+const then = (onClick: MouseEventHandler<HTMLButtonElement> | undefined, action: () => void) => (e: MouseEvent<HTMLButtonElement>) => {
+  onClick?.(e);
+  action();
+};
+
 /**
- * The header's default: the language, which opens the language menu, Copy, and Wrap. Unstyled:
- * style `[data-slot=code-header]`, `[data-slot=code-language]`, `[data-slot=code-copy]` and
- * `[data-slot=code-wrap]`.
+ * The block's language (`[data-slot=code-language]`), which opens its language menu: disabled in a
+ * read-only editor. Children replace the label (a chevron after it, say).
+ */
+export const CodeBlockLanguageButton = forwardRef<HTMLButtonElement, ButtonProps>(function CodeBlockLanguageButton(
+  { children, onMouseDown, onClick, ...props },
+  ref,
+) {
+  const { label, editable, menuOpen, toggleMenu } = useCodeBlock();
+  return (
+    <button
+      type="button"
+      data-slot="code-language"
+      aria-label={`Language: ${label}`}
+      aria-haspopup="dialog"
+      aria-expanded={menuOpen}
+      aria-disabled={editable ? undefined : true}
+      {...props}
+      onMouseDown={keepFocus(onMouseDown)}
+      ref={ref}
+      onClick={then(onClick, toggleMenu)}
+    >
+      {children ?? label}
+    </button>
+  );
+});
+
+/**
+ * Copy (`[data-slot=code-copy]`): the block's text to the clipboard, `data-copied` for a moment
+ * after. Children replace its icon, a copy icon that turns to a check.
+ */
+export const CodeBlockCopyButton = forwardRef<HTMLButtonElement, ButtonProps>(function CodeBlockCopyButton({ children, onMouseDown, onClick, ...props }, ref) {
+  const { copied, copy } = useCodeBlock();
+  return (
+    <button
+      type="button"
+      data-slot="code-copy"
+      data-copied={copied ? "" : undefined}
+      aria-label="Copy code"
+      {...props}
+      onMouseDown={keepFocus(onMouseDown)}
+      ref={ref}
+      onClick={then(onClick, copy)}
+    >
+      {children ?? (copied ? <Icon d={CHECK} /> : <Icon d={COPY} />)}
+    </button>
+  );
+});
+
+/**
+ * Wrap (`[data-slot=code-wrap]`), pressed while long lines wrap; none in a read-only editor.
+ * Children replace its icon.
+ */
+export const CodeBlockWrapButton = forwardRef<HTMLButtonElement, ButtonProps>(function CodeBlockWrapButton({ children, onMouseDown, onClick, ...props }, ref) {
+  const { editable, wrap, toggleWrap } = useCodeBlock();
+  if (!editable) return null;
+  return (
+    <button
+      type="button"
+      data-slot="code-wrap"
+      aria-label="Wrap code"
+      aria-pressed={wrap}
+      {...props}
+      onMouseDown={keepFocus(onMouseDown)}
+      ref={ref}
+      onClick={then(onClick, toggleWrap)}
+    >
+      {children ?? <Icon d={WRAP} />}
+    </button>
+  );
+});
+
+const COPY =
+  "M5.5 5.5V3.75c0-.69.56-1.25 1.25-1.25h5.5c.69 0 1.25.56 1.25 1.25v5.5c0 .69-.56 1.25-1.25 1.25H10.5M3.75 5.5h5.5c.69 0 1.25.56 1.25 1.25v5.5c0 .69-.56 1.25-1.25 1.25h-5.5c-.69 0-1.25-.56-1.25-1.25v-5.5c0-.69.56-1.25 1.25-1.25Z";
+const CHECK = "m3.5 8.5 3 3 6-7";
+const WRAP = "M2.5 4h11M2.5 8h9a2 2 0 0 1 0 4H8.5m1.5-1.75L8.25 12 10 13.75M2.5 12h3";
+
+function Icon({ d }: { d: string }) {
+  return (
+    <svg
+      aria-hidden
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.25"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
+/**
+ * The header's default: the language at the start, which opens the language menu, and Copy and Wrap
+ * grouped at the end (`[data-slot=code-actions]`). Unstyled but for `content.css`: compose the
+ * parts, `CodeBlockLanguageButton`, `CodeBlockCopyButton` and `CodeBlockWrapButton`, for your own.
  */
 export function CodeBlockHeader() {
-  const { label, editable, menuOpen, toggleMenu, copied, copy, wrap, toggleWrap } = useCodeBlock();
   return (
     <>
-      <button
-        type="button"
-        data-slot="code-language"
-        aria-label={`Language: ${label}`}
-        aria-haspopup="dialog"
-        aria-expanded={menuOpen}
-        aria-disabled={editable ? undefined : true}
-        onMouseDown={(e) => e.preventDefault()}
-        onClick={toggleMenu}
-      >
-        {label}
-      </button>
-      <button
-        type="button"
-        data-slot="code-copy"
-        data-copied={copied ? "" : undefined}
-        aria-label="Copy code"
-        onMouseDown={(e) => e.preventDefault()}
-        onClick={copy}
-      >
-        {copied ? "Copied" : "Copy"}
-      </button>
-      {editable && (
-        <button type="button" data-slot="code-wrap" aria-label="Wrap code" aria-pressed={wrap} onMouseDown={(e) => e.preventDefault()} onClick={toggleWrap}>
-          Wrap
-        </button>
-      )}
+      <CodeBlockLanguageButton />
+      <span data-slot="code-actions">
+        <CodeBlockCopyButton />
+        <CodeBlockWrapButton />
+      </span>
     </>
   );
 }

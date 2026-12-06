@@ -30,7 +30,7 @@ import { BlockActionsButton, BlockHandle, type BlockMenuOptions } from "@/compon
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
-import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
+import { CodeHeaderCopy, CodeHeaderLanguage, CodeHeaderWrap, CodeLanguageMenu, codeHeaderButton } from "@/components/ui/code-language-menu";
 import { DiagramActions } from "@/components/ui/diagram-viewer";
 import { defineLastColorKey } from "@/components/ui/color-menu";
 import { ColumnControls } from "@/components/ui/column-controls";
@@ -57,8 +57,6 @@ export interface PageOptions {
   blockSelection?: boolean;
 }
 
-const headerIcon = "inline-flex size-(--editor-code-header-height) items-center justify-center p-0";
-
 const PREVIEW_MODES = [
   { mode: "code", label: "Code", icon: EditorIcons.showCode },
   { mode: "preview", label: "Preview", icon: EditorIcons.showPreview },
@@ -75,7 +73,7 @@ function CodePreviewMenu() {
   return (
     <EditorMenu>
       <EditorTooltip label="Code, preview or both">
-        <EditorMenuTrigger aria-label={`Show: ${current.label}`} className={headerIcon} onMouseDown={(e) => e.preventDefault()}>
+        <EditorMenuTrigger aria-label={`Show: ${current.label}`} className={codeHeaderButton} onMouseDown={(e) => e.preventDefault()}>
           <current.icon aria-hidden className="size-4" />
         </EditorMenuTrigger>
       </EditorTooltip>
@@ -98,59 +96,22 @@ function CodePreviewMenu() {
  * A diagram's block adds Code, Preview or Split, Expand and Download.
  */
 function CodeHeader() {
-  const { label, editable, menuOpen, toggleMenu, copied, copy, wrap, toggleWrap, remove, getPos } = useCodeBlock();
+  const { editable, remove, getPos } = useCodeBlock();
   return (
     <>
-      <button
-        type="button"
-        data-slot="code-language"
-        className="inline-flex items-center gap-1 whitespace-nowrap"
-        aria-label={`Language: ${label}`}
-        aria-haspopup="dialog"
-        aria-expanded={menuOpen}
-        aria-disabled={editable ? undefined : true}
-        onMouseDown={(e) => e.preventDefault()}
-        onClick={toggleMenu}
-      >
-        {label}
-        <EditorIcons.chevronDown aria-hidden className="size-2.5" />
-      </button>
+      <CodeHeaderLanguage />
       <span data-slot="code-actions" className="flex">
         {editable && <CodePreviewMenu />}
-        <DiagramActions className={headerIcon} />
-        <EditorTooltip label={copied ? "Copied" : "Copy code"}>
-          <button
-            type="button"
-            data-slot="code-copy"
-            data-copied={copied ? "" : undefined}
-            aria-label="Copy code"
-            className={headerIcon}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={copy}
-          >
-            {copied ? <EditorIcons.check aria-hidden className="size-4" /> : <EditorIcons.copy aria-hidden className="size-4" />}
-          </button>
-        </EditorTooltip>
+        <DiagramActions className={codeHeaderButton} />
+        <CodeHeaderCopy />
         {editable && (
           <>
-            <EditorTooltip label="Wrap code">
-              <button
-                type="button"
-                data-slot="code-wrap"
-                aria-label="Wrap code"
-                aria-pressed={wrap}
-                className={headerIcon}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={toggleWrap}
-              >
-                <EditorIcons.wrap aria-hidden className="size-4" />
-              </button>
-            </EditorTooltip>
-            <BlockActionsButton getPos={getPos} className={headerIcon} />
+            <CodeHeaderWrap />
+            <BlockActionsButton getPos={getPos} className={codeHeaderButton} />
             {/* Shown where a style sets --editor-code-delete-display. */}
             <span data-slot="code-delete">
               <EditorTooltip label="Delete">
-                <button type="button" aria-label="Delete code block" className={headerIcon} onMouseDown={(e) => e.preventDefault()} onClick={remove}>
+                <button type="button" aria-label="Delete code block" className={codeHeaderButton} onMouseDown={(e) => e.preventDefault()} onClick={remove}>
                   <EditorIcons.trash aria-hidden className="size-4" />
                 </button>
               </EditorTooltip>

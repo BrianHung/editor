@@ -4,11 +4,11 @@ import { pierreLanguage } from "@editor-components/code-highlights/languages";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { Editor } from "@editor-components/react";
-import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
+import { CodeHeader, CodeLanguageMenu } from "@/components/ui/code-language-menu";
 
 const extension = union(
   defineBasicExtension(),
-  defineCodeBlockView(),
+  defineCodeBlockView({ Header: CodeHeader }),
   // Each language loads when a block uses it, the live tokenizer on the first edit; colored by the --editor-code-* tokens
   defineCodeHighlights({ highlights: () => import("@pierre/highlights"), language: pierreLanguage, options: { theme: cssVariablesTheme } }),
 );
