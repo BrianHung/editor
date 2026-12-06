@@ -48,6 +48,18 @@ test("Enter keeps the line's indent; Backspace at the start makes a paragraph, k
   expect(doc()).toBe('doc(paragraph("if (a) {", hard_break, "  b", hard_break, "  c"))');
 });
 
+test("with leaveOnBlankLines, Enter on a second blank line at the end leaves the block, dropping them", () => {
+  const { type, press, doc } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ leaveOnBlankLines: true }))));
+  type("```");
+  type("a");
+  press("Enter");
+  press("Enter");
+  expect(doc()).toBe('doc(code_block("a\\n\\n"))');
+  press("Enter");
+  type("b");
+  expect(doc()).toBe('doc(code_block("a"), paragraph("b"))');
+});
+
 test("HTML from GitHub, GitLab, highlighters and VS Code keeps its language", () => {
   const { view } = page(
     [

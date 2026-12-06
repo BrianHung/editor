@@ -7,7 +7,7 @@ import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code
 import { defineColumns } from "@editor-components/columns";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
 import { type Content, type Extension, union } from "@editor-components/core";
-import { defineBasicExtension, defineMarkdownPaste, definePlaceholder, defineTypography } from "@editor-components/extensions";
+import { type CodeBlockOptions, defineBasicExtension, defineMarkdownPaste, definePlaceholder, defineTypography } from "@editor-components/extensions";
 import { openLinkEditor } from "@editor-components/extensions/link";
 import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
@@ -62,6 +62,8 @@ export interface PageOptions {
   title?: string;
   /** What `> ` makes as you type: a toggle list (default, `" ` making a quote) or a quote. */
   quote?: '"' | ">";
+  /** Options for code blocks (`defineCodeBlock`): `leaveOnBlankLines` for Enter on two blank lines at the end to leave one. */
+  codeBlock?: CodeBlockOptions;
 }
 
 const PREVIEW_MODES = [
@@ -143,9 +145,10 @@ export function definePage({
   blockSelection = true,
   title,
   quote,
+  codeBlock,
 }: PageOptions = {}) {
   return union(
-    defineBasicExtension({ quote }),
+    defineBasicExtension({ quote, codeBlock }),
     // The page's grid, which a style's --editor-page-* tokens size, and its settings on the doc.
     definePageAttrs(),
     title === undefined ? union() : definePageTitle({ placeholder: title }),

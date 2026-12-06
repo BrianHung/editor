@@ -107,6 +107,31 @@ test("Linear: the selection toolbar runs in Linear's order", async ({ page }) =>
   await expect(text).toBeFocused();
 });
 
+test("Linear: a code block's line numbers stay put while its code scrolls; Enter on two blank lines at its end leaves it", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Linear" }).click();
+  const text = page.getByRole("region", { name: "Linear" }).getByLabel("Issue description");
+  await text.click();
+  await page.keyboard.press("ControlOrMeta+End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter"); // out of the list it ends with
+  await page.keyboard.type(`\`\`\`const value = ${"long ".repeat(40)};`);
+  const pre = text.locator("pre");
+  const code = pre.locator("code");
+  const gutter = pre.locator("[data-slot=code-gutter]");
+  await code.evaluate((el) => {
+    el.scrollLeft = 200;
+  });
+  expect(await code.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  expect(await pre.evaluate((el) => el.scrollLeft)).toBe(0);
+  const [gutterBox, preBox] = [await gutter.boundingBox(), await pre.boundingBox()];
+  expect(gutterBox!.x - preBox!.x).toBeLessThan(2);
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Enter");
+  await page.keyboard.type("after");
+  await expect(code).toHaveText(/;$/);
+  await expect(text.locator("pre + p")).toHaveText("after");
+});
+
 test("Linear: a code block's header ends with Delete, which takes the block out", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("tab", { name: "Linear" }).click();
