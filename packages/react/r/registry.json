@@ -428,6 +428,25 @@
       ]
     },
     {
+      "name": "hover-preview",
+      "type": "registry:ui",
+      "title": "Hover Preview",
+      "description": "A card under the link or mention the pointer rests on, in a Base UI preview card. You say what it holds, from the link's address or the mention's id; it can load.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/hover-preview"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/hover-preview.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "link-popover",
       "type": "registry:ui",
       "title": "Link Popover",

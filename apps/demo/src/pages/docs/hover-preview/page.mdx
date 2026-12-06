@@ -1,0 +1,86 @@
+---
+title: Hover Preview
+description: A card when the pointer rests on a link or a mention, holding what you choose.
+---
+
+import * as api from "@/docs/api";
+import { HoverPreviewDemo } from "./demo";
+import demo from "./demo.tsx?raw";
+import source from "@/registry/hover-preview.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <HoverPreviewDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/hover-preview.json" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="@editor-components/react @editor-components/core @editor-components/hover-preview @base-ui/react" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/hover-preview.tsx" label="hover-preview.tsx" code={source} />
+</CodeTabs>
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Headless">
+
+<PackageManagers install="@editor-components/hover-preview" />
+
+`previewTarget(element)` reads which link or mention an element is, with no React. `@editor-components/hover-preview/react` adds `useHoverPreview()`: the target, the element to place a card against, and when to show it.
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/).
+
+## Usage
+
+```tsx
+import { HoverPreview } from "@/components/ui/hover-preview";
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <HoverPreview>
+    {async (target) =>
+      target.kind === "mention" ? <PageCard page={await getPage(target.id)} /> : <LinkCard href={target.href} />
+    }
+  </HoverPreview>
+</Editor.Root>
+```
+
+The card opens after the pointer rests for half a second, and moving to another link or mention while it shows switches at once. It stays while the pointer is on it, and closes on Escape or when typing starts. Screens without hover get no card.
+
+A mention gives its `id`, `mentionKind` and `label`; a link gives its `href` and `text`. Return a promise to load, and `fallback` shows until it settles. Return null for no card.
+
+## API Reference
+
+### HoverPreview
+
+<PropsTable rows={api.hoverPreviewProps} />

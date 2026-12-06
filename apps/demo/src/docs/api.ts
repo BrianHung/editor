@@ -29,6 +29,7 @@ export const entryPoints: string[][] = [
   ],
   ["`@editor-components/toolbar/react`", "`Toolbar.*`, `useBubbleMenu`"],
   ["`@editor-components/link-popover/react`", "`LinkPopover.*`, `useLinkPopover`"],
+  ["`@editor-components/hover-preview/react`", "`useHoverPreview`"],
   ["`@editor-components/block-handle/react`", "`useBlockHandle`"],
   ["`@editor-components/autocomplete/react`", "`Autocomplete.*`, `useAutocomplete`"],
   ["`@editor-components/react/tokens.css`", "Design tokens (`--editor-*`), light and dark"],
@@ -102,6 +103,7 @@ export const registry: [string, string][] = [
   ],
   ["block-handle", "The + and ⋮⋮ beside the block under the pointer: drag to move it, or open its menu."],
   ["link-popover", "The link at the cursor: open, copy, edit or remove it. ⌘K edits."],
+  ["hover-preview", "A card under the link or mention the pointer rests on, holding what you choose."],
   ["table-controls", "Grips on the hovered table's rows and columns, each with a menu, and + bars to add a line."],
   ["math-editor", "A popover for an equation's TeX, previewed in place as you type."],
   ["media-controls", "What image, video and embed controls share: a corner toolbar, and a picker with tabs, a link field and an upload button."],
@@ -271,6 +273,18 @@ export const blockHandleProps: PropRow[] = [
 ];
 
 export const classNameOnly: PropRow[] = [{ name: "className", type: "string", description: "Classes for the popup." }];
+
+export const hoverPreviewProps: PropRow[] = [
+  {
+    name: "children",
+    type: "(target: PreviewTarget) => ReactNode | Promise<ReactNode>",
+    description: "What the card holds for a link (`href`, `text`) or a mention (`id`, `mentionKind`, `label`). Null for no card.",
+  },
+  { name: "fallback", type: "ReactNode", description: "Shown while a promise from `children` is loading." },
+  { name: "delay", type: "number", default: "`500`", description: "How long the pointer rests before the card opens, in ms." },
+  { name: "closeDelay", type: "number", default: "`150`", description: "How long the pointer may be off the link and the card before it closes, in ms." },
+  { name: "className", type: "string", description: "Classes for the card." },
+];
 
 export const findBarProps: PropRow[] = [
   { name: "replace", type: "boolean", default: "`true`", description: "Whether to show the replace field and buttons." },
@@ -495,6 +509,7 @@ export const packages: string[][] = [
   ["`@editor-components/media`", "What image, video and embed blocks share: captions, resizing, alignment, a picker, uploads."],
   ["`@editor-components/image`", "Image blocks with captions, resizing and alignment, and images in a line; paste, drop and upload."],
   ["`@editor-components/video`", "Video files in the browser's player, uploaded or linked."],
+  ["`@editor-components/hover-preview`", "When to show a card for the link or mention under the pointer."],
   ["`@editor-components/embed`", "Embeds in sandboxed frames, and bookmark cards."],
   ["`@editor-components/columns`", "Blocks side by side, made by dropping a block beside another, with widths you drag."],
   ["`@editor-components/code-block`", "Code blocks: languages, indenting, a header with a language menu."],
