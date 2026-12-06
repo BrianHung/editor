@@ -49,6 +49,10 @@ Its blocks map to a schema it describes, so the editor takes that schema's nodes
   <CollaborationDemo binding="loro" />
 </ComponentPreview>
 
+## Plugins that write
+
+A plugin that writes in `appendTransaction` (an id, a normalized attribute) runs on every peer, so it skips a collaborator's edits and leaves the writing to the peer that made them. `isRemoteTransaction(tr)` from `@editor-components/core` tells them apart. It recognises y-prosemirror's, Loro's and prosemirror-collab's transactions as they are; a binding of your own sets `tr.setMeta("remote", true)` on the ones it dispatches. @automerge/prosemirror marks its transactions only with `addToHistory: false`, which local edits kept out of undo carry too, so they aren't told apart.
+
 ## Turning it on and off
 
 Each editor's binding is in it from the start; what the switch changes is a compartment holding the connection, a plugin (`definePlugin`) whose view joins the replica to the network and leaves when it is destroyed:

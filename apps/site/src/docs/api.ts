@@ -60,12 +60,13 @@ export const extensionPoints: [string, string][] = [
 
 export const helpers: [string, string][] = [
   ["union(...extensions)", "One extension from several."],
-  ["withPriority(extension, Priority.high), prec.high(extension)", "Orders an extension's keys and plugins before or after others."],
+  ["withPriority(extension, Priority.high)", "Orders an extension's keys and plugins before or after others."],
   ["resolve(extension)", "ProseMirror's `{ schema, plugins }`."],
   ["createState(extension, { content })", "An `EditorState`, from HTML or JSON content."],
   ["isActive(state, name, attrs?)", "Whether a mark or node is active at the selection."],
   ["sequence(...commands)", "Several commands as one transaction."],
   ["setContent, getHTML, getText, parseContent", "Reading and writing the document."],
+  ["isRemoteTransaction(tr)", "Whether a transaction brings in a collaborator's edit, so a plugin that writes in `appendTransaction` can skip it."],
 ];
 
 export const parts: [string, string][] = [
@@ -150,7 +151,7 @@ export const tokens: string[][] = [
 // Component pages: each registry component's props
 
 export const pageEditorProps: PropRow[] = [
-  { name: "defaultContent", type: "Content", description: "The first document, as HTML or ProseMirror JSON. Read on mount." },
+  { name: "defaultContent", type: "Content", description: "The first document, as HTML or ProseMirror JSON. Read on mount. HTML is parsed in the browser, so a server renders the editor empty; pass JSON to render the content on the server." },
   { name: "extension", type: "Extension", default: "`definePage()`", description: "Your own extensions. Read on mount." },
   { name: "onDocChange", type: "(doc: Node) => void", description: "Called with each new document." },
   { name: "label", type: "string", default: '`"Page text"`', description: "The text's accessible name." },
