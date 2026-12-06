@@ -29,22 +29,26 @@
   --editor-table-add-hover: var(--editor-menu-highlight);
   --editor-table-add-foreground: light-dark(#8e8b86, #ada9a3);
   --editor-table-add-icon-size: 12px;
-  /* The table of contents and the outline at the page's right edge, measured in Notion (dark): 14px
+  /* The table of contents and the outline at the page's right edge, measured in Notion: 14px
    * rows 30px tall, 24px a level, a 1px underline; scrolled to, a heading lands 64px down. The outline:
-   * lines 2px tall, 16/12/8px wide by level, the one being read lit with a glow; its list a 232px card,
-   * 13px rows 12px a level. The light colours are Notion's greys and blue, not measured. */
-  --editor-toc-foreground: light-dark(#787774, #7d7a75);
+   * lines 2px tall, 16/12/8px wide by level, the one being read lit (with a glow in dark); its list a
+   * 232px card, 13px rows 12px a level. */
+  --editor-toc-foreground: #7d7a75;
   --editor-toc-font-size: 14px;
   --editor-toc-indent: 24px;
-  --editor-toc-underline: light-dark(rgb(55 53 47 / 0.16), rgb(255 255 235 / 0.1));
+  --editor-toc-underline: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
+  --editor-toc-hover: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
   --editor-toc-target-background: rgb(35 131 226 / 0.14);
   --editor-heading-scroll-margin: 64px;
-  --editor-outline-line-active: light-dark(rgb(55 53 47 / 0.8), #d3d3d3);
-  --editor-outline-line-glow: 0 0 3px var(--editor-outline-line-active);
+  --editor-outline-line: light-dark(rgb(28 19 1 / 0.11), rgb(255 252 235 / 0.306));
+  --editor-outline-line-active: light-dark(#32302c, #d3d3d3);
+  --editor-outline-line-glow: 0 0 3px light-dark(transparent, #d3d3d3);
   --editor-outline-background: light-dark(#fff, #191919);
   --editor-outline-radius: 14px;
-  --editor-outline-foreground: light-dark(#787774, #ada9a3);
-  --editor-outline-active-foreground: light-dark(#2383e2, #2783de);
+  --editor-outline-foreground: light-dark(#7d7a75, #ada9a3);
+  --editor-outline-hover-foreground: light-dark(#2c2c2b, #f0efed);
+  --editor-outline-hover-background: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
+  --editor-outline-active-foreground: #2783de;
   --editor-menu-background: light-dark(#fff, #252525);
   --editor-menu-border: transparent;
   --editor-menu-border-width: 0px;
@@ -225,9 +229,12 @@
   --editor-menu-separator-margin-after: 3px;
 }
 
-/* The block menu's Color: 220px, 28px rows, a 26px swatch with 6px corners, the name 8px after it. */
+/* The block menu's Color: 220px, 28px rows, a 26px swatch with 6px corners, the name 8px after it;
+ * a heading's text 24px above its first row, a rule 9px under the last and 12px over the next heading. */
 .style-notion [data-menu="color"] {
   --editor-color-menu-width: 220px;
+  --editor-menu-label-padding: 6px 8px 9.5px;
+  --editor-menu-separator-margin-after: 6px;
   --editor-menu-item-height: 28px;
   --editor-menu-item-icon-size: 26px;
   --editor-menu-item-padding-y: 1px;

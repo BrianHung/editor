@@ -1,6 +1,7 @@
 "use client";
 
-import { COLORS, highlightOf, setHighlight, setTextColor, textColorOf } from "@editor-components/extensions/color";
+import { defineKeymap, Priority, withPriority } from "@editor-components/core";
+import { COLORS, highlightOf, setHighlight, setTextColor, textColorOf, toggleHighlight } from "@editor-components/extensions/color";
 import { shallowEqual, useEditorState, useEditorView } from "@editor-components/react";
 import type { Command } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -70,6 +71,16 @@ export function useRecentColors(): PickedColor[] {
   );
 }
 
+/** Color the selection with the color picked last (`rememberColor`); before any pick, toggle a yellow highlight. */
+export const applyLastColor: Command = (state, dispatch) => {
+  const last = recent[0];
+  if (!last) return toggleHighlight()(state, dispatch);
+  return (last.kind === "text" ? setTextColor : setHighlight)(last.color)(state, dispatch);
+};
+
+/** ⌘⇧H applies the color picked last, ahead of `defineColor`'s highlight on the same keys. */
+export const defineLastColorKey = () => withPriority(defineKeymap({ "Mod-Shift-h": applyLastColor }), Priority.high);
+
 /** A picked color's name: "Red text", "Default background". */
 export const colorName = ({ kind, color }: PickedColor) => `${color ? name(color) : "Default"} ${kind === "text" ? "text" : "background"}`;
 
@@ -80,7 +91,7 @@ export interface ColorItemsProps {
   /** Called with a color's name, or null for the default. */
   onText: (color: string | null) => void;
   onBackground: (color: string | null) => void;
-  /** Shown first, under "Last used", when given and not empty: the colors picked lately. */
+  /** Shown first, under "Last used", when given and not empty: the color picked last, with ⌘⇧H, which applies it (`defineLastColorKey`). */
   recent?: PickedColor[];
 }
 
@@ -88,7 +99,7 @@ const DEFAULT = "default";
 
 /**
  * Two sets of radio items, "Text color" and "Background color", each a color by name with a swatch,
- * checked where it is the current one; first, given `recent`, the colors picked lately under "Last
+ * checked where it is the current one; first, given `recent`, the color picked last under "Last
  * used". For a menu or a submenu of your own.
  */
 export function ColorItems({ text, background, onText, onBackground, recent }: ColorItemsProps) {
@@ -98,10 +109,11 @@ export function ColorItems({ text, background, onText, onBackground, recent }: C
         <>
           <EditorMenuGroup>
             <EditorMenuLabel>Last used</EditorMenuLabel>
-            {recent.map((picked) => (
+            {recent.slice(0, 1).map((picked) => (
               <EditorMenuItem
                 key={`${picked.kind}-${picked.color}`}
                 closeOnClick
+                shortcut="⌘⇧H"
                 icon={picked.kind === "text" ? <ColorSwatch color={picked.color} /> : <ColorSwatch background={picked.color} />}
                 onClick={() => (picked.kind === "text" ? onText : onBackground)(picked.color)}
               >

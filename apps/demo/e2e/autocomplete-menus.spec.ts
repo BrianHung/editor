@@ -127,3 +127,12 @@ test("Mentions: one @ menu lists people, pages and issues under headings; each p
   await expect(text.locator("[data-mention]")).toHaveText(["ENG-123 Menus open at the caret", "🗺️Roadmap"]);
   expect(await text.locator("[data-mention]").evaluateAll((els) => els.map((el) => el.getAttribute("data-kind")))).toEqual(["issue", "page"]);
 });
+
+test("Gallery: the Slash menu card shows its menu open on load", async ({ page }) => {
+  await page.goto("/gallery/#notion");
+  await page
+    .locator("[data-slot=card]")
+    .filter({ has: page.getByRole("heading", { name: "Slash menu" }) })
+    .scrollIntoViewIfNeeded();
+  await expect(page.locator("[data-menu=blocks]")).toBeVisible();
+});

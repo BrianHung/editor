@@ -140,7 +140,7 @@ export function EditorMenuSeparator({ className, ...props }: ComponentProps<type
     <Menu.Separator
       {...props}
       className={cn(
-        "mx-(--editor-menu-item-padding-x) my-(--editor-menu-separator-margin) h-[var(--editor-menu-separator-height,var(--editor-menu-border-width))] bg-editor-menu-separator",
+        "mx-(--editor-menu-item-padding-x) mt-(--editor-menu-separator-margin) mb-[var(--editor-menu-separator-margin-after,var(--editor-menu-separator-margin))] h-[var(--editor-menu-separator-height,var(--editor-menu-border-width))] bg-editor-menu-separator",
         className as string,
       )}
     />
@@ -153,7 +153,7 @@ export function EditorMenuLabel({ className, ...props }: ComponentProps<typeof M
     <Menu.GroupLabel
       {...props}
       className={cn(
-        "p-[var(--editor-menu-label-padding,6px_var(--editor-menu-item-padding-x)_4px)] font-(--editor-menu-group-label-weight) text-(length:--editor-menu-group-label-size) text-[var(--editor-menu-group-label-color,var(--editor-menu-muted))]",
+        "p-[var(--editor-menu-label-padding,6px_var(--editor-menu-item-padding-x)_4px)] font-(--editor-menu-group-label-weight) text-(length:--editor-menu-group-label-size) text-[var(--editor-menu-group-label-color,var(--editor-menu-muted))] leading-[var(--editor-menu-group-label-line-height,1.2)]",
         className as string,
       )}
     />

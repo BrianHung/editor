@@ -87,6 +87,8 @@ export interface AutocompleteMenuProps<C extends MenuCompletion> {
   pendingSection?: CompletionSection;
   /** When nothing matches. Without it, the menu closes instead. */
   empty?: ReactNode;
+  /** After the rows, inside the list's scroll: a hint such as "Type to search". */
+  end?: ReactNode;
   /** Below the list, outside its scroll: a "Close menu  esc" row, given the function that closes the list. */
   footer?: ReactNode | ((close: () => void) => ReactNode);
   /** Names the menu for a style, as `data-menu`: `"blocks"`, `"people"`. */
@@ -239,6 +241,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   pending,
   pendingSection,
   empty,
+  end,
   footer,
   menu,
   className,
@@ -379,6 +382,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
                     empty={empty}
                     className="flex min-h-(--editor-menu-item-height) flex-col justify-center px-(--editor-menu-item-padding-x) text-(length:--editor-menu-font-size) text-editor-menu-muted empty:hidden"
                   />
+                  {end}
                 </Autocomplete.List>
                 {footer && (
                   <div className="flex-none border-editor-menu-separator border-t-[length:var(--editor-menu-footer-border-width,1px)] p-(--editor-menu-padding)">

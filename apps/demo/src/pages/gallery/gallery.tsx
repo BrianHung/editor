@@ -1,4 +1,4 @@
-import { Editor, useEditorView } from "@editor-components/react";
+import { Editor, useEditorState, useEditorView } from "@editor-components/react";
 import { TextSelection } from "prosemirror-state";
 import * as React from "react";
 import { CodeBlock, CopyButton, type Lang } from "@/components/site/code";
@@ -82,14 +82,20 @@ function GalleryCard({
 /** Types `text` at the end of the document once the editor mounts, so a menu shows open. */
 function TypeOnMount({ text }: { text: string }) {
   const view = useEditorView();
+  const atEnd = useEditorState((state) => state.selection.empty && state.selection.head === TextSelection.atEnd(state.doc).head);
   // Once per editor, though Strict Mode runs effects twice.
   const typed = React.useRef<unknown>(null);
   React.useEffect(() => {
     if (!view || typed.current === view) return;
+    // The cursor moves first and the text comes once it has, as typing: autocomplete opens only
+    // for text typed where the cursor already was.
+    if (!atEnd) {
+      view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)));
+      return;
+    }
     typed.current = view;
-    const { state } = view;
-    view.dispatch(state.tr.setSelection(TextSelection.atEnd(state.doc)).insertText(text));
-  }, [view, text]);
+    view.dispatch(view.state.tr.insertText(text));
+  }, [view, atEnd, text]);
   return null;
 }
 
