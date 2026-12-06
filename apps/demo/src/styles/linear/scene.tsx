@@ -153,13 +153,18 @@ function Breadcrumb() {
       style={{ borderBottom: `0.5px solid ${C.divider}` }}
       aria-hidden
     >
-      <span className="flex size-[18px] items-center justify-center rounded-[5px] bg-[#d97706] font-semibold text-[10px] text-white">A</span>
-      <span>Atlas</span>
-      <SFChevronRight size={9} style={{ color: C.muted }} />
-      <span>Issues</span>
-      <SFChevronRight size={9} style={{ color: C.muted }} />
+      {/* Narrow, the team and view go and the identifier stays whole: only the title truncates. */}
+      <span className="flex shrink-0 items-center gap-2 whitespace-nowrap @max-[480px]:hidden">
+        <span className="flex size-[18px] items-center justify-center rounded-[5px] bg-[#d97706] font-semibold text-[10px] text-white">A</span>
+        <span>Atlas</span>
+        <SFChevronRight size={9} style={{ color: C.muted }} />
+        <span>Issues</span>
+        <SFChevronRight size={9} style={{ color: C.muted }} />
+      </span>
       <span className="flex min-w-0 items-center gap-1.5">
-        <span style={{ color: C.muted }}>ENG-482</span>
+        <span className="shrink-0 whitespace-nowrap" style={{ color: C.muted }}>
+          ENG-482
+        </span>
         <span className="truncate">Menus open at the caret</span>
       </span>
       <span className="ml-1 shrink-0" style={{ color: C.muted }}>

@@ -48,7 +48,7 @@ export function P({ children, className }: { children: React.ReactNode; classNam
   return (
     <p
       className={cn(
-        "text-[15px] leading-7 text-muted-foreground [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:decoration-foreground/25 [&_a]:underline-offset-[5px] [&_a]:transition-colors [&_a:hover]:decoration-foreground [&_a:has(>code)]:underline-offset-[7px]",
+        "text-[15px] leading-7 text-muted-foreground [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:decoration-foreground/25 [&_a]:underline-offset-[5px] [&_a]:transition-colors [&_a]:hover:decoration-foreground [&_a:has(>code)]:underline-offset-[7px]",
         className,
       )}
     >
@@ -57,14 +57,15 @@ export function P({ children, className }: { children: React.ReactNode; classNam
   );
 }
 
-// Breaks only between the words of a code span, never inside an identifier or after its hyphens
+// Breaks only between the words of a code span, never inside an identifier or after its hyphens; on a
+// phone, a word too long for the line breaks anywhere rather than run off the page.
 const words = (text: string) =>
   text.split(/( +)/).map((w, i) =>
     i % 2 ? (
       w
     ) : (
       // biome-ignore lint/suspicious/noArrayIndexKey: the words of a fixed string
-      <span key={i} className="whitespace-nowrap">
+      <span key={i} className={w.length > 24 ? "whitespace-nowrap max-sm:whitespace-normal max-sm:[overflow-wrap:anywhere]" : "whitespace-nowrap"}>
         {w}
       </span>
     ),

@@ -106,11 +106,11 @@ function MobileMenu({ page, open, onOpenChange }: { page: Page; open: boolean; o
         <SFLine3Horizontal size={16} />
         Menu
       </SheetTrigger>
-      <SheetContent side="left" className="gap-0 overflow-y-auto p-0 data-[side=left]:w-full data-[side=left]:border-r-0">
+      <SheetContent side="left" className="gap-0 overflow-y-auto p-0 pl-[env(safe-area-inset-left)] data-[side=left]:w-full data-[side=left]:border-r-0">
         <SheetHeader className="h-16 flex-row items-center px-4">
           <SheetTitle className="text-[15px] font-medium">Menu</SheetTitle>
         </SheetHeader>
-        <nav aria-label="Main" className="flex flex-col gap-8 px-6 pt-4 pb-10">
+        <nav aria-label="Main" className="flex flex-col gap-8 px-6 pt-4 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
           {MENU.map((group) => (
             <div key={group.label} className="flex flex-col gap-3">
               <p className="text-sm text-muted-foreground">{group.label}</p>

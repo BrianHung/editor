@@ -108,6 +108,8 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 body {
+  /* viewport-fit=cover: in landscape, keep the page clear of the notch and the home bar's corners. */
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);

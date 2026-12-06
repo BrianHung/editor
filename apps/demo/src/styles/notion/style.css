@@ -128,6 +128,10 @@
   --editor-menu-preview-background: #2c2c2b;
   --editor-menu-preview-foreground: #f0efed;
   --editor-menu-preview-shadow: rgb(0 0 0 / 0.08) 0 4px 12px -2px, rgb(255 255 255 / 0.05) 0 0 0 1px inset;
+  /* A phone has no room beside the menu, and no pointer to show a preview for. */
+  @media (max-width: 639px) {
+    --editor-menu-preview-display: none;
+  }
   /* Tooltips: a dark card in both modes, under the button, after a third of a second. */
   --editor-tooltip-delay: 330ms;
   --editor-tooltip-side: bottom;
