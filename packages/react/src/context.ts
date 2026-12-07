@@ -28,7 +28,7 @@ export function createEditorStore(state: EditorState): EditorStore & { set(state
 }
 
 /**
- * What the parts inside a Root share. It changes only when the view mounts or `editable` changes, so a part re-renders
+ * What the parts inside a Root or Provider share. It changes only when the view mounts or `editable` changes, so a part re-renders
  * for a new state only through `useEditorState`, and only when what it reads changed.
  */
 export interface EditorContextValue {
@@ -43,12 +43,12 @@ export interface EditorContextValue {
   reconfigure: (compartment: Compartment, extension: Extension) => () => void;
 }
 
-/** The nearest `Editor.Root`'s store and view. */
+/** The nearest `Editor.Root`'s or `Editor.Provider`'s store and view. */
 export const EditorContext = createContext<EditorContextValue | null>(null);
 
-/** The store and view from the nearest `Editor.Root`; `hook` names the caller in the error when there is none. */
+/** The store and view from the nearest `Editor.Root` or `Editor.Provider`; `hook` names the caller in the error when there is none. */
 export function useEditorContext(hook: string): EditorContextValue {
   const value = useContext(EditorContext);
-  if (!value) throw new Error(`${hook} must be called inside <Editor.Root>.`);
+  if (!value) throw new Error(`${hook} must be called inside <Editor.Root> or <Editor.Provider>.`);
   return value;
 }

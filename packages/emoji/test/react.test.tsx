@@ -1,14 +1,16 @@
+import { defineAutocomplete } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
-import { union } from "@editor-components/core";
+import { createState, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { Editor, useEditorView } from "@editor-components/react";
 import data from "@emoji-components/data/en/iamcal.json";
-import { act, cleanup, render } from "@testing-library/react";
-import type { EditorView } from "prosemirror-view";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { EditorView } from "prosemirror-view";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { afterEach, expect, test } from "vitest";
-import { defineEmoji, type EmojiCompletion } from "../src";
-import { EmojiProvider } from "emoji-components";
-import { EmojiPicker, useEmojiCompletions } from "../src/react";
+import { defineEmoji, type EmojiCompletion, emojiCompletions } from "../src";
+import { EmojiProvider, type UseEmojiSuggestionsReturnValue } from "emoji-components";
+import { EmojiPicker, useEmojiCompletions, useEmojiMenu } from "../src/react";
 
 afterEach(cleanup);
 // jsdom has no canvas; emoji-components checks the font's emoji with one, and draws text without it.
@@ -103,4 +105,119 @@ test("arrow keys move through the picker's grid, and picking inserts into the ed
   expect(highlighted()).toBe("1f603");
   await key("Enter");
   expect(view.state.doc.textContent).toBe("😃");
+});
+
+/** A view the app makes and owns, as a composer does, with the hooks given it through `Editor.Provider`. */
+function OwnedView({ children }: { children: ReactNode }) {
+  const [initial] = useState(() =>
+    createState(union(defineBasicExtension(), defineEmoji(), defineAutocomplete({ sources: [emojiCompletions({ limit: 3 })] }))),
+  );
+  const [state, setState] = useState(initial);
+  const [owned, setOwned] = useState<EditorView | null>(null);
+  const mount = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const made: EditorView = new EditorView(mount.current, {
+      state: initial,
+      dispatchTransaction: (tr) => {
+        const next = made.state.apply(tr);
+        made.updateState(next);
+        setState(next);
+      },
+    });
+    view = made;
+    setOwned(made);
+    return () => made.destroy();
+  }, [initial]);
+  return (
+    <>
+      <div ref={mount} />
+      <Editor.Provider view={owned} state={state}>
+        {children}
+      </Editor.Provider>
+    </>
+  );
+}
+
+let menu: UseEmojiSuggestionsReturnValue;
+/** emoji-components' suggestion menu, as its styled menus draw one. */
+function SuggestionMenu() {
+  menu = useEmojiMenu();
+  if (!menu.open) return null;
+  return (
+    <ul {...menu.getListProps()}>
+      {menu.suggestions.map((s, index) => (
+        <li key={s.record.unified} {...menu.getOptionProps(index)}>
+          {s.shortcode.slice(0, s.match?.[1] ?? 0)}|{s.shortcode.slice(s.match?.[1] ?? 0)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+test("useEmojiMenu gives a view the app owns the : list in emoji-components' shape; the editor keeps the keys", async () => {
+  render(
+    <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
+      <OwnedView>
+        <SuggestionMenu />
+      </OwnedView>
+    </EmojiProvider>,
+  );
+  await act(async () => {});
+  await act(async () => type("hi :smi"));
+  expect(menu.open).toBe(true);
+  expect(menu.query).toBe("smi");
+  // Each with its record, and where the query is in its shortcode, for the menu to mark.
+  expect(menu.suggestions).toHaveLength(3);
+  expect(menu.suggestions[0]).toMatchObject({ record: { unified: "1f604" }, shortcode: "smile", match: [0, 3] });
+  expect(menu.suggestions.every((s) => s.shortcode.startsWith("smi") && s.match?.join() === "0,3")).toBe(true);
+  expect(menu.highlightedIndex).toBe(0);
+  const options = () => [...document.querySelectorAll("[role=option]")];
+  expect(options().map((o) => o.textContent)).toEqual(menu.suggestions.map((s) => `smi|${s.shortcode.slice(3)}`));
+  // The text names the list and its highlighted option, as the autocomplete's own parts do.
+  expect(view.dom.getAttribute("aria-controls")).toBe(document.querySelector("[role=listbox]")!.id);
+  expect(view.dom.getAttribute("aria-activedescendant")).toBe(options()[0]!.id);
+
+  // The keys are the editor's: the menu takes none, and ↓ moves the highlight it shows.
+  expect(menu.onKeyDown(new KeyboardEvent("keydown", { key: "ArrowDown" }))).toBe(false);
+  await act(async () => void press("ArrowDown"));
+  expect(menu.highlightedIndex).toBe(1);
+  expect(options()[1]!.getAttribute("aria-selected")).toBe("true");
+  await act(async () => menu.highlight(2));
+  expect(view.dom.getAttribute("aria-activedescendant")).toBe(options()[2]!.id);
+
+  // A press picks, in place of the query.
+  await act(async () => void fireEvent.mouseDown(options()[0]!));
+  expect(view.state.doc.textContent).toBe("hi 😄");
+  expect(menu.open).toBe(false);
+
+  await act(async () => type(" :tad"));
+  await act(async () => menu.dismiss());
+  expect(menu.open).toBe(false);
+  expect(view.state.doc.textContent).toBe("hi 😄 :tad");
+});
+
+test("useEmojiMenu's insert puts a picker's emoji in place of the query", async () => {
+  render(
+    <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
+      <OwnedView>
+        <SuggestionMenu />
+      </OwnedView>
+    </EmojiProvider>,
+  );
+  await act(async () => {});
+  await act(async () => type("go :ta"));
+  expect(menu.open).toBe(true);
+  await act(async () =>
+    menu.insert({
+      emoji: "🎉",
+      unified: "1f389",
+      baseUnified: "1f389",
+      name: "party popper",
+      shortcode: "tada",
+      shortcodes: ["tada"],
+      skinTone: 0,
+      isCustom: false,
+    }),
+  );
+  expect(view.state.doc.textContent).toBe("go 🎉");
 });
