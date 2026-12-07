@@ -12,10 +12,23 @@ let katex: Katex | null = null;
 let loading: Promise<Katex> | null = null;
 const listeners = new Set<() => void>();
 
-/** KaTeX, imported the first time an equation is drawn, so it stays out of the page's first chunk. */
+/**
+ * The faces of KaTeX's fonts most equations are set in. Its stylesheet loads each with
+ * `font-display: block`, so an equation drawn before its faces have loaded is blank, then appears.
+ */
+const FACES = ["1em KaTeX_Main", "italic 1em KaTeX_Math", "1em KaTeX_Size1", "1em KaTeX_Size2", "1em KaTeX_AMS"];
+
+/** Load `FACES`, where there is a document whose stylesheets declare them. Never fails: a face that doesn't load is drawn when it does. */
+const loadFaces = (): Promise<unknown> =>
+  typeof document === "undefined" || !document.fonts ? Promise.resolve() : Promise.all(FACES.map((face) => document.fonts.load(face))).catch(() => {});
+
+/**
+ * KaTeX, imported the first time an equation is drawn, so it stays out of the page's first chunk,
+ * and ready once its common faces have loaded too, so the first equations don't flash in.
+ */
 export function loadKatex(): Promise<Katex> {
-  loading ??= import("katex").then(
-    (module) => {
+  loading ??= Promise.all([import("katex"), loadFaces()]).then(
+    ([module]) => {
       katex = module.default;
       for (const listener of listeners) listener();
       return katex;
