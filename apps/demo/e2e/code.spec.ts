@@ -5,6 +5,8 @@ async function codeBlock(page: import("@playwright/test").Page) {
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
+  // In the middle of the window, so a menu has room below and doesn't flip above.
+  await text.evaluate((el) => (getSelection()?.focusNode?.parentElement ?? el).scrollIntoView({ block: "center" }));
   await page.keyboard.type("```");
   const pre = text.locator("pre").last();
   await expect(pre).toBeVisible();
