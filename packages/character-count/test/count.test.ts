@@ -44,3 +44,21 @@ test("a word limit counts words, and the lowest of two limits holds", () => {
   expect(view.state.doc.textContent).toBe("one two");
   expect(characterCountState(view.state)).toMatchObject({ maxCharacters: 100, maxWords: 2 });
 });
+
+test("an edit counts only the block it changed again", () => {
+  const { view } = (current = setup(defineBasicExtension(), `<p>one two</p><ul><li><p>three</p></li></ul><p>four</p>`));
+  expect(countText(view.state.doc)).toEqual({ characters: 16, words: 4 });
+  const segment = Intl.Segmenter.prototype.segment;
+  const segmented: string[] = [];
+  Intl.Segmenter.prototype.segment = function (this: Intl.Segmenter, input: string) {
+    segmented.push(input);
+    return segment.call(this, input);
+  };
+  try {
+    view.dispatch(view.state.tr.insertText(" five", view.state.doc.content.size - 1));
+    expect(countText(view.state.doc)).toEqual({ characters: 21, words: 5 });
+  } finally {
+    Intl.Segmenter.prototype.segment = segment;
+  }
+  expect(new Set(segmented)).toEqual(new Set(["four five"]));
+});
