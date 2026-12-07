@@ -1,4 +1,4 @@
-import { defineAutocomplete } from "@editor-components/autocomplete";
+import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { createState, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
@@ -9,7 +9,7 @@ import { EditorView } from "prosemirror-view";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { afterEach, expect, test } from "vitest";
 import { defineEmoji, type EmojiCompletion, emojiCompletions } from "../src";
-import { EmojiProvider, type UseEmojiSuggestionsReturnValue } from "emoji-components";
+import { EmojiPicker as Parts, EmojiProvider, type UseEmojiSuggestionsReturnValue } from "emoji-components";
 import { EmojiPicker, useEmojiCompletions, useEmojiMenu } from "../src/react";
 
 afterEach(cleanup);
@@ -112,10 +112,8 @@ test("arrow keys move through the picker's grid, and picking inserts into the ed
 });
 
 /** A view the app makes and owns, as a composer does, with the hooks given it through `Editor.Provider`. */
-function OwnedView({ children }: { children: ReactNode }) {
-  const [initial] = useState(() =>
-    createState(union(defineBasicExtension(), defineEmoji(), defineAutocomplete({ sources: [emojiCompletions({ limit: 3 })] }))),
-  );
+function OwnedView({ children, source = emojiCompletions({ limit: 3 }) }: { children: ReactNode; source?: CompletionSource<EmojiCompletion> }) {
+  const [initial] = useState(() => createState(union(defineBasicExtension(), defineEmoji(), defineAutocomplete({ sources: [source] }))));
   const [state, setState] = useState(initial);
   const [owned, setOwned] = useState<EditorView | null>(null);
   const mount = useRef<HTMLDivElement>(null);
@@ -225,4 +223,52 @@ test("useEmojiMenu's insert puts a picker's emoji in place of the query", async 
     }),
   );
   expect(view.state.doc.textContent).toBe("go 🎉");
+});
+
+/** A Notion-style `:` menu: emoji-components' grid, searching names and keywords, moving its own highlight with the editor's keys. */
+function GridMenu() {
+  const view = useEditorView();
+  menu = useEmojiMenu({ ownKeys: true });
+  if (!view || !menu.open) return null;
+  return (
+    <Parts.Root query={menu.query} keyboardTarget={view.dom} columns={8} frequent={false} onSelect={(selection) => menu.insert(selection)}>
+      <Parts.Viewport style={{ height: 300 }} />
+    </Parts.Root>
+  );
+}
+
+test("a grid that takes its own keys: the arrows move its highlight, Enter inserts its emoji for the query, and Escape still closes", async () => {
+  render(
+    <EmojiProvider renderer="native" data={grid} defaultFrequents={{}}>
+      <OwnedView source={emojiCompletions({ matchBy: "search", limit: 200 })}>
+        <GridMenu />
+      </OwnedView>
+    </EmojiProvider>,
+  );
+  await act(async () => {});
+  await act(async () => type("hi :grin"));
+  expect(menu.open).toBe(true);
+  const key = (k: string) => act(async () => void view.dom.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true })));
+  const highlighted = () => document.getElementById(view.dom.getAttribute("aria-activedescendant") ?? "")?.getAttribute("data-unified");
+  // Nothing in the grid is highlighted yet, so Enter picks nothing: not the autocomplete's first option, and no new line.
+  await key("Enter");
+  expect(view.state.doc.textContent).toBe("hi :grin");
+  // The text names the grid, which keeps its own active option.
+  expect(view.dom.getAttribute("aria-controls")).toBe(document.querySelector("[role=listbox]")?.id);
+  // Found by name and keyword, 😁 "grin" first, then 😀 "grinning face".
+  await key("ArrowDown");
+  expect(highlighted()).toBe("1f601");
+  await key("ArrowRight");
+  expect(highlighted()).toBe("1f600");
+  // The autocomplete's own highlight never moved; Enter picks the grid's cell, in place of the query.
+  expect(menu.highlightedIndex).toBe(0);
+  await key("Enter");
+  expect(view.state.doc.textContent).toBe("hi 😀");
+  expect(menu.open).toBe(false);
+
+  await act(async () => type(" :grin"));
+  expect(menu.open).toBe(true);
+  await key("Escape");
+  expect(menu.open).toBe(false);
+  expect(view.state.doc.textContent.endsWith(" :grin")).toBe(true);
 });

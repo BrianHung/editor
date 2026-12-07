@@ -6,6 +6,8 @@ import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-s
 interface Slot {
   own: EmojiStore | null;
   supplied: EmojiStore | null;
+  /** Whether its data waits to load until a `:` query asks for it. */
+  lazy: boolean;
 }
 
 const key = new PluginKey<Slot>("emoji");
@@ -19,8 +21,9 @@ export const getEmojiStore = (state: EditorState): EmojiStore | null => {
 };
 
 /**
- * Supply emoji data to an editor whose `defineEmoji` was given none, and start loading it. The
- * React parts supply emoji-components' store. Fails when the editor has its own store or this one.
+ * Supply emoji data to an editor whose `defineEmoji` was given none, and start loading it, unless
+ * the editor loads it lazily. The React parts supply emoji-components' store. Fails when the editor
+ * has its own store or this one.
  */
 export const supplyEmojiStore =
   (store: EmojiStore): Command =>
@@ -28,25 +31,25 @@ export const supplyEmojiStore =
     const slot = key.getState(state);
     if (!slot || slot.own || slot.supplied === store) return false;
     if (dispatch) {
-      store.load().catch(() => {});
+      if (!slot.lazy) store.load().catch(() => {});
       dispatch(addEffects(state.tr, supply.of(store)).setMeta("addToHistory", false));
     }
     return true;
   };
 
-/** Holds the store and starts loading its data once the editor is on the page. */
-export const emojiStorePlugin = (own: EmojiStore | null) =>
+/** Holds the store and, unless `lazy`, starts loading its data once the editor is on the page. */
+export const emojiStorePlugin = (own: EmojiStore | null, lazy = false) =>
   new Plugin<Slot>({
     key,
     state: {
-      init: () => ({ own, supplied: null }),
+      init: () => ({ own, supplied: null, lazy }),
       apply: (tr, slot) => {
         const supplied = effectOf(tr, supply);
         return supplied ? { ...slot, supplied } : slot;
       },
     },
     view() {
-      own?.load().catch(() => {});
+      if (!lazy) own?.load().catch(() => {});
       return {};
     },
   });

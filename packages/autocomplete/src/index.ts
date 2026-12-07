@@ -10,6 +10,7 @@ export {
   type AutocompleteState,
   autocompleteState,
   closeCompletion,
+  type CompletionListOptions,
   highlightCompletion,
   moveCompletionHighlight,
   openCompletion,

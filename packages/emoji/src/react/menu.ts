@@ -24,17 +24,29 @@ function merge<P extends object, O extends object>(props: P | undefined, own: O)
   return merged;
 }
 
+/** Options for `useEmojiMenu`. */
+export interface UseEmojiMenuOptions {
+  /**
+   * The menu moves its own highlight and picks with its own keys, as emoji-components'
+   * `EmojiPicker` grid does with `keyboardTarget` set to the editor's DOM: the autocomplete leaves
+   * it the arrows, Enter and Tab, and keeps Escape (`setCompletionList`'s `ownKeys`). Pick with
+   * `insert`.
+   */
+  ownKeys?: boolean;
+}
+
 /**
  * The `:` list as emoji-components' suggestion menus take it (`EmojiSuggestions`, or a menu of your
  * own over `useEmojiSuggestions`' return value), read from the editor's autocomplete: the emoji
  * `emojiCompletions` offers, the highlighted one, and an anchor at the `:`. Highlighting, picking and
- * dismissing go to the autocomplete, and its keys stay in the text: `onKeyDown` takes none.
+ * dismissing go to the autocomplete, and its keys stay in the text: `onKeyDown` takes none. A grid
+ * that navigates itself takes them instead, with `ownKeys`.
  *
  * Inside `Editor.Root`, call `useEmojiCompletions()` beside it to offer the emoji. For a view you
  * own, under `Editor.Provider`, put `defineEmoji()` and `defineAutocomplete({ sources: [emojiCompletions()] })`
  * in its state.
  */
-export function useEmojiMenu(): UseEmojiSuggestionsReturnValue {
+export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): UseEmojiSuggestionsReturnValue {
   const view = useEditorView();
   const list = useAutocomplete<EmojiCompletion>();
   const labels = useEmojiLabels();
@@ -43,11 +55,11 @@ export function useEmojiMenu(): UseEmojiSuggestionsReturnValue {
   const id = useId();
   useLayoutEffect(() => {
     if (!view || view.isDestroyed) return;
-    setCompletionList(id)(view.state, view.dispatch);
+    setCompletionList(id, { ownKeys })(view.state, view.dispatch);
     return () => {
       if (!view.isDestroyed) setCompletionList(null, { ifCurrent: id })(view.state, view.dispatch);
     };
-  }, [view, id]);
+  }, [view, id, ownKeys]);
 
   // The emoji among the options, and where each is in the list: another source may answer beside them.
   const { suggestions, at } = useMemo(() => {

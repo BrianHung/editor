@@ -16,15 +16,21 @@ export interface EmojiOptions {
    * editor emoji-components' store. Without one, shortcodes stay as text.
    */
   store?: EmojiStore;
+  /**
+   * Load the data when a `:` query first asks for it (`:sm`, with `emojiCompletions`), rather than
+   * once the editor is on the page, for an editor on every screen (a message composer) that mostly
+   * goes without emoji. A `:shortcode:` typed before the data is in stays as text.
+   */
+  lazy?: boolean;
 }
 
 /**
  * Emoji as plain text: `:smile:` turns into 😄 as its closing colon is typed. Offer them after `:`
  * with `emojiCompletions`, insert one with `insertEmoji` from a picker, and find them with `searchEmoji`.
  */
-export function defineEmoji({ store }: EmojiOptions = {}) {
+export function defineEmoji({ store, lazy }: EmojiOptions = {}) {
   return union(
-    definePlugin(emojiStorePlugin(store ?? null)),
+    definePlugin(emojiStorePlugin(store ?? null, lazy)),
     defineInputRule(() => emojiShortcodeRule(getEmojiStore)),
   );
 }
