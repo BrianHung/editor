@@ -4,7 +4,7 @@ import { Popover } from "@base-ui/react/popover";
 import { isActive } from "@editor-components/core";
 import { toggleBlockquote } from "@editor-components/extensions";
 import type { Palette } from "@editor-components/extensions/color";
-import { useEditorState, useEditorView, useExtension, useMode, usePortalContainer } from "@editor-components/react";
+import { scrollerOf, useEditorState, useEditorView, useExtension, useMode, usePortalContainer } from "@editor-components/react";
 import { bubbleMenuState, defineBubbleMenu } from "@editor-components/toolbar";
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { Command, EditorState } from "prosemirror-state";
@@ -243,18 +243,6 @@ export function LinkButton({ onLink }: { onLink: (view: EditorView) => void }) {
 const bubbleMenu = defineBubbleMenu();
 
 /**
- * What the text scrolls in: the toolbar stays inside it, so it flips under the selection rather
- * than cover a panel's header, and hides once the selection scrolls out. The viewport when the
- * page itself scrolls.
- */
-function scroller(view: EditorView | null): Element | "clipping-ancestors" {
-  for (let at = view?.dom.parentElement; at; at = at.parentElement) {
-    if (/auto|scroll/.test(getComputedStyle(at).overflowY)) return at;
-  }
-  return "clipping-ancestors";
-}
-
-/**
  * A toolbar over selected text, in a Base UI popover: "Turn into", the marks, a link, color,
  * quote and code block, a list menu, and your actions. It offers only what the editor's schema
  * has. In the comment mode it shows only your actions. From the text, Alt+F10 moves focus into it,
@@ -284,7 +272,10 @@ function Bubble({ className, placement = "above", offset, marks, onLink, actions
           sideOffset={offset ?? (after ? 16 : 8)}
           alignOffset={after ? (offset ?? 16) : 0}
           collisionPadding={8}
-          collisionBoundary={open ? scroller(view) : undefined}
+          // Above the selection it stays inside what the text scrolls in, flipping under the selection
+          // rather than cover a panel's header; a panel after it opens downward, past the scroller's
+          // end if it must, as a page's menus do. Either hides once the selection scrolls out of sight.
+          collisionBoundary={(open && !after && view && scrollerOf(view.dom)) || undefined}
           // Shifting along the line would pull a panel after the selection back onto its end.
           collisionAvoidance={{ side: "flip", align: after ? "none" : "shift", fallbackAxisSide: "none" }}
           className="z-50 data-anchor-hidden:invisible"

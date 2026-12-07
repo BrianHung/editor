@@ -26,6 +26,17 @@ export function elementAnchor(find: () => Element | null | undefined, fallback?:
   };
 }
 
+/**
+ * The nearest element above `el` that scrolls it up and down: what a popover over the text stays
+ * inside, clear of a panel's header. Null when only the page scrolls.
+ */
+export function scrollerOf(el: Element): Element | null {
+  for (let at = el.parentElement; at; at = at.parentElement) {
+    if (/auto|scroll/.test(getComputedStyle(at).overflowY)) return at;
+  }
+  return null;
+}
+
 /** A range of the document; a position is a range whose `from` and `to` are the same. */
 type DocRange = { from: number; to: number };
 
