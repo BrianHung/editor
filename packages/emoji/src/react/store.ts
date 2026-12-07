@@ -1,4 +1,5 @@
-import { type EmojiStore, getEmojiStore, supplyEmojiStore } from "@editor-components/emoji";
+import { getEmojiStore, supplyEmojiStore } from "@editor-components/emoji";
+import type { EmojiStore } from "@emoji-components/core";
 import { useEditorView } from "@editor-components/react";
 import { useEmojiStore } from "emoji-components";
 import { useEffect, useSyncExternalStore } from "react";
@@ -14,7 +15,7 @@ export function useEditorEmojiStore(): EmojiStore {
   const context = useEmojiStore();
   const store = (view && getEmojiStore(view.state)) || context;
   useEffect(() => {
-    if (view && !getEmojiStore(view.state)) supplyEmojiStore(view.state, context);
+    if (view && !getEmojiStore(view.state)) supplyEmojiStore(context)(view.state, view.dispatch);
     store.load().catch(() => {});
   }, [view, store, context]);
   useSyncExternalStore(store.subscribe, store.version, store.version);

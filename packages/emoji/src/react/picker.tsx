@@ -6,14 +6,14 @@ import { forwardRef } from "react";
 import { useEditorEmojiStore } from "./store";
 
 /** Props for `EmojiPicker.Root`. */
-export interface EmojiPickerProps extends Omit<EmojiPickerRootProps, "onSelect" | "frequent"> {
+export interface EmojiPickerProps extends Omit<EmojiPickerRootProps, "onSelect"> {
   /**
    * A "Frequently used" section first, of the emoji picked most and most recently here, in the `:`
-   * menu and by `:shortcode:`. emoji-components keeps them in `localStorage`; wrap the editor in its
-   * `EmojiProvider` with `frequents` and `onFrequentsChange` to keep them elsewhere. A number is how
-   * many it shows. Defaults to `true`, 16 of them; `false` leaves the section out.
+   * menu and by `:shortcode:`: how many it shows, which ones, or `false` to leave it out. Defaults to
+   * 16. emoji-components keeps them in `localStorage`; wrap the editor in its `EmojiProvider` with
+   * `frequents` and `onFrequentsChange` to keep them elsewhere.
    */
-  recents?: boolean | number;
+  frequent?: EmojiPickerRootProps["frequent"];
   /** Do what was picked. Defaults to inserting the emoji at the editor's selection. */
   onSelect?: (selection: EmojiSelection, view: EditorView) => void;
 }
@@ -22,14 +22,14 @@ export interface EmojiPickerProps extends Omit<EmojiPickerRootProps, "onSelect" 
  * emoji-components' picker root, inserting what is picked into the editor it is inside. Compose it
  * from the other `EmojiPicker` parts: `SearchInput`, `CategoryNav`, `Viewport`, `SkinTone`, `Preview`.
  */
-const Root = forwardRef<HTMLElement, EmojiPickerProps>(function EmojiPickerRoot({ recents = true, onSelect, ...props }, ref) {
+const Root = forwardRef<HTMLElement, EmojiPickerProps>(function EmojiPickerRoot({ frequent = 16, onSelect, ...props }, ref) {
   const view = useEditorView();
   useEditorEmojiStore();
   return (
     <Parts.Root
       {...props}
       ref={ref}
-      frequent={recents === true ? 16 : recents}
+      frequent={frequent}
       onSelect={(selection) => {
         if (!view || !selection.emoji) return;
         if (onSelect) onSelect(selection, view);
