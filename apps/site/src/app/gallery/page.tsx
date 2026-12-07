@@ -7,14 +7,14 @@ import { site } from "@/lib/site";
 export const metadata = pageMetadata(site, {
   path: "/gallery/",
   heading: "Gallery",
-  description: "Page editors, message boxes, slash menus, formatting toolbars, and equation editors for React, in five looks.",
+  description: "Page editors, message boxes, slash menus, formatting toolbars, and equation editors for React, in five styles.",
 });
 
 export default function Gallery() {
   return (
     <WidePage
       title="Gallery"
-      description="Every surface in every appStyle. Each is a registry component under a appStyle's tokens, so View Code shows the file you install. The scenes place them in an app's own layout."
+      description="Every surface in every style. Each is a registry component under its style's tokens, so View Code shows the file you install. The scenes place them in an app's own layout."
     >
       <SceneFonts />
       <GalleryPage />
