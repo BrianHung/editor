@@ -6,6 +6,7 @@ import { mathBlock, mathInline } from "./schema";
 
 export { insertMathBlock, insertMathInline } from "./commands";
 export { MATH_DRAFT_ATTR } from "./draft";
+export { mathBlock, mathInline } from "./schema";
 export {
   cancelMath,
   closeMath,

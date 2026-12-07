@@ -73,7 +73,7 @@ While an equation is open:
 
 TeX that doesn't parse can't be committed: `Done` is `aria-disabled` and `Error` shows KaTeX's message. An inline equation left empty is removed. Each edit is one undo step.
 
-Commands: `insertMathInline()`, `insertMathBlock()`, `openMath(pos)`, `setMathDraft(draft)`, `commitMath(exit?)`, `cancelMath(exit?)`, `closeMath()`. The nodes are `math_inline` and `math_block`, with the source in `attrs.latex`.
+Commands: `insertMathInline()`, `insertMathBlock()`, `openMath(pos)`, `setMathDraft(draft)`, `commitMath(exit?)`, `cancelMath(exit?)`, `closeMath()`. The nodes are `math_inline` and `math_block`, with the source in `attrs.latex`; their specs, `mathInline` and `mathBlock`, are exported for a schema of your own.
 
 `@editor-components/math` has no React. The open equation is a plugin state (`mathEditing`) and a node decoration with `data-editing` and the draft in `data-math-draft`, so any node view can preview it. An equation stays open only while it is the selected node.
 

@@ -154,7 +154,7 @@ export interface TableOfContentsAttrs {
  * from the headings as they are. In HTML it is an empty `<nav data-table-of-contents>`; its view
  * (`defineTableOfContentsViews` from `@editor-components/toc/react`) fills it in.
  */
-const tableOfContents: NodeSpec = {
+export const tableOfContents: NodeSpec = {
   group: "block",
   atom: true,
   selectable: true,
