@@ -79,6 +79,6 @@ export const toggleCodeCaption =
     const { caption } = block.node.attrs;
     if (caption === "") return setCodeCaption(null, block.pos)(state, dispatch);
     if (caption === null) return setCodeCaption("", block.pos)(state, dispatch);
-    dispatch?.(state.tr.setMeta(focusKey, block.pos).setMeta("addToHistory", false));
+    dispatch?.(addEffects(state.tr, setCaptionFocus.of(block.pos)).setMeta("addToHistory", false));
     return true;
   };
