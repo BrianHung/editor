@@ -1,9 +1,9 @@
 import { defineYjsCursors } from "@editor-components/collaboration/yjs";
-import { defineKeymap, definePlugin, parseContent, Priority, union, withPriority } from "@editor-components/core";
+import { defineKeymap, definePlugin, parseContent, Priority, remoteTransactions, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import type { Plugin } from "prosemirror-state";
 import { useState } from "react";
-import { prosemirrorToYXmlFragment, redoCommand, undoCommand, ySyncPlugin, yUndoPlugin } from "y-prosemirror";
+import { prosemirrorToYXmlFragment, redoCommand, undoCommand, ySyncPlugin, ySyncPluginKey, yUndoPlugin } from "y-prosemirror";
 import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate, removeAwarenessStates } from "y-protocols/awareness";
 import * as Y from "yjs";
 import { connection, type Person, Peers, people, SEED } from "./shared/peers";
@@ -69,6 +69,8 @@ function yjs(r: Replica, seed?: string) {
       plugins ??= [ySyncPlugin(r.fragment), yUndoPlugin()];
       return plugins;
     }),
+    // Another peer's edits come in as y-sync transactions that started the change.
+    remoteTransactions.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
     defineYjsCursors({ awareness: r.awareness, user: r.person }),
     withPriority(defineKeymap({ "Mod-z": undoCommand, "Mod-y": redoCommand, "Mod-Shift-z": redoCommand }), Priority.high),
   );

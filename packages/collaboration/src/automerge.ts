@@ -128,7 +128,7 @@ export function defineAutomergeCursors({ handle, path, adapter, presence, user, 
   const publish = new Plugin<number>({
     state: {
       init: () => 0,
-      apply: (tr, typed) => (tr.docChanged && tr.getMeta("addToHistory") !== false && !isRemoteTransaction(tr) ? typed + 1 : typed),
+      apply: (tr, typed, _old, state) => (tr.docChanged && tr.getMeta("addToHistory") !== false && !isRemoteTransaction(tr, state) ? typed + 1 : typed),
     },
     view(view) {
       let sent: string | null = null;
