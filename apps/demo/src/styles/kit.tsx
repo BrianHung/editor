@@ -10,6 +10,13 @@ export const ld = (light: string, dark: string) => `light-dark(${light}, ${dark}
 export const SCENE_HEIGHT = 640;
 
 /**
+ * Whether a scene fills the frame it is shown in, edge to edge: its window drops its own border,
+ * corners and shadow, so the frame's are the only ones. The gallery shows the window; the home page
+ * shows it flush.
+ */
+export const SceneFlush = React.createContext(false);
+
+/**
  * An app window: a region the size of the product's own, which narrows with the page. Its parts
  * lay out by container width (`@min-[…]:`), and nothing in it transforms, so the editor's menus,
  * fixed to the viewport, open where the caret is.
@@ -29,11 +36,16 @@ export function SceneFrame({
   style?: React.CSSProperties;
   children: React.ReactNode;
 }) {
+  const flush = React.useContext(SceneFlush);
   return (
     <section
       aria-label={label}
       data-style={styleId}
-      className={cn(`style-${styleId} @container relative flex w-full flex-col overflow-hidden rounded-xl border shadow-2xl`, className)}
+      className={cn(
+        `style-${styleId} @container relative flex w-full flex-col overflow-hidden rounded-xl border shadow-2xl`,
+        className,
+        flush && "rounded-none border-0 shadow-none",
+      )}
       style={{ height, ...style }}
     >
       <StylePortal styleId={styleId}>{children}</StylePortal>
