@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { lineEnd } from "./keys";
-import { positioned } from "./position";
+import { positioned, toMiddle } from "./position";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -55,6 +55,7 @@ test("`## ` then `> ` makes a toggle heading: its arrow is centered on the headi
 
 test("`@` lists people under the line; a mention is one unit the caret steps over and one Backspace deletes", async ({ page }) => {
   const text = await atEnd(page);
+  await toMiddle(text.locator("p").last());
   await page.keyboard.type("ask @ada");
   const menu = page.getByRole("listbox", { name: "People" });
   await expect(menu.getByRole("group", { name: "People" })).toBeVisible();
@@ -128,6 +129,7 @@ test("a quote is one block: Shift+Enter breaks its line, Enter starts a text blo
 
 test("the selection's panel opens 16px after where the selection ends, Turn into over the formatting grid", async ({ page }) => {
   const text = await atEnd(page);
+  await toMiddle(text.locator("p").last());
   await page.keyboard.type("select the end");
   await expect(text.locator("p").last()).toHaveText("select the end");
   for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowLeft");

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { positioned } from "./position";
+import { positioned, toMiddle } from "./position";
 
 test("a row's grip opens its menu under it; an item acts on that row; Escape closes into the text", async ({ page }) => {
   await page.goto("/");
@@ -10,8 +10,7 @@ test("a row's grip opens its menu under it; an item acts on that row; Escape clo
   const table = text.locator("table").last();
   await expect(table.locator("tr")).toHaveCount(3);
 
-  // In the middle of the window, so the menu has room under the grip and doesn't flip above it.
-  await table.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await toMiddle(table);
   await table.locator("td").first().hover();
   const grip = page.getByRole("button", { name: "Row 1 options" });
   await grip.click();

@@ -29,3 +29,13 @@ export async function positioned(locator: Locator): Promise<Box> {
     .toBe(true);
   return box!;
 }
+
+/**
+ * Scroll `locator` to the middle of the window, so a popup opened from it has room on every side
+ * and is placed where the test expects rather than flipped. Where a click left it depends on
+ * Playwright: when the page is still laying out, it retries the click with another scroll, which can
+ * leave the target at the window's edge.
+ */
+export async function toMiddle(locator: Locator) {
+  await locator.evaluate((el) => el.scrollIntoView({ block: "center" }));
+}

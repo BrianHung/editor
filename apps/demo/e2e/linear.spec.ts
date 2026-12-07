@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { docEnd, focusSettled, lineEnd, selectToLineStart } from "./keys";
-import { positioned } from "./position";
+import { positioned, toMiddle } from "./position";
 
 /** The Linear scene's comment box, empty and focused. */
 async function comment(page: Page) {
@@ -43,6 +43,7 @@ test("Linear: / opens its blocks below the caret, and marks the query", async ({
   // A window with room under the comment box, which ends the scene.
   await page.setViewportSize({ width: 1280, height: 1000 });
   const { box } = await comment(page);
+  await toMiddle(box);
   await page.keyboard.type("/numb");
   const menu = page.getByRole("listbox", { name: "Blocks" });
   await expect(menu).toBeVisible();
