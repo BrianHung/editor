@@ -533,9 +533,9 @@ export const columnsCommands: [string, string][] = [
 ];
 
 export const imageCommands: [string, string][] = [
-  ["insertImage(attrs?)", "Inserts an image block, selected; with no `src`, its picker opens."],
+  ["insertMedia(\"image\", attrs?)", "Inserts an image block, selected; with no `src`, its picker opens. The same command inserts a `video` or a `file`."],
   ["insertImageInline({ src, alt })", "Inserts an image in the line."],
-  ["setImageAttrs(pos, attrs)", "Changes an image's `src`, `alt`, `width` or `align`, in a line too."],
+  ["setMediaAttrs(attrs, pos?, name?)", "Changes some of a media block's attributes (`src`, `alt`, `width`, `align`), the selected one by default; `name` (`\"image\"`) limits it to one kind and types `attrs` as that kind's."],
 ];
 
 export const codeKeys: string[][] = [
@@ -717,10 +717,10 @@ export const fileInput: string[][] = [
 ];
 
 export const fileCommands: [string, string][] = [
-  ["insertFile(attrs?)", "An empty file block, selected, with its picker open; with `attrs`, that file."],
-  ["setFileAttrs(attrs, pos?)", "Changes a file block's attributes: `{ name }` renames it."],
+  ["insertMedia(\"file\", attrs?)", "An empty file block, selected, with its picker open; with `attrs`, that file."],
+  ["setMediaAttrs(attrs, pos?, \"file\")", "Changes a file block's attributes: `{ name }` renames it."],
   ["formatFileSize(bytes)", "A size as people read it: `18 B`, `24.5 KB`."],
-  ["fileAttrsOf(file)", "A `File`'s attributes: its name, size and type."],
+  ["fileAttrsFrom(file)", "A `File`'s attributes: its name, size and type."],
 ];
 
 export const characterCountOptions: PropRow[] = [
