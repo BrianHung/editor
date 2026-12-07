@@ -210,8 +210,13 @@ export function definePage({
     defineBlockIds(blockIds ? {} : { types: isHeading }),
     defineTableOfContents(),
     defineTableOfContentsBlock(),
-    // The title shows its own placeholder.
-    definePlaceholder({ text: (block) => (block.type === "title" ? null : block.type === "heading" ? `Heading ${block.attrs.level}` : placeholder) }),
+    // The title shows its own placeholder, and a table's cells, as in Notion, none.
+    definePlaceholder({
+      text: (block, state) => {
+        if (block.type === "title" || state.schema.nodes[block.type]?.spec.tableRole) return null;
+        return block.type === "heading" ? `Heading ${block.attrs.level}` : placeholder;
+      },
+    }),
   );
 }
 
