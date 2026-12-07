@@ -60,13 +60,13 @@ function Bubble() {
 }
 ```
 
-The toolbar shows while text outside code is selected and the editor or the toolbar has focus, once the pointer is up; `shouldShow(state)` decides otherwise. Spread `popupProps` on the popover, and `partProps` on any popup the toolbar opens in a portal of its own, so focus moving into it doesn't close the toolbar. Alt+F10 (`focusKey`) in the text moves focus into the toolbar, and Escape returns it.
+The toolbar shows while text outside code is selected and the editor or the toolbar has focus, once the pointer is up; `shouldShow(state)` decides otherwise. Spread `popupProps` on the popover, and `partProps` on any popup the toolbar opens in a portal of its own, so focus moving into it doesn't close the toolbar. Alt+F10 in the text moves focus into the toolbar (`focusBubbleMenu()`), and Escape returns it; `defineBubbleMenu({ focusKey })` sets another key.
 
 ## Entry points
 
 | Import | Contents |
 |---|---|
-| `@editor-components/toolbar` | `defineBubbleMenu`, `bubbleMenuState` |
+| `@editor-components/toolbar` | `defineBubbleMenu`, `bubbleMenuState`, `focusBubbleMenu` |
 | `@editor-components/toolbar/react` | `Toolbar.*`, `useBubbleMenu` |
 
 ## License
