@@ -3,7 +3,8 @@ import { defineBasicExtension } from "@editor-components/extensions";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
-import { afterEach, expect, test } from "vitest";
+import { undo } from "prosemirror-history";
+import { afterEach, expect, test, vi } from "vitest";
 import {
   CodeBlockCopyButton,
   CodeBlockLabels,
@@ -73,6 +74,36 @@ test("a caption keeps its field, and focus, when an edit above moves its block",
   await act(async () => void view.dispatch(view.state.tr.insertText("y", 1)));
   expect(screen.getByRole("textbox", { name: "Caption" })).toBe(field);
   expect(document.activeElement).toBe(field);
+});
+
+test("a caption typed a key at a time undoes as one step, and a pause longer than history's newGroupDelay starts another, without losing its field", async () => {
+  await mount('<pre data-caption=""><code>a</code></pre>');
+  const field = screen.getByRole("textbox", { name: "Caption" });
+  field.focus();
+  const caption = () => view.state.doc.firstChild!.attrs.caption;
+  let now = 1_000_000;
+  const clock = vi.spyOn(Date, "now").mockImplementation(() => now);
+  const type = async (value: string, after = 50) => {
+    now += after;
+    await act(async () => void fireEvent.change(field, { target: { value } }));
+  };
+  try {
+    for (const value of ["N", "No", "Not", "Note"]) await type(value);
+    await type("Note 2", 2000);
+    expect(caption()).toBe("Note 2");
+    expect(screen.getByRole("textbox", { name: "Caption" })).toBe(field);
+    expect(document.activeElement).toBe(field);
+    // Undone on the state alone: jsdom can't measure the scroll an undo asks for.
+    let state = view.state;
+    const undone = () => {
+      undo(state, (tr) => (state = state.apply(tr)));
+      return state.doc.firstChild!.attrs.caption;
+    };
+    expect(undone()).toBe("Note");
+    expect(undone()).toBe("");
+  } finally {
+    clock.mockRestore();
+  }
 });
 
 test("in a read-only editor the language button is disabled and opens nothing; Copy still works", async () => {
