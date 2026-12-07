@@ -210,6 +210,21 @@ describe("keys", () => {
     expect(doc()).toBe('doc(heading("Title"))');
   });
 
+  test("Enter on an empty line in a toggle's body leaves the toggle, keeping it", () => {
+    const { type, press, doc } = page();
+    type("> Why now");
+    press("Enter");
+    press("Enter");
+    expect(doc()).toBe('doc(toggle_list(list_item(paragraph("Why now"))), paragraph)');
+  });
+
+  test("Enter on an empty last line under a nested item starts the next item out a level", () => {
+    const { press, select, doc } = page("<ul><li><p>a</p><ul><li><p>b</p><p></p></li></ul></li></ul>");
+    select(11);
+    press("Enter");
+    expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"), bullet_list(list_item(paragraph("b")))), list_item(paragraph)))');
+  });
+
   test('splitListItem({ leave: "list" }) takes an empty nested item out of every list at once', () => {
     const { run, select, doc } = page("<ul><li><p>a</p><ul><li><p>b</p></li><li><p></p></li></ul></li></ul>");
     select(13);

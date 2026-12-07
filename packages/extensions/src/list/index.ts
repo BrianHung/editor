@@ -8,7 +8,8 @@ import { forListItem, liftItem, toggleList } from "../utils/list";
 /** Whether the selection is an empty line that is a list item's own. */
 const inEmptyItem = (state: EditorState) => {
   const { $from, empty } = state.selection;
-  return empty && !$from.parent.content.size && $from.depth >= 2 && $from.node(-1).type === state.schema.nodes.list_item;
+  // The item's first line, not a later child of it (a toggle's body), which ProseMirror's split also declines.
+  return empty && !$from.parent.content.size && $from.depth >= 2 && $from.node(-1).type === state.schema.nodes.list_item && $from.index(-1) === 0;
 };
 /** An empty item's line lifted out a level: out of the list from a top-level item. */
 const liftEmpty: Command = (state, dispatch, view) => inEmptyItem(state) && liftItem(state, dispatch, view);
