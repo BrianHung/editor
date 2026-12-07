@@ -30,7 +30,7 @@ const extension = union(defineBasicExtension(), defineMath(), defineMathViews())
 function EquationPopover() {
   const { open, anchor, close } = useMathEditor();
   return (
-    <Popover.Root open={open} onOpenChange={(next, { reason }) => !next && close(reason === "escape-key")}>
+    <Popover.Root open={open} onOpenChange={(next, { reason }) => !next && close(undefined, reason === "escape-key")}>
       <Popover.Portal>
         <Popover.Positioner anchor={anchor} side="bottom" align="start" sideOffset={8}>
           <Popover.Popup aria-label="Equation" initialFocus={false} finalFocus={false}>
@@ -54,30 +54,41 @@ export function Page() {
 }
 ```
 
+`defineMath({ edit })` says where an equation's TeX is edited:
+
+- `"popover"` (the default): in a field anchored to the equation, the equation previewing as you type. The `/react` entry's `MathEditor` parts go in a popover of your own, as above.
+- `"in-place"`: in the line itself. The source stands where the equation was while the cursor is in it, and a block equation previews under its source. No popover is needed.
+
 | Input | Result |
 |---|---|
-| `$$x^2$$` | Inline equation |
-| `$$` and a space on an empty line | Block equation, open for editing |
+| `$x^2$` or `$$x^2$$`, closed in a line | Inline equation |
+| `$$` and a space, or Enter, on an empty line | Block equation, open for editing |
+| Backspace right after either | The text back, as typed |
 | ⌘⌥E | The selected text as an inline equation, or a new empty one. `defineMath({ shortcut })` binds another key, or none with `null`. |
-| Click, Enter on a selected equation, or an arrow key onto an inline one | Opens it, with its TeX selected, in an editable editor |
+| Click, Enter on a selected equation, or an arrow key onto an inline one | Opens it, the cursor at the end it came in from (all of it selected on a click, in a popover) |
+
+A dollar sign is a delimiter only where Markdown math reads one, so prose with prices stays prose: the opening `$` has no backslash, letter or digit before it and no space after it, the closing one no space or backslash before it, and neither is in code or after an open backtick. "It costs $5 and $10", `\$x$` and `` `$x$` `` stay text.
 
 While an equation is open:
 
 | Key | Inline | Block |
 |---|---|---|
-| Typing | Previews in place | Previews in place |
-| Enter | Commits, cursor after it | Commits, block selected |
-| Shift-Enter | New line | New line |
-| Escape, or clicking away | Back as it was | Keeps the edit |
-| ← at the start, → at the end | Leaves on that side | |
+| Typing | Edits the source; the equation previews it | Same |
+| Enter or Escape | Closes it, the cursor after | Closes it, the block selected |
+| Shift-Enter | Closes it | A new line |
+| ← at the start, → at the end | Leaves on that side | ↑ on the first line, ↓ on the last |
+| ⌘Z, ⌘⇧Z | Undo and redo, in the editor's history | Same |
+| Backspace in an empty source | Removes it | Turns it into an empty line |
 
-TeX that doesn't parse can't be committed: `Done` is `aria-disabled` and `Error` shows KaTeX's message. An inline equation left empty is removed. Each edit is one undo step.
+Backspace right after an inline equation selects it, and a second one deletes it. An inline equation closed empty is removed. TeX that doesn't parse leaves the equation marked invalid (`data-invalid`, and `Error` shows KaTeX's message) rather than throwing.
 
-Commands: `insertMathInline()`, `insertMathBlock()`, `openMath(pos)`, `setMathDraft(draft)`, `commitMath(exit?)`, `cancelMath(exit?)`, `closeMath()`. The nodes are `math_inline` and `math_block`, with the source in `attrs.latex`; their specs, `mathInline` and `mathBlock`, are exported for a schema of your own.
+The nodes are `math_inline` and `math_block`, and their text is the TeX source, so typing, undo and collaboration work on characters: two people editing one equation merge. In HTML they are `<span data-math-inline>` and `<div data-math-block>` holding the source; pasted KaTeX, MathML and Wikipedia math come in as their TeX. Plain text on the clipboard has each whole equation in dollar signs (`$x^2$`, and `$$` lines around a block), as Markdown reads it (`mathClipboardText(slice)`). The specs, `mathInline` and `mathBlock`, are exported for a schema of your own.
 
-`@editor-components/math` has no React. The open equation is a plugin state (`mathEditing`) and a node decoration with `data-editing` and the draft in `data-math-draft`, so any node view can preview it. An equation stays open only while it is the selected node.
+Commands: `insertMathInline()`, `insertMathBlock()`, `openMath(pos, select?)`, `closeMath(exit?)` and `setMathSource(latex)`, which changes only the characters that differ. `mathEditing(state)` is the open equation (its position, source and mode), and `mathEditMode(state)` the editor's mode.
 
-The `/react` entry adds the KaTeX views, the editor's parts (`MathEditor.Input`, `.Error`, `.Done`) and `useMathEditor()`, with `open` and an `anchor` for the popover you put them in. Base UI's is above; the registry's `math-editor` is the same, styled. The views are `[data-math-inline]` and `[data-math-block]` with `data-empty`, `data-editing` and `data-invalid`, and `data-loading` while KaTeX loads, when they show their source; with nothing to render they hold a `[data-slot=math-placeholder]` ("New equation", "Add a TeX equation", "Invalid equation", or for a block KaTeX's message). For other words, wrap the editor in `<MathLabels.Provider value={…}>`.
+`@editor-components/math` has no React. The open equation has a node decoration with `data-editing` set to its mode, so any node view can show it.
+
+The `/react` entry adds the KaTeX views, the popover's parts (`MathEditor.Input`, `.Error`, `.Done`) and `useMathEditor()`, with `open` and an `anchor` for the popover you put them in. Base UI's is above; the registry's `math-editor` is the same, styled. The views are `[data-math-inline]` and `[data-math-block]` with `data-empty`, `data-editing` and `data-invalid`, and `data-loading` while KaTeX loads, when they show their source. Inside, `[data-slot=math-render]` is the rendered equation, with KaTeX's MathML for screen readers, and `[data-slot=math-source]` the source, shown only while edited in place. With nothing to render an equation holds a `[data-slot=math-placeholder]` ("New equation", "Add a TeX equation", "Invalid equation", or for a block KaTeX's message). For other words, wrap the editor in `<MathLabels.Provider value={…}>`.
 
 ## License
 

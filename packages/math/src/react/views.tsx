@@ -1,6 +1,6 @@
-import { MATH_DRAFT_ATTR } from "@editor-components/math";
+import type { MathEditMode } from "@editor-components/math";
 import type { NodeViewComponentProps } from "@editor-components/react";
-import { createContext, forwardRef, type ReactNode, useContext, useMemo } from "react";
+import { createContext, forwardRef, type ReactNode, type Ref, useContext, useMemo } from "react";
 import { renderMath, useKatex } from "./render";
 
 /** The words an equation shows when it has nothing to render. */
@@ -23,15 +23,19 @@ export const defaultMathLabels: MathLabels = {
 /** Other words for the empty and invalid states: wrap the editor in `<MathLabels.Provider value={…}>`. */
 export const MathLabels = createContext<MathLabels>(defaultMathLabels);
 
-type Props = Omit<NodeViewComponentProps, "ref"> & { [MATH_DRAFT_ATTR]?: string };
+/** A node view's props, with the open equation's node decoration (`data-editing`) merged in. */
+type Props = Omit<NodeViewComponentProps, "ref"> & { "data-editing"?: MathEditMode };
 
 /**
- * What an equation shows, and its state as `data-*`. While it is open, the editing plugin's node
- * decoration hands the view `data-editing` and the draft as props, so it previews as you type.
+ * What an equation shows, and its state as `data-*`. The source is the node's text, in
+ * `[data-slot=math-source]`: hidden, except while it is edited in place. The rendered equation is
+ * `[data-slot=math-render]`: hidden while an inline equation is edited in place, and under the
+ * source of a block one, previewing it.
  */
-function useMath({ nodeProps, children: _, [MATH_DRAFT_ATTR]: draft, ...props }: Props, block: boolean) {
+function useMath({ nodeProps, children, ...props }: Props, block: boolean) {
   const labels = useContext(MathLabels);
-  const latex = draft ?? (nodeProps.node.attrs.latex as string);
+  const latex = nodeProps.node.textContent;
+  const inPlace = props["data-editing"] === "in-place";
   const ready = useKatex();
   const empty = !latex.trim();
   const rendered = useMemo(() => (ready && !empty ? renderMath(latex, block) : null), [ready, empty, latex, block]);
@@ -42,41 +46,64 @@ function useMath({ nodeProps, children: _, [MATH_DRAFT_ATTR]: draft, ...props }:
   else if (!rendered) content = latex;
   else if (rendered.error) content = <span data-slot="math-placeholder">{block ? rendered.error : labels.invalidInline}</span>;
   else html = rendered.html;
+  const Tag = block ? "div" : "span";
   return {
     props: {
       ...props,
-      "data-latex": nodeProps.node.attrs.latex,
+      // Closed, the equation is one unit the cursor can't enter, so the browser never types into its
+      // hidden source from beside it.
+      contentEditable: inPlace ? undefined : false,
       "data-empty": empty ? "" : undefined,
       "data-loading": !empty && !rendered ? "" : undefined,
       "data-invalid": rendered?.error ? "" : undefined,
       title: rendered?.error && !block ? rendered.error : undefined,
-      contentEditable: false,
-      ...(html === undefined ? {} : { dangerouslySetInnerHTML: { __html: html } }),
     },
-    content,
+    source: (
+      <Tag
+        data-slot="math-source"
+        ref={nodeProps.contentDOMRef as Ref<HTMLDivElement>}
+        hidden={!inPlace}
+        spellCheck={false}
+        // In a line, its own box keeps the browser's cursor inside the source at either end.
+        style={inPlace && !block ? { display: "inline-block" } : undefined}
+      >
+        {children}
+      </Tag>
+    ),
+    // KaTeX's markup carries MathML, the equation's accessible name.
+    render: (
+      <Tag
+        data-slot="math-render"
+        contentEditable={false}
+        hidden={inPlace && !block}
+        {...(html === undefined ? { children: content } : { dangerouslySetInnerHTML: { __html: html } })}
+      />
+    ),
   };
 }
 
 /**
  * Inline math, rendered with KaTeX. Unstyled: `[data-math-inline]`, with `data-empty`,
- * `data-editing` and `data-invalid`, and `data-loading` while KaTeX loads, when it shows its source;
- * with nothing to render it holds a `[data-slot=math-placeholder]`.
+ * `data-editing` (`"popover"` or `"in-place"`) and `data-invalid`, and `data-loading` while KaTeX
+ * loads, when it shows its source; with nothing to render it holds a `[data-slot=math-placeholder]`.
  */
 export const MathInlineView = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function MathInlineView(all, ref) {
-  const { props, content } = useMath(all, false);
+  const { props, source, render } = useMath(all, false);
   return (
     <span {...props} ref={ref} data-math-inline="">
-      {content}
+      {render}
+      {source}
     </span>
   );
 });
 
-/** Block math, rendered with KaTeX in display mode. Unstyled: `[data-math-block]`, with the same states. */
+/** Block math, rendered with KaTeX in display mode, its preview under its source while edited in place. Unstyled: `[data-math-block]`, with the same states. */
 export const MathBlockView = forwardRef<HTMLDivElement, NodeViewComponentProps>(function MathBlockView(all, ref) {
-  const { props, content } = useMath(all, true);
+  const { props, source, render } = useMath(all, true);
   return (
     <div {...props} ref={ref} data-math-block="">
-      {content}
+      {source}
+      {render}
     </div>
   );
 });

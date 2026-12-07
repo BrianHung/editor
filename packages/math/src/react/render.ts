@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 type Katex = typeof import("katex").default;
 
-/** An equation as KaTeX HTML, and KaTeX's message when the source doesn't parse (shown in red instead). */
+/** An equation as KaTeX HTML, or KaTeX's message when the source doesn't parse (shown instead). */
 interface Rendered {
   html: string;
   error: string | null;
@@ -47,6 +47,13 @@ export function useKatex(): boolean {
 
 const cache = new Map<string, Rendered>();
 
+/**
+ * KaTeX's HTML for the eye and MathML for assistive technology (its default output), which names
+ * the equation for a screen reader. Untrusted commands (`\href`, `\url`) stay off, and warnings
+ * about non-standard input aren't logged on every keystroke.
+ */
+const options = { output: "htmlAndMathml", trust: false, strict: "ignore" } as const;
+
 /** Render TeX with KaTeX, cached by source, so a document of equations renders each once. Null until KaTeX is here. */
 export function renderMath(latex: string, displayMode: boolean): Rendered | null {
   if (!katex) return null;
@@ -54,9 +61,10 @@ export function renderMath(latex: string, displayMode: boolean): Rendered | null
   let out = cache.get(key);
   if (out) return out;
   try {
-    out = { html: katex.renderToString(latex, { displayMode, throwOnError: true }), error: null };
+    out = { html: katex.renderToString(latex, { ...options, displayMode, throwOnError: true }), error: null };
   } catch (e) {
-    out = { html: katex.renderToString(latex, { displayMode, throwOnError: false }), error: e instanceof Error ? e.message : String(e) };
+    // Any error, not only a parse error (a bad macro definition throws others), shows as KaTeX's message.
+    out = { html: "", error: e instanceof Error ? e.message : String(e) };
   }
   // A bounded cache: a long session typing equations shouldn't grow it without end.
   if (cache.size > 500) cache.delete(cache.keys().next().value!);
