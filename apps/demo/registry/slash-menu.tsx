@@ -5,7 +5,7 @@ import { type CompletionResult, type CompletionSource, completionSources, type O
 import { useExtension } from "@editor-components/react";
 import { insertEmbed } from "@editor-components/embed";
 import { insertColumns } from "@editor-components/columns";
-import { insertFile, insertImage, insertVideo } from "@editor-components/media";
+import { insertMedia } from "@editor-components/media";
 import { insertMathBlock, insertMathInline } from "@editor-components/math";
 import { insertTable } from "@editor-components/table";
 import { insertTableOfContents } from "@editor-components/toc";
@@ -97,7 +97,7 @@ export const basicBlocks: SlashItem[] = [
     description: "Upload or embed with a link.",
     icon: EditorIcons.image,
     keywords: "picture photo img figure",
-    command: insertImage(),
+    command: insertMedia("image"),
     node: "image",
   },
   {
@@ -106,7 +106,7 @@ export const basicBlocks: SlashItem[] = [
     description: "Upload, or embed from YouTube or Vimeo.",
     icon: EditorIcons.videoEmbed,
     keywords: "movie film clip mp4 player",
-    command: insertVideo(),
+    command: insertMedia("video"),
     node: "video",
   },
   {
@@ -115,7 +115,7 @@ export const basicBlocks: SlashItem[] = [
     description: "Upload or embed with a link.",
     icon: EditorIcons.file,
     keywords: "attachment upload pdf document download",
-    command: insertFile(),
+    command: insertMedia("file"),
     node: "file",
   },
   {

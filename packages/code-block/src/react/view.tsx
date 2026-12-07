@@ -1,7 +1,9 @@
 import { type NodeViewComponentProps, useEditable, useEditorState, useEditorView } from "@editor-components/react";
 import {
   closeCodeLanguageMenu,
+  codeCaptionOf,
   codeLanguageMenu,
+  codeLanguageOf,
   deleteCodeBlock,
   languageLabel,
   openCodeLanguageMenu,
@@ -16,7 +18,6 @@ import {
   forwardRef,
   type MouseEvent,
   type MouseEventHandler,
-  type Ref,
   useCallback,
   useContext,
   useEffect,
@@ -228,9 +229,9 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?:
     const view = useEditorView();
     const editable = useEditable();
     const labels = useContext(CodeBlockLabels);
-    const language = node.attrs.language as string;
+    const language = codeLanguageOf(node);
     const wrap = !!node.attrs.wrap;
-    const caption = (node.attrs.caption as string | null | undefined) ?? null;
+    const caption = codeCaptionOf(node);
     const menuOpen = useEditorState((state) => {
       const open = codeLanguageMenu(state);
       return open !== null && open === getPos();
@@ -307,7 +308,7 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?:
             {lineNumbers(node.textContent)}
           </div>
         )}
-        <code ref={contentDOMRef as Ref<HTMLElement>}>{children}</code>
+        <code ref={contentDOMRef}>{children}</code>
         {Preview && (
           <div data-slot="code-preview" contentEditable={false}>
             <Context.Provider value={value}>

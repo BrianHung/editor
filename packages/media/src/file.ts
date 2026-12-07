@@ -1,9 +1,7 @@
 import { defineNodes, Priority, union, withPriority } from "@editor-components/core";
-import type { DOMOutputSpec, NodeSpec } from "prosemirror-model";
-import type { Command } from "prosemirror-state";
-import { defineMediaBlock, type MediaFileOptions } from "./blocks";
-import { insertMedia, setMediaAttrs } from "./commands";
-import { uploadAttrs } from "./schema";
+import type { DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
+import { defineMediaBlock, isSafeMediaSrc, type MediaFileOptions } from "./blocks";
+import { optionalNumberAttr, optionalTextAttr, textAttr, uploadAttrs } from "./schema";
 
 /** A file block's attributes, as they are in its JSON. */
 export interface FileAttrs {
@@ -18,18 +16,6 @@ export interface FileAttrs {
   /** The id of the upload filling it in, while one is under way. */
   upload: string | null;
 }
-
-/** `data:` types a browser runs as a page or a script, which a download link never takes. */
-const ACTIVE = /^data:(?:text\/html|application\/xhtml\+xml|image\/svg\+xml|text\/xml|application\/xml|[\w.+-]+\/(?:x-)?(?:java|ecma)script)[;,]/i;
-
-/**
- * Whether a file block may link to `src`: `http(s)`, `blob:`, or a `data:` URL of a type that
- * doesn't run as a page (no HTML, SVG, XML or script). Anything else, such as `javascript:`, is dropped.
- */
-export const isSafeFileSrc = (src: string): boolean => {
-  const url = src.trim();
-  return /^(?:https?:|blob:)/i.test(url) || (/^data:/i.test(url) && !ACTIVE.test(url));
-};
 
 /** The name a link gives a file: the last part of its path, decoded, or the host. */
 export function fileNameOf(url: string): string {
@@ -64,6 +50,15 @@ const byteSize = (value: string | null) => {
   return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
 };
 
+/** A file block's attributes, typed. */
+export const fileAttrsOf = (node: Node): FileAttrs => ({
+  src: textAttr(node, "src"),
+  name: textAttr(node, "name"),
+  size: optionalNumberAttr(node, "size"),
+  mimeType: optionalTextAttr(node, "mimeType"),
+  upload: optionalTextAttr(node, "upload"),
+});
+
 /**
  * A file on its own line: an atom with `src`, `name`, `size` and `mimeType`. In HTML it is
  * `<div data-file><a href download>name</a></div>`, with `data-size` and `data-mime-type` on the
@@ -87,7 +82,7 @@ export const fileNode: NodeSpec = {
       getAttrs: (dom) => {
         const link = dom.querySelector("a[href]");
         const href = link?.getAttribute("href") ?? "";
-        const src = isSafeFileSrc(href) ? href.trim() : "";
+        const src = isSafeMediaSrc(href) ? href.trim() : "";
         return {
           src,
           name: link?.getAttribute("download") || link?.textContent?.trim() || (src ? fileNameOf(src) : ""),
@@ -98,17 +93,17 @@ export const fileNode: NodeSpec = {
     },
   ],
   toDOM: (node): DOMOutputSpec => {
-    const { src, name, size, mimeType } = node.attrs as FileAttrs;
+    const { src, name, size, mimeType } = fileAttrsOf(node);
     const attrs: Record<string, string> = { "data-file": "" };
     if (size !== null) attrs["data-size"] = String(size);
     if (mimeType) attrs["data-mime-type"] = mimeType;
-    return ["div", attrs, ["a", { ...(isSafeFileSrc(src) ? { href: src } : {}), download: name }, name || src]];
+    return ["div", attrs, ["a", { ...(isSafeMediaSrc(src) ? { href: src } : {}), download: name }, name || src]];
   },
-  leafText: (node) => node.attrs.name as string,
+  leafText: (node) => textAttr(node, "name"),
 };
 
 /** A file's attributes, from the file itself: its name, size and type. */
-export const fileAttrsOf = (file: File): Pick<FileAttrs, "name" | "size" | "mimeType"> => ({ name: file.name, size: file.size, mimeType: file.type || null });
+export const fileAttrsFrom = (file: File): Pick<FileAttrs, "name" | "size" | "mimeType"> => ({ name: file.name, size: file.size, mimeType: file.type || null });
 
 /** A link a file block takes: any `http(s)` address, named by its last path part. */
 const linkAttrs = (url: string): Partial<FileAttrs> | null =>
@@ -127,15 +122,6 @@ export function defineFile({ upload, accept = () => true }: MediaFileOptions = {
   return union(
     defineNodes({ file: fileNode }),
     // After the other media blocks, so a file goes to the one made for it first.
-    withPriority(defineMediaBlock({ name: "file", upload, accept, fileAttrs: fileAttrsOf, link: linkAttrs }), Priority.lowest),
+    withPriority(defineMediaBlock({ name: "file", upload, accept, fileAttrs: fileAttrsFrom, link: linkAttrs }), Priority.lowest),
   );
 }
-
-/**
- * A file block, selected, in place of an empty line or after the block the selection ends in. With
- * no `src` it waits for one, its picker open: the `/` menu's "File".
- */
-export const insertFile = (attrs: Partial<FileAttrs> = {}): Command => insertMedia("file", attrs);
-
-/** Change some of a file block's attributes, the selected one's by default: `{ name }` renames it. */
-export const setFileAttrs = (attrs: Partial<FileAttrs>, pos?: number): Command => setMediaAttrs(attrs, pos, "file");

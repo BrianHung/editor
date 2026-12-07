@@ -1,4 +1,4 @@
-import { definePlugin, type Extension } from "@editor-components/core";
+import { addEffects, defineEffect, definePlugin, effectOf, type Extension, hasEffect } from "@editor-components/core";
 import type * as Pierre from "@pierre/highlights";
 import type { CodeToTokensBaseOptions, LiveTextEdit, LiveTokenizer, Theme, ThemedToken, ThemeFamily, ThemeOptions } from "@pierre/highlights";
 import type { Node } from "prosemirror-model";
@@ -64,8 +64,10 @@ interface HighlightState {
 type Tokens = (code: string, language: string) => Pierre.TokensResult;
 
 const key = new PluginKey<HighlightState>("code-highlights");
-const LOADED = "code-highlights-loaded";
-const PAINT = "code-highlights-paint";
+/** The live tokenizer has loaded: highlight every block with it. */
+const loadedEffect = defineEffect<null>();
+/** A language's tokens came before the live tokenizer: paint its blocks. */
+const paintEffect = defineEffect<string>();
 
 // Shiki's `fontStyle` flags.
 const ITALIC = 1;
@@ -326,8 +328,8 @@ function codeHighlightsPlugin({ highlights, loadLanguage, options: given }: Code
   }
 
   function apply(tr: Transaction, value: HighlightState, state: EditorState): HighlightState {
-    const loaded = tr.getMeta(LOADED) === true;
-    const painted: string | null = tr.getMeta(PAINT) ?? null;
+    const loaded = hasEffect(tr, loadedEffect);
+    const painted = effectOf(tr, paintEffect) ?? null;
     if (!tr.docChanged && !loaded && painted === null) return value;
     const decorations = value.decorations.map(tr.mapping, tr.doc);
     const mapped = new Map<number, Block>();
@@ -386,7 +388,7 @@ function codeHighlightsPlugin({ highlights, loadLanguage, options: given }: Code
         loading.then(
           (module) => {
             pierre = module;
-            if (!view.isDestroyed) view.dispatch(view.state.tr.setMeta(LOADED, true));
+            if (!view.isDestroyed) view.dispatch(addEffects(view.state.tr, loadedEffect.of(null)));
           },
           () => {
             // Tried again on the next change.
@@ -404,7 +406,7 @@ function codeHighlightsPlugin({ highlights, loadLanguage, options: given }: Code
             (tokens) => {
               defaults ??= tokens.options;
               painters.set(language, tokens.tokens);
-              if (!pierre && !view.isDestroyed) view.dispatch(view.state.tr.setMeta(PAINT, language));
+              if (!pierre && !view.isDestroyed) view.dispatch(addEffects(view.state.tr, paintEffect.of(language)));
             },
             // No lexer by that name, or offline: the block stays plain until the live tokenizer loads.
             () => {},

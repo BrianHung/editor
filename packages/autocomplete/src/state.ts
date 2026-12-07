@@ -1,3 +1,4 @@
+import { addEffects, defineEffect, type Effect, effectOf, effectsOf, hasEffect } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { AttrStep, ReplaceStep, type StepMap } from "prosemirror-transform";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -9,11 +10,8 @@ const INACTIVE = 0;
 const PENDING = 1;
 const RESULT = 2;
 
-/** A source's query in flight. */
-interface Running {
-  context: CompletionContext;
-  promise: Promise<CompletionResult | null>;
-}
+/** One request for completions from one source: a new one each time the source is to be asked again. */
+type Request = { readonly explicit: boolean };
 
 /** Where one source is: asked nothing, waiting on an answer, or answered. */
 interface Active {
@@ -21,8 +19,9 @@ interface Active {
   explicit: boolean;
   /** Its answer; while pending, the last one, still shown until the new one comes. */
   result: CompletionResult | null;
-  query: Running | null;
-  /** The changes since `query` was asked, to map its answer to this document. */
+  /** While pending, the request the plugin view asks the source for; an answer to any other is stale. */
+  request: Request | null;
+  /** While pending, the changes since the request was made, to map its answer to this document. */
   maps: readonly StepMap[];
 }
 
@@ -45,31 +44,60 @@ export interface AutocompleteState {
 
 type Open = AutocompleteState;
 
+/** A key the list holds until its sources answer. */
+type HeldKey = "Enter" | "Tab";
+
 interface PluginState {
   active: readonly Active[];
   open: Open | null;
   /** Escape closed a list whose range started here: answers starting here are ignored until the cursor leaves the word (back to its start or before). */
   dismissed: number | null;
   /** Enter or Tab pressed while a source was still answering: it acts once the answers are in. */
-  held: KeyboardEvent | null;
+  held: HeldKey | null;
   /** The id of the list on screen, which the text's `aria-controls` names; set by the React parts. */
   list: string | null;
 }
 
-type Meta =
-  | { type: "start" }
-  | { type: "close"; dismiss: boolean }
-  | { type: "highlight"; index: number }
-  | { type: "list"; id: string | null }
-  | { type: "hold"; event: KeyboardEvent | null }
-  | { type: "running"; source: number; query: Running }
-  | { type: "answer"; source: number; query: Running | null; result: CompletionResult | null };
+/** A source's answer to a request, made when the document had `at` of the request's `maps`. */
+interface Answer {
+  source: number;
+  request: Request;
+  at: number;
+  result: CompletionResult | null;
+}
+
+/** Ask every source, as ⌃Space does. */
+const startEffect = defineEffect<null>();
+/** Close the list; with `true`, keep it closed for the rest of the word, as Escape does. */
+const closeEffect = defineEffect<boolean>();
+/** Highlight the option at an index. */
+const highlightEffect = defineEffect<number>();
+/** Name the listbox on screen, or none (null). */
+const listEffect = defineEffect<string | null>();
+/** Hold a key until the sources answer, or let the held one go (null). */
+const holdEffect = defineEffect<HeldKey | null>();
+/** Sources' answers to their requests. */
+const answerEffect = defineEffect<readonly Answer[]>();
 
 const key = new PluginKey<PluginState>("autocomplete");
 const blurTimers = new WeakMap<EditorView, ReturnType<typeof setTimeout>>();
-const inFlight = new WeakMap<EditorView, Set<Running>>();
-const inactive: Active = { state: INACTIVE, explicit: false, result: null, query: null, maps: [] };
-const pending = (explicit: boolean, result: CompletionResult | null = null): Active => ({ state: PENDING, explicit, result, query: null, maps: [] });
+
+/** A request the plugin view has sent to a source that answers later. */
+interface Query {
+  request: Request;
+  context: CompletionContext;
+}
+
+/** Per editor rather than per plugin view: reconfiguring the editor remakes its plugin views, and queries carry over. */
+const inFlight = new WeakMap<EditorView, { asked: WeakSet<Request>; queries: Set<Query> }>();
+const inactive: Active = { state: INACTIVE, explicit: false, result: null, request: null, maps: [] };
+const pending = (explicit: boolean, result: CompletionResult | null = null): Active => ({
+  state: PENDING,
+  explicit,
+  result,
+  request: { explicit },
+  maps: [],
+});
 
 const cursor = (state: EditorState) => (state.selection.empty ? state.selection.head : null);
 
@@ -83,8 +111,8 @@ function changeKind(tr: Transaction, before: EditorState): "typing" | "backspace
   if (!tr.docChanged || tr.steps.every((step) => step instanceof AttrStep)) return tr.selectionSet && !tr.selection.eq(before.selection) ? "other" : "none";
   if (!tr.selection.empty) return "other";
   const { from, to, empty, head } = before.selection;
-  if (tr.steps.length === 1 && tr.steps[0] instanceof ReplaceStep) {
-    const step = tr.steps[0] as ReplaceStep & { from: number; to: number };
+  const step = tr.steps.length === 1 ? tr.steps[0] : undefined;
+  if (step instanceof ReplaceStep) {
     const text = step.slice.size > 0 && step.slice.content.childCount <= 1 && step.slice.content.firstChild?.isText;
     const atCursor = (step.from === from && step.to === to) || (empty && step.from < from && step.to === from);
     if (text && atCursor) return tr.selection.head === step.from + step.slice.size ? "typing" : "other";
@@ -123,13 +151,13 @@ function stillIn(result: CompletionResult, pos: number | null): boolean {
 function updateActive(a: Active, kind: ReturnType<typeof changeKind>, tr: Transaction, state: EditorState, typing: boolean): Active {
   if (kind === "other") return inactive;
   let next = a;
-  if (tr.docChanged && (a.result || a.query))
-    next = { ...a, result: a.result && mapResult(a.result, tr.mapping), maps: a.query ? [...a.maps, ...tr.mapping.maps] : a.maps };
+  if (tr.docChanged && (a.result || a.request))
+    next = { ...a, result: a.result && mapResult(a.result, tr.mapping), maps: a.request ? [...a.maps, ...tr.mapping.maps] : a.maps };
   if (kind === "typing" && next.state === INACTIVE && typing) return pending(false);
   if (kind !== "none" && next.state !== INACTIVE && next.result) {
     const pos = cursor(state);
     if (!stillIn(next.result, pos)) return kind === "typing" && typing ? pending(false) : inactive;
-    if (next.state === RESULT && !valid(next.result, state, pos!)) return { ...pending(next.explicit, next.result), query: null };
+    if (next.state === RESULT && !valid(next.result, state, pos!)) return pending(next.explicit, next.result);
   }
   return next;
 }
@@ -176,8 +204,11 @@ function buildOpen(active: readonly Active[], state: EditorState, previous: Open
   const matched = options.length ? length : (previous?.matched ?? 0);
   if (!options.length && !isPending) {
     // How many characters past the last match the list stays open: some, or any.
-    const keeps = shown.map((a) => a.result!.keepEmpty).filter((k) => k !== undefined && k !== false);
-    if (!keeps.length || length - matched > Math.max(...keeps.map((k) => (k === true ? Infinity : (k as number))))) return null;
+    const keeps = shown.flatMap((a) => {
+      const keep = a.result!.keepEmpty;
+      return keep === true ? [Infinity] : typeof keep === "number" ? [keep] : [];
+    });
+    if (!keeps.length || length - matched > Math.max(...keeps)) return null;
   }
   // Waiting for a source that has said nothing yet: show "searching" only if it was asked for, or something was showing.
   if (!shown.length && !previous && !active.some((a) => a.state === PENDING && a.explicit)) return null;
@@ -223,8 +254,6 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         list: null,
       }),
       apply(tr, value, before, state) {
-        const metas = tr.getMeta(key) as Meta | Meta[] | undefined;
-        const meta = Array.isArray(metas) ? undefined : metas;
         const kind = changeKind(tr, before);
         const { sources, activateOnTyping } = read(state);
         // Another set of sources (the editor was reconfigured): start each one afresh.
@@ -235,33 +264,35 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         if (dismissed !== null && (cursor(state) ?? -1) <= dismissed) dismissed = null;
         // A held key is for the text it was pressed on: an edit, a move or a closed list lets it go.
         let held = kind === "none" || kind === "mapped" ? value.held : null;
-        let highlighted: number | null = null;
-        let list = value.list;
-        if (meta?.type === "hold") held = meta.event;
-        else if (meta?.type === "list") list = meta.id;
-        else if (meta?.type === "start") {
+        const hold = effectOf(tr, holdEffect);
+        if (hold !== undefined) held = hold;
+        const named = effectOf(tr, listEffect);
+        const list = named === undefined ? value.list : named;
+        if (hasEffect(tr, startEffect)) {
           active = active.map(() => pending(true));
           dismissed = null;
-        } else if (meta?.type === "close") {
-          if (meta.dismiss) dismissed = value.open?.from ?? null;
+        }
+        const close = effectOf(tr, closeEffect);
+        if (close !== undefined) {
+          if (close) dismissed = value.open?.from ?? null;
           active = active.map(() => inactive);
           held = null;
-        } else if (meta?.type === "highlight") highlighted = meta.index;
-        else
-          for (const m of [metas ?? []].flat()) {
-            if (m.type === "running") active = active.map((a, i) => (i === m.source ? { ...a, query: m.query, maps: [] } : a));
-            else if (m.type === "answer") {
-              const a = active[m.source]!;
-              if (a.state !== PENDING || a.query !== m.query) continue;
-              let result = m.result;
-              if (result && a.maps.length) result = mapResult(result, { map: (pos, assoc) => a.maps.reduce((p, mp) => mp.map(p, assoc), pos) });
-              if (result && dismissed !== null && result.from === dismissed) result = null;
-              const pos = cursor(state);
-              active = [...active];
-              if (!result || !stillIn(result, pos)) active[m.source] = inactive;
-              else if (a.maps.length && !valid(result, state, pos!)) active[m.source] = { ...pending(a.explicit, result), query: null };
-              else active[m.source] = { state: RESULT, explicit: a.explicit, result, query: null, maps: [] };
-            }
+        }
+        const highlighted = effectOf(tr, highlightEffect) ?? null;
+        for (const answers of effectsOf(tr, answerEffect))
+          for (const answer of answers) {
+            const a = active[answer.source];
+            if (!a || a.state !== PENDING || a.request !== answer.request) continue;
+            // The changes made since the source was asked.
+            const since = a.maps.slice(answer.at);
+            let result = answer.result;
+            if (result && since.length) result = mapResult(result, { map: (pos, assoc) => since.reduce((p, map) => map.map(p, assoc), pos) });
+            if (result && dismissed !== null && result.from === dismissed) result = null;
+            const pos = cursor(state);
+            active = [...active];
+            if (!result || !stillIn(result, pos)) active[answer.source] = inactive;
+            else if (since.length && !valid(result, state, pos!)) active[answer.source] = pending(a.explicit, result);
+            else active[answer.source] = { state: RESULT, explicit: a.explicit, result, request: null, maps: [] };
           }
         const changed = active.some((a, i) => a !== value.active[i]);
         let open = changed ? buildOpen(active, state, value.open) : value.open;
@@ -271,65 +302,67 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         return { ...value, active, open, dismissed, held, list };
       },
     },
-    appendTransaction(_trs, _old, state) {
-      const value = key.getState(state)!;
-      // Every source waiting to be asked, in one transaction: ProseMirror doesn't show a plugin its own appended one.
-      const { sources } = read(state);
-      const metas: Meta[] = [];
-      value.active.forEach((a, source) => {
-        if (a.state !== PENDING || a.query) return;
-        const context = new CompletionContext(state, cursor(state) ?? state.selection.head, a.explicit);
-        const answer = sources[source]!(context);
-        if (answer && typeof (answer as Promise<unknown>).then === "function") {
-          const query: Running = { context, promise: Promise.resolve(answer as Promise<CompletionResult | null>) };
-          metas.push({ type: "running", source, query });
-        } else metas.push({ type: "answer", source, query: null, result: answer as CompletionResult | null });
-      });
-      return metas.length ? state.tr.setMeta(key, metas) : null;
-    },
+    // The state only says which sources are to be asked; asking them (user code, a fetch) is an
+    // effect, so the view does it, as CodeMirror's completion plugin does. A state applied and
+    // thrown away (a command asked whether it applies) asks nothing.
     view(view) {
-      // The queries in flight, per editor rather than per plugin view: reconfiguring the editor remakes
-      // its plugin views, and the queries carry over to the new ones.
-      const queries = inFlight.get(view) ?? new Set<Running>();
-      inFlight.set(view, queries);
+      const flight = inFlight.get(view) ?? { asked: new WeakSet<Request>(), queries: new Set<Query>() };
+      inFlight.set(view, flight);
+      const { asked, queries } = flight;
       /** Abort what the state no longer asks: everything, once the editor is gone or has no autocomplete. */
       const drop = () => {
         const value = view.isDestroyed ? undefined : key.getState(view.state);
-        const current = new Set(value?.active.map((a) => a.query).filter(Boolean) as Running[]);
+        const current = new Set(value?.active.map((a) => a.request));
         for (const query of queries) {
-          if (current.has(query)) continue;
+          if (current.has(query.request)) continue;
           queries.delete(query);
           const listeners = query.context.abortListeners;
           query.context.abortListeners = null;
           for (const listener of listeners ?? []) listener();
         }
       };
-      const watch = () => {
+      const answered = (query: Query | null, answers: Answer[]) => {
+        if (query) {
+          if (view.isDestroyed || query.context.aborted || !queries.has(query)) return;
+          queries.delete(query);
+        }
+        view.dispatch(addEffects(view.state.tr, answerEffect.of(answers)));
+        release(view);
+      };
+      /** Ask every source the state waits on that hasn't been asked: those that answer now, in one transaction. */
+      const ask = () => {
         drop();
-        key.getState(view.state)!.active.forEach((a, source) => {
-          const query = a.query;
-          if (!query || queries.has(query)) return;
+        const value = key.getState(view.state);
+        if (!value) return;
+        const { state } = view;
+        const { sources } = read(state);
+        const now: Answer[] = [];
+        value.active.forEach((a, source) => {
+          const { request } = a;
+          if (a.state !== PENDING || !request || asked.has(request)) return;
+          asked.add(request);
+          const context = new CompletionContext(state, cursor(state) ?? state.selection.head, a.explicit);
+          const at = a.maps.length;
+          const answer = sources[source]!(context);
+          if (!isPromise(answer)) {
+            now.push({ source, request, at, result: answer });
+            return;
+          }
+          const query: Query = { request, context };
           queries.add(query);
-          query.promise.then(
-            (result) => {
-              if (view.isDestroyed || query.context.aborted || !queries.has(query)) return;
-              queries.delete(query);
-              view.dispatch(view.state.tr.setMeta(key, { type: "answer", source, query, result } satisfies Meta));
-              release(view);
-            },
+          answer.then(
+            (result) => answered(query, [{ source, request, at, result }]),
             (error) => {
               console.error(error);
-              if (view.isDestroyed || query.context.aborted || !queries.has(query)) return;
-              queries.delete(query);
-              view.dispatch(view.state.tr.setMeta(key, { type: "answer", source, query, result: null } satisfies Meta));
-              release(view);
+              answered(query, [{ source, request, at, result: null }]);
             },
           );
         });
+        if (now.length) answered(null, now);
       };
-      watch();
+      ask();
       return {
-        update: watch,
+        update: ask,
         // Destroyed for a reconfigure as well as with the editor: which one shows once it is over.
         destroy: () => {
           clearTimeout(blurTimers.get(view));
@@ -343,10 +376,11 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         const open = value?.open;
         if (event.isComposing || !value) return false;
         if (event.key === " " && event.ctrlKey && !event.metaKey && !open) return openCompletion()(view.state, view.dispatch, view);
-        const accepts = (event.key === "Enter" || event.key === "Tab") && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey;
+        const plain = !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey;
+        const accepts: HeldKey | null = plain && (event.key === "Enter" || event.key === "Tab") ? event.key : null;
         // Typed fast, Enter can come before a slow source's first answer, while no list shows yet: it
         // waits for the answer, then picks from the list or, if none opens, goes on to the text.
-        if (!open) return accepts && value.active.some((a) => a.state === PENDING) && hold(view, event);
+        if (!open) return !!accepts && value.active.some((a) => a.state === PENDING) && hold(view, accepts);
         // A list that ends with a close option is a menu: Home and End stay with it, rather than moving the caret out of the query.
         if ((event.key === "Home" || event.key === "End") && open.closeOption && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey)
           return true;
@@ -366,7 +400,7 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
             // An empty list kept open (keepEmpty) is dismissed, rather than Enter going on to the text.
             return (
               acceptCompletion()(view.state, view.dispatch, view) ||
-              (open.pending && hold(view, event)) ||
+              (open.pending && hold(view, event.key)) ||
               (!open.options.length && closeCompletion()(view.state, view.dispatch, view))
             );
           case "Escape":
@@ -382,8 +416,7 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
           blurTimers.set(
             view,
             setTimeout(() => {
-              if (!view.isDestroyed && !view.hasFocus() && key.getState(view.state)?.open)
-                view.dispatch(view.state.tr.setMeta(key, { type: "close", dismiss: false } satisfies Meta));
+              if (!view.isDestroyed && !view.hasFocus() && key.getState(view.state)?.open) view.dispatch(addEffects(view.state.tr, closeEffect.of(false)));
             }, 10),
           );
           return false;
@@ -425,36 +458,39 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
   });
 }
 
+const isPromise = <T>(value: T | Promise<T>): value is Promise<T> => typeof (value as Promise<T> | null)?.then === "function";
+
 /** Keep Enter or Tab until the sources have answered (`release`). */
-function hold(view: EditorView, event: KeyboardEvent): true {
-  view.dispatch(view.state.tr.setMeta(key, { type: "hold", event } satisfies Meta));
+function hold(view: EditorView, pressed: HeldKey): true {
+  view.dispatch(addEffects(view.state.tr, holdEffect.of(pressed)));
   return true;
 }
 
-/** Once no source is answering, act on a held key: pick from the list, dismiss an empty one, or let the key go on to the text. */
+/** Once no source is answering, act on a held key: pick from the list, dismiss an empty one, or press the key in the text. */
 function release(view: EditorView) {
   const value = key.getState(view.state);
-  const event = value?.held;
-  if (!event || value.active.some((a) => a.state === PENDING)) return;
-  view.dispatch(view.state.tr.setMeta(key, { type: "hold", event: null } satisfies Meta));
+  const held = value?.held;
+  if (!held || value.active.some((a) => a.state === PENDING)) return;
+  view.dispatch(addEffects(view.state.tr, holdEffect.of(null)));
   if (value.open?.options.length) acceptCompletion()(view.state, view.dispatch, view);
   else if (value.open) closeCompletion()(view.state, view.dispatch, view);
-  else view.someProp("handleKeyDown", (f) => f(view, event));
+  else view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: held })));
 }
 
-const ui = (state: EditorState, meta: Meta) => state.tr.setMeta(key, meta).setMeta("addToHistory", false);
+/** A transaction that changes only the list, kept out of history. */
+const ui = <T>(state: EditorState, effect: Effect<T>) => addEffects(state.tr, effect).setMeta("addToHistory", false);
 
 /** Open the list where the cursor is, asking every source: ⌃Space. */
 export const openCompletion = (): Command => (state, dispatch) => {
   if (!key.getState(state)) return false;
-  dispatch?.(ui(state, { type: "start" }));
+  dispatch?.(ui(state, startEffect.of(null)));
   return true;
 };
 
 /** Close the list, and keep it closed while you go on typing the same word: Escape. */
 export const closeCompletion = (): Command => (state, dispatch) => {
   if (!key.getState(state)?.open) return false;
-  dispatch?.(ui(state, { type: "close", dismiss: true }));
+  dispatch?.(ui(state, closeEffect.of(true)));
   return true;
 };
 
@@ -470,7 +506,7 @@ export function moveCompletionHighlight(dir: -1 | 1, by: "option" | "page" = "op
     if (!count) return true;
     let index = open.highlighted + dir * (by === "page" ? 8 : 1);
     index = by === "page" ? Math.max(0, Math.min(count - 1, index)) : (index + count) % count;
-    dispatch?.(ui(state, { type: "highlight", index }));
+    dispatch?.(ui(state, highlightEffect.of(index)));
     return true;
   };
 }
@@ -480,7 +516,7 @@ export function highlightCompletion(index: number): Command {
   return (state, dispatch) => {
     const open = key.getState(state)?.open;
     if (!open || index < 0 || index >= open.options.length + (open.closeOption ? 1 : 0)) return false;
-    if (index !== open.highlighted) dispatch?.(ui(state, { type: "highlight", index }));
+    if (index !== open.highlighted) dispatch?.(ui(state, highlightEffect.of(index)));
     return true;
   };
 }
@@ -506,7 +542,7 @@ export function acceptCompletion(index?: number): Command {
     if (!dispatch) return true;
     const from = result.from;
     const to = Math.max(cursor(state) ?? from, result.to ?? from);
-    const tr = state.tr.setMeta(key, { type: "close", dismiss: false } satisfies Meta);
+    const tr = addEffects(state.tr, closeEffect.of(false));
     if (typeof apply === "string") dispatch(tr.insertText(apply, from, to).scrollIntoView());
     else {
       dispatch(tr.setMeta("addToHistory", false));
@@ -531,6 +567,6 @@ export const setCompletionList =
   (state, dispatch) => {
     const value = key.getState(state);
     if (!value || (ifCurrent !== undefined && value.list !== ifCurrent)) return false;
-    dispatch?.(ui(state, { type: "list", id }));
+    dispatch?.(ui(state, listEffect.of(id)));
     return true;
   };

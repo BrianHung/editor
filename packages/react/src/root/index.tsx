@@ -76,29 +76,37 @@ export function Root({ extension: initial, defaultContent, onDocChange, onStateC
     store.notify();
   }, [store, state]);
   const [view, setView] = useState<EditorView | null>(null);
-  // Transactions can come several before a render (a paste, a plugin's follow-up), so each applies
-  // to the newest state, kept here, and the callbacks run once per transaction, outside React's updater.
+  // The newest state, which every transaction applies to: transactions can come several before a
+  // render (a paste, a plugin's follow-up). It is written only where a new state is made, never
+  // while rendering: a render can run with an older state than the newest (React may render an
+  // urgent update before a transition's), and must not take the editor back to it.
   const latest = useRef(state);
-  latest.current = state;
+  const update = useCallback((next: EditorState) => {
+    latest.current = next;
+    setState(next);
+  }, []);
   const filled = useRef(!waiting);
   useIsomorphicLayoutEffect(() => {
     if (filled.current || !onPage) return;
     filled.current = true;
     // A new state rather than a transaction: the content is where the editor starts, not an edit to undo.
     const { schema, plugins } = latest.current;
-    const next = EditorState.create({ schema, plugins, doc: parseContent(schema, defaultContent!) });
-    latest.current = next;
-    setState(next);
+    update(EditorState.create({ schema, plugins, doc: parseContent(schema, defaultContent!) }));
   }, [onPage]);
+  // The callbacks of the last committed render, so a render that is thrown away never runs its own.
   const callbacks = useRef({ onDocChange, onStateChange });
-  callbacks.current = { onDocChange, onStateChange };
-  const dispatchTransaction = (tr: Transaction) => {
-    const next = latest.current.apply(tr);
-    latest.current = next;
-    setState(next);
-    callbacks.current.onStateChange?.(next, tr);
-    if (tr.docChanged) callbacks.current.onDocChange?.(next.doc, next);
-  };
+  useIsomorphicLayoutEffect(() => {
+    callbacks.current = { onDocChange, onStateChange };
+  });
+  const dispatchTransaction = useCallback(
+    (tr: Transaction) => {
+      const next = latest.current.apply(tr);
+      update(next);
+      callbacks.current.onStateChange?.(next, tr);
+      if (tr.docChanged) callbacks.current.onDocChange?.(next.doc, next);
+    },
+    [update],
+  );
 
   // Extensions added while the editor runs (a menu's keys, from useExtension). Their plugins are
   // resolved against the state's schema with the base, so every plugin keeps its state.
@@ -131,10 +139,8 @@ export function Root({ extension: initial, defaultContent, onDocChange, onStateC
   useIsomorphicLayoutEffect(() => {
     // Nothing added or swapped yet: the state already has the base's plugins.
     if (added === NONE && contents === NO_CONTENTS) return;
-    const next = latest.current.reconfigure({ plugins: [...resolved.plugins, keys] });
-    latest.current = next;
-    setState(next);
-  }, [added, contents, resolved, keys]);
+    update(latest.current.reconfigure({ plugins: [...resolved.plugins, keys] }));
+  }, [added, contents, resolved, keys, update]);
 
   const context = useMemo(() => ({ store, view, editable, addExtension, reconfigure }), [store, view, editable, addExtension, reconfigure]);
   return (

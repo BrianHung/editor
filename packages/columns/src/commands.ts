@@ -1,5 +1,6 @@
 import { Fragment, type Node, type NodeRange, type NodeType, type ResolvedPos } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { columnWidthOf } from "./schema";
 
 /** Which side of a block, or of a column, dropped blocks go. */
 export type ColumnSide = "left" | "right";
@@ -17,7 +18,7 @@ export function columnWidths(list: Node): number[] {
   const n = list.childCount;
   const raw: number[] = [];
   list.forEach((col) => {
-    raw.push((col.attrs.width as number | null) ?? 1 / n);
+    raw.push(columnWidthOf(col) ?? 1 / n);
   });
   const sum = raw.reduce((a, b) => a + b, 0) || 1;
   return raw.map((w) => w / sum);

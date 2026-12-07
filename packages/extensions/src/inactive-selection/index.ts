@@ -1,8 +1,10 @@
-import { definePlugin } from "@editor-components/core";
+import { addEffects, defineEffect, definePlugin, effectOf } from "@editor-components/core";
 import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
 const key = new PluginKey<boolean>("inactive-selection");
+/** Whether the text has focus. */
+const setFocused = defineEffect<boolean>();
 
 /**
  * Keeps selected text visible while focus is elsewhere: in a link field, a color menu, a comment.
@@ -15,7 +17,7 @@ export function defineInactiveSelection() {
       key,
       state: {
         init: () => false,
-        apply: (tr, focused) => (tr.getMeta(key) as boolean | undefined) ?? focused,
+        apply: (tr, focused) => effectOf(tr, setFocused) ?? focused,
       },
       props: {
         decorations(state) {
@@ -24,12 +26,12 @@ export function defineInactiveSelection() {
           return DecorationSet.create(state.doc, [Decoration.inline(selection.from, selection.to, { "data-inactive-selection": "" })]);
         },
         handleDOMEvents: {
-          focus: (view) => (view.dispatch(view.state.tr.setMeta(key, true)), false),
-          blur: (view) => (view.dispatch(view.state.tr.setMeta(key, false)), false),
+          focus: (view) => (view.dispatch(addEffects(view.state.tr, setFocused.of(true))), false),
+          blur: (view) => (view.dispatch(addEffects(view.state.tr, setFocused.of(false))), false),
         },
       },
       view: (view) => {
-        if (view.hasFocus()) queueMicrotask(() => !view.isDestroyed && view.dispatch(view.state.tr.setMeta(key, true)));
+        if (view.hasFocus()) queueMicrotask(() => !view.isDestroyed && view.dispatch(addEffects(view.state.tr, setFocused.of(true))));
         return {};
       },
     }),

@@ -1,6 +1,6 @@
-import { defineFacet, defineNodes, definePlugin, facetValue, union } from "@editor-components/core";
+import { addEffects, defineEffect, defineFacet, defineNodes, definePlugin, effectOf, facetValue, union } from "@editor-components/core";
 import { resolveColor } from "@editor-components/extensions/color";
-import type { Attrs, Node, NodeSpec, NodeType } from "prosemirror-model";
+import type { Node, NodeSpec, NodeType } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { scrollParent } from "./scroll";
@@ -85,12 +85,15 @@ const tocKey = new PluginKey<number | null>("tableOfContents");
 /** The attribute the heading last gone to has, until the next edit or selection. */
 const TARGET_ATTR = "data-toc-target";
 
+/** Mark the heading at a position as the one last gone to. */
+const setTarget = defineEffect<number>();
+
 const targetPlugin = new Plugin<number | null>({
   key: tocKey,
   state: {
     init: () => null,
     apply(tr, prev) {
-      const set = tr.getMeta(tocKey) as number | null | undefined;
+      const set = effectOf(tr, setTarget);
       if (set !== undefined) return set;
       return prev === null || tr.docChanged || tr.selectionSet ? null : prev;
     },
@@ -133,7 +136,7 @@ export const scrollToHeading =
     if (!heading) return false;
     if (dispatch) {
       const $inside = state.doc.resolve(heading.pos + 1);
-      dispatch(state.tr.setSelection(Selection.near($inside)).setMeta(tocKey, heading.pos));
+      dispatch(addEffects(state.tr.setSelection(Selection.near($inside)), setTarget.of(heading.pos)));
       if (view) {
         view.focus();
         const dom = view.nodeDOM(heading.pos);
@@ -149,6 +152,9 @@ export interface TableOfContentsAttrs {
   color: string | null;
 }
 
+/** A table of contents' attributes, typed. */
+export const tableOfContentsAttrsOf = (node: Node): TableOfContentsAttrs => ({ color: typeof node.attrs.color === "string" ? node.attrs.color : null });
+
 /**
  * A block that lists the document's headings: an atom, so it holds nothing of its own and is drawn
  * from the headings as they are. In HTML it is an empty `<nav data-table-of-contents>`; its view
@@ -160,9 +166,9 @@ export const tableOfContents: NodeSpec = {
   selectable: true,
   draggable: true,
   attrs: { color: { default: null, validate: "string|null" } },
-  parseDOM: [{ tag: "nav[data-table-of-contents]", getAttrs: (dom) => ({ color: (dom as HTMLElement).getAttribute("data-color") }) }],
+  parseDOM: [{ tag: "nav[data-table-of-contents]", getAttrs: (dom) => ({ color: dom.getAttribute("data-color") }) }],
   toDOM: (node) => {
-    const color = node.attrs.color as string | null;
+    const { color } = tableOfContentsAttrsOf(node);
     const css = color ? resolveColor(color, "color") : undefined;
     return ["nav", { "data-table-of-contents": "", ...(color ? { "data-color": color } : {}), ...(css ? { style: `color: ${css}` } : {}) }];
   },
@@ -185,7 +191,7 @@ export const insertTableOfContents =
     const $at = state.doc.resolve(from);
     if (!$at.parent.canReplaceWith($at.index(), $at.index() + (emptyLine ? 1 : 0), type)) return false;
     if (dispatch) {
-      const tr = state.tr.replaceWith(from, emptyLine ? $from.after() : from, type.create(attrs as Attrs));
+      const tr = state.tr.replaceWith(from, emptyLine ? $from.after() : from, type.create(attrs));
       const after = from + 1;
       const next = tr.doc.resolve(after).nodeAfter;
       const line = tr.doc.resolve(after).parent.contentMatchAt(tr.doc.resolve(after).index()).defaultType;

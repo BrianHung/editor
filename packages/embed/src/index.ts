@@ -20,7 +20,7 @@ export {
   type ResolvedEmbed,
   resolveEmbed,
 } from "./providers";
-export { type BookmarkAttrs, bookmark, type EmbedAttrs, embed } from "./schema";
+export { type BookmarkAttrs, bookmark, bookmarkAttrsOf, type EmbedAttrs, embed, embedAttrsOf } from "./schema";
 
 /** Options for `defineEmbed`. */
 export interface EmbedOptions {

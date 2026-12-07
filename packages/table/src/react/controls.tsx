@@ -53,13 +53,15 @@ function headersOf(table: Node) {
   return { row: rowIsHeader(map, table, 0), column: columnIsHeader(map, table, 0) };
 }
 
-/** The table under a point (or just beside it), and the row and column nearest it. */
-function measure(view: EditorView, x: number, y: number): HoveredTable | null {
-  for (const table of view.dom.querySelectorAll("table")) {
-    const rect = visibleRect(table);
-    if (x < rect.left - REACH.left || x > rect.right + REACH.right || y < rect.top - REACH.top || y > rect.bottom + REACH.bottom) continue;
-    return measureTable(view, table, x, y);
-  }
+/** Whether a point is on a table, or just beside it. */
+function reaches(table: HTMLTableElement, x: number, y: number): boolean {
+  const rect = visibleRect(table);
+  return x >= rect.left - REACH.left && x <= rect.right + REACH.right && y >= rect.top - REACH.top && y <= rect.bottom + REACH.bottom;
+}
+
+/** The table under a point (or just beside it). */
+function tableAt(view: EditorView, x: number, y: number): HTMLTableElement | null {
+  for (const table of view.dom.querySelectorAll("table")) if (reaches(table, x, y)) return table;
   return null;
 }
 
@@ -304,6 +306,8 @@ export function useTableControls(): UseTableControls {
   // after an action already sees the menu closed.
   const menuOpen = useRef(false);
   const menuTable = useRef<HTMLTableElement | null>(null);
+  // The table the controls are on, so a change measures it alone rather than looking through every table.
+  const hoveredTable = useRef<HTMLTableElement | null>(null);
 
   const drag = useRef<Drag | null>(null);
   // A drag just ended, so the click its release makes isn't one.
@@ -312,14 +316,28 @@ export function useTableControls(): UseTableControls {
   // The document only while a table is hovered or dragged, so typing elsewhere renders nothing.
   const doc = useEditorState((state) => (hovered || dragging ? state.doc : null));
 
+  /**
+   * Measure the table under the pointer. While dragging, the controls stay on the dragged table
+   * however far the pointer goes; with `known`, the table they are on is measured, unless it has
+   * moved from under the pointer.
+   */
+  const measure = useCallback(
+    (known: boolean) => {
+      const p = pointer.current;
+      if (!view || !p) return setHovered(null);
+      let table = drag.current?.table ?? (known ? hoveredTable.current : null);
+      if (table && !drag.current && (!view.dom.contains(table) || !reaches(table, p.x, p.y))) table = null;
+      table ??= tableAt(view, p.x, p.y);
+      hoveredTable.current = table;
+      setHovered(table ? measureTable(view, table, p.x, p.y) : null);
+    },
+    [view, setHovered],
+  );
+
   useEffect(() => {
     if (!view) return;
     const update = () => {
-      if (menuOpen.current) return;
-      const p = pointer.current;
-      // While dragging, the controls stay on the dragged table however far the pointer goes.
-      const table = drag.current?.table;
-      setHovered(p ? (table ? measureTable(view, table, p.x, p.y) : measure(view, p.x, p.y)) : null);
+      if (!menuOpen.current) measure(false);
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
@@ -329,7 +347,7 @@ export function useTableControls(): UseTableControls {
     const key = () => {
       if (drag.current) return;
       pointer.current = null;
-      if (!menuOpen.current) setHovered(null);
+      if (!menuOpen.current) measure(false);
     };
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("scroll", update, { capture: true, passive: true });
@@ -339,16 +357,13 @@ export function useTableControls(): UseTableControls {
       window.removeEventListener("scroll", update, { capture: true });
       view.dom.removeEventListener("keydown", key);
     };
-  }, [view, setHovered]);
+  }, [view, measure]);
 
   // After a change the table may have grown or moved: measure it again under the pointer.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `doc` is what moves the tables.
   useLayoutEffect(() => {
-    const p = pointer.current;
-    if (!view || !p || menuOpen.current) return;
-    const table = drag.current?.table;
-    setHovered(table ? measureTable(view, table, p.x, p.y) : measure(view, p.x, p.y));
-  }, [view, doc, setHovered]);
+    if (pointer.current && !menuOpen.current) measure(true);
+  }, [doc, measure]);
 
   const closeMenu = useCallback(
     (focusText: boolean) => {

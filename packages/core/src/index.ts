@@ -13,8 +13,8 @@ export {
   type SpecMap,
 } from "./builtins";
 export * as facets from "./facets";
-export { type CaptionedBlock, captionedBlockAt, captionedBlockKeys } from "./caption";
 export { type Compartment, defineCompartment } from "./compartment";
+export { addEffects, defineEffect, type Effect, type EffectType, effectOf, effectsOf, hasEffect } from "./effect";
 export { defineFacet, type Facet, type FacetConfig, facetValue } from "./facet";
 export { type CommandOptions, defineCommand, deleteBackward, deleteForward, enter, indent, type NamedCommand, outdent } from "./command";
 export {
@@ -27,6 +27,8 @@ export {
   getText,
   isRemoteTransaction,
   parseContent,
+  remote,
+  remoteTransactions,
   sequence,
   setContent,
 } from "./state";
@@ -45,4 +47,5 @@ export {
   toggleWrap,
   wrapIn,
 } from "./commands";
-export { type BlockWidth, type BlockWidthOptions, blockWidthAttrs, defineBlockWidth, isBlockWidth, setBlockWidth } from "./width";
+export { isSafeURL, type SafeURLOptions } from "./url";
+export { type BlockWidth, type BlockWidthOptions, blockWidthOf, defineBlockWidth, setBlockWidth } from "./width";

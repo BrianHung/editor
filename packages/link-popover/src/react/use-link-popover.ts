@@ -1,8 +1,8 @@
-import { defineKeymap, Priority, withPriority } from "@editor-components/core";
+import { indent, Priority, withPriority } from "@editor-components/core";
 import { linkAt, normalizeHref, removeLink, setLink } from "@editor-components/extensions/link";
 import { closeLinkEditor, closeLinkPopover, linkPopoverState, openLinkEditor } from "@editor-components/link-popover";
 import type { EditorState } from "prosemirror-state";
-import { type FocusEvent as ReactFocusEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type FocusEvent as ReactFocusEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { rangeAnchor, shallowEqual, useEditable, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
 
 /** The link at the cursor and what can be done to it; what `LinkPopover`'s parts are built from. */
@@ -158,17 +158,17 @@ export function useLinkPopover(): UseLinkPopover {
   // Tab, while the popover shows a link, moves focus into it rather than indenting. A key on the
   // popover this hook draws, so it lives only while the hook does.
   const latest = useRef(viewing);
-  latest.current = viewing;
+  useLayoutEffect(() => {
+    latest.current = viewing;
+  });
   useExtension(
     useMemo(
       () =>
         withPriority(
-          defineKeymap({
-            Tab: () => {
-              const first = latest.current ? popover.current?.querySelector<HTMLElement>(FOCUSABLE) : null;
-              first?.focus();
-              return !!first;
-            },
+          indent.handler(() => {
+            const first = latest.current ? popover.current?.querySelector<HTMLElement>(FOCUSABLE) : null;
+            first?.focus();
+            return !!first;
           }),
           Priority.highest,
         ),

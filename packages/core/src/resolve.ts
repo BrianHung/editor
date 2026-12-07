@@ -1,6 +1,6 @@
 import { inputRules, type InputRule } from "prosemirror-inputrules";
 import { keymap } from "prosemirror-keymap";
-import { type DOMOutputSpec, type MarkSpec, type Node, type NodeSpec, type NodeType, Schema, type TagParseRule } from "prosemirror-model";
+import { type DOMOutputSpec, type MarkSpec, type Node, type NodeSpec, Schema, type TagParseRule } from "prosemirror-model";
 import { Plugin, type PluginKey } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
 import type { NodeAttrSpec, NodeAttrTarget } from "./builtins";
@@ -9,14 +9,13 @@ import {
   type CompartmentRef,
   type Extension,
   type ExtensionContext,
-  type FacetOf,
   type MarksOf,
   type NodesOf,
+  nodeOf,
   type Part,
-  type PluginSource,
   Priority,
 } from "./extension";
-import { builtFor, byFacet, facetsPlugin, sameItems } from "./facet";
+import { builtFor, byFacet, type Facet, facetsPlugin, sameItems } from "./facet";
 import * as facets from "./facets";
 
 /**
@@ -27,10 +26,11 @@ import * as facets from "./facets";
 export function flatten(extension: Extension, contents: ReadonlyMap<CompartmentRef, Extension> = new Map()): Part[] {
   const out: { part: Part; priority: Priority; order: number }[] = [];
   const walk = (ext: Extension, inherited: Priority) => {
-    const priority = ext.priority ?? inherited;
-    for (const part of ext.parts ?? []) out.push({ part, priority, order: out.length });
-    const children = ext.compartment && contents.has(ext.compartment) ? [contents.get(ext.compartment)!] : (ext.children ?? []);
-    for (const child of children) walk(child, priority);
+    const node = nodeOf(ext);
+    const priority = node.priority ?? inherited;
+    for (const part of node.parts ?? []) out.push({ part, priority, order: out.length });
+    const held = node.compartment && contents.get(node.compartment);
+    for (const child of held ? [held] : (node.children ?? [])) walk(child, priority);
   };
   walk(extension, Priority.default);
   const seen = new Set<Part>();
@@ -105,8 +105,8 @@ export function resolve<E extends Extension>(
   let reading: Map<AnyFacet, readonly Part[]> | null = null;
   const ctx: ExtensionContext = {
     schema,
-    facet: <I, O>(facet: FacetOf<I, O>): O => {
-      const f = facet as unknown as AnyFacet;
+    facet: <I, O>(facet: Facet<I, O>): O => {
+      const f: AnyFacet = facet;
       reading?.set(f, groups.get(f) ?? []);
       if (statics.has(f)) return statics.get(f) as O;
       if (groups.has(f)) throw new Error(`"${f.name}" has derived inputs, which need a state: read it with facetValue(state, …).`);
@@ -129,25 +129,25 @@ export function resolve<E extends Extension>(
   const plugins: Plugin[] = [];
   const rules: InputRule[] = [];
   const views: Record<string, NodeViewConstructor> = {};
-  const drawn = { node: {} as Record<string, unknown>, mark: {} as Record<string, unknown> };
+  const drawn: Record<"node" | "mark", Record<string, unknown>> = { node: {}, mark: {} };
   // The one input-rules plugin goes where the highest rule is, so rules keep their place among plugins.
   let rulesAt = -1;
   for (const part of parts) {
-    const { value } = part;
-    const facet: unknown = part.facet;
-    if (facet === facets.plugins) {
-      const source = value as PluginSource;
+    if (isInput(part, facets.plugins)) {
+      const source = part.value;
       plugins.push(...once(part, () => [typeof source === "function" ? source(ctx) : source].flat()));
-    } else if (facet === facets.keymaps) plugins.push(...once(part, () => [keymap(value as Record<string, never>)]));
-    else if (facet === facets.inputRules) {
+    } else if (isInput(part, facets.keymaps)) {
+      const bindings = part.value;
+      plugins.push(...once(part, () => [keymap(bindings)]));
+    } else if (isInput(part, facets.inputRules)) {
       if (rulesAt < 0) rulesAt = plugins.length;
-      const source = value as InputRule | InputRule[] | ((ctx: ExtensionContext) => InputRule | InputRule[]);
+      const source = part.value;
       rules.push(...once(part, () => [typeof source === "function" ? source(ctx) : source].flat()));
-    } else if (facet === facets.nodeViews) {
-      const { name, view } = value as { name: string; view: NodeViewConstructor };
+    } else if (isInput(part, facets.nodeViews)) {
+      const { name, view } = part.value;
       views[name] ??= view;
-    } else if (facet === facets.components) {
-      const { target, name, component } = value as { target: "node" | "mark"; name: string; component: unknown };
+    } else if (isInput(part, facets.components)) {
+      const { target, name, component } = part.value;
       drawn[target][name] ??= component;
     }
   }
@@ -188,16 +188,21 @@ function firstOfEachKey(plugins: Plugin[]): Plugin[] {
 }
 
 type NodeAttr = { type: NodeAttrTarget; attr: string; spec: NodeAttrSpec };
-const valuesOf = <T>(groups: Map<AnyFacet, Part[]>, facet: unknown): T[] => (groups.get(facet as AnyFacet) ?? []).map((p) => p.value as T);
+/** Whether a part is an input to `facet`, and so holds a value of its input type. */
+const isInput = <I>(part: Part, facet: Facet<I, unknown>): part is Part & { value: I } => part.facet === facet;
+
+/** The inputs to a facet, in priority order. */
+const valuesOf = <I>(groups: Map<AnyFacet, Part[]>, facet: Facet<I, unknown>): I[] =>
+  (groups.get(facet) ?? []).flatMap((part) => (isInput(part, facet) ? [part.value] : []));
 
 /** A running editor's schema can't grow: say so, rather than quietly leave a node out. */
 function assertIn(schema: Schema, groups: Map<AnyFacet, Part[]>) {
   const fail = (what: string) => {
     throw new Error(`"${what}" isn't in this editor's schema, which is fixed when the state is made. Add it to the editor's own extension.`);
   };
-  for (const { name } of valuesOf<{ name: string }>(groups, facets.nodes)) if (!schema.nodes[name]) fail(name);
-  for (const { name } of valuesOf<{ name: string }>(groups, facets.marks)) if (!schema.marks[name]) fail(name);
-  for (const { type, attr } of valuesOf<NodeAttr>(groups, facets.nodeAttrs)) {
+  for (const { name } of valuesOf(groups, facets.nodes)) if (!schema.nodes[name]) fail(name);
+  for (const { name } of valuesOf(groups, facets.marks)) if (!schema.marks[name]) fail(name);
+  for (const { type, attr } of valuesOf(groups, facets.nodeAttrs)) {
     if (typeof type === "string" && type !== "*" && !(attr in (schema.nodes[type]?.spec.attrs ?? {}))) fail(`${type}.${attr}`);
     if (typeof type === "function" && Object.values(schema.nodes).some((t) => type(t) && !(attr in (t.spec.attrs ?? {})))) fail(`(node test).${attr}`);
   }
@@ -207,15 +212,15 @@ function schemaOf(groups: Map<AnyFacet, Part[]>): Schema {
   const nodes = new Map<string, NodeSpec>();
   const marks = new Map<string, MarkSpec>();
   // The first (highest) definition of a name wins, so an app can replace an extension's node.
-  for (const { name, spec } of valuesOf<{ name: string; spec: NodeSpec }>(groups, facets.nodes)) if (!nodes.has(name)) nodes.set(name, spec);
-  for (const { name, spec } of valuesOf<{ name: string; spec: MarkSpec }>(groups, facets.marks)) if (!marks.has(name)) marks.set(name, spec);
-  const attrs = valuesOf<NodeAttr>(groups, facets.nodeAttrs);
+  for (const { name, spec } of valuesOf(groups, facets.nodes)) if (!nodes.has(name)) nodes.set(name, spec);
+  for (const { name, spec } of valuesOf(groups, facets.marks)) if (!marks.has(name)) marks.set(name, spec);
+  const attrs = valuesOf(groups, facets.nodeAttrs);
   if (!nodes.has("doc")) throw new Error("No `doc` node: add defineDoc() from @editor-components/extensions, or a `doc` in defineNodes().");
   if (!nodes.has("text")) throw new Error("No `text` node: add defineText() from @editor-components/extensions, or a `text` in defineNodes().");
   // A test of node types needs the types: build the schema once without the attributes to ask it.
   const probe = attrs.some((a) => typeof a.type === "function") ? new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) }) : null;
   const applies = (a: NodeAttr, name: string, spec: NodeSpec) =>
-    typeof a.type === "function" ? a.type(probe!.nodes[name]! as NodeType) : a.type === name || (a.type === "*" && !!spec.group?.split(" ").includes("block"));
+    typeof a.type === "function" ? a.type(probe!.nodes[name]!) : a.type === name || (a.type === "*" && !!spec.group?.split(" ").includes("block"));
   for (const [name, spec] of nodes) {
     const own = attrs.filter((a) => applies(a, name, spec));
     if (own.length) nodes.set(name, withAttrs(spec, own));
@@ -262,17 +267,22 @@ function withAttrs(spec: NodeSpec, extra: { attr: string; spec: NodeAttrSpec }[]
   return { ...spec, attrs, ...(parseDOM ? { parseDOM } : {}), ...(toDOM ? { toDOM } : {}) };
 }
 
+/** The attributes object a DOMOutputSpec array may have second: a plain object, not a child spec or a DOM node. */
+const isAttrsObject = (value: unknown): value is Record<string, string> =>
+  typeof value === "object" && value !== null && !Array.isArray(value) && !("nodeType" in value && value.nodeType);
+
+/** A DOMOutputSpec written as an array: `["p", attrs?, ...content]`. */
+const isArraySpec = (spec: DOMOutputSpec): spec is readonly [string, ...unknown[]] => Array.isArray(spec);
+
 /** Merge attributes into a DOMOutputSpec's outer element (an array spec, or an element). */
 function addAttrs(out: DOMOutputSpec, written: Record<string, string>): DOMOutputSpec {
-  if (Array.isArray(out)) {
-    const [tag, second, ...rest] = out as unknown as [string, ...unknown[]];
-    const isAttrs = second && typeof second === "object" && !Array.isArray(second) && !(second as { nodeType?: number }).nodeType;
-    return (
-      isAttrs ? [tag, mergeAttrs(second as Record<string, string>, written), ...rest] : [tag, written, ...(second === undefined ? [] : [second]), ...rest]
-    ) as DOMOutputSpec;
+  if (isArraySpec(out)) {
+    const [tag, second, ...rest] = out;
+    if (isAttrsObject(second)) return [tag, mergeAttrs(second, written), ...rest];
+    return [tag, written, ...(second === undefined ? [] : [second]), ...rest];
   }
   if (typeof out !== "object" || out === null) return out;
-  const dom = "dom" in out ? (out as { dom: unknown }).dom : out;
+  const dom = "dom" in out ? out.dom : out;
   if (typeof HTMLElement !== "undefined" && dom instanceof HTMLElement)
     for (const [k, v] of Object.entries(written)) dom.setAttribute(k, joinAttr(k, dom.getAttribute(k) ?? undefined, v));
   return out;

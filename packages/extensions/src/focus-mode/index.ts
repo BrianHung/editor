@@ -1,8 +1,9 @@
-import { definePlugin } from "@editor-components/core";
+import { addEffects, defineEffect, definePlugin, effectOf } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
 const key = new PluginKey<boolean>("focus-mode");
+const setOn = defineEffect<boolean>();
 
 /** Whether focus mode is on. */
 export const isFocusMode = (state: EditorState): boolean => !!key.getState(state);
@@ -12,7 +13,7 @@ export const setFocusMode =
   (on: boolean): Command =>
   (state, dispatch) => {
     if (key.getState(state) === undefined) return false;
-    dispatch?.(state.tr.setMeta(key, on));
+    dispatch?.(addEffects(state.tr, setOn.of(on)));
     return true;
   };
 
@@ -36,7 +37,7 @@ export function defineFocusMode({ enabled = false }: FocusModeOptions = {}) {
       key,
       state: {
         init: () => enabled,
-        apply: (tr, on) => (tr.getMeta(key) as boolean | undefined) ?? on,
+        apply: (tr, on) => effectOf(tr, setOn) ?? on,
       },
       props: {
         attributes: (state): Record<string, string> => (isFocusMode(state) ? { "data-focus-mode": "" } : {}),

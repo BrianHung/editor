@@ -28,7 +28,7 @@ type Dir = "up" | "down" | "left" | "right" | "backward";
 
 /** The cursor, when it is at the edge of its line in the direction it is going. */
 function atEdge(state: EditorState, view: EditorView | undefined, dir: Dir) {
-  const { $cursor } = state.selection as TextSelection;
+  const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
   if (!$cursor) return null;
   const forward = dir === "down" || dir === "right";
   const edge = forward ? $cursor.parentOffset === $cursor.parent.content.size : $cursor.parentOffset === 0;

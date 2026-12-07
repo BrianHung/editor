@@ -1,4 +1,21 @@
-import type { NodeSpec } from "prosemirror-model";
+import type { Node, NodeSpec } from "prosemirror-model";
+
+/** A mention's attributes, typed. */
+export const mentionAttrsOf = (node: Node): MentionAttrs => {
+  const read = (name: string): string | null => {
+    const value: unknown = node.attrs[name];
+    return typeof value === "string" ? value : null;
+  };
+  return {
+    id: read("id") ?? "",
+    kind: read("kind") ?? "person",
+    label: read("label") ?? "",
+    icon: read("icon"),
+    identifier: read("identifier"),
+    status: read("status"),
+    url: read("url"),
+  };
+};
 
 /**
  * What a mention points at: an id in your app, what kind of thing it is, and the text it shows. The
@@ -92,11 +109,12 @@ export function mentionSpec({ kinds = defaultMentionKinds, selectable = true }: 
       const attrs: Record<string, string> = { "data-mention": "", "data-kind": node.attrs.kind, "data-id": node.attrs.id };
       for (const name of OPTIONAL) if (node.attrs[name] != null) attrs[`data-${name}`] = node.attrs[name];
       // The label in its own `[data-mention-label]`, as `MentionView` draws it, for a hover card to read without the prefix.
-      const { label } = node.attrs as MentionAttrs;
-      const before = text(node.attrs as MentionAttrs).slice(0, -label.length || undefined);
+      const mention = mentionAttrsOf(node);
+      const { label } = mention;
+      const before = text(mention).slice(0, -label.length || undefined);
       const labelled = ["span", { "data-mention-label": "" }, label];
       return before ? ["span", attrs, before, labelled] : ["span", attrs, labelled];
     },
-    leafText: (node) => text(node.attrs as MentionAttrs),
+    leafText: (node) => text(mentionAttrsOf(node)),
   };
 }

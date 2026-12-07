@@ -1,4 +1,4 @@
-import type { AttributeSpec } from "prosemirror-model";
+import type { AttributeSpec, Node } from "prosemirror-model";
 
 /**
  * Where a media block narrower than its column sits in it: against the side a line starts from,
@@ -9,11 +9,37 @@ export type MediaAlign = "start" | "center" | "end";
 
 export const MEDIA_ALIGNS: readonly MediaAlign[] = ["start", "center", "end"];
 
+const isMediaAlign = (value: unknown): value is MediaAlign => value === "start" || value === "center" || value === "end";
+
 /** A media block's width: CSS pixels, a share of its column (`"100%"` fills it), or `null` for its default. */
 export type MediaWidth = number | `${number}%` | null;
 
 const isPercent = (value: unknown): value is `${number}%` => typeof value === "string" && /^\d+(\.\d+)?%$/.test(value) && Number.parseFloat(value) > 0;
 const isPositive = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value > 0;
+const isMediaWidth = (value: unknown): value is MediaWidth => value === null || isPositive(value) || isPercent(value);
+
+/*
+ * Attributes read from a node, typed. ProseMirror keeps them as `any`; the schema's `validate` keeps
+ * them the shape these return, and a node without one (another type) gets its default.
+ */
+
+/** A string attribute, or `""`. */
+export const textAttr = (node: Node, name: string): string => {
+  const value = node.attrs[name];
+  return typeof value === "string" ? value : "";
+};
+
+/** A string attribute that may be `null`. */
+export const optionalTextAttr = (node: Node, name: string): string | null => {
+  const value = node.attrs[name];
+  return typeof value === "string" ? value : null;
+};
+
+/** A number attribute that may be `null`. */
+export const optionalNumberAttr = (node: Node, name: string): number | null => {
+  const value = node.attrs[name];
+  return typeof value === "number" ? value : null;
+};
 
 /** Whether a block's `width` and `layout` make it span its column, or past it, rather than take a width of its own. */
 export const spansWidth = (attrs: { width?: unknown; layout?: unknown }): boolean =>
@@ -34,18 +60,28 @@ export interface MediaAttrs {
   aspectRatio: number | null;
 }
 
+/** A media block's `width`, `align` and `aspectRatio`. */
+export const mediaAttrsOf = (node: Node): MediaAttrs => {
+  const { width, align, aspectRatio } = node.attrs;
+  return {
+    width: isMediaWidth(width) ? width : null,
+    align: isMediaAlign(align) ? align : "center",
+    aspectRatio: isPositive(aspectRatio) ? aspectRatio : null,
+  };
+};
+
 /** `width`, `align` and `aspectRatio`, for a media block's `attrs`: `attrs: { src: …, ...mediaAttrs }`. */
 export const mediaAttrs: Record<keyof MediaAttrs, AttributeSpec> = {
   width: {
     default: null,
     validate: (value) => {
-      if (value !== null && !isPositive(value) && !isPercent(value)) throw new RangeError(`Unknown media width: ${String(value)}`);
+      if (!isMediaWidth(value)) throw new RangeError(`Unknown media width: ${String(value)}`);
     },
   },
   align: {
     default: "center",
     validate: (value) => {
-      if (!MEDIA_ALIGNS.includes(value as MediaAlign)) throw new RangeError(`Unknown media alignment: ${String(value)}`);
+      if (!isMediaAlign(value)) throw new RangeError(`Unknown media alignment: ${String(value)}`);
     },
   },
   aspectRatio: {
@@ -79,7 +115,7 @@ export const parseWidth = (value: string | null): MediaWidth => {
 export function parseMediaFigure(dom: Element): Pick<MediaAttrs, "align" | "aspectRatio"> {
   const align = dom.getAttribute("data-align");
   const ratio = Number.parseFloat(dom.getAttribute("data-aspect-ratio") ?? "");
-  return { align: MEDIA_ALIGNS.includes(align as MediaAlign) ? (align as MediaAlign) : "center", aspectRatio: ratio > 0 ? ratio : null };
+  return { align: isMediaAlign(align) ? align : "center", aspectRatio: ratio > 0 ? ratio : null };
 }
 
 /** A block's `align` and `aspectRatio` as its figure's `data-align` and `data-aspect-ratio`. */

@@ -1,4 +1,4 @@
-import { Priority, defineKeymap, definePlugin, insertParagraph, union, withPriority } from "@editor-components/core";
+import { addEffects, defineEffect, defineKeymap, definePlugin, effectOf, insertParagraph, Priority, union, withPriority } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -14,6 +14,8 @@ interface Folds {
   decorations: DecorationSet;
 }
 const key = new PluginKey<Folds>("toggle-list");
+/** Fold or unfold the toggle at a position. */
+const flipFold = defineEffect<number>();
 
 /** Whether `node`, a child of `parent`, is a toggle: an item of a toggle list, or a toggle heading. */
 const isToggleNode = (node: Node, parent: Node | null) =>
@@ -34,7 +36,7 @@ export const toggleFold =
   (state, dispatch) => {
     const node = state.doc.nodeAt(pos);
     if (!key.getState(state) || !node || !isToggleAt(state.doc, pos)) return false;
-    const tr = state.tr.setMeta(key, pos);
+    const tr = addEffects(state.tr, flipFold.of(pos));
     const bodyFrom = pos + 1 + node.firstChild!.nodeSize;
     const { from, to } = state.selection;
     if (!isFolded(state, pos) && to > bodyFrom && from < pos + node.nodeSize) tr.setSelection(TextSelection.create(tr.doc, bodyFrom - 1));
@@ -190,7 +192,7 @@ const foldPlugin = (labels: ToggleLabels) =>
     state: {
       init: (_, state) => ({ folded: new Set(), decorations: decorateAll(state.doc, new Set(), labels) }),
       apply(tr, prev) {
-        const flip = tr.getMeta(key) as number | undefined;
+        const flip = effectOf(tr, flipFold);
         if (!tr.docChanged && !tr.selectionSet && flip === undefined) return prev;
         let folded: ReadonlySet<number> = prev.folded;
         let refold = false;

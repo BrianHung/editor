@@ -1,10 +1,21 @@
 import { defineBlockWidth, defineNodes, union } from "@editor-components/core";
-import type { DOMOutputSpec, NodeSpec, TagParseRule } from "prosemirror-model";
+import type { DOMOutputSpec, Node, NodeSpec, TagParseRule } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
 import { defineMediaBlock, isFileURL, isSafeMediaSrc, type MediaFileOptions } from "./blocks";
-import { insertMedia, setMediaAttrs } from "./commands";
 import { measureImage } from "./measure";
-import { type MediaAttrs, type MediaWidth, mediaAttrs, htmlSize, mediaFigureAttrs, parseMediaFigure, parseWidth, uploadAttrs } from "./schema";
+import {
+  htmlSize,
+  type MediaAttrs,
+  type MediaWidth,
+  mediaAttrs,
+  mediaAttrsOf,
+  mediaFigureAttrs,
+  optionalTextAttr,
+  parseMediaFigure,
+  parseWidth,
+  textAttr,
+  uploadAttrs,
+} from "./schema";
 
 /** An image's attributes, as they are in its JSON. */
 export interface ImageAttrs extends MediaAttrs {
@@ -19,11 +30,20 @@ export interface ImageAttrs extends MediaAttrs {
   upload: string | null;
 }
 
-/** A lone URL that names an image by its extension, or a `data:image` URL. */
-export const isImageURL = (text: string): boolean => isFileURL(text, "image", ["png", "jpe?g", "gif", "webp", "avif", "svg", "bmp", "ico"]);
+/** An image block's attributes, typed. */
+export const imageAttrsOf = (node: Node): ImageAttrs => ({
+  ...mediaAttrsOf(node),
+  src: textAttr(node, "src"),
+  alt: optionalTextAttr(node, "alt"),
+  title: optionalTextAttr(node, "title"),
+  upload: optionalTextAttr(node, "upload"),
+});
 
-/** Whether a string is a URL an image can show: `http(s)`, or a `data:image` URL. */
-export function isImageSrc(text: string): boolean {
+/** A lone URL that names an image by its extension, or a `data:image` URL. */
+const isImageURL = (text: string): boolean => isFileURL(text, "image", ["png", "jpe?g", "gif", "webp", "avif", "svg", "bmp", "ico"]);
+
+/** Whether a link given to an image's picker is one it can show: `http(s)`, or a `data:image` URL. */
+function isImageSrc(text: string): boolean {
   try {
     const url = new URL(text.trim());
     return url.protocol === "https:" || url.protocol === "http:" || /^data:image\//i.test(text.trim());
@@ -34,10 +54,7 @@ export function isImageSrc(text: string): boolean {
 
 const attr = (dom: HTMLElement, name: string) => dom.getAttribute(name);
 
-/** Whether an image may load `src`: a relative address, `http(s)`, `blob:` or a `data:image` URL. */
-// biome-ignore lint/suspicious/noControlCharactersInRegex: browsers drop these from a URL, so `java\tscript:` is a scheme.
-const isSafeImageSrc = (src: string) => !/^[a-z][a-z\d+.-]*:/i.test(src.replace(/[\u0000-\u0020\u007f]/g, "")) || isSafeMediaSrc(src, "image");
-const safe = (src: string | null) => (src && isSafeImageSrc(src) ? src.trim() : "");
+const safe = (src: string | null) => (src && isSafeMediaSrc(src, "image") ? src.trim() : "");
 
 /** A width from `width="320"`, `style="width: 320px"` or `style="width: 100%"`; other units are dropped. */
 function widthOf(img: HTMLElement): MediaWidth {
@@ -91,7 +108,7 @@ export const imageNode: NodeSpec = {
     {
       tag: "figure",
       getAttrs: (dom) => {
-        const img = dom.querySelector("img[src]") as HTMLElement | null;
+        const img = dom.querySelector<HTMLElement>("img[src]");
         if (!img) return false;
         const figure = parseMediaFigure(dom);
         return { ...loneImgAttrs(img), ...figure, aspectRatio: figure.aspectRatio ?? ratioOf(img) };
@@ -104,8 +121,8 @@ export const imageNode: NodeSpec = {
       tag: "p",
       priority: 60,
       getAttrs: (dom) => {
-        const imgs = dom.querySelectorAll("img[src]");
-        const img = imgs[0] as HTMLElement | undefined;
+        const imgs = dom.querySelectorAll<HTMLElement>("img[src]");
+        const img = imgs[0];
         return imgs.length === 1 && img && standsAlone(img) ? loneImgAttrs(img) : false;
       },
       contentElement: (dom) => dom.ownerDocument.createElement("figcaption"),
@@ -118,9 +135,15 @@ export const imageNode: NodeSpec = {
     },
   ] satisfies TagParseRule[],
   toDOM: (node): DOMOutputSpec => {
-    const { src, alt, title, width, aspectRatio } = node.attrs as ImageAttrs;
-    const img = { ...(isSafeImageSrc(src) ? { src } : {}), ...(alt === null ? {} : { alt }), ...(title ? { title } : {}), ...htmlSize(width, aspectRatio) };
-    return ["figure", { "data-image": "", ...mediaFigureAttrs(node.attrs as ImageAttrs) }, ["img", img], ["figcaption", 0]];
+    const attrs = imageAttrsOf(node);
+    const { src, alt, title, width, aspectRatio } = attrs;
+    const img = {
+      ...(isSafeMediaSrc(src, "image") ? { src } : {}),
+      ...(alt === null ? {} : { alt }),
+      ...(title ? { title } : {}),
+      ...htmlSize(width, aspectRatio),
+    };
+    return ["figure", { "data-image": "", ...mediaFigureAttrs(attrs) }, ["img", img], ["figcaption", 0]];
   },
 };
 
@@ -142,7 +165,10 @@ export const imageInlineNode: NodeSpec = {
   parseDOM: [{ tag: "img[src]", getAttrs: (dom) => imgAttrs(dom) }],
   toDOM: (node) => {
     const { src, alt, title } = node.attrs;
-    return ["img", { "data-image-inline": "", ...(isSafeImageSrc(src) ? { src } : {}), ...(alt === null ? {} : { alt }), ...(title ? { title } : {}) }];
+    return [
+      "img",
+      { "data-image-inline": "", ...(isSafeMediaSrc(src, "image") ? { src } : {}), ...(alt === null ? {} : { alt }), ...(title ? { title } : {}) },
+    ];
   },
   leafText: (node) => node.attrs.alt ?? "",
 };
@@ -173,12 +199,6 @@ export function defineImage({ upload, accept = (file) => file.type.startsWith("i
   );
 }
 
-/**
- * An image, selected, in place of an empty line or after the block the selection ends in. With no
- * `src` it waits for one, its picker open: the `/` menu's "Image".
- */
-export const insertImage = (attrs: Partial<ImageAttrs> = {}): Command => insertMedia("image", attrs);
-
 /** An image in the line, in place of the selection. */
 export const insertImageInline =
   (attrs: { src: string; alt?: string | null; title?: string | null }): Command =>
@@ -189,6 +209,3 @@ export const insertImageInline =
     dispatch?.(state.tr.replaceSelectionWith(type.create(attrs)).scrollIntoView());
     return true;
   };
-
-/** Change some of an image's attributes (its `alt`, `width`, `align`…), the selected image's by default. */
-export const setImageAttrs = (attrs: Partial<ImageAttrs>, pos?: number): Command => setMediaAttrs(attrs, pos, "image");

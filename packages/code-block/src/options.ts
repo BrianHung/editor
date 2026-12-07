@@ -1,3 +1,4 @@
+import { addEffects, defineEffect, effectOf } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { targetCodeBlock } from "./schema";
 
@@ -21,6 +22,8 @@ export const toggleCodeWrap =
 
 /** Which code block's caption should take focus, by position, until its view takes it. */
 const focusKey = new PluginKey<number | null>("code-caption-focus");
+/** Mark the caption of the code block at a position as waiting for focus, or none (null). */
+const setCaptionFocus = defineEffect<number | null>();
 
 /** The position of the code block whose caption is waiting for focus. */
 export const codeCaptionFocus = (state: EditorState): number | null => focusKey.getState(state) ?? null;
@@ -32,8 +35,8 @@ export const captionFocusPlugin = () =>
     state: {
       init: () => null,
       apply(tr, pending) {
-        const meta = tr.getMeta(focusKey) as number | null | undefined;
-        if (meta !== undefined) return meta;
+        const set = effectOf(tr, setCaptionFocus);
+        if (set !== undefined) return set;
         if (pending === null) return null;
         const mapped = tr.mapping.mapResult(pending);
         return mapped.deleted ? null : mapped.pos;
@@ -44,7 +47,7 @@ export const captionFocusPlugin = () =>
 /** Clear the caption waiting for focus: its view has it. */
 export const clearCodeCaptionFocus = (): Command => (state, dispatch) => {
   if (codeCaptionFocus(state) === null) return false;
-  dispatch?.(state.tr.setMeta(focusKey, null).setMeta("addToHistory", false));
+  dispatch?.(addEffects(state.tr, setCaptionFocus.of(null)).setMeta("addToHistory", false));
   return true;
 };
 
@@ -59,7 +62,7 @@ export const setCodeCaption =
     if (!block) return false;
     if (dispatch) {
       const tr = state.tr.setNodeAttribute(block.pos, "caption", caption);
-      if (block.node.attrs.caption === null && caption !== null) tr.setMeta(focusKey, block.pos);
+      if (block.node.attrs.caption === null && caption !== null) addEffects(tr, setCaptionFocus.of(block.pos));
       dispatch(tr);
     }
     return true;
@@ -76,6 +79,6 @@ export const toggleCodeCaption =
     const { caption } = block.node.attrs;
     if (caption === "") return setCodeCaption(null, block.pos)(state, dispatch);
     if (caption === null) return setCodeCaption("", block.pos)(state, dispatch);
-    dispatch?.(state.tr.setMeta(focusKey, block.pos).setMeta("addToHistory", false));
+    dispatch?.(addEffects(state.tr, setCaptionFocus.of(block.pos)).setMeta("addToHistory", false));
     return true;
   };

@@ -2,7 +2,7 @@ import { blockHandleState, closeBlockMenu, dragBlock, hideBlockHandle, openBlock
 import { type BlockRange, blockRange, blockRangeAt } from "@editor-components/extensions/block-actions";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useRef } from "react";
+import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { shallowEqual, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 
 /**
@@ -38,7 +38,7 @@ export interface UseBlockHandle {
   menuOpen: boolean;
   /** Open or close the menu: Base UI's `onOpenChange`. */
   setMenuOpen: (open: boolean) => void;
-  /** The menu was opened from the keyboard (`menuKey`): put focus back in the text when it closes. */
+  /** The menu was opened from the keyboard (the `key` option): put focus back in the text when it closes. */
   openedFromKeyboard: boolean;
   /** Select the handle's blocks, as the menu acts on the selection. Returns whether it could. */
   select: () => boolean;
@@ -146,7 +146,9 @@ export function useBlockHandle(): UseBlockHandle {
   const inText = useRef(false);
   const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);
   const latest = useRef({ menuOpen });
-  latest.current = { menuOpen };
+  useLayoutEffect(() => {
+    latest.current = { menuOpen };
+  });
   const leave = useCallback(() => {
     clearTimeout(leaving.current);
     leaving.current = setTimeout(() => {

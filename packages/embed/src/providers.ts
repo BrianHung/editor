@@ -1,4 +1,4 @@
-import { defineFacet } from "@editor-components/core";
+import { defineFacet, isSafeURL } from "@editor-components/core";
 
 /** What a provider makes of a link it knows: the address to frame, and how big the frame starts. */
 export interface EmbedMatch {
@@ -36,6 +36,9 @@ export interface EmbedProvider {
  */
 export const embedProviders = defineFacet<EmbedProvider>({ static: true, name: "embedProviders" });
 
+/** Only `https:`, never a relative address: a frame loads another site. */
+const HTTPS = { schemes: ["https"], relative: false };
+
 /**
  * A link someone pasted or typed, as a URL to embed, or null when it can't be one. Only `https:`
  * links are taken; a bare domain (`youtu.be/…`) gets `https://`. `http:`, `javascript:`, `data:`
@@ -43,21 +46,23 @@ export const embedProviders = defineFacet<EmbedProvider>({ static: true, name: "
  */
 export function parseEmbedURL(input: string): URL | null {
   const text = input.trim();
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters hide a scheme (`java\tscript:`).
+  // One token: a space or control character inside isn't a link (and can hide a scheme, `java\tscript:`).
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: the control characters are the point.
   if (!text || /[\s\u0000-\u001f\u007f]/.test(text)) return null;
   const withScheme = /^[a-z][a-z\d+.-]*:/i.test(text) && !/^[a-z\d.-]+:\d+(\/|$)/i.test(text) ? text : `https://${text}`;
+  if (!isSafeURL(withScheme, HTTPS)) return null;
   let url: URL;
   try {
     url = new URL(withScheme);
   } catch {
     return null;
   }
-  if (url.protocol !== "https:" || url.username || url.password || !url.hostname.includes(".")) return null;
+  if (url.username || url.password || !url.hostname.includes(".")) return null;
   return url;
 }
 
 /** Whether an address is one an iframe may load: an `https:` URL. */
-export const isSafeEmbedSrc = (src: string): boolean => /^https:\/\//i.test(src.trim()) && parseEmbedURL(src) !== null;
+export const isSafeEmbedSrc = (src: string): boolean => isSafeURL(src, HTTPS) && parseEmbedURL(src) !== null;
 
 /** A link resolved to a frame: the provider that took it and the frame it makes. */
 export interface ResolvedEmbed {

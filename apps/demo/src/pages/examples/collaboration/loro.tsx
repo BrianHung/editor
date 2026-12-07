@@ -1,8 +1,8 @@
 import { defineLoroCursors } from "@editor-components/collaboration/loro";
-import { defineKeymap, definePlugin, parseContent, Priority, union, withPriority } from "@editor-components/core";
+import { defineKeymap, definePlugin, parseContent, Priority, remoteTransactions, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { LoroDoc } from "loro-crdt";
-import { CursorEphemeralStore, type LoroDocType, LoroSyncPlugin, LoroUndoPlugin, redo, undo, updateLoroToPmState } from "loro-prosemirror";
+import { CursorEphemeralStore, type LoroDocType, LoroSyncPlugin, LoroUndoPlugin, loroSyncPluginKey, redo, undo, updateLoroToPmState } from "loro-prosemirror";
 import { EditorState, type Plugin } from "prosemirror-state";
 import { useState } from "react";
 import { connection, type Person, Peers, people, SEED } from "./shared/peers";
@@ -65,6 +65,11 @@ function loro(r: Replica, seed?: string) {
       }
       plugins ??= [LoroSyncPlugin({ doc: r.doc }), LoroUndoPlugin({ doc: r.doc })];
       return plugins;
+    }),
+    // Another peer's edits, and the shared document's first load, come in as these loro-sync updates.
+    remoteTransactions.of((tr) => {
+      const type = tr.getMeta(loroSyncPluginKey)?.type;
+      return type === "non-local-updates" || type === "update-state";
     }),
     defineLoroCursors({ store: r.cursors, user: r.person }),
     withPriority(defineKeymap({ "Mod-z": undo, "Mod-y": redo, "Mod-Shift-z": redo }), Priority.high),

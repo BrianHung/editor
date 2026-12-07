@@ -6,6 +6,7 @@ import {
   definePlugin,
   deleteBackward,
   deleteForward,
+  enter,
   union,
   withPriority,
 } from "@editor-components/core";
@@ -50,7 +51,7 @@ export interface MathOptions {
    */
   edit?: MathEditMode;
   /** The key that makes inline math from the selection. Defaults to `"Mod-Alt-e"`; `null` binds none. */
-  shortcut?: string | null;
+  key?: string | null;
 }
 
 /**
@@ -64,7 +65,7 @@ export interface MathOptions {
  * The nodes render as their source. For rendered equations and the popover's field, add
  * `defineMathViews()` from `@editor-components/math/react`.
  */
-export function defineMath({ edit = "popover", shortcut = "Mod-Alt-e" }: MathOptions = {}) {
+export function defineMath({ edit = "popover", key = "Mod-Alt-e" }: MathOptions = {}) {
   return union(
     defineNodes({ math_inline: mathInline, math_block: mathBlock }),
     defineInputRule(({ schema }) => [...inlineMathRules(schema), blockMathRule()]),
@@ -74,13 +75,14 @@ export function defineMath({ edit = "popover", shortcut = "Mod-Alt-e" }: MathOpt
     deleteForward.handler(mathDelete(true)),
     // Plain text on the clipboard, unless another extension (Markdown) writes it.
     withPriority(definePlugin(mathClipboardPlugin()), Priority.low),
-    // Above the base keys, so Enter on a selected equation opens it rather than replacing it.
+    // Above the base handlers, so Enter on a selected equation opens it rather than replacing it.
+    withPriority(enter.handler(mathEnter()), Priority.high),
+    withPriority(enter.handler(blockMathOnEnter()), Priority.high),
     withPriority(
       union(
         definePlugin(mathEditingPlugin(edit)),
         defineKeymap({
-          ...(shortcut ? { [shortcut]: insertMathInline() } : {}),
-          Enter: (state, dispatch, view) => mathEnter()(state, dispatch, view) || blockMathOnEnter()(state, dispatch, view),
+          ...(key ? { [key]: insertMathInline() } : {}),
           "Shift-Enter": mathNewline(),
           Escape: mathEscape(),
           "Mod-a": mathSelectAll(),

@@ -63,7 +63,7 @@ Pasting Markdown, and Markdown in and out, are [`@editor-components/markdown`](.
 
 Editing a link in a popover, with ⌘K, is [`@editor-components/link-popover`](../link-popover/README.md).
 
-Only http, https, mailto, tel and relative links are kept, in pasted HTML and in commands (`isSafeHref`). `normalizeHref(text)` turns what someone typed into an href: it adds `https://` to bare domains and `mailto:` to email addresses, keeps relative links, and returns null for anything else.
+Only http, https, mailto, tel and relative links are kept, in pasted HTML and in commands (`isSafeURL` from `@editor-components/core`). `normalizeHref(text)` turns what someone typed into an href: it adds `https://` to bare domains and `mailto:` to email addresses, keeps relative links, and returns null for anything else.
 
 A web address typed and followed by a space, `https://…`, `http://…` or `www.…`, becomes a link without the punctuation after it; Backspace right after takes it back. `defineLink({ autolink: false })` turns this off.
 

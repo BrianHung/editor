@@ -1,10 +1,12 @@
+import { addEffects, defineEffect, effectOf } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { targetCodeBlock } from "./schema";
 
 /** Which code block's language menu is open, by position. */
 const key = new PluginKey<number | null>("code-language-menu");
 
-type Meta = { open: number } | { close: true };
+/** Open the language menu of the code block at a position, or close it (null). */
+const setMenu = defineEffect<number | null>();
 
 /** The position of the code block whose language menu is open, if any. */
 export const codeLanguageMenu = (state: EditorState): number | null => key.getState(state) ?? null;
@@ -16,8 +18,8 @@ export const languageMenuPlugin = () =>
     state: {
       init: () => null,
       apply(tr, open, _old, state) {
-        const meta = tr.getMeta(key) as Meta | undefined;
-        if (meta) return "open" in meta ? meta.open : null;
+        const set = effectOf(tr, setMenu);
+        if (set !== undefined) return set;
         if (open === null) return null;
         const mapped = tr.mapping.mapResult(open);
         return mapped.deleted || !state.doc.nodeAt(mapped.pos)?.type.spec.code ? null : mapped.pos;
@@ -31,13 +33,13 @@ export const openCodeLanguageMenu =
   (state, dispatch) => {
     const block = targetCodeBlock(state, pos);
     if (key.getState(state) === undefined || !block) return false;
-    dispatch?.(state.tr.setMeta(key, { open: block.pos } satisfies Meta).setMeta("addToHistory", false));
+    dispatch?.(addEffects(state.tr, setMenu.of(block.pos)).setMeta("addToHistory", false));
     return true;
   };
 
 /** Close the language menu. */
 export const closeCodeLanguageMenu = (): Command => (state, dispatch) => {
   if (codeLanguageMenu(state) === null) return false;
-  dispatch?.(state.tr.setMeta(key, { close: true } satisfies Meta).setMeta("addToHistory", false));
+  dispatch?.(addEffects(state.tr, setMenu.of(null)).setMeta("addToHistory", false));
   return true;
 };

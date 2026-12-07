@@ -1,10 +1,10 @@
-import { getHTML, union } from "@editor-components/core";
+import { deleteBackward, enter, getHTML, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { defineFile, defineImage, defineVideo, insertImage } from "../src";
+import { defineFile, defineImage, defineVideo, insertMedia } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string) => (current = setup(union(defineBasicExtension(), defineImage(), defineVideo(), defineFile()), content));
@@ -55,7 +55,7 @@ test("an image's address pasted on an empty line becomes the image; elsewhere, a
 test("a media block's keys: ⌘⌥M goes to and from its caption, Enter in the caption or on the selected block starts a line below", () => {
   const { view, doc, run, press, type, select } = page("<p></p>");
   select(1);
-  run(insertImage());
+  run(insertMedia("image"));
   expect(doc()).toBe("doc(image, paragraph)");
   expect(view.state.selection).toBeInstanceOf(NodeSelection);
 
@@ -72,4 +72,15 @@ test("a media block's keys: ⌘⌥M goes to and from its caption, Enter in the c
   press("Enter");
   expect(doc()).toBe('doc(image("Hills"), paragraph, paragraph("Next"), paragraph)');
   expect(view.state.selection.$from.parent.type.name).toBe("paragraph");
+});
+
+test("Enter and Backspace around a media block are core's enter and deleteBackward, so a button or a phone's return key runs them too", () => {
+  const { view, doc, run, select } = page('<figure><img src="/a.png"><figcaption>Hills</figcaption></figure><p>Next</p>');
+  // At the start of the caption, Backspace selects the block.
+  select(1);
+  expect(run(deleteBackward)).toBe(true);
+  expect(view.state.selection).toBeInstanceOf(NodeSelection);
+  // On the selected block, Enter starts a line below it.
+  expect(run(enter)).toBe(true);
+  expect(doc()).toBe('doc(image("Hills"), paragraph, paragraph("Next"))');
 });

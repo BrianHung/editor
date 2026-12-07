@@ -1,9 +1,13 @@
-import { type CaptionedBlock, captionedBlockAt, facetValue } from "@editor-components/core";
+import { facetValue } from "@editor-components/core";
 import { closeHistory } from "prosemirror-history";
 import type { Node, NodeType } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { isMedia, mediaBlocks, mediaSource, mediaSpec } from "./blocks";
+import { type CaptionedBlock, captionedBlockAt } from "./caption";
+import type { FileAttrs } from "./file";
+import type { ImageAttrs } from "./image";
 import type { MediaAlign, MediaAttrs } from "./schema";
+import type { VideoAttrs } from "./video";
 import { mediaPicker, setMediaPicker } from "./state";
 import { mediaInsertPoint } from "./upload";
 
@@ -41,12 +45,25 @@ export function placeMedia(tr: Transaction, from: number, to: number, block: Nod
 }
 
 /**
+ * The attributes of each media block, by node name, for `insertMedia` and `setMediaAttrs`. A block
+ * of your own adds its own: `declare module "@editor-components/media" { interface MediaBlockAttrs { audio: AudioAttrs } }`.
+ */
+export interface MediaBlockAttrs {
+  image: ImageAttrs;
+  video: VideoAttrs;
+  file: FileAttrs;
+}
+
+/** The attributes of the media block `name`: its own, or any for a block not in `MediaBlockAttrs`. */
+export type MediaBlockAttrsOf<N extends string> = N extends keyof MediaBlockAttrs ? MediaBlockAttrs[N] : Readonly<Record<string, unknown>>;
+
+/**
  * A media block of type `name`, selected, in place of an empty line or after the block the selection
  * ends in, with a line kept below it to write on. Without a source it waits for one, its picker
- * open: the `/` menu's "Image", "Video" and "Embed".
+ * open: the `/` menu's "Image" is `insertMedia("image")`.
  */
 export const insertMedia =
-  (name: string, attrs: Record<string, unknown> = {}): Command =>
+  <N extends string>(name: N, attrs: Partial<MediaBlockAttrsOf<N>> = {}): Command =>
   (state, dispatch) => {
     const type = state.schema.nodes[name];
     const at = type && mediaInsertPoint(state, state.selection.to, name);
@@ -66,10 +83,10 @@ export const insertMedia =
 /**
  * Change some of a media block's attributes (its `width`, `align`, `alt`…), the selected block's
  * by default; it stays selected if it was. Attributes it doesn't have, and `undefined` ones, are left.
- * `name` limits it to one kind of block: `setMediaAttrs({ alt }, pos, "image")`.
+ * `name` limits it to one kind of block, and types `attrs` as that kind's: `setMediaAttrs({ alt }, pos, "image")`.
  */
 export const setMediaAttrs =
-  (attrs: Partial<MediaAttrs> & Record<string, unknown>, pos?: number, name?: string): Command =>
+  <N extends string = string>(attrs: Partial<MediaBlockAttrsOf<N> & MediaAttrs>, pos?: number, name?: N): Command =>
   (state, dispatch) => {
     const block = mediaAt(state, pos);
     if (!block || (name && block.node.type.name !== name)) return false;

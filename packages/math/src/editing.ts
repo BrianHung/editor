@@ -1,5 +1,6 @@
-import { isRemoteTransaction } from "@editor-components/core";
+import { addEffects, defineEffect, effectOf, isRemoteTransaction } from "@editor-components/core";
 import type { Fragment, Node as PMNode, Slice } from "prosemirror-model";
+import { isHistoryTransaction } from "prosemirror-history";
 import { undoInputRule } from "prosemirror-inputrules";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -47,7 +48,8 @@ interface PluginState {
   open: Open | null;
 }
 
-type Meta = { open: Open } | { close: true };
+/** Opens an equation in a popover, or with `null` closes it. */
+const setOpen = defineEffect<Open | null>();
 
 const key = new PluginKey<PluginState>("math-editing");
 
@@ -91,7 +93,7 @@ export const mathEditMode = (state: EditorState): MathEditMode => key.getState(s
 export function enterMathIn(tr: Transaction, pos: number, select: MathSelect, edit: MathEditMode): Transaction {
   const node = tr.doc.nodeAt(pos);
   if (!isMath(node)) throw new RangeError(`No equation at ${pos}.`);
-  if (edit === "popover") return tr.setSelection(NodeSelection.create(tr.doc, pos)).setMeta(key, { open: { pos, select, opened: ++openings } } satisfies Meta);
+  if (edit === "popover") return addEffects(tr.setSelection(NodeSelection.create(tr.doc, pos)), setOpen.of({ pos, select, opened: ++openings }));
   const from = pos + 1;
   const to = pos + node.nodeSize - 1;
   return tr.setSelection(TextSelection.create(tr.doc, select === "start" ? from : to, select === "all" ? from : undefined));
@@ -118,7 +120,7 @@ export const closeMath =
     if (!open || !isMath(node)) return false;
     if (!dispatch) return true;
     const where = exit ?? (node.isBlock ? "select" : "after");
-    const tr = state.tr.setMeta(key, { close: true } satisfies Meta);
+    const tr = addEffects(state.tr, setOpen.of(null));
     const { pos } = open;
     let selection: Selection;
     if (where === "select") selection = NodeSelection.create(tr.doc, pos);
@@ -159,7 +161,7 @@ function removeMath(state: EditorState, pos: number, dispatch?: (tr: Transaction
   const node = state.doc.nodeAt(pos);
   if (!isMath(node)) return false;
   if (!dispatch) return true;
-  const tr = state.tr.setMeta(key, { close: true } satisfies Meta);
+  const tr = addEffects(state.tr, setOpen.of(null));
   const paragraph = state.schema.nodes.paragraph;
   const $pos = state.doc.resolve(pos);
   if (node.isBlock && paragraph && $pos.parent.canReplaceWith($pos.index(), $pos.index() + 1, paragraph)) {
@@ -311,10 +313,9 @@ export const mathEditingPlugin = (edit: MathEditMode) =>
       init: () => ({ edit, open: null }),
       apply(tr, value, _old, state) {
         if (value.edit === "in-place") return value;
-        const meta = tr.getMeta(key) as Meta | undefined;
-        if (meta && "open" in meta) return { ...value, open: meta.open };
+        const set = effectOf(tr, setOpen);
+        if (set !== undefined) return set === value.open ? value : { ...value, open: set };
         if (!value.open) return value;
-        if (meta && "close" in meta) return { ...value, open: null };
         const mapped = tr.mapping.mapResult(value.open.pos);
         // Open only while it is the selected node: a click or a key that moves the selection
         // elsewhere (another equation, the text) closes it, as does the equation going.
@@ -348,7 +349,7 @@ export const mathEditingPlugin = (edit: MathEditMode) =>
     // selection left it removes it, and never in an undo or redo, which would lose the redo.
     appendTransaction(transactions, oldState, newState) {
       if (!transactions.some((tr) => tr.docChanged || tr.selectionSet)) return null;
-      if (transactions.some((tr) => isRemoteTransaction(tr) || tr.getMeta("history$"))) return null;
+      if (transactions.some((tr) => isRemoteTransaction(tr, newState) || isHistoryTransaction(tr))) return null;
       const was = openOf(oldState);
       if (!was) return null;
       let pos = was.pos;

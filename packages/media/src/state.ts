@@ -1,3 +1,4 @@
+import { addEffects, defineEffect } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 
@@ -21,16 +22,20 @@ export interface Upload {
   before: Record<string, unknown> | null;
 }
 
-export type Meta =
-  | { add: Upload[] }
-  | { progress: { id: string; progress: number } }
-  | { failed: string }
-  | { retry: string }
-  /** An upload over, with what it gave its block (`settle`). */
-  | { done: string; settle?: Record<string, unknown> }
-  /** What an upload gave its block, to give it again if an undone block comes back (redo). */
-  | { settle: { id: string; attrs: Record<string, unknown> } }
-  | { picker: number | null };
+/** Uploads started. */
+export const addUploads = defineEffect<readonly Upload[]>();
+/** How far an upload has got. */
+export const uploadProgress = defineEffect<{ id: string; progress: number }>();
+/** An upload failed, by id. */
+export const uploadFailed = defineEffect<string>();
+/** A failed upload is tried again, by id. */
+export const uploadRetried = defineEffect<string>();
+/** An upload over, with what it gave its block (`settle`). */
+export const uploadDone = defineEffect<{ id: string; settle?: Record<string, unknown> }>();
+/** What an upload gave its block, to give it again if an undone block comes back (redo). */
+export const uploadSettled = defineEffect<{ id: string; attrs: Record<string, unknown> }>();
+/** Open the picker of the block at a position, or close it (null). */
+export const pickerEffect = defineEffect<number | null>();
 
 export interface MediaState {
   /** Uploads this peer runs, and failed ones it can retry. */
@@ -44,9 +49,6 @@ export interface MediaState {
 }
 
 export const mediaKey = new PluginKey<MediaState>("media");
-
-/** Put `meta` on a transaction for the media plugin. */
-export const withMeta = (tr: Transaction, meta: Meta): Transaction => tr.setMeta(mediaKey, meta);
 
 /** The upload with `id`, if this peer still has it. */
 export const findUpload = (state: EditorState, id: string): Upload | undefined => mediaKey.getState(state)?.uploads.find((u) => u.id === id);
@@ -69,4 +71,4 @@ export function blockOfUpload(doc: Node, id: string): number | null {
 export const mediaPicker = (state: EditorState): number | null => mediaKey.getState(state)?.picker ?? null;
 
 /** Open the picker of the media block at `pos` in `tr`, or close it with `null`. */
-export const setMediaPicker = (tr: Transaction, pos: number | null): Transaction => withMeta(tr, { picker: pos });
+export const setMediaPicker = (tr: Transaction, pos: number | null): Transaction => addEffects(tr, pickerEffect.of(pos));

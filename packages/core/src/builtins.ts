@@ -2,7 +2,7 @@ import type { InputRule } from "prosemirror-inputrules";
 import type { AttributeSpec, MarkSpec, NodeSpec, NodeType } from "prosemirror-model";
 import type { Command, Plugin } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
-import type { Extension, ExtensionContext } from "./extension";
+import { type Extension, type ExtensionContext, makeExtension, nodeOf } from "./extension";
 import * as facets from "./facets";
 
 /* The `define*` functions: shorthand for the built-in facets' `of` (`./facets`). */
@@ -10,16 +10,21 @@ import * as facets from "./facets";
 /** Anything that lists specs by name: a plain record, or ProseMirror's OrderedMap (`schema.spec.nodes`). */
 export type SpecMap<S> = Record<string, S> | { forEach(fn: (name: string, spec: S) => void): void };
 
+/** ProseMirror's OrderedMap, rather than a record: it has a `forEach` method. */
+const isOrderedMap = <S>(map: SpecMap<S>): map is { forEach(fn: (name: string, spec: S) => void): void } => typeof map.forEach === "function";
+
 const entriesOf = <S>(map: SpecMap<S>): [string, S][] => {
-  if (typeof map.forEach !== "function") return Object.entries(map as Record<string, S>);
+  if (!isOrderedMap(map)) return Object.entries(map);
   const out: [string, S][] = [];
-  (map as { forEach(fn: (name: string, spec: S) => void): void }).forEach((name, spec) => {
+  map.forEach((name, spec) => {
     out.push([name, spec]);
   });
   return out;
 };
 
-const many = (parts: Extension[]): Extension => ({ parts: parts.flatMap((p) => p.parts ?? []), children: null, priority: undefined });
+/** One extension of the parts of several one-part extensions. */
+const many = <Nodes extends string, Marks extends string>(parts: Extension[]): Extension<Nodes, Marks> =>
+  makeExtension({ parts: parts.flatMap((p) => nodeOf(p).parts ?? []), children: null, priority: undefined });
 
 /** The names in a spec map: a record's keys, or any name for an OrderedMap. */
 type NamesOf<S> = S extends Record<string, unknown> ? Extract<keyof S, string> : string;
@@ -31,12 +36,12 @@ type NamesOf<S> = S extends Record<string, unknown> ? Extract<keyof S, string> :
  * the node named `doc` is the top node. Shorthand for `facets.nodes.of({ name, spec })` per node.
  */
 export function defineNodes<const S extends SpecMap<NodeSpec>>(specs: S): Extension<NamesOf<S>, never> {
-  return many(entriesOf<NodeSpec>(specs).map(([name, spec]) => facets.nodes.of({ name, spec }))) as Extension<NamesOf<S>, never>;
+  return many<NamesOf<S>, never>(entriesOf<NodeSpec>(specs).map(([name, spec]) => facets.nodes.of({ name, spec })));
 }
 
 /** Mark types, as ProseMirror's own spec map: `defineMarks({ strong: { … } })`, or `schema.spec.marks`. */
 export function defineMarks<const S extends SpecMap<MarkSpec>>(specs: S): Extension<never, NamesOf<S>> {
-  return many(entriesOf<MarkSpec>(specs).map(([name, spec]) => facets.marks.of({ name, spec }))) as Extension<never, NamesOf<S>>;
+  return many<never, NamesOf<S>>(entriesOf<MarkSpec>(specs).map(([name, spec]) => facets.marks.of({ name, spec })));
 }
 
 /** An attribute another extension adds to a node type, with how it reads from and writes to the DOM. */

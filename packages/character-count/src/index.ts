@@ -33,21 +33,43 @@ function countString(chars: string, words: string): CharacterCount {
   return { characters, words: count };
 }
 
-/** Counts per document, so a doc that didn't change isn't counted again. */
+/**
+ * Counts per node. An edit makes new nodes only along its path, so the blocks it didn't touch keep
+ * theirs, and a keystroke counts one textblock again and adds up its ancestors' children.
+ */
 const counted = new WeakMap<Node, CharacterCount>();
+
+function countNode(node: Node): CharacterCount {
+  let count = counted.get(node);
+  if (count) return count;
+  if (node.isTextblock) {
+    const size = node.content.size;
+    count = countString(node.textBetween(0, size, undefined, leafText), node.textBetween(0, size, " ", leafText));
+  } else if (node.isLeaf) {
+    const text = leafText(node);
+    count = countString(text, text);
+  } else {
+    // Blocks don't add characters between them, and do separate words: a container's count is its children's.
+    count = { characters: 0, words: 0 };
+    for (let i = 0; i < node.childCount; i++) {
+      const child = countNode(node.child(i));
+      count.characters += child.characters;
+      count.words += child.words;
+    }
+  }
+  counted.set(node, count);
+  return count;
+}
 
 /**
  * The characters and words of a document, or of the part of it in `range`. Pure: the same document
- * gives the same count, and a whole document's count is kept until it changes.
+ * gives the same count. A whole document is counted block by block, and a block that didn't change
+ * isn't counted again.
  */
 export function countText(doc: Node, range?: { from: number; to: number }): CharacterCount {
-  const { from, to } = range ?? { from: 0, to: doc.content.size };
-  const whole = from === 0 && to === doc.content.size;
-  const known = whole ? counted.get(doc) : undefined;
-  if (known) return known;
-  const count = countString(doc.textBetween(from, to, undefined, leafText), doc.textBetween(from, to, " ", leafText));
-  if (whole) counted.set(doc, count);
-  return count;
+  if (!range || (range.from === 0 && range.to === doc.content.size)) return countNode(doc);
+  const { from, to } = range;
+  return countString(doc.textBetween(from, to, undefined, leafText), doc.textBetween(from, to, " ", leafText));
 }
 
 /** The characters and words in the selection (every range of it, for a selection of table cells); zero when it is empty. */
@@ -100,7 +122,7 @@ function limitPlugin(limits: Limits): Plugin[] {
   return [
     new Plugin({
       filterTransaction(tr, state) {
-        if (!tr.docChanged || isRemoteTransaction(tr) || tr.getMeta("composition") !== undefined) return true;
+        if (!tr.docChanged || isRemoteTransaction(tr, state) || tr.getMeta("composition") !== undefined) return true;
         const after = countText(tr.doc);
         if (within(after, limits)) return true;
         const before = countText(state.doc);

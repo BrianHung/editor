@@ -36,7 +36,7 @@ Add only the kinds you need. A file goes to the first kind that takes it: an ima
 | Pasting or dropping files | Each goes in at once, in the order given, as the block that takes it, and uploads |
 | Pasting an image's or a video's address on an empty line | That block, with the address as its source |
 | Pasting HTML | `<figure>` and an `<img>` alone in its paragraph as image blocks; an `<img>` among words inline; `<video>` as a video |
-| `insertImage()`, `insertVideo()`, `insertFile()` | An empty block, selected, with its picker open |
+| `insertMedia("image")`, `insertMedia("video")`, `insertMedia("file")` | An empty block, selected, with its picker open |
 | A YouTube, Vimeo or Loom link in a video's picker | An embed, when `defineEmbed()` from `@editor-components/embed` is there |
 | An arrow key from the line beside a block | Selects the block |
 | Enter on a selected block, or in its caption | A new line below it |
@@ -139,15 +139,15 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 | Command | Does |
 |---|---|
 | `insertMedia(name, attrs?)` | Puts in a block, selected, in place of an empty line or after the block the selection is in |
-| `setMediaAttrs(attrs, pos?)`, `setMediaAlign(align, pos?)` | Changes its attributes. `setBlockWidth` from `@editor-components/core` sets `layout` |
+| `setMediaAttrs(attrs, pos?, name?)`, `setMediaAlign(align, pos?)` | Changes its attributes. `setBlockWidth` from `@editor-components/core` sets `layout` |
 | `setMediaLink(url, attrs?, pos?)` | Gives the block whose picker is open a link as its source, or turns it into the kind that claims the link |
 | `editMediaCaption(pos?)`, `toggleMediaCaption()` | Moves into the caption, or between it and the block |
 | `openMediaPicker(pos?)`, `closeMediaPicker()` | Opens and closes the picker |
 | `removeMedia(pos?)` | Deletes the block |
 | `uploadMedia(view, files, { pos, attrs })` | Uploads files as new blocks |
-| `insertImage`, `insertImageInline`, `setImageAttrs`, `insertVideo`, `setVideoAttrs`, `insertFile`, `setFileAttrs` | The same, for each kind |
+| `insertImageInline(attrs)` | An image in the line, in place of the selection |
 
-`selectedMedia(state, names?)` gives the selected block, `mediaPicker(state)` the block whose picker is open, and `acceptsMediaLink(state, url, pos?)` whether it would take a link. `formatFileSize(bytes)` gives a size as people read it (`24.5 KB`), and `fileAttrsOf(file)` a `File`'s attributes.
+`selectedMedia(state, names?)` gives the selected block, `mediaPicker(state)` the block whose picker is open, and `acceptsMediaLink(state, url, pos?)` whether it would take a link. `formatFileSize(bytes)` gives a size as people read it (`24.5 KB`), and `fileAttrsFrom(file)` a `File`'s attributes. `mediaAttrsOf(node)`, `imageAttrsOf`, `videoAttrsOf` and `fileAttrsOf` read a block's attributes, typed.
 
 ## React
 

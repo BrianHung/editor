@@ -31,7 +31,7 @@ export interface UseEmbedToolbar extends UseMediaToolbar {
 export function useEmbedToolbar(): UseEmbedToolbar {
   const toolbar = useMediaToolbar(BLOCKS);
   const { pos, type, src } = toolbar;
-  const kind = type as "embed" | "bookmark" | null;
+  const kind = type === "embed" || type === "bookmark" ? type : null;
   const extra = useEditorState((state) => {
     if (!kind || !src) return { provider: null, canConvert: false };
     const resolved = resolveIn(state, src);
