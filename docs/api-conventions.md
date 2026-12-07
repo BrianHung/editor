@@ -169,9 +169,16 @@ the packages safe under any collaboration binding:
 5. **Map positions through every transaction.** Plugin state that holds positions (a hovered block,
    a dismissed link, a comment anchor) maps them through `tr.mapping`, so another peer's edit above
    moves them rather than breaking them.
-6. **Store only what can't be derived.** A node's attributes hold what the author chose (a URL, a
-   width), not what a peer computed from it (a provider, an aspect ratio), which two peers could
-   compute differently.
+6. **Store only what can't be derived from the document.** A node's attributes hold what the author
+   chose (a URL, a width), not what code computes from them (an embed's provider, its frame's
+   address, a heading's number), which two peers or two versions of a package could compute
+   differently. A media block's `aspectRatio` is the one kind of derived value stored: a fact about
+   the file itself, read from it once (as it uploads, or as a link goes in) by the peer that put it
+   in. It can't be worked out from the document, only by loading the file, and every reader needs it
+   before the file loads to keep the block's box from jumping. The same file gives every peer the
+   same value, so storing it can't make two documents disagree. A value is stored this way only when
+   all three hold: it describes the source rather than the document, it is costly or impossible to
+   read again, and the first paint needs it.
 7. **Keep in-progress state where peers can see it.** State that only the local peer has, such as an
    upload's progress in a decoration, shows as an empty block to everyone else. Store a marker in the
    document if other peers need to know.
