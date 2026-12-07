@@ -1,5 +1,5 @@
 import { Editor, useEditorState, useEditorView } from "@editor-components/react";
-import { TextSelection } from "prosemirror-state";
+import { TextSelection, type Transaction } from "prosemirror-state";
 import * as React from "react";
 import { ClientOnly, CodeBlock, CopyButton, type Lang, Tabs } from "@/components/showcase";
 import { Button } from "@/components/ui/button";
@@ -90,12 +90,11 @@ function TypeOnMount({ text }: { text: string }) {
     if (!view || typed.current === view) return;
     // The cursor moves first and the text comes once it has, as typing: autocomplete opens only
     // for text typed where the cursor already was.
-    if (!atEnd) {
-      view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)));
-      return;
-    }
+    // After React's commit: a dispatch now would flush a render inside this one.
+    const later = (tr: () => Transaction) => queueMicrotask(() => !view.isDestroyed && view.dispatch(tr()));
+    if (!atEnd) return later(() => view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)));
     typed.current = view;
-    view.dispatch(view.state.tr.insertText(text));
+    later(() => view.state.tr.insertText(text));
   }, [view, atEnd, text]);
   return null;
 }

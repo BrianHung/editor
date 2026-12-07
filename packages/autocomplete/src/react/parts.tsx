@@ -1,4 +1,5 @@
 import { rectOf, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import type { Command } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import {
   type ComponentPropsWithoutRef,
@@ -148,11 +149,14 @@ export function Root<C extends Completion>({ value, children }: { value: UseAuto
   const view = useEditorView();
   const id = useId();
   useLayoutEffect(() => {
-    if (!view || view.isDestroyed) return;
-    setCompletionList(id)(view.state, view.dispatch);
-    return () => {
-      if (!view.isDestroyed) setCompletionList(null, { ifCurrent: id })(view.state, view.dispatch);
-    };
+    if (!view) return;
+    // After React's commit: a dispatch now would flush a render inside this one. Still before a key can come.
+    const later = (command: Command) =>
+      queueMicrotask(() => {
+        if (!view.isDestroyed) command(view.state, view.dispatch);
+      });
+    later(setCompletionList(id));
+    return () => later(setCompletionList(null, { ifCurrent: id }));
   }, [view, id]);
   const context = useMemo(() => ({ list: value as unknown as UseAutocomplete, id }), [value, id]);
   return <Context.Provider value={context}>{children}</Context.Provider>;
