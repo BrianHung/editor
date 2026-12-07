@@ -11,7 +11,7 @@ import {
   toggleOrderedList,
 } from "@editor-components/extensions";
 import { openLinkEditor } from "@editor-components/extensions/link";
-import { defaultMentionKinds, mentionToText } from "@editor-components/mentions";
+import { defaultMentionKinds, mentionBeforeToText } from "@editor-components/mentions";
 import { shallowEqual, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import { type ReactElement, useEffect, useMemo, useRef, useState } from "react";
@@ -49,7 +49,7 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
       withPriority(
         defineKeymap({
           Backspace: (state, dispatch, view) => {
-            if (!mentionToText()(state, dispatch)) return false;
+            if (!mentionBeforeToText()(state, dispatch)) return false;
             if (view) openCompletion()(view.state, view.dispatch, view);
             return true;
           },

@@ -31,8 +31,14 @@ export interface Completion {
    * What picking it does. A string replaces the query (and its trigger) with that text; a function
    * is given the range to replace and does it all. By default the label replaces it.
    */
-  apply?: string | ((view: EditorView, completion: this, from: number, to: number) => void);
+  apply?: string | Apply<this>;
 }
+
+/**
+ * What picking a completion does, given the range to replace. Declared as a method so its parameter
+ * is checked both ways: a source of completions with fields of their own is still a source.
+ */
+type Apply<C> = { apply(view: EditorView, completion: C, from: number, to: number): void }["apply"];
 
 /** What a source found: the options, and the range they would replace. */
 export interface CompletionResult<C extends Completion = Completion> {
