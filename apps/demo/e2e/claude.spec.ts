@@ -2,9 +2,9 @@ import { expect, type Page, test } from "@playwright/test";
 
 /** Claude's new-chat page, its box focused. */
 async function claudeBox(page: Page) {
-  await page.goto("/");
-  await page.getByRole("tab", { name: "Claude" }).click();
-  const scene = page.getByRole("region", { name: "Claude" });
+  await page.goto("/gallery/#claude");
+  // The gallery's first Claude scene is its new chat; the home page shows a conversation.
+  const scene = page.getByRole("region", { name: "Claude" }).first();
   const box = scene.getByLabel("How can I help you today?");
   await box.click();
   return { scene, box };

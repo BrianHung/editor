@@ -1,9 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 
 async function chatgpt(page: Page) {
-  await page.goto("/");
-  await page.getByRole("tab", { name: "ChatGPT" }).click();
-  const scene = page.getByRole("region", { name: "ChatGPT" });
+  await page.goto("/gallery/#chatgpt");
+  // The gallery's first ChatGPT scene is its new chat; the home page shows a conversation.
+  const scene = page.getByRole("region", { name: "ChatGPT" }).first();
   const box = scene.getByLabel("Ask ChatGPT");
   await box.click();
   return { scene, box };

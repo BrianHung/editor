@@ -58,6 +58,11 @@ test("a block dropped just above the first block or below the last goes first or
   await expect.poll(async () => (await texts())[0]).toBe(third);
 
   const moved = (await texts())[1]!;
+  // The page can be taller than the scene: scrolled to its end, the room below its last block shows.
+  await editor.evaluate((el) => {
+    const scroller = el.closest(".overflow-y-auto")!;
+    scroller.scrollTop = scroller.scrollHeight;
+  });
   await drag(1, (_, last) => last.y + last.height + 30);
   // Last, after the page's empty last line: the room below the last block is the page's own.
   await expect.poll(async () => (await texts()).at(-1)).toBe(moved);

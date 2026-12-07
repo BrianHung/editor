@@ -36,6 +36,8 @@ test("Linear: a description's headings are 22, 19 and 17px, 48, 32 and 24px unde
 });
 
 test("Linear: / opens its blocks below the caret, and marks the query", async ({ page }) => {
+  // A window with room under the comment box, which ends the scene.
+  await page.setViewportSize({ width: 1280, height: 1000 });
   const { box } = await comment(page);
   await page.keyboard.type("/numb");
   const menu = page.getByRole("listbox", { name: "Blocks" });
