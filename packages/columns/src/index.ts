@@ -12,9 +12,7 @@ export {
   setColumnWidths,
   wrapInColumns,
 } from "./commands";
-export { columnKeys } from "./keymap";
-export { type ColumnDrop, columnsPlugin, previewColumnWidths } from "./plugin";
-export { column, columnList } from "./schema";
+export { type ColumnDrop, previewColumnWidths } from "./plugin";
 
 /**
  * Columns: `column_list`, a row of two or more `column`s, each holding blocks. A block dragged
@@ -24,7 +22,7 @@ export { column, columnList } from "./schema";
  *
  * The nodes render as plain `<div>`s; `@editor-components/react/content.css` lays them out. For
  * the handle that resizes columns, add `useColumnResize` from `@editor-components/columns/react`.
- * On a page, a row can sit wider than the text column (`setBlockWidth(pos, "wide" | "full")`).
+ * On a page, a row can sit wider than the text column (`setBlockWidth("wide" | "full", pos)`).
  */
 export function defineColumns() {
   return union(

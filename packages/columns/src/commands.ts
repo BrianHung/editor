@@ -107,7 +107,7 @@ export const wrapInColumns =
 
 /** Set the shares of a row's columns, in order; they are scaled to sum to 1. */
 export const setColumnWidths =
-  (listPos: number, widths: number[]): Command =>
+  (widths: number[], listPos: number): Command =>
   (state, dispatch) => {
     const list = state.doc.nodeAt(listPos);
     if (list?.type.name !== "column_list" || widths.length !== list.childCount) return false;

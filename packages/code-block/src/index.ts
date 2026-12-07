@@ -71,7 +71,7 @@ export interface CodeBlockOptions {
  * paragraph, ⌘Enter leaves it (and, with `leaveOnBlankLines`, Enter on a second blank line at its end), ⌘⌥C makes one, ⌘⌥M goes to its caption. Long lines scroll unless
  * the block wraps them (`toggleCodeWrap`). Code pasted from VS Code comes in as a block in its
  * language, and GitHub's, GitLab's and highlighters' HTML keep theirs. No highlighting. On a page,
- * a block can sit wider than the text column (`setBlockWidth(pos, "wide" | "full")`).
+ * a block can sit wider than the text column (`setBlockWidth("wide" | "full", pos)`).
  */
 export function defineCodeBlock({ defaultLanguage = () => "", leaveOnBlankLines = false }: CodeBlockOptions = {}) {
   return union(

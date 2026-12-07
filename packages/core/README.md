@@ -47,7 +47,7 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 
 ## Block widths
 
-On a page (`@editor-components/page`), a block can sit wider than the text column. `defineBlockWidth({ type, widths })` lets top-level blocks of a type do so: it adds a `layout` attribute, `null` (in the column), `"wide"` or `"full"`, written and read as `data-layout`, and puts `data-layout` on the block's element whatever draws it (a node view too). `setBlockWidth(pos, width)` sets it. Each package declares its own blocks; `@editor-components/react/content.css` places them on the page's grid.
+On a page (`@editor-components/page`), a block can sit wider than the text column. `defineBlockWidth({ type, widths })` lets top-level blocks of a type do so: it adds a `layout` attribute, `null` (in the column), `"wide"` or `"full"`, written and read as `data-layout`, and puts `data-layout` on the block's element whatever draws it (a node view too). `setBlockWidth(width, pos)` sets it. Each package declares its own blocks; `@editor-components/react/content.css` places them on the page's grid.
 
 ## Facets
 

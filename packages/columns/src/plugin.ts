@@ -1,4 +1,4 @@
-import { changedRanges } from "@editor-components/core";
+import { changedRanges, isRemoteTransaction } from "@editor-components/core";
 import { type Node, Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { ReplaceAroundStep } from "prosemirror-transform";
@@ -16,9 +16,11 @@ interface ColumnsState {
   drop: ColumnDrop | null;
   /** Widths shown while a row is resized, before they are stored. */
   preview: { pos: number; widths: number[] } | null;
+  /** Another peer's edit changed a row, which may want repairs that the next edit made here does. */
+  stale: boolean;
 }
 
-type Meta = { drop: ColumnDrop | null } | { preview: ColumnsState["preview"] };
+type Meta = { drop: ColumnDrop | null } | { preview: ColumnsState["preview"] } | { repaired: true };
 
 export const columnsKey = new PluginKey<ColumnsState>("columns");
 
@@ -34,41 +36,65 @@ const LEFT_EDGE = 40;
 /** How far from the text, either side, a side drop still counts. */
 const REACH = 160;
 
+/** Whether a row of columns needs a repair: one column, inside another column, or widths that don't add up. */
+function broken(doc: Node, list: Node, pos: number): "unwrap" | "widths" | null {
+  if (list.childCount < 2 || columnListDepth(doc.resolve(pos))) return "unwrap";
+  const widths = list.content.content.map((c) => c.attrs.width as number | null);
+  if (widths.every((w) => w === null)) return null;
+  const sum = widths.reduce<number>((a, w) => a + (w ?? 0), 0);
+  return widths.includes(null) || Math.abs(sum - 1) > 1e-3 ? "widths" : null;
+}
+
+/** Shares summing to 1: a column's `width` as given, and the rest of the row split among those with none. */
+function filledWidths(list: Node): number[] {
+  const widths = list.content.content.map((c) => c.attrs.width as number | null);
+  const given = widths.reduce<number>((a, w) => a + (w ?? 0), 0);
+  const missing = widths.filter((w) => w === null).length;
+  const share = missing && given < 1 ? (1 - given) / missing : 1 / widths.length;
+  const raw = widths.map((w) => w ?? share);
+  const sum = raw.reduce((a, b) => a + b, 0);
+  return raw.map((w) => Math.round((w / sum) * 1e4) / 1e4);
+}
+
 /**
  * Keep rows of columns whole after a change: a row left with one column gives way to its blocks,
- * a row inside a column is flattened into it, and a column with no width in a row whose others
- * have one gets an equal share.
+ * a row inside a column is flattened into it, and widths are filled in to sum to 1. It looks at
+ * `ranges`, or the whole document with `null`, and writes nothing to a document that is whole, so
+ * two peers that both run it agree.
  */
-function normalize(state: EditorState, transactions: readonly Transaction[]): Transaction | null {
-  const { column_list: list } = state.schema.nodes;
-  if (!list) return null;
+function normalize(state: EditorState, ranges: readonly { from: number; to: number }[] | null): Transaction | null {
+  const { column_list: type } = state.schema.nodes;
+  if (!type) return null;
   const doc = state.doc;
   const unwrap = new Set<number>();
   const widths: number[] = [];
-  for (const { from, to } of changedRanges(transactions)) {
+  const visit = (node: Node, pos: number) => {
+    if (node.type !== type) return !node.isTextblock;
+    const repair = broken(doc, node, pos);
+    if (repair === "unwrap") unwrap.add(pos);
+    else if (repair === "widths" && !widths.includes(pos)) widths.push(pos);
+    return true;
+  };
+  if (!ranges) doc.descendants(visit);
+  for (const { from, to } of ranges ?? []) {
     const a = Math.max(0, Math.min(from, doc.content.size));
-    const b = Math.min(doc.content.size, Math.max(to, a + 1));
-    doc.nodesBetween(a, b, (node, pos) => {
-      if (node.type !== list) return !node.isTextblock;
-      if (node.childCount < 2 || columnListDepth(doc.resolve(pos))) unwrap.add(pos);
-      else if (node.content.content.some((c) => c.attrs.width === null) && node.content.content.some((c) => c.attrs.width !== null)) widths.push(pos);
-      return true;
-    });
+    doc.nodesBetween(a, Math.min(doc.content.size, Math.max(to, a + 1)), visit);
   }
   if (!unwrap.size && !widths.length) return null;
   const tr = state.tr;
   for (const pos of widths) {
     const node = doc.nodeAt(pos)!;
+    const shares = filledWidths(node);
     let at = pos + 1;
-    node.forEach((col) => {
-      if (col.attrs.width === null) tr.setNodeAttribute(at, "width", Math.round(1e4 / node.childCount) / 1e4);
+    node.forEach((col, _, i) => {
+      if (col.attrs.width !== shares[i]) tr.setNodeAttribute(at, "width", shares[i]);
       at += col.nodeSize;
     });
   }
   // Inner rows first, so the outer ones' positions still hold.
   for (const pos of [...unwrap].sort((a, b) => b - a)) {
     const node = tr.doc.nodeAt(pos);
-    if (node?.type !== list) continue;
+    if (node?.type !== type) continue;
     if (node.childCount === 1) {
       // Lift the column's blocks out of the row and the column, keeping the cursor in them.
       const end = pos + node.nodeSize;
@@ -85,6 +111,17 @@ function normalize(state: EditorState, transactions: readonly Transaction[]): Tr
     }
   }
   return tr.docChanged ? tr : null;
+}
+
+/** Whether a range of `doc` holds a row of columns. */
+function touchesRow(doc: Node, from: number, to: number): boolean {
+  let found = false;
+  doc.nodesBetween(Math.max(0, from), Math.min(doc.content.size, Math.max(to, from + 1)), (node) => {
+    if (found || node.isTextblock) return false;
+    if (node.type.name === "column_list" || node.type.name === "column") found = true;
+    return !found;
+  });
+  return found;
 }
 
 /** The block a drag of the block handle carries: a whole block, selected. */
@@ -205,23 +242,34 @@ export function columnsPlugin() {
   return new Plugin<ColumnsState>({
     key: columnsKey,
     state: {
-      init: () => ({ drop: null, preview: null }),
-      apply(tr, prev) {
+      init: () => ({ drop: null, preview: null, stale: false }),
+      apply(tr, prev, _before, state) {
         const meta = tr.getMeta(columnsKey) as Meta | undefined;
-        let { drop, preview } = prev;
+        let { drop, preview, stale } = prev;
         if (tr.docChanged) {
           drop = null;
           if (preview) {
             const mapped = tr.mapping.mapResult(preview.pos, 1);
             preview = mapped.deleted ? null : { ...preview, pos: mapped.pos };
           }
+          // Another peer's edit isn't repaired here as it arrives (its writer repairs its own), but
+          // two edits that meet can leave a row to repair, which the next edit made here does.
+          if (isRemoteTransaction(tr) && changedRanges([tr]).some(({ from, to }) => touchesRow(state.doc, from, to))) stale = true;
         }
         if (meta && "drop" in meta) drop = meta.drop;
         if (meta && "preview" in meta) preview = meta.preview;
-        return drop === prev.drop && preview === prev.preview ? prev : { drop, preview };
+        if (meta && "repaired" in meta) stale = false;
+        return drop === prev.drop && preview === prev.preview && stale === prev.stale ? prev : { drop, preview, stale };
       },
     },
-    appendTransaction: (transactions, _old, state) => (transactions.some((tr) => tr.docChanged) ? normalize(state, transactions) : null),
+    appendTransaction(transactions, _old, state) {
+      // Only the peer that made an edit repairs after it.
+      const local = (tr: Transaction) => tr.docChanged && !isRemoteTransaction(tr);
+      if (!transactions.some(local)) return null;
+      const stale = columnsKey.getState(state)?.stale;
+      const tr = normalize(state, stale ? null : changedRanges(transactions, local));
+      return tr ? tr.setMeta(columnsKey, { repaired: true } satisfies Meta) : stale ? state.tr.setMeta(columnsKey, { repaired: true } satisfies Meta) : null;
+    },
     view: (view) => new DropBeside(view),
     props: {
       // So ProseMirror leaves a drop this plugin took (and prevented) alone.

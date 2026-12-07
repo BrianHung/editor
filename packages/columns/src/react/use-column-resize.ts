@@ -3,9 +3,8 @@ import { useEditable, useEditorView, type VirtualAnchor } from "@editor-componen
 import type { EditorView } from "prosemirror-view";
 import { type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-/** Marks the resize handle, so the pointer moving onto it from the gap keeps it. */
-export const COLUMN_RESIZE_PART = "data-column-resize";
-const inHandle = (target: EventTarget | null) => target instanceof Element && !!target.closest(`[${COLUMN_RESIZE_PART}]`);
+/** The pointer moving onto the handle (`[data-slot=column-resize]`) from the gap keeps it. */
+const inHandle = (target: EventTarget | null) => target instanceof Element && !!target.closest("[data-slot=column-resize]");
 
 /** The gap between two columns of a row: after column `index` of the row at `pos`. */
 export interface ColumnGap {
@@ -147,7 +146,7 @@ export function useColumnResize(): UseColumnResize {
         if (view.isDestroyed) return;
         view.dispatch(previewColumnWidths(view.state.tr, 0, null));
         const pos = rowPos();
-        if (widths !== start && pos >= 0) setColumnWidths(pos, widths)(view.state, view.dispatch);
+        if (widths !== start && pos >= 0) setColumnWidths(widths, pos)(view.state, view.dispatch);
       };
       handle.addEventListener("pointermove", move);
       handle.addEventListener("pointerup", end);
@@ -175,7 +174,13 @@ export function useColumnResize(): UseColumnResize {
     gap,
     anchor,
     resizing,
-    handleProps: { [COLUMN_RESIZE_PART]: "", "data-resizing": resizing ? "" : undefined, "aria-hidden": true as const, onPointerDown, onMouseLeave },
+    handleProps: {
+      "data-slot": "column-resize" as const,
+      "data-resizing": resizing ? "" : undefined,
+      "aria-hidden": true as const,
+      onPointerDown,
+      onMouseLeave,
+    },
   };
 }
 
@@ -192,7 +197,7 @@ export interface UseColumnResize {
   resizing: boolean;
   /** Spread on the handle. */
   handleProps: {
-    [COLUMN_RESIZE_PART]: "";
+    "data-slot": "column-resize";
     "data-resizing": "" | undefined;
     "aria-hidden": true;
     onPointerDown: (e: ReactPointerEvent<HTMLElement>) => void;
