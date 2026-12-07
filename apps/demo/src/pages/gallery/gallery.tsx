@@ -224,7 +224,7 @@ export function GalleryPage() {
         </GalleryCard>
         <GalleryCard
           title="Tokens"
-          description="The appStyle itself: editor-components' tokens on an ancestor."
+          description="The style itself: Editor Components' tokens on an ancestor."
           code={styleSource(appStyle.id, "style.css")}
           file={`styles/${appStyle.id}/style.css`}
           lang="css"

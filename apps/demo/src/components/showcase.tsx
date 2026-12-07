@@ -1,4 +1,4 @@
-// What the looks page and the gallery show a component with: tabs, a code block with Copy, a
+// What the home page and the gallery show a component with: tabs, a code block with Copy, a
 // collapsed View Code, and ClientOnly. The docs site resolves `@/components/showcase` to its own
 // parts with the same names and props, so these pages render in its chrome there.
 import * as React from "react";

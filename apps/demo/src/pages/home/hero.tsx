@@ -3,7 +3,7 @@ import { ClientOnly, CodeBlock, Collapsible, CopyButton, Tabs } from "@/componen
 import { registrySource, STYLES, type StyleId, styleById, styleSource } from "@/styles";
 import { SceneFlush } from "@/styles/kit";
 
-/** The files behind a appStyle: the registry item, the scene that places it, and the appStyle's tokens. */
+/** The files behind a style: the registry item, the scene that places it, and the style's tokens. */
 export function styleFiles(id: StyleId) {
   const appStyle = styleById(id);
   return [
