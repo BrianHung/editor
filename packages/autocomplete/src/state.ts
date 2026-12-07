@@ -47,6 +47,14 @@ type Open = AutocompleteState;
 /** A key the list holds until its sources answer. */
 type HeldKey = "Enter" | "Tab";
 
+/** The list on screen, as `setCompletionList` names it. */
+interface List {
+  /** The listbox's id, which the text's `aria-controls` names. */
+  id: string;
+  /** Whether it moves its own highlight and picks with its own keys. */
+  ownKeys: boolean;
+}
+
 interface PluginState {
   active: readonly Active[];
   open: Open | null;
@@ -54,8 +62,8 @@ interface PluginState {
   dismissed: number | null;
   /** Enter or Tab pressed while a source was still answering: it acts once the answers are in. */
   held: HeldKey | null;
-  /** The id of the list on screen, which the text's `aria-controls` names; set by the React parts. */
-  list: string | null;
+  /** The list on screen; set by the React parts. */
+  list: List | null;
 }
 
 /** A source's answer to a request, made when the document had `at` of the request's `maps`. */
@@ -72,8 +80,8 @@ const startEffect = defineEffect<null>();
 const closeEffect = defineEffect<boolean>();
 /** Highlight the option at an index. */
 const highlightEffect = defineEffect<number>();
-/** Name the listbox on screen, or none (null). */
-const listEffect = defineEffect<string | null>();
+/** Name the list on screen, or none (null). */
+const listEffect = defineEffect<List | null>();
 /** Hold a key until the sources answer, or let the held one go (null). */
 const holdEffect = defineEffect<HeldKey | null>();
 /** Sources' answers to their requests. */
@@ -380,22 +388,27 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         const accepts: HeldKey | null = plain && (event.key === "Enter" || event.key === "Tab") ? event.key : null;
         // Typed fast, Enter can come before a slow source's first answer, while no list shows yet: it
         // waits for the answer, then picks from the list or, if none opens, goes on to the text.
-        if (!open) return !!accepts && value.active.some((a) => a.state === PENDING) && hold(view, accepts);
+        // A list that takes its own keys gets them from the editor's DOM, so Enter is never held for the plugin to pick.
+        const owned = !!value.list?.ownKeys;
+        if (!open) return !!accepts && !owned && value.active.some((a) => a.state === PENDING) && hold(view, accepts);
         // A list that ends with a close option is a menu: Home and End stay with it, rather than moving the caret out of the query.
         if ((event.key === "Home" || event.key === "End") && open.closeOption && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey)
           return true;
+        // A list that takes its own keys has them from the editor's DOM; the editor's own bindings
+        // (Enter that sends or splits a block) are kept from them, and the plugin does nothing.
         switch (event.key) {
           case "ArrowDown":
-            return moveCompletionHighlight(1)(view.state, view.dispatch, view);
+            return owned || moveCompletionHighlight(1)(view.state, view.dispatch, view);
           case "ArrowUp":
-            return moveCompletionHighlight(-1)(view.state, view.dispatch, view);
+            return owned || moveCompletionHighlight(-1)(view.state, view.dispatch, view);
           case "PageDown":
-            return moveCompletionHighlight(1, "page")(view.state, view.dispatch, view);
+            return owned || moveCompletionHighlight(1, "page")(view.state, view.dispatch, view);
           case "PageUp":
-            return moveCompletionHighlight(-1, "page")(view.state, view.dispatch, view);
+            return owned || moveCompletionHighlight(-1, "page")(view.state, view.dispatch, view);
           case "Enter":
           case "Tab":
             if (event.shiftKey) return false;
+            if (owned) return true;
             // While the list is waiting with nothing to pick, Enter waits for it, rather than breaking the line.
             // An empty list kept open (keepEmpty) is dismissed, rather than Enter going on to the text.
             return (
@@ -426,9 +439,10 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         const value = key.getState(state);
         if (!value?.open) return {};
         const attrs: Record<string, string> = { "aria-autocomplete": "list", "aria-haspopup": "listbox", "aria-expanded": "true" };
-        if (value.list) {
-          attrs["aria-controls"] = value.list;
-          if (value.open.highlighted >= 0) attrs["aria-activedescendant"] = `${value.list}-${value.open.highlighted}`;
+        // A list that takes its own keys names itself and its active option.
+        if (value.list && !value.list.ownKeys) {
+          attrs["aria-controls"] = value.list.id;
+          if (value.open.highlighted >= 0) attrs["aria-activedescendant"] = `${value.list.id}-${value.open.highlighted}`;
         }
         return attrs;
       },
@@ -557,16 +571,31 @@ export function autocompleteState(state: EditorState): AutocompleteState | null 
   return key.getState(state)?.open ?? null;
 }
 
+/** Options for `setCompletionList`. */
+export interface CompletionListOptions {
+  /** Only while this is still the list's id: a list going away leaves one that came after it. */
+  ifCurrent?: string;
+  /**
+   * The list moves its own highlight and picks with its own keys, as a grid does, listening for
+   * them on the editor's DOM (emoji-components' `keyboardTarget`). While it is named and open, the
+   * plugin leaves it ↑ ↓, Page Up and Down, Enter and Tab, and keeps them from the editor's other
+   * bindings, so Enter neither sends nor splits a block. Escape and closing stay with the plugin.
+   * The list sets the text's `aria-controls` and `aria-activedescendant` itself, and picks with
+   * `acceptCompletion(index)` or a command of its own.
+   */
+  ownKeys?: boolean;
+}
+
 /**
  * Name the listbox on screen, for the text's `aria-controls` and `aria-activedescendant`
- * (`${id}-${index}` names each option), or null when it goes. With `ifCurrent`, only while that is
- * still the name. `Autocomplete.Root` does this; a list of your own calls it.
+ * (`${id}-${index}` names each option), or null when it goes. `Autocomplete.Root` does this; a
+ * list of your own calls it.
  */
 export const setCompletionList =
-  (id: string | null, { ifCurrent }: { ifCurrent?: string } = {}): Command =>
+  (id: string | null, { ifCurrent, ownKeys = false }: CompletionListOptions = {}): Command =>
   (state, dispatch) => {
     const value = key.getState(state);
-    if (!value || (ifCurrent !== undefined && value.list !== ifCurrent)) return false;
-    dispatch?.(ui(state, listEffect.of(id)));
+    if (!value || (ifCurrent !== undefined && value.list?.id !== ifCurrent)) return false;
+    dispatch?.(ui(state, listEffect.of(id === null ? null : { id, ownKeys })));
     return true;
   };

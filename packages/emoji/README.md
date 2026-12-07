@@ -77,10 +77,10 @@ Until the data has loaded, shortcodes stay as text and searches return nothing.
 
 ## Core
 
-- `defineEmoji({ store? })` adds the `:shortcode:` input rule and holds the editor's store.
-- `emojiCompletions({ limit?, minQuery? })` is the `:` completion source for `@editor-components/autocomplete`: emoji whose shortcodes or keywords match, best first. Picking one counts it as used and inserts it. An emoticon such as `:)` offers nothing, so the keys after it reach the editor. `limit` defaults to 8; `minQuery`, the characters to wait for after the colon, defaults to 2, so `:D` stays text.
+- `defineEmoji({ store?, lazy? })` adds the `:shortcode:` input rule and holds the editor's store, loading its data once the editor is on the page. With `lazy`, the data loads when a `:` query first asks for it (`:sm`), for an editor on every screen, such as a message composer, that mostly goes without emoji; a `:shortcode:` typed before it is in stays as text.
+- `emojiCompletions({ limit?, minQuery?, matchBy? })` is the `:` completion source for `@editor-components/autocomplete`: the emoji `searchEmoji` finds for the query, best first. Picking one counts it as used and inserts it. An emoticon such as `:)` offers nothing, so the keys after it reach the editor. `limit` defaults to 8; `minQuery`, the characters to wait for after the colon, defaults to 2, so `:D` stays text; `matchBy` is as for `searchEmoji`, and a search engine that answers later is waited for.
 - `insertEmoji(emoji, range?)` inserts an emoji as text. It replaces `range` if given, otherwise the selection. The emoji takes the marks of the text around it.
-- `searchEmoji(store, query, { limit? })` returns up to `limit` (8 by default) `EmojiMatch` objects, best first: shortcodes the query starts, ranked by relevance and by how often each has been picked, then emoji whose names or keywords match. Each match has `emoji` (in the store's skin tone), `unified`, `name`, the `shortcode` that matched, `match`, where in the shortcode the query is (`[0, 3]` for `smi` in `smile`; null for a name or keyword), and the store's `record`.
+- `searchEmoji(store, query, { limit?, matchBy? })` returns up to `limit` (8 by default) `EmojiMatch` objects, best first, matched as emoji-components' suggestions match. By `"shortcode"` (the default), the shortcodes the query starts, ranked by relevance and by how often each has been picked, then emoji whose names or keywords match. By `"search"`, emoji whose names and keywords match, from the store's search engine, each shown by its first shortcode: `:party` finds 🎉 first, as Notion's and Slack's emoji menus do. A search engine that answers later (a custom `search` returning a promise) gives nothing here. Each match has `emoji` (in the store's skin tone), `unified`, `name`, the `shortcode` that matched, `match`, where in the shortcode the query is (`[0, 3]` for `smi` in `smile`; null for a name or keyword), and the store's `record`.
 - `getEmojiStore(state)` reads the editor's store, and the command `supplyEmojiStore(store)` gives one to an editor whose `defineEmoji` had none.
 - `emojiShortcodeRule(getStore)` is the input rule on its own, for an editor not built with `@editor-components/core`.
 
@@ -90,7 +90,7 @@ Until the data has loaded, shortcodes stay as text and searches return nothing.
 
 Adds `emojiCompletions(options)` to the editor while the component is mounted, with the store the picker uses. Read the open list with `useAutocomplete()` from `@editor-components/autocomplete/react`.
 
-### `useEmojiMenu()`
+### `useEmojiMenu({ ownKeys? })`
 
 The open `:` list in the shape emoji-components' suggestion menus take (`UseEmojiSuggestionsReturnValue`: `open`, `query`, `suggestions` of `{ record, shortcode, match }`, `highlightedIndex`, `highlight`, `pick`, `insert`, `dismiss`, `anchor`, and the prop getters), so its styled menus draw the editor's completions. Highlighting, picking and dismissing go to the autocomplete; its keys stay with the editor, and `onKeyDown` takes none. Inside `Editor.Root`, call `useEmojiCompletions()` beside it. For a view you own, render the menu under `Editor.Provider` and put `defineEmoji()` and `defineAutocomplete({ sources: [emojiCompletions()] })` in the view's state:
 
@@ -103,6 +103,21 @@ function ComposerEmojiMenu() {
 <Editor.Provider view={view} state={state}>
   <ComposerEmojiMenu />
 </Editor.Provider>;
+```
+
+A menu that navigates itself, such as emoji-components' picker grid with `keyboardTarget`, passes `ownKeys: true`: the autocomplete leaves it the arrows, Enter and Tab (see `setCompletionList` in `@editor-components/autocomplete`), keeps Escape, and the grid picks with `insert`. For a Notion-style grid that finds emoji by name, give the view `emojiCompletions({ matchBy: "search", limit: 200 })`:
+
+```tsx
+function ComposerEmojiGrid() {
+  const view = useEditorView();
+  const menu = useEmojiMenu({ ownKeys: true });
+  if (!view || !menu.open) return null;
+  return (
+    <EmojiPicker.Root query={menu.query} keyboardTarget={view.dom} columns={12} searchResults="grouped" searchLimit={200} onSelect={(selection) => menu.insert(selection)}>
+      <EmojiPicker.Viewport />
+    </EmojiPicker.Root>
+  );
+}
 ```
 
 ### `EmojiPicker`
