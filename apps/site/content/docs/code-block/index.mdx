@@ -77,7 +77,7 @@ import { CodeHeader, CodeLanguageMenu } from "@/components/ui/code-language-menu
 const extension = union(
   defineBasicExtension(),
   defineCodeBlockViews({ Header: CodeHeader }),
-  defineCodeHighlights({ highlights: () => import("@pierre/highlights"), language: pierreLanguage, options: { theme: cssVariablesTheme } }),
+  defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage: pierreLanguage, options: { theme: cssVariablesTheme } }),
 );
 ```
 
@@ -129,7 +129,7 @@ import { MermaidPreview } from "@editor-components/mermaid/react";
 const extension = union(defineBasicExtension(), defineCodeBlockViews({ Preview: MermaidPreview }), defineMermaid());
 ```
 
-The Page Editor's code header adds the Code, Preview and Split menu with `codePreviewOf(node)` and `setCodePreview(mode, pos)`.
+The Page Editor's code header adds the Code, Preview and Split menu with `codePreviewOf(node)` and `setCodePreview(mode, pos?)`.
 
 ## API Reference
 

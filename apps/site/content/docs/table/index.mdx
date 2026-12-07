@@ -83,14 +83,20 @@ const extension = union(defineBasicExtension(), defineTable());
 Insert a table with a command, from a button or a slash menu item:
 
 ```ts
-insertTable({ rows: 3, columns: 3 })(view.state, view.dispatch);
+insertTable({ rows: 3, columns: 3, headerRow: true })(view.state, view.dispatch);
 ```
 
 Point at a table for its controls. A grip on the hovered row or column selects it and opens its menu: insert above or below, duplicate, clear or delete. The + bars add a row or column at the end; drag one out to add several as you go, or back in to remove the empty ones at the end (never a line with something in it), and drag the corner for rows and columns at once. The whole drag is one undo step.
 
 <AttrTable head={["Keys", "Action"]} rows={api.tableKeys} />
 
-The table's keys run before other extensions' Tab, wherever it comes in the union. The nodes are `table`, `table_row` and `table_cell`, on [prosemirror-tables](https://github.com/ProseMirror/prosemirror-tables).
+The table's keys run before other extensions' Tab, wherever it comes in the union. The nodes are [prosemirror-tables](https://github.com/ProseMirror/prosemirror-tables)' own, `table`, `table_row`, `table_cell` and `table_header`, so its commands work as they are.
+
+## Headers
+
+A header row is a first row of `table_header` cells (`<th>`), and a header column a first column of them. The Header row and Header column switches in a row's or column's menu call `toggleTableHeader(tablePos, axis)`, which uses prosemirror-tables' `toggleHeader`, so a header column's corner cell stays a header when the header row goes.
+
+A header row stays first: nothing is inserted above it, and rows don't move above it. While a long table scrolls, the header row stays at the top of the box it scrolls in, or of the window when that box is partly out of view; `defineTable({ stickyHeader: false })` turns this off. Header cells take their look from the `--editor-table-header-*` tokens.
 
 ## Width and scrolling
 
@@ -132,7 +138,7 @@ function Controls() {
 }
 ```
 
-Give `controls.menuOpen` and `controls.setMenuOpen` to a menu as its `open` and `onOpenChange`, anchor it to `controls.menu.anchor`, and give it items that call `controls.act("before" | "after" | "duplicate" | "clear" | "delete")`.
+Give `controls.menuOpen` and `controls.setMenuOpen` to a menu as its `open` and `onOpenChange`, anchor it to `controls.menu.anchor`, and give it items that call `controls.act("before" | "after" | "duplicate" | "clear" | "delete")`, shown where `controls.can(action)` is true. `controls.header` says whether the table has a header row and a header column, for two switches that call `controls.toggleHeader(axis)`.
 
 ## API Reference
 

@@ -114,7 +114,7 @@ const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeP
   );
 });
 
-const extension = union(defineBasicExtension(), defineTableOfContents(), defineTableOfContentsViews(TableOfContents));
+const extension = union(defineBasicExtension(), defineTableOfContents(), defineTableOfContentsViews({ component: TableOfContents }));
 ```
 
 ## API Reference

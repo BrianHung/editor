@@ -329,18 +329,18 @@ export const emojiPickerButtonProps: PropRow[] = [
 ];
 
 export const tableCommands: [string, string][] = [
-  ["insertTable({ rows, columns })", "Inserts a table at the selection."],
-  ["addTableRowAfter(), addTableColumnAfter()", "Adds a row or column after the selection."],
-  ["deleteTableRow(), deleteTableColumn(), deleteTable()", "Deletes the selected rows, columns, or the whole table."],
+  ["insertTable({ rows, columns, headerRow })", "Inserts a table at the selection; with `headerRow`, its first row is header cells."],
+  ["toggleTableHeader(tablePos, axis)", "Turns a table's header row or header column on or off, with prosemirror-tables' `toggleHeader`."],
   [
     "selectTableLine(tablePos, line), tableLineAction(tablePos, line, action)",
     "Selects a whole row or column, or inserts before or after it, duplicates, clears or deletes it, as one undo step.",
   ],
   ["appendTableLine(tablePos, axis)", "Adds a row or column at the end."],
+  ["moveTableLine(tablePos, line, to)", "Moves a row or column, with prosemirror-tables' `moveTableRow` or `moveTableColumn`. A header row or column stays first."],
   ["exitTable()", "Leaves the table for the block after it, or a new paragraph when nothing follows."],
   [
-    "resizeTable(tablePos, axis, delta)",
-    "Adds `delta` rows or columns at the end, or with a negative `delta` removes up to that many trailing empty ones; one undo step. What dragging a + bar does.",
+    "resizeTable(tablePos, { row, column })",
+    "Adds rows and columns at the end, or with negative counts removes up to that many trailing empty ones; one undo step. What dragging a + bar or the corner does.",
   ],
 ];
 
@@ -348,6 +348,9 @@ export const tableTokens: string[][] = [
   ["`--editor-table-width`", "`100%`", "The table's width; never narrower than its columns. `0px` makes it as wide as its columns."],
   ["`--editor-table-column-width`", "`100px`", "A column's width until it is dragged."],
   ["`--editor-table-cell-padding`", "`0.25rem 0.5rem`", "A cell's padding."],
+  ["`--editor-table-header-background`, `-foreground`, `-font-weight`", "a light fill, `inherit`, `600`", "Header cells. Keep the background opaque: rows pass under a header row that stays in view."],
+  ["`--editor-table-header-stuck-shadow`", "a 1px rule", "Under the header row while it stays in view."],
+  ["`--editor-table-sticky-top`", "`0px`", "How far below the top of the scrolling box a header row stays: room for a bar of your own."],
   ["`--editor-table-resize-width`, `-color`", "`2px`, the accent", "The line on a column's border while it can be dragged."],
   ["`--editor-table-scrollbar-color`", "`auto`", "The scroll area's `scrollbar-color`."],
   ["`--editor-table-breakout-start`, `-end`", "`content-start`, `content-end`", "On a page, the grid lines the scroll area spans."],
@@ -392,6 +395,7 @@ export const pageHeaderParts: [string, string][] = [
   ["PageHeader.Icon", "The icon, an emoji or an image, hidden from assistive technology; put it in a button that says what it does."],
   ["usePageHeader()", "Inside the header: the settings, `set`, and `reposition()`, `savePosition()` and `cancelReposition()`."],
   ["usePageAttrs()", "Anywhere in the editor: the settings and `set`, for a settings menu."],
+  ["PageHeaderLabels", "The cover slider's name and value text for another language: a context, with `defaultPageHeaderLabels` in English."],
   ["pageTitle(state)", "From `@editor-components/page`: the title as text, for a tab or a breadcrumb; null without a title node."],
 ];
 
@@ -519,7 +523,7 @@ export const columnsCommands: [string, string][] = [
   ["insertColumns(count?)", "Inserts a row of `count` empty columns (2 by default), with the cursor in the first."],
   ["wrapInColumns(count?)", "Puts the selected blocks in the first of `count` columns. Not inside columns."],
   ["placeBeside(from, to, target, side)", "Moves the blocks from `from` to `to` beside the block or column at `target`, on its `left` or `right`."],
-  ["setColumnWidths(pos, widths)", "Sets the shares of the row at `pos`'s columns, scaled to sum to 1."],
+  ["setColumnWidths(widths, listPos)", "Sets the shares of the row at `listPos`'s columns, scaled to sum to 1."],
 ];
 
 export const imageCommands: [string, string][] = [
@@ -538,13 +542,14 @@ export const codeKeys: string[][] = [
 ];
 
 export const codeCommands: [string, string][] = [
-  ["setCodeBlock({ language }?), setCodeLanguage(pos, language)", "Makes the block code, or sets a block's language."],
+  ["setCodeBlock({ language }?), setCodeLanguage(language, pos?)", "Makes the block code, or sets a block's language: the one at `pos`, or the cursor's."],
   ["indentCode(), outdentCode(), newlineKeepingIndent()", "Tab, Shift+Tab and Enter inside a block."],
   ["codeBlockToParagraph()", "Turns the block back into paragraphs."],
-  ["deleteCodeBlock(pos)", "Deletes a block, the cursor going to the one that takes its place."],
+  ["deleteCodeBlock(pos?)", "Deletes a block, the cursor going to the one that takes its place."],
+  ["openCodeLanguageMenu(pos?), closeCodeLanguageMenu()", "Opens a block's language menu, or closes it."],
   ["CODE_LANGUAGES, languageLabel(id), normalizeLanguage(name)", "The languages, their display names, and an alias such as `ts` resolved to `typescript`."],
   [
-    "setCodePreview(mode, pos), codePreviewOf(node)",
+    "setCodePreview(mode, pos?), codePreviewOf(node)",
     'From `@editor-components/mermaid`: shows a diagram\'s code, its diagram or both (`"code"`, `"preview"`, `"split"`).',
   ],
   [
@@ -650,18 +655,18 @@ export const toggleTokens: [string, string][] = [
 
 export const tocFunctions: [string, string][] = [
   ["defineTableOfContents()", "The `table_of_contents` block, the headings as a facet, and the mark on the heading last scrolled to."],
-  ["headings(state)", "The headings: `[{ id, level, text, pos }]`. The same array until a heading changes."],
+  ["headings(state)", "The headings: `[{ id, level, text, pos }]`. The same array until a heading changes or moves."],
   [
     "scrollToHeading(idOrPos, { behavior? })",
     "Puts the cursor at a heading's start and scrolls it to the top, marked with `data-toc-target` until the next edit or selection.",
   ],
   ["insertTableOfContents(attrs?)", "Puts a table of contents in place of the empty line, or after the block."],
-  ["setTableOfContentsColor(pos, color)", "Gives a table of contents a text color, a palette's name or a CSS color, or `null` for the default."],
-  ["isHeading(type)", "Whether a node type is a heading: it has a `level` and is in the `heading` group or named for one."],
+  ["setTableOfContentsColor(color, pos?)", "Gives a table of contents, or the selected one, a text color: a palette's name or a CSS color, or `null` for the default."],
+  ["isHeading(type)", "Whether a node type is a heading: `heading`, or a node with a `level` in the `heading` group."],
 ];
 
 export const tocReact: [string, string][] = [
-  ["defineTableOfContentsViews(Component?)", "Draws the block with React: `TableOfContentsView`, or your own."],
+  ["defineTableOfContentsViews({ component? })", "Draws the block with React: `TableOfContentsView`, or your own."],
   ["useTableOfContents(nodeProps)", "A block's headings, color and labels, and `getLinkProps(heading)` for each link."],
   ["useHeadings()", "The headings, redrawn only when one changes."],
   ["useActiveHeading(headings, { line? })", "The heading being read: the last above a line a third of the way down. Watched with an IntersectionObserver."],

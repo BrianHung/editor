@@ -3,7 +3,7 @@ title: Use with ProseMirror
 description: The packages without React. Plain schemas, plugins and commands for any ProseMirror editor, Tiptap included.
 ---
 
-Nothing under `@editor-components/core` needs React or `Editor.Root`. An extension resolves to a ProseMirror schema and plugins, commands are ProseMirror `Command`s, and node specs and several plugins are exported as they are. Only the `/react` entry points, such as the KaTeX views and the code block header, need React.
+Nothing under `@editor-components/core` needs React or `Editor.Root`. An extension resolves to a ProseMirror schema and plugins, commands are ProseMirror `Command`s, and node specs are exported as they are. Only the `/react` entry points, such as the KaTeX views and the code block header, need React.
 
 ## EditorState and EditorView
 
@@ -48,30 +48,16 @@ const state = EditorState.create({ schema, plugins });
 
 ## Plugins
 
-Some features are also a single ProseMirror plugin, for an editor not built with `@editor-components/core`:
+An extension's plugins work in any ProseMirror editor: resolve it against your schema and add them to yours. Code highlighting, for one, highlights every node whose spec has `code: true`:
 
 ```ts title="editor.ts"
-import { autocomplete, type CompletionSource } from "@editor-components/autocomplete";
-import { vscodePastePlugin } from "@editor-components/code-block";
-import { codeHighlightsPlugin } from "@editor-components/code-highlights";
-import { schema } from "prosemirror-schema-basic";
+import { defineCodeHighlights } from "@editor-components/code-highlights";
+import { resolve } from "@editor-components/core";
 import { EditorState } from "prosemirror-state";
+import { schema } from "./schema";
 
-const blocks: CompletionSource = (ctx) => {
-  const t = ctx.trigger("/");
-  return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Heading" }] };
-};
-
-const state = EditorState.create({
-  schema,
-  plugins: [
-    // Highlights every node whose spec has `code: true`
-    codeHighlightsPlugin({ highlights: () => import("@pierre/highlights") }),
-    // Code copied from VS Code pastes as a code block in its language
-    vscodePastePlugin(),
-    autocomplete({ sources: [blocks] }),
-  ],
-});
+const { plugins } = resolve(defineCodeHighlights({ highlights: () => import("@pierre/highlights") }), schema);
+const state = EditorState.create({ schema, plugins: [...plugins, ...myPlugins] });
 ```
 
 ## Tiptap
