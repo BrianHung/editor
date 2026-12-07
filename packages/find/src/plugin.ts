@@ -126,10 +126,11 @@ function remark(set: DecorationSet, tr: Transaction, matches: readonly FindMatch
   const add: Decoration[] = [];
   for (const [start, end] of blocks) {
     stale.push(...set.find(start, end));
-    for (let i = indexFrom(matches, start); i >= 0 && i < matches.length && matches[i]!.from <= end; i++) {
+    for (let i = indexFrom(matches, start); i >= 0 && i < matches.length; i++) {
+      const match = matches[i];
       // indexFrom wraps to the first match past the last: that one isn't in this block.
-      if (matches[i]!.from < start) break;
-      add.push(mark(matches[i]!, false));
+      if (!match || match.from > end || match.from < start) break;
+      add.push(mark(match, false));
     }
   }
   return set.remove(stale).add(tr.doc, add);

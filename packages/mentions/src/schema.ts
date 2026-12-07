@@ -1,9 +1,5 @@
 import type { Node, NodeSpec } from "prosemirror-model";
 
-/**
- * What a mention points at: an id in your app, what kind of thing it is, and the text it shows. The
- * kind is any string: a person, a page, an issue, a channel, or a kind of your own.
- */
 /** A mention's attributes, typed. */
 export const mentionAttrsOf = (node: Node): MentionAttrs => {
   const read = (name: string): string | null => {
@@ -21,6 +17,10 @@ export const mentionAttrsOf = (node: Node): MentionAttrs => {
   };
 };
 
+/**
+ * What a mention points at: an id in your app, what kind of thing it is, and the text it shows. The
+ * kind is any string: a person, a page, an issue, a channel, or a kind of your own.
+ */
 export interface MentionAttrs {
   id: string;
   /** `"person"` (the default), `"group"`, `"page"`, `"issue"`, `"project"`, `"channel"`, `"date"`, or a kind of your own. */
