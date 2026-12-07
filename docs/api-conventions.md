@@ -180,8 +180,3 @@ These predate the conventions and change before `1.0.0`:
   all three take their hook's result as `value`.
 - The bubble menu and the block handle mark their elements with `BUBBLE_MENU_PART` and
   `BLOCK_HANDLE_PART` attributes rather than `data-slot` only.
-- The `columns` normalizer still writes on every peer, against rule 1.
-- `defineTableOfContentsViews(component?)` takes a component rather than an options object
-  (`defineImageViews({ component })` is the shape).
-- Some setters take the position first (`setCodeLanguage(pos, language)`) and others last
-  (`setCodeWrap(wrap, pos?)`).
