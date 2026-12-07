@@ -15,7 +15,7 @@ dark.addEventListener("change", theme);
 if (/Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent)) document.documentElement.classList.add("apple");
 
 const PAGES = [
-  { href: "/", label: "Looks" },
+  { href: "/", label: "Home" },
   { href: "/gallery/", label: "Gallery" },
   { href: "/examples/", label: "Examples" },
 ];

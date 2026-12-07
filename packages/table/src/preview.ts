@@ -1,3 +1,4 @@
+import { defineFacet, facetValue } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { TableMap } from "prosemirror-tables";
@@ -57,13 +58,42 @@ function header(table: Node, map: TableMap, axis: "row" | "column", index: numbe
   return true;
 }
 
+/** A cell's tag: a header cell or a data cell. */
+export type TableCellTag = "td" | "th";
+
+/** What a previewed resize adds at a widget: a cell at the end of a row, or a row of cells under the table. */
+export type TablePreviewPart = { cell: TableCellTag } | { row: readonly TableCellTag[] };
+
+/** A widget for a previewed part, at `pos` with `spec` (its side and key). */
+export type TablePreviewWidget = (pos: number, part: TablePreviewPart, spec: { side: number; key: string }) => Decoration;
+
 /** A new cell, drawn: `data-table-preview` on it, and nothing in it to edit. */
-function previewCell(doc: Document, tag: "td" | "th") {
+function previewCell(doc: Document, tag: TableCellTag) {
   const el = doc.createElement(tag);
   el.setAttribute("data-table-preview", "");
   el.appendChild(doc.createElement("p")).appendChild(doc.createElement("br"));
   return el;
 }
+
+/** The part as DOM: the cell, or a row of them. */
+function drawPart(doc: Document, part: TablePreviewPart) {
+  if ("cell" in part) return previewCell(doc, part.cell);
+  const tr = doc.createElement("tr");
+  tr.setAttribute("data-table-preview", "");
+  for (const tag of part.row) tr.appendChild(previewCell(doc, tag));
+  return tr;
+}
+
+/**
+ * How the preview's parts are drawn: by default, ProseMirror widgets of plain DOM. An editor that
+ * wraps such a widget in an element of its own, as react-prosemirror does in a `<span>`, which a
+ * table can't hold, gives widgets of its own (`@editor-components/table/react` does for React).
+ */
+export const tablePreviewWidget = defineFacet<TablePreviewWidget, TablePreviewWidget>({
+  name: "tablePreviewWidget",
+  combine: (inputs) =>
+    inputs[0] ?? ((pos, part, spec) => Decoration.widget(pos, (view) => drawPart(view.dom.ownerDocument, part), { ...spec, ignoreSelection: true })),
+});
 
 const hidden = { "data-table-preview": "removed", style: "display: none" };
 
@@ -81,6 +111,7 @@ function decorate(state: EditorState, preview: TableResizePreview): DecorationSe
   const columns = map.width + Math.min(preview.column, 0);
   const spec: TablePreviewSpec = { tablePreview: { column: preview.column } };
   const decorations: Decoration[] = [Decoration.node(preview.pos, preview.pos + table.nodeSize, {}, spec)];
+  const widget = facetValue(state, tablePreviewWidget);
   const tag = (pos: number | undefined) => (pos !== undefined && table.nodeAt(pos)?.type.spec.tableRole === "header_cell" ? "th" : "td");
   const lastColumnHeader = header(table, map, "column", map.width - 1);
 
@@ -97,13 +128,7 @@ function decorate(state: EditorState, preview: TableResizePreview): DecorationSe
       }
       const kind = lastColumnHeader ? "td" : tag(map.map[r * map.width + columns - 1]);
       for (let i = 0; i < preview.column; i++) {
-        decorations.push(
-          Decoration.widget(rowPos + row.nodeSize - 1, (view) => previewCell(view.dom.ownerDocument, kind), {
-            side: i + 1,
-            key: `table-preview-cell-${kind}-${i}`,
-            ignoreSelection: true,
-          }),
-        );
+        decorations.push(widget(rowPos + row.nodeSize - 1, { cell: kind }, { side: i + 1, key: `table-preview-cell-${kind}-${i}` }));
       }
     }
     rowPos += row.nodeSize;
@@ -115,19 +140,7 @@ function decorate(state: EditorState, preview: TableResizePreview): DecorationSe
       lastRowHeader || c >= columns ? "td" : tag(map.map[(map.height - 1) * map.width + c]),
     );
     for (let i = 0; i < preview.row; i++) {
-      decorations.push(
-        Decoration.widget(
-          start + table.content.size,
-          (view) => {
-            const doc = view.dom.ownerDocument;
-            const tr = doc.createElement("tr");
-            tr.setAttribute("data-table-preview", "");
-            for (const kind of kinds) tr.appendChild(previewCell(doc, kind));
-            return tr;
-          },
-          { side: i + 1, key: `table-preview-row-${kinds.join()}-${i}`, ignoreSelection: true },
-        ),
-      );
+      decorations.push(widget(start + table.content.size, { row: kinds }, { side: i + 1, key: `table-preview-row-${kinds.join()}-${i}` }));
     }
   }
   return DecorationSet.create(state.doc, decorations);

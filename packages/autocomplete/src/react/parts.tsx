@@ -1,4 +1,5 @@
 import { rectOf, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import type { Command } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import {
   type ComponentPropsWithoutRef,
@@ -141,19 +142,30 @@ function useList(part: string): Value {
 }
 
 /**
+ * While the component is mounted, the listbox `id` is the list on screen: the React way to call
+ * `setCompletionList`, for a list of your own. `Autocomplete.Root` calls it.
+ */
+export function useCompletionList(id: string, { ownKeys = false }: { ownKeys?: boolean } = {}): void {
+  const view = useEditorView();
+  useLayoutEffect(() => {
+    if (!view) return;
+    // After React's commit: a dispatch now would flush a render inside this one. Still before a key can come.
+    const later = (command: Command) =>
+      queueMicrotask(() => {
+        if (!view.isDestroyed) command(view.state, view.dispatch);
+      });
+    later(setCompletionList(id, { ownKeys }));
+    return () => later(setCompletionList(null, { ifCurrent: id }));
+  }, [view, id, ownKeys]);
+}
+
+/**
  * Gives the parts the list from `useAutocomplete`, and names it to the text: while it is mounted,
  * the text's `aria-controls` and `aria-activedescendant` point into it.
  */
 export function Root<C extends Completion>({ value, children }: { value: UseAutocomplete<C>; children?: ReactNode }) {
-  const view = useEditorView();
   const id = useId();
-  useLayoutEffect(() => {
-    if (!view || view.isDestroyed) return;
-    setCompletionList(id)(view.state, view.dispatch);
-    return () => {
-      if (!view.isDestroyed) setCompletionList(null, { ifCurrent: id })(view.state, view.dispatch);
-    };
-  }, [view, id]);
+  useCompletionList(id);
   const context = useMemo(() => ({ list: value as unknown as UseAutocomplete, id }), [value, id]);
   return <Context.Provider value={context}>{children}</Context.Provider>;
 }

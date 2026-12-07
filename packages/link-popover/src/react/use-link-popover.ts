@@ -70,7 +70,7 @@ export function useLinkPopover(): UseLinkPopover {
   const editable = useEditable();
   const s = useEditorState(select, shallowEqual);
   const link = useMemo(() => (s.linkHref === null ? null : { from: s.linkFrom, to: s.linkTo, href: s.linkHref }), [s.linkFrom, s.linkTo, s.linkHref]);
-  const mode = s.editing ? "edit" : "view";
+  const mode: UseLinkPopover["mode"] = s.editing ? "edit" : "view";
 
   // The field's text, filled each time the editor opens.
   const [draft, setDraft] = useState("");
@@ -184,13 +184,18 @@ export function useLinkPopover(): UseLinkPopover {
     [view],
   );
 
-  const from = link?.from ?? s.from;
-  const to = link?.to ?? s.to;
+  // While it closes (and fades), the popover keeps showing the link it showed, where it was,
+  // rather than an empty one at the cursor.
+  const now = { link, mode, from: link?.from ?? s.from, to: link?.to ?? s.to };
+  const [last, setLast] = useState(now);
+  if (open && (last.link !== now.link || last.mode !== now.mode || last.from !== now.from || last.to !== now.to)) setLast(now);
+  const shown = open ? now : last;
+  const { from, to } = shown;
   return {
     open,
-    mode,
-    href: s.editing ? draft : (link?.href ?? ""),
-    link,
+    mode: shown.mode,
+    href: shown.mode === "edit" ? draft : (shown.link?.href ?? ""),
+    link: shown.link,
     invalid,
     editable,
     anchor: useMemo(() => (view ? rangeAnchor(view, { from, to }) : null), [view, from, to]),
@@ -202,6 +207,6 @@ export function useLinkPopover(): UseLinkPopover {
     remove,
     edit,
     close,
-    popupProps: { ref: popoverRef, "data-slot": "link-popover", "data-mode": mode, onBlur },
+    popupProps: { ref: popoverRef, "data-slot": "link-popover", "data-mode": shown.mode, onBlur },
   };
 }

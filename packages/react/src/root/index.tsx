@@ -12,7 +12,7 @@ import {
   union,
 } from "@editor-components/core";
 import { type MarkViewComponentProps, type NodeViewComponentProps, ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
-import type { Node } from "prosemirror-model";
+import type { Node, Schema } from "prosemirror-model";
 import { EditorState, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentType, type ReactNode, useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -26,6 +26,12 @@ export interface RootProps {
    * mounts, like `defaultContent`; to change the plugins of a running editor, use `useExtension`.
    */
   extension: Extension;
+  /**
+   * A schema to use rather than one made from the extension's nodes and marks, which must all be in
+   * it (`createState`'s `schema`): one a CRDT binding's document is in, so that document, as
+   * `defaultContent`, is used as it is. Read once.
+   */
+  schema?: Schema;
   /**
    * What it starts with: a ProseMirror node, its JSON, or HTML. Read once. HTML needs a DOM to parse,
    * so a server renders the editor empty and the browser fills it in once it hydrates; pass JSON
@@ -70,7 +76,7 @@ function ViewBridge({ onView }: { onView: (view: EditorView | null) => void }) {
  * `<Editor.Content>` for the text, and any toolbar or menu, which read the state with
  * `useEditorState` and run commands on the view.
  */
-export function Root({ extension: initial, defaultContent, onDocChange, onStateChange, mode = "edit", children }: RootProps) {
+export function Root({ extension: initial, schema, defaultContent, onDocChange, onStateChange, mode = "edit", children }: RootProps) {
   // The mode sits in a compartment of the Root's own, in front of the base extension, so it wins
   // over a mode the extension sets; a new `mode` swaps what it holds.
   const [modes] = useState(() => defineCompartment("root-mode"));
@@ -83,7 +89,7 @@ export function Root({ extension: initial, defaultContent, onDocChange, onStateC
   const onPage = useSyncExternalStore(subscribeNever, onClient, onServer);
   const [waiting] = useState(() => typeof defaultContent === "string" && !onPage);
   const [state, setState] = useState(() => {
-    const made = createState(extension, { content: waiting ? undefined : defaultContent });
+    const made = createState(extension, { schema, content: waiting ? undefined : defaultContent });
     return made.reconfigure({ plugins: [...made.plugins, keys] });
   });
   // The parts and node views read the state from this store. It holds the state this render draws,

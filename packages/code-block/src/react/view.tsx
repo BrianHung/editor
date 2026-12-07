@@ -308,7 +308,10 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?:
             {lineNumbers(node.textContent)}
           </div>
         )}
-        <code ref={contentDOMRef}>{children}</code>
+        {/* Code isn't prose: no squiggles under its names, as in an editor of code. */}
+        <code ref={contentDOMRef} spellCheck={false}>
+          {children}
+        </code>
         {Preview && (
           <div data-slot="code-preview" contentEditable={false}>
             <Context.Provider value={value}>

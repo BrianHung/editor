@@ -1,6 +1,6 @@
 import { Menu } from "@base-ui/react/menu";
 import { defineAutocomplete, openCompletion } from "@editor-components/autocomplete";
-import { defineKeymap, isActive, Priority, union, withPriority } from "@editor-components/core";
+import { defineKeymap, enter, isActive, Priority, union, withPriority } from "@editor-components/core";
 import {
   defineHeading,
   defineHorizontalRule,
@@ -63,8 +63,8 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
       }),
       defineHeading(),
       defineHorizontalRule(),
-      // In a list, Shift+Enter starts the next item, and on an empty one, however deep, leaves the whole list.
-      withPriority(defineKeymap({ "Shift-Enter": splitListItem({ leave: "list" }) }), Priority.high),
+      // In a list, Shift+Enter (the box's Enter) starts the next item, and on an empty one, however deep, leaves the whole list.
+      withPriority(enter.handler(splitListItem({ leave: "list" })), Priority.high),
     ),
   );
   // Menus open over the box, their bottom edge just inside the text's top, and along the line at the

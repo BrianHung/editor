@@ -48,6 +48,16 @@ describe("ProseMirror from the wild drops in as it is", () => {
   });
 });
 
+test("a schema given to createState is the state's, with its document used as it is", () => {
+  // A CRDT binding's schema and document: its sync compares node types by identity.
+  const schema = new Schema({ nodes, marks });
+  const doc = schema.node("doc", null, [schema.node("paragraph", null, [schema.text("synced")])]);
+  const state = createState(union(defineNodes(nodes), defineMarks(marks)), { schema, content: doc });
+  expect(state.schema).toBe(schema);
+  expect(state.doc).toBe(doc);
+  expect(state.doc.firstChild!.type).toBe(schema.nodes.paragraph);
+});
+
 describe("adding an extension to a running editor", () => {
   const base = () => union(defineNodes(nodes), defineMarks(marks), definePlugin(history()), defineKeymap({ "Mod-z": undo }));
   const press = (view: EditorView) => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })));
