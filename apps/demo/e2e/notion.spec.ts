@@ -264,7 +264,9 @@ test("past an image that ends the page, ↓ shows a gap cursor in the text's col
   await page.keyboard.press("Enter");
   await page.keyboard.press("Escape");
   // Backspace on the empty line after it removes the line and selects the image: the page ends with it.
-  await text.locator(":scope > p").last().click();
+  // From the image, which the menu leaves selected, ↓ takes the caret to that line.
+  await expect(text.locator("figure").last()).toHaveClass(/ProseMirror-selectednode/);
+  await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Backspace");
   await expect(text.locator(":scope > *").last()).toHaveClass(/ProseMirror-selectednode/);
   await page.keyboard.press("ArrowDown");
