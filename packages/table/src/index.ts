@@ -1,51 +1,64 @@
-import { Priority, defineKeymap, defineNodes, defineNodeView, definePlugin, insertParagraph, union, withPriority } from "@editor-components/core";
+import { defineKeymap, defineNodes, defineNodeView, definePlugin, insertParagraph, Priority, union, withPriority } from "@editor-components/core";
 import { type Command, Selection, TextSelection, type Transaction } from "prosemirror-state";
-import {
-  addColumnAfter,
-  addRowAfter,
-  columnResizing,
-  deleteColumn,
-  deleteRow,
-  deleteTable as pmDeleteTable,
-  goToNextCell,
-  isInTable,
-  tableEditing,
-  tableNodes,
-} from "prosemirror-tables";
+import { addRowAfter, columnResizing, goToNextCell, isInTable, tableEditing, tableNodes } from "prosemirror-tables";
 import { TableView } from "./view";
+
+export {
+  appendTableLine,
+  moveTableLine,
+  resizeTable,
+  selectTableLine,
+  type TableAxis,
+  type TableLine,
+  type TableLineAction,
+  type TableResize,
+  tableLineAction,
+  toggleTableHeader,
+} from "./lines";
 
 const nodes = tableNodes({ tableGroup: "block", cellContent: "inline*", cellAttributes: {} });
 
+/** Options for `insertTable`. */
+export interface InsertTableOptions {
+  /** Default 3. */
+  rows?: number;
+  /** Default 3. */
+  columns?: number;
+  /** The first row is header cells (`table_header`). Default false. */
+  headerRow?: boolean;
+}
+
 /**
- * Insert a table (3×3 by default) in place of an empty top-level textblock, or after the block the
- * selection ends in, with the cursor in its first cell.
+ * Insert a table (3×3 by default) in place of the empty line the cursor is on, or after the line
+ * or block the selection ends in, with the cursor in its first cell. Inside a list item or a column
+ * it goes there, beside the line.
  */
 export const insertTable =
-  ({ rows = 3, columns = 3 }: { rows?: number; columns?: number } = {}): Command =>
+  ({ rows = 3, columns = 3, headerRow = false }: InsertTableOptions = {}): Command =>
   (state, dispatch) => {
-    const { table, table_row, table_cell } = state.schema.nodes;
-    if (!table || !table_row || !table_cell || rows < 1 || columns < 1) return false;
+    const { table, table_row, table_cell, table_header } = state.schema.nodes;
+    if (!table || !table_row || !table_cell || !table_header || rows < 1 || columns < 1) return false;
     const $to = state.selection.$to;
-    // The top-level block the selection ends in; at the document's own level (a selected block), the
-    // table goes after the selection.
-    const block = $to.depth > 0 ? $to.node(1) : null;
-    // An empty block it may take the place of (not a page's title, which must stay first).
-    const empty = block?.isTextblock === true && block.content.size === 0 && state.doc.canReplaceWith($to.index(0), $to.index(0) + 1, table);
-    const from = empty ? $to.before(1) : block ? $to.after(1) : state.selection.to;
-    const to = empty ? $to.after(1) : from;
+    // The innermost line the selection ends in; none when a block is selected whole.
+    let depth = $to.depth;
+    while (depth > 0 && !$to.node(depth).isTextblock) depth--;
+    const line = depth > 0 ? $to.node(depth) : null;
+    // An empty line it may take the place of (not a page's title, which must stay first).
+    const empty = !!line && line.content.size === 0 && $to.node(depth - 1).canReplaceWith($to.index(depth - 1), $to.index(depth - 1) + 1, table);
+    const from = !line ? state.selection.to : empty ? $to.before(depth) : $to.after(depth);
     const $at = state.doc.resolve(from);
     if (!$at.parent.canReplaceWith($at.index(), $at.index() + (empty ? 1 : 0), table)) return false;
     if (!dispatch) return true;
     const made = table.create(
       null,
-      Array.from({ length: rows }, () =>
+      Array.from({ length: rows }, (_, row) =>
         table_row.create(
           null,
-          Array.from({ length: columns }, () => table_cell.create()),
+          Array.from({ length: columns }, () => (headerRow && row === 0 ? table_header : table_cell).create()),
         ),
       ),
     );
-    const tr = state.tr.replaceWith(from, to, made);
+    const tr = state.tr.replaceWith(from, empty ? $to.after(depth) : from, made);
     // The cursor goes in the first cell, ready to type: table, row and cell each open one position.
     dispatch(tr.setSelection(TextSelection.create(tr.doc, from + 3)).scrollIntoView());
     return true;
@@ -58,7 +71,6 @@ const tabAddingRows: Command = (state, dispatch) => {
   let added: Transaction | undefined;
   if (!addRowAfter(state, (tr) => (added = tr)) || !added) return false;
   if (!dispatch) return true;
-  // The new row's first cell is the next cell from where the cursor was, in the grown table.
   // Moving between cells only sets the selection, so it carries over onto the added row's step.
   const tr = added;
   goToNextCell(1)(state.apply(tr), (move) => tr.setSelection(move.selection));
@@ -83,7 +95,7 @@ function tableEnd(state: Parameters<Command>[0]) {
 
 /**
  * Leave the table the cursor is in for the block after it, or, when nothing follows it, a new
- * paragraph after it: a way out of a table that ends the page.
+ * paragraph after it.
  */
 export const exitTable = (): Command => (state, dispatch) => {
   const at = tableEnd(state);
@@ -107,65 +119,47 @@ const arrowOut =
     return exitTable()(state, dispatch);
   };
 
-export {
-  appendTableLine,
-  dragLineCount,
-  emptyTrailingLines,
-  resizeTable,
-  resizeTableIn,
-  selectTableLine,
-  type TableAxis,
-  type TableLine,
-  type TableLineAction,
-  tableLineAction,
-} from "./lines";
-
-/** Add a row after the selected cell's row. */
-export const addTableRowAfter = () => addRowAfter;
-/** Add a column after the selected cell's column. */
-export const addTableColumnAfter = () => addColumnAfter;
-/** Delete the selected rows. */
-export const deleteTableRow = () => deleteRow;
-/** Delete the selected columns. */
-export const deleteTableColumn = () => deleteColumn;
-/** Delete the table the selection is in. */
-export const deleteTable = () => pmDeleteTable;
-
-export { TableView } from "./view";
-
 /** Options for `defineTable`. */
 export interface TableOptions {
   /** Columns can be resized by dragging the border at their right. Default true. */
   resizable?: boolean;
   /** The narrowest a dragged column gets, in pixels. Default 32. */
   minColumnWidth?: number;
+  /** A header row stays in view while the rest of a long table scrolls under it. Default true. */
+  stickyHeader?: boolean;
 }
 
 /**
- * Tables whose cells hold text: Tab and Shift+Tab move between cells, and Tab in the last cell adds
- * a row. ↓ in the last row and → at the end of the last cell leave the table (`exitTable`), for a
- * paragraph after it when nothing follows. No header cells and no merged cells. The keys and cell selection run at high priority, so
- * Tab in a cell moves between cells before a list or code block's Tab sees it, wherever the table
- * comes in the union.
+ * Tables on prosemirror-tables' own model: `table`, `table_row`, `table_cell` and `table_header`,
+ * with its cell selection, merging, column resizing and header commands (`toggleHeaderRow`,
+ * `toggleHeaderColumn`, `toggleHeaderCell`). Cells hold text. Tab and Shift+Tab move between cells,
+ * and Tab in the last cell adds a row. ↓ in the last row and → at the end of the last cell leave
+ * the table (`exitTable`). The keys and cell selection run at high priority, so Tab in a cell moves
+ * between cells before a list or code block's Tab sees it.
  *
  * Each table is drawn in a scroll area, `<div data-table>`, its columns `--editor-table-column-width`
- * wide until one is dragged wider or narrower by its right border (kept in its cells' `colwidth`).
- * A table wider than its area scrolls sideways; on a page, the stylesheet's `--editor-table-breakout-*`
- * tokens let the area reach past the text column.
+ * wide until one is dragged by its right border (kept in its cells' `colwidth`). A header row stays
+ * at the top while a long table scrolls under it.
  */
-export function defineTable({ resizable = true, minColumnWidth = 32 }: TableOptions = {}) {
+export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeader = true }: TableOptions = {}) {
+  // Column resizing makes the view as `new View(node, cellMinWidth, view)`.
+  class View extends TableView {
+    constructor(node: ConstructorParameters<typeof TableView>[0]) {
+      super(node, stickyHeader);
+    }
+  }
   return union(
-    defineNodes({ table: { ...nodes.table } }),
+    defineNodes({ table: nodes.table }),
     // A cell is a textblock, so a gap cursor would take the line between two cells for a place to
     // start one: rows allow none.
-    defineNodes({ table_row: { ...nodes.table_row, content: "table_cell+", allowGapCursor: false } }),
-    defineNodes({ table_cell: { ...nodes.table_cell } }),
+    defineNodes({ table_row: { ...nodes.table_row, allowGapCursor: false } }),
+    defineNodes({ table_cell: nodes.table_cell, table_header: nodes.table_header }),
     // Resizing draws the table with its view, and comes before cell selection so a press on a border
     // resizes; without it, the same view still draws the table.
-    resizable ? union() : defineNodeView("table", (node) => new TableView(node)),
+    resizable ? union() : defineNodeView("table", (node) => new View(node)),
     withPriority(
       union(
-        resizable ? definePlugin(columnResizing({ View: TableView, cellMinWidth: minColumnWidth })) : union(),
+        resizable ? definePlugin(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),
         definePlugin(tableEditing()),
         defineKeymap({ Tab: tabAddingRows, "Shift-Tab": goToNextCell(-1), ArrowDown: arrowOut("down"), ArrowRight: arrowOut("right") }),
       ),

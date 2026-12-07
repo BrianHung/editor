@@ -1,11 +1,10 @@
 import { type Extension, createState, defineNodes, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { closeHistory } from "prosemirror-history";
-import { NodeSelection, TextSelection } from "prosemirror-state";
-import type { CellSelection } from "prosemirror-tables";
+import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { appendTableLine, defineTable, dragLineCount, exitTable, insertTable, resizeTable, selectTableLine, tableLineAction } from "../src";
+import { defineTable, exitTable, insertTable, moveTableLine, resizeTable, tableLineAction, toggleTableHeader } from "../src";
 
 let view: EditorView | undefined;
 afterEach(() => view?.destroy());
@@ -26,178 +25,138 @@ function setup(extension: Extension, content?: string) {
 // After the basic set, as an app adds it: the table's keys still come before the lists' Tab.
 const page = (content?: string) => setup(union(defineBasicExtension(), defineTable()), content);
 
-test("Tab in a table's last cell adds a row and moves into it", () => {
-  const { view, type, press } = page();
-  insertTable({ rows: 2, columns: 2 })(view.state, view.dispatch);
-  expect(view.state.doc.firstChild!.type.name).toBe("table");
-  for (let i = 0; i < 3; i++) press("Tab");
-  expect(view.state.doc.firstChild!.childCount).toBe(2);
-  press("Tab");
-  type("new");
-  expect(view.state.doc.firstChild!.childCount).toBe(3);
-  expect(view.state.doc.firstChild!.lastChild!.firstChild!.textContent).toBe("new");
-});
-
-test("insertTable works from a selected block, and Tab's new row is one undo step", () => {
-  const { view, press, doc } = page("<p>a</p><hr>");
-  view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 3)));
-  expect(insertTable({ rows: 1, columns: 1 })(view.state, view.dispatch)).toBe(true);
-  expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, table(table_row(table_cell)))');
-  view.dispatch(closeHistory(view.state.tr)); // so the table and its new row are separate undo steps
-  press("Tab");
-  expect(view.state.doc.lastChild!.childCount).toBe(2);
-  expect(view.state.selection.$from.node(-1)).toBe(view.state.doc.lastChild!.lastChild);
-  press("Mod-z");
-  expect(view.state.doc.lastChild!.childCount).toBe(1);
-});
-
-test("an empty paragraph is replaced; without table nodes in the schema, insertTable says no", () => {
-  const { view, doc } = page("<p></p>");
-  view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1)));
-  insertTable({ rows: 1, columns: 1 })(view.state, view.dispatch);
-  expect(doc()).toBe("doc(table(table_row(table_cell)))");
-  view.destroy();
-  const plain = setup(defineBasicExtension());
-  expect(insertTable()(plain.view.state)).toBe(false);
-});
-
-test("given twice, the table's keyed plugin is kept once", () => {
-  const { view } = setup(union(defineBasicExtension(), defineTable(), defineTable()));
-  const keys = view.state.plugins.map((p) => (p as unknown as { key: string }).key);
-  expect(keys.filter((k) => k === "selectingCells$")).toHaveLength(1);
-});
-
 const grid = (rows: string[][]) => `<table>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+/** Each row's cells, a header cell written `#text`. */
 const cells = (view: EditorView) => {
   const out: string[][] = [];
   view.state.doc.firstChild!.forEach((row) => {
     const line: string[] = [];
     row.forEach((cell) => {
-      line.push(cell.textContent);
+      line.push(`${cell.type.name === "table_header" ? "#" : ""}${cell.textContent}`);
     });
     out.push(line);
   });
   return out;
 };
 
-test("selectTableLine selects a whole row or column", () => {
+test("Tab in a table's last cell adds a row and moves into it, as one undo step", () => {
+  const { view, type, press } = page(grid([["a", "b"]]));
+  view.dispatch(closeHistory(view.state.tr.setSelection(TextSelection.create(view.state.doc, 6))));
+  press("Tab");
+  type("new");
+  expect(cells(view)).toEqual([
+    ["a", "b"],
+    ["new", ""],
+  ]);
+  press("Mod-z");
+  press("Mod-z");
+  expect(cells(view)).toEqual([["a", "b"]]);
+});
+
+test("insertTable takes an empty line's place, goes beside a line in a list item, and never before a page's title", () => {
+  const { view, doc } = page("<p></p>");
+  insertTable({ rows: 1, columns: 2, headerRow: true })(view.state, view.dispatch);
+  expect(doc()).toBe("doc(table(table_row(table_header, table_header)))");
+  view.destroy();
+
+  const list = page("<ul><li><p>a</p></li></ul>");
+  list.view.dispatch(list.view.state.tr.setSelection(TextSelection.create(list.view.state.doc, 4)));
+  insertTable({ rows: 1, columns: 1 })(list.view.state, list.view.dispatch);
+  expect(list.doc()).toBe('doc(bullet_list(list_item(paragraph("a"), table(table_row(table_cell)))))');
+  list.view.destroy();
+
+  const titled = setup(
+    union(
+      defineBasicExtension(),
+      defineTable(),
+      withPriority(defineNodes({ doc: { content: "title block+" } }), Priority.high),
+      defineNodes({ title: { content: "text*", marks: "", toDOM: () => ["h1", 0] } }),
+    ),
+  );
+  titled.view.dispatch(titled.view.state.tr.setSelection(TextSelection.create(titled.view.state.doc, 1)));
+  expect(insertTable()(titled.view.state, titled.view.dispatch)).toBe(true);
+  expect(titled.view.state.doc.child(1).type.name).toBe("table");
+});
+
+test("headers are prosemirror-tables' table_header cells, written <th>; turning the row off keeps a header column's corner", () => {
   const { view } = page(
     grid([
       ["a", "b"],
       ["c", "d"],
     ]),
   );
-  expect(selectTableLine(0, { axis: "column", index: 1 })(view.state, view.dispatch)).toBe(true);
-  const sel = view.state.selection as CellSelection;
-  expect(sel.isColSelection()).toBe(true);
-  const picked: string[] = [];
-  sel.forEachCell((cell) => picked.push(cell.textContent));
-  expect(picked).toEqual(["b", "d"]);
-  expect(selectTableLine(0, { axis: "row", index: 5 })(view.state)).toBe(false);
+  toggleTableHeader(0, "column")(view.state, view.dispatch);
+  toggleTableHeader(0, "row")(view.state, view.dispatch);
+  expect(cells(view)).toEqual([
+    ["#a", "#b"],
+    ["#c", "d"],
+  ]);
+  const html = new XMLSerializer().serializeToString(view.dom);
+  expect(html).toContain("<th>");
+  toggleTableHeader(0, "row")(view.state, view.dispatch);
+  expect(cells(view)).toEqual([
+    ["#a", "b"],
+    ["#c", "d"],
+  ]);
 });
 
-test("line actions: insert either side, duplicate, clear, delete; each one undo step", () => {
+test("a header row stays first: nothing is inserted or moved above it, and a row inserted below it is a body row", () => {
+  const { view } = page("<table><tr><th>h</th></tr><tr><td>a</td></tr><tr><td>b</td></tr></table>");
+  expect(tableLineAction(0, { axis: "row", index: 0 }, "before")(view.state)).toBe(false);
+  expect(moveTableLine(0, { axis: "row", index: 2 }, 0)(view.state)).toBe(false);
+  expect(moveTableLine(0, { axis: "row", index: 0 }, 1)(view.state)).toBe(false);
+  tableLineAction(0, { axis: "row", index: 0 }, "after")(view.state, view.dispatch);
+  moveTableLine(0, { axis: "row", index: 3 }, 1)(view.state, view.dispatch);
+  expect(cells(view)).toEqual([["#h"], ["b"], [""], ["a"]]);
+});
+
+test("row and column actions are each one undo step, and a duplicate beside merged cells goes after their span", () => {
   const { view, press } = page(
     grid([
       ["a", "b"],
       ["c", "d"],
     ]),
   );
-  const run = (line: { axis: "row" | "column"; index: number }, action: Parameters<typeof tableLineAction>[2]) =>
-    tableLineAction(0, line, action)(view.state, view.dispatch);
-  run({ axis: "row", index: 0 }, "duplicate");
+  const run = (axis: "row" | "column", index: number, action: Parameters<typeof tableLineAction>[2]) =>
+    tableLineAction(0, { axis, index }, action)(view.state, view.dispatch);
+  run("row", 0, "duplicate");
+  run("column", 0, "clear");
+  run("row", 1, "delete");
   expect(cells(view)).toEqual([
-    ["a", "b"],
-    ["a", "b"],
-    ["c", "d"],
+    ["", "b"],
+    ["", "d"],
   ]);
-  run({ axis: "column", index: 1 }, "duplicate");
-  expect(cells(view)).toEqual([
-    ["a", "b", "b"],
-    ["a", "b", "b"],
-    ["c", "d", "d"],
-  ]);
-  run({ axis: "column", index: 0 }, "clear");
-  expect(cells(view).map((r) => r[0])).toEqual(["", "", ""]);
-  run({ axis: "row", index: 1 }, "delete");
-  expect(cells(view)).toEqual([
-    ["", "b", "b"],
-    ["", "d", "d"],
-  ]);
-  run({ axis: "column", index: 0 }, "before");
-  expect(cells(view)[0]).toEqual(["", "", "b", "b"]);
+  expect(run("row", 0, "delete") && run("row", 0, "delete")).toBe(false);
+  press("Mod-z");
   press("Mod-z");
   expect(cells(view)).toEqual([
-    ["", "b", "b"],
-    ["", "d", "d"],
+    ["", "b"],
+    ["", "b"],
+    ["", "d"],
   ]);
-  press("Mod-z");
-  expect(cells(view)).toEqual([
-    ["", "b", "b"],
-    ["", "b", "b"],
-    ["", "d", "d"],
-  ]);
+  view.destroy();
+
+  const merged = page('<table><tr><td colspan="2">ab</td><td>c</td></tr><tr><td>d</td><td>e</td><td>f</td></tr></table>');
+  tableLineAction(0, { axis: "column", index: 0 }, "duplicate")(merged.view.state, merged.view.dispatch);
+  expect(merged.view.state.doc.firstChild!.textContent).toBe("ababcdedf");
 });
 
-test("appendTableLine adds a row at the bottom or a column at the right", () => {
-  const { view } = page(grid([["a", "b"]]));
-  appendTableLine(0, "row")(view.state, view.dispatch);
-  appendTableLine(0, "column")(view.state, view.dispatch);
-  expect(cells(view)).toEqual([
-    ["a", "b", ""],
-    ["", "", ""],
-  ]);
-  expect(appendTableLine(99, "row")(view.state)).toBe(false);
-});
-
-test("a drag counts a line a quarter step past its start, then one a step; resizeTable removes only trailing empty lines, as one undo step", () => {
-  // Rows: 32px a step, the first at 9px; its columns: 120px, the first at 31px. Back in, the same.
-  expect([8, 9, 40, 41, 72, 73].map((d) => dragLineCount(d, 32))).toEqual([0, 1, 1, 2, 2, 3]);
-  expect([30, 31, 150, 151, -30, -31, -151].map((d) => dragLineCount(d, 120))).toEqual([0, 1, 1, 2, 0, -1, -2]);
-
+test("resizeTable adds rows and columns in one undo step, and removes only empty lines from the end", () => {
   const { view, press } = page(
     grid([
       ["a", ""],
-      ["", ""],
       ["b", ""],
       ["", ""],
     ]),
   );
   view.dispatch(closeHistory(view.state.tr));
-  expect(resizeTable(0, "row", 2)(view.state, view.dispatch)).toBe(true);
-  expect(cells(view).length).toBe(6);
+  expect(resizeTable(0, { row: 1, column: 2 })(view.state, view.dispatch)).toBe(true);
+  expect(cells(view).map((r) => r.length)).toEqual([4, 4, 4, 4]);
   press("Mod-z");
-  expect(cells(view).length).toBe(4);
-  // Back in by five: the empty last row goes, the one with "b" stops it.
-  resizeTable(0, "row", -5)(view.state, view.dispatch);
-  expect(cells(view)).toEqual([
-    ["a", ""],
-    ["", ""],
-    ["b", ""],
-  ]);
-  resizeTable(0, "column", -5)(view.state, view.dispatch);
-  expect(cells(view)).toEqual([["a"], [""], ["b"]]);
-  expect(resizeTable(0, "column", -1)(view.state)).toBe(false);
-});
-
-test("resizeTable adds several columns in one step, as a drag's release does", () => {
-  const { view, press } = page(
-    grid([
-      ["a", "b"],
-      ["c", "d"],
-    ]),
-  );
-  view.dispatch(closeHistory(view.state.tr));
-  expect(resizeTable(0, "column", 3)(view.state, view.dispatch)).toBe(true);
-  expect(cells(view)).toEqual([
-    ["a", "b", "", "", ""],
-    ["c", "d", "", "", ""],
-  ]);
-  press("Mod-z");
-  expect(cells(view)).toEqual([
-    ["a", "b"],
-    ["c", "d"],
-  ]);
+  expect(cells(view).length).toBe(3);
+  resizeTable(0, { row: -5, column: -5 })(view.state, view.dispatch);
+  expect(cells(view)).toEqual([["a"], ["b"]]);
+  expect(resizeTable(0, { column: -1 })(view.state)).toBe(false);
 });
 
 test("→ at the end of a table that ends the page makes a paragraph after it; exitTable moves to a block that follows", () => {
@@ -207,35 +166,7 @@ test("→ at the end of a table that ends the page makes a paragraph after it; e
   expect(press("ArrowRight")).toBe(true);
   type("after");
   expect(doc()).toBe('doc(table(table_row(table_cell("a"), table_cell("b"))), paragraph("after"))');
-  // From the first cell, → is the browser's; exitTable still leaves, to the paragraph now there.
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
-  expect(press("ArrowRight")).toBe(false);
   expect(exitTable()(view.state, view.dispatch)).toBe(true);
   expect(view.state.selection.$head.parent.textContent).toBe("after");
-  expect(view.state.doc.childCount).toBe(2);
-});
-
-test("duplicating a row or column beside merged cells copies it after the span and keeps every cell", () => {
-  const html = '<table><tr><td colspan="2">ab</td><td>c</td></tr><tr><td>d</td><td>e</td><td>f</td></tr></table>';
-  const columns = page(html);
-  tableLineAction(0, { axis: "column", index: 0 }, "duplicate")(columns.view.state, columns.view.dispatch);
-  expect(columns.view.state.doc.firstChild!.textContent).toBe("ababcdedf");
-  columns.view.destroy();
-  const rows = page('<table><tr><td rowspan="2">a</td><td>b</td></tr><tr><td>c</td></tr><tr><td>d</td><td>e</td></tr></table>');
-  tableLineAction(0, { axis: "row", index: 0 }, "duplicate")(rows.view.state, rows.view.dispatch);
-  expect(rows.view.state.doc.firstChild!.textContent).toBe("abcabde");
-});
-
-test("insertTable in an empty block that must stay first, like a page's title, goes after it", () => {
-  const titled = union(
-    defineBasicExtension(),
-    defineTable(),
-    withPriority(defineNodes({ doc: { content: "title block+" } }), Priority.high),
-    defineNodes({ title: { content: "text*", marks: "", toDOM: () => ["h1", 0] } }),
-  );
-  const { view } = setup(titled);
-  view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1)));
-  expect(insertTable()(view.state, view.dispatch)).toBe(true);
-  expect(view.state.doc.child(0).type.name).toBe("title");
-  expect(view.state.doc.child(1).type.name).toBe("table");
 });

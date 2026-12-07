@@ -391,9 +391,13 @@
       "name": "table-controls",
       "type": "registry:ui",
       "title": "Table Controls",
-      "description": "Grips on the hovered table's row and column, each with a Base UI menu, and + bars that add a line on click or several on a drag. Needs defineTable.",
+      "description": "Grips on the hovered table's row and column, each with a menu of the table's header row and header column switches and what to do to the line, and + bars that add a line on click or several on a drag. Needs defineTable.",
       "dependencies": ["@base-ui/react", "@editor-components/react", "@editor-components/table"],
-      "registryDependencies": ["https://editor-components.brianhung.me/r/editor-tooltip.json", "https://editor-components.brianhung.me/r/editor-icons.json"],
+      "registryDependencies": [
+        "https://editor-components.brianhung.me/r/editor-menu.json",
+        "https://editor-components.brianhung.me/r/editor-tooltip.json",
+        "https://editor-components.brianhung.me/r/editor-icons.json"
+      ],
       "files": [
         {
           "path": "registry/table-controls.tsx",

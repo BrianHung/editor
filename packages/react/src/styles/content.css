@@ -604,6 +604,25 @@
   border: 1px solid var(--editor-border);
   padding: var(--editor-table-cell-padding);
   vertical-align: top;
+  text-align: start;
+}
+/* Header cells (prosemirror-tables' table_header): the header row and the header column. */
+:where([data-slot="editor-content"]) :where(th) {
+  background: var(--editor-table-header-background);
+  color: var(--editor-table-header-foreground);
+  font-weight: var(--editor-table-header-font-weight);
+}
+/*
+ * A header row stays in view while a long table scrolls under it: the table's view moves it down by
+ * --editor-table-header-offset (the scroll area clips sideways, so position: sticky can't), with
+ * data-stuck on the table while it does.
+ */
+:where([data-slot="editor-content"]) :where(table) > :where(tbody) > :where(tr:first-child) > :where(th) {
+  z-index: 2;
+  transform: translateY(var(--editor-table-header-offset, 0px));
+}
+:where([data-slot="editor-content"]) :where(table[data-stuck]) > :where(tbody) > :where(tr:first-child) > :where(th) {
+  box-shadow: var(--editor-table-header-stuck-shadow);
 }
 /* A column's border while the pointer is on it, to drag it wider or narrower (prosemirror-tables' handle). */
 :where([data-slot="editor-content"]) :where(.column-resize-handle) {

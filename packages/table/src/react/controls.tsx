@@ -1,5 +1,4 @@
 import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
-import { closeHistory } from "prosemirror-history";
 import type { EditorView } from "prosemirror-view";
 import {
   type ComponentPropsWithoutRef,
@@ -11,20 +10,22 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
 import {
   appendTableLine,
-  dragLineCount,
-  emptyTrailingLines,
-  resizeTableIn,
+  resizeTable,
   selectTableLine,
   type TableAxis,
   type TableLine,
   type TableLineAction,
   tableLineAction,
+  toggleTableHeader,
 } from "@editor-components/table";
+import type { Node } from "prosemirror-model";
+import { columnIsHeader, rowIsHeader, TableMap } from "prosemirror-tables";
 
 /** How far outside a table the pointer still counts as on it: room for its grips and "+" bars. */
 const REACH = { left: 16, top: 16, right: 28, bottom: 28 };
@@ -44,6 +45,12 @@ export interface HoveredTable {
   visible: DOMRect;
   row: { index: number; count: number; rect: DOMRect };
   column: { index: number; count: number; rect: DOMRect };
+}
+
+/** Whether a table's first row and first column are prosemirror-tables' header cells. */
+function headersOf(table: Node) {
+  const map = TableMap.get(table);
+  return { row: rowIsHeader(map, table, 0), column: columnIsHeader(map, table, 0) };
 }
 
 /** The table under a point (or just beside it), and the row and column nearest it. */
@@ -187,8 +194,6 @@ export interface OpenTableMenu {
   /** The table's position when the menu opened; `act` finds it again, so edits meanwhile don't matter. */
   pos: number;
   line: TableLine;
-  /** How many lines of this axis the table has: the only one can't be deleted. */
-  count: number;
   /** The grip it hangs from, to position the menu against. */
   anchor: VirtualAnchor;
 }
@@ -206,6 +211,8 @@ export interface TableMenuChange {
 /** The hovered table and its open menu, and what can be done to them; what `TableControls`' parts are built from. */
 export interface UseTableControls {
   hovered: HoveredTable | null;
+  /** Whether the hovered table (or the open menu's) has a header row and a header column: for the menu's switches. */
+  header: { row: boolean; column: boolean } | null;
   /** The line the menu is open for. */
   menu: OpenTableMenu | null;
   menuOpen: boolean;
@@ -215,8 +222,15 @@ export interface UseTableControls {
    * back, unless a click or focus went elsewhere.
    */
   setMenuOpen: (open: boolean, details?: TableMenuChange) => void;
+  /**
+   * Whether an action can run on the open menu's line: the only row or column can't be deleted, and
+   * nothing goes in before a header row or column.
+   */
+  can: (action: TableLineAction) => boolean;
   /** Run an action on the open menu's line, close the menu, and give the text its focus back. */
   act: (action: TableLineAction) => void;
+  /** Turn the hovered table's header row or header column on or off. */
+  toggleHeader: (axis: TableAxis) => void;
   /** Add a row under the hovered table, or a column at its right. */
   append: (axis: TableAxis) => void;
   /** Which lines a drag on a "+" bar or the corner is adding or removing, while one is. */
@@ -251,11 +265,29 @@ interface Drag {
   axes: readonly TableAxis[];
   /** How far the pointer goes per line. */
   step: Lines;
-  /** How many trailing lines were empty when it started: as many as dragging in may remove. */
-  removable: Lines;
-  /** How many lines the preview has added so far (negative: removed). */
-  applied: Lines;
+  /** How many rows and columns the table had when it started. */
+  start: Lines;
   moved: boolean;
+}
+
+/**
+ * How many lines a drag of `distance` pixels past where it started adds (negative: removes), when
+ * each line is `step` pixels: a line once the pointer is a quarter of one past the start, then one
+ * more every `step`.
+ */
+function dragLineCount(distance: number, step: number): number {
+  if (!(step > 0)) return 0;
+  const lines = Math.max(0, Math.ceil((Math.abs(distance) - step / 4) / step));
+  return distance < 0 && lines > 0 ? -lines : lines;
+}
+
+/** Where a drag's table is now, and how many lines it has added since it started (negative: removed). */
+function dragged(view: EditorView, d: Drag): { pos: number; added: Lines } | null {
+  const pos = tablePos(view, d.table);
+  const node = pos < 0 ? null : view.state.doc.nodeAt(pos);
+  if (!node) return null;
+  const map = TableMap.get(node);
+  return { pos, added: { row: map.height - d.start.row, column: map.width - d.start.column } };
 }
 
 /**
@@ -264,7 +296,6 @@ interface Drag {
  */
 export function useTableControls(): UseTableControls {
   const view = useEditorView();
-  const doc = useEditorState((state) => state.doc);
   const [hovered, setHoveredState] = useState<HoveredTable | null>(null);
   const setHovered = useCallback((next: HoveredTable | null) => setHoveredState((prev) => (same(prev, next) ? prev : next)), []);
   const [menu, setMenu] = useState<OpenTableMenu | null>(null);
@@ -276,8 +307,10 @@ export function useTableControls(): UseTableControls {
 
   const drag = useRef<Drag | null>(null);
   // A drag just ended, so the click its release makes isn't one.
-  const dragged = useRef(false);
+  const justDragged = useRef(false);
   const [dragging, setDragging] = useState<readonly TableAxis[] | null>(null);
+  // The document only while a table is hovered or dragged, so typing elsewhere renders nothing.
+  const doc = useEditorState((state) => (hovered || dragging ? state.doc : null));
 
   useEffect(() => {
     if (!view) return;
@@ -336,9 +369,16 @@ export function useTableControls(): UseTableControls {
       if (!selectTableLine(hovered.pos, line)(view.state, view.dispatch)) return;
       menuOpen.current = true;
       menuTable.current = tableElement(view, hovered.pos);
-      setMenu({ pos: hovered.pos, line, count: at.count, anchor: elementAnchor(() => trigger) });
+      setMenu({ pos: hovered.pos, line, anchor: elementAnchor(() => trigger) });
     },
     [view, hovered, closeMenu],
+  );
+  const can = useCallback(
+    (action: TableLineAction) => {
+      const pos = view && menu && menuTable.current ? tablePos(view, menuTable.current) : -1;
+      return pos >= 0 && !!view && !!menu && tableLineAction(pos, menu.line, action)(view.state);
+    },
+    [view, menu],
   );
   const act = useCallback(
     (action: TableLineAction) => {
@@ -349,6 +389,13 @@ export function useTableControls(): UseTableControls {
       view.focus();
     },
     [view, menu, closeMenu],
+  );
+  const toggleHeader = useCallback(
+    (axis: TableAxis) => {
+      const pos = view && menuTable.current ? tablePos(view, menuTable.current) : (hovered?.pos ?? -1);
+      if (view?.editable && pos >= 0) toggleTableHeader(pos, axis)(view.state, view.dispatch);
+    },
+    [view, hovered],
   );
   const append = useCallback(
     (axis: TableAxis) => {
@@ -361,11 +408,10 @@ export function useTableControls(): UseTableControls {
   const resize = useCallback(
     (d: Drag, target: Lines, history: boolean) => {
       if (!view || view.isDestroyed) return;
-      const pos = tablePos(view, d.table);
-      if (pos < 0) return;
-      const tr = view.state.tr;
-      for (const axis of d.axes) d.applied[axis] += resizeTableIn(tr, pos, axis, target[axis] - d.applied[axis]);
-      if (tr.docChanged) view.dispatch(history ? closeHistory(tr) : tr.setMeta("addToHistory", false));
+      const at = dragged(view, d);
+      if (!at) return;
+      const change = { row: target.row - at.added.row, column: target.column - at.added.column };
+      resizeTable(at.pos, change)(view.state, (tr) => view.dispatch(history ? tr : tr.setMeta("addToHistory", false)));
     },
     [view],
   );
@@ -378,24 +424,25 @@ export function useTableControls(): UseTableControls {
       drag.current = null;
       setDragging(null);
       if (!d.moved) return;
-      dragged.current = true;
-      const final = { ...d.applied };
+      justDragged.current = true;
+      const final = view && !view.isDestroyed ? dragged(view, d)?.added : null;
       // The table as it was, out of the history; then the whole change as one step in it, so undo
       // takes it back at once and redo brings it back.
       resize(d, { row: 0, column: 0 }, false);
-      if (commit) resize(d, final, true);
+      if (commit && final) resize(d, final, true);
     },
-    [resize],
+    [view, resize],
   );
 
   const getDragProps = useCallback(
     (axes: readonly TableAxis[]): TableDragProps => ({
       onPointerDown: (e) => {
-        dragged.current = false;
+        justDragged.current = false;
         // Touch scrolls the page instead (and a tap is still a click); only a mouse or pen drags.
         if (e.button !== 0 || e.pointerType === "touch" || drag.current || !view?.editable || !hovered) return;
         const table = view.state.doc.nodeAt(hovered.pos);
         if (table?.type.spec.tableRole !== "table") return;
+        const map = TableMap.get(table);
         const element = tableElement(view, hovered.pos);
         if (!element) return;
         const rows = element.rows;
@@ -408,8 +455,7 @@ export function useTableControls(): UseTableControls {
           table: element,
           axes,
           step: { row: rowHeight || ROW_STEP, column: COLUMN_STEP },
-          removable: { row: emptyTrailingLines(table, "row"), column: emptyTrailingLines(table, "column") },
-          applied: { row: 0, column: 0 },
+          start: { row: map.height, column: map.width },
           moved: false,
         };
       },
@@ -424,8 +470,8 @@ export function useTableControls(): UseTableControls {
           setDragging(d.axes);
         }
         const target = { row: 0, column: 0 };
-        for (const axis of d.axes) target[axis] = Math.max(-d.removable[axis], dragLineCount(axis === "row" ? dy : dx, d.step[axis]));
-        if (d.axes.some((axis) => target[axis] !== d.applied[axis])) resize(d, target, false);
+        for (const axis of d.axes) target[axis] = dragLineCount(axis === "row" ? dy : dx, d.step[axis]);
+        resize(d, target, false);
       },
       onPointerUp: (e) => {
         if (drag.current?.pointerId === e.pointerId) finish(true);
@@ -438,8 +484,8 @@ export function useTableControls(): UseTableControls {
         if (drag.current?.pointerId === e.pointerId) finish(false);
       },
       onClickCapture: (e) => {
-        if (!dragged.current) return;
-        dragged.current = false;
+        if (!justDragged.current) return;
+        justDragged.current = false;
         e.preventDefault();
         e.stopPropagation();
       },
@@ -463,7 +509,11 @@ export function useTableControls(): UseTableControls {
   finishRef.current = finish;
   useEffect(() => () => finishRef.current(false), []);
 
-  return { hovered, menu, menuOpen: menu !== null, setMenuOpen, act, append, dragging, getDragProps };
+  const pos = view && menu && menuTable.current ? tablePos(view, menuTable.current) : (hovered?.pos ?? -1);
+  const table = view && doc && pos >= 0 ? doc.nodeAt(pos) : null;
+  const header = useMemo(() => (table?.type.spec.tableRole === "table" ? headersOf(table) : null), [table]);
+
+  return { hovered, header, menu, menuOpen: menu !== null, setMenuOpen, can, act, toggleHeader, append, dragging, getDragProps };
 }
 
 const Context = createContext<UseTableControls | null>(null);

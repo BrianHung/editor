@@ -9,7 +9,7 @@ const extension = union(defineBasicExtension(), defineTable());
 
 const content = `
   <table>
-    <tr><td><strong>Milestone</strong></td><td><strong>Owner</strong></td><td><strong>Due</strong></td></tr>
+    <tr><th>Milestone</th><th>Owner</th><th>Due</th></tr>
     <tr><td>Design review</td><td>Ada</td><td>May 2</td></tr>
     <tr><td>Beta</td><td>Grace</td><td>May 16</td></tr>
   </table>
@@ -19,7 +19,7 @@ const content = `
 function InsertTable() {
   const run = useCommand();
   return (
-    <Button variant="outline" size="sm" onClick={() => run(insertTable({ rows: 3, columns: 3 }))}>
+    <Button variant="outline" size="sm" onClick={() => run(insertTable({ rows: 3, columns: 3, headerRow: true }))}>
       Insert table
     </Button>
   );
