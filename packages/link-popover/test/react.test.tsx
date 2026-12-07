@@ -1,14 +1,24 @@
+import { defineNodes, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
+import { setup } from "@editor-components/test-utils";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { TextSelection } from "prosemirror-state";
+import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
-import { LinkPopover, useLinkPopover } from "../src/react";
+import { defineLinkPopover, isLinkEditorOpen, previewTargetAt, previewTargetOf } from "../src";
+import { LinkPopover, type UseLinkPreview, useLinkPopover, useLinkPreview } from "../src/react";
 
-afterEach(cleanup);
+// jsdom measures no text; ProseMirror asks when it scrolls the selection into view.
+Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+Range.prototype.getBoundingClientRect = () => new DOMRect();
 
-const extension = defineBasicExtension();
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+const extension = union(defineBasicExtension(), defineLinkPopover());
 
 let view: EditorView;
 function Probe() {
@@ -22,7 +32,7 @@ function Popover() {
   const link = useLinkPopover();
   if (!link.open) return null;
   return (
-    <LinkPopover.Provider value={link}>
+    <LinkPopover.Root value={link}>
       <div {...link.popupProps}>
         {link.mode === "edit" ? (
           <LinkPopover.Input />
@@ -30,11 +40,13 @@ function Popover() {
           <>
             <LinkPopover.Open />
             <LinkPopover.Edit />
-            <LinkPopover.Remove />
           </>
         )}
       </div>
-    </LinkPopover.Provider>
+      <button type="button" onClick={() => link.close()}>
+        close
+      </button>
+    </LinkPopover.Root>
   );
 }
 
@@ -43,21 +55,23 @@ const keyDown = (key: string, mod = false) =>
     view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key, ctrlKey: mod, metaKey: false })));
   });
 
-test("the cursor in a link shows it; Tab moves focus in; ⌘K edits; Enter normalizes and refuses script links; Escape gives focus back", async () => {
+const cursor = (pos: number) => act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pos))));
+
+function mount(content: string | Record<string, unknown>) {
   render(
-    <Editor.Root extension={extension} defaultContent={'<p>read the <a href="https://a.com">guide</a> now</p>'}>
+    <Editor.Root extension={extension} defaultContent={content}>
       <Probe />
       <Editor.Content />
       <Popover />
     </Editor.Root>,
   );
-  await act(async () => {});
-  await act(async () => {
-    view.dom.focus();
-    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 12)));
-  });
+  return act(async () => view.dom.focus());
+}
+
+test("the cursor in a link shows it; Tab moves focus in; ⌘K edits; Enter normalizes and refuses script links; Escape gives focus back", async () => {
+  await mount('<p>read the <a href="https://a.com">guide</a> now</p>');
+  await cursor(12);
   const open = screen.getByRole("link", { name: "https://a.com" });
-  expect(open.getAttribute("target")).toBe("_blank");
   expect(open.getAttribute("rel")).toContain("noopener");
   // Focus stays in the text until Tab.
   expect(document.activeElement).toBe(view.dom);
@@ -78,7 +92,7 @@ test("the cursor in a link shows it; Tab moves focus in; ⌘K edits; Enter norma
   fireEvent.keyDown(input, { key: "Enter" });
   expect(view.dom.querySelector("a")?.getAttribute("href")).toBe("https://example.org");
   expect(document.activeElement).toBe(view.dom);
-  expect(screen.queryByRole("textbox", { name: "Link" })).toBe(null);
+  expect(isLinkEditorOpen(view.state)).toBe(false);
 
   // Escape closes the editor and gives the text its focus back, changing nothing.
   await keyDown("k", true);
@@ -91,52 +105,104 @@ test("the cursor in a link shows it; Tab moves focus in; ⌘K edits; Enter norma
 });
 
 test("a script link from stored JSON shows no link to open", async () => {
-  const doc = {
+  await mount({
     type: "doc",
     content: [{ type: "paragraph", content: [{ type: "text", text: "click", marks: [{ type: "link", attrs: { href: "javascript:alert(1)" } }] }] }],
-  };
-  render(
-    <Editor.Root extension={extension} defaultContent={doc}>
-      <Probe />
-      <Editor.Content />
-      <Popover />
-    </Editor.Root>,
-  );
-  await act(async () => {});
-  await act(async () => {
-    view.dom.focus();
-    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
   });
+  await cursor(3);
   expect(screen.getByRole("button", { name: "Edit link" })).toBeTruthy();
   expect(screen.queryByRole("link")).toBe(null);
 });
 
-let closer: ReturnType<typeof useLinkPopover>;
-function Closable() {
-  closer = useLinkPopover();
-  return closer.open ? <div {...closer.popupProps}>popover</div> : null;
-}
+test("⌘K edits a selection or a link, not a bare cursor; another peer's edit keeps it open, an edit or a click here closes it", () => {
+  const { view, press, select } = setup(extension, '<p>read the <a href="https://a.com">guide</a> now</p>');
+  select(3);
+  expect(press("Mod-k")).toBe(false);
+  select(1, 5);
+  expect(press("Mod-k")).toBe(true);
+  view.dispatch(view.state.tr.insertText("x", 1).setMeta("remote", true));
+  expect(isLinkEditorOpen(view.state)).toBe(true);
+  view.dispatch(view.state.tr.insertText("y", 1));
+  expect(isLinkEditorOpen(view.state)).toBe(false);
+  press("Mod-k");
+  select(14);
+  expect(isLinkEditorOpen(view.state)).toBe(false);
+});
 
 test("a closed popover stays closed through edits that move its link, and opens again in another link", async () => {
+  await mount('<p>read the <a href="https://a.com">guide</a> and <a href="https://b.com">this</a></p>');
+  await cursor(12);
+  const shown = () => screen.queryByRole("link", { name: /^https:/ });
+  expect(shown()).not.toBe(null);
+  await act(async () => screen.getByText("close").click());
+  expect(shown()).toBe(null);
+  // Another peer types before the link, and the cursor types in it.
+  await act(async () => void view.dispatch(view.state.tr.insertText("x", 1).setMeta("remote", true)));
+  await act(async () => void view.dispatch(view.state.tr.insertText("u")));
+  expect(shown()).toBe(null);
+  await cursor(view.state.doc.content.size - 3);
+  expect(screen.getByRole("link", { name: "https://b.com" })).toBeTruthy();
+});
+
+/** A mention as `@editor-components/mentions` stores one, drawn with a label inside. */
+const mention = defineNodes({
+  mention: {
+    group: "inline",
+    inline: true,
+    atom: true,
+    attrs: { id: {}, kind: { default: "person" }, label: { default: "" } },
+    toDOM: (node) => ["span", { "data-mention": "", "data-id": node.attrs.id }, ["span", { "data-mention-label": "" }, node.attrs.label]],
+  },
+});
+
+let preview: UseLinkPreview;
+function Preview() {
+  preview = useLinkPreview();
+  return null;
+}
+
+test("a preview is read from the document: the link or mention an element draws, or the mention the selection is on, shown after the delay", async () => {
+  vi.useFakeTimers();
+  const content = {
+    type: "doc",
+    content: [
+      {
+        type: "paragraph",
+        content: [
+          { type: "text", text: "see " },
+          { type: "text", text: "here", marks: [{ type: "link", attrs: { href: "https://a.com" } }, { type: "strong" }] },
+          { type: "text", text: " " },
+          { type: "mention", attrs: { id: "ada", label: "Ada" } },
+        ],
+      },
+    ],
+  };
   render(
-    <Editor.Root extension={extension} defaultContent={'<p>read the <a href="https://a.com">guide</a> and <a href="https://b.com">this</a></p>'}>
+    <Editor.Root extension={union(defineBasicExtension(), mention)} defaultContent={content}>
       <Probe />
       <Editor.Content />
-      <Closable />
+      <Preview />
     </Editor.Root>,
   );
   await act(async () => {});
+  expect(previewTargetAt(view, view.dom.querySelector("a strong, strong a")!)).toEqual({ kind: "link", href: "https://a.com", text: "here", from: 5, to: 9 });
+  expect(previewTargetAt(view, view.dom.querySelector("[data-mention-label]")!)).toMatchObject({ kind: "mention", id: "ada", pos: 10 });
+  expect(previewTargetAt(view, view.dom.querySelector("p")!)).toBe(null);
+  // Without a link popover, the cursor in a link is a target; with one, the popover shows it.
+  await cursor(6);
+  expect(previewTargetOf(view.state)).toMatchObject({ kind: "link", href: "https://a.com" });
+  expect(previewTargetOf(setup(extension, '<p><a href="https://a.com">here</a></p>').view.state)).toBe(null);
+
   await act(async () => {
-    view.dom.focus();
-    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 12)));
+    view.focus();
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 10)));
   });
-  expect(screen.queryByText("popover")).not.toBe(null);
-  await act(async () => closer.close());
-  expect(screen.queryByText("popover")).toBe(null);
-  // A collaborator types before the link, and the cursor types in it.
-  await act(async () => void view.dispatch(view.state.tr.insertText("x", 1).setMeta("addToHistory", false)));
-  await act(async () => void view.dispatch(view.state.tr.insertText("u")));
-  expect(screen.queryByText("popover")).toBe(null);
-  await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, view.state.doc.content.size - 3))));
-  expect(screen.queryByText("popover")).not.toBe(null);
+  expect(preview.pending).toMatchObject({ kind: "mention", id: "ada" });
+  expect(preview.open).toBe(false);
+  await act(async () => void vi.advanceTimersByTime(500));
+  expect(preview.open).toBe(true);
+  expect(preview.target).toMatchObject({ kind: "mention", id: "ada" });
+  // A key closes it.
+  await act(async () => void view.dom.dispatchEvent(new KeyboardEvent("keydown", { key: "x" })));
+  expect(preview.open).toBe(false);
 });

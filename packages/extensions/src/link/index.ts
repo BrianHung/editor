@@ -1,7 +1,7 @@
-import { defineInputRule, defineKeymap, defineMarks, definePlugin, union } from "@editor-components/core";
+import { defineInputRule, defineMarks, definePlugin, union } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 import type { MarkType, Node } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import { type Command, type EditorState, Plugin } from "prosemirror-state";
 
 const URL_PATTERN = /^(https?:\/\/|mailto:)[^\s]+$/i;
 
@@ -46,11 +46,15 @@ export interface LinkRange {
 
 /**
  * The link around the cursor, or around the whole selection, from its first character to its
- * last; null when there is none, or the selection reaches outside it.
+ * last; null when there is none, or the selection reaches outside it. Given a `range`, the link
+ * around that instead: `linkAt(state, { from: pos, to: pos + 1 })` for the link a character is in.
  */
-export function linkAt(state: EditorState): LinkRange | null {
+export function linkAt(state: EditorState, range: { from: number; to: number } = state.selection): LinkRange | null {
   const type = state.schema.marks.link;
-  const { $from, $to, from, to } = state.selection;
+  const { from, to } = range;
+  if (from < 0 || to > state.doc.content.size) return null;
+  const $from = state.doc.resolve(from);
+  const $to = state.doc.resolve(to);
   if (!type || $from.parent !== $to.parent || !$from.parent.inlineContent) return null;
   return linkRuns($from.parent, $from.start(), type).find((r) => r.from <= from && to <= r.to) ?? null;
 }
@@ -94,7 +98,7 @@ export interface SetLinkOptions {
 
 /**
  * Link the selected text, or point the link around the cursor or selection somewhere else, all of
- * it from its first character to its last. One undo step, and it closes the link editor. Refuses
+ * it from its first character to its last, as one undo step. Refuses
  * hrefs `isSafeHref` refuses (pass typed text through `normalizeHref` first), a bare cursor outside
  * a link, and text that can't carry a link (code).
  */
@@ -107,65 +111,20 @@ export const setLink =
     if (dispatch) {
       const old = linkAt(state) ? type.isInSet(state.doc.nodeAt(range.from)?.marks ?? []) : undefined;
       const mark = type.create({ href, title: title === undefined ? (old?.attrs.title ?? null) : title });
-      dispatch(closeEditor(state.tr.removeMark(range.from, range.to, type).addMark(range.from, range.to, mark)));
+      dispatch(state.tr.removeMark(range.from, range.to, type).addMark(range.from, range.to, mark));
     }
     return true;
   };
 
-/** Take off the link around the cursor or selection, all of it, or every link in the selection. Closes the link editor. */
+/** Take off the link around the cursor or selection, all of it, or every link in the selection. */
 export const removeLink = (): Command => (state, dispatch) => {
   const type = state.schema.marks.link;
   if (!type) return false;
   const range = linkAt(state) ?? state.selection;
   if (!state.doc.rangeHasMark(range.from, range.to, type)) return false;
-  dispatch?.(closeEditor(state.tr.removeMark(range.from, range.to, type)));
+  dispatch?.(state.tr.removeMark(range.from, range.to, type));
   return true;
 };
-
-const editorKey = new PluginKey<boolean>("link-editor");
-
-const closeEditor = (tr: Transaction) => tr.setMeta(editorKey, false);
-
-/**
- * Whether the link editor is open: someone pressed ⌘K, or chose to edit a link. A popover shows a
- * field for the href while it is, filled with `linkAt(state)?.href` or empty.
- */
-export const isLinkEditorOpen = (state: EditorState): boolean => editorKey.getState(state) ?? false;
-
-/**
- * Open the link editor (⌘K): for the link around the cursor, or for the selected text. Does nothing
- * with only a cursor outside a link, or where links can't go (code).
- */
-export const openLinkEditor = (): Command => (state, dispatch) => {
-  const type = state.schema.marks.link;
-  const range = linkTarget(state);
-  if (!type || !range || !canMark(state, range.from, range.to, type)) return false;
-  dispatch?.(state.tr.setMeta(editorKey, true));
-  return true;
-};
-
-/** Close the link editor without changing anything. */
-export const closeLinkEditor = (): Command => (state, dispatch) => {
-  if (!isLinkEditorOpen(state)) return false;
-  dispatch?.(closeEditor(state.tr));
-  return true;
-};
-
-/** The link editor's open state: open by meta, closed by meta or by the selection moving. */
-const editorState = () =>
-  new Plugin<boolean>({
-    key: editorKey,
-    state: {
-      init: () => false,
-      apply: (tr, open) => {
-        const meta = tr.getMeta(editorKey) as boolean | undefined;
-        if (meta !== undefined) return meta;
-        // A click or key elsewhere moves the selection and leaves the editor; a change made by
-        // someone else only maps it, and keeps it open.
-        return open && !tr.selectionSet;
-      },
-    },
-  });
 
 /** A URL pasted over selected text links it, as one undo step, instead of replacing it. */
 const pasteOverSelection = () =>
@@ -211,9 +170,9 @@ export interface LinkOptions {
 
 /**
  * Links: `setLink(href)`, `removeLink()` and `linkAt(state)`. A URL pasted over selected text links
- * it, and a web address typed and followed by a space becomes one. ⌘K opens the link editor
- * (`isLinkEditorOpen`) for a popover to show. Only web, mail, phone and relative links are kept
- * (`isSafeHref`).
+ * it, and a web address typed and followed by a space becomes one. Only web, mail, phone and
+ * relative links are kept (`isSafeHref`). Editing a link in a popover, with ⌘K, is
+ * `@editor-components/link-popover`.
  */
 export function defineLink({ autolink = true }: LinkOptions = {}) {
   return union(
@@ -234,8 +193,6 @@ export function defineLink({ autolink = true }: LinkOptions = {}) {
       },
     }),
     definePlugin(pasteOverSelection()),
-    definePlugin(editorState()),
-    defineKeymap({ "Mod-k": openLinkEditor() }),
     autolink ? defineInputRule(({ schema }) => autolinkRule(schema.marks.link!)) : union(),
   );
 }

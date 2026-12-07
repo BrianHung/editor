@@ -38,7 +38,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `defineBold`, `defineItalic`, `defineUnderline`, `defineStrike`, `defineCode` | ⌘B, ⌘I, ⌘U, ⌘⇧S or ⌘⇧X, ⌘E; `**`, `*` or `_`, `~~`, `` ` `` |
 | `defineSubscript`, `defineSuperscript` | ⌘, and ⌘.; each takes the other off |
 | `defineColor` | Text and background colors; ⌘⇧H toggles a background |
-| `defineLink` | Links; ⌘K opens the link editor; a URL pasted over selected text links it; a web address typed and followed by a space becomes one |
+| `defineLink` | Links; a URL pasted over selected text links it; a web address typed and followed by a space becomes one |
 | `defineHistory` | ⌘Z, ⌘⇧Z and ⌘Y; Backspace right after a Markdown shortcut takes it back |
 | `defineBlockKeys` | Tab stays in the page, Backspace at the start of a block makes it text before it joins, ⌘A selects the block and then everything; `keepFirstHeading` and `tabNests` |
 | `defineBlockActions` | ⌘⇧↑ and ⌘⇧↓ (or ⌥⇧↑ and ⌥⇧↓) move the blocks the selection is in; ⌘D duplicates them |
@@ -58,9 +58,9 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 
 ### Links
 
-`linkAt(state)` returns `{ from, to, href }` for the link around the cursor or selection, or null. `setLink(href, { title? })` links the selected text, or points the whole link around the cursor somewhere else, keeping its title unless given one. `removeLink()` takes off the whole link around the cursor, or every link in the selection. Each is one undo step and closes the link editor.
+`linkAt(state, range?)` returns `{ from, to, href }` for the link around the cursor or selection, or around `range`, or null. `setLink(href, { title? })` links the selected text, or points the whole link around the cursor somewhere else, keeping its title unless given one. `removeLink()` takes off the whole link around the cursor, or every link in the selection. Each is one undo step.
 
-`openLinkEditor()`, bound to ⌘K, opens the link editor for a selection or a link; `isLinkEditorOpen(state)` reports whether it is open, and `closeLinkEditor()` closes it. Moving the selection closes it too. `@editor-components/link-popover/react`'s `useLinkPopover()` builds a popover on these.
+Editing a link in a popover, with ⌘K, is [`@editor-components/link-popover`](../link-popover/README.md).
 
 Only http, https, mailto, tel and relative links are kept, in pasted HTML and in commands (`isSafeHref`). `normalizeHref(text)` turns what someone typed into an href: it adds `https://` to bare domains and `mailto:` to email addresses, keeps relative links, and returns null for anything else.
 

@@ -49,20 +49,7 @@ export { defineHistory, type HistoryOptions, undo, redo } from "./history";
 export { defineHorizontalRule, insertHorizontalRule } from "./horizontal-rule";
 export { defineInactiveSelection } from "./inactive-selection";
 export { defineItalic, toggleItalic } from "./italic";
-export {
-  closeLinkEditor,
-  defineLink,
-  isLinkEditorOpen,
-  isSafeHref,
-  type LinkOptions,
-  type LinkRange,
-  linkAt,
-  normalizeHref,
-  openLinkEditor,
-  removeLink,
-  type SetLinkOptions,
-  setLink,
-} from "./link";
+export { defineLink, isSafeHref, type LinkOptions, type LinkRange, linkAt, normalizeHref, removeLink, type SetLinkOptions, setLink } from "./link";
 export { defineFocusMode, type FocusModeOptions, isFocusMode, setFocusMode, toggleFocusMode } from "./focus-mode";
 export { defineMarkdownPaste, looksLikeMarkdown, type MarkdownPasteOptions } from "./markdown-paste";
 export { defineList, indentListItem, outdentListItem, splitListItem, type SplitListItemOptions, toggleBulletList, toggleOrderedList } from "./list";
