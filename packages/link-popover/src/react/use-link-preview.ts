@@ -88,7 +88,8 @@ export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreview
   }, [setResting]);
   const leave = useCallback(() => {
     unrest();
-    if (onCard.current || shownRef.current === SELECTION) return;
+    // Nothing shown, nothing to close: a card the selection is about to open stays coming.
+    if (onCard.current || !shownRef.current || shownRef.current === SELECTION) return;
     clearTimeout(closing.current);
     closing.current = setTimeout(() => show(null), closeDelay);
   }, [closeDelay, show, unrest]);
