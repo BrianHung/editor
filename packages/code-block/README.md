@@ -64,6 +64,10 @@ Each block gets a header (`[data-slot=code-header]`): its language button at the
 
 The button opens the block's language menu. `useCodeLanguageMenu({ languages, onPick })` gives what a combobox needs: `open`, the block's `language`, the `languages` to offer, `pick`, `close`, and an `anchor`, the button, to position it against. The registry's `code-language-menu` is a Base UI `Combobox` built on it. `onPick` hears each choice, to start the next block in the last language picked.
 
+## Markdown
+
+With [`@editor-components/markdown`](../markdown/README.md), add `defineCodeBlockMarkdown()` from `@editor-components/code-block/markdown`: a code block is a fence with its language, ```` ```ts ````, and Mermaid's is ```` ```mermaid ````. Wrapping, the caption and Mermaid's preview go after the language, where renderers ignore them: `{wrap caption="…"}`.
+
 ## License
 
 MIT.

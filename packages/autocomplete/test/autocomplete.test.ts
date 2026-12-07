@@ -1,4 +1,4 @@
-import { union } from "@editor-components/core";
+import { addEffects, defineMode, remote, setMode, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { setup } from "@editor-components/test-utils";
 import { type EditorState, Plugin } from "prosemirror-state";
@@ -74,7 +74,7 @@ test("edits that leave the cursor in the query keep the list open: an attribute 
   select(view.state.doc.content.size - 1);
   type("/h");
   view.dispatch(view.state.tr.setNodeAttribute(0, "level", 3));
-  view.dispatch(view.state.tr.insertText("x", 1).setMeta("remote", true));
+  view.dispatch(addEffects(view.state.tr.insertText("x", 1), remote.of(true)));
   const end = view.state.selection.from;
   view.dispatch(view.state.tr.insertText("he", end - 1, end));
   expect(labels(view.state)).toEqual(["Heading 1", "Heading 2"]);
@@ -222,4 +222,36 @@ test("a query in flight survives the editor being reconfigured, and destroying t
   current = undefined;
   await settle();
   expect(people.aborted).toEqual(["x"]);
+});
+
+test("applying a transaction without a view asks no source; the view asks once the state is its own", () => {
+  let asked = 0;
+  const counting: CompletionSource = (ctx) => {
+    asked++;
+    return slash(ctx);
+  };
+  const { view } = editor(counting);
+  // A dry run, as a command asked whether it applies: the state says the source is waiting, and nothing runs.
+  const next = view.state.apply(view.state.tr.insertText("/"));
+  expect(status(next)).toBeNull();
+  expect(asked).toBe(0);
+  view.updateState(next);
+  expect(asked).toBe(1);
+  expect(labels(view.state)).toContain("Heading 1");
+});
+
+test.each(["view", "comment"] as const)("in the %s mode the slash menu neither opens nor inserts, and the text is unchanged", (mode) => {
+  const { view, type, press } = (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }), defineMode(mode)), "<p></p>"));
+  type("/h1");
+  expect(autocompleteState(view.state)).toBeNull();
+  press("Enter");
+  expect(text(view)).toBe("");
+  // A list left open when the mode changed: picking from it changes nothing.
+  view.updateState(setMode(view.state, "edit"));
+  type("/h1");
+  expect(labels(view.state)).toEqual(["Heading 1"]);
+  view.updateState(setMode(view.state, mode));
+  acceptCompletion()(view.state, view.dispatch, view);
+  press("Enter");
+  expect(text(view)).toBe("/h1");
 });

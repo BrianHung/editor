@@ -2,7 +2,7 @@ import { blockHandleState, closeBlockMenu, dragBlock, hideBlockHandle, openBlock
 import { type BlockRange, blockRange, blockRangeAt } from "@editor-components/extensions/block-actions";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useRef } from "react";
+import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { shallowEqual, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 
 /**
@@ -38,7 +38,7 @@ export interface UseBlockHandle {
   menuOpen: boolean;
   /** Open or close the menu: Base UI's `onOpenChange`. */
   setMenuOpen: (open: boolean) => void;
-  /** The menu was opened from the keyboard (`menuKey`): put focus back in the text when it closes. */
+  /** The menu was opened from the keyboard (the `key` option): put focus back in the text when it closes. */
   openedFromKeyboard: boolean;
   /** Select the handle's blocks, as the menu acts on the selection. Returns whether it could. */
   select: () => boolean;
@@ -63,7 +63,7 @@ export interface UseBlockHandle {
  * moves it with its block. Put it in a popover of your own, open while `open` and anchored to
  * `anchor` (to the block's left), spread `popupProps` on it and `partProps` on every popup it
  * opens, so moving onto them doesn't count as leaving. Spread `dragProps` on the button that drags. Dragging
- * moves the block where it's dropped; add `prosemirror-dropcursor` to show where.
+ * moves the block where it's dropped; `defineDropIndicator` (in `defineBasicExtension`) shows where.
  *
  * Its menu acts on the selection: opening it from the handle selects the block (`select()`), and
  * ⌘/ opens it from the text for the block with the cursor, so a keyboard reaches every action the
@@ -146,7 +146,9 @@ export function useBlockHandle(): UseBlockHandle {
   const inText = useRef(false);
   const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);
   const latest = useRef({ menuOpen });
-  latest.current = { menuOpen };
+  useLayoutEffect(() => {
+    latest.current = { menuOpen };
+  });
   const leave = useCallback(() => {
     clearTimeout(leaving.current);
     leaving.current = setTimeout(() => {

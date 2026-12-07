@@ -1,9 +1,9 @@
-import { isActive, toggleBlockType, toggleMark } from "@editor-components/core";
+import { isActive, isAllowedIn, isEditable, toggleBlockType, toggleMark } from "@editor-components/core";
 import type { Attrs } from "prosemirror-model";
-import type { Command } from "prosemirror-state";
+import type { Command, EditorState } from "prosemirror-state";
 import { type ComponentPropsWithoutRef, type ForwardedRef, type KeyboardEvent, forwardRef } from "react";
 import { type AriaToolbarProps, mergeProps, useObjectRef, useSeparator, useToolbar } from "react-aria";
-import { useEditable, useEditorState, useEditorView } from "@editor-components/react";
+import { useEditorState, useEditorView } from "@editor-components/react";
 
 /** Props for `Toolbar.Root` and `Toolbar.Group`. */
 export interface RootProps extends ComponentPropsWithoutRef<"div"> {
@@ -55,23 +55,34 @@ export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
 }
 
 /**
+ * Whether `command` applies in `state`, and, in a mode that can't edit (`"comment"`, `"view"`),
+ * whether what it would do is allowed there: a comment is, formatting isn't. A command that throws
+ * counts as not applying.
+ */
+function applies(command: Command, state: EditorState): boolean {
+  try {
+    if (isEditable(state)) return command(state);
+    let allowed = false;
+    const ran = command(state, (tr) => {
+      allowed = isAllowedIn(state, tr);
+    });
+    return ran && allowed;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Runs a command on the view. Pressing it never takes focus or the selection from the text, so
- * the command acts on what is selected. When the command doesn't apply, or the editor can't be
- * edited, it is `aria-disabled`, not `disabled`, so the arrow keys still reach it, as WAI-ARIA's
- * toolbar pattern recommends.
+ * the command acts on what is selected. When the command doesn't apply, or would change the
+ * document in a mode that can't (`"comment"`, `"view"`), it is `aria-disabled`, not `disabled`, so
+ * the arrow keys still reach it, as WAI-ARIA's toolbar pattern recommends.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ command, active, disabled: off, onMouseDown, onClick, ...props }, ref) {
   const view = useEditorView();
-  const editable = useEditable();
-  // Asked on every change; a command that throws when asked counts as not applying.
-  const applies = useEditorState((state) => {
-    try {
-      return command(state);
-    } catch {
-      return false;
-    }
-  });
-  const disabled = off ?? (!editable || !applies);
+  // Asked on every change.
+  const runs = useEditorState((state) => applies(command, state));
+  const disabled = off ?? !runs;
   return (
     <button
       type="button"

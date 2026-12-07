@@ -63,6 +63,10 @@ For an editor not built with `@editor-components/core`, `mentionSpec({ kinds, se
 
 `defineMentionViews()` draws each mention with `MentionView`: a `[data-mention]` span that reads as its plain text, `@Ada`, with `data-kind`, `data-id`, `data-status` when set, and `data-selected` while it is the selected node. Inside it, the prefix is `[data-mention-prefix]`, the icon `[data-mention-icon]` (an emoji, or an `<img>` for a URL), the identifier `[data-mention-identifier]` and the label `[data-mention-label]`. It has no classes; style it by those attributes, or with the `--editor-mention-*` tokens in `@editor-components/react`'s `content.css`.
 
+## Markdown
+
+With [`@editor-components/markdown`](../markdown/README.md), add `defineMentionsMarkdown()` from `@editor-components/mentions/markdown`: a mention is the HTML it writes, `<span data-mention data-id="u1" data-kind="person" data-label="Ada">@Ada</span>`, so it reads back pointing at the same thing. Pass the `kinds` you gave `defineMentions`.
+
 ## License
 
 MIT.

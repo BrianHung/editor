@@ -35,10 +35,10 @@ Ids already in a document are kept as they are. Blocks loaded without one get an
 
 Only the peer that makes a block gives it an id. Another peer's edit arrives with the ids its writer gave, and block-ids never assigns or changes an id in a transaction that brings one in, so the ids a peer gives reach every other peer unchanged. Two people splitting or pasting at once each mint one id for the block they made, and both copies of the document end up with the same ones.
 
-block-ids tells a remote transaction with `isRemoteTransaction` from `@editor-components/core`. It recognises y-prosemirror's and prosemirror-collab's own marks. Any other binding (Automerge, Loro, your own) marks each transaction it dispatches:
+block-ids tells a remote transaction with `isRemoteTransaction` from `@editor-components/core`. A binding marks each transaction it dispatches with the `remote` effect, or is recognised by its own plugin key through `remoteTransactions` (see core's Collaboration section):
 
 ```ts
-view.dispatch(tr.setMeta("remote", true));
+view.dispatch(addEffects(tr, remote.of(true)));
 ```
 
 Without the mark, every peer would treat a remote edit as its own and give the same new block a different id.

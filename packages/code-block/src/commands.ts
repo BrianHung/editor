@@ -93,7 +93,7 @@ export const leaveAfterBlankLines = (): Command => (state, dispatch, view) => {
 
 /** Backspace at the very start of a code block turns it into a paragraph, keeping its text. */
 export const codeBlockToParagraph = (): Command => (state, dispatch) => {
-  const { $cursor } = state.selection as TextSelection;
+  const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
   const paragraph = state.schema.nodes.paragraph;
   if (!$cursor || $cursor.parentOffset > 0 || !$cursor.parent.type.spec.code || !paragraph) return false;
   const pos = $cursor.before();

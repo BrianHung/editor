@@ -1,4 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
+import { lineEnd } from "./keys";
+import { positioned, toMiddle } from "./position";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -53,11 +55,12 @@ test("`## ` then `> ` makes a toggle heading: its arrow is centered on the headi
 
 test("`@` lists people under the line; a mention is one unit the caret steps over and one Backspace deletes", async ({ page }) => {
   const text = await atEnd(page);
+  await toMiddle(text.locator("p").last());
   await page.keyboard.type("ask @ada");
   const menu = page.getByRole("listbox", { name: "People" });
   await expect(menu.getByRole("group", { name: "People" })).toBeVisible();
   const line = (await text.locator("p").last().boundingBox())!;
-  expect((await menu.boundingBox())!.y).toBeGreaterThanOrEqual(line.y + line.height - 1);
+  expect((await positioned(menu)).y).toBeGreaterThanOrEqual(line.y + line.height - 1);
   await page.keyboard.press("Enter");
   const line2 = text.locator("p").last();
   const mention = line2.locator("[data-mention]");
@@ -71,6 +74,10 @@ test("`@` lists people under the line; a mention is one unit the caret steps ove
   // Left once over the space, once over the whole mention, then type before it.
   await page.keyboard.type("@ada");
   await page.keyboard.press("Enter");
+  // The pick is done, menu closed and mention drawn, before the browser moves the caret: an editor
+  // update in between would put the caret back where the editor last had it.
+  await expect(menu).toBeHidden();
+  await expect(mention).toHaveText("@Ada Lovelace");
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.type("x");
@@ -126,6 +133,7 @@ test("a quote is one block: Shift+Enter breaks its line, Enter starts a text blo
 
 test("the selection's panel opens 16px after where the selection ends, Turn into over the formatting grid", async ({ page }) => {
   const text = await atEnd(page);
+  await toMiddle(text.locator("p").last());
   await page.keyboard.type("select the end");
   await expect(text.locator("p").last()).toHaveText("select the end");
   for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowLeft");
@@ -137,7 +145,7 @@ test("the selection's panel opens 16px after where the selection ends, Turn into
     const r = getSelection()!.getRangeAt(0).getBoundingClientRect();
     return { right: r.right, bottom: r.bottom };
   });
-  const box = (await bar.boundingBox())!;
+  const box = await positioned(bar);
   expect(box.x - end.right).toBeCloseTo(16, 0);
   expect(box.y - end.bottom).toBeCloseTo(16, 0);
 });
@@ -156,7 +164,7 @@ test.describe("motion", () => {
     await page.keyboard.type("/");
     const menu = page.getByRole("listbox", { name: "Blocks" });
     await expect(menu).toBeVisible();
-    expect(await menu.evaluate(transition)).toBe("0.2s ease 0s");
+    await expect.poll(() => menu.evaluate(transition)).toBe("0.2s ease 0s");
     await page.keyboard.press("ArrowDown");
     const row = menu.locator("[data-highlighted]");
     await expect(row).toHaveCSS("box-shadow", /rgb\(35, 131, 226\) 0px 0px 0px 4px/);
@@ -167,7 +175,7 @@ test.describe("motion", () => {
     for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowLeft");
     const bar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" });
     await expect(bar).toBeVisible();
-    expect(await bar.evaluate(transition)).toBe("0.1s ease 0.03s");
+    await expect.poll(() => bar.evaluate(transition)).toBe("0.1s ease 0.03s");
     await expect(text).toBeFocused();
   });
 
@@ -178,20 +186,29 @@ test.describe("motion", () => {
     const handle = page.locator("[data-slot=block-handle]");
     await blocks.nth(0).hover();
     await expect(handle).toHaveCSS("opacity", "1");
-    // Each frame: where the handle is, and whether it is on its way out.
+    // Each frame: where the handle is, and whether it is on its way out. Recording runs until ten
+    // frames after the handle has moved, however long the hover below takes to arrive.
     await handle.evaluate((el) => {
       const frames: [number, boolean][] = [];
-      (window as unknown as { frames_: typeof frames }).frames_ = frames;
+      const record = window as unknown as { frames_: typeof frames; moved_: boolean };
+      record.frames_ = frames;
+      const start = Math.round(el.getBoundingClientRect().y);
       const step = () => {
         frames.push([Math.round(el.getBoundingClientRect().y), el.hasAttribute("data-leaving")]);
-        if (frames.length < 60) requestAnimationFrame(step);
+        const moved = frames.findIndex(([y]) => y !== start);
+        if (moved >= 0 && frames.length >= moved + 10) record.moved_ = true;
+        else requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     });
     await blocks.nth(1).hover();
-    const recorded = () => page.evaluate(() => (window as unknown as { frames_: [number, boolean][] }).frames_);
-    await expect.poll(async () => (await recorded()).length).toBe(60);
-    const frames = await recorded();
+    const recorded = () =>
+      page.evaluate(() => {
+        const record = window as unknown as { frames_: [number, boolean][]; moved_?: boolean };
+        return { frames: record.frames_, moved: record.moved_ === true };
+      });
+    await expect.poll(async () => (await recorded()).moved).toBe(true);
+    const { frames } = await recorded();
     const first = frames[0]![0];
     const leaving = frames.filter(([, out]) => out);
     expect(leaving.length).toBeGreaterThan(0);
@@ -222,7 +239,7 @@ test("Enter at the end of a toggle heading's title starts the first block inside
   await page.keyboard.type("inside");
   await expect(toggle.locator("p")).toHaveText("inside");
   await toggle.locator("h2").click();
-  await page.keyboard.press("End");
+  await page.keyboard.press(lineEnd);
   await page.keyboard.press("Meta+Enter");
   await expect(toggle.getByRole("button", { name: "Contents" })).toHaveAttribute("aria-expanded", "false");
   await page.keyboard.press("Enter");
@@ -264,7 +281,9 @@ test("past an image that ends the page, ↓ shows a gap cursor in the text's col
   await page.keyboard.press("Enter");
   await page.keyboard.press("Escape");
   // Backspace on the empty line after it removes the line and selects the image: the page ends with it.
-  await text.locator(":scope > p").last().click();
+  // From the image, which the menu leaves selected, ↓ takes the caret to that line.
+  await expect(text.locator("figure").last()).toHaveClass(/ProseMirror-selectednode/);
+  await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Backspace");
   await expect(text.locator(":scope > *").last()).toHaveClass(/ProseMirror-selectednode/);
   await page.keyboard.press("ArrowDown");

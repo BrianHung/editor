@@ -1,8 +1,11 @@
-import { type Heading, headings, type ScrollToHeadingOptions, scrollToHeading } from "@editor-components/toc";
+import { type Heading, headings, type ScrollToHeadingOptions, scrollToHeading, tableOfContentsAttrsOf } from "@editor-components/toc";
 import { resolveColor } from "@editor-components/extensions/color";
 import { type NodeViewComponentProps, useEditorState, useEditorView } from "@editor-components/react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
 import { createContext, type CSSProperties, forwardRef, type MouseEvent, useCallback, useContext } from "react";
+
+/** How far a link sits in, as `--editor-toc-depth`. */
+const depthStyle = (depth: number): CSSProperties & { "--editor-toc-depth": number } => ({ "--editor-toc-depth": depth });
 
 /** The words a table of contents says. */
 export interface TableOfContentsLabels {
@@ -60,7 +63,7 @@ export function useTableOfContents({ node }: NodeViewComponentProps["nodeProps"]
       href: heading.id ? `#${heading.id}` : "#",
       "data-slot": "toc-link" as const,
       "data-level": heading.level,
-      style: { "--editor-toc-depth": heading.level - minLevel } as CSSProperties,
+      style: depthStyle(heading.level - minLevel),
       onClick: (event: MouseEvent) => {
         event.preventDefault();
         if (view) scrollToHeading(heading.id ?? heading.pos, options)(view.state, view.dispatch, view);
@@ -68,7 +71,7 @@ export function useTableOfContents({ node }: NodeViewComponentProps["nodeProps"]
     }),
     [view, minLevel, options],
   );
-  return { headings: list, minLevel, color: (node.attrs.color as string | null) ?? null, labels, getLinkProps };
+  return { headings: list, minLevel, color: tableOfContentsAttrsOf(node).color, labels, getLinkProps };
 }
 
 /**

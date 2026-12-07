@@ -1,6 +1,7 @@
 import * as React from "react";
 import { ClientOnly, CodeBlock, Collapsible, CopyButton, Tabs } from "@/components/showcase";
-import { registrySource, type SceneView, STYLES, type StyleId, styleById, styleSource } from "@/styles";
+import { registrySource, STYLES, type StyleId, styleById, styleSource } from "@/styles";
+import { SceneFlush } from "@/styles/kit";
 
 /** The files behind a appStyle: the registry item, the scene that places it, and the appStyle's tokens. */
 export function styleFiles(id: StyleId) {
@@ -18,7 +19,6 @@ export function Hero() {
   const appStyle = styleById(id);
   const files = React.useMemo(() => styleFiles(id), [id]);
   const [fileName, setFileName] = React.useState(files[0]!.name);
-  const [view, setView] = React.useState<SceneView>("home");
   const file = files.find((f) => f.name === fileName) ?? files[0]!;
 
   return (
@@ -33,24 +33,12 @@ export function Hero() {
         items={STYLES.map((l) => ({ value: l.id, label: l.label }))}
       />
       <div className="overflow-hidden rounded-xl border border-border">
-        <div className="flex min-h-[460px] flex-col items-center justify-center gap-4 px-4 py-8 sm:min-h-[580px] sm:px-10 sm:py-10">
-          {appStyle.chat ? (
-            <Tabs
-              label="Page"
-              size="sm"
-              bordered={false}
-              value={view}
-              onChange={setView}
-              items={[
-                { value: "home", label: "New chat" },
-                { value: "chat", label: "Conversation" },
-              ]}
-            />
-          ) : null}
+        {/* The scene fills the frame: its window's border and corners are the frame's. A chat app shows a conversation in progress. */}
+        <SceneFlush.Provider value>
           <ClientOnly>
-            <appStyle.Scene key={`${id}:${view}`} view={appStyle.chat ? view : "home"} />
+            <appStyle.Scene key={id} view={appStyle.chat ? "chat" : "home"} />
           </ClientOnly>
-        </div>
+        </SceneFlush.Provider>
         <div className="border-t border-border bg-code">
           <div className="flex h-10 items-center gap-2 pr-1.5 pl-4">
             <Tabs

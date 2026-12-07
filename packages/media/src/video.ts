@@ -1,10 +1,20 @@
 import { defineBlockWidth, defineNodes, union } from "@editor-components/core";
-import type { DOMOutputSpec, NodeSpec } from "prosemirror-model";
-import type { Command } from "prosemirror-state";
+import type { DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
 import { defineMediaBlock, isFileURL, isSafeMediaSrc, type MediaFileOptions } from "./blocks";
-import { insertMedia, setMediaAttrs } from "./commands";
 import { measureVideo } from "./measure";
-import { type MediaAttrs, type MediaWidth, htmlSize, mediaAttrs, mediaFigureAttrs, parseMediaFigure, parseWidth, uploadAttrs } from "./schema";
+import {
+  htmlSize,
+  type MediaAttrs,
+  type MediaWidth,
+  mediaAttrs,
+  mediaAttrsOf,
+  mediaFigureAttrs,
+  optionalTextAttr,
+  parseMediaFigure,
+  parseWidth,
+  textAttr,
+  uploadAttrs,
+} from "./schema";
 
 /** A video's attributes, as they are in its JSON. */
 export interface VideoAttrs extends MediaAttrs {
@@ -19,8 +29,17 @@ export interface VideoAttrs extends MediaAttrs {
   upload: string | null;
 }
 
+/** A video block's attributes, typed. */
+export const videoAttrsOf = (node: Node): VideoAttrs => ({
+  ...mediaAttrsOf(node),
+  src: textAttr(node, "src"),
+  poster: optionalTextAttr(node, "poster"),
+  title: optionalTextAttr(node, "title"),
+  upload: optionalTextAttr(node, "upload"),
+});
+
 /** A link to a video file, by its extension (`.mp4`, `.webm`, `.mov`…), or a `data:video` URL. */
-export const isVideoURL = (text: string): boolean => isFileURL(text, "video", ["mp4", "m4v", "webm", "ogv", "ogg", "mov"]) && isSafeMediaSrc(text, "video");
+const isVideoURL = (text: string): boolean => isFileURL(text, "video", ["mp4", "m4v", "webm", "ogv", "ogg", "mov"]) && isSafeMediaSrc(text, "video");
 
 const safe = (value: string | null | undefined, kind = "video") => (value && isSafeMediaSrc(value, kind) ? value.trim() : null);
 
@@ -71,13 +90,14 @@ export const videoNode: NodeSpec = {
     },
   ],
   toDOM: (node): DOMOutputSpec => {
-    const { src, poster, title, width, aspectRatio } = node.attrs as VideoAttrs;
+    const attrs = videoAttrsOf(node);
+    const { src, poster, title, width, aspectRatio } = attrs;
     const video: Record<string, string> = { controls: "", preload: "metadata", playsinline: "" };
     if (isSafeMediaSrc(src, "video")) video.src = src;
     if (poster && isSafeMediaSrc(poster, "image")) video.poster = poster;
     if (title) video.title = title;
     Object.assign(video, htmlSize(width, aspectRatio));
-    return ["figure", { "data-video": "", ...mediaFigureAttrs(node.attrs as VideoAttrs) }, ["video", video], ["figcaption", 0]];
+    return ["figure", { "data-video": "", ...mediaFigureAttrs(attrs) }, ["video", video], ["figcaption", 0]];
   },
 };
 
@@ -107,12 +127,3 @@ export function defineVideo({ upload, accept = (file) => file.type.startsWith("v
     }),
   );
 }
-
-/**
- * A video, selected, in place of an empty line or after the block the selection ends in. With no
- * `src` it waits for one, its picker open: the `/` menu's "Video".
- */
-export const insertVideo = (attrs: Partial<VideoAttrs> = {}): Command => insertMedia("video", attrs);
-
-/** Change some of a video's attributes (its `poster`, `width`, `align`…), the selected video's by default. */
-export const setVideoAttrs = (attrs: Partial<VideoAttrs>, pos?: number): Command => setMediaAttrs(attrs, pos, "video");

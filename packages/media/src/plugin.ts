@@ -1,4 +1,4 @@
-import { changedRanges, isRemoteTransaction } from "@editor-components/core";
+import { changedRanges, effectOf, isRemoteTransaction } from "@editor-components/core";
 import { keymap } from "prosemirror-keymap";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, type Transaction } from "prosemirror-state";
@@ -6,7 +6,20 @@ import type { EditorView } from "prosemirror-view";
 import { isMedia, type MediaBlockSpec, mediaSpec } from "./blocks";
 import { mediaKeys } from "./keymap";
 import { pastedURL, pasteURL } from "./paste";
-import { blockOfUpload, type MediaState, type Meta, mediaKey, type Upload } from "./state";
+import { optionalTextAttr } from "./schema";
+import {
+  addUploads,
+  blockOfUpload,
+  type MediaState,
+  mediaKey,
+  pickerEffect,
+  type Upload,
+  uploadDone,
+  uploadFailed,
+  uploadProgress,
+  uploadRetried,
+  uploadSettled,
+} from "./state";
 import { controllersOf, sizeAttrs, specFor, uploadMedia } from "./upload";
 
 /** The most sources waiting to be measured, and uploads remembered for redo. */
@@ -46,10 +59,10 @@ function locate(upload: Upload, tr: Transaction, state: EditorState): Upload | n
 
 function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaState {
   let { uploads, settled, picker, measure } = prev;
-  const meta = tr.getMeta(mediaKey) as Meta | undefined;
   const update = (id: string, change: Partial<Upload>) => (uploads = uploads.map((u) => (u.id === id ? { ...u, ...change } : u)));
   // Marked failed first: the same step takes its id off the block, and a failed one is found by mapping.
-  if (meta && "failed" in meta) update(meta.failed, { failed: true, progress: null });
+  const failed = effectOf(tr, uploadFailed);
+  if (failed !== undefined) update(failed, { failed: true, progress: null });
   if (tr.docChanged && uploads.length) {
     const next = uploads.flatMap((u) => locate(u, tr, state) ?? []);
     if (next.length !== uploads.length || next.some((u, i) => u !== uploads[i])) uploads = next;
@@ -60,17 +73,25 @@ function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaStat
     if (next.size > SETTLED_LIMIT) next.delete(next.keys().next().value!);
     settled = next;
   };
-  if (meta && "add" in meta) {
-    uploads = [...uploads, ...meta.add];
-    for (const u of meta.add) remember(u.id, {});
-  } else if (meta && "progress" in meta) update(meta.progress.id, { progress: meta.progress.progress });
-  else if (meta && "retry" in meta) update(meta.retry, { failed: false, progress: null });
-  else if (meta && "done" in meta) {
-    uploads = uploads.filter((u) => u.id !== meta.done);
-    if (meta.settle) remember(meta.done, meta.settle);
-  } else if (meta && "settle" in meta) remember(meta.settle.id, meta.settle.attrs);
+  const added = effectOf(tr, addUploads);
+  if (added) {
+    uploads = [...uploads, ...added];
+    for (const u of added) remember(u.id, {});
+  }
+  const progress = effectOf(tr, uploadProgress);
+  if (progress) update(progress.id, { progress: progress.progress });
+  const retried = effectOf(tr, uploadRetried);
+  if (retried !== undefined) update(retried, { failed: false, progress: null });
+  const done = effectOf(tr, uploadDone);
+  if (done) {
+    uploads = uploads.filter((u) => u.id !== done.id);
+    if (done.settle) remember(done.id, done.settle);
+  }
+  const given = effectOf(tr, uploadSettled);
+  if (given) remember(given.id, given.attrs);
 
-  if (meta && "picker" in meta) picker = meta.picker;
+  const picked = effectOf(tr, pickerEffect);
+  if (picked !== undefined) picker = picked;
   else if (picker !== null) {
     const mapped = tr.mapping.mapResult(picker);
     // It stays open while its block is selected; a click or key elsewhere closes it.
@@ -80,7 +101,7 @@ function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaStat
   if (picker !== null && !isMedia(state, state.doc.nodeAt(picker))) picker = null;
 
   // A source put in here (a link, pasted HTML) without its shape: measure it, here only.
-  if (tr.docChanged && !isRemoteTransaction(tr)) {
+  if (tr.docChanged && !isRemoteTransaction(tr, state)) {
     let serial = measure.at(-1)?.serial ?? 0;
     const add: MediaState["measure"][number][] = [];
     blocksIn(state, changedRanges([tr]), (node, _pos, spec) => {
@@ -132,17 +153,16 @@ export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
     // uploading. Give it what its upload gave it, or let it go.
     appendTransaction(trs, _old, state) {
       const { settled, uploads } = mediaKey.getState(state)!;
-      const local = (tr: Transaction) => tr.docChanged && !isRemoteTransaction(tr);
+      const local = (tr: Transaction) => tr.docChanged && !isRemoteTransaction(tr, state);
       if (!settled.size || !trs.some(local)) return null;
-      let tr: Transaction | null = null;
+      const tr = state.tr;
       blocksIn(state, changedRanges(trs, local), (node, pos) => {
-        const id = node.attrs.upload as string | null;
+        const id = optionalTextAttr(node, "upload");
         const attrs = id && !uploads.some((u) => u.id === id) ? settled.get(id) : undefined;
         if (!attrs) return;
-        tr ??= state.tr;
         for (const [name, value] of Object.entries({ ...attrs, upload: null })) if (name in node.attrs) tr.setNodeAttribute(pos, name, value);
       });
-      return tr && (tr as Transaction).setMeta("addToHistory", false);
+      return tr.docChanged ? tr.setMeta("addToHistory", false) : null;
     },
     view(view) {
       let measured = mediaKey.getState(view.state)?.measure.at(-1)?.serial ?? 0;
@@ -191,5 +211,5 @@ export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
       },
     },
   });
-  return [plugin, keymap(mediaKeys((node) => names.has(node.type.name)))];
+  return [plugin, keymap(mediaKeys((node) => names.has(node.type.name)).keys)];
 }

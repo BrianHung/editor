@@ -1,8 +1,8 @@
 import { facetValue } from "@editor-components/core";
-import { embedFrameAttrs, embedProviders, parseEmbedURL, resolveEmbed } from "@editor-components/embed";
+import { bookmarkAttrsOf, embedAttrsOf, embedFrameAttrs, embedProviders, parseEmbedURL, resolveEmbed } from "@editor-components/embed";
 import { MediaBlock, useMediaBlockContext } from "@editor-components/media/react";
 import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";
-import { createContext, forwardRef, useContext, useMemo, useState } from "react";
+import { type CSSProperties, createContext, forwardRef, useContext, useMemo, useState } from "react";
 
 /** The words embeds show; their captions take `MediaLabels`' from `@editor-components/media/react`. */
 export interface EmbedLabels {
@@ -88,7 +88,7 @@ function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrame
  */
 export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nodeProps, children, ...props }, ref) {
   const labels = useContext(EmbedLabels);
-  const { url, aspectRatio } = nodeProps.node.attrs as { url: string; aspectRatio: number | null };
+  const { url, aspectRatio } = embedAttrsOf(nodeProps.node);
   const providers = useEditorState((state) => facetValue(state, embedProviders));
   const resolved = useMemo(() => (url ? resolveEmbed(url, providers) : null), [url, providers]);
   const frame = useMemo(() => resolved && embedFrameAttrs(resolved), [resolved]);
@@ -96,7 +96,7 @@ export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nod
   const loading = !!frame && loaded !== frame.src;
   const aspect = aspectRatio ?? resolved?.aspectRatio ?? null;
   // What the block's own attributes don't say, its provider does.
-  const style: Record<string, string> = { ...(props.style as Record<string, string>) };
+  const style: CSSProperties & Record<`--editor-media-${string}`, string> = { ...props.style };
   if (aspect) style["--editor-media-aspect"] = String(aspect);
   else if (resolved?.height) style["--editor-media-height"] = `${resolved.height}px`;
   return (
@@ -133,7 +133,7 @@ export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nod
  * and `-image`.
  */
 export const BookmarkView = forwardRef<HTMLElement, Props>(function BookmarkView({ nodeProps, children, ...props }, ref) {
-  const { title } = nodeProps.node.attrs as { title: string | null };
+  const { title } = bookmarkAttrsOf(nodeProps.node);
   return (
     <MediaBlock.Root {...props} ref={ref} nodeProps={nodeProps} kind="data-bookmark" source="url" fill data-loading={title === null ? "" : undefined}>
       <MediaBlock.Frame>
@@ -146,13 +146,7 @@ export const BookmarkView = forwardRef<HTMLElement, Props>(function BookmarkView
 
 function Card() {
   const block = useMediaBlockContext();
-  const { url, title, description, image, icon } = block.node.attrs as {
-    url: string;
-    title: string | null;
-    description: string | null;
-    image: string | null;
-    icon: string | null;
-  };
+  const { url, title, description, image, icon } = bookmarkAttrsOf(block.node);
   const href = parseEmbedURL(url)?.href;
   const host = href ? new URL(href).hostname.replace(/^www\./, "") : url;
   const [broken, setBroken] = useState<string | null>(null);

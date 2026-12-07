@@ -1,5 +1,14 @@
-import { type MediaAttrs, type MediaWidth, mediaAttrs, mediaFigureAttrs, parseMediaFigure, parseSize, parseWidth } from "@editor-components/media";
-import type { DOMOutputSpec, NodeSpec } from "prosemirror-model";
+import {
+  type MediaAttrs,
+  type MediaWidth,
+  mediaAttrs,
+  mediaAttrsOf,
+  mediaFigureAttrs,
+  parseMediaFigure,
+  parseSize,
+  parseWidth,
+} from "@editor-components/media";
+import type { DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
 import { builtinProviders, EMBED_REFERRER_POLICY, isSafeEmbedSrc, parseEmbedURL, resolveEmbed } from "./providers";
 
 /**
@@ -27,6 +36,32 @@ export interface BookmarkAttrs {
   /** The site's icon. */
   icon: string | null;
 }
+
+declare module "@editor-components/media" {
+  /** Embeds and bookmarks are media blocks: `insertMedia("embed", attrs)` takes an embed's. */
+  interface MediaBlockAttrs {
+    embed: EmbedAttrs;
+    bookmark: BookmarkAttrs;
+  }
+}
+
+const text = (value: unknown): string | null => (typeof value === "string" ? value : null);
+
+/** An embed's attributes, typed. */
+export const embedAttrsOf = (node: Node): EmbedAttrs => ({
+  ...mediaAttrsOf(node),
+  url: text(node.attrs.url) ?? "",
+  height: typeof node.attrs.height === "number" ? node.attrs.height : null,
+});
+
+/** A bookmark's attributes, typed. */
+export const bookmarkAttrsOf = (node: Node): BookmarkAttrs => ({
+  url: text(node.attrs.url) ?? "",
+  title: text(node.attrs.title),
+  description: text(node.attrs.description),
+  image: text(node.attrs.image),
+  icon: text(node.attrs.icon),
+});
 
 const safe = (value: string | null): string | null => (value && isSafeEmbedSrc(value) ? value : null);
 
@@ -82,10 +117,11 @@ export const embed: NodeSpec = {
     },
   ],
   toDOM: (node): DOMOutputSpec => {
-    const { url, width, height } = node.attrs as EmbedAttrs;
+    const attrs = embedAttrsOf(node);
+    const { url, width, height } = attrs;
     // Only what a built-in provider makes of the link is framed; a custom provider's frame needs its view.
     const resolved = htmlFrame(url);
-    const figure: Record<string, string> = { "data-embed": "", "data-url": url, ...mediaFigureAttrs(node.attrs as EmbedAttrs) };
+    const figure: Record<string, string> = { "data-embed": "", "data-url": url, ...mediaFigureAttrs(attrs) };
     if (resolved) figure["data-provider"] = resolved.provider.name;
     if (width) figure["data-width"] = String(width);
     if (height) figure["data-height"] = String(height);
@@ -145,7 +181,7 @@ export const bookmark: NodeSpec = {
     },
   ],
   toDOM: (node): DOMOutputSpec => {
-    const { url, title, description, image, icon } = node.attrs as BookmarkAttrs;
+    const { url, title, description, image, icon } = bookmarkAttrsOf(node);
     const href = parseEmbedURL(url)?.href ?? null;
     const card: DOMOutputSpec[] = [["span", { "data-slot": "bookmark-title" }, title ?? url]];
     if (description) card.push(["span", { "data-slot": "bookmark-description" }, description]);

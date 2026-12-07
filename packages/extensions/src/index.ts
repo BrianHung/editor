@@ -17,6 +17,7 @@ export { defineBold, toggleBold } from "./bold";
 export { type CalloutAttrs, type CalloutOptions, defineCallout, toggleCallout } from "./callout";
 export { type ChecklistLabels, type ChecklistOptions, defaultChecklistLabels, defineChecklist, setChecklist, toggleChecked } from "./checklist";
 export { defineClickBelow, type ClickBelowOptions } from "./click-below";
+export { type ClipboardOptions, clipboardText, defineClipboard, normalizePastedHTML } from "./clipboard";
 export { defineCode, toggleCode } from "./code";
 export {
   backgroundOf,
@@ -29,12 +30,14 @@ export {
   colorSerializer,
   defineColor,
   isCSSColor,
+  matchPalette,
   type Palette,
   type PaletteEntry,
   type PaletteValue,
   paletteCSS,
   paletteLabel,
   paletteResolver,
+  type PastedColor,
   resolveColor,
   setBackground,
   setBlockColor,
@@ -42,16 +45,17 @@ export {
   toggleBackground,
 } from "./color";
 export { defineDoc } from "./doc";
+export { defineDropIndicator } from "./drop-indicator";
 export { defineGapCursor } from "./gap-cursor";
 export { defineHardBreak, insertHardBreak } from "./hard-break";
 export { defineHeading, type HeadingOptions, setHeading, toggleHeading } from "./heading";
 export { defineHistory, type HistoryOptions, undo, redo } from "./history";
 export { defineHorizontalRule, insertHorizontalRule } from "./horizontal-rule";
+export { defineImeSpan } from "./ime-span";
 export { defineInactiveSelection } from "./inactive-selection";
 export { defineItalic, toggleItalic } from "./italic";
-export { defineLink, isSafeHref, type LinkOptions, type LinkRange, linkAt, normalizeHref, removeLink, type SetLinkOptions, setLink } from "./link";
+export { defineLink, type LinkOptions, type LinkRange, linkAt, normalizeHref, removeLink, type SetLinkOptions, setLink } from "./link";
 export { defineFocusMode, type FocusModeOptions, isFocusMode, setFocusMode, toggleFocusMode } from "./focus-mode";
-export { defineMarkdownPaste, looksLikeMarkdown, type MarkdownPasteOptions } from "./markdown-paste";
 export { defineList, indentListItem, outdentListItem, splitListItem, type SplitListItemOptions, toggleBulletList, toggleOrderedList } from "./list";
 export { defineParagraph, setParagraph } from "./paragraph";
 export { definePlaceholder, type PlaceholderOptions } from "./placeholder";

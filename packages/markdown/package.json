@@ -1,0 +1,84 @@
+{
+  "name": "@editor-components/markdown",
+  "version": "1.0.0-alpha.0",
+  "description": "Markdown in and out for @editor-components/core: toMarkdown and fromMarkdown over prosemirror-markdown and markdown-it, with each package's rules contributed through a facet, and Markdown on the clipboard.",
+  "keywords": [
+    "prosemirror",
+    "editor",
+    "rich-text",
+    "markdown",
+    "gfm"
+  ],
+  "license": "MIT",
+  "author": "Brian Hung",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BrianHung/editor.git",
+    "directory": "packages/markdown"
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "@editor-components/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@editor-components/core": "^1.0.0-alpha.0",
+    "prosemirror-markdown": "^1.14.1",
+    "prosemirror-model": "^1.25.7",
+    "prosemirror-state": "^1.4.4"
+  },
+  "dependencies": {
+    "@mdit/plugin-alert": "^2.2.0",
+    "@mdit/plugin-container": "^2.2.0",
+    "@mdit/plugin-tasklist": "^1.3.1",
+    "markdown-it": "^15.0.3"
+  },
+  "devDependencies": {
+    "@editor-components/code-block": "^1.0.0-alpha.0",
+    "@editor-components/columns": "^1.0.0-alpha.0",
+    "@editor-components/core": "^1.0.0-alpha.0",
+    "@editor-components/embed": "^1.0.0-alpha.0",
+    "@editor-components/extensions": "^1.0.0-alpha.0",
+    "@editor-components/math": "^1.0.0-alpha.0",
+    "@editor-components/media": "^1.0.0-alpha.0",
+    "@editor-components/mentions": "^1.0.0-alpha.0",
+    "@editor-components/mermaid": "^1.0.0-alpha.0",
+    "@editor-components/page": "^1.0.0-alpha.0",
+    "@editor-components/table": "^1.0.0-alpha.0",
+    "@editor-components/test-utils": "*",
+    "@editor-components/toc": "^1.0.0-alpha.0",
+    "jsdom": "^26.1.0",
+    "prosemirror-markdown": "^1.14.1",
+    "prosemirror-model": "^1.25.7",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-view": "^1.41.7",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "homepage": "https://editor-components.brianhung.me/docs/markdown",
+  "bugs": {
+    "url": "https://github.com/BrianHung/editor/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

@@ -90,3 +90,11 @@ test("⌘⌥M starts a caption, which takes focus, and takes an empty one away",
   toggleCodeCaption()(view.state, view.dispatch);
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ caption: null, wrap: true });
 });
+
+test("⌘⌥M in code that has a caption moves focus to it", () => {
+  const { view, select } = page('<pre data-caption="Setup"><code>x</code></pre>');
+  select(1);
+  expect(toggleCodeCaption()(view.state, view.dispatch)).toBe(true);
+  expect(view.state.doc.firstChild!.attrs.caption).toBe("Setup");
+  expect(codeCaptionFocus(view.state)).toBe(0);
+});

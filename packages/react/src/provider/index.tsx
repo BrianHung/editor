@@ -10,8 +10,6 @@ export interface ProviderProps {
   view: EditorView | null;
   /** The view's state, as you render it: a new one on every transaction. */
   state: EditorState;
-  /** Whether the text can be edited. */
-  editable?: boolean;
   children?: ReactNode;
 }
 
@@ -25,7 +23,8 @@ const ownerAddsPlugins = () => {
  * The hooks and parts for a view you own, rather than one `Editor.Root` mounts: a composer's, a
  * field's. Render it with the view's state on every change, and `useEditorState`, `useEditorView`,
  * `useCommand` and the other packages' hooks (`useAutocomplete`, `useLinkPopover`) read it. The
- * plugins are yours to make, so `useExtension` and `useCompartment` aren't available under it.
+ * plugins are yours to make, so `useExtension` and `useCompartment` aren't available under it, and
+ * the mode is your state's (`defineMode`, `setMode`).
  *
  * ```tsx
  * <Editor.Provider view={view} state={state}>
@@ -33,14 +32,11 @@ const ownerAddsPlugins = () => {
  * </Editor.Provider>
  * ```
  */
-export function Provider({ view, state, editable = true, children }: ProviderProps) {
+export function Provider({ view, state, children }: ProviderProps) {
+  // The state this render draws, as Root's store holds it; subscribers hear of it once committed.
   const [store] = useState(() => createEditorStore(state));
-  // Before paint, as Root does, so the parts and the view agree on what is on screen.
-  useIsomorphicLayoutEffect(() => {
-    if (store.get() === state) return;
-    store.set(state);
-    store.notify();
-  }, [store, state]);
-  const context = useMemo(() => ({ store, view, editable, addExtension: ownerAddsPlugins, reconfigure: ownerAddsPlugins }), [store, view, editable]);
+  store.set(state);
+  useIsomorphicLayoutEffect(() => store.notify(), [store, state]);
+  const context = useMemo(() => ({ store, view, addExtension: ownerAddsPlugins, reconfigure: ownerAddsPlugins }), [store, view]);
   return <EditorContext.Provider value={context}>{children}</EditorContext.Provider>;
 }

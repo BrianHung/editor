@@ -2,7 +2,7 @@ import { bubbleMenuState } from "@editor-components/toolbar";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type KeyboardEvent as ReactKeyboardEvent, type RefCallback, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { rangeAnchor, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { rangeAnchor, shallowEqual, useEditorState, useEditorView, useMode, type VirtualAnchor } from "@editor-components/react";
 
 /** Options for `useBubbleMenu`. */
 export interface UseBubbleMenuOptions {
@@ -53,7 +53,8 @@ const endOf = (view: EditorView, to: number): VirtualAnchor => ({
 /**
  * When a toolbar over the selected text should show, and where. It shows while text is selected
  * and the editor or the menu has focus, and hides while the pointer is still dragging out the
- * selection. Needs `defineBubbleMenu`.
+ * selection. Needs `defineBubbleMenu`. It shows in the `"comment"` mode too, where a toolbar
+ * offers only what doesn't edit (a comment), and never in `"view"`.
  *
  * Put the toolbar in a popover of your own, open while `open` and anchored to `anchor`, and spread
  * `popupProps` on it, so moving focus into it doesn't count as leaving. Spread `partProps` on any
@@ -64,6 +65,7 @@ const endOf = (view: EditorView, to: number): VirtualAnchor => ({
  */
 export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOptions = {}): UseBubbleMenu {
   const view = useEditorView();
+  const mode = useMode();
   const { show, focusRequests, from, to } = useEditorState((state) => {
     const menu = bubbleMenuState(state);
     if (!menu) throw new Error("useBubbleMenu needs defineBubbleMenu() in the editor's extension.");
@@ -133,7 +135,7 @@ export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOption
     [view],
   );
   return {
-    open: !!view && focused && !dragging && view.editable !== false && show,
+    open: !!view && focused && !dragging && mode !== "view" && show,
     anchor: useMemo(() => (view ? rangeAnchor(view, { from, to }) : null), [view, from, to]),
     endAnchor: useMemo(() => (view ? endOf(view, to) : null), [view, to]),
     popupProps: { "data-slot": "bubble-menu", ref, onFocus, onBlur, onKeyDown },

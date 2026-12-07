@@ -54,6 +54,10 @@ const active = useActiveHeading(list); // the last heading above a line a third 
 
 `useActiveHeading` watches the headings with an IntersectionObserver, so scrolling does no work until a heading crosses the line.
 
+## Markdown
+
+With [`@editor-components/markdown`](../markdown/README.md), add `defineTableOfContentsMarkdown()` from `@editor-components/toc/markdown`: a table of contents is an empty container, `:::toc` and `:::`, with its color.
+
 ## License
 
 MIT

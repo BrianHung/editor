@@ -1,29 +1,15 @@
-import { defineInputRule, defineMarks, definePlugin, union } from "@editor-components/core";
+import { defineInputRule, defineMarks, definePlugin, isSafeURL, union } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 import type { MarkType, Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 
 const URL_PATTERN = /^(https?:\/\/|mailto:)[^\s]+$/i;
 
 /**
- * Whether an href is safe to keep: web, mail and phone links, or relative ones. `javascript:` and
- * `data:` links (in pasted HTML, say) are dropped, so the document never carries script into a
- * page, and so is an empty href.
- */
-export function isSafeHref(href: string): boolean {
-  // Browsers drop tabs and newlines anywhere in a URL and spaces at its ends before reading the
-  // scheme (`java\tscript:` is `javascript:`), so read it as they do.
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: the control characters are the point.
-  const read = href.replace(/[\u0000-\u0020\u007f]/g, "");
-  if (!read) return false;
-  const scheme = /^([a-z][a-z\d+.-]*):/i.exec(read)?.[1]?.toLowerCase();
-  return !scheme || ["http", "https", "mailto", "tel"].includes(scheme);
-}
-
-/**
  * What someone typed into a link field, as an href to keep, or null when it isn't one. Bare domains
  * get `https://` (`example.com/a` is `https://example.com/a`), an email address gets `mailto:`,
- * relative links (`/docs`, `#top`, `./a`) stay as they are, and anything `isSafeHref` refuses
+ * relative links (`/docs`, `#top`, `./a`) stay as they are, and anything core's `isSafeURL` refuses
  * (`javascript:`) is null.
  */
 export function normalizeHref(input: string): string | null {
@@ -32,7 +18,7 @@ export function normalizeHref(input: string): string | null {
   // A host before any scheme check: `localhost:3000` and `example.com:8080` read as schemes otherwise.
   if (/^(localhost|[a-z\d-]+(\.[a-z\d-]+)*\.[a-z]{2,})(:\d+)?([/?#]|$)/i.test(text)) return `https://${text}`;
   if (/^[^@/:]+@[a-z\d-]+(\.[a-z\d-]+)*\.[a-z]{2,}$/i.test(text)) return `mailto:${text}`;
-  if (/^[a-z][a-z\d+.-]*:/i.test(text)) return isSafeHref(text) ? text : null;
+  if (/^[a-z][a-z\d+.-]*:/i.test(text)) return isSafeURL(text) ? text : null;
   if (/^(\/|#|\?|\.\.?\/)/.test(text)) return text;
   return null;
 }
@@ -99,7 +85,7 @@ export interface SetLinkOptions {
 /**
  * Link the selected text, or point the link around the cursor or selection somewhere else, all of
  * it from its first character to its last, as one undo step. Refuses
- * hrefs `isSafeHref` refuses (pass typed text through `normalizeHref` first), a bare cursor outside
+ * hrefs core's `isSafeURL` refuses (pass typed text through `normalizeHref` first), a bare cursor outside
  * a link, and text that can't carry a link (code).
  */
 export const setLink =
@@ -107,7 +93,7 @@ export const setLink =
   (state, dispatch) => {
     const type = state.schema.marks.link;
     const range = linkTarget(state);
-    if (!type || !range || !isSafeHref(href) || !canMark(state, range.from, range.to, type)) return false;
+    if (!type || !range || !isSafeURL(href) || !canMark(state, range.from, range.to, type)) return false;
     if (dispatch) {
       const old = linkAt(state) ? type.isInSet(state.doc.nodeAt(range.from)?.marks ?? []) : undefined;
       const mark = type.create({ href, title: title === undefined ? (old?.attrs.title ?? null) : title });
@@ -137,6 +123,37 @@ const pasteOverSelection = () =>
       },
     },
   });
+
+/**
+ * Where the text can't be edited (the `"comment"` and `"view"` modes), a click on a link opens it in
+ * a new tab, as on a page; a press dragged into a selection doesn't. Where it can, a click places
+ * the cursor in the link, and the link popover offers to open it.
+ */
+const openOnClick = () => {
+  // Where each view's last press went down, to tell a click from a drag that selects.
+  const pressed = new WeakMap<EditorView, { x: number; y: number }>();
+  return new Plugin({
+    props: {
+      handleDOMEvents: {
+        mousedown(view, event) {
+          pressed.set(view, { x: event.clientX, y: event.clientY });
+          return false;
+        },
+        click(view, event) {
+          if (view.editable || event.button !== 0 || !(event.target instanceof Element)) return false;
+          const link = event.target.closest("a[href]");
+          const href = link?.getAttribute("href");
+          if (!link || !href || !view.dom.contains(link) || !isSafeURL(href)) return false;
+          const from = pressed.get(view);
+          if (from && Math.hypot(event.clientX - from.x, event.clientY - from.y) > 4) return false;
+          event.preventDefault();
+          view.dom.ownerDocument.defaultView?.open(href, "_blank", "noopener,noreferrer");
+          return true;
+        },
+      },
+    },
+  });
+};
 
 /** Punctuation that ends a sentence rather than a URL typed before it: `see example.com.` */
 const TRAILING_PUNCTUATION = /[.,;:!?'")\]]+$/;
@@ -170,9 +187,9 @@ export interface LinkOptions {
 
 /**
  * Links: `setLink(href)`, `removeLink()` and `linkAt(state)`. A URL pasted over selected text links
- * it, and a web address typed and followed by a space becomes one. Only web, mail, phone and
- * relative links are kept (`isSafeHref`). Editing a link in a popover, with ⌘K, is
- * `@editor-components/link-popover`.
+ * it, and a web address typed and followed by a space becomes one. Where the text can't be edited,
+ * a click on a link opens it in a new tab. Only web, mail, phone and relative links are kept
+ * (`isSafeURL` from core). Editing a link in a popover, with ⌘K, is `@editor-components/link-popover`.
  */
 export function defineLink({ autolink = true }: LinkOptions = {}) {
   return union(
@@ -185,14 +202,15 @@ export function defineLink({ autolink = true }: LinkOptions = {}) {
             tag: "a[href]",
             getAttrs: (dom) => {
               const href = dom.getAttribute("href") ?? "";
-              return isSafeHref(href) && { href, title: dom.getAttribute("title") };
+              return isSafeURL(href) && { href, title: dom.getAttribute("title") };
             },
           },
         ],
-        toDOM: (mark) => ["a", { href: isSafeHref(mark.attrs.href) ? mark.attrs.href : null, title: mark.attrs.title }, 0],
+        toDOM: (mark) => ["a", { href: isSafeURL(mark.attrs.href) ? mark.attrs.href : null, title: mark.attrs.title }, 0],
       },
     }),
     definePlugin(pasteOverSelection()),
+    definePlugin(openOnClick()),
     autolink ? defineInputRule(({ schema }) => autolinkRule(schema.marks.link!)) : union(),
   );
 }

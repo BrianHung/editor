@@ -1,0 +1,98 @@
+import { union } from "@editor-components/core";
+import { setup } from "@editor-components/test-utils";
+import type { Slice } from "prosemirror-model";
+import { AllSelection, TextSelection } from "prosemirror-state";
+import { afterEach, describe, expect, test } from "vitest";
+import { defineMarkdownCopy, defineMarkdownPaste, looksLikeMarkdown } from "../src";
+import { everything, page } from "./setup";
+
+/** Paste plain text, as from a Markdown file: no HTML with it. */
+const paste = (view: ReturnType<typeof setup>["view"], text: string) => {
+  const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {
+    clipboardData: { getData: (type: string) => (type === "text/plain" ? text : "") },
+  });
+  view.dom.dispatchEvent(event);
+};
+
+let current: ReturnType<typeof setup> | undefined;
+afterEach(() => current?.destroy());
+const editor = (content = "<p></p>", base = everything()) => (current = setup(union(base, defineMarkdownPaste(), defineMarkdownCopy()), content));
+
+describe("pasting Markdown", () => {
+  test("becomes headings, lists, to-dos, code with its language, tables and marks", () => {
+    const { view, doc, select } = editor();
+    select(1);
+    paste(
+      view,
+      [
+        "# Plan",
+        "",
+        "- [x] Write",
+        "- [ ] Ship",
+        "",
+        "1. **One** and [a link](https://example.com)",
+        "",
+        "```ts",
+        "const a = 1;",
+        "```",
+        "",
+        "| A | B |",
+        "| - | - |",
+        "| 1 | 2 |",
+      ].join("\n"),
+    );
+    const names = view.state.doc.content.content.map((n) => n.type.name);
+    expect(names.slice(0, 6)).toEqual(["heading", "checklist_item", "checklist_item", "ordered_list", "code_block", "table"]);
+    expect(view.state.doc.child(1).attrs.checked).toBe(true);
+    expect(view.state.doc.child(4).attrs.language).toBe("typescript");
+    expect(doc()).toContain('strong("One")');
+    expect(doc()).toContain("link");
+  });
+
+  test("a line of plain text, or text in code, is pasted as it is; inline Markdown joins the line", () => {
+    const plain = editor("<p>ab</p>");
+    plain.select(2);
+    paste(plain.view, "plain words");
+    expect(plain.doc()).toBe('doc(paragraph("aplain wordsb"))');
+    const inline = editor("<p>ab</p>");
+    inline.select(2);
+    paste(inline.view, "**bold**");
+    expect(inline.doc()).toBe('doc(paragraph("a", strong("bold"), "b"))');
+    const code = editor('<pre data-language="md"><code>x</code></pre>');
+    code.select(2);
+    paste(code.view, "# not a heading");
+    expect(code.doc()).toBe('doc(code_block("x# not a heading"))');
+  });
+
+  test("on a page, the title the parse adds isn't pasted", () => {
+    const { view, select } = editor("<h1 data-page-title>Title</h1><p></p>", page());
+    select(view.state.doc.firstChild!.nodeSize + 1);
+    paste(view, "## Sub\n\ntext");
+    expect(view.state.doc.content.content.map((n) => n.type.name)).toEqual(["title", "heading", "paragraph"]);
+  });
+
+  test("what reads as Markdown", () => {
+    expect(looksLikeMarkdown(":::callout\nx\n:::")).toBe(true);
+    expect(looksLikeMarkdown("$$\nx\n$$")).toBe(true);
+    expect(looksLikeMarkdown("just words")).toBe(false);
+  });
+});
+
+describe("copying as Markdown", () => {
+  const copied = (view: ReturnType<typeof setup>["view"]) => {
+    const slice: Slice = view.state.selection.content();
+    return view.someProp("clipboardTextSerializer", (f) => f(slice, view)) ?? "";
+  };
+
+  test("the selected blocks, as Markdown", () => {
+    const { view } = editor("<h2>Plan</h2><ul><li><p><strong>One</strong></p></li><li><p>Two</p></li></ul><div data-math-block>x^2</div>");
+    view.dispatch(view.state.tr.setSelection(new AllSelection(view.state.doc)));
+    expect(copied(view)).toBe("## Plan\n\n- **One**\n- Two\n\n$$\nx^2\n$$");
+  });
+
+  test("words inside a line, with their marks", () => {
+    const { view } = editor("<p>a <em>bc</em> d</p>");
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3, 7)));
+    expect(copied(view)).toBe("*bc* d");
+  });
+});

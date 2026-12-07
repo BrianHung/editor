@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { focusSettled } from "./keys";
 
 test("⌘K links the selection; the cursor in the link shows it; Tab moves in, Escape goes back; Remove takes it off", async ({ page }) => {
   await page.goto("/");
@@ -20,6 +21,7 @@ test("⌘K links the selection; the cursor in the link shows it; Tab moves in, E
   const link = text.locator('a[href="https://example.com"]');
   await expect(link).toHaveText("docs");
   await expect(text).toBeFocused();
+  await focusSettled(page);
 
   // The cursor resting in the link shows where it goes; focus stays in the text.
   await page.keyboard.press("ArrowLeft");
@@ -38,6 +40,7 @@ test("⌘K links the selection; the cursor in the link shows it; Tab moves in, E
   await expect(field).toHaveValue("https://example.com");
   await page.keyboard.press("Escape");
   await expect(text).toBeFocused();
+  await focusSettled(page);
 
   // Back into the link from outside it, and Remove.
   await page.keyboard.press("ArrowLeft");

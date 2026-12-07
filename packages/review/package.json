@@ -1,7 +1,7 @@
 {
   "name": "@editor-components/review",
   "version": "1.0.0-alpha.0",
-  "description": "Review for @editor-components/core: the changes between two documents, block by block, with accept and reject.",
+  "description": "Review for @editor-components/core: the changes between two documents, block by block, and suggested edits, with accept and reject.",
   "keywords": [
     "prosemirror",
     "editor",
@@ -45,11 +45,17 @@
     "typecheck": "tsc --noEmit",
     "prepack": "npm run build"
   },
+  "dependencies": {
+    "@handlewithcare/prosemirror-suggest-changes": "^0.1.8"
+  },
   "peerDependencies": {
     "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
+    "prosemirror-changeset": "^2.4.6",
+    "prosemirror-history": "^1.5.0",
     "prosemirror-model": "^1.25.7",
     "prosemirror-state": "^1.4.4",
+    "prosemirror-transform": "^1.12.8",
     "prosemirror-view": "^1.41.7",
     "react": "^18.2.0 || ^19.0.0"
   },
@@ -70,9 +76,11 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "jsdom": "^26.1.0",
+    "prosemirror-changeset": "^2.4.6",
     "prosemirror-history": "^1.5.0",
     "prosemirror-model": "^1.25.7",
     "prosemirror-state": "^1.4.4",
+    "prosemirror-transform": "^1.12.8",
     "prosemirror-view": "^1.41.7",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

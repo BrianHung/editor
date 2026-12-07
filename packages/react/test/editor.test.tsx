@@ -1,13 +1,25 @@
-import { defineCompartment, defineFacet, defineKeymap, facetValue, isActive, union } from "@editor-components/core";
+import { addEffects, defineCompartment, defineFacet, defineKeymap, type EditorMode, facetValue, isActive, remote, union } from "@editor-components/core";
 import { defineBasicExtension, defineDoc, defineParagraph, defineText, toggleBold } from "@editor-components/extensions";
-import { StrictMode } from "react";
+import { StrictMode, startTransition, useState } from "react";
+import { flushSync } from "react-dom";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { TextSelection } from "prosemirror-state";
+import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { Editor, useCommand, useCompartment, useEditorState, useEditorView, useExtension } from "../src";
+import {
+  defaultModeLabels,
+  defineNodeComponent,
+  Editor,
+  type NodeViewComponentProps,
+  useCommand,
+  useCompartment,
+  useEditorState,
+  useEditorView,
+  useExtension,
+  useMode,
+} from "../src";
 
 afterEach(cleanup);
 
@@ -246,4 +258,117 @@ test("hydrating a server render of HTML content matches it, then fills in the co
   expect(view.state.doc.textContent).toBe("hello");
   expect(view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "z", ctrlKey: true })))).toBeFalsy();
   container.remove();
+});
+
+let rerender: (n: number) => void = () => {};
+let newest: EditorState | null = null;
+const ab = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "ab" }] }] };
+
+/** A Root whose parent re-renders it on demand, reporting its newest state. */
+function TransitionHost() {
+  const [n, setN] = useState(0);
+  rerender = setN;
+  return (
+    <Editor.Root
+      extension={extension}
+      defaultContent={ab}
+      onStateChange={(state) => {
+        newest = state;
+      }}
+    >
+      <Probe />
+      <span data-n={n} />
+      <Editor.Content />
+    </Editor.Root>
+  );
+}
+
+test("a render that skips a transition's update doesn't lose the transaction: the next applies after it", async () => {
+  render(<TransitionHost />);
+  await act(async () => {});
+  await act(async () => {
+    // A transaction in a transition (react-prosemirror leaves an `async` one to React's scheduling),
+    // then an urgent render of the Root before the transition's, which sees the older state. The next
+    // transaction, made from the newest state, must apply to it rather than to what that render saw.
+    startTransition(() => view.dispatch(view.state.tr.insertText("1", 3).setMeta("async", true)));
+    flushSync(() => rerender(1));
+    flushSync(() => view.dispatch(newest!.tr.insertText("2", 1)));
+  });
+  expect(view.state.doc.textContent).toBe("2ab1");
+});
+
+/** A rule drawn by React that reads its own node from the editor's state by its position. */
+function Rule({ nodeProps, ...props }: NodeViewComponentProps) {
+  const name = useEditorState((state) => state.doc.nodeAt(nodeProps.getPos())?.type.name);
+  return <hr {...props} data-name={name} />;
+}
+
+test("a node view reads the state it is drawn for: a block added past the old document's end finds itself", async () => {
+  render(
+    <Editor.Root extension={union(extension, defineNodeComponent("horizontal_rule", Rule))} defaultContent="<p>a</p>">
+      <Probe />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  const { schema } = view.state;
+  // A paste of a line and a rule: the rule's position is past the end of the document before it.
+  const pasted = [schema.nodes.paragraph!.create(null, schema.text("bc")), schema.nodes.horizontal_rule!.create()];
+  await act(async () => void view.dispatch(view.state.tr.insert(view.state.doc.content.size, pasted)));
+  expect(document.querySelector("hr")?.getAttribute("data-name")).toBe("horizontal_rule");
+});
+
+let shownMode = "";
+function ModeProbe() {
+  shownMode = useMode();
+  return null;
+}
+
+test("the mode prop: view and comment are read-only and say so, a remote edit still arrives, and the mode changes while it runs", async () => {
+  const changes: string[] = [];
+  const page = (m: EditorMode) => (
+    <Editor.Root extension={extension} defaultContent="<p>hello</p>" mode={m} onDocChange={(doc) => changes.push(doc.textContent)}>
+      <Probe />
+      <ModeProbe />
+      <Editor.Content />
+    </Editor.Root>
+  );
+  const { rerender } = render(page("view"));
+  await act(async () => {});
+  const content = document.querySelector("[data-slot=editor-content]")!;
+  expect(shownMode).toBe("view");
+  expect(content.getAttribute("contenteditable")).toBe("false");
+  expect(content.getAttribute("aria-readonly")).toBe("true");
+  expect(content.getAttribute("aria-description")).toBe(defaultModeLabels.view);
+  await act(async () => {
+    view.dispatch(view.state.tr.insertText("!", 6));
+  });
+  expect(view.state.doc.textContent).toBe("hello");
+  expect(changes).toEqual([]);
+  await act(async () => {
+    view.dispatch(addEffects(view.state.tr.insertText("!", 6), remote.of(true)));
+  });
+  expect(changes).toEqual(["hello!"]);
+
+  rerender(page("comment"));
+  await act(async () => {});
+  expect(shownMode).toBe("comment");
+  expect(content.getAttribute("aria-description")).toBe(defaultModeLabels.comment);
+
+  rerender(page("edit"));
+  await act(async () => {});
+  expect(shownMode).toBe("edit");
+  expect(content.getAttribute("contenteditable")).toBe("true");
+  expect(content.hasAttribute("aria-readonly")).toBe(false);
+  expect(content.hasAttribute("aria-description")).toBe(false);
+  await act(async () => {
+    view.dispatch(view.state.tr.insertText("?", 7));
+  });
+  expect(changes).toEqual(["hello!", "hello!?"]);
+
+  // Back to the mode it mounted with.
+  rerender(page("view"));
+  await act(async () => {});
+  expect(shownMode).toBe("view");
+  expect(content.getAttribute("contenteditable")).toBe("false");
 });

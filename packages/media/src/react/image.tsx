@@ -1,3 +1,4 @@
+import { imageAttrsOf } from "@editor-components/media";
 import { defineNodeComponent, type NodeViewComponentProps, shallowEqual, useEditorState, useEditorView } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";
 import { type ComponentType, forwardRef, useCallback, useContext } from "react";
@@ -12,7 +13,7 @@ const MIN_IMAGE_WIDTH = 64;
 function Picture() {
   const block = useMediaBlockContext();
   const labels = useContext(MediaLabels);
-  const { alt, title } = block.node.attrs as { alt: string | null; title: string | null };
+  const { alt, title } = imageAttrsOf(block.node);
   if (block.status === "empty") return <Placeholder>{labels.addImage}</Placeholder>;
   return (
     <>
@@ -66,7 +67,10 @@ export function useImageToolbar(): UseImageToolbar {
   const view = useEditorView();
   const toolbar = useMediaToolbar(IMAGE);
   const { pos } = toolbar;
-  const alt = useEditorState((state) => (pos === null ? null : ((state.doc.nodeAt(pos)?.attrs.alt as string | null | undefined) ?? null)), shallowEqual);
+  const alt = useEditorState((state) => {
+    const node = pos === null ? null : state.doc.nodeAt(pos);
+    return node ? imageAttrsOf(node).alt : null;
+  }, shallowEqual);
   return {
     ...toolbar,
     alt,
@@ -92,6 +96,9 @@ export interface UseImagePicker extends UseMediaPicker {
 export function useImagePicker(): UseImagePicker {
   const picker = useMediaPicker(IMAGE);
   const { pos } = picker;
-  const alt = useEditorState((state) => (pos === null ? null : ((state.doc.nodeAt(pos)?.attrs.alt as string | null | undefined) ?? null)));
+  const alt = useEditorState((state) => {
+    const node = pos === null ? null : state.doc.nodeAt(pos);
+    return node ? imageAttrsOf(node).alt : null;
+  });
   return { ...picker, alt };
 }

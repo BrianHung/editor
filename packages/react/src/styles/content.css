@@ -377,6 +377,54 @@
   border-radius: var(--editor-block-selection-radius);
   box-shadow: inset 0 0 0 100vmax var(--editor-block-selection);
 }
+/*
+ * Other people's cursors (@editor-components/collaboration): a line in their color with their name
+ * above it. The name fades once they stop moving (data-idle) and shows on hover; the caret takes the
+ * pointer only in a narrow band around its line.
+ */
+:where([data-slot="editor-content"]) :where([data-collaborator-caret]) {
+  position: relative;
+  margin-inline: calc(var(--editor-collab-caret-width) / -2);
+  border-inline-start: var(--editor-collab-caret-width) solid var(--editor-collab-color);
+  word-break: normal;
+  pointer-events: none;
+}
+:where([data-slot="editor-content"]) :where([data-collaborator-caret])::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline: -4px;
+  pointer-events: auto;
+}
+:where([data-slot="editor-content"]) :where([data-collaborator-label]) {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: calc(var(--editor-collab-caret-width) * -1);
+  padding: var(--editor-collab-label-padding);
+  border-radius: var(--editor-collab-label-radius);
+  background: var(--editor-collab-color);
+  color: var(--editor-collab-label-foreground);
+  font-family: var(--editor-font);
+  font-size: var(--editor-collab-label-font-size);
+  font-style: normal;
+  font-weight: var(--editor-collab-label-font-weight);
+  line-height: var(--editor-collab-label-line-height);
+  white-space: nowrap;
+  user-select: none;
+  transition: var(--editor-collab-label-transition);
+}
+:where([data-slot="editor-content"]) :where([data-collaborator-caret][data-idle]:not(:hover)) :where([data-collaborator-label]) {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where([data-slot="editor-content"]) :where([data-collaborator-label]) {
+    transition: none;
+  }
+}
+:where([data-slot="editor-content"]) :where([data-collaborator-selection]) {
+  background: color-mix(in srgb, var(--editor-collab-color) var(--editor-collab-selection-mix), transparent);
+}
+
 /* While blocks are selected the browser's selection is hidden; above an app's own ::selection. */
 .ProseMirror-hideselection *::selection {
   background: transparent;
@@ -411,6 +459,28 @@
   to {
     visibility: hidden;
   }
+}
+
+/*
+ * Where a drag will drop (`defineDropIndicator`): a line between blocks for dragged blocks, from
+ * prosemirror-drop-indicator, and prosemirror-dropcursor's cursor for text and files. Both sit in
+ * the editor's offset parent; while the line shows, the drop cursor beside it hides.
+ */
+:where([data-slot="editor-drop-indicator"]) {
+  position: absolute;
+  z-index: 50;
+  height: var(--editor-drop-indicator-width);
+  margin-top: calc(var(--editor-drop-indicator-width) / -2);
+  border-radius: var(--editor-drop-indicator-radius);
+  background: var(--editor-drop-indicator-color);
+  pointer-events: none;
+}
+:where(.editor-drop-cursor) {
+  border-radius: var(--editor-drop-indicator-radius);
+  background: var(--editor-drop-indicator-color);
+}
+:where(:has(> [data-slot="editor-drop-indicator"]) > .editor-drop-cursor) {
+  display: none;
 }
 
 /* Focus mode (`defineFocusMode`): every block but the one being written in fades. */
@@ -651,7 +721,31 @@
 /* Equations, from @editor-components/math's views */
 :where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]) {
   cursor: pointer;
+}
+:where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]) :where([data-slot="math-render"]) {
   white-space: normal;
+}
+/* The source, edited in place: TeX in the code font, a block's on its own lines over its preview. */
+:where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]) :where([data-slot="math-source"]) {
+  cursor: text;
+  font-family: var(--editor-font-mono);
+  font-size: 0.875em;
+  white-space: pre-wrap;
+}
+/* An empty source still has room for the cursor. */
+:where([data-slot="editor-content"]) :where([data-math-inline]) :where([data-slot="math-source"]:empty:not([hidden])) {
+  display: inline-block;
+  min-width: 1ch;
+}
+:where([data-slot="editor-content"]) :where([data-math-block]) :where([data-slot="math-source"]:not([hidden])) {
+  display: block;
+  padding: 0.25rem 0;
+  text-align: start;
+}
+:where([data-slot="editor-content"]) :where([data-math-block][data-editing="in-place"]) :where([data-slot="math-render"]) {
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--editor-math-placeholder-background);
+  padding-top: 0.25rem;
 }
 :where([data-slot="editor-content"]) :where([data-math-inline]) {
   border-radius: var(--editor-math-inline-radius);
@@ -665,7 +759,7 @@
   text-align: center;
 }
 /* Its source, while KaTeX loads. */
-:where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]):where([data-loading]) {
+:where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]):where([data-loading]) :where([data-slot="math-render"]) {
   font-family: var(--editor-font-mono);
   font-size: 0.875em;
 }
@@ -678,13 +772,13 @@
   background: var(--editor-math-selected-background);
 }
 /* Nothing to render: a chip in the line, a box for a block, each with an icon. */
-:where([data-slot="editor-content"]) :where([data-math-inline]):where([data-empty], [data-invalid]) {
+:where([data-slot="editor-content"]) :where([data-math-inline]:not([data-editing="in-place"])):where([data-empty], [data-invalid]) {
   display: inline-flex;
   align-items: center;
   background: var(--editor-math-placeholder-background);
   color: var(--editor-math-placeholder-foreground);
 }
-:where([data-slot="editor-content"]) :where([data-math-inline]):where([data-empty], [data-invalid])::before {
+:where([data-slot="editor-content"]) :where([data-math-inline]:not([data-editing="in-place"])):where([data-empty], [data-invalid])::before {
   content: "";
   width: 1.1em;
   height: 1.1em;
@@ -694,7 +788,7 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h3.28a1 1 0 0 1 .948.684l2.298 7.934a.5.5 0 0 0 .96-.044L13.82 4.771A1 1 0 0 1 14.792 4H21'/%3E%3C/svg%3E")
     center / contain no-repeat;
 }
-:where([data-slot="editor-content"]) :where([data-math-block][data-empty]) {
+:where([data-slot="editor-content"]) :where([data-math-block][data-empty]:not([data-editing="in-place"])) {
   display: flex;
   align-items: center;
   padding: 0.75rem 2.25rem 0.75rem 0.75rem;
@@ -703,7 +797,7 @@
   font-size: 0.875rem;
   text-align: start;
 }
-:where([data-slot="editor-content"]) :where([data-math-block][data-empty])::before {
+:where([data-slot="editor-content"]) :where([data-math-block][data-empty]:not([data-editing="in-place"]))::before {
   content: "";
   flex: none;
   width: 25px;
@@ -1280,4 +1374,24 @@
 :where([data-slot="editor-content"]) :where([data-table-of-contents]) :where(a) {
   color: inherit;
   text-decoration: none;
+}
+
+/* Commented text, from @editor-components/comments, and the comment that is open. */
+:where([data-slot="editor-content"]) :where([data-comment]) {
+  background: var(--editor-comment-background);
+}
+:where([data-slot="editor-content"]) :where([data-comment][data-active]) {
+  background: var(--editor-comment-active-background);
+}
+
+/* Suggested edits, from @editor-components/review's defineSuggestions: inserted text underlined in
+   one color, deleted text struck through in another, and a whole block the same. */
+:where([data-slot="editor-content"]) :where(ins[data-id]) {
+  color: var(--editor-suggestion-inserted);
+  background: var(--editor-suggestion-inserted-background);
+  text-decoration: underline;
+}
+:where([data-slot="editor-content"]) :where(del[data-id]) {
+  color: var(--editor-suggestion-deleted);
+  text-decoration: line-through;
 }

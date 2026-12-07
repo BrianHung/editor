@@ -1,4 +1,4 @@
-import { isSafeMediaSrc } from "@editor-components/media";
+import { isSafeMediaSrc, videoAttrsOf } from "@editor-components/media";
 import { defineNodeComponent, type NodeViewComponentProps } from "@editor-components/react";
 import { type ComponentType, forwardRef, useContext } from "react";
 import { Caption, Frame, Placeholder, Resize, Root, Shield, Status, useMediaBlockContext } from "./block";
@@ -12,7 +12,7 @@ const MIN_VIDEO_WIDTH = 160;
 function Player() {
   const block = useMediaBlockContext();
   const labels = useContext(MediaLabels);
-  const { poster, title } = block.node.attrs as { poster: string | null; title: string | null };
+  const { poster, title } = videoAttrsOf(block.node);
   if (block.status === "empty") return <Placeholder>{labels.addVideo}</Placeholder>;
   return (
     <>

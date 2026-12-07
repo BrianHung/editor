@@ -1,6 +1,10 @@
 import { DOMParser, DOMSerializer, type Node, type Schema } from "prosemirror-model";
 import { type Command, EditorState, Selection, type Transaction } from "prosemirror-state";
+import { AttrStep } from "prosemirror-transform";
+import { defineEffect, effectOf } from "./effect";
 import type { Extension } from "./extension";
+import { defineFacet, facetValue } from "./facet";
+import * as facets from "./facets";
 import { htmlDocument } from "./html";
 import { resolve } from "./resolve";
 
@@ -12,7 +16,7 @@ import { resolve } from "./resolve";
 /** Content: a ProseMirror node, its JSON, or HTML. */
 export type Content = Node | Record<string, unknown> | string;
 
-const isNode = (content: Content): content is Node => typeof (content as Node).nodeSize === "number";
+const isNode = (content: Content): content is Node => typeof content === "object" && "nodeSize" in content && typeof content.nodeSize === "number";
 
 function dom(what: string): Document {
   if (typeof document === "undefined") throw new Error(`${what} needs a DOM. On the server, pass the document as JSON instead.`);
@@ -50,6 +54,16 @@ export function createState(extension: Extension, { content, selection }: Create
   const doc = content === undefined ? schema.topNodeType.createAndFill()! : parseContent(schema, content);
   const at = selection === "end" ? Selection.atEnd(doc) : selection === "start" ? Selection.atStart(doc) : undefined;
   return EditorState.create({ schema, plugins, doc, selection: at });
+}
+
+/**
+ * The transaction a view should dispatch for `tr`: `tr` through every `facets.dispatchFilters`
+ * input, highest priority first. Call it in a plain view's `dispatchTransaction`
+ * (`view.updateState(view.state.apply(filterDispatch(view.state, tr)))`); `Editor.Root` does.
+ */
+export function filterDispatch(state: EditorState, tr: Transaction): Transaction {
+  for (const filter of facetValue(state, facets.dispatchFilters)) tr = filter(tr, state);
+  return tr;
 }
 
 /**
@@ -123,44 +137,55 @@ export function getText(doc: Node, separator = "\n\n"): string {
 
 /**
  * The ranges of the last transaction's document that a group of transactions wrote: what an
- * `appendTransaction` looks at to normalize only what changed. With `include`, only the
- * transactions it passes count as writing; the rest still move the ranges.
+ * `appendTransaction` looks at to normalize only what changed. A node whose attributes changed
+ * (`setNodeAttribute`, which moves nothing) is written whole. With `include`, only the transactions it
+ * passes count as writing; the rest still move the ranges.
  */
 export function changedRanges(transactions: readonly Transaction[], include?: (tr: Transaction) => boolean): { from: number; to: number }[] {
   let ranges: { from: number; to: number }[] = [];
   for (const tr of transactions) {
     const writes = !include || include(tr);
-    for (const map of tr.mapping.maps) {
+    tr.steps.forEach((step, i) => {
+      const map = tr.mapping.maps[i]!;
       ranges = ranges.map(({ from, to }) => ({ from: map.map(from, -1), to: map.map(to, 1) }));
-      if (writes)
+      if (!writes) return;
+      if (step instanceof AttrStep) {
+        const node = (tr.docs[i + 1] ?? tr.doc).nodeAt(step.pos);
+        if (node) ranges.push({ from: step.pos, to: step.pos + node.nodeSize });
+      } else
         map.forEach((_oldFrom, _oldTo, from, to) => {
           ranges.push({ from, to });
         });
-    }
+    });
   }
   return ranges;
 }
 
 /**
- * Whether a transaction brings in another peer's edit rather than one made here. A collaboration
- * binding marks its own: y-prosemirror (`ySyncPluginKey` meta with `isChangeOrigin`),
- * prosemirror-collab (`receiveTransaction`) and loro-prosemirror (`loroSyncPluginKey` meta) are
- * recognised as they are; any other binding sets `tr.setMeta("remote", true)` on the transactions it
- * dispatches. @automerge/prosemirror marks its own only with `addToHistory: false`, so they aren't
- * told apart.
+ * Marks a transaction as another peer's edit, for a binding that dispatches them itself:
+ * `view.dispatch(addEffects(tr, remote.of(true)))`.
+ */
+export const remote = defineEffect<boolean>();
+
+/**
+ * Tells a collaboration binding's own transactions apart, for a binding that marks them its own way:
+ * `remoteTransactions.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true)`. The binding's
+ * own key, never its name: core depends on no binding.
+ */
+export const remoteTransactions = defineFacet<(tr: Transaction) => boolean>({ static: true, name: "remoteTransactions" });
+
+/**
+ * Whether a transaction brings in another peer's edit rather than one made here: one carrying
+ * `remote.of(true)`, or one a `remoteTransactions` input recognises. `state` is any state of the
+ * editor, before or after `tr`.
  *
  * A plugin that writes in `appendTransaction` (an id, a normalized attribute) skips these: the peer
  * that made the edit already wrote what it needed, and writing it again here would make every peer
  * write it differently. Don't use `addToHistory: false` for this; local edits kept out of undo carry
  * it too.
  */
-export function isRemoteTransaction(tr: Transaction): boolean {
-  if (tr.getMeta("remote") === true) return true;
-  // The keys of `new PluginKey("y-sync")`, `new PluginKey("collab")` and `new PluginKey("loro-sync")`,
-  // read by name so no binding is a dependency. Loro's initial load of the shared document is
-  // `update-state`; a peer's edit, `non-local-updates`.
-  if (tr.getMeta("y-sync$")?.isChangeOrigin) return true;
-  const loro = tr.getMeta("loro-sync$")?.type;
-  if (loro === "non-local-updates" || loro === "update-state") return true;
-  return tr.getMeta("collab$") != null;
+export function isRemoteTransaction(tr: Transaction, state: EditorState): boolean {
+  if (effectOf(tr, remote) === true) return true;
+  for (const recognise of facetValue(state, remoteTransactions)) if (recognise(tr)) return true;
+  return false;
 }

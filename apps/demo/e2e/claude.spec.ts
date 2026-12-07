@@ -1,10 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
+import { positioned } from "./position";
 
 /** Claude's new-chat page, its box focused. */
 async function claudeBox(page: Page) {
-  await page.goto("/");
-  await page.getByRole("tab", { name: "Claude" }).click();
-  const scene = page.getByRole("region", { name: "Claude" });
+  await page.goto("/gallery/#claude");
+  // The gallery's first Claude scene is its new chat; the home page shows a conversation.
+  const scene = page.getByRole("region", { name: "Claude" }).first();
   const box = scene.getByLabel("How can I help you today?");
   await box.click();
   return { scene, box };
@@ -50,7 +51,7 @@ test("Claude: @ refers to an artifact, listed under its heading over the caret, 
     }
     return null;
   });
-  const card = (await list.locator("xpath=..").boundingBox())!;
+  const card = await positioned(list.locator("xpath=.."));
   expect(Math.abs(card.x - at!.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(card.y + card.height - (at!.y - 1))).toBeLessThanOrEqual(1);
   await page.keyboard.press("ArrowDown");

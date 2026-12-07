@@ -19,8 +19,12 @@ CSS tokens for the style, and components you copy into your project and own.
      collaboration bindings carry over.
 2. **A light core.** It is about 1,500 lines of TypeScript, 7.5 KB minified and gzipped with
    ProseMirror left out:
-   - `union`, `withPriority` and eight facets: node, mark, node attribute, plugin, keymap, input rule,
-     node view and component (a React node view, drawn by react-prosemirror). `resolve` turns them into a schema and plugins; `createState` into an `EditorState`.
+   - `union`, `withPriority` and ten facets: node, mark, node attribute, block marks, plugin, dispatch
+     filter, keymap, input rule, node view and component (a React node view, drawn by
+     react-prosemirror). `resolve` turns them into a schema and plugins; `createState` into an
+     `EditorState`.
+   - A mode (`defineMode`: edit, suggest, comment or view) in a compartment, enforced by one
+     `filterTransaction`, as CodeMirror's `readOnly` facet with its transaction filter.
    - Each facet is one ProseMirror concept, not a new one. If you know ProseMirror, you know the
      core.
 3. **One editor, different extensions.** A page, a message box, a comment and an issue's

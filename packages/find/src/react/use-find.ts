@@ -16,8 +16,6 @@ import { type RefObject, useCallback, useMemo, useRef } from "react";
 
 /** Options for `UseFind.close`. */
 export interface CloseOptions {
-  /** Select the current match in the text. Default true. */
-  select?: boolean;
   /** Give the text its focus back. Default true. */
   focus?: boolean;
 }
@@ -40,7 +38,7 @@ export interface UseFind extends FindState {
   replace: (replacement: string) => void;
   /** Replace every match, as one undoable change. */
   replaceAll: (replacement: string) => void;
-  /** Close find. By default the current match is selected and the text gets its focus back. */
+  /** Close find, leaving the current match selected. By default the text gets its focus back. */
   close: (options?: CloseOptions) => void;
   /** The find field, which `Find.Input` attaches; a field of your own attaches it to take focus from `show`. */
   inputRef: RefObject<HTMLInputElement | null>;
@@ -74,8 +72,8 @@ export function useFind(): UseFind {
       previous: () => void run(findPrevious()),
       replace: (replacement: string) => void run(replaceCurrent(replacement)),
       replaceAll: (replacement: string) => void run(replaceAll(replacement)),
-      close: ({ select = true, focus = true }: CloseOptions = {}) => {
-        if (run(closeFind({ select })) && focus) view?.focus();
+      close: ({ focus = true }: CloseOptions = {}) => {
+        if (run(closeFind()) && focus) view?.focus();
       },
       inputRef,
     }),

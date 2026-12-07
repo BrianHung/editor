@@ -3,7 +3,6 @@
 import { Checkbox } from "@base-ui/react/checkbox";
 import { Popover } from "@base-ui/react/popover";
 import { Toolbar } from "@base-ui/react/toolbar";
-import { isImageSrc } from "@editor-components/media";
 import { type UseImageToolbar, useImagePicker, useImageToolbar } from "@editor-components/media/react";
 import { usePortalContainer } from "@editor-components/react";
 import { useId, useState } from "react";
@@ -91,7 +90,7 @@ export function ImagePicker({ className }: { className?: string }) {
               submitLabel="Embed image"
               hint="Works with any image from the web"
               error="Paste a link that starts with https://."
-              onSubmit={(url) => isImageSrc(url) && picker.submit(url, { alt: picker.alt })}
+              onSubmit={(url) => picker.submit(url, { alt: picker.alt })}
             />
           ),
         },

@@ -1,10 +1,13 @@
 import { expect, test } from "@playwright/test";
+import { positioned, toMiddle } from "./position";
 
 /** A new code block on the page's last line, with the cursor in it. */
 async function codeBlock(page: import("@playwright/test").Page) {
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
+  // In the middle of the window, so a menu has room below and doesn't flip above.
+  await text.evaluate((el) => (getSelection()?.focusNode?.parentElement ?? el).scrollIntoView({ block: "center" }));
   await page.keyboard.type("```");
   const pre = text.locator("pre").last();
   await expect(pre).toBeVisible();
@@ -14,10 +17,11 @@ async function codeBlock(page: import("@playwright/test").Page) {
 test("the language button opens a combobox under it; typing filters, Enter picks, focus goes back to the code", async ({ page }) => {
   const { pre } = await codeBlock(page);
   const button = pre.getByRole("button", { name: /^Language:/ });
+  await toMiddle(button);
   await button.click();
   const search = page.getByRole("combobox", { name: "Search languages" });
   await expect(search).toBeFocused();
-  const [b, s] = [(await button.boundingBox())!, (await search.boundingBox())!];
+  const [b, s] = [(await button.boundingBox())!, await positioned(search)];
   expect(s.y).toBeGreaterThan(b.y + b.height);
   await page.keyboard.type("pyth");
   await expect(page.getByRole("option")).toHaveText(["Python"]);

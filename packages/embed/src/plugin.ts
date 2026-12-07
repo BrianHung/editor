@@ -1,9 +1,9 @@
-import { changedRanges, facetValue, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, changedRanges, defineEffect, effectOf, facetValue, isRemoteTransaction } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { embedProviders, genericProvider, parseEmbedURL, resolveEmbed } from "./providers";
-import type { BookmarkAttrs } from "./schema";
+import { type BookmarkAttrs, bookmarkAttrsOf } from "./schema";
 
 /** What a page says about itself, for a bookmark's card. Any of it may be missing. */
 export type BookmarkMetadata = Partial<Pick<BookmarkAttrs, "title" | "description" | "image" | "icon">>;
@@ -31,6 +31,8 @@ export interface PastedLink {
 }
 
 const pastedKey = new PluginKey<PastedLink | null>("embed-pasted");
+/** A link just pasted as a link, which a menu offers to turn into an embed or a bookmark. */
+const pastedEffect = defineEffect<PastedLink>();
 
 /**
  * The link just pasted on an empty line, until anything else changes: what a "Paste as" menu
@@ -66,7 +68,7 @@ export function pasteEmbedLink(
     const from = view.state.selection.from;
     const link: PastedLink = { from, to: from + text.length, url: url.href };
     if (paste === "menu") {
-      view.dispatch(insertLink(view.state, text).setMeta(pastedKey, link));
+      view.dispatch(addEffects(insertLink(view.state, text), pastedEffect.of(link)));
       return true;
     }
     const providers = facetValue(view.state, embedProviders).filter((p) => p.name !== genericProvider.name);
@@ -105,8 +107,8 @@ export function embedPlugins({ fetchBookmark }: { fetchBookmark: FetchBookmark |
     state: {
       init: () => null,
       apply(tr, link) {
-        const meta = tr.getMeta(pastedKey) as PastedLink | undefined;
-        if (meta) return meta;
+        const pasted = effectOf(tr, pastedEffect);
+        if (pasted) return pasted;
         // Typing, a click or another paste: it is just a link now.
         return link && (tr.docChanged || tr.selectionSet) ? null : link;
       },
@@ -124,12 +126,13 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
     key: bookmarkLookups,
     state: {
       init: () => [],
-      apply(tr, lookups) {
-        if (!tr.docChanged || isRemoteTransaction(tr)) return lookups;
+      apply(tr, lookups, _old, state) {
+        if (!tr.docChanged || isRemoteTransaction(tr, state)) return lookups;
         let serial = lookups.at(-1)?.serial ?? 0;
         const add = nodesIn(tr.doc, changedRanges([tr]), "bookmark")
-          .filter(({ node }) => node.attrs.url && node.attrs.title === null)
-          .map(({ node }) => ({ serial: ++serial, url: node.attrs.url as string }));
+          .map(({ node }) => bookmarkAttrsOf(node))
+          .filter(({ url, title }) => url && title === null)
+          .map(({ url }) => ({ serial: ++serial, url }));
         return add.length ? [...lookups, ...add].slice(-32) : lookups;
       },
     },

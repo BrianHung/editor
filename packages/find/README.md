@@ -1,11 +1,11 @@
 # @editor-components/find
 
-Find and replace for `@editor-components/core`. Matches are marked in the text as you type, with options for matching case, whole words and regular expressions, and a replacement can be applied to one match or to all of them at once.
+Find and replace for `@editor-components/core`, on [prosemirror-search](https://github.com/ProseMirror/prosemirror-search). Matches are marked in the text as you type, with options for matching case, whole words and regular expressions, and a replacement can be applied to one match or to all of them at once.
 
 ## Installation
 
 ```bash
-npm i @editor-components/find
+npm i @editor-components/find prosemirror-search
 ```
 
 ## Usage
@@ -57,37 +57,37 @@ Show the bar while `find.open` is true, in a popover or anywhere else. Its field
 | Return, ⇧Return | Find field | Goes to the next or previous match. |
 | ⌘G, ⇧⌘G | Text or find bar | Goes to the next or previous match. |
 | Return, ⌘Return | Replace field | Replaces the current match, or every match. |
-| Escape | Text or find bar | Closes find, selects the current match, and returns focus to the text. |
+| Escape | Text or find bar | Closes find, leaving the current match selected, and returns focus to the text. |
 
-Next and previous wrap around, and the current match scrolls into view.
+The current match is the selection: next and previous select a match, wrapping around, and it scrolls into view.
 
 ## Matches
 
-Each match is a `<span data-find-match>` decoration, and the current one also has `data-find-current`. Style them by those attributes:
+prosemirror-search marks each match with the class `ProseMirror-search-match`, and the selected one with `ProseMirror-active-search-match` instead. Style them by those classes:
 
 ```css
-[data-find-match] { background: color-mix(in oklab, Highlight 25%, transparent); }
-[data-find-current] { outline: 2px solid Highlight; }
+.ProseMirror-search-match { background: color-mix(in oklab, Highlight 25%, transparent); }
+.ProseMirror-active-search-match { background: color-mix(in oklab, Highlight 40%, transparent); }
 ```
 
-Matches stay within a block. After an edit, only the blocks that changed are searched again; the other matches move with the text.
+Matches stay within a block.
 
 ## State and commands
 
-`findState(state)` returns `{ open, query, options, matches, current, error }`. `matches` lists `{ from, to }` positions in document order, `current` is an index into it (-1 when there are none), and `error` describes a regular expression that doesn't compile.
+`findState(state)` returns `{ open, query, options, matches, current, error }`. `matches` lists `{ from, to }` positions in document order, `current` is the index of the selected match (-1 when the selection isn't one), and `error` describes a regular expression that doesn't compile.
 
-- `openFind(query?)` opens find and asks for the find field.
+- `openFind(query?)` opens find, selects the first match from the selection on, and asks for the find field.
 - `setFindQuery(query, options?)` looks for `query`, with `{ caseSensitive, wholeWord, regex }` changed as given.
-- `findNext()` and `findPrevious()` move the current match.
-- `replaceCurrent(text)` replaces the current match and moves to the next.
+- `findNext()` and `findPrevious()` select the next and previous match.
+- `replaceCurrent(text)` replaces the selected match and selects the next.
 - `replaceAll(text)` replaces every match in one change, which a single undo reverts.
-- `closeFind({ select })` closes find, selecting the current match unless `select` is false.
+- `closeFind()` closes find.
 
-In regular expression mode, a replacement can refer to the match with `$&`, to groups with `$1` or `$<name>`, and to a dollar sign with `$$`.
+A replacement can refer to the match with `$&`, to groups of a regular expression with `$1`, and to a dollar sign with `$$`.
 
 ## React
 
-`useFind()` returns the find state with actions: `setQuery`, `setOption`, `next`, `previous`, `replace`, `replaceAll`, `show` (open find and focus its field), and `close({ select, focus })`, which by default selects the current match and gives the text its focus back. `anchor` positions a popover against the editor, and `inputRef` is the field `show` focuses: `Find.Input` attaches it, and so can a field of your own.
+`useFind()` returns the find state with actions: `setQuery`, `setOption`, `next`, `previous`, `replace`, `replaceAll`, `show` (open find and focus its field), and `close({ focus })`, which by default gives the text its focus back. `anchor` positions a popover against the editor, and `inputRef` is the field `show` focuses: `Find.Input` attaches it, and so can a field of your own.
 
 The `Find` parts are built on React Aria and render no classes. Style them by `data-slot` and their state attributes.
 

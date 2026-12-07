@@ -1,9 +1,8 @@
-import type { NodeSpec, TagParseRule } from "prosemirror-model";
+import { Fragment, type NodeSpec, type Schema, type TagParseRule } from "prosemirror-model";
 
 /** The TeX source of rendered math: KaTeX's annotation, MathML's alt text, or a MediaWiki image's alt. */
 function texOf(dom: HTMLElement): string | null {
   return (
-    dom.getAttribute("data-latex") ??
     dom.querySelector('annotation[encoding="application/x-tex"]')?.textContent ??
     dom.querySelector("math[alttext]")?.getAttribute("alttext") ??
     dom.querySelector("img[alt]")?.getAttribute("alt") ??
@@ -15,42 +14,58 @@ function texOf(dom: HTMLElement): string | null {
 const isDisplayed = (dom: HTMLElement) => dom.querySelector(".mwe-math-fallback-image-display") !== null;
 
 /**
- * A rule that reads math from elements matching `tag`, keeping its TeX source as `latex`. The node is
- * an atom, so the rendered markup inside is never parsed as content.
+ * A rule that reads rendered math (KaTeX, MathML, Wikipedia) from elements matching `tag`, its TeX
+ * as the node's text. The rendered markup inside is never parsed as content.
  */
-const rule = (tag: string, accept: (dom: HTMLElement) => boolean = () => true, priority?: number): TagParseRule => ({
+const rendered = (tag: string, accept: (dom: HTMLElement) => boolean = () => true, priority?: number): TagParseRule => ({
   tag,
   ...(priority === undefined ? {} : { priority }),
-  getAttrs: (dom) => {
-    const latex = accept(dom) ? texOf(dom) : null;
-    return latex === null ? false : { latex: latex.trim() };
+  getAttrs: (dom) => (accept(dom) && texOf(dom) !== null ? null : false),
+  getContent: (dom, schema: Schema) => {
+    const tex = texOf(dom as HTMLElement)?.trim();
+    return tex ? Fragment.from(schema.text(tex)) : Fragment.empty;
   },
 });
 
 /**
- * Math inside a line: an atom whose TeX is its `latex` attribute. In HTML it is a span holding the
- * TeX, so copied text and `getText` read as the source, and pasted KaTeX, MathML and Wikipedia math
- * come back in as their source.
+ * Math inside a line. Its TeX source is the node's text, so typing in it, undo and collaboration
+ * work on characters as in any text: two people editing one equation merge, rather than one
+ * overwriting the other. In HTML it is a span holding the source, so copied HTML and `getText`
+ * read as the TeX, and pasted KaTeX, MathML and Wikipedia math come back in as their source.
+ *
+ * `code` keeps other input rules (`*italic*`, `->`, `:emoji`) out of the source; `atom` makes it
+ * one unit to the cursor and to Backspace, opened for editing rather than walked into.
  */
 export const mathInline: NodeSpec = {
   group: "inline",
   inline: true,
+  content: "text*",
+  marks: "",
+  code: true,
   atom: true,
   selectable: true,
-  attrs: { latex: { default: "", validate: "string" } },
-  parseDOM: [rule("span[data-math-inline]"), rule("span.katex"), rule("span.mwe-math-element", (dom) => !isDisplayed(dom))],
-  toDOM: (node) => ["span", { "data-math-inline": "", "data-latex": node.attrs.latex }, node.attrs.latex],
-  leafText: (node) => node.attrs.latex,
+  parseDOM: [
+    { tag: "span[data-math-inline]", preserveWhitespace: "full" },
+    rendered("span.katex"),
+    rendered("span.mwe-math-element", (dom) => !isDisplayed(dom)),
+  ],
+  toDOM: () => ["span", { "data-math-inline": "" }, 0],
 };
 
-/** Math on its own line, displayed and centered; otherwise as `mathInline`. */
+/** Math on its own line, displayed and centered; otherwise as `mathInline`. Its source can span lines. */
 export const mathBlock: NodeSpec = {
   group: "block",
+  content: "text*",
+  marks: "",
+  code: true,
   atom: true,
   selectable: true,
-  attrs: { latex: { default: "", validate: "string" } },
+  defining: true,
   // Above the inline rules: KaTeX's displayed math is a .katex inside a .katex-display.
-  parseDOM: [rule("div[data-math-block]"), rule("span.katex-display", undefined, 60), rule("span.mwe-math-element", isDisplayed, 60)],
-  toDOM: (node) => ["div", { "data-math-block": "", "data-latex": node.attrs.latex }, node.attrs.latex],
-  leafText: (node) => node.attrs.latex,
+  parseDOM: [
+    { tag: "div[data-math-block]", preserveWhitespace: "full" },
+    rendered("span.katex-display", undefined, 60),
+    rendered("span.mwe-math-element", isDisplayed, 60),
+  ],
+  toDOM: () => ["div", { "data-math-block": "" }, 0],
 };

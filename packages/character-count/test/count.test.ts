@@ -1,4 +1,4 @@
-import { union } from "@editor-components/core";
+import { addEffects, remote, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { defineMentions } from "@editor-components/mentions";
 import { setup } from "@editor-components/test-utils";
@@ -29,7 +29,7 @@ test("a limit stops typing past it, but lets a document over it get shorter", ()
   view.dispatch(view.state.tr.insertText("f", 6));
   expect(view.state.doc.textContent).toBe("abcde");
   // Another peer's change, and text being composed, go through; then deleting still works.
-  view.dispatch(view.state.tr.insertText("xy", 6).setMeta("remote", true));
+  view.dispatch(addEffects(view.state.tr.insertText("xy", 6), remote.of(true)));
   view.dispatch(view.state.tr.insertText("z", 8).setMeta("composition", 1));
   expect(view.state.doc.textContent).toBe("abcdexyz");
   view.dispatch(view.state.tr.delete(7, 8));
@@ -43,4 +43,22 @@ test("a word limit counts words, and the lowest of two limits holds", () => {
   view.dispatch(view.state.tr.insertText(" three", 8));
   expect(view.state.doc.textContent).toBe("one two");
   expect(characterCountState(view.state)).toMatchObject({ maxCharacters: 100, maxWords: 2 });
+});
+
+test("an edit counts only the block it changed again", () => {
+  const { view } = (current = setup(defineBasicExtension(), `<p>one two</p><ul><li><p>three</p></li></ul><p>four</p>`));
+  expect(countText(view.state.doc)).toEqual({ characters: 16, words: 4 });
+  const segment = Intl.Segmenter.prototype.segment;
+  const segmented: string[] = [];
+  Intl.Segmenter.prototype.segment = function (this: Intl.Segmenter, input: string) {
+    segmented.push(input);
+    return segment.call(this, input);
+  };
+  try {
+    view.dispatch(view.state.tr.insertText(" five", view.state.doc.content.size - 1));
+    expect(countText(view.state.doc)).toEqual({ characters: 21, words: 5 });
+  } finally {
+    Intl.Segmenter.prototype.segment = segment;
+  }
+  expect(new Set(segmented)).toEqual(new Set(["four five"]));
 });

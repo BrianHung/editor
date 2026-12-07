@@ -1,8 +1,22 @@
-import { defineFacet, definePlugin, type Extension, type Facet, facetValue, Priority, withPriority } from "@editor-components/core";
+import {
+  deleteBackward,
+  defineFacet,
+  definePlugin,
+  enter,
+  type Extension,
+  type Facet,
+  facetValue,
+  isSafeURL,
+  Priority,
+  union,
+  withPriority,
+} from "@editor-components/core";
 import type { Node } from "prosemirror-model";
-import type { EditorState, Plugin } from "prosemirror-state";
+import type { Command, EditorState, Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
+import { mediaKeys } from "./keymap";
 import { mediaPlugins } from "./plugin";
+import { textAttr } from "./schema";
 import type { MediaUpload } from "./upload";
 
 /** A picture's or a player's size in CSS pixels, as it loads. */
@@ -66,16 +80,19 @@ export function isFileURL(text: string, kind: string, extensions: readonly strin
   return new RegExp(`^https?://\\S+\\.(?:${extensions.join("|")})(?:[?#]\\S*)?$`, "i").test(url);
 }
 
+const MEDIA_SCHEMES = ["http", "https", "blob"];
+
+/** `data:` types a browser runs as a page or a script, which a download link never takes. */
+const ACTIVE = /^(?:text\/html|application\/xhtml\+xml|image\/svg\+xml|text\/xml|application\/xml|[\w.+-]+\/(?:x-)?(?:java|ecma)script)$/;
+
 /**
- * Whether a media block may load `src`: `http(s)`, `blob:`, or a `data:` URL (of the `kind`, when
- * given). Anything else, such as `javascript:`, is dropped.
+ * Whether a media block may load or link to `src`: a relative address, `http(s)`, `blob:`, or a
+ * `data:` URL. With a `kind` (`"image"`, `"video"`), only a `data:` URL of that kind; without one (a
+ * file's link), one of any type that doesn't run as a page (no HTML, SVG, XML or script). Anything
+ * else, such as `javascript:`, is dropped. Core's `isSafeURL` reads it.
  */
 export const isSafeMediaSrc = (src: string, kind?: string): boolean =>
-  /^(?:https?:|blob:)/i.test(src.trim()) ||
-  src
-    .trim()
-    .toLowerCase()
-    .startsWith(kind ? `data:${kind}/` : "data:");
+  isSafeURL(src, { schemes: MEDIA_SCHEMES, data: kind ? [`${kind}/`] : (type) => !ACTIVE.test(type) });
 
 /** The media blocks an editor has. `defineMediaBlock` adds to it, and brings the shared plugin and keys once. */
 export const mediaBlocks: Facet<MediaBlockSpec> = defineFacet<MediaBlockSpec>({
@@ -83,10 +100,17 @@ export const mediaBlocks: Facet<MediaBlockSpec> = defineFacet<MediaBlockSpec>({
   name: "mediaBlocks",
   // Above the base keys, so Enter in a caption and the arrows around a block come here first.
   enables: withPriority(
-    definePlugin((ctx): Plugin[] => mediaPlugins(ctx.facet(mediaBlocks))),
+    union(
+      definePlugin((ctx): Plugin[] => mediaPlugins(ctx.facet(mediaBlocks))),
+      enter.handler((state, dispatch, view) => keysIn(state).enter(state, dispatch, view)),
+      deleteBackward.handler((state, dispatch, view) => keysIn(state).backspace(state, dispatch, view)),
+    ),
     Priority.high,
   ),
 });
+
+/** The keys around the media blocks of `state`'s editor. */
+const keysIn = (state: EditorState): { enter: Command; backspace: Command } => mediaKeys((node) => isMedia(state, node));
 
 /** The spec of a media block's node type, or undefined when it isn't one. */
 export function mediaSpec(state: EditorState, name: string): MediaBlockSpec | undefined {
@@ -97,7 +121,7 @@ export function mediaSpec(state: EditorState, name: string): MediaBlockSpec | un
 export const isMedia = (state: EditorState, node: Node | null | undefined): node is Node => !!node && !!mediaSpec(state, node.type.name);
 
 /** A media block's source: its `src` (or the spec's `source`), empty while it waits for one. */
-export const mediaSource = (state: EditorState, node: Node): string => (node.attrs[mediaSpec(state, node.type.name)?.source ?? "src"] as string) ?? "";
+export const mediaSource = (state: EditorState, node: Node): string => textAttr(node, mediaSpec(state, node.type.name)?.source ?? "src");
 
 /**
  * Make `name` a media block. Added once per node type; the shared plugin and keys come with the

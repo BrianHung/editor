@@ -48,12 +48,14 @@ The state and view are ProseMirror's own, and commands are ProseMirror commands.
 | [`@editor-components/code-block`](packages/code-block/README.md) | Code blocks with a language, and a header with a language menu and Copy |
 | [`@editor-components/code-highlights`](packages/code-highlights/README.md) | Syntax highlighting for code blocks, re-tokenizing only the lines an edit changes |
 | [`@editor-components/character-count`](packages/character-count/README.md) | Characters and words in the document or the selection, and an optional limit |
+| [`@editor-components/collaboration`](packages/collaboration/README.md) | Other people's cursors, selections and names, from Yjs, Automerge, Loro or positions of your own |
 | [`@editor-components/columns`](packages/columns/README.md) | Blocks side by side, with widths you drag |
 | [`@editor-components/comments`](packages/comments/README.md) | Comment anchors that map through every change; storage is yours |
 | [`@editor-components/embed`](packages/embed/README.md) | Videos, designs, maps and more in sandboxed frames, from a pasted link |
 | [`@editor-components/emoji`](packages/emoji/README.md) | `:shortcode:` conversion, completions and a picker |
 | [`@editor-components/find`](packages/find/README.md) | Find and replace, with case, whole-word and regular-expression options |
 | [`@editor-components/link-popover`](packages/link-popover/README.md) | The link at the cursor: open, copy, edit or remove it; and a card that previews a link or mention |
+| [`@editor-components/markdown`](packages/markdown/README.md) | Markdown in and out, with each package's rules, and Markdown on the clipboard |
 | [`@editor-components/math`](packages/math/README.md) | Inline and block equations, rendered with KaTeX |
 | [`@editor-components/media`](packages/media/README.md) | Images, videos and files, with captions, resizing, uploads and a reserved box; the layer embeds share |
 | [`@editor-components/mentions`](packages/mentions/README.md) | Inline mentions of people and pages |

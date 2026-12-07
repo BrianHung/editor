@@ -1,9 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
+import { positioned } from "./position";
 
 async function chatgpt(page: Page) {
-  await page.goto("/");
-  await page.getByRole("tab", { name: "ChatGPT" }).click();
-  const scene = page.getByRole("region", { name: "ChatGPT" });
+  await page.goto("/gallery/#chatgpt");
+  // The gallery's first ChatGPT scene is its new chat; the home page shows a conversation.
+  const scene = page.getByRole("region", { name: "ChatGPT" }).first();
   const box = scene.getByLabel("Ask ChatGPT");
   await box.click();
   return { scene, box };
@@ -35,7 +36,7 @@ test("ChatGPT's `@` offers tools and apps as wide as the box: a tool becomes a p
   const menu = page.getByRole("listbox", { name: "Tools and apps" });
   await expect(menu).toBeVisible();
   const composer = (await scene.locator("[data-slot=message-composer]").boundingBox())!;
-  expect(Math.round((await menu.boundingBox())!.width)).toBe(Math.round(composer.width));
+  expect(Math.round((await positioned(menu)).width)).toBe(Math.round(composer.width));
   // With a query, the results sort under headings.
   await page.keyboard.type("s");
   await expect(menu.getByRole("group", { name: "Plugins" })).toBeVisible();
@@ -85,8 +86,8 @@ test("ChatGPT's `+` opens the same tools as wide as the box, and the text keeps 
   await scene.getByRole("button", { name: "Add files and more" }).click();
   const menu = page.getByRole("menu");
   const composer = (await scene.locator("[data-slot=message-composer]").boundingBox())!;
-  // Polled: the menu scales in.
-  await expect.poll(async () => Math.round((await menu.boundingBox())!.width)).toBe(Math.round(composer.width));
+  // The menu scales in: its box once it has settled.
+  expect(Math.round((await positioned(menu)).width)).toBe(Math.round(composer.width));
   await menu.getByRole("menuitem", { name: /Web search/ }).click();
   await expect(scene.getByRole("button", { name: "Remove Web search" })).toBeVisible();
   await expect(box).toBeFocused();
@@ -108,7 +109,8 @@ test("ChatGPT's model button opens an effort slider under the box; the name abov
   await page.keyboard.press("ArrowRight");
   await expect(slider).toHaveAttribute("aria-valuetext", "High, 3 of 3");
   // Its right edge is the button's, and it touches the box: under it, or over it where there's no room.
-  const [p, b, c] = await Promise.all([panel.boundingBox(), button.boundingBox(), scene.locator("[data-slot=message-composer]").boundingBox()]);
+  const p = await positioned(panel);
+  const [b, c] = await Promise.all([button.boundingBox(), scene.locator("[data-slot=message-composer]").boundingBox()]);
   expect(Math.round(p!.x + p!.width)).toBe(Math.round(b!.x + b!.width));
   expect([Math.round(c!.y + c!.height), Math.round(c!.y - p!.height)]).toContain(Math.round(p!.y));
 

@@ -34,7 +34,7 @@ const SIDEBAR_TEXT = ld("#5f5e59", "#9b9b9b");
 const DIVIDER = ld("#f0efed", "rgb(255 255 255 / 0.055)");
 const FONT = "ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', Helvetica, 'Apple Color Emoji', Arial, sans-serif";
 
-const CONTENT = `<p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><h3>This week</h3><div data-checklist data-checked="true"><span data-checklist-box></span><div data-checklist-text>Write the one-pager</div></div><div data-checklist data-checked="false"><span data-checklist-box></span><div data-checklist-text>Ship the gallery</div></div><h3>Launch</h3><p>Launch when the error rate stays under <span data-math-inline data-latex="0.1\\%"></span> for a day.</p><p></p>`;
+const CONTENT = `<p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><h3>This week</h3><div data-checklist data-checked="true"><span data-checklist-box></span><div data-checklist-text>Write the one-pager</div></div><div data-checklist data-checked="false"><span data-checklist-box></span><div data-checklist-text>Ship the gallery</div></div><h3>Launch</h3><p>Launch when the error rate stays under <span data-math-inline>0.1\\%</span> for a day.</p><p></p>`;
 
 /**
  * A quote is one block: Enter at the end of its last line starts a text block after it, and Shift+Enter
@@ -53,7 +53,7 @@ const leaveQuote: Command = (state, dispatch) => {
 // under a paragraph it does nothing, as the page has no indented paragraphs.
 const page = union(
   withPriority(enter.handler(leaveQuote), Priority.highest),
-  definePage({ mentions: { selectable: false }, placeholder: "Press / to insert blocks", title: "New page", blockKeys: { tabNests: true } }),
+  definePage({ mentions: { selectable: false }, placeholder: "Press / to insert blocks", title: "New page", blockKeys: { tabNests: true }, palette }),
   defineCallout(),
 );
 

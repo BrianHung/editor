@@ -18,7 +18,7 @@ function columnDepth($pos: ResolvedPos): number {
 const arrow =
   (dir: Dir): Command =>
   (state, dispatch, view) => {
-    const { $cursor } = state.selection as TextSelection;
+    const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
     if (!$cursor) return false;
     const depth = columnDepth($cursor);
     if (!depth) return false;
@@ -41,7 +41,7 @@ const arrow =
  * column gives way to its blocks.
  */
 const backspace: Command = (state, dispatch) => {
-  const { $cursor } = state.selection as TextSelection;
+  const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
   if (!$cursor || $cursor.parentOffset > 0) return false;
   const depth = columnDepth($cursor);
   if (!depth || $cursor.index(depth - 1) === 0) return false;
@@ -59,11 +59,13 @@ const backspace: Command = (state, dispatch) => {
   return true;
 };
 
-/** The keys in columns: arrows in reading order, Backspace across a column's start. */
+/** The arrows in columns, in reading order. */
 export const columnKeys: Record<string, Command> = {
   ArrowUp: arrow("up"),
   ArrowLeft: arrow("left"),
   ArrowDown: arrow("down"),
   ArrowRight: arrow("right"),
-  Backspace: backspace,
 };
+
+/** Backspace across a column's start, as a handler of core's `deleteBackward`. */
+export const columnBackspace: Command = backspace;

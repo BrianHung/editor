@@ -7,8 +7,18 @@ import { defineCodeBlockViews, useCodeBlock } from "@editor-components/code-bloc
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { defineColumns } from "@editor-components/columns";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
-import { type Content, type Extension, union } from "@editor-components/core";
-import { type BlockKeysOptions, defineBasicExtension, defineMarkdownPaste, definePlaceholder, defineTypography } from "@editor-components/extensions";
+import { type Content, type EditorMode, type Extension, union } from "@editor-components/core";
+import { type BlockKeysOptions, defineBasicExtension, definePlaceholder, defineTypography, matchPalette } from "@editor-components/extensions";
+import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
+import { defineMarkdownCopy, defineMarkdownPaste } from "@editor-components/markdown";
+import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
+import { defineColumnsMarkdown } from "@editor-components/columns/markdown";
+import { defineMathMarkdown } from "@editor-components/math/markdown";
+import { defineMediaMarkdown } from "@editor-components/media/markdown";
+import { defineMentionsMarkdown } from "@editor-components/mentions/markdown";
+import { definePageMarkdown } from "@editor-components/page/markdown";
+import { defineTableMarkdown } from "@editor-components/table/markdown";
+import { defineTableOfContentsMarkdown } from "@editor-components/toc/markdown";
 import type { Palette } from "@editor-components/extensions/color";
 import { openLinkEditor } from "@editor-components/link-popover";
 import { defineEmoji } from "@editor-components/emoji";
@@ -25,7 +35,6 @@ import { definePageAttrs, definePageTitle } from "@editor-components/page";
 import { defineMathViews } from "@editor-components/math/react";
 import { defineTable } from "@editor-components/table";
 import { defineTableOfContents, isHeading } from "@editor-components/toc";
-import { marked } from "marked";
 import type { Node } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import type { ReactNode } from "react";
@@ -36,6 +45,7 @@ import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { CodeHeaderCopy, CodeHeaderLanguage, CodeHeaderWrap, CodeLanguageMenu, codeHeaderButton } from "@/components/ui/code-language-menu";
 import { DiagramActions } from "@/components/ui/diagram-viewer";
 import { defineLastColorKey } from "@/components/ui/color-menu";
+import { palette as defaultPalette } from "@/components/ui/color-palette";
 import { ColumnControls } from "@/components/ui/column-controls";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { FindBar, findHighlights } from "@/components/ui/find-bar";
@@ -67,6 +77,8 @@ export interface PageOptions {
   codeBlock?: CodeBlockOptions;
   /** Options for the page's keys (`defineBlockKeys`): `keepFirstHeading` for Backspace to leave the first block's heading one, `tabNests` for Tab to nest a block in the one above. */
   blockKeys?: BlockKeysOptions;
+  /** The colors pasted ones become the nearest of, and copied ones are written as. Default `palette` from color-palette. */
+  palette?: Palette;
 }
 
 const PREVIEW_MODES = [
@@ -136,7 +148,7 @@ function CodeHeader() {
 }
 
 /**
- * A page's extensions: a page's layout and settings (full width, cover, icon, font), a title with `title`, every block, blocks selected as blocks, highlighted code with a language menu and Mermaid diagrams, pasted Markdown, arrows as you type, tables, equations,
+ * A page's extensions: copy and paste with other apps, a page's layout and settings (full width, cover, icon, font), a title with `title`, every block, blocks selected as blocks, highlighted code with a language menu and Mermaid diagrams, Markdown pasted in and copied out, arrows as you type, tables, equations,
  * images, files, columns, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder;
  * ⌘⇧H applies the color picked last. The `/`, `@` and `:` menus add their own completions.
  */
@@ -150,16 +162,29 @@ export function definePage({
   quoteTrigger,
   codeBlock,
   blockKeys,
+  palette = defaultPalette,
 }: PageOptions = {}) {
   return union(
-    defineBasicExtension({ quoteTrigger, codeBlock, blockKeys }),
+    // Colors pasted from other apps become the palette's nearest; copied, they're written out for apps without its CSS.
+    defineBasicExtension({ quoteTrigger, codeBlock, blockKeys, color: { paste: matchPalette(palette) }, clipboard: { colors: { palette, scheme: "light" } } }),
     // The page's grid, which a style's --editor-page-* tokens size, and its settings on the doc.
     definePageAttrs(),
     title === undefined ? union() : definePageTitle({ placeholder: title }),
     defineLastColorKey(),
     blockSelection ? defineBlockSelection() : union(),
-    // Pasted Markdown becomes blocks, and -> becomes →.
-    defineMarkdownPaste({ toHTML: (markdown) => marked.parse(markdown, { async: false }) }),
+    // Each block's Markdown: pasted Markdown becomes blocks, and what is copied is Markdown as plain text.
+    defineExtensionsMarkdown(),
+    defineCodeBlockMarkdown(),
+    defineTableMarkdown(),
+    defineMathMarkdown(),
+    defineMediaMarkdown(),
+    defineColumnsMarkdown(),
+    defineMentionsMarkdown({ kinds: mentions?.kinds }),
+    defineTableOfContentsMarkdown(),
+    definePageMarkdown(),
+    defineMarkdownPaste(),
+    defineMarkdownCopy(),
+    // -> becomes →.
     defineTypography(),
     // Line numbers show where a style sets --editor-code-line-numbers-display.
     defineCodeBlockViews({ Header: CodeHeader, Preview: MermaidPreview, lineNumbers: true }),
@@ -199,6 +224,12 @@ export interface PageEditorProps {
   /** Your own extensions instead of `definePage()`. Read once. */
   extension?: Extension;
   onDocChange?: (doc: Node) => void;
+  /**
+   * What the person may do: `"edit"` (the default), `"suggest"` (needs `defineSuggestions` from
+   * @editor-components/review in `extension`), `"comment"` (select and comment, through the
+   * toolbar's `actions`) or `"view"`. Read-only modes hide the handle, the menus and the formatting.
+   */
+  mode?: EditorMode;
   className?: string;
   /** The text's accessible name. */
   label?: string;
@@ -230,6 +261,7 @@ export function PageEditor({
   defaultContent,
   extension = page,
   onDocChange,
+  mode,
   className,
   label = "Page text",
   toolbar,
@@ -243,7 +275,7 @@ export function PageEditor({
   children,
 }: PageEditorProps) {
   return (
-    <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange}>
+    <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange} mode={mode}>
       {header}
       <Editor.Content className={cn(findHighlights, className)} aria-label={label} />
       {slashMenu === undefined ? <SlashMenu items={slashItems} /> : slashMenu}

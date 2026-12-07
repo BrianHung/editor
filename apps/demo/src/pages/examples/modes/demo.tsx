@@ -1,0 +1,80 @@
+import { addComment, commentsState, defineComments } from "@editor-components/comments";
+import { type EditorMode, union } from "@editor-components/core";
+import { useCommand, useEditorState } from "@editor-components/react";
+import { acceptAllSuggestions, defineSuggestions, rejectAllSuggestions, suggestionsOf } from "@editor-components/review";
+import { Toolbar } from "@editor-components/toolbar/react";
+import { useId, useState } from "react";
+import { BubbleToolbar, toolbarButton } from "@/components/ui/formatting-toolbar";
+import { definePage, openLink, PageEditor } from "@/components/ui/page-editor";
+
+const MODES: { mode: EditorMode; label: string }[] = [
+  { mode: "edit", label: "Editing" },
+  { mode: "suggest", label: "Suggesting" },
+  { mode: "comment", label: "Commenting" },
+  { mode: "view", label: "Viewing" },
+];
+
+const extension = union(definePage(), defineSuggestions(), defineComments());
+
+let next = 0;
+
+/** The toolbar's Comment: anchors a comment to the selected text. The only button in the comment mode. */
+function CommentButton() {
+  return (
+    <Toolbar.Button aria-label="Comment" className={toolbarButton} command={addComment(`comment-${++next}`)}>
+      Comment
+    </Toolbar.Button>
+  );
+}
+
+/** How many comments and suggestions the page has, with Accept all and Reject all for the suggestions while editing. */
+function Status({ mode }: { mode: EditorMode }) {
+  const run = useCommand();
+  const comments = useEditorState((state) => commentsState(state).comments.filter((c) => !c.orphaned).length);
+  const suggestions = useEditorState((state) => suggestionsOf(state).length);
+  return (
+    <div className="flex min-h-8 items-center gap-3 text-sm text-muted-foreground" data-slot="modes-status">
+      <span>
+        {comments} {comments === 1 ? "comment" : "comments"}, {suggestions} {suggestions === 1 ? "suggestion" : "suggestions"}
+      </span>
+      {mode === "edit" && suggestions > 0 && (
+        <>
+          <button type="button" className="rounded-md border px-2 py-0.5 text-foreground" onClick={() => run(acceptAllSuggestions())}>
+            Accept all
+          </button>
+          <button type="button" className="rounded-md border px-2 py-0.5 text-foreground" onClick={() => run(rejectAllSuggestions())}>
+            Reject all
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** One page in each mode a shared document offers: editing, suggesting, commenting and viewing. */
+export function ModesDemo() {
+  const [mode, setMode] = useState<EditorMode>("edit");
+  const name = useId();
+  return (
+    <div className="flex w-full max-w-xl flex-col gap-4">
+      <fieldset className="flex flex-wrap gap-1 rounded-lg border p-1 text-sm" aria-label="Mode">
+        {MODES.map((m) => (
+          <label key={m.mode} className="cursor-pointer rounded-md px-3 py-1 has-checked:bg-muted has-checked:font-medium">
+            <input type="radio" name={name} value={m.mode} checked={mode === m.mode} onChange={() => setMode(m.mode)} className="sr-only" />
+            {m.label}
+          </label>
+        ))}
+      </fieldset>
+      <PageEditor
+        className="pl-10"
+        extension={extension}
+        mode={mode}
+        label="Page in modes"
+        toolbar={<BubbleToolbar onLink={openLink} actions={<CommentButton />} />}
+        defaultContent='<h2>Launch plan</h2><p>Switch modes above. Viewing reads, selects and copies; commenting adds a comment to selected text; suggesting keeps your edits as suggestions; editing changes the page.</p><div data-checklist="" data-checked="false"><div data-checklist-text="">Write the announcement</div></div><p>Read the <a href="https://prosemirror.net">ProseMirror guide</a> first.</p><p></p>'
+      >
+        <Status mode={mode} />
+      </PageEditor>
+    </div>
+  );
+}

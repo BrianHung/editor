@@ -32,7 +32,7 @@ export function App() {
 }
 ```
 
-`Toolbar.Root`, `.Group`, `.Button`, `.Mark`, `.Block` and `.Separator` follow React Aria's toolbar pattern: the arrow keys move between buttons, and Tab leaves. `Toolbar.Button` takes any ProseMirror `command`. A pressed button has `aria-pressed` and `data-active`. A button whose command doesn't apply, or whose editor has `editable={false}`, is `aria-disabled` and stays reachable. The parts render no styles.
+`Toolbar.Root`, `.Group`, `.Button`, `.Mark`, `.Block` and `.Separator` follow React Aria's toolbar pattern: the arrow keys move between buttons, and Tab leaves. `Toolbar.Button` takes any ProseMirror `command`. A pressed button has `aria-pressed` and `data-active`. A button whose command doesn't apply, or would change the document in a mode that can't (`"comment"`, `"view"`), is `aria-disabled` and stays reachable; a Comment button stays enabled there. The parts render no styles.
 
 ## Over the selection
 
@@ -60,7 +60,7 @@ function Bubble() {
 }
 ```
 
-The toolbar shows while text outside code is selected and the editor or the toolbar has focus, once the pointer is up; `shouldShow(state)` decides otherwise. Spread `popupProps` on the popover, and `partProps` on any popup the toolbar opens in a portal of its own, so focus moving into it doesn't close the toolbar. Alt+F10 in the text moves focus into the toolbar (`focusBubbleMenu()`), and Escape returns it; `defineBubbleMenu({ focusKey })` sets another key.
+The toolbar shows while text outside code is selected and the editor or the toolbar has focus, once the pointer is up; `shouldShow(state)` decides otherwise. It shows in the `"comment"` mode too, for a Comment button, and never in `"view"`. Spread `popupProps` on the popover, and `partProps` on any popup the toolbar opens in a portal of its own, so focus moving into it doesn't close the toolbar. Alt+F10 in the text moves focus into the toolbar (`focusBubbleMenu()`), and Escape returns it; `defineBubbleMenu({ key })` sets another key.
 
 ## Entry points
 

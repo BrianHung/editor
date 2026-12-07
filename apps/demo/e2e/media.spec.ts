@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { positioned } from "./position";
 
 // Tall enough that the drags' starts and ends are on screen together.
 test.use({ viewport: { width: 1280, height: 1600 } });
@@ -20,7 +21,7 @@ test("a block dropped over the middle of an image moves next to it", async ({ pa
   await page.mouse.move(box.x + 30, box.y + 8);
   const handle = page.getByRole("button", { name: "Block options" });
   await expect.poll(async () => Math.abs(((await handle.boundingBox())?.y ?? -999) - box.y)).toBeLessThan(30);
-  const from = (await handle.boundingBox())!;
+  const from = await positioned(handle);
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
   const to = (await image.locator("img").boundingBox())!;

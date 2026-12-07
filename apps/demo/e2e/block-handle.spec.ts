@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { positioned } from "./position";
 
 test("the handle follows the hovered block and centres on its first line; its menu moves the block", async ({ page }) => {
   await page.goto("/");
@@ -45,7 +46,7 @@ test("a block dropped just above the first block or below the last goes first or
     const box = (await blocks.nth(index).boundingBox())!;
     await page.mouse.move(box.x + 30, box.y + 8);
     await expect.poll(async () => Math.abs(((await handle.boundingBox())?.y ?? -999) - box.y)).toBeLessThan(30);
-    const from = (await handle.boundingBox())!;
+    const from = await positioned(handle);
     await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
     await page.mouse.down();
     const [first, last] = await blocks.evaluateAll((els) => [els[0]!.getBoundingClientRect(), els.at(-1)!.getBoundingClientRect()]);
@@ -58,7 +59,42 @@ test("a block dropped just above the first block or below the last goes first or
   await expect.poll(async () => (await texts())[0]).toBe(third);
 
   const moved = (await texts())[1]!;
+  // The page can be taller than the scene: scrolled to its end, the room below its last block shows.
+  await editor.evaluate((el) => {
+    const scroller = el.closest(".overflow-y-auto")!;
+    scroller.scrollTop = scroller.scrollHeight;
+  });
   await drag(1, (_, last) => last.y + last.height + 30);
   // Last, after the page's empty last line: the room below the last block is the page's own.
   await expect.poll(async () => (await texts()).at(-1)).toBe(moved);
+});
+
+test("a block dragged by its handle shows a line between blocks where it will land, gone on the drop", async ({ page }) => {
+  await page.goto("/");
+  const editor = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  const blocks = editor.locator(":scope > :not([data-page-title])");
+  const handle = page.getByRole("button", { name: "Block options" });
+  const line = page.locator('[data-slot="editor-drop-indicator"]');
+  const moved = (await blocks.nth(0).textContent())!;
+
+  const box = (await blocks.nth(0).boundingBox())!;
+  await page.mouse.move(box.x + 30, box.y + 8);
+  await expect.poll(async () => Math.abs(((await handle.boundingBox())?.y ?? -999) - box.y)).toBeLessThan(30);
+  const from = (await handle.boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  // Into the lower half of the third block: the line is along its bottom edge, as wide as the block.
+  const target = (await blocks.nth(2).boundingBox())!;
+  await page.mouse.move(target.x + 60, target.y + target.height - 2, { steps: 10 });
+  // The browser sends dragover again while the pointer rests; a last small move stands in for it.
+  await page.mouse.move(target.x + 61, target.y + target.height - 2);
+  await expect(line).toHaveCount(1);
+  const drawn = (await line.boundingBox())!;
+  expect(Math.abs(drawn.y + drawn.height / 2 - (target.y + target.height))).toBeLessThan(4);
+  expect(Math.abs(drawn.width - target.width)).toBeLessThan(2);
+  await expect(page.locator(".editor-drop-cursor")).toBeHidden();
+
+  await page.mouse.up();
+  await expect(line).toHaveCount(0);
+  await expect.poll(async () => blocks.nth(2).textContent()).toBe(moved);
 });

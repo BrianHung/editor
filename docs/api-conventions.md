@@ -11,6 +11,9 @@ packages already do.
 - A `/react` entry, where there is one, adds React node views, hooks and headless parts. It imports
   its own root entry by package name (`@editor-components/table`, not `../index`), so the root
   entry's plugin keys exist once. Biome enforces this.
+- A `/markdown` entry, where there is one, adds the package's Markdown rules for
+  `@editor-components/markdown`: `define<Feature>Markdown()`, through the `markdownRules` facet, so
+  the root entry never loads markdown-it. Like `/react`, it imports its root entry by package name.
 - `@editor-components/extensions` has one entry per feature (`/bold`, `/list`), so importing one
   feature doesn't bring in the others.
 - An internal helper that nothing outside its package uses isn't exported.
@@ -133,6 +136,7 @@ Headless parts are components grouped under the feature's name: `Toolbar.Root`, 
 | ProseMirror modules (`prosemirror-*`) and `@handlewithcare/react-prosemirror` | Peer dependency, with a matching dev dependency, one range per module across the repository | Plugin keys, step types and selection classes must come from a single copy in the app. |
 | Other `@editor-components/*` packages | Peer dependency | One copy of each package's plugin keys and facets. |
 | `react`, `react-dom`, `@editor-components/react` | Peer dependency, optional (`peerDependenciesMeta`) when only the `/react` entry needs them | The root entry works without React. |
+| `@editor-components/markdown` | Peer dependency, optional, for the `/markdown` entry | The root entry works without Markdown. |
 | A large library the app may already have, or loads itself (`mermaid`, `@pierre/highlights`) | Peer dependency | The app picks its version and loads it once. |
 | A library used inside the package only (`katex`, `react-aria`) | Dependency | It needs no single instance, and the app needn't know about it. |
 
@@ -157,22 +161,29 @@ the packages safe under any collaboration binding:
    another peer's edit leaves the documents different for good. One that returns false during IME
    composition breaks typing in Chinese, Japanese and Korean. Limits (a character limit) refuse
    local input only.
-4. **Tell remote from local with `isRemoteTransaction(tr)`** from core, never by `addToHistory`.
-   Local transactions that stay out of undo (selection-only updates, UI state, a normalizer) set
-   `addToHistory: false` too. `isRemoteTransaction` recognises y-prosemirror's and
-   prosemirror-collab's transactions as they are; any other binding (Automerge, Loro, your own) sets
-   `tr.setMeta("remote", true)` on the transactions it dispatches.
+4. **Tell remote from local with `isRemoteTransaction(tr, state)`** from core, never by
+   `addToHistory`. Local transactions that stay out of undo (selection-only updates, UI state, a
+   normalizer) set `addToHistory: false` too. A binding adds the `remote` effect to the transactions
+   it dispatches, or is recognised by its own plugin key through the `remoteTransactions` facet;
+   never by a plugin's name.
 5. **Map positions through every transaction.** Plugin state that holds positions (a hovered block,
    a dismissed link, a comment anchor) maps them through `tr.mapping`, so another peer's edit above
    moves them rather than breaking them.
-6. **Store only what can't be derived.** A node's attributes hold what the author chose (a URL, a
-   width), not what a peer computed from it (a provider, an aspect ratio), which two peers could
-   compute differently.
+6. **Store only what can't be derived from the document.** A node's attributes hold what the author
+   chose (a URL, a width), not what code computes from them (an embed's provider, its frame's
+   address, a heading's number), which two peers or two versions of a package could compute
+   differently. A media block's `aspectRatio` is the one kind of derived value stored: a fact about
+   the file itself, read from it once (as it uploads, or as a link goes in) by the peer that put it
+   in. It can't be worked out from the document, only by loading the file, and every reader needs it
+   before the file loads to keep the block's box from jumping. The same file gives every peer the
+   same value, so storing it can't make two documents disagree. A value is stored this way only when
+   all three hold: it describes the source rather than the document, it is costly or impossible to
+   read again, and the first paint needs it.
 7. **Keep in-progress state where peers can see it.** State that only the local peer has, such as an
    upload's progress in a decoration, shows as an empty block to everyone else. Store a marker in the
    document if other peers need to know.
-8. **UI state is not an edit.** Opening a menu or a find bar dispatches a transaction with plugin
-   meta, no document change, and `addToHistory: false`.
+8. **UI state is not an edit.** Opening a menu or a find bar dispatches a transaction with an effect
+   (`defineEffect` from core), no document change, and `addToHistory: false`.
 
 Test a plugin that writes to the document with two peers (`test-utils` runs peers through
 prosemirror-collab): check that both documents end the same and that neither wrote anything twice.

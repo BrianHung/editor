@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { positioned } from "./position";
 
 test("resting on a page mention loads a small read-only copy of the page under it; moving onto the card keeps it; a link switches it at once; typing closes it", async ({
   page,
@@ -13,7 +14,7 @@ test("resting on a page mention loads a small read-only copy of the page under i
   await mention.hover();
   await expect(card.getByText("What ships this quarter")).toBeVisible();
   const under = (await mention.boundingBox())!;
-  expect((await card.getByText("What ships this quarter").boundingBox())!.y).toBeGreaterThan(under.y + under.height);
+  expect((await positioned(card.getByText("What ships this quarter"))).y).toBeGreaterThan(under.y + under.height);
 
   // The page's own blocks, drawn by a read-only editor.
   const preview = card.getByRole("img", { name: "🗺️ Roadmap" });

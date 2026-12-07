@@ -1,5 +1,5 @@
 import type { EditorState } from "prosemirror-state";
-import type { CompartmentRef, Extension } from "./extension";
+import { type CompartmentRef, type Extension, makeExtension, nodeOf } from "./extension";
 import { locate } from "./facet";
 import { resolve } from "./resolve";
 
@@ -35,7 +35,7 @@ let count = 0;
 export function defineCompartment(name = `compartment${++count}`): Compartment {
   const compartment: Compartment = {
     name,
-    of: (extension) => ({ parts: null, children: [extension], priority: undefined, compartment }),
+    of: (extension) => makeExtension({ parts: null, children: [extension], priority: undefined, compartment }),
     get(state) {
       const built = locate(state);
       if (!built) return undefined;
@@ -43,8 +43,9 @@ export function defineCompartment(name = `compartment${++count}`): Compartment {
       let found: Extension | undefined;
       const walk = (ext: Extension) => {
         if (found) return;
-        if (ext.compartment === compartment) found = ext.children?.[0];
-        else for (const child of ext.children ?? []) walk(child);
+        const node = nodeOf(ext);
+        if (node.compartment === compartment) found = node.children?.[0];
+        else for (const child of node.children ?? []) walk(child);
       };
       walk(built.root);
       return found;

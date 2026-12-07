@@ -1,6 +1,6 @@
 # @editor-components/review
 
-The changes between two documents, shown in place block by block, with accept and reject. For `@editor-components/core`.
+The changes between two documents, shown in place block by block, and edits suggested as they are made, with accept and reject. For `@editor-components/core`.
 
 ## Installation
 
@@ -54,7 +54,7 @@ export function Page({ earlier }: { earlier: string }) {
 - Blocks are aligned with Myers' diff, after skipping the blocks that are the same at the start and the end, so an edit in one block of a long document costs little.
 - Blocks with an `id` attribute (from `@editor-components/block-ids`, say) are matched by id. Blocks without one are matched by content, and a removed and an added block in the same place count as one changed block when they are of one type and share a word, or one of them is empty.
 - A block moved to another place is a deletion and an insertion.
-- Each change has an `id` to key UI on, and its `before` and `after` ranges. A changed textblock also lists the words added and removed in `text`.
+- Each change has an `id` to key UI on, and its `before` and `after` ranges. A changed textblock also lists the text added and removed in `text`, from [prosemirror-changeset](https://github.com/ProseMirror/prosemirror-changeset)'s diff: a word partly replaced is shown replaced whole, while letters only added to or only removed from a word are shown alone.
 
 ## The review
 
@@ -84,9 +84,36 @@ Commands:
 
 `useReview()` from `/react` returns the changes, the current one, and the commands above bound to the view: `next`, `previous`, `select`, `accept`, `reject`, `acceptAll` and `rejectAll`. Each change has an `anchor` for a popover or a margin note. It ships no markup or styles.
 
-## Planned
+## Suggestions
 
-Suggested edits, where changes are recorded as they are typed rather than compared afterwards, on [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes).
+Where a review compares two documents afterwards, suggestions are recorded as they are made. `defineSuggestions()` records them in the `"suggest"` mode (`defineMode`, or `Editor.Root`'s `mode`), on [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes):
+
+```tsx
+import { union } from "@editor-components/core";
+import { acceptSuggestion, defineSuggestions, rejectSuggestion, suggestionsOf } from "@editor-components/review";
+
+const extension = union(defineBasicExtension(), defineSuggestions());
+
+<Editor.Root extension={extension} mode="suggest">…</Editor.Root>
+```
+
+| Suggested | Stored as |
+|---|---|
+| Typed or pasted content | An `insertion` mark (`<ins data-id>`) |
+| Deleted content | Kept, with a `deletion` mark (`<del data-id>`) |
+| A changed mark or attribute (bold, a heading's level) | A `modification` mark |
+| A whole block inserted or deleted (Enter, Backspace that joins) | The same marks on the block, which every node holding blocks allows (`facets.blockMarks`) |
+
+The marks are in the document, so every peer sees the suggestions; typing next to your own suggestion extends it. Each change is rewritten in a dispatch filter (`facets.dispatchFilters`), which `Editor.Root` runs on every dispatch; a plain view calls `filterDispatch(state, tr)` in its `dispatchTransaction`. Another peer's edit, an undo and a redo are not rewritten.
+
+| API | Does |
+|---|---|
+| `suggestionsOf(state)` | The suggestions, `{ id, kind, from, to }`, in document order. |
+| `acceptSuggestion(id)`, `acceptAllSuggestions()` | Make it: an insertion stays, a deletion goes. |
+| `rejectSuggestion(id)`, `rejectAllSuggestions()` | Drop it: an insertion goes, a deletion stays, a modification is undone. |
+| `selectSuggestion(id)` | Select its content. |
+
+Accepting and rejecting are edits, so they work in the `"edit"` mode, not in `"suggest"`. `defineSuggestions({ generateId })` sets how a new suggestion's id is made; by default it is random, so two people suggesting at once never share one. Style them with the `--editor-suggestion-*` tokens.
 
 ## License
 

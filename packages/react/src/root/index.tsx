@@ -1,4 +1,16 @@
-import { type Compartment, type Content, type Extension, createState, parseContent, resolve, union } from "@editor-components/core";
+import {
+  type Compartment,
+  type Content,
+  type EditorMode,
+  type Extension,
+  createState,
+  defineCompartment,
+  defineMode,
+  filterDispatch,
+  parseContent,
+  resolve,
+  union,
+} from "@editor-components/core";
 import { type MarkViewComponentProps, type NodeViewComponentProps, ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
 import { EditorState, type Transaction } from "prosemirror-state";
@@ -24,8 +36,12 @@ export interface RootProps {
   onDocChange?: (doc: Node, state: EditorState) => void;
   /** Called after every transaction, with the new state. */
   onStateChange?: (state: EditorState, tr: Transaction) => void;
-  /** Whether it can be edited. */
-  editable?: boolean;
+  /**
+   * What the person may do: `"edit"` (the default), `"suggest"`, `"comment"` or `"view"`. In
+   * `"comment"` and `"view"` nothing they do changes the document, and another peer's edits still
+   * arrive. It can change while the editor runs.
+   */
+  mode?: EditorMode;
   children?: ReactNode;
 }
 
@@ -54,9 +70,12 @@ function ViewBridge({ onView }: { onView: (view: EditorView | null) => void }) {
  * `<Editor.Content>` for the text, and any toolbar or menu, which read the state with
  * `useEditorState` and run commands on the view.
  */
-export function Root({ extension: initial, defaultContent, onDocChange, onStateChange, editable = true, children }: RootProps) {
+export function Root({ extension: initial, defaultContent, onDocChange, onStateChange, mode = "edit", children }: RootProps) {
+  // The mode sits in a compartment of the Root's own, in front of the base extension, so it wins
+  // over a mode the extension sets; a new `mode` swaps what it holds.
+  const [modes] = useState(() => defineCompartment("root-mode"));
   // The base extension, as it was on mount; a new value of the prop later is not read.
-  const [extension] = useState(() => initial);
+  const [extension] = useState(() => union(modes.of(defineMode(mode)), initial));
   // react-prosemirror keys its React node views with this plugin; one instance, so its state is kept.
   const [keys] = useState(() => reactKeys());
   // HTML can't be parsed on a server, and hydrating must render what the server did: until the
@@ -67,38 +86,51 @@ export function Root({ extension: initial, defaultContent, onDocChange, onStateC
     const made = createState(extension, { content: waiting ? undefined : defaultContent });
     return made.reconfigure({ plugins: [...made.plugins, keys] });
   });
-  // The parts read the state from this store, and hear of a new one once it is rendered, so the
-  // view and the parts agree.
+  // The parts and node views read the state from this store. It holds the state this render draws,
+  // set while rendering as react-prosemirror's own selectors are, so a node view drawn for a new
+  // document reads that document and not the one before (a pasted block can be past the old end).
+  // Subscribers hear of it once it is committed.
   const [store] = useState(() => createEditorStore(state));
-  useIsomorphicLayoutEffect(() => {
-    if (store.get() === state) return;
-    store.set(state);
-    store.notify();
-  }, [store, state]);
+  store.set(state);
+  useIsomorphicLayoutEffect(() => store.notify(), [store, state]);
   const [view, setView] = useState<EditorView | null>(null);
-  // Transactions can come several before a render (a paste, a plugin's follow-up), so each applies
-  // to the newest state, kept here, and the callbacks run once per transaction, outside React's updater.
+  // The newest state, which every transaction applies to: transactions can come several before a
+  // render (a paste, a plugin's follow-up). It is written only where a new state is made, never
+  // while rendering: a render can run with an older state than the newest (React may render an
+  // urgent update before a transition's), and must not take the editor back to it.
   const latest = useRef(state);
-  latest.current = state;
+  const update = useCallback((next: EditorState) => {
+    latest.current = next;
+    setState(next);
+  }, []);
   const filled = useRef(!waiting);
   useIsomorphicLayoutEffect(() => {
     if (filled.current || !onPage) return;
     filled.current = true;
     // A new state rather than a transaction: the content is where the editor starts, not an edit to undo.
     const { schema, plugins } = latest.current;
-    const next = EditorState.create({ schema, plugins, doc: parseContent(schema, defaultContent!) });
-    latest.current = next;
-    setState(next);
+    update(EditorState.create({ schema, plugins, doc: parseContent(schema, defaultContent!) }));
   }, [onPage]);
+  // The callbacks of the last committed render, so a render that is thrown away never runs its own.
   const callbacks = useRef({ onDocChange, onStateChange });
-  callbacks.current = { onDocChange, onStateChange };
-  const dispatchTransaction = (tr: Transaction) => {
-    const next = latest.current.apply(tr);
-    latest.current = next;
-    setState(next);
-    callbacks.current.onStateChange?.(next, tr);
-    if (tr.docChanged) callbacks.current.onDocChange?.(next.doc, next);
-  };
+  useIsomorphicLayoutEffect(() => {
+    callbacks.current = { onDocChange, onStateChange };
+  });
+  const dispatchTransaction = useCallback(
+    (dispatched: Transaction) => {
+      // What the extensions dispatch instead (an edit recorded as a suggestion), then the state's own
+      // filter, which refuses what the mode doesn't allow.
+      const prev = latest.current;
+      const tr = filterDispatch(prev, dispatched);
+      const next = prev.apply(tr);
+      // Refused (by the mode, or another filter): nothing happened.
+      if (next === prev) return;
+      update(next);
+      callbacks.current.onStateChange?.(next, tr);
+      if (next.doc !== prev.doc) callbacks.current.onDocChange?.(next.doc, next);
+    },
+    [update],
+  );
 
   // Extensions added while the editor runs (a menu's keys, from useExtension). Their plugins are
   // resolved against the state's schema with the base, so every plugin keeps its state.
@@ -131,18 +163,20 @@ export function Root({ extension: initial, defaultContent, onDocChange, onStateC
   useIsomorphicLayoutEffect(() => {
     // Nothing added or swapped yet: the state already has the base's plugins.
     if (added === NONE && contents === NO_CONTENTS) return;
-    const next = latest.current.reconfigure({ plugins: [...resolved.plugins, keys] });
-    latest.current = next;
-    setState(next);
-  }, [added, contents, resolved, keys]);
+    update(latest.current.reconfigure({ plugins: [...resolved.plugins, keys] }));
+  }, [added, contents, resolved, keys, update]);
 
-  const context = useMemo(() => ({ store, view, editable, addExtension, reconfigure }), [store, view, editable, addExtension, reconfigure]);
+  // The tree holds the mode the Root mounted with; another is swapped in, and given back when the
+  // prop returns to it.
+  const [mounted] = useState(mode);
+  useIsomorphicLayoutEffect(() => (mode === mounted ? undefined : reconfigure(modes, defineMode(mode))), [mode, mounted, modes, reconfigure]);
+
+  const context = useMemo(() => ({ store, view, addExtension, reconfigure }), [store, view, addExtension, reconfigure]);
   return (
     <EditorContext.Provider value={context}>
       <ProseMirror
         state={state}
         dispatchTransaction={dispatchTransaction}
-        editable={() => editable}
         nodeViewComponents={resolved.components.nodes as NodeViewComponents}
         markViewComponents={resolved.components.marks as MarkViewComponents}
       >

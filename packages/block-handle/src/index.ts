@@ -1,4 +1,4 @@
-import { defineKeymap, definePlugin, isRemoteTransaction, Priority, union, withPriority } from "@editor-components/core";
+import { addEffects, defineEffect, defineKeymap, definePlugin, effectOf, isRemoteTransaction, Priority, union, withPriority } from "@editor-components/core";
 import { type BlockRange, blockRange, blockRangeAt } from "@editor-components/extensions/block-actions";
 import { type Command, type EditorState, Plugin, PluginKey, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -7,7 +7,7 @@ import type { EditorView } from "prosemirror-view";
 export interface BlockHandleState {
   /** Where the block under the pointer starts, or null. Another peer's edit moves it; typing clears it. */
   hovered: number | null;
-  /** The block's menu: closed, or opened from the pointer or from the keyboard (`menuKey`). */
+  /** The block's menu: closed, or opened from the pointer or from the keyboard (`defineBlockHandle`'s `key`). */
   menu: "pointer" | "keyboard" | null;
   /** A block is being dragged from the handle. */
   dragging: boolean;
@@ -18,7 +18,10 @@ const key = new PluginKey<BlockHandleState>("block-handle");
 /** The block handle's state, or null in an editor without `defineBlockHandle`. */
 export const blockHandleState = (state: EditorState): BlockHandleState | null => key.getState(state) ?? null;
 
-const update = (state: EditorState, meta: Partial<BlockHandleState>) => state.tr.setMeta(key, meta).setMeta("addToHistory", false);
+/** A change to the handle's state: any of its fields. */
+const setHandle = defineEffect<Partial<BlockHandleState>>();
+
+const update = (state: EditorState, change: Partial<BlockHandleState>) => addEffects(state.tr, setHandle.of(change)).setMeta("addToHistory", false);
 
 /** Options for `openBlockMenu`. */
 export interface OpenBlockMenuOptions {
@@ -207,35 +210,35 @@ function blockHandleView(view: EditorView) {
 
 /** Options for `defineBlockHandle`. */
 export interface BlockHandleOptions {
-  /** The key that opens the block's menu from the text, as ProseMirror names it. Default `Mod-/`. */
-  menuKey?: string;
+  /** The key that opens the block's menu from the text, as ProseMirror names it. Default `Mod-/`; `null` binds none. */
+  key?: string | null;
 }
 
 /**
  * The handle beside the block under the pointer (`blockHandleState`): which block it is for, its
  * menu, and dragging. The block is mapped through another peer's edit (`isRemoteTransaction`) and
- * forgotten when you type. ⌘/ (`menuKey`) opens the menu for the block with the cursor. Needs
+ * forgotten when you type. ⌘/ (`key`) opens the menu for the block with the cursor. Needs
  * `defineBlockActions`. `useBlockHandle` in `/react` reads it.
  */
-export function defineBlockHandle({ menuKey = "Mod-/" }: BlockHandleOptions = {}) {
+export function defineBlockHandle({ key: menuKey = "Mod-/" }: BlockHandleOptions = {}) {
   const plugin = new Plugin<BlockHandleState>({
     key,
     state: {
       init: () => ({ hovered: null, menu: null, dragging: false }),
-      apply(tr, value) {
+      apply(tr, value, _old, state) {
         let { hovered } = value;
         if (hovered !== null && tr.docChanged) {
-          if (isRemoteTransaction(tr)) {
+          if (isRemoteTransaction(tr, state)) {
             const mapped = tr.mapping.mapResult(hovered, 1);
             hovered = mapped.deletedAfter ? null : mapped.pos;
           } else if (!value.dragging) hovered = null;
         }
-        const meta = tr.getMeta(key) as Partial<BlockHandleState> | undefined;
-        if (!meta && hovered === value.hovered) return value;
-        return { ...value, hovered, ...meta };
+        const change = effectOf(tr, setHandle);
+        if (!change && hovered === value.hovered) return value;
+        return { ...value, hovered, ...change };
       },
     },
     view: blockHandleView,
   });
-  return union(definePlugin(plugin), withPriority(defineKeymap({ [menuKey]: openBlockMenu({ from: "keyboard" }) }), Priority.high));
+  return union(definePlugin(plugin), withPriority(defineKeymap(menuKey ? { [menuKey]: openBlockMenu({ from: "keyboard" }) } : {}), Priority.high));
 }

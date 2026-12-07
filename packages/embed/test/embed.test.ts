@@ -4,7 +4,7 @@ import { DOMParser, Slice } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineVideo, insertVideo, setMediaLink } from "@editor-components/media";
+import { defineVideo, insertMedia, setMediaLink } from "@editor-components/media";
 import {
   builtinProviders,
   defineEmbed,
@@ -104,7 +104,7 @@ test("with paste: embed a supported link embeds at once, and any other link stay
 test("a video site's link given to a video's picker makes an embed in its place, and a video file's link given to an embed makes a video", () => {
   const { view, doc, run, select, press, type } = (current = setup(union(defineBasicExtension(), defineVideo(), defineEmbed()), "<p></p>"));
   select(1);
-  run(insertVideo());
+  run(insertMedia("video"));
   press("Mod-Alt-m");
   type("Demo");
   press("Mod-Alt-m");

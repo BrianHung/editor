@@ -1,6 +1,7 @@
 import {
   closeMediaPicker,
   type MediaAlign,
+  mediaAttrsOf,
   mediaPicker,
   mediaUploadAt,
   type MediaWidth,
@@ -10,21 +11,19 @@ import {
   setMediaAttrs,
   spansWidth,
 } from "@editor-components/media";
-import { blockWidthAttrs } from "@editor-components/core";
+import { blockWidthOf } from "@editor-components/core";
 import { type NodeViewComponentProps, shallowEqual, useEditable, useEditorState, useEditorView } from "@editor-components/react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import {
   type ComponentPropsWithoutRef,
-  type CSSProperties,
   createContext,
   forwardRef,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
-  type Ref,
   useCallback,
   useContext,
   useEffect,
@@ -108,7 +107,7 @@ export interface UseMediaBlock {
   /** Move a handle a step with the arrow keys (ten pixels, fifty with Shift), from its `keydown`. */
   resizeByKey: (side: MediaResizeSide) => (event: ReactKeyboardEvent<HTMLElement>) => void;
   /** The element the content is drawn in, which handles resize. */
-  frameRef: Ref<HTMLDivElement>;
+  frameRef: (el: HTMLDivElement | null) => void;
 }
 
 type Size = { width: MediaWidth; height: number | null };
@@ -149,11 +148,14 @@ export function useMediaBlock(
   const stopDrag = useRef<(() => void) | null>(null);
   useEffect(() => () => stopDrag.current?.(), []);
 
-  const { width, height, align, aspectRatio } = node.attrs as { width: MediaWidth; height?: number | null; align: MediaAlign; aspectRatio?: number | null };
+  const { width, align, aspectRatio } = mediaAttrsOf(node);
+  // An embed has a height of its own; other blocks take theirs from their width and shape.
+  const height = typeof node.attrs.height === "number" ? node.attrs.height : null;
   const spans = spansWidth(node.attrs);
   /** Its width in pixels, when it has one; a share of the column is measured instead. */
   const px = typeof width === "number" ? width : null;
-  const own = (node.attrs[source] as string) || "";
+  const value: unknown = node.attrs[source];
+  const own = typeof value === "string" ? value : "";
   const preview = upload?.local ? upload.preview : null;
   const status: MediaStatus = upload?.status === "failed" ? "failed" : upload && (upload.local || !own) ? "uploading" : own ? "ready" : "empty";
 
@@ -179,14 +181,14 @@ export function useMediaBlock(
     const pace = (align === "center" ? 2 : 1) * (side === "left" ? -1 : 1);
     const w = Math.round(Math.min(column, Math.max(minWidth, rect.width + dx * pace)));
     // As wide as the column, a block that fills it by default needs no width of its own.
-    return { width: fill && w >= column ? null : w, height: height ?? null };
+    return { width: fill && w >= column ? null : w, height };
   };
   /** Store a size a handle gave, when it changed, on the block if it is still there. */
   const commitSize = (side: MediaResizeSide, next: Size) => {
     if (!view || view.isDestroyed || view.state.doc.nodeAt(getPos())?.type !== node.type) return;
     // A width of its own puts a block that reached past the column back in it.
     const attrs: Record<string, unknown> = side === "bottom" ? { height: next.height } : { width: next.width, layout: null };
-    const changed = side === "bottom" ? next.height !== (height ?? null) : next.width !== width;
+    const changed = side === "bottom" ? next.height !== height : next.width !== width;
     if (changed) setMediaAttrs(attrs, getPos())(view.state, view.dispatch);
   };
 
@@ -199,9 +201,9 @@ export function useMediaBlock(
     const handle = event.currentTarget;
     handle.setPointerCapture(event.pointerId);
     const rect = box.getBoundingClientRect();
-    const column = (box.parentElement as HTMLElement).clientWidth;
+    const column = box.parentElement?.clientWidth ?? rect.width;
     const start = { x: event.clientX, y: event.clientY };
-    let next: Size = { width, height: height ?? null };
+    let next: Size = { width, height };
     const move = (e: PointerEvent) => {
       next = sizeFor(side, rect, column, e.clientX - start.x, e.clientY - start.y);
       setLive(next);
@@ -223,13 +225,13 @@ export function useMediaBlock(
 
   const resizeByKey = (side: MediaResizeSide) => (event: ReactKeyboardEvent<HTMLElement>) => {
     const box = frame.current;
-    const keys = side === "bottom" ? { ArrowUp: -1, ArrowDown: 1 } : { ArrowLeft: -1, ArrowRight: 1 };
-    const direction = keys[event.key as keyof typeof keys];
+    const keys: Readonly<Record<string, number>> = side === "bottom" ? { ArrowUp: -1, ArrowDown: 1 } : { ArrowLeft: -1, ArrowRight: 1 };
+    const direction = keys[event.key];
     if (!editable || !view || !box || !direction) return;
     event.preventDefault();
     const step = (event.shiftKey ? 50 : 10) * direction;
-    const column = (box.parentElement as HTMLElement).clientWidth;
     const rect = box.getBoundingClientRect();
+    const column = box.parentElement?.clientWidth ?? rect.width;
     // From its stored size, so keys pressed faster than it draws each count.
     commitSize(side, sizeFor(side, { width: px ?? rect.width, height: height ?? rect.height }, column, step, step));
   };
@@ -248,7 +250,7 @@ export function useMediaBlock(
     align,
     width: live ? live.width : width,
     spans,
-    height: live ? live.height : (height ?? null),
+    height: live ? live.height : height,
     aspectRatio: aspectRatio ?? null,
     minWidth,
     minHeight,
@@ -292,10 +294,10 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
   ref,
 ) {
   const block = useMediaBlock(nodeProps, { source, fill, minWidth, minHeight });
-  const style: Record<string, string> = {};
-  const layout = blockWidthAttrs(block.node.attrs.layout);
+  const style: Record<`--editor-media-${string}`, string> = {};
+  const layout = blockWidthOf(block.node);
   const width = mediaWidthCSS(block.width);
-  if (width && !block.node.attrs.layout) style["--editor-media-width"] = width;
+  if (width && !layout) style["--editor-media-width"] = width;
   if (block.height) style["--editor-media-height"] = `${block.height}px`;
   if (block.aspectRatio) style["--editor-media-aspect"] = String(block.aspectRatio);
   return (
@@ -306,7 +308,7 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
         {...{ [kind]: "" }}
         data-media=""
         data-align={block.align}
-        {...layout}
+        data-layout={layout ?? undefined}
         data-fill={fill ? "" : undefined}
         data-selected={block.selected ? "" : undefined}
         data-status={block.status}
@@ -314,7 +316,7 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
         data-caption={block.node.content.size || block.inCaption ? undefined : "hidden"}
         data-resizing={block.resizing ? "" : undefined}
         aria-busy={block.status === "uploading" ? true : undefined}
-        style={{ ...props.style, ...style } as CSSProperties}
+        style={{ ...props.style, ...style }}
       >
         {children}
       </figure>
@@ -337,7 +339,7 @@ export const Frame = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div"> 
     <div
       {...props}
       ref={(el) => {
-        (block.frameRef as (el: HTMLDivElement | null) => void)(el);
+        block.frameRef(el);
         if (typeof ref === "function") ref(el);
         else if (ref) ref.current = el;
       }}
@@ -346,7 +348,7 @@ export const Frame = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div"> 
       onMouseDown={(event: ReactMouseEvent<HTMLDivElement>) => {
         onMouseDown?.(event);
         if (event.defaultPrevented || !selectOnPress || event.button !== 0) return;
-        if ((event.target as Element).closest("button, a, [data-slot=media-resize]")) return;
+        if (event.target instanceof Element && event.target.closest("button, a, [data-slot=media-resize]")) return;
         event.preventDefault();
         block.select();
       }}
@@ -455,10 +457,7 @@ export function Caption({ nodeProps, placeholder, children }: { nodeProps: NodeV
   const block = useMediaBlockContext();
   const labels = useContext(MediaLabels);
   return (
-    <figcaption
-      ref={nodeProps.contentDOMRef as Ref<HTMLElement>}
-      data-placeholder={block.inCaption && !block.node.content.size ? (placeholder ?? labels.caption) : undefined}
-    >
+    <figcaption ref={nodeProps.contentDOMRef} data-placeholder={block.inCaption && !block.node.content.size ? (placeholder ?? labels.caption) : undefined}>
       {children}
     </figcaption>
   );

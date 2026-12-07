@@ -1,16 +1,22 @@
 import { InputRule, undoInputRule } from "prosemirror-inputrules";
-import { type Command, EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
+import { EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
 import {
   Priority,
   type Content,
+  addEffects,
+  defineEffect,
+  effectOf,
+  effectsOf,
+  hasEffect,
   type Extension,
-  captionedBlockAt,
-  captionedBlockKeys,
   changedRanges,
   createState,
   isRemoteTransaction,
+  isSafeURL,
+  remote,
+  remoteTransactions,
   defineInputRule,
   defineKeymap,
   defineMarks,
@@ -134,16 +140,22 @@ test("changedRanges: what a group of transactions wrote, in the last one's docum
   ]);
 });
 
-test("isRemoteTransaction: what each collaboration binding marks its own with, and not a local edit kept out of history", () => {
-  const tr = () => createState(basics()).tr.insertText("x", 1);
-  // y-prosemirror and prosemirror-collab mark theirs with these plugin keys.
-  expect(isRemoteTransaction(tr().setMeta(new PluginKey("y-sync"), { isChangeOrigin: true }))).toBe(true);
-  expect(isRemoteTransaction(tr().setMeta(new PluginKey("collab"), { version: 1 }).setMeta("addToHistory", false))).toBe(true);
-  expect(isRemoteTransaction(tr().setMeta(new PluginKey("loro-sync"), { type: "non-local-updates" }))).toBe(true);
-  expect(isRemoteTransaction(tr().setMeta(new PluginKey("loro-sync"), { type: "doc-changed" }))).toBe(false);
-  expect(isRemoteTransaction(tr().setMeta("remote", true))).toBe(true);
-  expect(isRemoteTransaction(tr().setMeta("addToHistory", false))).toBe(false);
-  expect(isRemoteTransaction(tr())).toBe(false);
+test("isRemoteTransaction: the remote effect, a binding's own mark through remoteTransactions, and not a local edit kept out of history", () => {
+  const sync = new PluginKey("sync");
+  const state = createState(
+    union(
+      basics(),
+      remoteTransactions.of((tr) => tr.getMeta(sync)?.origin === "peer"),
+    ),
+  );
+  const tr = () => state.tr.insertText("x", 1);
+  expect(isRemoteTransaction(addEffects(tr(), remote.of(true)), state)).toBe(true);
+  expect(isRemoteTransaction(tr().setMeta(sync, { origin: "peer" }), state)).toBe(true);
+  expect(isRemoteTransaction(tr().setMeta(sync, { origin: "here" }), state)).toBe(false);
+  // Only the binding's own key: another plugin of the same name is not it.
+  expect(isRemoteTransaction(tr().setMeta(new PluginKey("sync"), { origin: "peer" }), state)).toBe(false);
+  expect(isRemoteTransaction(tr().setMeta("addToHistory", false), state)).toBe(false);
+  expect(isRemoteTransaction(tr(), state)).toBe(false);
 });
 
 describe("input rules", () => {
@@ -246,55 +258,29 @@ test("getText reads a leaf as its leafText, a line break as a newline, and any o
   expect(getText(doc)).toBe("hi @Grace\nok\n\nnext");
 });
 
-describe("captioned blocks", () => {
-  const isFigure = (node: { type: { name: string } }) => node.type.name === "figure";
-  const figure = () =>
-    defineNodes({
-      figure: {
-        content: "inline*",
-        group: "block",
-        isolating: true,
-        selectable: true,
-        parseDOM: [{ tag: "figure" }],
-        toDOM: () => ["figure", 0],
-      },
-    });
-  const keys = captionedBlockKeys(isFigure);
-  const at = (content: string, pos: number) => {
-    const state = createState(union(basics(), figure()), { content });
-    return state.apply(state.tr.setSelection(TextSelection.create(state.doc, pos)));
-  };
-  const applied = (state: EditorState, command: Command) => {
-    let next = state;
-    command(state, (tr) => {
-      next = state.apply(tr);
-    });
-    return next;
-  };
+test("isSafeURL reads the scheme as a browser does, and lets through only the schemes, data types and relative URLs asked for", () => {
+  for (const bad of ["javascript:alert(1)", "java\tscript:alert(1)", " \u0001javascript:alert(1)", "JAVASCRIPT:x", "data:text/html,x", "vbscript:x", ""])
+    expect(isSafeURL(bad)).toBe(false);
+  for (const good of ["/docs", "#top", "a.png", "https://a.com", "mailto:a@b.co", "tel:123"]) expect(isSafeURL(good)).toBe(true);
+  const picture = { schemes: ["http", "https", "blob"], data: ["image/"] };
+  expect(isSafeURL("data:image/png;base64,AA", picture)).toBe(true);
+  expect(isSafeURL("data:text/html,x", picture)).toBe(false);
+  expect(isSafeURL("mailto:a@b.co", picture)).toBe(false);
+  expect(isSafeURL("blob:https://a.com/1", picture)).toBe(true);
+  expect(isSafeURL("data:application/pdf,x", { data: (type) => type === "application/pdf" })).toBe(true);
+  expect(isSafeURL("/frame", { schemes: ["https"], relative: false })).toBe(false);
+});
 
-  test("the arrows select the block from the line beside it, then go into its caption", () => {
-    const selected = applied(at("<p>ab</p><figure>cap</figure>", 3), keys.ArrowDown);
-    expect(captionedBlockAt(selected, isFigure)).toMatchObject({ pos: 4, inCaption: false });
-    expect(captionedBlockAt(applied(selected, keys.ArrowDown), isFigure)).toMatchObject({ pos: 4, inCaption: true });
-  });
-
-  test("past the page's first or last block the arrows are left to the next handler, such as the gap cursor's", () => {
-    const last = applied(at("<p>ab</p><figure></figure>", 3), keys.ArrowDown);
-    expect(captionedBlockAt(last, isFigure)).toMatchObject({ pos: 4, inCaption: false });
-    expect(keys.ArrowDown(last)).toBe(false);
-    const first = applied(at("<figure>cap</figure><p>ab</p>", 6), keys.ArrowUp);
-    expect(captionedBlockAt(first, isFigure)).toMatchObject({ pos: 0, inCaption: false });
-    expect(keys.ArrowUp(first)).toBe(false);
-  });
-
-  test("Enter in a caption starts a line below, taking the words after the cursor", () => {
-    const state = applied(at("<figure>capt</figure>", 4), keys.Enter);
-    expect(state.doc.toString()).toBe('doc(figure("cap"), paragraph("t"))');
-  });
-
-  test("Backspace on an empty line after a block selects the block and removes the line", () => {
-    const state = applied(at("<figure>cap</figure><p></p>", 6), keys.Backspace);
-    expect(state.doc.toString()).toBe('doc(figure("cap"))');
-    expect(captionedBlockAt(state, isFigure)).toMatchObject({ pos: 0, inCaption: false });
-  });
+test("effects: typed values a transaction carries, read back by their kind, in order", () => {
+  const open = defineEffect<number>();
+  const close = defineEffect<null>();
+  const state = createState(basics());
+  const tr = addEffects(state.tr, open.of(1), close.of(null));
+  addEffects(tr, open.of(2));
+  expect(effectsOf(tr, open)).toEqual([1, 2]);
+  expect(effectOf(tr, open)).toBe(2);
+  expect(effectOf(tr, close)).toBeNull();
+  expect(hasEffect(tr, close)).toBe(true);
+  expect(hasEffect(state.tr, close)).toBe(false);
+  expect(effectsOf(state.tr, open)).toEqual([]);
 });
