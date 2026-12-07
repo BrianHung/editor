@@ -1,10 +1,11 @@
 import { defineCompartment, defineFacet, defineKeymap, facetValue, isActive, union } from "@editor-components/core";
 import { defineBasicExtension, defineDoc, defineParagraph, defineText, toggleBold } from "@editor-components/extensions";
-import { StrictMode } from "react";
+import { StrictMode, startTransition, useState } from "react";
+import { flushSync } from "react-dom";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { TextSelection } from "prosemirror-state";
+import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { Editor, useCommand, useCompartment, useEditorState, useEditorView, useExtension } from "../src";
@@ -246,4 +247,41 @@ test("hydrating a server render of HTML content matches it, then fills in the co
   expect(view.state.doc.textContent).toBe("hello");
   expect(view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "z", ctrlKey: true })))).toBeFalsy();
   container.remove();
+});
+
+let rerender: (n: number) => void = () => {};
+let newest: EditorState | null = null;
+const ab = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "ab" }] }] };
+
+/** A Root whose parent re-renders it on demand, reporting its newest state. */
+function TransitionHost() {
+  const [n, setN] = useState(0);
+  rerender = setN;
+  return (
+    <Editor.Root
+      extension={extension}
+      defaultContent={ab}
+      onStateChange={(state) => {
+        newest = state;
+      }}
+    >
+      <Probe />
+      <span data-n={n} />
+      <Editor.Content />
+    </Editor.Root>
+  );
+}
+
+test("a render that skips a transition's update doesn't lose the transaction: the next applies after it", async () => {
+  render(<TransitionHost />);
+  await act(async () => {});
+  await act(async () => {
+    // A transaction in a transition (react-prosemirror leaves an `async` one to React's scheduling),
+    // then an urgent render of the Root before the transition's, which sees the older state. The next
+    // transaction, made from the newest state, must apply to it rather than to what that render saw.
+    startTransition(() => view.dispatch(view.state.tr.insertText("1", 3).setMeta("async", true)));
+    flushSync(() => rerender(1));
+    flushSync(() => view.dispatch(newest!.tr.insertText("2", 1)));
+  });
+  expect(view.state.doc.textContent).toBe("2ab1");
 });
