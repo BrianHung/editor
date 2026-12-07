@@ -698,15 +698,14 @@
 /*
  * Tables, measured in Notion: columns 120px until dragged by their border (a 3px blue line), cells
  * 7px 9px of 14px text on 20px lines, and as wide as their columns. A table's scroll area spans the
- * page from edge to edge, its first column's rule under the text's first letter and the page's
- * gutter after its last, so a table wider than the text reaches toward the page's right edge, and
- * past it scrolls under a thin grey bar (measured in dark). It is 8px from the blocks around it, as
- * a paragraph is.
+ * page from edge to edge, its first column 8px in from the text and the page's gutter after its
+ * last, so a table wider than the text reaches toward the page's right edge, and past it scrolls
+ * under a thin grey bar (measured in dark). It is 8px from the blocks around it, as a paragraph is.
  */
 .style-notion [data-slot="editor-content"] :is([data-table], :has(> [data-table])) {
   --editor-table-breakout-start: full-start;
   --editor-table-breakout-end: full-end;
-  --editor-table-breakout-inset-start: calc(var(--editor-page-inset) + 2px);
+  --editor-table-breakout-inset-start: calc(var(--editor-page-inset) + 8px);
   --editor-table-breakout-inset-end: var(--editor-page-inset);
 }
 .style-notion [data-slot="editor-content"] > :is([data-table], :has(> [data-table])) {
