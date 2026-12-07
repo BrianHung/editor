@@ -271,7 +271,7 @@ test("effects: typed values a transaction carries, read back by their kind, in o
   addEffects(tr, open.of(2));
   expect(effectsOf(tr, open)).toEqual([1, 2]);
   expect(effectOf(tr, open)).toBe(2);
-  expect(effectOf(tr, close)).toBeUndefined();
+  expect(effectOf(tr, close)).toBeNull();
   expect(hasEffect(tr, close)).toBe(true);
   expect(hasEffect(state.tr, close)).toBe(false);
   expect(effectsOf(state.tr, open)).toEqual([]);
