@@ -1,0 +1,7 @@
+---
+"@editor-components/extensions": patch
+"@editor-components/page": patch
+"@editor-components/math": patch
+---
+
+Enter in a line of a list item's body (a toggle's) starts the next line there rather than the next item, and Backspace at the start of an item with a body takes it out of the list with its body, as in Notion. A page keeps the caret clear of its scroller's top and bottom edges. KaTeX counts as loaded once its common fonts are, so equations don't flash in.
