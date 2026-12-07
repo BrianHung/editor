@@ -2,7 +2,7 @@
 /*
  * Publish every package to GitHub Packages, privately, for apps that consume the editor before
  * its public release. GitHub Packages scopes must be the owner's, so `@editor-components/<name>`
- * goes out as `@brianhung/editor-components-<name>`, and its dependencies on its siblings become
+ * goes out as `@brianhung/editor-components-<name>`, and its dependencies on its siblings (peers too) become
  * `npm:` aliases: the code still imports `@editor-components/*`. A consumer depends on them the
  * same way: `"@editor-components/core": "npm:@brianhung/editor-components-core@<version>"`.
  *
@@ -66,6 +66,7 @@ try {
       description: `${json.description ?? ""} (Private build of ${json.name} at ${sha.slice(0, 7)}.)`.trim(),
       dependencies: alias(json.dependencies),
       optionalDependencies: alias(json.optionalDependencies),
+      peerDependencies: alias(json.peerDependencies),
       devDependencies: undefined,
       scripts: undefined,
       publishConfig: { registry: REGISTRY, access: "restricted" },
