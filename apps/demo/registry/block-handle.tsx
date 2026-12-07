@@ -649,7 +649,7 @@ function LanguageSubmenu({
       <EditorSubmenuTrigger icon={<EditorIcons.language className="size-4" />}>Language</EditorSubmenuTrigger>
       <EditorMenuContent side="right" align="start" data-menu="language" className={cn(blockMenuSurface, "max-h-80")} {...submenuProps}>
         <MenuSearch placeholder="Search for a language…" value={query} onChange={setQuery} />
-        <EditorMenuRadioGroup value={language} onValueChange={(id: string) => run(setCodeLanguage(block.from, id))}>
+        <EditorMenuRadioGroup value={language} onValueChange={(id: string) => run(setCodeLanguage(id, block.from))}>
           {shown.map((l) => (
             <EditorMenuRadioItem key={l.id} value={l.id} closeOnClick>
               {l.label}

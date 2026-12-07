@@ -17,7 +17,7 @@ import { union } from "@editor-components/core";
 import { defineDoc, defineParagraph, defineText } from "@editor-components/extensions";
 import { defineCodeBlock } from "@editor-components/code-block";
 
-const extension = union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ defaultLanguage: () => "typescript" }));
+const extension = union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ defaultLanguage: "typescript" }));
 ```
 
 | Key | Action |
@@ -30,11 +30,23 @@ const extension = union(defineDoc(), defineText(), defineParagraph(), defineCode
 | ⌘⌥C | Make the block code |
 | ⌘⌥M | Go to the block's caption, starting one; in an empty caption, take it away |
 
-`defineCodeBlock({ leaveOnBlankLines: true })` also leaves the block when Enter is pressed on a second blank line at its end, removing the blank lines. It is off by default, so blank lines can be typed freely.
+`defaultLanguage` is a language, or a function read each time a block is made (to start in the last language picked, say). `defineCodeBlock({ leaveOnBlankLines: true })` also leaves the block when Enter is pressed on a second blank line at its end, removing the blank lines. It is off by default, so blank lines can be typed freely.
 
 Code copied from VS Code pastes as a block in its language. HTML from GitHub, GitLab and syntax highlighters (`language-*`, `lang-*`) keeps its language. Languages are stored lower case with common aliases resolved (`ts` is `typescript`).
 
-Commands are creators that return a ProseMirror `Command`: `setCodeBlock(attrs?)`, `setCodeLanguage(pos, language)`, `deleteCodeBlock(pos)`, `setCodeWrap(wrap, pos?)`, `toggleCodeWrap(pos?)`, `setCodeCaption(caption, pos?)`, `toggleCodeCaption(pos?)`, `indentCode()`, `outdentCode()`, `newlineKeepingIndent()`, `leaveAfterBlankLines()` and `codeBlockToParagraph()`. `CODE_LANGUAGES`, `languageLabel` and `normalizeLanguage` describe the languages. The node is `code_block`, with `attrs.language`, `attrs.wrap` (long lines wrap rather than scroll; `data-wrap` in HTML) and `attrs.caption` (null for none; `data-caption`).
+Commands are creators that return a ProseMirror `Command`. Those that act on a block take its position last, and without it act on the block the selection is in:
+
+| Command | What it does |
+|---|---|
+| `setCodeBlock(attrs?)` | Makes the selected blocks code |
+| `setCodeLanguage(language, pos?)` | Sets the language, normalized |
+| `setCodeWrap(wrap, pos?)`, `toggleCodeWrap(pos?)` | Long lines wrap or scroll |
+| `setCodeCaption(caption, pos?)`, `toggleCodeCaption(pos?)` | Sets the caption, `""` to start one or `null` for none |
+| `deleteCodeBlock(pos?)` | Deletes the block, the cursor going to the block in its place |
+| `openCodeLanguageMenu(pos?)`, `closeCodeLanguageMenu()` | Opens or closes the language menu; `codeLanguageMenu(state)` is the open block's position |
+| `indentCode()`, `outdentCode()`, `newlineKeepingIndent()`, `leaveAfterBlankLines()`, `codeBlockToParagraph()` | What the keys above do |
+
+`CODE_LANGUAGES` (each a `CodeLanguage`, `{ id, label }`), `languageLabel` and `normalizeLanguage` describe the languages. The node is `code_block`, with `attrs.language`, `attrs.wrap` (`data-wrap` in HTML) and `attrs.caption` (null for none; `data-caption`). A caption typed a key at a time is one undo step.
 
 ## Header and language menu
 
@@ -44,7 +56,7 @@ import { defineCodeBlockViews, useCodeLanguageMenu } from "@editor-components/co
 const extension = union(defineBasicExtension(), defineCodeBlockViews());
 ```
 
-Each block gets a header (`[data-slot=code-header]`): its language button at the start, and Copy and Wrap grouped at the end (`[data-slot=code-actions]`) as icon buttons, and a block with a caption gets a field under it (`[data-slot=code-caption]`) where Enter and ↓ go on to the next block and Escape goes back to the code. `content.css` styles them from the `--editor-code-header-*` and `--editor-code-caption-*` tokens. Pass `defineCodeBlockViews({ Header })` to draw your own: compose the parts, `CodeBlockLanguageButton`, `CodeBlockCopyButton` and `CodeBlockWrapButton` (each wired to its block, taking a button's props and your own icon as children), or read `useCodeBlock()`, which also gives `menuOpen`, `setMenuOpen`, `wrap`, `toggleWrap`, `caption`, `toggleCaption` and `remove`.
+Each block gets a header (`[data-slot=code-header]`): its language button at the start, and Copy and Wrap grouped at the end (`[data-slot=code-actions]`) as icon buttons, and a block with a caption gets a field under it (`[data-slot=code-caption]`) where Enter and ↓ go on to the next block and Escape goes back to the code. `content.css` styles them from the `--editor-code-header-*` and `--editor-code-caption-*` tokens. Its words have English defaults; wrap the editor in `<CodeBlockLabels.Provider value={…}>` for others. Pass `defineCodeBlockViews({ Header })` to draw your own: compose the parts, `CodeBlockLanguageButton`, `CodeBlockCopyButton` and `CodeBlockWrapButton` (each wired to its block, taking a button's props and your own icon as children), or read `useCodeBlock()`, which also gives `menuOpen`, `setMenuOpen`, `wrap`, `toggleWrap`, `caption`, `toggleCaption` and `remove`.
 
 `defineCodeBlockViews({ Preview })` draws a component under the code (`[data-slot=code-preview]`, not part of the text), with `useCodeBlock()` available inside it; `MermaidPreview` from `@editor-components/mermaid/react` draws a diagram there.
 

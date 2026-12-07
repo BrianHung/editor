@@ -6,6 +6,8 @@ import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import {
   CodeBlockCopyButton,
+  CodeBlockLabels,
+  defaultCodeBlockLabels,
   CodeBlockLanguageButton,
   CodeBlockWrapButton,
   defineCodeBlockViews,
@@ -40,16 +42,6 @@ async function mount(content = '<pre data-language="ts"><code>let a = 1</code></
   await act(async () => {});
 }
 
-test("a code block has a header with its language and Copy, outside the code", async () => {
-  await mount();
-  const pre = document.querySelector("pre")!;
-  expect(pre.getAttribute("data-language")).toBe("typescript");
-  expect(screen.getByRole("button", { name: "Language: TypeScript" })).toBeTruthy();
-  expect(pre.querySelector("[data-slot=code-header]")!.getAttribute("contenteditable")).toBe("false");
-  expect(pre.querySelector("code")!.textContent).toBe("let a = 1");
-  expect(view.state.doc.textContent).toBe("let a = 1");
-});
-
 test("the language button opens the menu at itself; pick sets the language and hears it; close closes", async () => {
   await mount();
   expect(menu.open).toBe(false);
@@ -67,12 +59,20 @@ test("the language button opens the menu at itself; pick sets the language and h
   await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Language: Python" })));
   await act(async () => menu.close(false));
   expect(menu.open).toBe(false);
+
+  // One the list lacks is offered first.
+  await act(async () => void view.dispatch(view.state.tr.setNodeAttribute(0, "language", "zig")));
+  await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Language: zig" })));
+  expect(menu.languages[0]!.id).toBe("zig");
 });
 
-test("a language the list lacks is offered first", async () => {
-  await mount('<pre data-language="zig"><code>const a = 1;</code></pre>');
-  await act(async () => void fireEvent.click(screen.getByRole("button", { name: /^Language:/ })));
-  expect(menu.languages[0]!.id).toBe("zig");
+test("a caption keeps its field, and focus, when an edit above moves its block", async () => {
+  await mount('<p>x</p><pre data-caption="Note"><code>a</code></pre>');
+  const field = screen.getByRole("textbox", { name: "Caption" });
+  field.focus();
+  await act(async () => void view.dispatch(view.state.tr.insertText("y", 1)));
+  expect(screen.getByRole("textbox", { name: "Caption" })).toBe(field);
+  expect(document.activeElement).toBe(field);
 });
 
 test("in a read-only editor the language button is disabled and opens nothing; Copy still works", async () => {
@@ -84,9 +84,11 @@ test("in a read-only editor the language button is disabled and opens nothing; C
   expect(screen.getByRole("button", { name: "Copy code" }).getAttribute("aria-disabled")).toBe(null);
 });
 
-test("the default header puts the language first and groups Copy and Wrap after it, as icon buttons", async () => {
+test("the default header, outside the code, puts the language first and groups Copy and Wrap after it, as icon buttons", async () => {
   await mount();
+  expect(document.querySelector("pre code")!.textContent).toBe("let a = 1");
   const header = document.querySelector("[data-slot=code-header]")!;
+  expect(header.getAttribute("contenteditable")).toBe("false");
   expect(header.firstElementChild!.getAttribute("data-slot")).toBe("code-language");
   const actions = header.querySelector("[data-slot=code-actions]")!;
   expect([...actions.children].map((b) => b.getAttribute("aria-label"))).toEqual(["Copy code", "Wrap code"]);
@@ -111,22 +113,24 @@ function Header() {
   );
 }
 
-test("a header's parts take a button's props and children, and run handlers given to them", async () => {
+test("a header's parts take a button's props, children and labels, and run handlers given to them", async () => {
   clicks.length = 0;
   render(
-    <Editor.Root extension={union(defineBasicExtension(), defineCodeBlockViews({ Header }))} defaultContent='<pre data-language="ts"><code>a</code></pre>'>
-      <Probe />
-      <Editor.Content />
-      <Menu />
-    </Editor.Root>,
+    <CodeBlockLabels.Provider value={{ ...defaultCodeBlockLabels, language: "Langue", wrap: "Retour à la ligne" }}>
+      <Editor.Root extension={union(defineBasicExtension(), defineCodeBlockViews({ Header }))} defaultContent='<pre data-language="ts"><code>a</code></pre>'>
+        <Probe />
+        <Editor.Content />
+        <Menu />
+      </Editor.Root>
+    </CodeBlockLabels.Provider>,
   );
   await act(async () => {});
-  const language = screen.getByRole("button", { name: "Language: TypeScript" });
+  const language = screen.getByRole("button", { name: "Langue: TypeScript" });
   expect(language.className).toBe("lang");
   expect(language.textContent).toBe("TS");
   await act(async () => void fireEvent.click(language));
   expect(menu.open).toBe(true);
-  await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Wrap code" })));
+  await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Retour à la ligne" })));
   expect(view.state.doc.firstChild!.attrs.wrap).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "Copy code" }));
   expect(clicks).toEqual(["language", "wrap", "copy"]);

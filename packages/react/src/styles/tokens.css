@@ -20,7 +20,7 @@
   /* A code block's Delete, after a rule, at the end of its header: hidden unless a style shows it (flex) */
   --editor-code-delete-display: none;
   --editor-code-separator: var(--editor-border);
-  /* A code block's line numbers (defineCodeBlockView({ lineNumbers })): hidden unless a style shows them (block),
+  /* A code block's line numbers (defineCodeBlockViews({ lineNumbers })): hidden unless a style shows them (block),
      their color, and the room between them and the code */
   --editor-code-line-numbers-display: none;
   --editor-code-line-number-foreground: var(--editor-muted);

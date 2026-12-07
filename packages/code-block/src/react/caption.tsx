@@ -5,7 +5,8 @@ import { widget } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
 import { Plugin, PluginKey, Selection, TextSelection } from "prosemirror-state";
 import { DecorationSet } from "prosemirror-view";
-import { forwardRef, type KeyboardEvent, useEffect, useRef } from "react";
+import { forwardRef, type KeyboardEvent, useContext, useEffect, useRef } from "react";
+import { CodeBlockLabels } from "./view";
 
 interface CaptionProps {
   getPos: () => number | undefined;
@@ -31,6 +32,7 @@ const blockBefore = (doc: Node, after: number) => {
 const CodeCaption = forwardRef<HTMLDivElement, CaptionProps>(function CodeCaption({ getPos }, ref) {
   const view = useEditorView();
   const editable = useEditable();
+  const labels = useContext(CodeBlockLabels);
   const field = useRef<HTMLTextAreaElement>(null);
   const block = useEditorState(
     (state) => {
@@ -88,8 +90,8 @@ const CodeCaption = forwardRef<HTMLDivElement, CaptionProps>(function CodeCaptio
       <textarea
         ref={field}
         rows={1}
-        aria-label="Caption"
-        placeholder="Write a caption…"
+        aria-label={labels.caption}
+        placeholder={labels.captionPlaceholder}
         readOnly={!editable}
         value={block.caption}
         onChange={(e) => write(e.currentTarget.value)}
@@ -99,31 +101,42 @@ const CodeCaption = forwardRef<HTMLDivElement, CaptionProps>(function CodeCaptio
   );
 });
 
-const key = new PluginKey("code-caption");
+const key = new PluginKey<DecorationSet>("code-caption");
+
+/** Whether a node is a code block with a caption. */
+const captioned = (node: Node) => !!node.type.spec.code && node.isTextblock && node.attrs.caption !== null && node.attrs.caption !== undefined;
+
+/**
+ * The caption widgets, mapped through each change rather than made again, so a caption keeps its
+ * widget (and its field, and focus) when an edit above moves it. Only a block that gains or loses a
+ * caption changes the set.
+ */
+function captions(doc: Node, set: DecorationSet, next: () => string): DecorationSet {
+  const keep = new Set<number>();
+  const add: ReturnType<typeof widget>[] = [];
+  doc.descendants((node, pos) => {
+    if (captioned(node)) {
+      const at = pos + node.nodeSize;
+      if (set.find(at, at).length) keep.add(at);
+      else add.push(widget(at, CodeCaption, { side: -1, key: next(), stopEvent: () => true, ignoreSelection: true }));
+    }
+    return !node.isTextblock;
+  });
+  const gone = set.find().filter((d) => !keep.has(d.from));
+  return gone.length || add.length ? set.remove(gone).add(doc, add) : set;
+}
 
 /** A caption field after each code block that has one. Its events are its own, not the editor's. */
 export const defineCodeCaptions = () =>
-  definePlugin(
-    new Plugin({
+  definePlugin(() => {
+    let count = 0;
+    const next = () => `code-caption-${++count}`;
+    return new Plugin<DecorationSet>({
       key,
-      props: {
-        decorations(state) {
-          const widgets: ReturnType<typeof widget>[] = [];
-          state.doc.descendants((node, pos) => {
-            if (node.type.spec.code && node.isTextblock && node.attrs.caption !== null && node.attrs.caption !== undefined) {
-              widgets.push(
-                widget(pos + node.nodeSize, CodeCaption, {
-                  side: -1,
-                  key: `code-caption-${pos}`,
-                  stopEvent: () => true,
-                  ignoreSelection: true,
-                }),
-              );
-            }
-            return !node.isTextblock;
-          });
-          return DecorationSet.create(state.doc, widgets);
-        },
+      state: {
+        init: (_, state) => captions(state.doc, DecorationSet.empty, next),
+        apply: (tr, set) => (tr.docChanged ? captions(tr.doc, set.map(tr.mapping, tr.doc), next) : set),
       },
-    }),
-  );
+      props: { decorations: (state) => key.getState(state) },
+    });
+  });

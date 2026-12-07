@@ -1,12 +1,20 @@
-import { codeLanguageMenuPlugin } from "@editor-components/code-block";
-import { definePlugin, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { defineNodeComponent } from "@editor-components/react";
 import type { ComponentType } from "react";
 import { defineCodeCaptions } from "./caption";
 import { codeBlockView } from "./view";
 
-export { type CodeLanguage, type UseCodeLanguageMenu, useCodeLanguageMenu } from "./menu";
-export { CodeBlockCopyButton, CodeBlockHeader, CodeBlockLanguageButton, CodeBlockWrapButton, type UseCodeBlock, useCodeBlock } from "./view";
+export { type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, useCodeLanguageMenu } from "./menu";
+export {
+  CodeBlockCopyButton,
+  CodeBlockHeader,
+  CodeBlockLabels,
+  CodeBlockLanguageButton,
+  CodeBlockWrapButton,
+  defaultCodeBlockLabels,
+  type UseCodeBlock,
+  useCodeBlock,
+} from "./view";
 
 /** Options for `defineCodeBlockViews`. */
 export interface CodeBlockViewOptions {
@@ -28,5 +36,5 @@ export interface CodeBlockViewOptions {
  * `lineNumbers` for a gutter of line numbers.
  */
 export function defineCodeBlockViews({ Header, Preview, lineNumbers = false }: CodeBlockViewOptions = {}) {
-  return union(defineNodeComponent("code_block", codeBlockView(Header, Preview, lineNumbers)), definePlugin(codeLanguageMenuPlugin()), defineCodeCaptions());
+  return union(defineNodeComponent("code_block", codeBlockView(Header, Preview, lineNumbers)), defineCodeCaptions());
 }

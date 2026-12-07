@@ -1,12 +1,6 @@
-import { CODE_LANGUAGES, closeCodeLanguageMenu, codeLanguageMenu, languageLabel, setCodeLanguage } from "@editor-components/code-block";
+import { CODE_LANGUAGES, type CodeLanguage, closeCodeLanguageMenu, codeLanguageMenu, languageLabel, setCodeLanguage } from "@editor-components/code-block";
 import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
-
-/** A language a code block can be in: its id and the name shown for it. */
-export interface CodeLanguage {
-  id: string;
-  label: string;
-}
 
 /**
  * The open language menu: its block's language, what can be picked, and where to put it. It has
@@ -27,17 +21,16 @@ export interface UseCodeLanguageMenu {
   anchor: VirtualAnchor | null;
 }
 
-/**
- * The language menu open in the nearest `<Editor.Root>`. `languages` is what it offers
- * (`CODE_LANGUAGES` by default); `onPick` hears each choice, to start the next block in it.
- */
-export function useCodeLanguageMenu({
-  languages = CODE_LANGUAGES,
-  onPick,
-}: {
+/** Options for `useCodeLanguageMenu`. */
+export interface UseCodeLanguageMenuOptions {
+  /** What the menu offers. Default `CODE_LANGUAGES`. */
   languages?: readonly CodeLanguage[];
+  /** Hears each choice, to start the next block in it. */
   onPick?: (language: string) => void;
-} = {}): UseCodeLanguageMenu {
+}
+
+/** The language menu open in the nearest `<Editor.Root>`. */
+export function useCodeLanguageMenu({ languages = CODE_LANGUAGES, onPick }: UseCodeLanguageMenuOptions = {}): UseCodeLanguageMenu {
   const view = useEditorView();
   const open = useEditorState(
     (state) => {
@@ -64,7 +57,7 @@ export function useCodeLanguageMenu({
   const pick = useCallback(
     (id: string) => {
       if (!view || pos === null) return;
-      setCodeLanguage(pos, id)(view.state, view.dispatch);
+      setCodeLanguage(id, pos)(view.state, view.dispatch);
       closeCodeLanguageMenu()(view.state, view.dispatch);
       onPick?.(id);
       view.focus();
