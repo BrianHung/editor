@@ -1,7 +1,6 @@
 import { union } from "@editor-components/core";
 import { defineBasicExtension, defineDoc, defineParagraph, defineText } from "@editor-components/extensions";
 import { setup } from "@editor-components/test-utils";
-import { closeHistory, undo } from "prosemirror-history";
 import { Slice } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";
 import {
@@ -11,7 +10,6 @@ import {
   defineCodeBlock,
   deleteCodeBlock,
   openCodeLanguageMenu,
-  setCodeCaption,
   setCodeLanguage,
   toggleCodeCaption,
   toggleCodeWrap,
@@ -84,15 +82,11 @@ test("commands act on the code block at a position or the selection's, and say n
   expect(view.state.selection.$from.parent.textContent).toBe("b");
 });
 
-test("⌘⌥M starts a caption, which takes focus, and takes an empty one away; a caption typed a key at a time is one undo step", () => {
+test("⌘⌥M starts a caption, which takes focus, and takes an empty one away", () => {
   const { view, select } = page('<pre data-wrap=""><code>x</code></pre>');
   select(1);
   expect(toggleCodeCaption()(view.state, view.dispatch)).toBe(true);
   expect(codeCaptionFocus(view.state)).toBe(0);
-  view.dispatch(closeHistory(view.state.tr));
-  for (const caption of ["N", "No", "Not", "Note"]) setCodeCaption(caption, 0)(view.state, view.dispatch);
-  undo(view.state, view.dispatch);
-  expect(view.state.doc.firstChild!.attrs.caption).toBe("");
   toggleCodeCaption()(view.state, view.dispatch);
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ caption: null, wrap: true });
 });

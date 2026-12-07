@@ -46,7 +46,7 @@ Commands are creators that return a ProseMirror `Command`. Those that act on a b
 | `openCodeLanguageMenu(pos?)`, `closeCodeLanguageMenu()` | Opens or closes the language menu; `codeLanguageMenu(state)` is the open block's position |
 | `indentCode()`, `outdentCode()`, `newlineKeepingIndent()`, `leaveAfterBlankLines()`, `codeBlockToParagraph()` | What the keys above do |
 
-`CODE_LANGUAGES` (each a `CodeLanguage`, `{ id, label }`), `languageLabel` and `normalizeLanguage` describe the languages. The node is `code_block`, with `attrs.language`, `attrs.wrap` (`data-wrap` in HTML) and `attrs.caption` (null for none; `data-caption`). A caption typed a key at a time is one undo step.
+`CODE_LANGUAGES` (each a `CodeLanguage`, `{ id, label }`), `languageLabel` and `normalizeLanguage` describe the languages. The node is `code_block`, with `attrs.language`, `attrs.wrap` (`data-wrap` in HTML) and `attrs.caption` (null for none; `data-caption`).
 
 ## Header and language menu
 

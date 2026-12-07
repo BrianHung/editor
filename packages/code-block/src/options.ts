@@ -50,8 +50,7 @@ export const clearCodeCaptionFocus = (): Command => (state, dispatch) => {
 
 /**
  * Give the code block at `pos` (or the selection's) a caption, `''` to start one, or take it away
- * with null. A new caption takes focus. Typing a caption a key at a time is one undo step, as typing
- * text is.
+ * with null. A new caption takes focus.
  */
 export const setCodeCaption =
   (caption: string | null, pos?: number): Command =>
@@ -59,9 +58,7 @@ export const setCodeCaption =
     const block = targetCodeBlock(state, pos);
     if (!block) return false;
     if (dispatch) {
-      // The block's markup, not an attribute step: the history joins markup steps on the same block
-      // that come close together, so a caption typed a key at a time undoes as one.
-      const tr = state.tr.setNodeMarkup(block.pos, null, { ...block.node.attrs, caption });
+      const tr = state.tr.setNodeAttribute(block.pos, "caption", caption);
       if (block.node.attrs.caption === null && caption !== null) tr.setMeta(focusKey, block.pos);
       dispatch(tr);
     }
