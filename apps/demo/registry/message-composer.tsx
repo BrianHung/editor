@@ -177,7 +177,10 @@ export function MessageComposer({
         {/* A line Shift+Enter starts is a paragraph, which sits right under the last, as a line does. */}
         <Editor.Content
           aria-label={placeholder ?? "Message"}
-          className={cn("max-h-(--editor-composer-max-height) [--editor-block-gap:0] min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset)", contentClassName)}
+          className={cn(
+            "max-h-(--editor-composer-max-height) [--editor-block-gap:0] min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset)",
+            contentClassName,
+          )}
         />
         <div data-slot="message-composer-footer" className={cn("flex items-center gap-2", footerClassName)}>
           <div data-slot="message-composer-actions" className="flex min-w-0 flex-1 items-center gap-1">
