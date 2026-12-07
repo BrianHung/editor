@@ -118,3 +118,42 @@ test("↓ from the last row of a table that ends the page leaves it for a new pa
   await expect(text.locator(":scope > p").last()).toHaveText("after");
   await expect(text.locator("table").last().locator("tr")).toHaveCount(3);
 });
+
+test("the Header row switch makes the first row header cells that nothing goes above, and the header row stays in view while the table scrolls", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("/table");
+  await page.keyboard.press("Enter");
+  const table = text.locator("table").last();
+  await expect(table.locator("tr")).toHaveCount(3);
+  // Tab in the last cell adds a row: make the table taller than the page.
+  await table.locator("tr").last().locator("td").last().click();
+  for (let i = 0; i < 40 * 3; i++) await page.keyboard.press("Tab");
+  await expect(table.locator("tr")).toHaveCount(43);
+
+  await table.locator("td").first().scrollIntoViewIfNeeded();
+  await table.locator("td").first().hover();
+  await page.getByRole("button", { name: "Row 1 options" }).click();
+  const menu = page.getByRole("menu", { name: "Row 1" });
+  const header = menu.getByRole("menuitemcheckbox", { name: "Header row" });
+  await expect(header).not.toBeChecked();
+  await header.click();
+  await expect(header).toBeChecked();
+  await expect(table.locator("tr").first().locator("th")).toHaveCount(3);
+  // Nothing goes in above a header row.
+  await expect(menu.getByRole("menuitem", { name: "Insert above" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+
+  await table.locator("tr").nth(35).scrollIntoViewIfNeeded();
+  await expect(table).toHaveAttribute("data-stuck", "");
+  const first = (await table.locator("th").first().boundingBox())!;
+  const area = (await table.boundingBox())!;
+  // The header row has moved down from the table's top, which has scrolled out of view, to stay in view.
+  expect(area.y).toBeLessThan(0);
+  expect(first.y).toBeGreaterThan(area.y + 100);
+  expect(first.y).toBeGreaterThanOrEqual(-1);
+});

@@ -7,6 +7,7 @@ import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { defineMath, mathEditing, openMath } from "../src";
 import { defineMathViews, MathEditor, useMathEditor } from "../src/react";
+import { loadKatex } from "../src/react/render";
 
 afterEach(cleanup);
 
@@ -40,16 +41,21 @@ async function mount(content: string) {
       <Popover />
     </Editor.Root>,
   );
-  await act(async () => {});
+  await act(async () => void (await loadKatex()));
 }
 
 const inline = () => document.querySelector("[data-math-inline]")!;
 
-test("equations render with KaTeX; empty and invalid ones say so instead", async () => {
-  await mount(
+test("equations show their source until KaTeX loads, then render with it; empty and invalid ones say so instead", async () => {
+  const loading = mount(
     '<p>a <span data-math-inline data-latex="x^2"></span> <span data-math-inline data-latex=""></span> <span data-math-inline data-latex="\\frac{"></span></p><div data-math-block data-latex=""></div><div data-math-block data-latex="\\frac{"></div>',
   );
+  // KaTeX is imported with the first equation, not with the package.
+  expect(inline().hasAttribute("data-loading")).toBe(true);
+  expect(inline().textContent).toBe("x^2");
+  await loading;
   const [ok, empty, invalid] = [...document.querySelectorAll("[data-math-inline]")] as [Element, Element, Element];
+  expect(ok.hasAttribute("data-loading")).toBe(false);
   expect(ok.querySelector(".katex")).not.toBeNull();
   expect(ok.getAttribute("contenteditable")).toBe("false");
   expect(empty.hasAttribute("data-empty")).toBe(true);

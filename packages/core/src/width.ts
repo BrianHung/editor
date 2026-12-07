@@ -12,8 +12,9 @@ import { defineFacet, type Facet } from "./facet";
  */
 export type BlockWidth = "wide" | "full";
 
-export const BLOCK_WIDTHS: readonly BlockWidth[] = ["wide", "full"];
+const BLOCK_WIDTHS: readonly BlockWidth[] = ["wide", "full"];
 
+/** Whether a value is a block width, `"wide"` or `"full"`. */
 export const isBlockWidth = (value: unknown): value is BlockWidth => value === "wide" || value === "full";
 
 /** `data-layout` for a block's DOM, or nothing in the column. */
@@ -81,7 +82,7 @@ export function defineBlockWidth({ type, widths = BLOCK_WIDTHS }: BlockWidthOpti
 
 /** Set the width of the top-level block at `pos`, or put it back in the column with null. Fails where the block takes no such width. */
 export const setBlockWidth =
-  (pos: number, width: BlockWidth | null): Command =>
+  (width: BlockWidth | null, pos: number): Command =>
   (state, dispatch) => {
     const node = state.doc.nodeAt(pos);
     if (!node || !("layout" in node.attrs) || state.doc.resolve(pos).depth !== 0) return false;

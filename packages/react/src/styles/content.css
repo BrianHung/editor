@@ -231,7 +231,7 @@
   color: var(--editor-placeholder, var(--editor-muted));
 }
 
-/* What a code block draws under its code (`defineCodeBlockView({ Preview })`): a Mermaid diagram, in
+/* What a code block draws under its code (`defineCodeBlockViews({ Preview })`): a Mermaid diagram, in
    the text's font, staying in view as long lines scroll. Showing only the diagram hides the code. */
 :where([data-slot="editor-content"]) :where([data-slot="code-preview"]) {
   position: sticky;
@@ -549,6 +549,15 @@
 :where([data-slot="editor-content"][data-page], [data-page-header]) > :where([data-layout="full"]) {
   grid-column: full;
 }
+/* The header's cover fills its band, cut to its `coverPosition`; an image icon fills its box. */
+:where([data-page-cover]) {
+  object-fit: cover;
+}
+:where([data-page-icon]) > :where(img) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
 /*
  * A page's settings, from @editor-components/page: its typeface (`data-font`, serif or mono) and
@@ -604,6 +613,25 @@
   border: 1px solid var(--editor-border);
   padding: var(--editor-table-cell-padding);
   vertical-align: top;
+  text-align: start;
+}
+/* Header cells (prosemirror-tables' table_header): the header row and the header column. */
+:where([data-slot="editor-content"]) :where(th) {
+  background: var(--editor-table-header-background);
+  color: var(--editor-table-header-foreground);
+  font-weight: var(--editor-table-header-font-weight);
+}
+/*
+ * A header row stays in view while a long table scrolls under it: the table's view moves it down by
+ * --editor-table-header-offset (the scroll area clips sideways, so position: sticky can't), with
+ * data-stuck on the table while it does.
+ */
+:where([data-slot="editor-content"]) :where(table) > :where(tbody) > :where(tr:first-child) > :where(th) {
+  z-index: 2;
+  transform: translateY(var(--editor-table-header-offset, 0px));
+}
+:where([data-slot="editor-content"]) :where(table[data-stuck]) > :where(tbody) > :where(tr:first-child) > :where(th) {
+  box-shadow: var(--editor-table-header-stuck-shadow);
 }
 /* A column's border while the pointer is on it, to drag it wider or narrower (prosemirror-tables' handle). */
 :where([data-slot="editor-content"]) :where(.column-resize-handle) {
@@ -635,6 +663,11 @@
   padding: 0.25rem 0.5rem;
   overflow-x: auto;
   text-align: center;
+}
+/* Its source, while KaTeX loads. */
+:where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]):where([data-loading]) {
+  font-family: var(--editor-font-mono);
+  font-size: 0.875em;
 }
 @media (hover: hover) and (pointer: fine) {
   :where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]):hover {

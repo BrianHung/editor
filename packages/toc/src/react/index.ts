@@ -12,10 +12,13 @@ export {
   useTableOfContents,
 } from "./view";
 
-/**
- * Draw the `table_of_contents` block with React: `TableOfContentsView`, or a component of your own
- * built on `useTableOfContents`. Add with `defineTableOfContents()`.
- */
-export function defineTableOfContentsViews(component: ComponentType<NodeViewComponentProps> = TableOfContentsView) {
+/** Options for `defineTableOfContentsViews`. */
+export interface TableOfContentsViewsOptions {
+  /** The block's view: a component of your own built on `useTableOfContents`. Default `TableOfContentsView`. */
+  component?: ComponentType<NodeViewComponentProps>;
+}
+
+/** Draw the `table_of_contents` block with React. Add with `defineTableOfContents()`. */
+export function defineTableOfContentsViews({ component = TableOfContentsView }: TableOfContentsViewsOptions = {}) {
   return defineNodeComponent("table_of_contents", component);
 }

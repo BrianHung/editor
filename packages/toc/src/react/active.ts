@@ -2,6 +2,7 @@ import { useEditorView } from "@editor-components/react";
 import { type Heading, scrollParent } from "@editor-components/toc";
 import { useEffect, useState } from "react";
 
+/** Options for `useActiveHeading`. */
 export interface ActiveHeadingOptions {
   /**
    * How far down the scrolling box, as a fraction of its height, a heading's top must pass to become

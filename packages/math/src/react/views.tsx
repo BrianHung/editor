@@ -1,7 +1,7 @@
 import { MATH_DRAFT_ATTR } from "@editor-components/math";
 import type { NodeViewComponentProps } from "@editor-components/react";
 import { createContext, forwardRef, type ReactNode, useContext, useMemo } from "react";
-import { renderMath } from "./render";
+import { renderMath, useKatex } from "./render";
 
 /** The words an equation shows when it has nothing to render. */
 export interface MathLabels {
@@ -32,17 +32,22 @@ type Props = Omit<NodeViewComponentProps, "ref"> & { [MATH_DRAFT_ATTR]?: string 
 function useMath({ nodeProps, children: _, [MATH_DRAFT_ATTR]: draft, ...props }: Props, block: boolean) {
   const labels = useContext(MathLabels);
   const latex = draft ?? (nodeProps.node.attrs.latex as string);
-  const rendered = useMemo(() => (latex.trim() ? renderMath(latex, block) : null), [latex, block]);
+  const ready = useKatex();
+  const empty = !latex.trim();
+  const rendered = useMemo(() => (ready && !empty ? renderMath(latex, block) : null), [ready, empty, latex, block]);
   let content: ReactNode = null;
   let html: string | undefined;
-  if (!rendered) content = <span data-slot="math-placeholder">{block ? labels.emptyBlock : labels.emptyInline}</span>;
+  if (empty) content = <span data-slot="math-placeholder">{block ? labels.emptyBlock : labels.emptyInline}</span>;
+  // Until KaTeX is here, the source stands in.
+  else if (!rendered) content = latex;
   else if (rendered.error) content = <span data-slot="math-placeholder">{block ? rendered.error : labels.invalidInline}</span>;
   else html = rendered.html;
   return {
     props: {
       ...props,
       "data-latex": nodeProps.node.attrs.latex,
-      "data-empty": rendered ? undefined : "",
+      "data-empty": empty ? "" : undefined,
+      "data-loading": !empty && !rendered ? "" : undefined,
       "data-invalid": rendered?.error ? "" : undefined,
       title: rendered?.error && !block ? rendered.error : undefined,
       contentEditable: false,
@@ -54,7 +59,8 @@ function useMath({ nodeProps, children: _, [MATH_DRAFT_ATTR]: draft, ...props }:
 
 /**
  * Inline math, rendered with KaTeX. Unstyled: `[data-math-inline]`, with `data-empty`,
- * `data-editing` and `data-invalid`; with nothing to render it holds a `[data-slot=math-placeholder]`.
+ * `data-editing` and `data-invalid`, and `data-loading` while KaTeX loads, when it shows its source;
+ * with nothing to render it holds a `[data-slot=math-placeholder]`.
  */
 export const MathInlineView = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function MathInlineView(all, ref) {
   const { props, content } = useMath(all, false);

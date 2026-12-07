@@ -5,18 +5,24 @@ import { blockMathRule, inlineMathRule } from "./rules";
 import { mathBlock, mathInline } from "./schema";
 
 export { insertMathBlock, insertMathInline } from "./commands";
+export { MATH_DRAFT_ATTR } from "./draft";
+export { mathBlock, mathInline } from "./schema";
 export {
   cancelMath,
   closeMath,
   commitMath,
-  MATH_DRAFT_ATTR,
   type MathEditing,
   type MathExit,
   mathEditing,
   openMath,
   setMathDraft,
 } from "./editing";
-export { mathBlock, mathInline } from "./schema";
+
+/** Options for `defineMath`. */
+export interface MathOptions {
+  /** The key that makes inline math from the selection. Defaults to `"Mod-Alt-e"`; `null` binds none. */
+  shortcut?: string | null;
+}
 
 /**
  * Math, as nodes holding TeX source: `math_inline` in a line and `math_block` on its own. `$$x^2$$`
@@ -26,11 +32,6 @@ export { mathBlock, mathInline } from "./schema";
  * The nodes render as their source. For rendered equations and an editor, add `defineMathViews()`
  * from `@editor-components/math/react`, or draw them yourself from `mathEditing`.
  */
-export interface MathOptions {
-  /** The key that makes inline math from the selection. Defaults to `"Mod-Alt-e"`; `null` binds none. */
-  shortcut?: string | null;
-}
-
 export function defineMath({ shortcut = "Mod-Alt-e" }: MathOptions = {}) {
   return union(
     defineNodes({ math_inline: mathInline, math_block: mathBlock }),

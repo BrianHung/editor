@@ -3,9 +3,12 @@ import { useEditorView } from "@editor-components/react";
 import { codePreviewOf, type MermaidResult, type RenderMermaidOptions, renderMermaid } from "@editor-components/mermaid";
 import { useEffect, useRef, useState } from "react";
 
+/** Props for `MermaidPreview`. */
 export interface MermaidPreviewProps extends RenderMermaidOptions {
   /** How long typing pauses before the diagram redraws, in ms. Default 300. */
   delay?: number;
+  /** The diagram's accessible name. Default "Diagram". */
+  label?: string;
 }
 
 /** Mermaid's dark theme under light text, its default under dark text. */
@@ -24,7 +27,7 @@ function themeFor(element: Element | null): string {
  * Unstyled: `[data-mermaid]` holds `[data-mermaid-diagram]` (the SVG) or `[data-mermaid-error]`, and
  * `data-mode` is `"preview"` or `"split"`.
  */
-export function MermaidPreview({ load, theme, delay = 300 }: MermaidPreviewProps) {
+export function MermaidPreview({ load, theme, delay = 300, label = "Diagram" }: MermaidPreviewProps) {
   const { node } = useCodeBlock();
   const mode = codePreviewOf(node);
   const code = node.textContent;
@@ -57,7 +60,7 @@ export function MermaidPreview({ load, theme, delay = 300 }: MermaidPreviewProps
     <div ref={ref} data-mermaid="" data-mode={mode} aria-busy={result === null || undefined}>
       {result?.svg !== undefined ? (
         // biome-ignore lint/security/noDangerouslySetInnerHtml: Mermaid's own SVG, drawn at its strict security level.
-        <div data-mermaid-diagram="" role="img" aria-label="Diagram" dangerouslySetInnerHTML={{ __html: result.svg }} />
+        <div data-mermaid-diagram="" role="img" aria-label={label} dangerouslySetInnerHTML={{ __html: result.svg }} />
       ) : result?.error !== undefined ? (
         <p data-mermaid-error="">{result.error}</p>
       ) : null}
@@ -86,5 +89,3 @@ export function useMermaidDiagram(): UseMermaidDiagram {
     },
   };
 }
-
-export type { CodePreview } from "@editor-components/mermaid";

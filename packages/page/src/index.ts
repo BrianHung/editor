@@ -1,4 +1,4 @@
-import { defineNodeAttr, definePlugin, type Extension, union } from "@editor-components/core";
+import { defineNodeAttr, definePlugin, union } from "@editor-components/core";
 import { type Command, type EditorState, Plugin } from "prosemirror-state";
 
 export { definePageTitle, type PageTitleOptions, pageTitle } from "./title";
@@ -29,9 +29,9 @@ export interface PageAttrs {
 }
 
 /** Each setting's value on a new page. */
-export const PAGE_ATTRS: Readonly<PageAttrs> = { fullWidth: false, cover: null, coverPosition: 50, icon: null, font: "default", smallText: false };
+export const DEFAULT_PAGE_ATTRS: Readonly<PageAttrs> = { fullWidth: false, cover: null, coverPosition: 50, icon: null, font: "default", smallText: false };
 
-const NAMES = Object.keys(PAGE_ATTRS) as (keyof PageAttrs)[];
+const NAMES = Object.keys(DEFAULT_PAGE_ATTRS) as (keyof PageAttrs)[];
 
 const VALIDATE: Record<keyof PageAttrs, string | ((value: unknown) => void)> = {
   fullWidth: "boolean",
@@ -52,7 +52,15 @@ export const isImageIcon = (icon: string): boolean => /^(https?:|data:image\/|bl
 /** The page's settings in `state`, with the defaults for any the document doesn't have. */
 export const pageAttrs = (state: EditorState): PageAttrs => {
   const attrs = state.doc.attrs;
-  return Object.fromEntries(NAMES.map((name) => [name, name in attrs ? attrs[name] : PAGE_ATTRS[name]])) as unknown as PageAttrs;
+  const read = <K extends keyof PageAttrs>(name: K): PageAttrs[K] => (name in attrs ? attrs[name] : DEFAULT_PAGE_ATTRS[name]);
+  return {
+    fullWidth: read("fullWidth"),
+    cover: read("cover"),
+    coverPosition: read("coverPosition"),
+    icon: read("icon"),
+    font: read("font"),
+    smallText: read("smallText"),
+  };
 };
 
 /**
@@ -63,13 +71,11 @@ export const setPageAttrs =
   (attrs: Partial<PageAttrs>): Command =>
   (state, dispatch) => {
     if (!NAMES.every((name) => name in state.doc.attrs)) return false;
-    const changed = (Object.entries(attrs) as [keyof PageAttrs, unknown][]).filter(
-      ([name, value]) => NAMES.includes(name) && value !== undefined && state.doc.attrs[name] !== value,
-    );
+    const changed = NAMES.filter((name) => attrs[name] !== undefined && state.doc.attrs[name] !== attrs[name]);
     if (!changed.length) return false;
     if (dispatch) {
       const tr = state.tr;
-      for (const [name, value] of changed) tr.setDocAttribute(name, value);
+      for (const name of changed) tr.setDocAttribute(name, attrs[name]);
       dispatch(tr);
     }
     return true;
@@ -92,9 +98,9 @@ const pageDOMAttrs = (state: EditorState): Record<string, string> => {
  * node gets the page's settings, `PageAttrs`, set with `setPageAttrs`. The element gets
  * `data-full-width`, `data-font` and `data-small-text` for the settings that lay it out.
  */
-export function definePageAttrs(): Extension<never, never> {
+export function definePageAttrs() {
   return union(
-    ...NAMES.map((attr) => defineNodeAttr({ type: "doc", attr, default: PAGE_ATTRS[attr], validate: VALIDATE[attr] })),
+    ...NAMES.map((attr) => defineNodeAttr({ type: "doc", attr, default: DEFAULT_PAGE_ATTRS[attr], validate: VALIDATE[attr] })),
     definePlugin(new Plugin({ props: { attributes: pageDOMAttrs } })),
-  ) as Extension<never, never>;
+  );
 }

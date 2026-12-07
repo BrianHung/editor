@@ -34,15 +34,15 @@ Dragging needs a handle that drags whole blocks, such as `useBlockHandle` from `
 
 ## Nodes
 
-`column_list` is a row of two or more `column`s. A `column` holds blocks; its `width` is its share of the row, between 0 and 1, or `null` for an equal share. Columns don't nest. In HTML a row is `<div data-column-list>` and a column `<div data-column data-width="0.5">`, with the share in `--editor-column-width`.
+`column_list` is a row of two or more `column`s. A `column` holds blocks; its `width` is its share of the row, between 0 and 1, or `null` for an equal share. Columns don't nest. In HTML a row is `<div data-column-list>` and a column `<div data-column data-width="0.5">`, with the share in `--editor-column-width`. On a page, a row can sit wider than the text column (`setBlockWidth("wide" | "full", pos)` from core).
 
-For plain ProseMirror, the specs are exported as `columnList` and `column`, the keys as `columnKeys`, and the rest as `columnsPlugin()`.
+After an edit, the editor keeps rows whole: a row left with one column gives way to its blocks, a row inside a column is flattened into it, and a row's widths are filled in to sum to 1. In a collaborative editor only the peer that made an edit does this. When two peers' edits meet and leave a row to repair (each deleted a different column, say), the next edit made on either peer repairs it, once.
 
 ## React
 
-`@editor-components/columns/react` has `useColumnResize()`: the gap under the pointer, an `anchor` the size of the gap, and `handleProps` for a handle over it. Dragging the handle shares the row between the two columns and stores their widths when it ends. `@editor-components/react/content.css` lays out the columns from the `--editor-column-*` tokens. The registry's `column-controls` builds the handle on Base UI.
+`@editor-components/columns/react` has `useColumnResize()`: the gap under the pointer, an `anchor` the size of the gap, and `handleProps` for a handle over it (`[data-slot=column-resize]`). Dragging the handle shares the row between the two columns and stores their widths when it ends. `@editor-components/react/content.css` lays out the columns from the `--editor-column-*` tokens. The registry's `column-controls` builds the handle on Base UI.
 
-Commands: `insertColumns`, `wrapInColumns`, `placeBeside` and `setColumnWidths`.
+Commands: `insertColumns(count?)`, `wrapInColumns(count?)`, `placeBeside(from, to, pos, side)` and `setColumnWidths(widths, pos)`. `columnWidths(row)` reads a row's shares.
 
 ## License
 

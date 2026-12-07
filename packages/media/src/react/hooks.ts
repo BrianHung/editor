@@ -185,7 +185,7 @@ export function useMediaToolbar(types?: readonly string[]): UseMediaToolbar {
       [run, view, pos],
     ),
     setWidth: useCallback((width: MediaWidth) => pos !== null && run(setMediaAttrs({ width, layout: null }, pos)), [run, pos]),
-    setLayout: useCallback((layout: BlockWidth | null) => pos !== null && run(setBlockWidth(pos, layout)), [run, pos]),
+    setLayout: useCallback((layout: BlockWidth | null) => pos !== null && run(setBlockWidth(layout, pos)), [run, pos]),
     toggleCaption: useCallback(() => {
       if (pos === null || !view) return;
       if (block?.inCaption) run((state, dispatch) => (dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, pos))), true));

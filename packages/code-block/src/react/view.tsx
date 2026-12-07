@@ -4,8 +4,8 @@ import {
   codeLanguageMenu,
   deleteCodeBlock,
   languageLabel,
+  openCodeLanguageMenu,
   setCodeCaption,
-  toggleCodeLanguageMenu,
   toggleCodeWrap,
 } from "@editor-components/code-block";
 import type { Node } from "prosemirror-model";
@@ -23,6 +23,31 @@ import {
   useRef,
   useState,
 } from "react";
+
+/** The words a code block's header and caption say. */
+export interface CodeBlockLabels {
+  /** The language button's text for a block with no language. */
+  plainText: string;
+  /** Before the language, for screen readers: "Language: TypeScript". */
+  language: string;
+  copy: string;
+  wrap: string;
+  caption: string;
+  captionPlaceholder: string;
+}
+
+/** The English labels. */
+export const defaultCodeBlockLabels: CodeBlockLabels = {
+  plainText: "Plain text",
+  language: "Language",
+  copy: "Copy code",
+  wrap: "Wrap code",
+  caption: "Caption",
+  captionPlaceholder: "Write a caption…",
+};
+
+/** Other words for code blocks: wrap the editor in `<CodeBlockLabels.Provider value={…}>`. */
+export const CodeBlockLabels = createContext<CodeBlockLabels>(defaultCodeBlockLabels);
 
 /** A code block, as its header and preview read it. */
 export interface UseCodeBlock {
@@ -46,7 +71,7 @@ export interface UseCodeBlock {
   /** Its caption, or null for none; `toggleCaption` starts an empty one or takes it away. */
   caption: string | null;
   toggleCaption: () => void;
-  /** Delete the block, leaving the cursor where it was. Does nothing in a read-only editor. */
+  /** Delete the block, putting the cursor in the block that takes its place. Does nothing in a read-only editor. */
   remove: () => void;
   /** Where the block is now, for commands of your own: a menu's. */
   getPos: () => number;
@@ -83,11 +108,12 @@ export const CodeBlockLanguageButton = forwardRef<HTMLButtonElement, ButtonProps
   ref,
 ) {
   const { label, editable, menuOpen, setMenuOpen } = useCodeBlock();
+  const labels = useContext(CodeBlockLabels);
   return (
     <button
       type="button"
       data-slot="code-language"
-      aria-label={`Language: ${label}`}
+      aria-label={`${labels.language}: ${label}`}
       aria-haspopup="dialog"
       aria-expanded={menuOpen}
       aria-disabled={editable ? undefined : true}
@@ -107,12 +133,13 @@ export const CodeBlockLanguageButton = forwardRef<HTMLButtonElement, ButtonProps
  */
 export const CodeBlockCopyButton = forwardRef<HTMLButtonElement, ButtonProps>(function CodeBlockCopyButton({ children, onMouseDown, onClick, ...props }, ref) {
   const { copied, copy } = useCodeBlock();
+  const labels = useContext(CodeBlockLabels);
   return (
     <button
       type="button"
       data-slot="code-copy"
       data-copied={copied ? "" : undefined}
-      aria-label="Copy code"
+      aria-label={labels.copy}
       {...props}
       onMouseDown={keepFocus(onMouseDown)}
       ref={ref}
@@ -129,12 +156,13 @@ export const CodeBlockCopyButton = forwardRef<HTMLButtonElement, ButtonProps>(fu
  */
 export const CodeBlockWrapButton = forwardRef<HTMLButtonElement, ButtonProps>(function CodeBlockWrapButton({ children, onMouseDown, onClick, ...props }, ref) {
   const { editable, wrap, toggleWrap } = useCodeBlock();
+  const labels = useContext(CodeBlockLabels);
   if (!editable) return null;
   return (
     <button
       type="button"
       data-slot="code-wrap"
-      aria-label="Wrap code"
+      aria-label={labels.wrap}
       aria-pressed={wrap}
       {...props}
       onMouseDown={keepFocus(onMouseDown)}
@@ -199,6 +227,7 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?:
     const { node, getPos, contentDOMRef } = nodeProps;
     const view = useEditorView();
     const editable = useEditable();
+    const labels = useContext(CodeBlockLabels);
     const language = node.attrs.language as string;
     const wrap = !!node.attrs.wrap;
     const caption = (node.attrs.caption as string | null | undefined) ?? null;
@@ -213,7 +242,7 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?:
       (open: boolean) => {
         // A read-only editor shows the language but doesn't change it.
         if (!editable || !view || open === (codeLanguageMenu(view.state) === getPos())) return;
-        (open ? toggleCodeLanguageMenu(getPos()) : closeCodeLanguageMenu())(view.state, view.dispatch);
+        (open ? openCodeLanguageMenu(getPos()) : closeCodeLanguageMenu())(view.state, view.dispatch);
       },
       [view, editable, getPos],
     );
@@ -243,7 +272,7 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?:
     const value: UseCodeBlock = {
       node,
       language,
-      label: languageLabel(language) || "Plain text",
+      label: languageLabel(language) || labels.plainText,
       editable,
       menuOpen,
       setMenuOpen,

@@ -4,7 +4,7 @@ import { defineBasicExtension } from "@editor-components/extensions";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
-import { defineTableOfContents, headings, insertTableOfContents, scrollToHeading, TARGET_ATTR, tocKey } from "../src";
+import { defineTableOfContents, headings, insertTableOfContents, scrollToHeading, setTableOfContentsColor } from "../src";
 
 const extension = union(defineBasicExtension(), defineBlockIds(), defineTableOfContents());
 const page = "<h1>Plan</h1><p>Intro</p><h2>Goals</h2><p>Grow</p><h3>Detail</h3><h2></h2><p>End</p>";
@@ -39,10 +39,10 @@ test("an edit away from the headings keeps the same list; an edit to one makes a
   expect(headings(renamed)[1]).toMatchObject({ text: "Goalss", id: before[1]!.id });
 });
 
-test("any node with a level is a heading, including one that holds blocks", () => {
+test("`heading`, or a node in the heading group with a level, is a heading, including one that holds blocks", () => {
   const toggle = defineNodes({
     folding_heading: {
-      group: "block",
+      group: "block heading",
       content: "paragraph block*",
       attrs: { level: { default: 1 } },
       parseDOM: [{ tag: "section[data-level]", getAttrs: (dom) => ({ level: Number((dom as HTMLElement).dataset.level) }) }],
@@ -67,14 +67,14 @@ test("scrollToHeading puts the cursor in the heading, scrolls it to the top, and
   expect(scrollToHeading(13)(view.state, view.dispatch, view)).toBe(true);
   expect(view.state.selection.from).toBe(14);
   expect(scroll).toHaveBeenCalledWith({ top: expect.any(Number), behavior: "auto" });
-  expect(view.dom.querySelector(`[${TARGET_ATTR}]`)?.textContent).toBe("Goals");
+  expect(view.dom.querySelector("[data-toc-target]")?.textContent).toBe("Goals");
 
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2)));
-  expect(tocKey.getState(view.state)).toBeNull();
+  expect(view.dom.querySelector("[data-toc-target]")).toBeNull();
   expect(scrollToHeading("missing")(view.state)).toBe(false);
 });
 
-test("inserting takes the empty line's place, leaves the cursor on the next line, and keeps through HTML", () => {
+test("inserting takes the empty line's place or goes after a selected block, leaves the cursor on the next line, and keeps its color through HTML", () => {
   let state = createState(extension, { content: "<h1>Plan</h1><p></p>" });
   state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 7)));
   insertTableOfContents({ color: "blue" })(state, (tr) => (state = state.apply(tr)));
@@ -84,11 +84,11 @@ test("inserting takes the empty line's place, leaves the cursor on the next line
   const html = getHTML(state.doc);
   expect(html).toContain('<nav data-table-of-contents="" data-color="blue" style="color: var(--editor-color-blue);"></nav>');
   expect(createState(extension, { content: html }).doc.child(1).attrs.color).toBe("blue");
-});
 
-test("with a block selected whole, inserting puts the table of contents after it", () => {
-  let state = createState(extension, { content: "<p>one</p><hr><p>two</p>" });
-  state = state.apply(state.tr.setSelection(NodeSelection.create(state.doc, 5)));
+  // Selected, it takes a color without a position; a block selected whole puts the next one after it.
+  state = state.apply(state.tr.setSelection(NodeSelection.create(state.doc, 6)));
+  setTableOfContentsColor("red")(state, (tr) => (state = state.apply(tr)));
+  expect(state.doc.child(1).attrs.color).toBe("red");
   insertTableOfContents()(state, (tr) => (state = state.apply(tr)));
-  expect(state.doc.toString()).toBe('doc(paragraph("one"), horizontal_rule, table_of_contents, paragraph("two"))');
+  expect(state.doc.toString()).toBe('doc(heading("Plan"), table_of_contents, table_of_contents, paragraph)');
 });

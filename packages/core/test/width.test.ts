@@ -28,10 +28,10 @@ test("a block's width is its layout attribute, in and out of HTML, and data-layo
   const view = new EditorView(document.createElement("div"), { state, dispatchTransaction: (tr) => view.updateState((state = view.state.apply(tr))) });
   expect(view.dom.children[0]?.getAttribute("data-layout")).toBe("wide");
   const second = state.doc.child(0).nodeSize;
-  expect(setBlockWidth(second, "full")(view.state, view.dispatch)).toBe(false);
-  expect(setBlockWidth(0, null)(view.state, view.dispatch)).toBe(true);
+  expect(setBlockWidth("full", second)(view.state, view.dispatch)).toBe(false);
+  expect(setBlockWidth(null, 0)(view.state, view.dispatch)).toBe(true);
   expect(view.dom.children[0]?.hasAttribute("data-layout")).toBe(false);
   // A block inside another isn't on the page's grid: no width for it.
-  expect(setBlockWidth(1, "wide")(view.state, view.dispatch)).toBe(false);
+  expect(setBlockWidth("wide", 1)(view.state, view.dispatch)).toBe(false);
   view.destroy();
 });

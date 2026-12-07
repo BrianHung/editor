@@ -166,7 +166,7 @@ export function definePage({
     // A Mermaid code block draws its diagram; Mermaid loads with the first one.
     defineMermaid(),
     // Code colors are `--editor-code-*` variables, so a style restyles code with CSS.
-    defineCodeHighlights({ highlights: () => import("@pierre/highlights"), language: pierreLanguage, options: { theme: cssVariablesTheme } }),
+    defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage: pierreLanguage, options: { theme: cssVariablesTheme } }),
     defineTable(),
     defineFind(),
     defineMath(),

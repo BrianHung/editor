@@ -2,7 +2,7 @@ import { insertParagraph, sequence, setBlockType } from "@editor-components/core
 import type { Command, EditorState } from "prosemirror-state";
 import { Selection, TextSelection } from "prosemirror-state";
 import { normalizeLanguage } from "./languages";
-import { codeBlockAt } from "./schema";
+import { targetCodeBlock } from "./schema";
 
 /** One level of indent in code: two spaces. */
 const INDENT = "  ";
@@ -10,13 +10,13 @@ const INDENT = "  ";
 /** Make the selected blocks code, in `language` (none by default). */
 export const setCodeBlock = (attrs?: { language: string }) => setBlockType("code_block", attrs && { language: normalizeLanguage(attrs.language) });
 
-/** Set the language of the code block at `pos`. */
+/** Set the language of the code block at `pos`, or the selection's. */
 export const setCodeLanguage =
-  (pos: number, language: string): Command =>
+  (language: string, pos?: number): Command =>
   (state, dispatch) => {
-    const node = codeBlockAt(state.doc, pos);
-    if (!node?.isTextblock) return false;
-    dispatch?.(state.tr.setNodeAttribute(pos, "language", normalizeLanguage(language)));
+    const block = targetCodeBlock(state, pos);
+    if (!block) return false;
+    dispatch?.(state.tr.setNodeAttribute(block.pos, "language", normalizeLanguage(language)));
     return true;
   };
 
@@ -105,15 +105,16 @@ export const codeBlockToParagraph = (): Command => (state, dispatch) => {
   return true;
 };
 
-/** Delete the code block at `pos`, putting the cursor in the block that takes its place. */
+/** Delete the code block at `pos` (or the selection's), putting the cursor in the block that takes its place. */
 export const deleteCodeBlock =
-  (pos: number): Command =>
+  (pos?: number): Command =>
   (state, dispatch) => {
-    const node = codeBlockAt(state.doc, pos);
-    if (!node) return false;
+    const block = targetCodeBlock(state, pos);
+    if (!block) return false;
     if (dispatch) {
-      const tr = state.tr.delete(pos, pos + node.nodeSize);
-      dispatch(tr.setSelection(Selection.near(tr.doc.resolve(Math.min(pos, tr.doc.content.size)))).scrollIntoView());
+      const at = block.pos;
+      const tr = state.tr.delete(at, at + block.node.nodeSize);
+      dispatch(tr.setSelection(Selection.near(tr.doc.resolve(Math.min(at, tr.doc.content.size)))).scrollIntoView());
     }
     return true;
   };

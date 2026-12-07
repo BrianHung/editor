@@ -4,7 +4,7 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
-import { defineTableOfContents, TARGET_ATTR } from "../src";
+import { defineTableOfContents } from "../src";
 import { defineTableOfContentsViews } from "../src/react";
 
 afterEach(cleanup);
@@ -53,7 +53,7 @@ test("clicking a link scrolls to its heading and marks it, without selecting the
   });
   expect(scroll).toHaveBeenCalledTimes(1);
   expect(view.state.selection.$from.parent.textContent).toBe("Plan");
-  expect(container.querySelector(`[${TARGET_ATTR}]`)?.textContent).toBe("Plan");
+  expect(container.querySelector("[data-toc-target]")?.textContent).toBe("Plan");
 });
 
 test("with no headings it says how to make one", async () => {

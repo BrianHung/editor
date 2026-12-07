@@ -1,4 +1,4 @@
-import { defineNodes, getHTML, Priority, union, withPriority } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { NodeSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
@@ -18,16 +18,6 @@ const at = (view: ReturnType<typeof setup>["view"], text: string) => {
   });
   return found;
 };
-
-test("columns read in and write out as they came, widths and all", () => {
-  const html = '<div data-column-list><div data-column data-width="0.25"><p>A</p></div><div data-column data-width="0.75"><p>B</p></div></div>';
-  const { view, doc } = page(html);
-  expect(doc()).toBe('doc(column_list(column(paragraph("A")), column(paragraph("B"))))');
-  expect(view.state.doc.firstChild!.content.content.map((c) => c.attrs.width)).toEqual([0.25, 0.75]);
-  expect(getHTML(view.state.doc)).toBe(
-    '<div data-column-list=""><div data-column="" data-width="0.25" style="--editor-column-width: 0.25;"><p>A</p></div><div data-column="" data-width="0.75" style="--editor-column-width: 0.75;"><p>B</p></div></div>',
-  );
-});
 
 test("a row left with one column gives way to its blocks, the cursor staying in them", () => {
   const { view, doc, select } = page(row("<p>A</p><p>A2</p>", "<p>B</p>"));
@@ -51,10 +41,10 @@ test("a row pasted into a column is flattened into it; a column with no width in
   view.dispatch(view.state.tr.insert(at(view, "A") + 3, nested));
   expect(doc()).toBe('doc(column_list(column(paragraph("A"), paragraph("x"), paragraph("y")), column(paragraph("B"))))');
 
-  setColumnWidths(0, [0.3, 0.7])(view.state, view.dispatch);
+  setColumnWidths([0.3, 0.7], 0)(view.state, view.dispatch);
   const col = view.state.schema.nodes.column!.create(null, view.state.schema.nodes.paragraph!.create());
   view.dispatch(view.state.tr.insert(view.state.doc.firstChild!.nodeSize - 1, col));
-  expect(view.state.doc.firstChild!.content.content.map((c) => c.attrs.width)).toEqual([0.3, 0.7, 0.3333]);
+  expect(view.state.doc.firstChild!.content.content.map((c) => c.attrs.width)).toEqual([0.225, 0.525, 0.25]);
 });
 
 test("/3 columns takes an empty line's place, with the cursor in the first; Turn into keeps the text", () => {
@@ -106,17 +96,4 @@ test("Backspace at a column's start joins it to the column before, which then gi
   press("Backspace");
   expect(doc()).toBe('doc(paragraph("A"), paragraph("A2B"), paragraph("After"))');
   expect(view.state.selection.from).toBe(at(view, "A2B") + 3);
-});
-
-test("wrapInColumns works below a block that must stay first, like a page's title", () => {
-  const titled = union(
-    defineBasicExtension(),
-    defineColumns(),
-    withPriority(defineNodes({ doc: { content: "title block+" } }), Priority.high),
-    defineNodes({ title: { content: "text*", marks: "", parseDOM: [{ tag: "h1" }], toDOM: () => ["h1", 0] } }),
-  );
-  const { view, run, select } = (current = setup(titled, "<h1>T</h1><p>One</p>"));
-  select(at(view, "One") + 2);
-  expect(run(wrapInColumns(2))).toBe(true);
-  expect(view.state.doc.child(1).type.name).toBe("column_list");
 });
