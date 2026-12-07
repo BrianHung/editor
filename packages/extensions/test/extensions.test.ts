@@ -5,6 +5,7 @@ import { type EditorState, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import {
+  defineCallout,
   defineFocusMode,
   definePlaceholder,
   defineTrailingNode,
@@ -232,6 +233,16 @@ describe("keys", () => {
     select(8);
     press("Backspace");
     expect(doc()).toBe('doc(toggle_list(list_item(paragraph("a"), paragraph("b"), paragraph("c"))))');
+  });
+
+  test("Backspace at a callout's start undoes it, leaving all its lines", () => {
+    const { press, select, doc } = (current = setup(
+      union(defineBasicExtension(), defineCallout()),
+      "<aside data-callout><div data-callout-body><p>a</p><p>b</p></div></aside>",
+    ));
+    select(2);
+    press("Backspace");
+    expect(doc()).toBe('doc(paragraph("a"), paragraph("b"))');
   });
 
   test("Enter on an empty last line under a nested item starts the next item out a level", () => {
