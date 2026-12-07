@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { docEnd, focusSettled, lineEnd, selectToLineStart } from "./keys";
 import { positioned } from "./position";
 
 /** The Linear scene's comment box, empty and focused. */
@@ -18,7 +19,8 @@ test("Linear: a description's headings are 22, 19 and 17px, 48, 32 and 24px unde
   await page.getByRole("tab", { name: "Linear" }).click();
   const text = page.getByRole("region", { name: "Linear" }).getByRole("textbox", { name: "Issue description" });
   await text.click();
-  await page.keyboard.press("ControlOrMeta+End");
+  await focusSettled(page);
+  await page.keyboard.press(docEnd);
   await page.keyboard.press("Enter");
   await page.keyboard.press("Enter"); // out of the list it ends with
   for (const line of ["# One", "under one", "## Two", "under two", "### Three", "under three"]) {
@@ -27,13 +29,14 @@ test("Linear: a description's headings are 22, 19 and 17px, 48, 32 and 24px unde
   }
   await page.keyboard.press("Backspace");
   const blocks = text.locator(":scope > *");
-  const css = await blocks.evaluateAll((els) =>
-    els
-      .slice(els.findIndex((el) => el.textContent === "One"))
-      .slice(0, 6)
-      .map((el) => `${el.tagName} ${getComputedStyle(el).fontSize} ${getComputedStyle(el).marginTop}`),
-  );
-  expect(css).toEqual(["H1 22px 48px", "P 15px 16px", "H2 19px 32px", "P 15px 16px", "H3 17px 24px", "P 15px 6px"]);
+  const css = () =>
+    blocks.evaluateAll((els) =>
+      els
+        .slice(els.findIndex((el) => el.textContent === "One"))
+        .slice(0, 6)
+        .map((el) => `${el.tagName} ${getComputedStyle(el).fontSize} ${getComputedStyle(el).marginTop}`),
+    );
+  await expect.poll(css).toEqual(["H1 22px 48px", "P 15px 16px", "H2 19px 32px", "P 15px 16px", "H3 17px 24px", "P 15px 6px"]);
 });
 
 test("Linear: / opens its blocks below the caret, and marks the query", async ({ page }) => {
@@ -99,12 +102,15 @@ test("Linear: the selection toolbar runs in Linear's order", async ({ page }) =>
   await page.getByRole("tab", { name: "Linear" }).click();
   const text = page.getByRole("region", { name: "Linear" }).getByLabel("Issue description");
   await text.locator("p").first().click();
-  await page.keyboard.press("End");
-  await page.keyboard.press("Shift+Home");
+  await focusSettled(page);
+  await page.keyboard.press(lineEnd);
+  await page.keyboard.press(selectToLineStart);
   const bar = page.getByRole("toolbar", { name: "Formatting" });
   await expect(bar).toBeVisible();
-  const labels = await bar.locator(":scope > *").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
-  expect(labels).toEqual(["Text style: Regular text", "Bold", "Italic", "Strikethrough", "Underline", "Link", "Quote", "Code", "Code block", "List"]);
+  const labels = () => bar.locator(":scope > *").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+  await expect
+    .poll(labels)
+    .toEqual(["Text style: Regular text", "Bold", "Italic", "Strikethrough", "Underline", "Link", "Quote", "Code", "Code block", "List"]);
   await bar.getByRole("button", { name: /Text style/ }).click();
   await expect(page.getByRole("menuitemradio")).toHaveText([/Regular text/, /Heading 1/, /Heading 2/, /Heading 3/]);
   await page.keyboard.press("Escape");
@@ -116,7 +122,8 @@ test("Linear: a code block's line numbers stay put while its code scrolls; Enter
   await page.getByRole("tab", { name: "Linear" }).click();
   const text = page.getByRole("region", { name: "Linear" }).getByLabel("Issue description");
   await text.click();
-  await page.keyboard.press("ControlOrMeta+End");
+  await focusSettled(page);
+  await page.keyboard.press(docEnd);
   await page.keyboard.press("Enter");
   await page.keyboard.press("Enter"); // out of the list it ends with
   await page.keyboard.type(`\`\`\`const value = ${"long ".repeat(40)};`);
@@ -141,7 +148,8 @@ test("Linear: a code block's header ends with Delete, which takes the block out"
   await page.getByRole("tab", { name: "Linear" }).click();
   const text = page.getByRole("region", { name: "Linear" }).getByLabel("Issue description");
   await text.locator("p").first().click();
-  await page.keyboard.press("End");
+  await focusSettled(page);
+  await page.keyboard.press(lineEnd);
   await page.keyboard.press("Enter");
   await page.keyboard.type("```const a = 1;");
   const pre = text.locator("pre");

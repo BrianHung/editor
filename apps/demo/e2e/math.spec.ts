@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { docEnd, lineEnd, lineStart } from "./keys";
 
 // The math page's two demos: equations edited in a popover, and in place.
 const modes = { popover: "Math demo", "in-place": "Math demo, edited in place" } as const;
@@ -13,10 +14,6 @@ async function open(page: Page, mode: Mode) {
   await expect(editor.locator("[data-math-inline] .katex")).toHaveCount(1);
   return { editor, errors };
 }
-
-const lineStart = process.platform === "darwin" ? "Meta+ArrowLeft" : "Home";
-const lineEnd = process.platform === "darwin" ? "Meta+ArrowRight" : "End";
-const docEnd = process.platform === "darwin" ? "Meta+ArrowDown" : "Control+End";
 
 /** A new empty line after the last one, with the cursor in it. */
 async function newLine(page: Page, editor: Locator) {

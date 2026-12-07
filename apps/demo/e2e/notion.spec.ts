@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { lineEnd } from "./keys";
 import { positioned } from "./position";
 
 test.beforeEach(async ({ page }) => {
@@ -157,7 +158,7 @@ test.describe("motion", () => {
     await page.keyboard.type("/");
     const menu = page.getByRole("listbox", { name: "Blocks" });
     await expect(menu).toBeVisible();
-    expect(await menu.evaluate(transition)).toBe("0.2s ease 0s");
+    await expect.poll(() => menu.evaluate(transition)).toBe("0.2s ease 0s");
     await page.keyboard.press("ArrowDown");
     const row = menu.locator("[data-highlighted]");
     await expect(row).toHaveCSS("box-shadow", /rgb\(35, 131, 226\) 0px 0px 0px 4px/);
@@ -168,7 +169,7 @@ test.describe("motion", () => {
     for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowLeft");
     const bar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" });
     await expect(bar).toBeVisible();
-    expect(await bar.evaluate(transition)).toBe("0.1s ease 0.03s");
+    await expect.poll(() => bar.evaluate(transition)).toBe("0.1s ease 0.03s");
     await expect(text).toBeFocused();
   });
 
@@ -179,20 +180,29 @@ test.describe("motion", () => {
     const handle = page.locator("[data-slot=block-handle]");
     await blocks.nth(0).hover();
     await expect(handle).toHaveCSS("opacity", "1");
-    // Each frame: where the handle is, and whether it is on its way out.
+    // Each frame: where the handle is, and whether it is on its way out. Recording runs until ten
+    // frames after the handle has moved, however long the hover below takes to arrive.
     await handle.evaluate((el) => {
       const frames: [number, boolean][] = [];
-      (window as unknown as { frames_: typeof frames }).frames_ = frames;
+      const record = window as unknown as { frames_: typeof frames; moved_: boolean };
+      record.frames_ = frames;
+      const start = Math.round(el.getBoundingClientRect().y);
       const step = () => {
         frames.push([Math.round(el.getBoundingClientRect().y), el.hasAttribute("data-leaving")]);
-        if (frames.length < 60) requestAnimationFrame(step);
+        const moved = frames.findIndex(([y]) => y !== start);
+        if (moved >= 0 && frames.length >= moved + 10) record.moved_ = true;
+        else requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     });
     await blocks.nth(1).hover();
-    const recorded = () => page.evaluate(() => (window as unknown as { frames_: [number, boolean][] }).frames_);
-    await expect.poll(async () => (await recorded()).length).toBe(60);
-    const frames = await recorded();
+    const recorded = () =>
+      page.evaluate(() => {
+        const record = window as unknown as { frames_: [number, boolean][]; moved_?: boolean };
+        return { frames: record.frames_, moved: record.moved_ === true };
+      });
+    await expect.poll(async () => (await recorded()).moved).toBe(true);
+    const { frames } = await recorded();
     const first = frames[0]![0];
     const leaving = frames.filter(([, out]) => out);
     expect(leaving.length).toBeGreaterThan(0);
@@ -223,7 +233,7 @@ test("Enter at the end of a toggle heading's title starts the first block inside
   await page.keyboard.type("inside");
   await expect(toggle.locator("p")).toHaveText("inside");
   await toggle.locator("h2").click();
-  await page.keyboard.press("End");
+  await page.keyboard.press(lineEnd);
   await page.keyboard.press("Meta+Enter");
   await expect(toggle.getByRole("button", { name: "Contents" })).toHaveAttribute("aria-expanded", "false");
   await page.keyboard.press("Enter");
