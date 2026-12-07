@@ -93,14 +93,22 @@ const pageDOMAttrs = (state: EditorState): Record<string, string> => {
 };
 
 /**
+ * How far from the scroller's edges a page keeps the caret as it moves, in pixels: ProseMirror's
+ * `scrollMargin`, and its `scrollThreshold` too, so the page scrolls before the caret reaches an
+ * edge. A block added at the bottom comes in with room under it, as in Notion, not at the edge.
+ */
+const SCROLL_MARGIN = { top: 40, bottom: 120, left: 5, right: 5 };
+
+/**
  * Makes the editor a page: its element gets `data-page`, which lays its blocks out on the page's
  * grid (a text column with room either side, so a block can sit wider than the text), and the `doc`
  * node gets the page's settings, `PageAttrs`, set with `setPageAttrs`. The element gets
- * `data-full-width`, `data-font` and `data-small-text` for the settings that lay it out.
+ * `data-full-width`, `data-font` and `data-small-text` for the settings that lay it out. The caret
+ * is kept clear of the top and bottom of what scrolls the page.
  */
 export function definePageAttrs() {
   return union(
     ...NAMES.map((attr) => defineNodeAttr({ type: "doc", attr, default: DEFAULT_PAGE_ATTRS[attr], validate: VALIDATE[attr] })),
-    definePlugin(new Plugin({ props: { attributes: pageDOMAttrs } })),
+    definePlugin(new Plugin({ props: { attributes: pageDOMAttrs, scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } })),
   );
 }
