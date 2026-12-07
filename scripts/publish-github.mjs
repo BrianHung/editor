@@ -34,6 +34,7 @@ if (!token && !dryRun) throw new Error("Set NODE_AUTH_TOKEN (e.g. NODE_AUTH_TOKE
 const renamed = (name) => `${SCOPE}/editor-components-${name.slice(FROM.length)}`;
 
 const packages = readdirSync(join(root, "packages"))
+  .filter((dir) => existsSync(join(root, "packages", dir, "package.json")))
   .map((dir) => ({ dir: join(root, "packages", dir), json: JSON.parse(readFileSync(join(root, "packages", dir, "package.json"), "utf8")) }))
   .filter(({ json }) => !json.private && json.name.startsWith(FROM))
   .filter(({ json }) => !only || only.includes(json.name.slice(FROM.length)));
