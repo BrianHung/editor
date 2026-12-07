@@ -151,6 +151,24 @@
   --editor-menu-group-label-padding: 9px 10px 4.6px;
 }
 
+/* Code colors, read with code-highlights' cssVariablesTheme: muted hues on the page's grays. Names stay the text's color. */
+.style-linear {
+  --editor-code-comment: light-dark(#8a8f98, #6b6f76);
+  --editor-code-keyword: light-dark(#8e4ec6, #c49bff);
+  --editor-code-operator: light-dark(#6f7480, #9ea3ad);
+  --editor-code-punctuation: light-dark(#6f7480, #9ea3ad);
+  --editor-code-string: light-dark(#2f8a4e, #7fd19b);
+  --editor-code-regex: light-dark(#c2581a, #f2a55c);
+  --editor-code-number: light-dark(#c2581a, #f2a55c);
+  --editor-code-constant: light-dark(#c2581a, #f2a55c);
+  --editor-code-function: light-dark(#3164d4, #8ab4ff);
+  --editor-code-type: light-dark(#b0730a, #f0c46c);
+  --editor-code-variable: currentColor;
+  --editor-code-property: light-dark(#0e7c86, #6fd3d9);
+  --editor-code-attribute: light-dark(#0e7c86, #6fd3d9);
+  --editor-code-tag: light-dark(#c93c5b, #ff8fa3);
+}
+
 .dark .style-linear {
   --editor-toolbar-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
   --editor-menu-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
@@ -397,24 +415,6 @@
 
 .style-linear [data-slot="editor-content"] [data-slot="code-actions"] button:hover {
   color: light-dark(lch(19.588 1.25 282), lch(90.826 1.425 272));
-}
-
-/* Code colors, read with code-highlights' cssVariablesTheme: muted hues on the page's grays. Names stay the text's color. */
-.style-linear {
-  --editor-code-comment: light-dark(#8a8f98, #6b6f76);
-  --editor-code-keyword: light-dark(#8e4ec6, #c49bff);
-  --editor-code-operator: light-dark(#6f7480, #9ea3ad);
-  --editor-code-punctuation: light-dark(#6f7480, #9ea3ad);
-  --editor-code-string: light-dark(#2f8a4e, #7fd19b);
-  --editor-code-regex: light-dark(#c2581a, #f2a55c);
-  --editor-code-number: light-dark(#c2581a, #f2a55c);
-  --editor-code-constant: light-dark(#c2581a, #f2a55c);
-  --editor-code-function: light-dark(#3164d4, #8ab4ff);
-  --editor-code-type: light-dark(#b0730a, #f0c46c);
-  --editor-code-variable: currentColor;
-  --editor-code-property: light-dark(#0e7c86, #6fd3d9);
-  --editor-code-attribute: light-dark(#0e7c86, #6fd3d9);
-  --editor-code-tag: light-dark(#c93c5b, #ff8fa3);
 }
 
 /* An issue mention: a grey pill of its status, its identifier (muted) and its title. */
