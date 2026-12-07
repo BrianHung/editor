@@ -549,6 +549,15 @@
 :where([data-slot="editor-content"][data-page], [data-page-header]) > :where([data-layout="full"]) {
   grid-column: full;
 }
+/* The header's cover fills its band, cut to its `coverPosition`; an image icon fills its box. */
+:where([data-page-cover]) {
+  object-fit: cover;
+}
+:where([data-page-icon]) > :where(img) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
 /*
  * A page's settings, from @editor-components/page: its typeface (`data-font`, serif or mono) and

@@ -23,7 +23,7 @@ pageAttrs(view.state).font; // "serif"
 
 ## Settings
 
-`PageAttrs` are the `doc` node's attributes, so they are in the document's JSON (`{ "type": "doc", "attrs": { "fullWidth": true }, … }`) and change like any edit. `setPageAttrs` changes any of them in one undoable step, and fails when nothing would change. `pageAttrs(state)` reads them, with the defaults (`PAGE_ATTRS`) for an editor without `definePageAttrs()`.
+`PageAttrs` are the `doc` node's attributes, so they are in the document's JSON (`{ "type": "doc", "attrs": { "fullWidth": true }, … }`) and change like any edit. `setPageAttrs` changes any of them in one undoable step, and fails when nothing would change. `pageAttrs(state)` reads them, with the defaults (`DEFAULT_PAGE_ATTRS`) for an editor without `definePageAttrs()`.
 
 | Setting         | Default     | What it does                                                         |
 | --------------- | ----------- | -------------------------------------------------------------------- |
@@ -77,8 +77,9 @@ function AddCoverButton() {
 | `PageHeader.Icon`    | The icon, an emoji or an image, hidden from assistive technology: put it in a button that says what it does.          |
 | `usePageHeader()`    | The settings, `set`, and `reposition`, `savePosition` and `cancelReposition` for the cover.                           |
 | `usePageAttrs()`     | The settings and `set`, anywhere in `Editor.Root`: for a settings menu.                                               |
+| `PageHeaderLabels`   | The cover slider's name and value text, for another language: a context, `defaultPageHeaderLabels` in English.       |
 
-Saving a new position is one undoable step, however long the drag.
+Saving a new position is one undoable step, however long the drag. The parts are unstyled but for what they need to work: `content.css` gives the cover (`[data-page-cover]`) and an image icon `object-fit: cover`.
 
 ## Layout
 
