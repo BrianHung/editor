@@ -11,18 +11,24 @@ npm i @editor-components/mentions
 ## Usage
 
 ```tsx
-import { defineAutocomplete } from "@editor-components/autocomplete";
+import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
-import { defineMentions, mentionCompletions } from "@editor-components/mentions";
+import { defineMentions, insertMention } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 
-const people = mentionCompletions({
-  search: async (query, { signal }) => {
-    const found = await fetch(`/people?q=${encodeURIComponent(query)}`, { signal }).then((r) => r.json());
-    return found.map((person) => ({ id: person.id, kind: "person", label: person.name }));
-  },
-});
+const people: CompletionSource = (ctx) => {
+  const at = ctx.trigger("@", { spaced: true });
+  if (!at) return null;
+  return {
+    from: at.from,
+    queryFrom: at.queryFrom,
+    options: PEOPLE.map((person) => ({
+      label: person.name,
+      apply: (view, _, from, to) => insertMention({ id: person.id, kind: "person", label: person.name }, { from, to })(view.state, view.dispatch),
+    })),
+  };
+};
 
 const extension = union(
   defineBasicExtension(),
@@ -32,7 +38,7 @@ const extension = union(
 );
 ```
 
-Show the `@` list with `useAutocomplete()` from `@editor-components/autocomplete/react`.
+Show the `@` list with `useAutocomplete()` from `@editor-components/autocomplete/react`. The registry's `mention-menu` has sources for lists and searches, grouped by kind, with rows drawn for each.
 
 | Input | Result |
 |---|---|
@@ -50,12 +56,6 @@ In HTML it is `<span data-mention data-kind="person" data-id="u1">@<span data-me
 
 - `insertMention(attrs, range?)` puts a mention in, followed by a space. It replaces `range` if given (a completion's trigger and query), otherwise the selection.
 - `deleteMentionBefore()`, `selectMentionBefore()` and `mentionBeforeToText()` are what Backspace does after a mention with `backspace` set to `"delete"` (the default), `"select"` and `"text"`. Run autocomplete's `openCompletion()` after `mentionBeforeToText()` to open the list on the text.
-
-## Completions
-
-`mentionCompletions({ search, trigger?, spaced? })` is a completion source for `@editor-components/autocomplete`. After `trigger` (`"@"` by default), it offers what `search(query, context)` returns, now or as a promise, in that order. A query can hold single spaces unless `spaced` is false. Picking one inserts the mention and a space. Use `context.signal` to cancel a search that's no longer needed.
-
-For a list with sections, icons or other kinds of entries, write a source of your own and insert with `insertMention`.
 
 For an editor not built with `@editor-components/core`, `mentionSpec({ kinds, selectable })` is the `NodeSpec` and `pageLinkRule(schema, resolvePage)` the input rule.
 

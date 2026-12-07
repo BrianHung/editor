@@ -1,10 +1,10 @@
-import { defineAutocomplete } from "@editor-components/autocomplete";
 import { getText, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { setup } from "@editor-components/test-utils";
 import { DOMSerializer } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";
-import { defineMentions, type MentionAttrs, mentionCompletions } from "../src";
+import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
+import { defineMentions, insertMention, type MentionAttrs } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
@@ -13,12 +13,25 @@ const people: MentionAttrs[] = [
   { id: "u1", kind: "person", label: "Ada Lovelace" },
   { id: "u2", kind: "person", label: "Alan Turing" },
 ];
+// The source the README shows: people after `@`, each a mention when picked.
+const mentionSource: CompletionSource = (ctx) => {
+  const at = ctx.trigger("@", { spaced: true });
+  if (!at) return null;
+  return {
+    from: at.from,
+    queryFrom: at.queryFrom,
+    options: people.map((person) => ({
+      label: person.label,
+      apply: (view, _, from, to) => void insertMention(person, { from, to })(view.state, view.dispatch),
+    })),
+  };
+};
 const page = (content?: string, backspace?: "delete" | "text") =>
   (current = setup(
     union(
       defineBasicExtension(),
       defineMentions({ backspace, resolvePage: (title) => (pages[title] ? { id: pages[title], label: title } : null) }),
-      defineAutocomplete({ sources: [mentionCompletions({ search: (query) => people.filter((p) => p.label.toLowerCase().startsWith(query.toLowerCase())) })] }),
+      defineAutocomplete({ sources: [mentionSource] }),
     ),
     content,
   ));
@@ -42,7 +55,7 @@ test("mentions of any kind round-trip through HTML with their attributes, and re
   expect(getText(view.state.doc)).toBe("ask @Ada about ENG-123 Menus open in #general");
 });
 
-test("mentionCompletions offers what search finds after @, and picking one puts in the mention and a space", () => {
+test("an @ completion that inserts a mention puts it in with a space after", () => {
   const { view, type, press, doc } = page();
   type("hi @ad");
   expect(press("Enter")).toBe(true);

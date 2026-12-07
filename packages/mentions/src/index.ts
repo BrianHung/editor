@@ -4,7 +4,6 @@ import { pageLinkRule, type ResolvePage } from "./rules";
 import { defaultMentionKinds, type MentionKind, mentionSpec } from "./schema";
 
 export { deleteMentionBefore, insertMention, mentionBeforeToText, selectMentionBefore } from "./commands";
-export { type MentionCompletion, type MentionCompletionsOptions, mentionCompletions } from "./completions";
 export { pageLinkRule, type ResolvePage } from "./rules";
 export { defaultMentionKinds, type MentionAttrs, type MentionKind, type MentionSpecOptions, mentionSpec, mentionText } from "./schema";
 
@@ -28,8 +27,8 @@ export interface MentionsOptions {
 
 /**
  * Mentions of people, pages, issues, channels or any kind of your own: the `mention` node, and Backspace after one deleting it whole
- * (`backspace: "select"` selects it first; `"text"` turns it back into text). Offer them after `@`
- * with `mentionCompletions`, or insert one with `insertMention`.
+ * (`backspace: "select"` selects it first; `"text"` turns it back into text). Insert one with
+ * `insertMention` from an `@` completion.
  */
 export function defineMentions({ kinds = defaultMentionKinds, resolvePage, backspace = "delete", selectable = true }: MentionsOptions = {}) {
   const press = { delete: deleteMentionBefore, select: selectMentionBefore, text: mentionBeforeToText }[backspace];
