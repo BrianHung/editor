@@ -9,3 +9,4 @@ export {
   type UseTableControls,
   useTableControls,
 } from "./controls";
+export { defineTablePreviewViews } from "./preview";

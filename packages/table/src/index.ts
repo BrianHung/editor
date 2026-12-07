@@ -27,7 +27,15 @@ export {
   tableLineAction,
   toggleTableHeader,
 } from "./lines";
-export { previewTableResize, type TableResizePreview, tableResizePreview } from "./preview";
+export {
+  previewTableResize,
+  type TableCellTag,
+  type TablePreviewPart,
+  type TablePreviewWidget,
+  type TableResizePreview,
+  tablePreviewWidget,
+  tableResizePreview,
+} from "./preview";
 
 /** Elements that lay out as blocks, which an inline cell can't hold. */
 const BLOCK = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|DD|DIV|DL|DT|FIGURE|FOOTER|H[1-6]|HEADER|LI|OL|P|PRE|SECTION|UL)$/;

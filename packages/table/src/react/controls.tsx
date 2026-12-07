@@ -1,4 +1,4 @@
-import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { elementAnchor, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import {
   type ComponentPropsWithoutRef,
@@ -28,8 +28,12 @@ import {
 } from "@editor-components/table";
 import type { Node } from "prosemirror-model";
 import { columnIsHeader, rowIsHeader, TableMap } from "prosemirror-tables";
+import { defineTablePreviewViews } from "./preview";
 
 /** How far outside a table the pointer still counts as on it: room for its grips and "+" bars. */
+/** The preview's widgets as React elements, one extension for every hook. */
+const previewViews = defineTablePreviewViews();
+
 const REACH = { left: 16, top: 16, right: 28, bottom: 28 };
 /** How far a drag goes per column it adds: its new columns' width. Rows go by the last row's height. */
 const COLUMN_STEP = 120;
@@ -309,6 +313,8 @@ function dragged(view: EditorView, d: Drag): { pos: number; added: Lines } | nul
  */
 export function useTableControls(): UseTableControls {
   const view = useEditorView();
+  // What a drag previews, drawn as React draws the table.
+  useExtension(previewViews);
   const [hovered, setHoveredState] = useState<HoveredTable | null>(null);
   const setHovered = useCallback((next: HoveredTable | null) => setHoveredState((prev) => (same(prev, next) ? prev : next)), []);
   const [menu, setMenu] = useState<OpenTableMenu | null>(null);
