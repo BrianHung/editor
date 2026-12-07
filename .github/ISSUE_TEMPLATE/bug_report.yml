@@ -1,0 +1,49 @@
+name: Bug report
+description: Something in a package doesn't work as its docs say.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. For a security problem, don't open an issue: see [SECURITY.md](https://github.com/BrianHung/editor/blob/v3/SECURITY.md).
+  - type: input
+    id: packages
+    attributes:
+      label: Packages and versions
+      description: The `@editor-components/*` packages involved, with their versions.
+      placeholder: "@editor-components/core 1.0.0-alpha.1, @editor-components/react 1.0.0-alpha.1"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest editor setup and the keys or clicks that show it. A link to a repository or a sandbox helps most.
+      placeholder: |
+        1. An editor with `defineBasicExtension()`
+        2. Type `- ` then Enter twice
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Include any console errors.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and OS
+      placeholder: Safari 19 on macOS 26
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else
+      description: Collaboration setup (Yjs, Automerge), server rendering, React version, an IME, a screen reader.

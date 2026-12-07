@@ -17,7 +17,8 @@ CSS tokens for the style, and components you copy into your project and own.
    - No wrapper classes, no command chains, and no document model of our own. Node and mark names
      are ProseMirror's (`paragraph`, `strong`, `code_block`), so documents, `prosemirror-markdown` and
      collaboration bindings carry over.
-2. **A light core.** It is under 600 lines:
+2. **A light core.** It is about 1,500 lines of TypeScript, 7.5 KB minified and gzipped with
+   ProseMirror left out:
    - `union`, `withPriority` and eight facets: node, mark, node attribute, plugin, keymap, input rule,
      node view and component (a React node view, drawn by react-prosemirror). `resolve` turns them into a schema and plugins; `createState` into an `EditorState`.
    - Each facet is one ProseMirror concept, not a new one. If you know ProseMirror, you know the
@@ -41,9 +42,9 @@ CSS tokens for the style, and components you copy into your project and own.
      `anchor` (a node, the selection, the cursor's line), and the registry puts it in Base UI's
      `Popover`, `Menu` or `Combobox`, as shadcn/ui does. Only what is ProseMirror's stays ours: the
      open equation, the trigger's query, focus staying in the text.
-6. **Notion's keys by default.** These are the keys people's hands already know: Enter continues a
-   list or to-do, Tab never leaves the page, Backspace unformats before it joins, ⌘A grows, and keys
-   act where you just clicked.
+6. **Familiar keys by default.** The basic set uses the keys people already know from block
+   editors: Enter continues a list or to-do, Tab never leaves the page, Backspace unformats before it
+   joins, ⌘A grows, and keys act where you just clicked.
 
 ## No lock-in
 
@@ -57,8 +58,8 @@ Like shadcn, the library gets you started and then gets out of your way. Leaving
 - **The extensions are plain plugins, keymaps and input rules.** Each is a short file you can copy
   out.
 - **The styled components are copied into your app,** not imported. Once you have them, you own them.
-- **We stay small.** Core, extensions and React parts are about 3,000 lines, so they're quick to
-  read and fork.
+- **We stay small.** Core, extensions and the React package are about 4,500 lines of TypeScript
+  (core about 1,500, extensions about 2,200, React about 800), so they're quick to read and fork.
 
 ## Defining nodes and marks
 
@@ -92,7 +93,7 @@ is a few lines over ProseMirror.
 | Tiptap, ProseKit | Content in and out | `createState({ content })`, `setContent` (an undoable command), `getHTML(doc)`, `getText(doc)` |
 | Tiptap | `useEditorState` with a selector, re-rendering only when the selection's value changes | `useEditorState(select, equal?)` over `useSyncExternalStore` |
 | Lexical | Behaviour as React components that register while mounted (`<HistoryPlugin />`) | `useExtension(ext)` in any component: a menu brings its keys |
-| BlockNote | Something good out of the box | `defineBasicExtension()` with Notion's keys, and copy-paste components for the rest |
+| BlockNote | Something good out of the box | `defineBasicExtension()` with familiar block-editor keys, and copy-paste components for the rest |
 
 We leave:
 
@@ -114,56 +115,23 @@ We leave:
 
 ## Packages
 
+The layers, from the bottom up. The [README](README.md) lists every package.
+
 | Package | What | Runs in |
 |---|---|---|
 | `@editor-components/core` | `union`, facets, priority, `resolve`, `createState`, command creators and helpers over a state or view | any JS, ProseMirror only |
-| `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/list`, `/trigger`) | any JS |
-| `@editor-components/code-block` | Code blocks with a language, VS Code paste; `/react` adds a header with a language menu and Copy. The basic set includes it | any JS, React for `/react` |
-| `@editor-components/code-highlights` | Highlighting with `@pierre/highlights`: a live tokenizer per block, sent only the edit, so only the changed lines get new decorations | any JS |
-| `@editor-components/table` | Tables, on prosemirror-tables; its own package so only apps with tables install that | any JS |
-| `@editor-components/block-selection` | Blocks selected as blocks (`BlockSelection`): Escape, Shift-arrows, ⌘A twice and a box dragged from the margin; `/react` adds `useSelectedBlocks` | any JS, React for `/react` |
-| `@editor-components/mermaid` | Mermaid diagrams under code blocks, showing the code, the diagram or both; Mermaid loads with the first diagram | any JS, React for `/react` |
-| `@editor-components/math` | Inline and block equations in TeX; `/react` adds KaTeX views and the equation editor | any JS, React for `/react` |
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, the headless parts (toolbar, suggestion menu, `useBubbleMenu`; block handle, link popover next), and `tokens.css`, `content.css`, `theme.css`, `shadcn.css` | React |
-| `registry/` | Components for the shadcn CLI, written with the token utilities and Base UI: a Notion-like page, a message box, toolbars and menus | your app |
-| `examples/automerge` | Syncing an editor with Automerge (`@automerge/prosemirror`) as one more extension | example |
+| `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/list`, `/link`), and `defineBasicExtension()` | any JS |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, anchors for popovers (`VirtualAnchor`), and `tokens.css`, `content.css`, `theme.css`, `shadcn.css` | React |
+| Feature packages | One package per feature that needs its own dependencies or UI: `code-block`, `table`, `math`, `media`, `autocomplete`, `toolbar`, `link-popover`, `block-handle` and more. Each has a root entry in plain TypeScript and, where it draws UI, a `/react` entry | any JS, React for `/react` |
+| `apps/demo/registry` | Components for the shadcn CLI, written with the token utilities and Base UI: a page editor, a message box, toolbars and menus | your app |
 
 ## The docs
 
-The docs site, editor-components.brianhung.me, is its own repository, github.com/BrianHung/docs.
-It pins this one as a submodule and renders what lives here: the packages from source, the
-registry's components, an example per component (`apps/demo/src/pages/examples/<id>/`), and the
-gallery with its looks. The prose, the props tables and the site's chrome live there.
+The docs site, [editor-components.brianhung.me](https://editor-components.brianhung.me), is built
+from a separate repository. It renders what lives here: the packages from source, the registry's
+components, an example per component (`apps/demo/src/pages/examples/<id>/`), and the gallery with
+its looks. You don't need it to contribute: every package's README documents its API, and the demo
+app in this repository shows every component.
 
 `apps/demo` keeps what this repository's tests cover. Its pages are bare: the looks (`/`), the
 gallery (`/gallery/`) and each example (`/examples/<id>/`), which the end-to-end tests drive.
-
-## Coauthor
-
-Coauthor has two editors today:
-- The page editor is bound to Automerge, so it needs block ids and the Automerge schema mapping.
-- The composer (messages, comments, issue descriptions) stores Markdown strings, so it was built
-  later as a separate, lighter schema.
-
-Both run on react-prosemirror, but their keys and rules are duplicated, and fixes land in one only.
-With this library, coauthor uses one editor:
-- The page is the basic set plus coauthor's own extensions: Automerge sync, block ids, comment
-  anchors, the review diff, and the page title.
-- The message box is a smaller set plus Markdown in and out.
-
-## Next
-
-1. More headless parts: block handle (drag and the `⋮⋮` menu), link popover.
-2. What a Notion, Linear or Slack surface needs, each a package over plain ProseMirror, with
-   coauthor keeping only the Automerge adapter:
-   - `block-ids`: a stable id on every block, kept unique through split, paste and duplicate.
-   - `comments`: anchors that map through every change, margin threads as headless parts, and
-     storage left to the app (coauthor's adapter turns them into CRDT cursors).
-   - `review`: the changes between two documents shown block by block, with accept and reject;
-     suggested edits on prosemirror-suggest-changes.
-   - `page-links` and `mentions`: inline chips with an id, made from the `[[` and `@` triggers.
-3. Markdown in and out, on remark-prosemirror. Then emoji (from emoji-components), hashtags,
-   text color and highlight, sub- and superscript, alignment, images and embeds, focus mode.
-4. `1.0.0-alpha.0` is on npm; the next alpha waits on a review of the code.
-5. Coauthor on editor-components. Coauthor now shares one extension list between its page and its
-   message boxes (BrianHung/coauthor#63), which maps onto these packages one for one.

@@ -19,10 +19,18 @@
     "format": "biome format --write .",
     "check": "biome check .",
     "check:registry": "npm run build:registry -w demo && git diff --exit-code -- apps/demo/public/r packages/react/r",
-    "verify": "npm run check && npm run typecheck && npm test && npm run check:registry && npm run test:e2e"
+    "changeset": "changeset",
+    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
+    "release:prepare": "node scripts/prepare-publish.mjs",
+    "release": "npm run build && npm run release:prepare -- --publish && changeset publish",
+    "verify": "npm run check && npm run typecheck && npm test && npm run check:registry && npm run test:e2e && npm run build"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.5",
+    "@changesets/cli": "^2.31.1",
     "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
