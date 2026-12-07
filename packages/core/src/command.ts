@@ -38,7 +38,7 @@ export function defineCommand(name: string, { keys = [], fallback }: CommandOpti
   const bound = keys.length ? withPriority(defineKeymap(Object.fromEntries(keys.map((key) => [key, command]))), Priority.low) : union();
   const handlers = defineFacet<Command>({ name: `${name} handlers`, enables: keys.length ? bound : undefined });
   Object.defineProperty(command, "name", { value: name });
-  return Object.assign(command, { handlers, handler: (handler: Command) => handlers.of(handler), keymap: bound }) as NamedCommand;
+  return Object.assign(command, { handlers, handler: (handler: Command) => handlers.of(handler), keymap: bound });
 }
 
 /** Enter: handlers, then ProseMirror's own (a new line in code, split the block, lift an empty one). */

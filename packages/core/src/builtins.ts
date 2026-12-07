@@ -10,10 +10,13 @@ import * as facets from "./facets";
 /** Anything that lists specs by name: a plain record, or ProseMirror's OrderedMap (`schema.spec.nodes`). */
 export type SpecMap<S> = Record<string, S> | { forEach(fn: (name: string, spec: S) => void): void };
 
+/** ProseMirror's OrderedMap, rather than a record: it has a `forEach` method. */
+const isOrderedMap = <S>(map: SpecMap<S>): map is { forEach(fn: (name: string, spec: S) => void): void } => typeof map.forEach === "function";
+
 const entriesOf = <S>(map: SpecMap<S>): [string, S][] => {
-  if (typeof map.forEach !== "function") return Object.entries(map as Record<string, S>);
+  if (!isOrderedMap(map)) return Object.entries(map);
   const out: [string, S][] = [];
-  (map as { forEach(fn: (name: string, spec: S) => void): void }).forEach((name, spec) => {
+  map.forEach((name, spec) => {
     out.push([name, spec]);
   });
   return out;

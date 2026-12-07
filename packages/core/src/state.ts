@@ -15,7 +15,7 @@ import { resolve } from "./resolve";
 /** Content: a ProseMirror node, its JSON, or HTML. */
 export type Content = Node | Record<string, unknown> | string;
 
-const isNode = (content: Content): content is Node => typeof (content as Node).nodeSize === "number";
+const isNode = (content: Content): content is Node => typeof content === "object" && "nodeSize" in content && typeof content.nodeSize === "number";
 
 function dom(what: string): Document {
   if (typeof document === "undefined") throw new Error(`${what} needs a DOM. On the server, pass the document as JSON instead.`);

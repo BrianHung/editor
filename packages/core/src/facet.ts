@@ -31,8 +31,14 @@ export interface Facet<I, O = readonly I[]> {
   derive(get: (state: EditorState) => I): Extension<never, never>;
   /** Inputs as one value; `combine([])` is the default. */
   combine(inputs: readonly I[]): O;
+  /** Whether two values are the same, so a recomputed one keeps the old. */
+  compare(a: O, b: O): boolean;
   /** The value when nothing adds to the facet. */
   readonly default: O;
+  /** What it adds to any editor that has an input to it. */
+  readonly enables: Extension | undefined;
+  /** Whether it takes only `of` inputs. */
+  readonly static: boolean;
 }
 
 /** Two lists of the same items, in the same order. */
@@ -42,18 +48,19 @@ let count = 0;
 
 /** A new facet: `const completionSources = defineFacet<CompletionSource>()`. */
 export function defineFacet<I, O = readonly I[]>(config: FacetConfig<I, O> = {}): Facet<I, O> {
+  // Without `combine`, `O` is its default, the array of inputs, which the types can't follow.
   const combine = config.combine ?? ((inputs: readonly I[]) => inputs as unknown as O);
   const compare =
-    config.compare ?? (config.combine ? (a: O, b: O) => a === b : (a: O, b: O) => sameItems(a as unknown as unknown[], b as unknown as unknown[]));
+    config.compare ?? (config.combine ? (a: O, b: O) => a === b : (a: O, b: O) => a === b || (Array.isArray(a) && Array.isArray(b) && sameItems(a, b)));
   let fallback: { value: O } | undefined;
   const withEnables = (input: Extension<never, never>): Extension<never, never> =>
     config.enables ? makeExtension({ parts: null, children: [input, config.enables], priority: undefined }) : input;
-  const facet: Facet<I, O> & AnyFacet = {
+  const facet: Facet<I, O> = {
     name: config.name ?? `facet${++count}`,
     enables: config.enables,
     static: !!config.static,
     combine,
-    compare: compare as (a: unknown, b: unknown) => boolean,
+    compare,
     get default() {
       fallback ??= { value: combine([]) };
       return fallback.value;
@@ -63,7 +70,7 @@ export function defineFacet<I, O = readonly I[]>(config: FacetConfig<I, O> = {})
       if (config.static) throw new Error(`"${facet.name}" is static: add to it with of(), not derive().`);
       return withEnables(leaf({ facet, value: undefined, get }));
     },
-  } as Facet<I, O> & AnyFacet;
+  };
   return facet;
 }
 
@@ -247,7 +254,7 @@ export function locate(state: EditorState): Built | null {
 
 /** A facet's value in a state, as CodeMirror's `state.facet(f)`: `facetValue(state, completionSources)`. */
 export function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O {
-  const f = facet as unknown as AnyFacet;
+  const f: AnyFacet = facet;
   const built = locate(state);
   if (!built) return facet.default;
   if (built.statics.has(f)) return built.statics.get(f) as O;

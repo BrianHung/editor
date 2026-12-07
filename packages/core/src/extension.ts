@@ -1,5 +1,6 @@
 import type { EditorState, Plugin } from "prosemirror-state";
 import type { Schema } from "prosemirror-model";
+import type { Facet } from "./facet";
 
 /**
  * Where an extension's plugins, keys and rules run relative to others: higher runs first, and a
@@ -16,7 +17,7 @@ export type Priority = (typeof Priority)[keyof typeof Priority];
  */
 export interface ExtensionContext {
   schema: Schema;
-  facet<I, O>(facet: FacetOf<I, O>): O;
+  facet<I, O>(facet: Facet<I, O>): O;
 }
 
 /**
@@ -35,12 +36,6 @@ export interface AnyFacet {
   compare(a: unknown, b: unknown): boolean;
   /** `combine([])`, the value when nothing adds to it. */
   readonly default: unknown;
-}
-
-/** The typed face of a facet, enough to read it. `Facet` in `./facet` is the whole of it. */
-export interface FacetOf<I, O> {
-  readonly name: string;
-  combine(inputs: readonly I[]): O;
 }
 
 /** A part of the configuration that can be swapped while the editor runs. `Compartment` in `./compartment`. */
