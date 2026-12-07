@@ -1,4 +1,4 @@
-import { defineFacet, defineNodes, definePlugin, facetValue, union } from "@editor-components/core";
+import { addEffects, defineEffect, defineFacet, defineNodes, definePlugin, effectOf, facetValue, union } from "@editor-components/core";
 import { resolveColor } from "@editor-components/extensions/color";
 import type { Attrs, Node, NodeSpec, NodeType } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection } from "prosemirror-state";
@@ -85,12 +85,15 @@ const tocKey = new PluginKey<number | null>("tableOfContents");
 /** The attribute the heading last gone to has, until the next edit or selection. */
 const TARGET_ATTR = "data-toc-target";
 
+/** Mark the heading at a position as the one last gone to. */
+const setTarget = defineEffect<number>();
+
 const targetPlugin = new Plugin<number | null>({
   key: tocKey,
   state: {
     init: () => null,
     apply(tr, prev) {
-      const set = tr.getMeta(tocKey) as number | null | undefined;
+      const set = effectOf(tr, setTarget);
       if (set !== undefined) return set;
       return prev === null || tr.docChanged || tr.selectionSet ? null : prev;
     },
@@ -133,7 +136,7 @@ export const scrollToHeading =
     if (!heading) return false;
     if (dispatch) {
       const $inside = state.doc.resolve(heading.pos + 1);
-      dispatch(state.tr.setSelection(Selection.near($inside)).setMeta(tocKey, heading.pos));
+      dispatch(addEffects(state.tr.setSelection(Selection.near($inside)), setTarget.of(heading.pos)));
       if (view) {
         view.focus();
         const dom = view.nodeDOM(heading.pos);

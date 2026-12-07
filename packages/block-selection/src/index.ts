@@ -1,4 +1,4 @@
-import { Priority, defineKeymap, definePlugin, union, withPriority } from "@editor-components/core";
+import { addEffects, defineEffect, defineKeymap, definePlugin, effectOf, Priority, union, withPriority } from "@editor-components/core";
 import { type BlockRange, blockRange, deleteBlock } from "@editor-components/extensions/block-actions";
 import type { Node, ResolvedPos } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, Selection, type SelectionBookmark, TextSelection, type Transaction } from "prosemirror-state";
@@ -251,6 +251,8 @@ export const keepBlockSelection =
 
 /** The plugin's state: while a margin drag runs, the selection from before it, kept mapped. */
 const key = new PluginKey<SelectionBookmark | null>("block-selection");
+/** Remember the selection from before a marquee drag (a bookmark), or forget it (null). */
+const setBefore = defineEffect<SelectionBookmark | null>();
 
 /** Options for `defineBlockSelection`. */
 export interface BlockSelectionOptions {
@@ -430,7 +432,7 @@ function marquee(view: EditorView, margin: number) {
       band.style.cssText =
         "position:fixed;pointer-events:none;z-index:40;background:var(--editor-block-selection-band,rgb(35 131 226 / 0.1));border-radius:var(--editor-block-selection-band-radius,0)";
       (view.dom.parentElement ?? doc.body).append(band);
-      view.dispatch(view.state.tr.setMeta(key, view.state.selection.getBookmark()));
+      view.dispatch(addEffects(view.state.tr, setBefore.of(view.state.selection.getBookmark())));
     }
     update();
     if (!frame) frame = win.requestAnimationFrame(tick);
@@ -442,7 +444,7 @@ function marquee(view: EditorView, margin: number) {
     doc.removeEventListener("mouseup", up);
     if (frame) win.cancelAnimationFrame(frame);
     frame = 0;
-    if (band && forget && !view.isDestroyed) view.dispatch(view.state.tr.setMeta(key, null));
+    if (band && forget && !view.isDestroyed) view.dispatch(addEffects(view.state.tr, setBefore.of(null)));
     band?.remove();
     band = null;
     start = null;
@@ -526,8 +528,8 @@ export function defineBlockSelection({ marquee: box = true, margin = 120, announ
         state: {
           init: () => null,
           apply: (tr, before) => {
-            const meta = tr.getMeta(key) as SelectionBookmark | null | undefined;
-            return meta !== undefined ? meta : before && tr.docChanged ? before.map(tr.mapping) : before;
+            const set = effectOf(tr, setBefore);
+            return set !== undefined ? set : before && tr.docChanged ? before.map(tr.mapping) : before;
           },
         },
         props: {

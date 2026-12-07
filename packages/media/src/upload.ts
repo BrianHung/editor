@@ -1,10 +1,10 @@
-import { defineFacet, type Extension, type Facet, facetValue } from "@editor-components/core";
+import { addEffects, defineFacet, type Extension, type Facet, facetValue } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { insertPoint } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 import { type MediaBlockSpec, type MediaSize, mediaBlocks, mediaSpec } from "./blocks";
-import { findUpload, mediaKey, type Upload, uploadAt, withMeta } from "./state";
+import { addUploads, findUpload, mediaKey, type Upload, uploadAt, uploadDone, uploadFailed, uploadProgress, uploadRetried, uploadSettled } from "./state";
 
 /** How far a file has uploaded, as an `XMLHttpRequest`'s progress event says it. */
 export interface MediaUploadProgress {
@@ -142,7 +142,7 @@ async function run(view: EditorView, spec: MediaBlockSpec, upload: Upload): Prom
       if (!found || !node || !size) return;
       measured = sizeAttrs(node, size);
       if (upload.before || !Object.keys(measured).length) return;
-      view.dispatch(withMeta(setAttrs(view.state.tr, found.pos, measured), { settle: { id, attrs: measured } }).setMeta("addToHistory", false));
+      view.dispatch(addEffects(setAttrs(view.state.tr, found.pos, measured), uploadSettled.of({ id, attrs: measured })).setMeta("addToHistory", false));
     },
     () => {},
   );
@@ -153,7 +153,7 @@ async function run(view: EditorView, spec: MediaBlockSpec, upload: Upload): Prom
     // Whole percents: a progress event per packet needn't be a transaction per packet.
     if (!live() || Math.round(share * 100) === last) return;
     last = Math.round(share * 100);
-    view.dispatch(withMeta(view.state.tr, { progress: { id, progress: last / 100 } }));
+    view.dispatch(addEffects(view.state.tr, uploadProgress.of({ id, progress: last / 100 })));
   };
   let src: string | null = null;
   try {
@@ -172,15 +172,15 @@ async function run(view: EditorView, spec: MediaBlockSpec, upload: Upload): Prom
   // Out of the history: the block is no longer uploading, and has what it had before the file.
   const settle = setAttrs(view.state.tr, pos, { ...upload.before, upload: null }).setMeta("addToHistory", false);
   if (!src) {
-    view.dispatch(withMeta(settle, { failed: id }));
+    view.dispatch(addEffects(settle, uploadFailed.of(id)));
     return false;
   }
   const attrs = { ...(upload.before ? { aspectRatio: null, ...spec.fileAttrs?.(file), ...measured } : {}), [source]: src };
   if (upload.before) {
-    view.dispatch(withMeta(settle, { done: id }));
+    view.dispatch(addEffects(settle, uploadDone.of({ id })));
     view.dispatch(setAttrs(view.state.tr, pos, attrs));
   } else {
-    view.dispatch(withMeta(setAttrs(settle, pos, attrs), { done: id, settle: attrs }));
+    view.dispatch(addEffects(setAttrs(settle, pos, attrs), uploadDone.of({ id, settle: attrs })));
   }
   // The block draws from its own URL now; give the preview's memory back once it has.
   setTimeout(() => URL.revokeObjectURL(preview), 1000);
@@ -217,7 +217,7 @@ export async function uploadMedia(
     started.push({ spec, upload: { id, pos: at, file, preview: URL.createObjectURL(file), progress: null, failed: false, before: null } });
   }
   if (!started.length) return false;
-  view.dispatch(withMeta(tr, { add: started.map((s) => s.upload) }).scrollIntoView());
+  view.dispatch(addEffects(tr, addUploads.of(started.map((s) => s.upload))).scrollIntoView());
   await Promise.all(started.map(({ spec, upload }) => run(view, spec, upload)));
   return true;
 }
@@ -246,8 +246,8 @@ export async function replaceMedia(view: EditorView, file: File, pos?: number): 
   const upload: Upload = { id: newId(), pos: block.pos, file, preview: URL.createObjectURL(file), progress: null, failed: false, before };
   // A failed upload into this block gives way to this one.
   const failed = uploadAt(view.state, block.pos);
-  if (failed) view.dispatch(withMeta(view.state.tr, { done: failed.id }));
-  view.dispatch(withMeta(setAttrs(view.state.tr, block.pos, { ...fileAttrs, upload: upload.id }), { add: [upload] }).setMeta("addToHistory", false));
+  if (failed) view.dispatch(addEffects(view.state.tr, uploadDone.of({ id: failed.id })));
+  view.dispatch(addEffects(setAttrs(view.state.tr, block.pos, { ...fileAttrs, upload: upload.id }), addUploads.of([upload])).setMeta("addToHistory", false));
   return run(view, spec, upload);
 }
 
@@ -257,6 +257,6 @@ export async function retryMediaUpload(view: EditorView, pos?: number): Promise<
   const failed = block && uploadAt(view.state, block.pos);
   if (!block || !failed?.failed) return false;
   const attrs = { ...(failed.before ? block.spec.fileAttrs?.(failed.file) : {}), upload: failed.id };
-  view.dispatch(withMeta(setAttrs(view.state.tr, block.pos, attrs), { retry: failed.id }).setMeta("addToHistory", false));
+  view.dispatch(addEffects(setAttrs(view.state.tr, block.pos, attrs), uploadRetried.of(failed.id)).setMeta("addToHistory", false));
   return run(view, block.spec, { ...failed, failed: false, progress: null });
 }

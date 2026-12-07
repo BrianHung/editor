@@ -1,4 +1,4 @@
-import { changedRanges, facetValue, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, changedRanges, defineEffect, effectOf, facetValue, isRemoteTransaction } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -31,6 +31,8 @@ export interface PastedLink {
 }
 
 const pastedKey = new PluginKey<PastedLink | null>("embed-pasted");
+/** A link just pasted as a link, which a menu offers to turn into an embed or a bookmark. */
+const pastedEffect = defineEffect<PastedLink>();
 
 /**
  * The link just pasted on an empty line, until anything else changes: what a "Paste as" menu
@@ -66,7 +68,7 @@ export function pasteEmbedLink(
     const from = view.state.selection.from;
     const link: PastedLink = { from, to: from + text.length, url: url.href };
     if (paste === "menu") {
-      view.dispatch(insertLink(view.state, text).setMeta(pastedKey, link));
+      view.dispatch(addEffects(insertLink(view.state, text), pastedEffect.of(link)));
       return true;
     }
     const providers = facetValue(view.state, embedProviders).filter((p) => p.name !== genericProvider.name);
@@ -105,8 +107,8 @@ export function embedPlugins({ fetchBookmark }: { fetchBookmark: FetchBookmark |
     state: {
       init: () => null,
       apply(tr, link) {
-        const meta = tr.getMeta(pastedKey) as PastedLink | undefined;
-        if (meta) return meta;
+        const pasted = effectOf(tr, pastedEffect);
+        if (pasted) return pasted;
         // Typing, a click or another paste: it is just a link now.
         return link && (tr.docChanged || tr.selectionSet) ? null : link;
       },

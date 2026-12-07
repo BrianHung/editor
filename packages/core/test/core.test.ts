@@ -5,6 +5,11 @@ import { describe, expect, test } from "vitest";
 import {
   Priority,
   type Content,
+  addEffects,
+  defineEffect,
+  effectOf,
+  effectsOf,
+  hasEffect,
   type Extension,
   changedRanges,
   createState,
@@ -256,4 +261,18 @@ test("isSafeURL reads the scheme as a browser does, and lets through only the sc
   expect(isSafeURL("blob:https://a.com/1", picture)).toBe(true);
   expect(isSafeURL("data:application/pdf,x", { data: (type) => type === "application/pdf" })).toBe(true);
   expect(isSafeURL("/frame", { schemes: ["https"], relative: false })).toBe(false);
+});
+
+test("effects: typed values a transaction carries, read back by their kind, in order", () => {
+  const open = defineEffect<number>();
+  const close = defineEffect<null>();
+  const state = createState(basics());
+  const tr = addEffects(state.tr, open.of(1), close.of(null));
+  addEffects(tr, open.of(2));
+  expect(effectsOf(tr, open)).toEqual([1, 2]);
+  expect(effectOf(tr, open)).toBe(2);
+  expect(effectOf(tr, close)).toBeUndefined();
+  expect(hasEffect(tr, close)).toBe(true);
+  expect(hasEffect(state.tr, close)).toBe(false);
+  expect(effectsOf(state.tr, open)).toEqual([]);
 });

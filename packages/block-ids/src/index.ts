@@ -1,4 +1,14 @@
-import { changedRanges, defineNodeAttr, definePlugin, type Extension, isRemoteTransaction, union } from "@editor-components/core";
+import {
+  addEffects,
+  changedRanges,
+  defineEffect,
+  defineNodeAttr,
+  definePlugin,
+  type Extension,
+  hasEffect,
+  isRemoteTransaction,
+  union,
+} from "@editor-components/core";
 import type { Node, NodeType, ResolvedPos, Schema } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 
@@ -51,6 +61,9 @@ export function defineBlockIds({ types, generate = randomId }: BlockIdsOptions =
   );
 }
 
+/** On the transaction that gave every block its id: the document is complete. */
+const assigned = defineEffect<null>();
+
 function blockIdsPlugin(carriers: Set<NodeType>, generate: () => string): Plugin<boolean> {
   return new Plugin<boolean>({
     key: blockIdsKey,
@@ -58,7 +71,7 @@ function blockIdsPlugin(carriers: Set<NodeType>, generate: () => string): Plugin
     state: {
       init: (_, state) => !complete(state.doc, carriers),
       apply(tr, stale, _before, state) {
-        if (tr.getMeta(blockIdsKey)) return false;
+        if (hasEffect(tr, assigned)) return false;
         // Another peer's edit carries the ids its writer gave. It can still leave a repeat (two peers
         // moved the same block at once) or a block without one (a peer without block-ids), which the
         // next edit made here repairs.
@@ -75,7 +88,7 @@ function blockIdsPlugin(carriers: Set<NodeType>, generate: () => string): Plugin
       const stale = blockIdsKey.getState(state);
       if (!stale && !changed.some(({ from, to }) => startsBlockIn(state.doc, from, to, carriers))) return null;
       const tr = assignIds(state, carriers, changed, generate, (pos) => idBefore(trs, before.doc, pos, carriers));
-      return tr.docChanged || stale ? tr.setMeta(blockIdsKey, true) : null;
+      return tr.docChanged || stale ? addEffects(tr, assigned.of(null)) : null;
     },
   });
 }

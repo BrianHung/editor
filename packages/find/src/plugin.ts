@@ -1,3 +1,4 @@
+import { addEffects, defineEffect, effectOf } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { blockText, compileQuery, defaultFindOptions, expandReplacement, type FindMatch, type FindOptions, matchRange } from "./search";
@@ -23,7 +24,8 @@ interface PluginState extends FindState {
   reveal: number;
 }
 
-interface Meta {
+/** A change to the find bar: any of its fields. */
+interface FindUpdate {
   open?: boolean;
   query?: string;
   options?: Partial<FindOptions>;
@@ -35,6 +37,7 @@ interface Meta {
 }
 
 const key = new PluginKey<PluginState>("find");
+const updateFind = defineEffect<FindUpdate>();
 const NONE: readonly FindMatch[] = [];
 
 const initial: PluginState = {
@@ -102,7 +105,7 @@ function updateMatches(prev: readonly FindMatch[], tr: Transaction, pattern: Reg
 }
 
 function apply(tr: Transaction, prev: PluginState): PluginState {
-  const meta = tr.getMeta(key) as Meta | undefined;
+  const meta = effectOf(tr, updateFind);
   if (!meta && !tr.docChanged) return prev;
   const next: PluginState = { ...prev };
   if (meta?.open !== undefined) next.open = meta.open;
@@ -183,7 +186,7 @@ export function findState(state: EditorState): FindState {
   return { open, query, options, matches, current, error };
 }
 
-const update = (state: EditorState, meta: Meta) => state.tr.setMeta(key, meta).setMeta("addToHistory", false);
+const update = (state: EditorState, change: FindUpdate) => addEffects(state.tr, updateFind.of(change)).setMeta("addToHistory", false);
 
 /** The selected text, when it is short and on one line: what ⌘F starts looking for. */
 function selectedQuery(state: EditorState): string | undefined {
@@ -250,7 +253,7 @@ export const replaceCurrent =
     if (dispatch) {
       const text = replacementFor(state, find, match, replacement);
       const tr = state.tr.insertText(text, match.from, match.to);
-      dispatch(tr.setMeta(key, { anchor: match.from + text.length, reveal: true } satisfies Meta));
+      dispatch(addEffects(tr, updateFind.of({ anchor: match.from + text.length, reveal: true })));
     }
     return true;
   };

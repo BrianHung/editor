@@ -175,8 +175,8 @@ the packages safe under any collaboration binding:
 7. **Keep in-progress state where peers can see it.** State that only the local peer has, such as an
    upload's progress in a decoration, shows as an empty block to everyone else. Store a marker in the
    document if other peers need to know.
-8. **UI state is not an edit.** Opening a menu or a find bar dispatches a transaction with plugin
-   meta, no document change, and `addToHistory: false`.
+8. **UI state is not an edit.** Opening a menu or a find bar dispatches a transaction with an effect
+   (`defineEffect` from core), no document change, and `addToHistory: false`.
 
 Test a plugin that writes to the document with two peers (`test-utils` runs peers through
 prosemirror-collab): check that both documents end the same and that neither wrote anything twice.

@@ -14,6 +14,7 @@ export {
 } from "./builtins";
 export * as facets from "./facets";
 export { type Compartment, defineCompartment } from "./compartment";
+export { addEffects, defineEffect, type Effect, type EffectType, effectOf, effectsOf, hasEffect } from "./effect";
 export { defineFacet, type Facet, type FacetConfig, facetValue } from "./facet";
 export { type CommandOptions, defineCommand, deleteBackward, deleteForward, enter, indent, type NamedCommand, outdent } from "./command";
 export {

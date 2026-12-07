@@ -1,4 +1,4 @@
-import { type Content, definePlugin, type Extension, isRemoteTransaction, parseContent } from "@editor-components/core";
+import { addEffects, type Content, defineEffect, definePlugin, effectOf, type Extension, isRemoteTransaction, parseContent } from "@editor-components/core";
 import { DOMSerializer, type Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, Selection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -14,7 +14,10 @@ export interface Review {
   current: string | null;
 }
 
-type Meta = { base: Node | null } | { current: string | null };
+/** Compare against this document, or stop the review (null). */
+const setBase = defineEffect<Node | null>();
+/** Make a change current, by id, or none (null). */
+const setCurrent = defineEffect<string | null>();
 
 const key = new PluginKey<Review | null>("review");
 
@@ -26,13 +29,14 @@ export function reviewState(state: EditorState): Review | null {
 const contains = (change: ReviewChange, pos: number) => pos >= change.after.from && pos <= change.after.to;
 
 function next(prev: Review | null, tr: Transaction): Review | null {
-  const meta = tr.getMeta(key) as Meta | undefined;
-  if (meta && "base" in meta) return meta.base ? { base: meta.base, changes: diffBlocks(meta.base, tr.doc), current: null } : null;
+  const base = effectOf(tr, setBase);
+  if (base !== undefined) return base ? { base, changes: diffBlocks(base, tr.doc), current: null } : null;
   if (!prev) return null;
   const changes = tr.docChanged ? diffBlocks(prev.base, tr.doc) : prev.changes;
-  let current = meta && "current" in meta ? meta.current : prev.current;
+  const chosen = effectOf(tr, setCurrent);
+  let current = chosen === undefined ? prev.current : chosen;
   // The cursor moved here into a change makes it current; another peer's edit only maps the cursor.
-  if (!meta && tr.selectionSet && !isRemoteTransaction(tr)) current = changes.find((c) => contains(c, tr.selection.head))?.id ?? null;
+  if (chosen === undefined && tr.selectionSet && !isRemoteTransaction(tr)) current = changes.find((c) => contains(c, tr.selection.head))?.id ?? null;
   if (current && !changes.some((c) => c.id === current)) current = null;
   return changes === prev.changes && current === prev.current ? prev : { base: prev.base, changes, current };
 }
@@ -114,7 +118,7 @@ export function defineReview(): Extension {
 export function showReview(before: Content): Command {
   return (state, dispatch) => {
     if (!key.get(state)) return false;
-    dispatch?.(state.tr.setMeta(key, { base: parseContent(state.schema, before) } satisfies Meta));
+    dispatch?.(addEffects(state.tr, setBase.of(parseContent(state.schema, before))));
     return true;
   };
 }
@@ -123,7 +127,7 @@ export function showReview(before: Content): Command {
 export function hideReview(): Command {
   return (state, dispatch) => {
     if (!reviewState(state)) return false;
-    dispatch?.(state.tr.setMeta(key, { base: null } satisfies Meta));
+    dispatch?.(addEffects(state.tr, setBase.of(null)));
     return true;
   };
 }
@@ -152,7 +156,7 @@ export function acceptChange(id: string): Command {
     if (!found) return false;
     const { review, change } = found;
     const base = review.base.replace(change.before.from, change.before.to, state.doc.slice(change.after.from, change.after.to));
-    dispatch?.(state.tr.setMeta(key, { base } satisfies Meta));
+    dispatch?.(addEffects(state.tr, setBase.of(base)));
     return true;
   };
 }
@@ -179,7 +183,7 @@ export function acceptAll(): Command {
   return (state, dispatch) => {
     const review = reviewState(state);
     if (!review?.changes.length) return false;
-    dispatch?.(state.tr.setMeta(key, { base: state.doc } satisfies Meta));
+    dispatch?.(addEffects(state.tr, setBase.of(state.doc)));
     return true;
   };
 }
@@ -208,12 +212,7 @@ export function selectChange(target: string | -1 | 1): Command {
     if (!change) return false;
     if (dispatch) {
       const at = Selection.near(state.doc.resolve(change.after.from));
-      dispatch(
-        state.tr
-          .setSelection(at)
-          .setMeta(key, { current: change.id } satisfies Meta)
-          .scrollIntoView(),
-      );
+      dispatch(addEffects(state.tr.setSelection(at), setCurrent.of(change.id)).scrollIntoView());
     }
     return true;
   };

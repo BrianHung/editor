@@ -1,4 +1,5 @@
 import type { EmojiStore } from "@emoji-components/core";
+import { addEffects, defineEffect, effectOf } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
 
 /** The editor's emoji data: the store `defineEmoji` was given, else one supplied since. */
@@ -8,6 +9,8 @@ interface Slot {
 }
 
 const key = new PluginKey<Slot>("emoji");
+/** A store supplied since the editor was made. */
+const supply = defineEffect<EmojiStore>();
 
 /** The emoji data the editor's `:shortcode:` rule reads: the store `defineEmoji` was given, else one supplied since. */
 export const getEmojiStore = (state: EditorState): EmojiStore | null => {
@@ -26,7 +29,7 @@ export const supplyEmojiStore =
     if (!slot || slot.own || slot.supplied === store) return false;
     if (dispatch) {
       store.load().catch(() => {});
-      dispatch(state.tr.setMeta(key, store).setMeta("addToHistory", false));
+      dispatch(addEffects(state.tr, supply.of(store)).setMeta("addToHistory", false));
     }
     return true;
   };
@@ -38,7 +41,7 @@ export const emojiStorePlugin = (own: EmojiStore | null) =>
     state: {
       init: () => ({ own, supplied: null }),
       apply: (tr, slot) => {
-        const supplied = tr.getMeta(key) as EmojiStore | undefined;
+        const supplied = effectOf(tr, supply);
         return supplied ? { ...slot, supplied } : slot;
       },
     },

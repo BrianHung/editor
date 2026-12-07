@@ -1,4 +1,4 @@
-import { defineKeymap, definePlugin, isRemoteTransaction, union } from "@editor-components/core";
+import { addEffects, defineEffect, defineKeymap, definePlugin, effectOf, isRemoteTransaction, union } from "@editor-components/core";
 import { linkAt, setLink } from "@editor-components/extensions/link";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -14,6 +14,10 @@ export interface LinkPopoverState {
 type PluginState = { editing: boolean; dismissed: { from: number; to: number } | null };
 
 const key = new PluginKey<PluginState>("link-popover");
+/** Set some of the popover's state: open or close the editor, dismiss a link. */
+const updatePopover = defineEffect<Partial<PluginState>>();
+
+const ui = (state: EditorState, change: Partial<PluginState>) => addEffects(state.tr, updatePopover.of(change)).setMeta("addToHistory", false);
 
 /** The link popover's state, or null in an editor without `defineLinkPopover`. */
 export function linkPopoverState(state: EditorState): LinkPopoverState | null {
@@ -31,14 +35,14 @@ export const isLinkEditorOpen = (state: EditorState): boolean => key.getState(st
 export const openLinkEditor = (): Command => (state, dispatch) => {
   // Whether a link can be set here, by a dry run of setting one.
   if (!key.getState(state) || !setLink("#")(state)) return false;
-  dispatch?.(state.tr.setMeta(key, { editing: true, dismissed: null }).setMeta("addToHistory", false));
+  dispatch?.(ui(state, { editing: true, dismissed: null }));
   return true;
 };
 
 /** Close the link editor without changing anything; the link at the cursor shows again in view mode. */
 export const closeLinkEditor = (): Command => (state, dispatch) => {
   if (!isLinkEditorOpen(state)) return false;
-  dispatch?.(state.tr.setMeta(key, { editing: false }).setMeta("addToHistory", false));
+  dispatch?.(ui(state, { editing: false }));
   return true;
 };
 
@@ -47,7 +51,7 @@ export const closeLinkPopover = (): Command => (state, dispatch) => {
   const value = key.getState(state);
   if (!value) return false;
   const link = linkAt(state);
-  dispatch?.(state.tr.setMeta(key, { editing: false, dismissed: link && { from: link.from, to: link.to } }).setMeta("addToHistory", false));
+  dispatch?.(ui(state, { editing: false, dismissed: link && { from: link.from, to: link.to } }));
   return true;
 };
 
@@ -66,8 +70,8 @@ function linkPopoverPlugin() {
           // In another link, or none: the next one shows.
           dismissed = link && link.from < Math.max(range.to, range.from + 1) && link.to > range.from ? range : null;
         }
-        const meta = tr.getMeta(key) as Partial<PluginState> | undefined;
-        return meta ? { editing, dismissed, ...meta } : editing === value.editing && dismissed === value.dismissed ? value : { editing, dismissed };
+        const change = effectOf(tr, updatePopover);
+        return change ? { editing, dismissed, ...change } : editing === value.editing && dismissed === value.dismissed ? value : { editing, dismissed };
       },
     },
   });

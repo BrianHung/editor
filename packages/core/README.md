@@ -32,6 +32,7 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 |---|---|
 | `defineFacet`, `facetValue` | Extension points, and their values in a state. |
 | `defineCompartment` | A part of the configuration that can change while the editor runs. |
+| `defineEffect`, `addEffects`, `effectOf`, `effectsOf`, `hasEffect` | Typed values a transaction carries to a plugin's state. See [Effects](#effects). |
 | `defineCommand`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent` | Commands that extensions add handlers to, with `command.handler(fn)`. |
 | `createState`, `resolve`, `parseContent` | A state, or a schema and plugins, from an extension; content from a node, JSON or HTML. |
 | `toggleMark`, `setBlockType`, `toggleBlockType`, `wrapIn`, `toggleWrap`, `insertNode` | Commands by type name. Each returns a ProseMirror `Command`. |
@@ -47,6 +48,24 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 ## Block widths
 
 On a page (`@editor-components/page`), a block can sit wider than the text column. The width is in core because code blocks, rows of columns, embeds and media each declare it without depending on one another, and the React package's `content.css` reads the one attribute they share. `defineBlockWidth({ type, widths })` lets top-level blocks of a type do so: it adds a `layout` attribute, `null` (in the column), `"wide"` or `"full"`, written and read as `data-layout`, and puts `data-layout` on the block's element whatever draws it (a node view too). `setBlockWidth(width, pos)` sets it, and `blockWidthOf(node)` reads it. Each package declares its own blocks; `@editor-components/react/content.css` places them on the page's grid.
+
+## Effects
+
+A plugin's state changes by what a transaction carries to it. An effect is a typed value for that, as CodeMirror's `StateEffect` is, in place of a `setMeta` shape that each side has to agree on:
+
+```ts
+import { addEffects, defineEffect, effectOf } from "@editor-components/core";
+
+const setOpen = defineEffect<boolean>();
+
+const menu = new Plugin<boolean>({
+  state: { init: () => false, apply: (tr, open) => effectOf(tr, setOpen) ?? open },
+});
+
+view.dispatch(addEffects(view.state.tr, setOpen.of(true)));
+```
+
+`effectOf(tr, kind)` is the last value of a kind, `effectsOf(tr, kind)` all of them in order, and `hasEffect(tr, kind)` says whether there is one (for an effect with no value, `defineEffect<null>()`).
 
 ## Facets
 

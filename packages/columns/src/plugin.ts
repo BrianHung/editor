@@ -1,4 +1,4 @@
-import { changedRanges, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, changedRanges, defineEffect, effectOf, hasEffect, isRemoteTransaction } from "@editor-components/core";
 import { type Node, Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { ReplaceAroundStep } from "prosemirror-transform";
@@ -20,7 +20,12 @@ interface ColumnsState {
   stale: boolean;
 }
 
-type Meta = { drop: ColumnDrop | null } | { preview: ColumnsState["preview"] } | { repaired: true };
+/** Where a dragged block would drop beside another, or nowhere (null). */
+const setDrop = defineEffect<ColumnDrop | null>();
+/** Widths shown on a row while it is resized, or null to show its own. */
+const setPreview = defineEffect<ColumnsState["preview"]>();
+/** On the transaction that repaired every row. */
+const repaired = defineEffect<null>();
 
 export const columnsKey = new PluginKey<ColumnsState>("columns");
 
@@ -28,8 +33,7 @@ export const columnsKey = new PluginKey<ColumnsState>("columns");
 export const columnDrop = (state: EditorState) => columnsKey.getState(state)?.drop ?? null;
 
 /** Show widths on a row while it is resized, or `null` to show its own again. Changes no content. */
-export const previewColumnWidths = (tr: Transaction, pos: number, widths: number[] | null) =>
-  tr.setMeta(columnsKey, { preview: widths ? { pos, widths } : null } satisfies Meta);
+export const previewColumnWidths = (tr: Transaction, pos: number, widths: number[] | null) => addEffects(tr, setPreview.of(widths ? { pos, widths } : null));
 
 /** How far past a block's left edge the pointer goes for a side drop; nearer, it drops above or below. */
 const LEFT_EDGE = 40;
@@ -191,7 +195,7 @@ class DropBeside implements PluginView {
   private set(drop: ColumnDrop | null) {
     const current = columnDrop(this.view.state);
     if (current?.pos === drop?.pos && current?.side === drop?.side) return;
-    this.view.dispatch(this.view.state.tr.setMeta(columnsKey, { drop } satisfies Meta));
+    this.view.dispatch(addEffects(this.view.state.tr, setDrop.of(drop)));
   }
 
   private over = (event: DragEvent) => {
@@ -244,7 +248,6 @@ export function columnsPlugin() {
     state: {
       init: () => ({ drop: null, preview: null, stale: false }),
       apply(tr, prev, _before, state) {
-        const meta = tr.getMeta(columnsKey) as Meta | undefined;
         let { drop, preview, stale } = prev;
         if (tr.docChanged) {
           drop = null;
@@ -256,9 +259,11 @@ export function columnsPlugin() {
           // two edits that meet can leave a row to repair, which the next edit made here does.
           if (isRemoteTransaction(tr) && changedRanges([tr]).some(({ from, to }) => touchesRow(state.doc, from, to))) stale = true;
         }
-        if (meta && "drop" in meta) drop = meta.drop;
-        if (meta && "preview" in meta) preview = meta.preview;
-        if (meta && "repaired" in meta) stale = false;
+        const dropped = effectOf(tr, setDrop);
+        if (dropped !== undefined) drop = dropped;
+        const previewed = effectOf(tr, setPreview);
+        if (previewed !== undefined) preview = previewed;
+        if (hasEffect(tr, repaired)) stale = false;
         return drop === prev.drop && preview === prev.preview && stale === prev.stale ? prev : { drop, preview, stale };
       },
     },
@@ -268,7 +273,7 @@ export function columnsPlugin() {
       if (!transactions.some(local)) return null;
       const stale = columnsKey.getState(state)?.stale;
       const tr = normalize(state, stale ? null : changedRanges(transactions, local));
-      return tr ? tr.setMeta(columnsKey, { repaired: true } satisfies Meta) : stale ? state.tr.setMeta(columnsKey, { repaired: true } satisfies Meta) : null;
+      return tr || stale ? addEffects(tr ?? state.tr, repaired.of(null)) : null;
     },
     view: (view) => new DropBeside(view),
     props: {

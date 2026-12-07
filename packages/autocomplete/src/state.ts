@@ -1,3 +1,4 @@
+import { addEffects, defineEffect, type Effect, effectOf, effectsOf, hasEffect } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { AttrStep, ReplaceStep, type StepMap } from "prosemirror-transform";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -65,13 +66,18 @@ interface Answer {
   result: CompletionResult | null;
 }
 
-type Meta =
-  | { type: "start" }
-  | { type: "close"; dismiss: boolean }
-  | { type: "highlight"; index: number }
-  | { type: "list"; id: string | null }
-  | { type: "hold"; key: HeldKey | null }
-  | { type: "answer"; answers: readonly Answer[] };
+/** Ask every source, as ⌃Space does. */
+const startEffect = defineEffect<null>();
+/** Close the list; with `true`, keep it closed for the rest of the word, as Escape does. */
+const closeEffect = defineEffect<boolean>();
+/** Highlight the option at an index. */
+const highlightEffect = defineEffect<number>();
+/** Name the listbox on screen, or none (null). */
+const listEffect = defineEffect<string | null>();
+/** Hold a key until the sources answer, or let the held one go (null). */
+const holdEffect = defineEffect<HeldKey | null>();
+/** Sources' answers to their requests. */
+const answerEffect = defineEffect<readonly Answer[]>();
 
 const key = new PluginKey<PluginState>("autocomplete");
 const blurTimers = new WeakMap<EditorView, ReturnType<typeof setTimeout>>();
@@ -245,7 +251,6 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         list: null,
       }),
       apply(tr, value, before, state) {
-        const meta = tr.getMeta(key) as Meta | undefined;
         const kind = changeKind(tr, before);
         const { sources, activateOnTyping } = read(state);
         // Another set of sources (the editor was reconfigured): start each one afresh.
@@ -256,20 +261,23 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         if (dismissed !== null && (cursor(state) ?? -1) <= dismissed) dismissed = null;
         // A held key is for the text it was pressed on: an edit, a move or a closed list lets it go.
         let held = kind === "none" || kind === "mapped" ? value.held : null;
-        let highlighted: number | null = null;
-        let list = value.list;
-        if (meta?.type === "hold") held = meta.key;
-        else if (meta?.type === "list") list = meta.id;
-        else if (meta?.type === "start") {
+        const hold = effectOf(tr, holdEffect);
+        if (hold !== undefined) held = hold;
+        const named = effectOf(tr, listEffect);
+        const list = named === undefined ? value.list : named;
+        if (hasEffect(tr, startEffect)) {
           active = active.map(() => pending(true));
           dismissed = null;
-        } else if (meta?.type === "close") {
-          if (meta.dismiss) dismissed = value.open?.from ?? null;
+        }
+        const close = effectOf(tr, closeEffect);
+        if (close !== undefined) {
+          if (close) dismissed = value.open?.from ?? null;
           active = active.map(() => inactive);
           held = null;
-        } else if (meta?.type === "highlight") highlighted = meta.index;
-        else if (meta?.type === "answer")
-          for (const answer of meta.answers) {
+        }
+        const highlighted = effectOf(tr, highlightEffect) ?? null;
+        for (const answers of effectsOf(tr, answerEffect))
+          for (const answer of answers) {
             const a = active[answer.source];
             if (!a || a.state !== PENDING || a.request !== answer.request) continue;
             // The changes made since the source was asked.
@@ -315,7 +323,7 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
           if (view.isDestroyed || query.context.aborted || !queries.has(query)) return;
           queries.delete(query);
         }
-        view.dispatch(view.state.tr.setMeta(key, { type: "answer", answers } satisfies Meta));
+        view.dispatch(addEffects(view.state.tr, answerEffect.of(answers)));
         release(view);
       };
       /** Ask every source the state waits on that hasn't been asked: those that answer now, in one transaction. */
@@ -405,8 +413,7 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
           blurTimers.set(
             view,
             setTimeout(() => {
-              if (!view.isDestroyed && !view.hasFocus() && key.getState(view.state)?.open)
-                view.dispatch(view.state.tr.setMeta(key, { type: "close", dismiss: false } satisfies Meta));
+              if (!view.isDestroyed && !view.hasFocus() && key.getState(view.state)?.open) view.dispatch(addEffects(view.state.tr, closeEffect.of(false)));
             }, 10),
           );
           return false;
@@ -452,7 +459,7 @@ const isPromise = <T>(value: T | Promise<T>): value is Promise<T> => typeof (val
 
 /** Keep Enter or Tab until the sources have answered (`release`). */
 function hold(view: EditorView, pressed: HeldKey): true {
-  view.dispatch(view.state.tr.setMeta(key, { type: "hold", key: pressed } satisfies Meta));
+  view.dispatch(addEffects(view.state.tr, holdEffect.of(pressed)));
   return true;
 }
 
@@ -461,25 +468,26 @@ function release(view: EditorView) {
   const value = key.getState(view.state);
   const held = value?.held;
   if (!held || value.active.some((a) => a.state === PENDING)) return;
-  view.dispatch(view.state.tr.setMeta(key, { type: "hold", key: null } satisfies Meta));
+  view.dispatch(addEffects(view.state.tr, holdEffect.of(null)));
   if (value.open?.options.length) acceptCompletion()(view.state, view.dispatch, view);
   else if (value.open) closeCompletion()(view.state, view.dispatch, view);
   else view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: held })));
 }
 
-const ui = (state: EditorState, meta: Meta) => state.tr.setMeta(key, meta).setMeta("addToHistory", false);
+/** A transaction that changes only the list, kept out of history. */
+const ui = <T>(state: EditorState, effect: Effect<T>) => addEffects(state.tr, effect).setMeta("addToHistory", false);
 
 /** Open the list where the cursor is, asking every source: ⌃Space. */
 export const openCompletion = (): Command => (state, dispatch) => {
   if (!key.getState(state)) return false;
-  dispatch?.(ui(state, { type: "start" }));
+  dispatch?.(ui(state, startEffect.of(null)));
   return true;
 };
 
 /** Close the list, and keep it closed while you go on typing the same word: Escape. */
 export const closeCompletion = (): Command => (state, dispatch) => {
   if (!key.getState(state)?.open) return false;
-  dispatch?.(ui(state, { type: "close", dismiss: true }));
+  dispatch?.(ui(state, closeEffect.of(true)));
   return true;
 };
 
@@ -495,7 +503,7 @@ export function moveCompletionHighlight(dir: -1 | 1, by: "option" | "page" = "op
     if (!count) return true;
     let index = open.highlighted + dir * (by === "page" ? 8 : 1);
     index = by === "page" ? Math.max(0, Math.min(count - 1, index)) : (index + count) % count;
-    dispatch?.(ui(state, { type: "highlight", index }));
+    dispatch?.(ui(state, highlightEffect.of(index)));
     return true;
   };
 }
@@ -505,7 +513,7 @@ export function highlightCompletion(index: number): Command {
   return (state, dispatch) => {
     const open = key.getState(state)?.open;
     if (!open || index < 0 || index >= open.options.length + (open.closeOption ? 1 : 0)) return false;
-    if (index !== open.highlighted) dispatch?.(ui(state, { type: "highlight", index }));
+    if (index !== open.highlighted) dispatch?.(ui(state, highlightEffect.of(index)));
     return true;
   };
 }
@@ -531,7 +539,7 @@ export function acceptCompletion(index?: number): Command {
     if (!dispatch) return true;
     const from = result.from;
     const to = Math.max(cursor(state) ?? from, result.to ?? from);
-    const tr = state.tr.setMeta(key, { type: "close", dismiss: false } satisfies Meta);
+    const tr = addEffects(state.tr, closeEffect.of(false));
     if (typeof apply === "string") dispatch(tr.insertText(apply, from, to).scrollIntoView());
     else {
       dispatch(tr.setMeta("addToHistory", false));
@@ -556,6 +564,6 @@ export const setCompletionList =
   (state, dispatch) => {
     const value = key.getState(state);
     if (!value || (ifCurrent !== undefined && value.list !== ifCurrent)) return false;
-    dispatch?.(ui(state, { type: "list", id }));
+    dispatch?.(ui(state, listEffect.of(id)));
     return true;
   };
