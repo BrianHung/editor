@@ -1,5 +1,9 @@
-import { type EditorState, Plugin, type Transaction } from "prosemirror-state";
-import { type AnyFacet, type CompartmentRef, type Extension, leaf, makeExtension, type Part } from "./extension";
+import type { InputRule } from "prosemirror-inputrules";
+import type { MarkSpec, NodeSpec } from "prosemirror-model";
+import { type Command, type EditorState, Plugin, type Transaction } from "prosemirror-state";
+import type { NodeViewConstructor } from "prosemirror-view";
+import type { NodeAttrSpec, NodeAttrTarget } from "./builtins";
+import { type AnyFacet, type CompartmentRef, type Extension, type ExtensionContext, leaf, makeExtension, type Part, type PluginSource } from "./extension";
 
 /** How a facet's inputs become its value. */
 export interface FacetConfig<I, O> {
@@ -265,3 +269,68 @@ export function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O {
   // A state still being made (another plugin's `init` or `apply` asking) has no value yet: work it out.
   return (value ? value.outputs.get(f) : f.combine(readSlot(built.slots[n]!.inputs, state, null, null, null).values)) as O;
 }
+
+/**
+ * The component types of the UI framework that draws nodes and marks, which its package declares:
+ * `@editor-components/react` makes them React components. Without one they are `unknown`.
+ *
+ * ```ts
+ * declare module "@editor-components/core" {
+ *   interface ComponentTypes { node: MyNodeComponent; mark: MyMarkComponent }
+ * }
+ * ```
+ */
+// biome-ignore lint/suspicious/noEmptyInterface: a framework's package fills it in, by declaration merging.
+export interface ComponentTypes {}
+/** What draws a node, as the framework declares it in `ComponentTypes`. */
+export type NodeComponent = ComponentTypes extends { node: infer C } ? C : unknown;
+/** What draws a mark, as the framework declares it in `ComponentTypes`. */
+export type MarkComponent = ComponentTypes extends { mark: infer C } ? C : unknown;
+
+/**
+ * The built-in facets. Everything an editor is made of is an input to one of
+ * these: the schema's nodes and marks, plugins, keys, input rules, node views. The `define*`
+ * functions are shorthand for their `of`, and a plugin can read any of them with
+ * `ctx.facet(facets.keymaps)` while it is made (all the keys bound, say, for a help panel). They are
+ * static: the schema and plugins are fixed per configuration.
+ */
+export const facets = {
+  /** Node types by name. The first (highest) of a name is the one in the schema; `doc` is the top node. */
+  nodes: defineFacet<{ name: string; spec: NodeSpec }>({ static: true, name: "nodes" }),
+  /** Mark types by name. The first (highest) of a name wins. */
+  marks: defineFacet<{ name: string; spec: MarkSpec }>({ static: true, name: "marks" }),
+  /** Attributes added to node types defined elsewhere. */
+  nodeAttrs: defineFacet<{ type: NodeAttrTarget; attr: string; spec: NodeAttrSpec }>({ static: true, name: "nodeAttrs" }),
+  /**
+   * Marks, by name, that every node holding blocks (the document, a list item, a quote) allows on the
+   * blocks in it, as node marks: a suggestion's insertion and deletion marks on a whole block. Nodes
+   * of inline content allow every mark already.
+   */
+  blockMarks: defineFacet<readonly string[], readonly string[]>({
+    static: true,
+    combine: (lists) => [...new Set(lists.flat())],
+    name: "blockMarks",
+  }),
+  /**
+   * What a view dispatches in place of a transaction, applied in priority order: the one place a
+   * transaction can be replaced rather than refused (ProseMirror's `filterTransaction` only refuses).
+   * Recording an edit as a suggestion is one. `filterDispatch(state, tr)` applies them; `Editor.Root`
+   * does on every dispatch, and a plain view calls it in its `dispatchTransaction`.
+   */
+  dispatchFilters: defineFacet<(tr: Transaction, state: EditorState) => Transaction>({ static: true, name: "dispatchFilters" }),
+  /** ProseMirror plugins, highest priority first. */
+  plugins: defineFacet<PluginSource>({ static: true, name: "plugins" }),
+  /** Keymaps, highest priority first: a key one handles never reaches a lower one. */
+  keymaps: defineFacet<Readonly<Record<string, Command>>>({ static: true, name: "keymaps" }),
+  /** Input rules, gathered into the editor's one input-rules plugin. */
+  inputRules: defineFacet<InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[])>({
+    static: true,
+    name: "inputRules",
+  }),
+  /** Node views by node name. The first (highest) of a name wins. */
+  nodeViews: defineFacet<{ name: string; view: NodeViewConstructor }>({ static: true, name: "nodeViews" }),
+  /** A UI framework's components that draw nodes, by node name, handed back by `resolve` for the framework to render. */
+  nodeComponents: defineFacet<{ name: string; component: NodeComponent }>({ static: true, name: "nodeComponents" }),
+  /** A UI framework's components that draw marks, by mark name. */
+  markComponents: defineFacet<{ name: string; component: MarkComponent }>({ static: true, name: "markComponents" }),
+};

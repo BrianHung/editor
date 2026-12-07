@@ -3,8 +3,7 @@ import { type Command, EditorState, Selection, type Transaction } from "prosemir
 import { AttrStep } from "prosemirror-transform";
 import { defineEffect, effectOf } from "./effect";
 import type { Extension } from "./extension";
-import { defineFacet, facetValue } from "./facet";
-import * as facets from "./facets";
+import { defineFacet, facets, facetValue } from "./facet";
 import { htmlDocument } from "./html";
 import { resolve } from "./resolve";
 

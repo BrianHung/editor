@@ -15,8 +15,7 @@ import {
   type Part,
   Priority,
 } from "./extension";
-import { builtFor, byFacet, type Facet, facetsPlugin, sameItems } from "./facet";
-import * as facets from "./facets";
+import { builtFor, byFacet, type Facet, facets, facetsPlugin, type MarkComponent, type NodeComponent, sameItems } from "./facet";
 
 /**
  * Every part in an extension tree, highest priority first, in the order given within a priority.
@@ -40,15 +39,18 @@ export function flatten(extension: Extension, contents: ReadonlyMap<CompartmentR
     .map((x) => x.part);
 }
 
-/** Components by node or mark name, from `defineComponent`. */
-export type Components = Readonly<Record<string, unknown>>;
+/** A UI framework's components that draw nodes and marks, by type name (`facets.nodeComponents`). */
+export interface Components {
+  nodes: Readonly<Record<string, NodeComponent>>;
+  marks: Readonly<Record<string, MarkComponent>>;
+}
 
 /** What an editor is made of, resolved from its extensions: ProseMirror's own schema and plugins. */
 export interface Resolved<Nodes extends string = string, Marks extends string = string> {
   schema: Schema<Nodes, Marks>;
   plugins: Plugin[];
   /** Framework components that draw nodes and marks; the same objects while their contents are the same. */
-  components: { nodes: Components; marks: Components };
+  components: Components;
 }
 
 /** Options for `resolve`. */
@@ -64,15 +66,16 @@ interface Made {
   /** The combined input-rules and node-views plugins, with what they were made from. */
   rules?: { from: readonly InputRule[]; plugin: Plugin };
   views?: { from: Readonly<Record<string, NodeViewConstructor>>; plugin: Plugin };
-  components?: Resolved["components"];
+  components?: Components;
   /** The facets plugin, with the inputs and contents it was made from: a new configuration gets a new one, with fresh values. */
   facets?: { from: readonly Part[]; root: Extension; contents: ReadonlyMap<CompartmentRef, Extension>; plugin: Plugin };
 }
 const madeFor = new WeakMap<Schema, Made>();
 
-const sameRecord = (a: Components, b: Components) => sameItems(Object.keys(a), Object.keys(b)) && Object.keys(a).every((k) => a[k] === b[k]);
+const sameRecord = <T>(a: Readonly<Record<string, T>>, b: Readonly<Record<string, T>>) =>
+  sameItems(Object.keys(a), Object.keys(b)) && Object.keys(a).every((k) => a[k] === b[k]);
 const sameMap = <K, V>(a: ReadonlyMap<K, V>, b: ReadonlyMap<K, V>) => a.size === b.size && [...a].every(([k, v]) => b.get(k) === v);
-const NONE: Components = Object.freeze({});
+const NONE: Readonly<Record<string, never>> = Object.freeze({});
 const NO_CONTENTS: ReadonlyMap<CompartmentRef, Extension> = new Map();
 
 /**
@@ -129,7 +132,8 @@ export function resolve<E extends Extension>(
   const plugins: Plugin[] = [];
   const rules: InputRule[] = [];
   const views: Record<string, NodeViewConstructor> = {};
-  const drawn: Record<"node" | "mark", Record<string, unknown>> = { node: {}, mark: {} };
+  const nodeComponents: Record<string, NodeComponent> = {};
+  const markComponents: Record<string, MarkComponent> = {};
   // The one input-rules plugin goes where the highest rule is, so rules keep their place among plugins.
   let rulesAt = -1;
   for (const part of parts) {
@@ -146,9 +150,10 @@ export function resolve<E extends Extension>(
     } else if (isInput(part, facets.nodeViews)) {
       const { name, view } = part.value;
       views[name] ??= view;
-    } else if (isInput(part, facets.components)) {
-      const { target, name, component } = part.value;
-      drawn[target][name] ??= component;
+    } else if (isInput(part, facets.nodeComponents)) {
+      nodeComponents[part.value.name] ??= part.value.component;
+    } else if (isInput(part, facets.markComponents)) {
+      markComponents[part.value.name] ??= part.value.component;
     }
   }
   if (rules.length) {
@@ -169,8 +174,8 @@ export function resolve<E extends Extension>(
   const out = firstOfEachKey(plugins);
   builtFor(made.facets.plugin)!.plugins = out;
   // The same objects while nothing changed, so a framework doesn't redraw its node views.
-  const nodes = Object.keys(drawn.node).length ? drawn.node : NONE;
-  const marks = Object.keys(drawn.mark).length ? drawn.mark : NONE;
+  const nodes = Object.keys(nodeComponents).length ? nodeComponents : NONE;
+  const marks = Object.keys(markComponents).length ? markComponents : NONE;
   if (!made.components || !sameRecord(made.components.nodes, nodes) || !sameRecord(made.components.marks, marks)) made.components = { nodes, marks };
   return { schema: schema as Schema<NodesOf<E>, MarksOf<E>>, plugins: out, components: made.components };
 }
