@@ -11,7 +11,7 @@ import {
   withPriority,
 } from "@editor-components/core";
 import { type Command, Plugin, Selection, TextSelection, type Transaction } from "prosemirror-state";
-import { addRowAfter, CellSelection, columnResizing, goToNextCell, isInTable, tableEditing, tableNodes } from "prosemirror-tables";
+import { addRowAfter, CellSelection, columnResizing, goToNextCell, isInTable, nextCell, tableEditing, tableNodes } from "prosemirror-tables";
 import { previewPlugin } from "./preview";
 import { TableView } from "./view";
 
@@ -170,6 +170,23 @@ export const exitTable = (): Command => (state, dispatch) => {
   return insertParagraph(at.after)(state, dispatch);
 };
 
+/**
+ * ↑ and ↓ on a cell's first or last line go to the cell above or below. prosemirror-tables does this
+ * for cells of blocks, looking above the cursor's textblock for its cell; here a cell is the
+ * textblock, so the key would fall to the browser, which goes to the next cell along the row.
+ */
+const arrowVertical =
+  (dir: -1 | 1): Command =>
+  (state, dispatch, view) => {
+    const { $head, empty } = state.selection;
+    const role = $head.parent.type.spec.tableRole;
+    if (!view || !empty || (role !== "cell" && role !== "header_cell") || !view.endOfTextblock(dir < 0 ? "up" : "down")) return false;
+    const $next = nextCell(state.doc.resolve($head.before()), "vert", dir);
+    if (!$next) return false;
+    dispatch?.(state.tr.setSelection(Selection.near($next, 1)).scrollIntoView());
+    return true;
+  };
+
 /** ↓ on the last line of the last row, and → at the end of the last cell, leave the table. */
 const arrowOut =
   (key: "down" | "right"): Command =>
@@ -248,6 +265,7 @@ export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeade
         definePlugin(previewPlugin),
         indent.handler(tabAddingRows),
         outdent.handler(goToNextCell(-1)),
+        defineKeymap({ ArrowUp: arrowVertical(-1), ArrowDown: arrowVertical(1) }),
         defineKeymap({ ArrowDown: arrowOut("down"), ArrowRight: arrowOut("right") }),
       ),
       Priority.high,
