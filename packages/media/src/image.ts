@@ -2,7 +2,6 @@ import { defineBlockWidth, defineNodes, union } from "@editor-components/core";
 import type { DOMOutputSpec, NodeSpec, TagParseRule } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
 import { defineMediaBlock, isFileURL, isSafeMediaSrc, type MediaFileOptions } from "./blocks";
-import { insertMedia, setMediaAttrs } from "./commands";
 import { measureImage } from "./measure";
 import { type MediaAttrs, type MediaWidth, mediaAttrs, htmlSize, mediaFigureAttrs, parseMediaFigure, parseWidth, uploadAttrs } from "./schema";
 
@@ -20,10 +19,10 @@ export interface ImageAttrs extends MediaAttrs {
 }
 
 /** A lone URL that names an image by its extension, or a `data:image` URL. */
-export const isImageURL = (text: string): boolean => isFileURL(text, "image", ["png", "jpe?g", "gif", "webp", "avif", "svg", "bmp", "ico"]);
+const isImageURL = (text: string): boolean => isFileURL(text, "image", ["png", "jpe?g", "gif", "webp", "avif", "svg", "bmp", "ico"]);
 
-/** Whether a string is a URL an image can show: `http(s)`, or a `data:image` URL. */
-export function isImageSrc(text: string): boolean {
+/** Whether a link given to an image's picker is one it can show: `http(s)`, or a `data:image` URL. */
+function isImageSrc(text: string): boolean {
   try {
     const url = new URL(text.trim());
     return url.protocol === "https:" || url.protocol === "http:" || /^data:image\//i.test(text.trim());
@@ -178,12 +177,6 @@ export function defineImage({ upload, accept = (file) => file.type.startsWith("i
   );
 }
 
-/**
- * An image, selected, in place of an empty line or after the block the selection ends in. With no
- * `src` it waits for one, its picker open: the `/` menu's "Image".
- */
-export const insertImage = (attrs: Partial<ImageAttrs> = {}): Command => insertMedia("image", attrs);
-
 /** An image in the line, in place of the selection. */
 export const insertImageInline =
   (attrs: { src: string; alt?: string | null; title?: string | null }): Command =>
@@ -194,6 +187,3 @@ export const insertImageInline =
     dispatch?.(state.tr.replaceSelectionWith(type.create(attrs)).scrollIntoView());
     return true;
   };
-
-/** Change some of an image's attributes (its `alt`, `width`, `align`…), the selected image's by default. */
-export const setImageAttrs = (attrs: Partial<ImageAttrs>, pos?: number): Command => setMediaAttrs(attrs, pos, "image");

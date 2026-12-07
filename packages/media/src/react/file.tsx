@@ -1,4 +1,4 @@
-import { type FileAttrs, formatFileSize, isSafeFileSrc, openMediaPicker, removeMedia, setFileAttrs } from "@editor-components/media";
+import { type FileAttrs, formatFileSize, isSafeMediaSrc, openMediaPicker, removeMedia, setMediaAttrs } from "@editor-components/media";
 import { defineNodeComponent, type NodeViewComponentProps, useEditorView } from "@editor-components/react";
 import { type ComponentType, forwardRef, type ReactNode, useCallback, useContext } from "react";
 import { Frame, type MediaStatus, Placeholder, Root, useMediaBlockContext } from "./block";
@@ -33,7 +33,7 @@ export interface UseFileBlock extends FileAttrs {
  * only name downloads from their own site.
  */
 export function downloadFile(src: string, name: string): void {
-  if (!isSafeFileSrc(src)) return;
+  if (!isSafeMediaSrc(src)) return;
   const link = document.createElement("a");
   link.href = src;
   link.download = name;
@@ -59,12 +59,12 @@ export function useFileBlock(): UseFileBlock {
     status: block.status,
     sizeLabel: formatFileSize(attrs.size),
     progress: block.progress,
-    href: block.status === "ready" && isSafeFileSrc(attrs.src) ? attrs.src : undefined,
+    href: block.status === "ready" && isSafeMediaSrc(attrs.src) ? attrs.src : undefined,
     editable: block.editable,
     pickerOpen: block.pickerOpen,
     retry: block.retry,
     download: useCallback(() => downloadFile(attrs.src, attrs.name), [attrs.src, attrs.name]),
-    rename: useCallback((name: string) => run((pos) => setFileAttrs({ name }, pos)(view!.state, view!.dispatch)), [run, view]),
+    rename: useCallback((name: string) => run((pos) => setMediaAttrs({ name }, pos, "file")(view!.state, view!.dispatch)), [run, view]),
     // The picker takes focus, not the text.
     replace: useCallback(() => run((pos) => openMediaPicker(pos)(view!.state, view!.dispatch)), [run, view]),
     remove: useCallback(() => run((pos) => removeMedia(pos)(view!.state, view!.dispatch)), [run, view]),

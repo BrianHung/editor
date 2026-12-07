@@ -4,7 +4,7 @@ import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { defineFile, defineImage, defineVideo, insertImage } from "../src";
+import { defineFile, defineImage, defineVideo, insertMedia } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string) => (current = setup(union(defineBasicExtension(), defineImage(), defineVideo(), defineFile()), content));
@@ -55,7 +55,7 @@ test("an image's address pasted on an empty line becomes the image; elsewhere, a
 test("a media block's keys: ⌘⌥M goes to and from its caption, Enter in the caption or on the selected block starts a line below", () => {
   const { view, doc, run, press, type, select } = page("<p></p>");
   select(1);
-  run(insertImage());
+  run(insertMedia("image"));
   expect(doc()).toBe("doc(image, paragraph)");
   expect(view.state.selection).toBeInstanceOf(NodeSelection);
 

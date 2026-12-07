@@ -68,21 +68,17 @@ export function isFileURL(text: string, kind: string, extensions: readonly strin
 
 const MEDIA_SCHEMES = ["http", "https", "blob"];
 
-/**
- * Whether a media block may load `src`: a relative address, `http(s)`, `blob:`, or a `data:` URL of
- * the `kind` (`"image"`, `"video"`). Anything else, such as `javascript:`, is dropped. Core's
- * `isSafeURL` reads it.
- */
-export const isSafeMediaSrc = (src: string, kind: string): boolean => isSafeURL(src, { schemes: MEDIA_SCHEMES, data: [`${kind}/`] });
-
 /** `data:` types a browser runs as a page or a script, which a download link never takes. */
 const ACTIVE = /^(?:text\/html|application\/xhtml\+xml|image\/svg\+xml|text\/xml|application\/xml|[\w.+-]+\/(?:x-)?(?:java|ecma)script)$/;
 
 /**
- * Whether a file block may link to `src`: a relative address, `http(s)`, `blob:`, or a `data:` URL
- * of a type that doesn't run as a page (no HTML, SVG, XML or script).
+ * Whether a media block may load or link to `src`: a relative address, `http(s)`, `blob:`, or a
+ * `data:` URL. With a `kind` (`"image"`, `"video"`), only a `data:` URL of that kind; without one (a
+ * file's link), one of any type that doesn't run as a page (no HTML, SVG, XML or script). Anything
+ * else, such as `javascript:`, is dropped. Core's `isSafeURL` reads it.
  */
-export const isSafeFileSrc = (src: string): boolean => isSafeURL(src, { schemes: MEDIA_SCHEMES, data: (type) => !ACTIVE.test(type) });
+export const isSafeMediaSrc = (src: string, kind?: string): boolean =>
+  isSafeURL(src, { schemes: MEDIA_SCHEMES, data: kind ? [`${kind}/`] : (type) => !ACTIVE.test(type) });
 
 /** The media blocks an editor has. `defineMediaBlock` adds to it, and brings the shared plugin and keys once. */
 export const mediaBlocks: Facet<MediaBlockSpec> = defineFacet<MediaBlockSpec>({

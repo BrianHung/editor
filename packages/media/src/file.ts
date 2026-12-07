@@ -1,8 +1,6 @@
 import { defineNodes, Priority, union, withPriority } from "@editor-components/core";
 import type { DOMOutputSpec, NodeSpec } from "prosemirror-model";
-import type { Command } from "prosemirror-state";
-import { defineMediaBlock, isSafeFileSrc, type MediaFileOptions } from "./blocks";
-import { insertMedia, setMediaAttrs } from "./commands";
+import { defineMediaBlock, isSafeMediaSrc, type MediaFileOptions } from "./blocks";
 import { uploadAttrs } from "./schema";
 
 /** A file block's attributes, as they are in its JSON. */
@@ -75,7 +73,7 @@ export const fileNode: NodeSpec = {
       getAttrs: (dom) => {
         const link = dom.querySelector("a[href]");
         const href = link?.getAttribute("href") ?? "";
-        const src = isSafeFileSrc(href) ? href.trim() : "";
+        const src = isSafeMediaSrc(href) ? href.trim() : "";
         return {
           src,
           name: link?.getAttribute("download") || link?.textContent?.trim() || (src ? fileNameOf(src) : ""),
@@ -90,7 +88,7 @@ export const fileNode: NodeSpec = {
     const attrs: Record<string, string> = { "data-file": "" };
     if (size !== null) attrs["data-size"] = String(size);
     if (mimeType) attrs["data-mime-type"] = mimeType;
-    return ["div", attrs, ["a", { ...(isSafeFileSrc(src) ? { href: src } : {}), download: name }, name || src]];
+    return ["div", attrs, ["a", { ...(isSafeMediaSrc(src) ? { href: src } : {}), download: name }, name || src]];
   },
   leafText: (node) => node.attrs.name as string,
 };
@@ -118,12 +116,3 @@ export function defineFile({ upload, accept = () => true }: MediaFileOptions = {
     withPriority(defineMediaBlock({ name: "file", upload, accept, fileAttrs: fileAttrsOf, link: linkAttrs }), Priority.lowest),
   );
 }
-
-/**
- * A file block, selected, in place of an empty line or after the block the selection ends in. With
- * no `src` it waits for one, its picker open: the `/` menu's "File".
- */
-export const insertFile = (attrs: Partial<FileAttrs> = {}): Command => insertMedia("file", attrs);
-
-/** Change some of a file block's attributes, the selected one's by default: `{ name }` renames it. */
-export const setFileAttrs = (attrs: Partial<FileAttrs>, pos?: number): Command => setMediaAttrs(attrs, pos, "file");

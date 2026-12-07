@@ -8,7 +8,6 @@ export {
   defineMediaBlock,
   isFileURL,
   isMedia,
-  isSafeFileSrc,
   isSafeMediaSrc,
   type MediaBlockSpec,
   type MediaFileOptions,
@@ -20,6 +19,8 @@ export {
   closeMediaPicker,
   editMediaCaption,
   insertMedia,
+  type MediaBlockAttrs,
+  type MediaBlockAttrsOf,
   openMediaPicker,
   placeMedia,
   removeMedia,
@@ -30,8 +31,8 @@ export {
   setMediaLink,
   toggleMediaCaption,
 } from "./commands";
-export { defineFile, type FileAttrs, fileAttrsOf, fileNameOf, fileNode, formatFileSize, insertFile, setFileAttrs } from "./file";
-export { defineImage, type ImageAttrs, imageInlineNode, imageNode, insertImage, insertImageInline, isImageSrc, isImageURL, setImageAttrs } from "./image";
+export { defineFile, type FileAttrs, fileAttrsOf, fileNameOf, fileNode, formatFileSize } from "./file";
+export { defineImage, type ImageAttrs, imageInlineNode, imageNode, insertImageInline } from "./image";
 export { pastedURL, pasteURL } from "./paste";
 export {
   MEDIA_ALIGNS,
@@ -59,4 +60,4 @@ export {
   retryMediaUpload,
   uploadMedia,
 } from "./upload";
-export { defineVideo, insertVideo, isVideoURL, setVideoAttrs, type VideoAttrs, videoNode } from "./video";
+export { defineVideo, type VideoAttrs, videoNode } from "./video";
