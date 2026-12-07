@@ -5,6 +5,8 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
 const registry = fileURLToPath(new URL("./registry/", import.meta.url));
+// The collaboration example's CRDTs, with their WebAssembly inlined, so the app needs no wasm loader.
+const automerge = fileURLToPath(new URL("../../node_modules/@automerge/automerge/dist/mjs/entrypoints/fullfat_base64.js", import.meta.url));
 const src = fileURLToPath(new URL("./src/", import.meta.url));
 
 const pages = { main: "index.html", gallery: "gallery/index.html", examples: "examples/index.html" };
@@ -57,6 +59,8 @@ export default defineConfig({
     // The registry's files import each other as they will once installed: `@/components/ui/…`,
     // which the plugin above resolves.
     alias: [
+      { find: /^loro-crdt$/, replacement: "loro-crdt/base64" },
+      { find: /^@automerge\/automerge$/, replacement: automerge },
       { find: /^@\/registry\//, replacement: registry },
       { find: /^@\/(?!components\/)/, replacement: src },
     ],

@@ -48,6 +48,7 @@ The state and view are ProseMirror's own, and commands are ProseMirror commands.
 | [`@editor-components/code-block`](packages/code-block/README.md) | Code blocks with a language, and a header with a language menu and Copy |
 | [`@editor-components/code-highlights`](packages/code-highlights/README.md) | Syntax highlighting for code blocks, re-tokenizing only the lines an edit changes |
 | [`@editor-components/character-count`](packages/character-count/README.md) | Characters and words in the document or the selection, and an optional limit |
+| [`@editor-components/collaboration`](packages/collaboration/README.md) | Other people's cursors, selections and names, from Yjs, Automerge, Loro or positions of your own |
 | [`@editor-components/columns`](packages/columns/README.md) | Blocks side by side, with widths you drag |
 | [`@editor-components/comments`](packages/comments/README.md) | Comment anchors that map through every change; storage is yours |
 | [`@editor-components/embed`](packages/embed/README.md) | Videos, designs, maps and more in sandboxed frames, from a pasted link |

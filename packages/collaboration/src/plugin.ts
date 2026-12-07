@@ -1,0 +1,148 @@
+import { definePlugin, type Extension } from "@editor-components/core";
+import type { Node } from "prosemirror-model";
+import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
+import { Activity, type CollaboratorIdentity, createCaret, DEFAULT_IDLE_AFTER, selectionAttrs } from "./caret";
+
+/**
+ * Another person in the document. `anchor` and `head` are positions in this editor's document,
+ * resolved by the app or an adapter; without them they are here, but their cursor isn't in this
+ * document (their editor isn't focused).
+ */
+export interface Collaborator extends CollaboratorIdentity {
+  anchor?: number;
+  head?: number;
+}
+
+/** Options for `defineCollaborationCursors`. */
+export interface CollaborationCursorsOptions {
+  /** The people here when the editor starts. Later, `setCollaborators` replaces them. */
+  collaborators?: readonly Collaborator[];
+  /** How long, in ms, a caret's name stays after its person last moved or typed. Default 3000. */
+  idleAfter?: number;
+}
+
+interface PluginState {
+  collaborators: readonly Collaborator[];
+  /** Who moved in this transaction, for the view to show their names. */
+  moved: readonly string[];
+  decorations: DecorationSet;
+}
+
+const key = new PluginKey<PluginState>("collaboration-cursors");
+const NONE: readonly Collaborator[] = [];
+
+const hasCursor = (c: Collaborator): c is Collaborator & { anchor: number; head: number } => c.anchor != null && c.head != null;
+
+/** A position inside the document, for one an app resolved against a document a moment older. */
+const clamp = (doc: Node, pos: number) => Math.max(0, Math.min(pos, doc.content.size));
+
+function decorate(doc: Node, collaborators: readonly Collaborator[], activity: Activity): DecorationSet {
+  const decorations: Decoration[] = [];
+  for (const c of collaborators) {
+    if (!hasCursor(c)) continue;
+    const identity = { id: c.id, name: c.name, color: c.color };
+    // A new key for each place, so the caret is drawn again where they moved and keeps its element otherwise.
+    decorations.push(
+      Decoration.widget(c.head, () => createCaret(identity, { idle: activity.isIdle(c.id) }), {
+        key: `${c.id}:${c.name}:${c.color}:${c.head}`,
+        side: 10,
+        ignoreSelection: true,
+      }),
+    );
+    if (c.anchor !== c.head) {
+      decorations.push(
+        Decoration.inline(Math.min(c.anchor, c.head), Math.max(c.anchor, c.head), selectionAttrs(identity), {
+          inclusiveStart: false,
+          inclusiveEnd: true,
+        }),
+      );
+    }
+  }
+  return DecorationSet.create(doc, decorations);
+}
+
+function movedBetween(before: readonly Collaborator[], after: readonly Collaborator[]): string[] {
+  const was = new Map(before.map((c) => [c.id, c]));
+  return after
+    .filter((c) => {
+      const prev = was.get(c.id);
+      return hasCursor(c) && (!prev || prev.anchor !== c.anchor || prev.head !== c.head);
+    })
+    .map((c) => c.id);
+}
+
+/** The plugin, with the activity it marks carets idle by: an adapter shares it with the carets it draws itself. */
+export function collaborationPlugin(activity: Activity, initial: readonly Collaborator[] = NONE): Plugin<PluginState> {
+  return new Plugin<PluginState>({
+    key,
+    state: {
+      init: (_, { doc }) => {
+        const collaborators = initial.map((c) => (hasCursor(c) ? { ...c, anchor: clamp(doc, c.anchor), head: clamp(doc, c.head) } : c));
+        return { collaborators, moved: [], decorations: decorate(doc, collaborators, activity) };
+      },
+      apply(tr: Transaction, prev: PluginState): PluginState {
+        const next = tr.getMeta(key) as readonly Collaborator[] | undefined;
+        if (next) {
+          const collaborators = next.map((c) => (hasCursor(c) ? { ...c, anchor: clamp(tr.doc, c.anchor), head: clamp(tr.doc, c.head) } : c));
+          return { collaborators, moved: movedBetween(prev.collaborators, collaborators), decorations: decorate(tr.doc, collaborators, activity) };
+        }
+        if (!tr.docChanged) return prev.moved.length ? { ...prev, moved: [] } : prev;
+        // Another edit moves the cursors with the text, as their own editors move them.
+        const collaborators = prev.collaborators.map((c) => (hasCursor(c) ? { ...c, anchor: tr.mapping.map(c.anchor), head: tr.mapping.map(c.head) } : c));
+        return { collaborators, moved: [], decorations: prev.decorations.map(tr.mapping, tr.doc) };
+      },
+    },
+    props: {
+      decorations: (state) => key.getState(state)?.decorations,
+    },
+    view(view: EditorView) {
+      activity.attach(view.dom);
+      return {
+        update(view, prevState) {
+          const now = key.getState(view.state);
+          const before = key.getState(prevState);
+          if (!now || now === before) return;
+          for (const id of now.moved) activity.touch(id);
+          if (before && before.collaborators !== now.collaborators) {
+            const here = new Set(now.collaborators.map((c) => c.id));
+            for (const c of before.collaborators) if (!here.has(c.id)) activity.forget(c.id);
+          }
+        },
+        destroy: () => activity.destroy(),
+      };
+    },
+  });
+}
+
+/**
+ * Other people's cursors and selections, drawn as decorations: a caret in each person's color with
+ * their name, and their selection highlighted. Give it people with positions in this document
+ * (`setCollaborators`), or use an adapter that does: `@editor-components/collaboration/yjs`,
+ * `/loro` or `/automerge`. It never changes the document.
+ *
+ * ```ts
+ * union(defineBasicExtension(), defineCollaborationCursors());
+ * setCollaborators([{ id: "ada", name: "Ada", color: "#2383e2", anchor: 5, head: 5 }])(view.state, view.dispatch);
+ * ```
+ */
+export function defineCollaborationCursors({ collaborators, idleAfter = DEFAULT_IDLE_AFTER }: CollaborationCursorsOptions = {}): Extension {
+  return definePlugin(collaborationPlugin(new Activity(idleAfter), collaborators));
+}
+
+/**
+ * Replaces who is here and where their cursors are, with positions in the current document. Only
+ * the cursors redraw: no document change, and nothing for undo. Positions past the end are clamped.
+ */
+export function setCollaborators(collaborators: readonly Collaborator[]): Command {
+  return (state, dispatch) => {
+    if (!key.getState(state)) return false;
+    dispatch?.(state.tr.setMeta(key, collaborators).setMeta("addToHistory", false));
+    return true;
+  };
+}
+
+/** Who else is here, with their cursors mapped through every change since they were set. Empty without the extension. */
+export function collaborators(state: EditorState): readonly Collaborator[] {
+  return key.getState(state)?.collaborators ?? NONE;
+}

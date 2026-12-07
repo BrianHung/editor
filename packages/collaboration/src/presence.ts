@@ -1,0 +1,48 @@
+import { Plugin } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import type { Activity } from "./caret";
+import { type Collaborator, collaborators, setCollaborators } from "./plugin";
+
+const same = (a: readonly Collaborator[], b: readonly Collaborator[]) =>
+  a.length === b.length &&
+  a.every((c, i) => {
+    const d = b[i]!;
+    return c.id === d.id && c.name === d.name && c.color === d.color && c.anchor === d.anchor && c.head === d.head;
+  });
+
+/**
+ * Keeps `collaborators(state)` in step with a binding's presence: `read` gives who is here, and
+ * `subscribe` calls back when that may have changed. The update goes out after the current one
+ * finishes (a presence store may change while the editor is drawing), and only when it differs.
+ */
+export function presencePlugin(
+  activity: Activity,
+  read: (view: EditorView) => readonly Collaborator[],
+  subscribe: (view: EditorView, changed: () => void) => () => void,
+): Plugin {
+  return new Plugin({
+    view(view) {
+      let queued = false;
+      let gone = false;
+      const changed = () => {
+        if (queued) return;
+        queued = true;
+        queueMicrotask(() => {
+          queued = false;
+          if (gone || view.isDestroyed) return;
+          const next = read(view);
+          if (!same(next, collaborators(view.state))) setCollaborators(next)(view.state, view.dispatch);
+        });
+      };
+      activity.attach(view.dom);
+      const unsubscribe = subscribe(view, changed);
+      changed();
+      return {
+        destroy() {
+          gone = true;
+          unsubscribe();
+        },
+      };
+    },
+  });
+}
