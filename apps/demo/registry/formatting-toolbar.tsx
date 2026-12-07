@@ -273,12 +273,13 @@ function Bubble({ className, placement = "above", offset, marks, onLink, actions
           alignOffset={after ? (offset ?? 16) : 0}
           collisionPadding={8}
           // Above the selection it stays inside what the text scrolls in, flipping under the selection
-          // rather than cover a panel's header; a panel after it opens downward, past the scroller's
-          // end if it must, as a page's menus do. Either hides once the selection scrolls out of sight.
+          // rather than cover a panel's header, and hides once the selection scrolls out of sight. A
+          // panel after it opens downward, past the scroller's end if it must, as a page's menus do,
+          // and stays while it is scrolled to.
           collisionBoundary={(open && !after && view && scrollerOf(view.dom)) || undefined}
           // Shifting along the line would pull a panel after the selection back onto its end.
           collisionAvoidance={{ side: "flip", align: after ? "none" : "shift", fallbackAxisSide: "none" }}
-          className="z-50 data-anchor-hidden:invisible"
+          className={cn("z-50", !after && "data-anchor-hidden:invisible")}
         >
           <Popover.Popup
             {...popupProps}
