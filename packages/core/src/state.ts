@@ -39,7 +39,12 @@ export function parseContent(schema: Schema, content: Content): Node {
 
 /** Options for `createState`. */
 export interface CreateStateOptions {
-  /** What it holds. An empty document by default. */
+  /**
+   * A schema to use rather than one made from the extension's nodes and marks, which must all be
+   * in it: one a CRDT binding's document is in, so its node types are the editor's own.
+   */
+  schema?: Schema;
+  /** What it holds. An empty document by default. A node in `schema` is used as it is. */
   content?: Content;
   /** Where the cursor starts. */
   selection?: "start" | "end";
@@ -49,8 +54,8 @@ export interface CreateStateOptions {
  * An `EditorState` with the schema and plugins the extension makes:
  * `new EditorView(place, { state: createState(extension, { content: "<p>Hi</p>" }) })`.
  */
-export function createState(extension: Extension, { content, selection }: CreateStateOptions = {}): EditorState {
-  const { schema, plugins } = resolve(extension);
+export function createState(extension: Extension, { schema: given, content, selection }: CreateStateOptions = {}): EditorState {
+  const { schema, plugins } = resolve(extension, given);
   const doc = content === undefined ? schema.topNodeType.createAndFill()! : parseContent(schema, content);
   const at = selection === "end" ? Selection.atEnd(doc) : selection === "start" ? Selection.atStart(doc) : undefined;
   return EditorState.create({ schema, plugins, doc, selection: at });
