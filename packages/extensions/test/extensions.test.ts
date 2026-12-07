@@ -217,6 +217,23 @@ describe("keys", () => {
     expect(doc()).toBe('doc(toggle_list(list_item(paragraph("Why now"))), paragraph)');
   });
 
+  test("Enter in a line of a toggle's body starts the next line there, not the next toggle", () => {
+    const { type, press, doc } = page();
+    type("> Why now");
+    press("Enter");
+    type("one");
+    press("Enter");
+    type("two");
+    expect(doc()).toBe('doc(toggle_list(list_item(paragraph("Why now"), paragraph("one"), paragraph("two"))))');
+  });
+
+  test("Backspace at a nested toggle's start makes it text, its body following it", () => {
+    const { press, select, doc } = page("<ul data-toggle-list><li><p>a</p><ul data-toggle-list><li><p>b</p><p>c</p></li></ul></li></ul>");
+    select(8);
+    press("Backspace");
+    expect(doc()).toBe('doc(toggle_list(list_item(paragraph("a"), paragraph("b"), paragraph("c"))))');
+  });
+
   test("Enter on an empty last line under a nested item starts the next item out a level", () => {
     const { press, select, doc } = page("<ul><li><p>a</p><ul><li><p>b</p><p></p></li></ul></li></ul>");
     select(11);
