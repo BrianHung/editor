@@ -33,7 +33,7 @@ function Menu() {
 
 async function mount(content = '<pre data-language="ts"><code>let a = 1</code></pre>', editable = true) {
   render(
-    <Editor.Root extension={union(defineBasicExtension(), defineCodeBlockViews())} defaultContent={content} editable={editable}>
+    <Editor.Root extension={union(defineBasicExtension(), defineCodeBlockViews())} defaultContent={content} mode={editable ? "edit" : "view"}>
       <Probe />
       <Editor.Content />
       <Menu />

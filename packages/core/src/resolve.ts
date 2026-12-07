@@ -225,6 +225,16 @@ function schemaOf(groups: Map<AnyFacet, Part[]>): Schema {
     const own = attrs.filter((a) => applies(a, name, spec));
     if (own.length) nodes.set(name, withAttrs(spec, own));
   }
+  const blockMarks = [...new Set(valuesOf<readonly string[]>(groups, facets.blockMarks).flat())];
+  if (blockMarks.length) {
+    // Which nodes hold blocks is known once the content expressions are read: ask a schema without them.
+    const plain = new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) });
+    for (const [name, spec] of nodes) {
+      const type = plain.nodes[name]!;
+      if (type.isLeaf || type.inlineContent || spec.marks === "_") continue;
+      nodes.set(name, { ...spec, marks: [...new Set([...(spec.marks ?? "").split(" ").filter(Boolean), ...blockMarks])].join(" ") });
+    }
+  }
   // The top node first: Schema takes the first node as the top unless told otherwise.
   return new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) });
 }

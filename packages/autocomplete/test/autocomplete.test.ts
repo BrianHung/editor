@@ -1,4 +1,4 @@
-import { addEffects, remote, union } from "@editor-components/core";
+import { addEffects, defineMode, remote, setMode, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { setup } from "@editor-components/test-utils";
 import { type EditorState, Plugin } from "prosemirror-state";
@@ -238,4 +238,20 @@ test("applying a transaction without a view asks no source; the view asks once t
   view.updateState(next);
   expect(asked).toBe(1);
   expect(labels(view.state)).toContain("Heading 1");
+});
+
+test.each(["view", "comment"] as const)("in the %s mode the slash menu neither opens nor inserts, and the text is unchanged", (mode) => {
+  const { view, type, press } = (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }), defineMode(mode)), "<p></p>"));
+  type("/h1");
+  expect(autocompleteState(view.state)).toBeNull();
+  press("Enter");
+  expect(text(view)).toBe("");
+  // A list left open when the mode changed: picking from it changes nothing.
+  view.updateState(setMode(view.state, "edit"));
+  type("/h1");
+  expect(labels(view.state)).toEqual(["Heading 1"]);
+  view.updateState(setMode(view.state, mode));
+  acceptCompletion()(view.state, view.dispatch, view);
+  press("Enter");
+  expect(text(view)).toBe("/h1");
 });

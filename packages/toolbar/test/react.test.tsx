@@ -128,7 +128,7 @@ test("the bubble menu shows over a selection once the pointer is up, while the t
 let undoable = false;
 function Flippable({ editable = true }: { editable?: boolean }) {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>hi</p>" editable={editable}>
+    <Editor.Root extension={extension} defaultContent="<p>hi</p>" mode={editable ? "edit" : "view"}>
       <Probe />
       <Editor.Content />
       <Toolbar.Root aria-label="Edit">

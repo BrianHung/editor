@@ -1,4 +1,4 @@
-import { defineCompartment, defineFacet, defineKeymap, facetValue, isActive, union } from "@editor-components/core";
+import { addEffects, defineCompartment, defineFacet, defineKeymap, type EditorMode, facetValue, isActive, remote, union } from "@editor-components/core";
 import { defineBasicExtension, defineDoc, defineParagraph, defineText, toggleBold } from "@editor-components/extensions";
 import { StrictMode, startTransition, useState } from "react";
 import { flushSync } from "react-dom";
@@ -8,7 +8,18 @@ import { renderToString } from "react-dom/server";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineNodeComponent, Editor, type NodeViewComponentProps, useCommand, useCompartment, useEditorState, useEditorView, useExtension } from "../src";
+import {
+  defaultModeLabels,
+  defineNodeComponent,
+  Editor,
+  type NodeViewComponentProps,
+  useCommand,
+  useCompartment,
+  useEditorState,
+  useEditorView,
+  useExtension,
+  useMode,
+} from "../src";
 
 afterEach(cleanup);
 
@@ -305,4 +316,59 @@ test("a node view reads the state it is drawn for: a block added past the old do
   const pasted = [schema.nodes.paragraph!.create(null, schema.text("bc")), schema.nodes.horizontal_rule!.create()];
   await act(async () => void view.dispatch(view.state.tr.insert(view.state.doc.content.size, pasted)));
   expect(document.querySelector("hr")?.getAttribute("data-name")).toBe("horizontal_rule");
+});
+
+let shownMode = "";
+function ModeProbe() {
+  shownMode = useMode();
+  return null;
+}
+
+test("the mode prop: view and comment are read-only and say so, a remote edit still arrives, and the mode changes while it runs", async () => {
+  const changes: string[] = [];
+  const page = (m: EditorMode) => (
+    <Editor.Root extension={extension} defaultContent="<p>hello</p>" mode={m} onDocChange={(doc) => changes.push(doc.textContent)}>
+      <Probe />
+      <ModeProbe />
+      <Editor.Content />
+    </Editor.Root>
+  );
+  const { rerender } = render(page("view"));
+  await act(async () => {});
+  const content = document.querySelector("[data-slot=editor-content]")!;
+  expect(shownMode).toBe("view");
+  expect(content.getAttribute("contenteditable")).toBe("false");
+  expect(content.getAttribute("aria-readonly")).toBe("true");
+  expect(content.getAttribute("aria-description")).toBe(defaultModeLabels.view);
+  await act(async () => {
+    view.dispatch(view.state.tr.insertText("!", 6));
+  });
+  expect(view.state.doc.textContent).toBe("hello");
+  expect(changes).toEqual([]);
+  await act(async () => {
+    view.dispatch(addEffects(view.state.tr.insertText("!", 6), remote.of(true)));
+  });
+  expect(changes).toEqual(["hello!"]);
+
+  rerender(page("comment"));
+  await act(async () => {});
+  expect(shownMode).toBe("comment");
+  expect(content.getAttribute("aria-description")).toBe(defaultModeLabels.comment);
+
+  rerender(page("edit"));
+  await act(async () => {});
+  expect(shownMode).toBe("edit");
+  expect(content.getAttribute("contenteditable")).toBe("true");
+  expect(content.hasAttribute("aria-readonly")).toBe(false);
+  expect(content.hasAttribute("aria-description")).toBe(false);
+  await act(async () => {
+    view.dispatch(view.state.tr.insertText("?", 7));
+  });
+  expect(changes).toEqual(["hello!", "hello!?"]);
+
+  // Back to the mode it mounted with.
+  rerender(page("view"));
+  await act(async () => {});
+  expect(shownMode).toBe("view");
+  expect(content.getAttribute("contenteditable")).toBe("false");
 });

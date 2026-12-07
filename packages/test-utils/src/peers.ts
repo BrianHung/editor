@@ -1,4 +1,4 @@
-import { addEffects, createState, definePlugin, type Extension, remote, union } from "@editor-components/core";
+import { addEffects, createState, definePlugin, type Extension, filterDispatch, remote, union } from "@editor-components/core";
 import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirror-collab";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { Step } from "prosemirror-transform";
@@ -7,7 +7,7 @@ import { Step } from "prosemirror-transform";
 export interface Peer {
   readonly name: string;
   state: EditorState;
-  /** Make an edit here, as the person would: plugins append to it, and it waits to be sent. */
+  /** Make an edit here, as the person would: dispatched as a view does (through the dispatch filters), plugins append to it, and it waits to be sent. */
   edit(make: (state: EditorState) => Transaction): void;
 }
 
@@ -31,7 +31,7 @@ export function collabPeers(content: string | Record<string, unknown>, extension
         { content },
       ),
       edit(make) {
-        peer.state = peer.state.apply(make(peer.state));
+        peer.state = peer.state.apply(filterDispatch(peer.state, make(peer.state)));
       },
     };
     return peer;

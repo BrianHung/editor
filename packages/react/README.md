@@ -33,7 +33,9 @@ export default function Page() {
 }
 ```
 
-For a view you own (a composer's or a field's, mounted by your own code), `<Editor.Provider view={view} state={state}>` gives the hooks and parts under it that view: render it with `view.state` after every `updateState`, which is newer than the state you passed it when a plugin view dispatched as the view updated. Its plugins are yours to make, so `useExtension` and `useCompartment` aren't available under it.
+`mode` says what the person may do: `"edit"` (the default), `"suggest"`, `"comment"` or `"view"` (see [Modes](../core/README.md#modes)). It can change while the editor runs. `useMode()` reads it, and `useEditable()` says whether the person can change the document (in `"edit"` or `"suggest"`), for a part that hides or disables what would edit. `Editor.Content` gives each mode an `aria-description`, from `ModeLabels` (`defaultModeLabels` in English).
+
+For a view you own (a composer's or a field's, mounted by your own code), `<Editor.Provider view={view} state={state}>` gives the hooks and parts under it that view: render it with `view.state` after every `updateState`, which is newer than the state you passed it when a plugin view dispatched as the view updated. Its plugins are yours to make, so `useExtension` and `useCompartment` aren't available under it, and its mode is your state's (`defineMode`, `setMode`).
 
 `extension` and `defaultContent` are read on mount. HTML content needs a DOM to parse, so a server renders the editor empty and the browser fills it in as it hydrates; to render the content on the server too, pass it as JSON (`doc.toJSON()`). `useEditorState(select, equal?)` re-renders a component only when its selected value changes. `useCommand()` runs a ProseMirror command on the view and returns focus to the text. `useExtension(extension)` adds plugins and keys while a component is mounted; when two components add the same extension, it stays until both have unmounted.
 
@@ -41,14 +43,14 @@ For a view you own (a composer's or a field's, mounted by your own code), `<Edit
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `useEditorState`, `useEditorView`, `useEditable`, `useCommand`, `useCompartment`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `PortalContainerProvider`, `usePortalContainer`, `shallowEqual` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCompartment`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `PortalContainerProvider`, `usePortalContainer`, `ModeLabels`, `defaultModeLabels`, `shallowEqual` |
 | `/tokens.css` | Design tokens (`--editor-*`), light and dark |
 | `/content.css` | Typography for the document, at zero specificity |
 | `/theme.css` | Tailwind v4 utilities for the tokens |
 | `/shadcn.css` | The tokens from a shadcn/ui theme |
 | `/tokens.stylex` | The tokens as StyleX variables |
 
-`Editor.Content` renders no styles; it is a `role="textbox"` with `aria-multiline`.
+`Editor.Content` renders no styles; it is a `role="textbox"` with `aria-multiline`. `Editor.Root` dispatches each transaction through `filterDispatch`, so an extension's dispatch filter (suggestions) applies.
 
 Nothing here floats or positions itself. `rangeAnchor(view, { from, to })`, `lineAnchor(view, pos)` and `rectOf(view, { from, to })` give a box in the text, and `elementAnchor` an element found again each time it is measured, for a popover of your own: Base UI's `Popover` takes it as `anchor`, and so does any Floating UI reference. `<PortalContainerProvider container={element}>` and `usePortalContainer()` say where such a popover renders.
 
