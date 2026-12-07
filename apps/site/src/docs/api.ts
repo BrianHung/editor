@@ -324,7 +324,7 @@ export const emojiPickerButtonProps: PropRow[] = [
   { name: "aria-label", type: "string", default: '`"Emoji"`', description: "The button's accessible name." },
   { name: "side", type: '"top" | "bottom"', default: '`"top"`', description: "Which side of the button the picker opens on." },
   { name: "align", type: '"start" | "center" | "end"', default: '`"start"`', description: "How the picker lines up with the button." },
-  { name: "recents", type: "boolean | number", default: "`true`", description: "A Frequently used section first: `true` shows 16, a number that many." },
+  { name: "frequent", type: "number | false | readonly string[]", default: "`16`", description: "A Frequently used section first: how many it shows, which ones, or `false` for none." },
   { name: "className", type: "string", description: "Classes for the button." },
 ];
 
@@ -581,7 +581,7 @@ export const findKeys: string[][] = [
 ];
 
 export const findCommands: [string, string][] = [
-  ["openFind(query?)", "Opens find and asks for the find field."],
+  ["openFind(query?)", "Opens find; a find bar's field takes focus."],
   ["setFindQuery(query, options?)", "Looks for `query`, with `{ caseSensitive, wholeWord, regex }`."],
   ["findNext(), findPrevious()", "Moves the current match. Both wrap around."],
   ["replaceCurrent(text), replaceAll(text)", "Replaces the current match, or every match in one undo step."],
