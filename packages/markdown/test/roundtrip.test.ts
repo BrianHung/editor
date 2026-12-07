@@ -114,7 +114,7 @@ describe("blocks with attributes", () => {
   });
 
   test("math inline and displayed, and dollars in text stay text", () => {
-    const md = roundTrips(doc(p("Euler: ", n("math_inline", { latex: "e^{i\\pi} = -1" }), " costs $5"), n("math_block", { latex: "\\int_0^1 x\\,dx" })));
+    const md = roundTrips(doc(p("Euler: ", n("math_inline", "e^{i\\pi} = -1"), " costs $5"), n("math_block", "\\int_0^1 x\\,dx")));
     expect(md).toBe("Euler: $e^{i\\pi} = -1$ costs \\$5\n\n$$\n\\int_0^1 x\\,dx\n$$\n");
   });
 

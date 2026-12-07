@@ -10,16 +10,17 @@ export const defineMathMarkdown = () =>
   defineMarkdown({
     nodes: {
       math_inline: (state, node) => {
-        state.text(`$${node.attrs.latex.trim()}$`, false);
+        state.text(`$${node.textContent.trim()}$`, false);
       },
       math_block: (state, node) => {
-        state.write(`$$\n${node.attrs.latex.trim()}\n$$`);
+        state.write(`$$\n${node.textContent.trim()}\n$$`);
         state.closeBlock(node);
       },
     },
     tokens: {
-      math_inline: { node: "math_inline", getAttrs: (token) => ({ latex: token.content.trim() }) },
-      math_block: { node: "math_block", getAttrs: (token) => ({ latex: token.content.trim() }) },
+      // The TeX is the node's text: open the node, add the token's content, close it.
+      math_inline: { block: "math_inline", noCloseToken: true },
+      math_block: { block: "math_block", noCloseToken: true },
     },
     plugins: [(md) => md.use(tex, { render: (content) => content })],
     escape: /\$/,

@@ -85,7 +85,7 @@ describe("copying as Markdown", () => {
   };
 
   test("the selected blocks, as Markdown", () => {
-    const { view } = editor('<h2>Plan</h2><ul><li><p><strong>One</strong></p></li><li><p>Two</p></li></ul><div data-math-block data-latex="x^2"></div>');
+    const { view } = editor("<h2>Plan</h2><ul><li><p><strong>One</strong></p></li><li><p>Two</p></li></ul><div data-math-block>x^2</div>");
     view.dispatch(view.state.tr.setSelection(new AllSelection(view.state.doc)));
     expect(copied(view)).toBe("## Plan\n\n- **One**\n- Two\n\n$$\nx^2\n$$");
   });
