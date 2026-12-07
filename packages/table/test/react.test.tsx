@@ -26,7 +26,7 @@ let controls: UseTableControls;
 function Controls() {
   controls = useTableControls();
   return (
-    <TableControls.Root controls={controls}>
+    <TableControls.Root value={controls}>
       <TableControls.Grip axis="row" />
       <TableControls.Grip axis="column" />
       <TableControls.Add axis="column" />

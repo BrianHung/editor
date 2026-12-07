@@ -11,8 +11,11 @@ import { cn } from "@/lib/utils";
  * scrolls to it. With no headings, a line that says how to make one. Styled by the --editor-toc-*
  * tokens; a block color (`setTableOfContentsColor`), a palette's name or a CSS color, colors its text.
  */
-export const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(function TableOfContents({ nodeProps, children: _, className, ...props }, ref) {
-  const toc = useTableOfContents(nodeProps);
+export const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(function TableOfContents(
+  { nodeProps: _block, children: _, className, ...props },
+  ref,
+) {
+  const toc = useTableOfContents();
   const style = toc.color ? ({ ...props.style, color: resolveColor(toc.color, "color") } as CSSProperties) : props.style;
   return (
     <nav

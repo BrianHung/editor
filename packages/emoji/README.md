@@ -92,7 +92,7 @@ Adds `emojiCompletions(options)` to the editor while the component is mounted, w
 
 ### `useEmojiMenu({ ownKeys? })`
 
-The open `:` list in the shape emoji-components' suggestion menus take (`UseEmojiSuggestionsReturnValue`: `open`, `query`, `suggestions` of `{ record, shortcode, match }`, `highlightedIndex`, `highlight`, `pick`, `insert`, `dismiss`, `anchor`, and the prop getters), so its styled menus draw the editor's completions. Highlighting, picking and dismissing go to the autocomplete; its keys stay with the editor, and `onKeyDown` takes none. Inside `Editor.Root`, call `useEmojiCompletions()` beside it. For a view you own, render the menu under `Editor.Provider` and put `defineEmoji()` and `defineAutocomplete({ sources: [emojiCompletions()] })` in the view's state:
+The open `:` list in the shape emoji-components' suggestion menus take (`UseEmojiMenu`, emoji-components' `UseEmojiSuggestionsReturnValue`: `open`, `query`, `suggestions` of `{ record, shortcode, match }`, `highlightedIndex`, `highlight`, `pick`, `insert`, `dismiss`, `anchor`, and the prop getters), so its styled menus draw the editor's completions. Highlighting, picking and dismissing go to the autocomplete; its keys stay with the editor, and `onKeyDown` takes none. Inside `Editor.Root`, call `useEmojiCompletions()` beside it. For a view you own, render the menu under `Editor.Provider` and put `defineEmoji()` and `defineAutocomplete({ sources: [emojiCompletions()] })` in the view's state:
 
 ```tsx
 function ComposerEmojiMenu() {

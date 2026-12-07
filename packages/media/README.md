@@ -153,7 +153,7 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 
 `@editor-components/media/react` draws each kind with `defineImageViews()`, `defineVideoViews()` and `defineFileViews()`. Each takes `{ component }` for a view of your own.
 
-The views are built from the headless parts in `MediaBlock`: `Root`, `Frame`, `Resize`, `Shield`, `Placeholder`, `Status` and `Caption`, over `useMediaBlock(nodeProps, options)`. They have no look. The root has these attributes:
+The views are built from the headless parts in `MediaBlock`: `Root`, `Frame`, `Resize`, `Shield`, `Placeholder`, `Status` and `Caption`, over `useMediaBlock()`, which reads the block the part is in. They have no style of their own. The root has these attributes:
 
 - `data-media`, and the kind's attribute (`data-image`).
 - `data-align`, and `data-layout` past the text column.
@@ -166,7 +166,7 @@ The views are built from the headless parts in `MediaBlock`: `Root`, `Frame`, `R
 
 Resize handles are focusable separators. The arrow keys move one ten pixels a press, or fifty with Shift, and a centred block grows on both sides.
 
-`useMediaToolbar(names?)` gives the block selected or under the pointer, with `anchor`, `popupProps`, `setAlign`, `setSize` (a share of the column), `setWidth`, `setLayout`, `toggleCaption`, `replace` and `remove`. `useMediaPicker(names?)` gives the open picker, with `submit(url, attrs?)`, `upload(file, attrs?)` and `close`. `useImageToolbar` and `useImagePicker` add alt text. `useVideoToolbar`, `useVideoPicker` and `useFilePicker` are the same for their kinds. The registry's `image-controls`, `video-controls`, `media-controls` and `file-block` build toolbars, pickers and a file menu from them, on Base UI.
+`useMediaToolbar({ types? })` gives the block selected or under the pointer, with `anchor`, `popupProps`, `setAlign`, `setSize` (a share of the column), `setWidth`, `setLayout`, `toggleCaption`, `replace` and `remove`. `useMediaPicker({ types? })` gives the open picker, with `submit(url, attrs?)`, `upload(file, attrs?)` and `close`. `useImageToolbar` and `useImagePicker` add alt text. `useVideoToolbar`, `useVideoPicker` and `useFilePicker` are the same for their kinds. The registry's `image-controls`, `video-controls`, `media-controls` and `file-block` build toolbars, pickers and a file menu from them, on Base UI.
 
 ## Markdown
 

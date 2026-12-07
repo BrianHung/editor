@@ -14,6 +14,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { mergeProps } from "react-aria";
 import {
   appendTableLine,
   previewTableResize,
@@ -548,22 +549,6 @@ export function useTableControls(): UseTableControls {
 
 const Context = createContext<UseTableControls | null>(null);
 
-/** A part's own props with the drag's handlers after any of the same name it was given (a tooltip trigger's, say). */
-function withDrag<P extends object>(props: P, handlers: TableDragProps): P & TableDragProps {
-  const merged: Record<string, unknown> = { ...(props as Record<string, unknown>) };
-  for (const [name, ours] of Object.entries(handlers) as [string, (e: never) => void][]) {
-    const theirs = (props as Record<string, unknown>)[name];
-    merged[name] =
-      typeof theirs === "function"
-        ? (e: never) => {
-            theirs(e);
-            ours(e);
-          }
-        : ours;
-  }
-  return merged as P & TableDragProps;
-}
-
 function useControls(part: string) {
   const context = useContext(Context);
   if (!context) throw new Error(`<TableControls.${part}> must be inside <TableControls.Root>.`);
@@ -579,8 +564,8 @@ function useControls(part: string) {
  * with `controls.setMenuOpen` its `onOpenChange`), anchored to `controls.menu.anchor`, its items
  * calling `controls.act`.
  */
-export function Root({ controls, children }: { controls: UseTableControls; children?: ReactNode }) {
-  return <Context.Provider value={controls}>{children}</Context.Provider>;
+export function Root({ value, children }: { value: UseTableControls; children?: ReactNode }) {
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
 /** The grip of the hovered row (axis "row") or column (axis "column"), which opens its menu. */
@@ -622,7 +607,7 @@ export function Add({ axis, onClick, ...props }: { axis: TableAxis } & Component
     <button
       type="button"
       aria-label={axis === "row" ? "Add a row" : "Add a column"}
-      {...withDrag(props, getDragProps([axis]))}
+      {...mergeProps(props, getDragProps([axis]))}
       data-slot="table-add"
       data-axis={axis}
       data-near={near ? "" : undefined}
@@ -646,5 +631,5 @@ const BOTH: readonly TableAxis[] = ["row", "column"];
 export function Corner(props: ComponentPropsWithoutRef<"div">) {
   const { hovered, dragging, getDragProps } = useControls("Corner");
   if (!hovered) return null;
-  return <div aria-hidden {...withDrag(props, getDragProps(BOTH))} data-slot="table-corner" data-dragging={dragging?.length === 2 ? "" : undefined} />;
+  return <div aria-hidden {...mergeProps(props, getDragProps(BOTH))} data-slot="table-corner" data-dragging={dragging?.length === 2 ? "" : undefined} />;
 }

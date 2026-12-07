@@ -1,23 +1,23 @@
 import { union } from "@editor-components/core";
-import { defineBlockquoteMarkdown } from "../blockquote/markdown";
-import { defineBoldMarkdown } from "../bold/markdown";
-import { defineCalloutMarkdown } from "../callout/markdown";
-import { defineChecklistMarkdown } from "../checklist/markdown";
-import { defineCodeMarkdown } from "../code/markdown";
-import { defineColorMarkdown } from "../color/markdown";
-import { defineHardBreakMarkdown } from "../hard-break/markdown";
-import { defineHeadingMarkdown } from "../heading/markdown";
-import { defineHorizontalRuleMarkdown } from "../horizontal-rule/markdown";
-import { defineItalicMarkdown } from "../italic/markdown";
-import { defineLinkMarkdown } from "../link/markdown";
-import { defineListMarkdown } from "../list/markdown";
-import { defineParagraphMarkdown } from "../paragraph/markdown";
-import { defineStrikeMarkdown } from "../strike/markdown";
-import { defineSubscriptMarkdown } from "../subscript/markdown";
-import { defineSuperscriptMarkdown } from "../superscript/markdown";
-import { defineToggleHeadingMarkdown } from "../toggle-heading/markdown";
-import { defineToggleListMarkdown } from "../toggle-list/markdown";
-import { defineUnderlineMarkdown } from "../underline/markdown";
+import { defineBlockquoteMarkdown } from "./blockquote";
+import { defineBoldMarkdown } from "./bold";
+import { defineCalloutMarkdown } from "./callout";
+import { defineChecklistMarkdown } from "./checklist";
+import { defineCodeMarkdown } from "./code";
+import { defineColorMarkdown } from "./color";
+import { defineHardBreakMarkdown } from "./hard-break";
+import { defineHeadingMarkdown } from "./heading";
+import { defineHorizontalRuleMarkdown } from "./horizontal-rule";
+import { defineItalicMarkdown } from "./italic";
+import { defineLinkMarkdown } from "./link";
+import { defineListMarkdown } from "./list";
+import { defineParagraphMarkdown } from "./paragraph";
+import { defineStrikeMarkdown } from "./strike";
+import { defineSubscriptMarkdown } from "./subscript";
+import { defineSuperscriptMarkdown } from "./superscript";
+import { defineToggleHeadingMarkdown } from "./toggle-heading";
+import { defineToggleListMarkdown } from "./toggle-list";
+import { defineUnderlineMarkdown } from "./underline";
 
 export {
   defineBlockquoteMarkdown,

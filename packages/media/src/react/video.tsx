@@ -1,8 +1,8 @@
 import { isSafeMediaSrc, videoAttrsOf } from "@editor-components/media";
 import { defineNodeComponent, type NodeViewComponentProps } from "@editor-components/react";
 import { type ComponentType, forwardRef, useContext } from "react";
-import { Caption, Frame, Placeholder, Resize, Root, Shield, Status, useMediaBlockContext } from "./block";
-import { type UseMediaPicker, type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "./hooks";
+import { Caption, Frame, Placeholder, Resize, Root, Shield, Status } from "./block";
+import { useMediaBlock } from "./use-media-block";
 import { MediaLabels } from "./labels";
 
 /** The narrowest a dragged video gets, in CSS pixels. */
@@ -10,7 +10,7 @@ const MIN_VIDEO_WIDTH = 160;
 
 /** The player, or the file uploading into it, with its handles; while another peer uploads it, only its status. */
 function Player() {
-  const block = useMediaBlockContext();
+  const block = useMediaBlock();
   const labels = useContext(MediaLabels);
   const { poster, title } = videoAttrsOf(block.node);
   if (block.status === "empty") return <Placeholder>{labels.addVideo}</Placeholder>;
@@ -48,7 +48,7 @@ export const VideoView = forwardRef<HTMLElement, NodeViewComponentProps>(functio
       <Frame>
         <Player />
       </Frame>
-      <Caption nodeProps={nodeProps}>{children}</Caption>
+      <Caption>{children}</Caption>
     </Root>
   );
 });
@@ -60,11 +60,3 @@ export const VideoView = forwardRef<HTMLElement, NodeViewComponentProps>(functio
 export function defineVideoViews({ component = VideoView }: { component?: ComponentType<NodeViewComponentProps> } = {}) {
   return defineNodeComponent("video", component);
 }
-
-const VIDEO = ["video"] as const;
-
-/** The video selected whole, or under the pointer, in the nearest `<Editor.Root>`, to build a video toolbar from. */
-export const useVideoToolbar = (): UseMediaToolbar => useMediaToolbar(VIDEO);
-
-/** The video picker open in the nearest `<Editor.Root>`: Upload or a link. A video site's link makes an embed, with `defineEmbed`. */
-export const useVideoPicker = (): UseMediaPicker => useMediaPicker(VIDEO);

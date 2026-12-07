@@ -17,6 +17,11 @@ packages already do.
 - `@editor-components/extensions` has one entry per feature (`/bold`, `/list`), so importing one
   feature doesn't bring in the others.
 - An internal helper that nothing outside its package uses isn't exported.
+- An entry is a folder with an `index.ts`: `src/react/`, `src/markdown/`. All of a package's
+  Markdown rules are in `src/markdown/` (in `@editor-components/extensions`, a file per feature
+  there: `src/markdown/bold.ts`).
+- A hook is in `src/react/use-<name>.ts`, alone or with its family (`use-image.ts` has
+  `useImageToolbar` and `useImagePicker`). Views and parts files hold components.
 
 ## Extensions: `define*`
 
@@ -69,8 +74,9 @@ acceptCompletion(index);
 
 - A hook is `use<Feature>(options?)`. Its options type is `Use<Feature>Options`, and a hook that
   returns an object has a named return type `Use<Feature>`: `useBubbleMenu(options?): UseBubbleMenu`.
-- A hook for a node view takes the node view's props first, then its options:
-  `useTableOfContents(nodeProps, options)`.
+- A hook for a node view reads the block it is in from context, which the view's `Root` (or the
+  `define*Views` that draws it) provides, and takes only its options: `useCodeBlock()`,
+  `useMediaBlock()`, `useTableOfContents(options?)`.
 - A hook reads the editor through `useEditorState(select, equal?)` with a selector, so a component
   re-renders only when what it selected changes.
 - A hook adds keys with `useExtension(extension)` only for what it draws: Tab moving focus into the

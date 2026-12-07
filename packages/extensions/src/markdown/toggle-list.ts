@@ -1,5 +1,5 @@
 import { container, defineMarkdown, type MarkdownItPlugin, writeContainer } from "@editor-components/markdown";
-import { renderList } from "../list/markdown";
+import { renderList } from "./list";
 
 /** A toggle's container holds a heading and its blocks (a toggle heading) or a list (a toggle list). */
 export const toggles: MarkdownItPlugin = (md) => {

@@ -2,7 +2,7 @@ import { completionSources } from "@editor-components/autocomplete";
 import { useExtension } from "@editor-components/react";
 import { useMemo } from "react";
 import { type EmojiCompletionsOptions, emojiCompletions } from "@editor-components/emoji";
-import { useEditorEmojiStore } from "./store";
+import { useEditorEmojiStore } from "./use-editor-emoji-store";
 
 /**
  * The `:` completions while the component is mounted: `emojiCompletions` added to the editor's

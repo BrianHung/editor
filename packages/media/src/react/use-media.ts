@@ -121,11 +121,17 @@ export interface UseMediaToolbar {
   popupProps: { onPointerEnter: () => void; onPointerLeave: () => void };
 }
 
+/** Options for `useMediaToolbar` and `useMediaPicker`. */
+export interface UseMediaOptions {
+  /** Only blocks of these types (`["image"]`). By default every media block. */
+  types?: readonly string[];
+}
+
 /**
  * The media block in the nearest `<Editor.Root>` that a toolbar is for: the one selected whole, or
- * else the one under the pointer. Pass `types` for a toolbar of only some kinds (`["image"]`).
+ * else the one under the pointer. Pass `types` for a toolbar of only some kinds.
  */
-export function useMediaToolbar(types?: readonly string[]): UseMediaToolbar {
+export function useMediaToolbar({ types }: UseMediaOptions = {}): UseMediaToolbar {
   const view = useEditorView();
   const run = useCommand();
   const { hovered, popupProps } = useHoveredMedia(view);
@@ -227,8 +233,8 @@ export interface UseMediaPicker {
   anchor: VirtualAnchor | null;
 }
 
-/** The media picker open in the nearest `<Editor.Root>`; `types` limits it to some kinds. It has no look: put fields of your own in a popover while `open`. */
-export function useMediaPicker(types?: readonly string[]): UseMediaPicker {
+/** The media picker open in the nearest `<Editor.Root>`; `types` limits it to some kinds. It has no style of its own: put fields of your own in a popover while `open`. */
+export function useMediaPicker({ types }: UseMediaOptions = {}): UseMediaPicker {
   const view = useEditorView();
   const picker = useEditorState(
     useCallback(

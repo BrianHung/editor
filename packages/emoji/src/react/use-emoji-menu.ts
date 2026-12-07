@@ -5,7 +5,7 @@ import type { ShortcodeCompletion } from "@emoji-components/core";
 import { useEmojiLabels, type EmojiSuggestionsAnchor, type UseEmojiSuggestionsReturnValue } from "emoji-components";
 import { type MouseEvent, type PointerEvent, useCallback, useId, useMemo } from "react";
 import { type EmojiCompletion, getEmojiStore, insertEmoji } from "@editor-components/emoji";
-import { useEditorEmojiStore } from "./store";
+import { useEditorEmojiStore } from "./use-editor-emoji-store";
 
 const nowhere: EmojiSuggestionsAnchor = { getBoundingClientRect: () => new DOMRect(), contextElement: undefined };
 const noRef = () => {};
@@ -36,6 +36,13 @@ export interface UseEmojiMenuOptions {
 }
 
 /**
+ * The `:` list from `useEmojiMenu`: the open state, query, emoji and highlight, with the prop getters
+ * for the input, the list and each option. It is emoji-components' `useEmojiSuggestions` value, so
+ * its `EmojiSuggestions` draws it as it is.
+ */
+export interface UseEmojiMenu extends UseEmojiSuggestionsReturnValue {}
+
+/**
  * The `:` list as emoji-components' suggestion menus take it (`EmojiSuggestions`, or a menu of your
  * own over `useEmojiSuggestions`' return value), read from the editor's autocomplete: the emoji
  * `emojiCompletions` offers, the highlighted one, and an anchor at the `:`. Highlighting, picking and
@@ -46,7 +53,7 @@ export interface UseEmojiMenuOptions {
  * own, under `Editor.Provider`, put `defineEmoji()` and `defineAutocomplete({ sources: [emojiCompletions()] })`
  * in its state.
  */
-export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): UseEmojiSuggestionsReturnValue {
+export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): UseEmojiMenu {
   const view = useEditorView();
   const list = useAutocomplete<EmojiCompletion>();
   const labels = useEmojiLabels();
@@ -86,7 +93,7 @@ export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): Use
     },
     [at, highlightedIndex, accept],
   );
-  const insert = useCallback<UseEmojiSuggestionsReturnValue["insert"]>(
+  const insert = useCallback<UseEmojiMenu["insert"]>(
     (selection) => {
       if (!view || view.isDestroyed) return;
       const from = autocompleteState(view.state)?.from;

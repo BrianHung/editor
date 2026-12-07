@@ -9,8 +9,8 @@ const BLOCKS = ["embed", "bookmark"] as const;
 /** The open embed picker: the media picker of an embed, where it takes its link. */
 export type UseEmbedPicker = UseMediaPicker;
 
-/** The embed picker open in the nearest `<Editor.Root>`. It has no look: put a field of your own in a popover while `open`. */
-export const useEmbedPicker = (): UseEmbedPicker => useMediaPicker(EMBED);
+/** The embed picker open in the nearest `<Editor.Root>`. It has no style of its own: put a field of your own in a popover while `open`. */
+export const useEmbedPicker = (): UseEmbedPicker => useMediaPicker({ types: EMBED });
 
 /** The embed or bookmark a toolbar is for, and what can be done to it: the media toolbar, with the provider and converting. */
 export interface UseEmbedToolbar extends UseMediaToolbar {
@@ -29,7 +29,7 @@ export interface UseEmbedToolbar extends UseMediaToolbar {
 
 /** The embed or bookmark selected whole, or under the pointer, in the nearest `<Editor.Root>`. */
 export function useEmbedToolbar(): UseEmbedToolbar {
-  const toolbar = useMediaToolbar(BLOCKS);
+  const toolbar = useMediaToolbar({ types: BLOCKS });
   const { pos, type, src } = toolbar;
   const kind = type === "embed" || type === "bookmark" ? type : null;
   const extra = useEditorState((state) => {
