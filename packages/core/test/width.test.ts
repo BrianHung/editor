@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { EditorView } from "prosemirror-view";
-import { expect, test } from "vitest";
+import { Decoration, type DecorationSet, EditorView } from "prosemirror-view";
+import { expect, test, vi } from "vitest";
 import { createState, defineBlockWidth, defineNodes, defineNodeView, getHTML, setBlockWidth, union } from "../src";
 
 const nodes = defineNodes({
@@ -34,4 +34,23 @@ test("a block's width is its layout attribute, in and out of HTML, and data-layo
   // A block inside another isn't on the page's grid: no width for it.
   expect(setBlockWidth("wide", 1)(view.state, view.dispatch)).toBe(false);
   view.destroy();
+});
+
+test("an edit decorates again only the blocks it wrote; the others' decorations are mapped", () => {
+  let state = createState(union(nodes, defineBlockWidth({ type: "box" })), {
+    content: '<section data-layout="wide"><p>a</p></section><p>b</p><section data-layout="full"><p>c</p></section>',
+  });
+  const decorations = (s: typeof state) => s.plugins.map((p) => p.props.decorations?.call(p, s)).find((d) => d) as DecorationSet;
+  const made = vi.spyOn(Decoration, "node");
+  state = state.apply(state.tr.insertText("x", 6));
+  // The paragraph between the two boxes: nothing decorated again.
+  expect(made).not.toHaveBeenCalled();
+  made.mockRestore();
+  expect(decorations(state).find().map((d) => d.from)).toEqual([0, state.doc.child(0).nodeSize + state.doc.child(1).nodeSize]);
+  const last = state.doc.child(0).nodeSize + state.doc.child(1).nodeSize;
+  expect(decorations(state).find(last, last + 1).map((d) => d.spec)).toHaveLength(1);
+  state = state.apply(state.tr.setNodeAttribute(last, "layout", null).insertText("y", last + 2));
+  expect(decorations(state).find().map((d) => d.from)).toEqual([0]);
+  state = state.apply(state.tr.setNodeAttribute(last, "layout", "wide"));
+  expect(decorations(state).find().map((d) => d.from)).toEqual([0, last]);
 });

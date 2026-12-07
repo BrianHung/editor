@@ -4,6 +4,7 @@ import { Decoration, DecorationSet } from "prosemirror-view";
 import { defineNodeAttr, definePlugin } from "./builtins";
 import { type Extension, union } from "./extension";
 import { defineFacet, type Facet } from "./facet";
+import { changedRanges } from "./state";
 
 /**
  * How wide a block sits on a page, past its text column: `"wide"`, a little wider than the text, or
@@ -30,11 +31,13 @@ const widthTypes: Facet<WidthInput> = defineFacet<WidthInput>({
   enables: definePlugin((ctx) => {
     const types = new Set(ctx.facet(widthTypes).map((w) => w.type));
     // The attribute goes on the node view's own element too, whatever draws it: a decoration.
+    const decoration = (node: Node, pos: number) =>
+      types.has(node.type.name) && isBlockWidth(node.attrs.layout) ? Decoration.node(pos, pos + node.nodeSize, { "data-layout": node.attrs.layout }) : null;
     const decorate = (doc: Node) => {
       const decorations: Decoration[] = [];
       doc.forEach((node, pos) => {
-        if (types.has(node.type.name) && isBlockWidth(node.attrs.layout))
-          decorations.push(Decoration.node(pos, pos + node.nodeSize, { "data-layout": node.attrs.layout }));
+        const found = decoration(node, pos);
+        if (found) decorations.push(found);
       });
       return DecorationSet.create(doc, decorations);
     };
@@ -43,7 +46,25 @@ const widthTypes: Facet<WidthInput> = defineFacet<WidthInput>({
       key,
       state: {
         init: (_, state) => decorate(state.doc),
-        apply: (tr, set) => (tr.docChanged ? decorate(tr.doc) : set),
+        // Mapped, and the top-level blocks the edit wrote decorated again.
+        apply(tr, set) {
+          if (!tr.docChanged) return set;
+          set = set.map(tr.mapping, tr.doc);
+          for (const { from, to } of changedRanges([tr])) {
+            const add: Decoration[] = [];
+            let start = from;
+            let end = to;
+            tr.doc.nodesBetween(from, to, (node, pos) => {
+              start = Math.min(start, pos);
+              end = Math.max(end, pos + node.nodeSize);
+              const found = decoration(node, pos);
+              if (found) add.push(found);
+              return false;
+            });
+            set = set.remove(set.find(start, end).filter((d) => d.from >= start && d.to <= end)).add(tr.doc, add);
+          }
+          return set;
+        },
       },
       props: { decorations: (state) => key.getState(state) },
     });

@@ -1,5 +1,6 @@
 import { DOMParser, DOMSerializer, type Node, type Schema } from "prosemirror-model";
 import { type Command, EditorState, Selection, type Transaction } from "prosemirror-state";
+import { AttrStep } from "prosemirror-transform";
 import { defineEffect, effectOf } from "./effect";
 import type { Extension } from "./extension";
 import { defineFacet, facetValue } from "./facet";
@@ -125,20 +126,26 @@ export function getText(doc: Node, separator = "\n\n"): string {
 
 /**
  * The ranges of the last transaction's document that a group of transactions wrote: what an
- * `appendTransaction` looks at to normalize only what changed. With `include`, only the
- * transactions it passes count as writing; the rest still move the ranges.
+ * `appendTransaction` looks at to normalize only what changed. A node whose attributes changed
+ * (`setNodeAttribute`, which moves nothing) is written whole. With `include`, only the transactions it
+ * passes count as writing; the rest still move the ranges.
  */
 export function changedRanges(transactions: readonly Transaction[], include?: (tr: Transaction) => boolean): { from: number; to: number }[] {
   let ranges: { from: number; to: number }[] = [];
   for (const tr of transactions) {
     const writes = !include || include(tr);
-    for (const map of tr.mapping.maps) {
+    tr.steps.forEach((step, i) => {
+      const map = tr.mapping.maps[i]!;
       ranges = ranges.map(({ from, to }) => ({ from: map.map(from, -1), to: map.map(to, 1) }));
-      if (writes)
+      if (!writes) return;
+      if (step instanceof AttrStep) {
+        const node = (tr.docs[i + 1] ?? tr.doc).nodeAt(step.pos);
+        if (node) ranges.push({ from: step.pos, to: step.pos + node.nodeSize });
+      } else
         map.forEach((_oldFrom, _oldTo, from, to) => {
           ranges.push({ from, to });
         });
-    }
+    });
   }
   return ranges;
 }
