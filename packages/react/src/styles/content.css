@@ -664,6 +664,11 @@
   overflow-x: auto;
   text-align: center;
 }
+/* Its source, while KaTeX loads. */
+:where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]):where([data-loading]) {
+  font-family: var(--editor-font-mono);
+  font-size: 0.875em;
+}
 @media (hover: hover) and (pointer: fine) {
   :where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]):hover {
     background: var(--editor-math-hover-background);

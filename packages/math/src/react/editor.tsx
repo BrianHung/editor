@@ -1,7 +1,7 @@
 import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { type ComponentPropsWithoutRef, type KeyboardEvent, useCallback, useEffect, useMemo, useRef } from "react";
 import { cancelMath, closeMath, commitMath, mathEditing, setMathDraft } from "@editor-components/math";
-import { renderMath } from "./render";
+import { renderMath, useKatex } from "./render";
 
 /** The open equation and what can be done to it; what `MathEditor`'s parts are built from. */
 export interface UseMathEditor {
@@ -39,7 +39,8 @@ export function useMathEditor(): UseMathEditor {
   });
   const pos = editing?.pos ?? null;
   const draft = editing?.draft ?? "";
-  const error = draft.trim() ? renderMath(draft, block).error : null;
+  const ready = useKatex();
+  const error = ready && draft.trim() ? (renderMath(draft, block)?.error ?? null) : null;
   // Commands run against the view's current state, and give the text its focus back.
   const run = useCallback(
     (command: ReturnType<typeof commitMath>, focus = true) => {
