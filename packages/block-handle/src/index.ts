@@ -7,7 +7,7 @@ import type { EditorView } from "prosemirror-view";
 export interface BlockHandleState {
   /** Where the block under the pointer starts, or null. Another peer's edit moves it; typing clears it. */
   hovered: number | null;
-  /** The block's menu: closed, or opened from the pointer or from the keyboard (`menuKey`). */
+  /** The block's menu: closed, or opened from the pointer or from the keyboard (`defineBlockHandle`'s `key`). */
   menu: "pointer" | "keyboard" | null;
   /** A block is being dragged from the handle. */
   dragging: boolean;
@@ -207,17 +207,17 @@ function blockHandleView(view: EditorView) {
 
 /** Options for `defineBlockHandle`. */
 export interface BlockHandleOptions {
-  /** The key that opens the block's menu from the text, as ProseMirror names it. Default `Mod-/`. */
-  menuKey?: string;
+  /** The key that opens the block's menu from the text, as ProseMirror names it. Default `Mod-/`; `null` binds none. */
+  key?: string | null;
 }
 
 /**
  * The handle beside the block under the pointer (`blockHandleState`): which block it is for, its
  * menu, and dragging. The block is mapped through another peer's edit (`isRemoteTransaction`) and
- * forgotten when you type. ⌘/ (`menuKey`) opens the menu for the block with the cursor. Needs
+ * forgotten when you type. ⌘/ (`key`) opens the menu for the block with the cursor. Needs
  * `defineBlockActions`. `useBlockHandle` in `/react` reads it.
  */
-export function defineBlockHandle({ menuKey = "Mod-/" }: BlockHandleOptions = {}) {
+export function defineBlockHandle({ key: menuKey = "Mod-/" }: BlockHandleOptions = {}) {
   const plugin = new Plugin<BlockHandleState>({
     key,
     state: {
@@ -237,5 +237,5 @@ export function defineBlockHandle({ menuKey = "Mod-/" }: BlockHandleOptions = {}
     },
     view: blockHandleView,
   });
-  return union(definePlugin(plugin), withPriority(defineKeymap({ [menuKey]: openBlockMenu({ from: "keyboard" }) }), Priority.high));
+  return union(definePlugin(plugin), withPriority(defineKeymap(menuKey ? { [menuKey]: openBlockMenu({ from: "keyboard" }) } : {}), Priority.high));
 }

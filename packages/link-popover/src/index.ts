@@ -79,8 +79,8 @@ function linkPopoverPlugin() {
 
 /** Options for `defineLinkPopover`. */
 export interface LinkPopoverOptions {
-  /** The key that opens the link editor, as ProseMirror names it. Default `Mod-k`. */
-  key?: string;
+  /** The key that opens the link editor, as ProseMirror names it. Default `Mod-k`; `null` binds none. */
+  key?: string | null;
 }
 
 /**
@@ -89,7 +89,7 @@ export interface LinkPopoverOptions {
  * selected text. Needs `defineLink`. `useLinkPopover` and `useLinkPreview` in `/react` read it.
  */
 export function defineLinkPopover({ key: openKey = "Mod-k" }: LinkPopoverOptions = {}) {
-  return union(definePlugin(linkPopoverPlugin()), defineKeymap({ [openKey]: openLinkEditor() }));
+  return union(definePlugin(linkPopoverPlugin()), defineKeymap(openKey ? { [openKey]: openLinkEditor() } : {}));
 }
 
 /** A link or a mention that a preview card is for, read from the document. */

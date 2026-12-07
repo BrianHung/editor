@@ -38,7 +38,7 @@ export interface UseBlockHandle {
   menuOpen: boolean;
   /** Open or close the menu: Base UI's `onOpenChange`. */
   setMenuOpen: (open: boolean) => void;
-  /** The menu was opened from the keyboard (`menuKey`): put focus back in the text when it closes. */
+  /** The menu was opened from the keyboard (the `key` option): put focus back in the text when it closes. */
   openedFromKeyboard: boolean;
   /** Select the handle's blocks, as the menu acts on the selection. Returns whether it could. */
   select: () => boolean;

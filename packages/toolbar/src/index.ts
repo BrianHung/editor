@@ -26,15 +26,15 @@ export const focusBubbleMenu = (): Command => (state, dispatch) => {
 
 /** Options for `defineBubbleMenu`. */
 export interface BubbleMenuOptions {
-  /** The key that moves focus from the text into the toolbar, as ProseMirror names it. Default `Alt-F10`, as in most editors. */
-  focusKey?: string;
+  /** The key that moves focus from the text into the toolbar, as ProseMirror names it. Default `Alt-F10`, as in most editors; `null` binds none. */
+  key?: string | null;
 }
 
 /**
- * The toolbar over the selected text, from the keyboard: Alt+F10 (`focusKey`) moves focus into it
+ * The toolbar over the selected text, from the keyboard: Alt+F10 (`key`) moves focus into it
  * (`focusBubbleMenu`). `useBubbleMenu` in `/react` reads it.
  */
-export function defineBubbleMenu({ focusKey = "Alt-F10" }: BubbleMenuOptions = {}) {
+export function defineBubbleMenu({ key: focusKey = "Alt-F10" }: BubbleMenuOptions = {}) {
   return union(
     definePlugin(
       new Plugin<BubbleMenuState>({
@@ -45,6 +45,6 @@ export function defineBubbleMenu({ focusKey = "Alt-F10" }: BubbleMenuOptions = {
         },
       }),
     ),
-    withPriority(defineKeymap({ [focusKey]: focusBubbleMenu() }), Priority.high),
+    withPriority(defineKeymap(focusKey ? { [focusKey]: focusBubbleMenu() } : {}), Priority.high),
   );
 }

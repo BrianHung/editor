@@ -263,9 +263,9 @@ export interface ColorOptions {
   paste?: PastedColor;
   /** Block types that take a color and a background of their own too, such as `["paragraph", "heading"]`. Default none. */
   blocks?: readonly string[];
-  /** The key that toggles a background. Default ⌘⇧H. */
-  highlightKey?: string;
-  /** The background that key gives. Default `"yellow"`. */
+  /** The key that toggles a background, as ProseMirror names it. Default `Mod-Shift-h`; `null` binds none. */
+  key?: string | null;
+  /** The background `key` gives. Default `"yellow"`. */
   highlight?: string;
 }
 
@@ -277,13 +277,7 @@ export interface ColorOptions {
  * (`setBlockColor`). A pasted `<mark>` is a yellow background; other pasted colors go through
  * `paste`.
  */
-export function defineColor({
-  resolve = resolveColor,
-  paste = dropPastedColor,
-  blocks = [],
-  highlightKey = "Mod-Shift-h",
-  highlight = "yellow",
-}: ColorOptions = {}) {
+export function defineColor({ resolve = resolveColor, paste = dropPastedColor, blocks = [], key = "Mod-Shift-h", highlight = "yellow" }: ColorOptions = {}) {
   const nodeTypes = new Set(blocks);
   // A node attribute's toDOM sees only its value, so each attribute writes its own half of the style.
   const blockAttr = (kind: ColorKind) =>
@@ -326,7 +320,7 @@ export function defineColor({
       },
     }),
     nodeTypes.size ? union(blockAttr("color"), blockAttr("background")) : union(),
-    defineKeymap({ [highlightKey]: toggleBackground(highlight) }),
+    defineKeymap(key ? { [key]: toggleBackground(highlight) } : {}),
   );
 }
 
