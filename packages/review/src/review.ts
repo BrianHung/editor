@@ -19,11 +19,11 @@ const setBase = defineEffect<Node | null>();
 /** Make a change current, by id, or none (null). */
 const setCurrent = defineEffect<string | null>();
 
-const key = new PluginKey<Review | null>("review");
+const key = new PluginKey<Shown | null>("review");
 
 /** The review shown in `state`, or null when there is none. */
 export function reviewState(state: EditorState): Review | null {
-  return key.getState(state) ?? null;
+  return key.getState(state)?.review ?? null;
 }
 
 const contains = (change: ReviewChange, pos: number) => pos >= change.after.from && pos <= change.after.to;
@@ -55,61 +55,104 @@ function removed(review: Review, change: { before: ReviewRange }, inline: boolea
   };
 }
 
-function decorations(state: EditorState, review: Review): DecorationSet {
-  const decos: Decoration[] = [];
-  for (const change of review.changes) {
-    const { from, to } = change.after;
-    if (change.kind === "deleted") {
-      const render = removed(review, change, false);
-      const widget = (view: EditorView) => {
-        const el = render(view);
-        el.setAttribute("data-review", "deleted");
-        el.setAttribute("data-review-id", change.id);
-        return el;
-      };
-      decos.push(Decoration.widget(from, widget, { side: -1, key: change.id, ignoreSelection: true }));
+/** One change's decorations, each with the change's id in its spec. */
+function decorate(review: Review, change: ReviewChange): Decoration[] {
+  const spec = { change: change.id };
+  const { from, to } = change.after;
+  if (change.kind === "deleted") {
+    const render = removed(review, change, false);
+    const widget = (view: EditorView) => {
+      const el = render(view);
+      el.setAttribute("data-review", "deleted");
+      el.setAttribute("data-review-id", change.id);
+      return el;
+    };
+    return [Decoration.widget(from, widget, { ...spec, side: -1, key: change.id, ignoreSelection: true })];
+  }
+  const decos = [Decoration.node(from, to, { "data-review": change.kind, "data-review-id": change.id }, spec)];
+  for (const text of change.text) {
+    if (text.kind === "inserted") {
+      decos.push(Decoration.inline(text.after.from, text.after.to, { "data-review-text": "inserted" }, spec));
       continue;
     }
-    decos.push(Decoration.node(from, to, { "data-review": change.kind, "data-review-id": change.id }));
-    for (const text of change.text) {
-      if (text.kind === "inserted") {
-        decos.push(Decoration.inline(text.after.from, text.after.to, { "data-review-text": "inserted" }));
-        continue;
-      }
-      const render = removed(review, text, true);
-      const widget = (view: EditorView) => {
-        const el = render(view);
-        el.setAttribute("data-review-text", "deleted");
-        return el;
-      };
-      const words = review.base.textBetween(text.before.from, text.before.to);
-      decos.push(Decoration.widget(text.after.from, widget, { side: -1, key: `${change.id}@${text.after.from}:${words}`, ignoreSelection: true }));
-    }
+    const render = removed(review, text, true);
+    const widget = (view: EditorView) => {
+      const el = render(view);
+      el.setAttribute("data-review-text", "deleted");
+      return el;
+    };
+    const words = review.base.textBetween(text.before.from, text.before.to);
+    decos.push(Decoration.widget(text.after.from, widget, { ...spec, side: -1, key: `${change.id}@${text.after.from}:${words}`, ignoreSelection: true }));
   }
-  return DecorationSet.create(state.doc, decos);
+  return decos;
+}
+
+const decorateAll = (doc: Node, review: Review) => DecorationSet.create(doc, review.changes.flatMap((change) => decorate(review, change)));
+
+/** A review and its decorations. */
+interface Shown {
+  review: Review;
+  decorations: DecorationSet;
+}
+
+/**
+ * The decorations after an edit: mapped, with those of the changes it made or altered drawn again. A
+ * change is the same when it has the same id, kind and base range, sits where the edit mapped it, and
+ * is the same block node; then its decorations map as they are.
+ */
+function redecorate(prev: Shown, review: Review, tr: Transaction): DecorationSet {
+  const set = prev.decorations.map(tr.mapping, tr.doc);
+  const before = tr.before;
+  const old = new Map(prev.review.changes.map((change) => [change.id, change]));
+  const stale: Decoration[] = [];
+  const add: Decoration[] = [];
+  const kept = new Set<string>();
+  for (const change of review.changes) {
+    const was = old.get(change.id);
+    const from = was && tr.mapping.map(was.after.from, -1);
+    const to = was && tr.mapping.map(was.after.to, 1);
+    if (
+      was &&
+      was.kind === change.kind &&
+      was.before.from === change.before.from &&
+      was.before.to === change.before.to &&
+      from === change.after.from &&
+      to === change.after.to &&
+      (change.kind === "deleted" || before.nodeAt(was.after.from) === tr.doc.nodeAt(change.after.from))
+    )
+      kept.add(change.id);
+    else add.push(...decorate(review, change));
+  }
+  for (const change of prev.review.changes) {
+    if (kept.has(change.id)) continue;
+    const from = tr.mapping.map(change.after.from, -1);
+    const to = tr.mapping.map(change.after.to, 1);
+    stale.push(...set.find(from, to, (spec) => spec.change === change.id));
+  }
+  return set.remove(stale).add(tr.doc, add);
+}
+
+function apply(tr: Transaction, prev: Shown | null, state: EditorState): Shown | null {
+  const review = next(prev?.review ?? null, tr, state);
+  if (!review) return null;
+  if (review === prev?.review) return prev;
+  if (!prev || review.base !== prev.review.base) return { review, decorations: decorateAll(tr.doc, review) };
+  return { review, decorations: review.changes === prev.review.changes && !tr.docChanged ? prev.decorations : redecorate(prev, review, tr) };
 }
 
 /**
  * Review: the current document shown against an earlier one, block by block. Start one with
  * `showReview(before)`. Inserted and changed blocks get `data-review`, added words
  * `data-review-text="inserted"`; removed blocks and words are shown in place as widgets that
- * can't be edited. Every node gets `data-review-id` with its change's id.
+ * can't be edited. Every node gets `data-review-id` with its change's id. While a review is open, an
+ * edit diffs and draws again only the blocks it touched.
  */
 export function defineReview(): Extension {
-  const built = new WeakMap<Review, DecorationSet>();
   return definePlugin(
-    new Plugin<Review | null>({
+    new Plugin<Shown | null>({
       key,
-      state: { init: () => null, apply: (tr, prev, _old, state) => next(prev, tr, state) },
-      props: {
-        decorations(state) {
-          const review = key.getState(state);
-          if (!review) return null;
-          let set = built.get(review);
-          if (!set) built.set(review, (set = decorations(state, review)));
-          return set;
-        },
-      },
+      state: { init: () => null, apply: (tr, prev, _old, state) => apply(tr, prev, state) },
+      props: { decorations: (state) => key.getState(state)?.decorations ?? null },
     }),
   );
 }

@@ -125,8 +125,44 @@ function tokens(block: Node): { key: string; from: number; to: number }[] {
   return out;
 }
 
+/**
+ * What is known of a block of the base and a block of the current document, kept per pair of nodes:
+ * an edit leaves every block it didn't touch the same node, so the next diff compares and diffs
+ * only the blocks it did.
+ */
+interface Pair {
+  equal?: boolean;
+  /** The text changes, as positions in each block's content. */
+  text?: readonly TextChange[];
+}
+const pairs = new WeakMap<Node, WeakMap<Node, Pair>>();
+
+function pair(x: Node, y: Node): Pair {
+  let ofX = pairs.get(x);
+  if (!ofX) pairs.set(x, (ofX = new WeakMap()));
+  let known = ofX.get(y);
+  if (!known) ofX.set(y, (known = {}));
+  return known;
+}
+
+const equal = (x: Node, y: Node): boolean => {
+  if (x === y) return true;
+  const known = pair(x, y);
+  known.equal ??= x.eq(y);
+  return known.equal;
+};
+
+const shift = ({ from, to }: ReviewRange, by: number): ReviewRange => ({ from: from + by, to: to + by });
+
 /** The words added and removed between two textblocks, as document ranges (`a` at `aStart`, `b` at `bStart`). */
 function diffText(a: Node, aStart: number, b: Node, bStart: number): TextChange[] {
+  const known = pair(a, b);
+  known.text ??= diffContent(a, b);
+  return known.text.map((change) => ({ kind: change.kind, before: shift(change.before, aStart), after: shift(change.after, bStart) }));
+}
+
+/** `diffText` for blocks at 0. */
+function diffContent(a: Node, b: Node): TextChange[] {
   const ta = tokens(a);
   const tb = tokens(b);
   const kept = align(ta, tb, (x, y) => x.key === y.key);
@@ -136,10 +172,10 @@ function diffText(a: Node, aStart: number, b: Node, bStart: number): TextChange[
   // Positions in each block's content where the next token starts.
   const at = (list: typeof ta, k: number, size: number) => (k < list.length ? list[k]!.from : size);
   for (const [ki, kj] of [...kept, [ta.length, tb.length] as [number, number]]) {
-    const beforeAt = aStart + at(ta, i, a.content.size);
-    const afterAt = bStart + at(tb, j, b.content.size);
-    const beforeEnd = aStart + at(ta, ki, a.content.size);
-    const afterEnd = bStart + at(tb, kj, b.content.size);
+    const beforeAt = at(ta, i, a.content.size);
+    const afterAt = at(tb, j, b.content.size);
+    const beforeEnd = at(ta, ki, a.content.size);
+    const afterEnd = at(tb, kj, b.content.size);
     if (ki > i) out.push({ kind: "deleted", before: { from: beforeAt, to: beforeEnd }, after: { from: afterAt, to: afterAt } });
     if (kj > j) out.push({ kind: "inserted", before: { from: beforeEnd, to: beforeEnd }, after: { from: afterAt, to: afterEnd } });
     i = ki + 1;
@@ -174,7 +210,7 @@ export function diffBlocks(before: Node, after: Node): ReviewChange[] {
   // By id where both blocks have one; by content where neither does; never one with the other.
   const kept = align(a, b, (x, y) => {
     const id = blockId(x);
-    return id !== null || blockId(y) !== null ? id === blockId(y) : x === y || x.eq(y);
+    return id !== null || blockId(y) !== null ? id === blockId(y) : equal(x, y);
   });
 
   const out: ReviewChange[] = [];
@@ -236,7 +272,7 @@ export function diffBlocks(before: Node, after: Node): ReviewChange[] {
     if (ki === a.length) break;
     const x = a[ki]!;
     const y = b[kj]!;
-    if (x !== y && !x.eq(y)) changed(x, y);
+    if (!equal(x, y)) changed(x, y);
     beforePos += x.nodeSize;
     afterPos += y.nodeSize;
     i = ki + 1;

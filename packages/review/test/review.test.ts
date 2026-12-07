@@ -1,7 +1,8 @@
 import { createState, defineNodeAttr, parseContent, union } from "@editor-components/core";
 import { defineBasicExtension, undo } from "@editor-components/extensions";
 import { collabPeers, setup } from "@editor-components/test-utils";
-import { afterEach, expect, test } from "vitest";
+import { Decoration } from "prosemirror-view";
+import { afterEach, expect, test, vi } from "vitest";
 import { acceptChange, defineReview, diffBlocks, rejectAll, rejectChange, reviewState, selectChange, showReview } from "../src";
 
 const extension = union(defineBasicExtension(), defineReview());
@@ -81,4 +82,21 @@ test("selectChange moves by id or direction; another peer's edit keeps the curre
   sync();
   expect(reviewState(ada.state)!.current).toBe("changed:1:1");
   expect(reviewState(ada.state)!.changes.map((c) => c.id)).toEqual(["changed:0:0", "changed:1:1", "changed:2:2"]);
+});
+
+test("an edit while a review is open draws again only the change it touched, and the drawing matches one made fresh", () => {
+  const { view } = (current = setup(extension, "<p>One fish</p><p>Two fish</p><p>Red fish</p><p>Blue fish</p>"));
+  view.dispatch(view.state.tr.insertText("!", 9));
+  showReview("<p>One fish</p><p>Two</p><p>Red fish</p><p>Blue fish</p><h2>Gone</h2>")(view.state, view.dispatch);
+  const drawn = () =>
+    Array.from(view.dom.querySelectorAll("[data-review],[data-review-text]"), (el) => `${el.getAttribute("data-review") ?? el.getAttribute("data-review-text")} ${el.textContent}`);
+  const made = vi.spyOn(Decoration, "node");
+  // Typing in the fourth block, which the review shows as changed: only its decorations are made again.
+  view.dispatch(view.state.tr.insertText("?", view.state.doc.content.size - 1));
+  // (The view makes one of its own for the editor's attributes.)
+  expect(made.mock.calls.map(([, , attrs]) => attrs["data-review-id"]).filter(Boolean)).toEqual(["changed:3:3"]);
+  made.mockRestore();
+  const incremental = drawn();
+  showReview("<p>One fish</p><p>Two</p><p>Red fish</p><p>Blue fish</p><h2>Gone</h2>")(view.state, view.dispatch);
+  expect(drawn()).toEqual(incremental);
 });
