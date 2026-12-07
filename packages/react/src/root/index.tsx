@@ -67,14 +67,13 @@ export function Root({ extension: initial, defaultContent, onDocChange, onStateC
     const made = createState(extension, { content: waiting ? undefined : defaultContent });
     return made.reconfigure({ plugins: [...made.plugins, keys] });
   });
-  // The parts read the state from this store, and hear of a new one once it is rendered, so the
-  // view and the parts agree.
+  // The parts and node views read the state from this store. It holds the state this render draws,
+  // set while rendering as react-prosemirror's own selectors are, so a node view drawn for a new
+  // document reads that document and not the one before (a pasted block can be past the old end).
+  // Subscribers hear of it once it is committed.
   const [store] = useState(() => createEditorStore(state));
-  useIsomorphicLayoutEffect(() => {
-    if (store.get() === state) return;
-    store.set(state);
-    store.notify();
-  }, [store, state]);
+  store.set(state);
+  useIsomorphicLayoutEffect(() => store.notify(), [store, state]);
   const [view, setView] = useState<EditorView | null>(null);
   // The newest state, which every transaction applies to: transactions can come several before a
   // render (a paste, a plugin's follow-up). It is written only where a new state is made, never
