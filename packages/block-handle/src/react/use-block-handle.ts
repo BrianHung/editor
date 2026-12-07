@@ -63,7 +63,7 @@ export interface UseBlockHandle {
  * moves it with its block. Put it in a popover of your own, open while `open` and anchored to
  * `anchor` (to the block's left), spread `popupProps` on it and `partProps` on every popup it
  * opens, so moving onto them doesn't count as leaving. Spread `dragProps` on the button that drags. Dragging
- * moves the block where it's dropped; add `prosemirror-dropcursor` to show where.
+ * moves the block where it's dropped; `defineDropIndicator` (in `defineBasicExtension`) shows where.
  *
  * Its menu acts on the selection: opening it from the handle selects the block (`select()`), and
  * ⌘/ opens it from the text for the block with the cursor, so a keyboard reaches every action the

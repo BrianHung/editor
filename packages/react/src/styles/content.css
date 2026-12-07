@@ -461,6 +461,28 @@
   }
 }
 
+/*
+ * Where a drag will drop (`defineDropIndicator`): a line between blocks for dragged blocks, from
+ * prosemirror-drop-indicator, and prosemirror-dropcursor's cursor for text and files. Both sit in
+ * the editor's offset parent; while the line shows, the drop cursor beside it hides.
+ */
+:where([data-slot="editor-drop-indicator"]) {
+  position: absolute;
+  z-index: 50;
+  height: var(--editor-drop-indicator-width);
+  margin-top: calc(var(--editor-drop-indicator-width) / -2);
+  border-radius: var(--editor-drop-indicator-radius);
+  background: var(--editor-drop-indicator-color);
+  pointer-events: none;
+}
+:where(.editor-drop-cursor) {
+  border-radius: var(--editor-drop-indicator-radius);
+  background: var(--editor-drop-indicator-color);
+}
+:where(:has(> [data-slot="editor-drop-indicator"]) > .editor-drop-cursor) {
+  display: none;
+}
+
 /* Focus mode (`defineFocusMode`): every block but the one being written in fades. */
 :where([data-slot="editor-content"][data-focus-mode]) > :where(:not([data-focused])) {
   opacity: var(--editor-focus-mode-opacity);

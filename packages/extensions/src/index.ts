@@ -45,6 +45,7 @@ export {
   toggleBackground,
 } from "./color";
 export { defineDoc } from "./doc";
+export { defineDropIndicator } from "./drop-indicator";
 export { defineGapCursor } from "./gap-cursor";
 export { defineHardBreak, insertHardBreak } from "./hard-break";
 export { defineHeading, type HeadingOptions, setHeading, toggleHeading } from "./heading";

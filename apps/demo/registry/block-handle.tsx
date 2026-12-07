@@ -3,14 +3,13 @@
 import { Popover } from "@base-ui/react/popover";
 import { BLOCK_ID, findBlock } from "@editor-components/block-ids";
 import { CODE_LANGUAGES, languageLabel, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
-import { defineKeymap, definePlugin, insertParagraph, sequence } from "@editor-components/core";
+import { defineKeymap, insertParagraph, sequence } from "@editor-components/core";
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlock } from "@editor-components/extensions/block-actions";
 import { backgroundOf, colorOf, type Palette, setBackground, setColor } from "@editor-components/extensions/color";
 import { blockHandleState, defineBlockHandle } from "@editor-components/block-handle";
 import { useBlockHandle } from "@editor-components/block-handle/react";
 import { isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { shallowEqual, useEditorState, useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
-import { dropCursor } from "prosemirror-dropcursor";
 import { type Command, type EditorState, Selection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
@@ -33,8 +32,6 @@ import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
-/** Where a dragged block will land: a line in the accent color. */
-const dropLine = definePlugin(dropCursor({ color: "var(--editor-accent)", width: 2 }));
 const blockHandle = defineBlockHandle();
 
 /** A transaction selecting the block's text. */
@@ -97,7 +94,6 @@ function Handle({ className, slash = true, ...menu }: BlockHandleProps) {
   const moving = useHandleMove(handle, handlePopup);
   const view = useEditorView();
   const container = usePortalContainer();
-  useExtension(dropLine);
   useBlockLinks(menu);
   const { block } = handle;
   const { kinds, current } = useBlockKinds(block, handle.menuOpen);

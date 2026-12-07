@@ -251,7 +251,6 @@
         "@editor-components/core@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
-        "prosemirror-dropcursor",
         "prosemirror-state",
         "@editor-components/block-ids@1.0.0-alpha.0",
         "@editor-components/code-block@1.0.0-alpha.0",

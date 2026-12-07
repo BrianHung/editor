@@ -74,6 +74,10 @@
   /* The gap cursor, between blocks that hold no text. Unset, with a fallback: --editor-gap-cursor-color, to the text's color */
   --editor-gap-cursor-width: 20px;
   --editor-gap-cursor-thickness: 1px;
+  /* Where a drag will drop: a line between blocks, and the drop cursor in text */
+  --editor-drop-indicator-color: var(--editor-accent);
+  --editor-drop-indicator-width: 3px;
+  --editor-drop-indicator-radius: 9999px;
   /* Equations, from @editor-components/math */
   --editor-math-inline-radius: 4px;
   --editor-math-block-radius: 10px;

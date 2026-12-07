@@ -19,7 +19,7 @@ const extension = union(defineDoc(), defineText(), defineParagraph(), defineList
 toggleBold()(view.state, view.dispatch);
 ```
 
-`defineBasicExtension()` includes every block and mark in this package except callouts, code blocks from [`@editor-components/code-block`](../code-block/README.md), the block keys and actions, the gap cursor and a click below the last block. Callouts, alignment, a trailing paragraph, placeholders, focus mode, typography and Markdown paste are opt-in. Each extension is also its own entry point: `@editor-components/extensions/bold`, `/list`, `/link`. Commands are creators that return a ProseMirror `Command`: `toggleBold()`, `setHeading({ level: 2 })`. Tables are in [`@editor-components/table`](../table/README.md).
+`defineBasicExtension()` includes every block and mark in this package except callouts, code blocks from [`@editor-components/code-block`](../code-block/README.md), the block keys and actions, the gap cursor, the drop indicator and a click below the last block. Callouts, alignment, a trailing paragraph, placeholders, focus mode, typography and Markdown paste are opt-in. Each extension is also its own entry point: `@editor-components/extensions/bold`, `/list`, `/link`. Commands are creators that return a ProseMirror `Command`: `toggleBold()`, `setHeading({ level: 2 })`. Tables are in [`@editor-components/table`](../table/README.md).
 
 Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists and toggle lists hold `list_item` nodes of `paragraph`s, so use toggle lists with `defineParagraph()` and `defineList()`. A to-do is a `checklist_item` block of its own.
 
@@ -45,6 +45,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `defineBaseKeymap` | ProseMirror's own keys, after every extension's: Enter splits, Backspace joins |
 | `defineSelectionSync` | A key pressed right after a click acts where you clicked |
 | `defineInactiveSelection` | Selected text stays shaded while focus is in a popover or menu |
+| `defineDropIndicator` | Shows where a drag will drop. Dragged blocks get a line between blocks ([prosemirror-drop-indicator](https://github.com/prosekit/prosemirror-drop-indicator)), placed at any depth and only where they fit; text and files get ProseMirror's drop cursor. Drawn as `[data-slot="editor-drop-indicator"]` and `.editor-drop-cursor` with the `--editor-drop-indicator-*` tokens |
 | `defineGapCursor` | The arrows and a click reach the places between blocks that hold no text, such as before an image or table that starts the page; typing there starts a paragraph. Drawn as `.ProseMirror-gapcursor` |
 | `defineClickBelow` | A click below the last block puts the cursor in an empty text block at the end, adding one unless the last block is one |
 | `defineTextAlign` | Left, center, right and justified; ⌘⇧L, ⌘⇧E, ⌘⇧R, ⌘⇧J. Opt-in |

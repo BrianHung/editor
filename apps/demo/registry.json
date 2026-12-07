@@ -199,7 +199,6 @@
         "@editor-components/core",
         "@editor-components/extensions",
         "@editor-components/react",
-        "prosemirror-dropcursor",
         "prosemirror-state",
         "@editor-components/block-ids",
         "@editor-components/code-block",

@@ -11,6 +11,7 @@ import { defineCode } from "../code";
 import { type CodeBlockOptions, defineCodeBlock } from "@editor-components/code-block";
 import { type ColorOptions, defineColor } from "../color";
 import { defineDoc } from "../doc";
+import { defineDropIndicator } from "../drop-indicator";
 import { defineGapCursor } from "../gap-cursor";
 import { defineHardBreak } from "../hard-break";
 import { defineHeading } from "../heading";
@@ -49,8 +50,9 @@ export interface BasicExtensionOptions {
 
 /**
  * The blocks and marks of this package with their keys and input rules, code blocks from
- * `@editor-components/code-block`, the keys that move and duplicate blocks, the gap cursor, a
- * click below the last block to keep writing, and copy and paste with Word, Google Docs and Notion. Callouts (`defineCallout`), alignment
+ * `@editor-components/code-block`, the keys that move and duplicate blocks, the gap cursor, where a
+ * drag will drop, a click below the last block to keep writing, and copy and paste with Word, Google
+ * Docs and Notion. Callouts (`defineCallout`), alignment
  * (`defineTextAlign`), a trailing paragraph (`defineTrailingNode`), placeholders, focus mode,
  * typography and Markdown paste are opt-in, and tables are in `@editor-components/table`. Pick
  * individual extensions instead for a smaller editor.
@@ -85,6 +87,7 @@ export function defineBasicExtension({ quoteTrigger = '"', codeBlock, blockKeys,
     defineBlockActions(),
     defineInactiveSelection(),
     defineGapCursor(),
+    defineDropIndicator(),
     defineClickBelow(),
     defineBaseKeymap(),
   );
