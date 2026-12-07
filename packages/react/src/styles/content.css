@@ -685,6 +685,14 @@
   vertical-align: top;
   text-align: start;
 }
+/*
+ * A resize being previewed (previewTableResize, while a "+" bar is dragged): the rows and cells it adds
+ * are widgets, which a React editor wraps in an element of its own, so the wrapper lets them be the
+ * table's own rows and cells.
+ */
+:where([data-slot="editor-content"]) :where(tbody, tr) > :where(:not(tr, td, th):has(> [data-table-preview])) {
+  display: contents;
+}
 /* Header cells (prosemirror-tables' table_header): the header row and the header column. */
 :where([data-slot="editor-content"]) :where(th) {
   background: var(--editor-table-header-background);

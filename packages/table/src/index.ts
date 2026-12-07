@@ -12,6 +12,7 @@ import {
 } from "@editor-components/core";
 import { type Command, Plugin, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { addRowAfter, CellSelection, columnResizing, goToNextCell, isInTable, tableEditing, tableNodes } from "prosemirror-tables";
+import { previewPlugin } from "./preview";
 import { TableView } from "./view";
 
 export {
@@ -26,6 +27,7 @@ export {
   tableLineAction,
   toggleTableHeader,
 } from "./lines";
+export { previewTableResize, type TableResizePreview, tableResizePreview } from "./preview";
 
 /** Elements that lay out as blocks, which an inline cell can't hold. */
 const BLOCK = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|DD|DIV|DL|DT|FIGURE|FOOTER|H[1-6]|HEADER|LI|OL|P|PRE|SECTION|UL)$/;
@@ -235,6 +237,7 @@ export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeade
         resizable ? definePlugin(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),
         definePlugin(tableEditing()),
         definePlugin(clickLeavesCells),
+        definePlugin(previewPlugin),
         indent.handler(tabAddingRows),
         outdent.handler(goToNextCell(-1)),
         defineKeymap({ ArrowDown: arrowOut("down"), ArrowRight: arrowOut("right") }),
