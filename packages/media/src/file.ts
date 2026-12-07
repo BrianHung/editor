@@ -1,7 +1,7 @@
 import { defineNodes, Priority, union, withPriority } from "@editor-components/core";
-import type { DOMOutputSpec, NodeSpec } from "prosemirror-model";
+import type { DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
 import { defineMediaBlock, isSafeMediaSrc, type MediaFileOptions } from "./blocks";
-import { uploadAttrs } from "./schema";
+import { optionalNumberAttr, optionalTextAttr, textAttr, uploadAttrs } from "./schema";
 
 /** A file block's attributes, as they are in its JSON. */
 export interface FileAttrs {
@@ -50,6 +50,15 @@ const byteSize = (value: string | null) => {
   return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
 };
 
+/** A file block's attributes, typed. */
+export const fileAttrsOf = (node: Node): FileAttrs => ({
+  src: textAttr(node, "src"),
+  name: textAttr(node, "name"),
+  size: optionalNumberAttr(node, "size"),
+  mimeType: optionalTextAttr(node, "mimeType"),
+  upload: optionalTextAttr(node, "upload"),
+});
+
 /**
  * A file on its own line: an atom with `src`, `name`, `size` and `mimeType`. In HTML it is
  * `<div data-file><a href download>name</a></div>`, with `data-size` and `data-mime-type` on the
@@ -84,17 +93,17 @@ export const fileNode: NodeSpec = {
     },
   ],
   toDOM: (node): DOMOutputSpec => {
-    const { src, name, size, mimeType } = node.attrs as FileAttrs;
+    const { src, name, size, mimeType } = fileAttrsOf(node);
     const attrs: Record<string, string> = { "data-file": "" };
     if (size !== null) attrs["data-size"] = String(size);
     if (mimeType) attrs["data-mime-type"] = mimeType;
     return ["div", attrs, ["a", { ...(isSafeMediaSrc(src) ? { href: src } : {}), download: name }, name || src]];
   },
-  leafText: (node) => node.attrs.name as string,
+  leafText: (node) => textAttr(node, "name"),
 };
 
 /** A file's attributes, from the file itself: its name, size and type. */
-export const fileAttrsOf = (file: File): Pick<FileAttrs, "name" | "size" | "mimeType"> => ({ name: file.name, size: file.size, mimeType: file.type || null });
+export const fileAttrsFrom = (file: File): Pick<FileAttrs, "name" | "size" | "mimeType"> => ({ name: file.name, size: file.size, mimeType: file.type || null });
 
 /** A link a file block takes: any `http(s)` address, named by its last path part. */
 const linkAttrs = (url: string): Partial<FileAttrs> | null =>
@@ -113,6 +122,6 @@ export function defineFile({ upload, accept = () => true }: MediaFileOptions = {
   return union(
     defineNodes({ file: fileNode }),
     // After the other media blocks, so a file goes to the one made for it first.
-    withPriority(defineMediaBlock({ name: "file", upload, accept, fileAttrs: fileAttrsOf, link: linkAttrs }), Priority.lowest),
+    withPriority(defineMediaBlock({ name: "file", upload, accept, fileAttrs: fileAttrsFrom, link: linkAttrs }), Priority.lowest),
   );
 }

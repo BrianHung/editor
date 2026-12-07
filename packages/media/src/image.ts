@@ -1,9 +1,21 @@
 import { defineBlockWidth, defineNodes, union } from "@editor-components/core";
-import type { DOMOutputSpec, NodeSpec, TagParseRule } from "prosemirror-model";
+import type { DOMOutputSpec, Node, NodeSpec, TagParseRule } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
 import { defineMediaBlock, isFileURL, isSafeMediaSrc, type MediaFileOptions } from "./blocks";
 import { measureImage } from "./measure";
-import { type MediaAttrs, type MediaWidth, mediaAttrs, htmlSize, mediaFigureAttrs, parseMediaFigure, parseWidth, uploadAttrs } from "./schema";
+import {
+  htmlSize,
+  type MediaAttrs,
+  type MediaWidth,
+  mediaAttrs,
+  mediaAttrsOf,
+  mediaFigureAttrs,
+  optionalTextAttr,
+  parseMediaFigure,
+  parseWidth,
+  textAttr,
+  uploadAttrs,
+} from "./schema";
 
 /** An image's attributes, as they are in its JSON. */
 export interface ImageAttrs extends MediaAttrs {
@@ -17,6 +29,15 @@ export interface ImageAttrs extends MediaAttrs {
   /** The id of the upload filling it in, while one is under way. */
   upload: string | null;
 }
+
+/** An image block's attributes, typed. */
+export const imageAttrsOf = (node: Node): ImageAttrs => ({
+  ...mediaAttrsOf(node),
+  src: textAttr(node, "src"),
+  alt: optionalTextAttr(node, "alt"),
+  title: optionalTextAttr(node, "title"),
+  upload: optionalTextAttr(node, "upload"),
+});
 
 /** A lone URL that names an image by its extension, or a `data:image` URL. */
 const isImageURL = (text: string): boolean => isFileURL(text, "image", ["png", "jpe?g", "gif", "webp", "avif", "svg", "bmp", "ico"]);
@@ -87,7 +108,7 @@ export const imageNode: NodeSpec = {
     {
       tag: "figure",
       getAttrs: (dom) => {
-        const img = dom.querySelector("img[src]") as HTMLElement | null;
+        const img = dom.querySelector<HTMLElement>("img[src]");
         if (!img) return false;
         const figure = parseMediaFigure(dom);
         return { ...loneImgAttrs(img), ...figure, aspectRatio: figure.aspectRatio ?? ratioOf(img) };
@@ -100,8 +121,8 @@ export const imageNode: NodeSpec = {
       tag: "p",
       priority: 60,
       getAttrs: (dom) => {
-        const imgs = dom.querySelectorAll("img[src]");
-        const img = imgs[0] as HTMLElement | undefined;
+        const imgs = dom.querySelectorAll<HTMLElement>("img[src]");
+        const img = imgs[0];
         return imgs.length === 1 && img && standsAlone(img) ? loneImgAttrs(img) : false;
       },
       contentElement: (dom) => dom.ownerDocument.createElement("figcaption"),
@@ -114,14 +135,15 @@ export const imageNode: NodeSpec = {
     },
   ] satisfies TagParseRule[],
   toDOM: (node): DOMOutputSpec => {
-    const { src, alt, title, width, aspectRatio } = node.attrs as ImageAttrs;
+    const attrs = imageAttrsOf(node);
+    const { src, alt, title, width, aspectRatio } = attrs;
     const img = {
       ...(isSafeMediaSrc(src, "image") ? { src } : {}),
       ...(alt === null ? {} : { alt }),
       ...(title ? { title } : {}),
       ...htmlSize(width, aspectRatio),
     };
-    return ["figure", { "data-image": "", ...mediaFigureAttrs(node.attrs as ImageAttrs) }, ["img", img], ["figcaption", 0]];
+    return ["figure", { "data-image": "", ...mediaFigureAttrs(attrs) }, ["img", img], ["figcaption", 0]];
   },
 };
 

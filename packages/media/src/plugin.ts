@@ -6,6 +6,7 @@ import type { EditorView } from "prosemirror-view";
 import { isMedia, type MediaBlockSpec, mediaSpec } from "./blocks";
 import { mediaKeys } from "./keymap";
 import { pastedURL, pasteURL } from "./paste";
+import { optionalTextAttr } from "./schema";
 import {
   addUploads,
   blockOfUpload,
@@ -154,15 +155,14 @@ export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
       const { settled, uploads } = mediaKey.getState(state)!;
       const local = (tr: Transaction) => tr.docChanged && !isRemoteTransaction(tr, state);
       if (!settled.size || !trs.some(local)) return null;
-      let tr: Transaction | null = null;
+      const tr = state.tr;
       blocksIn(state, changedRanges(trs, local), (node, pos) => {
-        const id = node.attrs.upload as string | null;
+        const id = optionalTextAttr(node, "upload");
         const attrs = id && !uploads.some((u) => u.id === id) ? settled.get(id) : undefined;
         if (!attrs) return;
-        tr ??= state.tr;
         for (const [name, value] of Object.entries({ ...attrs, upload: null })) if (name in node.attrs) tr.setNodeAttribute(pos, name, value);
       });
-      return tr && (tr as Transaction).setMeta("addToHistory", false);
+      return tr.docChanged ? tr.setMeta("addToHistory", false) : null;
     },
     view(view) {
       let measured = mediaKey.getState(view.state)?.measure.at(-1)?.serial ?? 0;

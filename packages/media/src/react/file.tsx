@@ -1,4 +1,4 @@
-import { type FileAttrs, formatFileSize, isSafeMediaSrc, openMediaPicker, removeMedia, setMediaAttrs } from "@editor-components/media";
+import { type FileAttrs, fileAttrsOf, formatFileSize, isSafeMediaSrc, openMediaPicker, removeMedia, setMediaAttrs } from "@editor-components/media";
 import { defineNodeComponent, type NodeViewComponentProps, useEditorView } from "@editor-components/react";
 import { type ComponentType, forwardRef, type ReactNode, useCallback, useContext } from "react";
 import { Frame, type MediaStatus, Placeholder, Root, useMediaBlockContext } from "./block";
@@ -47,7 +47,7 @@ export function useFileBlock(): UseFileBlock {
   const view = useEditorView();
   const block = useMediaBlockContext();
   const { getPos } = block;
-  const attrs = block.node.attrs as FileAttrs;
+  const attrs = fileAttrsOf(block.node);
   const run = useCallback(
     (fn: (pos: number) => void) => {
       if (view && !view.isDestroyed) fn(getPos());

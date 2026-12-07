@@ -44,7 +44,7 @@ export const defineMediaUpload = (upload: MediaUpload): Extension<never, never> 
 const readAsDataURL: MediaUpload = (file, { signal }) =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve({ src: reader.result as string });
+    reader.onload = () => (typeof reader.result === "string" ? resolve({ src: reader.result }) : reject(new TypeError("Not read as a data: URL")));
     reader.onerror = () => reject(reader.error);
     reader.onabort = () => reject(signal.reason);
     signal.addEventListener("abort", () => reader.abort(), { once: true });

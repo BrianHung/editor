@@ -4,6 +4,7 @@ import {
   editMediaCaption,
   isMedia,
   type MediaAlign,
+  mediaAttrsOf,
   mediaPicker,
   mediaSource,
   type MediaWidth,
@@ -145,8 +146,8 @@ export function useMediaToolbar(types?: readonly string[]): UseMediaToolbar {
         hovered: !!hovered && !!view && view.nodeDOM(pos) === hovered,
         type: node.type.name,
         src,
-        align: node.attrs.align as MediaAlign,
-        width: node.attrs.width as MediaWidth,
+        align: mediaAttrsOf(node).align,
+        width: mediaAttrsOf(node).width,
         layout: blockWidthOf(node),
         caption: inCaption || node.content.size > 0,
         inCaption,
@@ -178,7 +179,8 @@ export function useMediaToolbar(types?: readonly string[]): UseMediaToolbar {
     setSize: useCallback(
       (share: number | null) => {
         if (pos === null || !view) return;
-        const column = (view.nodeDOM(pos) as HTMLElement | null)?.clientWidth ?? 0;
+        const dom = view.nodeDOM(pos);
+        const column = dom instanceof HTMLElement ? dom.clientWidth : 0;
         // A size of its own puts a block that reached past the column back in it.
         run(setMediaAttrs({ width: share === null || !column ? null : Math.round(column * share), layout: null }, pos));
       },
