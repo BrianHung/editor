@@ -29,5 +29,5 @@ These would help, and wait until something needs them:
 
 - **Wordgard's document model:** plots, leaves, tokens, one parameter per node, and corrections in place of content expressions. It is a different engine, and every package here is written against ProseMirror's model.
 - **Async, batched DOM updates and a custom-drawn cursor.** Both belong to the view, and ProseMirror's view is synchronous.
-- **`EditorView.theme` and scoped CSS-in-JS.** The look is CSS variables and component tokens, which an app's own theme can set; a generated scope class would fight that.
+- **`EditorView.theme` and scoped CSS-in-JS.** Styling is CSS variables and component tokens, which an app's own theme can set; a generated scope class would fight that.
 - **Tooltips and panels as facets.** They are React parts on Base UI, positioned by an anchor, which keeps focus and accessibility in one place.

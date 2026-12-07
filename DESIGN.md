@@ -148,8 +148,8 @@ is in one helper, so an upgrade that changes it breaks in one place:
 The docs site, [editor-components.brianhung.me](https://editor-components.brianhung.me), is built
 from a separate repository. It renders what lives here: the packages from source, the registry's
 components, an example per component (`apps/demo/src/pages/examples/<id>/`), and the gallery with
-its looks. You don't need it to contribute: every package's README documents its API, and the demo
+its styles. You don't need it to contribute: every package's README documents its API, and the demo
 app in this repository shows every component.
 
-`apps/demo` keeps what this repository's tests cover. Its pages are bare: the looks (`/`), the
+`apps/demo` keeps what this repository's tests cover. Its pages are bare: the styles (`/`), the
 gallery (`/gallery/`) and each example (`/examples/<id>/`), which the end-to-end tests drive.
