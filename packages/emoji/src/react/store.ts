@@ -17,7 +17,11 @@ export function useEditorEmojiStore(): EmojiStore {
   const store = (view && getEmojiStore(view.state)) || context;
   useEffect(() => {
     if (!view) store.load().catch(() => {});
-    else if (!getEmojiStore(view.state)) supplyEmojiStore(context)(view.state, view.dispatch);
+    // After the commit this effect may run inside: a dispatch there would flush React's render.
+    else
+      queueMicrotask(() => {
+        if (!view.isDestroyed && !getEmojiStore(view.state)) supplyEmojiStore(context)(view.state, view.dispatch);
+      });
   }, [view, store, context]);
   useSyncExternalStore(store.subscribe, store.version, store.version);
   return store;
