@@ -1,8 +1,8 @@
-import { type Content, definePlugin, type Extension, parseContent } from "@editor-components/core";
+import { type Content, definePlugin, type Extension, isRemoteTransaction, parseContent } from "@editor-components/core";
 import { DOMSerializer, type Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, Selection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
-import { diffBlocks, type Range, type ReviewChange } from "./diff";
+import { diffBlocks, type ReviewChange, type ReviewRange } from "./diff";
 
 /** A review in progress: the document it compares against, and what changed since. */
 export interface Review {
@@ -19,7 +19,7 @@ type Meta = { base: Node | null } | { current: string | null };
 const key = new PluginKey<Review | null>("review");
 
 /** The review shown in `state`, or null when there is none. */
-export function reviewOf(state: EditorState): Review | null {
+export function reviewState(state: EditorState): Review | null {
   return key.getState(state) ?? null;
 }
 
@@ -31,13 +31,14 @@ function next(prev: Review | null, tr: Transaction): Review | null {
   if (!prev) return null;
   const changes = tr.docChanged ? diffBlocks(prev.base, tr.doc) : prev.changes;
   let current = meta && "current" in meta ? meta.current : prev.current;
-  if (!meta && tr.selectionSet) current = changes.find((c) => contains(c, tr.selection.head))?.id ?? null;
+  // The cursor moved here into a change makes it current; another peer's edit only maps the cursor.
+  if (!meta && tr.selectionSet && !isRemoteTransaction(tr)) current = changes.find((c) => contains(c, tr.selection.head))?.id ?? null;
   if (current && !changes.some((c) => c.id === current)) current = null;
   return changes === prev.changes && current === prev.current ? prev : { base: prev.base, changes, current };
 }
 
 /** Removed blocks and words, drawn from the base document with its schema, and not editable. */
-function removed(review: Review, change: { before: Range }, inline: boolean) {
+function removed(review: Review, change: { before: ReviewRange }, inline: boolean) {
   return (view: EditorView) => {
     const { from, to } = change.before;
     // The view's own document, so it works in an iframe.
@@ -121,14 +122,14 @@ export function showReview(before: Content): Command {
 /** Stop showing the review. The document stays as it is. */
 export function hideReview(): Command {
   return (state, dispatch) => {
-    if (!reviewOf(state)) return false;
+    if (!reviewState(state)) return false;
     dispatch?.(state.tr.setMeta(key, { base: null } satisfies Meta));
     return true;
   };
 }
 
 const find = (state: EditorState, id: string) => {
-  const review = reviewOf(state);
+  const review = reviewState(state);
   const change = review?.changes.find((c) => c.id === id);
   return review && change ? { review, change } : null;
 };
@@ -159,7 +160,7 @@ export function acceptChange(id: string): Command {
 /** Undo every change, as one undoable step. */
 export function rejectAll(): Command {
   return (state, dispatch) => {
-    const review = reviewOf(state);
+    const review = reviewState(state);
     if (!review?.changes.length) return false;
     if (dispatch) {
       const tr = state.tr;
@@ -176,24 +177,41 @@ export function rejectAll(): Command {
 /** Keep every change: the current document becomes the base. */
 export function acceptAll(): Command {
   return (state, dispatch) => {
-    const review = reviewOf(state);
+    const review = reviewState(state);
     if (!review?.changes.length) return false;
     dispatch?.(state.tr.setMeta(key, { base: state.doc } satisfies Meta));
     return true;
   };
 }
 
-/** Make a change the current one, with the cursor at its start, scrolled into view. */
-export function selectChange(id: string): Command {
+/**
+ * Make a change the current one, with the cursor at its start, scrolled into view: the change with
+ * that id, or the next (`1`) or previous (`-1`) from the current one or the cursor, wrapping around.
+ */
+export function selectChange(target: string | -1 | 1): Command {
   return (state, dispatch) => {
-    const found = find(state, id);
-    if (!found) return false;
+    const review = reviewState(state);
+    const changes = review?.changes ?? [];
+    let change: ReviewChange | undefined;
+    if (typeof target === "string") change = changes.find((c) => c.id === target);
+    else if (changes.length) {
+      const at = changes.findIndex((c) => c.id === review!.current);
+      const head = state.selection.head;
+      let to = at;
+      if (at < 0) {
+        // From the cursor: the first change after it, or the last before it.
+        to = target > 0 ? changes.findIndex((c) => c.after.from > head) : changes.map((c) => c.after.to < head).lastIndexOf(true);
+        if (to < 0) to = target > 0 ? 0 : changes.length - 1;
+      } else to = (at + target + changes.length) % changes.length;
+      change = changes[to];
+    }
+    if (!change) return false;
     if (dispatch) {
-      const at = Selection.near(state.doc.resolve(found.change.after.from));
+      const at = Selection.near(state.doc.resolve(change.after.from));
       dispatch(
         state.tr
           .setSelection(at)
-          .setMeta(key, { current: id } satisfies Meta)
+          .setMeta(key, { current: change.id } satisfies Meta)
           .scrollIntoView(),
       );
     }

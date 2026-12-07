@@ -1,7 +1,7 @@
 import { rangeAnchor, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useMemo } from "react";
-import { acceptAll, acceptChange, type ReviewChange, rejectAll, rejectChange, reviewOf, selectChange } from "@editor-components/review";
+import { acceptAll, acceptChange, type ReviewChange, rejectAll, rejectChange, reviewState, selectChange } from "@editor-components/review";
 
 /** A change, with where it is on screen. */
 export interface ReviewItem extends ReviewChange {
@@ -49,37 +49,17 @@ function anchorOf(view: EditorView, change: ReviewChange): VirtualAnchor {
 export function useReview(): UseReview {
   const view = useEditorView();
   const run = useCommand();
-  const review = useEditorState(reviewOf);
-  const head = useEditorState((state) => state.selection.head);
-
+  const review = useEditorState(reviewState);
   const changes = useMemo<ReviewItem[]>(
     () => (review?.changes ?? []).map((change) => ({ ...change, anchor: view ? anchorOf(view, change) : null })),
     [review, view],
   );
-  const index = changes.findIndex((c) => c.id === review?.current);
-
-  const step = useCallback(
-    (by: 1 | -1) => {
-      if (!changes.length) return;
-      let to = index;
-      if (to < 0) {
-        // From the cursor: the first change after it, or the last before it.
-        to = by > 0 ? changes.findIndex((c) => c.after.from > head) : changes.map((c) => c.after.to < head).lastIndexOf(true);
-        if (to < 0) to = by > 0 ? 0 : changes.length - 1;
-      } else {
-        to = (to + by + changes.length) % changes.length;
-      }
-      run(selectChange(changes[to]!.id));
-    },
-    [changes, index, head, run],
-  );
-
   return {
     active: review !== null,
     changes,
-    current: changes[index] ?? null,
-    next: useCallback(() => step(1), [step]),
-    previous: useCallback(() => step(-1), [step]),
+    current: changes.find((c) => c.id === review?.current) ?? null,
+    next: useCallback(() => void run(selectChange(1)), [run]),
+    previous: useCallback(() => void run(selectChange(-1)), [run]),
     select: useCallback((id: string) => void run(selectChange(id)), [run]),
     accept: useCallback((id: string) => void run(acceptChange(id)), [run]),
     reject: useCallback((id: string) => void run(rejectChange(id)), [run]),
