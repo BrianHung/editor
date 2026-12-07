@@ -79,6 +79,10 @@ Commands: `insertMathInline()`, `insertMathBlock()`, `openMath(pos)`, `setMathDr
 
 The `/react` entry adds the KaTeX views, the editor's parts (`MathEditor.Input`, `.Error`, `.Done`) and `useMathEditor()`, with `open` and an `anchor` for the popover you put them in. Base UI's is above; the registry's `math-editor` is the same, styled. The views are `[data-math-inline]` and `[data-math-block]` with `data-empty`, `data-editing` and `data-invalid`, and `data-loading` while KaTeX loads, when they show their source; with nothing to render they hold a `[data-slot=math-placeholder]` ("New equation", "Add a TeX equation", "Invalid equation", or for a block KaTeX's message). For other words, wrap the editor in `<MathLabels.Provider value={…}>`.
 
+## Markdown
+
+With [`@editor-components/markdown`](../markdown/README.md), add `defineMathMarkdown()` from `@editor-components/math/markdown`: equations are TeX between dollars, as GitHub writes them: `$x^2$` in a line, `$$` above and below a block. A `$` in text is escaped.
+
 ## License
 
 MIT.

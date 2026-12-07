@@ -54,6 +54,7 @@ The state and view are ProseMirror's own, and commands are ProseMirror commands.
 | [`@editor-components/emoji`](packages/emoji/README.md) | `:shortcode:` conversion, completions and a picker |
 | [`@editor-components/find`](packages/find/README.md) | Find and replace, with case, whole-word and regular-expression options |
 | [`@editor-components/link-popover`](packages/link-popover/README.md) | The link at the cursor: open, copy, edit or remove it; and a card that previews a link or mention |
+| [`@editor-components/markdown`](packages/markdown/README.md) | Markdown in and out, with each package's rules, and Markdown on the clipboard |
 | [`@editor-components/math`](packages/math/README.md) | Inline and block equations, rendered with KaTeX |
 | [`@editor-components/media`](packages/media/README.md) | Images, videos and files, with captions, resizing, uploads and a reserved box; the layer embeds share |
 | [`@editor-components/mentions`](packages/mentions/README.md) | Inline mentions of people and pages |

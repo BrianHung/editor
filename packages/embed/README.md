@@ -93,6 +93,10 @@ defineEmbed({
 
 The embed package makes no network requests of its own. `fetchBookmark` is asked once per link for each bookmark without a title, and what it returns is written outside the undo history. Only `https:` image and icon addresses are kept. Look pages up on your server: a browser can't read most sites' metadata, and a server can apply your own limits.
 
+## Markdown
+
+With [`@editor-components/markdown`](../markdown/README.md), add `defineEmbedMarkdown()` from `@editor-components/embed/markdown`: embeds and bookmarks are containers with their link and caption: `:::embed{url width height}`, `:::bookmark{url title}`. An embed's aspect ratio is left out.
+
 ## License
 
 MIT.

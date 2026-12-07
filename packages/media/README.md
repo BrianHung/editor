@@ -168,6 +168,10 @@ Resize handles are focusable separators. The arrow keys move one ten pixels a pr
 
 `useMediaToolbar(names?)` gives the block selected or under the pointer, with `anchor`, `popupProps`, `setAlign`, `setSize` (a share of the column), `setWidth`, `setLayout`, `toggleCaption`, `replace` and `remove`. `useMediaPicker(names?)` gives the open picker, with `submit(url, attrs?)`, `upload(file, attrs?)` and `close`. `useImageToolbar` and `useImagePicker` add alt text. `useVideoToolbar`, `useVideoPicker` and `useFilePicker` are the same for their kinds. The registry's `image-controls`, `video-controls`, `media-controls` and `file-block` build toolbars, pickers and a file menu from them, on Base UI.
 
+## Markdown
+
+With [`@editor-components/markdown`](../markdown/README.md), add `defineMediaMarkdown()` from `@editor-components/media/markdown`: an image is `![alt](src "title")`, in a `:::figure{width align}` container with its caption when it has one; videos and files are containers, `:::video{src}` and `:::file{src name}`. Aspect ratios and uploads in progress are left out.
+
 ## License
 
 MIT.

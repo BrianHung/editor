@@ -44,6 +44,10 @@ After an edit, the editor keeps rows whole: a row left with one column gives way
 
 Commands: `insertColumns(count?)`, `wrapInColumns(count?)`, `placeBeside(from, to, pos, side)` and `setColumnWidths(widths, pos)`. `columnWidths(row)` reads a row's shares.
 
+## Markdown
+
+With [`@editor-components/markdown`](../markdown/README.md), add `defineColumnsMarkdown()` from `@editor-components/columns/markdown`: a row of columns is a container of containers: `::::columns`, then `:::column{width="0.5"}` and its blocks for each column.
+
 ## License
 
 MIT.
