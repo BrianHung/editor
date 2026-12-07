@@ -511,7 +511,7 @@
         "@editor-components/block-selection",
         "@editor-components/mermaid",
         "mermaid",
-        "marked",
+        "@editor-components/markdown",
         "@editor-components/toc",
         "@editor-components/page"
       ],

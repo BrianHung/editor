@@ -11,6 +11,9 @@ packages already do.
 - A `/react` entry, where there is one, adds React node views, hooks and headless parts. It imports
   its own root entry by package name (`@editor-components/table`, not `../index`), so the root
   entry's plugin keys exist once. Biome enforces this.
+- A `/markdown` entry, where there is one, adds the package's Markdown rules for
+  `@editor-components/markdown`: `define<Feature>Markdown()`, through the `markdownRules` facet, so
+  the root entry never loads markdown-it. Like `/react`, it imports its root entry by package name.
 - `@editor-components/extensions` has one entry per feature (`/bold`, `/list`), so importing one
   feature doesn't bring in the others.
 - An internal helper that nothing outside its package uses isn't exported.
@@ -133,6 +136,7 @@ Headless parts are components grouped under the feature's name: `Toolbar.Root`, 
 | ProseMirror modules (`prosemirror-*`) and `@handlewithcare/react-prosemirror` | Peer dependency, with a matching dev dependency, one range per module across the repository | Plugin keys, step types and selection classes must come from a single copy in the app. |
 | Other `@editor-components/*` packages | Peer dependency | One copy of each package's plugin keys and facets. |
 | `react`, `react-dom`, `@editor-components/react` | Peer dependency, optional (`peerDependenciesMeta`) when only the `/react` entry needs them | The root entry works without React. |
+| `@editor-components/markdown` | Peer dependency, optional, for the `/markdown` entry | The root entry works without Markdown. |
 | A large library the app may already have, or loads itself (`mermaid`, `@pierre/highlights`) | Peer dependency | The app picks its version and loads it once. |
 | A library used inside the package only (`katex`, `react-aria`) | Dependency | It needs no single instance, and the app needn't know about it. |
 

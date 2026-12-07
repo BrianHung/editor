@@ -8,7 +8,17 @@ import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code
 import { defineColumns } from "@editor-components/columns";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
 import { type Content, type Extension, union } from "@editor-components/core";
-import { type BlockKeysOptions, defineBasicExtension, defineMarkdownPaste, definePlaceholder, defineTypography } from "@editor-components/extensions";
+import { type BlockKeysOptions, defineBasicExtension, definePlaceholder, defineTypography } from "@editor-components/extensions";
+import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
+import { defineMarkdownCopy, defineMarkdownPaste } from "@editor-components/markdown";
+import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
+import { defineColumnsMarkdown } from "@editor-components/columns/markdown";
+import { defineMathMarkdown } from "@editor-components/math/markdown";
+import { defineMediaMarkdown } from "@editor-components/media/markdown";
+import { defineMentionsMarkdown } from "@editor-components/mentions/markdown";
+import { definePageMarkdown } from "@editor-components/page/markdown";
+import { defineTableMarkdown } from "@editor-components/table/markdown";
+import { defineTableOfContentsMarkdown } from "@editor-components/toc/markdown";
 import type { Palette } from "@editor-components/extensions/color";
 import { openLinkEditor } from "@editor-components/link-popover";
 import { defineEmoji } from "@editor-components/emoji";
@@ -25,7 +35,6 @@ import { definePageAttrs, definePageTitle } from "@editor-components/page";
 import { defineMathViews } from "@editor-components/math/react";
 import { defineTable } from "@editor-components/table";
 import { defineTableOfContents, isHeading } from "@editor-components/toc";
-import { marked } from "marked";
 import type { Node } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import type { ReactNode } from "react";
@@ -136,7 +145,7 @@ function CodeHeader() {
 }
 
 /**
- * A page's extensions: a page's layout and settings (full width, cover, icon, font), a title with `title`, every block, blocks selected as blocks, highlighted code with a language menu and Mermaid diagrams, pasted Markdown, arrows as you type, tables, equations,
+ * A page's extensions: a page's layout and settings (full width, cover, icon, font), a title with `title`, every block, blocks selected as blocks, highlighted code with a language menu and Mermaid diagrams, Markdown pasted in and copied out, arrows as you type, tables, equations,
  * images, files, columns, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder;
  * ⌘⇧H applies the color picked last. The `/`, `@` and `:` menus add their own completions.
  */
@@ -158,8 +167,19 @@ export function definePage({
     title === undefined ? union() : definePageTitle({ placeholder: title }),
     defineLastColorKey(),
     blockSelection ? defineBlockSelection() : union(),
-    // Pasted Markdown becomes blocks, and -> becomes →.
-    defineMarkdownPaste({ toHTML: (markdown) => marked.parse(markdown, { async: false }) }),
+    // Each block's Markdown: pasted Markdown becomes blocks, and what is copied is Markdown as plain text.
+    defineExtensionsMarkdown(),
+    defineCodeBlockMarkdown(),
+    defineTableMarkdown(),
+    defineMathMarkdown(),
+    defineMediaMarkdown(),
+    defineColumnsMarkdown(),
+    defineMentionsMarkdown({ kinds: mentions?.kinds }),
+    defineTableOfContentsMarkdown(),
+    definePageMarkdown(),
+    defineMarkdownPaste(),
+    defineMarkdownCopy(),
+    // -> becomes →.
     defineTypography(),
     // Line numbers show where a style sets --editor-code-line-numbers-display.
     defineCodeBlockViews({ Header: CodeHeader, Preview: MermaidPreview, lineNumbers: true }),

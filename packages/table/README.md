@@ -106,6 +106,10 @@ The parts are unstyled: `[data-slot=table-grip]` with `data-axis`, and `data-act
 
 The menu is yours to draw. Give `controls.menuOpen` and `controls.setMenuOpen` to a menu as its `open` and `onOpenChange`, and anchor it to `controls.menu.anchor`. `controls.header` says whether the table has a header row and a header column, for two switches that call `controls.toggleHeader(axis)`. Show the actions for which `controls.can(action)` is true, each calling `controls.act(action)`. The registry's `table-controls` does this with Base UI.
 
+## Markdown
+
+With [`@editor-components/markdown`](../markdown/README.md), add `defineTableMarkdown()` from `@editor-components/table/markdown`: a table is GitHub's table, its first row the header, with `<br>` for a line break in a cell. Merged cells, column widths, a header column and alignment are lost, and a first row of plain cells becomes the header.
+
 ## License
 
 MIT.

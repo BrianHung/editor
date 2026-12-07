@@ -114,6 +114,10 @@ With the defaults the text column is the whole element, so a page looks as it di
 
 Let the editor's element span the page (the scroller), not the text column, so the gutters are inside it.
 
+## Markdown
+
+With [`@editor-components/markdown`](../markdown/README.md), add `definePageMarkdown()` from `@editor-components/page/markdown`: the title and each setting that isn't its default are front matter: `title`, `icon`, `cover`, `fullWidth`. Markdown read without a `title` takes a first `# heading` as the title.
+
 ## License
 
 MIT.

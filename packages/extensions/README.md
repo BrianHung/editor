@@ -52,7 +52,8 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `definePlaceholder` | Text on an empty block, as `data-placeholder`, and the editor's `aria-placeholder` while the document is empty. Opt-in |
 | `defineFocusMode` | Every block but the one with the cursor fades; `setFocusMode(on)` and `toggleFocusMode()`. Opt-in |
 | `defineTypography` | `->` →, `<-` ←, `>=` ≥, `<=` ≤, `!=` ≠, `--` —. Opt-in |
-| `defineMarkdownPaste` | Pasted Markdown becomes blocks, with the converter you give it. Opt-in |
+
+Pasting Markdown, and Markdown in and out, are [`@editor-components/markdown`](../markdown/README.md). Each feature's Markdown rule is in `@editor-components/extensions/markdown`: `defineExtensionsMarkdown()` adds all of them.
 
 `defineBasicExtension({ quoteTrigger: ">" })` gives `> ` to quotes, as Markdown does, and none to toggle lists; by default `" ` makes a quote and `> ` a toggle list.
 

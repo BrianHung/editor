@@ -633,7 +633,7 @@
         "@editor-components/block-selection@1.0.0-alpha.0",
         "@editor-components/mermaid@1.0.0-alpha.0",
         "mermaid",
-        "marked",
+        "@editor-components/markdown@1.0.0-alpha.0",
         "@editor-components/toc@1.0.0-alpha.0",
         "@editor-components/page@1.0.0-alpha.0"
       ],

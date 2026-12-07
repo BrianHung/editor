@@ -41,6 +41,11 @@
       "default": "./dist/react/index.js"
     },
     "./katex.css": "./katex.css",
+    "./markdown": {
+      "@editor-components/source": "./src/markdown/index.ts",
+      "types": "./dist/markdown/index.d.ts",
+      "default": "./dist/markdown/index.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -51,6 +56,7 @@
   },
   "peerDependencies": {
     "@editor-components/core": "^1.0.0-alpha.0",
+    "@editor-components/markdown": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
     "prosemirror-inputrules": "^1.5.1",
     "prosemirror-model": "^1.25.7",
@@ -60,6 +66,9 @@
     "react-dom": "^18.2.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
+    "@editor-components/markdown": {
+      "optional": true
+    },
     "@editor-components/react": {
       "optional": true
     },
@@ -71,11 +80,13 @@
     }
   },
   "dependencies": {
+    "@mdit/plugin-tex": "^1.3.0",
     "katex": "^0.16.22"
   },
   "devDependencies": {
     "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/extensions": "^1.0.0-alpha.0",
+    "@editor-components/markdown": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
     "@editor-components/test-utils": "*",
     "@testing-library/react": "^16.3.0",
