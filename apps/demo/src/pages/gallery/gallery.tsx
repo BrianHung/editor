@@ -10,7 +10,7 @@ import { MessageComposer } from "@/components/message-composer";
 import { MenuBoundary } from "@/components/ui/autocomplete-menu";
 import { definePage, PageEditor } from "@/components/page-editor";
 import { registrySource, STYLES, type Style, type StyleId, styleById, styleSource } from "@/styles";
-import { StylePortal } from "@/styles/kit";
+import { SceneFlush, StylePortal } from "@/styles/kit";
 import { people } from "@/styles/people";
 import { cn } from "@/lib/utils";
 
@@ -146,9 +146,11 @@ export function GalleryPage() {
             code={styleSource(appStyle.id, "scene.tsx")}
             file={`styles/${appStyle.id}/scene.tsx`}
             className="md:col-span-2 xl:col-span-3"
-            previewClassName="overflow-x-auto p-0 sm:p-8"
+            previewClassName="overflow-x-auto p-0"
           >
-            <appStyle.Scene view={view} />
+            <SceneFlush.Provider value>
+              <appStyle.Scene view={view} />
+            </SceneFlush.Provider>
           </GalleryCard>
         ))}
         <GalleryCard
