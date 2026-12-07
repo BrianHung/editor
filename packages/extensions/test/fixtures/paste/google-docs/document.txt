@@ -1,0 +1,35 @@
+Paste fixture
+Marks
+Plain, bold, italic, underline, strike, inline code and a link.
+Red text, yellow highlight and off-palette purple.
+Lists
+Bullet one
+Nested two
+Nested three
+Bullet back
+First
+First a
+First b
+Second
+Done task
+Open task
+Table
+Name
+Role
+Team
+Ada
+Merged across two
+Grace
+Admiral
+Navy
+Teacher
+Yale
+
+Blocks
+A quoted line.
+const x = 1;
+console.log(x);
+
+
+Last paragraph.
+

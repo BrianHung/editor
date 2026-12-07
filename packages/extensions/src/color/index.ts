@@ -155,10 +155,112 @@ export function blockColorOf(state: EditorState): ColorAttrs {
   return { color: null, background: null };
 }
 
+/**
+ * What a color pasted from another app (an inline `color` or `background-color`, as Google Docs, Word
+ * and copied web pages write them) is stored as: a palette's name, a CSS color, or null to drop it.
+ */
+export type PastedColor = (css: string, kind: ColorKind) => string | null;
+
+/** A color as red, green and blue from 0 to 255, or null for one that isn't a hex or `rgb()`, or is transparent. */
+function parseRGB(css: string): [number, number, number] | null {
+  const value = css.trim().toLowerCase();
+  const hex = /^#([0-9a-f]{3,8})$/.exec(value)?.[1];
+  if (hex) {
+    const full = hex.length <= 4 ? [...hex].map((c) => c + c).join("") : hex;
+    if (full.length === 8 && full.endsWith("00")) return null;
+    return [0, 2, 4].map((i) => Number.parseInt(full.slice(i, i + 2), 16)) as [number, number, number];
+  }
+  const fn = /^rgba?\(([^)]*)\)$/.exec(value)?.[1];
+  if (!fn) return null;
+  const parts = fn.split(/[\s,/]+/).filter(Boolean);
+  if (parts.length < 3) return null;
+  const alpha = parts[3];
+  if (alpha !== undefined && Number.parseFloat(alpha) === 0) return null;
+  const channel = (part: string) => (part.endsWith("%") ? (Number.parseFloat(part) * 255) / 100 : Number.parseFloat(part));
+  const rgb = parts.slice(0, 3).map(channel);
+  return rgb.every((c) => Number.isFinite(c)) ? (rgb as [number, number, number]) : null;
+}
+
+/** Hue in degrees, saturation and lightness from 0 to 1. */
+function toHSL([r, g, b]: [number, number, number]): [number, number, number] {
+  const [rr, gg, bb] = [r / 255, g / 255, b / 255];
+  const max = Math.max(rr, gg, bb);
+  const min = Math.min(rr, gg, bb);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (d === 0) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = max === rr ? ((gg - bb) / d) % 6 : max === gg ? (bb - rr) / d + 2 : (rr - gg) / d + 4;
+  return [(h * 60 + 360) % 360, s, l];
+}
+
+/** Below this saturation a color counts as a gray. */
+const GRAY = 0.12;
+
+/**
+ * Below this colorfulness (the spread of its channels, 0 to 1) text counts as gray: body text is
+ * often a dark slate like Word's `#515870`, saturated by HSL's measure but not to the eye.
+ */
+const GRAY_TEXT = 0.15;
+
+/**
+ * Pasted colors as the nearest of `palette`'s names, by hue, using each entry's light value: Google
+ * Docs' `#ff0000` is `red`, a pale yellow highlight is the `yellow` background. What reads as no
+ * color at all is dropped: black, white or dark gray text, a white, black or transparent
+ * background (black and white from a page in dark mode), and a hue further than `maxHueDistance`
+ * degrees (default 40) from every entry's.
+ *
+ * `defineColor({ paste: matchPalette(palette) })`
+ */
+export function matchPalette(palette: Palette, { maxHueDistance = 40 }: { maxHueDistance?: number } = {}): PastedColor {
+  const entries = (kind: ColorKind) =>
+    Object.entries(palette).flatMap(([name, entry]) => {
+      const value = entry[kind];
+      const rgb = value === undefined ? null : parseRGB(typeof value === "string" ? value : value.light);
+      return rgb ? [{ name, hsl: toHSL(rgb) }] : [];
+    });
+  const byKind = { color: entries("color"), background: entries("background") };
+  return (css, kind) => {
+    const rgb = parseRGB(css);
+    if (!rgb) return null;
+    const [h, s, l] = toHSL(rgb);
+    const candidates = byKind[kind];
+    const chroma = (Math.max(...rgb) - Math.min(...rgb)) / 255;
+    // Text nearly white or a background nearly black was copied from a dark page; on a light one it's no color.
+    if (kind === "color" ? l > 0.85 : l < 0.3) return null;
+    if (s < GRAY || (kind === "color" && chroma < GRAY_TEXT)) {
+      // Text near black and backgrounds near white are the source's defaults, not a choice.
+      if (kind === "color" ? l < 0.45 : l > 0.9) return null;
+      const grays = candidates.filter((c) => c.hsl[1] < 0.25);
+      return grays.sort((a, b) => a.hsl[1] - b.hsl[1])[0]?.name ?? null;
+    }
+    let best: { name: string; distance: number } | null = null;
+    for (const { name, hsl } of candidates) {
+      if (hsl[1] < GRAY) continue;
+      const hue = Math.min(Math.abs(h - hsl[0]), 360 - Math.abs(h - hsl[0]));
+      if (hue > maxHueDistance) continue;
+      // Hue decides; saturation and lightness only part close ones.
+      const distance = hue / 20 + (Math.abs(s - hsl[1]) + Math.abs(l - hsl[2])) / 2;
+      if (!best || distance < best.distance) best = { name, distance };
+    }
+    return best?.name ?? null;
+  };
+}
+
+/** Pasted colors are dropped: another app's colors are its own theme's. */
+const dropPastedColor: PastedColor = () => null;
+
 /** Options for `defineColor`. */
 export interface ColorOptions {
   /** Turns a stored value into CSS. Default `resolveColor`: CSS colors as they are, names as `var(--editor-<kind>-<name>)`. */
   resolve?: ColorResolver;
+  /**
+   * What a color pasted as an inline style becomes. Default: dropped, since another app writes its
+   * theme's colors on everything (Google Docs gives all text `color: #000000`). `matchPalette(palette)`
+   * keeps the ones near a palette's colors, as their names. Colors copied from this editor keep their
+   * stored values either way.
+   */
+  paste?: PastedColor;
   /** Block types that take a color and a background of their own too, such as `["paragraph", "heading"]`. Default none. */
   blocks?: readonly string[];
   /** The key that toggles a background. Default ⌘⇧H. */
@@ -172,9 +274,16 @@ export interface ColorOptions {
  * palette's name or a CSS color, written as `data-color` and `data-background` with the resolved
  * `style`; a span, or a `<mark>` when it has a background. ⌘⇧H toggles a background; `setColor`
  * and `setBackground` set either. With `blocks`, those blocks take the same two attributes
- * (`setBlockColor`). A pasted `<mark>` is a yellow background.
+ * (`setBlockColor`). A pasted `<mark>` is a yellow background; other pasted colors go through
+ * `paste`.
  */
-export function defineColor({ resolve = resolveColor, blocks = [], highlightKey = "Mod-Shift-h", highlight = "yellow" }: ColorOptions = {}) {
+export function defineColor({
+  resolve = resolveColor,
+  paste = dropPastedColor,
+  blocks = [],
+  highlightKey = "Mod-Shift-h",
+  highlight = "yellow",
+}: ColorOptions = {}) {
   const nodeTypes = new Set(blocks);
   // A node attribute's toDOM sees only its value, so each attribute writes its own half of the style.
   const blockAttr = (kind: ColorKind) =>
@@ -197,6 +306,21 @@ export function defineColor({ resolve = resolveColor, blocks = [], highlightKey 
           },
           // A `<mark>` from elsewhere is a yellow background.
           { tag: "mark", getAttrs: (dom) => ({ color: attrOf(dom, "data-color"), background: attrOf(dom, "data-background") ?? "yellow" }) },
+          // Inline styles from other apps, as `paste` maps them; before the rules for the element itself.
+          {
+            tag: "[style]",
+            priority: 60,
+            consuming: false,
+            getAttrs: (dom) => {
+              if (dom.hasAttribute("data-color") || dom.hasAttribute("data-background")) return false;
+              const read = (kind: ColorKind) => {
+                const css = dom.style.getPropertyValue(CSS_PROPERTY[kind]);
+                return css ? paste(css, kind) : null;
+              };
+              const attrs = { color: read("color"), background: read("background") };
+              return attrs.color || attrs.background ? attrs : false;
+            },
+          },
         ],
         toDOM: (mark) => [mark.attrs.background ? "mark" : "span", colorDOMAttrs(mark.attrs, writing ?? resolve), 0],
       },

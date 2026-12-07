@@ -70,6 +70,8 @@ export interface MediaUploadState {
 
 /** The upload filling in the block at `pos`: this peer's, or another's as the document says; null when none is. */
 export function mediaUploadAt(state: EditorState, pos: number): MediaUploadState | null {
+  // A block's view can be drawn for a state newer than the one asked about (a paste that adds it), and be past its end.
+  if (pos > state.doc.content.size) return null;
   const local = uploadAt(state, pos);
   if (local) return { status: local.failed ? "failed" : "uploading", local: true, preview: local.preview, progress: local.failed ? null : local.progress };
   return state.doc.nodeAt(pos)?.attrs.upload ? { status: "uploading", local: false, preview: null, progress: null } : null;

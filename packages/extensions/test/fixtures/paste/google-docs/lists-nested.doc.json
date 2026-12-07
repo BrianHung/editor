@@ -1,0 +1,343 @@
+{
+  "type": "doc",
+  "content": [
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "type": "text",
+          "marks": [
+            {
+              "type": "strong"
+            }
+          ],
+          "text": "Heading in bold"
+        }
+      ]
+    },
+    {
+      "type": "checklist_item",
+      "attrs": {
+        "checked": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Level 1"
+        }
+      ]
+    },
+    {
+      "type": "checklist_item",
+      "attrs": {
+        "checked": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Level 2"
+        }
+      ]
+    },
+    {
+      "type": "checklist_item",
+      "attrs": {
+        "checked": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Level 2"
+        }
+      ]
+    },
+    {
+      "type": "checklist_item",
+      "attrs": {
+        "checked": true
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Level 2"
+        }
+      ]
+    },
+    {
+      "type": "checklist_item",
+      "attrs": {
+        "checked": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Level 2"
+        }
+      ]
+    },
+    {
+      "type": "checklist_item",
+      "attrs": {
+        "checked": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Level 1"
+        }
+      ]
+    },
+    {
+      "type": "checklist_item",
+      "attrs": {
+        "checked": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Level 2"
+        }
+      ]
+    },
+    {
+      "type": "checklist_item",
+      "attrs": {
+        "checked": true
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Level 2"
+        }
+      ]
+    },
+    {
+      "type": "checklist_item",
+      "attrs": {
+        "checked": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Level 3"
+        }
+      ]
+    },
+    {
+      "type": "checklist_item",
+      "attrs": {
+        "checked": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Level 3"
+        }
+      ]
+    },
+    {
+      "type": "checklist_item",
+      "attrs": {
+        "checked": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Level 3"
+        }
+      ]
+    },
+    {
+      "type": "checklist_item",
+      "attrs": {
+        "checked": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Level 1"
+        }
+      ]
+    },
+    {
+      "type": "checklist_item",
+      "attrs": {
+        "checked": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Level 2"
+        }
+      ]
+    },
+    {
+      "type": "checklist_item",
+      "attrs": {
+        "checked": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Level 1"
+        }
+      ]
+    },
+    {
+      "type": "checklist_item",
+      "attrs": {
+        "checked": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Level 2"
+        }
+      ]
+    },
+    {
+      "type": "paragraph"
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "type": "text",
+          "marks": [
+            {
+              "type": "strong"
+            }
+          ],
+          "text": "Simple bullet list"
+        }
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "content": [
+        {
+          "type": "list_item",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Bullet list"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list_item",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Bullet list"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list_item",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Bullet list"
+                }
+              ]
+            },
+            {
+              "type": "bullet_list",
+              "content": [
+                {
+                  "type": "list_item",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Nested list"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "list_item",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Nested"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "list_item",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Nested"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "bullet_list",
+                      "content": [
+                        {
+                          "type": "list_item",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "Nested 3rd level"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list_item",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Bullet list"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

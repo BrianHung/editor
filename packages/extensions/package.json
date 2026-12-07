@@ -69,6 +69,11 @@
       "types": "./dist/checklist/index.d.ts",
       "default": "./dist/checklist/index.js"
     },
+    "./clipboard": {
+      "@editor-components/source": "./src/clipboard/index.ts",
+      "types": "./dist/clipboard/index.d.ts",
+      "default": "./dist/clipboard/index.js"
+    },
     "./click-below": {
       "@editor-components/source": "./src/click-below/index.ts",
       "types": "./dist/click-below/index.d.ts",

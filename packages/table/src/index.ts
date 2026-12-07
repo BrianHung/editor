@@ -16,7 +16,44 @@ export {
   toggleTableHeader,
 } from "./lines";
 
+/** Elements that lay out as blocks, which an inline cell can't hold. */
+const BLOCK = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|DD|DIV|DL|DT|FIGURE|FOOTER|H[1-6]|HEADER|LI|OL|P|PRE|SECTION|UL)$/;
+const isBlock = (node: Node): boolean => node instanceof Element && BLOCK.test(node.tagName);
+
+/**
+ * A cell's content as inline content: Google Docs, Word and Notion wrap a cell's text in paragraphs,
+ * which a cell of inline content can't hold, so each block's words become a line, joined by line
+ * breaks. A cell of inline content already is read as it is.
+ */
+function cellContent(cell: HTMLElement): HTMLElement {
+  if (![...cell.querySelectorAll("*")].some(isBlock)) return cell;
+  const doc = cell.ownerDocument;
+  const out = doc.createElement("span");
+  let lineEnded = false;
+  const add = (node: Node) => {
+    if (lineEnded && out.childNodes.length) out.append(doc.createElement("br"));
+    lineEnded = false;
+    out.append(node.cloneNode(true));
+  };
+  const walk = (parent: Element) => {
+    const blocks = [...parent.childNodes].some((child) => isBlock(child) || (child instanceof Element && [...child.querySelectorAll("*")].some(isBlock)));
+    for (const child of parent.childNodes) {
+      const holdsBlocks = child instanceof Element && (isBlock(child) || [...child.querySelectorAll("*")].some(isBlock));
+      if (holdsBlocks) {
+        lineEnded = true;
+        walk(child);
+        lineEnded = true;
+      } else if (!(blocks && child.nodeType === 3 && !child.textContent?.trim())) add(child);
+    }
+  };
+  walk(cell);
+  return out;
+}
+
 const nodes = tableNodes({ tableGroup: "block", cellContent: "inline*", cellAttributes: {} });
+for (const name of ["table_cell", "table_header"] as const) {
+  nodes[name].parseDOM = nodes[name].parseDOM?.map((rule) => ({ ...rule, contentElement: cellContent }));
+}
 
 /** Options for `insertTable`. */
 export interface InsertTableOptions {
