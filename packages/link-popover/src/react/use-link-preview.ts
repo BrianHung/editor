@@ -47,45 +47,65 @@ const idOf = (t: LinkPreviewTarget | null) => (!t ? "" : t.kind === "link" ? `li
 export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreviewOptions = {}): UseLinkPreview {
   const view = useEditorView();
   const [shown, setShown] = useState<Source | null>(null);
-  const [resting, setResting] = useState<Source | null>(null);
+  const [resting, setRestingState] = useState<Source | null>(null);
+  const restingRef = useRef<Source | null>(null);
+  const setResting = useCallback((source: Source | null) => {
+    restingRef.current = source;
+    setRestingState(source);
+  }, []);
   const shownRef = useRef<Source | null>(null);
   const opening = useRef<ReturnType<typeof setTimeout>>(undefined);
   const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
   // React tells the card the pointer arrived before the editor hears it left, so the card's word wins.
   const onCard = useRef(false);
 
-  const show = useCallback((source: Source | null) => {
-    clearTimeout(opening.current);
-    clearTimeout(closing.current);
-    if (!source) onCard.current = false;
-    shownRef.current = source;
-    setResting(null);
-    setShown(source);
-  }, []);
+  const show = useCallback(
+    (source: Source | null) => {
+      clearTimeout(opening.current);
+      clearTimeout(closing.current);
+      if (!source) onCard.current = false;
+      shownRef.current = source;
+      setResting(null);
+      setShown(source);
+    },
+    [setResting],
+  );
   const rest = useCallback(
     (source: Source) => {
       clearTimeout(opening.current);
       setResting(source);
       opening.current = setTimeout(() => show(source), delay);
     },
-    [delay, show],
+    [delay, show, setResting],
   );
   const stay = useCallback(() => clearTimeout(closing.current), []);
-  const leave = useCallback(() => {
+  // The pointer moving off, or a key, stops a link or mention under the pointer from opening; one the
+  // selection is on still opens.
+  const unrest = useCallback(() => {
+    if (restingRef.current === SELECTION) return;
     clearTimeout(opening.current);
-    setResting((source) => (source === SELECTION ? source : null));
+    setResting(null);
+  }, [setResting]);
+  const leave = useCallback(() => {
+    unrest();
     if (onCard.current || shownRef.current === SELECTION) return;
     clearTimeout(closing.current);
     closing.current = setTimeout(() => show(null), closeDelay);
-  }, [closeDelay, show]);
+  }, [closeDelay, show, unrest]);
   const close = useCallback(() => show(null), [show]);
 
-  // Typing closes the card.
+  // Typing closes a card the pointer opened; one the selection opened follows the selection, and
+  // Escape closes either. A key can move the selection onto a mention before this hears it.
   useEffect(() => {
     const dom = view?.dom;
-    dom?.addEventListener("keydown", close);
-    return () => dom?.removeEventListener("keydown", close);
-  }, [view, close]);
+    if (!dom) return;
+    const keydown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" || (shownRef.current !== SELECTION && shownRef.current)) close();
+      else unrest();
+    };
+    dom.addEventListener("keydown", keydown);
+    return () => dom.removeEventListener("keydown", keydown);
+  }, [view, close, unrest]);
 
   // The pointer.
   useEffect(() => {
@@ -131,7 +151,10 @@ export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreview
     const current = shownRef.current;
     if (!selectedKey) {
       if (current === SELECTION) show(null);
-      else setResting((source) => (source === SELECTION ? null : source));
+      else if (restingRef.current === SELECTION) {
+        clearTimeout(opening.current);
+        setResting(null);
+      }
       return;
     }
     // A card the pointer opened stays; one the selection opened switches at once.

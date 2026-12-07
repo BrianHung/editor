@@ -78,7 +78,7 @@ const { open, target, pending, anchor, popupProps, close } = useLinkPreview();
 
 - `target` is `{ kind: "link", href, text, from, to }` or `{ kind: "mention", id, mentionKind, label, pos }`, read from the document.
 - `pending` is the target before the card opens, so its content can load during the delay.
-- The card opens after the pointer rests on a link or mention for `delay` (500 ms), or the selection does: a selected mention, or the cursor in a link when the editor has no link popover. It switches at once between targets, closes `closeDelay` (150 ms) after the pointer leaves, and closes when you type or call `close()`.
+- The card opens after the pointer rests on a link or mention for `delay` (500 ms), or the selection does: a selected mention, or the cursor in a link when the editor has no link popover. It switches at once between targets, and closes `closeDelay` (150 ms) after the pointer leaves. Typing closes a card the pointer opened; a card the selection opened follows the selection. Escape or `close()` closes either.
 - Spread `popupProps` on the card, so the pointer can move onto it.
 
 `previewTargetAt(view, element)` and `previewTargetOf(state)` read targets without React.

@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 test("resting on a page mention loads a small read-only copy of the page under it; moving onto the card keeps it; a link switches it at once; typing closes it", async ({
   page,
 }) => {
+  // Room below the demo, so the card opens under the mention rather than flipping above it.
+  await page.setViewportSize({ width: 1280, height: 1400 });
   await page.goto("/examples/link-popover/");
   const text = page.getByLabel("Link preview demo");
   // The card is in Base UI's portal; the page's own copy of the demo's code is not.
@@ -33,8 +35,11 @@ test("a mention selected from the keyboard opens its card, as resting the pointe
   await page.goto("/examples/link-popover/");
   const text = page.getByLabel("Link preview demo");
   const card = page.locator("[data-base-ui-portal]");
-  await text.getByText("Rest the pointer on").click();
-  await page.keyboard.press("Home");
+  // At the start of the line (Home doesn't move the cursor on a Mac).
+  await text
+    .locator("p")
+    .first()
+    .click({ position: { x: 1, y: 8 } });
   for (let i = 0; i < "Rest the pointer on ".length; i++) await page.keyboard.press("ArrowRight");
   // Past the space, the arrow selects the mention.
   await page.keyboard.press("ArrowRight");

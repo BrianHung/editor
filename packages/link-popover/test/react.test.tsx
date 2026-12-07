@@ -202,7 +202,9 @@ test("a preview is read from the document: the link or mention an element draws,
   await act(async () => void vi.advanceTimersByTime(500));
   expect(preview.open).toBe(true);
   expect(preview.target).toMatchObject({ kind: "mention", id: "ada" });
-  // A key closes it.
-  await act(async () => void view.dom.dispatchEvent(new KeyboardEvent("keydown", { key: "x" })));
+  // A key that leaves the selection where it is keeps it; Escape closes it.
+  await act(async () => void view.dom.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift" })));
+  expect(preview.open).toBe(true);
+  await act(async () => void view.dom.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
   expect(preview.open).toBe(false);
 });
