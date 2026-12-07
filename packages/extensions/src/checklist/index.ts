@@ -2,6 +2,7 @@ import { defineInputRule, defineKeymap, defineNodes, definePlugin, enter, setBlo
 import { splitBlockAs } from "prosemirror-commands";
 import { type Command, Plugin } from "prosemirror-state";
 import { textblockRule } from "../utils/rules";
+import { isTaskChecked, isTaskItem, taskText } from "../utils/task";
 
 /** Enter in a to-do starts the next one, unticked; on an empty to-do, ends the list (a paragraph). */
 const continueTodo: Command = (state, dispatch) => {
@@ -79,7 +80,14 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
         content: "inline*",
         group: "block",
         defining: true,
-        parseDOM: [{ tag: "div[data-checklist]", contentElement: "[data-checklist-text]", getAttrs: (dom) => ({ checked: dom.dataset.checked === "true" }) }],
+        parseDOM: [
+          { tag: "div[data-checklist]", contentElement: "[data-checklist-text]", getAttrs: (dom) => ({ checked: dom.dataset.checked === "true" }) },
+          // A to-do list item from elsewhere: GitHub's, Markdown's, Notion's or Google Docs'. Its list
+          // is only a wrapper (see `defineList`), so the to-do stands on its own.
+          { tag: "li", priority: 60, getAttrs: (dom) => isTaskItem(dom) && { checked: isTaskChecked(dom) }, contentElement: taskText },
+          // Google Docs draws a to-do's box as an image.
+          { tag: "img[aria-roledescription=checkbox]", priority: 70, ignore: true },
+        ],
         toDOM: (node) => [
           "div",
           { "data-checklist": "", "data-checked": String(!!node.attrs.checked) },

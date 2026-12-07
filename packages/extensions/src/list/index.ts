@@ -4,6 +4,7 @@ import { wrappingInputRule } from "prosemirror-inputrules";
 import { splitListItem as pmSplitListItem, sinkListItem } from "prosemirror-schema-list";
 import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { forListItem, liftItem, toggleList } from "../utils/list";
+import { isTaskList } from "../utils/task";
 
 /** Whether the selection is an empty line that is a list item's own. */
 const inEmptyItem = (state: EditorState) => {
@@ -58,13 +59,16 @@ export const outdentListItem = () => liftItem;
  */
 export function defineList() {
   return union(
-    defineNodes({ bullet_list: { content: "list_item+", group: "block", parseDOM: [{ tag: "ul" }], toDOM: () => ["ul", 0] } }),
+    // A list of only to-dos is their wrapper, not a list: each item is a to-do of its own.
+    defineNodes({
+      bullet_list: { content: "list_item+", group: "block", parseDOM: [{ tag: "ul", getAttrs: (dom) => !isTaskList(dom) && null }], toDOM: () => ["ul", 0] },
+    }),
     defineNodes({
       ordered_list: {
         attrs: { order: { default: 1, validate: "number" } },
         content: "list_item+",
         group: "block",
-        parseDOM: [{ tag: "ol", getAttrs: (dom) => ({ order: Number.parseInt(dom.getAttribute("start") ?? "", 10) || 1 }) }],
+        parseDOM: [{ tag: "ol", getAttrs: (dom) => !isTaskList(dom) && { order: Number.parseInt(dom.getAttribute("start") ?? "", 10) || 1 } }],
         toDOM: (node) => (node.attrs.order === 1 ? ["ol", 0] : ["ol", { start: node.attrs.order }, 0]),
       },
     }),

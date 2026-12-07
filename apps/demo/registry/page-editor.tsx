@@ -8,7 +8,7 @@ import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code
 import { defineColumns } from "@editor-components/columns";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
 import { type Content, type Extension, union } from "@editor-components/core";
-import { type BlockKeysOptions, defineBasicExtension, definePlaceholder, defineTypography } from "@editor-components/extensions";
+import { type BlockKeysOptions, defineBasicExtension, definePlaceholder, defineTypography, matchPalette } from "@editor-components/extensions";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { defineMarkdownCopy, defineMarkdownPaste } from "@editor-components/markdown";
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
@@ -45,6 +45,7 @@ import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { CodeHeaderCopy, CodeHeaderLanguage, CodeHeaderWrap, CodeLanguageMenu, codeHeaderButton } from "@/components/ui/code-language-menu";
 import { DiagramActions } from "@/components/ui/diagram-viewer";
 import { defineLastColorKey } from "@/components/ui/color-menu";
+import { palette as defaultPalette } from "@/components/ui/color-palette";
 import { ColumnControls } from "@/components/ui/column-controls";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { FindBar, findHighlights } from "@/components/ui/find-bar";
@@ -76,6 +77,8 @@ export interface PageOptions {
   codeBlock?: CodeBlockOptions;
   /** Options for the page's keys (`defineBlockKeys`): `keepFirstHeading` for Backspace to leave the first block's heading one, `tabNests` for Tab to nest a block in the one above. */
   blockKeys?: BlockKeysOptions;
+  /** The colors pasted ones become the nearest of, and copied ones are written as. Default `palette` from color-palette. */
+  palette?: Palette;
 }
 
 const PREVIEW_MODES = [
@@ -145,7 +148,7 @@ function CodeHeader() {
 }
 
 /**
- * A page's extensions: a page's layout and settings (full width, cover, icon, font), a title with `title`, every block, blocks selected as blocks, highlighted code with a language menu and Mermaid diagrams, Markdown pasted in and copied out, arrows as you type, tables, equations,
+ * A page's extensions: copy and paste with other apps, a page's layout and settings (full width, cover, icon, font), a title with `title`, every block, blocks selected as blocks, highlighted code with a language menu and Mermaid diagrams, Markdown pasted in and copied out, arrows as you type, tables, equations,
  * images, files, columns, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder;
  * ⌘⇧H applies the color picked last. The `/`, `@` and `:` menus add their own completions.
  */
@@ -159,9 +162,11 @@ export function definePage({
   quoteTrigger,
   codeBlock,
   blockKeys,
+  palette = defaultPalette,
 }: PageOptions = {}) {
   return union(
-    defineBasicExtension({ quoteTrigger, codeBlock, blockKeys }),
+    // Colors pasted from other apps become the palette's nearest; copied, they're written out for apps without its CSS.
+    defineBasicExtension({ quoteTrigger, codeBlock, blockKeys, color: { paste: matchPalette(palette) }, clipboard: { colors: { palette, scheme: "light" } } }),
     // The page's grid, which a style's --editor-page-* tokens size, and its settings on the doc.
     definePageAttrs(),
     title === undefined ? union() : definePageTitle({ placeholder: title }),

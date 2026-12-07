@@ -53,7 +53,7 @@ const leaveQuote: Command = (state, dispatch) => {
 // under a paragraph it does nothing, as the page has no indented paragraphs.
 const page = union(
   withPriority(enter.handler(leaveQuote), Priority.highest),
-  definePage({ mentions: { selectable: false }, placeholder: "Press / to insert blocks", title: "New page", blockKeys: { tabNests: true } }),
+  definePage({ mentions: { selectable: false }, placeholder: "Press / to insert blocks", title: "New page", blockKeys: { tabNests: true }, palette }),
   defineCallout(),
 );
 

@@ -17,6 +17,7 @@ export { defineBold, toggleBold } from "./bold";
 export { type CalloutAttrs, type CalloutOptions, defineCallout, toggleCallout } from "./callout";
 export { type ChecklistLabels, type ChecklistOptions, defaultChecklistLabels, defineChecklist, setChecklist, toggleChecked } from "./checklist";
 export { defineClickBelow, type ClickBelowOptions } from "./click-below";
+export { type ClipboardOptions, clipboardText, defineClipboard, normalizePastedHTML } from "./clipboard";
 export { defineCode, toggleCode } from "./code";
 export {
   backgroundOf,
@@ -29,12 +30,14 @@ export {
   colorSerializer,
   defineColor,
   isCSSColor,
+  matchPalette,
   type Palette,
   type PaletteEntry,
   type PaletteValue,
   paletteCSS,
   paletteLabel,
   paletteResolver,
+  type PastedColor,
   resolveColor,
   setBackground,
   setBlockColor,
