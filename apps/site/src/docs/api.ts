@@ -29,9 +29,11 @@ export const entryPoints: string[][] = [
     "`@editor-components/react`",
     "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `shallowEqual`",
   ],
+  ["`@editor-components/toolbar`", "`defineBubbleMenu`, `bubbleMenuState`, `focusBubbleMenu`"],
   ["`@editor-components/toolbar/react`", "`Toolbar.*`, `useBubbleMenu`"],
-  ["`@editor-components/link-popover/react`", "`LinkPopover.*`, `useLinkPopover`"],
-  ["`@editor-components/hover-preview/react`", "`useHoverPreview`"],
+  ["`@editor-components/link-popover`", "`defineLinkPopover`, `openLinkEditor`, `closeLinkEditor`, `isLinkEditorOpen`, `previewTargetAt`, `previewTargetOf`"],
+  ["`@editor-components/link-popover/react`", "`LinkPopover.*`, `useLinkPopover`, `useLinkPreview`"],
+  ["`@editor-components/block-handle`", "`defineBlockHandle`, `blockHandleState`, `openBlockMenu`, `closeBlockMenu`, `dragBlock`"],
   ["`@editor-components/block-handle/react`", "`useBlockHandle`"],
   ["`@editor-components/block-selection/react`", "`useSelectedBlocks`"],
   ["`@editor-components/mermaid/react`", "`MermaidPreview`, `useMermaidDiagram`"],
@@ -72,14 +74,15 @@ export const helpers: [string, string][] = [
 export const parts: [string, string][] = [
   ["Editor.Root", "Holds the state. `extension` and `defaultContent` are read on mount; `onDocChange` reports each new document."],
   ["Editor.Content", "The editable text. Takes `className` and ARIA props, such as `aria-label`."],
-  ["useLinkPopover()", "The link at the cursor: `open`, `mode` (view or edit, from ⌘K), the href, and submit, remove and close, for a popover of your own."],
+  ["useLinkPopover()", "The link at the cursor: `open`, `mode` (view or edit, from ⌘K), the href, and submit, remove and close, for a popover of your own. Needs `defineLinkPopover()`."],
+  ["useLinkPreview()", "When to show a card for the link or mention the pointer rests on, or the selected mention: `open`, `target`, `pending` (to start loading), `anchor` and `popupProps`."],
   [
     "Toolbar.Root, .Group, .Button, .Mark, .Block, .Separator",
     "React Aria's toolbar: the arrows move between buttons and Tab leaves. A pressed button has `aria-pressed` and `data-active`; one whose command doesn't apply is `aria-disabled`, and still reachable.",
   ],
   [
     "useBubbleMenu()",
-    "Whether a toolbar over the selected text should show, and its `anchor` (or `endAnchor`, where the selection ends), for a popover of your own. Alt+F10 in the text moves focus into it; Escape there returns it.",
+    "Whether a toolbar over the selected text should show, and its `anchor` (or `endAnchor`, where the selection ends), for a popover of your own. Needs `defineBubbleMenu()`. Alt+F10 in the text moves focus into it; Escape there returns it.",
   ],
 ];
 
@@ -109,7 +112,7 @@ export const registry: [string, string][] = [
   ],
   ["block-handle", "The + and ⋮⋮ beside the block under the pointer: drag to move it, or open its menu."],
   ["link-popover", "The link at the cursor: open, copy, edit or remove it. ⌘K edits."],
-  ["hover-preview", "A card under the link or mention the pointer rests on, holding what you choose."],
+  ["link-preview", "A card under the link or mention the pointer rests on, or the selected mention, holding what you choose."],
   ["page-preview", "A linked page drawn small and read-only, for a hover card."],
   ["table-controls", "Grips on the hovered table's rows and columns, each with a menu, and + bars to add a line."],
   ["math-editor", "A popover for an equation's TeX, previewed in place as you type."],
@@ -288,10 +291,10 @@ export const blockHandleProps: PropRow[] = [
 
 export const classNameOnly: PropRow[] = [{ name: "className", type: "string", description: "Classes for the popup." }];
 
-export const hoverPreviewProps: PropRow[] = [
+export const linkPreviewProps: PropRow[] = [
   {
     name: "children",
-    type: "(target: PreviewTarget) => ReactNode | Promise<ReactNode>",
+    type: "(target: LinkPreviewTarget) => ReactNode | Promise<ReactNode>",
     description: "What the card holds for a link (`href`, `text`) or a mention (`id`, `mentionKind`, `label`). Called once per link or mention, as the pointer comes to rest on it. Null for no card.",
   },
   { name: "fallback", type: "ReactNode", description: "Shown in a card whose promise from `children` is still loading after `maxWait`." },
@@ -612,7 +615,6 @@ export const packages: string[][] = [
   ["`@editor-components/media`", "Images, videos and files, with captions, resizing, alignment, a picker and uploads; the layer embeds share."],
   ["`@editor-components/character-count`", "Characters and words in the document or the selection, and a limit."],
   ["`@editor-components/block-selection`", "Blocks selected as blocks: from the keyboard, Shift-click or a box dragged from the margin."],
-  ["`@editor-components/hover-preview`", "When to show a card for the link or mention under the pointer."],
   ["`@editor-components/embed`", "Embeds in sandboxed frames, and bookmark cards."],
   ["`@editor-components/columns`", "Blocks side by side, made by dropping a block beside another, with widths you drag."],
   ["`@editor-components/code-block`", "Code blocks: languages, indenting, a header with a language menu."],

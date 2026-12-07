@@ -27,7 +27,6 @@
     "@editor-components/emoji": "workspace:*",
     "@editor-components/extensions": "workspace:*",
     "@editor-components/find": "workspace:*",
-    "@editor-components/hover-preview": "workspace:*",
     "@editor-components/link-popover": "workspace:*",
     "@editor-components/math": "workspace:*",
     "@editor-components/media": "workspace:*",
