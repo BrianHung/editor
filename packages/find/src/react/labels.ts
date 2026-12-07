@@ -1,0 +1,35 @@
+import { createContext } from "react";
+
+/** The words the find bar's parts show and announce. Replace them with `<FindLabels.Provider>`. */
+export interface FindLabels {
+  /** The bar's landmark, and the find field's name and placeholder. */
+  find: string;
+  /** The replacement field's name and placeholder, and the Replace button's name. */
+  replace: string;
+  replaceAll: string;
+  next: string;
+  previous: string;
+  close: string;
+  caseSensitive: string;
+  wholeWord: string;
+  regex: string;
+  /** How the count reads, shown and announced: "3 of 12", or "No results". */
+  count: (current: number, total: number) => string;
+}
+
+/** The labels in English. */
+export const defaultFindLabels: FindLabels = {
+  find: "Find",
+  replace: "Replace",
+  replaceAll: "Replace all",
+  next: "Next match",
+  previous: "Previous match",
+  close: "Close",
+  caseSensitive: "Match case",
+  wholeWord: "Match whole word",
+  regex: "Use regular expression",
+  count: (current, total) => (total ? `${current} of ${total}` : "No results"),
+};
+
+/** The labels the find bar uses; English by default. */
+export const FindLabels = createContext<FindLabels>(defaultFindLabels);
