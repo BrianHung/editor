@@ -1,6 +1,6 @@
 # @editor-components/toolbar
 
-Toolbar parts for an `@editor-components/react` editor, and a hook for a toolbar over the selected text.
+Toolbars for an `@editor-components/react` editor: headless parts whose buttons run commands and show what's on, and a toolbar over the selected text.
 
 ## Installation
 
@@ -11,29 +11,63 @@ npm i @editor-components/toolbar @editor-components/react @editor-components/cor
 ## Usage
 
 ```tsx
+import { defineBasicExtension } from "@editor-components/extensions";
 import { Editor } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 
-<Editor.Root extension={extension}>
-  <Toolbar.Root aria-label="Formatting">
-    <Toolbar.Mark mark="strong">Bold</Toolbar.Mark>
-    <Toolbar.Block node="heading" attrs={{ level: 1 }}>Heading</Toolbar.Block>
-  </Toolbar.Root>
-  <Editor.Content />
-</Editor.Root>;
+const extension = defineBasicExtension();
+
+export function App() {
+  return (
+    <Editor.Root extension={extension}>
+      <Toolbar.Root aria-label="Formatting">
+        <Toolbar.Mark mark="strong">Bold</Toolbar.Mark>
+        <Toolbar.Block node="heading" attrs={{ level: 1 }}>
+          Heading
+        </Toolbar.Block>
+      </Toolbar.Root>
+      <Editor.Content aria-label="Text" />
+    </Editor.Root>
+  );
+}
 ```
 
-`Toolbar.Root`, `.Group`, `.Button`, `.Mark`, `.Block` and `.Separator` are [React Aria](https://react-spectrum.adobe.com/react-aria/)'s toolbar: the arrows move between buttons and Tab leaves. A pressed button has `aria-pressed` and `data-active`. A button whose command doesn't apply, or whose editor has `editable={false}`, is `aria-disabled` but still reachable. The parts render no styles.
+`Toolbar.Root`, `.Group`, `.Button`, `.Mark`, `.Block` and `.Separator` follow React Aria's toolbar pattern: the arrow keys move between buttons, and Tab leaves. `Toolbar.Button` takes any ProseMirror `command`. A pressed button has `aria-pressed` and `data-active`. A button whose command doesn't apply, or whose editor has `editable={false}`, is `aria-disabled` and stays reachable. The parts render no styles.
 
 ## Over the selection
 
-`useBubbleMenu()` says whether a toolbar over the selected text should show, and returns its `anchor` (or `endAnchor`, where the selection ends) for a popover of your own: Base UI's `Popover` takes it as `anchor`, as does any Floating UI reference. Spread `popupProps` on the popover, so focus moving into it doesn't close it, and `partProps` on any popup the toolbar opens in a portal of its own. Alt+F10 (`focusKey`) in the text moves focus into the toolbar; Escape there returns it. By default it shows while text outside code is selected; `shouldShow(state)` decides otherwise.
+Add `defineBubbleMenu()` to the editor's extension, then call `useBubbleMenu()`. It says whether a toolbar over the selected text should show, and gives its `anchor`, or `endAnchor` for where the selection ends, for a popover of your own.
+
+```tsx
+import { Popover } from "@base-ui/react/popover";
+import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
+
+function Bubble() {
+  const { open, anchor, popupProps } = useBubbleMenu();
+  return (
+    <Popover.Root open={open}>
+      <Popover.Portal>
+        <Popover.Positioner anchor={anchor} side="top">
+          <Popover.Popup {...popupProps} initialFocus={false} finalFocus={false}>
+            <Toolbar.Root aria-label="Formatting">
+              <Toolbar.Mark mark="strong">Bold</Toolbar.Mark>
+            </Toolbar.Root>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+```
+
+The toolbar shows while text outside code is selected and the editor or the toolbar has focus, once the pointer is up; `shouldShow(state)` decides otherwise. Spread `popupProps` on the popover, and `partProps` on any popup the toolbar opens in a portal of its own, so focus moving into it doesn't close the toolbar. Alt+F10 (`focusKey`) in the text moves focus into the toolbar, and Escape returns it.
 
 ## Entry points
 
 | Import | Contents |
 |---|---|
-| `@editor-components/toolbar/react` | `Toolbar.*`, `useBubbleMenu`, `UseBubbleMenuOptions`, `BUBBLE_MENU_PART` |
+| `@editor-components/toolbar` | `defineBubbleMenu`, `bubbleMenuState` |
+| `@editor-components/toolbar/react` | `Toolbar.*`, `useBubbleMenu` |
 
 ## License
 

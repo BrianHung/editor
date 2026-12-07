@@ -1,7 +1,7 @@
 {
   "name": "@editor-components/toolbar",
   "version": "1.0.0-alpha.0",
-  "description": "Headless toolbars for an editor in React: buttons that run commands and show what's on, and a toolbar over the selected text.",
+  "description": "Toolbars for an editor: headless React parts with buttons that run commands and show what's on, and a toolbar over the selected text.",
   "keywords": [
     "prosemirror",
     "editor",
@@ -28,6 +28,11 @@
     "dist"
   ],
   "exports": {
+    ".": {
+      "@editor-components/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./react": {
       "@editor-components/source": "./src/react/index.ts",
       "types": "./dist/react/index.d.ts",
@@ -50,6 +55,17 @@
     "react": "^18.2.0 || ^19.0.0",
     "react-dom": "^18.2.0 || ^19.0.0"
   },
+  "peerDependenciesMeta": {
+    "@editor-components/react": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
   "dependencies": {
     "react-aria": "^3.54.0"
   },
@@ -57,6 +73,7 @@
     "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/extensions": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/test-utils": "*",
     "@testing-library/react": "^16.3.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

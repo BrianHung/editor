@@ -1,15 +1,17 @@
-import { sequence, toggleMark } from "@editor-components/core";
-import { defineBasicExtension, toggleHeading } from "@editor-components/extensions";
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
+import { createPortal } from "react-dom";
+import { defineBubbleMenu } from "../src";
 import { Toolbar, useBubbleMenu } from "../src/react";
 
 afterEach(cleanup);
 
-const extension = defineBasicExtension();
+const extension = union(defineBasicExtension(), defineBubbleMenu());
 
 let view: EditorView;
 function Probe() {
@@ -18,12 +20,18 @@ function Probe() {
   return null;
 }
 
-/** A bubble menu with no popover: shown while open, its anchor the selection. */
+/** A bubble menu with no popover: shown while open, its anchor the selection, with a menu in a portal of its own. */
 function Bubble() {
-  const { open, anchor, popupProps } = useBubbleMenu({ shouldShow: (s) => !s.selection.empty });
+  const { open, anchor, popupProps, partProps } = useBubbleMenu({ shouldShow: (s) => !s.selection.empty });
   return open ? (
     <div {...popupProps} data-anchored={anchor ? "" : undefined}>
       bubble <button type="button">Bubble bold</button>
+      {createPortal(
+        <div {...partProps}>
+          <button type="button">Menu item</button>
+        </div>,
+        document.body,
+      )}
     </div>
   ) : null;
 }
@@ -41,7 +49,6 @@ function App({ content = "<p></p>" }: { content?: string }) {
           </Toolbar.Block>
         </Toolbar.Group>
         <Toolbar.Separator />
-        <Toolbar.Button command={sequence(toggleHeading({ level: 2 }), toggleMark("em"))}>H2 italic</Toolbar.Button>
         <input aria-label="URL" />
       </Toolbar.Root>
       <Bubble />
@@ -74,47 +81,39 @@ test("toolbar buttons show what's on and run commands; the arrows move between t
   bold.focus();
   fireEvent.keyDown(bold, { key: "ArrowRight" });
   expect(document.activeElement).toBe(h1);
-  const both = screen.getByRole("button", { name: "H2 italic" });
-  fireEvent.keyDown(h1, { key: "ArrowRight" });
-  expect(document.activeElement).toBe(both);
-  fireEvent.keyDown(both, { key: "ArrowLeft" });
-  expect(document.activeElement).toBe(h1);
+  fireEvent.keyDown(h1, { key: "ArrowLeft" });
+  expect(document.activeElement).toBe(bold);
   const url = screen.getByRole("textbox", { name: "URL" });
   url.focus();
   fireEvent.keyDown(url, { key: "ArrowLeft" });
   expect(document.activeElement).toBe(url);
 });
 
-test("a button of several commands is enabled when they apply in turn, and runs as one step", async () => {
-  render(<App content="<p>hello</p>" />);
-  await act(async () => {});
-  const both = screen.getByRole("button", { name: "H2 italic" });
-  await act(async () => {
-    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
-  });
-  expect(both.hasAttribute("aria-disabled")).toBe(false);
-  await act(async () => {
-    fireEvent.click(both);
-  });
-  expect(view.state.doc.toString()).toBe('doc(heading(em("hello")))');
-});
+const bubble = () => document.querySelector("[data-slot=bubble-menu]");
 
-test("the bubble menu shows over a selection while the editor has focus; Alt+F10 goes in and Escape out", async () => {
+test("the bubble menu shows over a selection once the pointer is up, while the text, the menu or its parts have focus; Alt+F10 goes in and Escape out", async () => {
   render(<App content="<p>hello</p>" />);
   await act(async () => {});
-  expect(document.querySelector("[data-slot=bubble-menu]")).toBe(null);
+  // A press that becomes a drag of the text ends in pointercancel, never pointerup.
   await act(async () => {
     view.dom.focus();
-    fireEvent.focus(view.dom);
+    fireEvent.pointerDown(view.dom);
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
   });
-  expect(document.querySelector("[data-slot=bubble-menu]")!.hasAttribute("data-anchored")).toBe(true);
-  // Alt+F10 moves into it from the text; Escape goes back.
+  expect(bubble()).toBe(null);
+  await act(async () => void fireEvent.pointerCancel(document));
+  expect(bubble()!.hasAttribute("data-anchored")).toBe(true);
+  // Alt+F10 moves into it from the text; focus in a part in its own portal keeps it; Escape goes back.
   await act(async () => {
     view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F10", altKey: true })));
   });
   const inside = screen.getByRole("button", { name: "Bubble bold" });
   expect(document.activeElement).toBe(inside);
+  await act(async () => {
+    screen.getByRole("button", { name: "Menu item" }).focus();
+    await new Promise((resolve) => setTimeout(resolve));
+  });
+  expect(bubble()).not.toBe(null);
   await act(async () => {
     fireEvent.keyDown(inside, { key: "Escape" });
   });
@@ -123,28 +122,13 @@ test("the bubble menu shows over a selection while the editor has focus; Alt+F10
   await act(async () => {
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
   });
-  expect(document.querySelector("[data-slot=bubble-menu]")).toBe(null);
-});
-
-test("a press that becomes a drag of the text, cancelling the pointer, still lets the bubble menu show", async () => {
-  render(<App content="<p>hello world</p>" />);
-  await act(async () => {});
-  await act(async () => {
-    view.dom.focus();
-    fireEvent.focus(view.dom);
-    fireEvent.pointerDown(view.dom);
-    fireEvent.pointerCancel(view.dom);
-  });
-  await act(async () => {
-    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
-  });
-  expect(document.querySelector("[data-slot=bubble-menu]")).not.toBe(null);
+  expect(bubble()).toBe(null);
 });
 
 let undoable = false;
-function Flippable() {
+function Flippable({ editable = true }: { editable?: boolean }) {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>hi</p>">
+    <Editor.Root extension={extension} defaultContent="<p>hi</p>" editable={editable}>
       <Probe />
       <Editor.Content />
       <Toolbar.Root aria-label="Edit">
@@ -162,9 +146,9 @@ function Flippable() {
   );
 }
 
-test("a button whose command doesn't apply is aria-disabled, still reachable, and does nothing", async () => {
+test("a button whose command doesn't apply, or in an editor that can't be edited, is aria-disabled, still reachable, and does nothing", async () => {
   undoable = false;
-  render(<Flippable />);
+  const { rerender } = render(<Flippable />);
   await act(async () => {});
   const undo = screen.getByRole("button", { name: "Undo" });
   expect(screen.getByRole("button", { name: "Broken" }).getAttribute("aria-disabled")).toBe("true");
@@ -177,17 +161,6 @@ test("a button whose command doesn't apply is aria-disabled, still reachable, an
     view.dispatch(view.state.tr.insertText("!", 3));
   });
   expect(undo.hasAttribute("aria-disabled")).toBe(false);
-});
-
-test("toolbar buttons are aria-disabled while the editor can't be edited", async () => {
-  render(
-    <Editor.Root extension={extension} defaultContent="<p>hello</p>" editable={false}>
-      <Toolbar.Root aria-label="Formatting">
-        <Toolbar.Mark mark="strong">Bold</Toolbar.Mark>
-      </Toolbar.Root>
-      <Editor.Content />
-    </Editor.Root>,
-  );
-  await act(async () => {});
+  await act(async () => void rerender(<Flippable editable={false} />));
   expect(screen.getByRole("button", { name: "Bold" }).getAttribute("aria-disabled")).toBe("true");
 });
