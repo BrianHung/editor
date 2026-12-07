@@ -89,7 +89,7 @@ test("positions past the end are clamped, and a person who leaves takes their ca
       { ...grace, anchor: 1, head: 1 },
     ]),
   );
-  expect(collaborators(view.state).map((c) => c.head)).toEqual([view.state.doc.content.size, 1]);
+  expect(collaborators(view.state)?.map((c) => c.head)).toEqual([view.state.doc.content.size, 1]);
   run(setCollaborators([{ ...grace, anchor: 1, head: 1 }]));
   expect(carets(view.dom).map((c) => c.id)).toEqual(["grace"]);
 });
@@ -97,5 +97,5 @@ test("positions past the end are clamped, and a person who leaves takes their ca
 test("setCollaborators needs the extension", () => {
   const plain = (current = setup(defineBasicExtension(), "<p>Hi</p>"));
   expect(setCollaborators([ada])(plain.view.state)).toBe(false);
-  expect(collaborators(plain.view.state)).toEqual([]);
+  expect(collaborators(plain.view.state)).toBeNull();
 });

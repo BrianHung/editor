@@ -1,8 +1,8 @@
 import { type Collaborator, collaborators } from "@editor-components/collaboration";
 import { useEditorState } from "@editor-components/react";
 
-const sameList = (a: readonly Collaborator[], b: readonly Collaborator[]) =>
-  a.length === b.length && a.every((c, i) => c.id === b[i]!.id && c.name === b[i]!.name && c.color === b[i]!.color);
+const sameList = (a: readonly Collaborator[] | null, b: readonly Collaborator[] | null) =>
+  a === b || (!!a && !!b && a.length === b.length && a.every((c, i) => c.id === b[i]?.id && c.name === b[i]?.name && c.color === b[i]?.color));
 
 /**
  * Who else is in the document, for a row of avatars: `collaborators(state)` of the nearest
@@ -10,5 +10,7 @@ const sameList = (a: readonly Collaborator[], b: readonly Collaborator[]) =>
  * cursor moves.
  */
 export function useCollaborators(): readonly Collaborator[] {
-  return useEditorState(collaborators, sameList);
+  const list = useEditorState(collaborators, sameList);
+  if (!list) throw new Error("useCollaborators needs defineCollaborationCursors(), or a binding's cursors (defineYjsCursors), in the editor's extension.");
+  return list;
 }
