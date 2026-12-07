@@ -8,7 +8,7 @@ import { renderToString } from "react-dom/server";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { Editor, useCommand, useCompartment, useEditorState, useEditorView, useExtension } from "../src";
+import { defineNodeComponent, Editor, type NodeViewComponentProps, useCommand, useCompartment, useEditorState, useEditorView, useExtension } from "../src";
 
 afterEach(cleanup);
 
@@ -284,4 +284,25 @@ test("a render that skips a transition's update doesn't lose the transaction: th
     flushSync(() => view.dispatch(newest!.tr.insertText("2", 1)));
   });
   expect(view.state.doc.textContent).toBe("2ab1");
+});
+
+/** A rule drawn by React that reads its own node from the editor's state by its position. */
+function Rule({ nodeProps, ...props }: NodeViewComponentProps) {
+  const name = useEditorState((state) => state.doc.nodeAt(nodeProps.getPos())?.type.name);
+  return <hr {...props} data-name={name} />;
+}
+
+test("a node view reads the state it is drawn for: a block added past the old document's end finds itself", async () => {
+  render(
+    <Editor.Root extension={union(extension, defineNodeComponent("horizontal_rule", Rule))} defaultContent="<p>a</p>">
+      <Probe />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  const { schema } = view.state;
+  // A paste of a line and a rule: the rule's position is past the end of the document before it.
+  const pasted = [schema.nodes.paragraph!.create(null, schema.text("bc")), schema.nodes.horizontal_rule!.create()];
+  await act(async () => void view.dispatch(view.state.tr.insert(view.state.doc.content.size, pasted)));
+  expect(document.querySelector("hr")?.getAttribute("data-name")).toBe("horizontal_rule");
 });

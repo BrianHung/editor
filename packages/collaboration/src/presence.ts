@@ -31,7 +31,7 @@ export function presencePlugin(
           queued = false;
           if (gone || view.isDestroyed) return;
           const next = read(view);
-          if (!same(next, collaborators(view.state))) setCollaborators(next)(view.state, view.dispatch);
+          if (!same(next, collaborators(view.state) ?? [])) setCollaborators(next)(view.state, view.dispatch);
         });
       };
       activity.attach(view.dom);

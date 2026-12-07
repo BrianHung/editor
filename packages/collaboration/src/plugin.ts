@@ -1,4 +1,4 @@
-import { definePlugin, type Extension } from "@editor-components/core";
+import { addEffects, defineEffect, definePlugin, effectOf, type Extension } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -31,6 +31,9 @@ interface PluginState {
 
 const key = new PluginKey<PluginState>("collaboration-cursors");
 const NONE: readonly Collaborator[] = [];
+
+/** Replaces who is here, with positions in the document of the transaction it is on. */
+const replaceCollaborators = defineEffect<readonly Collaborator[]>();
 
 const hasCursor = (c: Collaborator): c is Collaborator & { anchor: number; head: number } => c.anchor != null && c.head != null;
 
@@ -82,7 +85,7 @@ export function collaborationPlugin(activity: Activity, initial: readonly Collab
         return { collaborators, moved: [], decorations: decorate(doc, collaborators, activity) };
       },
       apply(tr: Transaction, prev: PluginState): PluginState {
-        const next = tr.getMeta(key) as readonly Collaborator[] | undefined;
+        const next = effectOf(tr, replaceCollaborators);
         if (next) {
           const collaborators = next.map((c) => (hasCursor(c) ? { ...c, anchor: clamp(tr.doc, c.anchor), head: clamp(tr.doc, c.head) } : c));
           return { collaborators, moved: movedBetween(prev.collaborators, collaborators), decorations: decorate(tr.doc, collaborators, activity) };
@@ -137,12 +140,12 @@ export function defineCollaborationCursors({ collaborators, idleAfter = DEFAULT_
 export function setCollaborators(collaborators: readonly Collaborator[]): Command {
   return (state, dispatch) => {
     if (!key.getState(state)) return false;
-    dispatch?.(state.tr.setMeta(key, collaborators).setMeta("addToHistory", false));
+    dispatch?.(addEffects(state.tr, replaceCollaborators.of(collaborators)).setMeta("addToHistory", false));
     return true;
   };
 }
 
-/** Who else is here, with their cursors mapped through every change since they were set. Empty without the extension. */
-export function collaborators(state: EditorState): readonly Collaborator[] {
-  return key.getState(state)?.collaborators ?? NONE;
+/** Who else is here, with their cursors mapped through every change since they were set; null without the extension. */
+export function collaborators(state: EditorState): readonly Collaborator[] | null {
+  return key.getState(state)?.collaborators ?? null;
 }

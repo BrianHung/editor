@@ -34,13 +34,10 @@ const ownerAddsPlugins = () => {
  * ```
  */
 export function Provider({ view, state, editable = true, children }: ProviderProps) {
+  // The state this render draws, as Root's store holds it; subscribers hear of it once committed.
   const [store] = useState(() => createEditorStore(state));
-  // Before paint, as Root does, so the parts and the view agree on what is on screen.
-  useIsomorphicLayoutEffect(() => {
-    if (store.get() === state) return;
-    store.set(state);
-    store.notify();
-  }, [store, state]);
+  store.set(state);
+  useIsomorphicLayoutEffect(() => store.notify(), [store, state]);
   const context = useMemo(() => ({ store, view, editable, addExtension: ownerAddsPlugins, reconfigure: ownerAddsPlugins }), [store, view, editable]);
   return <EditorContext.Provider value={context}>{children}</EditorContext.Provider>;
 }

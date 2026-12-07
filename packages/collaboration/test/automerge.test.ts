@@ -52,7 +52,7 @@ test("another person's Automerge cursors are drawn where they point, and this ed
   emit();
   await Promise.resolve();
 
-  const [who] = collaborators(view.state);
+  const [who] = collaborators(view.state) ?? [];
   expect(who).toMatchObject({ id: "peer-ada", name: "Ada", color: "#2383e2" });
   expect(view.state.doc.textBetween(who!.anchor!, who!.head!)).toBe("world");
   expect(view.dom.querySelector("[data-collaborator-label]")?.textContent).toBe("Ada");

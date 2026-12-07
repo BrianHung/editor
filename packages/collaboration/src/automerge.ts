@@ -1,9 +1,9 @@
 import * as A from "@automerge/automerge/slim";
 import type { SchemaAdapter } from "@automerge/prosemirror";
-import { amSpliceIdxToPmIdx, pmRangeToAmRange } from "@automerge/prosemirror/dist/traversal.js";
 import { definePlugin, type Extension, isRemoteTransaction } from "@editor-components/core";
 import { Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
+import { editorPosAt, textIndexAt } from "./automerge-positions";
 import { Activity, DEFAULT_IDLE_AFTER } from "./caret";
 import { type Collaborator, collaborationPlugin } from "./plugin";
 import { presencePlugin } from "./presence";
@@ -78,10 +78,10 @@ export function defineAutomergeCursors({ handle, path, adapter, presence, user, 
   const activity = new Activity(idleAfter);
 
   /** A position in the editor as an index into the text, and back. */
-  const toIndex = (doc: A.Doc<unknown>, pos: number) => pmRangeToAmRange(adapter, A.spans(doc, path), { from: pos, to: pos })?.start ?? null;
+  const toIndex = (doc: A.Doc<unknown>, pos: number) => textIndexAt(adapter, A.spans(doc, path), pos);
   const toPos = (doc: A.Doc<unknown>, cursor: A.Cursor) => {
     try {
-      return amSpliceIdxToPmIdx(adapter, A.spans(doc, path), A.getCursorPosition(doc, path, cursor));
+      return editorPosAt(adapter, A.spans(doc, path), A.getCursorPosition(doc, path, cursor));
     } catch {
       // A cursor into text this replica hasn't received yet.
       return null;

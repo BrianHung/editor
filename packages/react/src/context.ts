@@ -3,7 +3,7 @@ import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { createContext, useContext } from "react";
 
-/** The editor's newest state, and a way to hear when it changes, for `useSyncExternalStore`. */
+/** The editor state being drawn, and a way to hear when a new one is committed, for `useSyncExternalStore`. */
 export interface EditorStore {
   get(): EditorState;
   subscribe(listener: () => void): () => void;
