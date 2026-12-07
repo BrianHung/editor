@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { positioned } from "./position";
 
 test("the handle follows the hovered block and centres on its first line; its menu moves the block", async ({ page }) => {
   await page.goto("/");
@@ -45,7 +46,7 @@ test("a block dropped just above the first block or below the last goes first or
     const box = (await blocks.nth(index).boundingBox())!;
     await page.mouse.move(box.x + 30, box.y + 8);
     await expect.poll(async () => Math.abs(((await handle.boundingBox())?.y ?? -999) - box.y)).toBeLessThan(30);
-    const from = (await handle.boundingBox())!;
+    const from = await positioned(handle);
     await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
     await page.mouse.down();
     const [first, last] = await blocks.evaluateAll((els) => [els[0]!.getBoundingClientRect(), els.at(-1)!.getBoundingClientRect()]);

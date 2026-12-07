@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { positioned } from "./position";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -167,12 +168,8 @@ test("`/` opens the block menu at the cursor; typing filters, the arrows and Ent
   await page.keyboard.type("/");
   await expect(menu).toBeVisible();
   const line = (await text.locator("p").last().boundingBox())!;
-  await expect
-    .poll(async () => {
-      const box = (await menu.boundingBox())!;
-      return box.y >= line.y + line.height - 1 || box.y + box.height <= line.y + 1;
-    })
-    .toBe(true);
+  const box = await positioned(menu);
+  expect(box.y >= line.y + line.height - 1 || box.y + box.height <= line.y + 1).toBe(true);
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
   await expect(text.locator("p").last()).toHaveText("/");

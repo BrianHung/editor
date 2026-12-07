@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { positioned } from "./position";
 
 /** The Linear scene's comment box, empty and focused. */
 async function comment(page: Page) {
@@ -44,9 +45,8 @@ test("Linear: / opens its blocks below the caret, and marks the query", async ({
   await expect(menu).toBeVisible();
   await expect(menu.getByRole("option")).toHaveText([/Numbered list/]);
   await expect(box.locator("[data-autocomplete-query]")).toHaveText("/numb");
-  const caret = await box.boundingBox();
-  const at = await menu.boundingBox();
-  expect(at?.y ?? 0).toBeGreaterThan(caret?.y ?? 0);
+  const caret = (await box.boundingBox())!;
+  expect((await positioned(menu)).y).toBeGreaterThan(caret.y);
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   await expect(box).toHaveText("/numb");

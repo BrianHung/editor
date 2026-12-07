@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { positioned } from "./position";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -57,7 +58,7 @@ test("`@` lists people under the line; a mention is one unit the caret steps ove
   const menu = page.getByRole("listbox", { name: "People" });
   await expect(menu.getByRole("group", { name: "People" })).toBeVisible();
   const line = (await text.locator("p").last().boundingBox())!;
-  expect((await menu.boundingBox())!.y).toBeGreaterThanOrEqual(line.y + line.height - 1);
+  expect((await positioned(menu)).y).toBeGreaterThanOrEqual(line.y + line.height - 1);
   await page.keyboard.press("Enter");
   const line2 = text.locator("p").last();
   const mention = line2.locator("[data-mention]");
@@ -137,7 +138,7 @@ test("the selection's panel opens 16px after where the selection ends, Turn into
     const r = getSelection()!.getRangeAt(0).getBoundingClientRect();
     return { right: r.right, bottom: r.bottom };
   });
-  const box = (await bar.boundingBox())!;
+  const box = await positioned(bar);
   expect(box.x - end.right).toBeCloseTo(16, 0);
   expect(box.y - end.bottom).toBeCloseTo(16, 0);
 });

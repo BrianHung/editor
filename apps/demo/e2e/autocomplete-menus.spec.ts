@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { positioned } from "./position";
 
 /** The cursor on a scene's empty last line: Notion's page, or a new line in Linear's description. */
 async function atEnd(page: Page, scene: "Notion" | "Linear") {
@@ -44,8 +45,8 @@ test("Notion's preview follows the highlighted block and sits beside its row", a
   await expect(preview).toContainText("Track tasks with a to-do list.");
   await page.keyboard.press("ArrowDown");
   await expect(preview).toContainText("Medium section heading.");
-  const row = (await page.getByRole("listbox", { name: "Blocks" }).locator("[data-highlighted]").boundingBox())!;
-  const card = (await preview.boundingBox())!;
+  const card = await positioned(preview);
+  const row = await positioned(page.getByRole("listbox", { name: "Blocks" }).locator("[data-highlighted]"));
   expect(card.y + card.height / 2).toBeCloseTo(row.y + row.height / 2, 0);
 });
 

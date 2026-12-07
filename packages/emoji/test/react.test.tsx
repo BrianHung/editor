@@ -74,9 +74,13 @@ test("the : completions offer emoji for the query, and Enter inserts the highlig
   expect(view.state.doc.textContent).toBe("hi 😃 🎉");
 });
 
+// Three rows of eight: enough grid to move through. jsdom lays nothing out, so the picker draws every
+// emoji it is given, and all 1,900 take seconds under load.
+const grid = { ...data, emojis: data.emojis.slice(0, 24) };
+
 test("arrow keys move through the picker's grid, and picking inserts into the editor", async () => {
   render(
-    <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
+    <EmojiProvider renderer="native" data={grid} defaultFrequents={{}}>
       <Editor.Root extension={extension}>
         <Probe />
         <Editor.Content />

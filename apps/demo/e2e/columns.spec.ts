@@ -1,10 +1,11 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { positioned } from "./position";
 
 /** Drag a block by its handle to a point, as a person would. */
 async function drag(page: Page, block: Locator, to: { x: number; y: number }) {
   await block.hover();
   const handle = page.getByRole("button", { name: "Block options" });
-  const box = (await handle.boundingBox())!;
+  const box = await positioned(handle);
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await page.mouse.move(to.x, to.y, { steps: 8 });

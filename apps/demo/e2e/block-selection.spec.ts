@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { positioned } from "./position";
 
 test("blocks selected from the keyboard or a box in the margin move together by the handle, and delete together", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1400 });
@@ -21,7 +22,7 @@ test("blocks selected from the keyboard or a box in the margin move together by 
   const box = (await blocks.nth(3).boundingBox())!;
   await page.mouse.move(box.x + 30, box.y + 8);
   await expect.poll(async () => Math.abs(((await handle.boundingBox())?.y ?? -999) - box.y)).toBeLessThan(30);
-  const grip = (await handle.boundingBox())!;
+  const grip = await positioned(handle);
   await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
   await page.mouse.down();
   const target = (await blocks.nth(4).boundingBox())!;
