@@ -136,7 +136,7 @@ export function Tabs<T extends string>({
         activateOnFocus
         className={cn(
           "max-w-full justify-start overflow-x-auto rounded-none p-0 [scrollbar-width:none] group-data-horizontal/tabs:h-auto",
-          bordered ? "gap-6 pb-1" : size === "md" ? "gap-5" : "gap-4",
+          bordered ? "gap-6 pb-1 max-sm:gap-4" : size === "md" ? "gap-5" : "gap-4",
           className,
         )}
       >

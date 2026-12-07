@@ -138,7 +138,7 @@ export function GalleryPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <Tabs label="Style" className="max-sm:gap-4" value={styleId} onChange={select} items={STYLES.map((l) => ({ value: l.id, label: l.label }))} />
+      <Tabs label="Style" value={styleId} onChange={select} items={STYLES.map((l) => ({ value: l.id, label: l.label }))} />
       <div key={appStyle.id} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {(appStyle.chat ? (["home", "chat"] as const) : (["home"] as const)).map((view) => (
           <GalleryCard
