@@ -63,7 +63,9 @@ test("copied out, to-dos are checkbox lists and colors are written out", async (
     el.dispatchEvent(new ClipboardEvent("copy", { clipboardData: data, bubbles: true, cancelable: true }));
     return { html: data.getData("text/html"), plain: data.getData("text/plain") };
   });
-  expect(copied.html).toMatch(/<ul data-checklist-list=""><li><input type="checkbox" checked="">\s?Done task<\/li><li><input type="checkbox">\s?Open task<\/li><\/ul>/);
+  expect(copied.html).toMatch(
+    /<ul data-checklist-list=""><li><input type="checkbox" checked="">\s?Done task<\/li><li><input type="checkbox">\s?Open task<\/li><\/ul>/,
+  );
   expect(copied.html).toMatch(/data-color="red" style="color: [^"]+"/);
   expect(copied.plain).toContain("- [x] Done task\n- [ ] Open task");
 });
