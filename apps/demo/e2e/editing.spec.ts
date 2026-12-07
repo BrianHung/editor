@@ -126,7 +126,7 @@ test("Turn into from a bulleted item: the toolbar says Bulleted list, Heading 1 
   await expect(text.locator("li").filter({ hasText: /^milk$/ })).toHaveCount(1);
 });
 
-test("the message box is the same editor with fewer extensions: Enter sends, Shift+Enter breaks the line", async ({ page }) => {
+test("the message box is the same editor with fewer extensions: Enter sends, Shift+Enter starts a line, where `- ` starts a list", async ({ page }) => {
   const slack = await openStyle(page, "Slack");
   const box = slack.getByLabel("Message #general");
   await box.click();
@@ -137,8 +137,13 @@ test("the message box is the same editor with fewer extensions: Enter sends, Shi
   await page.keyboard.type("hello");
   await page.keyboard.press("Shift+Enter");
   await page.keyboard.type("there");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("- a list");
+  await expect(box.locator("li")).toHaveText("a list");
   await page.keyboard.press("Enter");
-  await expect(slack.locator('[data-slot="message-text"]').last()).toHaveText("hello\nthere", { useInnerText: true });
+  const sent = slack.locator('[data-slot="message-text"]').last();
+  await expect(sent).toHaveText("hello\nthere\na list", { useInnerText: true });
+  await expect(sent.locator("li")).toHaveText("a list");
   await expect(box).toHaveText("");
 });
 

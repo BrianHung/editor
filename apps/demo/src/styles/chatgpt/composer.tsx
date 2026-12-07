@@ -4,7 +4,6 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { Slider } from "@base-ui/react/slider";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { Priority, defineKeymap, getText, union, withPriority } from "@editor-components/core";
-import { splitListItem } from "@editor-components/extensions";
 import { defaultMentionKinds } from "@editor-components/mentions";
 import { defineNodeComponent, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import type { Command as PMCommand } from "prosemirror-state";
@@ -60,8 +59,7 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
       return true;
     };
     return union(
-      // Enter sends, so Shift+Enter is what continues a list.
-      withPriority(defineKeymap({ Backspace: dropTool, "Shift-Enter": splitListItem() }), Priority.highest),
+      withPriority(defineKeymap({ Backspace: dropTool }), Priority.highest),
       defineChatGPTMenus({ onTool: setTool, onCommand: (command) => latest.current.run(command) }),
       withPriority(defineNodeComponent("mention", ChatGPTMention), Priority.high),
       defineMessage({

@@ -2,11 +2,10 @@ import { Popover } from "@base-ui/react/popover";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { type Completion, type CompletionSource, defineAutocomplete, type Option } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
-import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
-import { splitListItem } from "@editor-components/extensions";
+import { Priority, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds, defineMentions, insertMention } from "@editor-components/mentions";
 import { defineNodeComponent, type NodeViewComponentProps, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
-import { type Command, NodeSelection } from "prosemirror-state";
+import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentType, type CSSProperties, forwardRef, type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
 import { SFArrowTurnDownLeft } from "sf-symbols-lib/monochrome/SFArrowTurnDownLeft";
@@ -181,25 +180,11 @@ const ClaudeMention = forwardRef<HTMLSpanElement, NodeViewComponentProps>(functi
   );
 });
 
-/** Shift+Enter starts a new paragraph rather than a line break; in a list, the next item, and on an empty one it leaves the list. */
-const splitHere: Command = (state, dispatch, view) => {
-  if (splitListItem()(state, dispatch, view)) return true;
-  const { $from, $to } = state.selection;
-  if (!$from.sameParent($to) || !$from.parent.isTextblock) return false;
-  if (dispatch) {
-    const tr = state.tr.deleteSelection();
-    tr.split(tr.mapping.map($from.pos));
-    dispatch(tr.scrollIntoView());
-  }
-  return true;
-};
-
 const defineClaudeMessage = (placeholder: string, onSend: (text: string) => void) =>
   union(
     defineAutocomplete({ sources: [completions] }),
     withPriority(defineMentions({ kinds: { ...defaultMentionKinds, skill: { prefix: "/" } }, backspace: "select" }), Priority.high),
     withPriority(defineNodeComponent("mention", ClaudeMention), Priority.high),
-    withPriority(defineKeymap({ "Shift-Enter": splitHere }), Priority.high),
     // `/` and `@` are the completion sources above; `:` is text.
     defineMessage({ placeholder, onSend }),
   );

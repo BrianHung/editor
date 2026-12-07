@@ -1,7 +1,7 @@
 "use client";
 
 import { defineCodeBlock } from "@editor-components/code-block";
-import { type Extension, Priority, defineKeymap, getText, union, withPriority } from "@editor-components/core";
+import { type Extension, Priority, defineKeymap, enter, getText, union, withPriority } from "@editor-components/core";
 import {
   defineBaseKeymap,
   defineBlockquote,
@@ -56,12 +56,13 @@ export interface MessageOptions {
 
 /**
  * A message box's extensions: the page's, fewer of them (no headings, tables or to-dos), with
- * mentions, `:shortcode:` emoji, and Enter to send (Shift+Enter breaks the line). The `@`, `/` and
- * `:` menus add their own completions; `mentions` goes to `defineMentions`.
+ * mentions, `:shortcode:` emoji, and Enter to send. Shift+Enter is what Enter is in a page: the next
+ * list item, a new line in code, else a new paragraph, so `- ` on the next line starts a list. The
+ * `@`, `/` and `:` menus add their own completions; `mentions` goes to `defineMentions`.
  */
 export function defineMessage({ placeholder = "Message", onSend, mentions }: MessageOptions) {
   return union(
-    withPriority(defineKeymap({ Enter: send(onSend) }), Priority.high),
+    withPriority(defineKeymap({ Enter: send(onSend), "Shift-Enter": enter }), Priority.high),
     defineDoc(),
     defineText(),
     defineParagraph(),
@@ -173,9 +174,10 @@ export function MessageComposer({
         )}
       >
         {header}
+        {/* A line Shift+Enter starts is a paragraph, which sits right under the last, as a line does. */}
         <Editor.Content
           aria-label={placeholder ?? "Message"}
-          className={cn("max-h-(--editor-composer-max-height) min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset)", contentClassName)}
+          className={cn("max-h-(--editor-composer-max-height) [--editor-block-gap:0] min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset)", contentClassName)}
         />
         <div data-slot="message-composer-footer" className={cn("flex items-center gap-2", footerClassName)}>
           <div data-slot="message-composer-actions" className="flex min-w-0 flex-1 items-center gap-1">
