@@ -5,6 +5,8 @@ import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selec
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { scrollParent } from "./scroll";
 
+export { scrollParent } from "./scroll";
+
 /** A heading in the document, as a table of contents lists it. */
 export interface Heading {
   /** The heading's block id, from `@editor-components/block-ids`; null until it has one. */

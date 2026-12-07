@@ -1,6 +1,5 @@
 import { useEditorView } from "@editor-components/react";
-import type { Heading } from "@editor-components/toc";
-import { scrollParent } from "../scroll";
+import { type Heading, scrollParent } from "@editor-components/toc";
 import { useEffect, useState } from "react";
 
 /** Options for `useActiveHeading`. */

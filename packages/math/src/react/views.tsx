@@ -1,4 +1,4 @@
-import { MATH_DRAFT_ATTR } from "../draft";
+import { MATH_DRAFT_ATTR } from "@editor-components/math";
 import type { NodeViewComponentProps } from "@editor-components/react";
 import { createContext, forwardRef, type ReactNode, useContext, useMemo } from "react";
 import { renderMath, useKatex } from "./render";

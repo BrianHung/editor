@@ -5,6 +5,7 @@ import { blockMathRule, inlineMathRule } from "./rules";
 import { mathBlock, mathInline } from "./schema";
 
 export { insertMathBlock, insertMathInline } from "./commands";
+export { MATH_DRAFT_ATTR } from "./draft";
 export {
   cancelMath,
   closeMath,
