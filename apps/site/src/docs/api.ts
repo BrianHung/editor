@@ -91,6 +91,8 @@ export const hooks: [string, string][] = [
   ["useEditorState(select, equal?)", "A value derived from the state; re-renders only when it changes."],
   ["useEditorView()", "ProseMirror's `EditorView`, or null before it mounts."],
   ["useCommand()", "Runs a command on the view and returns focus to the text."],
+  ["useMode()", 'The editor\'s mode: `"edit"`, `"suggest"`, `"comment"` or `"view"`.'],
+  ["useEditable()", 'Whether the person can change the document (in `"edit"` or `"suggest"`).'],
   ["useExtension(extension)", "Adds plugins and keys while the component is mounted."],
   ["defineNodeComponent(name, Component)", "Draws a node type with a React component."],
   ["defineMarkComponent(name, Component)", "Draws a mark type with a React component."],
@@ -158,6 +160,12 @@ export const pageEditorProps: PropRow[] = [
   { name: "defaultContent", type: "Content", description: "The first document, as HTML or ProseMirror JSON. Read on mount. HTML is parsed in the browser, so a server renders the editor empty; pass JSON to render the content on the server." },
   { name: "extension", type: "Extension", default: "`definePage()`", description: "Your own extensions. Read on mount." },
   { name: "onDocChange", type: "(doc: Node) => void", description: "Called with each new document." },
+  {
+    name: "mode",
+    type: '"edit" | "suggest" | "comment" | "view"',
+    default: '`"edit"`',
+    description: "What the person may do; read-only modes hide the handle, the menus and the formatting. See [Modes](/docs/modes/).",
+  },
   { name: "label", type: "string", default: '`"Page text"`', description: "The text's accessible name." },
   { name: "toolbar", type: "ReactNode", description: "The toolbar over selected text, in place of `BubbleToolbar`'s default row." },
   { name: "palette", type: "Palette", default: "`palette` from color-palette", description: "The colors the toolbar's and the block menu's Color offer." },
@@ -792,4 +800,27 @@ export const markdownRule: [string, string][] = [
   ["plugins", "markdown-it plugins the tokens need. A core rule reads the schema from `state.env.schema`."],
   ["escape", "Characters to escape in text so they aren't read back as syntax."],
   ["frontMatter", "`write(doc)` returns keys for the front matter; `read(doc, data)` applies them."],
+];
+
+// Modes
+
+export const modes: string[][] = [
+  ["`edit`", "Change the document. The default."],
+  ["`suggest`", "Change it as suggestions, with `defineSuggestions` from `@editor-components/review`; someone editing accepts or rejects them."],
+  ["`comment`", "Select text and comment on it. The document doesn't change."],
+  ["`view`", "Read, select and copy, open links and fold toggles. The document doesn't change."],
+];
+
+export const modeApi: string[][] = [
+  ["`defineMode(mode)`", "The mode, in a compartment. `Editor.Root` adds it from its `mode` prop."],
+  ["`setMode(state, mode)`", "The state in another mode."],
+  ["`modeOf(state)`, `isEditable(state)`", "The mode, and whether the person can change the document in it."],
+  ["`isAllowedIn(state, tr)`", "Whether the state's mode lets a transaction through: the guard's test."],
+  ["`allowDocChange(tr)`", "Lets the app's own change through in any mode."],
+  ["`filterDispatch(state, tr)`", "What a view dispatches in place of `tr`, through `facets.dispatchFilters`."],
+  ["`useMode()`, `useEditable()`", "The same, in React."],
+  ["`ModeLabels`, `defaultModeLabels`", "Each mode's `aria-description`."],
+  ["`defineSuggestions({ generateId? })`", "Records edits in the suggest mode as suggestions."],
+  ["`suggestionsOf(state)`", "The suggestions, `{ id, kind, from, to }`."],
+  ["`acceptSuggestion(id)`, `rejectSuggestion(id)`, `acceptAllSuggestions()`, `rejectAllSuggestions()`, `selectSuggestion(id)`", "Commands on suggestions."],
 ];
