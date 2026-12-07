@@ -7,6 +7,7 @@
     "docs/styling",
     "docs/extensions",
     "docs/prosemirror",
+    "docs/clipboard",
     "docs/registry",
     "docs/collaboration",
     "docs/markdown",

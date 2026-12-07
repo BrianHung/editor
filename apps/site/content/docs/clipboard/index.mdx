@@ -1,0 +1,43 @@
+---
+title: Copy and Paste
+description: Paste from Google Docs, Word, Notion and web pages, and copy out to them.
+---
+
+`defineBasicExtension()` includes `defineClipboard()`, so an editor made with it reads what other apps put on the clipboard and writes what they can read. On its own:
+
+```ts title="editor.ts"
+import { defineClipboard } from "@editor-components/extensions/clipboard";
+```
+
+## Pasting in
+
+| From | What comes in |
+| --- | --- |
+| Google Docs | Headings, marks and links without the bold and underline Docs writes on them, nested lists, to-dos, tables with merged cells, code from monospace lines |
+| Word (desktop and web) | Numbered and bulleted lists nested by level, without the markers Word draws; headings; tables; code from monospace lines |
+| Notion | To-dos, toggles, callouts, colors, code with its language and tables with a header row, read from Notion's own clipboard data; to-dos and callouts from its HTML alone |
+| GitHub and web pages | Task lists as to-dos, code with its language, `<details>` as a toggle list |
+
+Pasting with ⌘⇧V pastes plain text. A table cell with several paragraphs keeps them as lines. HTML copied from this editor pastes back as it was.
+
+## Colors
+
+Pasted colors are dropped by default, since a document stores colors by palette name. To keep them, `matchPalette` maps each to the nearest of your palette's colors, and drops black and white text, white backgrounds and hues far from all of them:
+
+```ts title="editor.ts"
+import { defineBasicExtension, matchPalette } from "@editor-components/extensions";
+
+defineBasicExtension({ color: { paste: matchPalette(palette) } });
+```
+
+## Copying out
+
+Copied HTML has lists as `<ul>` and `<ol>`, to-dos as checkbox lists, code as `<pre><code class="language-…">`, and tables with borders and `<th>` header cells. Plain text has list markers, `- [x]` for to-dos, `> ` before quotes and tables as tab-separated rows. With `defineMarkdownCopy()` from `@editor-components/markdown`, plain text is Markdown instead.
+
+Colors are written as the editor draws them, which is a CSS variable. Pass your palette to write the colors themselves, for apps without your CSS:
+
+```ts title="editor.ts"
+defineBasicExtension({ clipboard: { colors: { palette, scheme: "light" } } });
+```
+
+Some apps read less than this: Google Docs pastes checkbox lists as bullets.
