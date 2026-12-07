@@ -32,10 +32,10 @@ export interface ClipboardOptions {
  * Pasted colors are kept as `defineColor({ paste })` says; by default they are dropped.
  */
 export function defineClipboard({ colors }: ClipboardOptions = {}) {
-  // Plain text at low priority, so a serializer of your own (Markdown's `defineMarkdownCopy`) is used instead.
+  // Plain text at the lowest priority, so any other extension's (Markdown's `defineMarkdownCopy`, math's) is used instead.
   const text = withPriority(
     definePlugin(() => new Plugin({ props: { clipboardTextSerializer: (slice) => clipboardText(slice) } })),
-    Priority.low,
+    Priority.lowest,
   );
   const html = definePlugin(({ schema }) => {
     // Shift held for ⌘⇧V, which pastes plain text.
