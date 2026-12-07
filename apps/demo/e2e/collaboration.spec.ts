@@ -38,21 +38,30 @@ for (const binding of ["Yjs", "Loro", "Automerge"]) {
     await expect(label).toHaveCSS("background-color", GRACE);
     // Her caret is after what she typed, and the text reads the same in both, names aside.
     await expect.poll(() => caret.evaluate((el) => el.previousSibling?.textContent ?? el.parentElement?.previousSibling?.textContent)).toContain("Hi ");
-    // Ada's own caret isn't drawn in her editor, and nothing is in Grace's while Ada hasn't focused hers.
+    // Ada's own caret isn't drawn in her editor.
     await expect(caretOf(ada, "Ada")).toHaveCount(0);
+
+    // After a few seconds still, the name fades and the caret stays; it shows on hover.
+    await expect(caret).toHaveAttribute("data-idle", "", { timeout: 6_000 });
+    await expect(label).toHaveCSS("opacity", "0");
+    await expect(caret).toBeVisible();
+    await caret.hover();
+    await expect(label).toHaveCSS("opacity", "1");
+    await page.mouse.move(0, 0);
+    await expect(label).toHaveCSS("opacity", "0");
+
+    // Typing shows it again, though typing at a caret leaves the binding's cursor where it was.
+    await grace.pressSequentially("Yo ", { delay: 30 });
+    await expect(caretOf(ada, "Grace")).not.toHaveAttribute("data-idle");
+    await expect(caretOf(ada, "Grace").locator("[data-collaborator-label]")).toHaveCSS("opacity", "1");
 
     // Grace selects a word: it is tinted in her color in Ada's editor.
     await grace.press("Shift+ArrowLeft");
     await grace.press("Shift+ArrowLeft");
     await grace.press("Shift+ArrowLeft");
     const selection = ada.locator("[data-collaborator-selection]");
-    await expect(selection).toHaveText("Hi ");
+    await expect(selection).toHaveText("Yo ");
     await expect(selection).toHaveCSS("background-color", /rgba?\(|color\(srgb/);
-
-    // After a few seconds still, the name fades; the caret stays.
-    await expect(caret).toHaveAttribute("data-idle", "", { timeout: 6_000 });
-    await expect(label).toHaveCSS("opacity", "0");
-    await expect(caret).toBeVisible();
 
     // Going offline takes her caret away.
     await graceOnline.click();

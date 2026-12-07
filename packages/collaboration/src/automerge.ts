@@ -1,7 +1,7 @@
 import * as A from "@automerge/automerge/slim";
 import type { SchemaAdapter } from "@automerge/prosemirror";
 import { amSpliceIdxToPmIdx, pmRangeToAmRange } from "@automerge/prosemirror/dist/traversal.js";
-import { definePlugin, type Extension } from "@editor-components/core";
+import { definePlugin, type Extension, isRemoteTransaction } from "@editor-components/core";
 import { Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { Activity, DEFAULT_IDLE_AFTER } from "./caret";
@@ -28,8 +28,17 @@ export interface PresenceLike {
   broadcast(channel: string, value: unknown): void;
   getLocalState(): Record<string, unknown> | undefined;
   getPeerStates(): { value: Record<string, { value: AutomergeCursorPresence }> };
-  on(event: "update" | "snapshot" | "goodbye" | "pruning", listener: () => void): unknown;
-  off(event: "update" | "snapshot" | "goodbye" | "pruning", listener: () => void): unknown;
+  on(event: "update", listener: (e: PresenceEvent) => void): unknown;
+  on(event: "snapshot" | "goodbye" | "pruning", listener: () => void): unknown;
+  off(event: "update", listener: (e: PresenceEvent) => void): unknown;
+  off(event: "snapshot" | "goodbye" | "pruning", listener: () => void): unknown;
+}
+
+/** What a presence event says: an `update` names the peer and the channel it changed. */
+export interface PresenceEvent {
+  peerId?: string;
+  channel?: string;
+  value?: unknown;
 }
 
 /** The document the text is in: a `DocHandle`, or anything with its `doc()`. */
@@ -49,7 +58,7 @@ export interface AutomergeCursorsOptions {
   presence: PresenceLike;
   /** Who is at this editor, broadcast on the `user` channel. Leave it out if the app broadcasts it. */
   user?: { name: string; color: string };
-  /** How long, in ms, a caret's name stays after its person last moved. Default 3000. */
+  /** How long, in ms, a caret's name stays after its person last moved or typed. Default 3000. */
   idleAfter?: number;
 }
 
@@ -94,24 +103,42 @@ export function defineAutomergeCursors({ handle, path, adapter, presence, user, 
 
   const listen = presencePlugin(activity, read, (_view, changed) => {
     if (user) presence.broadcast("user", user);
-    const events = ["update", "snapshot", "goodbye", "pruning"] as const;
+    // A cursor sent again unchanged is someone typing at it: their name shows.
+    const typed = ({ peerId, channel, value }: PresenceEvent) => {
+      if (peerId && channel === "cursor" && value) activity.touch(peerId);
+    };
+    const events = ["snapshot", "goodbye", "pruning"] as const;
+    const update = (e: PresenceEvent) => {
+      typed(e);
+      changed();
+    };
+    presence.on("update", update);
     for (const event of events) presence.on(event, changed);
     return () => {
+      presence.off("update", update);
       for (const event of events) presence.off(event, changed);
     };
   });
 
-  /** This editor's cursor, out on the `cursor` channel while it has focus. */
-  const publish = new Plugin({
+  /**
+   * This editor's cursor, out on the `cursor` channel while it has focus: again after each edit made
+   * here, though an Automerge cursor doesn't change as text is typed before it, so others see this
+   * person is typing. The state counts edits made here; another peer's arrive outside history.
+   */
+  const publish = new Plugin<number>({
+    state: {
+      init: () => 0,
+      apply: (tr, typed) => (tr.docChanged && tr.getMeta("addToHistory") !== false && !isRemoteTransaction(tr) ? typed + 1 : typed),
+    },
     view(view) {
       let sent: string | null = null;
-      const send = (cursor: AutomergeCursor | null) => {
+      const send = (cursor: AutomergeCursor | null, again = false) => {
         const key = cursor && `${cursor.anchor}|${cursor.head}`;
-        if (key === sent) return;
+        if (key === sent && !again) return;
         sent = key;
         presence.broadcast("cursor", cursor);
       };
-      const update = () => {
+      const update = (again = false) => {
         const doc = handle.doc();
         if (!doc) return;
         if (!view.hasFocus()) return send(null);
@@ -120,20 +147,22 @@ export function defineAutomergeCursors({ handle, path, adapter, presence, user, 
         const h = anchor === head ? a : toIndex(doc, head);
         if (a == null || h == null) return;
         try {
-          send({ anchor: A.getCursor(doc, path, a), head: A.getCursor(doc, path, h) });
+          send({ anchor: A.getCursor(doc, path, a), head: A.getCursor(doc, path, h) }, again);
         } catch {
           // An index past the text's end, while the binding catches up.
         }
       };
-      view.dom.addEventListener("focusin", update);
-      view.dom.addEventListener("focusout", update);
+      const onFocus = () => update();
+      view.dom.addEventListener("focusin", onFocus);
+      view.dom.addEventListener("focusout", onFocus);
       return {
         update(view, prev) {
-          if (!view.state.selection.eq(prev.selection) || view.state.doc !== prev.doc) update();
+          const typed = publish.getState(view.state) !== publish.getState(prev);
+          if (typed || !view.state.selection.eq(prev.selection) || view.state.doc !== prev.doc) update(typed);
         },
         destroy() {
-          view.dom.removeEventListener("focusin", update);
-          view.dom.removeEventListener("focusout", update);
+          view.dom.removeEventListener("focusin", onFocus);
+          view.dom.removeEventListener("focusout", onFocus);
           send(null);
         },
       };

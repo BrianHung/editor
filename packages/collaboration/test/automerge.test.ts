@@ -4,27 +4,27 @@ import { defineMarks, defineNodes, union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
 import { collaborators } from "../src";
-import { type AutomergeCursorPresence, defineAutomergeCursors, type PresenceLike } from "../src/automerge";
+import { type AutomergeCursorPresence, defineAutomergeCursors, type PresenceEvent, type PresenceLike } from "../src/automerge";
 
 const path = ["text"];
 type Text = { text: string };
 
 /** A presence of the shape automerge-repo's has: what this peer broadcast, and peers' states to read. */
 function presence(peers: Record<string, AutomergeCursorPresence>) {
-  const listeners = new Set<() => void>();
+  const listeners = new Set<(e: PresenceEvent) => void>();
   const sent: [string, unknown][] = [];
   const p: PresenceLike = {
     broadcast: (channel, value) => void sent.push([channel, value]),
     getLocalState: () => ({}),
     getPeerStates: () => ({ value: Object.fromEntries(Object.entries(peers).map(([id, value]) => [id, { value }])) }),
-    on: (_, listener) => listeners.add(listener),
-    off: (_, listener) => listeners.delete(listener),
+    on: (_: string, listener: (e: PresenceEvent) => void) => listeners.add(listener),
+    off: (_: string, listener: (e: PresenceEvent) => void) => listeners.delete(listener),
   };
   return {
     presence: p,
     sent,
     emit: () => {
-      for (const listener of listeners) listener();
+      for (const listener of listeners) listener({});
     },
   };
 }

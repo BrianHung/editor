@@ -97,7 +97,7 @@ function Avatars() {
 
 ## Options
 
-Every `define*` takes `idleAfter`: how long, in ms, a name stays after its person last moved. Default 3000.
+Every `define*` takes `idleAfter`: how long, in ms, a name stays after its person last moved or typed. Default 3000. Each adapter counts typing too, though typing at a caret leaves the binding's cursor where it was: Yjs and Loro by who wrote what arrives, Automerge by sending the cursor again after each edit.
 
 ## Styling
 
@@ -124,7 +124,7 @@ Each caret and selection sets `--editor-collab-color` to its person's color. To 
 <span data-collaborator-selection data-collaborator="ada">selected text</span>
 ```
 
-The caret has `data-idle` once its person has been still for `idleAfter`; the default styles fade the name then and show it on hover. `createCaret(identity)` and `selectionAttrs(identity)` build the same markup for a plugin of your own.
+The caret has `data-idle` once its person has neither moved nor typed for `idleAfter`; the default styles fade the name then and show it on hover. `createCaret(identity)` and `selectionAttrs(identity)` build the same markup for a plugin of your own.
 
 ## Accessibility
 

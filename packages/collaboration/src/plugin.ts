@@ -18,7 +18,7 @@ export interface Collaborator extends CollaboratorIdentity {
 export interface CollaborationCursorsOptions {
   /** The people here when the editor starts. Later, `setCollaborators` replaces them. */
   collaborators?: readonly Collaborator[];
-  /** How long, in ms, a caret's name stays after its person last moved. Default 3000. */
+  /** How long, in ms, a caret's name stays after its person last moved or typed. Default 3000. */
   idleAfter?: number;
 }
 

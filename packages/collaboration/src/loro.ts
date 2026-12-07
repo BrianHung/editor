@@ -11,7 +11,7 @@ export interface LoroCursorsOptions {
   store: CursorEphemeralStore;
   /** Who is at this editor, sent with its cursor. */
   user?: { name: string; color: string };
-  /** How long, in ms, a caret's name stays after its person last moved. Default 3000. */
+  /** How long, in ms, a caret's name stays after its person last moved or typed. Default 3000. */
   idleAfter?: number;
 }
 
@@ -54,7 +54,16 @@ export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER 
       const state = store.get(peer as PeerID);
       return state?.focus ? `${state.anchor?.join()}|${state.focus.join()}` : "";
     };
-    return store.subscribe(({ added, updated, removed }) => {
+    // Typing at a caret leaves its Loro cursor as it was: whoever wrote to the document is moving too.
+    const doc = loroSyncPluginKey.getState(view.state)?.doc;
+    let version = doc?.oplogVersion().toJSON() ?? new Map<PeerID, number>();
+    const stopDoc = doc?.subscribe((batch) => {
+      if (batch.by !== "import") return;
+      const next = doc.oplogVersion().toJSON();
+      for (const [peer, counter] of next) if (peer !== doc.peerIdStr && counter > (version.get(peer) ?? 0)) activity.touch(peer);
+      version = next;
+    });
+    const stopStore = store.subscribe(({ added, updated, removed }) => {
       const me = self(view);
       for (const peer of [...added, ...updated]) {
         if (peer === me) continue;
@@ -70,6 +79,10 @@ export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER 
       }
       changed();
     });
+    return () => {
+      stopDoc?.();
+      stopStore();
+    };
   });
 
   return definePlugin([collaborationPlugin(activity), cursors, presence]);

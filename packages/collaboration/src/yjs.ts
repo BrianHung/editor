@@ -1,6 +1,7 @@
 import { definePlugin, type Extension } from "@editor-components/core";
 import { yCursorPlugin } from "y-prosemirror";
 import type { Awareness } from "y-protocols/awareness";
+import type * as Y from "yjs";
 import { Activity, createCaret, DEFAULT_IDLE_AFTER, selectionAttrs } from "./caret";
 import { type Collaborator, collaborationPlugin } from "./plugin";
 import { presencePlugin } from "./presence";
@@ -11,7 +12,7 @@ export interface YjsCursorsOptions {
   awareness: Awareness;
   /** Who is at this editor, written to the awareness's `user` field. Leave it out if the app sets that field. */
   user?: { name: string; color: string };
-  /** How long, in ms, a caret's name stays after its person last moved. Default 3000. */
+  /** How long, in ms, a caret's name stays after its person last moved or typed. Default 3000. */
   idleAfter?: number;
 }
 
@@ -71,8 +72,19 @@ export function defineYjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFT
       }
       changed();
     };
+    // Typing at a caret leaves its relative position as it was: whoever wrote to the document is moving too.
+    const onTransaction = (tr: Y.Transaction) => {
+      if (tr.local) return;
+      for (const [clientId, clock] of tr.afterState) {
+        if (clientId !== awareness.clientID && clock > (tr.beforeState.get(clientId) ?? 0)) activity.touch(String(clientId));
+      }
+    };
     awareness.on("change", onChange);
-    return () => awareness.off("change", onChange);
+    awareness.doc.on("afterTransaction", onTransaction);
+    return () => {
+      awareness.off("change", onChange);
+      awareness.doc.off("afterTransaction", onTransaction);
+    };
   });
 
   return definePlugin([collaborationPlugin(activity), cursors, presence]);
