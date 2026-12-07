@@ -124,6 +124,17 @@ function nearestInside(dom: HTMLElement, x: number, y: number): { x: number; y: 
 }
 
 /**
+ * Read a change the browser has made to the DOM and its selection that ProseMirror hasn't yet: the
+ * selection a click just put somewhere is only read on a later `selectionchange`, and any state
+ * written before then puts the old selection back on the page. prosemirror-view has no public way to
+ * do this, so it calls the view's internal `domObserver.flush()` (listed in DESIGN.md as one of the
+ * internals we depend on); this is the only place that does.
+ */
+function flushDomSelection(view: EditorView) {
+  (view as unknown as { domObserver: { flush(): void } }).domObserver.flush();
+}
+
+/**
  * Follows the pointer to the block under it, and while a block is dragged, ends the drag however it
  * ends and passes drops just outside the editor in to it.
  */
@@ -138,7 +149,7 @@ function blockHandleView(view: EditorView) {
     frame = requestAnimationFrame(() => {
       if (view.isDestroyed || pressed || view.composing || !key.getState(view.state) || key.getState(view.state)!.dragging) return;
       // Read a selection the press just made before writing, or this state would put the old one back.
-      (view as unknown as { domObserver: { flush(): void } }).domObserver.flush();
+      flushDomSelection(view);
       const state = key.getState(view.state)!;
       const hovered = blockAtPoint(view, x, y);
       if (hovered !== state.hovered) view.dispatch(update(view.state, { hovered }));

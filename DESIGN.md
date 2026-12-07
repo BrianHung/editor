@@ -124,10 +124,24 @@ The layers, from the bottom up. The [README](README.md) lists every package.
 | Package | What | Runs in |
 |---|---|---|
 | `@editor-components/core` | `union`, facets, priority, `resolve`, `createState`, command creators and helpers over a state or view | any JS, ProseMirror only |
-| `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/list`, `/link`), and `defineBasicExtension()` | any JS |
+| `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/list`, `/link`), and `defineBasicExtension()` in `/basic`, the one entry that needs `code-block` | any JS |
 | `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, anchors for popovers (`VirtualAnchor`), and `tokens.css`, `content.css`, `theme.css`, `shadcn.css` | React |
 | Feature packages | One package per feature that needs its own dependencies or UI: `code-block`, `table`, `math`, `media`, `autocomplete`, `toolbar`, `link-popover`, `block-handle` and more. Each has a root entry in plain TypeScript and, where it draws UI, a `/react` entry | any JS, React for `/react` |
 | `apps/demo/registry` | Components for the shadcn CLI, written with the token utilities and Base UI: a page editor, a message box, toolbars and menus | your app |
+
+## ProseMirror internals we depend on
+
+Everything else uses ProseMirror's public API. These two don't, because nothing public does the job. Each
+is in one helper, so an upgrade that changes it breaks in one place:
+
+- **`view.domObserver.flush()`** (prosemirror-view), in `flushDomSelection` in `block-handle`. A
+  selection the browser just made is read on a later `selectionchange`; a state written before then
+  puts the old selection back. The handle writes its hover state on pointer moves, so it reads any
+  pending selection first.
+- **`plugin.spec.config.newGroupDelay`** (prosemirror-history), in `newGroupDelay` in `code-block`'s
+  caption. The caption groups its keys into undo steps the way the text does, so it reads the
+  history plugin's delay rather than guessing it. Without a history plugin it uses 500ms,
+  prosemirror-history's default.
 
 ## The docs
 
