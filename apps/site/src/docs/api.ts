@@ -8,11 +8,11 @@ export const shortcuts: string[][] = [
   ["To-do", "`[]` then space; ⌘Enter toggles"],
   ["Toggle list", "`>` then space; ⌘Enter folds"],
   ["Toggle heading", "`>` then space at the start of a heading; ⌘Enter folds"],
-  ["Quote", '`"` then space; `>` with `defineBasicExtension({ quote: ">" })`, which leaves toggle lists to the `/` menu'],
+  ["Quote", '`"` then space; `>` with `defineBasicExtension({ quoteTrigger: ">" })`, which leaves toggle lists to the `/` menu'],
   ["Code block", "` ``` `; Tab indents selected lines"],
   ["Divider", "`---`"],
   ["Bold, italic, underline, strike, code", "⌘B, ⌘I, ⌘U, ⌘⇧S, ⌘E; `**`, `*` or `_`, `~~` or `~`, `` ` ``"],
-  ["Link", "A URL pasted over a selection links it; only http, https, mailto, tel and relative links are kept"],
+  ["Link", "⌘K edits; a URL pasted over a selection links it; a web address typed and followed by a space becomes a link; only http, https, mailto, tel and relative links are kept"],
   ["Arrows and signs", "`->`, `<-`, `>=`, `<=`, `!=` and `--` become →, ←, ≥, ≤, ≠ and — (`defineTypography`)"],
   ["Pasted Markdown", "Headings, lists, to-dos, quotes, fenced code with its language, tables, dividers, links and marks (`defineMarkdownPaste`)"],
 ];
@@ -715,17 +715,17 @@ export const fileCommands: [string, string][] = [
 
 export const characterCountOptions: PropRow[] = [
   {
-    name: "limit",
+    name: "maxCharacters",
     type: "number",
-    description:
-      "The most characters the document takes. A change past it doesn't happen; one that shortens a document already over it does, and so does one not made by typing (`addToHistory: false`).",
+    description: "The most characters the document takes. A change past it doesn't happen; one that shortens a document already over it does.",
   },
+  { name: "maxWords", type: "number", description: "The most words the document takes, held the same way." },
 ];
 
 export const useCharacterCountResult: PropRow[] = [
   { name: "characters", type: "number", description: "Characters in the document, counted as people see them." },
   { name: "words", type: "number", description: "Words in the document, by the language's own word breaks." },
   { name: "selection", type: "{ characters, words } | null", description: "The same for the selection; null when nothing is selected." },
-  { name: "limit", type: "number | null", description: "The limit, or null without one." },
-  { name: "remaining", type: "number | null", description: "Characters left before the limit, or null without one." },
+  { name: "maxCharacters", type: "number | null", description: "The character limit, or null without one." },
+  { name: "maxWords", type: "number | null", description: "The word limit, or null without one." },
 ];

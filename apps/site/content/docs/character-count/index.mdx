@@ -1,6 +1,6 @@
 ---
 title: Character Count
-description: Characters and words in the document or the selection, and an optional limit on how many characters it takes.
+description: Characters and words in the document or the selection, and optional limits on how many it takes.
 ---
 
 import * as api from "@/docs/api";
@@ -23,21 +23,21 @@ import { defineBasicExtension } from "@editor-components/extensions";
 import { defineCharacterCount } from "@editor-components/character-count";
 import { useCharacterCount } from "@editor-components/character-count/react";
 
-const extension = union(defineBasicExtension(), defineCharacterCount({ limit: 280 }));
+const extension = union(defineBasicExtension(), defineCharacterCount({ maxCharacters: 280 }));
 
 function Count() {
-  const { characters, words, selection, remaining } = useCharacterCount();
-  return <span>{selection ? `${selection.words} of ${words} words` : `${remaining} left`}</span>;
+  const { characters, words, selection, maxCharacters } = useCharacterCount();
+  return <span>{selection ? `${selection.words} of ${words} words` : `${characters} of ${maxCharacters}`}</span>;
 }
 ```
 
-`useCharacterCount()` reads the nearest `<Editor.Root>` and re-renders only when a count changes. Outside React, `countText(doc, from?, to?)` and `countSelection(state)` are pure functions that need no extension.
+`useCharacterCount()` reads the nearest `<Editor.Root>` and re-renders only when a count or a limit changes. Outside React, `characterCountState(state)` gives the same, and `countText(doc, range?)` and `countSelection(state)` are pure functions that need no extension.
 
 - Characters are counted as people see them: an emoji or an accented letter is one.
 - Words follow the language's own word breaks, so text without spaces between words counts too.
 - A node that reads as text counts as it reads: a mention as its label, `@Ada`; an equation as its source. A line break is one character. An image or a divider counts as nothing.
 
-A change that would take the document past the limit doesn't happen: typing stops at it, and a paste that would go past it is turned down whole, not cut short. A change that makes a document already over the limit shorter goes through, so a long document that was loaded can still be edited down. Changes not made by the person typing, such as a collaborator's (`addToHistory: false`), aren't refused.
+`maxCharacters` caps the characters and `maxWords` the words. A change that would take the document past a limit doesn't happen: typing stops at it, and a paste that would go past it is turned down whole, not cut short. A change that adds nothing to a count already over its limit goes through, so a long document that was loaded can still be edited down. Another peer's change (`isRemoteTransaction`) and text being composed with an input method are never refused: refusing the first would leave the copies of the document different, and the second would break typing in Chinese, Japanese and Korean.
 
 ## API Reference
 

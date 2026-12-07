@@ -60,7 +60,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 
 <AttrTable head={["Extension", "Shortcuts"]} rows={api.shortcuts} />
 
-Some are left out of `defineBasicExtension()` for you to add. `defineTypography()` turns `->` and the like into arrows and signs. `defineFocusMode()` fades every block but the one being written in, while `toggleFocusMode()` has it on. `defineMarkdownPaste({ toHTML })` reads pasted plain text as Markdown, with the converter you choose:
+Some are left out of `defineBasicExtension()` for you to add. `defineTypography()` turns `->` and the like into arrows and signs. `defineFocusMode()` fades every block but the one being written in, while it is on: `setFocusMode(on)` and `toggleFocusMode()` turn it on and off. `defineMarkdownPaste({ toHTML })` reads pasted plain text as Markdown, with the converter you choose:
 
 ```ts
 import { marked } from "marked";
