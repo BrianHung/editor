@@ -74,6 +74,10 @@ test("`@` lists people under the line; a mention is one unit the caret steps ove
   // Left once over the space, once over the whole mention, then type before it.
   await page.keyboard.type("@ada");
   await page.keyboard.press("Enter");
+  // The pick is done, menu closed and mention drawn, before the browser moves the caret: an editor
+  // update in between would put the caret back where the editor last had it.
+  await expect(menu).toBeHidden();
+  await expect(mention).toHaveText("@Ada Lovelace");
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.type("x");
