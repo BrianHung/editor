@@ -1,0 +1,67 @@
+import * as A from "@automerge/automerge";
+import { basicSchemaAdapter, pmNodeToSpans } from "@automerge/prosemirror";
+import { defineMarks, defineNodes, union } from "@editor-components/core";
+import { setup } from "@editor-components/test-utils";
+import { afterEach, expect, test } from "vitest";
+import { collaborators } from "../src";
+import { type AutomergeCursorPresence, defineAutomergeCursors, type PresenceLike } from "../src/automerge";
+
+const path = ["text"];
+type Text = { text: string };
+
+/** A presence of the shape automerge-repo's has: what this peer broadcast, and peers' states to read. */
+function presence(peers: Record<string, AutomergeCursorPresence>) {
+  const listeners = new Set<() => void>();
+  const sent: [string, unknown][] = [];
+  const p: PresenceLike = {
+    broadcast: (channel, value) => void sent.push([channel, value]),
+    getLocalState: () => ({}),
+    getPeerStates: () => ({ value: Object.fromEntries(Object.entries(peers).map(([id, value]) => [id, { value }])) }),
+    on: (_, listener) => listeners.add(listener),
+    off: (_, listener) => listeners.delete(listener),
+  };
+  return {
+    presence: p,
+    sent,
+    emit: () => {
+      for (const listener of listeners) listener();
+    },
+  };
+}
+
+let current: ReturnType<typeof setup> | undefined;
+afterEach(() => current?.destroy());
+
+test("another person's Automerge cursors are drawn where they point, and this editor's selection goes out as cursors", async () => {
+  const { schema } = basicSchemaAdapter;
+  const seed = schema.node("doc", null, [schema.node("paragraph", null, [schema.text("Hello world")])]);
+  const doc = A.change(A.from<Text>({ text: "" }), (d) => A.updateSpans(d, path, pmNodeToSpans(basicSchemaAdapter, seed)));
+  const handle = { doc: () => doc };
+  // "world" is text indexes 6 to 11: the first paragraph has no block marker.
+  const ada = { user: { name: "Ada", color: "#2383e2" }, cursor: { anchor: A.getCursor(doc, path, 6), head: A.getCursor(doc, path, 11) } };
+  const { presence: p, sent, emit } = presence({ "peer-ada": ada });
+
+  const { nodes, marks } = schema.spec;
+  const extension = union(
+    defineNodes(nodes),
+    defineMarks(marks),
+    defineAutomergeCursors({ handle, path, adapter: basicSchemaAdapter, presence: p, user: { name: "Me", color: "#000000" } }),
+  );
+  current = setup(extension, "<p>Hello world</p>");
+  const { view } = current;
+  emit();
+  await Promise.resolve();
+
+  const [who] = collaborators(view.state);
+  expect(who).toMatchObject({ id: "peer-ada", name: "Ada", color: "#2383e2" });
+  expect(view.state.doc.textBetween(who!.anchor!, who!.head!)).toBe("world");
+  expect(view.dom.querySelector("[data-collaborator-label]")?.textContent).toBe("Ada");
+  expect(sent[0]).toEqual(["user", { name: "Me", color: "#000000" }]);
+
+  // Selecting "Hello" here, with focus, sends it as cursors that read back as text indexes 0 to 5.
+  view.focus();
+  current.select(1, 6);
+  const [channel, cursor] = sent.at(-1) as [string, { anchor: A.Cursor; head: A.Cursor }];
+  expect(channel).toBe("cursor");
+  expect([A.getCursorPosition(doc, path, cursor.anchor), A.getCursorPosition(doc, path, cursor.head)]).toEqual([0, 5]);
+});

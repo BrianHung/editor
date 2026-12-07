@@ -1,0 +1,101 @@
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { setup } from "@editor-components/test-utils";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { type Collaborator, collaborators, defineCollaborationCursors, setCollaborators } from "../src";
+
+let current: ReturnType<typeof setup> | undefined;
+const editor = (content: string, idleAfter?: number) => (current = setup(union(defineBasicExtension(), defineCollaborationCursors({ idleAfter })), content));
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => {
+  current?.destroy();
+  vi.useRealTimers();
+});
+
+const ada: Collaborator = { id: "ada", name: "Ada", color: "#2383e2" };
+const grace: Collaborator = { id: "grace", name: "Grace", color: "#d44c47" };
+
+const carets = (dom: HTMLElement) =>
+  [...dom.querySelectorAll<HTMLElement>("[data-collaborator-caret]")].map((caret) => ({
+    id: caret.dataset.collaborator,
+    name: caret.querySelector("[data-collaborator-label]")?.textContent,
+    color: caret.style.getPropertyValue("--editor-collab-color"),
+    hidden: caret.getAttribute("aria-hidden"),
+    idle: caret.hasAttribute("data-idle"),
+  }));
+
+test("a caret with a name and color for each person, and their selection highlighted; the document is untouched", () => {
+  const { view, run } = editor("<p>Hello world</p>");
+  const before = view.state.doc;
+  run(
+    setCollaborators([
+      { ...ada, anchor: 1, head: 6 },
+      { ...grace, anchor: 7, head: 7 },
+    ]),
+  );
+
+  expect(view.state.doc).toBe(before);
+  expect(carets(view.dom)).toEqual([
+    { id: "ada", name: "Ada", color: "#2383e2", hidden: "true", idle: false },
+    { id: "grace", name: "Grace", color: "#d44c47", hidden: "true", idle: false },
+  ]);
+  // Ada's caret is at the end of "Hello", which she selected; Grace has a caret and no selection.
+  const selections = [...view.dom.querySelectorAll<HTMLElement>("[data-collaborator-selection]")];
+  expect(selections.map((s) => [s.dataset.collaborator, s.textContent])).toEqual([["ada", "Hello"]]);
+  expect(selections[0]!.style.getPropertyValue("--editor-collab-color")).toBe("#2383e2");
+  expect(view.posAtDOM(view.dom.querySelector("[data-collaborator-caret][data-collaborator=grace]")!, 0)).toBe(7);
+
+  // Someone without a position is here, with no caret.
+  run(setCollaborators([ada]));
+  expect(collaborators(view.state)).toEqual([ada]);
+  expect(carets(view.dom)).toEqual([]);
+});
+
+test("cursors move with an edit made before them", () => {
+  const { view, run, select, type } = editor("<p>Hello world</p>");
+  run(setCollaborators([{ ...ada, anchor: 7, head: 12 }]));
+
+  select(1);
+  type("Oh, ");
+  expect(collaborators(view.state)).toEqual([{ ...ada, anchor: 11, head: 16 }]);
+  expect(view.dom.querySelector("[data-collaborator-selection]")?.textContent).toBe("world");
+  expect(view.posAtDOM(view.dom.querySelector("[data-collaborator-caret]")!, 0)).toBe(16);
+});
+
+test("a name hides after its person stops moving, and shows again when they move", () => {
+  const { view, run } = editor("<p>Hello world</p>", 1000);
+  run(setCollaborators([{ ...ada, anchor: 2, head: 2 }]));
+  expect(carets(view.dom)[0]!.idle).toBe(false);
+
+  vi.advanceTimersByTime(1000);
+  expect(carets(view.dom)[0]!.idle).toBe(true);
+  // The same place again is no move.
+  run(setCollaborators([{ ...ada, anchor: 2, head: 2 }]));
+  expect(carets(view.dom)[0]!.idle).toBe(true);
+
+  run(setCollaborators([{ ...ada, anchor: 3, head: 3 }]));
+  expect(carets(view.dom)[0]!.idle).toBe(false);
+  vi.advanceTimersByTime(999);
+  expect(carets(view.dom)[0]!.idle).toBe(false);
+  vi.advanceTimersByTime(1);
+  expect(carets(view.dom)[0]!.idle).toBe(true);
+});
+
+test("positions past the end are clamped, and a person who leaves takes their caret", () => {
+  const { view, run } = editor("<p>Hi</p>");
+  run(
+    setCollaborators([
+      { ...ada, anchor: 1, head: 99 },
+      { ...grace, anchor: 1, head: 1 },
+    ]),
+  );
+  expect(collaborators(view.state).map((c) => c.head)).toEqual([view.state.doc.content.size, 1]);
+  run(setCollaborators([{ ...grace, anchor: 1, head: 1 }]));
+  expect(carets(view.dom).map((c) => c.id)).toEqual(["grace"]);
+});
+
+test("setCollaborators needs the extension", () => {
+  const plain = (current = setup(defineBasicExtension(), "<p>Hi</p>"));
+  expect(setCollaborators([ada])(plain.view.state)).toBe(false);
+  expect(collaborators(plain.view.state)).toEqual([]);
+});

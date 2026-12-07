@@ -216,6 +216,18 @@
   --editor-block-selection-band: rgb(35 131 226 / 0.1);
   /* Blocks other than the one being written in, in focus mode (`defineFocusMode`) */
   --editor-focus-mode-opacity: 0.3;
+  /* Other people's cursors (@editor-components/collaboration): each is in its person's color,
+     --editor-collab-color; their caret's line, the name above it, which fades after they stop moving
+     and shows on hover, and how much of the color tints their selection */
+  --editor-collab-caret-width: 2px;
+  --editor-collab-label-foreground: #ffffff;
+  --editor-collab-label-font-size: 11px;
+  --editor-collab-label-font-weight: 500;
+  --editor-collab-label-line-height: 16px;
+  --editor-collab-label-padding: 0 4px;
+  --editor-collab-label-radius: 3px 3px 3px 0;
+  --editor-collab-label-transition: opacity 150ms ease;
+  --editor-collab-selection-mix: 25%;
 
   /* Menus: `/`, `@`, the bubble toolbar */
   --editor-menu-background: light-dark(#ffffff, #171717);
