@@ -352,7 +352,11 @@ export const tableCommands: [string, string][] = [
   ["exitTable()", "Leaves the table for the block after it, or a new paragraph when nothing follows."],
   [
     "resizeTable(tablePos, { row, column })",
-    "Adds rows and columns at the end, or with negative counts removes up to that many trailing empty ones; one undo step. What dragging a + bar or the corner does.",
+    "Adds rows and columns at the end, or with negative counts removes up to that many trailing empty ones; one undo step. What dragging a + bar or the corner does when it ends.",
+  ],
+  [
+    "previewTableResize(tablePos, { row, column } | null), tableResizePreview(state)",
+    "Shows what `resizeTable` would do as decorations in this editor alone, without changing the document; `null` ends it. What a + bar shows while it is dragged.",
   ],
 ];
 

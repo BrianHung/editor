@@ -57,7 +57,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 The menu opens on `/`. While it is mounted, it adds its completion source to the editor, which turns on `@editor-components/autocomplete`; the editor needs nothing more.
 
 ```tsx
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
 const extension = defineBasicExtension();

@@ -66,7 +66,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineTable, insertTable } from "@editor-components/table";
 import { TableControls } from "@/components/ui/table-controls";
 
@@ -86,7 +86,7 @@ Insert a table with a command, from a button or a slash menu item:
 insertTable({ rows: 3, columns: 3, headerRow: true })(view.state, view.dispatch);
 ```
 
-Point at a table for its controls. A grip on the hovered row or column selects it and opens its menu: insert above or below, duplicate, clear or delete. The + bars add a row or column at the end; drag one out to add several as you go, or back in to remove the empty ones at the end (never a line with something in it), and drag the corner for rows and columns at once. The whole drag is one undo step.
+Point at a table for its controls. A grip on the hovered row or column selects it and opens its menu: insert above or below, duplicate, clear or delete. The + bars add a row or column at the end; drag one out to add several as you go, or back in to remove the empty ones at the end (never a line with something in it), and drag the corner for rows and columns at once. While you drag, the new rows and columns are a preview drawn in your editor alone; the table changes once, when you let go, so other people see one change and the whole drag is one undo step. `previewTableResize(tablePos, { row, column })` shows such a preview from your own controls, `tableResizePreview(state)` reads it, and `resizeTable` makes it.
 
 <AttrTable head={["Keys", "Action"]} rows={api.tableKeys} />
 

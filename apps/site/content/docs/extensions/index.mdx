@@ -41,9 +41,9 @@ Helpers take a state or a view. Commands are ProseMirror `Command`s.
 
 ## Nodes and marks
 
-`@editor-components/extensions` has one extension per feature. `defineBasicExtension()` includes them all.
+`@editor-components/extensions` has one extension per feature. `defineBasicExtension()`, from `@editor-components/extensions/basic`, includes them all, and code blocks, so it also needs `@editor-components/code-block`.
 
-<PackageManagers install="@editor-components/extensions @editor-components/core @editor-components/code-block" />
+<PackageManagers install="@editor-components/extensions @editor-components/core" />
 
 ```ts title="editor.ts"
 import { union } from "@editor-components/core";
