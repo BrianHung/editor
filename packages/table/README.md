@@ -35,7 +35,7 @@ A header row is a first row of `table_header` cells, and a header column a first
 
 A header row stays first. `tableLineAction` inserts nothing before it, and `moveTableLine` moves nothing above it and doesn't move it. A row added below it is a body row.
 
-While a long table scrolls, its header row stays at the top of the box it scrolls in. `defineTable({ stickyHeader: false })` turns this off.
+While a long table scrolls, its header row stays at the top of the box it scrolls in, or of the window when that box is partly out of view. `defineTable({ stickyHeader: false })` turns this off.
 
 ## Rows and columns
 

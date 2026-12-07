@@ -71,10 +71,13 @@ const tabAddingRows: Command = (state, dispatch) => {
   let added: Transaction | undefined;
   if (!addRowAfter(state, (tr) => (added = tr)) || !added) return false;
   if (!dispatch) return true;
-  // Moving between cells only sets the selection, so it carries over onto the added row's step.
-  const tr = added;
-  goToNextCell(1)(state.apply(tr), (move) => tr.setSelection(move.selection));
-  dispatch(tr.scrollIntoView());
+  // Into the added row's first cell, the first place after the cell the cursor is in. Found in the
+  // step's own document: applying it to the state would run other plugins' appended changes too.
+  const { $head } = state.selection;
+  let depth = $head.depth;
+  while (depth > 0 && !String($head.node(depth).type.spec.tableRole).includes("cell")) depth--;
+  const next = Selection.findFrom(added.doc.resolve(added.mapping.map($head.after(depth))), 1, true);
+  dispatch((next ? added.setSelection(next) : added).scrollIntoView());
   return true;
 };
 

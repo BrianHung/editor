@@ -54,9 +54,9 @@ function scrollParent(el: Element): Element | null {
  * A table in its scroll area: `<div data-table>` around the `<table>`, which a page's layout lets
  * reach past the text column, scrolling sideways when the table is wider than the page.
  *
- * With `sticky`, a header row stays at the top of the box the page scrolls in while the rest of the
- * table passes under it: the scroll area clips sideways, so CSS's `position: sticky` can't, and the
- * view moves the row instead, by `--editor-table-header-offset` (and `data-stuck` on the table
+ * With `sticky`, a header row stays at the top of the box the page scrolls in (or of the window, when
+ * that box is partly out of view) while the rest of the table passes under it: the scroll area clips
+ * sideways, so CSS's `position: sticky` can't, and the view moves the row instead, by `--editor-table-header-offset` (and `data-stuck` on the table
  * while it is moved). `--editor-table-sticky-top` keeps it below a bar of the app's own.
  */
 export class TableView implements NodeView {
@@ -118,7 +118,8 @@ export class TableView implements NodeView {
     if (!this.listening || !row || !this.dom.isConnected) return this.place(0);
     const box = scrollParent(this.dom);
     const inset = Number.parseFloat(getComputedStyle(this.dom).getPropertyValue("--editor-table-sticky-top")) || 0;
-    const top = (box ? box.getBoundingClientRect().top : 0) + inset;
+    // The box's top, or the window's when the box itself has scrolled partly out of view.
+    const top = Math.max(box ? box.getBoundingClientRect().top : 0, 0) + inset;
     const rect = this.table.getBoundingClientRect();
     const room = rect.height - row.getBoundingClientRect().height;
     this.place(Math.max(0, Math.min(top - rect.top, room)));

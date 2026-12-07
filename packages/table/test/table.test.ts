@@ -1,7 +1,7 @@
-import { type Extension, createState, defineNodes, Priority, union, withPriority } from "@editor-components/core";
+import { type Extension, createState, defineNodeAttr, defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { closeHistory } from "prosemirror-history";
-import { TextSelection } from "prosemirror-state";
+import { Plugin, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { defineTable, exitTable, insertTable, moveTableLine, resizeTable, tableLineAction, toggleTableHeader } from "../src";
@@ -39,8 +39,24 @@ const cells = (view: EditorView) => {
   return out;
 };
 
-test("Tab in a table's last cell adds a row and moves into it, as one undo step", () => {
-  const { view, type, press } = page(grid([["a", "b"]]));
+/** Marks each new cell, after the change that made it, as block ids do. */
+const marksCells = union(
+  defineNodeAttr({ type: "table_cell", attr: "seen", default: false }),
+  definePlugin(
+    new Plugin({
+      appendTransaction: (_trs, _old, state) => {
+        const tr = state.tr;
+        state.doc.descendants((node, pos) => {
+          if (node.type.name === "table_cell" && !node.attrs.seen) tr.setNodeAttribute(pos, "seen", true);
+        });
+        return tr.docChanged ? tr : null;
+      },
+    }),
+  ),
+);
+
+test("Tab in a table's last cell adds a row and moves into it, as one undo step, beside a plugin that changes new cells", () => {
+  const { view, type, press } = setup(union(defineBasicExtension(), defineTable(), marksCells), grid([["a", "b"]]));
   view.dispatch(closeHistory(view.state.tr.setSelection(TextSelection.create(view.state.doc, 6))));
   press("Tab");
   type("new");
