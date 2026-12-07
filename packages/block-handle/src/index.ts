@@ -128,25 +128,35 @@ function blockHandleView(view: EditorView) {
   let frame = 0;
   // Nothing is written while a button is down: an editor state written in the middle of a click or
   // a drag of the text would put the selection back where it was before the press. A press ends at
-  // the first move with no button down (a drag of a block ends without a mouseup).
+  // mouseup, or at the first move with no button down (a drag of a block ends without a mouseup).
   let pressed = false;
+  const follow = (x: number, y: number) => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      if (view.isDestroyed || pressed || view.composing || !key.getState(view.state) || key.getState(view.state)!.dragging) return;
+      // Read a selection the press just made before writing, or this state would put the old one back.
+      (view as unknown as { domObserver: { flush(): void } }).domObserver.flush();
+      const state = key.getState(view.state)!;
+      const hovered = blockAtPoint(view, x, y);
+      if (hovered !== state.hovered) view.dispatch(update(view.state, { hovered }));
+    });
+  };
   const down = () => {
     pressed = true;
     cancelAnimationFrame(frame);
   };
-  const move = (e: MouseEvent) => {
-    cancelAnimationFrame(frame);
-    if (e.buttons) return;
+  const up = (e: MouseEvent) => {
     pressed = false;
-    frame = requestAnimationFrame(() => {
-      const state = key.getState(view.state);
-      if (view.isDestroyed || !state || state.dragging || pressed || view.composing) return;
-      const hovered = blockAtPoint(view, e.clientX, e.clientY);
-      if (hovered !== state.hovered) view.dispatch(update(view.state, { hovered }));
-    });
+    if (e.target instanceof Node && view.dom.contains(e.target)) follow(e.clientX, e.clientY);
+  };
+  const move = (e: MouseEvent) => {
+    if (e.buttons) return cancelAnimationFrame(frame);
+    pressed = false;
+    follow(e.clientX, e.clientY);
   };
   view.dom.addEventListener("mousemove", move);
   window.addEventListener("mousedown", down, true);
+  window.addEventListener("mouseup", up, true);
 
   // The handle hides while a block is dragged, so the button that started the drag may be gone when
   // it ends, and its dragend with it. End it after the drop has been handled (bubbling, so ProseMirror
@@ -189,6 +199,7 @@ function blockHandleView(view: EditorView) {
       cancelAnimationFrame(frame);
       view.dom.removeEventListener("mousemove", move);
       window.removeEventListener("mousedown", down, true);
+      window.removeEventListener("mouseup", up, true);
       listen(false);
     },
   };
