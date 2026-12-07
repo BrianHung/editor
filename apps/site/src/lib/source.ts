@@ -2,7 +2,7 @@ import type { DocGroup, DocLink } from "@brianhung/docs-ui";
 import { docs } from "collections/server";
 import { loader } from "fumadocs-core/source";
 
-/** Every page, at its path: `/`, `/docs/<id>/`, `/examples/<id>/`. The sidebar's order is `content/meta.json`. */
+/** Every page, at its path: `/` and `/docs/<id>/`. The sidebar's order is `content/meta.json`. */
 export const source = loader({ baseUrl: "/", source: docs.toFumadocsSource() });
 
 export type Page = NonNullable<ReturnType<typeof source.getPage>>;
@@ -21,14 +21,11 @@ const group = (label: string) => SIDEBAR.find((g) => g.label === label)?.links ?
 
 export const SECTIONS: DocLink[] = group("Sections");
 export const COMPONENTS: DocLink[] = group("Components");
-export const EXAMPLES: DocLink[] = group("Examples");
 
-/** Previous and Next step through the sections and the components, not the examples. */
+/** Previous and Next step through the sections and the components. */
 export const READING_ORDER: DocLink[] = [...SECTIONS, ...COMPONENTS];
 
 export const docPage = (id: string) => source.getPage(["docs", id]);
-export const examplePage = (id: string) => source.getPage(["examples", id]);
 export const homePage = () => source.getPage([])!;
 
 export const DOC_IDS = source.getPages().flatMap((p) => (p.slugs[0] === "docs" ? [p.slugs[1]!] : []));
-export const EXAMPLE_IDS = source.getPages().flatMap((p) => (p.slugs[0] === "examples" ? [p.slugs[1]!] : []));

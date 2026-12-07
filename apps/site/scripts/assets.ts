@@ -31,8 +31,8 @@ const meta: string[] = JSON.parse(read(join(content, "meta.json"))).pages;
 const rules: MarkdownRules = {
   site: SITE,
   tables: api as unknown as MarkdownRules["tables"],
-  // `@/registry/x.tsx` is editor-components' registry and `@/pages/examples/<id>/x.tsx` its example;
-  // anything else is beside the page
+  // `@/registry/x.tsx` is editor-components' registry and `@/pages/examples/<id>/x.tsx` a component's
+  // demo; anything else is beside the page
   resolve: (dir, path) =>
     path.startsWith("@/registry/") ? join(demo, path.slice(2)) : path.startsWith("@/pages/") ? join(demo, "src", path.slice(2)) : posix.join(dir, path),
   blocks: { ComponentLinks: () => docIndex(group("Components")), ComponentGrid: () => docIndex(group("Components")) },
@@ -65,19 +65,14 @@ const docIndex = (links: Link[]) =>
 
 // In the sidebar's order
 const DOCS = meta.filter((item) => item.startsWith("docs/")).map((item) => posix.basename(item));
-const EXAMPLES = group("Examples");
-const examples = (link: (id: string) => string) =>
-  EXAMPLES.map((e) => `- [${e.title}](${link(e.id)}): ${frontmatter(`examples/${e.id}`).description}`).join("\n");
 
 const home = page(".");
 
-// The pages, for the sitemap: the home page, the gallery, the examples' index, each example and doc
-const PAGES = ["/", "/gallery/", "/examples/", ...EXAMPLES.map((e) => e.href), ...DOCS.map((id) => `/docs/${id}/`)];
+// The pages, for the sitemap: the home page, the gallery and each doc
+const PAGES = ["/", "/gallery/", ...DOCS.map((id) => `/docs/${id}/`)];
 
 const files: Record<string, string> = {
   "docs.md": pageMarkdown(home, `Live docs: ${SITE}/`),
-  "examples.md": `# Examples\n\nRecipes and integrations to copy into your app.\n\n${examples((id) => `${SITE}/examples/${id}.md`)}\n`,
-  ...Object.fromEntries(EXAMPLES.map((e) => [`examples/${e.id}.md`, pageMarkdown(page(`examples/${e.id}`), `Live example: ${SITE}/examples/${e.id}/`)])),
   ...Object.fromEntries(DOCS.map((id) => [`docs/${id}.md`, pageMarkdown(page(`docs/${id}`), `Live docs: ${SITE}/docs/${id}/`)])),
   "llms.txt": `# ${NAME}
 
@@ -114,10 +109,8 @@ ${docIndex(group("Sections"))}
 ${docIndex(group("Components"))}
 - [Registry index](${SITE}/r/registry.json): every shadcn/ui item; add one with \`npx shadcn@latest add ${SITE}/r/<item>.json\`.
 
-## Examples
+## Source
 
-- [Examples](${SITE}/examples.md): index of the recipes.
-${examples((id) => `${SITE}/examples/${id}.md`)}
 - [Source](${REPO}): the packages and this site.
 `,
   "robots.txt": robotsTxt(SITE),

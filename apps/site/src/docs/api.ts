@@ -18,10 +18,11 @@ export const shortcuts: string[][] = [
 ];
 
 export const math: string[][] = [
-  ["`$$x^2$$`", "Inline equation"],
-  ["`$$` and a space on an empty line", "Block equation, open for editing"],
+  ["`$x^2$` or `$$x^2$$`, closed in a line", "Inline equation"],
+  ["`$$` and a space, or Enter, on an empty line", "Block equation, open for editing"],
+  ["Backspace right after either", "The text back, as typed"],
   ["⌘⌥E", "The selected text as an inline equation"],
-  ["Click, Enter on a selected equation, or an arrow key onto an inline one", "Opens it, with its TeX selected"],
+  ["Click, Enter on a selected equation, or an arrow key onto an inline one", "Opens it, the cursor at the end it came in from"],
 ];
 
 export const entryPoints: string[][] = [
@@ -410,9 +411,10 @@ export const tableKeys: string[][] = [
 
 export const mathCommands: [string, string][] = [
   ["insertMathInline(), insertMathBlock()", "Inserts an equation and opens it."],
-  ["openMath(pos)", "Opens the equation at a position, with its TeX selected."],
-  ["setMathDraft(latex)", "Changes the open equation's draft, which previews in place."],
-  ["commitMath(), cancelMath(), closeMath()", "Keeps the draft, or puts the equation back as it was, and closes it."],
+  ["openMath(pos, select?)", "Opens the equation at a position, the cursor at its TeX's start or end, or all of it selected."],
+  ["setMathSource(latex)", "Changes the open equation's TeX, only the characters that differ."],
+  ["closeMath(exit?)", "Closes it, the cursor before or after it, or the equation selected."],
+  ["mathEditing(state)", "The open equation: its position, TeX and edit mode."],
 ];
 
 export const embed: string[][] = [
@@ -477,10 +479,11 @@ export const videoInput: string[][] = [
 ];
 
 export const mathKeys: string[][] = [
-  ["Typing", "Previews in place", "Previews in place"],
-  ["Enter", "Commits, cursor after it", "Commits, block selected"],
-  ["Shift+Enter", "New line", "New line"],
-  ["Escape, or clicking away", "Back as it was", "Keeps the edit"],
+  ["Typing", "Edits the TeX, previewed", "Edits the TeX, previewed"],
+  ["Enter or Escape", "Closes it, cursor after it", "Closes it, block selected"],
+  ["Shift+Enter", "Closes it", "New line"],
+  ["← at the start, → at the end", "Leaves on that side", "↑ on the first line, ↓ on the last"],
+  ["Backspace in an empty equation", "Removes it", "An empty line"],
 ];
 
 export const imageOptions: PropRow[] = [

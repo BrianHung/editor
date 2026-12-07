@@ -12,13 +12,11 @@ export const site: SiteConfig = {
   nav: [
     { id: "docs", label: "Docs", href: "/" },
     { id: "gallery", label: "Gallery", href: "/gallery/" },
-    { id: "examples", label: "Examples", href: "/examples/" },
   ],
   github: REPO,
   npm: PACKAGE,
   sidebar: SIDEBAR,
   readingOrder: READING_ORDER,
   prompt: "Read {url} and help me add editor-components to my app.",
-  wide: ["/gallery/"],
   themeKey: "demo:theme",
 };

@@ -31,8 +31,6 @@
     "docs/code-block",
     "docs/emoji",
     "docs/find",
-    "docs/character-count",
-    "---Examples---",
-    "examples/message-box"
+    "docs/character-count"
   ]
 }

@@ -30,12 +30,35 @@ test("a demo's View Code is the example's file from editor-components", async ({
   await expect(page.getByText("export function TableDemo()").first()).toBeAttached();
 });
 
-test("the home page shows each look from editor-components", async ({ page }) => {
+test("the home page shows each look from editor-components, the chat apps mid-conversation", async ({ page }) => {
   await page.goto("/");
-  for (const look of ["Linear", "Notion"]) {
+  for (const look of ["Notion", "Linear", "Slack", "Claude", "ChatGPT"]) {
     await page.getByRole("tab", { name: look }).click();
-    await expect(page.getByRole("region", { name: look }).first()).toBeVisible();
+    await expect(page.getByRole("region", { name: look })).toBeVisible();
   }
+  // A conversation, not the new chat (the gallery's): a message in the thread and the reply box under it.
+  await page.getByRole("tab", { name: "Claude" }).click();
+  const claude = page.getByRole("region", { name: "Claude" });
+  await expect(claude.getByLabel("Reply")).toBeVisible();
+  await expect(claude.getByText("What can I help you with?")).toHaveCount(0);
+  await page.getByRole("tab", { name: "ChatGPT" }).click();
+  const chatgpt = page.getByRole("region", { name: "ChatGPT" });
+  await expect(chatgpt.getByText("How do I rename a git branch?")).toBeVisible();
+  await expect(chatgpt.getByText("What should we work on?")).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "New chat" })).toHaveCount(0);
+});
+
+test("there is no footer, and the sidebar reaches the window's bottom at the end of a long page", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1211 });
+  await page.goto("/docs/table/");
+  await expect(page.locator("footer")).toHaveCount(0);
+  await expect(page.getByText("MIT License")).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const sidebar = page.locator("aside").filter({ has: page.getByRole("navigation", { name: "Docs" }) });
+  await expect.poll(async () => (await sidebar.boundingBox())!.y + (await sidebar.boundingBox())!.height).toBeCloseTo(1211, 0);
+  // Its last page is reachable.
+  await sidebar.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await expect(sidebar.getByRole("link").last()).toBeInViewport();
 });
 
 test("the gallery opens on the look in the URL", async ({ page }) => {

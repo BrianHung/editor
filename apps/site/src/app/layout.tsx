@@ -7,19 +7,7 @@ export { viewport } from "@brianhung/docs-ui/server";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <DocsRoot
-      site={site}
-      Providers={Providers}
-      footer={
-        <>
-          Built on{" "}
-          <a href="https://prosemirror.net" className="underline decoration-current/30 underline-offset-4 transition-colors hover:text-foreground hover:decoration-current">
-            ProseMirror
-          </a>
-          . MIT License.
-        </>
-      }
-    >
+    <DocsRoot site={site} Providers={Providers}>
       {children}
     </DocsRoot>
   );

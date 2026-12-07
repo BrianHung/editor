@@ -1,10 +1,10 @@
 ---
 title: Math
-description: Inline and block equations in TeX, rendered with KaTeX and edited in a popover.
+description: Inline and block equations in TeX, rendered with KaTeX and edited in a popover or in place.
 ---
 
 import * as api from "@/docs/api";
-import { MathDemo } from "@/pages/examples/math/demo";
+import { MathDemo, MathInPlaceDemo } from "@/pages/examples/math/demo";
 import demo from "@/pages/examples/math/demo.tsx?raw";
 import source from "@/registry/math-editor.tsx?raw";
 
@@ -83,13 +83,27 @@ const extension = union(defineBasicExtension(), defineMath(), defineMathViews())
 
 <AttrTable head={["Input", "Result"]} rows={api.math} />
 
-While an equation is open, its draft previews in place, and each edit is one undo step. TeX that doesn't parse can't be committed.
+A dollar sign is a delimiter only where Markdown math reads one, so prose with prices stays prose: the opening `$` has no backslash, letter or digit before it and no space after it, the closing one no space or backslash before it, and neither is in code. "It costs $5 and $10", `\$x$` and `` `$x$` `` stay text.
+
+While an equation is open, each change to its TeX is an edit of the document: the equation previews it, and ⌘Z undoes it in the editor's history. TeX that doesn't parse marks the equation invalid, with KaTeX's message.
 
 <AttrTable head={["Key", "Inline", "Block"]} rows={api.mathKeys} />
 
-The nodes are `math_inline` and `math_block`, with the source in `attrs.latex`. In HTML they are `<span data-math-inline data-latex="…">` and `<div data-math-block data-latex="…">`.
+The nodes are `math_inline` and `math_block`, and their text is the TeX, so two people editing one equation merge character by character. In HTML they are `<span data-math-inline>…</span>` and `<div data-math-block>…</div>` holding the TeX. Plain text on the clipboard has each equation in dollar signs. The rendered equation carries KaTeX's MathML, which names it for screen readers.
 
 ## Examples
+
+### Edited in place
+
+`defineMath({ edit: "in-place" })` edits an equation's TeX in the line: its source stands where it was while the cursor is in it, and a block equation previews under its source. No popover is needed.
+
+<ComponentPreview code={demo}>
+  <MathInPlaceDemo />
+</ComponentPreview>
+
+```tsx
+const extension = union(defineBasicExtension(), defineMath({ edit: "in-place" }), defineMathViews());
+```
 
 ### Your own popover
 
@@ -111,7 +125,7 @@ function EquationPopover() {
 }
 ```
 
-The views are `[data-math-inline]` and `[data-math-block]`, with `data-empty`, `data-editing` and `data-invalid`.
+The views are `[data-math-inline]` and `[data-math-block]`, with `data-empty`, `data-editing` (`"popover"` or `"in-place"`) and `data-invalid`. Inside, `[data-slot=math-render]` is the rendered equation and `[data-slot=math-source]` its TeX, shown only while edited in place.
 
 ## API Reference
 
