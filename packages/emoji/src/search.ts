@@ -1,4 +1,4 @@
-import { type EmojiStore, unifiedToNative } from "@emoji-components/core";
+import { type EmojiRecord, type EmojiStore, unifiedToNative } from "@emoji-components/core";
 
 /** One emoji a search found. */
 export interface EmojiMatch {
@@ -10,6 +10,10 @@ export interface EmojiMatch {
   name: string;
   /** The shortcode the query matched, else its first: `"thumbsup"`. */
   shortcode: string;
+  /** Where in `shortcode` the query matched, `[start, end)`: `[0, 6]` for `thumbs`. Null when it matched the name or a keyword. */
+  match: [number, number] | null;
+  /** Its record in the store, untoned: what emoji-components' menus draw. */
+  record: EmojiRecord;
 }
 
 /** Options for `searchEmoji`. */
@@ -28,19 +32,20 @@ export function searchEmoji(store: EmojiStore, query: string, { limit = 8 }: Sea
   if (!q || limit <= 0 || store.status() !== "ready") return [];
   const out: EmojiMatch[] = [];
   const seen = new Set<string>();
-  const add = (unified: string, shortcode: string | undefined) => {
+  const add = (unified: string, shortcode: string | undefined, match: [number, number] | null) => {
     const record = store.get(unified);
     if (!record || record.imageUrl || seen.has(record.unified) || out.length >= limit) return;
     seen.add(record.unified);
     const toned = store.withSkinTone(record.unified);
     const emoji = toned === record.unified ? record.emoji : unifiedToNative(toned);
-    out.push({ emoji, unified: toned, name: record.name, shortcode: shortcode ?? record.shortcodes[0] ?? record.name.replace(/\s+/g, "_") });
+    const code = shortcode ?? record.shortcodes[0] ?? record.name.replace(/\s+/g, "_");
+    out.push({ emoji, unified: toned, name: record.name, shortcode: code, match, record });
   };
-  for (const { record, shortcode } of store.completeShortcode(q, limit)) add(record.unified, shortcode);
+  for (const { record, shortcode, match } of store.completeShortcode(q, limit)) add(record.unified, shortcode, match);
   if (out.length < limit) {
     // The keyword engine may be asynchronous (a custom `search`); only a synchronous answer fills in here.
     const more = store.query(q, { limit });
-    if (Array.isArray(more)) for (const record of more) add(record.unified, undefined);
+    if (Array.isArray(more)) for (const record of more) add(record.unified, undefined, null);
   }
   return out;
 }

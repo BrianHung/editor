@@ -1,9 +1,10 @@
-import { union } from "@editor-components/core";
+import { createState, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { Editor, useEditorView } from "@editor-components/react";
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
-import type { EditorView } from "prosemirror-view";
+import { EditorView } from "prosemirror-view";
+import { useLayoutEffect, useRef, useState } from "react";
 import { afterEach, expect, test } from "vitest";
 import { type CompletionSource, defineAutocomplete } from "../src";
 import { Autocomplete, useAutocomplete } from "../src/react";
@@ -74,4 +75,47 @@ test("the list is a listbox the text controls, with grouped options, the highlig
   expect(options[0]!.getAttribute("aria-selected")).toBe("true");
   expect(options[0]!.querySelector("mark")?.textContent).toBe("Al");
   expect(view.dom.querySelector("[data-autocomplete-query]")?.textContent).toBe("@al");
+});
+
+/** A view the app makes and owns (a composer's), its state in React. */
+function Composer() {
+  const [initial] = useState(() => createState(union(defineBasicExtension(), defineAutocomplete({ sources: [people] }))));
+  const [state, setState] = useState(initial);
+  const [owned, setOwned] = useState<EditorView | null>(null);
+  const mount = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const made: EditorView = new EditorView(mount.current, {
+      state: initial,
+      dispatchTransaction: (tr) => {
+        const next = made.state.apply(tr);
+        made.updateState(next);
+        setState(next);
+      },
+    });
+    setOwned(made);
+    return () => made.destroy();
+  }, [initial]);
+  return (
+    <>
+      <div ref={mount} />
+      <Editor.Provider view={owned} state={state}>
+        <Menu />
+      </Editor.Provider>
+    </>
+  );
+}
+
+test("under Editor.Provider, the parts serve a view the app owns: @ lists people, and a click picks one", async () => {
+  render(<Composer />);
+  await act(async () => {});
+  for (const ch of "hi @al") await act(async () => view.dispatch(view.state.tr.insertText(ch)));
+  const list = document.querySelector("[role=listbox]")!;
+  expect(view.dom.getAttribute("aria-controls")).toBe(list.id);
+  const options = [...list.querySelectorAll("[role=option]")];
+  expect(options.map((o) => o.textContent)).toEqual(["Alan Turing", "Ada Lovelace"]);
+  // The highlight stays on the option it was on as the list reorders under the query.
+  expect(view.dom.getAttribute("aria-activedescendant")).toBe(list.querySelector("[aria-selected=true]")!.id);
+  await act(async () => void fireEvent.click(options[0]!));
+  expect(view.state.doc.textContent).toBe("hi Alan Turing");
+  expect(document.querySelector("[role=listbox]")).toBe(null);
 });

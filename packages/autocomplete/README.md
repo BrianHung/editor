@@ -94,6 +94,8 @@ While the list is open the text has `aria-expanded`, `aria-haspopup="listbox"` a
 
 The unstyled parts are `Autocomplete.Root`, `List`, `Group`, `Item`, `CloseItem` (the close option's row, after the list), `Label` (the match in `<mark>`s) and `Status`.
 
+The hook and the parts read the nearest `Editor.Root`. For a view you own (a composer's), put `defineAutocomplete({ sources })` in its state and render the menu under `<Editor.Provider view={view} state={state}>` from `@editor-components/react`; every source, `@`, `/` or `:`, works the same there.
+
 ```tsx
 const list = useAutocomplete<Block>();
 <Popover.Root open={list.open}>

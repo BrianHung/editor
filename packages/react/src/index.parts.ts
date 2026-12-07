@@ -1,2 +1,3 @@
 export { Content, type ContentProps } from "./content";
+export { Provider, type ProviderProps } from "./provider";
 export { Root, type RootProps } from "./root";

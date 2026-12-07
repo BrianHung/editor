@@ -33,13 +33,15 @@ export default function Page() {
 }
 ```
 
+For a view you own (a composer's or a field's, mounted by your own code), `<Editor.Provider view={view} state={state}>` gives the hooks and parts under it that view: render it with the view's state on every change. Its plugins are yours to make, so `useExtension` and `useCompartment` aren't available under it.
+
 `extension` and `defaultContent` are read on mount. HTML content needs a DOM to parse, so a server renders the editor empty and the browser fills it in as it hydrates; to render the content on the server too, pass it as JSON (`doc.toJSON()`). `useEditorState(select, equal?)` re-renders a component only when its selected value changes. `useCommand()` runs a ProseMirror command on the view and returns focus to the text. `useExtension(extension)` adds plugins and keys while a component is mounted; when two components add the same extension, it stays until both have unmounted.
 
 ## Entry points
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useEditable`, `useCommand`, `useCompartment`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `PortalContainerProvider`, `usePortalContainer`, `shallowEqual` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `useEditorState`, `useEditorView`, `useEditable`, `useCommand`, `useCompartment`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `PortalContainerProvider`, `usePortalContainer`, `shallowEqual` |
 | `/tokens.css` | Design tokens (`--editor-*`), light and dark |
 | `/content.css` | Typography for the document, at zero specificity |
 | `/theme.css` | Tailwind v4 utilities for the tokens |

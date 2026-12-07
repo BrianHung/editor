@@ -17,11 +17,16 @@ const editor = (content?: string) =>
 
 test("search puts the exact shortcode first, then longer shortcodes, then keywords; what you pick most rises, in your skin tone", () => {
   expect(searchEmoji(store, "smile").map((m) => m.emoji)[0]).toBe("😄");
-  expect(searchEmoji(store, ":tada:")).toEqual([{ emoji: "🎉", unified: "1f389", name: "party popper", shortcode: "tada" }]);
-  // "happy" is no shortcode; it is a keyword of the smiling faces.
-  const happy = searchEmoji(store, "happy", { limit: 5 }).map((m) => m.emoji);
+  const [tada, ...more] = searchEmoji(store, ":tada:");
+  expect(more).toEqual([]);
+  // The match is where in the shortcode the query is, for a menu to mark.
+  expect(tada).toMatchObject({ emoji: "🎉", unified: "1f389", name: "party popper", shortcode: "tada", match: [0, 4] });
+  expect(tada!.record).toBe(store.get("1f389"));
+  // "happy" is no shortcode; it is a keyword of the smiling faces, and matches no part of theirs.
+  const happy = searchEmoji(store, "happy", { limit: 5 });
   expect(happy).toHaveLength(5);
-  expect(happy).toContain("😄");
+  expect(happy.map((m) => m.emoji)).toContain("😄");
+  expect(happy.every((m) => m.match === null)).toBe(true);
   expect(searchEmoji(store, "thumbs").map((m) => m.shortcode)).toEqual(["thumbsup", "thumbsdown"]);
   expect(searchEmoji(store, "")).toEqual([]);
 

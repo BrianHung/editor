@@ -6,7 +6,7 @@ import { useEditorContext } from "./context";
 import { useIsomorphicLayoutEffect } from "./layout-effect";
 
 /*
- * Hooks over the nearest `<Editor.Root>`. They hand out ProseMirror's own state and view: read
+ * Hooks over the nearest `<Editor.Root>` or `<Editor.Provider>`. They hand out ProseMirror's own state and view: read
  * with any helper that takes a state (`isActive(state, "strong")`), run any command on the view.
  */
 
