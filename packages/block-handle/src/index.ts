@@ -126,16 +126,27 @@ function nearestInside(dom: HTMLElement, x: number, y: number): { x: number; y: 
  */
 function blockHandleView(view: EditorView) {
   let frame = 0;
+  // Nothing is written while a button is down: an editor state written in the middle of a click or
+  // a drag of the text would put the selection back where it was before the press. A press ends at
+  // the first move with no button down (a drag of a block ends without a mouseup).
+  let pressed = false;
+  const down = () => {
+    pressed = true;
+    cancelAnimationFrame(frame);
+  };
   const move = (e: MouseEvent) => {
     cancelAnimationFrame(frame);
+    if (e.buttons) return;
+    pressed = false;
     frame = requestAnimationFrame(() => {
       const state = key.getState(view.state);
-      if (view.isDestroyed || !state || state.dragging) return;
+      if (view.isDestroyed || !state || state.dragging || pressed || view.composing) return;
       const hovered = blockAtPoint(view, e.clientX, e.clientY);
       if (hovered !== state.hovered) view.dispatch(update(view.state, { hovered }));
     });
   };
   view.dom.addEventListener("mousemove", move);
+  window.addEventListener("mousedown", down, true);
 
   // The handle hides while a block is dragged, so the button that started the drag may be gone when
   // it ends, and its dragend with it. End it after the drop has been handled (bubbling, so ProseMirror
@@ -177,6 +188,7 @@ function blockHandleView(view: EditorView) {
     destroy: () => {
       cancelAnimationFrame(frame);
       view.dom.removeEventListener("mousemove", move);
+      window.removeEventListener("mousedown", down, true);
       listen(false);
     },
   };
