@@ -45,4 +45,4 @@ export {
   toggleWrap,
   wrapIn,
 } from "./commands";
-export { BLOCK_WIDTHS, type BlockWidth, type BlockWidthOptions, blockWidthAttrs, defineBlockWidth, isBlockWidth, setBlockWidth } from "./width";
+export { type BlockWidth, type BlockWidthOptions, blockWidthAttrs, defineBlockWidth, isBlockWidth, setBlockWidth } from "./width";

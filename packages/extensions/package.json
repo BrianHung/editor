@@ -79,11 +79,6 @@
       "types": "./dist/code/index.d.ts",
       "default": "./dist/code/index.js"
     },
-    "./code-block": {
-      "@editor-components/source": "./src/code-block/index.ts",
-      "types": "./dist/code-block/index.d.ts",
-      "default": "./dist/code-block/index.js"
-    },
     "./color": {
       "@editor-components/source": "./src/color/index.ts",
       "types": "./dist/color/index.d.ts",
@@ -260,8 +255,12 @@
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
   },
-  "homepage": "https://github.com/BrianHung/editor/tree/v3",
+  "homepage": "https://editor-components.brianhung.me/docs/extensions",
+  "bugs": {
+    "url": "https://github.com/BrianHung/editor/issues"
+  },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   }
 }

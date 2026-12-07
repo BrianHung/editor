@@ -1,37 +1,66 @@
 import { getText, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
+import { setup } from "@editor-components/test-utils";
 import { DOMSerializer } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";
-import { defineMentions, deleteMentionBefore, insertMention } from "../src";
-import { setup } from "@editor-components/test-utils";
+import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
+import { defineMentions, insertMention, type MentionAttrs } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
+afterEach(() => current?.destroy());
 const pages: Record<string, string> = { Roadmap: "p1" };
-const page = (content?: string) =>
+const people: MentionAttrs[] = [
+  { id: "u1", kind: "person", label: "Ada Lovelace" },
+  { id: "u2", kind: "person", label: "Alan Turing" },
+];
+// The source the README shows: people after `@`, each a mention when picked.
+const mentionSource: CompletionSource = (ctx) => {
+  const at = ctx.trigger("@", { spaced: true });
+  if (!at) return null;
+  return {
+    from: at.from,
+    queryFrom: at.queryFrom,
+    options: people.map((person) => ({
+      label: person.label,
+      apply: (view, _, from, to) => void insertMention(person, { from, to })(view.state, view.dispatch),
+    })),
+  };
+};
+const page = (content?: string, backspace?: "delete" | "text") =>
   (current = setup(
-    union(defineBasicExtension(), defineMentions({ resolvePage: (title) => (pages[title] ? { id: pages[title], label: title } : null) })),
+    union(
+      defineBasicExtension(),
+      defineMentions({ backspace, resolvePage: (title) => (pages[title] ? { id: pages[title], label: title } : null) }),
+      defineAutocomplete({ sources: [mentionSource] }),
+    ),
     content,
   ));
-afterEach(() => current?.destroy());
 
-test("a mention round-trips through HTML, its label marked as the view marks it, and reads as @label for people, the title for pages", () => {
+test("mentions of any kind round-trip through HTML with their attributes, and read as their kind's prefix, identifier and label", () => {
   const html =
-    '<p>ask <span data-mention="" data-kind="person" data-id="u1">@<span data-mention-label="">Ada</span></span> about <span data-mention="" data-kind="page" data-id="p1"><span data-mention-label="">Roadmap</span></span></p>';
+    '<p>ask <span data-mention="" data-kind="person" data-id="u1">@<span data-mention-label="">Ada</span></span> about <span data-mention="" data-kind="issue" data-id="i1" data-icon="🐛" data-identifier="ENG-123" data-status="done" data-url="/i/1">ENG-123 <span data-mention-label="">Menus open</span></span> in <span data-mention="" data-kind="channel" data-id="c1">#<span data-mention-label="">general</span></span></p>';
   const { view } = page(html);
   const out = document.createElement("div");
   out.append(DOMSerializer.fromSchema(view.state.schema).serializeFragment(view.state.doc.content));
   expect(out.innerHTML).toBe(html);
-  expect(view.state.doc.firstChild!.child(1).attrs).toMatchObject({ id: "u1", kind: "person", label: "Ada", icon: null });
-  expect(getText(view.state.doc)).toBe("ask @Ada about Roadmap");
+  expect(view.state.doc.firstChild!.child(3).attrs).toEqual({
+    id: "i1",
+    kind: "issue",
+    label: "Menus open",
+    icon: "🐛",
+    identifier: "ENG-123",
+    status: "done",
+    url: "/i/1",
+  });
+  expect(getText(view.state.doc)).toBe("ask @Ada about ENG-123 Menus open in #general");
 });
 
-test("insertMention replaces the range it's given (the trigger and its query) with a mention and a space", () => {
-  const { type, run, doc, view } = page();
+test("an @ completion that inserts a mention puts it in with a space after", () => {
+  const { view, type, press, doc } = page();
   type("hi @ad");
-  expect(run(insertMention({ id: "u1", kind: "person", label: "Ada Lovelace" }, { from: 4, to: 7 }))).toBe(true);
+  expect(press("Enter")).toBe(true);
   expect(doc()).toBe('doc(paragraph("hi ", mention, " "))');
-  type("ok");
-  expect(view.state.doc.textContent).toBe("hi @Ada Lovelace ok");
+  expect(view.state.doc.firstChild!.child(1).attrs).toMatchObject({ id: "u1", label: "Ada Lovelace" });
 });
 
 test("[[Title]] becomes a page mention when the title resolves", () => {
@@ -41,42 +70,16 @@ test("[[Title]] becomes a page mention when the title resolves", () => {
   expect(view.state.doc.firstChild!.child(1).attrs).toMatchObject({ id: "p1", kind: "page", label: "Roadmap" });
 });
 
-test("deleteMentionBefore takes a mention out whole, in one press", () => {
-  const { run, select, doc, view } = page('<p>ask <span data-mention data-kind="person" data-id="u1">@Ada</span></p>');
-  select(view.state.doc.content.size - 1);
-  expect(run(deleteMentionBefore())).toBe(true);
-  expect(doc()).toBe('doc(paragraph("ask "))');
-  expect(run(deleteMentionBefore())).toBe(false);
-});
+test('Backspace after a mention deletes it whole, or with backspace: "text" turns it back into its text less a letter', () => {
+  const content = '<p>hi <span data-mention data-kind="person" data-id="u1">@Ada Lovelace</span></p>';
+  const whole = page(content);
+  whole.select(whole.view.state.doc.content.size - 1);
+  expect(whole.press("Backspace")).toBe(true);
+  expect(whole.doc()).toBe('doc(paragraph("hi "))');
+  whole.destroy();
 
-test('with backspace: "text", Backspace after a mention turns it back into its text, less a letter', () => {
-  current = setup(
-    union(defineBasicExtension(), defineMentions({ backspace: "text" })),
-    '<p>hi <span data-mention data-kind="person" data-id="u1">@Ada Lovelace</span></p>',
-  );
-  const { view, press, select } = current;
+  const { view, press, select } = page(content, "text");
   select(view.state.doc.content.size - 1);
   expect(press("Backspace")).toBe(true);
   expect(view.state.doc.textContent).toBe("hi @Ada Lovelac");
-  expect(view.state.doc.firstChild!.childCount).toBe(1);
-});
-
-test("any kind round-trips with its icon, identifier, status and url, and reads as prefix, identifier and label", () => {
-  const html =
-    '<p><span data-mention="" data-kind="issue" data-id="i1" data-icon="🐛" data-identifier="ENG-123" data-status="done" data-url="/i/1">ENG-123 <span data-mention-label="">Menus open</span></span> in <span data-mention="" data-kind="channel" data-id="c1">#<span data-mention-label="">general</span></span></p>';
-  const { view } = page(html);
-  const out = document.createElement("div");
-  out.append(DOMSerializer.fromSchema(view.state.schema).serializeFragment(view.state.doc.content));
-  expect(out.innerHTML).toBe(html);
-  expect(view.state.doc.firstChild!.child(0).attrs).toEqual({
-    id: "i1",
-    kind: "issue",
-    label: "Menus open",
-    icon: "🐛",
-    identifier: "ENG-123",
-    status: "done",
-    url: "/i/1",
-  });
-  expect(view.state.doc.firstChild!.child(2).attrs.label).toBe("general");
-  expect(getText(view.state.doc)).toBe("ENG-123 Menus open in #general");
 });

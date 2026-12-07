@@ -7,45 +7,44 @@ export type CodePreview = "code" | "preview" | "split";
 
 const MODES: readonly CodePreview[] = ["code", "preview", "split"];
 
-/** The code block's language that draws a diagram. */
-export const MERMAID = "mermaid";
+const isMode = (value: unknown): value is CodePreview => (MODES as readonly unknown[]).includes(value);
 
 /** Whether `node` is a code block in Mermaid. */
-export const isMermaid = (node: Node | null | undefined): boolean => !!node?.type.spec.code && node.attrs.language === MERMAID;
+const isMermaid = (node: Node | null | undefined): node is Node => !!node?.type.spec.code && node.attrs.language === "mermaid";
 
-/** How the code block at `pos` shows, or null when it draws no diagram. */
+/** How a code block shows, or null when it draws no diagram (it isn't in Mermaid). */
 export function codePreviewOf(node: Node | null | undefined): CodePreview | null {
   if (!isMermaid(node)) return null;
-  const mode = node!.attrs.preview as string;
-  return (MODES as readonly string[]).includes(mode) ? (mode as CodePreview) : "split";
+  return isMode(node.attrs.preview) ? node.attrs.preview : "split";
 }
 
-/** Show the code, the diagram or both for the code block at `pos`. */
+/** Show the code, the diagram or both for the Mermaid code block at `pos`, or the one the cursor is in. */
 export const setCodePreview =
-  (mode: CodePreview, pos: number): Command =>
+  (mode: CodePreview, pos?: number): Command =>
   (state, dispatch) => {
-    const node = state.doc.nodeAt(pos);
-    if (!isMermaid(node)) return false;
-    dispatch?.(state.tr.setNodeAttribute(pos, "preview", mode));
+    const { $from } = state.selection;
+    const at = pos ?? ($from.parent.type.spec.code ? $from.before() : -1);
+    if (at < 0 || !isMermaid(state.doc.nodeAt(at))) return false;
+    dispatch?.(state.tr.setNodeAttribute(at, "preview", mode));
     return true;
   };
 
 /**
  * Code blocks in Mermaid draw their diagram: `attrs.preview` says whether the block shows its code,
- * the diagram or both (`"split"`, the default), kept in the document as `data-preview`. Draw the
- * diagram with `MermaidPreview` from `@editor-components/mermaid/react`, passed to
+ * the diagram or both (`"split"`, what `null` means), kept in the document as `data-preview`. Draw
+ * the diagram with `MermaidPreview` from `@editor-components/mermaid/react`, passed to
  * `defineCodeBlockViews({ Preview })`.
  */
 export function defineMermaid() {
   return defineNodeAttr({
     type: "code_block",
     attr: "preview",
-    default: "split",
-    validate: "string",
-    toDOM: (value) => (value === "split" ? null : { "data-preview": String(value) }),
+    default: null,
+    validate: "string|null",
+    toDOM: (value) => (isMode(value) && value !== "split" ? { "data-preview": value } : null),
     parseDOM: (dom) => {
       const mode = dom.getAttribute("data-preview");
-      return mode && (MODES as readonly string[]).includes(mode) ? mode : "split";
+      return isMode(mode) && mode !== "split" ? mode : null;
     },
   });
 }

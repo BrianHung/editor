@@ -1,11 +1,26 @@
 import type { Node, NodeSpec, TagParseRule } from "prosemirror-model";
+import type { EditorState } from "prosemirror-state";
 import { normalizeLanguage } from "./languages";
 
 /** The code block at `pos` in `doc`, or null when there is none, `pos` past the end included. */
 export function codeBlockAt(doc: Node, pos: number): Node | null {
   if (pos < 0 || pos >= doc.content.size) return null;
   const node = doc.nodeAt(pos);
-  return node?.type.spec.code ? node : null;
+  return node?.type.spec.code && node.isTextblock ? node : null;
+}
+
+/** The code block a command acts on: the one at `pos`, or without `pos` the one the selection is in or has selected. */
+export function targetCodeBlock(state: EditorState, pos?: number): { pos: number; node: Node } | null {
+  if (pos !== undefined) {
+    const node = codeBlockAt(state.doc, pos);
+    return node ? { pos, node } : null;
+  }
+  const { $from, from, to } = state.selection;
+  for (let depth = $from.depth; depth > 0; depth--) {
+    if ($from.node(depth).type.spec.code) return targetCodeBlock(state, $from.before(depth));
+  }
+  const node = $from.nodeAfter;
+  return node && from + node.nodeSize === to ? targetCodeBlock(state, from) : null;
 }
 
 /** The language a class names: `language-ts`, `lang-ts`, or GitHub's `highlight-source-ts`. */

@@ -1,1 +1,1 @@
-export { Caption, Frame, Placeholder, Resize, Root, Shield } from "./block";
+export { Caption, Frame, Placeholder, Resize, Root, Shield, Status } from "./block";

@@ -37,9 +37,9 @@ test("a resize stores its widths on release, even after an edit above the row", 
   // Unlaid out, every box is at 0: the pointer at 0 is in the gap.
   await act(async () => {
     view.dom.querySelector("[data-column]")!.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 0 }));
-    await new Promise((r) => setTimeout(r, 50));
+    await new Promise(requestAnimationFrame);
   });
-  const handle = place.querySelector("[data-column-resize]")!;
+  const handle = place.querySelector("[data-slot=column-resize]")!;
   await act(async () => void pointer(handle, "pointerdown"));
   await act(async () => void pointer(handle, "pointermove"));
   await act(async () => void view.dispatch(view.state.tr.insertText("y", 1)));

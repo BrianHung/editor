@@ -14,32 +14,40 @@ npm i @editor-components/find
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { defineFind } from "@editor-components/find";
-import { Find } from "@editor-components/find/react";
+import { Find, useFind } from "@editor-components/find/react";
 import { Editor } from "@editor-components/react";
 
 const extension = union(defineBasicExtension(), defineFind());
+
+function FindBar() {
+  const find = useFind();
+  if (!find.open) return null;
+  return (
+    <Find.Root value={find}>
+      <Find.Input />
+      <Find.Toggle option="caseSensitive">Aa</Find.Toggle>
+      <Find.Count />
+      <Find.Previous>Previous</Find.Previous>
+      <Find.Next>Next</Find.Next>
+      <Find.ReplaceInput />
+      <Find.Replace>Replace</Find.Replace>
+      <Find.ReplaceAll>Replace All</Find.ReplaceAll>
+      <Find.Close>Done</Find.Close>
+    </Find.Root>
+  );
+}
 
 function Page() {
   return (
     <Editor.Root extension={extension}>
       <Editor.Content />
-      <Find.Root>
-        <Find.Input />
-        <Find.Toggle option="caseSensitive">Aa</Find.Toggle>
-        <Find.Count />
-        <Find.Previous>Previous</Find.Previous>
-        <Find.Next>Next</Find.Next>
-        <Find.ReplaceInput />
-        <Find.Replace>Replace</Find.Replace>
-        <Find.ReplaceAll>Replace All</Find.ReplaceAll>
-        <Find.Close>Done</Find.Close>
-      </Find.Root>
+      <FindBar />
     </Editor.Root>
   );
 }
 ```
 
-Show the bar while `useFind().open` is true, in a popover or anywhere else.
+Show the bar while `find.open` is true, in a popover or anywhere else. Its field takes focus when find opens.
 
 ## Keys
 
@@ -79,7 +87,7 @@ In regular expression mode, a replacement can refer to the match with `$&`, to g
 
 ## React
 
-`useFind()` returns the find state with actions: `setQuery`, `setOption`, `next`, `previous`, `replace`, `replaceAll`, `show`, `close`, and `anchor` for positioning a popover against the editor.
+`useFind()` returns the find state with actions: `setQuery`, `setOption`, `next`, `previous`, `replace`, `replaceAll`, `show` (open find and focus its field), and `close({ select, focus })`, which by default selects the current match and gives the text its focus back. `anchor` positions a popover against the editor, and `inputRef` is the field `show` focuses: `Find.Input` attaches it, and so can a field of your own.
 
 The `Find` parts are built on React Aria and render no classes. Style them by `data-slot` and their state attributes.
 
@@ -94,7 +102,7 @@ The `Find` parts are built on React Aria and render no classes. Style them by `d
 | `Find.Toggle` | Toggle button for `option`, with `aria-pressed` | `data-option`, `data-selected` |
 | `Find.Close` | Button | |
 
-Pass `formatCount` to `Find.Root` to change how the count reads and is announced.
+The parts' words are in English. For others, wrap the bar in `<FindLabels.Provider value={{ ...defaultFindLabels, find: "Rechercher" }}>`; `count(current, total)` sets how the count reads and is announced.
 
 ## License
 

@@ -1,4 +1,4 @@
-import { defineKeymap, defineNodes, definePlugin, type Extension, Priority, union, withPriority } from "@editor-components/core";
+import { defineKeymap, defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
@@ -14,7 +14,7 @@ export interface PageTitleOptions {
  * handle and blocks don't move above it. While it is empty it shows `placeholder` as
  * `data-placeholder`.
  */
-export function definePageTitle({ placeholder = "Untitled" }: PageTitleOptions = {}): Extension<"title", never> {
+export function definePageTitle({ placeholder = "Untitled" }: PageTitleOptions = {}) {
   return union(
     // Above defineDoc(): the first definition of a name wins.
     withPriority(defineNodes({ doc: { content: "title block+" } }), Priority.high),
@@ -41,7 +41,7 @@ export function definePageTitle({ placeholder = "Untitled" }: PageTitleOptions =
         },
       }),
     ),
-  ) as Extension<"title", never>;
+  );
 }
 
 /**

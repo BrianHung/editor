@@ -1,16 +1,17 @@
-import { defineKeymap, definePlugin, Priority, union, withPriority } from "@editor-components/core";
-import { closeLinkEditor, linkAt, linkEditorOpen, normalizeHref, openLinkEditor, removeLink, updateLink } from "@editor-components/extensions/link";
-import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
+import { defineKeymap, Priority, withPriority } from "@editor-components/core";
+import { linkAt, normalizeHref, removeLink, setLink } from "@editor-components/extensions/link";
+import { closeLinkEditor, closeLinkPopover, linkPopoverState, openLinkEditor } from "@editor-components/link-popover";
+import type { EditorState } from "prosemirror-state";
 import { type FocusEvent as ReactFocusEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { rangeAnchor, shallowEqual, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
+import { rangeAnchor, shallowEqual, useEditable, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
 
 /** The link at the cursor and what can be done to it; what `LinkPopover`'s parts are built from. */
 export interface UseLinkPopover {
   /** Whether the popover shows. */
   open: boolean;
   /**
-   * `"view"` while the cursor rests in a link: focus stays in the text, and Tab or ⌘K moves it
-   * into the popover. `"edit"` after ⌘K or `edit()`: the field has focus.
+   * `"view"` while the cursor rests in a link: focus stays in the text, and Tab moves it into the
+   * popover. `"edit"` after ⌘K or `edit()`: the field has focus.
    */
   mode: "view" | "edit";
   /** In edit mode, the href as typed so far; in view mode, the link's. */
@@ -21,7 +22,7 @@ export interface UseLinkPopover {
   invalid: boolean;
   /** Whether the text can be changed, so Edit and Remove apply. */
   editable: boolean;
-  /** The link's box, or the selection's while editing selected text: Base UI's `anchor`. */
+  /** The link's box, or the selection's while editing selected text. */
   anchor: VirtualAnchor | null;
   setHref: (href: string) => void;
   /**
@@ -49,41 +50,24 @@ export interface UseLinkPopover {
 }
 
 const select = (state: EditorState) => {
+  const popover = linkPopoverState(state);
+  if (!popover) throw new Error("useLinkPopover needs defineLinkPopover() in the editor's extension.");
   const link = linkAt(state);
   const { from, to, empty } = state.selection;
-  return { editing: linkEditorOpen(state), empty, from, to, linkFrom: link?.from ?? -1, linkTo: link?.to ?? -1, linkHref: link?.href ?? null };
+  return { ...popover, empty, from, to, linkFrom: link?.from ?? -1, linkTo: link?.to ?? -1, linkHref: link?.href ?? null };
 };
-
-/** A closed link's range, mapped through every edit, until the cursor is out of it. */
-type Dismissed = { from: number; to: number } | null;
-
-function dismissal(key: PluginKey<Dismissed>) {
-  return new Plugin<Dismissed>({
-    key,
-    state: {
-      init: () => null,
-      apply(tr, value, _, state) {
-        const meta = tr.getMeta(key) as Dismissed | undefined;
-        if (meta !== undefined) return meta;
-        if (!value) return value;
-        const range = { from: tr.mapping.map(value.from, 1), to: tr.mapping.map(value.to, -1) };
-        const link = linkAt(state);
-        // In another link, or none: the next one shows.
-        return link && link.from < Math.max(range.to, range.from + 1) && link.to > range.from ? range : null;
-      },
-    },
-  });
-}
 
 const FOCUSABLE = "a[href], button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex='-1'])";
 
 /**
  * When a popover for the link at the cursor should show, in which mode, and what it does. Call it
- * once, put its result in `<LinkPopover.Provider>` for the parts, and put those in a popover of
- * your own, open while `open`, anchored to `anchor`, with `popupProps` spread on its popup.
+ * once, put its result in `<LinkPopover.Root>` for the parts, and put those in a popover of your
+ * own, open while `open`, anchored to `anchor`, with `popupProps` spread on its popup. Needs
+ * `defineLinkPopover`.
  */
 export function useLinkPopover(): UseLinkPopover {
   const view = useEditorView();
+  const editable = useEditable();
   const s = useEditorState(select, shallowEqual);
   const link = useMemo(() => (s.linkHref === null ? null : { from: s.linkFrom, to: s.linkTo, href: s.linkHref }), [s.linkFrom, s.linkTo, s.linkHref]);
   const mode = s.editing ? "edit" : "view";
@@ -100,10 +84,6 @@ export function useLinkPopover(): UseLinkPopover {
     }
   }
 
-  // Closing view mode holds until the cursor is in another link, through edits that move this one.
-  const dismissedKey = useMemo(() => new PluginKey<Dismissed>("link-popover-dismissed"), []);
-  const dismissed = useEditorState((state) => !!dismissedKey.getState(state));
-
   // Shown while the text or the popover has focus.
   const popover = useRef<HTMLElement | null>(null);
   const popoverRef = useCallback((element: HTMLElement | null) => {
@@ -115,7 +95,7 @@ export function useLinkPopover(): UseLinkPopover {
     if (!dom) return;
     const focus = () => setFocused(true);
     const blur = (e: FocusEvent) => {
-      if (!(e.relatedTarget instanceof Element && e.relatedTarget.closest("[data-slot=link-popover]"))) setFocused(false);
+      if (!(e.relatedTarget instanceof Node && popover.current?.contains(e.relatedTarget))) setFocused(false);
     };
     setFocused(view.hasFocus());
     dom.addEventListener("focus", focus);
@@ -126,33 +106,27 @@ export function useLinkPopover(): UseLinkPopover {
     };
   }, [view]);
 
-  const viewing = !s.editing && s.empty && !!link && focused && !dismissed;
+  const viewing = !s.editing && s.empty && !!link && focused && !s.dismissed;
   const open = !!view && (s.editing || viewing);
 
-  // Focus leaving both the text and the popover leaves the editor too, as it was.
+  // Focus leaving both the text and the popover leaves the editor too.
   useEffect(() => {
     if (!focused && s.editing && view) closeLinkEditor()(view.state, view.dispatch);
   }, [focused, s.editing, view]);
 
-  const dismissHere = useCallback(() => {
-    const now = view && linkAt(view.state);
-    if (view && now) view.dispatch(view.state.tr.setMeta(dismissedKey, { from: now.from, to: now.to }));
-  }, [view, dismissedKey]);
-
   const close = useCallback(
     (focusText = true) => {
       if (!view) return;
-      closeLinkEditor()(view.state, view.dispatch);
-      dismissHere();
+      closeLinkPopover()(view.state, view.dispatch);
       if (focusText) view.focus();
     },
-    [view, dismissHere],
+    [view],
   );
 
   const remove = useCallback(() => {
     if (!view) return;
-    removeLink()(view.state, view.dispatch);
-    closeLinkEditor()(view.state, view.dispatch);
+    // Taking the link off closes the editor; with no link there, close it all the same.
+    if (!removeLink()(view.state, view.dispatch)) closeLinkEditor()(view.state, view.dispatch);
     view.focus();
   }, [view]);
 
@@ -170,7 +144,7 @@ export function useLinkPopover(): UseLinkPopover {
         setInvalid(true);
         return false;
       }
-      if (!updateLink(href)(view.state, view.dispatch)) closeLinkEditor()(view.state, view.dispatch);
+      if (!setLink(href)(view.state, view.dispatch)) closeLinkEditor()(view.state, view.dispatch);
       view.focus();
       return true;
     },
@@ -181,26 +155,26 @@ export function useLinkPopover(): UseLinkPopover {
     if (view) openLinkEditor()(view.state, view.dispatch);
   }, [view]);
 
-  // Tab, while the popover shows a link, moves focus into it rather than indenting.
-  const latest = useRef({ viewing });
-  latest.current = { viewing };
-  const tab = useMemo(
-    () =>
-      withPriority(
-        defineKeymap({
-          Tab: () => {
-            if (!latest.current.viewing) return false;
-            const first = popover.current?.querySelector<HTMLElement>(FOCUSABLE);
-            if (!first) return false;
-            first.focus();
-            return true;
-          },
-        }),
-        Priority.highest,
-      ),
-    [],
+  // Tab, while the popover shows a link, moves focus into it rather than indenting. A key on the
+  // popover this hook draws, so it lives only while the hook does.
+  const latest = useRef(viewing);
+  latest.current = viewing;
+  useExtension(
+    useMemo(
+      () =>
+        withPriority(
+          defineKeymap({
+            Tab: () => {
+              const first = latest.current ? popover.current?.querySelector<HTMLElement>(FOCUSABLE) : null;
+              first?.focus();
+              return !!first;
+            },
+          }),
+          Priority.highest,
+        ),
+      [],
+    ),
   );
-  useExtension(useMemo(() => union(tab, definePlugin(dismissal(dismissedKey))), [tab, dismissedKey]));
 
   const onBlur = useCallback(
     (e: ReactFocusEvent<HTMLElement>) => {
@@ -218,7 +192,7 @@ export function useLinkPopover(): UseLinkPopover {
     href: s.editing ? draft : (link?.href ?? ""),
     link,
     invalid,
-    editable: !!view && view.editable !== false,
+    editable,
     anchor: useMemo(() => (view ? rangeAnchor(view, { from, to }) : null), [view, from, to]),
     setHref: useCallback((href: string) => {
       setDraft(href);

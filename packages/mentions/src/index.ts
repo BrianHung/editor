@@ -1,11 +1,11 @@
 import { Priority, defineInputRule, defineNodes, deleteBackward, union, withPriority } from "@editor-components/core";
-import { deleteMentionBefore, mentionToText, selectMentionBefore } from "./commands";
+import { deleteMentionBefore, mentionBeforeToText, selectMentionBefore } from "./commands";
 import { pageLinkRule, type ResolvePage } from "./rules";
 import { defaultMentionKinds, type MentionKind, mentionSpec } from "./schema";
 
-export { deleteMentionBefore, insertMention, mentionToText, selectMentionBefore } from "./commands";
+export { deleteMentionBefore, insertMention, mentionBeforeToText, selectMentionBefore } from "./commands";
 export { pageLinkRule, type ResolvePage } from "./rules";
-export { defaultMentionKinds, type MentionAttrs, type MentionKind, mentionSpec, mentionText } from "./schema";
+export { defaultMentionKinds, type MentionAttrs, type MentionKind, type MentionSpecOptions, mentionSpec, mentionText } from "./schema";
 
 /** Options for `defineMentions`. */
 export interface MentionsOptions {
@@ -31,9 +31,9 @@ export interface MentionsOptions {
  * `insertMention` from an `@` completion.
  */
 export function defineMentions({ kinds = defaultMentionKinds, resolvePage, backspace = "delete", selectable = true }: MentionsOptions = {}) {
-  const press = { delete: deleteMentionBefore, select: selectMentionBefore, text: mentionToText }[backspace];
+  const press = { delete: deleteMentionBefore, select: selectMentionBefore, text: mentionBeforeToText }[backspace];
   return union(
-    defineNodes({ mention: mentionSpec(kinds, { selectable }) }),
+    defineNodes({ mention: mentionSpec({ kinds, selectable }) }),
     ...(resolvePage ? [defineInputRule(({ schema }) => pageLinkRule(schema, resolvePage))] : []),
     withPriority(deleteBackward.handler(press()), Priority.high),
   );

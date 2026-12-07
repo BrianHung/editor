@@ -1,13 +1,16 @@
 {
   "name": "@editor-components/media",
   "version": "1.0.0-alpha.0",
-  "description": "The shared layer of media blocks for @editor-components/core: a block selected whole, with a caption, a width and an alignment, a picker for its source, and uploads.",
+  "description": "Images, videos and files for @editor-components/core, and the shared layer of media blocks: a block selected whole, with a caption, a width, an alignment and its shape, a picker for its source, and uploads every peer sees.",
   "keywords": [
     "prosemirror",
     "editor",
     "rich-text",
+    "react",
     "media",
-    "figure",
+    "image",
+    "video",
+    "file",
     "upload"
   ],
   "license": "MIT",
@@ -77,6 +80,7 @@
     "@editor-components/react": "^1.0.0-alpha.0",
     "@editor-components/test-utils": "*",
     "@handlewithcare/react-prosemirror": "^3.0.6",
+    "@testing-library/react": "^16.3.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "jsdom": "^26.1.0",
@@ -92,8 +96,12 @@
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
   },
-  "homepage": "https://github.com/BrianHung/editor/tree/v3",
+  "homepage": "https://editor-components.brianhung.me",
+  "bugs": {
+    "url": "https://github.com/BrianHung/editor/issues"
+  },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   }
 }

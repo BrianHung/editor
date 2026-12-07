@@ -47,13 +47,21 @@ export function mentionText(attrs: MentionAttrs, kinds: Record<string, MentionKi
   return `${prefix}${attrs.identifier ? `${attrs.identifier} ` : ""}${attrs.label}`;
 }
 
+/** Options for `mentionSpec`. */
+export interface MentionSpecOptions {
+  /** How each kind reads as plain text. Defaults to `defaultMentionKinds`. */
+  kinds?: Record<string, MentionKind>;
+  /** Whether a mention can be the selected node. Default true. */
+  selectable?: boolean;
+}
+
 /**
  * A mention: an inline atom with `id`, `kind`, `label`, and optionally `icon`, `identifier`,
  * `status` and `url`. In HTML it is `<span data-mention data-kind data-id>@<span data-mention-label>label</span></span>`, with
  * `data-icon`, `data-identifier`, `data-status` and `data-url` when set; as plain text, `@label`.
  * The `@` is its kind's prefix.
  */
-export function mentionSpec(kinds: Record<string, MentionKind> = defaultMentionKinds, { selectable = true }: { selectable?: boolean } = {}): NodeSpec {
+export function mentionSpec({ kinds = defaultMentionKinds, selectable = true }: MentionSpecOptions = {}): NodeSpec {
   const text = (attrs: MentionAttrs) => mentionText(attrs, kinds);
   return {
     group: "inline",

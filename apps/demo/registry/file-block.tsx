@@ -2,8 +2,7 @@
 
 import { Field } from "@base-ui/react/field";
 import { Popover } from "@base-ui/react/popover";
-import { defineFileViews, FileRow, type FileUploadProps, type UseFileBlock, useFileBlock, useFilePicker } from "@editor-components/file/react";
-import { MediaBlock } from "@editor-components/media/react";
+import { defineFileViews, FileRow, MediaBlock, type UseFileBlock, useFileBlock, useFilePicker } from "@editor-components/media/react";
 import { type NodeViewComponentProps, usePortalContainer } from "@editor-components/react";
 import { type FormEvent, forwardRef, useCallback, useRef, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
@@ -69,8 +68,10 @@ function RenamePopover({
  * The ⋯ at the end of a file's row, shown while the pointer is on it: Download, View original,
  * Rename, Replace and Delete, in Editor Menu.
  */
-function FileMenu({ file, anchor }: { file: UseFileBlock; anchor: () => Element | null }) {
+function FileMenu({ anchor }: { anchor: () => Element | null }) {
+  const file = useFileBlock();
   const [renaming, setRenaming] = useState(false);
+  if (file.status !== "ready") return null;
   const external = !!file.href && /^https?:/i.test(file.href);
   return (
     <>
@@ -120,26 +121,21 @@ function FileMenu({ file, anchor }: { file: UseFileBlock; anchor: () => Element 
   );
 }
 
-type Props = NodeViewComponentProps & FileUploadProps & { "data-placeholder"?: string };
-
 /**
  * A file block: the file's icon, name and size in a row that downloads it (or opens it in a new tab),
  * with a ⋯ menu at its end; while it uploads, its progress; when that failed, Retry; with no file, a
- * button that opens its picker. On `@editor-components/file/react`'s hook and `MediaBlock`'s parts,
+ * button that opens its picker. On `@editor-components/media/react`'s hook and `MediaBlock`'s parts,
  * drawn by `content.css` and the --editor-file-* tokens.
  */
-export const FileBlock = forwardRef<HTMLElement, Props>(function FileBlock({ nodeProps, children: _, ...props }, ref) {
-  const file = useFileBlock(nodeProps, props);
+export const FileBlock = forwardRef<HTMLElement, NodeViewComponentProps>(function FileBlock({ nodeProps, children: _, ...props }, ref) {
   const frame = useRef<HTMLDivElement>(null);
   const anchor = useCallback(() => frame.current, []);
   return (
-    <MediaBlock.Root {...props} ref={ref} nodeProps={nodeProps} kind="data-file" fill data-status={file.status}>
+    <MediaBlock.Root {...props} ref={ref} nodeProps={nodeProps} kind="data-file" fill>
       <MediaBlock.Frame ref={frame}>
-        {file.status === "empty" ? (
-          <MediaBlock.Placeholder>{file.labels.addFile}</MediaBlock.Placeholder>
-        ) : (
-          <FileRow file={file}>{file.status === "ready" && <FileMenu file={file} anchor={anchor} />}</FileRow>
-        )}
+        <FileRow>
+          <FileMenu anchor={anchor} />
+        </FileRow>
       </MediaBlock.Frame>
     </MediaBlock.Root>
   );
@@ -175,5 +171,5 @@ export function FilePicker({ className }: { className?: string }) {
 
 /** Draws the `file` block with `FileBlock`. Add with `defineFile()`, and put `<FilePicker />` in the editor. */
 export function defineFileBlock() {
-  return defineFileViews(FileBlock as (props: NodeViewComponentProps) => ReturnType<typeof FileBlock>);
+  return defineFileViews({ component: FileBlock });
 }

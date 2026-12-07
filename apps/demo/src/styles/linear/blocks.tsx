@@ -1,13 +1,13 @@
 import { Priority, defineKeymap, withPriority } from "@editor-components/core";
+import { setCodeBlock } from "@editor-components/code-block";
 import {
   insertHorizontalRule,
   setChecklist,
-  setCodeBlock,
   setHeading,
   toggleBlockquote,
   toggleBulletList,
+  toggleCallout,
   toggleOrderedList,
-  wrapInCallout,
 } from "@editor-components/extensions";
 import { insertMathBlock } from "@editor-components/math";
 import { useExtension } from "@editor-components/react";
@@ -71,7 +71,7 @@ export const LINEAR_BLOCKS: SlashItem[] = [
     node: "checklist_item",
   },
   { label: "Blockquote", group: "Blocks", shortcut: "Alt-Shift-.", icon: SFQuoteOpening, keywords: "quote", command: toggleBlockquote(), node: "blockquote" },
-  { label: "Callout", group: "Blocks", icon: SFLightbulb, keywords: "note", command: wrapInCallout(), node: "callout" },
+  { label: "Callout", group: "Blocks", icon: SFLightbulb, keywords: "note", command: toggleCallout(), node: "callout" },
   { label: "Code block", group: "Blocks", shortcut: "Mod-Shift-\\", icon: SFCurlybraces, keywords: "pre", command: setCodeBlock(), node: "code_block" },
   { label: "Table", group: "Blocks", icon: SFTablecells, keywords: "grid", command: insertTable({ rows: 3, columns: 3 }), node: "table" },
   {

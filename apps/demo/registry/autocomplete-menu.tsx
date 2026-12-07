@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { type Completion, type CompletionSection, type Option, openCompletion } from "@editor-components/autocomplete";
+import { autocompleteState, type Completion, type CompletionSection, type Option } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { useEditorState, useEditorView, usePortalContainer, type VirtualAnchor } from "@editor-components/react";
 import {
@@ -292,7 +292,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   // Which trigger the open list's range starts with.
   const mine = useEditorState((state) => {
     if (!trigger) return true;
-    const from = openCompletion(state)?.from;
+    const from = autocompleteState(state)?.from;
     if (from == null) return false;
     const text = state.doc.textBetween(from, Math.min(from + 4, state.doc.content.size));
     return (typeof trigger === "string" ? [trigger] : trigger).some((t) => text.startsWith(t));
@@ -303,7 +303,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   const bare = !list.options.length && !(list.pending ? pending : empty);
   const nothing = bare && !closeRow;
   const shown = list.open && mine && !nothing;
-  const preview = shown ? list.active?.completion.preview : undefined;
+  const preview = shown ? list.highlightedOption?.completion.preview : undefined;
   const card = useRef<HTMLDivElement>(null);
   const fade = useScrollFade(scrollingList);
   const cardRef = useCallback(
@@ -315,7 +315,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   );
   // The highlighted row's middle, from the card's top, for the preview to center on.
   const [middle, setMiddle] = useState<number | null>(null);
-  const selected = list.selected;
+  const highlighted = list.highlighted;
   // biome-ignore lint/correctness/useExhaustiveDependencies: measured again when the highlight moves.
   useLayoutEffect(() => {
     if (!preview) return;
@@ -338,7 +338,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
       cancelAnimationFrame(frame);
       el?.removeEventListener("scroll", place);
     };
-  }, [preview, selected]);
+  }, [preview, highlighted]);
 
   const groups = list.groups.map((group) => ({ section: group.section, options: group.options, pending: false }));
   if (inSection) {
@@ -365,8 +365,14 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
           collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
           className="z-50"
         >
-          <Popover.Popup initialFocus={false} finalFocus={false} role="presentation" className={cn("relative font-editor outline-none", menuEnter)}>
-            <Autocomplete.Provider value={list}>
+          <Popover.Popup
+            {...list.popupProps}
+            initialFocus={false}
+            finalFocus={false}
+            role="presentation"
+            className={cn("relative font-editor outline-none", menuEnter)}
+          >
+            <Autocomplete.Root value={list}>
               <div
                 ref={cardRef}
                 data-menu={menu}
@@ -402,7 +408,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
                           <Autocomplete.Item
                             key={`${option.source}-${option.section?.name ?? ""}-${option.completion.label}-${option.completion.detail ?? ""}`}
                             index={index}
-                            data-focus-visible={(!pointer && index === list.selected) || undefined}
+                            data-focus-visible={(!pointer && index === list.highlighted) || undefined}
                             className={cn(menuItem, itemClassName)}
                           >
                             {children ? children(option) : <MenuRow option={option} />}
@@ -429,7 +435,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
                   >
                     {closeRow && (
                       <Autocomplete.CloseItem
-                        data-focus-visible={(!pointer && list.selected === list.options.length) || undefined}
+                        data-focus-visible={(!pointer && list.highlighted === list.options.length) || undefined}
                         onMouseMove={(e) => (e.movementX || e.movementY) && setPointer(true)}
                         className={cn(menuItem, itemClassName)}
                       >
@@ -453,7 +459,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
                   {preview}
                 </div>
               )}
-            </Autocomplete.Provider>
+            </Autocomplete.Root>
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>

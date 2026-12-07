@@ -38,6 +38,8 @@ const extension = union(
 );
 ```
 
+Show the `@` list with `useAutocomplete()` from `@editor-components/autocomplete/react`. The registry's `mention-menu` has sources for lists and searches, grouped by kind, with rows drawn for each.
+
 | Input | Result |
 |---|---|
 | `@` and a pick from the list | A mention of that person, followed by a space |
@@ -53,9 +55,9 @@ In HTML it is `<span data-mention data-kind="person" data-id="u1">@<span data-me
 ## Commands
 
 - `insertMention(attrs, range?)` puts a mention in, followed by a space. It replaces `range` if given (a completion's trigger and query), otherwise the selection.
-- `deleteMentionBefore()`, `selectMentionBefore()` and `mentionToText()` are what Backspace does after a mention with `backspace` set to `"delete"` (the default), `"select"` and `"text"`. `mentionToText` turns the mention back into text; run autocomplete's `startCompletion()` after it to open the list on that text.
+- `deleteMentionBefore()`, `selectMentionBefore()` and `mentionBeforeToText()` are what Backspace does after a mention with `backspace` set to `"delete"` (the default), `"select"` and `"text"`. Run autocomplete's `openCompletion()` after `mentionBeforeToText()` to open the list on the text.
 
-For an editor not built with `@editor-components/core`, `mentionSpec(kinds)` is the `NodeSpec` and `pageLinkRule(schema, resolvePage)` the input rule.
+For an editor not built with `@editor-components/core`, `mentionSpec({ kinds, selectable })` is the `NodeSpec` and `pageLinkRule(schema, resolvePage)` the input rule.
 
 ## React
 

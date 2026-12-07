@@ -1,6 +1,7 @@
 import type { Node as PMNode } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, type Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
+import { MATH_DRAFT_ATTR } from "./draft";
 
 /**
  * Which equation is open for editing, and its source as typed so far. The draft lives here, not in
@@ -33,13 +34,6 @@ export const mathEditing = (state: EditorState): MathEditing | null => {
   return open;
 };
 const shown = new WeakMap<Editing, MathEditing>();
-
-/**
- * The attributes the open equation's node decoration carries: `data-editing`, and `data-math-draft`
- * with the source as typed. A node view gets them as props (react-prosemirror merges a node
- * decoration's attributes into the view's props), so it previews the draft without reading state.
- */
-export const MATH_DRAFT_ATTR = "data-math-draft";
 
 /**
  * Tracks the open equation and marks it with a node decoration; opens an equation when it is

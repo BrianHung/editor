@@ -20,7 +20,7 @@
   /* A code block's Delete, after a rule, at the end of its header: hidden unless a style shows it (flex) */
   --editor-code-delete-display: none;
   --editor-code-separator: var(--editor-border);
-  /* A code block's line numbers (defineCodeBlockView({ lineNumbers })): hidden unless a style shows them (block),
+  /* A code block's line numbers (defineCodeBlockViews({ lineNumbers })): hidden unless a style shows them (block),
      their color, and the room between them and the code */
   --editor-code-line-numbers-display: none;
   --editor-code-line-number-foreground: var(--editor-muted);
@@ -132,7 +132,7 @@
      -shadow (a 1px ring in --editor-menu-border), -focus-shadow (a 1px ring in --editor-accent) and
      -placeholder (to --editor-menu-muted), --editor-media-primary-background (to --editor-accent)
      and -hover-background (it, 12% darker) */
-  /* Files, from @editor-components/file: a row with the file's icon, name and size, and its upload */
+  /* Files, from @editor-components/media: a row with the file's icon, name and size, and its upload */
   --editor-file-padding: 6px;
   --editor-file-row-height: 28px;
   --editor-file-radius: 4px;
@@ -179,6 +179,13 @@
   --editor-table-breakout-end: content-end;
   --editor-table-breakout-inset-start: 0px;
   --editor-table-breakout-inset-end: 0px;
+  /* Header cells, and the header row while it stays in view over a long table; opaque, as rows pass under it */
+  --editor-table-header-background: light-dark(#fafafa, #1f1f1f);
+  --editor-table-header-foreground: inherit;
+  --editor-table-header-font-weight: 600;
+  --editor-table-header-stuck-shadow: 0 1px 0 var(--editor-border);
+  /* How far below the top of the scrolling box a header row stays: room for an app's own bar */
+  --editor-table-sticky-top: 0px;
   /* Columns, from @editor-components/columns */
   --editor-column-gap: 46px;
   --editor-column-padding-block: 12px;

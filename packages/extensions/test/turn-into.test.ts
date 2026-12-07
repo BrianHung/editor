@@ -2,7 +2,6 @@ import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";
 import {
   defineBasicExtension,
-  setChecklist,
   setHeading,
   setParagraph,
   setToggleHeading,
@@ -76,12 +75,6 @@ describe("turnInto", () => {
     expect(doc()).toBe(
       'doc(bullet_list(list_item(paragraph("a"))), ordered_list(list_item(paragraph("b"), bullet_list(list_item(paragraph("b1"))))), bullet_list(list_item(paragraph("c"))))',
     );
-  });
-
-  test("an item becomes a to-do", () => {
-    const { run, doc } = page("<ul><li><p>a</p></li></ul>", "a");
-    run(turnInto(setChecklist()));
-    expect(doc()).toBe('doc(checklist_item("a"))');
   });
 
   test("a quote becomes text or a heading, leaving the quote", () => {

@@ -17,9 +17,12 @@ import { InputRule } from "prosemirror-inputrules";
 import type { Attrs, NodeType } from "prosemirror-model";
 import { codeBlockToParagraph, indentCode, leaveAfterBlankLines, newlineKeepingIndent, outdentCode, setCodeBlock } from "./commands";
 import { normalizeLanguage } from "./languages";
-import { codeCaptionFocusPlugin, toggleCodeCaption } from "./options";
+import { languageMenuPlugin } from "./menu";
+import { captionFocusPlugin, toggleCodeCaption } from "./options";
 import { vscodePastePlugin } from "./paste";
 import { codeBlock } from "./schema";
+
+export { codeBlock } from "./schema";
 
 export {
   codeBlockToParagraph,
@@ -31,7 +34,8 @@ export {
   setCodeBlock,
   setCodeLanguage,
 } from "./commands";
-export { CODE_LANGUAGES, languageLabel, normalizeLanguage } from "./languages";
+export { CODE_LANGUAGES, type CodeLanguage, languageLabel, normalizeLanguage } from "./languages";
+export { closeCodeLanguageMenu, codeLanguageMenu, openCodeLanguageMenu } from "./menu";
 export {
   clearCodeCaptionFocus,
   codeCaptionFocus,
@@ -40,8 +44,6 @@ export {
   toggleCodeCaption,
   toggleCodeWrap,
 } from "./options";
-export { vscodePastePlugin } from "./paste";
-export { codeBlock } from "./schema";
 
 /**
  * The line becomes a code block. It stays the same block: attributes both types have (a block id,
@@ -59,21 +61,23 @@ function codeRule(pattern: RegExp, type: NodeType, attrsOf: () => Attrs) {
 
 /** Options for `defineCodeBlock`. */
 export interface CodeBlockOptions {
-  /** The language a new block starts in, when ``` names none. */
-  defaultLanguage?: () => string;
+  /** The language a new block starts in, when ``` names none: a language, or a function read each time (the last one picked, say). */
+  defaultLanguage?: string | (() => string);
   /** Enter on a second blank line at the block's end leaves it (`leaveAfterBlankLines()`). Default false: Enter is always a new line. */
   leaveOnBlankLines?: boolean;
 }
 
 /**
- * Code blocks with a language. ```` ``` ```` makes one, at once, in `defaultLanguage`.
- * Tab and Shift+Tab indent, Enter keeps the line's indent, Backspace at the start makes it a
- * paragraph, ⌘Enter leaves it (and, with `leaveOnBlankLines`, Enter on a second blank line at its end), ⌘⌥C makes one, ⌘⌥M goes to its caption. Long lines scroll unless
- * the block wraps them (`toggleCodeWrap`). Code pasted from VS Code comes in as a block in its
- * language, and GitHub's, GitLab's and highlighters' HTML keep theirs. No highlighting. On a page,
- * a block can sit wider than the text column (`setBlockWidth(pos, "wide" | "full")`).
+ * Code blocks with a language. ```` ``` ```` makes one, at once, in `defaultLanguage`. Tab and
+ * Shift+Tab indent, Enter keeps the line's indent, Backspace at the start makes it a paragraph,
+ * ⌘Enter leaves it (and, with `leaveOnBlankLines`, Enter on a second blank line at its end), ⌘⌥C
+ * makes one, and ⌘⌥M goes to its caption. Long lines scroll unless the block wraps them
+ * (`toggleCodeWrap`). Code pasted from VS Code comes in as a block in its language, and GitHub's,
+ * GitLab's and highlighters' HTML keep theirs. No highlighting. On a page, a block can sit wider
+ * than the text column (`setBlockWidth("wide" | "full", pos)`).
  */
-export function defineCodeBlock({ defaultLanguage = () => "", leaveOnBlankLines = false }: CodeBlockOptions = {}) {
+export function defineCodeBlock({ defaultLanguage = "", leaveOnBlankLines = false }: CodeBlockOptions = {}) {
+  const language = () => normalizeLanguage(typeof defaultLanguage === "function" ? defaultLanguage() : defaultLanguage);
   return union(
     defineNodes({ code_block: codeBlock }),
     defineBlockWidth({ type: "code_block" }),
@@ -87,10 +91,10 @@ export function defineCodeBlock({ defaultLanguage = () => "", leaveOnBlankLines 
       "Mod-Alt-c": setCodeBlock(),
       "Mod-Alt-m": toggleCodeCaption(),
     }),
-    definePlugin(codeCaptionFocusPlugin()),
-    defineInputRule(({ schema }) => codeRule(/^```$/, schema.nodes.code_block!, () => ({ language: normalizeLanguage(defaultLanguage()) }))),
+    definePlugin(captionFocusPlugin()),
+    definePlugin(languageMenuPlugin()),
+    defineInputRule(({ schema }) => codeRule(/^```$/, schema.nodes.code_block!, () => ({ language: language() }))),
     // Before the editor's own paste handling, so VS Code's text doesn't come in as paragraphs.
     withPriority(definePlugin(vscodePastePlugin()), Priority.high),
   );
 }
-export { closeCodeLanguageMenu, codeLanguageMenu, codeLanguageMenuPlugin, toggleCodeLanguageMenu } from "./menu";

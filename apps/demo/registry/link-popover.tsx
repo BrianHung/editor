@@ -1,8 +1,9 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
+import { defineLinkPopover, linkPopoverState } from "@editor-components/link-popover";
 import { LinkPopover as Parts, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
-import { useEditorView, usePortalContainer } from "@editor-components/react";
+import { useEditorState, useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
@@ -12,6 +13,8 @@ const field =
 
 const button =
   "group inline-flex size-(--editor-toolbar-button-size) flex-none items-center justify-center rounded-editor-toolbar-button text-editor-menu-muted outline-none hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40";
+
+const linkPopover = defineLinkPopover();
 
 /** A page or site offered under the field while editing: a title, where it goes, and a line under it. */
 export interface LinkSuggestion {
@@ -25,20 +28,24 @@ export interface LinkSuggestion {
  * The link at the cursor, in a Base UI popover under it. With the cursor resting in a link it shows
  * where the link goes, with Copy, Edit and Remove; focus stays in the text, and Tab moves it in.
  * ⌘K, or Edit, shows a field for the href: Enter saves it, Escape goes back to the text. Styled by
- * the --editor-menu-* and --editor-link-* tokens. Needs defineLink.
+ * the --editor-menu-* and --editor-link-* tokens. Needs defineLink; adds defineLinkPopover while mounted.
  *
  * Given `suggestions`, the field has a list under it ("Recents"), narrowed by the typed title: the
  * arrows move its highlight, from the first row, and Enter or a click links to the highlighted one.
  */
-export function LinkPopover({
-  className,
-  suggestions,
-  suggestionsLabel = "Recents",
-}: {
+export function LinkPopover(props: LinkPopoverProps) {
+  useExtension(linkPopover);
+  const ready = useEditorState((state) => linkPopoverState(state) !== null);
+  return ready ? <Popup {...props} /> : null;
+}
+
+export interface LinkPopoverProps {
   className?: string;
   suggestions?: LinkSuggestion[];
   suggestionsLabel?: string;
-}) {
+}
+
+function Popup({ className, suggestions, suggestionsLabel = "Recents" }: LinkPopoverProps) {
   const link = useLinkPopover();
   const container = usePortalContainer();
   const view = useEditorView();
@@ -52,7 +59,7 @@ export function LinkPopover({
     };
   }, [view]);
   return (
-    <Parts.Provider value={link}>
+    <Parts.Root value={link}>
       <Popover.Root
         open={link.open}
         onOpenChange={(next, { reason }) => {
@@ -113,7 +120,7 @@ export function LinkPopover({
           </Popover.Positioner>
         </Popover.Portal>
       </Popover.Root>
-    </Parts.Provider>
+    </Parts.Root>
   );
 }
 

@@ -134,7 +134,7 @@ function seconds(value: string | null): number | null {
 }
 
 /** YouTube: `watch?v=`, `youtu.be/`, `shorts/`, `live/` and `embed/` links, played from youtube-nocookie.com. */
-export const youtube: EmbedProvider = {
+const youtube: EmbedProvider = {
   name: "youtube",
   title: "YouTube",
   match(url) {
@@ -163,7 +163,7 @@ export const youtube: EmbedProvider = {
 };
 
 /** Vimeo: `vimeo.com/<id>`, unlisted `vimeo.com/<id>/<hash>`, channel and player links; played without tracking. */
-export const vimeo: EmbedProvider = {
+const vimeo: EmbedProvider = {
   name: "vimeo",
   title: "Vimeo",
   match(url) {
@@ -183,7 +183,7 @@ export const vimeo: EmbedProvider = {
 };
 
 /** Loom: `loom.com/share/<id>` and `loom.com/embed/<id>`. */
-export const loom: EmbedProvider = {
+const loom: EmbedProvider = {
   name: "loom",
   title: "Loom",
   match(url) {
@@ -197,7 +197,7 @@ export const loom: EmbedProvider = {
 };
 
 /** Figma: design, prototype, FigJam and slides links, through Figma's embed page. */
-export const figma: EmbedProvider = {
+const figma: EmbedProvider = {
   name: "figma",
   title: "Figma",
   match(url) {
@@ -214,7 +214,7 @@ export const figma: EmbedProvider = {
 };
 
 /** CodePen: a pen (`codepen.io/<user>/pen/<id>`), showing its result. */
-export const codepen: EmbedProvider = {
+const codepen: EmbedProvider = {
   name: "codepen",
   title: "CodePen",
   match(url) {
@@ -228,7 +228,7 @@ export const codepen: EmbedProvider = {
 };
 
 /** Google Maps: a place, a search or a spot (`/maps/place/…`, `/maps/@lat,lng,zoom`, `?q=`), with no API key. */
-export const googleMaps: EmbedProvider = {
+const googleMaps: EmbedProvider = {
   name: "google-maps",
   title: "Google Maps",
   match(url) {
@@ -252,7 +252,7 @@ export const googleMaps: EmbedProvider = {
 };
 
 /** Spotify: a track, album, playlist, episode, show or artist, in Spotify's player. */
-export const spotify: EmbedProvider = {
+const spotify: EmbedProvider = {
   name: "spotify",
   title: "Spotify",
   match(url) {
@@ -268,7 +268,7 @@ export const spotify: EmbedProvider = {
 };
 
 /** X (Twitter): a post (`x.com/<user>/status/<id>`), through X's own embed page; no script runs in yours. */
-export const x: EmbedProvider = {
+const x: EmbedProvider = {
   name: "x",
   title: "X",
   match(url) {
@@ -293,5 +293,8 @@ export const genericProvider: EmbedProvider = {
   sandbox: PAGE_SANDBOX,
 };
 
+/** The built-in providers by name, to pick from: `defineEmbed({ providers: [providers.youtube, providers.figma] })`. */
+export const providers = { youtube, vimeo, loom, figma, codepen, googleMaps, spotify, x } as const;
+
 /** The built-in providers, in the order they're tried. */
-export const builtinProviders: readonly EmbedProvider[] = [youtube, vimeo, loom, figma, codepen, googleMaps, spotify, x];
+export const builtinProviders: readonly EmbedProvider[] = Object.values(providers);

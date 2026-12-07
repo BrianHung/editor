@@ -31,47 +31,36 @@ function Controls() {
   );
 }
 
-test("hovering a table shows its grips; a grip opens its line's menu, whose actions act on that line", async () => {
+test("a grip opens its line's menu, whose actions and header switches act on that table, found again after an edit above it", async () => {
   render(
-    <Editor.Root extension={extension} defaultContent="<table><tr><td>a</td><td>b</td></tr></table>">
+    <Editor.Root extension={extension} defaultContent="<p>x</p><table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>">
       <Probe />
       <Editor.Content />
       <Controls />
     </Editor.Root>,
   );
   await act(async () => {});
-  expect(screen.queryByRole("button", { name: "Row 1 options" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Row 2 options" })).toBeNull();
   // jsdom lays nothing out, so every box is at 0,0: the pointer there is on the table. It has no
   // PointerEvent either: a MouseEvent of that name, with the pointer's type.
   await act(async () => void window.dispatchEvent(Object.assign(new MouseEvent("pointermove", { clientX: 0, clientY: 0 }), { pointerType: "mouse" })));
 
-  const grip = screen.getByRole("button", { name: "Row 1 options" });
+  // Unlaid out, the pointer is nearest the last row.
+  const grip = screen.getByRole("button", { name: "Row 2 options" });
   await act(async () => void fireEvent.click(grip));
-  expect(controls.menu?.line).toEqual({ axis: "row", index: 0 });
+  expect(controls.menu?.line).toEqual({ axis: "row", index: 1 });
   expect(controls.menu?.anchor.contextElement).toBe(grip);
+  await act(async () => controls.toggleHeader("row"));
+  expect(controls.header).toEqual({ row: true, column: false });
+  expect(controls.can("before")).toBe(true);
+  await act(async () => void view.dispatch(view.state.tr.insertText("y", 1)));
   await act(async () => controls.act("duplicate"));
   expect(controls.menu).toBeNull();
-  expect(view.state.doc.firstChild!.childCount).toBe(2);
+  expect(view.state.doc.lastChild!.childCount).toBe(3);
+  expect(view.state.doc.lastChild!.textContent).toBe("abcdcd");
 
   await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Add a column" })));
-  expect(view.state.doc.firstChild!.firstChild!.childCount).toBe(3);
-});
-
-test("a menu's action finds its table again after an edit above it", async () => {
-  render(
-    <Editor.Root extension={extension} defaultContent="<p>x</p><table><tr><td>a</td></tr><tr><td>b</td></tr></table>">
-      <Probe />
-      <Editor.Content />
-      <Controls />
-    </Editor.Root>,
-  );
-  await act(async () => {});
-  await act(async () => void window.dispatchEvent(Object.assign(new MouseEvent("pointermove", { clientX: 0, clientY: 0 }), { pointerType: "mouse" })));
-  // Unlaid out, the pointer is nearest the last row.
-  await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Row 2 options" })));
-  await act(async () => void view.dispatch(view.state.tr.insertText("y", 1)));
-  await act(async () => controls.act("delete"));
-  expect(view.state.doc.lastChild!.textContent).toBe("a");
+  expect(view.state.doc.lastChild!.firstChild!.childCount).toBe(3);
 });
 
 // jsdom has no PointerEvent: a MouseEvent of that name, with the pointer's id and type.

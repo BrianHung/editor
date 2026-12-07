@@ -21,6 +21,11 @@ describe("a Mermaid code block", () => {
     expect(codePreviewOf(view.state.doc.child(0))).toBe("preview");
     expect(getHTML(view.state.doc)).toContain('data-preview="preview"');
     expect(run(setCodePreview("preview", view.state.doc.child(0).nodeSize))).toBe(false);
+    expect(view.state.doc.child(1).attrs.preview).toBeNull();
+    // Without a position, the block the cursor is in.
+    current.select(3);
+    expect(run(setCodePreview("code"))).toBe(true);
+    expect(codePreviewOf(view.state.doc.child(0))).toBe("code");
   });
 
   test("an empty diagram or one Mermaid can't read gives an error, not a throw", async () => {

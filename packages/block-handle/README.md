@@ -10,26 +10,59 @@ npm i @editor-components/block-handle @editor-components/react @editor-component
 
 ## Usage
 
+Add `defineBlockHandle()` beside `defineBlockActions()`, which `defineBasicExtension()` includes, then put the handle in a popover of your own.
+
 ```tsx
-import { defineBlockActions } from "@editor-components/extensions";
+import { Popover } from "@base-ui/react/popover";
+import { defineBlockHandle } from "@editor-components/block-handle";
 import { useBlockHandle } from "@editor-components/block-handle/react";
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
+import { Editor } from "@editor-components/react";
+
+const extension = union(defineBasicExtension(), defineBlockHandle());
 
 function Handle() {
   const handle = useBlockHandle();
-  if (!handle.open) return null;
-  // Position a button at handle.anchor, and spread handle.partProps and handle.dragProps on it.
+  return (
+    <Popover.Root open={handle.open}>
+      <Popover.Portal>
+        <Popover.Positioner anchor={handle.anchor} side="left">
+          <Popover.Popup {...handle.popupProps} initialFocus={false} finalFocus={false}>
+            <button type="button" aria-label="Drag to move" {...handle.dragProps}>
+              ⋮⋮
+            </button>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+export function App() {
+  return (
+    <Editor.Root extension={extension} defaultContent="<p>One</p><p>Two</p>">
+      <Editor.Content aria-label="Text" />
+      <Handle />
+    </Editor.Root>
+  );
 }
 ```
 
-The editor needs `defineBlockActions`. Render `Handle` inside `Editor.Root`.
+`useBlockHandle()` returns `open`, `block`, `anchor`, `menuOpen`, `setMenuOpen`, `openedFromKeyboard`, `select`, `dragging`, `popupProps`, `partProps` and `dragProps`.
 
-`useBlockHandle()` returns `open`, `block`, `anchor`, `menuOpen`, `setMenuOpen`, `openedFromKeyboard`, `select`, `dragging`, `partProps` and `dragProps`. Dragging moves the block where ProseMirror drops it; add `prosemirror-dropcursor` to show where. ⌘/ opens the menu for the block with the cursor, so every action on the handle has a key; `openedFromKeyboard` says to return focus to the text when the menu closes. The handle hides while you type; an edit with `addToHistory: false` (a collaborator's, a sync's) moves it with its block.
+- **Following the pointer.** The handle shows for the block under the pointer and stays while the pointer moves onto it or a popup it opens: spread `popupProps` on the handle and `partProps` on each popup. Typing hides it. Another peer's edit moves it with its block.
+- **Dragging.** Spread `dragProps` on the button that drags. The block moves where ProseMirror drops it; add `prosemirror-dropcursor` to show where. A drop just above, below or beside the text lands at the nearest end.
+- **The menu.** `menuOpen` and `setMenuOpen` are Base UI's `open` and `onOpenChange`. The menu acts on the selection: call `select()` to select the handle's block before it opens. ⌘/ opens it from the text for the block with the cursor; `defineBlockHandle({ menuKey })` sets another key. `openedFromKeyboard` says to return focus to the text when it closes.
+
+The state is plain ProseMirror: `blockHandleState(state)`, `openBlockMenu()`, `closeBlockMenu()`, `hideBlockHandle()` and `dragBlock(view, dataTransfer, block)`.
 
 ## Entry points
 
 | Import | Contents |
 |---|---|
-| `@editor-components/block-handle/react` | `useBlockHandle`, `BLOCK_HANDLE_PART` |
+| `@editor-components/block-handle` | `defineBlockHandle`, `blockHandleState`, `openBlockMenu`, `closeBlockMenu`, `hideBlockHandle`, `dragBlock` |
+| `@editor-components/block-handle/react` | `useBlockHandle` |
 
 ## License
 

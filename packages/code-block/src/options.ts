@@ -1,26 +1,11 @@
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
-import { codeBlockAt as codeNodeAt } from "./schema";
-
-/** The code block at `pos`, or the one the selection is in when `pos` is unset. */
-function codeBlockAt(state: EditorState, pos?: number): { pos: number; wrap: boolean; caption: string | null } | null {
-  if (pos === undefined) {
-    const { $from } = state.selection;
-    for (let depth = $from.depth; depth > 0; depth--) {
-      if ($from.node(depth).type.spec.code) return codeBlockAt(state, $from.before(depth));
-    }
-    const node = state.selection.$from.nodeAfter;
-    return node?.type.spec.code && state.selection.from + node.nodeSize === state.selection.to ? codeBlockAt(state, state.selection.from) : null;
-  }
-  const node = codeNodeAt(state.doc, pos);
-  if (!node?.isTextblock || !("wrap" in node.attrs)) return null;
-  return { pos, wrap: node.attrs.wrap as boolean, caption: node.attrs.caption as string | null };
-}
+import { targetCodeBlock } from "./schema";
 
 /** Whether the long lines of the code block at `pos` (or the selection's) wrap or scroll. */
 export const setCodeWrap =
   (wrap: boolean, pos?: number): Command =>
   (state, dispatch) => {
-    const block = codeBlockAt(state, pos);
+    const block = targetCodeBlock(state, pos);
     if (!block) return false;
     dispatch?.(state.tr.setNodeAttribute(block.pos, "wrap", wrap));
     return true;
@@ -30,8 +15,8 @@ export const setCodeWrap =
 export const toggleCodeWrap =
   (pos?: number): Command =>
   (state, dispatch) => {
-    const block = codeBlockAt(state, pos);
-    return !!block && setCodeWrap(!block.wrap, block.pos)(state, dispatch);
+    const block = targetCodeBlock(state, pos);
+    return !!block && setCodeWrap(!block.node.attrs.wrap, block.pos)(state, dispatch);
   };
 
 /** Which code block's caption should take focus, by position, until its view takes it. */
@@ -41,7 +26,7 @@ const focusKey = new PluginKey<number | null>("code-caption-focus");
 export const codeCaptionFocus = (state: EditorState): number | null => focusKey.getState(state) ?? null;
 
 /** Tracks a caption waiting for focus through edits. The caption's view focuses it and clears it. */
-export const codeCaptionFocusPlugin = () =>
+export const captionFocusPlugin = () =>
   new Plugin<number | null>({
     key: focusKey,
     state: {
@@ -70,11 +55,11 @@ export const clearCodeCaptionFocus = (): Command => (state, dispatch) => {
 export const setCodeCaption =
   (caption: string | null, pos?: number): Command =>
   (state, dispatch) => {
-    const block = codeBlockAt(state, pos);
+    const block = targetCodeBlock(state, pos);
     if (!block) return false;
     if (dispatch) {
       const tr = state.tr.setNodeAttribute(block.pos, "caption", caption);
-      if (block.caption === null && caption !== null) tr.setMeta(focusKey, block.pos);
+      if (block.node.attrs.caption === null && caption !== null) tr.setMeta(focusKey, block.pos);
       dispatch(tr);
     }
     return true;
@@ -86,10 +71,11 @@ export const setCodeCaption =
 export const toggleCodeCaption =
   (pos?: number): Command =>
   (state, dispatch) => {
-    const block = codeBlockAt(state, pos);
+    const block = targetCodeBlock(state, pos);
     if (!block) return false;
-    if (block.caption === "") return setCodeCaption(null, block.pos)(state, dispatch);
-    if (block.caption === null) return setCodeCaption("", block.pos)(state, dispatch);
+    const { caption } = block.node.attrs;
+    if (caption === "") return setCodeCaption(null, block.pos)(state, dispatch);
+    if (caption === null) return setCodeCaption("", block.pos)(state, dispatch);
     dispatch?.(state.tr.setMeta(focusKey, block.pos).setMeta("addToHistory", false));
     return true;
   };

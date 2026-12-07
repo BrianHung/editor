@@ -1,8 +1,8 @@
 import { createState, defineNodeAttr, parseContent, union } from "@editor-components/core";
 import { defineBasicExtension, undo } from "@editor-components/extensions";
+import { collabPeers, setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { acceptChange, defineReview, diffBlocks, rejectAll, rejectChange, reviewOf, showReview } from "../src";
-import { setup } from "@editor-components/test-utils";
+import { acceptChange, defineReview, diffBlocks, rejectAll, rejectChange, reviewState, selectChange, showReview } from "../src";
 
 const extension = union(defineBasicExtension(), defineReview());
 const schema = createState(extension).schema;
@@ -11,7 +11,7 @@ const doc = (html: string, s = schema) => parseContent(s, html);
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
-test("blocks without ids are matched by content: added, removed and edited blocks, with the words that changed", () => {
+test("diffBlocks matches blocks by id where they have one and by content otherwise, with the words that changed", () => {
   const before = doc("<p>Keep</p><p>The quick fox</p><h2>Gone</h2><p>End</p>");
   const after = doc("<p>Keep</p><p>The slow fox jumps</p><p>End</p><p>New</p>");
   const changes = diffBlocks(before, after);
@@ -23,13 +23,14 @@ test("blocks without ids are matched by content: added, removed and edited block
   expect(edit.text.map((t) => `${t.kind} ${JSON.stringify(words(t))}`)).toEqual(['deleted "quick"', 'inserted "slow"', 'inserted " jumps"']);
   expect(before.nodeAt(changes[1]!.before.from)!.textContent).toBe("Gone");
   expect(after.nodeAt(changes[2]!.after.from)!.textContent).toBe("New");
-});
 
-test("blocks with ids are matched by id: an edit keeps its id, a move is a removal and an insertion", () => {
+  // Blocks with ids are matched by id: an edit keeps its id, a move is a removal and an insertion.
   const ids = createState(union(defineBasicExtension(), defineNodeAttr({ type: "*", attr: "id", default: null, toDOM: "data-id" }))).schema;
-  const before = doc('<p data-id="a">One</p><p data-id="b">Two</p><p data-id="c">Three</p>', ids);
-  const after = doc('<p data-id="b">Two!</p><p data-id="c">Three</p><p data-id="a">One</p>', ids);
-  expect(diffBlocks(before, after).map((c) => c.id)).toEqual(["deleted:a", "changed:b", "inserted:a"]);
+  const moved = diffBlocks(
+    doc('<p data-id="a">One</p><p data-id="b">Two</p><p data-id="c">Three</p>', ids),
+    doc('<p data-id="b">Two!</p><p data-id="c">Three</p><p data-id="a">One</p>', ids),
+  );
+  expect(moved.map((c) => c.id)).toEqual(["deleted:a", "changed:b", "inserted:a"]);
   // A block without an id (a divider, say) doesn't stop the rest matching by theirs.
   const withRule = doc('<p data-id="a">One</p><hr><p data-id="b">Two</p>', ids);
   expect(diffBlocks(withRule, doc('<p data-id="a">One!</p><hr><p data-id="b">Two</p>', ids)).map((c) => c.id)).toEqual(["changed:a"]);
@@ -50,7 +51,7 @@ test("rejecting puts the old block back in one undoable step; accepting takes th
   current = setup(extension, "<p>Hello brave world</p><p>Added</p>");
   const { run, view } = current;
   run(showReview("<p>Hello world</p><p>Removed</p>"));
-  const ids = () => reviewOf(view.state)!.changes.map((c) => c.id);
+  const ids = () => reviewState(view.state)!.changes.map((c) => c.id);
   expect(ids()).toEqual(["changed:0:0", "deleted:1", "inserted:1"]);
 
   run(rejectChange("changed:0:0"));
@@ -65,4 +66,19 @@ test("rejecting puts the old block back in one undoable step; accepting takes th
   run(rejectAll());
   expect(current.doc()).toBe('doc(paragraph("Hello world"), paragraph("Removed"), paragraph("Added"))');
   expect(ids()).toEqual([]);
+});
+
+test("selectChange moves by id or direction; another peer's edit keeps the current change", () => {
+  const { peers, sync } = collabPeers("<p>One</p><p>Two!</p><p>Three!</p>", { ada: extension, bob: extension });
+  const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
+  const run = (command: ReturnType<typeof selectChange>) => command(ada.state, (tr) => ada.edit(() => tr));
+  run(showReview("<p>One</p><p>Two</p><p>Three</p>"));
+  run(selectChange(-1));
+  expect(reviewState(ada.state)!.current).toBe("changed:2:2");
+  run(selectChange(1));
+  expect(reviewState(ada.state)!.current).toBe("changed:1:1");
+  bob.edit((state) => state.tr.insertText("Zero ", 1));
+  sync();
+  expect(reviewState(ada.state)!.current).toBe("changed:1:1");
+  expect(reviewState(ada.state)!.changes.map((c) => c.id)).toEqual(["changed:0:0", "changed:1:1", "changed:2:2"]);
 });

@@ -2,14 +2,8 @@
 
 import { useEditorView, usePortalContainer } from "@editor-components/react";
 import { Combobox } from "@base-ui/react/combobox";
-import {
-  CodeBlockCopyButton,
-  CodeBlockLanguageButton,
-  CodeBlockWrapButton,
-  type CodeLanguage,
-  useCodeBlock,
-  useCodeLanguageMenu,
-} from "@editor-components/code-block/react";
+import type { CodeLanguage } from "@editor-components/code-block";
+import { CodeBlockCopyButton, CodeBlockLanguageButton, CodeBlockWrapButton, useCodeBlock, useCodeLanguageMenu } from "@editor-components/code-block/react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { menuMotion, tokenPx } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";

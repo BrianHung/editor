@@ -1,5 +1,11 @@
-/** Languages a code block's menu offers, by id ('' is plain text). Ids are Shiki's and highlight.js's common ones. */
-export const CODE_LANGUAGES: readonly { id: string; label: string }[] = [
+/** A language a code block can be in: its id ('' for plain text) and the name shown for it. */
+export interface CodeLanguage {
+  id: string;
+  label: string;
+}
+
+/** Languages a code block's menu offers. Ids are Shiki's and highlight.js's common ones. */
+export const CODE_LANGUAGES: readonly CodeLanguage[] = [
   { id: "", label: "Plain text" },
   { id: "bash", label: "Shell" },
   { id: "c", label: "C" },

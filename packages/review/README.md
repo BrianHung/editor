@@ -13,18 +13,17 @@ npm i @editor-components/review
 ```tsx
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
-import { Editor } from "@editor-components/react";
+import { Editor, useCommand } from "@editor-components/react";
 import { defineReview, showReview } from "@editor-components/review";
 import { useReview } from "@editor-components/review/react";
 
 const extension = union(defineBasicExtension(), defineReview());
 
-// Compare the document with an earlier version: a node, its JSON, or HTML.
-showReview(earlier)(view.state, view.dispatch);
-
-function ReviewBar() {
+function ReviewBar({ earlier }: { earlier: string }) {
+  const run = useCommand();
   const { active, changes, current, next, previous, accept, reject, acceptAll, rejectAll } = useReview();
-  if (!active) return null;
+  // Compare the document with an earlier version: a node, its JSON, or HTML.
+  if (!active) return <button type="button" onClick={() => run(showReview(earlier))}>Review changes</button>;
   return (
     <div role="toolbar" aria-label="Review">
       <span>{changes.length} changes</span>
@@ -37,12 +36,22 @@ function ReviewBar() {
     </div>
   );
 }
+
+export function Page({ earlier }: { earlier: string }) {
+  return (
+    <Editor.Root extension={extension}>
+      <ReviewBar earlier={earlier} />
+      <Editor.Content />
+    </Editor.Root>
+  );
+}
 ```
 
 ## Changes
 
 `diffBlocks(before, after)` compares two documents' top-level blocks and returns a `ReviewChange` for each block that was `inserted`, `deleted` or `changed`, in document order. It runs anywhere, with no view.
 
+- Blocks are aligned with Myers' diff, after skipping the blocks that are the same at the start and the end, so an edit in one block of a long document costs little.
 - Blocks with an `id` attribute (from `@editor-components/block-ids`, say) are matched by id. Blocks without one are matched by content, and a removed and an added block in the same place count as one changed block when they are of one type and share a word, or one of them is empty.
 - A block moved to another place is a deletion and an insertion.
 - Each change has an `id` to key UI on, and its `before` and `after` ranges. A changed textblock also lists the words added and removed in `text`.
@@ -67,13 +76,13 @@ Commands:
 | `showReview(before)`, `hideReview()` | Start and stop the review. |
 | `rejectChange(id)`, `rejectAll()` | Put the block back as it was in the base. One undoable step. |
 | `acceptChange(id)`, `acceptAll()` | Take the change into the base. The document doesn't change. |
-| `selectChange(id)` | Make it the current change and move the cursor to it. |
+| `selectChange(target)` | Makes a change current and moves the cursor to it: the change with that id, or the next (`1`) or previous (`-1`), wrapping around. |
 
-`reviewOf(state)` returns the base, the changes and the current change, or null.
+`reviewState(state)` returns the base, the changes and the current change, or null. Another peer's edit shows as a change against the base, and doesn't change which change is current.
 
 ## React
 
-`useReview()` from `/react` returns the changes, the current one, `next` and `previous` (which wrap around), and the commands above bound to the view. Each change has an `anchor` for a popover or a margin note. It ships no markup or styles.
+`useReview()` from `/react` returns the changes, the current one, and the commands above bound to the view: `next`, `previous`, `select`, `accept`, `reject`, `acceptAll` and `rejectAll`. Each change has an `anchor` for a popover or a margin note. It ships no markup or styles.
 
 ## Planned
 

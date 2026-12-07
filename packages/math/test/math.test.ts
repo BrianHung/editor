@@ -9,7 +9,7 @@ let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string) => (current = setup(union(defineBasicExtension(), defineMath()), content));
 afterEach(() => current?.destroy());
 
-test("$$x^2$$ in a line becomes inline math; a lone $$ and a space makes an open block equation", () => {
+test("$$x^2$$ in a line becomes inline math; a lone $$ and a space makes an open block equation, and after text stays text", () => {
   const { type, doc, view } = page();
   type("a $$x^2$$ b");
   expect(doc()).toBe('doc(paragraph("a ", math_inline, " b"))');
@@ -19,13 +19,12 @@ test("$$x^2$$ in a line becomes inline math; a lone $$ and a space makes an open
   next.type("$$ ");
   expect(next.doc()).toBe("doc(math_block)");
   expect(mathEditing(next.view.state)).toEqual({ pos: 0, draft: "", isNew: true });
-});
 
-test("$$ and a space after other text, or $$$$, stays text", () => {
-  const { type, doc } = page();
-  type("cost $$ ");
-  type("$$$$");
-  expect(doc()).toBe('doc(paragraph("cost $$ $$$$"))');
+  // After other text, or as $$$$, it stays text.
+  const text = page();
+  text.type("cost $$ ");
+  text.type("$$$$");
+  expect(text.doc()).toBe('doc(paragraph("cost $$ $$$$"))');
 });
 
 test("⌘⌥E turns the selection into inline math; with nothing selected it opens an empty one", () => {
@@ -77,13 +76,6 @@ test("a new block equation committed later is still one undo step with its inser
   }
 });
 
-test("insertMathBlock in a list item stays in it", () => {
-  const { run, doc, select } = page("<ul><li><p>one</p></li><li><p>two</p></li></ul>");
-  select(5);
-  run(insertMathBlock());
-  expect(doc()).toBe('doc(bullet_list(list_item(paragraph("one"), math_block), list_item(paragraph("two"))))');
-});
-
 test("an inline equation committed empty is removed; cancelling a new empty one removes it, an old one stays", () => {
   const { run, doc, view, press, select } = page("<p>a</p>");
   select(2);
@@ -108,7 +100,7 @@ test("an inline equation committed empty is removed; cancelling a new empty one 
   expect(view.state.doc.firstChild!.lastChild!.attrs.latex).toBe("y");
 });
 
-test("insertMathBlock replaces an empty line, goes after a full one, and turns inline math into a block", () => {
+test("insertMathBlock replaces an empty line, goes after a full one, stays in a list item, and turns inline math into a block", () => {
   const { run, doc, view, select } = page("<p>a</p><p></p>");
   select(4);
   run(insertMathBlock());
@@ -127,6 +119,12 @@ test("insertMathBlock replaces an empty line, goes after a full one, and turns i
   inline.run(insertMathBlock());
   expect(inline.doc()).toBe('doc(paragraph("x "), math_block)');
   expect(inline.view.state.doc.lastChild!.attrs.latex).toBe("\\pi");
+
+  // In a list item it stays in the item.
+  const list = page("<ul><li><p>one</p></li><li><p>two</p></li></ul>");
+  list.select(5);
+  list.run(insertMathBlock());
+  expect(list.doc()).toBe('doc(bullet_list(list_item(paragraph("one"), math_block), list_item(paragraph("two"))))');
 });
 
 test("an edit elsewhere keeps the open equation; deleting it closes the editor", () => {

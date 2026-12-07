@@ -8,7 +8,7 @@ Inline and block equations in TeX for `@editor-components/core`, rendered with [
 npm i @editor-components/math
 ```
 
-KaTeX comes with it. Import its stylesheet and fonts once, from your CSS or your app's entry:
+KaTeX comes with it, and is imported with the first equation drawn, in a chunk of its own. Import its stylesheet and fonts once, from your CSS or your app's entry:
 
 ```css
 @import "@editor-components/math/katex.css";
@@ -73,11 +73,11 @@ While an equation is open:
 
 TeX that doesn't parse can't be committed: `Done` is `aria-disabled` and `Error` shows KaTeX's message. An inline equation left empty is removed. Each edit is one undo step.
 
-Commands: `insertMathInline`, `insertMathBlock`, `openMath`, `setMathDraft`, `commitMath`, `cancelMath`, `closeMath`. The nodes are `math_inline` and `math_block`, with the source in `attrs.latex`.
+Commands: `insertMathInline()`, `insertMathBlock()`, `openMath(pos)`, `setMathDraft(draft)`, `commitMath(exit?)`, `cancelMath(exit?)`, `closeMath()`. The nodes are `math_inline` and `math_block`, with the source in `attrs.latex`; their specs, `mathInline` and `mathBlock`, are exported for a schema of your own.
 
 `@editor-components/math` has no React. The open equation is a plugin state (`mathEditing`) and a node decoration with `data-editing` and the draft in `data-math-draft`, so any node view can preview it. An equation stays open only while it is the selected node.
 
-The `/react` entry adds the KaTeX views, the editor's parts (`MathEditor.Input`, `.Error`, `.Done`) and `useMathEditor()`, with `open` and an `anchor` for the popover you put them in. Base UI's is above; the registry's `math-editor` is the same, styled. The views are `[data-math-inline]` and `[data-math-block]` with `data-empty`, `data-editing` and `data-invalid`; with nothing to render they hold a `[data-slot=math-placeholder]` ("New equation", "Add a TeX equation", "Invalid equation", or for a block KaTeX's message). For other words, wrap the editor in `<MathLabels.Provider value={…}>`.
+The `/react` entry adds the KaTeX views, the editor's parts (`MathEditor.Input`, `.Error`, `.Done`) and `useMathEditor()`, with `open` and an `anchor` for the popover you put them in. Base UI's is above; the registry's `math-editor` is the same, styled. The views are `[data-math-inline]` and `[data-math-block]` with `data-empty`, `data-editing` and `data-invalid`, and `data-loading` while KaTeX loads, when they show their source; with nothing to render they hold a `[data-slot=math-placeholder]` ("New equation", "Add a TeX equation", "Invalid equation", or for a block KaTeX's message). For other words, wrap the editor in `<MathLabels.Provider value={…}>`.
 
 ## License
 

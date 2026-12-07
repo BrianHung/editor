@@ -33,7 +33,7 @@ test("useComments lists the anchors with a box to position against, and follows 
     </Editor.Root>,
   );
   await act(async () => {});
-  await act(async () => void addComment("a", 7, 12)(view.state, view.dispatch));
+  await act(async () => void addComment("a", { from: 7, to: 12 })(view.state, view.dispatch));
   expect(screen.getByRole("listitem").textContent).toBe("a");
   expect(hook.comments[0]!.anchor?.contextElement).toBe(view.dom);
 

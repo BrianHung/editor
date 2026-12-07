@@ -1,4 +1,3 @@
-import type { BlockWidth } from "@editor-components/core";
 import type { AttributeSpec } from "prosemirror-model";
 
 /**
@@ -14,6 +13,7 @@ export const MEDIA_ALIGNS: readonly MediaAlign[] = ["start", "center", "end"];
 export type MediaWidth = number | `${number}%` | null;
 
 const isPercent = (value: unknown): value is `${number}%` => typeof value === "string" && /^\d+(\.\d+)?%$/.test(value) && Number.parseFloat(value) > 0;
+const isPositive = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value > 0;
 
 /** Whether a block's `width` and `layout` make it span its column, or past it, rather than take a width of its own. */
 export const spansWidth = (attrs: { width?: unknown; layout?: unknown }): boolean =>
@@ -22,69 +22,76 @@ export const spansWidth = (attrs: { width?: unknown; layout?: unknown }): boolea
 /** A width as a CSS length: pixels, or the percentage as it is. */
 export const mediaWidthCSS = (width: MediaWidth): string | null => (width === null ? null : typeof width === "number" ? `${width}px` : width);
 
-const validateAlign = (value: unknown) => {
-  if (!MEDIA_ALIGNS.includes(value as MediaAlign)) throw new RangeError(`Unknown media alignment: ${String(value)}`);
-};
-const validateWidth = (value: unknown) => {
-  if (value !== null && !(typeof value === "number" && value > 0) && !isPercent(value)) throw new RangeError(`Unknown media width: ${String(value)}`);
-};
-
-/** The attributes every media block has, as they are in its JSON. */
+/** The attributes every image, video and embed has, as they are in its JSON. */
 export interface MediaAttrs {
   /** Its width in CSS pixels or as a share of the column (`"100%"`), or `null` for its default width. */
   width: MediaWidth;
   align: MediaAlign;
+  /**
+   * Its width over its height, so it keeps its box before what it shows has loaded, or `null` when
+   * that isn't known. Set from the file as it uploads, or from the picture when a link goes in.
+   */
+  aspectRatio: number | null;
 }
 
-/** `width` and `align`, for a media block's `attrs`: `attrs: { src: …, ...mediaAttrs }`. */
+/** `width`, `align` and `aspectRatio`, for a media block's `attrs`: `attrs: { src: …, ...mediaAttrs }`. */
 export const mediaAttrs: Record<keyof MediaAttrs, AttributeSpec> = {
-  width: { default: null, validate: validateWidth },
-  align: { default: "center", validate: validateAlign },
+  width: {
+    default: null,
+    validate: (value) => {
+      if (value !== null && !isPositive(value) && !isPercent(value)) throw new RangeError(`Unknown media width: ${String(value)}`);
+    },
+  },
+  align: {
+    default: "center",
+    validate: (value) => {
+      if (!MEDIA_ALIGNS.includes(value as MediaAlign)) throw new RangeError(`Unknown media alignment: ${String(value)}`);
+    },
+  },
+  aspectRatio: {
+    default: null,
+    validate: (value) => {
+      if (value !== null && !isPositive(value)) throw new RangeError(`Unknown media aspect ratio: ${String(value)}`);
+    },
+  },
 };
 
-/** Where a block sits, what an alignment saved by an earlier version becomes: its `align`, and a `width` or `layout` when it had one. */
-export interface MediaPlacement {
-  align: MediaAlign;
-  width?: "100%";
-  layout?: BlockWidth;
-}
-
 /**
- * An alignment as it is stored, new or old, as the block's placement. Earlier versions mixed size
- * into `align`: `left` and `right` are `start` and `end`; `full` is centered at `width: "100%"`;
- * `wide` and `page` are centered at `layout` `wide` and `full`. Anything else is `center`. For JSON
- * saved by an earlier version, map each media block's `align` through it before loading.
+ * `upload`, for a block that takes files: the id of the upload filling it in, while one is under
+ * way, or `null`. It is in the document, so every peer sees the block as uploading rather than empty.
+ * Only the peer that started the upload sets it and clears it.
  */
-export function mediaPlacement(align: unknown): MediaPlacement {
-  switch (align) {
-    case "start":
-    case "left":
-      return { align: "start" };
-    case "end":
-    case "right":
-      return { align: "end" };
-    case "full":
-      return { align: "center", width: "100%" };
-    case "wide":
-      return { align: "center", layout: "wide" };
-    case "page":
-      return { align: "center", layout: "full" };
-    default:
-      return { align: "center" };
-  }
-}
+export const uploadAttrs: Record<"upload", AttributeSpec> = { upload: { default: null, validate: "string|null" } };
 
-/** A block's placement from its `data-align` attribute (an earlier version's too), or `center`. */
-export const placementOf = (dom: Element): MediaPlacement => mediaPlacement(dom.getAttribute("data-align"));
-
-/** A positive number from an attribute, or `null`. */
-export const sizeOf = (value: string | null): number | null => {
+/** A positive number from an attribute, rounded to whole pixels, or `null`. */
+export const parseSize = (value: string | null): number | null => {
   const n = value === null ? Number.NaN : Number.parseFloat(value);
   return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
 };
 
 /** A width from an attribute: a percentage as it is (`"100%"`), else pixels, or `null`. */
-export const widthOf = (value: string | null): MediaWidth => {
+export const parseWidth = (value: string | null): MediaWidth => {
   const trimmed = value?.trim() ?? null;
-  return isPercent(trimmed) ? trimmed : sizeOf(trimmed);
+  return isPercent(trimmed) ? trimmed : parseSize(trimmed);
 };
+
+/** A block's `align` and `aspectRatio` from its figure's `data-align` and `data-aspect-ratio`. */
+export function parseMediaFigure(dom: Element): Pick<MediaAttrs, "align" | "aspectRatio"> {
+  const align = dom.getAttribute("data-align");
+  const ratio = Number.parseFloat(dom.getAttribute("data-aspect-ratio") ?? "");
+  return { align: MEDIA_ALIGNS.includes(align as MediaAlign) ? (align as MediaAlign) : "center", aspectRatio: ratio > 0 ? ratio : null };
+}
+
+/** A block's `align` and `aspectRatio` as its figure's `data-align` and `data-aspect-ratio`. */
+export const mediaFigureAttrs = ({ align, aspectRatio }: Pick<MediaAttrs, "align" | "aspectRatio">): Record<string, string> =>
+  aspectRatio ? { "data-align": align, "data-aspect-ratio": String(aspectRatio) } : { "data-align": align };
+
+/**
+ * A size in HTML: pixels as `width` (and `height`, from the shape, so a browser keeps the box before
+ * the picture loads), a share of the column as a style.
+ */
+export function htmlSize(width: MediaWidth, aspectRatio: number | null): Record<string, string> {
+  if (width === null) return {};
+  if (typeof width !== "number") return { style: `width: ${width}` };
+  return aspectRatio ? { width: String(width), height: String(Math.round(width / aspectRatio)) } : { width: String(width) };
+}

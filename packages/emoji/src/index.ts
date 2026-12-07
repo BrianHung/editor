@@ -8,7 +8,6 @@ export { type EmojiCompletion, type EmojiCompletionsOptions, emojiCompletions } 
 export { emojiShortcodeRule } from "./rules";
 export { type EmojiMatch, type SearchEmojiOptions, searchEmoji } from "./search";
 export { getEmojiStore, supplyEmojiStore } from "./store";
-export { createEmojiStore, type EmojiRecord, type EmojiSelection, type EmojiStore, type EmojiStoreOptions, type SkinToneValue } from "@emoji-components/core";
 
 /** Options for `defineEmoji`. */
 export interface EmojiOptions {

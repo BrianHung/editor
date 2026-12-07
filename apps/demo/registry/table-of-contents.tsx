@@ -55,5 +55,5 @@ export const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(f
 
 /** Draws the `table_of_contents` block with `TableOfContents`. Add with `defineTableOfContents()`. */
 export function defineTableOfContentsBlock() {
-  return defineTableOfContentsViews(TableOfContents);
+  return defineTableOfContentsViews({ component: TableOfContents });
 }

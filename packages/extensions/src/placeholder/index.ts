@@ -11,11 +11,26 @@ export interface PlaceholderOptions {
   strategy?: "doc" | "block";
 }
 
-/** A placeholder on an empty block, as `data-placeholder` for your CSS to show (`::before { content: attr(data-placeholder) }`). */
+/** The placeholder of the document's one empty block, or null when the document has text. */
+function emptyDocLabel(state: EditorState, text: PlaceholderOptions["text"]): string | null {
+  const block = state.doc.firstChild;
+  if (state.doc.childCount !== 1 || !block?.isTextblock || block.content.size) return null;
+  return typeof text === "string" ? text : text({ type: block.type.name, attrs: block.attrs }, state);
+}
+
+/**
+ * A placeholder on an empty block, as `data-placeholder` for your CSS to show
+ * (`::before { content: attr(data-placeholder) }`). While the whole document is empty, the editor
+ * has it as `aria-placeholder` too, for screen readers.
+ */
 export function definePlaceholder({ text, strategy = "block" }: PlaceholderOptions) {
   return definePlugin(
     new Plugin({
       props: {
+        attributes(state): Record<string, string> {
+          const label = emptyDocLabel(state, text);
+          return label ? { "aria-placeholder": label } : {};
+        },
         decorations(state) {
           const { doc, selection } = state;
           let pos: number;

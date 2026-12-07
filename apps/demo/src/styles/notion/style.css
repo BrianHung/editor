@@ -50,6 +50,9 @@
   --editor-table-resize-width: 3px;
   --editor-table-resize-color: #2383e2;
   --editor-table-scrollbar-color: rgb(125 122 117 / 0.5) transparent;
+  /* A header row or column: a light fill under text of the same weight. */
+  --editor-table-header-background: light-dark(#f7f6f3, #202020);
+  --editor-table-header-font-weight: 500;
   /* The table of contents and the outline at the page's right edge, measured in Notion: 14px
    * rows 30px tall, 24px a level, a 1px underline; scrolled to, a heading lands 64px down. The outline:
    * lines 2px tall, 16/12/8px wide by level, the one being read lit (with a glow in dark); its list a

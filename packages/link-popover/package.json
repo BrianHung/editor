@@ -1,14 +1,17 @@
 {
   "name": "@editor-components/link-popover",
   "version": "1.0.0-alpha.0",
-  "description": "The link at the cursor in React: open, copy, edit or remove it, with ⌘K to edit.",
+  "description": "Links' UI for an editor: a popover to open, copy, edit or remove the link at the cursor, with ⌘K to edit, and a card that previews a link or mention on hover or selection.",
   "keywords": [
     "prosemirror",
     "editor",
+    "rich-text",
     "react",
     "headless",
     "link",
-    "popover"
+    "popover",
+    "preview",
+    "hover-card"
   ],
   "license": "MIT",
   "author": "Brian Hung",
@@ -26,6 +29,11 @@
     "dist"
   ],
   "exports": {
+    ".": {
+      "@editor-components/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./react": {
       "@editor-components/source": "./src/react/index.ts",
       "types": "./dist/react/index.d.ts",
@@ -44,8 +52,20 @@
     "@editor-components/extensions": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
     "prosemirror-state": "^1.4.4",
+    "prosemirror-view": "^1.41.7",
     "react": "^18.2.0 || ^19.0.0",
     "react-dom": "^18.2.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@editor-components/react": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   },
   "dependencies": {
     "react-aria": "^3.54.0"
@@ -54,6 +74,7 @@
     "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/extensions": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/test-utils": "*",
     "@testing-library/react": "^16.3.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
@@ -67,8 +88,12 @@
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
   },
-  "homepage": "https://github.com/BrianHung/editor/tree/v3",
+  "homepage": "https://editor-components.brianhung.me/docs/link-popover",
+  "bugs": {
+    "url": "https://github.com/BrianHung/editor/issues"
+  },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   }
 }

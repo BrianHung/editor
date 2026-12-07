@@ -2,30 +2,23 @@
 
 import { defineBlockIds } from "@editor-components/block-ids";
 import { defineBlockSelection } from "@editor-components/block-selection";
+import type { CodeBlockOptions } from "@editor-components/code-block";
 import { defineCodeBlockViews, useCodeBlock } from "@editor-components/code-block/react";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { defineColumns } from "@editor-components/columns";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
 import { type Content, type Extension, union } from "@editor-components/core";
-import {
-  type BlockKeysOptions,
-  type CodeBlockOptions,
-  defineBasicExtension,
-  defineMarkdownPaste,
-  definePlaceholder,
-  defineTypography,
-} from "@editor-components/extensions";
+import { type BlockKeysOptions, defineBasicExtension, defineMarkdownPaste, definePlaceholder, defineTypography } from "@editor-components/extensions";
 import type { Palette } from "@editor-components/extensions/color";
-import { openLinkEditor } from "@editor-components/extensions/link";
+import { openLinkEditor } from "@editor-components/link-popover";
 import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
 import { type CodePreview, codePreviewOf, defineMermaid, setCodePreview } from "@editor-components/mermaid";
 import { MermaidPreview } from "@editor-components/mermaid/react";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { defineFind } from "@editor-components/find";
-import { defineFile } from "@editor-components/file";
-import { defineImage, type ImageOptions } from "@editor-components/image";
-import { defineImageViews } from "@editor-components/image/react";
+import { defineFile, defineImage, type MediaFileOptions } from "@editor-components/media";
+import { defineImageViews } from "@editor-components/media/react";
 import { Editor, useEditorView } from "@editor-components/react";
 import { defineMath } from "@editor-components/math";
 import { definePageAttrs, definePageTitle } from "@editor-components/page";
@@ -61,15 +54,15 @@ export interface PageOptions {
   /** Options for `defineMentions`: whether a mention can be selected, what Backspace after one does. */
   mentions?: MentionsOptions;
   /** Options for `defineImage`: where pasted, dropped and chosen image files are uploaded. */
-  images?: ImageOptions;
+  images?: MediaFileOptions;
   /** Ids on every block, for links to a block (Copy link). Default true; false gives only headings ids, for the table of contents. */
   blockIds?: boolean;
   /** Blocks selected as blocks: Escape, Shift-↑ and ↓, and a box dragged from the margin. Default true. */
   blockSelection?: boolean;
   /** A title as the page's first node (`definePageTitle`), with this placeholder; none when unset. */
   title?: string;
-  /** What `> ` makes as you type: a toggle list (default, `" ` making a quote) or a quote. */
-  quote?: '"' | ">";
+  /** What typing makes a quote: `" ` (the default, `> ` making a toggle list) or `> `. */
+  quoteTrigger?: '"' | ">";
   /** Options for code blocks (`defineCodeBlock`): `leaveOnBlankLines` for Enter on two blank lines at the end to leave one. */
   codeBlock?: CodeBlockOptions;
   /** Options for the page's keys (`defineBlockKeys`): `keepFirstHeading` for Backspace to leave the first block's heading one, `tabNests` for Tab to nest a block in the one above. */
@@ -154,12 +147,12 @@ export function definePage({
   blockIds = true,
   blockSelection = true,
   title,
-  quote,
+  quoteTrigger,
   codeBlock,
   blockKeys,
 }: PageOptions = {}) {
   return union(
-    defineBasicExtension({ quote, codeBlock, blockKeys }),
+    defineBasicExtension({ quoteTrigger, codeBlock, blockKeys }),
     // The page's grid, which a style's --editor-page-* tokens size, and its settings on the doc.
     definePageAttrs(),
     title === undefined ? union() : definePageTitle({ placeholder: title }),
@@ -173,7 +166,7 @@ export function definePage({
     // A Mermaid code block draws its diagram; Mermaid loads with the first one.
     defineMermaid(),
     // Code colors are `--editor-code-*` variables, so a style restyles code with CSS.
-    defineCodeHighlights({ highlights: () => import("@pierre/highlights"), language: pierreLanguage, options: { theme: cssVariablesTheme } }),
+    defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage: pierreLanguage, options: { theme: cssVariablesTheme } }),
     defineTable(),
     defineFind(),
     defineMath(),

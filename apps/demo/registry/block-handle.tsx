@@ -6,6 +6,7 @@ import { CODE_LANGUAGES, languageLabel, setCodeCaption, setCodeLanguage, setCode
 import { defineKeymap, definePlugin, insertParagraph, sequence } from "@editor-components/core";
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlock } from "@editor-components/extensions/block-actions";
 import { backgroundOf, colorOf, type Palette, setBackground, setColor } from "@editor-components/extensions/color";
+import { blockHandleState, defineBlockHandle } from "@editor-components/block-handle";
 import { useBlockHandle } from "@editor-components/block-handle/react";
 import { isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { shallowEqual, useEditorState, useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
@@ -34,6 +35,7 @@ import { cn } from "@/lib/utils";
 
 /** Where a dragged block will land: a line in the accent color. */
 const dropLine = definePlugin(dropCursor({ color: "var(--editor-accent)", width: 2 }));
+const blockHandle = defineBlockHandle();
 
 /** A transaction selecting the block's text. */
 const selectedText = (state: EditorState, block: BlockRange) =>
@@ -80,9 +82,16 @@ export interface BlockHandleProps extends BlockMenuOptions {
  * block's caption, Copy code, Wrap code and Language), Copy link, Duplicate, Move up and down,
  * Delete, and what the host adds. ⌘/ opens the same menu from the text for the block with the
  * cursor, and its keys (⌘D, ⌘⇧↑, ⌘⇧↓, ⌘⌃L) work without it. Needs `defineBlockActions` and
- * `defineColor`, as `defineBasicExtension` has; Copy link needs `defineBlockIds`.
+ * `defineColor`, as `defineBasicExtension` has; Copy link needs `defineBlockIds`. Adds
+ * `defineBlockHandle` while mounted.
  */
-export function BlockHandle({ className, slash = true, ...menu }: BlockHandleProps) {
+export function BlockHandle(props: BlockHandleProps) {
+  useExtension(blockHandle);
+  const ready = useEditorState((state) => blockHandleState(state) !== null);
+  return ready ? <Handle {...props} /> : null;
+}
+
+function Handle({ className, slash = true, ...menu }: BlockHandleProps) {
   const handle = useBlockHandle();
   const handlePopup = useRef<HTMLDivElement>(null);
   const moving = useHandleMove(handle, handlePopup);
@@ -125,7 +134,7 @@ export function BlockHandle({ className, slash = true, ...menu }: BlockHandlePro
           className="z-30"
         >
           <Popover.Popup
-            {...handle.partProps}
+            {...handle.popupProps}
             ref={handlePopup}
             data-leaving={moving.leaving || undefined}
             data-arrived={moving.arrived || undefined}
@@ -649,7 +658,7 @@ function LanguageSubmenu({
       <EditorSubmenuTrigger icon={<EditorIcons.language className="size-4" />}>Language</EditorSubmenuTrigger>
       <EditorMenuContent side="right" align="start" data-menu="language" className={cn(blockMenuSurface, "max-h-80")} {...submenuProps}>
         <MenuSearch placeholder="Search for a language…" value={query} onChange={setQuery} />
-        <EditorMenuRadioGroup value={language} onValueChange={(id: string) => run(setCodeLanguage(block.from, id))}>
+        <EditorMenuRadioGroup value={language} onValueChange={(id: string) => run(setCodeLanguage(id, block.from))}>
           {shown.map((l) => (
             <EditorMenuRadioItem key={l.id} value={l.id} closeOnClick>
               {l.label}

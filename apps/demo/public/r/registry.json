@@ -27,6 +27,7 @@
       "title": "Block Types",
       "description": "The kinds of block text can be (text, headings, lists, to-dos, toggles, code, quote, callout), each with its icon, its command through turnInto and how to tell the selection is one: what the formatting toolbar, a block's Turn into and the / menu offer.",
       "dependencies": [
+        "@editor-components/code-block@1.0.0-alpha.0",
         "@editor-components/core@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
         "prosemirror-state"
@@ -110,9 +111,7 @@
         "@editor-components/autocomplete@1.0.0-alpha.0",
         "@editor-components/embed@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
-        "@editor-components/image@1.0.0-alpha.0",
-        "@editor-components/video@1.0.0-alpha.0",
-        "@editor-components/file@1.0.0-alpha.0",
+        "@editor-components/media@1.0.0-alpha.0",
         "@editor-components/math@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
         "@editor-components/table@1.0.0-alpha.0",
@@ -352,10 +351,10 @@
       "name": "image-controls",
       "type": "registry:ui",
       "title": "Image Controls",
-      "description": "An image's toolbar (alignment and size, caption, alt text, the original, replace, delete) and the picker of an image block waiting for one, on Media Controls. Needs defineImage and defineImageViews.",
+      "description": "An image's toolbar (alignment and size, caption, alt text, the original, replace, delete) and the picker of an image block waiting for one, on Media Controls. Needs defineImage and defineImageViews from @editor-components/media.",
       "dependencies": [
         "@base-ui/react",
-        "@editor-components/image@1.0.0-alpha.0",
+        "@editor-components/media@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0"
       ],
       "registryDependencies": [
@@ -375,9 +374,9 @@
       "name": "video-controls",
       "type": "registry:ui",
       "title": "Video Controls",
-      "description": "A video's toolbar (alignment and size, caption, the original, replace, delete) and the picker of a video block waiting for one: Upload, or a link to a file or a video site. On Media Controls. Needs defineVideo and defineVideoViews.",
+      "description": "A video's toolbar (alignment and size, caption, the original, replace, delete) and the picker of a video block waiting for one: Upload, or a link to a file or a video site. On Media Controls. Needs defineVideo and defineVideoViews from @editor-components/media.",
       "dependencies": [
-        "@editor-components/video@1.0.0-alpha.0"
+        "@editor-components/media@1.0.0-alpha.0"
       ],
       "registryDependencies": [
         "https://editor-components.brianhung.me/r/media-controls.json"
@@ -393,10 +392,9 @@
       "name": "file-block",
       "type": "registry:ui",
       "title": "File Block",
-      "description": "A file block: the file's icon, name and size in a row that downloads it, a ⋯ menu (Download, View original, Rename, Replace, Delete), the upload's progress and Retry, and the picker of a block waiting for a file: Upload, or a link. On Media Controls. Needs defineFile.",
+      "description": "A file block: the file's icon, name and size in a row that downloads it, a ⋯ menu (Download, View original, Rename, Replace, Delete), the upload's progress and Retry, and the picker of a block waiting for a file: Upload, or a link. On Media Controls. Needs defineFile from @editor-components/media.",
       "dependencies": [
         "@base-ui/react",
-        "@editor-components/file@1.0.0-alpha.0",
         "@editor-components/media@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0"
       ],
@@ -484,13 +482,14 @@
       "name": "table-controls",
       "type": "registry:ui",
       "title": "Table Controls",
-      "description": "Grips on the hovered table's row and column, each with a Base UI menu, and + bars that add a line on click or several on a drag. Needs defineTable.",
+      "description": "Grips on the hovered table's row and column, each with a menu of the table's header row and header column switches and what to do to the line, and + bars that add a line on click or several on a drag. Needs defineTable.",
       "dependencies": [
         "@base-ui/react",
         "@editor-components/react@1.0.0-alpha.0",
         "@editor-components/table@1.0.0-alpha.0"
       ],
       "registryDependencies": [
+        "https://editor-components.brianhung.me/r/editor-menu.json",
         "https://editor-components.brianhung.me/r/editor-tooltip.json",
         "https://editor-components.brianhung.me/r/editor-icons.json"
       ],
@@ -502,13 +501,13 @@
       ]
     },
     {
-      "name": "hover-preview",
+      "name": "link-preview",
       "type": "registry:ui",
-      "title": "Hover Preview",
-      "description": "A card under the link or mention the pointer rests on, in a Base UI preview card. You say what it holds, from the link's address or the mention's id; it can load.",
+      "title": "Link Preview",
+      "description": "A card under the link or mention the pointer rests on, or the selection is on, in a Base UI preview card. You say what it holds, from the link's address or the mention's id; it can load.",
       "dependencies": [
         "@base-ui/react",
-        "@editor-components/hover-preview@1.0.0-alpha.0",
+        "@editor-components/link-popover@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0"
       ],
       "registryDependencies": [
@@ -516,7 +515,7 @@
       ],
       "files": [
         {
-          "path": "registry/hover-preview.tsx",
+          "path": "registry/link-preview.tsx",
           "type": "registry:ui"
         }
       ]
@@ -525,7 +524,7 @@
       "name": "page-preview",
       "type": "registry:ui",
       "title": "Page Preview",
-      "description": "A linked page drawn small: a read-only editor of its content at 40% scale that fades out at the bottom. For a hover preview's card on a page mention or link.",
+      "description": "A linked page drawn small: a read-only editor of its content at 40% scale that fades out at the bottom. For a link preview's card on a page mention or link.",
       "dependencies": [
         "@editor-components/core@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
@@ -545,7 +544,7 @@
       "name": "link-popover",
       "type": "registry:ui",
       "title": "Link Popover",
-      "description": "The link at the cursor in a Base UI popover: open, copy, edit or remove it; ⌘K edits. Needs defineLink.",
+      "description": "The link at the cursor in a Base UI popover: open, copy, edit or remove it; ⌘K edits. Needs defineLink; adds defineLinkPopover.",
       "dependencies": [
         "@base-ui/react",
         "@editor-components/link-popover@1.0.0-alpha.0",
@@ -620,8 +619,8 @@
         "@editor-components/emoji@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/find@1.0.0-alpha.0",
-        "@editor-components/file@1.0.0-alpha.0",
-        "@editor-components/image@1.0.0-alpha.0",
+        "@editor-components/link-popover@1.0.0-alpha.0",
+        "@editor-components/media@1.0.0-alpha.0",
         "@editor-components/math@1.0.0-alpha.0",
         "@editor-components/mentions@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
@@ -672,6 +671,7 @@
       "title": "Message Composer",
       "description": "A message box: Enter sends, Shift+Enter breaks the line, with @, / and : menus.",
       "dependencies": [
+        "@editor-components/code-block@1.0.0-alpha.0",
         "@editor-components/core@1.0.0-alpha.0",
         "@editor-components/emoji@1.0.0-alpha.0",
         "@editor-components/extensions@1.0.0-alpha.0",

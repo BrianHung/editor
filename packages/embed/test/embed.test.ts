@@ -4,12 +4,12 @@ import { DOMParser, Slice } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
+import { defineVideo, insertVideo, setMediaLink } from "@editor-components/media";
 import {
   builtinProviders,
   defineEmbed,
   type EmbedOptions,
   embedFrameAttrs,
-  insertEmbed,
   parseEmbedURL,
   pasteAs,
   pasteChoices,
@@ -65,25 +65,18 @@ test("only https links embed; script, data, http and credentials never do", () =
   expect(embedFrameAttrs(resolved, "https://example.com")).toMatchObject({ referrerPolicy: "strict-origin-when-cross-origin", loading: "lazy" });
 });
 
-test("an iframe in pasted HTML keeps its frame only when a provider takes its address", () => {
-  const { view } = page("<p>a</p>");
+test("an embed stores only its link and box; its frame is what a provider makes of the link, never a stored address", () => {
+  const { view } = page(
+    "<p>a</p>" + '<figure data-embed data-url="https://youtu.be/dQw4w9WgXcQ" data-provider="youtube"><iframe src="https://evil.example/x"></iframe></figure>',
+  );
   pasteHTML(view, '<iframe src="https://evil.example/x"></iframe><iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe>');
   const embeds = view.state.doc.children.filter((n) => n.type.name === "embed");
-  expect(embeds).toHaveLength(2);
-  const [evil, video] = embeds;
-  expect(evil!.attrs).toMatchObject({ src: "", provider: null });
-  expect(video!.attrs).toMatchObject({ src: "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ", provider: "youtube", aspect: 16 / 9 });
-  expect(getHTML(view.state.doc)).not.toContain('<iframe src="https://evil.example');
-});
-
-test("a loaded embed frames only what a provider makes of its link, never its stored src", () => {
-  const { view } = page(
-    '<figure data-embed data-url="https://youtu.be/dQw4w9WgXcQ" data-provider="youtube"><iframe src="https://evil.example/x"></iframe></figure>',
-  );
-  expect(view.dom.querySelector("iframe")?.getAttribute("src")).toBe("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ");
+  expect(embeds.map((n) => n.attrs.url)).toEqual(["https://evil.example/x", "https://www.youtube.com/embed/dQw4w9WgXcQ", "https://youtu.be/dQw4w9WgXcQ"]);
+  expect(embeds[2]!.attrs).toEqual({ url: "https://youtu.be/dQw4w9WgXcQ", width: null, align: "center", aspectRatio: null, layout: null, height: null });
   const html = getHTML(view.state.doc);
-  expect(html).not.toContain("evil.example");
+  expect(html).not.toContain('<iframe src="https://evil.example');
   expect(html).not.toContain("allow-same-origin");
+  expect(html).toContain('<iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"');
 });
 
 test("a link pasted on an empty line stays a link and is offered as an embed; undo gives the link back", () => {
@@ -108,12 +101,22 @@ test("with paste: embed a supported link embeds at once, and any other link stay
   expect(next.doc()).not.toContain("embed");
 });
 
-test("setEmbedAttrs changes what it is given, leaves what is undefined, and never the url", () => {
-  const { view, run, select } = page("<p></p>");
+test("a video site's link given to a video's picker makes an embed in its place, and a video file's link given to an embed makes a video", () => {
+  const { view, doc, run, select, press, type } = (current = setup(union(defineBasicExtension(), defineVideo(), defineEmbed()), "<p></p>"));
   select(1);
-  run(insertEmbed("https://www.youtube.com/watch?v=dQw4w9WgXcQ"));
-  const before = view.state.doc.firstChild!.attrs;
-  expect(run(setEmbedAttrs(0, { height: 240, aspect: undefined, url: "https://example.com" }))).toBe(true);
-  expect(view.state.doc.firstChild!.attrs).toEqual({ ...before, height: 240 });
+  run(insertVideo());
+  press("Mod-Alt-m");
+  type("Demo");
+  press("Mod-Alt-m");
+  expect(run(setMediaLink("https://example.com/page", {}, 0))).toBe(false);
+  expect(run(setMediaLink("https://youtu.be/dQw4w9WgXcQ", {}, 0))).toBe(true);
+  expect(doc()).toBe('doc(embed("Demo"), paragraph)');
+  // At its provider's shape; its size changes, never its link.
+  expect(view.state.doc.firstChild!.attrs).toMatchObject({ url: "https://youtu.be/dQw4w9WgXcQ", aspectRatio: 16 / 9 });
+  expect(run(setEmbedAttrs({ height: 240, url: "https://example.com" }, 0))).toBe(true);
+  expect(view.state.doc.firstChild!.attrs).toMatchObject({ url: "https://youtu.be/dQw4w9WgXcQ", height: 240 });
+
+  expect(run(setMediaLink("https://cdn.example/clip.mp4", {}, 0))).toBe(true);
+  expect(doc()).toBe('doc(video("Demo"), paragraph)');
   expect(view.state.selection).toBeInstanceOf(NodeSelection);
 });

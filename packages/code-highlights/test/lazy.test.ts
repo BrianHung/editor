@@ -31,18 +31,21 @@ test("Pierre loads the first time a block has a language, once, and again after 
   view.destroy();
 });
 
-test("with `language`, blocks are highlighted from their language alone; an editable editor then loads Pierre, a read-only one never does", async () => {
+test("with `loadLanguage`, blocks are highlighted from their language alone; an editable editor then loads Pierre, a read-only one never does", async () => {
   const content = '<p>Intro</p><pre><code class="language-ts">const a = 1;</code></pre>';
   const open = (editable: boolean) => {
     const load = vi.fn(async () => highlights);
-    const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: load, language: pierreLanguage }));
+    const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: load, loadLanguage: pierreLanguage }));
     const view = new EditorView(document.createElement("div"), { state: createState(extension, { content }), editable: () => editable });
     return { load, view, spans: () => view.dom.querySelectorAll("span[data-code-token]").length };
   };
 
   const reader = open(false);
   await vi.waitFor(() => expect(reader.spans()).toBeGreaterThan(3));
-  await new Promise((resolve) => setTimeout(resolve, 300));
+  // Whatever would load it while idle has had its turn.
+  vi.useFakeTimers({ toFake: ["setTimeout", "requestIdleCallback"] });
+  vi.runAllTimers();
+  vi.useRealTimers();
   expect(reader.load).not.toHaveBeenCalled();
   reader.view.destroy();
 

@@ -2,7 +2,7 @@ import { defineInputRule, defineNodes, deleteBackward, union } from "@editor-com
 import { InputRule } from "prosemirror-inputrules";
 import { NodeRange } from "prosemirror-model";
 import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
-import { defineFolding } from "../toggle-list/fold";
+import { defineFolding, type ToggleLabels } from "../toggle-list/fold";
 
 /** The toggle heading whose heading holds the cursor, if any. */
 function toggleHeadingAt(state: EditorState) {
@@ -90,13 +90,19 @@ const backspaceToHeading: Command = (state, dispatch) => {
   return unsetToggleHeading()(state, dispatch);
 };
 
+/** Options for `defineToggleHeading`. */
+export interface ToggleHeadingOptions {
+  /** The arrow's name for screen readers. Shared with toggle lists: the first extension's holds. */
+  labels?: Partial<ToggleLabels>;
+}
+
 /**
  * Toggle headings: a heading whose blocks fold away under it, as a toggle list's do. `> ` at the
  * start of a heading makes it one, as does `setToggleHeading({ level })`; Enter at the end of an
  * open one starts the first block inside, ⌘Enter folds it, and Backspace at its start makes it a
  * plain heading again. Needs defineHeading; works with or without defineToggleList.
  */
-export function defineToggleHeading() {
+export function defineToggleHeading({ labels }: ToggleHeadingOptions = {}) {
   return union(
     defineNodes({
       toggle_heading: {
@@ -107,7 +113,7 @@ export function defineToggleHeading() {
         toDOM: () => ["div", { "data-toggle-heading": "" }, 0],
       },
     }),
-    defineFolding(),
+    defineFolding(labels),
     deleteBackward.handler(backspaceToHeading),
     defineInputRule(
       () =>

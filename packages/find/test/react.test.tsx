@@ -6,7 +6,7 @@ import { openFind } from "@editor-components/find";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { defineFind } from "../src";
-import { Find } from "../src/react";
+import { Find, useFind } from "../src/react";
 
 afterEach(cleanup);
 
@@ -17,20 +17,26 @@ function Probe() {
   return null;
 }
 
+function Bar() {
+  return (
+    <Find.Root value={useFind()}>
+      <Find.Input />
+      <Find.Count data-testid="count" />
+      <Find.Previous>Up</Find.Previous>
+      <Find.Next>Down</Find.Next>
+      <Find.Toggle option="caseSensitive">Aa</Find.Toggle>
+      <Find.ReplaceInput />
+      <Find.ReplaceAll>All</Find.ReplaceAll>
+    </Find.Root>
+  );
+}
+
 test("the find bar: typing finds, Enter and Shift-Enter move, options toggle, Escape gives the text focus", async () => {
   render(
     <Editor.Root extension={union(defineBasicExtension(), defineFind())} defaultContent="<p>Tea, tea and more TEA</p>">
       <Probe />
       <Editor.Content />
-      <Find.Root>
-        <Find.Input />
-        <Find.Count data-testid="count" />
-        <Find.Previous>Up</Find.Previous>
-        <Find.Next>Down</Find.Next>
-        <Find.Toggle option="caseSensitive">Aa</Find.Toggle>
-        <Find.ReplaceInput />
-        <Find.ReplaceAll>All</Find.ReplaceAll>
-      </Find.Root>
+      <Bar />
     </Editor.Root>,
   );
   await act(async () => {});

@@ -1,7 +1,7 @@
 import type { Node } from "prosemirror-model";
 
 /** A span of a document, as positions. Empty where the change has nothing on that side. */
-export interface Range {
+export interface ReviewRange {
   from: number;
   to: number;
 }
@@ -10,9 +10,9 @@ export interface Range {
 export interface TextChange {
   kind: "inserted" | "deleted";
   /** Where it is in `before`: the removed text, or the point the added text goes. */
-  before: Range;
+  before: ReviewRange;
   /** Where it is in `after`: the added text, or the point the removed text was. */
-  after: Range;
+  after: ReviewRange;
 }
 
 /** One block added, removed or edited between two documents. */
@@ -24,9 +24,9 @@ export interface ReviewChange {
   id: string;
   kind: "inserted" | "deleted" | "changed";
   /** The block in `before`, or the point an inserted block would go there. */
-  before: Range;
+  before: ReviewRange;
   /** The block in `after`, or the point a deleted block was. */
-  after: Range;
+  after: ReviewRange;
   /** For a changed textblock: the words added and removed. Empty otherwise. */
   text: readonly TextChange[];
 }
@@ -44,10 +44,13 @@ const children = (node: Node): Node[] => {
   return out;
 };
 
+/** Past this many insertions and deletions, two runs are taken as replaced outright rather than diffed. */
+const MAX_EDITS = 1000;
+
 /**
- * Which items of `a` and `b` are kept, in order: a longest common subsequence by `same`, after
- * trimming the common start and end (so an edit in one block of a long document costs nothing).
- * Returns the kept pairs as `[indexInA, indexInB]`.
+ * Which items of `a` and `b` are kept, in order: a shortest edit script by `same` (Myers' diff),
+ * after trimming the common start and end, so an edit in one block of a long document costs
+ * nothing. Returns the kept pairs as `[indexInA, indexInB]`.
  */
 function align<T>(a: readonly T[], b: readonly T[], same: (x: T, y: T) => boolean): [number, number][] {
   let start = 0;
@@ -55,25 +58,55 @@ function align<T>(a: readonly T[], b: readonly T[], same: (x: T, y: T) => boolea
   let endA = a.length;
   let endB = b.length;
   while (endA > start && endB > start && same(a[endA - 1]!, b[endB - 1]!)) endA--, endB--;
-
-  const n = endA - start;
-  const m = endB - start;
-  // lengths[i][j]: the longest common subsequence of a[start+i..] and b[start+j..].
-  const lengths = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
-  for (let i = n - 1; i >= 0; i--) {
-    for (let j = m - 1; j >= 0; j--) {
-      lengths[i]![j] = same(a[start + i]!, b[start + j]!) ? lengths[i + 1]![j + 1]! + 1 : Math.max(lengths[i + 1]![j]!, lengths[i]![j + 1]!);
-    }
-  }
   const pairs: [number, number][] = [];
   for (let k = 0; k < start; k++) pairs.push([k, k]);
-  for (let i = 0, j = 0; i < n && j < m; ) {
-    if (same(a[start + i]!, b[start + j]!)) pairs.push([start + i++, start + j++]);
-    else if (lengths[i + 1]![j]! >= lengths[i]![j + 1]!) i++;
-    else j++;
-  }
+  for (const [i, j] of myers(a.slice(start, endA), b.slice(start, endB), same)) pairs.push([start + i, start + j]);
   for (let k = 0; k < a.length - endA; k++) pairs.push([endA + k, endB + k]);
   return pairs;
+}
+
+/**
+ * Myers' O((n + m) d) diff: the pairs of a longest common subsequence, or none when it takes more
+ * than `MAX_EDITS` edits. Each round keeps only the furthest point on its diagonals, so the memory
+ * is O(d²).
+ */
+function myers<T>(a: readonly T[], b: readonly T[], same: (x: T, y: T) => boolean): [number, number][] {
+  const n = a.length;
+  const m = b.length;
+  const offset = n + m + 1;
+  // v[offset + k]: how far along `a` the furthest path on diagonal k (x - y) has reached.
+  const v = new Int32Array(2 * offset + 1);
+  const trace: Int32Array[] = [];
+  for (let d = 0; d <= Math.min(n + m, MAX_EDITS); d++) {
+    trace.push(v.slice(offset - d - 1, offset + d + 2));
+    for (let k = -d; k <= d; k += 2) {
+      let x = k === -d || (k !== d && v[offset + k - 1]! < v[offset + k + 1]!) ? v[offset + k + 1]! : v[offset + k - 1]! + 1;
+      let y = x - k;
+      while (x < n && y < m && same(a[x]!, b[y]!)) x++, y++;
+      v[offset + k] = x;
+      if (x >= n && y >= m) return backtrack(trace, n, m);
+    }
+  }
+  return [];
+}
+
+/** Walk the rounds back from the end, collecting the diagonal (kept) steps. */
+function backtrack(trace: readonly Int32Array[], n: number, m: number): [number, number][] {
+  const pairs: [number, number][] = [];
+  let x = n;
+  let y = m;
+  for (let d = trace.length - 1; d >= 0; d--) {
+    const before = trace[d]!;
+    const at = (k: number) => before[k + d + 1]!;
+    const k = x - y;
+    const prevK = k === -d || (k !== d && at(k - 1) < at(k + 1)) ? k + 1 : k - 1;
+    const prevX = at(prevK);
+    const prevY = prevX - prevK;
+    while (x > prevX && y > prevY) pairs.push([--x, --y]);
+    x = prevX;
+    y = prevY;
+  }
+  return pairs.reverse();
 }
 
 /** A textblock's content as words, runs of spaces, and inline nodes, each with its offset. */

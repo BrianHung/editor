@@ -1,7 +1,7 @@
 import type { EmojiStore } from "@emoji-components/core";
-import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
+import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
 
-/** The editor's emoji data: the store `defineEmoji` was given, else one a React part supplied. */
+/** The editor's emoji data: the store `defineEmoji` was given, else one supplied since. */
 interface Slot {
   own: EmojiStore | null;
   supplied: EmojiStore | null;
@@ -16,26 +16,31 @@ export const getEmojiStore = (state: EditorState): EmojiStore | null => {
 };
 
 /**
- * Supply emoji data to an editor whose `defineEmoji` was given none. It is configuration, not
- * content, so it takes no transaction. The React parts supply emoji-components' store. Returns
- * whether the editor took it.
+ * Supply emoji data to an editor whose `defineEmoji` was given none, and start loading it. The
+ * React parts supply emoji-components' store. Fails when the editor has its own store or this one.
  */
-export function supplyEmojiStore(state: EditorState, store: EmojiStore): boolean {
-  const slot = key.getState(state);
-  if (!slot || slot.own) return false;
-  slot.supplied = store;
-  store.load().catch(() => {});
-  return true;
-}
+export const supplyEmojiStore =
+  (store: EmojiStore): Command =>
+  (state, dispatch) => {
+    const slot = key.getState(state);
+    if (!slot || slot.own || slot.supplied === store) return false;
+    if (dispatch) {
+      store.load().catch(() => {});
+      dispatch(state.tr.setMeta(key, store).setMeta("addToHistory", false));
+    }
+    return true;
+  };
 
 /** Holds the store and starts loading its data once the editor is on the page. */
 export const emojiStorePlugin = (own: EmojiStore | null) =>
   new Plugin<Slot>({
     key,
     state: {
-      // One slot per editor, kept as the state changes.
       init: () => ({ own, supplied: null }),
-      apply: (_, slot) => slot,
+      apply: (tr, slot) => {
+        const supplied = tr.getMeta(key) as EmojiStore | undefined;
+        return supplied ? { ...slot, supplied } : slot;
+      },
     },
     view() {
       own?.load().catch(() => {});
