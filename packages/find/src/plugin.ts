@@ -1,156 +1,95 @@
+import { addEffects, defineEffect, effectOf } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
-import { Decoration, DecorationSet } from "prosemirror-view";
-import { blockText, compileQuery, defaultFindOptions, expandReplacement, type FindMatch, type FindOptions, matchRange } from "./search";
+import {
+  findNext as nextMatch,
+  findPrev as previousMatch,
+  getMatchHighlights,
+  getSearchState,
+  replaceAll as replaceEvery,
+  replaceNext,
+  SearchQuery,
+  setSearchState,
+} from "prosemirror-search";
+import type { DecorationSet } from "prosemirror-view";
+
+/** How a query is matched. */
+export interface FindOptions {
+  /** Letters must match in case. Off by default. */
+  caseSensitive: boolean;
+  /** A match can't start or end inside a word. Off by default. */
+  wholeWord: boolean;
+  /** The query is a JavaScript regular expression. Off by default. */
+  regex: boolean;
+}
+
+/** A match, as document positions. */
+export interface FindMatch {
+  from: number;
+  to: number;
+}
 
 /** Where find is: what `findState` returns. */
 export interface FindState {
-  /** The find bar is open. Matches are kept and marked only while it is. */
+  /** The find bar is open. Matches are marked only while it is. */
   open: boolean;
   /** What is being looked for. Kept when find closes, for the next time it opens. */
   query: string;
   options: FindOptions;
   /** Every match, in document order. Empty while closed. */
   matches: readonly FindMatch[];
-  /** The index in `matches` of the current match, or -1 when there are none. */
+  /** The index in `matches` of the match that is selected, or -1 when the selection isn't one. */
   current: number;
   /** Why the query doesn't compile, when it is a regular expression that doesn't. */
   error: string | null;
 }
 
-interface PluginState extends FindState {
-  pattern: RegExp | null;
-  /** Goes up each time the current match should scroll into view. */
-  reveal: number;
-}
-
-interface Meta {
-  open?: boolean;
-  query?: string;
-  options?: Partial<FindOptions>;
-  /** Make this index current, wrapping around. */
-  current?: number;
-  /** Make the first match at or after this position current. */
-  anchor?: number;
-  reveal?: boolean;
+interface PluginState {
+  open: boolean;
+  query: string;
+  options: FindOptions;
+  error: string | null;
 }
 
 const key = new PluginKey<PluginState>("find");
-const NONE: readonly FindMatch[] = [];
+const setFind = defineEffect<PluginState>();
 
-const initial: PluginState = {
-  open: false,
-  query: "",
-  options: defaultFindOptions,
-  matches: NONE,
-  current: -1,
-  error: null,
-  pattern: null,
-  reveal: 0,
-};
+const initial: PluginState = { open: false, query: "", options: { caseSensitive: false, wholeWord: false, regex: false }, error: null };
 
-const sameOptions = (a: FindOptions, b: FindOptions) => a.caseSensitive === b.caseSensitive && a.wholeWord === b.wholeWord && a.regex === b.regex;
+/** What prosemirror-search looks for while find is closed: nothing. */
+const nothing = new SearchQuery({ search: "" });
 
-/** The first match starting at or after `pos`, wrapping to the first; -1 when there are none. */
-function indexFrom(matches: readonly FindMatch[], pos: number): number {
-  if (!matches.length) return -1;
-  let lo = 0;
-  let hi = matches.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (matches[mid]!.from < pos) lo = mid + 1;
-    else hi = mid;
+/** Why `source` isn't a regular expression, or null when it is one. */
+function regexError(source: string): string | null {
+  try {
+    new RegExp(source, "u");
+    return null;
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e);
   }
-  return lo === matches.length ? 0 : lo;
 }
 
 /**
- * The matches after a change: those outside the changed textblocks are mapped through it, and only
- * the changed textblocks are searched again.
+ * Change find as given and update prosemirror-search's query to match. While find is open, the
+ * first match at or after the selection is selected, so it becomes the current one.
  */
-function updateMatches(prev: readonly FindMatch[], tr: Transaction, pattern: RegExp): readonly FindMatch[] {
-  const { doc, mapping } = tr;
-  const blocks: [number, number][] = [];
-  mapping.maps.forEach((map, i) => {
-    const rest = mapping.slice(i + 1);
-    map.forEach((_oldFrom, _oldTo, newFrom, newTo) => {
-      const from = Math.max(0, rest.map(newFrom, -1));
-      const to = Math.min(doc.content.size, Math.max(from, rest.map(newTo, 1)));
-      doc.nodesBetween(from, to, (node, pos) => {
-        if (!node.isTextblock) return true;
-        blocks.push([pos + 1, pos + 1 + node.content.size]);
-        return false;
-      });
-    });
+function update(state: EditorState, change: Partial<Omit<PluginState, "options" | "error">> & { options?: Partial<FindOptions> }): Transaction {
+  const prev = key.getState(state)!;
+  const options = { ...prev.options, ...change.options };
+  const next: PluginState = { ...prev, ...change, options, error: null };
+  if (next.open && options.regex && next.query) next.error = regexError(next.query);
+  const tr = addEffects(state.tr, setFind.of(next)).setMeta("addToHistory", false);
+  if (!next.open) return setSearchState(tr, nothing);
+  const query = new SearchQuery({
+    search: next.query,
+    caseSensitive: options.caseSensitive,
+    wholeWord: options.wholeWord,
+    regexp: options.regex,
+    literal: true,
   });
-  const dirty = (from: number) => blocks.some(([start, end]) => from >= start && from <= end);
-  const kept: FindMatch[] = [];
-  for (const match of prev) {
-    const from = mapping.map(match.from, 1);
-    const to = mapping.map(match.to, -1);
-    // Anything inside it changed, or it was deleted: its block is searched again, or it is gone.
-    if (to - from !== match.to - match.from || dirty(from)) continue;
-    kept.push({ from, to });
-  }
-  if (!blocks.length) return kept;
-  const seen = new Set<number>();
-  for (const [start] of blocks) {
-    if (seen.has(start)) continue;
-    seen.add(start);
-    kept.push(...matchRange(doc, pattern, start, start));
-  }
-  return kept.sort((a, b) => a.from - b.from);
-}
-
-function apply(tr: Transaction, prev: PluginState): PluginState {
-  const meta = tr.getMeta(key) as Meta | undefined;
-  if (!meta && !tr.docChanged) return prev;
-  const next: PluginState = { ...prev };
-  if (meta?.open !== undefined) next.open = meta.open;
-  const options = meta?.options ? { ...prev.options, ...meta.options } : prev.options;
-  const query = meta?.query ?? prev.query;
-  const changed = query !== prev.query || !sameOptions(options, prev.options);
-  if (changed) {
-    next.query = query;
-    next.options = options;
-    Object.assign(next, compileQuery(query, options));
-  }
-  let anchor = meta?.anchor;
-  if (!next.open || !next.pattern) {
-    next.matches = NONE;
-  } else if (changed || !prev.open) {
-    next.matches = matchRange(tr.doc, next.pattern);
-    anchor ??= tr.selection.from;
-  } else if (tr.docChanged) {
-    next.matches = updateMatches(prev.matches, tr, next.pattern);
-    // The current match stays current if it survived, or the next one after it does.
-    const was = prev.matches[prev.current];
-    if (was) anchor ??= tr.mapping.map(was.from, 1);
-  }
-  const count = next.matches.length;
-  if (!count) next.current = -1;
-  else if (meta?.current !== undefined) next.current = ((meta.current % count) + count) % count;
-  else if (anchor !== undefined) next.current = indexFrom(next.matches, anchor);
-  else next.current = Math.min(Math.max(prev.current, 0), count - 1);
-  if (meta?.reveal) next.reveal++;
-  return next;
-}
-
-const decorationCache = new WeakMap<PluginState, DecorationSet>();
-
-function decorations(state: EditorState): DecorationSet {
-  const find = key.getState(state);
-  if (!find?.matches.length) return DecorationSet.empty;
-  let set = decorationCache.get(find);
-  if (!set) {
-    set = DecorationSet.create(
-      state.doc,
-      find.matches.map((m, i) =>
-        Decoration.inline(m.from, m.to, i === find.current ? { "data-find-match": "", "data-find-current": "" } : { "data-find-match": "" }),
-      ),
-    );
-    decorationCache.set(find, set);
-  }
-  return set;
+  const { from } = state.selection;
+  const match = query.findNext(state, from) ?? query.findNext(state, 0, from);
+  if (match) tr.setSelection(TextSelection.create(tr.doc, match.from, match.to)).scrollIntoView();
+  return setSearchState(tr, query);
 }
 
 /** Scroll an element into the middle of the window, unless all of it is already in view. */
@@ -162,28 +101,47 @@ function reveal(element: Element | null) {
   element.scrollIntoView?.({ block: "center", inline: "nearest" });
 }
 
-/** The find plugin: its state, the decorations that mark matches, and scrolling to the current one. */
+/**
+ * Whether find is open, and its query and options. The matching, the marks and the replacing are
+ * prosemirror-search's `search()` plugin, which `defineFind` adds next to it. While the find bar has
+ * focus, ProseMirror doesn't scroll to the selection, so this does when a match is selected.
+ */
 export function findPlugin(): Plugin<PluginState> {
   return new Plugin<PluginState>({
     key,
-    state: { init: () => initial, apply: (tr, prev) => apply(tr, prev) },
-    props: { decorations },
+    state: { init: () => initial, apply: (tr, prev) => effectOf(tr, setFind) ?? prev },
     view: () => ({
       update(view, prevState) {
-        const now = key.getState(view.state);
-        if (now && now.reveal !== key.getState(prevState)?.reveal) reveal(view.dom.querySelector("[data-find-current]"));
+        if (!key.getState(view.state)?.open || view.hasFocus() || view.state.selection.eq(prevState.selection)) return;
+        reveal(view.dom.querySelector(".ProseMirror-active-search-match"));
       },
     }),
   });
 }
 
-/** Where find is in `state`: the query, its options, the matches and which is current. */
-export function findState(state: EditorState): FindState {
-  const { open, query, options, matches, current, error } = key.getState(state) ?? initial;
-  return { open, query, options, matches, current, error };
+const matchCache = new WeakMap<DecorationSet, readonly FindMatch[]>();
+
+/** The matches prosemirror-search has marked, in document order. */
+function matchesOf(state: EditorState): readonly FindMatch[] {
+  const highlights = getMatchHighlights(state);
+  let matches = matchCache.get(highlights);
+  if (!matches) {
+    matches = highlights
+      .find()
+      .map(({ from, to }) => ({ from, to }))
+      .sort((a, b) => a.from - b.from);
+    matchCache.set(highlights, matches);
+  }
+  return matches;
 }
 
-const update = (state: EditorState, meta: Meta) => state.tr.setMeta(key, meta).setMeta("addToHistory", false);
+/** Where find is in `state`: the query, its options, the matches and which is selected. */
+export function findState(state: EditorState): FindState {
+  const { open, query, options, error } = key.getState(state) ?? initial;
+  const matches = matchesOf(state);
+  const { from, to } = state.selection;
+  return { open, query, options, matches, current: matches.findIndex((m) => m.from === from && m.to === to), error };
+}
 
 /** The selected text, when it is short and on one line: what ⌘F starts looking for. */
 function selectedQuery(state: EditorState): string | undefined {
@@ -194,102 +152,60 @@ function selectedQuery(state: EditorState): string | undefined {
 
 /**
  * Open find (⌘F), looking for `query`, or else the selected text, or else the last query, and
- * scroll the current match into view. A find bar's field takes focus when find opens.
+ * select the first match from the selection on. A find bar's field takes focus when find opens.
  */
 export const openFind =
   (query?: string): Command =>
   (state, dispatch) => {
-    if (!key.getState(state)) return false;
-    dispatch?.(update(state, { open: true, reveal: true, query: query ?? selectedQuery(state) }));
+    const find = key.getState(state);
+    if (!find) return false;
+    dispatch?.(update(state, { open: true, query: query ?? selectedQuery(state) ?? find.query }));
     return true;
   };
 
-/**
- * Look for `query`, with `options` changed as given, and make the first match at or after the
- * selection current, scrolling it into view.
- */
+/** Look for `query`, with `options` changed as given, and select the first match from the selection on. */
 export const setFindQuery =
   (query: string, options?: Partial<FindOptions>): Command =>
   (state, dispatch) => {
     if (!key.getState(state)) return false;
-    dispatch?.(update(state, { query, options, reveal: true }));
+    dispatch?.(update(state, { query, options }));
     return true;
   };
 
-const step =
-  (by: 1 | -1): Command =>
-  (state, dispatch) => {
-    const find = key.getState(state);
-    if (!find?.matches.length) return false;
-    dispatch?.(update(state, { current: find.current + by, reveal: true }));
-    return true;
+/** Select the next match, wrapping from the last to the first (⌘G). */
+export const findNext = (): Command => nextMatch;
+
+/** Select the previous match, wrapping from the first to the last (⇧⌘G). */
+export const findPrevious = (): Command => previousMatch;
+
+/**
+ * Run one of prosemirror-search's replace commands with `replace` as the query's replacement. The
+ * replacement belongs to the find bar rather than the document, so it is given to the command in a
+ * copy of the state; the transaction it makes applies to the document all the same.
+ */
+const withReplacement =
+  (command: Command, replace: string): Command =>
+  (state, dispatch, view) => {
+    const search = getSearchState(state);
+    if (!search?.query.valid) return false;
+    const { query, range } = search;
+    const { search: text, caseSensitive, wholeWord, regexp, literal } = query;
+    const replacing = new SearchQuery({ search: text, caseSensitive, wholeWord, regexp, literal, replace });
+    return command(state.apply(setSearchState(state.tr, replacing, range)), dispatch, view);
   };
 
-/** Make the next match current, wrapping from the last to the first, and scroll it into view (⌘G). */
-export const findNext = (): Command => step(1);
-
-/** Make the previous match current, wrapping from the first to the last (⇧⌘G). */
-export const findPrevious = (): Command => step(-1);
-
-/** The text that replaces a match: with `$1` and the like filled in when the query is a regular expression. */
-function replacementFor(state: EditorState, find: PluginState, match: FindMatch, replacement: string): string {
-  if (!find.options.regex || !find.pattern) return replacement;
-  const $from = state.doc.resolve(match.from);
-  const sticky = new RegExp(find.pattern.source, `${find.pattern.flags}y`);
-  sticky.lastIndex = match.from - $from.start();
-  return expandReplacement(replacement, sticky.exec(blockText($from.parent)));
-}
-
-/** Replace the current match with `replacement`, then make the next match current. */
-export const replaceCurrent =
-  (replacement: string): Command =>
-  (state, dispatch) => {
-    const find = key.getState(state);
-    const match = find?.matches[find.current];
-    if (!find || !match) return false;
-    if (dispatch) {
-      const text = replacementFor(state, find, match, replacement);
-      const tr = state.tr.insertText(text, match.from, match.to);
-      dispatch(tr.setMeta(key, { anchor: match.from + text.length, reveal: true } satisfies Meta));
-    }
-    return true;
-  };
+/**
+ * Replace the selected match with `replacement`, then select the next; with no match selected,
+ * select the next one. In a regular expression, `$&` and `$1` stand for the match and its groups.
+ */
+export const replaceCurrent = (replacement: string): Command => withReplacement(replaceNext, replacement);
 
 /** Replace every match with `replacement`, as one change that a single undo takes back. */
-export const replaceAll =
-  (replacement: string): Command =>
-  (state, dispatch) => {
-    const find = key.getState(state);
-    if (!find?.matches.length) return false;
-    if (dispatch) {
-      const tr = state.tr;
-      // From the last, so the positions of those before it still hold.
-      for (let i = find.matches.length - 1; i >= 0; i--) {
-        const match = find.matches[i]!;
-        tr.insertText(replacementFor(state, find, match, replacement), match.from, match.to);
-      }
-      dispatch(tr);
-    }
-    return true;
-  };
+export const replaceAll = (replacement: string): Command => withReplacement(replaceEvery, replacement);
 
-/** Options for `closeFind`. */
-export interface CloseFindOptions {
-  /** Select the current match, so the cursor is where find left off. On by default. */
-  select?: boolean;
-}
-
-/** Close find (Escape). The query is kept for next time. */
-export const closeFind =
-  ({ select = true }: CloseFindOptions = {}): Command =>
-  (state, dispatch) => {
-    const find = key.getState(state);
-    if (!find?.open) return false;
-    if (dispatch) {
-      const tr = update(state, { open: false });
-      const match = find.matches[find.current];
-      if (select && match) tr.setSelection(TextSelection.create(tr.doc, match.from, match.to)).scrollIntoView();
-      dispatch(tr);
-    }
-    return true;
-  };
+/** Close find (Escape), leaving the current match selected. The query is kept for next time. */
+export const closeFind = (): Command => (state, dispatch) => {
+  if (!key.getState(state)?.open) return false;
+  dispatch?.(update(state, { open: false }));
+  return true;
+};

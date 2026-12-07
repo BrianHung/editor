@@ -22,7 +22,7 @@ These would help, and wait until something needs them:
 - **Effects that map themselves.** `defineEffect<T>({ map })`, so an effect holding a position follows the transaction it rides on.
 - **Key binding objects.** `{ key, mac, run, shift, preventDefault }`, so the `Mod-` and `Shift-` variants of a key live in one entry.
 - **`shape` for simple nodes**, which writes `parseDOM` and `toDOM` from one description, as Wordgard's does.
-- **A match decorator.** `defineMatchDecorations({ regexp, decoration })` for find, hashtags and links in code. Find has its own today.
+- **A match decorator.** `defineMatchDecorations({ regexp, decoration })` for hashtags and links in code. Find uses prosemirror-search's highlights.
 
 ## Not taking
 

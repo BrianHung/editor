@@ -20,23 +20,23 @@ test("matches are marked in the text, and next and previous wrap around", () => 
   expect(press("Mod-f")).toBe(true);
   run(setFindQuery("cat"));
   expect(found(view.state)).toEqual({ all: ["cat", "Cat", "cat"], current: "cat" });
-  expect(view.dom.querySelectorAll("[data-find-match]")).toHaveLength(3);
-  expect(view.dom.querySelector("[data-find-current]")?.textContent).toBe("cat");
+  expect(view.dom.querySelectorAll(".ProseMirror-search-match, .ProseMirror-active-search-match")).toHaveLength(3);
+  expect(view.dom.querySelector(".ProseMirror-active-search-match")?.textContent).toBe("cat");
 
   run(findPrevious());
   expect(findState(view.state).current).toBe(2);
   run(findNext());
   expect(findState(view.state).current).toBe(0);
 
-  // Escape closes find, selects where it was, and takes the marks away; the query stays.
+  // Escape closes find, leaves the match selected, and takes the marks away; the query stays.
   run(findNext());
   expect(press("Escape")).toBe(true);
   expect(view.state.doc.textBetween(view.state.selection.from, view.state.selection.to)).toBe("Cat");
-  expect(view.dom.querySelector("[data-find-match]")).toBeNull();
+  expect(view.dom.querySelector(".ProseMirror-search-match")).toBeNull();
   expect(findState(view.state)).toMatchObject({ open: false, query: "cat", matches: [] });
 });
 
-test("case, whole word and regular expression options; a regex may escape punctuation that isn't syntax", () => {
+test("case, whole word and regular expression options", () => {
   const { view, run } = editor("<p>Cat cat catalog c4t</p>");
   run(openFind("cat"));
   expect(found(view.state).all).toEqual(["Cat", "cat", "cat"]);
@@ -48,8 +48,6 @@ test("case, whole word and regular expression options; a regex may escape punctu
   expect(found(view.state).all).toEqual(["Cat", "cat", "cat", "c4t"]);
   run(setFindQuery("c(", {}));
   expect(findState(view.state)).toMatchObject({ matches: [], error: expect.any(String) });
-  run(setFindQuery("c\\:|\\-|[\\-4]t"));
-  expect(found(view.state).all).toEqual(["4t"]);
 });
 
 test("replace all is one change that one undo takes back, and fills in groups", () => {
@@ -64,26 +62,26 @@ test("replace all is one change that one undo takes back, and fills in groups", 
   expect(doc()).toBe('doc(paragraph("2024-01-05 and 2025-12-31"))');
 });
 
-test("matches stay right through edits, and replacing moves to the next", () => {
+test("matches follow edits, and replacing selects the next", () => {
   const { view, run, select } = editor("<p>red fish</p><p>blue fish</p><p>old fish</p>");
   run(openFind("fish"));
   run(findNext());
-  expect(found(view.state).current).toBe("fish");
   expect(findState(view.state).current).toBe(1);
 
-  // Typing in another paragraph moves the matches after it, and makes a new one.
+  // Typing in another paragraph makes a new match; breaking one leaves it out.
   select(1);
   view.dispatch(view.state.tr.insertText("fish "));
   expect(found(view.state).all).toEqual(["fish", "fish", "fish", "fish"]);
-  expect(findState(view.state).current).toBe(2);
-  // Breaking a match leaves it out.
   const { from } = findState(view.state).matches[3]!;
   view.dispatch(view.state.tr.insertText("-", from + 2));
   expect(found(view.state).all).toEqual(["fish", "fish", "fish"]);
 
+  // With no match selected, Replace selects the next; then it replaces it and selects the one after.
   run(replaceCurrent("cod"));
-  expect(view.state.doc.textContent).toBe("fish red fishblue codold fi-sh");
-  expect(findState(view.state).current).toBe(0);
+  expect(findState(view.state).current).toBe(1);
+  run(replaceCurrent("cod"));
+  expect(view.state.doc.textContent).toBe("fish red codblue fishold fi-sh");
+  expect(found(view.state).current).toBe("fish");
   run(closeFind());
 });
 

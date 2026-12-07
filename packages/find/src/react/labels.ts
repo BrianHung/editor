@@ -13,7 +13,7 @@ export interface FindLabels {
   caseSensitive: string;
   wholeWord: string;
   regex: string;
-  /** How the count reads, shown and announced: "3 of 12", or "No results". */
+  /** How the count reads, shown and announced: "3 of 12", or "No results". `current` is 0 while no match is selected. */
   count: (current: number, total: number) => string;
 }
 
