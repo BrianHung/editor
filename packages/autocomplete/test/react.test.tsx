@@ -89,7 +89,8 @@ function Composer() {
       dispatchTransaction: (tr) => {
         const next = made.state.apply(tr);
         made.updateState(next);
-        setState(next);
+        // The view's state, not `next`: a plugin view may have dispatched while it updated.
+        setState(made.state);
       },
     });
     setOwned(made);

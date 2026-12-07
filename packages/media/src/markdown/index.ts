@@ -1,4 +1,4 @@
-import { isSafeFileSrc, isSafeMediaSrc } from "@editor-components/media";
+import { isSafeMediaSrc } from "@editor-components/media";
 import {
   container,
   defineMarkdown,
@@ -132,7 +132,7 @@ export const defineMediaMarkdown = () =>
         node: "file",
         getAttrs: (token) => {
           const { src, name, size, mimeType } = tokenAttrs(token);
-          return { src: safeSrc(src, isSafeFileSrc), name: name ?? "", size: size ? Number(size) || null : null, mimeType: mimeType ?? null };
+          return { src: safeSrc(src, (url) => isSafeMediaSrc(url)), name: name ?? "", size: size ? Number(size) || null : null, mimeType: mimeType ?? null };
         },
       },
     },
