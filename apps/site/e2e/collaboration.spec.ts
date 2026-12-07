@@ -1,7 +1,8 @@
 import { expect, type Locator, test } from "@playwright/test";
 
-// The Collaboration page's examples live only here, so the site tests them: what one person types
-// reaches the other, and edits made while one is offline merge when it comes back.
+// The Collaboration page's examples: what one person types reaches the other with their caret and
+// name, and edits made while one is offline merge when it comes back. (editor-components' own e2e
+// tests the carets in detail.)
 
 /**
  * Types at the start of an editor's first paragraph. The words never double a letter where they
@@ -17,7 +18,7 @@ async function typeAtStart(editor: Locator, text: string) {
 const textOf = (editor: Locator) =>
   editor.evaluate((el) => {
     const copy = el.cloneNode(true) as HTMLElement;
-    for (const cursor of copy.querySelectorAll(".ProseMirror-yjs-cursor, .ProseMirror-loro-cursor")) cursor.remove();
+    for (const cursor of copy.querySelectorAll("[data-collaborator-caret]")) cursor.remove();
     return copy.textContent;
   });
 
@@ -31,6 +32,7 @@ for (const [index, name] of ["Yjs", "Automerge", "Loro"].entries()) {
 
     await typeAtStart(ada, "one ");
     await expect.poll(() => textOf(grace)).toContain("one Two editors");
+    await expect(grace.locator("[data-collaborator-caret]").filter({ hasText: "Ada" })).toBeVisible();
 
     const graceOnline = preview.getByRole("switch").nth(1);
     await graceOnline.click();
