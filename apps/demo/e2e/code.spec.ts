@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { positioned, toMiddle } from "./position";
 
 /** A new code block on the page's last line, with the cursor in it. */
 async function codeBlock(page: import("@playwright/test").Page) {
@@ -16,10 +17,11 @@ async function codeBlock(page: import("@playwright/test").Page) {
 test("the language button opens a combobox under it; typing filters, Enter picks, focus goes back to the code", async ({ page }) => {
   const { pre } = await codeBlock(page);
   const button = pre.getByRole("button", { name: /^Language:/ });
+  await toMiddle(button);
   await button.click();
   const search = page.getByRole("combobox", { name: "Search languages" });
   await expect(search).toBeFocused();
-  const [b, s] = [(await button.boundingBox())!, (await search.boundingBox())!];
+  const [b, s] = [(await button.boundingBox())!, await positioned(search)];
   expect(s.y).toBeGreaterThan(b.y + b.height);
   await page.keyboard.type("pyth");
   await expect(page.getByRole("option")).toHaveText(["Python"]);

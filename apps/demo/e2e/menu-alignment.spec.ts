@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { positioned } from "./position";
 
 /** Where the open menu's box (its list's, or with `card`, its bordered card's) sits from the chip's box (the trigger and its query) in a style's scene. */
 async function offset(page: Page, scene: string, typed: string, menu: string, card = false) {
@@ -17,18 +18,8 @@ async function offset(page: Page, scene: string, typed: string, menu: string, ca
   const chip = text.locator("[data-autocomplete-query]");
   const list = page.getByRole("listbox", { name: menu });
   await expect(list).toBeVisible();
-  // The menu has stopped moving: its box is the same a frame later.
-  let last = "";
-  await expect
-    .poll(async () => {
-      const now = JSON.stringify(await list.boundingBox());
-      const still = now === last;
-      last = now;
-      return still;
-    })
-    .toBe(true);
+  const m = await positioned(card ? page.locator("[data-menu]").filter({ has: list }) : list);
   const c = (await chip.boundingBox())!;
-  const m = (await (card ? page.locator("[data-menu]").filter({ has: list }) : list).boundingBox())!;
   return { dx: m.x - c.x, dy: m.y - (c.y + c.height) };
 }
 
@@ -59,8 +50,8 @@ test("Gallery: an @ menu over a message box sits above the whole box, not over i
     const menu = page.locator("[data-menu=people]");
     await card.scrollIntoViewIfNeeded();
     await expect(menu).toBeVisible();
+    const m = await positioned(menu);
     const b = (await box.boundingBox())!;
-    const m = (await menu.boundingBox())!;
     expect(b.y - (m.y + m.height)).toBeCloseTo(gap, 0);
   }
 });

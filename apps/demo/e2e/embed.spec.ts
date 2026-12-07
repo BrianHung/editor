@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { positioned } from "./position";
 
 /** Drag `block` by its handle to a point in `target`, with the pointer, as a person would. */
 async function dragBlock(page: Page, block: Locator, target: Locator, y: (box: { height: number }) => number) {
@@ -9,7 +10,7 @@ async function dragBlock(page: Page, block: Locator, target: Locator, y: (box: {
   // The handle has come over to this block.
   await expect.poll(async () => ((await handle.boundingBox())?.y ?? -1) - box.y).toBeGreaterThanOrEqual(0);
   await expect.poll(async () => ((await handle.boundingBox())?.y ?? Infinity) - box.y).toBeLessThan(40);
-  const from = (await handle.boundingBox())!;
+  const from = await positioned(handle);
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
   const to = (await target.boundingBox())!;

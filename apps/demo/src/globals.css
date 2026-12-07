@@ -103,9 +103,14 @@
 
 html {
   background: var(--background);
-  scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
+}
+/* Smooth scrolling is motion: a reader who asks for less gets the jump. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 body {
   /* viewport-fit=cover: in landscape, keep the page clear of the notch and the home bar's corners. */

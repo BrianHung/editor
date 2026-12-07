@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { positioned } from "./position";
 
 test("a table of contents link jumps to its heading; the outline lights it and opens from the keyboard", async ({ page }) => {
   await page.goto("/examples/table-of-contents/");
@@ -10,7 +11,8 @@ test("a table of contents link jumps to its heading; the outline lights it and o
   const heading = text.getByRole("heading", { name: "Timeline" });
   await expect(heading).toHaveAttribute("data-toc-target", "");
   // It lands near the top of the box it scrolls in.
-  const top = (await heading.boundingBox())!.y - (await box.boundingBox())!.y;
+  // Where the scroll comes to rest.
+  const top = (await positioned(heading)).y - (await box.boundingBox())!.y;
   expect(top).toBeGreaterThan(0);
   expect(top).toBeLessThan(100);
   await expect(outline.getByRole("link", { name: "Timeline" })).toHaveAttribute("aria-current", "location");

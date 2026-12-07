@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { positioned } from "./position";
 
 async function slackBox(page: Page) {
   await page.goto("/");
@@ -29,12 +30,8 @@ test("Slack: menus open over the message box at the trigger, 17px left of it", a
   });
   // As measured in Slack: the left edge 17px left of the `@`, the bottom 3px into the text's top padding.
   const near = (value: number, target: number) => Math.abs(value - target) <= 1;
-  await expect
-    .poll(async () => {
-      const at = (await menu.boundingBox())!;
-      return near(at.x - glyph, -17) && near(at.y + at.height - text.y, 3);
-    })
-    .toBe(true);
+  const at = await positioned(menu);
+  expect([near(at.x - glyph, -17), near(at.y + at.height - text.y, 3)]).toEqual([true, true]);
 });
 
 test("Slack: Backspace after a mention turns it back into text and opens the menu on it", async ({ page }) => {
