@@ -12,6 +12,7 @@ import {
   type FacetOf,
   type MarksOf,
   type NodesOf,
+  nodeOf,
   type Part,
   type PluginSource,
   Priority,
@@ -27,10 +28,11 @@ import * as facets from "./facets";
 export function flatten(extension: Extension, contents: ReadonlyMap<CompartmentRef, Extension> = new Map()): Part[] {
   const out: { part: Part; priority: Priority; order: number }[] = [];
   const walk = (ext: Extension, inherited: Priority) => {
-    const priority = ext.priority ?? inherited;
-    for (const part of ext.parts ?? []) out.push({ part, priority, order: out.length });
-    const children = ext.compartment && contents.has(ext.compartment) ? [contents.get(ext.compartment)!] : (ext.children ?? []);
-    for (const child of children) walk(child, priority);
+    const node = nodeOf(ext);
+    const priority = node.priority ?? inherited;
+    for (const part of node.parts ?? []) out.push({ part, priority, order: out.length });
+    const held = node.compartment && contents.get(node.compartment);
+    for (const child of held ? [held] : (node.children ?? [])) walk(child, priority);
   };
   walk(extension, Priority.default);
   const seen = new Set<Part>();

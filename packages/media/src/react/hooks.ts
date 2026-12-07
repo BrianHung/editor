@@ -15,7 +15,7 @@ import {
   setMediaLink,
   spansWidth,
 } from "@editor-components/media";
-import { type BlockWidth, isBlockWidth, setBlockWidth } from "@editor-components/core";
+import { type BlockWidth, blockWidthOf, setBlockWidth } from "@editor-components/core";
 import { elementAnchor, shallowEqual, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -147,7 +147,7 @@ export function useMediaToolbar(types?: readonly string[]): UseMediaToolbar {
         src,
         align: node.attrs.align as MediaAlign,
         width: node.attrs.width as MediaWidth,
-        layout: isBlockWidth(node.attrs.layout) ? node.attrs.layout : null,
+        layout: blockWidthOf(node),
         caption: inCaption || node.content.size > 0,
         inCaption,
       };

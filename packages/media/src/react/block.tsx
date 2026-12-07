@@ -10,7 +10,7 @@ import {
   setMediaAttrs,
   spansWidth,
 } from "@editor-components/media";
-import { blockWidthAttrs } from "@editor-components/core";
+import { blockWidthOf } from "@editor-components/core";
 import { type NodeViewComponentProps, shallowEqual, useEditable, useEditorState, useEditorView } from "@editor-components/react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
@@ -293,9 +293,9 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
 ) {
   const block = useMediaBlock(nodeProps, { source, fill, minWidth, minHeight });
   const style: Record<string, string> = {};
-  const layout = blockWidthAttrs(block.node.attrs.layout);
+  const layout = blockWidthOf(block.node);
   const width = mediaWidthCSS(block.width);
-  if (width && !block.node.attrs.layout) style["--editor-media-width"] = width;
+  if (width && !layout) style["--editor-media-width"] = width;
   if (block.height) style["--editor-media-height"] = `${block.height}px`;
   if (block.aspectRatio) style["--editor-media-aspect"] = String(block.aspectRatio);
   return (
@@ -306,7 +306,7 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
         {...{ [kind]: "" }}
         data-media=""
         data-align={block.align}
-        {...layout}
+        data-layout={layout ?? undefined}
         data-fill={fill ? "" : undefined}
         data-selected={block.selected ? "" : undefined}
         data-status={block.status}

@@ -1,6 +1,7 @@
-import { captionedBlockKeys, insertParagraph } from "@editor-components/core";
+import { insertParagraph } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type Command, NodeSelection } from "prosemirror-state";
+import { captionedBlockKeys } from "./caption";
 import { closeMediaPicker, toggleMediaCaption } from "./commands";
 
 /**

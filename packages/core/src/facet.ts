@@ -1,5 +1,5 @@
 import { type EditorState, Plugin, type Transaction } from "prosemirror-state";
-import { type AnyFacet, type CompartmentRef, type Extension, leaf, type Part, union } from "./extension";
+import { type AnyFacet, type CompartmentRef, type Extension, leaf, makeExtension, type Part } from "./extension";
 
 /** How a facet's inputs become its value. */
 export interface FacetConfig<I, O> {
@@ -47,7 +47,7 @@ export function defineFacet<I, O = readonly I[]>(config: FacetConfig<I, O> = {})
     config.compare ?? (config.combine ? (a: O, b: O) => a === b : (a: O, b: O) => sameItems(a as unknown as unknown[], b as unknown as unknown[]));
   let fallback: { value: O } | undefined;
   const withEnables = (input: Extension<never, never>): Extension<never, never> =>
-    config.enables ? (union(input, config.enables) as Extension<never, never>) : input;
+    config.enables ? makeExtension({ parts: null, children: [input, config.enables], priority: undefined }) : input;
   const facet: Facet<I, O> & AnyFacet = {
     name: config.name ?? `facet${++count}`,
     enables: config.enables,

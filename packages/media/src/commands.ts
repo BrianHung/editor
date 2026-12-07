@@ -1,8 +1,9 @@
-import { type CaptionedBlock, captionedBlockAt, facetValue } from "@editor-components/core";
+import { facetValue } from "@editor-components/core";
 import { closeHistory } from "prosemirror-history";
 import type { Node, NodeType } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { isMedia, mediaBlocks, mediaSource, mediaSpec } from "./blocks";
+import { type CaptionedBlock, captionedBlockAt } from "./caption";
 import type { MediaAlign, MediaAttrs } from "./schema";
 import { mediaPicker, setMediaPicker } from "./state";
 import { mediaInsertPoint } from "./upload";

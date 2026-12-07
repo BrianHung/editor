@@ -24,7 +24,7 @@ const view = new EditorView(document.body, { state: createState(extension, { con
 isActive(view, "strong");
 ```
 
-An extension is a value made of facet inputs. Nodes, marks, plugins, keys, input rules and node views are inputs to the built-in facets in `facets` (`facets.nodes`, `facets.marks`, `facets.nodeAttrs`, `facets.plugins`, `facets.keymaps`, `facets.inputRules`, `facets.nodeViews`, `facets.components`), and `defineNodes`, `defineMarks`, `defineNodeAttr`, `definePlugin`, `defineKeymap`, `defineInputRule`, `defineNodeView` and `defineComponent` are shorthand for their `of`. `union` combines extensions, and `withPriority(extension, Priority.high)` orders them. A part added twice, by the same object, is kept once, at its highest place. `resolve(extension)` returns ProseMirror's `{ schema, plugins }`; `createState` returns an `EditorState`.
+An extension is an opaque value made of facet inputs. Nodes, marks, plugins, keys, input rules and node views are inputs to the built-in facets in `facets` (`facets.nodes`, `facets.marks`, `facets.nodeAttrs`, `facets.plugins`, `facets.keymaps`, `facets.inputRules`, `facets.nodeViews`, `facets.components`), and `defineNodes`, `defineMarks`, `defineNodeAttr`, `definePlugin`, `defineKeymap`, `defineInputRule`, `defineNodeView` and `defineComponent` are shorthand for their `of`. `union` combines extensions, and `withPriority(extension, Priority.high)` orders them. A part added twice, by the same object, is kept once, at its highest place. `resolve(extension)` returns ProseMirror's `{ schema, plugins }`; `createState` returns an `EditorState`.
 
 An extension's type carries the names of the nodes and marks it defines, so `resolve(extension).schema` is a `Schema<"doc" | "paragraph" | …, "strong" | …>` and `schema.nodes.heading` is checked.
 
@@ -39,7 +39,6 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `sequence` | Several commands as one transaction and one undo step. |
 | `isActive`, `isInside` | Read a state or a view. |
 | `getHTML`, `getText` | A document as HTML or text. `getHTML(doc, { serializer })` writes it with a `DOMSerializer` of your own. |
-| `captionedBlockAt`, `captionedBlockKeys` | The block whose inline content is its caption (an image, an embed) that the selection is on, and the arrows, Enter and Backspace around such blocks. |
 | `changedRanges` | The ranges a group of transactions wrote, for an `appendTransaction` that normalizes only those; `changedRanges(transactions, include)` counts only the transactions `include` passes. |
 | `isRemoteTransaction` | Whether a transaction brings in another peer's edit. See [Collaboration](#collaboration). |
 
@@ -47,7 +46,7 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 
 ## Block widths
 
-On a page (`@editor-components/page`), a block can sit wider than the text column. `defineBlockWidth({ type, widths })` lets top-level blocks of a type do so: it adds a `layout` attribute, `null` (in the column), `"wide"` or `"full"`, written and read as `data-layout`, and puts `data-layout` on the block's element whatever draws it (a node view too). `setBlockWidth(width, pos)` sets it. Each package declares its own blocks; `@editor-components/react/content.css` places them on the page's grid.
+On a page (`@editor-components/page`), a block can sit wider than the text column. The width is in core because code blocks, rows of columns, embeds and media each declare it without depending on one another, and the React package's `content.css` reads the one attribute they share. `defineBlockWidth({ type, widths })` lets top-level blocks of a type do so: it adds a `layout` attribute, `null` (in the column), `"wide"` or `"full"`, written and read as `data-layout`, and puts `data-layout` on the block's element whatever draws it (a node view too). `setBlockWidth(width, pos)` sets it, and `blockWidthOf(node)` reads it. Each package declares its own blocks; `@editor-components/react/content.css` places them on the page's grid.
 
 ## Facets
 

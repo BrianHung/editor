@@ -12,13 +12,15 @@ import { defineFacet, type Facet } from "./facet";
  */
 export type BlockWidth = "wide" | "full";
 
-const BLOCK_WIDTHS: readonly BlockWidth[] = ["wide", "full"];
+const widthsAll: readonly BlockWidth[] = ["wide", "full"];
 
-/** Whether a value is a block width, `"wide"` or `"full"`. */
-export const isBlockWidth = (value: unknown): value is BlockWidth => value === "wide" || value === "full";
+const isBlockWidth = (value: unknown): value is BlockWidth => value === "wide" || value === "full";
+
+/** How wide a block sits past the text column, or null in the column (or for a block that takes no width). */
+export const blockWidthOf = (node: Node): BlockWidth | null => (isBlockWidth(node.attrs.layout) ? node.attrs.layout : null);
 
 /** `data-layout` for a block's DOM, or nothing in the column. */
-export const blockWidthAttrs = (width: unknown): Record<string, string> => (isBlockWidth(width) ? { "data-layout": width } : {});
+const blockWidthAttrs = (width: unknown): Record<string, string> => (isBlockWidth(width) ? { "data-layout": width } : {});
 
 /** The node types that take a width, and which widths each takes. */
 type WidthInput = { type: string; widths: readonly BlockWidth[] };
@@ -61,7 +63,7 @@ export interface BlockWidthOptions {
  * `null` (the column), `"wide"` or `"full"`, written and read as `data-layout`. Each package declares
  * its own blocks' widths; `setBlockWidth` changes one.
  */
-export function defineBlockWidth({ type, widths = BLOCK_WIDTHS }: BlockWidthOptions): Extension<never, never> {
+export function defineBlockWidth({ type, widths = widthsAll }: BlockWidthOptions): Extension<never, never> {
   return union(
     widthTypes.of({ type, widths }),
     defineNodeAttr({
@@ -77,7 +79,7 @@ export function defineBlockWidth({ type, widths = BLOCK_WIDTHS }: BlockWidthOpti
         return isBlockWidth(value) && widths.includes(value) ? value : null;
       },
     }),
-  ) as Extension<never, never>;
+  );
 }
 
 /** Set the width of the top-level block at `pos`, or put it back in the column with null. Fails where the block takes no such width. */
