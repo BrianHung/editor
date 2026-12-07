@@ -54,7 +54,7 @@ export function Page({ earlier }: { earlier: string }) {
 - Blocks are aligned with Myers' diff, after skipping the blocks that are the same at the start and the end, so an edit in one block of a long document costs little.
 - Blocks with an `id` attribute (from `@editor-components/block-ids`, say) are matched by id. Blocks without one are matched by content, and a removed and an added block in the same place count as one changed block when they are of one type and share a word, or one of them is empty.
 - A block moved to another place is a deletion and an insertion.
-- Each change has an `id` to key UI on, and its `before` and `after` ranges. A changed textblock also lists the words added and removed in `text`.
+- Each change has an `id` to key UI on, and its `before` and `after` ranges. A changed textblock also lists the text added and removed in `text`, from [prosemirror-changeset](https://github.com/ProseMirror/prosemirror-changeset)'s diff: a word partly replaced is shown replaced whole, while letters only added to or only removed from a word are shown alone.
 
 ## The review
 
