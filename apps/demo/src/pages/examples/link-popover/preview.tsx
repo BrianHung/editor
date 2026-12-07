@@ -3,7 +3,7 @@ import { defineBasicExtension } from "@editor-components/extensions";
 import { defineMentions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
-import { HoverPreview, type PreviewTarget } from "@/components/ui/hover-preview";
+import { type LinkPreviewTarget, LinkPreview } from "@/components/ui/link-preview";
 import { PagePreview } from "@/components/ui/page-preview";
 
 const extension = union(defineBasicExtension(), defineMentions(), defineMentionViews());
@@ -22,7 +22,7 @@ const pages: Record<string, { title: string; content: string }> = {
 };
 const people: Record<string, { name: string; role: string }> = { ada: { name: "Ada Lovelace", role: "Engineering" } };
 
-async function preview(target: PreviewTarget) {
+async function preview(target: LinkPreviewTarget) {
   if (target.kind === "link") return <p className="truncate text-editor-menu-muted">{target.href}</p>;
   await new Promise((resolve) => setTimeout(resolve, 300));
   const page = target.mentionKind === "page" ? pages[target.id] : undefined;
@@ -36,11 +36,11 @@ async function preview(target: PreviewTarget) {
   ) : null;
 }
 
-export function HoverPreviewDemo() {
+export function LinkPreviewDemo() {
   return (
     <Editor.Root extension={extension} defaultContent={content}>
-      <Editor.Content aria-label="Hover preview demo" className="w-full max-w-xl" />
-      <HoverPreview className="w-auto">{preview}</HoverPreview>
+      <Editor.Content aria-label="Link preview demo" className="w-full max-w-xl" />
+      <LinkPreview className="w-auto">{preview}</LinkPreview>
     </Editor.Root>
   );
 }

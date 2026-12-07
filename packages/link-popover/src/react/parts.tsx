@@ -1,20 +1,19 @@
 import { type ComponentPropsWithoutRef, createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { isSafeHref, normalizeHref } from "@editor-components/extensions/link";
 import { mergeProps, useButton, useLink, useTextField } from "react-aria";
+import { LinkPopoverLabels } from "./labels";
 import type { UseLinkPopover } from "./use-link-popover";
-
-export { type UseLinkPopover, useLinkPopover } from "./use-link-popover";
 
 const PopoverContext = createContext<UseLinkPopover | null>(null);
 
 function usePopover(part: string): UseLinkPopover {
   const value = useContext(PopoverContext);
-  if (!value) throw new Error(`<LinkPopover.${part}> must be inside <LinkPopover.Provider>.`);
+  if (!value) throw new Error(`<LinkPopover.${part}> must be inside <LinkPopover.Root>.`);
   return value;
 }
 
 /** Gives the parts the popover from `useLinkPopover`, so the component that made it can position it. */
-export function Provider({ value, children }: { value: UseLinkPopover; children?: ReactNode }) {
+export function Root({ value, children }: { value: UseLinkPopover; children?: ReactNode }) {
   return <PopoverContext.Provider value={value}>{children}</PopoverContext.Provider>;
 }
 
@@ -28,13 +27,14 @@ type InputProps = Omit<ComponentPropsWithoutRef<"input">, "value" | "defaultValu
  * it gives one), Escape closes and gives the text its focus back. `aria-invalid` and
  * `data-invalid` after an href that isn't a link.
  */
-export function Input({ "aria-label": label = "Link", placeholder = "Paste or type a link", enterHref, ...props }: InputProps) {
+export function Input({ "aria-label": label, placeholder, enterHref, ...props }: InputProps) {
   const popover = usePopover("Input");
+  const labels = useContext(LinkPopoverLabels);
   const ref = useRef<HTMLInputElement>(null);
   const { inputProps } = useTextField(
     {
-      "aria-label": label,
-      placeholder,
+      "aria-label": label ?? labels.field,
+      placeholder: placeholder ?? labels.placeholder,
       type: "url",
       value: popover.href,
       onChange: popover.setHref,
@@ -102,18 +102,21 @@ function Action({ slot, onPress, disabled, label, children, ...props }: ButtonPr
 /** Switches to edit mode. Disabled in an editor that can't be changed. */
 export function Edit({ disabled, ...props }: ButtonProps) {
   const popover = usePopover("Edit");
-  return <Action {...props} slot="link-popover-edit" label="Edit link" onPress={popover.edit} disabled={disabled || !popover.editable} />;
+  const labels = useContext(LinkPopoverLabels);
+  return <Action {...props} slot="link-popover-edit" label={labels.edit} onPress={popover.edit} disabled={disabled || !popover.editable} />;
 }
 
 /** Takes the link off, all of it. Disabled in an editor that can't be changed. */
 export function Remove({ disabled, ...props }: ButtonProps) {
   const popover = usePopover("Remove");
-  return <Action {...props} slot="link-popover-remove" label="Remove link" onPress={popover.remove} disabled={disabled || !popover.editable} />;
+  const labels = useContext(LinkPopoverLabels);
+  return <Action {...props} slot="link-popover-remove" label={labels.remove} onPress={popover.remove} disabled={disabled || !popover.editable} />;
 }
 
 /** Copies the href. `data-copied` for two seconds after. */
 export function Copy({ disabled, ...props }: ButtonProps) {
   const popover = usePopover("Copy");
+  const labels = useContext(LinkPopoverLabels);
   const href = popover.link?.href ?? popover.href;
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -127,5 +130,5 @@ export function Copy({ disabled, ...props }: ButtonProps) {
       () => {},
     );
   };
-  return <Action {...props} slot="link-popover-copy" label="Copy link" onPress={copy} disabled={disabled || !href} data-copied={copied || undefined} />;
+  return <Action {...props} slot="link-popover-copy" label={labels.copy} onPress={copy} disabled={disabled || !href} data-copied={copied || undefined} />;
 }

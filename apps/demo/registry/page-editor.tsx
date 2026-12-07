@@ -10,7 +10,7 @@ import { pierreLanguage } from "@editor-components/code-highlights/languages";
 import { type Content, type Extension, union } from "@editor-components/core";
 import { type BlockKeysOptions, defineBasicExtension, defineMarkdownPaste, definePlaceholder, defineTypography } from "@editor-components/extensions";
 import type { Palette } from "@editor-components/extensions/color";
-import { openLinkEditor } from "@editor-components/extensions/link";
+import { openLinkEditor } from "@editor-components/link-popover";
 import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
 import { type CodePreview, codePreviewOf, defineMermaid, setCodePreview } from "@editor-components/mermaid";

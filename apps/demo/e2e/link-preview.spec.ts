@@ -3,8 +3,10 @@ import { expect, test } from "@playwright/test";
 test("resting on a page mention loads a small read-only copy of the page under it; moving onto the card keeps it; a link switches it at once; typing closes it", async ({
   page,
 }) => {
-  await page.goto("/examples/hover-preview/");
-  const text = page.getByLabel("Hover preview demo");
+  // Room below the demo, so the card opens under the mention rather than flipping above it.
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await page.goto("/examples/link-popover/");
+  const text = page.getByLabel("Link preview demo");
   // The card is in Base UI's portal; the page's own copy of the demo's code is not.
   const card = page.locator("[data-base-ui-portal]");
   const mention = text.locator("[data-mention][data-id=roadmap]");
@@ -29,11 +31,28 @@ test("resting on a page mention loads a small read-only copy of the page under i
   await expect(card.getByText("https://prosemirror.net")).toBeHidden();
 });
 
+test("a mention selected from the keyboard opens its card, as resting the pointer on it does; Escape closes it", async ({ page }) => {
+  await page.goto("/examples/link-popover/");
+  const text = page.getByLabel("Link preview demo");
+  const card = page.locator("[data-base-ui-portal]");
+  // At the start of the line (Home doesn't move the cursor on a Mac).
+  await text
+    .locator("p")
+    .first()
+    .click({ position: { x: 1, y: 8 } });
+  for (let i = 0; i < "Rest the pointer on ".length; i++) await page.keyboard.press("ArrowRight");
+  // Past the space, the arrow selects the mention.
+  await page.keyboard.press("ArrowRight");
+  await expect(card.getByText("What ships this quarter")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(card.getByText("What ships this quarter")).toBeHidden();
+});
+
 test("the card is never visible without its content: it loads while the pointer rests, opens once at its size, switches without an empty frame, opens at once from the cache, and never shows for a pass-by", async ({
   page,
 }) => {
-  await page.goto("/examples/hover-preview/");
-  const text = page.getByLabel("Hover preview demo");
+  await page.goto("/examples/link-popover/");
+  const text = page.getByLabel("Link preview demo");
   const card = page.locator("[data-base-ui-portal]");
   // Every frame, note what an open card holds: its text, whether a placeholder pulses, its size.
   await page.evaluate(() => {
@@ -90,7 +109,7 @@ test("the card is never visible without its content: it loads while the pointer 
   const opened = page.evaluate(
     () =>
       new Promise<number>((resolve) => {
-        const mention = document.querySelector("[aria-label='Hover preview demo'] [data-mention][data-id=roadmap]")!;
+        const mention = document.querySelector("[aria-label='Link preview demo'] [data-mention][data-id=roadmap]")!;
         mention.addEventListener(
           "pointerover",
           () => {

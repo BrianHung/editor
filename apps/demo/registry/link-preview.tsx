@@ -1,20 +1,21 @@
 "use client";
 
 import { PreviewCard } from "@base-ui/react/preview-card";
-import { type HoverPreviewOptions, type PreviewTarget, useHoverPreview } from "@editor-components/hover-preview/react";
+import type { LinkPreviewTarget } from "@editor-components/link-popover";
+import { type UseLinkPreviewOptions, useLinkPreview } from "@editor-components/link-popover/react";
 import { usePortalContainer, type VirtualAnchor } from "@editor-components/react";
 import { type ReactNode, Suspense, use, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-export type { PreviewTarget };
+export type { LinkPreviewTarget };
 
-export interface HoverPreviewProps extends HoverPreviewOptions {
+export interface LinkPreviewProps extends UseLinkPreviewOptions {
   /**
    * What the card says for a link or mention: a page's title and first lines, a person's name and
-   * role. Called once per link or mention, as soon as the pointer rests on it, so a lookup runs
+   * role. Called once per link or mention, as soon as the pointer or the selection rests on it, so a lookup runs
    * during the delay. Return null for no card.
    */
-  children: (target: PreviewTarget) => ReactNode | Promise<ReactNode>;
+  children: (target: LinkPreviewTarget) => ReactNode | Promise<ReactNode>;
   /** How long past the delay a card waits for a slow lookup before it opens with `fallback`, in ms. Default 1000. */
   maxWait?: number;
   /** Shown in a card whose lookup is still going after `maxWait`. */
@@ -25,20 +26,21 @@ export interface HoverPreviewProps extends HoverPreviewOptions {
 /** What `children` gave for a link or mention: ready, or a promise still settling. */
 type Entry = { ready: true; value: ReactNode } | { ready: false; promise: Promise<ReactNode> };
 
-const keyOf = (target: PreviewTarget) => (target.kind === "link" ? `link:${target.href}` : `${target.mentionKind}:${target.id}`);
+const keyOf = (target: LinkPreviewTarget) => (target.kind === "link" ? `link:${target.href}` : `${target.mentionKind}:${target.id}`);
 
 /** What the card shows: its content and the element it hangs from. */
 type Shown = { key: string; anchor: VirtualAnchor | null; content: ReactNode };
 
 /**
- * A card under the link or mention the pointer rests on, in a Base UI preview card. You say what it
- * holds; it looks that up while the pointer rests, opens once the delay has passed and the content
- * is ready (at its final size, never empty), keeps it while the pointer moves onto it, and closes it
- * on Escape or when typing starts. Each link's or mention's content is kept, so the next hover is
- * ready at once.
+ * A card under the link or mention the pointer rests on, or the selection is on, in a Base UI
+ * preview card. You say what it holds; it looks that up while the pointer or selection rests, opens
+ * once the delay has passed and the content is ready (at its final size, never empty), keeps it
+ * while the pointer moves onto it, and closes it on Escape or when typing starts. Each link's or
+ * mention's content is kept, so the next one is ready at once. With a link popover in the editor,
+ * the cursor's link is the popover's, and the card is for the pointer's links and selected mentions.
  */
-export function HoverPreview({ children, fallback, maxWait = 1000, className, delay, closeDelay }: HoverPreviewProps) {
-  const preview = useHoverPreview({ delay, closeDelay });
+export function LinkPreview({ children, fallback, maxWait = 1000, className, delay, closeDelay }: LinkPreviewProps) {
+  const preview = useLinkPreview({ delay, closeDelay });
   const container = usePortalContainer();
   const [, settled] = useReducer((n: number) => n + 1, 0);
   const entries = useRef(new Map<string, Entry>());
@@ -46,7 +48,7 @@ export function HoverPreview({ children, fallback, maxWait = 1000, className, de
   childrenRef.current = children;
 
   // Start a lookup once per link or mention: while the pointer rests, or when the card switches to it.
-  const load = (target: PreviewTarget | null) => {
+  const load = (target: LinkPreviewTarget | null) => {
     if (!target) return null;
     const key = keyOf(target);
     let entry = entries.current.get(key);

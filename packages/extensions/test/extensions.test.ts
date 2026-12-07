@@ -10,7 +10,6 @@ import {
   definePlaceholder,
   defineTrailingNode,
   defineTypography,
-  isLinkEditorOpen,
   isSafeHref,
   linkAt,
   normalizeHref,
@@ -274,21 +273,6 @@ describe("links", () => {
     expect(run(removeLink())).toBe(true);
     expect(doc()).toBe('doc(paragraph("one two"))');
     expect(run(removeLink())).toBe(false);
-  });
-
-  test("⌘K opens the link editor for a selection or a link, not a bare cursor; moving the selection or setting the link closes it", () => {
-    const { view, press, select, run } = page('<p>read the <a href="https://a.com">guide</a> now</p>');
-    select(3);
-    expect(press("Mod-k")).toBe(false);
-    select(1, 5);
-    expect(press("Mod-k")).toBe(true);
-    expect(isLinkEditorOpen(view.state)).toBe(true);
-    select(12);
-    expect(isLinkEditorOpen(view.state)).toBe(false);
-    press("Mod-k");
-    expect(isLinkEditorOpen(view.state)).toBe(true);
-    run(setLink("https://b.com"));
-    expect(isLinkEditorOpen(view.state)).toBe(false);
   });
 
   test("a web address typed and followed by a space becomes a link, without the punctuation after it; Backspace takes it back", () => {

@@ -2,7 +2,7 @@
 
 How the `@editor-components/*` packages name and shape their public API. New API follows these
 rules, and a change that breaks one needs a reason in its pull request. They describe what the
-packages already do; [Known exceptions](#known-exceptions) lists the places that don't yet.
+packages already do.
 
 ## Entries
 
@@ -33,6 +33,9 @@ defineCodeBlock();
   extension: `union(defineMath(), defineMathViews())`.
 - An extension that has state an app reads exports functions of a state for it, never a mutable
   object.
+- A package with a React interface has a root `define<Feature>` that owns its plugin state and keys
+  (`defineLinkPopover`, `defineBlockHandle`, `defineBubbleMenu`), so they don't depend on a component
+  being mounted. Its hooks read that state, and throw when the extension is missing.
 
 ## Commands
 
@@ -62,12 +65,14 @@ acceptCompletion(index);
 ## Hooks: `use*`
 
 - A hook is `use<Feature>(options?)`. Its options type is `Use<Feature>Options`, and a hook that
-  returns an object has a named return type `Use<Feature>`: `useBlockHandle(options?): UseBlockHandle`.
+  returns an object has a named return type `Use<Feature>`: `useBubbleMenu(options?): UseBubbleMenu`.
 - A hook for a node view takes the node view's props first, then its options:
   `useTableOfContents(nodeProps, options)`.
 - A hook reads the editor through `useEditorState(select, equal?)` with a selector, so a component
   re-renders only when what it selected changes.
-- A hook that needs keys or plugins while it is mounted adds them with `useExtension(extension)`.
+- A hook adds keys with `useExtension(extension)` only for what it draws: Tab moving focus into the
+  link popover lives while the popover's hook does. State and keys that work without it are the
+  root extension's.
 
 ## Popovers, menus and props
 
@@ -102,7 +107,7 @@ UI's virtual references take.
 ### Parts
 
 Headless parts are components grouped under the feature's name: `Toolbar.Root`, `Find.Root`,
-`LinkPopover.Provider`. They render no classes.
+`LinkPopover.Root`. A `Root` takes its hook's result as `value`. They render no classes.
 
 - Each part's element has `data-slot="<feature>-<part>"` (`autocomplete-item`), so a style can select
   it.
@@ -171,12 +176,3 @@ the packages safe under any collaboration binding:
 
 Test a plugin that writes to the document with two peers (`test-utils` runs peers through
 prosemirror-collab): check that both documents end the same and that neither wrote anything twice.
-
-## Known exceptions
-
-These predate the conventions and change before `1.0.0`:
-
-- `LinkPopover.Provider` is named `Provider` where `Autocomplete.Root` and `Find.Root` are `Root`;
-  all three take their hook's result as `value`.
-- The bubble menu and the block handle mark their elements with `BUBBLE_MENU_PART` and
-  `BLOCK_HANDLE_PART` attributes rather than `data-slot` only.

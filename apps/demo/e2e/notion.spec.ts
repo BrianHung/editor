@@ -175,7 +175,7 @@ test.describe("motion", () => {
     const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
     // The title has no handle: the blocks are after it.
     const blocks = text.locator(":scope > :not([data-page-title])");
-    const handle = page.locator("[data-block-handle][role=presentation]");
+    const handle = page.locator("[data-slot=block-handle]");
     await blocks.nth(0).hover();
     await expect(handle).toHaveCSS("opacity", "1");
     // Each frame: where the handle is, and whether it is on its way out.

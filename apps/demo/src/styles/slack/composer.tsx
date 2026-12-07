@@ -10,7 +10,7 @@ import {
   toggleBulletList,
   toggleOrderedList,
 } from "@editor-components/extensions";
-import { openLinkEditor } from "@editor-components/extensions/link";
+import { openLinkEditor } from "@editor-components/link-popover";
 import { defaultMentionKinds, mentionBeforeToText } from "@editor-components/mentions";
 import { shallowEqual, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";

@@ -4,7 +4,8 @@ import { Popover } from "@base-ui/react/popover";
 import { isActive } from "@editor-components/core";
 import { toggleBlockquote } from "@editor-components/extensions";
 import type { Palette } from "@editor-components/extensions/color";
-import { useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
+import { useEditorState, useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
+import { bubbleMenuState, defineBubbleMenu } from "@editor-components/toolbar";
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -204,7 +205,7 @@ export interface BubbleToolbarProps {
   offset?: number;
   /** The marks to offer, in order; those the schema lacks are left out. */
   marks?: string[];
-  /** Opens your link popover for the selection (`packages/react/src/link-popover`). The button shows when this is set and the schema has links. */
+  /** Opens your link popover for the selection (`openLinkEditor` from `@editor-components/link-popover`). The button shows when this is set and the schema has links. */
   onLink?: (view: EditorView) => void;
   /** Your actions after the formatting: comment, Ask AI. */
   actions?: ReactNode;
@@ -239,12 +240,21 @@ export function LinkButton({ onLink }: { onLink: (view: EditorView) => void }) {
   );
 }
 
+const bubbleMenu = defineBubbleMenu();
+
 /**
  * A toolbar over selected text, in a Base UI popover: "Turn into", the marks, a link, color,
  * quote and code block, a list menu, and your actions. It offers only what the editor's schema
  * has. From the text, Alt+F10 moves focus into it, the arrows move along it, and Escape goes back.
+ * Adds `defineBubbleMenu` while mounted.
  */
-export function BubbleToolbar({ className, placement = "above", offset, marks, onLink, actions, palette, children }: BubbleToolbarProps) {
+export function BubbleToolbar(props: BubbleToolbarProps) {
+  useExtension(bubbleMenu);
+  const ready = useEditorState((state) => bubbleMenuState(state) !== null);
+  return ready ? <Bubble {...props} /> : null;
+}
+
+function Bubble({ className, placement = "above", offset, marks, onLink, actions, palette, children }: BubbleToolbarProps) {
   const { open, anchor, endAnchor, popupProps, partProps } = useBubbleMenu();
   const container = usePortalContainer();
   const after = placement === "after";

@@ -60,9 +60,9 @@ The hooks in the other packages share one shape for a popover of your own:
 
 | Package | Contents |
 |---|---|
-| `@editor-components/toolbar` | `Toolbar.*` and `useBubbleMenu`, for a toolbar over the selection |
-| `@editor-components/link-popover` | `LinkPopover.*` and `useLinkPopover`, for the link at the cursor |
-| `@editor-components/block-handle` | `useBlockHandle`, for a handle beside each block |
+| `@editor-components/toolbar` | `Toolbar.*`, and `defineBubbleMenu` with `useBubbleMenu` for a toolbar over the selection |
+| `@editor-components/link-popover` | `defineLinkPopover` with `LinkPopover.*` and `useLinkPopover` for the link at the cursor, and `useLinkPreview` for a card on a link or mention |
+| `@editor-components/block-handle` | `defineBlockHandle` with `useBlockHandle`, for a handle beside each block |
 | `@editor-components/autocomplete` | `Autocomplete.*` and `useAutocomplete`, for the `/`, `@` and `:` menus |
 
 ## Styling
@@ -113,7 +113,7 @@ Override tokens with `stylex.createTheme(tokens, { ... })`. The file is generate
 
 ## Registry
 
-Styled components are in a shadcn registry: `npx shadcn@latest add https://cdn.jsdelivr.net/npm/@editor-components/react/r/page-editor.json`. The editors are `page-editor` and `message-composer`. The menus are `slash-menu`, `mention-menu`, `emoji-menu`, `emoji-picker`, `color-menu` (with the colors it offers in `color-palette`), `code-language-menu` and `autocomplete-menu`, with `editor-menu` and `editor-tooltip` beneath them. The controls are `formatting-toolbar`, `block-handle`, `link-popover`, `find-bar`, `math-editor`, `media-controls` (with `image-controls`, `video-controls`, `file-block` and `embed-controls` on it), `table-controls`, `column-controls` and `diagram-viewer`. The cards are `hover-preview` and `page-preview`, the outlines `table-of-contents` and `page-outline`, `editor-icons` has the icons, and `block-types` the kinds of block the toolbar, the block menu and the slash menu offer. The floating ones are built on [Base UI](https://base-ui.com); the toolbar's keyboard handling is React Aria's.
+Styled components are in a shadcn registry: `npx shadcn@latest add https://cdn.jsdelivr.net/npm/@editor-components/react/r/page-editor.json`. The editors are `page-editor` and `message-composer`. The menus are `slash-menu`, `mention-menu`, `emoji-menu`, `emoji-picker`, `color-menu` (with the colors it offers in `color-palette`), `code-language-menu` and `autocomplete-menu`, with `editor-menu` and `editor-tooltip` beneath them. The controls are `formatting-toolbar`, `block-handle`, `link-popover`, `find-bar`, `math-editor`, `media-controls` (with `image-controls`, `video-controls`, `file-block` and `embed-controls` on it), `table-controls`, `column-controls` and `diagram-viewer`. The cards are `link-preview` and `page-preview`, the outlines `table-of-contents` and `page-outline`, `editor-icons` has the icons, and `block-types` the kinds of block the toolbar, the block menu and the slash menu offer. The floating ones are built on [Base UI](https://base-ui.com); the toolbar's keyboard handling is React Aria's.
 
 ## License
 
