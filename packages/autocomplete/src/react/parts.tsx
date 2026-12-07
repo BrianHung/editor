@@ -81,7 +81,7 @@ export interface UseAutocomplete<C extends Completion = Completion> {
  */
 export function useAutocomplete<C extends Completion = Completion>(): UseAutocomplete<C> {
   const view = useEditorView();
-  const list = useEditorState(autocompleteState, shallowEqual) as AutocompleteState | null;
+  const list = useEditorState<AutocompleteState | null>(autocompleteState, shallowEqual);
   const query = useEditorState((state) => {
     const at = autocompleteState(state)?.queryFrom;
     return at == null || at > state.selection.from ? "" : state.doc.textBetween(at, state.selection.from, "\n", "\ufffc");

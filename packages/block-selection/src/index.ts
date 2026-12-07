@@ -13,7 +13,7 @@ import {
 } from "@editor-components/core";
 import { type BlockRange, blockRange, deleteBlock } from "@editor-components/extensions/block-actions";
 import type { Node, ResolvedPos } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, PluginKey, Selection, type SelectionBookmark, TextSelection, type Transaction } from "prosemirror-state";
+import { type Command, type EditorState, Plugin, PluginKey, Selection, type SelectionBookmark, TextSelection } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 
@@ -248,11 +248,14 @@ export const keepBlockSelection =
     // The command runs on a state the view doesn't show, so it gets no view.
     const onText = state.apply(state.tr.setSelection(TextSelection.between(before.$from, before.$to)));
     if (!dispatch) return command(onText);
-    let done: Transaction | null = null;
-    if (!command(onText, (tr) => (done = tr))) return false;
-    if (!done) return true;
     const tr = state.tr;
-    for (const step of (done as Transaction).steps) tr.step(step);
+    let ran = false;
+    const ok = command(onText, (done) => {
+      for (const step of done.steps) tr.step(step);
+      ran = true;
+    });
+    if (!ok) return false;
+    if (!ran) return true;
     const after = state.apply(tr);
     const from = tr.mapping.map(before.from, 1);
     const to = tr.mapping.map(before.to, -1);

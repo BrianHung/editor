@@ -16,8 +16,13 @@ import { isHistoryTransaction } from "prosemirror-history";
 import type { Mark } from "prosemirror-model";
 import type { Command, EditorState, Transaction } from "prosemirror-state";
 
+const KINDS = ["insertion", "deletion", "modification"] as const;
+
 /** What a suggestion does: puts content in, takes it out, or changes a node's attributes or marks. */
-export type SuggestionKind = "insertion" | "deletion" | "modification";
+export type SuggestionKind = (typeof KINDS)[number];
+
+/** Whether a mark's name is a suggestion's. */
+const isSuggestionKind = (name: string): name is SuggestionKind => KINDS.some((kind) => kind === name);
 
 /** A suggestion in the document: its id, what it does, and the range it covers (all its pieces, end to end). */
 export interface Suggestion {
@@ -35,8 +40,6 @@ export interface SuggestionsOptions {
    */
   generateId?: () => string;
 }
-
-const KINDS: readonly SuggestionKind[] = ["insertion", "deletion", "modification"];
 
 const randomId = () => Math.random().toString(36).slice(2, 10);
 
@@ -78,8 +81,8 @@ export function suggestionsOf(state: EditorState): Suggestion[] {
   const found = new Map<string, Suggestion>();
   const note = (marks: readonly Mark[], from: number, to: number) => {
     for (const mark of marks) {
-      const kind = mark.type.name as SuggestionKind;
-      if (!KINDS.includes(kind)) continue;
+      const kind = mark.type.name;
+      if (!isSuggestionKind(kind)) continue;
       const id = String(mark.attrs.id);
       const seen = found.get(id);
       if (seen) {
@@ -98,7 +101,7 @@ export function suggestionsOf(state: EditorState): Suggestion[] {
 const idIn = (state: EditorState, id: string): string | number => {
   let stored: string | number = id;
   state.doc.descendants((node) => {
-    for (const mark of node.marks) if (KINDS.includes(mark.type.name as SuggestionKind) && String(mark.attrs.id) === id) stored = mark.attrs.id;
+    for (const mark of node.marks) if (isSuggestionKind(mark.type.name) && String(mark.attrs.id) === id) stored = mark.attrs.id;
     return stored === id;
   });
   return stored;

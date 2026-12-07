@@ -1,6 +1,5 @@
 import type { Node } from "prosemirror-model";
 import { EditorState, type Transaction } from "prosemirror-state";
-import { Transform } from "prosemirror-transform";
 import { addColumn, addRow, removeColumn, removeRow, TableMap } from "prosemirror-tables";
 
 /** A row or a column. */
@@ -65,7 +64,8 @@ export interface TableResize {
 export function resizedBy(doc: Node, tablePos: number, { row = 0, column = 0 }: TableResize): { row: number; column: number } | null {
   const table = tableAt(doc, tablePos);
   if (!table) return null;
-  const tr = new Transform(doc) as Transaction;
+  // prosemirror-tables' line helpers take a Transaction, so this resizes in a state of its own.
+  const tr = EditorState.create({ doc }).tr;
   resizeIn(tr, tablePos, "row", row);
   resizeIn(tr, tablePos, "column", column);
   const before = TableMap.get(table);

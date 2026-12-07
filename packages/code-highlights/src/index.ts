@@ -1,6 +1,15 @@
 import { addEffects, defineEffect, definePlugin, effectOf, type Extension, hasEffect } from "@editor-components/core";
 import type * as Pierre from "@pierre/highlights";
-import type { CodeToTokensBaseOptions, LiveTextEdit, LiveTokenizer, Theme, ThemedToken, ThemeFamily, ThemeOptions } from "@pierre/highlights";
+import type {
+  CodeToTokensBaseOptions,
+  CodeToTokensOptions,
+  LiveTextEdit,
+  LiveTokenizer,
+  Theme,
+  ThemedToken,
+  ThemeFamily,
+  ThemeOptions,
+} from "@pierre/highlights";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -13,7 +22,10 @@ export type Highlights = Pick<typeof Pierre, "LiveTokenizer" | "codeToTokens" | 
   Partial<Pick<typeof Pierre, "pierreLight" | "pierreDark">>;
 
 /** `codeToTokens`'s options without `lang`, which comes from the block: `theme` for one theme, `themes` for several. */
-export type HighlightsOptions = Omit<CodeToTokensBaseOptions<string>, "lang"> & ThemeOptions<Theme | ThemeFamily | string>;
+export type HighlightsOptions = Omit<CodeToTokensBaseOptions<string>, "lang"> & ThemeOptions;
+
+/** `options` for highlighting `lang`, as `codeToTokens` and the live tokenizer take them. */
+const withLanguage = (options: HighlightsOptions, lang: string): CodeToTokensOptions<Theme | ThemeFamily, string> => ({ ...options, lang });
 
 /** One language's lexer, as `@pierre/highlights/langs/<name>` exports it. */
 export type HighlightsLanguage = Pierre.Language;
@@ -163,7 +175,7 @@ function codeHighlightsPlugin({ highlights, loadLanguage, options: given }: Code
   /** The block's colors, once per theme: a node decoration with `--editor-code-theme-foreground` and `-background`. */
   function root(tokens?: Tokens) {
     if (rootStyle === undefined) {
-      const result = pierre ? pierre.codeToTokens("", { ...options(), lang: "text" } as Parameters<Highlights["codeToTokens"]>[1]) : tokens?.("", "text");
+      const result = pierre ? pierre.codeToTokens("", withLanguage(options(), "text")) : tokens?.("", "text");
       if (!result) return undefined;
       const { fg, bg, rootStyle: style } = result;
       rootStyle = style || (fg && bg ? `--editor-code-theme-foreground:${fg};--editor-code-theme-background:${bg}` : "");
@@ -205,7 +217,7 @@ function codeHighlightsPlugin({ highlights, loadLanguage, options: given }: Code
       const lines = update.lineChanges.map((change): [number, number] => [change.newStartLine, change.newEndLine]);
       return { block: { ...previous, text, revision: update.revision }, fresh: false, lines };
     }
-    const live = new pierre!.LiveTokenizer({ ...options(), lang: language, code: text } as ConstructorParameters<Highlights["LiveTokenizer"]>[0]);
+    const live = new pierre!.LiveTokenizer({ ...withLanguage(options(), language), code: text });
     made.add(live);
     return { block: { live, language, text, revision: live.revision }, fresh: true, lines: [[0, live.lineCount]] };
   }
@@ -441,22 +453,22 @@ async function painter(
 ): Promise<{ tokens: Tokens; options: HighlightsOptions }> {
   const [core, module, options] = await Promise.all([import("@pierre/highlights/core"), load(name), given ?? pierreThemes()]);
   const language = "default" in module ? module.default : module;
-  const themes = (options.theme ? [options.theme] : Object.values(options.themes ?? {})).filter((theme) => typeof theme !== "string");
-  const highlighter = await core.createHighlighter({ langs: [language], themes: themes as (Theme | ThemeFamily)[] });
+  const themes = options.theme ? [options.theme] : Object.values(options.themes);
+  const highlighter = await core.createHighlighter({ langs: [language], themes });
   return {
     options,
-    tokens: (code, lang) => highlighter.codeToTokens(code, { ...options, lang } as Parameters<typeof highlighter.codeToTokens>[1]),
+    tokens: (code, lang) => highlighter.codeToTokens(code, withLanguage(options, lang)),
   };
 }
 
 /** The default themes on their own, for highlighting before the module that has them loads. */
 async function pierreThemes(): Promise<HighlightsOptions> {
   const [light, dark] = await Promise.all([import("@pierre/highlights/themes/pierre-light"), import("@pierre/highlights/themes/pierre-dark")]);
-  return defaultOptions({ pierreLight: light.default, pierreDark: dark.default } as Highlights);
+  return defaultOptions({ pierreLight: light.default, pierreDark: dark.default });
 }
 
 /** Pierre Light and Pierre Dark in one `light-dark()` color, or the CSS variables for a module without them. */
-function defaultOptions({ pierreLight, pierreDark }: Highlights): HighlightsOptions {
+function defaultOptions({ pierreLight, pierreDark }: Pick<Highlights, "pierreLight" | "pierreDark">): HighlightsOptions {
   if (!pierreLight || !pierreDark) return { theme: cssVariablesTheme };
   return { themes: { light: pierreLight, dark: pierreDark }, defaultColor: "light-dark()" };
 }
