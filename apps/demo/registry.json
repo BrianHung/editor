@@ -497,6 +497,7 @@
         "@editor-components/emoji",
         "@editor-components/extensions",
         "@editor-components/find",
+        "@editor-components/link-popover",
         "@editor-components/media",
         "@editor-components/math",
         "@editor-components/mentions",
