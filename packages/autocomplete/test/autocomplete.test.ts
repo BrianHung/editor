@@ -223,3 +223,19 @@ test("a query in flight survives the editor being reconfigured, and destroying t
   await settle();
   expect(people.aborted).toEqual(["x"]);
 });
+
+test("applying a transaction without a view asks no source; the view asks once the state is its own", () => {
+  let asked = 0;
+  const counting: CompletionSource = (ctx) => {
+    asked++;
+    return slash(ctx);
+  };
+  const { view } = editor(counting);
+  // A dry run, as a command asked whether it applies: the state says the source is waiting, and nothing runs.
+  const next = view.state.apply(view.state.tr.insertText("/"));
+  expect(status(next)).toBeNull();
+  expect(asked).toBe(0);
+  view.updateState(next);
+  expect(asked).toBe(1);
+  expect(labels(view.state)).toContain("Heading 1");
+});
