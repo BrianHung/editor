@@ -125,6 +125,11 @@ describe("blocks with attributes", () => {
     );
   });
 
+  test("a container in one of its own kind is written by its own rule, the outer fence longer", () => {
+    const md = roundTrips(doc(n("callout", n("callout", p("Inner")))));
+    expect(md).toBe('::::callout{icon="💡" color="gray"}\n:::callout{icon="💡" color="gray"}\nInner\n:::\n::::\n');
+  });
+
   test("a table of contents", () => {
     expect(roundTrips(doc(n("table_of_contents"), n("table_of_contents", { color: "blue" })))).toBe(':::toc\n:::\n\n:::toc{color="blue"}\n:::\n');
   });

@@ -3,6 +3,7 @@ import { tasklist } from "@mdit/plugin-tasklist";
 import MarkdownIt, { type StateCore, type Token } from "markdown-it";
 import { MarkdownParser, MarkdownSerializer, type ParseSpec } from "prosemirror-markdown";
 import type { Node, Schema } from "prosemirror-model";
+import { noteWriters } from "./syntax";
 import { type FrontMatterRule, type MarkdownItPlugin, type MarkdownRule, type MarkSerializerSpec, type NodeSerializer, rulesOf } from "./rules";
 
 /** A schema's rules made into a serializer and a parser, once. */
@@ -101,7 +102,11 @@ function compile(schema: Schema, rules: readonly MarkdownRule[]): Compiled {
   const md = MarkdownIt({ html: true, linkify: true }).use(tasklist, { label: false }).use(alert);
   for (const plugin of plugins) md.use(plugin);
   md.use(unknownTokens(schema, tokens));
-  const serializer = new MarkdownSerializer(nodes, marks, { escapeExtraCharacters: escapes(rules), strict: false });
+  const serializer: MarkdownSerializer = new MarkdownSerializer(
+    noteWriters(nodes, () => serializer),
+    marks,
+    { escapeExtraCharacters: escapes(rules), strict: false },
+  );
   done = { serializer, parser: new MarkdownParser(schema, md, tokens), frontMatter: rules.flatMap((r) => (r.frontMatter ? [r.frontMatter] : [])) };
   compiled.set(rules, done);
   return done;
