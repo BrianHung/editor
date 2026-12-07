@@ -2,7 +2,7 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { Find, useFind } from "@editor-components/find/react";
-import { usePortalContainer } from "@editor-components/react";
+import { scrollerOf, usePortalContainer } from "@editor-components/react";
 import { useMemo } from "react";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
@@ -44,12 +44,15 @@ export function FindBar({ replace = true, className }: { replace?: boolean; clas
   const find = useFind();
   const container = usePortalContainer();
   const { anchor } = find;
-  // The editor's top right corner, kept on screen while the top of a long page is scrolled away.
+  // The editor's top right corner, kept in view while the top of a long page is scrolled away: at
+  // the top of what scrolls the text (a panel's, under its header), or of the window.
   const corner = useMemo(
     () => ({
       getBoundingClientRect: () => {
         const box = anchor?.getBoundingClientRect() ?? new DOMRect();
-        return new DOMRect(box.right, Math.min(Math.max(box.top, 0), box.bottom), 0, 0);
+        const scroller = anchor?.contextElement && scrollerOf(anchor.contextElement);
+        const top = Math.max(scroller?.getBoundingClientRect().top ?? 0, 0);
+        return new DOMRect(box.right, Math.min(Math.max(box.top, top), box.bottom), 0, 0);
       },
       contextElement: anchor?.contextElement,
     }),
