@@ -142,12 +142,11 @@ function useList(part: string): Value {
 }
 
 /**
- * Gives the parts the list from `useAutocomplete`, and names it to the text: while it is mounted,
- * the text's `aria-controls` and `aria-activedescendant` point into it.
+ * While the component is mounted, the listbox `id` is the list on screen: the React way to call
+ * `setCompletionList`, for a list of your own. `Autocomplete.Root` calls it.
  */
-export function Root<C extends Completion>({ value, children }: { value: UseAutocomplete<C>; children?: ReactNode }) {
+export function useCompletionList(id: string, { ownKeys = false }: { ownKeys?: boolean } = {}): void {
   const view = useEditorView();
-  const id = useId();
   useLayoutEffect(() => {
     if (!view) return;
     // After React's commit: a dispatch now would flush a render inside this one. Still before a key can come.
@@ -155,9 +154,18 @@ export function Root<C extends Completion>({ value, children }: { value: UseAuto
       queueMicrotask(() => {
         if (!view.isDestroyed) command(view.state, view.dispatch);
       });
-    later(setCompletionList(id));
+    later(setCompletionList(id, { ownKeys }));
     return () => later(setCompletionList(null, { ifCurrent: id }));
-  }, [view, id]);
+  }, [view, id, ownKeys]);
+}
+
+/**
+ * Gives the parts the list from `useAutocomplete`, and names it to the text: while it is mounted,
+ * the text's `aria-controls` and `aria-activedescendant` point into it.
+ */
+export function Root<C extends Completion>({ value, children }: { value: UseAutocomplete<C>; children?: ReactNode }) {
+  const id = useId();
+  useCompletionList(id);
   const context = useMemo(() => ({ list: value as unknown as UseAutocomplete, id }), [value, id]);
   return <Context.Provider value={context}>{children}</Context.Provider>;
 }

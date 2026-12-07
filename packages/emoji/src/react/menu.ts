@@ -1,9 +1,9 @@
-import { autocompleteState, setCompletionList } from "@editor-components/autocomplete";
-import { useAutocomplete } from "@editor-components/autocomplete/react";
+import { autocompleteState } from "@editor-components/autocomplete";
+import { useAutocomplete, useCompletionList } from "@editor-components/autocomplete/react";
 import { useEditorView } from "@editor-components/react";
 import type { ShortcodeCompletion } from "@emoji-components/core";
 import { useEmojiLabels, type EmojiSuggestionsAnchor, type UseEmojiSuggestionsReturnValue } from "emoji-components";
-import { type MouseEvent, type PointerEvent, useCallback, useId, useLayoutEffect, useMemo } from "react";
+import { type MouseEvent, type PointerEvent, useCallback, useId, useMemo } from "react";
 import { type EmojiCompletion, getEmojiStore, insertEmoji } from "@editor-components/emoji";
 import { useEditorEmojiStore } from "./store";
 
@@ -53,13 +53,7 @@ export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): Use
   useEditorEmojiStore();
   // The listbox the text's `aria-controls` and `aria-activedescendant` name, as `Autocomplete.Root` does.
   const id = useId();
-  useLayoutEffect(() => {
-    if (!view || view.isDestroyed) return;
-    setCompletionList(id, { ownKeys })(view.state, view.dispatch);
-    return () => {
-      if (!view.isDestroyed) setCompletionList(null, { ifCurrent: id })(view.state, view.dispatch);
-    };
-  }, [view, id, ownKeys]);
+  useCompletionList(id, { ownKeys });
 
   // The emoji among the options, and where each is in the list: another source may answer beside them.
   const { suggestions, at } = useMemo(() => {
