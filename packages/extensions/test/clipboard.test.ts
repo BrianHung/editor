@@ -6,7 +6,8 @@ import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
-import { clipboardText, defineBasicExtension, defineCallout, matchPalette, normalizePastedHTML, type Palette } from "../src";
+import { clipboardText, defineCallout, matchPalette, normalizePastedHTML, type Palette } from "../src";
+import { defineBasicExtension } from "../src/basic";
 
 /** Notion's palette, as the demo has it: the colors pasted ones are matched to. */
 const palette: Palette = {

@@ -1,5 +1,5 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";

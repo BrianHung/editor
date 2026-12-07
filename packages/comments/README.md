@@ -14,7 +14,7 @@ npm i @editor-components/comments
 import { addComment, defineComments, setComments } from "@editor-components/comments";
 import { useComments } from "@editor-components/comments/react";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { Editor, useCommand } from "@editor-components/react";
 import { Popover } from "@base-ui/react/popover";
 

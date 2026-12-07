@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { createState, getHTML, setBlockType, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { blockIdAt, defineBlockIds, findBlock } from "../src";

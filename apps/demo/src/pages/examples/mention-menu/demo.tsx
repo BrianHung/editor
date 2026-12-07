@@ -1,5 +1,6 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension, definePlaceholder } from "@editor-components/extensions";
+import { definePlaceholder } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineMentions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";

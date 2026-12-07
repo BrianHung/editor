@@ -1,7 +1,7 @@
 import { union } from "@editor-components/core";
 import { defineEmbed } from "@editor-components/embed";
 import { defineEmbedViews } from "@editor-components/embed/react";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { Editor } from "@editor-components/react";
 import { defineVideo } from "@editor-components/media";
 import { defineVideoViews } from "@editor-components/media/react";

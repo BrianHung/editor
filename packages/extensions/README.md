@@ -5,8 +5,10 @@ Nodes, marks, keys and input rules for `@editor-components/core`, one extension 
 ## Installation
 
 ```bash
-npm i @editor-components/extensions @editor-components/core @editor-components/code-block
+npm i @editor-components/extensions @editor-components/core
 ```
+
+`defineBasicExtension()`, in `@editor-components/extensions/basic`, also needs `@editor-components/code-block`.
 
 ## Usage
 
@@ -19,7 +21,7 @@ const extension = union(defineDoc(), defineText(), defineParagraph(), defineList
 toggleBold()(view.state, view.dispatch);
 ```
 
-`defineBasicExtension()` includes every block and mark in this package except callouts, code blocks from [`@editor-components/code-block`](../code-block/README.md), the block keys and actions, the gap cursor, the drop indicator and a click below the last block. Callouts, alignment, a trailing paragraph, placeholders, focus mode, typography and Markdown paste are opt-in. Each extension is also its own entry point: `@editor-components/extensions/bold`, `/list`, `/link`. Commands are creators that return a ProseMirror `Command`: `toggleBold()`, `setHeading({ level: 2 })`. Tables are in [`@editor-components/table`](../table/README.md).
+`defineBasicExtension()` (from `@editor-components/extensions/basic`) includes every block and mark in this package except callouts, code blocks from [`@editor-components/code-block`](../code-block/README.md), the block keys and actions, the gap cursor, the drop indicator and a click below the last block. Callouts, alignment, a trailing paragraph, placeholders, focus mode, typography and Markdown paste are opt-in. Each extension is also its own entry point: `@editor-components/extensions/bold`, `/list`, `/link`. Commands are creators that return a ProseMirror `Command`: `toggleBold()`, `setHeading({ level: 2 })`. Tables are in [`@editor-components/table`](../table/README.md).
 
 Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists and toggle lists hold `list_item` nodes of `paragraph`s, so use toggle lists with `defineParagraph()` and `defineList()`. A to-do is a `checklist_item` block of its own.
 

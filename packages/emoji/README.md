@@ -21,7 +21,7 @@ npm i @emoji-components/core@1.0.0-alpha.4 @editor-components/autocomplete emoji
 ```tsx
 import { union } from "@editor-components/core";
 import { useAutocomplete } from "@editor-components/autocomplete/react";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineEmoji } from "@editor-components/emoji";
 import { EmojiPicker, useEmojiCompletions } from "@editor-components/emoji/react";
 
@@ -65,7 +65,7 @@ Without React, create a store with `@emoji-components/core` and pass it in.
 
 ```ts
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineEmoji } from "@editor-components/emoji";
 import { createEmojiStore } from "@emoji-components/core";
 

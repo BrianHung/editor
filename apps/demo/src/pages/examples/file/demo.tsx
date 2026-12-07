@@ -1,5 +1,5 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineFile, defineImage, defineMediaUpload, type MediaUpload } from "@editor-components/media";
 import { defineImageViews } from "@editor-components/media/react";
 import { Editor } from "@editor-components/react";

@@ -1,6 +1,6 @@
 import { createState, defineMode, union } from "@editor-components/core";
 import { type Command, TextSelection } from "prosemirror-state";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers } from "@editor-components/test-utils";
 import { redo, undo } from "prosemirror-history";
 import { EditorView } from "prosemirror-view";

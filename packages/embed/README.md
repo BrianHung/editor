@@ -14,7 +14,7 @@ npm i @editor-components/embed
 import { union } from "@editor-components/core";
 import { defineEmbed } from "@editor-components/embed";
 import { defineEmbedViews } from "@editor-components/embed/react";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { Editor } from "@editor-components/react";
 
 const extension = union(defineBasicExtension(), defineEmbed(), defineEmbedViews());

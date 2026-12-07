@@ -1,5 +1,4 @@
 export { defineBaseKeymap } from "./base-keymap";
-export { type BasicExtensionOptions, defineBasicExtension } from "./basic";
 export {
   type BlockActionsOptions,
   type BlockRange,

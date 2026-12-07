@@ -1,7 +1,7 @@
 import { defineAutocomplete } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { createState, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import data from "@emoji-components/data/en/iamcal.json";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";

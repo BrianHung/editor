@@ -16,7 +16,7 @@ npm i @editor-components/react @editor-components/core @editor-components/extens
 ```tsx
 "use client";
 
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { Editor } from "@editor-components/react";
 import "@editor-components/react/tokens.css";
 import "@editor-components/react/content.css";

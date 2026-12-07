@@ -4,7 +4,6 @@ import { NodeSelection, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
 import {
   blockRangeAt,
-  defineBasicExtension,
   defineDoc,
   defineParagraph,
   defineText,
@@ -22,6 +21,7 @@ import {
   setColor,
   setTextAlign,
 } from "../src";
+import { defineBasicExtension } from "../src/basic";
 import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;

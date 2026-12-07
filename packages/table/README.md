@@ -12,7 +12,7 @@ npm i @editor-components/table
 
 ```ts
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineTable, insertTable } from "@editor-components/table";
 
 const extension = union(defineBasicExtension(), defineTable());

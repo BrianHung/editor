@@ -1,5 +1,5 @@
 import { addEffects, defineMode, remote, setMode, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { setup } from "@editor-components/test-utils";
 import { type EditorState, Plugin } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";

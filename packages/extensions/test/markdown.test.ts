@@ -1,7 +1,8 @@
 import { union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";
-import { defineBasicExtension, defineTypography } from "../src";
+import { defineTypography } from "../src";
+import { defineBasicExtension } from "../src/basic";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());

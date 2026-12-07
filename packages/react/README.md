@@ -19,7 +19,7 @@ npm i @editor-components/react @editor-components/core @editor-components/extens
 ```tsx
 "use client";
 
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { Editor } from "@editor-components/react";
 
 const extension = defineBasicExtension();

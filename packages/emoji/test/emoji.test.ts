@@ -1,6 +1,6 @@
 import { autocompleteState, defineAutocomplete } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { defineEmoji, emojiCompletions, searchEmoji } from "../src";
 import { emojiStore } from "./data";
