@@ -14,7 +14,7 @@ npm i @editor-components/code-highlights @pierre/highlights
 
 ```ts
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineCodeHighlights } from "@editor-components/code-highlights";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
 

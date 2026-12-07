@@ -11,7 +11,7 @@ npm i @editor-components/toolbar @editor-components/react @editor-components/cor
 ## Usage
 
 ```tsx
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { Editor } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 

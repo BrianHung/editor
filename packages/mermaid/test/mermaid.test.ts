@@ -1,5 +1,5 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { getHTML } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";

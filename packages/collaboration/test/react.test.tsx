@@ -1,5 +1,5 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { Editor } from "@editor-components/react";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";

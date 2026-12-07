@@ -1,8 +1,10 @@
 import { autocompleteState, defineAutocomplete } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { defineEmoji, emojiCompletions, searchEmoji } from "../src";
+import { createEmojiStore } from "@emoji-components/core";
+import data from "@emoji-components/data/en/iamcal.json";
 import { emojiStore } from "./data";
 import { setup } from "@editor-components/test-utils";
 
@@ -37,6 +39,62 @@ test("search puts the exact shortcode first, then longer shortcodes, then keywor
   expect(before[0]).not.toBe(last.emoji);
   store.setSkinTone(3);
   expect(searchEmoji(store, "thumbsup")[0]).toMatchObject({ emoji: "👍🏽", unified: "1f44d-1f3fd" });
+});
+
+test("matchBy: by shortcode, the shortcodes the query starts, marked; by search, names and keywords, as emoji-components' suggestions match", () => {
+  const by = (query: string, matchBy: "shortcode" | "search") => searchEmoji(store, query, { matchBy, limit: 3 });
+  const [first, second] = by("party", "shortcode");
+  expect([first, second].map((m) => [m?.emoji, m?.shortcode, m?.match])).toEqual([
+    ["🥳", "partying_face", [0, 5]],
+    ["🎉", "tada", null],
+  ]);
+  // Searched, 🎉 is first for "party" (its name is "party popper"), and each is shown by its first shortcode, unmarked.
+  expect(by("party", "search")[0]).toMatchObject({ emoji: "🎉", shortcode: "tada", match: null });
+  expect(by("thumbs", "search").map((m) => m.shortcode)).toEqual(["+1", "-1"]);
+  expect(by("happy", "search").every((m) => m.match === null)).toBe(true);
+  expect(by("::", "search")).toEqual([]);
+  // The default is by shortcode.
+  expect(searchEmoji(store, "party", { limit: 3 })).toEqual(by("party", "shortcode"));
+});
+
+test("emojiCompletions by search offers names and keywords, and waits for a search engine that answers later; searchEmoji gives nothing from one", async () => {
+  const shortcodes = editor();
+  shortcodes.type(":party");
+  expect(autocompleteState(shortcodes.view.state)?.options[0]?.completion.label).toBe("partying_face");
+  shortcodes.destroy();
+
+  store = createEmojiStore({
+    data,
+    defaultFrequents: {},
+    deferStorage: true,
+    // An engine that answers later, as a server or a worker does.
+    search: async (query) => (query === "party" ? [{ unified: "1f389" }, { unified: "1f973" }] : []),
+  });
+  await store.load();
+  expect(searchEmoji(store, "party", { matchBy: "search" })).toEqual([]);
+  const { type, view, press } = (current = setup(
+    union(defineBasicExtension(), defineAutocomplete({ sources: [emojiCompletions({ matchBy: "search" })] }), defineEmoji({ store })),
+  ));
+  type("hi :party");
+  // Asked for `pa` first, it is asked again for the query typed since.
+  for (let i = 0; i < 3; i++) await new Promise((resolve) => setTimeout(resolve));
+  expect(autocompleteState(view.state)?.options.map((o) => o.completion.label)).toEqual(["tada", "partying_face"]);
+  press("Enter");
+  expect(view.state.doc.textContent).toBe("hi 🎉");
+});
+
+test("a lazy editor loads its data on the first `:` query, not when it mounts", async () => {
+  store = createEmojiStore({ data: () => Promise.resolve(data), defaultFrequents: {}, deferStorage: true });
+  const { type, view } = (current = setup(
+    union(defineBasicExtension(), defineAutocomplete({ sources: [emojiCompletions()] }), defineEmoji({ store, lazy: true })),
+  ));
+  type("hi :");
+  expect(store.status()).toBe("idle");
+  type("sm");
+  expect(store.status()).toBe("loading");
+  await store.load();
+  await new Promise((resolve) => setTimeout(resolve));
+  expect(autocompleteState(view.state)?.options[0]?.completion.label).toBe("smile");
 });
 
 test("`:` completes emoji after two characters, best first; an emoticon offers none", () => {

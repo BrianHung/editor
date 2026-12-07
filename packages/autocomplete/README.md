@@ -12,7 +12,7 @@ npm i @editor-components/autocomplete
 
 ```ts
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
 
 const blocks: CompletionSource = (ctx) => {
@@ -67,6 +67,8 @@ One query per source is in flight at a time. While it is, the last options stay 
 
 While the list is open it takes these keys before any other binding, so Enter picks rather than sending a message or splitting a block.
 
+A list that moves its own highlight, such as a grid of emoji with ←→ as well as ↑↓, names itself with `setCompletionList(id, { ownKeys: true })` and listens for its keys on the editor's DOM (emoji-components' `keyboardTarget`). While it is named and open, the plugin leaves it ↑ ↓, Page Up, Page Down, Enter and Tab, and still keeps them from every other binding, so Enter neither sends nor splits a block when the grid has nothing highlighted. Escape, ⌃Space and closing stay with the plugin. The list picks with `acceptCompletion(index)` or a command of its own, and sets the text's `aria-controls` and `aria-activedescendant` itself.
+
 ## State
 
 `autocompleteState(state)` returns the open list, or null while it's closed: its `options`, the `highlighted` index, whether it's `pending`, and the range the options replace (`from`, `queryFrom`).
@@ -78,7 +80,7 @@ While the list is open it takes these keys before any other binding, so Enter pi
 | `acceptCompletion(index?)` | Picks the highlighted option, or the one at `index`. A completion whose `apply` is a function needs the view. |
 | `moveCompletionHighlight(dir, by?)` | Moves the highlight down (`1`) or up (`-1`), by an option or a `"page"`. |
 | `highlightCompletion(index)` | Highlights an option, as the pointer does. |
-| `setCompletionList(id)` | Names the listbox on screen. `Autocomplete.Root` does this for you. |
+| `setCompletionList(id, { ifCurrent?, ownKeys? })` | Names the listbox on screen, or none (`null`); with `ifCurrent`, only while that is its name. `ownKeys` leaves the list its keys (above). `Autocomplete.Root` does this for you. |
 
 While the list is open the text has `aria-expanded`, `aria-haspopup="listbox"` and `aria-autocomplete="list"`, and, once a listbox is named, `aria-controls` and `aria-activedescendant`. The trigger and query are in a `[data-autocomplete-query]` span whose value is the trigger (`[data-autocomplete-query="@"]`), and the placeholder in `.autocomplete-placeholder`, to style as a chip.
 

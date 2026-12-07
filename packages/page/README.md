@@ -12,7 +12,7 @@ npm i @editor-components/page
 
 ```ts
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { definePageAttrs, pageAttrs, setPageAttrs } from "@editor-components/page";
 
 const extension = union(defineBasicExtension(), definePageAttrs());

@@ -1,5 +1,5 @@
 import { deleteBackward, enter, getHTML, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";

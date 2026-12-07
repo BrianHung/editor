@@ -1,6 +1,6 @@
 import { defineBlockIds } from "@editor-components/block-ids";
 import { createState, defineNodes, getHTML, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";

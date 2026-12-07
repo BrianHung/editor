@@ -1,5 +1,5 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineEmoji } from "@editor-components/emoji";
 import { Editor } from "@editor-components/react";
 import { EditorIcons } from "@/components/ui/editor-icons";

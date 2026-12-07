@@ -1,5 +1,6 @@
 import { addEffects, remote, union } from "@editor-components/core";
-import { defineBasicExtension, setHeading } from "@editor-components/extensions";
+import { setHeading } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { type Selection, TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
@@ -93,4 +94,15 @@ test("a margin drag survives another peer shortening the document under it", () 
   view.dispatch(addEffects(view.state.tr.delete(5, view.state.doc.content.size), remote.of(true)));
   expect(() => doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 0, clientY: 20, bubbles: true }))).not.toThrow();
   expect(view.state.selection.from).toBeLessThanOrEqual(view.state.doc.content.size);
+});
+
+test("a margin drag starts a box in an editor inside a dialog", () => {
+  const { view } = (current = setup(union(defineBasicExtension(), defineBlockSelection()), "<p>one</p><p>two</p>"));
+  const page = view.dom.parentElement!;
+  page.setAttribute("role", "dialog");
+  const doc = view.dom.ownerDocument;
+  page.dispatchEvent(new MouseEvent("mousedown", { button: 0, clientX: 0, clientY: 0, bubbles: true, cancelable: true }));
+  doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 0, clientY: 10, bubbles: true }));
+  expect(doc.querySelector("[data-block-selection-band]")).not.toBeNull();
+  doc.dispatchEvent(new MouseEvent("mouseup", { clientX: 0, clientY: 10, bubbles: true }));
 });

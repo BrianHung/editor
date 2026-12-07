@@ -15,7 +15,7 @@ Add `defineLinkPopover()` beside `defineLink()`, then build the popover from the
 ```tsx
 import { Popover } from "@base-ui/react/popover";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineLinkPopover } from "@editor-components/link-popover";
 import { LinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
 import { Editor } from "@editor-components/react";

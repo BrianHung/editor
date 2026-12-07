@@ -1,26 +1,37 @@
 import type { Node } from "prosemirror-model";
-import type { NodeView, ViewMutationRecord } from "prosemirror-view";
+import type { Decoration, NodeView, ViewMutationRecord } from "prosemirror-view";
+import type { TablePreviewSpec } from "./preview";
 
 /**
  * Write a resized column's width onto its `<col>`, in pixels. Any other column is the stylesheet's
  * (`--editor-table-column-width`); with `table-layout: fixed` a table is at least as wide as its
  * columns, so a table wider than its column overflows into its scroll area rather than squeezing them.
  */
-function writeColumns(node: Node, colgroup: HTMLTableColElement, table: HTMLTableElement) {
+function writeColumns(node: Node, colgroup: HTMLTableColElement, table: HTMLTableElement, preview = 0) {
   const row = node.firstChild;
   if (!row) return;
   const cols = [...colgroup.children].filter((el) => el instanceof HTMLTableColElement);
+  let width = 0;
+  row.forEach((cell) => {
+    width += cell.attrs.colspan as number;
+  });
+  // A previewed resize's columns: the ones it removes leave, the ones it adds come at the stylesheet's width.
+  const keep = width + Math.min(preview, 0);
   let at = 0;
   row.forEach((cell) => {
     const colspan: number = cell.attrs.colspan;
     const colwidth: readonly number[] | null = cell.attrs.colwidth;
-    for (let i = 0; i < colspan; i++, at++) {
+    for (let i = 0; i < colspan && at < keep; i++, at++) {
       const width = colwidth?.[i];
       const css = width ? `${width}px` : "";
       const col = cols[at] ?? colgroup.appendChild(document.createElement("col"));
       if (col.style.width !== css) col.style.width = css;
     }
   });
+  for (let i = 0; i < preview; i++, at++) {
+    const col = cols[at] ?? colgroup.appendChild(document.createElement("col"));
+    if (col.style.width) col.style.width = "";
+  }
   for (const col of cols.slice(at)) col.remove();
   // A resize in progress sizes the table; once it's in the document, the stylesheet does again.
   table.style.width = "";
@@ -77,10 +88,11 @@ export class TableView implements NodeView {
     this.watch();
   }
 
-  update(node: Node) {
+  update(node: Node, decorations: readonly Decoration[] = []) {
     if (node.type !== this.node.type) return false;
     this.node = node;
-    writeColumns(node, this.colgroup, this.table);
+    const preview = decorations.find((d) => (d.spec as Partial<TablePreviewSpec>).tablePreview)?.spec as TablePreviewSpec | undefined;
+    writeColumns(node, this.colgroup, this.table, preview?.tablePreview.column ?? 0);
     this.watch();
     if (this.listening) this.schedule();
     return true;

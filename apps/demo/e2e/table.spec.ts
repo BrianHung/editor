@@ -28,6 +28,30 @@ test("a row's grip opens its menu under it; an item acts on that row; Escape clo
   await expect(text).toBeFocused();
 });
 
+test("after a line's menu closes, a click in another cell puts the cursor there before the next key", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("/table");
+  await page.keyboard.press("Enter");
+  const table = text.locator("table").last();
+  await expect(table.locator("tr")).toHaveCount(3);
+  await page.keyboard.type("first");
+
+  await table.locator("td").first().hover();
+  await page.getByRole("button", { name: "Row 1 options" }).click();
+  await expect(page.getByRole("menu", { name: "Row 1" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+
+  // The row stays selected until the click: keys typed right after it go where it landed, not into the row.
+  const target = table.locator("tr").nth(2).locator("td").nth(1);
+  await target.click();
+  await page.keyboard.type("second");
+  await expect(target).toHaveText("second");
+  await expect(table.locator("td").first()).toHaveText("first");
+});
+
 test("dragging the row bar adds rows as it goes, one undo takes them back, and the controls still work after", async ({ page }) => {
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");

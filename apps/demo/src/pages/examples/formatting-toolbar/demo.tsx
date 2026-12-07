@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineColor } from "@editor-components/extensions/color";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";

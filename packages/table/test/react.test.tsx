@@ -1,16 +1,20 @@
-import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { definePlugin, union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import type { EditorView } from "prosemirror-view";
 import { undo } from "prosemirror-history";
+import { Plugin, PluginKey } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineTable } from "../src";
+import { defineTable, tableResizePreview } from "../src";
 import { TableControls, type UseTableControls, useTableControls } from "../src/react";
 
 afterEach(cleanup);
 
-const extension = union(defineBasicExtension(), defineTable());
+/** How many transactions have changed the document: what another peer would receive. */
+const changesKey = new PluginKey<number>("changes");
+const countsChanges = definePlugin(new Plugin<number>({ key: changesKey, state: { init: () => 0, apply: (tr, n) => (tr.docChanged ? n + 1 : n) } }));
+const extension = union(defineBasicExtension(), defineTable(), countsChanges);
 let view: EditorView;
 function Probe() {
   const mounted = useEditorView();
@@ -70,7 +74,7 @@ const pointer = (target: Element | Window, type: string, clientY: number) =>
       void target.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, button: 0, clientX: 0, clientY }), { pointerId: 1, pointerType: "mouse" })),
   );
 
-test("dragging the row bar adds rows live and keeps them as one undo step; the bar still clicks after", async () => {
+test("dragging the row bar previews rows in this editor alone, then adds them in one transaction and one undo step; the bar still clicks after", async () => {
   render(
     <Editor.Root extension={extension} defaultContent="<table><tr><td>a</td></tr></table>">
       <Probe />
@@ -81,15 +85,24 @@ test("dragging the row bar adds rows live and keeps them as one undo step; the b
   await act(async () => {});
   await pointer(window, "pointermove", 0);
   const rows = () => view.state.doc.firstChild!.childCount;
+  const previewed = () => view.dom.querySelectorAll("tr[data-table-preview]").length;
+  const changes = () => changesKey.getState(view.state)!;
+  const before = changes();
   let bar = screen.getByRole("button", { name: "Add a row" });
-  // Unlaid out, a row's step is 32px: 100px down is three rows, shown as it goes.
+  // Unlaid out, a row's step is 32px: 100px down is three rows, shown as it goes and not yet made.
   await pointer(bar, "pointerdown", 0);
   await pointer(bar, "pointermove", 50);
-  expect(rows()).toBe(3);
+  expect(previewed()).toBe(2);
   await pointer(bar, "pointermove", 100);
-  expect(rows()).toBe(4);
+  expect(previewed()).toBe(3);
+  expect(rows()).toBe(1);
+  expect(changes()).toBe(before);
   await pointer(bar, "pointerup", 100);
   expect(controls.dragging).toBeNull();
+  expect(tableResizePreview(view.state)).toBeNull();
+  expect(previewed()).toBe(0);
+  expect(rows()).toBe(4);
+  expect(changes()).toBe(before + 1);
   // The release's click isn't one more row.
   await act(async () => void fireEvent.click(bar));
   expect(rows()).toBe(4);
@@ -103,10 +116,13 @@ test("dragging the row bar adds rows live and keeps them as one undo step; the b
   await pointer(bar, "pointerup", 0);
   await act(async () => void fireEvent.click(bar));
   expect(rows()).toBe(2);
-  // A cancelled drag puts the table back.
+  // A cancelled drag leaves the table as it was, having changed nothing.
+  const kept = changes();
   await pointer(bar, "pointerdown", 0);
   await pointer(bar, "pointermove", 60);
-  expect(rows()).toBe(4);
+  expect(previewed()).toBe(2);
   await pointer(bar, "pointercancel", 60);
+  expect(previewed()).toBe(0);
   expect(rows()).toBe(2);
+  expect(changes()).toBe(kept);
 });

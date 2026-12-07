@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { defineNodeAttr, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, type Peer } from "@editor-components/test-utils";
 import type { EditorState } from "prosemirror-state";
 import { expect, test } from "vitest";

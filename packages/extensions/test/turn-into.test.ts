@@ -1,16 +1,7 @@
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";
-import {
-  defineBasicExtension,
-  setHeading,
-  setParagraph,
-  setToggleHeading,
-  toggleBlockquote,
-  toggleBulletList,
-  toggleOrderedList,
-  turnInto,
-  undo,
-} from "../src";
+import { setHeading, setParagraph, setToggleHeading, toggleBlockquote, toggleBulletList, toggleOrderedList, turnInto, undo } from "../src";
+import { defineBasicExtension } from "../src/basic";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());

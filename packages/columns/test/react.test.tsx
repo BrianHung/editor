@@ -1,5 +1,5 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { act } from "react";

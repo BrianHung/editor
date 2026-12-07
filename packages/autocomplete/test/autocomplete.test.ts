@@ -1,5 +1,5 @@
 import { addEffects, defineMode, remote, setMode, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { setup } from "@editor-components/test-utils";
 import { type EditorState, Plugin } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
@@ -11,6 +11,7 @@ import {
   type CompletionSource,
   completionSources,
   defineAutocomplete,
+  setCompletionList,
 } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -178,6 +179,46 @@ test("a close option ends the list: ↑ from the first lands on it, Enter on it 
   press("Enter");
   expect(status(view.state)).toBeNull();
   expect(text(view)).toBe("/hzzz /h");
+});
+
+test("a list that takes its own keys gets ↑ ↓ and Enter from the editor's DOM, untouched by the plugin and the editor; Escape still closes", () => {
+  const { view, type, run } = editor(slash);
+  // A grid listening on the editor, as emoji-components' `keyboardTarget` does, after the editor's own handler.
+  const heard: string[] = [];
+  view.dom.addEventListener("keydown", (event) => heard.push(event.key));
+  const key = (k: string) => {
+    const event = new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true });
+    view.dom.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  run(setCompletionList("grid", { ownKeys: true }));
+  type("/h");
+  expect(highlighted(view.state)).toBe("Heading 1");
+  // Every key reaches the grid; the plugin moves nothing and picks nothing, and Enter splits no block.
+  expect(["ArrowDown", "PageDown", "ArrowUp", "Enter", "Tab"].map(key)).toEqual([true, true, true, true, true]);
+  expect(heard).toEqual(["ArrowDown", "PageDown", "ArrowUp", "Enter", "Tab"]);
+  expect(highlighted(view.state)).toBe("Heading 1");
+  expect(view.state.doc.toString()).toBe('doc(paragraph("/h"))');
+  // The grid names itself and its active option, so the text names neither.
+  expect(view.dom.getAttribute("aria-expanded")).toBe("true");
+  expect(view.dom.hasAttribute("aria-controls")).toBe(false);
+  expect(view.dom.hasAttribute("aria-activedescendant")).toBe(false);
+  // It picks by index, and Escape is still the plugin's.
+  run(acceptCompletion(1));
+  expect(text(view)).toBe("Heading 2");
+  type(" /bul");
+  expect(key("Escape")).toBe(true);
+  expect(status(view.state)).toBeNull();
+
+  // Once it goes, the list's keys are the plugin's again, and the text names a list once more.
+  run(setCompletionList(null, { ifCurrent: "grid" }));
+  run(setCompletionList("list"));
+  type(" /h");
+  key("ArrowDown");
+  expect(highlighted(view.state)).toBe("Heading 2");
+  expect(view.dom.getAttribute("aria-activedescendant")).toBe("list-1");
+  key("Enter");
+  expect(text(view)).toBe("Heading 2 /bul Heading 2");
 });
 
 test("Enter pressed before a slow source's first answer waits for it, then picks, or goes on to the text when no list opens", async () => {

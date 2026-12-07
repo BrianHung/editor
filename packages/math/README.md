@@ -18,7 +18,7 @@ KaTeX comes with it, and is imported with the first equation drawn, in a chunk o
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineMath } from "@editor-components/math";
 import { defineMathViews, MathEditor, useMathEditor } from "@editor-components/math/react";
 import { Popover } from "@base-ui/react/popover";

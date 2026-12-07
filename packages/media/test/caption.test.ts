@@ -1,5 +1,5 @@
 import { createState, defineNodes, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { type Command, type EditorState, TextSelection } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 import { captionedBlockAt, captionedBlockKeys } from "../src/caption";
