@@ -233,10 +233,11 @@ export const keepBlockSelection =
   (state, dispatch, view) => {
     const before = state.selection;
     if (!isBlockSelection(before)) return command(state, dispatch, view);
+    // The command runs on a state the view doesn't show, so it gets no view.
     const onText = state.apply(state.tr.setSelection(TextSelection.between(before.$from, before.$to)));
-    if (!dispatch) return command(onText, undefined, view);
+    if (!dispatch) return command(onText);
     let done: Transaction | null = null;
-    if (!command(onText, (tr) => (done = tr), view)) return false;
+    if (!command(onText, (tr) => (done = tr))) return false;
     if (!done) return true;
     const tr = state.tr;
     for (const step of (done as Transaction).steps) tr.step(step);
@@ -260,6 +261,34 @@ export interface BlockSelectionOptions {
   marquee?: boolean;
   /** How far beside the text a press still starts a box, in px. Default 120. */
   margin?: number;
+  /**
+   * What a screen reader hears as blocks are selected, since the text's own selection is hidden:
+   * "3 blocks selected" by default. False says nothing.
+   */
+  announce?: ((count: number) => string) | false;
+}
+
+const defaultAnnounce = (count: number) => (count === 1 ? "1 block selected" : `${count} blocks selected`);
+
+/** A live region, out of sight, that says how many blocks are selected as the selection changes. */
+function announcer(view: EditorView, say: (count: number) => string) {
+  const doc = view.dom.ownerDocument;
+  const region = doc.createElement("div");
+  region.setAttribute("role", "status");
+  region.setAttribute("data-block-selection-status", "");
+  region.style.cssText = "position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
+  doc.body.append(region);
+  let count = 0;
+  return {
+    update(view: EditorView) {
+      const { selection } = view.state;
+      const next = isBlockSelection(selection) ? selection.$to.index() - selection.$from.index() : 0;
+      if (next === count) return;
+      count = next;
+      region.textContent = next ? say(next) : "";
+    },
+    destroy: () => region.remove(),
+  };
 }
 
 /** What a press in the margin may not start a box inside: controls, dialogs, the block handle. */
@@ -486,9 +515,10 @@ function shiftClick(view: EditorView, event: MouseEvent): boolean {
  *
  * Delete and Backspace delete the blocks, typing replaces them, copy and cut take them whole, and
  * `defineBlockActions`' keys move and duplicate them. Each selected block gets `data-block-selected`,
- * which `content.css` shades with `--editor-block-selection`.
+ * which `content.css` shades with `--editor-block-selection`, and a live region says how many are
+ * selected (`announce`).
  */
-export function defineBlockSelection({ marquee: box = true, margin = 120 }: BlockSelectionOptions = {}) {
+export function defineBlockSelection({ marquee: box = true, margin = 120, announce = defaultAnnounce }: BlockSelectionOptions = {}) {
   return union(
     definePlugin(
       new Plugin<SelectionBookmark | null>({
@@ -511,7 +541,17 @@ export function defineBlockSelection({ marquee: box = true, margin = 120 }: Bloc
           },
           handleDOMEvents: { mousedown: shiftClick },
         },
-        view: (view) => (box ? marquee(view, margin) : {}),
+        view(view) {
+          const drag = box ? marquee(view, margin) : null;
+          const status = announce ? announcer(view, announce) : null;
+          return {
+            update: (view) => status?.update(view),
+            destroy() {
+              drag?.destroy();
+              status?.destroy();
+            },
+          };
+        },
       }),
     ),
     withPriority(
