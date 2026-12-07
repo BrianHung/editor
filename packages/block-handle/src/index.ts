@@ -1,4 +1,4 @@
-import { defineKeymap, definePlugin, isRemoteTransaction, Priority, union, withPriority } from "@editor-components/core";
+import { addEffects, defineEffect, defineKeymap, definePlugin, effectOf, isRemoteTransaction, Priority, union, withPriority } from "@editor-components/core";
 import { type BlockRange, blockRange, blockRangeAt } from "@editor-components/extensions/block-actions";
 import { type Command, type EditorState, Plugin, PluginKey, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -18,7 +18,10 @@ const key = new PluginKey<BlockHandleState>("block-handle");
 /** The block handle's state, or null in an editor without `defineBlockHandle`. */
 export const blockHandleState = (state: EditorState): BlockHandleState | null => key.getState(state) ?? null;
 
-const update = (state: EditorState, meta: Partial<BlockHandleState>) => state.tr.setMeta(key, meta).setMeta("addToHistory", false);
+/** A change to the handle's state: any of its fields. */
+const setHandle = defineEffect<Partial<BlockHandleState>>();
+
+const update = (state: EditorState, change: Partial<BlockHandleState>) => addEffects(state.tr, setHandle.of(change)).setMeta("addToHistory", false);
 
 /** Options for `openBlockMenu`. */
 export interface OpenBlockMenuOptions {
@@ -230,9 +233,9 @@ export function defineBlockHandle({ key: menuKey = "Mod-/" }: BlockHandleOptions
             hovered = mapped.deletedAfter ? null : mapped.pos;
           } else if (!value.dragging) hovered = null;
         }
-        const meta = tr.getMeta(key) as Partial<BlockHandleState> | undefined;
-        if (!meta && hovered === value.hovered) return value;
-        return { ...value, hovered, ...meta };
+        const change = effectOf(tr, setHandle);
+        if (!change && hovered === value.hovered) return value;
+        return { ...value, hovered, ...change };
       },
     },
     view: blockHandleView,
