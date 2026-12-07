@@ -257,7 +257,7 @@ export function columnsPlugin() {
           }
           // Another peer's edit isn't repaired here as it arrives (its writer repairs its own), but
           // two edits that meet can leave a row to repair, which the next edit made here does.
-          if (isRemoteTransaction(tr) && changedRanges([tr]).some(({ from, to }) => touchesRow(state.doc, from, to))) stale = true;
+          if (isRemoteTransaction(tr, state) && changedRanges([tr]).some(({ from, to }) => touchesRow(state.doc, from, to))) stale = true;
         }
         const dropped = effectOf(tr, setDrop);
         if (dropped !== undefined) drop = dropped;
@@ -269,7 +269,7 @@ export function columnsPlugin() {
     },
     appendTransaction(transactions, _old, state) {
       // Only the peer that made an edit repairs after it.
-      const local = (tr: Transaction) => tr.docChanged && !isRemoteTransaction(tr);
+      const local = (tr: Transaction) => tr.docChanged && !isRemoteTransaction(tr, state);
       if (!transactions.some(local)) return null;
       const stale = columnsKey.getState(state)?.stale;
       const tr = normalize(state, stale ? null : changedRanges(transactions, local));

@@ -42,6 +42,8 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `getHTML`, `getText` | A document as HTML or text. `getHTML(doc, { serializer })` writes it with a `DOMSerializer` of your own. |
 | `changedRanges` | The ranges a group of transactions wrote, for an `appendTransaction` that normalizes only those; `changedRanges(transactions, include)` counts only the transactions `include` passes. |
 | `isRemoteTransaction` | Whether a transaction brings in another peer's edit. See [Collaboration](#collaboration). |
+| `remote` | The effect that marks a transaction as another peer's edit. |
+| `remoteTransactions` | Facet: how a binding's own remote transactions are recognised. |
 
 `getHTML` and `getText` work anywhere. Parsing HTML (`parseContent`, or `content` given as a string) needs a DOM; on a server, pass documents as JSON. In React, `Editor.Root` waits for the browser to parse HTML content.
 
@@ -128,7 +130,21 @@ const listKeys = withPriority(enter.handler(splitListItem()), Priority.high);
 
 ## Collaboration
 
-A collaboration binding (y-prosemirror, prosemirror-collab, Automerge, Loro) dispatches another peer's edits as transactions. `isRemoteTransaction(tr)` says whether a transaction is one of those. y-prosemirror's, prosemirror-collab's and loro-prosemirror's are recognised as they are; any other binding sets `tr.setMeta("remote", true)` on the transactions it dispatches. @automerge/prosemirror marks its own only with `addToHistory: false`, which local edits kept out of undo carry too, so its transactions aren't told apart.
+A collaboration binding (y-prosemirror, prosemirror-collab, Automerge, Loro) dispatches another peer's edits as transactions. `isRemoteTransaction(tr, state)` says whether a transaction is one of those. A binding that dispatches them itself adds the `remote` effect:
+
+```ts
+view.dispatch(addEffects(tr, remote.of(true)));
+```
+
+A binding that marks them its own way is recognised through `remoteTransactions`, by its own plugin key:
+
+```ts
+import { ySyncPluginKey } from "y-prosemirror";
+
+remoteTransactions.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true);
+```
+
+Don't tell them apart by `addToHistory: false`: local edits kept out of undo carry it too.
 
 A plugin that writes in `appendTransaction` (an id, a normalized attribute) skips remote transactions, so only the peer that made an edit writes what follows from it:
 
@@ -140,7 +156,7 @@ const ids = definePlugin(
   new Plugin({
     appendTransaction(transactions, _old, state) {
       // Only what this peer's own transactions wrote; a remote one's ranges still move them.
-      const ranges = changedRanges(transactions, (tr) => !isRemoteTransaction(tr));
+      const ranges = changedRanges(transactions, (tr) => !isRemoteTransaction(tr, state));
       return ranges.length ? giveIds(state, ranges) : null;
     },
   }),

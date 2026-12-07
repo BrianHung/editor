@@ -28,7 +28,7 @@ export function reviewState(state: EditorState): Review | null {
 
 const contains = (change: ReviewChange, pos: number) => pos >= change.after.from && pos <= change.after.to;
 
-function next(prev: Review | null, tr: Transaction): Review | null {
+function next(prev: Review | null, tr: Transaction, state: EditorState): Review | null {
   const base = effectOf(tr, setBase);
   if (base !== undefined) return base ? { base, changes: diffBlocks(base, tr.doc), current: null } : null;
   if (!prev) return null;
@@ -36,7 +36,7 @@ function next(prev: Review | null, tr: Transaction): Review | null {
   const chosen = effectOf(tr, setCurrent);
   let current = chosen === undefined ? prev.current : chosen;
   // The cursor moved here into a change makes it current; another peer's edit only maps the cursor.
-  if (chosen === undefined && tr.selectionSet && !isRemoteTransaction(tr)) current = changes.find((c) => contains(c, tr.selection.head))?.id ?? null;
+  if (chosen === undefined && tr.selectionSet && !isRemoteTransaction(tr, state)) current = changes.find((c) => contains(c, tr.selection.head))?.id ?? null;
   if (current && !changes.some((c) => c.id === current)) current = null;
   return changes === prev.changes && current === prev.current ? prev : { base: prev.base, changes, current };
 }
@@ -100,7 +100,7 @@ export function defineReview(): Extension {
   return definePlugin(
     new Plugin<Review | null>({
       key,
-      state: { init: () => null, apply: (tr, prev) => next(prev, tr) },
+      state: { init: () => null, apply: (tr, prev, _old, state) => next(prev, tr, state) },
       props: {
         decorations(state) {
           const review = key.getState(state);

@@ -63,7 +63,7 @@ function linkPopoverPlugin() {
       apply(tr, value, _, state) {
         let { editing, dismissed } = value;
         // Another peer's edit maps what is open; a click, a key or an edit here closes the editor.
-        if (editing && !isRemoteTransaction(tr) && (tr.selectionSet || tr.docChanged)) editing = false;
+        if (editing && !isRemoteTransaction(tr, state) && (tr.selectionSet || tr.docChanged)) editing = false;
         if (dismissed) {
           const range = { from: tr.mapping.map(dismissed.from, 1), to: tr.mapping.map(dismissed.to, -1) };
           const link = linkAt(state);

@@ -1,4 +1,4 @@
-import { defineNodes, union } from "@editor-components/core";
+import { addEffects, defineNodes, remote, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { setup } from "@editor-components/test-utils";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -120,7 +120,7 @@ test("⌘K edits a selection or a link, not a bare cursor; another peer's edit k
   expect(press("Mod-k")).toBe(false);
   select(1, 5);
   expect(press("Mod-k")).toBe(true);
-  view.dispatch(view.state.tr.insertText("x", 1).setMeta("remote", true));
+  view.dispatch(addEffects(view.state.tr.insertText("x", 1), remote.of(true)));
   expect(isLinkEditorOpen(view.state)).toBe(true);
   view.dispatch(view.state.tr.insertText("y", 1));
   expect(isLinkEditorOpen(view.state)).toBe(false);
@@ -137,7 +137,7 @@ test("a closed popover stays closed through edits that move its link, and opens 
   await act(async () => screen.getByText("close").click());
   expect(shown()).toBe(null);
   // Another peer types before the link, and the cursor types in it.
-  await act(async () => void view.dispatch(view.state.tr.insertText("x", 1).setMeta("remote", true)));
+  await act(async () => void view.dispatch(addEffects(view.state.tr.insertText("x", 1), remote.of(true))));
   await act(async () => void view.dispatch(view.state.tr.insertText("u")));
   expect(shown()).toBe(null);
   await cursor(view.state.doc.content.size - 3);

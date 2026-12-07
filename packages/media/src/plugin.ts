@@ -100,7 +100,7 @@ function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaStat
   if (picker !== null && !isMedia(state, state.doc.nodeAt(picker))) picker = null;
 
   // A source put in here (a link, pasted HTML) without its shape: measure it, here only.
-  if (tr.docChanged && !isRemoteTransaction(tr)) {
+  if (tr.docChanged && !isRemoteTransaction(tr, state)) {
     let serial = measure.at(-1)?.serial ?? 0;
     const add: MediaState["measure"][number][] = [];
     blocksIn(state, changedRanges([tr]), (node, _pos, spec) => {
@@ -152,7 +152,7 @@ export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
     // uploading. Give it what its upload gave it, or let it go.
     appendTransaction(trs, _old, state) {
       const { settled, uploads } = mediaKey.getState(state)!;
-      const local = (tr: Transaction) => tr.docChanged && !isRemoteTransaction(tr);
+      const local = (tr: Transaction) => tr.docChanged && !isRemoteTransaction(tr, state);
       if (!settled.size || !trs.some(local)) return null;
       let tr: Transaction | null = null;
       blocksIn(state, changedRanges(trs, local), (node, pos) => {

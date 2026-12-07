@@ -75,14 +75,14 @@ function blockIdsPlugin(carriers: Set<NodeType>, generate: () => string): Plugin
         // Another peer's edit carries the ids its writer gave. It can still leave a repeat (two peers
         // moved the same block at once) or a block without one (a peer without block-ids), which the
         // next edit made here repairs.
-        if (tr.docChanged && isRemoteTransaction(tr) && changedRanges([tr]).some(({ from, to }) => startsBlockIn(state.doc, from, to, carriers)))
+        if (tr.docChanged && isRemoteTransaction(tr, state) && changedRanges([tr]).some(({ from, to }) => startsBlockIn(state.doc, from, to, carriers)))
           return !complete(state.doc, carriers);
         return stale;
       },
     },
     appendTransaction(trs, before, state) {
       // Only the peer that writes a block gives it an id: another peer's edit arrives with its ids.
-      const local = (tr: Transaction) => tr.docChanged && !isRemoteTransaction(tr);
+      const local = (tr: Transaction) => tr.docChanged && !isRemoteTransaction(tr, state);
       if (!trs.some(local)) return null;
       const changed = changedRanges(trs, local);
       const stale = blockIdsKey.getState(state);

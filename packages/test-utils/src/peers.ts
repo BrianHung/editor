@@ -1,4 +1,4 @@
-import { createState, definePlugin, type Extension, union } from "@editor-components/core";
+import { addEffects, createState, definePlugin, type Extension, remote, union } from "@editor-components/core";
 import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirror-collab";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { Step } from "prosemirror-transform";
@@ -14,7 +14,7 @@ export interface Peer {
 /**
  * Peers editing one document through prosemirror-collab, the way a collaboration binding runs them:
  * each edits its own state, and `sync()` sends what each wrote to a central authority and hands it
- * to the others as remote transactions (`receiveTransaction`), rebasing whatever they hadn't sent.
+ * to the others as remote transactions (`receiveTransaction`, with the `remote` effect), rebasing whatever they hadn't sent.
  * Edits made between two syncs are concurrent. Every peer starts from the same `content`.
  */
 export function collabPeers(content: string | Record<string, unknown>, extensions: Record<string, Extension>) {
@@ -41,11 +41,16 @@ export function collabPeers(content: string | Record<string, unknown>, extension
     const version = getVersion(peer.state);
     if (version === log.length) return;
     const missed = log.slice(version);
+    const steps = missed.map((m) => Step.fromJSON(peer.state.schema, m.step));
+    // prosemirror-collab marks its own with a key it doesn't export: mark it as a binding does.
     peer.state = peer.state.apply(
-      receiveTransaction(
-        peer.state,
-        missed.map((m) => Step.fromJSON(peer.state.schema, m.step)),
-        missed.map((m) => m.client),
+      addEffects(
+        receiveTransaction(
+          peer.state,
+          steps,
+          missed.map((m) => m.client),
+        ),
+        remote.of(true),
       ),
     );
   };

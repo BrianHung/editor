@@ -1,4 +1,4 @@
-import { union } from "@editor-components/core";
+import { addEffects, remote, union } from "@editor-components/core";
 import { defineBasicExtension, setHeading } from "@editor-components/extensions";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { type Selection, TextSelection } from "prosemirror-state";
@@ -90,7 +90,7 @@ test("a margin drag survives another peer shortening the document under it", () 
   // jsdom lays nothing out: every rect is 0, so the box crosses no block and restores the selection from before it.
   view.dom.dispatchEvent(new MouseEvent("mousedown", { button: 0, clientX: 0, clientY: 0, bubbles: true, cancelable: true }));
   doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 0, clientY: 10, bubbles: true }));
-  view.dispatch(view.state.tr.delete(5, view.state.doc.content.size).setMeta("remote", true));
+  view.dispatch(addEffects(view.state.tr.delete(5, view.state.doc.content.size), remote.of(true)));
   expect(() => doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 0, clientY: 20, bubbles: true }))).not.toThrow();
   expect(view.state.selection.from).toBeLessThanOrEqual(view.state.doc.content.size);
 });

@@ -161,11 +161,11 @@ the packages safe under any collaboration binding:
    another peer's edit leaves the documents different for good. One that returns false during IME
    composition breaks typing in Chinese, Japanese and Korean. Limits (a character limit) refuse
    local input only.
-4. **Tell remote from local with `isRemoteTransaction(tr)`** from core, never by `addToHistory`.
-   Local transactions that stay out of undo (selection-only updates, UI state, a normalizer) set
-   `addToHistory: false` too. `isRemoteTransaction` recognises y-prosemirror's and
-   prosemirror-collab's transactions as they are; any other binding (Automerge, Loro, your own) sets
-   `tr.setMeta("remote", true)` on the transactions it dispatches.
+4. **Tell remote from local with `isRemoteTransaction(tr, state)`** from core, never by
+   `addToHistory`. Local transactions that stay out of undo (selection-only updates, UI state, a
+   normalizer) set `addToHistory: false` too. A binding adds the `remote` effect to the transactions
+   it dispatches, or is recognised by its own plugin key through the `remoteTransactions` facet;
+   never by a plugin's name.
 5. **Map positions through every transaction.** Plugin state that holds positions (a hovered block,
    a dismissed link, a comment anchor) maps them through `tr.mapping`, so another peer's edit above
    moves them rather than breaking them.

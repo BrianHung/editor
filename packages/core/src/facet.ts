@@ -72,8 +72,11 @@ interface Reads {
   doc: boolean;
   selection: boolean;
   storedMarks: boolean;
-  /** Plugin keys whose state it read (`key.getState(state)` reads `state[key]`). */
-  keys: Set<string>;
+  /**
+   * Plugin states it read. `key.getState(state)` reads the state's own field for that plugin, so any
+   * other own field read is one, whatever the plugin is called.
+   */
+  fields: Set<string>;
   /** Derived facets it read; static ones never change. */
   facets: boolean;
 }
@@ -81,17 +84,15 @@ interface Reads {
 /** The reads of the derived input being computed now, for `facetValue` to note a facet read. */
 let reading: Reads | null = null;
 
-const PLUGIN_KEY = /\$\d*$/;
-
 /** `get(state)`, noting what of the state it reads. */
 function track<T>(get: (state: EditorState) => T, state: EditorState): { value: T; reads: Reads } {
-  const reads: Reads = { doc: false, selection: false, storedMarks: false, keys: new Set(), facets: false };
+  const reads: Reads = { doc: false, selection: false, storedMarks: false, fields: new Set(), facets: false };
   const seen = new Proxy(state, {
     get(target, prop) {
       if (prop === "doc" || prop === "tr") reads.doc = true;
       else if (prop === "selection") reads.selection = true;
       else if (prop === "storedMarks") reads.storedMarks = true;
-      else if (typeof prop === "string" && PLUGIN_KEY.test(prop)) reads.keys.add(prop);
+      else if (typeof prop === "string" && prop !== "config" && Object.hasOwn(target, prop)) reads.fields.add(prop);
       return Reflect.get(target, prop, target);
     },
   });
@@ -110,7 +111,7 @@ function changed(reads: Reads, tr: Transaction, old: EditorState, state: EditorS
   if (reads.doc && tr.docChanged) return true;
   if (reads.selection && (tr.docChanged || tr.selectionSet)) return true;
   if (reads.storedMarks && old.storedMarks !== state.storedMarks) return true;
-  for (const key of reads.keys) if ((old as unknown as Record<string, unknown>)[key] !== (state as unknown as Record<string, unknown>)[key]) return true;
+  for (const field of reads.fields) if (Reflect.get(old, field) !== Reflect.get(state, field)) return true;
   return false;
 }
 

@@ -15,6 +15,8 @@ import {
   createState,
   isRemoteTransaction,
   isSafeURL,
+  remote,
+  remoteTransactions,
   defineInputRule,
   defineKeymap,
   defineMarks,
@@ -138,16 +140,22 @@ test("changedRanges: what a group of transactions wrote, in the last one's docum
   ]);
 });
 
-test("isRemoteTransaction: what each collaboration binding marks its own with, and not a local edit kept out of history", () => {
-  const tr = () => createState(basics()).tr.insertText("x", 1);
-  // y-prosemirror and prosemirror-collab mark theirs with these plugin keys.
-  expect(isRemoteTransaction(tr().setMeta(new PluginKey("y-sync"), { isChangeOrigin: true }))).toBe(true);
-  expect(isRemoteTransaction(tr().setMeta(new PluginKey("collab"), { version: 1 }).setMeta("addToHistory", false))).toBe(true);
-  expect(isRemoteTransaction(tr().setMeta(new PluginKey("loro-sync"), { type: "non-local-updates" }))).toBe(true);
-  expect(isRemoteTransaction(tr().setMeta(new PluginKey("loro-sync"), { type: "doc-changed" }))).toBe(false);
-  expect(isRemoteTransaction(tr().setMeta("remote", true))).toBe(true);
-  expect(isRemoteTransaction(tr().setMeta("addToHistory", false))).toBe(false);
-  expect(isRemoteTransaction(tr())).toBe(false);
+test("isRemoteTransaction: the remote effect, a binding's own mark through remoteTransactions, and not a local edit kept out of history", () => {
+  const sync = new PluginKey("sync");
+  const state = createState(
+    union(
+      basics(),
+      remoteTransactions.of((tr) => tr.getMeta(sync)?.origin === "peer"),
+    ),
+  );
+  const tr = () => state.tr.insertText("x", 1);
+  expect(isRemoteTransaction(addEffects(tr(), remote.of(true)), state)).toBe(true);
+  expect(isRemoteTransaction(tr().setMeta(sync, { origin: "peer" }), state)).toBe(true);
+  expect(isRemoteTransaction(tr().setMeta(sync, { origin: "here" }), state)).toBe(false);
+  // Only the binding's own key: another plugin of the same name is not it.
+  expect(isRemoteTransaction(tr().setMeta(new PluginKey("sync"), { origin: "peer" }), state)).toBe(false);
+  expect(isRemoteTransaction(tr().setMeta("addToHistory", false), state)).toBe(false);
+  expect(isRemoteTransaction(tr(), state)).toBe(false);
 });
 
 describe("input rules", () => {

@@ -1,4 +1,4 @@
-import { union } from "@editor-components/core";
+import { addEffects, remote, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
@@ -83,7 +83,7 @@ test("the toolbar sets a share of the column, the alignment and alt text, and ke
 test("an image another peer is uploading keeps its box and says it is uploading, with no button to pick one", async () => {
   const { container } = await mount("<p></p>");
   act(() =>
-    view.dispatch(view.state.tr.insert(0, view.state.schema.nodes.image!.create({ upload: "u1", aspectRatio: 1.5, width: 300 })).setMeta("remote", true)),
+    view.dispatch(addEffects(view.state.tr.insert(0, view.state.schema.nodes.image!.create({ upload: "u1", aspectRatio: 1.5, width: 300 })), remote.of(true))),
   );
   const figure = container.querySelector<HTMLElement>("figure[data-image]")!;
   expect(figure.dataset.status).toBe("uploading");

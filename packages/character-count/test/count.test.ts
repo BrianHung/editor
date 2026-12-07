@@ -1,4 +1,4 @@
-import { union } from "@editor-components/core";
+import { addEffects, remote, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { defineMentions } from "@editor-components/mentions";
 import { setup } from "@editor-components/test-utils";
@@ -29,7 +29,7 @@ test("a limit stops typing past it, but lets a document over it get shorter", ()
   view.dispatch(view.state.tr.insertText("f", 6));
   expect(view.state.doc.textContent).toBe("abcde");
   // Another peer's change, and text being composed, go through; then deleting still works.
-  view.dispatch(view.state.tr.insertText("xy", 6).setMeta("remote", true));
+  view.dispatch(addEffects(view.state.tr.insertText("xy", 6), remote.of(true)));
   view.dispatch(view.state.tr.insertText("z", 8).setMeta("composition", 1));
   expect(view.state.doc.textContent).toBe("abcdexyz");
   view.dispatch(view.state.tr.delete(7, 8));

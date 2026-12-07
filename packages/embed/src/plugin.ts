@@ -126,8 +126,8 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
     key: bookmarkLookups,
     state: {
       init: () => [],
-      apply(tr, lookups) {
-        if (!tr.docChanged || isRemoteTransaction(tr)) return lookups;
+      apply(tr, lookups, _old, state) {
+        if (!tr.docChanged || isRemoteTransaction(tr, state)) return lookups;
         let serial = lookups.at(-1)?.serial ?? 0;
         const add = nodesIn(tr.doc, changedRanges([tr]), "bookmark")
           .filter(({ node }) => node.attrs.url && node.attrs.title === null)

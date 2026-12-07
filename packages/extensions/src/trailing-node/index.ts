@@ -27,7 +27,7 @@ export function defineTrailingNode({ node = "paragraph" }: TrailingNodeOptions =
         key,
         appendTransaction(transactions, old, state) {
           const type = schema.nodes[node];
-          if (!type || !transactions.some((tr) => tr.docChanged) || transactions.some(isRemoteTransaction)) return null;
+          if (!type || !transactions.some((tr) => tr.docChanged) || transactions.some((tr) => isRemoteTransaction(tr, state))) return null;
           const { doc } = state;
           const last = doc.lastChild;
           if (!last || last.type === type || !doc.canReplaceWith(doc.childCount, doc.childCount, type)) return null;

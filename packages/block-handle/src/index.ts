@@ -222,10 +222,10 @@ export function defineBlockHandle({ menuKey = "Mod-/" }: BlockHandleOptions = {}
     key,
     state: {
       init: () => ({ hovered: null, menu: null, dragging: false }),
-      apply(tr, value) {
+      apply(tr, value, _old, state) {
         let { hovered } = value;
         if (hovered !== null && tr.docChanged) {
-          if (isRemoteTransaction(tr)) {
+          if (isRemoteTransaction(tr, state)) {
             const mapped = tr.mapping.mapResult(hovered, 1);
             hovered = mapped.deletedAfter ? null : mapped.pos;
           } else if (!value.dragging) hovered = null;

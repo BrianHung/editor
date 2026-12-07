@@ -151,7 +151,7 @@ export function commentsPlugin({ onChange }: CommentsOptions = {}): Plugin<Plugi
         let { comments, lost } = mapped;
         let active = prev.active;
         // Another peer's edit moves the anchors here as it does there, but it is theirs to report.
-        let local = comments !== prev.comments && !isRemoteTransaction(tr);
+        let local = comments !== prev.comments && !isRemoteTransaction(tr, state);
         const set = effectOf(tr, setEffect);
         const add = effectOf(tr, addEffect);
         const removed = effectOf(tr, removeEffect);

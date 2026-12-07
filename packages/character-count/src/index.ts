@@ -100,7 +100,7 @@ function limitPlugin(limits: Limits): Plugin[] {
   return [
     new Plugin({
       filterTransaction(tr, state) {
-        if (!tr.docChanged || isRemoteTransaction(tr) || tr.getMeta("composition") !== undefined) return true;
+        if (!tr.docChanged || isRemoteTransaction(tr, state) || tr.getMeta("composition") !== undefined) return true;
         const after = countText(tr.doc);
         if (within(after, limits)) return true;
         const before = countText(state.doc);

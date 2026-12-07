@@ -27,6 +27,8 @@ export {
   getText,
   isRemoteTransaction,
   parseContent,
+  remote,
+  remoteTransactions,
   sequence,
   setContent,
 } from "./state";
