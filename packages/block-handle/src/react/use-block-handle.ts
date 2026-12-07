@@ -2,7 +2,7 @@ import { blockHandleState, closeBlockMenu, dragBlock, hideBlockHandle, openBlock
 import { type BlockRange, blockRange, blockRangeAt } from "@editor-components/extensions/block-actions";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useRef } from "react";
+import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { shallowEqual, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 
 /**
@@ -146,7 +146,9 @@ export function useBlockHandle(): UseBlockHandle {
   const inText = useRef(false);
   const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);
   const latest = useRef({ menuOpen });
-  latest.current = { menuOpen };
+  useLayoutEffect(() => {
+    latest.current = { menuOpen };
+  });
   const leave = useCallback(() => {
     clearTimeout(leaving.current);
     leaving.current = setTimeout(() => {
