@@ -17,6 +17,7 @@ import { defineHardBreak } from "../hard-break";
 import { defineHeading } from "../heading";
 import { defineHistory } from "../history";
 import { defineHorizontalRule } from "../horizontal-rule";
+import { defineImeSpan } from "../ime-span";
 import { defineInactiveSelection } from "../inactive-selection";
 import { defineItalic } from "../italic";
 import { defineLink } from "../link";
@@ -86,6 +87,7 @@ export function defineBasicExtension({ quoteTrigger = '"', codeBlock, blockKeys,
     defineBlockKeys(blockKeys),
     defineBlockActions(),
     defineInactiveSelection(),
+    defineImeSpan(),
     defineGapCursor(),
     defineDropIndicator(),
     defineClickBelow(),

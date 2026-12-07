@@ -51,6 +51,7 @@ export { defineHardBreak, insertHardBreak } from "./hard-break";
 export { defineHeading, type HeadingOptions, setHeading, toggleHeading } from "./heading";
 export { defineHistory, type HistoryOptions, undo, redo } from "./history";
 export { defineHorizontalRule, insertHorizontalRule } from "./horizontal-rule";
+export { defineImeSpan } from "./ime-span";
 export { defineInactiveSelection } from "./inactive-selection";
 export { defineItalic, toggleItalic } from "./italic";
 export { defineLink, type LinkOptions, type LinkRange, linkAt, normalizeHref, removeLink, type SetLinkOptions, setLink } from "./link";

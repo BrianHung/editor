@@ -129,6 +129,11 @@
       "types": "./dist/horizontal-rule/index.d.ts",
       "default": "./dist/horizontal-rule/index.js"
     },
+    "./ime-span": {
+      "@editor-components/source": "./src/ime-span/index.ts",
+      "types": "./dist/ime-span/index.d.ts",
+      "default": "./dist/ime-span/index.js"
+    },
     "./inactive-selection": {
       "@editor-components/source": "./src/inactive-selection/index.ts",
       "types": "./dist/inactive-selection/index.d.ts",
@@ -244,6 +249,7 @@
     "prosemirror-inputrules": "^1.5.1",
     "prosemirror-markdown": "^1.14.1",
     "prosemirror-model": "^1.25.7",
+    "prosemirror-safari-ime-span": "^1.0.4",
     "prosemirror-schema-list": "^1.5.1",
     "prosemirror-state": "^1.4.4",
     "prosemirror-transform": "^1.12.8",
@@ -264,6 +270,7 @@
     "prosemirror-inputrules": "^1.5.1",
     "prosemirror-markdown": "^1.14.1",
     "prosemirror-model": "^1.25.7",
+    "prosemirror-safari-ime-span": "^1.0.4",
     "prosemirror-schema-list": "^1.5.1",
     "prosemirror-state": "^1.4.4",
     "prosemirror-transform": "^1.12.8",
