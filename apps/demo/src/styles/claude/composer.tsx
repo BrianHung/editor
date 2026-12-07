@@ -227,18 +227,18 @@ function SideNote({ text }: { text?: string }) {
   const container = usePortalContainer();
   const list = useAutocomplete();
   const [option, setOption] = useState<HTMLElement | null>(null);
-  const id = list.selected >= 0 ? list.optionId(list.selected) : null;
+  const highlighted = list.highlighted;
   useEffect(() => {
     // The row mounts with the menu's popup, after this renders; the pointer's highlight has no note.
     const check = () => {
-      const el = id ? document.getElementById(id) : null;
+      const el = highlighted >= 0 ? (container ?? document).querySelector<HTMLElement>("[data-slot=autocomplete-item][data-highlighted]") : null;
       setOption(el?.hasAttribute("data-focus-visible") ? el : null);
     };
     check();
     const observer = new MutationObserver(check);
     observer.observe(container ?? document.body, { subtree: true, childList: true, attributeFilter: ["data-focus-visible"] });
     return () => observer.disconnect();
-  }, [id, container]);
+  }, [highlighted, container]);
   return (
     <Popover.Root open={!!option && !!text}>
       <Popover.Portal container={container}>
@@ -286,7 +286,7 @@ function ClaudeCompletions() {
   const list = useAutocomplete<Entry | Artifact>();
   const first = list.options[0]?.completion;
   const slash = first?.kind === "command";
-  const active = list.active?.completion;
+  const active = list.highlightedOption?.completion;
   return (
     <>
       <AutocompleteMenu<Entry | Artifact>

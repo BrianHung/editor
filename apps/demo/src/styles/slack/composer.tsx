@@ -1,5 +1,5 @@
 import { Menu } from "@base-ui/react/menu";
-import { defineAutocomplete, startCompletion } from "@editor-components/autocomplete";
+import { defineAutocomplete, openCompletion } from "@editor-components/autocomplete";
 import { defineKeymap, isActive, Priority, union, withPriority } from "@editor-components/core";
 import {
   defineHeading,
@@ -50,7 +50,7 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
         defineKeymap({
           Backspace: (state, dispatch, view) => {
             if (!mentionToText()(state, dispatch)) return false;
-            if (view) startCompletion()(view.state, view.dispatch, view);
+            if (view) openCompletion()(view.state, view.dispatch, view);
             return true;
           },
         }),
