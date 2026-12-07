@@ -23,7 +23,7 @@ export interface CodeHighlightsOptions {
   /**
    * `@pierre/highlights`, or a function that imports it: the live tokenizer, which re-reads only
    * the lines an edit changes. A function is called the first time a code block has a language,
-   * or, with `language`, after the first paint, so its Wasm stays off it.
+   * or, with `loadLanguage`, after the first paint, so its Wasm stays off it.
    */
   highlights: Highlights | (() => Promise<Highlights>);
   /**
@@ -32,7 +32,7 @@ export interface CodeHighlightsOptions {
    * language arrives (about 20 KB, not the whole module). `highlights` then loads while the browser
    * is idle, or as soon as the cursor is in code; a read-only editor never fetches it.
    */
-  language?: (name: string) => Promise<HighlightsLanguage | { default: HighlightsLanguage }>;
+  loadLanguage?: (name: string) => Promise<HighlightsLanguage | { default: HighlightsLanguage }>;
   /**
    * Themes and other `codeToTokens` options. By default Pierre Light and Pierre Dark in one
    * `light-dark()` color, so the page's `color-scheme` picks one and switching needs no re-highlight.
@@ -133,8 +133,7 @@ function codeBlocks(doc: Node, each: (node: Node, pos: number) => void) {
   });
 }
 
-/** The plugin, for an editor not built with `@editor-components/core`. */
-export function codeHighlightsPlugin({ highlights, language: loadLanguage, options: given }: CodeHighlightsOptions): Plugin<HighlightState> {
+function codeHighlightsPlugin({ highlights, loadLanguage, options: given }: CodeHighlightsOptions): Plugin<HighlightState> {
   let pierre = typeof highlights === "function" ? null : highlights;
   let loading: Promise<Highlights> | null = null;
   let rootStyle: string | undefined;
@@ -142,6 +141,17 @@ export function codeHighlightsPlugin({ highlights, language: loadLanguage, optio
   /** Languages asked of `loadLanguage`, and those it gave, ready to highlight a whole block. */
   const asked = new Set<string>();
   const painters = new Map<string, Tokens>();
+  /** Every live tokenizer made, for freeing those no state of the view's holds: a state a view never shows keeps one too. */
+  const made = new Set<LiveTokenizer>();
+  /** Free the Wasm of each tokenizer `keep` doesn't hold. */
+  const release = (keep: HighlightState | undefined) => {
+    const held = new Set([...(keep?.blocks.values() ?? [])].map((block) => block.live));
+    for (const live of made) {
+      if (held.has(live)) continue;
+      live.dispose();
+      made.delete(live);
+    }
+  };
   /** The options. The default themes come with Pierre, or with the first language. */
   const options = () => given ?? (defaults ??= defaultOptions(pierre!));
 
@@ -194,6 +204,7 @@ export function codeHighlightsPlugin({ highlights, language: loadLanguage, optio
       return { block: { ...previous, text, revision: update.revision }, fresh: false, lines };
     }
     const live = new pierre!.LiveTokenizer({ ...options(), lang: language, code: text } as ConstructorParameters<Highlights["LiveTokenizer"]>[0]);
+    made.add(live);
     return { block: { live, language, text, revision: live.revision }, fresh: true, lines: [[0, live.lineCount]] };
   }
 
@@ -367,7 +378,7 @@ export function codeHighlightsPlugin({ highlights, language: loadLanguage, optio
       };
       const load = () => {
         if (pierre || loading || typeof highlights !== "function") return;
-        // Without `language`, the live tokenizer loads for any language. With it, once the page's
+        // Without `loadLanguage`, the live tokenizer loads for any language. With it, once the page's
         // languages are painted and the browser is idle (when the editor can be edited), as soon as
         // the cursor is in code, or at the latest on the first edit to code.
         if (loadLanguage ? !(key.getState(view.state)?.edited || idle || cursorInCode()) : !languages().size) return;
@@ -405,17 +416,15 @@ export function codeHighlightsPlugin({ highlights, language: loadLanguage, optio
       first();
       load();
       return {
-        update(view, previous) {
+        update(view) {
           first();
           load();
-          // Tokenizers of blocks that went: free their Wasm.
-          const before = key.getState(previous)?.blocks;
-          const now = new Set([...(key.getState(view.state)?.blocks.values() ?? [])].map((block) => block.live));
-          for (const block of before?.values() ?? []) if (block.live && !now.has(block.live)) block.live.dispose();
+          // Tokenizers of blocks that went, or of states the view skipped: free their Wasm.
+          release(key.getState(view.state));
         },
         destroy() {
           preload?.();
-          for (const block of key.getState(view.state)?.blocks.values() ?? []) block.live?.dispose();
+          release(undefined);
         },
       };
     },
@@ -425,7 +434,7 @@ export function codeHighlightsPlugin({ highlights, language: loadLanguage, optio
 /** Pierre's whole-block highlighter for one language, and the options it highlights with. */
 async function painter(
   name: string,
-  load: NonNullable<CodeHighlightsOptions["language"]>,
+  load: NonNullable<CodeHighlightsOptions["loadLanguage"]>,
   given: HighlightsOptions | undefined,
 ): Promise<{ tokens: Tokens; options: HighlightsOptions }> {
   const [core, module, options] = await Promise.all([import("@pierre/highlights/core"), load(name), given ?? pierreThemes()]);
@@ -543,7 +552,8 @@ export const cssVariablesTheme: Theme = {
  * Highlights code blocks in their `language` with `@pierre/highlights`, as decorations: the
  * document is untouched. Each block keeps a live tokenizer that is sent only the edit, and only the
  * lines it re-tokenizes get new decorations, so typing in a long block costs about the same as in
- * a short one. A block with no language, or one Pierre has no lexer for, stays plain.
+ * a short one. A block with no language, or one Pierre has no lexer for, stays plain. Any node
+ * whose spec has `code: true` is highlighted.
  */
 export function defineCodeHighlights(options: CodeHighlightsOptions): Extension {
   return definePlugin(() => codeHighlightsPlugin(options));

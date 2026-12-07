@@ -21,7 +21,7 @@ ${entries}
 
 /**
  * One language's lexer from \`@pierre/highlights/langs\`, by name or alias: pass it as
- * \`defineCodeHighlights\`'s \`language\`. Each language is its own chunk, loaded when a block uses it.
+ * \`defineCodeHighlights\`'s \`loadLanguage\`. Each language is its own chunk, loaded when a block uses it.
  */
 export function pierreLanguage(name: string): Promise<{ default: Language }> {
   const load = Object.hasOwn(languages, name) ? languages[name] : undefined;
