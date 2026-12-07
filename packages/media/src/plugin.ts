@@ -211,5 +211,5 @@ export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
       },
     },
   });
-  return [plugin, keymap(mediaKeys((node) => names.has(node.type.name)))];
+  return [plugin, keymap(mediaKeys((node) => names.has(node.type.name)).keys)];
 }

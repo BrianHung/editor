@@ -1,4 +1,15 @@
-import { defineKeymap, defineNodes, defineNodeView, definePlugin, insertParagraph, Priority, union, withPriority } from "@editor-components/core";
+import {
+  defineKeymap,
+  defineNodes,
+  defineNodeView,
+  definePlugin,
+  indent,
+  insertParagraph,
+  outdent,
+  Priority,
+  union,
+  withPriority,
+} from "@editor-components/core";
 import { type Command, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { addRowAfter, columnResizing, goToNextCell, isInTable, tableEditing, tableNodes } from "prosemirror-tables";
 import { TableView } from "./view";
@@ -201,7 +212,9 @@ export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeade
       union(
         resizable ? definePlugin(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),
         definePlugin(tableEditing()),
-        defineKeymap({ Tab: tabAddingRows, "Shift-Tab": goToNextCell(-1), ArrowDown: arrowOut("down"), ArrowRight: arrowOut("right") }),
+        indent.handler(tabAddingRows),
+        outdent.handler(goToNextCell(-1)),
+        defineKeymap({ ArrowDown: arrowOut("down"), ArrowRight: arrowOut("right") }),
       ),
       Priority.high,
     ),

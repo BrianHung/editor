@@ -1,4 +1,4 @@
-import { defineKeymap, defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
+import { defineNodes, deleteBackward, definePlugin, Priority, union, withPriority } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
@@ -29,7 +29,7 @@ export function definePageTitle({ placeholder = "Untitled" }: PageTitleOptions =
         toDOM: () => ["h1", { "data-page-title": "" }, 0],
       },
     }),
-    withPriority(defineKeymap({ Backspace: backspaceIntoTitle }), Priority.high),
+    withPriority(deleteBackward.handler(backspaceIntoTitle), Priority.high),
     definePlugin(
       new Plugin({
         props: {

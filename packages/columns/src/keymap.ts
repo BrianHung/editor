@@ -59,11 +59,13 @@ const backspace: Command = (state, dispatch) => {
   return true;
 };
 
-/** The keys in columns: arrows in reading order, Backspace across a column's start. */
+/** The arrows in columns, in reading order. */
 export const columnKeys: Record<string, Command> = {
   ArrowUp: arrow("up"),
   ArrowLeft: arrow("left"),
   ArrowDown: arrow("down"),
   ArrowRight: arrow("right"),
-  Backspace: backspace,
 };
+
+/** Backspace across a column's start, as a handler of core's `deleteBackward`. */
+export const columnBackspace: Command = backspace;

@@ -87,7 +87,11 @@ function decorate(review: Review, change: ReviewChange): Decoration[] {
   return decos;
 }
 
-const decorateAll = (doc: Node, review: Review) => DecorationSet.create(doc, review.changes.flatMap((change) => decorate(review, change)));
+const decorateAll = (doc: Node, review: Review) =>
+  DecorationSet.create(
+    doc,
+    review.changes.flatMap((change) => decorate(review, change)),
+  );
 
 /** A review and its decorations. */
 interface Shown {

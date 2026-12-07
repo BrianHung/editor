@@ -1,5 +1,5 @@
-import { Priority, defineBlockWidth, defineKeymap, defineNodes, definePlugin, union, withPriority } from "@editor-components/core";
-import { columnKeys } from "./keymap";
+import { Priority, defineBlockWidth, defineKeymap, deleteBackward, defineNodes, definePlugin, union, withPriority } from "@editor-components/core";
+import { columnBackspace, columnKeys } from "./keymap";
 import { columnsPlugin } from "./plugin";
 import { column, columnList } from "./schema";
 
@@ -29,6 +29,6 @@ export function defineColumns() {
     defineNodes({ column_list: columnList, column }),
     defineBlockWidth({ type: "column_list" }),
     // Above the base keys, so arrows and Backspace at a column's edge come here first.
-    withPriority(union(definePlugin(columnsPlugin()), defineKeymap(columnKeys)), Priority.high),
+    withPriority(union(definePlugin(columnsPlugin()), defineKeymap(columnKeys), deleteBackward.handler(columnBackspace)), Priority.high),
   );
 }

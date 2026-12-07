@@ -1,4 +1,4 @@
-import { getHTML, union } from "@editor-components/core";
+import { deleteBackward, enter, getHTML, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
@@ -72,4 +72,15 @@ test("a media block's keys: ⌘⌥M goes to and from its caption, Enter in the c
   press("Enter");
   expect(doc()).toBe('doc(image("Hills"), paragraph, paragraph("Next"), paragraph)');
   expect(view.state.selection.$from.parent.type.name).toBe("paragraph");
+});
+
+test("Enter and Backspace around a media block are core's enter and deleteBackward, so a button or a phone's return key runs them too", () => {
+  const { view, doc, run, select } = page('<figure><img src="/a.png"><figcaption>Hills</figcaption></figure><p>Next</p>');
+  // At the start of the caption, Backspace selects the block.
+  select(1);
+  expect(run(deleteBackward)).toBe(true);
+  expect(view.state.selection).toBeInstanceOf(NodeSelection);
+  // On the selected block, Enter starts a line below it.
+  expect(run(enter)).toBe(true);
+  expect(doc()).toBe('doc(image("Hills"), paragraph, paragraph("Next"))');
 });

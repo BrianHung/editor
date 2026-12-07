@@ -1,4 +1,16 @@
-import { addEffects, defineEffect, defineKeymap, definePlugin, effectOf, Priority, union, withPriority } from "@editor-components/core";
+import {
+  addEffects,
+  defineEffect,
+  defineKeymap,
+  definePlugin,
+  deleteBackward,
+  deleteForward,
+  effectOf,
+  enter,
+  Priority,
+  union,
+  withPriority,
+} from "@editor-components/core";
 import { type BlockRange, blockRange, deleteBlock } from "@editor-components/extensions/block-actions";
 import type { Node, ResolvedPos } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, Selection, type SelectionBookmark, TextSelection, type Transaction } from "prosemirror-state";
@@ -562,10 +574,11 @@ export function defineBlockSelection({ marquee: box = true, margin = 120, announ
         ArrowDown: moveBlockSelection(1),
         "Shift-ArrowUp": extendBlockSelection(-1),
         "Shift-ArrowDown": extendBlockSelection(1),
-        Enter: editBlockSelection(),
-        Backspace: deleteBlockSelection(),
-        Delete: deleteBlockSelection(),
       }),
+      Priority.high,
+    ),
+    withPriority(
+      union(enter.handler(editBlockSelection()), deleteBackward.handler(deleteBlockSelection()), deleteForward.handler(deleteBlockSelection())),
       Priority.high,
     ),
     defineKeymap({ "Mod-a": selectAllBlocks() }),

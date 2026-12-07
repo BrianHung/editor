@@ -107,8 +107,7 @@ test("an edit while find is open marks again only the textblock it changed, and 
   press("Mod-f");
   run(setFindQuery("cat"));
   run(findNext());
-  const marks = () =>
-    Array.from(view.dom.querySelectorAll("[data-find-match]"), (el) => `${el.textContent}${el.hasAttribute("data-find-current") ? "*" : ""}`);
+  const marks = () => Array.from(view.dom.querySelectorAll("[data-find-match]"), (el) => `${el.textContent}${el.hasAttribute("data-find-current") ? "*" : ""}`);
   const made = vi.spyOn(Decoration, "inline");
   // " cat" at the end of the last block: one new mark, there.
   view.dispatch(view.state.tr.insertText(" cat", view.state.doc.content.size - 1));

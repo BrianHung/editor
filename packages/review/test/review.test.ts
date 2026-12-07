@@ -89,7 +89,10 @@ test("an edit while a review is open draws again only the change it touched, and
   view.dispatch(view.state.tr.insertText("!", 9));
   showReview("<p>One fish</p><p>Two</p><p>Red fish</p><p>Blue fish</p><h2>Gone</h2>")(view.state, view.dispatch);
   const drawn = () =>
-    Array.from(view.dom.querySelectorAll("[data-review],[data-review-text]"), (el) => `${el.getAttribute("data-review") ?? el.getAttribute("data-review-text")} ${el.textContent}`);
+    Array.from(
+      view.dom.querySelectorAll("[data-review],[data-review-text]"),
+      (el) => `${el.getAttribute("data-review") ?? el.getAttribute("data-review-text")} ${el.textContent}`,
+    );
   const made = vi.spyOn(Decoration, "node");
   // Typing in the fourth block, which the review shows as changed: only its decorations are made again.
   view.dispatch(view.state.tr.insertText("?", view.state.doc.content.size - 1));

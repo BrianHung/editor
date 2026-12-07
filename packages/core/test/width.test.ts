@@ -46,11 +46,27 @@ test("an edit decorates again only the blocks it wrote; the others' decorations 
   // The paragraph between the two boxes: nothing decorated again.
   expect(made).not.toHaveBeenCalled();
   made.mockRestore();
-  expect(decorations(state).find().map((d) => d.from)).toEqual([0, state.doc.child(0).nodeSize + state.doc.child(1).nodeSize]);
+  expect(
+    decorations(state)
+      .find()
+      .map((d) => d.from),
+  ).toEqual([0, state.doc.child(0).nodeSize + state.doc.child(1).nodeSize]);
   const last = state.doc.child(0).nodeSize + state.doc.child(1).nodeSize;
-  expect(decorations(state).find(last, last + 1).map((d) => d.spec)).toHaveLength(1);
+  expect(
+    decorations(state)
+      .find(last, last + 1)
+      .map((d) => d.spec),
+  ).toHaveLength(1);
   state = state.apply(state.tr.setNodeAttribute(last, "layout", null).insertText("y", last + 2));
-  expect(decorations(state).find().map((d) => d.from)).toEqual([0]);
+  expect(
+    decorations(state)
+      .find()
+      .map((d) => d.from),
+  ).toEqual([0]);
   state = state.apply(state.tr.setNodeAttribute(last, "layout", "wide"));
-  expect(decorations(state).find().map((d) => d.from)).toEqual([0, last]);
+  expect(
+    decorations(state)
+      .find()
+      .map((d) => d.from),
+  ).toEqual([0, last]);
 });

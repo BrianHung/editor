@@ -1,7 +1,20 @@
-import { defineFacet, definePlugin, type Extension, type Facet, facetValue, isSafeURL, Priority, withPriority } from "@editor-components/core";
+import {
+  deleteBackward,
+  defineFacet,
+  definePlugin,
+  enter,
+  type Extension,
+  type Facet,
+  facetValue,
+  isSafeURL,
+  Priority,
+  union,
+  withPriority,
+} from "@editor-components/core";
 import type { Node } from "prosemirror-model";
-import type { EditorState, Plugin } from "prosemirror-state";
+import type { Command, EditorState, Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
+import { mediaKeys } from "./keymap";
 import { mediaPlugins } from "./plugin";
 import type { MediaUpload } from "./upload";
 
@@ -86,10 +99,17 @@ export const mediaBlocks: Facet<MediaBlockSpec> = defineFacet<MediaBlockSpec>({
   name: "mediaBlocks",
   // Above the base keys, so Enter in a caption and the arrows around a block come here first.
   enables: withPriority(
-    definePlugin((ctx): Plugin[] => mediaPlugins(ctx.facet(mediaBlocks))),
+    union(
+      definePlugin((ctx): Plugin[] => mediaPlugins(ctx.facet(mediaBlocks))),
+      enter.handler((state, dispatch, view) => keysIn(state).enter(state, dispatch, view)),
+      deleteBackward.handler((state, dispatch, view) => keysIn(state).backspace(state, dispatch, view)),
+    ),
     Priority.high,
   ),
 });
+
+/** The keys around the media blocks of `state`'s editor. */
+const keysIn = (state: EditorState): { enter: Command; backspace: Command } => mediaKeys((node) => isMedia(state, node));
 
 /** The spec of a media block's node type, or undefined when it isn't one. */
 export function mediaSpec(state: EditorState, name: string): MediaBlockSpec | undefined {
