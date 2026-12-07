@@ -1,4 +1,4 @@
-import type { Compartment, Extension } from "@editor-components/core";
+import { type Compartment, type EditorMode, type Extension, isEditable, modeOf } from "@editor-components/core";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useRef, useSyncExternalStore } from "react";
@@ -51,9 +51,17 @@ export function useEditorView(): EditorView | null {
   return useEditorContext("useEditorView").view;
 }
 
-/** Whether the text can be edited, as `Editor.Root`'s `editable` says: a part shows its controls as disabled when not. */
+/** The editor's mode (`Editor.Root`'s `mode`): `"edit"`, `"suggest"`, `"comment"` or `"view"`. */
+export function useMode(): EditorMode {
+  return useEditorState(modeOf);
+}
+
+/**
+ * Whether the person can change the document, directly or as suggestions: false in the `"comment"`
+ * and `"view"` modes. A part hides or disables what would edit when it is false.
+ */
 export function useEditable(): boolean {
-  return useEditorContext("useEditable").editable;
+  return useEditorState(isEditable);
 }
 
 /**

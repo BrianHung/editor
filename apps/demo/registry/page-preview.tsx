@@ -32,7 +32,7 @@ export function PagePreview({ content, extension = basic, label, className }: Pa
       className={cn("relative h-(--page-preview-height,10rem) w-(--page-preview-width,16rem) overflow-hidden", className)}
     >
       <div inert className="pointer-events-none w-[250%] origin-top-left scale-[0.4] select-none">
-        <Editor.Root key={key} extension={extension} defaultContent={content} editable={false}>
+        <Editor.Root key={key} extension={extension} defaultContent={content} mode="view">
           <Editor.Content aria-hidden />
         </Editor.Root>
       </div>

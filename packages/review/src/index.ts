@@ -11,3 +11,15 @@ export {
   selectChange,
   showReview,
 } from "./review";
+export {
+  acceptAllSuggestions,
+  acceptSuggestion,
+  defineSuggestions,
+  rejectAllSuggestions,
+  rejectSuggestion,
+  selectSuggestion,
+  type Suggestion,
+  type SuggestionKind,
+  type SuggestionsOptions,
+  suggestionsOf,
+} from "./suggest";

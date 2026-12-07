@@ -4,7 +4,7 @@ import { Popover } from "@base-ui/react/popover";
 import { isActive } from "@editor-components/core";
 import { toggleBlockquote } from "@editor-components/extensions";
 import type { Palette } from "@editor-components/extensions/color";
-import { useEditorState, useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
+import { useEditorState, useEditorView, useExtension, useMode, usePortalContainer } from "@editor-components/react";
 import { bubbleMenuState, defineBubbleMenu } from "@editor-components/toolbar";
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { Command, EditorState } from "prosemirror-state";
@@ -245,8 +245,8 @@ const bubbleMenu = defineBubbleMenu();
 /**
  * A toolbar over selected text, in a Base UI popover: "Turn into", the marks, a link, color,
  * quote and code block, a list menu, and your actions. It offers only what the editor's schema
- * has. From the text, Alt+F10 moves focus into it, the arrows move along it, and Escape goes back.
- * Adds `defineBubbleMenu` while mounted.
+ * has. In the comment mode it shows only your actions. From the text, Alt+F10 moves focus into it,
+ * the arrows move along it, and Escape goes back. Adds `defineBubbleMenu` while mounted.
  */
 export function BubbleToolbar(props: BubbleToolbarProps) {
   useExtension(bubbleMenu);
@@ -255,7 +255,10 @@ export function BubbleToolbar(props: BubbleToolbarProps) {
 }
 
 function Bubble({ className, placement = "above", offset, marks, onLink, actions, palette, children }: BubbleToolbarProps) {
-  const { open, anchor, endAnchor, popupProps, partProps } = useBubbleMenu();
+  const { open: shown, anchor, endAnchor, popupProps, partProps } = useBubbleMenu();
+  // In the comment mode only your actions (Comment) show, as formatting would edit; with none, nothing does.
+  const commenting = useMode() === "comment";
+  const open = shown && (!commenting || !!actions);
   const container = usePortalContainer();
   const after = placement === "after";
   return (
@@ -288,7 +291,7 @@ function Bubble({ className, placement = "above", offset, marks, onLink, actions
               )}
             >
               <BubblePart.Provider value={partProps}>
-                {children ?? <DefaultButtons marks={marks} onLink={onLink} actions={actions} palette={palette} />}
+                {commenting ? actions : (children ?? <DefaultButtons marks={marks} onLink={onLink} actions={actions} palette={palette} />)}
               </BubblePart.Provider>
             </Toolbar.Root>
           </Popover.Popup>

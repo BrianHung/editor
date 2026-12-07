@@ -1,4 +1,5 @@
-import { createState, union } from "@editor-components/core";
+import { createState, defineMode, union } from "@editor-components/core";
+import { type Command, TextSelection } from "prosemirror-state";
 import { defineBasicExtension } from "@editor-components/extensions";
 import { collabPeers } from "@editor-components/test-utils";
 import { redo, undo } from "prosemirror-history";
@@ -102,4 +103,27 @@ test("with two peers, an edit moves the anchors on both, and only the peer that 
   expect(reports.ada).toHaveBeenCalledTimes(1);
   expect(reports.bob).not.toHaveBeenCalled();
   for (const v of views) v.destroy();
+});
+
+test("in the comment mode a comment is added, replied to and resolved while the text stays as it is, and another peer's edit moves it", () => {
+  const { peers, sync } = collabPeers("<p>hello world</p>", {
+    ada: union(defineBasicExtension(), defineMode("edit")),
+    bo: union(defineBasicExtension(), defineComments(), defineMode("comment")),
+  });
+  const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
+  const run = (command: Command) => command(bo.state, (tr) => bo.edit(() => tr));
+  // Bo selects "world" and comments on it; a reply is the app's thread, kept under the same id.
+  bo.edit((s) => s.tr.setSelection(TextSelection.create(s.doc, 7, 12)));
+  expect(run(addComment("c1"))).toBe(true);
+  bo.edit((s) => s.tr.insertText("typed", 7));
+  expect(bo.state.doc.textContent).toBe("hello world");
+  expect(commentsState(bo.state).comments.map((c) => bo.state.doc.textBetween(c.from, c.to))).toEqual(["world"]);
+  // Ada edits before it; the comment moves with its text.
+  ada.edit((s) => s.tr.insertText("oh ", 1));
+  sync();
+  expect(bo.state.doc.textContent).toBe("oh hello world");
+  expect(commentsState(bo.state).comments.map((c) => bo.state.doc.textBetween(c.from, c.to))).toEqual(["world"]);
+  // Resolving takes its anchor away.
+  expect(run(removeComment("c1"))).toBe(true);
+  expect(commentsState(bo.state).comments).toEqual([]);
 });

@@ -7,7 +7,7 @@ import { defineCodeBlockViews, useCodeBlock } from "@editor-components/code-bloc
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { defineColumns } from "@editor-components/columns";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
-import { type Content, type Extension, union } from "@editor-components/core";
+import { type Content, type EditorMode, type Extension, union } from "@editor-components/core";
 import { type BlockKeysOptions, defineBasicExtension, definePlaceholder, defineTypography, matchPalette } from "@editor-components/extensions";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { defineMarkdownCopy, defineMarkdownPaste } from "@editor-components/markdown";
@@ -224,6 +224,12 @@ export interface PageEditorProps {
   /** Your own extensions instead of `definePage()`. Read once. */
   extension?: Extension;
   onDocChange?: (doc: Node) => void;
+  /**
+   * What the person may do: `"edit"` (the default), `"suggest"` (needs `defineSuggestions` from
+   * @editor-components/review in `extension`), `"comment"` (select and comment, through the
+   * toolbar's `actions`) or `"view"`. Read-only modes hide the handle, the menus and the formatting.
+   */
+  mode?: EditorMode;
   className?: string;
   /** The text's accessible name. */
   label?: string;
@@ -255,6 +261,7 @@ export function PageEditor({
   defaultContent,
   extension = page,
   onDocChange,
+  mode,
   className,
   label = "Page text",
   toolbar,
@@ -268,7 +275,7 @@ export function PageEditor({
   children,
 }: PageEditorProps) {
   return (
-    <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange}>
+    <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange} mode={mode}>
       {header}
       <Editor.Content className={cn(findHighlights, className)} aria-label={label} />
       {slashMenu === undefined ? <SlashMenu items={slashItems} /> : slashMenu}

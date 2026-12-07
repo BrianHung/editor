@@ -4,6 +4,7 @@ import { AttrStep } from "prosemirror-transform";
 import { defineEffect, effectOf } from "./effect";
 import type { Extension } from "./extension";
 import { defineFacet, facetValue } from "./facet";
+import * as facets from "./facets";
 import { htmlDocument } from "./html";
 import { resolve } from "./resolve";
 
@@ -53,6 +54,16 @@ export function createState(extension: Extension, { content, selection }: Create
   const doc = content === undefined ? schema.topNodeType.createAndFill()! : parseContent(schema, content);
   const at = selection === "end" ? Selection.atEnd(doc) : selection === "start" ? Selection.atStart(doc) : undefined;
   return EditorState.create({ schema, plugins, doc, selection: at });
+}
+
+/**
+ * The transaction a view should dispatch for `tr`: `tr` through every `facets.dispatchFilters`
+ * input, highest priority first. Call it in a plain view's `dispatchTransaction`
+ * (`view.updateState(view.state.apply(filterDispatch(view.state, tr)))`); `Editor.Root` does.
+ */
+export function filterDispatch(state: EditorState, tr: Transaction): Transaction {
+  for (const filter of facetValue(state, facets.dispatchFilters)) tr = filter(tr, state);
+  return tr;
 }
 
 /**

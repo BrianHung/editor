@@ -2,6 +2,7 @@ import { defineInputRule, defineMarks, definePlugin, isSafeURL, union } from "@e
 import { InputRule } from "prosemirror-inputrules";
 import type { MarkType, Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 
 const URL_PATTERN = /^(https?:\/\/|mailto:)[^\s]+$/i;
 
@@ -123,6 +124,37 @@ const pasteOverSelection = () =>
     },
   });
 
+/**
+ * Where the text can't be edited (the `"comment"` and `"view"` modes), a click on a link opens it in
+ * a new tab, as on a page; a press dragged into a selection doesn't. Where it can, a click places
+ * the cursor in the link, and the link popover offers to open it.
+ */
+const openOnClick = () => {
+  // Where each view's last press went down, to tell a click from a drag that selects.
+  const pressed = new WeakMap<EditorView, { x: number; y: number }>();
+  return new Plugin({
+    props: {
+      handleDOMEvents: {
+        mousedown(view, event) {
+          pressed.set(view, { x: event.clientX, y: event.clientY });
+          return false;
+        },
+        click(view, event) {
+          if (view.editable || event.button !== 0 || !(event.target instanceof Element)) return false;
+          const link = event.target.closest("a[href]");
+          const href = link?.getAttribute("href");
+          if (!link || !href || !view.dom.contains(link) || !isSafeURL(href)) return false;
+          const from = pressed.get(view);
+          if (from && Math.hypot(event.clientX - from.x, event.clientY - from.y) > 4) return false;
+          event.preventDefault();
+          view.dom.ownerDocument.defaultView?.open(href, "_blank", "noopener,noreferrer");
+          return true;
+        },
+      },
+    },
+  });
+};
+
 /** Punctuation that ends a sentence rather than a URL typed before it: `see example.com.` */
 const TRAILING_PUNCTUATION = /[.,;:!?'")\]]+$/;
 
@@ -155,9 +187,9 @@ export interface LinkOptions {
 
 /**
  * Links: `setLink(href)`, `removeLink()` and `linkAt(state)`. A URL pasted over selected text links
- * it, and a web address typed and followed by a space becomes one. Only web, mail, phone and
- * relative links are kept (`isSafeURL` from core). Editing a link in a popover, with ⌘K, is
- * `@editor-components/link-popover`.
+ * it, and a web address typed and followed by a space becomes one. Where the text can't be edited,
+ * a click on a link opens it in a new tab. Only web, mail, phone and relative links are kept
+ * (`isSafeURL` from core). Editing a link in a popover, with ⌘K, is `@editor-components/link-popover`.
  */
 export function defineLink({ autolink = true }: LinkOptions = {}) {
   return union(
@@ -178,6 +210,7 @@ export function defineLink({ autolink = true }: LinkOptions = {}) {
       },
     }),
     definePlugin(pasteOverSelection()),
+    definePlugin(openOnClick()),
     autolink ? defineInputRule(({ schema }) => autolinkRule(schema.marks.link!)) : union(),
   );
 }

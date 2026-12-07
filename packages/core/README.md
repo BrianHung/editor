@@ -24,7 +24,7 @@ const view = new EditorView(document.body, { state: createState(extension, { con
 isActive(view, "strong");
 ```
 
-An extension is an opaque value made of facet inputs. Nodes, marks, plugins, keys, input rules and node views are inputs to the built-in facets in `facets` (`facets.nodes`, `facets.marks`, `facets.nodeAttrs`, `facets.plugins`, `facets.keymaps`, `facets.inputRules`, `facets.nodeViews`, `facets.components`), and `defineNodes`, `defineMarks`, `defineNodeAttr`, `definePlugin`, `defineKeymap`, `defineInputRule`, `defineNodeView` and `defineComponent` are shorthand for their `of`. `union` combines extensions, and `withPriority(extension, Priority.high)` orders them. A part added twice, by the same object, is kept once, at its highest place. `resolve(extension)` returns ProseMirror's `{ schema, plugins }`; `createState` returns an `EditorState`.
+An extension is an opaque value made of facet inputs. Nodes, marks, plugins, keys, input rules and node views are inputs to the built-in facets in `facets` (`facets.nodes`, `facets.marks`, `facets.nodeAttrs`, `facets.blockMarks`, `facets.plugins`, `facets.dispatchFilters`, `facets.keymaps`, `facets.inputRules`, `facets.nodeViews`, `facets.components`), and `defineNodes`, `defineMarks`, `defineNodeAttr`, `definePlugin`, `defineKeymap`, `defineInputRule`, `defineNodeView` and `defineComponent` are shorthand for their `of`. `union` combines extensions, and `withPriority(extension, Priority.high)` orders them. A part added twice, by the same object, is kept once, at its highest place. `resolve(extension)` returns ProseMirror's `{ schema, plugins }`; `createState` returns an `EditorState`.
 
 An extension's type carries the names of the nodes and marks it defines, so `resolve(extension).schema` is a `Schema<"doc" | "paragraph" | …, "strong" | …>` and `schema.nodes.heading` is checked.
 
@@ -33,6 +33,8 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `defineFacet`, `facetValue` | Extension points, and their values in a state. |
 | `defineCompartment` | A part of the configuration that can change while the editor runs. |
 | `defineEffect`, `addEffects`, `effectOf`, `effectsOf`, `hasEffect` | Typed values a transaction carries to a plugin's state. See [Effects](#effects). |
+| `defineMode`, `setMode`, `modeOf`, `isEditable` | Edit, suggest, comment or view. See [Modes](#modes). |
+| `filterDispatch` | The transaction a view dispatches in place of another, through `facets.dispatchFilters`. |
 | `defineCommand`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent` | Commands that extensions add handlers to, with `command.handler(fn)`. |
 | `createState`, `resolve`, `parseContent` | A state, or a schema and plugins, from an extension; content from a node, JSON or HTML. |
 | `toggleMark`, `setBlockType`, `toggleBlockType`, `wrapIn`, `toggleWrap`, `insertNode` | Commands by type name. Each returns a ProseMirror `Command`. |
@@ -112,6 +114,28 @@ view.updateState(spelling.reconfigure(view.state, union()));
 ```
 
 `reconfigure` returns a new `EditorState` from ProseMirror's own `state.reconfigure`. Plugins in both configurations keep their state, and plugins added outside the extension stay. The schema is fixed when a state is made, so a compartment holds plugins, keys, rules and facet inputs, not nodes or marks. In React, `useCompartment(spelling, extension)` does the same while a component is mounted.
+
+## Modes
+
+`defineMode(mode)` sets what the person may do with the document, as a shared document's access levels do. `setMode(state, mode)` changes it while the editor runs (it holds the mode in a compartment), and `modeOf(state)` reads it. `Editor.Root` takes it as its `mode` prop.
+
+| Mode | The person can | The document |
+|---|---|---|
+| `"edit"` (the default) | Change it | Changes |
+| `"suggest"` | Change it, as suggestions | Changes only through a dispatch filter that records suggestions (`defineSuggestions` in `@editor-components/review`), which marks its transactions `asSuggestion`. Without one, it doesn't change. |
+| `"comment"` | Select text, and comment on it (`@editor-components/comments`, whose anchors are plugin state) | Doesn't change |
+| `"view"` | Select and copy text, open links, fold toggles | Doesn't change |
+
+```ts
+import { createState, defineMode, setMode, union } from "@editor-components/core";
+
+const view = new EditorView(place, { state: createState(union(defineBasicExtension(), defineMode("view"))) });
+view.updateState(setMode(view.state, "comment"));
+```
+
+One `filterTransaction` enforces it, whatever dispatched the change: a key, a paste, a drop, a menu, a command run from code. In `"comment"` and `"view"` it lets through anything that leaves the document and the marks for the next typed text alone (a selection, a comment, a fold); in every mode, another peer's edit (`isRemoteTransaction`), so the documents never part, and a change marked with `allowDocChange(tr)`, for the app's own changes (loading a newer version). `isAllowedIn(state, tr)` is the same test, for a button that asks whether its command would get through.
+
+In `"comment"` and `"view"` the text isn't editable (`contenteditable="false"`) and has `aria-readonly="true"`; it keeps a `tabindex` so it can take focus and its text can be selected. Every mode puts `data-mode` on it. Parts that would edit read the mode (`useEditable`, `useMode` in React) and hide or disable themselves.
 
 ## Named commands
 

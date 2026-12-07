@@ -1,4 +1,16 @@
-import { type Compartment, type Content, type Extension, createState, parseContent, resolve, union } from "@editor-components/core";
+import {
+  type Compartment,
+  type Content,
+  type EditorMode,
+  type Extension,
+  createState,
+  defineCompartment,
+  defineMode,
+  filterDispatch,
+  parseContent,
+  resolve,
+  union,
+} from "@editor-components/core";
 import { type MarkViewComponentProps, type NodeViewComponentProps, ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
 import { EditorState, type Transaction } from "prosemirror-state";
@@ -24,8 +36,12 @@ export interface RootProps {
   onDocChange?: (doc: Node, state: EditorState) => void;
   /** Called after every transaction, with the new state. */
   onStateChange?: (state: EditorState, tr: Transaction) => void;
-  /** Whether it can be edited. */
-  editable?: boolean;
+  /**
+   * What the person may do: `"edit"` (the default), `"suggest"`, `"comment"` or `"view"`. In
+   * `"comment"` and `"view"` nothing they do changes the document, and another peer's edits still
+   * arrive. It can change while the editor runs.
+   */
+  mode?: EditorMode;
   children?: ReactNode;
 }
 
@@ -54,9 +70,12 @@ function ViewBridge({ onView }: { onView: (view: EditorView | null) => void }) {
  * `<Editor.Content>` for the text, and any toolbar or menu, which read the state with
  * `useEditorState` and run commands on the view.
  */
-export function Root({ extension: initial, defaultContent, onDocChange, onStateChange, editable = true, children }: RootProps) {
+export function Root({ extension: initial, defaultContent, onDocChange, onStateChange, mode = "edit", children }: RootProps) {
+  // The mode sits in a compartment of the Root's own, in front of the base extension, so it wins
+  // over a mode the extension sets; a new `mode` swaps what it holds.
+  const [modes] = useState(() => defineCompartment("root-mode"));
   // The base extension, as it was on mount; a new value of the prop later is not read.
-  const [extension] = useState(() => initial);
+  const [extension] = useState(() => union(modes.of(defineMode(mode)), initial));
   // react-prosemirror keys its React node views with this plugin; one instance, so its state is kept.
   const [keys] = useState(() => reactKeys());
   // HTML can't be parsed on a server, and hydrating must render what the server did: until the
@@ -98,11 +117,17 @@ export function Root({ extension: initial, defaultContent, onDocChange, onStateC
     callbacks.current = { onDocChange, onStateChange };
   });
   const dispatchTransaction = useCallback(
-    (tr: Transaction) => {
-      const next = latest.current.apply(tr);
+    (dispatched: Transaction) => {
+      // What the extensions dispatch instead (an edit recorded as a suggestion), then the state's own
+      // filter, which refuses what the mode doesn't allow.
+      const prev = latest.current;
+      const tr = filterDispatch(prev, dispatched);
+      const next = prev.apply(tr);
+      // Refused (by the mode, or another filter): nothing happened.
+      if (next === prev) return;
       update(next);
       callbacks.current.onStateChange?.(next, tr);
-      if (tr.docChanged) callbacks.current.onDocChange?.(next.doc, next);
+      if (next.doc !== prev.doc) callbacks.current.onDocChange?.(next.doc, next);
     },
     [update],
   );
@@ -141,13 +166,17 @@ export function Root({ extension: initial, defaultContent, onDocChange, onStateC
     update(latest.current.reconfigure({ plugins: [...resolved.plugins, keys] }));
   }, [added, contents, resolved, keys, update]);
 
-  const context = useMemo(() => ({ store, view, editable, addExtension, reconfigure }), [store, view, editable, addExtension, reconfigure]);
+  // The tree holds the mode the Root mounted with; another is swapped in, and given back when the
+  // prop returns to it.
+  const [mounted] = useState(mode);
+  useIsomorphicLayoutEffect(() => (mode === mounted ? undefined : reconfigure(modes, defineMode(mode))), [mode, mounted, modes, reconfigure]);
+
+  const context = useMemo(() => ({ store, view, addExtension, reconfigure }), [store, view, addExtension, reconfigure]);
   return (
     <EditorContext.Provider value={context}>
       <ProseMirror
         state={state}
         dispatchTransaction={dispatchTransaction}
-        editable={() => editable}
         nodeViewComponents={resolved.components.nodes as NodeViewComponents}
         markViewComponents={resolved.components.marks as MarkViewComponents}
       >
