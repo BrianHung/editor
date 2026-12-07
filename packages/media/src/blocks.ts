@@ -1,4 +1,4 @@
-import { defineFacet, definePlugin, type Extension, type Facet, facetValue, Priority, withPriority } from "@editor-components/core";
+import { defineFacet, definePlugin, type Extension, type Facet, facetValue, isSafeURL, Priority, withPriority } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import type { EditorState, Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -66,16 +66,23 @@ export function isFileURL(text: string, kind: string, extensions: readonly strin
   return new RegExp(`^https?://\\S+\\.(?:${extensions.join("|")})(?:[?#]\\S*)?$`, "i").test(url);
 }
 
+const MEDIA_SCHEMES = ["http", "https", "blob"];
+
 /**
- * Whether a media block may load `src`: `http(s)`, `blob:`, or a `data:` URL (of the `kind`, when
- * given). Anything else, such as `javascript:`, is dropped.
+ * Whether a media block may load `src`: a relative address, `http(s)`, `blob:`, or a `data:` URL of
+ * the `kind` (`"image"`, `"video"`). Anything else, such as `javascript:`, is dropped. Core's
+ * `isSafeURL` reads it.
  */
-export const isSafeMediaSrc = (src: string, kind?: string): boolean =>
-  /^(?:https?:|blob:)/i.test(src.trim()) ||
-  src
-    .trim()
-    .toLowerCase()
-    .startsWith(kind ? `data:${kind}/` : "data:");
+export const isSafeMediaSrc = (src: string, kind: string): boolean => isSafeURL(src, { schemes: MEDIA_SCHEMES, data: [`${kind}/`] });
+
+/** `data:` types a browser runs as a page or a script, which a download link never takes. */
+const ACTIVE = /^(?:text\/html|application\/xhtml\+xml|image\/svg\+xml|text\/xml|application\/xml|[\w.+-]+\/(?:x-)?(?:java|ecma)script)$/;
+
+/**
+ * Whether a file block may link to `src`: a relative address, `http(s)`, `blob:`, or a `data:` URL
+ * of a type that doesn't run as a page (no HTML, SVG, XML or script).
+ */
+export const isSafeFileSrc = (src: string): boolean => isSafeURL(src, { schemes: MEDIA_SCHEMES, data: (type) => !ACTIVE.test(type) });
 
 /** The media blocks an editor has. `defineMediaBlock` adds to it, and brings the shared plugin and keys once. */
 export const mediaBlocks: Facet<MediaBlockSpec> = defineFacet<MediaBlockSpec>({

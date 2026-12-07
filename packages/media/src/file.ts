@@ -1,7 +1,7 @@
 import { defineNodes, Priority, union, withPriority } from "@editor-components/core";
 import type { DOMOutputSpec, NodeSpec } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
-import { defineMediaBlock, type MediaFileOptions } from "./blocks";
+import { defineMediaBlock, isSafeFileSrc, type MediaFileOptions } from "./blocks";
 import { insertMedia, setMediaAttrs } from "./commands";
 import { uploadAttrs } from "./schema";
 
@@ -18,18 +18,6 @@ export interface FileAttrs {
   /** The id of the upload filling it in, while one is under way. */
   upload: string | null;
 }
-
-/** `data:` types a browser runs as a page or a script, which a download link never takes. */
-const ACTIVE = /^data:(?:text\/html|application\/xhtml\+xml|image\/svg\+xml|text\/xml|application\/xml|[\w.+-]+\/(?:x-)?(?:java|ecma)script)[;,]/i;
-
-/**
- * Whether a file block may link to `src`: `http(s)`, `blob:`, or a `data:` URL of a type that
- * doesn't run as a page (no HTML, SVG, XML or script). Anything else, such as `javascript:`, is dropped.
- */
-export const isSafeFileSrc = (src: string): boolean => {
-  const url = src.trim();
-  return /^(?:https?:|blob:)/i.test(url) || (/^data:/i.test(url) && !ACTIVE.test(url));
-};
 
 /** The name a link gives a file: the last part of its path, decoded, or the host. */
 export function fileNameOf(url: string): string {

@@ -1,5 +1,6 @@
 import { type ComponentPropsWithoutRef, createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
-import { isSafeHref, normalizeHref } from "@editor-components/extensions/link";
+import { isSafeURL } from "@editor-components/core";
+import { normalizeHref } from "@editor-components/extensions/link";
 import { mergeProps, useButton, useLink, useTextField } from "react-aria";
 import { LinkPopoverLabels } from "./labels";
 import type { UseLinkPopover } from "./use-link-popover";
@@ -72,14 +73,14 @@ export function Input({ "aria-label": label, placeholder, enterHref, ...props }:
 
 /**
  * The link itself, opening in a new tab. Its text is the href unless you give children. Renders
- * nothing for an href `isSafeHref` refuses (a `javascript:` link from stored JSON, or one being typed).
+ * nothing for an href `isSafeURL` refuses (a `javascript:` link from stored JSON, or one being typed).
  */
 export function Open({ children, ...props }: Omit<ComponentPropsWithoutRef<"a">, "href">) {
   const popover = usePopover("Open");
   const ref = useRef<HTMLAnchorElement>(null);
   const { linkProps } = useLink({ elementType: "a" }, ref);
   const href = popover.link?.href ?? (popover.href ? normalizeHref(popover.href) : null);
-  if (!href || !isSafeHref(href)) return null;
+  if (!href || !isSafeURL(href)) return null;
   return (
     <a target="_blank" rel="noopener noreferrer" {...mergeProps(props, linkProps)} ref={ref} href={href} data-slot="link-popover-open">
       {children ?? href}

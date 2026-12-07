@@ -34,10 +34,7 @@ export function isImageSrc(text: string): boolean {
 
 const attr = (dom: HTMLElement, name: string) => dom.getAttribute(name);
 
-/** Whether an image may load `src`: a relative address, `http(s)`, `blob:` or a `data:image` URL. */
-// biome-ignore lint/suspicious/noControlCharactersInRegex: browsers drop these from a URL, so `java\tscript:` is a scheme.
-const isSafeImageSrc = (src: string) => !/^[a-z][a-z\d+.-]*:/i.test(src.replace(/[\u0000-\u0020\u007f]/g, "")) || isSafeMediaSrc(src, "image");
-const safe = (src: string | null) => (src && isSafeImageSrc(src) ? src.trim() : "");
+const safe = (src: string | null) => (src && isSafeMediaSrc(src, "image") ? src.trim() : "");
 
 /** A width from `width="320"`, `style="width: 320px"` or `style="width: 100%"`; other units are dropped. */
 function widthOf(img: HTMLElement): MediaWidth {
@@ -119,7 +116,7 @@ export const imageNode: NodeSpec = {
   ] satisfies TagParseRule[],
   toDOM: (node): DOMOutputSpec => {
     const { src, alt, title, width, aspectRatio } = node.attrs as ImageAttrs;
-    const img = { ...(isSafeImageSrc(src) ? { src } : {}), ...(alt === null ? {} : { alt }), ...(title ? { title } : {}), ...htmlSize(width, aspectRatio) };
+    const img = { ...(isSafeMediaSrc(src, "image") ? { src } : {}), ...(alt === null ? {} : { alt }), ...(title ? { title } : {}), ...htmlSize(width, aspectRatio) };
     return ["figure", { "data-image": "", ...mediaFigureAttrs(node.attrs as ImageAttrs) }, ["img", img], ["figcaption", 0]];
   },
 };
@@ -142,7 +139,7 @@ export const imageInlineNode: NodeSpec = {
   parseDOM: [{ tag: "img[src]", getAttrs: (dom) => imgAttrs(dom) }],
   toDOM: (node) => {
     const { src, alt, title } = node.attrs;
-    return ["img", { "data-image-inline": "", ...(isSafeImageSrc(src) ? { src } : {}), ...(alt === null ? {} : { alt }), ...(title ? { title } : {}) }];
+    return ["img", { "data-image-inline": "", ...(isSafeMediaSrc(src, "image") ? { src } : {}), ...(alt === null ? {} : { alt }), ...(title ? { title } : {}) }];
   },
   leafText: (node) => node.attrs.alt ?? "",
 };

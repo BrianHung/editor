@@ -44,4 +44,5 @@ export {
   toggleWrap,
   wrapIn,
 } from "./commands";
+export { isSafeURL, type SafeURLOptions } from "./url";
 export { type BlockWidth, type BlockWidthOptions, blockWidthOf, defineBlockWidth, setBlockWidth } from "./width";

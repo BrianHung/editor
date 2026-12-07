@@ -8,6 +8,7 @@ export {
   defineMediaBlock,
   isFileURL,
   isMedia,
+  isSafeFileSrc,
   isSafeMediaSrc,
   type MediaBlockSpec,
   type MediaFileOptions,
@@ -29,7 +30,7 @@ export {
   setMediaLink,
   toggleMediaCaption,
 } from "./commands";
-export { defineFile, type FileAttrs, fileAttrsOf, fileNameOf, fileNode, formatFileSize, insertFile, isSafeFileSrc, setFileAttrs } from "./file";
+export { defineFile, type FileAttrs, fileAttrsOf, fileNameOf, fileNode, formatFileSize, insertFile, setFileAttrs } from "./file";
 export { defineImage, type ImageAttrs, imageInlineNode, imageNode, insertImage, insertImageInline, isImageSrc, isImageURL, setImageAttrs } from "./image";
 export { pastedURL, pasteURL } from "./paste";
 export {

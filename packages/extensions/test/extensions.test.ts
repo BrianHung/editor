@@ -1,4 +1,4 @@
-import { createState, getHTML, isActive, parseContent, union } from "@editor-components/core";
+import { createState, getHTML, isActive, isSafeURL, parseContent, union } from "@editor-components/core";
 import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
 import { type EditorState, TextSelection } from "prosemirror-state";
@@ -10,7 +10,6 @@ import {
   definePlaceholder,
   defineTrailingNode,
   defineTypography,
-  isSafeHref,
   linkAt,
   normalizeHref,
   removeLink,
@@ -320,8 +319,8 @@ describe("links", () => {
 
   test("only web, mail, phone and relative hrefs are kept, however a script link is written", () => {
     for (const bad of ["javascript:alert(1)", "java\tscript:alert(1)", " \u0001javascript:alert(1)", "data:text/html,x", ""])
-      expect(isSafeHref(bad)).toBe(false);
-    for (const good of ["/docs", "#top", "https://a.com", "mailto:a@b.co", "tel:123"]) expect(isSafeHref(good)).toBe(true);
+      expect(isSafeURL(bad)).toBe(false);
+    for (const good of ["/docs", "#top", "https://a.com", "mailto:a@b.co", "tel:123"]) expect(isSafeURL(good)).toBe(true);
     const { view, run, select, doc } = page('<p><a href="javascript:alert(1)">x</a> <a href="java&#9;script:alert(1)">y</a> <a href="/docs">z</a></p>');
     expect(doc()).toBe('doc(paragraph("x y ", link("z")))');
     select(1, 2);
