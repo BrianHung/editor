@@ -84,7 +84,9 @@ test("with two peers, an edit moves the anchors on both, and only the peer that 
   });
   // Each peer drawn, as an app has them: onChange runs as a view updates.
   const views = peers.map((peer) => new EditorView(document.createElement("div"), { state: peer.state }));
-  const show = () => peers.forEach((peer, i) => views[i]!.updateState(peer.state));
+  const show = () => {
+    for (const [i, peer] of peers.entries()) views[i]!.updateState(peer.state);
+  };
   const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
 
   // Both load the app's anchors; neither writes them back.

@@ -165,8 +165,7 @@ export function commentsPlugin({ onChange }: CommentsOptions = {}): Plugin<Plugi
           return tr.docChanged ? { ...prev, lost, decorations: prev.decorations.map(tr.mapping, tr.doc) } : prev;
         }
         // An edit only moves the decorations with the text, unless it put an orphaned comment back.
-        const decorations =
-          !meta && tr.docChanged && !mapped.restored ? prev.decorations.map(tr.mapping, tr.doc) : decorate(state.doc, comments, active);
+        const decorations = !meta && tr.docChanged && !mapped.restored ? prev.decorations.map(tr.mapping, tr.doc) : decorate(state.doc, comments, active);
         return { comments, active, decorations, lost, version };
       },
     },
