@@ -8,8 +8,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * The popover for an equation's TeX, under the equation while it is open. The equation previews in
- * place as you type; Done is off while the TeX doesn't parse. A Base UI popover anchored to the
- * equation, styled by the --editor-menu-* tokens.
+ * place as you type, and says so while the TeX doesn't parse. A Base UI popover anchored to the
+ * equation, styled by the --editor-menu-* tokens. With `defineMath({ edit: "in-place" })` the source
+ * is edited in the line instead, and this never opens.
  */
 export function MathEditor({ className }: { className?: string }) {
   const { open, block, anchor, close } = useMathEditor();
@@ -19,7 +20,7 @@ export function MathEditor({ className }: { className?: string }) {
       open={open}
       onOpenChange={(next, { reason }) => {
         // A click elsewhere leaves focus where it went; Escape gives it back to the text.
-        if (!next) close(reason === "escape-key");
+        if (!next) close(undefined, reason === "escape-key");
       }}
     >
       <Popover.Portal container={container}>
@@ -45,7 +46,7 @@ export function MathEditor({ className }: { className?: string }) {
           >
             <div className="flex items-start bg-editor-menu-highlight/40 px-2.5 py-2">
               <Parts.Input className="field-sizing-content me-2 max-h-[50vh] min-w-0 flex-1 resize-none bg-transparent font-mono text-base leading-[1.5] outline-none placeholder:text-editor-menu-muted sm:text-sm" />
-              <Parts.Done className="inline-flex h-6 flex-none touch-manipulation select-none items-center gap-1 rounded-md bg-primary px-1.5 font-medium text-primary-foreground text-sm transition-[opacity,transform] duration-100 ease-out active:scale-[0.97] aria-disabled:opacity-40 aria-disabled:active:scale-100">
+              <Parts.Done className="inline-flex h-6 flex-none touch-manipulation select-none items-center gap-1 rounded-md bg-primary px-1.5 font-medium text-primary-foreground text-sm transition-transform duration-100 ease-out active:scale-[0.97]">
                 Done
                 <EditorIcons.enter aria-hidden className="size-3.5" />
               </Parts.Done>

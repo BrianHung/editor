@@ -1,44 +1,95 @@
-import { Priority, defineInputRule, defineKeymap, defineNodes, definePlugin, union, withPriority } from "@editor-components/core";
+import {
+  Priority,
+  defineInputRule,
+  defineKeymap,
+  defineNodes,
+  definePlugin,
+  deleteBackward,
+  deleteForward,
+  union,
+  withPriority,
+} from "@editor-components/core";
 import { insertMathInline } from "./commands";
-import { mathEditingPlugin, openSelectedMath } from "./editing";
-import { blockMathRule, inlineMathRule } from "./rules";
+import {
+  type MathEditMode,
+  mathArrow,
+  mathClipboardPlugin,
+  mathDelete,
+  mathEditingPlugin,
+  mathEnter,
+  mathEscape,
+  mathNewline,
+  mathSelectAll,
+  undoMathRule,
+} from "./editing";
+import { blockMathOnEnter, blockMathRule, inlineMathRules } from "./rules";
 import { mathBlock, mathInline } from "./schema";
 
 export { insertMathBlock, insertMathInline } from "./commands";
-export { MATH_DRAFT_ATTR } from "./draft";
 export { mathBlock, mathInline } from "./schema";
 export {
-  cancelMath,
   closeMath,
-  commitMath,
   type MathEditing,
+  type MathEditMode,
   type MathExit,
+  type MathSelect,
+  mathClipboardText,
   mathEditing,
+  mathEditMode,
   openMath,
-  setMathDraft,
+  setMathSource,
 } from "./editing";
 
 /** Options for `defineMath`. */
 export interface MathOptions {
+  /**
+   * Where an equation's TeX is edited. `"popover"` (the default): in a field anchored to the
+   * equation, `MathEditor`'s parts from the `/react` entry, while the equation previews as you type.
+   * `"in-place"`: in the line itself, the source standing where the equation was while the cursor
+   * is in it.
+   */
+  edit?: MathEditMode;
   /** The key that makes inline math from the selection. Defaults to `"Mod-Alt-e"`; `null` binds none. */
   shortcut?: string | null;
 }
 
 /**
- * Math, as nodes holding TeX source: `math_inline` in a line and `math_block` on its own. `$$x^2$$`
- * makes inline math, `$$` and a space on an empty line a block, ⌘⌥E turns selected text into inline
- * math (`shortcut` changes the key, or `null` leaves it unbound). Clicking an equation, arrowing onto an inline one, or Enter on a selected one, opens it for editing (`mathEditing`).
+ * Math, as nodes whose text is their TeX source: `math_inline` in a line and `math_block` on its
+ * own. `$x^2$` or `$$x^2$$` closed in a line makes inline math; `$$` and a space or Enter on an
+ * empty line, a block; ⌘⌥E turns selected text into inline math. Backspace right after takes the
+ * conversion back. Clicking an equation, an arrow key onto one, or Enter on a selected one opens it
+ * for editing (`mathEditing`), in a popover or in place (`edit`); Enter, Escape or an arrow key off
+ * either end of its source closes it.
  *
- * The nodes render as their source. For rendered equations and an editor, add `defineMathViews()`
- * from `@editor-components/math/react`, or draw them yourself from `mathEditing`.
+ * The nodes render as their source. For rendered equations and the popover's field, add
+ * `defineMathViews()` from `@editor-components/math/react`.
  */
-export function defineMath({ shortcut = "Mod-Alt-e" }: MathOptions = {}) {
+export function defineMath({ edit = "popover", shortcut = "Mod-Alt-e" }: MathOptions = {}) {
   return union(
     defineNodes({ math_inline: mathInline, math_block: mathBlock }),
-    defineInputRule(({ schema }) => [inlineMathRule(schema), blockMathRule(schema)]),
+    defineInputRule(({ schema }) => [...inlineMathRules(schema), blockMathRule()]),
+    withPriority(deleteBackward.handler(undoMathRule()), Priority.highest),
+    // Below the history's Backspace, which takes a conversion back first.
+    deleteBackward.handler(mathDelete(false)),
+    deleteForward.handler(mathDelete(true)),
+    // Plain text on the clipboard, unless another extension (Markdown) writes it.
+    withPriority(definePlugin(mathClipboardPlugin()), Priority.low),
     // Above the base keys, so Enter on a selected equation opens it rather than replacing it.
     withPriority(
-      union(definePlugin(mathEditingPlugin()), defineKeymap({ ...(shortcut ? { [shortcut]: insertMathInline() } : {}), Enter: openSelectedMath() })),
+      union(
+        definePlugin(mathEditingPlugin(edit)),
+        defineKeymap({
+          ...(shortcut ? { [shortcut]: insertMathInline() } : {}),
+          Enter: (state, dispatch, view) => mathEnter()(state, dispatch, view) || blockMathOnEnter()(state, dispatch, view),
+          "Shift-Enter": mathNewline(),
+          Escape: mathEscape(),
+          "Mod-a": mathSelectAll(),
+          ArrowLeft: mathArrow("left"),
+          ArrowRight: mathArrow("right"),
+          ArrowUp: mathArrow("up"),
+          ArrowDown: mathArrow("down"),
+        }),
+      ),
       Priority.high,
     ),
   );

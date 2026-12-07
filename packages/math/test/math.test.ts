@@ -1,151 +1,161 @@
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions";
-import { NodeSelection } from "prosemirror-state";
-import { afterEach, expect, test, vi } from "vitest";
-import { cancelMath, commitMath, defineMath, insertMathBlock, insertMathInline, mathEditing, setMathDraft } from "../src";
-import { setup } from "@editor-components/test-utils";
+import { collabPeers, setup } from "@editor-components/test-utils";
+import { NodeSelection, TextSelection } from "prosemirror-state";
+import { afterEach, describe, expect, test } from "vitest";
+import { closeMath, defineMath, insertMathInline, type MathEditMode, mathClipboardText, mathEditing, openMath, setMathSource } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string) => (current = setup(union(defineBasicExtension(), defineMath()), content));
+const page = (content?: string, edit: MathEditMode = "popover") => (current = setup(union(defineBasicExtension(), defineMath({ edit })), content));
 afterEach(() => current?.destroy());
 
-test("$$x^2$$ in a line becomes inline math; a lone $$ and a space makes an open block equation, and after text stays text", () => {
-  const { type, doc, view } = page();
-  type("a $$x^2$$ b");
-  expect(doc()).toBe('doc(paragraph("a ", math_inline, " b"))');
-  expect(view.state.doc.firstChild!.child(1).attrs.latex).toBe("x^2");
+describe("typing dollar signs", () => {
+  // [what is typed, into what (the cursor at its end), the document after]
+  test.each([
+    ["Type $$x^2$$ for another.", "<p></p>", 'doc(paragraph("Type ", math_inline("x^2"), " for another."))'],
+    // The bug: the demo's line ends a code span in `$$`, and a match reached back into it.
+    [
+      "Type $$x^2$$ for another.",
+      "<p>Type <code>$$x^2$$</code> for another.</p>",
+      'doc(paragraph("Type ", code("$$x^2$$"), " for another.Type ", math_inline("x^2"), " for another."))',
+    ],
+    ["a $x$ b", "<p></p>", 'doc(paragraph("a ", math_inline("x"), " b"))'],
+    ["$a$ and $b$", "<p></p>", 'doc(paragraph(math_inline("a"), " and ", math_inline("b")))'],
+    ["It costs $5 and $10.", "<p></p>", 'doc(paragraph("It costs $5 and $10."))'],
+    ["US$5 or 6$", "<p></p>", 'doc(paragraph("US$5 or 6$"))'],
+    ["\\$x$ and $x\\$", "<p></p>", 'doc(paragraph("\\\\$x$ and $x\\\\$"))'],
+    ["$ x$ and $x $", "<p></p>", 'doc(paragraph("$ x$ and $x $"))'],
+    ["cost $$ $$$$", "<p></p>", 'doc(paragraph("cost $$ $$$$"))'],
+    ["$$ ", "<p></p>", "doc(math_block)"],
+    ["$x$", "<pre><code></code></pre>", 'doc(code_block("$x$"))'],
+    ["`$x$` $y$", "<p></p>", 'doc(paragraph(code("$x$"), " ", math_inline("y")))'],
+  ])("case %#", (typed, content, after) => {
+    const { type, doc, view } = page(content);
+    view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)));
+    type(typed);
+    expect(doc()).toBe(after);
+  });
 
-  const next = page();
-  next.type("$$ ");
-  expect(next.doc()).toBe("doc(math_block)");
-  expect(mathEditing(next.view.state)).toEqual({ pos: 0, draft: "", isNew: true });
+  test("in a code span, dollar signs stay text", () => {
+    const { type, doc, select } = page("<p><code>ab</code></p>");
+    select(2);
+    type("$x$");
+    expect(doc()).toBe('doc(paragraph(code("a$x$b")))');
+  });
 
-  // After other text, or as $$$$, it stays text.
-  const text = page();
-  text.type("cost $$ ");
-  text.type("$$$$");
-  expect(text.doc()).toBe('doc(paragraph("cost $$ $$$$"))');
-});
-
-test("⌘⌥E turns the selection into inline math; with nothing selected it opens an empty one", () => {
-  const { type, press, select, doc, view } = page();
-  type("is e=mc^2 ok");
-  select(4, 10);
-  expect(press("Mod-Alt-e")).toBe(true);
-  expect(doc()).toBe('doc(paragraph("is ", math_inline, " ok"))');
-  expect(view.state.doc.firstChild!.child(1).attrs.latex).toBe("e=mc^2");
-  expect(mathEditing(view.state)).toBeNull();
-
-  select(view.state.doc.content.size - 1);
-  press("Mod-Alt-e");
-  expect(mathEditing(view.state)?.isNew).toBe(true);
-});
-
-test("a draft previews without touching the document, and commits as one undo step", () => {
-  const { run, view, press, select } = page("<p>a</p>");
-  select(2);
-  run(insertMathInline());
-  const before = view.state.doc;
-  run(setMathDraft("\\a"));
-  run(setMathDraft("\\alpha"));
-  expect(view.state.doc).toBe(before);
-  expect(mathEditing(view.state)?.draft).toBe("\\alpha");
-  run(commitMath());
-  expect(mathEditing(view.state)).toBeNull();
-  expect(view.state.doc.firstChild!.lastChild!.attrs.latex).toBe("\\alpha");
-  // The cursor is after the equation, so typing goes on from there.
-  expect(view.state.selection.from).toBe(3);
-  // A new equation and its first source are one step: undo takes it out, rather than leave it empty.
-  press("Mod-z");
-  expect(view.state.doc.toString()).toBe('doc(paragraph("a"))');
-});
-
-test("a new block equation committed later is still one undo step with its insertion", () => {
-  vi.useFakeTimers();
-  try {
-    const { run, doc, press, type } = page("<p></p>");
-    type("$$ ");
-    run(setMathDraft("x^2"));
-    vi.advanceTimersByTime(2000);
-    run(commitMath());
+  test("$$ and Enter on an empty line makes a block equation, open; Backspace right after a conversion takes it back", () => {
+    const { type, press, doc, view } = page("<p></p>");
+    type("$$");
+    press("Enter");
     expect(doc()).toBe("doc(math_block)");
+    expect(mathEditing(view.state)).toMatchObject({ pos: 0, block: true, select: "start" });
+
+    const rule = page("<p></p>");
+    rule.type("$$ ");
+    rule.press("Backspace");
+    expect(rule.doc()).toBe('doc(paragraph("$$ "))');
+    rule.type("a $x$");
+    expect(rule.doc()).toBe('doc(paragraph("$$ a ", math_inline("x")))');
+    rule.press("Backspace");
+    expect(rule.doc()).toBe('doc(paragraph("$$ a $x$"))');
+  });
+});
+
+describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
+  // a, the equation (its source "x" at 3), b
+  const content = "<p>a<span data-math-inline>x</span>b</p>";
+
+  test("an arrow key opens an inline equation from either side, and leaves it on either side", () => {
+    const { press, select, view } = page(content, edit);
+    select(2);
+    press("ArrowRight");
+    expect(mathEditing(view.state)).toMatchObject({ pos: 2, edit, select: "start" });
+    if (edit === "in-place") {
+      expect(view.state.selection.from).toBe(3);
+      // The browser moves the cursor through the source; at its end, the key leaves.
+      view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 4)));
+      press("ArrowRight");
+      expect(mathEditing(view.state)).toBeNull();
+      expect(view.state.selection.from).toBe(5);
+      press("ArrowLeft");
+      expect(view.state.selection.from).toBe(4);
+      expect(mathEditing(view.state)?.select).toBe("end");
+      view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
+      press("ArrowLeft");
+      expect(view.state.selection.from).toBe(2);
+    } else {
+      expect(view.state.selection).toBeInstanceOf(NodeSelection);
+      // The popover's field leaves by the same command.
+      closeMath("after")(view.state, view.dispatch);
+      expect(view.state.selection.from).toBe(5);
+      press("ArrowLeft");
+      expect(mathEditing(view.state)).toMatchObject({ pos: 2, select: "end" });
+    }
+  });
+
+  test("Enter on a selected equation opens it; Enter or Escape closes it with the cursor after; edits are one history", () => {
+    const { press, view, doc, run } = page(content, edit);
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 2)));
+    expect(press("Enter")).toBe(true);
+    expect(mathEditing(view.state)?.pos).toBe(2);
+    run(setMathSource("x^2"));
+    expect(doc()).toBe('doc(paragraph("a", math_inline("x^2"), "b"))');
+    expect(press(edit === "in-place" ? "Enter" : "Escape")).toBe(true);
+    expect(mathEditing(view.state)).toBeNull();
+    expect(view.state.selection.from).toBe(7);
     press("Mod-z");
-    expect(doc()).toBe("doc(paragraph)");
-  } finally {
-    vi.useRealTimers();
-  }
+    expect(doc()).toBe('doc(paragraph("a", math_inline("x"), "b"))');
+    press("Mod-Shift-z");
+    expect(doc()).toBe('doc(paragraph("a", math_inline("x^2"), "b"))');
+  });
+
+  test("an inline equation closed empty goes; Backspace after one selects it, then deletes it", () => {
+    const { run, press, doc, view, select } = page("<p>a</p>", edit);
+    select(2);
+    run(insertMathInline());
+    expect(mathEditing(view.state)).toMatchObject({ pos: 2, latex: "" });
+    press("Escape");
+    expect(doc()).toBe('doc(paragraph("a"))');
+
+    const next = page(content, edit);
+    next.select(5);
+    next.press("Backspace");
+    expect(next.view.state.selection).toBeInstanceOf(NodeSelection);
+    expect(mathEditing(next.view.state)).toBeNull();
+    next.press("Backspace");
+    expect(next.doc()).toBe('doc(paragraph("ab"))');
+  });
+
+  test("two people editing one equation's source merge", () => {
+    const extension = union(defineBasicExtension(), defineMath({ edit }));
+    const { peers, sync } = collabPeers("<p>a<span data-math-inline>x</span>b</p>", { ann: extension, bo: extension });
+    const [ann, bo] = peers as [(typeof peers)[0], (typeof peers)[0]];
+    for (const [peer, latex] of [
+      [ann, "x+1"],
+      [bo, "2x"],
+    ] as const) {
+      peer.edit((state) => {
+        let tr = state.tr;
+        openMath(2)(state, (t) => void (tr = t));
+        return tr;
+      });
+      peer.edit((state) => {
+        let tr = state.tr;
+        setMathSource(latex)(state, (t) => void (tr = t));
+        return tr;
+      });
+    }
+    sync();
+    expect(ann.state.doc.toString()).toBe('doc(paragraph("a", math_inline("2x+1"), "b"))');
+    expect(bo.state.doc.toJSON()).toEqual(ann.state.doc.toJSON());
+  });
 });
 
-test("an inline equation committed empty is removed; cancelling a new empty one removes it, an old one stays", () => {
-  const { run, doc, view, press, select } = page("<p>a</p>");
-  select(2);
-  run(insertMathInline());
-  run(commitMath());
-  expect(doc()).toBe('doc(paragraph("a"))');
-
-  select(2);
-  run(insertMathInline());
-  run(cancelMath());
-  expect(doc()).toBe('doc(paragraph("a"))');
-
-  select(2);
-  run(insertMathInline());
-  run(setMathDraft("y"));
-  run(commitMath());
-  view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 2)));
-  expect(press("Enter")).toBe(true);
-  expect(mathEditing(view.state)).toMatchObject({ pos: 2, draft: "y", isNew: false });
-  run(setMathDraft("z"));
-  run(cancelMath());
-  expect(view.state.doc.firstChild!.lastChild!.attrs.latex).toBe("y");
-});
-
-test("insertMathBlock replaces an empty line, goes after a full one, stays in a list item, and turns inline math into a block", () => {
-  const { run, doc, view, select } = page("<p>a</p><p></p>");
-  select(4);
-  run(insertMathBlock());
-  expect(doc()).toBe('doc(paragraph("a"), math_block)');
-  run(commitMath());
-
-  select(1);
-  run(insertMathBlock());
-  expect(doc()).toBe('doc(paragraph("a"), math_block, math_block)');
-  expect(mathEditing(view.state)?.pos).toBe(3);
-  run(cancelMath());
-  expect(doc()).toBe('doc(paragraph("a"), math_block)');
-
-  const inline = page('<p>x <span data-math-inline data-latex="\\pi">\\pi</span></p>');
-  inline.view.dispatch(inline.view.state.tr.setSelection(NodeSelection.create(inline.view.state.doc, 3)));
-  inline.run(insertMathBlock());
-  expect(inline.doc()).toBe('doc(paragraph("x "), math_block)');
-  expect(inline.view.state.doc.lastChild!.attrs.latex).toBe("\\pi");
-
-  // In a list item it stays in the item.
-  const list = page("<ul><li><p>one</p></li><li><p>two</p></li></ul>");
-  list.select(5);
-  list.run(insertMathBlock());
-  expect(list.doc()).toBe('doc(bullet_list(list_item(paragraph("one"), math_block), list_item(paragraph("two"))))');
-});
-
-test("an edit elsewhere keeps the open equation; deleting it closes the editor", () => {
-  const { run, view } = page("<p>ab</p>");
-  view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 0)));
-  run(insertMathBlock());
-  run(setMathDraft("q"));
-  view.dispatch(view.state.tr.insertText("!", 1));
-  expect(mathEditing(view.state)).toMatchObject({ pos: 5, draft: "q" });
-  view.dispatch(view.state.tr.delete(5, 6));
-  expect(mathEditing(view.state)).toBeNull();
-});
-
-test("a click on an equation opens it, even where its coordinates resolve to the text around it", () => {
-  const { view } = page('<p>a <span data-math-inline data-latex="x^2"></span></p>');
-  // KaTeX's glyphs reach past the equation's box: the browser hits the equation, the coordinates the paragraph.
-  view.posAtCoords = () => ({ pos: 2, inside: 0 });
-  const equation = view.dom.querySelector("[data-math-inline]")!;
-  equation.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
-  equation.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, button: 0 }));
-  expect(mathEditing(view.state)).toMatchObject({ pos: 3, draft: "x^2" });
+test("plain text on the clipboard has each whole equation in dollar signs, and part of one as just its source", () => {
+  const { view } = page("<p>a <span data-math-inline>x^2</span> b</p><div data-math-block>\\int f</div>");
+  const { doc } = view.state;
+  expect(mathClipboardText(doc.slice(0, doc.content.size))).toBe("a $x^2$ b\n\n$$\n\\int f\n$$");
+  expect(mathClipboardText(doc.slice(4, 6))).toBe("x^");
 });
 
 test("pasted KaTeX, MathML and Wikipedia math come in as their TeX; HTML out holds the source", () => {
@@ -156,10 +166,8 @@ test("pasted KaTeX, MathML and Wikipedia math come in as their TeX; HTML out hol
     '<p>w <span class="mwe-math-element"><math alttext="{\\displaystyle n}"></math><img class="mwe-math-fallback-image-inline" alt="n"></span></p>',
     '<div><span class="mwe-math-element"><math alttext="E"></math><img class="mwe-math-fallback-image-display" alt="E"></span></div>',
   ].join("");
-  const { view, doc } = page(html);
-  expect(doc()).toBe('doc(paragraph("k ", math_inline), math_block, paragraph("w ", math_inline), math_block)');
-  const latex: string[] = [];
-  view.state.doc.descendants((n) => void (n.attrs.latex !== undefined && latex.push(n.attrs.latex)));
-  expect(latex).toEqual(["a+b", "\\int f", "{\\displaystyle n}", "E"]);
-  expect(view.state.doc.textBetween(0, view.state.doc.content.size, "\n")).toContain("a+b");
+  const { doc } = page(html);
+  expect(doc()).toBe(
+    'doc(paragraph("k ", math_inline("a+b")), math_block("\\\\int f"), paragraph("w ", math_inline("{\\\\displaystyle n}")), math_block("E"))',
+  );
 });
