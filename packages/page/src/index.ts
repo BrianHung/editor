@@ -31,7 +31,8 @@ export interface PageAttrs {
 /** Each setting's value on a new page. */
 export const DEFAULT_PAGE_ATTRS: Readonly<PageAttrs> = { fullWidth: false, cover: null, coverPosition: 50, icon: null, font: "default", smallText: false };
 
-const NAMES = Object.keys(DEFAULT_PAGE_ATTRS) as (keyof PageAttrs)[];
+/** The settings' names, in `DEFAULT_PAGE_ATTRS`'s order. */
+export const PAGE_ATTR_NAMES = Object.keys(DEFAULT_PAGE_ATTRS) as readonly (keyof PageAttrs)[];
 
 const VALIDATE: Record<keyof PageAttrs, string | ((value: unknown) => void)> = {
   fullWidth: "boolean",
@@ -70,8 +71,8 @@ export const pageAttrs = (state: EditorState): PageAttrs => {
 export const setPageAttrs =
   (attrs: Partial<PageAttrs>): Command =>
   (state, dispatch) => {
-    if (!NAMES.every((name) => name in state.doc.attrs)) return false;
-    const changed = NAMES.filter((name) => attrs[name] !== undefined && state.doc.attrs[name] !== attrs[name]);
+    if (!PAGE_ATTR_NAMES.every((name) => name in state.doc.attrs)) return false;
+    const changed = PAGE_ATTR_NAMES.filter((name) => attrs[name] !== undefined && state.doc.attrs[name] !== attrs[name]);
     if (!changed.length) return false;
     if (dispatch) {
       const tr = state.tr;
@@ -108,7 +109,7 @@ const SCROLL_MARGIN = { top: 40, bottom: 120, left: 5, right: 5 };
  */
 export function definePageAttrs() {
   return union(
-    ...NAMES.map((attr) => defineNodeAttr({ type: "doc", attr, default: DEFAULT_PAGE_ATTRS[attr], validate: VALIDATE[attr] })),
+    ...PAGE_ATTR_NAMES.map((attr) => defineNodeAttr({ type: "doc", attr, default: DEFAULT_PAGE_ATTRS[attr], validate: VALIDATE[attr] })),
     definePlugin(new Plugin({ props: { attributes: pageDOMAttrs, scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } })),
   );
 }
