@@ -116,7 +116,12 @@ export const imageNode: NodeSpec = {
   ] satisfies TagParseRule[],
   toDOM: (node): DOMOutputSpec => {
     const { src, alt, title, width, aspectRatio } = node.attrs as ImageAttrs;
-    const img = { ...(isSafeMediaSrc(src, "image") ? { src } : {}), ...(alt === null ? {} : { alt }), ...(title ? { title } : {}), ...htmlSize(width, aspectRatio) };
+    const img = {
+      ...(isSafeMediaSrc(src, "image") ? { src } : {}),
+      ...(alt === null ? {} : { alt }),
+      ...(title ? { title } : {}),
+      ...htmlSize(width, aspectRatio),
+    };
     return ["figure", { "data-image": "", ...mediaFigureAttrs(node.attrs as ImageAttrs) }, ["img", img], ["figcaption", 0]];
   },
 };
@@ -139,7 +144,10 @@ export const imageInlineNode: NodeSpec = {
   parseDOM: [{ tag: "img[src]", getAttrs: (dom) => imgAttrs(dom) }],
   toDOM: (node) => {
     const { src, alt, title } = node.attrs;
-    return ["img", { "data-image-inline": "", ...(isSafeMediaSrc(src, "image") ? { src } : {}), ...(alt === null ? {} : { alt }), ...(title ? { title } : {}) }];
+    return [
+      "img",
+      { "data-image-inline": "", ...(isSafeMediaSrc(src, "image") ? { src } : {}), ...(alt === null ? {} : { alt }), ...(title ? { title } : {}) },
+    ];
   },
   leafText: (node) => node.attrs.alt ?? "",
 };
