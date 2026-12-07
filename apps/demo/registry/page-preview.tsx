@@ -1,7 +1,7 @@
 "use client";
 
 import type { Content, Extension } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { Editor } from "@editor-components/react";
 import { cn } from "@/lib/utils";
 

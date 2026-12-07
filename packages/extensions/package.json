@@ -288,6 +288,9 @@
     "provenance": true
   },
   "peerDependenciesMeta": {
+    "@editor-components/code-block": {
+      "optional": true
+    },
     "@editor-components/markdown": {
       "optional": true
     },

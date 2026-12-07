@@ -50,7 +50,7 @@ test("Escape closes it into the code; a click elsewhere closes it where the clic
   await expect(pre).not.toHaveAttribute("data-menu-open", "");
 });
 
-test("the block's ⋯ menu wraps the code and gives it a caption, which takes focus", async ({ page }) => {
+test("the block's ⋯ menu wraps the code and gives it a caption, which takes focus and undoes as one step", async ({ page }) => {
   const { text, pre } = await codeBlock(page);
   await page.keyboard.type("x = 1");
   await pre.getByRole("button", { name: "Block actions" }).click();
@@ -65,4 +65,11 @@ test("the block's ⋯ menu wraps the code and gives it a caption, which takes fo
   await page.keyboard.type("!");
   await expect(pre.locator("code")).toHaveText("x = 1!");
   await expect(caption).toHaveValue("A note");
+
+  // The caption typed a key at a time is one undo step, as text is: the "!", then the whole caption.
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(pre.locator("code")).toHaveText("x = 1");
+  await expect(caption).toHaveValue("A note");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(caption).toHaveValue("");
 });

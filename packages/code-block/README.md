@@ -8,7 +8,7 @@ Code blocks for `@editor-components/core`, with a language, indenting, soft wrap
 npm i @editor-components/code-block
 ```
 
-`defineBasicExtension()` from `@editor-components/extensions` already includes `defineCodeBlock()`.
+`defineBasicExtension()` from `@editor-components/extensions/basic` already includes `defineCodeBlock()`.
 
 ## Usage
 
@@ -46,7 +46,7 @@ Commands are creators that return a ProseMirror `Command`. Those that act on a b
 | `openCodeLanguageMenu(pos?)`, `closeCodeLanguageMenu()` | Opens or closes the language menu; `codeLanguageMenu(state)` is the open block's position |
 | `indentCode()`, `outdentCode()`, `newlineKeepingIndent()`, `leaveAfterBlankLines()`, `codeBlockToParagraph()` | What the keys above do |
 
-`CODE_LANGUAGES` (each a `CodeLanguage`, `{ id, label }`), `languageLabel` and `normalizeLanguage` describe the languages. The node is `code_block` (its spec, `codeBlock`, is exported for a schema of your own), with `attrs.language`, `attrs.wrap` (`data-wrap` in HTML) and `attrs.caption` (null for none; `data-caption`).
+`CODE_LANGUAGES` (each a `CodeLanguage`, `{ id, label }`), `languageLabel` and `normalizeLanguage` describe the languages. The node is `code_block` (its spec, `codeBlock`, is exported for a schema of your own), with `attrs.language`, `attrs.wrap` (`data-wrap` in HTML) and `attrs.caption` (null for none; `data-caption`). The caption field groups its keys into undo steps as the text does, by history's `newGroupDelay`.
 
 ## Header and language menu
 

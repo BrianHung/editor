@@ -1,5 +1,6 @@
 import { addEffects, defineCompartment, defineFacet, defineKeymap, type EditorMode, facetValue, isActive, remote, union } from "@editor-components/core";
-import { defineBasicExtension, defineDoc, defineParagraph, defineText, toggleBold } from "@editor-components/extensions";
+import { defineDoc, defineParagraph, defineText, toggleBold } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { StrictMode, startTransition, useState } from "react";
 import { flushSync } from "react-dom";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";

@@ -1,5 +1,5 @@
 import { addEffects, remote, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineMentions } from "@editor-components/mentions";
 import { setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";

@@ -12,7 +12,7 @@ npm i @editor-components/autocomplete
 
 ```ts
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
 
 const blocks: CompletionSource = (ctx) => {

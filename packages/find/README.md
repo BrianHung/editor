@@ -12,7 +12,7 @@ npm i @editor-components/find prosemirror-search
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineFind } from "@editor-components/find";
 import { Find, useFind } from "@editor-components/find/react";
 import { Editor } from "@editor-components/react";

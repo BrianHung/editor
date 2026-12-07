@@ -12,7 +12,7 @@ npm i @editor-components/review
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { Editor, useCommand } from "@editor-components/react";
 import { defineReview, showReview } from "@editor-components/review";
 import { useReview } from "@editor-components/review/react";

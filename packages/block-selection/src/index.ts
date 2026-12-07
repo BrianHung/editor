@@ -305,9 +305,6 @@ function announcer(view: EditorView, say: (count: number) => string) {
   };
 }
 
-/** What a press in the margin may not start a box inside: controls, dialogs, the block handle. */
-const INTERACTIVE = "a, button, input, textarea, select, label, [contenteditable], [role=menu], [role=dialog], [role=listbox], [data-block-handle]";
-
 /** The start of the top-level block nearest a point's height, for a press beside the text. */
 function nearestBlock(view: EditorView, y: number): number | null {
   let pos = 0;
@@ -388,8 +385,9 @@ function marquee(view: EditorView, margin: number) {
     if (e.button !== 0 || e.shiftKey || e.metaKey || e.ctrlKey || !view.editable) return false;
     const target = e.target instanceof Element ? e.target : null;
     if (!target) return false;
-    // The text's own padding, or the page around it: an element that holds the editor, not a sidebar beside it.
-    if (target !== view.dom && (!target.contains(view.dom) || target.closest(INTERACTIVE))) return false;
+    // The text's own padding, or the page around it: an element that holds the editor. A control, a
+    // menu or the block handle beside the text doesn't hold it, so a press there never starts a box.
+    if (target !== view.dom && !target.contains(view.dom)) return false;
     const rect = view.dom.getBoundingClientRect();
     return e.clientX >= rect.left - margin && e.clientX <= rect.right + margin && e.clientY >= rect.top && e.clientY <= rect.bottom;
   };

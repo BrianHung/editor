@@ -1,6 +1,6 @@
 import { closeHistory } from "prosemirror-history";
 import type { Node } from "prosemirror-model";
-import { type Command, EditorState, type Transaction } from "prosemirror-state";
+import type { Command, EditorState } from "prosemirror-state";
 import {
   addColumn,
   addColumnAfter,
@@ -15,16 +15,15 @@ import {
   deleteRow,
   moveTableColumn,
   moveTableRow,
-  removeColumn,
-  removeRow,
   rowIsHeader,
   selectedRect,
   TableMap,
   toggleHeader,
 } from "prosemirror-tables";
+import { previewKey } from "./preview";
+import { resizeIn, type TableAxis, type TableResize, tableAt } from "./resize";
 
-/** A row or a column. */
-export type TableAxis = "row" | "column";
+export type { TableAxis, TableResize };
 
 /** A row or a column of a table, by index. */
 export interface TableLine {
@@ -34,12 +33,6 @@ export interface TableLine {
 
 /** What a row's or column's menu does: insert one before or after it, duplicate it, clear its cells, delete it. */
 export type TableLineAction = "before" | "after" | "duplicate" | "clear" | "delete";
-
-/** The table at `pos`, or null when there is none (or `pos` is outside the document). */
-function tableAt(doc: Node, pos: number) {
-  const node = pos >= 0 && pos < doc.content.size ? doc.nodeAt(pos) : null;
-  return node?.type.spec.tableRole === "table" ? node : null;
-}
 
 /** Whether the table's first row (or column) is a header: prosemirror-tables' `table_header` cells. */
 export function hasHeader(table: Node, axis: TableAxis): boolean {
@@ -154,52 +147,6 @@ export const moveTableLine =
     return move({ from: index, to, pos: tablePos + 1 })(state, dispatch);
   };
 
-/** Whether a cell holds nothing: no text, no inline node, at most one empty textblock. */
-const emptyCell = (cell: Node) => cell.content.size === 0 || (cell.childCount === 1 && cell.firstChild!.isTextblock && cell.firstChild!.content.size === 0);
-
-/** Whether the table's last row (or column) is empty, and not its only one. */
-function emptyLast(table: Node, axis: TableAxis): boolean {
-  const map = TableMap.get(table);
-  const line = axis === "row" ? map.height - 1 : map.width - 1;
-  if (line < 1) return false;
-  const across = axis === "row" ? map.width : map.height;
-  for (let i = 0; i < across; i++) {
-    const cell = table.nodeAt(axis === "row" ? map.positionAt(line, i, table) : map.positionAt(i, line, table));
-    if (!cell || !emptyCell(cell)) return false;
-  }
-  return true;
-}
-
-/** Add `delta` lines at the table's end, or remove up to `-delta` empty ones from it. */
-function resizeIn(tr: Transaction, tablePos: number, axis: TableAxis, delta: number) {
-  let done = 0;
-  while (done !== delta) {
-    const table = tableAt(tr.doc, tablePos);
-    if (!table) break;
-    const map = TableMap.get(table);
-    const rect = { table, map, tableStart: tablePos + 1, left: 0, top: 0, right: map.width, bottom: map.height };
-    if (delta > 0 && axis === "row") addRow(tr, rect, map.height);
-    else if (delta > 0) {
-      // prosemirror-tables' addColumn maps its positions through all of the transaction's steps, not
-      // only its own, so a second column in one transaction lands out of place: add each in a
-      // transaction of its own, then take its steps.
-      const column = EditorState.create({ doc: tr.doc }).tr;
-      addColumn(column, rect, map.width);
-      for (const step of column.steps) tr.step(step);
-    } else if (emptyLast(table, axis)) {
-      if (axis === "row") removeRow(tr, rect, map.height - 1);
-      else removeColumn(tr, rect, map.width - 1);
-    } else break;
-    done += delta > 0 ? 1 : -1;
-  }
-}
-
-/** How many rows and columns to add at a table's end (negative: empty ones to remove). */
-export interface TableResize {
-  row?: number;
-  column?: number;
-}
-
 /**
  * Add rows under the table at `tablePos` and columns at its right, or remove empty ones from its
  * end, in one undo step: what dragging its "+" bars does. A line with anything in it is never
@@ -212,6 +159,8 @@ export const resizeTable =
     resizeIn(tr, tablePos, "row", row);
     resizeIn(tr, tablePos, "column", column);
     if (!tr.docChanged) return false;
+    // Made, it is no longer previewed.
+    if (previewKey.getState(state)) tr.setMeta(previewKey, null);
     dispatch?.(closeHistory(tr));
     return true;
   };

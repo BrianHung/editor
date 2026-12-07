@@ -5,7 +5,6 @@ import { type EditorState, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import {
-  defineBasicExtension,
   defineFocusMode,
   definePlaceholder,
   defineTrailingNode,
@@ -21,6 +20,7 @@ import {
   toggleFocusMode,
   toggleOrderedList,
 } from "../src";
+import { defineBasicExtension } from "../src/basic";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string) => (current = setup(defineBasicExtension(), content));

@@ -1,5 +1,6 @@
 import { defineMode, setMode, union } from "@editor-components/core";
-import { defineBasicExtension, undo } from "@editor-components/extensions";
+import { undo } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
 import { acceptAllSuggestions, acceptSuggestion, defineSuggestions, rejectAllSuggestions, rejectSuggestion, suggestionsOf } from "../src";

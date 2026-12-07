@@ -12,7 +12,7 @@ npm i @editor-components/block-ids
 
 ```ts
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineBlockIds } from "@editor-components/block-ids";
 
 const extension = union(defineBasicExtension(), defineBlockIds());

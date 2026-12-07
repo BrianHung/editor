@@ -1,5 +1,5 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { NodeSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import { defineColumns, insertColumns, placeBeside, setColumnWidths, wrapInColumns } from "../src";

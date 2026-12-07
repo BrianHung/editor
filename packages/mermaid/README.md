@@ -9,7 +9,7 @@ npm install @editor-components/mermaid mermaid
 ```tsx
 import { union } from "@editor-components/core";
 import { defineCodeBlockViews } from "@editor-components/code-block/react";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineMermaid } from "@editor-components/mermaid";
 import { MermaidPreview } from "@editor-components/mermaid/react";
 

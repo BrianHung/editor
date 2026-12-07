@@ -3,10 +3,24 @@ import { definePlugin } from "@editor-components/core";
 import { useEditable, useEditorState, useEditorView } from "@editor-components/react";
 import { widget } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
-import { Plugin, PluginKey, Selection, TextSelection } from "prosemirror-state";
+import { type EditorState, Plugin, PluginKey, Selection, TextSelection } from "prosemirror-state";
 import { DecorationSet } from "prosemirror-view";
 import { forwardRef, type KeyboardEvent, useContext, useEffect, useRef } from "react";
 import { CodeBlockLabels } from "./view";
+
+/**
+ * How long a pause starts a new undo step: prosemirror-history's `newGroupDelay`, as the editor's
+ * history plugin was given it (the plugin keeps its options as its spec's `config`), or its default.
+ */
+function newGroupDelay(state: EditorState): number {
+  for (const plugin of state.plugins) {
+    const delay = (plugin.spec as { config?: { newGroupDelay?: unknown } }).config?.newGroupDelay;
+    if (typeof delay === "number") return delay;
+  }
+  return 500;
+}
+
+let typing = 0;
 
 interface CaptionProps {
   getPos: () => number | undefined;
@@ -34,6 +48,8 @@ const CodeCaption = forwardRef<HTMLDivElement, CaptionProps>(function CodeCaptio
   const editable = useEditable();
   const labels = useContext(CodeBlockLabels);
   const field = useRef<HTMLTextAreaElement>(null);
+  // The run of keys being typed: what history groups into one undo step.
+  const run = useRef<{ id: string; pos: number; time: number } | null>(null);
   const block = useEditorState(
     (state) => {
       const after = getPos();
@@ -57,6 +73,20 @@ const CodeCaption = forwardRef<HTMLDivElement, CaptionProps>(function CodeCaptio
   if (!block || block.caption === null) return <div ref={ref} hidden />;
 
   const write = (caption: string | null) => view && setCodeCaption(caption, block.pos)(view.state, view.dispatch);
+  /**
+   * Write a key's worth of typing. The caption is an attribute, and history joins only changes next
+   * to each other in the text, which an attribute step never is: each key would be its own undo step.
+   * Keys typed with no pause longer than history's `newGroupDelay` share a `composition` meta, which
+   * history joins as it does an IME's keys, so a caption undoes the way the text around it does.
+   */
+  const type = (caption: string) => {
+    if (!view) return;
+    const now = Date.now();
+    const last = run.current;
+    const id = last && last.pos === block.pos && now - last.time <= newGroupDelay(view.state) ? last.id : `code-caption-${++typing}`;
+    run.current = { id, pos: block.pos, time: now };
+    setCodeCaption(caption, block.pos)(view.state, (tr) => view.dispatch(tr.setMeta("composition", id)));
+  };
   const toText = (where: "code" | "after") => {
     if (!view) return;
     const node = view.state.doc.nodeAt(block.pos);
@@ -94,7 +124,7 @@ const CodeCaption = forwardRef<HTMLDivElement, CaptionProps>(function CodeCaptio
         placeholder={labels.captionPlaceholder}
         readOnly={!editable}
         value={block.caption}
-        onChange={(e) => write(e.currentTarget.value)}
+        onChange={(e) => type(e.currentTarget.value)}
         onKeyDown={onKeyDown}
       />
     </div>

@@ -1,5 +1,5 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineFind, openFind } from "@editor-components/find";
 import { Editor, useEditorView } from "@editor-components/react";
 import { Button } from "@/components/ui/button";

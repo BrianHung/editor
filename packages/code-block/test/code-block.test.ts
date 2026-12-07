@@ -1,5 +1,6 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension, defineDoc, defineParagraph, defineText } from "@editor-components/extensions";
+import { defineDoc, defineParagraph, defineText } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";

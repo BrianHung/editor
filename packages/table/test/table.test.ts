@@ -1,5 +1,5 @@
 import { type Extension, createState, defineNodeAttr, defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { closeHistory } from "prosemirror-history";
 import { Plugin, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";

@@ -16,12 +16,14 @@ import {
 } from "react";
 import {
   appendTableLine,
+  previewTableResize,
   resizeTable,
   selectTableLine,
   type TableAxis,
   type TableLine,
   type TableLineAction,
   tableLineAction,
+  tableResizePreview,
   toggleTableHeader,
 } from "@editor-components/table";
 import type { Node } from "prosemirror-model";
@@ -52,6 +54,16 @@ function headersOf(table: Node) {
   const map = TableMap.get(table);
   return { row: rowIsHeader(map, table, 0), column: columnIsHeader(map, table, 0) };
 }
+
+/**
+ * A drawn table's rows, or a row's cells, as they show: with the ones a previewed resize adds (its
+ * widgets, which a React editor wraps in an element of their own) and without the ones it hides.
+ */
+function shown<T extends Element>(parent: Element, selector: string, owner: string): T[] {
+  return [...parent.querySelectorAll<T>(selector)].filter((el) => el.closest(owner) === parent && el.getAttribute("data-table-preview") !== "removed");
+}
+const rowsOf = (table: HTMLTableElement) => shown<HTMLTableRowElement>(table, "tr", "table");
+const cellsOf = (row: HTMLTableRowElement) => shown<HTMLTableCellElement>(row, "td, th", "tr");
 
 /** Whether a point is on a table, or just beside it. */
 function reaches(table: HTMLTableElement, x: number, y: number): boolean {
@@ -100,8 +112,8 @@ function visibleRect(table: HTMLTableElement): DOMRect {
 function measureTable(view: EditorView, table: HTMLTableElement, x: number, y: number): HoveredTable | null {
   const rect = table.getBoundingClientRect();
   const visible = visibleRect(table);
-  const rows = [...table.rows];
-  const cells = rows[0] ? [...rows[0].cells] : [];
+  const rows = rowsOf(table);
+  const cells = rows[0] ? cellsOf(rows[0]) : [];
   if (!rows.length || !cells.length) return null;
   // The first line the point is before the end of; past the last, the last.
   const nearest = (rects: DOMRect[], at: number, end: "bottom" | "right") => {
@@ -238,9 +250,11 @@ export interface UseTableControls {
   /** Which lines a drag on a "+" bar or the corner is adding or removing, while one is. */
   dragging: readonly TableAxis[] | null;
   /**
-   * Pointer handlers that make a part a drag handle for lines of these axes: dragging out adds rows
-   * (or columns) live, dragging back in removes the empty ones at the end, never one with something
-   * in it. The whole drag is one undo step. A press that doesn't move stays a click.
+   * Pointer handlers that make a part a drag handle for lines of these axes: dragging out shows the
+   * rows (or columns) it adds as it goes, dragging back in hides the empty ones at the end it removes,
+   * never one with something in it. Until the release that is a preview in this editor alone
+   * (`previewTableResize`); the release makes it, as one transaction and one undo step. A press that
+   * doesn't move stays a click.
    */
   getDragProps: (axes: readonly TableAxis[]) => TableDragProps;
 }
@@ -267,8 +281,6 @@ interface Drag {
   axes: readonly TableAxis[];
   /** How far the pointer goes per line. */
   step: Lines;
-  /** How many rows and columns the table had when it started. */
-  start: Lines;
   moved: boolean;
 }
 
@@ -283,13 +295,12 @@ function dragLineCount(distance: number, step: number): number {
   return distance < 0 && lines > 0 ? -lines : lines;
 }
 
-/** Where a drag's table is now, and how many lines it has added since it started (negative: removed). */
+/** Where a drag's table is now, and how many lines its preview adds (negative: removes). */
 function dragged(view: EditorView, d: Drag): { pos: number; added: Lines } | null {
   const pos = tablePos(view, d.table);
-  const node = pos < 0 ? null : view.state.doc.nodeAt(pos);
-  if (!node) return null;
-  const map = TableMap.get(node);
-  return { pos, added: { row: map.height - d.start.row, column: map.width - d.start.column } };
+  if (pos < 0) return null;
+  const preview = tableResizePreview(view.state);
+  return { pos, added: preview?.pos === pos ? { row: preview.row, column: preview.column } : { row: 0, column: 0 } };
 }
 
 /**
@@ -419,19 +430,20 @@ export function useTableControls(): UseTableControls {
     [view, hovered],
   );
 
-  /** Bring the drag's table to `target` lines added per axis: a preview out of the history, or the one step in it. */
-  const resize = useCallback(
-    (d: Drag, target: Lines, history: boolean) => {
+  /**
+   * Show the drag's table with `target` lines added per axis (negative: removed): a preview in this
+   * editor alone, which changes nothing in the document, so other peers see nothing until the drag ends.
+   */
+  const preview = useCallback(
+    (d: Drag, target: Lines | null) => {
       if (!view || view.isDestroyed) return;
-      const at = dragged(view, d);
-      if (!at) return;
-      const change = { row: target.row - at.added.row, column: target.column - at.added.column };
-      resizeTable(at.pos, change)(view.state, (tr) => view.dispatch(history ? tr : tr.setMeta("addToHistory", false)));
+      const pos = tablePos(view, d.table);
+      if (pos >= 0) previewTableResize(pos, target)(view.state, view.dispatch);
     },
     [view],
   );
 
-  /** End the drag: keep what it did as one undo step, or with `commit` false put the table back. */
+  /** End the drag: make what it previewed, as one transaction and one undo step, or with `commit` false drop it. */
   const finish = useCallback(
     (commit: boolean) => {
       const d = drag.current;
@@ -440,13 +452,12 @@ export function useTableControls(): UseTableControls {
       setDragging(null);
       if (!d.moved) return;
       justDragged.current = true;
-      const final = view && !view.isDestroyed ? dragged(view, d)?.added : null;
-      // The table as it was, out of the history; then the whole change as one step in it, so undo
-      // takes it back at once and redo brings it back.
-      resize(d, { row: 0, column: 0 }, false);
-      if (commit && final) resize(d, final, true);
+      if (!view || view.isDestroyed) return;
+      const at = dragged(view, d);
+      // Making the change ends the preview in the same transaction; with nothing to make, it just ends.
+      if (!(commit && at && resizeTable(at.pos, at.added)(view.state, view.dispatch))) preview(d, null);
     },
-    [view, resize],
+    [view, preview],
   );
 
   const getDragProps = useCallback(
@@ -457,10 +468,9 @@ export function useTableControls(): UseTableControls {
         if (e.button !== 0 || e.pointerType === "touch" || drag.current || !view?.editable || !hovered) return;
         const table = view.state.doc.nodeAt(hovered.pos);
         if (table?.type.spec.tableRole !== "table") return;
-        const map = TableMap.get(table);
         const element = tableElement(view, hovered.pos);
         if (!element) return;
-        const rows = element.rows;
+        const rows = rowsOf(element);
         const rowHeight = rows[rows.length - 1]?.getBoundingClientRect().height;
         e.currentTarget.setPointerCapture?.(e.pointerId);
         drag.current = {
@@ -470,7 +480,6 @@ export function useTableControls(): UseTableControls {
           table: element,
           axes,
           step: { row: rowHeight || ROW_STEP, column: COLUMN_STEP },
-          start: { row: map.height, column: map.width },
           moved: false,
         };
       },
@@ -486,7 +495,7 @@ export function useTableControls(): UseTableControls {
         }
         const target = { row: 0, column: 0 };
         for (const axis of d.axes) target[axis] = dragLineCount(axis === "row" ? dy : dx, d.step[axis]);
-        resize(d, target, false);
+        preview(d, target);
       },
       onPointerUp: (e) => {
         if (drag.current?.pointerId === e.pointerId) finish(true);
@@ -505,10 +514,10 @@ export function useTableControls(): UseTableControls {
         e.stopPropagation();
       },
     }),
-    [view, hovered, resize, finish],
+    [view, hovered, preview, finish],
   );
 
-  // Escape puts the table back; unmounting mid-drag does too.
+  // Escape drops the preview; unmounting mid-drag does too.
   useEffect(() => {
     if (!dragging) return;
     const key = (e: KeyboardEvent) => {

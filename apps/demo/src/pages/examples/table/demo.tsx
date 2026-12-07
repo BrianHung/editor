@@ -1,5 +1,5 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { Editor, useCommand } from "@editor-components/react";
 import { defineTable, insertTable } from "@editor-components/table";
 import { Button } from "@/components/ui/button";
