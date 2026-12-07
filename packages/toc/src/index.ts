@@ -1,8 +1,9 @@
 import { defineFacet, defineNodes, definePlugin, facetValue, union } from "@editor-components/core";
 import { resolveColor } from "@editor-components/extensions/color";
 import type { Attrs, Node, NodeSpec, NodeType } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, PluginKey, Selection, TextSelection } from "prosemirror-state";
+import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
+import { scrollParent } from "./scroll";
 
 /** A heading in the document, as a table of contents lists it. */
 export interface Heading {
@@ -17,12 +18,12 @@ export interface Heading {
 }
 
 /**
- * Whether a node type is a heading: it has a `level` attribute, and is in the `heading` group or has
- * "heading" in its name. So a heading that folds, or one of your own, is listed too.
+ * Whether a node type is a heading: it has a `level` attribute, and is `heading` or in the `heading`
+ * group. Put a heading of your own (one that holds blocks, say) in that group to have it listed.
  */
 export function isHeading(type: NodeType): boolean {
   if (!type.spec.attrs || !("level" in type.spec.attrs)) return false;
-  return (type.spec.group ?? "").split(" ").includes("heading") || type.name.includes("heading");
+  return type.name === "heading" || (type.spec.group ?? "").split(" ").includes("heading");
 }
 
 /** A heading's words: its text, or for one that holds blocks (a heading that folds), its first block's. */
@@ -53,10 +54,10 @@ const sameHeadings = (a: readonly Heading[] | null, b: readonly Heading[] | null
     }));
 
 /**
- * The document's headings, read again only when the document changes. An edit that leaves every
- * heading where it was keeps the same array, so a view that draws them doesn't redraw.
+ * The document's headings, read again only when the document changes. An edit that changes no
+ * heading and moves none keeps the same array, so a view that draws them doesn't redraw.
  */
-export const headingsFacet = defineFacet<readonly Heading[], readonly Heading[] | null>({
+const headingsFacet = defineFacet<readonly Heading[], readonly Heading[] | null>({
   name: "headings",
   combine: (inputs) => inputs[0] ?? null,
   compare: sameHeadings,
@@ -77,10 +78,10 @@ export function headings(state: EditorState): readonly Heading[] {
 }
 
 /** The heading a table of contents last went to, marked until the next edit or selection. */
-export const tocKey = new PluginKey<number | null>("tableOfContents");
+const tocKey = new PluginKey<number | null>("tableOfContents");
 
-/** The attribute the heading last gone to has, until the next edit or selection: `[data-toc-target]`. */
-export const TARGET_ATTR = "data-toc-target";
+/** The attribute the heading last gone to has, until the next edit or selection. */
+const TARGET_ATTR = "data-toc-target";
 
 const targetPlugin = new Plugin<number | null>({
   key: tocKey,
@@ -108,15 +109,6 @@ export interface ScrollToHeadingOptions {
 }
 
 const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** The nearest ancestor that scrolls vertically, or null for the page. */
-export function scrollParent(el: Element): Element | null {
-  for (let at = el.parentElement; at; at = at.parentElement) {
-    const { overflowY } = getComputedStyle(at);
-    if ((overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay") && at.scrollHeight > at.clientHeight) return at;
-  }
-  return null;
-}
 
 /** Scroll only the box `el` scrolls in, not the page around it, so `el` sits its `scroll-margin-top` below the box's top. */
 function scrollToTop(el: Element, behavior: ScrollBehavior) {
@@ -160,7 +152,7 @@ export interface TableOfContentsAttrs {
  * from the headings as they are. In HTML it is an empty `<nav data-table-of-contents>`; its view
  * (`defineTableOfContentsViews` from `@editor-components/toc/react`) fills it in.
  */
-export const tableOfContents: NodeSpec = {
+const tableOfContents: NodeSpec = {
   group: "block",
   atom: true,
   selectable: true,
@@ -202,12 +194,16 @@ export const insertTableOfContents =
     return true;
   };
 
-/** Give a table of contents at `pos` a text color, a palette's name or a CSS color, or null for the default. */
+/**
+ * Give the table of contents at `pos`, or the selected one, a text color: a palette's name or a CSS
+ * color, or null for the default.
+ */
 export const setTableOfContentsColor =
-  (pos: number, color: string | null): Command =>
+  (color: string | null, pos?: number): Command =>
   (state, dispatch) => {
-    if (state.doc.nodeAt(pos)?.type.name !== "table_of_contents") return false;
-    dispatch?.(state.tr.setNodeAttribute(pos, "color", color));
+    const at = pos ?? (state.selection instanceof NodeSelection ? state.selection.from : -1);
+    if (at < 0 || state.doc.nodeAt(at)?.type.name !== "table_of_contents") return false;
+    dispatch?.(state.tr.setNodeAttribute(at, "color", color));
     return true;
   };
 

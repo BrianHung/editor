@@ -26,6 +26,7 @@ export function useHeadings(): readonly Heading[] {
   return useEditorState(headings);
 }
 
+/** A table of contents block's state, from `useTableOfContents`. */
 export interface UseTableOfContents {
   headings: readonly Heading[];
   /** The smallest level among them, which is drawn flush: a heading's depth is `level - minLevel`. */

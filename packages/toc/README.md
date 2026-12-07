@@ -31,17 +31,17 @@ headings(state); // [{ id: "3f9a0c1e2b4d", level: 1, text: "Plan", pos: 0 }, …
 scrollToHeading("3f9a0c1e2b4d")(view.state, view.dispatch, view);
 ```
 
-`headings(state)` is worked out once per document. An edit that changes no heading returns the same array, so a view that draws the list redraws only when a heading changes.
+`headings(state)` is worked out once per document. An edit that changes no heading and moves none returns the same array, so a view that draws the list redraws only then.
 
-A heading is any node with a `level` attribute that is in the `heading` group or has "heading" in its name, so a heading that holds blocks is listed by the words of its first block. Headings with no words are left out.
+A heading is `heading`, or any node with a `level` attribute in the `heading` group; one that holds blocks is listed by the words of its first block. Headings with no words are left out.
 
 `scrollToHeading` takes an id or the position before a heading. It puts the cursor at the heading's start and scrolls the box the heading is in until the heading sits its `scroll-margin-top` below the top. The page around that box stays where it is. Until the next edit or selection, the heading has `data-toc-target`. Pass `{ behavior: "smooth" }` to scroll rather than jump; it jumps when the reader prefers reduced motion.
 
 ## The block
 
-`table_of_contents` is a block with no content of its own. It is drawn from the headings as they are, so it is always current. `insertTableOfContents()` puts one in place of an empty line, and `setTableOfContentsColor(pos, "blue")` gives it a text color: a palette's name or a CSS color, as `defineColor` resolves them. In HTML it is `<nav data-table-of-contents>`.
+`table_of_contents` is a block with no content of its own. It is drawn from the headings as they are, so it is always current. `insertTableOfContents()` puts one in place of an empty line, and `setTableOfContentsColor("blue", pos?)` gives it, or the selected one, a text color: a palette's name or a CSS color, as `defineColor` resolves them. In HTML it is `<nav data-table-of-contents>`.
 
-`TableOfContentsView` draws a `<nav>` of links, one to each heading, each indented by `--editor-toc-depth`. Build a view of your own with `useTableOfContents`.
+`TableOfContentsView` draws a `<nav>` of links, one to each heading, each indented by `--editor-toc-depth`. Build a view of your own with `useTableOfContents`, and draw the block with it: `defineTableOfContentsViews({ component })`.
 
 ## The heading being read
 
