@@ -6,7 +6,8 @@ import { Tabs } from "@base-ui/react/tabs";
 import { Toolbar } from "@base-ui/react/toolbar";
 import type { MediaAlign } from "@editor-components/media";
 import type { UseMediaPicker, UseMediaToolbar } from "@editor-components/media/react";
-import { usePortalContainer } from "@editor-components/react";
+import { useEditorState, useExtension, usePortalContainer } from "@editor-components/react";
+import { bubbleMenuState, defineBubbleMenu } from "@editor-components/toolbar";
 import { useBubbleMenu } from "@editor-components/toolbar/react";
 import { type FormEvent, type ReactNode, useCallback, useId, useRef, useState } from "react";
 import {
@@ -41,12 +42,28 @@ export const mediaField =
 export const mediaPrimary =
   "inline-flex h-(--editor-media-field-height) items-center justify-center rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] bg-[var(--editor-media-primary-background,var(--editor-accent))] px-2 font-medium text-(--editor-media-primary-foreground) text-sm outline-none transition-[background-color,opacity] duration-100 hover:bg-[var(--editor-media-primary-hover-background,color-mix(in_srgb,var(--editor-media-primary-background,var(--editor-accent))_88%,black))] focus-visible:ring-2 focus-visible:ring-ring aria-disabled:opacity-40";
 
+const bubbleMenu = defineBubbleMenu();
+
 /**
  * A media block's toolbar, inside its top corner, 4px in: shown while the block is under the
  * pointer, or selected whole with the text focused. Alt+F10 from the text moves focus into it;
- * Escape goes back. A Base UI toolbar in a popover, styled by the --editor-toolbar-* tokens.
+ * Escape goes back. A Base UI toolbar in a popover, styled by the --editor-toolbar-* tokens. Adds
+ * `defineBubbleMenu` while mounted.
  */
-export function MediaToolbar({ toolbar, label, children, className }: { toolbar: UseMediaToolbar; label: string; children: ReactNode; className?: string }) {
+export function MediaToolbar(props: MediaToolbarProps) {
+  useExtension(bubbleMenu);
+  const ready = useEditorState((state) => bubbleMenuState(state) !== null);
+  return ready ? <MediaToolbarPopup {...props} /> : null;
+}
+
+export interface MediaToolbarProps {
+  toolbar: UseMediaToolbar;
+  label: string;
+  children: ReactNode;
+  className?: string;
+}
+
+function MediaToolbarPopup({ toolbar, label, children, className }: MediaToolbarProps) {
   const { open, popupProps } = useBubbleMenu({ shouldShow: () => toolbar.selected });
   const container = usePortalContainer();
   return (
@@ -155,7 +172,7 @@ export function MediaAlignMenu({ toolbar, sizes = false, breakout = false }: { t
           {current.icon}
         </Toolbar.Button>
       </EditorTooltip>
-      <EditorMenuContent data-bubble-menu="" align="end">
+      <EditorMenuContent align="end">
         <EditorMenuRadioGroup value={value} onValueChange={(next) => place(toolbar, next as Placement)}>
           <EditorMenuLabel>Align</EditorMenuLabel>
           {aligns.map((a) => (

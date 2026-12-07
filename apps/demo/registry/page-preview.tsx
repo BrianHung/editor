@@ -19,7 +19,7 @@ export interface PagePreviewProps {
 
 /**
  * A linked page, drawn small: a read-only editor of its content at 40% scale, fading out at the
- * bottom. For a hover card on a page mention or link: `<HoverPreview>{(t) => <PagePreview … />}</HoverPreview>`.
+ * bottom. For a hover card on a page mention or link: `<LinkPreview>{(t) => <PagePreview … />}</LinkPreview>`.
  */
 export function PagePreview({ content, extension = basic, label, className }: PagePreviewProps) {
   // Content is read when an editor mounts, so new content mounts a new one.

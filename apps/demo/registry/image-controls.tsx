@@ -126,7 +126,7 @@ function AltTextButton({ toolbar }: { toolbar: UseImageToolbar }) {
       </EditorTooltip>
       <Popover.Portal container={container}>
         <Popover.Positioner side="bottom" align="end" sideOffset={6} collisionPadding={8} className="z-50">
-          <Popover.Popup data-bubble-menu="" aria-label="Alt text" className={cn("w-72 p-3 text-sm", mediaSurface)}>
+          <Popover.Popup aria-label="Alt text" className={cn("w-72 p-3 text-sm", mediaSurface)}>
             <form
               className="flex flex-col gap-3"
               onSubmit={(e) => {
