@@ -4,6 +4,7 @@ import { type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, ty
 import { ReplaceAroundStep } from "prosemirror-transform";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { type ColumnSide, columnListDepth, placeBeside } from "./commands";
+import { columnWidthOf } from "./schema";
 
 /** Where dragged blocks would go beside another block: what the drop indicator shows. */
 export interface ColumnDrop {
@@ -43,7 +44,7 @@ const REACH = 160;
 /** Whether a row of columns needs a repair: one column, inside another column, or widths that don't add up. */
 function broken(doc: Node, list: Node, pos: number): "unwrap" | "widths" | null {
   if (list.childCount < 2 || columnListDepth(doc.resolve(pos))) return "unwrap";
-  const widths = list.content.content.map((c) => c.attrs.width as number | null);
+  const widths = list.content.content.map(columnWidthOf);
   if (widths.every((w) => w === null)) return null;
   const sum = widths.reduce<number>((a, w) => a + (w ?? 0), 0);
   return widths.includes(null) || Math.abs(sum - 1) > 1e-3 ? "widths" : null;
@@ -51,7 +52,7 @@ function broken(doc: Node, list: Node, pos: number): "unwrap" | "widths" | null 
 
 /** Shares summing to 1: a column's `width` as given, and the rest of the row split among those with none. */
 function filledWidths(list: Node): number[] {
-  const widths = list.content.content.map((c) => c.attrs.width as number | null);
+  const widths = list.content.content.map(columnWidthOf);
   const given = widths.reduce<number>((a, w) => a + (w ?? 0), 0);
   const missing = widths.filter((w) => w === null).length;
   const share = missing && given < 1 ? (1 - given) / missing : 1 / widths.length;

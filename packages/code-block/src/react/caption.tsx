@@ -1,4 +1,4 @@
-import { clearCodeCaptionFocus, codeCaptionFocus, setCodeCaption } from "@editor-components/code-block";
+import { clearCodeCaptionFocus, codeCaptionFocus, codeCaptionOf, setCodeCaption } from "@editor-components/code-block";
 import { definePlugin } from "@editor-components/core";
 import { useEditable, useEditorState, useEditorView } from "@editor-components/react";
 import { widget } from "@handlewithcare/react-prosemirror";
@@ -38,7 +38,7 @@ const CodeCaption = forwardRef<HTMLDivElement, CaptionProps>(function CodeCaptio
     (state) => {
       const after = getPos();
       const found = after === undefined ? null : blockBefore(state.doc, after);
-      return found ? { pos: found.pos, caption: found.node.attrs.caption as string | null, focus: codeCaptionFocus(state) === found.pos } : null;
+      return found ? { pos: found.pos, caption: codeCaptionOf(found.node), focus: codeCaptionFocus(state) === found.pos } : null;
     },
     (a, b) => a?.pos === b?.pos && a?.caption === b?.caption && a?.focus === b?.focus,
   );

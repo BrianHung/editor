@@ -1,4 +1,7 @@
-import type { DOMOutputSpec, NodeSpec } from "prosemirror-model";
+import type { DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
+
+/** A column's share of its row, or `null` for an equal share. */
+export const columnWidthOf = (column: Node): number | null => (typeof column.attrs.width === "number" ? column.attrs.width : null);
 
 /** A width from `data-width`: a share of the row between 0 and 1, or `null` for an equal share. */
 function widthOf(dom: HTMLElement): number | null {
@@ -31,7 +34,7 @@ export const column: NodeSpec = {
   attrs: { width: { default: null, validate: "number|null" } },
   parseDOM: [{ tag: "div[data-column]", getAttrs: (dom) => ({ width: widthOf(dom) }) }],
   toDOM: (node): DOMOutputSpec => {
-    const width = node.attrs.width as number | null;
+    const width = columnWidthOf(node);
     return ["div", width === null ? { "data-column": "" } : { "data-column": "", "data-width": String(width), style: `--editor-column-width: ${width}` }, 0];
   },
 };

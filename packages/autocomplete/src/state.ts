@@ -111,8 +111,8 @@ function changeKind(tr: Transaction, before: EditorState): "typing" | "backspace
   if (!tr.docChanged || tr.steps.every((step) => step instanceof AttrStep)) return tr.selectionSet && !tr.selection.eq(before.selection) ? "other" : "none";
   if (!tr.selection.empty) return "other";
   const { from, to, empty, head } = before.selection;
-  if (tr.steps.length === 1 && tr.steps[0] instanceof ReplaceStep) {
-    const step = tr.steps[0] as ReplaceStep & { from: number; to: number };
+  const step = tr.steps.length === 1 ? tr.steps[0] : undefined;
+  if (step instanceof ReplaceStep) {
     const text = step.slice.size > 0 && step.slice.content.childCount <= 1 && step.slice.content.firstChild?.isText;
     const atCursor = (step.from === from && step.to === to) || (empty && step.from < from && step.to === from);
     if (text && atCursor) return tr.selection.head === step.from + step.slice.size ? "typing" : "other";
@@ -204,8 +204,11 @@ function buildOpen(active: readonly Active[], state: EditorState, previous: Open
   const matched = options.length ? length : (previous?.matched ?? 0);
   if (!options.length && !isPending) {
     // How many characters past the last match the list stays open: some, or any.
-    const keeps = shown.map((a) => a.result!.keepEmpty).filter((k) => k !== undefined && k !== false);
-    if (!keeps.length || length - matched > Math.max(...keeps.map((k) => (k === true ? Infinity : (k as number))))) return null;
+    const keeps = shown.flatMap((a) => {
+      const keep = a.result!.keepEmpty;
+      return keep === true ? [Infinity] : typeof keep === "number" ? [keep] : [];
+    });
+    if (!keeps.length || length - matched > Math.max(...keeps)) return null;
   }
   // Waiting for a source that has said nothing yet: show "searching" only if it was asked for, or something was showing.
   if (!shown.length && !previous && !active.some((a) => a.state === PENDING && a.explicit)) return null;

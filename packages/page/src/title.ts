@@ -50,7 +50,7 @@ export function definePageTitle({ placeholder = "Untitled" }: PageTitleOptions =
  * title, and the next Backspace would erase it; so the cursor moves to the title's end instead.
  */
 const backspaceIntoTitle: Command = (state, dispatch) => {
-  const { $cursor } = state.selection as TextSelection;
+  const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
   const title = state.doc.firstChild;
   if (!$cursor || $cursor.parentOffset > 0 || title?.type.name !== "title") return false;
   if ($cursor.before(1) !== title.nodeSize || $cursor.depth !== 1) return false;

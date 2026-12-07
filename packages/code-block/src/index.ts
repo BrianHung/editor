@@ -22,7 +22,7 @@ import { captionFocusPlugin, toggleCodeCaption } from "./options";
 import { vscodePastePlugin } from "./paste";
 import { codeBlock } from "./schema";
 
-export { codeBlock } from "./schema";
+export { codeBlock, codeCaptionOf, codeLanguageOf } from "./schema";
 
 export {
   codeBlockToParagraph,

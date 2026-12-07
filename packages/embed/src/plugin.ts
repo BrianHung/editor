@@ -3,7 +3,7 @@ import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { embedProviders, genericProvider, parseEmbedURL, resolveEmbed } from "./providers";
-import type { BookmarkAttrs } from "./schema";
+import { type BookmarkAttrs, bookmarkAttrsOf } from "./schema";
 
 /** What a page says about itself, for a bookmark's card. Any of it may be missing. */
 export type BookmarkMetadata = Partial<Pick<BookmarkAttrs, "title" | "description" | "image" | "icon">>;
@@ -130,8 +130,9 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
         if (!tr.docChanged || isRemoteTransaction(tr, state)) return lookups;
         let serial = lookups.at(-1)?.serial ?? 0;
         const add = nodesIn(tr.doc, changedRanges([tr]), "bookmark")
-          .filter(({ node }) => node.attrs.url && node.attrs.title === null)
-          .map(({ node }) => ({ serial: ++serial, url: node.attrs.url as string }));
+          .map(({ node }) => bookmarkAttrsOf(node))
+          .filter(({ url, title }) => url && title === null)
+          .map(({ url }) => ({ serial: ++serial, url }));
         return add.length ? [...lookups, ...add].slice(-32) : lookups;
       },
     },

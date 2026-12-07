@@ -1,7 +1,6 @@
 import { closeHistory } from "prosemirror-history";
 import type { Node } from "prosemirror-model";
-import type { Command, EditorState, Transaction } from "prosemirror-state";
-import { Transform } from "prosemirror-transform";
+import { type Command, EditorState, type Transaction } from "prosemirror-state";
 import {
   addColumn,
   addColumnAfter,
@@ -183,9 +182,9 @@ function resizeIn(tr: Transaction, tablePos: number, axis: TableAxis, delta: num
     else if (delta > 0) {
       // prosemirror-tables' addColumn maps its positions through all of the transaction's steps, not
       // only its own, so a second column in one transaction lands out of place: add each in a
-      // transform of its own, then take its steps.
-      const column = new Transform(tr.doc);
-      addColumn(column as Transaction, rect, map.width);
+      // transaction of its own, then take its steps.
+      const column = EditorState.create({ doc: tr.doc }).tr;
+      addColumn(column, rect, map.width);
       for (const step of column.steps) tr.step(step);
     } else if (emptyLast(table, axis)) {
       if (axis === "row") removeRow(tr, rect, map.height - 1);

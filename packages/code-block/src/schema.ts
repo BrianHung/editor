@@ -3,6 +3,12 @@ import type { EditorState } from "prosemirror-state";
 import { normalizeLanguage } from "./languages";
 
 /** The code block at `pos` in `doc`, or null when there is none, `pos` past the end included. */
+/** A code block's language, `""` for plain text. */
+export const codeLanguageOf = (node: Node): string => (typeof node.attrs.language === "string" ? node.attrs.language : "");
+
+/** A code block's caption, or `null` when it has none (an empty string is one being written). */
+export const codeCaptionOf = (node: Node): string | null => (typeof node.attrs.caption === "string" ? node.attrs.caption : null);
+
 export function codeBlockAt(doc: Node, pos: number): Node | null {
   if (pos < 0 || pos >= doc.content.size) return null;
   const node = doc.nodeAt(pos);

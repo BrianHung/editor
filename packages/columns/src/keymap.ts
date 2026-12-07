@@ -18,7 +18,7 @@ function columnDepth($pos: ResolvedPos): number {
 const arrow =
   (dir: Dir): Command =>
   (state, dispatch, view) => {
-    const { $cursor } = state.selection as TextSelection;
+    const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
     if (!$cursor) return false;
     const depth = columnDepth($cursor);
     if (!depth) return false;
@@ -41,7 +41,7 @@ const arrow =
  * column gives way to its blocks.
  */
 const backspace: Command = (state, dispatch) => {
-  const { $cursor } = state.selection as TextSelection;
+  const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
   if (!$cursor || $cursor.parentOffset > 0) return false;
   const depth = columnDepth($cursor);
   if (!depth || $cursor.index(depth - 1) === 0) return false;

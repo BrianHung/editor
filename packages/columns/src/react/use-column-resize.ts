@@ -14,7 +14,7 @@ export interface ColumnGap {
 
 function columnsOf(view: EditorView, pos: number): HTMLElement[] {
   const dom = view.nodeDOM(pos);
-  return dom instanceof HTMLElement ? ([...dom.children].filter((el) => el.hasAttribute("data-column")) as HTMLElement[]) : [];
+  return dom instanceof HTMLElement ? [...dom.children].filter((el) => el instanceof HTMLElement).filter((el) => el.hasAttribute("data-column")) : [];
 }
 
 /** The gap under a point, if the point is between two columns. */

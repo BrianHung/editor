@@ -5,7 +5,7 @@ import { defaultMentionKinds, type MentionKind, mentionSpec } from "./schema";
 
 export { deleteMentionBefore, insertMention, mentionBeforeToText, selectMentionBefore } from "./commands";
 export { pageLinkRule, type ResolvePage } from "./rules";
-export { defaultMentionKinds, type MentionAttrs, type MentionKind, type MentionSpecOptions, mentionSpec, mentionText } from "./schema";
+export { defaultMentionKinds, type MentionAttrs, type MentionKind, type MentionSpecOptions, mentionAttrsOf, mentionSpec, mentionText } from "./schema";
 
 /** Options for `defineMentions`. */
 export interface MentionsOptions {

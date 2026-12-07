@@ -9,22 +9,19 @@ import type { NodeView, ViewMutationRecord } from "prosemirror-view";
 function writeColumns(node: Node, colgroup: HTMLTableColElement, table: HTMLTableElement) {
   const row = node.firstChild;
   if (!row) return;
-  let col = colgroup.firstElementChild as HTMLElement | null;
+  const cols = [...colgroup.children].filter((el) => el instanceof HTMLTableColElement);
+  let at = 0;
   row.forEach((cell) => {
-    const { colspan, colwidth } = cell.attrs as { colspan: number; colwidth: number[] | null };
-    for (let i = 0; i < colspan; i++) {
+    const colspan: number = cell.attrs.colspan;
+    const colwidth: readonly number[] | null = cell.attrs.colwidth;
+    for (let i = 0; i < colspan; i++, at++) {
       const width = colwidth?.[i];
       const css = width ? `${width}px` : "";
-      if (!col) col = colgroup.appendChild(document.createElement("col"));
+      const col = cols[at] ?? colgroup.appendChild(document.createElement("col"));
       if (col.style.width !== css) col.style.width = css;
-      col = col.nextElementSibling as HTMLElement | null;
     }
   });
-  while (col) {
-    const next = col.nextElementSibling as HTMLElement | null;
-    col.remove();
-    col = next;
-  }
+  for (const col of cols.slice(at)) col.remove();
   // A resize in progress sizes the table; once it's in the document, the stylesheet does again.
   table.style.width = "";
   table.style.minWidth = "";
@@ -114,7 +111,7 @@ export class TableView implements NodeView {
   };
 
   private measure() {
-    const row = this.contentDOM.firstElementChild as HTMLElement | null;
+    const row = this.contentDOM.firstElementChild;
     if (!this.listening || !row || !this.dom.isConnected) return this.place(0);
     const box = scrollParent(this.dom);
     const inset = Number.parseFloat(getComputedStyle(this.dom).getPropertyValue("--editor-table-sticky-top")) || 0;
