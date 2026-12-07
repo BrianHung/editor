@@ -1,5 +1,3 @@
-import { addEffects, defineEffect, effectOf } from "@editor-components/core";
-import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { blockText, compileQuery, defaultFindOptions, expandReplacement, type FindMatch, type FindOptions, matchRange } from "./search";
@@ -23,12 +21,9 @@ interface PluginState extends FindState {
   pattern: RegExp | null;
   /** Goes up each time the current match should scroll into view. */
   reveal: number;
-  /** The matches marked: mapped through an edit, with only the textblocks it changed marked again. */
-  decorations: DecorationSet;
 }
 
-/** A change to the find bar: any of its fields. */
-interface FindUpdate {
+interface Meta {
   open?: boolean;
   query?: string;
   options?: Partial<FindOptions>;
@@ -40,7 +35,6 @@ interface FindUpdate {
 }
 
 const key = new PluginKey<PluginState>("find");
-const updateFind = defineEffect<FindUpdate>();
 const NONE: readonly FindMatch[] = [];
 
 const initial: PluginState = {
@@ -52,7 +46,6 @@ const initial: PluginState = {
   error: null,
   pattern: null,
   reveal: 0,
-  decorations: DecorationSet.empty,
 };
 
 const sameOptions = (a: FindOptions, b: FindOptions) => a.caseSensitive === b.caseSensitive && a.wholeWord === b.wholeWord && a.regex === b.regex;
@@ -72,9 +65,9 @@ function indexFrom(matches: readonly FindMatch[], pos: number): number {
 
 /**
  * The matches after a change: those outside the changed textblocks are mapped through it, and only
- * the changed textblocks (`blocks`, as content ranges) are searched again.
+ * the changed textblocks are searched again.
  */
-function updateMatches(prev: readonly FindMatch[], tr: Transaction, pattern: RegExp): { matches: readonly FindMatch[]; blocks: [number, number][] } {
+function updateMatches(prev: readonly FindMatch[], tr: Transaction, pattern: RegExp): readonly FindMatch[] {
   const { doc, mapping } = tr;
   const blocks: [number, number][] = [];
   mapping.maps.forEach((map, i) => {
@@ -98,56 +91,18 @@ function updateMatches(prev: readonly FindMatch[], tr: Transaction, pattern: Reg
     if (to - from !== match.to - match.from || dirty(from)) continue;
     kept.push({ from, to });
   }
-  if (!blocks.length) return { matches: kept, blocks };
+  if (!blocks.length) return kept;
   const seen = new Set<number>();
   for (const [start] of blocks) {
     if (seen.has(start)) continue;
     seen.add(start);
     kept.push(...matchRange(doc, pattern, start, start));
   }
-  return { matches: kept.sort((a, b) => a.from - b.from), blocks };
-}
-
-const MATCH = { "data-find-match": "" };
-const CURRENT = { "data-find-match": "", "data-find-current": "" };
-const mark = (match: FindMatch, current: boolean) => Decoration.inline(match.from, match.to, current ? CURRENT : MATCH, { current });
-
-/** Every match marked, the current one as current. */
-const markAll = (doc: Node, matches: readonly FindMatch[], current: number) =>
-  DecorationSet.create(
-    doc,
-    matches.map((m, i) => mark(m, i === current)),
-  );
-
-/** The marks after an edit: mapped, with the textblocks it changed marked again. */
-function remark(set: DecorationSet, tr: Transaction, matches: readonly FindMatch[], blocks: readonly [number, number][]): DecorationSet {
-  set = set.map(tr.mapping, tr.doc);
-  const stale: Decoration[] = [];
-  const add: Decoration[] = [];
-  for (const [start, end] of blocks) {
-    stale.push(...set.find(start, end));
-    for (let i = indexFrom(matches, start); i >= 0 && i < matches.length; i++) {
-      const match = matches[i];
-      // indexFrom wraps to the first match past the last: that one isn't in this block.
-      if (!match || match.from > end || match.from < start) break;
-      add.push(mark(match, false));
-    }
-  }
-  return set.remove(stale).add(tr.doc, add);
-}
-
-/** The marks with `current` as the current match; the one marked current before is at `before`, if anywhere. */
-function markCurrent(set: DecorationSet, doc: Node, matches: readonly FindMatch[], current: number, before: FindMatch | null): DecorationSet {
-  const was = before ? set.find(before.from, before.to, (spec) => spec.current) : [];
-  const now = matches[current];
-  if (was.length === (now ? 1 : 0) && (!now || (was[0]!.from === now.from && was[0]!.to === now.to))) return set;
-  const replaced = now ? set.find(now.from, now.to).filter((d) => d.from === now.from && d.to === now.to) : [];
-  const restored = was.map((d) => mark(d, false));
-  return set.remove([...was, ...replaced]).add(doc, [...restored, ...(now ? [mark(now, true)] : [])]);
+  return kept.sort((a, b) => a.from - b.from);
 }
 
 function apply(tr: Transaction, prev: PluginState): PluginState {
-  const meta = effectOf(tr, updateFind);
+  const meta = tr.getMeta(key) as Meta | undefined;
   if (!meta && !tr.docChanged) return prev;
   const next: PluginState = { ...prev };
   if (meta?.open !== undefined) next.open = meta.open;
@@ -160,18 +115,13 @@ function apply(tr: Transaction, prev: PluginState): PluginState {
     Object.assign(next, compileQuery(query, options));
   }
   let anchor = meta?.anchor;
-  let marked: DecorationSet | null = null;
-  let fresh = false;
   if (!next.open || !next.pattern) {
     next.matches = NONE;
   } else if (changed || !prev.open) {
-    fresh = true;
     next.matches = matchRange(tr.doc, next.pattern);
     anchor ??= tr.selection.from;
   } else if (tr.docChanged) {
-    const { matches, blocks } = updateMatches(prev.matches, tr, next.pattern);
-    next.matches = matches;
-    marked = remark(prev.decorations, tr, matches, blocks);
+    next.matches = updateMatches(prev.matches, tr, next.pattern);
     // The current match stays current if it survived, or the next one after it does.
     const was = prev.matches[prev.current];
     if (was) anchor ??= tr.mapping.map(was.from, 1);
@@ -182,14 +132,25 @@ function apply(tr: Transaction, prev: PluginState): PluginState {
   else if (anchor !== undefined) next.current = indexFrom(next.matches, anchor);
   else next.current = Math.min(Math.max(prev.current, 0), count - 1);
   if (meta?.reveal) next.reveal++;
-  if (!next.matches.length) next.decorations = DecorationSet.empty;
-  else if (fresh) next.decorations = markAll(tr.doc, next.matches, next.current);
-  else if (next.matches !== prev.matches || next.current !== prev.current) {
-    const was = prev.matches[prev.current];
-    const before = was ? { from: tr.mapping.map(was.from, -1), to: tr.mapping.map(was.to, 1) } : null;
-    next.decorations = markCurrent(marked ?? prev.decorations, tr.doc, next.matches, next.current, before);
-  }
   return next;
+}
+
+const decorationCache = new WeakMap<PluginState, DecorationSet>();
+
+function decorations(state: EditorState): DecorationSet {
+  const find = key.getState(state);
+  if (!find?.matches.length) return DecorationSet.empty;
+  let set = decorationCache.get(find);
+  if (!set) {
+    set = DecorationSet.create(
+      state.doc,
+      find.matches.map((m, i) =>
+        Decoration.inline(m.from, m.to, i === find.current ? { "data-find-match": "", "data-find-current": "" } : { "data-find-match": "" }),
+      ),
+    );
+    decorationCache.set(find, set);
+  }
+  return set;
 }
 
 /** Scroll an element into the middle of the window, unless all of it is already in view. */
@@ -206,7 +167,7 @@ export function findPlugin(): Plugin<PluginState> {
   return new Plugin<PluginState>({
     key,
     state: { init: () => initial, apply: (tr, prev) => apply(tr, prev) },
-    props: { decorations: (state) => key.getState(state)?.decorations ?? null },
+    props: { decorations },
     view: () => ({
       update(view, prevState) {
         const now = key.getState(view.state);
@@ -222,7 +183,7 @@ export function findState(state: EditorState): FindState {
   return { open, query, options, matches, current, error };
 }
 
-const update = (state: EditorState, change: FindUpdate) => addEffects(state.tr, updateFind.of(change)).setMeta("addToHistory", false);
+const update = (state: EditorState, meta: Meta) => state.tr.setMeta(key, meta).setMeta("addToHistory", false);
 
 /** The selected text, when it is short and on one line: what ⌘F starts looking for. */
 function selectedQuery(state: EditorState): string | undefined {
@@ -289,7 +250,7 @@ export const replaceCurrent =
     if (dispatch) {
       const text = replacementFor(state, find, match, replacement);
       const tr = state.tr.insertText(text, match.from, match.to);
-      dispatch(addEffects(tr, updateFind.of({ anchor: match.from + text.length, reveal: true })));
+      dispatch(tr.setMeta(key, { anchor: match.from + text.length, reveal: true } satisfies Meta));
     }
     return true;
   };
