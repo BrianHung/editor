@@ -33,7 +33,7 @@ const extension = union(defineBasicExtension(), defineAutocomplete({ sources: [b
 
 Return null synchronously where a source has nothing to offer, as `people` does before `@`; an answer that is a promise shows the list as pending until it comes.
 
-Sources are a facet, so any extension can add one: `completionSources.of(people)` adds a source and turns autocomplete on. `autocompleteConfig.of({ activateOnTyping: false })` sets the options. `defineAutocomplete({ sources, ...options })` is the same as adding each of them.
+Sources are a facet, so any extension can add one: `completionSources.of(people)` adds a source and turns autocomplete on, which lets a menu bring its own source with `useExtension`. `defineAutocomplete({ sources, activateOnTyping, closeOnBlur })` adds sources and sets the options.
 
 ## Sources and results
 
@@ -69,20 +69,37 @@ While the list is open it takes these keys before any other binding, so Enter pi
 
 ## State
 
-`completionStatus(state)` (`"active"`, `"pending"` or null), `openCompletion(state)`, `currentCompletions(state)`, `selectedCompletion(state)`, `completionId(state)`, and the commands, each a creator that returns a ProseMirror `Command`: `startCompletion()`, `closeCompletion()`, `acceptCompletion(index?)`, `moveCompletionSelection(forward, by)` and `setSelectedCompletion(index)`.
+`autocompleteState(state)` returns the open list, or null while it's closed: its `options`, the `highlighted` index, whether it's `pending`, and the range the options replace (`from`, `queryFrom`).
 
-While the list is open the text has `aria-expanded`, `aria-haspopup="listbox"`, `aria-autocomplete="list"`, `aria-controls` and `aria-activedescendant`. The trigger and query are in a `[data-autocomplete-query]` span whose value is the trigger (`[data-autocomplete-query="@"]`), and the placeholder in `.autocomplete-placeholder`, to style as a chip.
+| Command | Does |
+|---|---|
+| `openCompletion()` | Asks every source where the cursor is (⌃Space). |
+| `closeCompletion()` | Closes the list for the rest of the word (Escape). |
+| `acceptCompletion(index?)` | Picks the highlighted option, or the one at `index`. A completion whose `apply` is a function needs the view. |
+| `moveCompletionHighlight(dir, by?)` | Moves the highlight down (`1`) or up (`-1`), by an option or a `"page"`. |
+| `highlightCompletion(index)` | Highlights an option, as the pointer does. |
+| `setCompletionList(id)` | Names the listbox on screen. `Autocomplete.Root` does this for you. |
+
+While the list is open the text has `aria-expanded`, `aria-haspopup="listbox"` and `aria-autocomplete="list"`, and, once a listbox is named, `aria-controls` and `aria-activedescendant`. The trigger and query are in a `[data-autocomplete-query]` span whose value is the trigger (`[data-autocomplete-query="@"]`), and the placeholder in `.autocomplete-placeholder`, to style as a chip.
 
 ## React
 
-`@editor-components/autocomplete/react` has `useAutocomplete()` (whether the list is open and pending, its `groups`, the `query` typed after the trigger, the highlighted `active` option for a preview, and an `anchor` at the query's chip) and unstyled parts: `Autocomplete.Provider`, `List`, `Group`, `Item`, `CloseItem` (the close option's row, after the list), `Label` (the match in `<mark>`s) and `Status`.
+`useAutocomplete()` from `@editor-components/autocomplete/react` returns:
+
+- `open` and `anchor`, a `VirtualAnchor` at the query's chip, for a popover.
+- `popupProps`, to spread on the popover's popup, so a press in it keeps the text's focus.
+- `options`, the same in `groups` by section, `pending`, and the `query` typed after the trigger.
+- `highlighted` and `highlightedOption`, for a preview beside the list.
+- `highlight(index)`, `accept(index)` and `close()`.
+
+The unstyled parts are `Autocomplete.Root`, `List`, `Group`, `Item`, `CloseItem` (the close option's row, after the list), `Label` (the match in `<mark>`s) and `Status`.
 
 ```tsx
 const list = useAutocomplete<Block>();
 <Popover.Root open={list.open}>
   <Popover.Positioner anchor={list.anchor} side="bottom" align="start">
-    <Popover.Popup initialFocus={false} finalFocus={false}>
-      <Autocomplete.Provider value={list}>
+    <Popover.Popup {...list.popupProps} initialFocus={false} finalFocus={false}>
+      <Autocomplete.Root value={list}>
         <Autocomplete.List aria-label="Blocks">
           {list.groups.map((group) => (
             <Autocomplete.Group key={group.section?.name} label={group.section?.name}>
@@ -96,7 +113,7 @@ const list = useAutocomplete<Block>();
           ))}
         </Autocomplete.List>
         <Autocomplete.Status pending="Searching…" empty="No results" />
-      </Autocomplete.Provider>
+      </Autocomplete.Root>
     </Popover.Popup>
   </Popover.Positioner>
 </Popover.Root>

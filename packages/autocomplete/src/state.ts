@@ -26,11 +26,11 @@ interface Active {
   maps: readonly StepMap[];
 }
 
-/** The open list. */
-export interface Open {
+/** The open list: what `autocompleteState` returns. */
+export interface AutocompleteState {
   options: readonly Option[];
-  /** The highlighted option, or -1. */
-  selected: number;
+  /** The highlighted option's index, or -1. `options.length` is the close option, where the list has one. */
+  highlighted: number;
   /** Whether a source is still answering; the options shown are its last answer. */
   pending: boolean;
   /** The start of the replaced range (the trigger), for the list to line up with; null until a source answers. */
@@ -39,29 +39,34 @@ export interface Open {
   placeholder: string | undefined;
   /** Whether the list ends with an option that closes it; its index is `options.length`. */
   closeOption: boolean;
-  /** How long the query was when options last matched it, for `keepEmpty` given as a number. */
+  /** @internal How long the query was when options last matched it, for `keepEmpty` given as a number. */
   matched: number;
 }
 
-interface AutocompleteState {
+type Open = AutocompleteState;
+
+interface PluginState {
   active: readonly Active[];
   open: Open | null;
   /** Escape closed a list whose range started here: answers starting here are ignored until the cursor leaves the word (back to its start or before). */
   dismissed: number | null;
   /** Enter or Tab pressed while a source was still answering: it acts once the answers are in. */
   held: KeyboardEvent | null;
-  id: string;
+  /** The id of the list on screen, which the text's `aria-controls` names; set by the React parts. */
+  list: string | null;
 }
 
 type Meta =
   | { type: "start" }
   | { type: "close"; dismiss: boolean }
-  | { type: "select"; index: number }
+  | { type: "highlight"; index: number }
+  | { type: "list"; id: string | null }
   | { type: "hold"; event: KeyboardEvent | null }
   | { type: "running"; source: number; query: Running }
   | { type: "answer"; source: number; query: Running | null; result: CompletionResult | null };
 
-const key = new PluginKey<AutocompleteState>("autocomplete");
+const key = new PluginKey<PluginState>("autocomplete");
+const blurTimers = new WeakMap<EditorView, ReturnType<typeof setTimeout>>();
 const inFlight = new WeakMap<EditorView, Set<Running>>();
 const inactive: Active = { state: INACTIVE, explicit: false, result: null, query: null, maps: [] };
 const pending = (explicit: boolean, result: CompletionResult | null = null): Active => ({ state: PENDING, explicit, result, query: null, maps: [] });
@@ -177,15 +182,15 @@ function buildOpen(active: readonly Active[], state: EditorState, previous: Open
   // Waiting for a source that has said nothing yet: show "searching" only if it was asked for, or something was showing.
   if (!shown.length && !previous && !active.some((a) => a.state === PENDING && a.explicit)) return null;
   const closeOption = shown.some((a) => a.result!.closeOption);
-  let selected = options.length || closeOption ? 0 : -1;
-  if (previous && previous.selected >= 0) {
-    const was = previous.options[previous.selected]?.completion;
+  let highlighted = options.length || closeOption ? 0 : -1;
+  if (previous && previous.highlighted >= 0) {
+    const was = previous.options[previous.highlighted]?.completion;
     const at = options.findIndex((o) => o.completion === was);
-    if (at >= 0) selected = at;
+    if (at >= 0) highlighted = at;
   }
   return {
     options,
-    selected,
+    highlighted,
     pending: isPending,
     from: first ? first.from : (previous?.from ?? null),
     queryFrom,
@@ -195,26 +200,19 @@ function buildOpen(active: readonly Active[], state: EditorState, previous: Open
   };
 }
 
-/** Options for `autocomplete` and `defineAutocomplete`. */
+/** Options for `defineAutocomplete`. */
 export interface AutocompleteOptions {
-  /** Where completions come from: tried in order, every one shown, grouped by section. */
-  // biome-ignore lint/suspicious/noExplicitAny: each source has its own completion type.
-  sources: readonly CompletionSource<any>[];
-  /** Ask the sources as you type. Otherwise only ⌃Space (or `startCompletion()`) does. Default true. */
+  /** Where completions come from: tried in order, every one shown, grouped by section. More can be added with `completionSources.of`. */
+  sources?: readonly CompletionSource[];
+  /** Ask the sources as you type. Otherwise only ⌃Space (or `openCompletion()`) does. Default true. */
   activateOnTyping?: boolean;
   /** Close the list when the text loses focus. Default true. */
   closeOnBlur?: boolean;
 }
 
-/** The plugin, for an editor not built with `@editor-components/core`. Give its keys priority over Enter's. */
-export function autocomplete({ sources, activateOnTyping = true, closeOnBlur = true }: AutocompleteOptions): Plugin<AutocompleteState> {
-  const options = { sources, activateOnTyping, closeOnBlur };
-  return autocompletePlugin(() => options);
-}
-
-/** The plugin, reading its sources and options from each state (from facets, in an editor built with core). */
-export function autocompletePlugin(read: (state: EditorState) => Required<AutocompleteOptions>): Plugin<AutocompleteState> {
-  return new Plugin<AutocompleteState>({
+/** The plugin, reading its sources and options from each state (from facets). */
+export function autocompletePlugin(read: (state: EditorState) => Required<AutocompleteOptions>): Plugin<PluginState> {
+  return new Plugin<PluginState>({
     key,
     state: {
       init: (_, state) => ({
@@ -222,7 +220,7 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         open: null,
         dismissed: null,
         held: null,
-        id: `autocomplete-${Math.random().toString(36).slice(2, 8)}`,
+        list: null,
       }),
       apply(tr, value, before, state) {
         const metas = tr.getMeta(key) as Meta | Meta[] | undefined;
@@ -237,8 +235,10 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         if (dismissed !== null && (cursor(state) ?? -1) <= dismissed) dismissed = null;
         // A held key is for the text it was pressed on: an edit, a move or a closed list lets it go.
         let held = kind === "none" || kind === "mapped" ? value.held : null;
-        let selected: number | null = null;
+        let highlighted: number | null = null;
+        let list = value.list;
         if (meta?.type === "hold") held = meta.event;
+        else if (meta?.type === "list") list = meta.id;
         else if (meta?.type === "start") {
           active = active.map(() => pending(true));
           dismissed = null;
@@ -246,7 +246,7 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
           if (meta.dismiss) dismissed = value.open?.from ?? null;
           active = active.map(() => inactive);
           held = null;
-        } else if (meta?.type === "select") selected = meta.index;
+        } else if (meta?.type === "highlight") highlighted = meta.index;
         else
           for (const m of [metas ?? []].flat()) {
             if (m.type === "running") active = active.map((a, i) => (i === m.source ? { ...a, query: m.query, maps: [] } : a));
@@ -266,9 +266,9 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         const changed = active.some((a, i) => a !== value.active[i]);
         let open = changed ? buildOpen(active, state, value.open) : value.open;
         if (open && !changed && tr.docChanged) open = buildOpen(active, state, value.open);
-        if (open && selected !== null && selected >= 0 && selected < open.options.length + (open.closeOption ? 1 : 0)) open = { ...open, selected };
-        if (!changed && open === value.open && dismissed === value.dismissed && held === value.held) return value;
-        return { ...value, active, open, dismissed, held };
+        if (open && highlighted !== null && highlighted >= 0 && highlighted < open.options.length + (open.closeOption ? 1 : 0)) open = { ...open, highlighted };
+        if (!changed && open === value.open && dismissed === value.dismissed && held === value.held && list === value.list) return value;
+        return { ...value, active, open, dismissed, held, list };
       },
     },
     appendTransaction(_trs, _old, state) {
@@ -331,7 +331,10 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
       return {
         update: watch,
         // Destroyed for a reconfigure as well as with the editor: which one shows once it is over.
-        destroy: () => queueMicrotask(drop),
+        destroy: () => {
+          clearTimeout(blurTimers.get(view));
+          queueMicrotask(drop);
+        },
       };
     },
     props: {
@@ -339,7 +342,7 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         const value = key.getState(view.state);
         const open = value?.open;
         if (event.isComposing || !value) return false;
-        if (event.key === " " && event.ctrlKey && !event.metaKey && !open) return startCompletion()(view.state, view.dispatch, view);
+        if (event.key === " " && event.ctrlKey && !event.metaKey && !open) return openCompletion()(view.state, view.dispatch, view);
         const accepts = (event.key === "Enter" || event.key === "Tab") && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey;
         // Typed fast, Enter can come before a slow source's first answer, while no list shows yet: it
         // waits for the answer, then picks from the list or, if none opens, goes on to the text.
@@ -349,13 +352,13 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
           return true;
         switch (event.key) {
           case "ArrowDown":
-            return moveCompletionSelection(true)(view.state, view.dispatch, view);
+            return moveCompletionHighlight(1)(view.state, view.dispatch, view);
           case "ArrowUp":
-            return moveCompletionSelection(false)(view.state, view.dispatch, view);
+            return moveCompletionHighlight(-1)(view.state, view.dispatch, view);
           case "PageDown":
-            return moveCompletionSelection(true, "page")(view.state, view.dispatch, view);
+            return moveCompletionHighlight(1, "page")(view.state, view.dispatch, view);
           case "PageUp":
-            return moveCompletionSelection(false, "page")(view.state, view.dispatch, view);
+            return moveCompletionHighlight(-1, "page")(view.state, view.dispatch, view);
           case "Enter":
           case "Tab":
             if (event.shiftKey) return false;
@@ -374,18 +377,26 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
       handleDOMEvents: {
         blur(view) {
           if (!read(view.state).closeOnBlur) return false;
-          setTimeout(() => {
-            if (!view.isDestroyed && !view.hasFocus() && key.getState(view.state)?.open)
-              view.dispatch(view.state.tr.setMeta(key, { type: "close", dismiss: false } satisfies Meta));
-          }, 10);
+          // Focus may be passing to the list itself; look once it has settled.
+          clearTimeout(blurTimers.get(view));
+          blurTimers.set(
+            view,
+            setTimeout(() => {
+              if (!view.isDestroyed && !view.hasFocus() && key.getState(view.state)?.open)
+                view.dispatch(view.state.tr.setMeta(key, { type: "close", dismiss: false } satisfies Meta));
+            }, 10),
+          );
           return false;
         },
       },
       attributes(state): Record<string, string> {
         const value = key.getState(state);
         if (!value?.open) return {};
-        const attrs: Record<string, string> = { "aria-autocomplete": "list", "aria-haspopup": "listbox", "aria-expanded": "true", "aria-controls": value.id };
-        if (value.open.selected >= 0) attrs["aria-activedescendant"] = `${value.id}-${value.open.selected}`;
+        const attrs: Record<string, string> = { "aria-autocomplete": "list", "aria-haspopup": "listbox", "aria-expanded": "true" };
+        if (value.list) {
+          attrs["aria-controls"] = value.list;
+          if (value.open.highlighted >= 0) attrs["aria-activedescendant"] = `${value.list}-${value.open.highlighted}`;
+        }
         return attrs;
       },
       decorations(state) {
@@ -431,87 +442,95 @@ function release(view: EditorView) {
   else view.someProp("handleKeyDown", (f) => f(view, event));
 }
 
+const ui = (state: EditorState, meta: Meta) => state.tr.setMeta(key, meta).setMeta("addToHistory", false);
+
 /** Open the list where the cursor is, asking every source: ⌃Space. */
-export const startCompletion = (): Command => (state, dispatch) => {
+export const openCompletion = (): Command => (state, dispatch) => {
   if (!key.getState(state)) return false;
-  dispatch?.(state.tr.setMeta(key, { type: "start" } satisfies Meta));
+  dispatch?.(ui(state, { type: "start" }));
   return true;
 };
 
 /** Close the list, and keep it closed while you go on typing the same word: Escape. */
 export const closeCompletion = (): Command => (state, dispatch) => {
   if (!key.getState(state)?.open) return false;
-  dispatch?.(state.tr.setMeta(key, { type: "close", dismiss: true } satisfies Meta));
+  dispatch?.(ui(state, { type: "close", dismiss: true }));
   return true;
 };
 
-/** Move the highlight by one option, or by a page; it wraps from the last to the first, through the close option where the list has one. */
-export function moveCompletionSelection(forward: boolean, by: "option" | "page" = "option"): Command {
+/**
+ * Move the highlight by one option, or by a page, down (1) or up (-1). By one, it wraps from the
+ * last to the first, through the close option where the list has one.
+ */
+export function moveCompletionHighlight(dir: -1 | 1, by: "option" | "page" = "option"): Command {
   return (state, dispatch) => {
     const open = key.getState(state)?.open;
     if (!open) return false;
     const count = open.options.length + (open.closeOption ? 1 : 0);
     if (!count) return true;
-    const step = by === "page" ? 8 : 1;
-    let index = open.selected + (forward ? step : -step);
-    if (by === "page") index = Math.max(0, Math.min(count - 1, index));
-    else index = (index + count) % count;
-    dispatch?.(state.tr.setMeta(key, { type: "select", index } satisfies Meta));
+    let index = open.highlighted + dir * (by === "page" ? 8 : 1);
+    index = by === "page" ? Math.max(0, Math.min(count - 1, index)) : (index + count) % count;
+    dispatch?.(ui(state, { type: "highlight", index }));
     return true;
   };
 }
 
 /** Highlight the option at `index`, as the pointer does. */
-export function setSelectedCompletion(index: number): Command {
+export function highlightCompletion(index: number): Command {
   return (state, dispatch) => {
     const open = key.getState(state)?.open;
     if (!open || index < 0 || index >= open.options.length + (open.closeOption ? 1 : 0)) return false;
-    if (index !== open.selected) dispatch?.(state.tr.setMeta(key, { type: "select", index } satisfies Meta));
+    if (index !== open.highlighted) dispatch?.(ui(state, { type: "highlight", index }));
     return true;
   };
 }
 
-/** Pick the highlighted option (or the one at `index`): Enter and Tab, or a click. The close option closes the list, as Escape does. */
+/**
+ * Pick the highlighted option, or the one at `index`: Enter and Tab, or a click. The close option
+ * closes the list, as Escape does. A completion whose `apply` is a function needs the view, and
+ * fails without one.
+ */
 export function acceptCompletion(index?: number): Command {
   return (state, dispatch, view) => {
     const value = key.getState(state);
     const open = value?.open;
-    if (open?.closeOption && (index ?? open.selected) === open.options.length) return closeCompletion()(state, dispatch, view);
-    const option = open?.options[index ?? open.selected];
-    if (!value || !open || !option || !view) return false;
-    if (!dispatch) return true;
-    const result = value.active[option.source]?.result;
-    if (!result) return false;
-    const from = result.from;
-    const to = Math.max(cursor(state) ?? from, result.to ?? from);
-    view.dispatch(state.tr.setMeta(key, { type: "close", dismiss: false } satisfies Meta));
+    if (!value || !open) return false;
+    const at = index ?? open.highlighted;
+    if (open.closeOption && at === open.options.length) return closeCompletion()(state, dispatch, view);
+    const option = open.options[at];
+    const result = option && value.active[option.source]?.result;
+    if (!option || !result) return false;
     const { completion } = option;
     const apply = completion.apply ?? completion.label;
-    if (typeof apply === "string") view.dispatch(view.state.tr.insertText(apply, from, to).scrollIntoView());
-    else apply(view, completion, from, to);
+    if (typeof apply !== "string" && !view) return false;
+    if (!dispatch) return true;
+    const from = result.from;
+    const to = Math.max(cursor(state) ?? from, result.to ?? from);
+    const tr = state.tr.setMeta(key, { type: "close", dismiss: false } satisfies Meta);
+    if (typeof apply === "string") dispatch(tr.insertText(apply, from, to).scrollIntoView());
+    else {
+      dispatch(tr.setMeta("addToHistory", false));
+      apply(view!, completion, from, to);
+    }
     return true;
   };
 }
 
-/** "active" while the list is open with answers, "pending" while a source is still answering, or null. */
-export function completionStatus(state: EditorState): "active" | "pending" | null {
-  const open = key.getState(state)?.open;
-  return !open ? null : open.pending ? "pending" : "active";
-}
-
-/** The open list, or null: its options, the highlighted one, and the range they replace. */
-export function openCompletion(state: EditorState): Open | null {
+/** The open list, or null while it is closed: its options, the highlighted one, and the range they replace. */
+export function autocompleteState(state: EditorState): AutocompleteState | null {
   return key.getState(state)?.open ?? null;
 }
 
-/** The options shown, in order. */
-export const currentCompletions = (state: EditorState): readonly Option[] => key.getState(state)?.open?.options ?? [];
-
-/** The highlighted completion, or null. */
-export function selectedCompletion(state: EditorState): Completion | null {
-  const open = key.getState(state)?.open;
-  return open && open.selected >= 0 ? (open.options[open.selected]?.completion ?? null) : null;
-}
-
-/** The list's element id, which the text's `aria-controls` names; `${id}-${index}` names each option. */
-export const completionId = (state: EditorState): string | null => key.getState(state)?.id ?? null;
+/**
+ * Name the listbox on screen, for the text's `aria-controls` and `aria-activedescendant`
+ * (`${id}-${index}` names each option), or null when it goes. With `ifCurrent`, only while that is
+ * still the name. `Autocomplete.Root` does this; a list of your own calls it.
+ */
+export const setCompletionList =
+  (id: string | null, { ifCurrent }: { ifCurrent?: string } = {}): Command =>
+  (state, dispatch) => {
+    const value = key.getState(state);
+    if (!value || (ifCurrent !== undefined && value.list !== ifCurrent)) return false;
+    dispatch?.(ui(state, { type: "list", id }));
+    return true;
+  };

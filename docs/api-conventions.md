@@ -95,9 +95,9 @@ UI's virtual references take.
 - It is a **value, not a function**. A hook gives a new object when what it stands for changes (another
   block, another link), so a positioner re-anchors, and keeps the same object otherwise.
 - It measures each time it is asked, so it follows edits, scrolling and resizing.
-- Make one with `rangeAnchor(view, from, to)` (a range of text), `lineAnchor(view, pos)` (the cursor's
-  line), `chipAnchor(view, pos, selector)` (a trigger's query) or `elementAnchor(find, fallback)` (an
-  element looked up each time).
+- Make one with `rangeAnchor(view, { from, to })` (a range of text), `lineAnchor(view, pos)` (the cursor's
+  line) or `elementAnchor(find, fallback)` (an element looked up each time). `useAutocomplete()`
+  gives one for the query being completed.
 
 ### Parts
 
@@ -176,8 +176,8 @@ prosemirror-collab): check that both documents end the same and that neither wro
 
 These predate the conventions and change before `1.0.0`:
 
-- `Autocomplete.Provider` and `LinkPopover.Provider` take a hook's result as `value`, while
-  `Find.Root` calls its hook itself.
+- `LinkPopover.Provider` is named `Provider` where `Autocomplete.Root` and `Find.Root` are `Root`;
+  all three take their hook's result as `value`.
 - The bubble menu and the block handle mark their elements with `BUBBLE_MENU_PART` and
   `BLOCK_HANDLE_PART` attributes rather than `data-slot` only.
 - The `columns` normalizer still writes on every peer, against rule 1.

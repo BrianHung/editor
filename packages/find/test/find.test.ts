@@ -1,8 +1,8 @@
 import { union } from "@editor-components/core";
 import { defineBasicExtension, undo } from "@editor-components/extensions";
+import { collabPeers, setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { closeFind, compileQuery, defineFind, findNext, findPrevious, findState, openFind, replaceAll, replaceCurrent, setFindQuery } from "../src";
-import { setup } from "@editor-components/test-utils";
+import { closeFind, defineFind, findNext, findPrevious, findState, openFind, replaceAll, replaceCurrent, setFindQuery } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 const editor = (content: string) => (current = setup(union(defineBasicExtension(), defineFind()), content));
@@ -36,7 +36,7 @@ test("matches are marked in the text, and next and previous wrap around", () => 
   expect(findState(view.state)).toMatchObject({ open: false, query: "cat", matches: [] });
 });
 
-test("case, whole word and regular expression options", () => {
+test("case, whole word and regular expression options; a regex may escape punctuation that isn't syntax", () => {
   const { view, run } = editor("<p>Cat cat catalog c4t</p>");
   run(openFind("cat"));
   expect(found(view.state).all).toEqual(["Cat", "cat", "cat"]);
@@ -48,6 +48,8 @@ test("case, whole word and regular expression options", () => {
   expect(found(view.state).all).toEqual(["Cat", "cat", "cat", "c4t"]);
   run(setFindQuery("c(", {}));
   expect(findState(view.state)).toMatchObject({ matches: [], error: expect.any(String) });
+  run(setFindQuery("c\\:|\\-|[\\-4]t"));
+  expect(found(view.state).all).toEqual(["4t"]);
 });
 
 test("replace all is one change that one undo takes back, and fills in groups", () => {
@@ -85,8 +87,16 @@ test("matches stay right through edits, and replacing moves to the next", () => 
   run(closeFind());
 });
 
-test("a regex may escape punctuation that isn't syntax, as most regex flavours allow", () => {
-  const options = { regex: true, caseSensitive: false, wholeWord: false };
-  expect(compileQuery("a\\-b\\:", options).pattern?.test("a-b:")).toBe(true);
-  expect(compileQuery("[a\\-z]", options).pattern?.test("-")).toBe(true);
+test("another peer's edit moves the matches with the text, and the current match stays current", () => {
+  const { peers, sync } = collabPeers("<p>one fish, two fish</p>", {
+    ada: union(defineBasicExtension(), defineFind()),
+    bob: union(defineBasicExtension(), defineFind()),
+  });
+  const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
+  for (const command of [openFind("fish"), findNext()]) command(ada.state, (tr) => ada.edit(() => tr));
+  bob.edit((state) => state.tr.insertText("red fish, ", 1));
+  sync();
+  expect(found(ada.state)).toEqual({ all: ["fish", "fish", "fish"], current: "fish" });
+  const { matches, current } = findState(ada.state);
+  expect(ada.state.doc.textBetween(matches[current]!.from - 4, matches[current]!.to)).toBe("two fish");
 });

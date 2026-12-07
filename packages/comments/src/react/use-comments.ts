@@ -1,5 +1,5 @@
-import { activeComment, type Comment, commentsOf, removeComment, setActiveComment } from "@editor-components/comments";
-import { rangeAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { type Comment, commentsState, removeComment, setActiveComment } from "@editor-components/comments";
+import { rangeAnchor, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
 
 /** A comment with a way to find it on screen. */
@@ -26,8 +26,7 @@ export interface UseComments {
  */
 export function useComments(): UseComments {
   const view = useEditorView();
-  const list = useEditorState(commentsOf);
-  const active = useEditorState(activeComment);
+  const { comments: list, active } = useEditorState(commentsState, shallowEqual);
   const comments = useMemo(() => list.map((c) => ({ ...c, anchor: view ? rangeAnchor(view, c) : null })), [list, view]);
   const setActive = useCallback((id: string | null) => void (view && setActiveComment(id)(view.state, view.dispatch)), [view]);
   const remove = useCallback((id: string) => void (view && removeComment(id)(view.state, view.dispatch)), [view]);

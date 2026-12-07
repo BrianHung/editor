@@ -2,7 +2,8 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { insertEmoji } from "@editor-components/emoji";
-import { EmojiPicker, type EmojiPickerProps, emojiPickerInitialFocus } from "@editor-components/emoji/react";
+import { EmojiPicker, type EmojiPickerProps } from "@editor-components/emoji/react";
+import { emojiPickerInitialFocus } from "emoji-components";
 import { usePortalContainer } from "@editor-components/react";
 import { type ReactNode, useRef, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";

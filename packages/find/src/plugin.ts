@@ -19,8 +19,6 @@ export interface FindState {
 
 interface PluginState extends FindState {
   pattern: RegExp | null;
-  /** Goes up each time something asks for the find field. */
-  focus: number;
   /** Goes up each time the current match should scroll into view. */
   reveal: number;
 }
@@ -34,7 +32,6 @@ interface Meta {
   /** Make the first match at or after this position current. */
   anchor?: number;
   reveal?: boolean;
-  focus?: boolean;
 }
 
 const key = new PluginKey<PluginState>("find");
@@ -48,7 +45,6 @@ const initial: PluginState = {
   current: -1,
   error: null,
   pattern: null,
-  focus: 0,
   reveal: 0,
 };
 
@@ -136,7 +132,6 @@ function apply(tr: Transaction, prev: PluginState): PluginState {
   else if (anchor !== undefined) next.current = indexFrom(next.matches, anchor);
   else next.current = Math.min(Math.max(prev.current, 0), count - 1);
   if (meta?.reveal) next.reveal++;
-  if (meta?.focus) next.focus++;
   return next;
 }
 
@@ -188,14 +183,6 @@ export function findState(state: EditorState): FindState {
   return { open, query, options, matches, current, error };
 }
 
-/**
- * A number that goes up each time the find field is asked for (⌘F). A find field focuses itself,
- * with its text selected, when it changes.
- */
-export function findFocusRequest(state: EditorState): number {
-  return key.getState(state)?.focus ?? 0;
-}
-
 const update = (state: EditorState, meta: Meta) => state.tr.setMeta(key, meta).setMeta("addToHistory", false);
 
 /** The selected text, when it is short and on one line: what ⌘F starts looking for. */
@@ -206,14 +193,14 @@ function selectedQuery(state: EditorState): string | undefined {
 }
 
 /**
- * Open find and ask for its field (⌘F), looking for `query`, or else the selected text, or else
- * the last query. Works while find is open too: it puts focus back in the field.
+ * Open find (⌘F), looking for `query`, or else the selected text, or else the last query, and
+ * scroll the current match into view. A find bar's field takes focus when find opens.
  */
 export const openFind =
   (query?: string): Command =>
   (state, dispatch) => {
     if (!key.getState(state)) return false;
-    dispatch?.(update(state, { open: true, focus: true, reveal: true, query: query ?? selectedQuery(state) }));
+    dispatch?.(update(state, { open: true, reveal: true, query: query ?? selectedQuery(state) }));
     return true;
   };
 

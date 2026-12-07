@@ -1,4 +1,4 @@
-export { diffBlocks, type Range, type ReviewChange, type TextChange } from "./diff";
+export { diffBlocks, type ReviewChange, type ReviewRange, type TextChange } from "./diff";
 export {
   acceptAll,
   acceptChange,
@@ -7,7 +7,7 @@ export {
   rejectAll,
   rejectChange,
   type Review,
-  reviewOf,
+  reviewState,
   selectChange,
   showReview,
 } from "./review";

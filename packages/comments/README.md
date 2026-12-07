@@ -1,6 +1,6 @@
 # @editor-components/comments
 
-Comment anchors for `@editor-components/core`: ranges of text that follow every edit, with the threads and their storage left to your app.
+Comment anchors for `@editor-components/core`: ranges of text that follow every edit. The threads, and where they're stored, belong to your app.
 
 ## Installation
 
@@ -11,12 +11,12 @@ npm i @editor-components/comments
 ## Usage
 
 ```tsx
-import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions";
 import { addComment, defineComments, setComments } from "@editor-components/comments";
 import { useComments } from "@editor-components/comments/react";
-import { Popover } from "@base-ui/react/popover";
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions";
 import { Editor, useCommand } from "@editor-components/react";
+import { Popover } from "@base-ui/react/popover";
 
 const extension = union(defineBasicExtension(), defineComments({ onChange: (anchors) => save(anchors) }));
 
@@ -50,46 +50,48 @@ export function Page() {
 }
 ```
 
-Load the anchors you stored with `setComments(anchors)` once the editor is ready.
+Load the anchors your app has with `setComments(anchors)` once the editor is ready, and again whenever they change in storage.
 
 ## Anchors
 
-A comment's anchor is `{ id, from, to }`, held in plugin state and mapped through every transaction. Text typed at either edge stays outside it. When its text is deleted, the anchor collapses to where the text was and is reported with `orphaned: true`; it isn't removed, so the app decides what happens to the thread.
+An anchor is `{ id, from, to }`, held in plugin state and mapped through every transaction, including another peer's. Text typed at either edge stays outside it. When its text is deleted, the anchor collapses to where the text was and is reported with `orphaned: true`. It isn't removed, so your app decides what happens to the thread. Undoing the deletion puts the anchor back on its text.
 
-Adding, moving and removing anchors isn't part of the undo history. Undoing the deletion that orphaned an anchor puts it back on its text, and redoing it orphans it again.
+Adding, moving and removing anchors isn't part of the undo history.
 
 | Command | Does |
 |---|---|
-| `addComment(id, from?, to?)` | Anchors a comment to a range, the selection by default. Fails on an empty range; an id already in use moves. |
+| `addComment(id, range?)` | Anchors a comment to `{ from, to }`, the selection by default. Fails on an empty range. An id already in use moves. |
 | `removeComment(id)` | Removes an anchor. |
-| `setComments(anchors)` | Replaces every anchor with the ones the app stored. |
+| `setComments(anchors)` | Replaces every anchor with your app's. Anchors equal to the ones held change nothing. |
 | `setActiveComment(id \| null)` | Makes a comment active, or none. |
 
 | Helper | Returns |
 |---|---|
-| `commentsOf(state)` | Every comment, as `{ id, from, to, orphaned }`, in the order they were added. |
+| `commentsState(state)` | `{ comments, active }`: every comment as `{ id, from, to, orphaned }`, in the order added, and the active comment's id or null. |
 | `commentsAt(state, pos)` | The comments whose text covers `pos`. |
-| `activeComment(state)` | The active comment's id, or null. |
 
-`onChange(comments)` is called after an edit, `addComment` or `removeComment` changes the anchors, so the app can store them. It isn't called for `setComments`.
+## Storing comments
+
+`onChange(comments)` reports only what this peer changed: its own edits that move or orphan an anchor, `addComment` and `removeComment`. Another peer's edit moves the anchors here too, but it isn't reported, and `setComments` never is. So, with several peers, each change is written once, by the peer that made it.
+
+How to store anchors depends on your storage:
+
+- **Positions in a document you save whole**, such as JSON on a server with one writer at a time: store what `onChange` reports, and load it with `setComments`.
+- **A CRDT** (Yjs, Automerge, Loro): store each anchor as the CRDT's own cursors (a Yjs relative position, an Automerge cursor), which follow concurrent edits by themselves. Create the thread and its cursors when someone comments, then resolve the cursors to positions and call `setComments` after every change to the document or the threads. Leave `onChange` out: nothing needs writing back. This also suits a binding that replaces the whole document on a remote change, which no position can be mapped through.
+
+Positions stored in a CRDT from several writers can't merge: two peers editing at once would each write their own. Use cursors there.
 
 ## Styling
 
-Commented text is wrapped in an inline decoration with `data-comment` and the ids of every comment on it in `data-comment-ids`; where comments overlap, the text splits into pieces that each list all of theirs. The active comment's pieces have `data-active`. Clicking commented text makes its comment active (the shortest, where several cover it), and clicking other text clears it.
+Commented text is wrapped in an inline decoration with `data-comment`, and the ids of every comment on it in `data-comment-ids`. Where comments overlap, the text splits into pieces that each list all of theirs. The active comment's pieces have `data-active`. Clicking commented text makes its comment active (the shortest, where several cover it), and clicking other text clears it.
 
 ```css
-:root {
-  --comment-highlight: color-mix(in oklab, #f5c400 25%, transparent);
-  --comment-highlight-active: color-mix(in oklab, #f5c400 55%, transparent);
-}
-
 [data-comment] {
-  background: var(--comment-highlight);
-  border-bottom: 2px solid var(--comment-highlight-active);
+  background: color-mix(in oklab, #f5c400 25%, transparent);
 }
 
 [data-comment][data-active] {
-  background: var(--comment-highlight-active);
+  background: color-mix(in oklab, #f5c400 55%, transparent);
 }
 ```
 
@@ -97,11 +99,11 @@ Commented text is wrapped in an inline decoration with `data-comment` and the id
 
 `useComments()` from `@editor-components/comments/react` returns:
 
-- `comments`: each comment with `anchor`, a `VirtualAnchor` measured from its text each time it is asked. Pass it to a popover's `anchor`, or read `anchor?.getBoundingClientRect().top` to place a thread in a margin.
+- `comments`: each comment with `anchor`, a `VirtualAnchor` measured from its text each time it's asked. Pass it to a popover's `anchor`, or read `anchor?.getBoundingClientRect().top` to place a thread in a margin.
 - `active`: the active comment's id, or null.
 - `setActive(id | null)` and `remove(id)`.
 
-It re-renders only when an anchor moves or the active comment changes. The threads, their messages and where they appear are the app's.
+It re-renders only when an anchor moves or the active comment changes.
 
 ## License
 

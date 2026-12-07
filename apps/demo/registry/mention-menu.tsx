@@ -63,9 +63,6 @@ export interface MentionCompletion extends MenuCompletion {
   mention?: Mentionable;
 }
 
-/** @deprecated Use `MentionCompletion`. */
-export type PersonCompletion = MentionCompletion;
-
 /** The mention a `Mentionable` becomes: its id, kind and label, and its emoji, identifier, status and URL when it has them. */
 export const mentionAttrs = (item: Mentionable): MentionAttrs => ({
   id: item.id,

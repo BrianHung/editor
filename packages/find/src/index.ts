@@ -4,9 +4,7 @@ import { closeFind, findNext, findPlugin, findPrevious, openFind } from "./plugi
 export {
   type CloseFindOptions,
   closeFind,
-  findFocusRequest,
   findNext,
-  findPlugin,
   findPrevious,
   type FindState,
   findState,
@@ -15,7 +13,7 @@ export {
   replaceCurrent,
   setFindQuery,
 } from "./plugin";
-export { compileQuery, defaultFindOptions, expandReplacement, type FindMatch, type FindOptions } from "./search";
+export type { FindMatch, FindOptions } from "./search";
 
 /**
  * Find and replace: the find state, the decorations that mark matches (`[data-find-match]`, and

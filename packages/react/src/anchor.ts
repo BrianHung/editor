@@ -51,21 +51,6 @@ export function rangeAnchor(view: EditorView, range: DocRange): VirtualAnchor {
 }
 
 /**
- * What is being typed after a trigger (`/`, `@`), as an anchor: the box of the element a style draws
- * as its chip (`selector`, `[data-autocomplete-query]`), so a menu lines up with the chip's edge, or the
- * caret's box at `pos` before the chip is drawn.
- */
-export function chipAnchor(view: EditorView, pos: number, selector: string): VirtualAnchor {
-  return {
-    getBoundingClientRect: () => {
-      const chip = view.isDestroyed ? null : view.dom.querySelector(selector);
-      return chip?.getBoundingClientRect() ?? rectOf(view, { from: pos, to: pos }) ?? new DOMRect();
-    },
-    contextElement: view.dom,
-  };
-}
-
-/**
  * The cursor at `pos` as an anchor, as tall as its text block: a menu under it clears the whole
  * line, padding included, rather than only the letters.
  */

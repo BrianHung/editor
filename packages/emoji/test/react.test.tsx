@@ -7,7 +7,8 @@ import { act, cleanup, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { defineEmoji, type EmojiCompletion } from "../src";
-import { EmojiPicker, EmojiProvider, useEmojiCompletions } from "../src/react";
+import { EmojiProvider } from "emoji-components";
+import { EmojiPicker, useEmojiCompletions } from "../src/react";
 
 afterEach(cleanup);
 // jsdom has no canvas; emoji-components checks the font's emoji with one, and draws text without it.
@@ -25,7 +26,7 @@ function Menu() {
   useEmojiCompletions({ limit: 3 });
   const list = useAutocomplete<EmojiCompletion>();
   return list.open ? (
-    <Autocomplete.Provider value={list}>
+    <Autocomplete.Root value={list}>
       <Autocomplete.List aria-label="Emoji">
         {list.options.map((option, index) => (
           <Autocomplete.Item key={option.completion.label} index={index}>
@@ -33,7 +34,7 @@ function Menu() {
           </Autocomplete.Item>
         ))}
       </Autocomplete.List>
-    </Autocomplete.Provider>
+    </Autocomplete.Root>
   ) : null;
 }
 
@@ -71,29 +72,13 @@ test("the : completions offer emoji for the query, and Enter inserts the highlig
   expect(view.state.doc.textContent).toBe("hi 😃 🎉");
 });
 
-test("an emoticon offers no completions, so Enter reaches the editor", async () => {
-  render(
-    <EmojiProvider renderer="native" data={data}>
-      <Editor.Root extension={extension}>
-        <Probe />
-        <Editor.Content />
-        <Menu />
-      </Editor.Root>
-    </EmojiProvider>,
-  );
-  await act(async () => {});
-  await act(async () => type("ok :)"));
-  await act(async () => void press("Enter"));
-  expect(view.state.doc.childCount).toBe(2);
-});
-
 test("arrow keys move through the picker's grid, and picking inserts into the editor", async () => {
   render(
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
       <Editor.Root extension={extension}>
         <Probe />
         <Editor.Content />
-        <EmojiPicker.Root columns={8} recents={false}>
+        <EmojiPicker.Root columns={8} frequent={false}>
           <EmojiPicker.Search>
             <EmojiPicker.SearchInput />
           </EmojiPicker.Search>

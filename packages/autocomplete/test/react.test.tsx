@@ -35,7 +35,7 @@ function Menu() {
   const list = useAutocomplete();
   if (!list.open) return null;
   return (
-    <Autocomplete.Provider value={list}>
+    <Autocomplete.Root value={list}>
       <Autocomplete.List aria-label="People">
         {list.groups.map((group) => (
           <Autocomplete.Group key={group.section?.name} label={group.section?.name}>
@@ -47,7 +47,7 @@ function Menu() {
           </Autocomplete.Group>
         ))}
       </Autocomplete.List>
-    </Autocomplete.Provider>
+    </Autocomplete.Root>
   );
 }
 
