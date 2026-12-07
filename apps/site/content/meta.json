@@ -9,6 +9,7 @@
     "docs/prosemirror",
     "docs/registry",
     "docs/collaboration",
+    "docs/markdown",
     "---Components---",
     "docs/page-editor",
     "docs/page-header",

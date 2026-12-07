@@ -14,7 +14,7 @@ export const shortcuts: string[][] = [
   ["Bold, italic, underline, strike, code", "⌘B, ⌘I, ⌘U, ⌘⇧S, ⌘E; `**`, `*` or `_`, `~~` or `~`, `` ` ``"],
   ["Link", "⌘K edits; a URL pasted over a selection links it; a web address typed and followed by a space becomes a link; only http, https, mailto, tel and relative links are kept"],
   ["Arrows and signs", "`->`, `<-`, `>=`, `<=`, `!=` and `--` become →, ←, ≥, ≤, ≠ and — (`defineTypography`)"],
-  ["Pasted Markdown", "Headings, lists, to-dos, quotes, fenced code with its language, tables, dividers, links and marks (`defineMarkdownPaste`)"],
+  ["Pasted Markdown", "Read by each package's Markdown rules (`defineMarkdownPaste` from `@editor-components/markdown`)"],
 ];
 
 export const math: string[][] = [
@@ -735,4 +735,58 @@ export const useCharacterCountResult: PropRow[] = [
   { name: "selection", type: "{ characters, words } | null", description: "The same for the selection; null when nothing is selected." },
   { name: "maxCharacters", type: "number | null", description: "The character limit, or null without one." },
   { name: "maxWords", type: "number | null", description: "The word limit, or null without one." },
+];
+
+export const markdownEntries: string[][] = [
+  ["`@editor-components/extensions/markdown`", "`defineExtensionsMarkdown()`: every node and mark in extensions, or each alone, such as `defineListMarkdown()`"],
+  ["`@editor-components/code-block/markdown`", "`defineCodeBlockMarkdown()`: code blocks and Mermaid"],
+  ["`@editor-components/math/markdown`", "`defineMathMarkdown()`"],
+  ["`@editor-components/table/markdown`", "`defineTableMarkdown()`"],
+  ["`@editor-components/media/markdown`", "`defineMediaMarkdown()`: images, videos and files"],
+  ["`@editor-components/embed/markdown`", "`defineEmbedMarkdown()`: embeds and bookmarks"],
+  ["`@editor-components/mentions/markdown`", "`defineMentionsMarkdown({ kinds? })`"],
+  ["`@editor-components/columns/markdown`", "`defineColumnsMarkdown()`"],
+  ["`@editor-components/toc/markdown`", "`defineTableOfContentsMarkdown()`"],
+  ["`@editor-components/page/markdown`", "`definePageMarkdown()`: the title and settings, as front matter"],
+];
+
+export const markdownNodes: string[][] = [
+  ["Paragraph, heading, quote, divider", "`#`, `>`, `---`", "An empty paragraph"],
+  ["Bullet and numbered lists", "`- `, `1. `", "Nothing"],
+  ["To-do", "`- [ ] `, `- [x] `", "Nothing; blocks nested under a to-do follow it"],
+  ["Toggle list, toggle heading", "`:::toggle`", "Nothing"],
+  ["Callout", "`:::callout{icon color}`; `> [!TIP]` reads as one", "Nothing"],
+  ["Code block, Mermaid", "A fence with its language, then `{wrap caption}`", "Nothing"],
+  ["Math", "`$x$`, `$$` blocks", "Spaces at either end"],
+  ["Table", "GitHub's table, `<br>` for a line break", "Merged cells, widths, a header column, alignment"],
+  ["Image", "`![alt](src)`; `:::figure{width align}` with a caption", "Aspect ratio"],
+  ["Video, file", "`:::video{src}`, `:::file{src name}`", "Aspect ratio"],
+  ["Embed, bookmark", "`:::embed{url}`, `:::bookmark{url title}`", "An embed's aspect ratio"],
+  ["Columns", "`::::columns` holding `:::column{width}`", "Nothing"],
+  ["Table of contents", "`:::toc{color}`", "Nothing"],
+  ["Mention", "`<span data-mention data-id data-kind>`", "Nothing"],
+  ["Page title and settings", "Front matter", "Nothing"],
+  ["Bold, italic, strike, code, link, hard break", "`**`, `*`, `~~`, `` ` ``, `[text](href)`, `\\`", "Nothing"],
+  ["Underline, subscript, superscript, color", "`<u>`, `<sub>`, `<sup>`, `<span data-color>`, `<mark data-background>`", "Nothing"],
+  ["A block's id, alignment, color and width", "Not written", "All of them"],
+];
+
+export const markdownFunctions: [string, string][] = [
+  ["toMarkdown(doc)", "The document as Markdown, with front matter when a rule writes it."],
+  ["fromMarkdown(text, schema)", "A document of `schema` read from Markdown. Throws when the schema has no Markdown rules."],
+  ["defineMarkdownPaste({ test? })", "Pasted plain text that `test` takes for Markdown (`looksLikeMarkdown` by default) becomes blocks."],
+  ["defineMarkdownCopy()", "The clipboard's plain text is what was copied, as Markdown."],
+  ["defineMarkdown(rule)", "Adds a rule for nodes and marks. The first rule for a name wins."],
+  ["container(name)", "A markdown-it plugin reading `:::name{attrs}` as `container_<name>_open` and `_close` tokens."],
+  ["leafContainer(name, { caption? })", "The same for a block whose content is a caption, or none."],
+  ["htmlElement(name, match, { atom? })", "Reads inline HTML elements as tokens."],
+  ["writeContainer(state, node, name, attrs, body?)", "Writes a container, with a fence longer than any inside it."],
+];
+
+export const markdownRule: [string, string][] = [
+  ["nodes, marks", "How each is written: prosemirror-markdown's `(state, node, parent, index)` and `{ open, close }`."],
+  ["tokens", "How each markdown-it token is read: prosemirror-markdown's `ParseSpec`."],
+  ["plugins", "markdown-it plugins the tokens need. A core rule reads the schema from `state.env.schema`."],
+  ["escape", "Characters to escape in text so they aren't read back as syntax."],
+  ["frontMatter", "`write(doc)` returns keys for the front matter; `read(doc, data)` applies them."],
 ];

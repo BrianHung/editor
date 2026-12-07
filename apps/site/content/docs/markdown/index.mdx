@@ -1,0 +1,83 @@
+---
+title: Markdown
+description: Read and write Markdown with each package's rules, paste Markdown as blocks, and copy as Markdown.
+---
+
+import * as api from "@/docs/api";
+import { MarkdownDemo } from "@/pages/examples/markdown/demo";
+import demo from "@/pages/examples/markdown/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <MarkdownDemo />
+</ComponentPreview>
+
+## Installation
+
+<PackageManagers install="@editor-components/markdown prosemirror-markdown" />
+
+## Usage
+
+Each package has its Markdown rules in a `/markdown` entry. Add the rules for the packages you use:
+
+```tsx
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
+import { defineMarkdownCopy, defineMarkdownPaste, fromMarkdown, toMarkdown } from "@editor-components/markdown";
+import { defineTable } from "@editor-components/table";
+import { defineTableMarkdown } from "@editor-components/table/markdown";
+
+const extension = union(
+  defineBasicExtension(),
+  defineTable(),
+  defineExtensionsMarkdown(),
+  defineTableMarkdown(),
+  defineMarkdownPaste(),
+  defineMarkdownCopy(),
+);
+
+const markdown = toMarkdown(view.state.doc);
+const doc = fromMarkdown("# Plan\n\n- [ ] Ship", view.state.schema);
+```
+
+A rule for a node the schema doesn't have is skipped.
+
+<AttrTable head={["Entry", "Rules for"]} rows={api.markdownEntries} />
+
+`defineMarkdownPaste()` reads pasted plain text as Markdown when it looks like Markdown. HTML on the clipboard is pasted as it is, and so is text pasted with ⌘⇧V or into code. `defineMarkdownCopy()` puts what was copied on the clipboard's plain text as Markdown.
+
+## Syntax
+
+`toMarkdown` writes GitHub's Markdown where it has the syntax. A block it has none for is a container, `:::name{attrs}`, its blocks, then `:::`; a container holding another has a longer fence. Inline content it has none for is the HTML the node writes, such as `<u>` or `<span data-color="red">`. The page's title and settings are front matter.
+
+`fromMarkdown` reads GitHub's Markdown, including tables, task lists, alerts and bare links, plus inline HTML, containers and front matter. What no rule reads is kept as text.
+
+<AttrTable head={["Node or mark", "Markdown", "Lost"]} rows={api.markdownNodes} />
+
+## A rule of your own
+
+`defineMarkdown(rule)` adds a rule for your own node. The first rule for a name wins, so a rule with a higher priority replaces a package's.
+
+```ts
+import { container, defineMarkdown, tokenAttrs, writeContainer } from "@editor-components/markdown";
+
+defineMarkdown({
+  nodes: {
+    spoiler: (state, node) => writeContainer(state, node, "spoiler", { reason: node.attrs.reason }, (inner) => inner.renderContent(node)),
+  },
+  tokens: {
+    container_spoiler: { block: "spoiler", getAttrs: (token) => ({ reason: tokenAttrs(token).reason ?? "" }) },
+  },
+  plugins: [container("spoiler")],
+});
+```
+
+## API Reference
+
+### Functions
+
+<DefList rows={api.markdownFunctions} />
+
+### MarkdownRule
+
+<DefList rows={api.markdownRule} />
