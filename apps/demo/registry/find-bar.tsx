@@ -4,7 +4,7 @@ import { Popover } from "@base-ui/react/popover";
 import { Find, useFind } from "@editor-components/find/react";
 import { scrollerOf, useEditorView, usePortalContainer } from "@editor-components/react";
 import { dismissBubbleMenu } from "@editor-components/toolbar";
-import { useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
@@ -73,14 +73,22 @@ export function FindBar({ replace = true, className }: { replace?: boolean; clas
     }),
     [anchor],
   );
+  // It stays inside that frame, in from its sides by the inset, however narrow a phone makes it.
+  const [frame, inset] = useMemo((): [Element | "clipping-ancestors", number] => {
+    const text = anchor?.contextElement;
+    return text ? [scrollerOf(text) ?? "clipping-ancestors", insetOf(text)] : ["clipping-ancestors", 8];
+  }, [anchor]);
   // Find selects its match, as ⌘G steps, and leaves it selected as it closes; that's not a
   // selection of the person's, so a toolbar over the selection stays away until they make one, as
   // Notion shows none over its matches.
   const view = useEditorView();
   const match = find.open ? find.matches[find.current] : undefined;
   const [from, to] = [match?.from, match?.to];
-  useLayoutEffect(() => {
-    if (from !== undefined && to !== undefined && view) dismissBubbleMenu()(view.state, view.dispatch);
+  // After the view has drawn that state (a layout effect here can run before it has), so it is that
+  // selection the toolbar is put away for.
+  useEffect(() => {
+    const selection = view?.state.selection;
+    if (view && selection && selection.from === from && selection.to === to) dismissBubbleMenu()(view.state, view.dispatch);
   }, [from, to, view]);
   // While it's open, what scrolls the text keeps the bar's height as scroll padding, so a match is
   // brought into view below the bar rather than under it.
@@ -110,7 +118,7 @@ export function FindBar({ replace = true, className }: { replace?: boolean; clas
       }}
     >
       <Popover.Portal container={container}>
-        <Popover.Positioner anchor={corner} side="bottom" align="end" collisionPadding={8} sticky className="z-50">
+        <Popover.Positioner anchor={corner} side="bottom" align="end" collisionBoundary={frame} collisionPadding={inset} sticky className="z-50">
           <Popover.Popup
             ref={setPopup}
             aria-label="Find and replace"

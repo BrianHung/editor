@@ -165,19 +165,22 @@ function blockHandleView(view: EditorView) {
     cancelAnimationFrame(frame);
   };
   // A finger hovers nothing: the mouse events a tap fires after its pointer events show no handle,
-  // as Notion's phone app shows none, and the block's menu is ⌘/ away.
+  // as Notion's phone app shows none, and the block's menu is ⌘/ away. Nor does a device whose
+  // primary pointer can't hover, whatever pointer the events claim.
   let touch = false;
+  const hover = view.dom.ownerDocument.defaultView?.matchMedia?.("(hover: hover)");
+  const hovers = () => !touch && (hover?.matches ?? true);
   const pointer = (e: PointerEvent) => {
     touch = e.pointerType === "touch";
   };
   const up = (e: MouseEvent) => {
     pressed = false;
-    if (!touch && e.target instanceof Node && view.dom.contains(e.target)) follow(e.clientX, e.clientY);
+    if (hovers() && e.target instanceof Node && view.dom.contains(e.target)) follow(e.clientX, e.clientY);
   };
   const move = (e: MouseEvent) => {
     if (e.buttons) return cancelAnimationFrame(frame);
     pressed = false;
-    if (!touch) follow(e.clientX, e.clientY);
+    if (hovers()) follow(e.clientX, e.clientY);
   };
   view.dom.addEventListener("mousemove", move);
   window.addEventListener("pointerdown", pointer, true);
