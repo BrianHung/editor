@@ -53,8 +53,7 @@ const endOf = (view: EditorView, to: number): VirtualAnchor => ({
 /**
  * When a toolbar over the selected text should show, and where. It shows while text is selected
  * and the editor or the menu has focus, and hides while the pointer is still dragging out the
- * selection. It waits for a selection made while they have focus: one set from elsewhere, as find
- * selects its match, doesn't open it when focus comes back. Needs `defineBubbleMenu`. It shows in the `"comment"` mode too, where a toolbar
+ * selection, and while `dismissBubbleMenu` has put it away. Needs `defineBubbleMenu`. It shows in the `"comment"` mode too, where a toolbar
  * offers only what doesn't edit (a comment), and never in `"view"`.
  *
  * Put the toolbar in a popover of your own, open while `open` and anchored to `anchor`, and spread
@@ -70,7 +69,7 @@ export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOption
   const { show, focusRequests, from, to } = useEditorState((state) => {
     const menu = bubbleMenuState(state);
     if (!menu) throw new Error("useBubbleMenu needs defineBubbleMenu() in the editor's extension.");
-    return { show: shouldShow(state), focusRequests: menu.focusRequests, from: state.selection.from, to: state.selection.to };
+    return { show: shouldShow(state) && !menu.dismissed, focusRequests: menu.focusRequests, from: state.selection.from, to: state.selection.to };
   }, shallowEqual);
 
   // Focus in the text, the toolbar or a part. Moving between them blurs one and focuses the next in
@@ -97,11 +96,6 @@ export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOption
       clearTimeout(leaving.current);
     };
   }, [view, onFocus, onBlur]);
-
-  // A selection set while neither the text nor the menu had focus is someone else's, until the next.
-  const [elsewhere, setElsewhere] = useState(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: judged as the selection changes, not as focus does
-  useEffect(() => setElsewhere(!focused), [from, to]);
 
   // While the pointer drags out a selection. Kept here rather than in the editor's state: a
   // transaction in the middle of a click puts the selection back where it was before the press.
@@ -141,7 +135,7 @@ export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOption
     [view],
   );
   return {
-    open: !!view && focused && !elsewhere && !dragging && mode !== "view" && show,
+    open: !!view && focused && !dragging && mode !== "view" && show,
     anchor: useMemo(() => (view ? rangeAnchor(view, { from, to }) : null), [view, from, to]),
     endAnchor: useMemo(() => (view ? endOf(view, to) : null), [view, to]),
     popupProps: { "data-slot": "bubble-menu", ref, onFocus, onBlur, onKeyDown },

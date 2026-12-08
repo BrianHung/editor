@@ -2,8 +2,9 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { Find, useFind } from "@editor-components/find/react";
-import { scrollerOf, usePortalContainer } from "@editor-components/react";
-import { useLayoutEffect, useMemo, useState } from "react";
+import { scrollerOf, useEditorView, usePortalContainer } from "@editor-components/react";
+import { dismissBubbleMenu } from "@editor-components/toolbar";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
@@ -59,6 +60,14 @@ export function FindBar({ replace = true, className }: { replace?: boolean; clas
     }),
     [anchor],
   );
+  // Find leaves its match selected as it closes; that's not a selection of the person's, so a
+  // toolbar over the selection stays away until they make one.
+  const view = useEditorView();
+  const wasOpen = useRef(find.open);
+  useLayoutEffect(() => {
+    if (wasOpen.current && !find.open && view) dismissBubbleMenu()(view.state, view.dispatch);
+    wasOpen.current = find.open;
+  }, [find.open, view]);
   // While it's open, what scrolls the text keeps the bar's height as scroll padding, so a match is
   // brought into view below the bar rather than under it.
   const [popup, setPopup] = useState<HTMLElement | null>(null);

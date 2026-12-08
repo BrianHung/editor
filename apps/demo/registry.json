@@ -358,7 +358,7 @@
       "type": "registry:ui",
       "title": "Find Bar",
       "description": "Find and replace in a Base UI popover at the editor's top right, with options for case, whole words and regular expressions. Needs defineFind.",
-      "dependencies": ["@base-ui/react", "@editor-components/find", "@editor-components/react"],
+      "dependencies": ["@base-ui/react", "@editor-components/find", "@editor-components/react", "@editor-components/toolbar"],
       "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
         {
