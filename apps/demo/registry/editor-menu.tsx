@@ -17,15 +17,15 @@ import { cn } from "@/lib/utils";
 /**
  * An option's row: shared with the suggestion menus, so `/`, `@` and `+` line up. The pointer's
  * highlight is --editor-menu-hover, the keys' --editor-menu-highlight (`:focus-visible` in a Base UI
- * menu, `data-focus-visible` in a completion list); they are the same unless a style
- * tells them apart.
+ * menu, `data-keys` on a filtered one, `data-focus-visible` in a completion list); they are the same
+ * unless a style tells them apart.
  */
 export const menuItem =
-  "group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-(--editor-menu-item-gap) rounded-editor-menu-item px-(--editor-menu-item-padding-x) py-[var(--editor-menu-item-padding-y,4px)] text-(length:--editor-menu-font-size) leading-(--editor-menu-line-height) outline-none data-disabled:opacity-50 data-highlighted:bg-editor-menu-hover data-highlighted:text-editor-menu-hover-foreground data-highlighted:focus-visible:bg-editor-menu-highlight data-highlighted:focus-visible:text-editor-menu-highlight-foreground data-highlighted:data-focus-visible:bg-editor-menu-highlight data-highlighted:data-focus-visible:text-editor-menu-highlight-foreground data-popup-open:bg-editor-menu-hover";
+  "group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-(--editor-menu-item-gap) rounded-editor-menu-item px-(--editor-menu-item-padding-x) py-[var(--editor-menu-item-padding-y,4px)] text-(length:--editor-menu-font-size) leading-(--editor-menu-line-height) outline-none data-disabled:opacity-50 data-highlighted:bg-editor-menu-hover data-highlighted:text-editor-menu-hover-foreground data-highlighted:focus-visible:bg-editor-menu-highlight data-highlighted:focus-visible:text-editor-menu-highlight-foreground data-highlighted:data-focus-visible:bg-editor-menu-highlight data-highlighted:data-focus-visible:text-editor-menu-highlight-foreground in-data-keys:data-highlighted:bg-editor-menu-highlight in-data-keys:data-highlighted:text-editor-menu-highlight-foreground data-popup-open:bg-editor-menu-hover";
 
 /** A muted part of a row (shortcut, chevron), in --editor-menu-highlight-muted while the keys highlight it. */
 const mutedPart =
-  "text-editor-menu-muted group-focus-visible/item:text-editor-menu-highlight-muted group-data-focus-visible/item:text-editor-menu-highlight-muted";
+  "text-editor-menu-muted group-focus-visible/item:text-editor-menu-highlight-muted group-data-focus-visible/item:text-editor-menu-highlight-muted in-data-keys:group-data-highlighted/item:text-editor-menu-highlight-muted";
 
 /**
  * A length token's value in pixels where `element` sits, or `fallback`: the gap a style puts between
@@ -121,6 +121,24 @@ export const menuMotion = `${menuEnter} data-ending-style:scale-(--editor-menu-s
  */
 export function EditorMenu({ modal = false, ...props }: ComponentProps<typeof Menu.Root>) {
   return <Menu.Root modal={modal} {...props} />;
+}
+
+/**
+ * A menu filtered as you type in its search field: Base UI's `Menu.FilterProvider` around the root,
+ * `Menu.Input` in the popup and the rows in `Menu.List`. Spread `provider` on the provider, `root` on
+ * `EditorMenu` or `EditorSubmenu` and `popup` on `EditorMenuContent`; `query` is what was typed. The
+ * field keeps focus while the arrows move the highlight, so no row has focus to take the keys' look:
+ * the popup's `data-keys` gives it to the highlighted row while the keys, not the pointer, moved it.
+ */
+export function useMenuFilter() {
+  const [query, setQuery] = useState("");
+  const [keys, setKeys] = useState(false);
+  return {
+    query,
+    provider: { value: query, onValueChange: setQuery, autoHighlight: true },
+    root: { onItemHighlighted: (_: HTMLElement | undefined, { reason }: Menu.Root.HighlightEventDetails) => setKeys(reason !== "pointer") },
+    popup: { "data-keys": keys || undefined },
+  };
 }
 
 export const EditorMenuTrigger = Menu.Trigger;

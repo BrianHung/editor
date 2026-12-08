@@ -9,9 +9,10 @@ test("⌘/ opens the block's menu on its search; typing filters; an action keeps
   await page.keyboard.type("second");
 
   await page.keyboard.press("ControlOrMeta+/");
-  const menu = page.getByRole("menu");
+  const menu = page.getByRole("menu", { name: "Block" });
   await expect(menu).toBeVisible();
-  await expect(menu.getByRole("textbox", { name: "Search actions" })).toBeFocused();
+  // The field is beside the menu, not in it, and keeps focus while the arrows move the highlight.
+  await expect(page.getByRole("searchbox", { name: "Search actions" })).toBeFocused();
   await page.keyboard.type("dupl");
   await expect(menu.getByRole("menuitem")).toHaveText([/^Duplicate/]);
   await page.keyboard.press("Escape");
@@ -27,6 +28,29 @@ test("⌘/ opens the block's menu on its search; typing filters; an action keeps
   await expect(text).toBeFocused();
   await page.keyboard.type("!");
   await expect(paragraphs.filter({ hasText: /^second!$/ })).toHaveCount(1);
+});
+
+test("the block menu's search keeps focus: ↓ moves the highlight, Enter turns the block into a heading, and the text has focus again", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("a title");
+  await page.keyboard.press("ControlOrMeta+/");
+  const search = page.getByRole("searchbox", { name: "Search actions" });
+  await expect(search).toBeFocused();
+  await page.keyboard.type("head");
+  // The kinds Turn into offers are rows of their own while searching; the first match is highlighted.
+  const menu = page.getByRole("menu", { name: "Block" });
+  await expect(menu.getByRole("menuitemradio", { name: "Heading 1", exact: true })).toHaveAttribute("data-highlighted", "");
+  await page.keyboard.press("ArrowDown");
+  const second = menu.getByRole("menuitemradio", { name: "Heading 2", exact: true });
+  await expect(second).toHaveAttribute("data-highlighted", "");
+  await expect(search).toBeFocused();
+  await expect(search).toHaveAttribute("aria-activedescendant", (await second.getAttribute("id")) ?? "");
+  await page.keyboard.press("Enter");
+  await expect(menu).toHaveCount(0);
+  await expect(text.locator(":scope > h2").filter({ hasText: "a title" })).toHaveCount(1);
+  await expect(text).toBeFocused();
 });
 
 test("text color from the toolbar applies to the selection and the menu shows it checked", async ({ page }) => {

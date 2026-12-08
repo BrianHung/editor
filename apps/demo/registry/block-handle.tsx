@@ -1,9 +1,9 @@
 "use client";
 
-import type { Menu } from "@base-ui/react/menu";
+import { Menu } from "@base-ui/react/menu";
 import { Popover } from "@base-ui/react/popover";
 import { BLOCK_ID, findBlock } from "@editor-components/block-ids";
-import { CODE_LANGUAGES, languageLabel, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
+import { CODE_LANGUAGES, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
 import { defineKeymap, insertParagraph, sequence } from "@editor-components/core";
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlock } from "@editor-components/extensions/block-actions";
 import { backgroundOf, colorOf, type Palette, setBackground, setColor } from "@editor-components/extensions/color";
@@ -26,6 +26,7 @@ import {
   EditorMenuTrigger,
   EditorSubmenu,
   EditorSubmenuTrigger,
+  useMenuFilter,
   useMenuFocus,
 } from "@/components/ui/editor-menu";
 import { BLOCKS, type Choice, currentChoice } from "@/components/ui/block-types";
@@ -101,8 +102,8 @@ function Handle({ className, slash = true, ...menu }: BlockHandleProps) {
   const { kinds, current } = useBlockKinds(block, handle.menuOpen);
   // After an action the text has focus (or what the action asked for); Escape puts it back where the menu was opened from.
   const focus = useMenuFocus();
+  const filter = useMenuFilter();
   const focusAfter = useRef<(() => HTMLElement | null) | null>(null);
-  const popup = useRef<HTMLDivElement>(null);
   // Whether the menu was open when the handle was pressed, so the click that ends the press toggles it.
   const openAtPress = useRef(false);
 
@@ -165,62 +166,70 @@ function Handle({ className, slash = true, ...menu }: BlockHandleProps) {
                 <EditorIcons.plus aria-hidden className={addIcon} />
               </button>
             </EditorTooltip>
-            <EditorMenu
-              open={handle.menuOpen}
-              onOpenChangeComplete={(open: boolean) => {
-                // The search field takes focus, from ⌘/ or a click, so typing filters the actions.
-                if (open) popup.current?.querySelector<HTMLElement>("[data-slot=block-menu-search]")?.focus();
-              }}
-              onOpenChange={(open: boolean, details: Menu.Root.ChangeEventDetails) => {
-                // The handle is also what drags, so a press opens nothing: the click that ends it does.
-                if (open && details.event.type === "mousedown") return;
-                focus.onOpenChange(open, details);
-                // From the handle the block is selected, as a drag selects it.
-                if (open && !handle.openedFromKeyboard) handle.select();
-                handle.setMenuOpen(open);
-              }}
-            >
-              <EditorTooltip
-                label={
-                  <>
-                    <b>Drag</b> to move{"\n"}
-                    <b>Click</b> or ⌘/ to open menu
-                  </>
-                }
+            <Menu.FilterProvider {...filter.provider}>
+              <EditorMenu
+                {...filter.root}
+                open={handle.menuOpen}
+                onOpenChange={(open: boolean, details: Menu.Root.ChangeEventDetails) => {
+                  // The handle is also what drags, so a press opens nothing: the click that ends it does.
+                  if (open && details.event.type === "mousedown") return;
+                  focus.onOpenChange(open, details);
+                  // From the handle the block is selected, as a drag selects it.
+                  if (open && !handle.openedFromKeyboard) handle.select();
+                  handle.setMenuOpen(open);
+                }}
               >
-                <EditorMenuTrigger
-                  aria-label="Block options"
-                  className={cn(handleButton, "w-[var(--editor-handle-drag-width,1.25rem)] cursor-grab")}
-                  {...handle.dragProps}
-                  onMouseDown={(e) => {
-                    openAtPress.current = handle.menuOpen;
-                    handle.dragProps.onMouseDown(e);
-                  }}
-                  onClick={(e) => {
-                    // A pointer's click (a key's has no detail, and the menu handles it); a drag ends in none.
-                    if (e.detail === 0 || openAtPress.current) return;
-                    handle.select();
-                    handle.setMenuOpen(true);
-                  }}
+                <EditorTooltip
+                  label={
+                    <>
+                      <b>Drag</b> to move{"\n"}
+                      <b>Click</b> or ⌘/ to open menu
+                    </>
+                  }
                 >
-                  <EditorIcons.gripVertical aria-hidden className={dragIcon} />
-                </EditorMenuTrigger>
-              </EditorTooltip>
-              <EditorMenuContent
-                {...handle.partProps}
-                aria-label="Block"
-                data-menu="block"
-                side="left"
-                align="start"
-                ref={popup}
-                className={blockMenuSurface}
-                finalFocus={focusAfterClose(focusAfter, focus.finalFocus)}
-              >
-                {block && (
-                  <BlockMenuItems block={block} run={run} kinds={kinds} current={current} submenuProps={handle.partProps} focusAfter={focusAfter} {...menu} />
-                )}
-              </EditorMenuContent>
-            </EditorMenu>
+                  <EditorMenuTrigger
+                    aria-label="Block options"
+                    className={cn(handleButton, "w-[var(--editor-handle-drag-width,1.25rem)] cursor-grab")}
+                    {...handle.dragProps}
+                    onMouseDown={(e) => {
+                      openAtPress.current = handle.menuOpen;
+                      handle.dragProps.onMouseDown(e);
+                    }}
+                    onClick={(e) => {
+                      // A pointer's click (a key's has no detail, and the menu handles it); a drag ends in none.
+                      if (e.detail === 0 || openAtPress.current) return;
+                      handle.select();
+                      handle.setMenuOpen(true);
+                    }}
+                  >
+                    <EditorIcons.gripVertical aria-hidden className={dragIcon} />
+                  </EditorMenuTrigger>
+                </EditorTooltip>
+                <EditorMenuContent
+                  {...handle.partProps}
+                  aria-label="Block"
+                  data-menu="block"
+                  side="left"
+                  align="start"
+                  {...filter.popup}
+                  className={blockMenuSurface}
+                  finalFocus={focusAfterClose(focusAfter, focus.finalFocus)}
+                >
+                  {block && (
+                    <BlockMenuItems
+                      block={block}
+                      query={filter.query}
+                      run={run}
+                      kinds={kinds}
+                      current={current}
+                      submenuProps={handle.partProps}
+                      focusAfter={focusAfter}
+                      {...menu}
+                    />
+                  )}
+                </EditorMenuContent>
+              </EditorMenu>
+            </Menu.FilterProvider>
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -370,36 +379,22 @@ function useBlockLinks(options: BlockMenuOptions) {
   }, [view]);
 }
 
-/** A field at the top of a menu that filters it as you type. ↓ and ↑ go into the list; Enter runs the first match. */
-function MenuSearch({ placeholder, value, onChange }: { placeholder: string; value: string; onChange: (value: string) => void }) {
+/**
+ * The field at the top of a menu that filters it as you type (Base UI's `Menu.Input`). It keeps focus:
+ * the arrows move the highlight, Enter picks it, → opens its submenu and Escape closes the menu.
+ */
+function MenuSearch({ placeholder }: { placeholder: string }) {
   return (
-    <input
+    <Menu.Input
       data-slot="block-menu-search"
       aria-label={placeholder.replace(/…$/, "")}
       placeholder={placeholder}
-      value={value}
       autoComplete="off"
       spellCheck={false}
-      onChange={(e) => onChange(e.currentTarget.value)}
-      onKeyDown={(e) => {
-        const items = [...(e.currentTarget.closest("[role=menu]")?.querySelectorAll<HTMLElement>("[role^=menuitem]:not([aria-disabled=true])") ?? [])];
-        if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter") {
-          e.preventDefault();
-          e.stopPropagation();
-          const item = e.key === "ArrowUp" ? items.at(-1) : items[0];
-          if (e.key === "Enter") item?.click();
-          else item?.focus();
-          return;
-        }
-        // The menu's typeahead would take the letters; Escape and Tab are still the menu's.
-        if (e.key !== "Escape" && e.key !== "Tab") e.stopPropagation();
-      }}
       className="box-border block h-(--editor-language-search-height) w-auto flex-none rounded-[var(--editor-language-search-radius,var(--editor-menu-item-radius))] border-0 bg-[var(--editor-language-search-background,color-mix(in_srgb,var(--editor-menu-highlight)_40%,transparent))] px-(--editor-language-search-padding-x) text-[length:var(--editor-language-search-font-size,var(--editor-menu-font-size))] text-editor-menu-foreground outline-none [margin:var(--editor-block-menu-search-margin,0_0_var(--editor-menu-padding))] placeholder:text-[var(--editor-language-search-placeholder,var(--editor-menu-muted))] focus:shadow-(--editor-language-search-focus-shadow)"
     />
   );
 }
-
-const matches = (query: string, ...words: string[]) => !query || words.some((w) => w.toLowerCase().includes(query.trim().toLowerCase()));
 
 /** The caption field after the code block at `pos`. */
 const captionField = (view: EditorView | null, pos: number) =>
@@ -413,9 +408,12 @@ const focusAfterClose = (focusAfter: { current: (() => HTMLElement | null) | nul
 };
 
 const blockMenuSurface = "w-(--editor-block-menu-width) flex flex-col gap-(--editor-menu-item-spacing)";
+const blockMenuList = "flex flex-col gap-(--editor-menu-item-spacing) outline-none";
 
 interface BlockMenuItemsProps extends BlockMenuOptions {
   block: BlockRange;
+  /** What was typed in the search field (`useMenuFilter`'s `query`). */
+  query: string;
   run: (command: Command) => void;
   kinds: Choice[];
   current: { kind: string | null; text: string | null; background: string | null };
@@ -428,10 +426,12 @@ interface BlockMenuItemsProps extends BlockMenuOptions {
 /**
  * A block's actions: a search field, a section for its kind (Turn into, Color; for code its caption,
  * Copy code, Wrap code and Language), then Copy link, Duplicate, Move, Delete, the host's comment,
- * suggestion and actions, and a footer with who last edited it and how long it is.
+ * suggestion and actions, and a footer with who last edited it and how long it is. For a menu filtered
+ * by `useMenuFilter`; while searching, the kinds Turn into offers are rows of their own.
  */
 export function BlockMenuItems({
   block,
+  query,
   run,
   kinds,
   current,
@@ -444,7 +444,6 @@ export function BlockMenuItems({
   palette,
   focusAfter,
 }: BlockMenuItemsProps) {
-  const [query, setQuery] = useState("");
   const recentColors = useRecentColors();
   const view = useEditorView();
   const schema = useEditorState((state) => state.schema);
@@ -462,65 +461,64 @@ export function BlockMenuItems({
     };
   }, shallowEqual);
   const edited = lastEdited?.(block) ?? null;
-  const show = (...words: string[]) => matches(query, ...words);
   const searching = query.trim() !== "";
   const host = actions?.(block);
 
+  const turnInto = (
+    <EditorMenuRadioGroup
+      value={current.kind}
+      onValueChange={(label: string) => {
+        const choice = kinds.find((c) => c.label === label);
+        if (choice) run(onBlock(block, choice.command, { text: true }));
+      }}
+    >
+      <KindItems block={block} kinds={kinds} />
+    </EditorMenuRadioGroup>
+  );
+
   const kindItems = (
     <>
-      {kinds.length > 0 && show("Turn into", ...kinds.map((k) => k.label)) && (
-        <EditorSubmenu>
-          <EditorSubmenuTrigger icon={<EditorIcons.turnInto className="size-4" />}>Turn into</EditorSubmenuTrigger>
-          <EditorMenuContent side="right" align="start" {...submenuProps}>
-            <EditorMenuRadioGroup
-              value={current.kind}
-              onValueChange={(label: string) => {
-                const choice = kinds.find((c) => c.label === label);
-                if (choice) run(onBlock(block, choice.command, { text: true }));
-              }}
-            >
-              <KindItems block={block} kinds={kinds} />
-            </EditorMenuRadioGroup>
-          </EditorMenuContent>
-        </EditorSubmenu>
-      )}
+      {kinds.length > 0 &&
+        (searching ? (
+          turnInto
+        ) : (
+          <EditorSubmenu>
+            <EditorSubmenuTrigger icon={<EditorIcons.turnInto className="size-4" />}>Turn into</EditorSubmenuTrigger>
+            <EditorMenuContent side="right" align="start" {...submenuProps}>
+              {turnInto}
+            </EditorMenuContent>
+          </EditorSubmenu>
+        ))}
       {info.code ? (
         <>
-          {show("Caption") && (
-            <EditorMenuItem
-              icon={<EditorIcons.caption className="size-4" />}
-              shortcut="⌘⌥M"
-              onClick={() => {
-                if (info.caption === null && focusAfter) focusAfter.current = () => captionField(view, block.from);
-                run(setCodeCaption(info.caption === null ? "" : null, block.from));
-              }}
-            >
-              Caption
-            </EditorMenuItem>
-          )}
-          {show("Copy code") && (
-            <EditorMenuItem
-              icon={<EditorIcons.copy className="size-4" />}
-              onClick={() => navigator.clipboard?.writeText(view?.state.doc.nodeAt(block.from)?.textContent ?? "").catch(() => {})}
-            >
-              Copy code
-            </EditorMenuItem>
-          )}
-          {show("Wrap code") && (
-            <EditorMenuCheckboxItem
-              indicator="switch"
-              icon={<EditorIcons.wrap className="size-4" />}
-              checked={info.wrap}
-              onCheckedChange={(wrap: boolean) => run(setCodeWrap(wrap, block.from))}
-            >
-              Wrap code
-            </EditorMenuCheckboxItem>
-          )}
-          {show("Language", languageLabel(info.language)) && <LanguageSubmenu block={block} language={info.language} run={run} submenuProps={submenuProps} />}
+          <EditorMenuItem
+            icon={<EditorIcons.caption className="size-4" />}
+            shortcut="⌘⌥M"
+            onClick={() => {
+              if (info.caption === null && focusAfter) focusAfter.current = () => captionField(view, block.from);
+              run(setCodeCaption(info.caption === null ? "" : null, block.from));
+            }}
+          >
+            Caption
+          </EditorMenuItem>
+          <EditorMenuItem
+            icon={<EditorIcons.copy className="size-4" />}
+            onClick={() => navigator.clipboard?.writeText(view?.state.doc.nodeAt(block.from)?.textContent ?? "").catch(() => {})}
+          >
+            Copy code
+          </EditorMenuItem>
+          <EditorMenuCheckboxItem
+            indicator="switch"
+            icon={<EditorIcons.wrap className="size-4" />}
+            checked={info.wrap}
+            onCheckedChange={(wrap: boolean) => run(setCodeWrap(wrap, block.from))}
+          >
+            Wrap code
+          </EditorMenuCheckboxItem>
+          <LanguageSubmenu block={block} language={info.language} run={run} submenuProps={submenuProps} />
         </>
       ) : (
-        schema.marks.color &&
-        show("Color") && (
+        schema.marks.color && (
           <EditorSubmenu>
             <EditorSubmenuTrigger icon={<EditorIcons.color className="size-4" />}>Color</EditorSubmenuTrigger>
             <EditorMenuContent side="right" align="start" data-menu="color" className="w-[var(--editor-color-menu-width,auto)]" {...submenuProps}>
@@ -547,25 +545,23 @@ export function BlockMenuItems({
 
   return (
     <>
-      <MenuSearch placeholder="Search actions…" value={query} onChange={setQuery} />
-      {!searching && current.kind && (
-        <div data-slot="block-menu-label" className={sectionLabel}>
-          {current.kind}
-        </div>
-      )}
-      {kindItems}
-      {!searching && <EditorMenuSeparator />}
-      {info.id && show("Copy link to block") && (
-        <EditorMenuItem icon={<EditorIcons.link className="size-4" />} shortcut="⌘⌃L" onClick={() => view && copyLink(view.state, block, linkTo)}>
-          Copy link to block
-        </EditorMenuItem>
-      )}
-      {show("Duplicate") && (
+      <MenuSearch placeholder="Search actions…" />
+      <Menu.List aria-label="Block" className={blockMenuList}>
+        {!searching && current.kind && (
+          <div data-slot="block-menu-label" className={sectionLabel}>
+            {current.kind}
+          </div>
+        )}
+        {kindItems}
+        {!searching && <EditorMenuSeparator />}
+        {info.id && (
+          <EditorMenuItem icon={<EditorIcons.link className="size-4" />} shortcut="⌘⌃L" onClick={() => view && copyLink(view.state, block, linkTo)}>
+            Copy link to block
+          </EditorMenuItem>
+        )}
         <EditorMenuItem icon={<EditorIcons.copy className="size-4" />} shortcut="⌘D" onClick={() => run(onBlock(block, duplicateBlock()))}>
           Duplicate
         </EditorMenuItem>
-      )}
-      {show("Move up") && (
         <EditorMenuItem
           icon={<EditorIcons.moveUp className="size-4" />}
           shortcut="⌘⇧↑"
@@ -574,8 +570,6 @@ export function BlockMenuItems({
         >
           Move up
         </EditorMenuItem>
-      )}
-      {show("Move down") && (
         <EditorMenuItem
           icon={<EditorIcons.moveDown className="size-4" />}
           shortcut="⌘⇧↓"
@@ -584,48 +578,46 @@ export function BlockMenuItems({
         >
           Move down
         </EditorMenuItem>
-      )}
-      {show("Delete") && (
         <EditorMenuItem icon={<EditorIcons.trash className="size-4" />} shortcut="Del" onClick={() => run(onBlock(block, deleteBlock()))}>
           Delete
         </EditorMenuItem>
-      )}
-      {(onComment || onSuggestEdits) && !searching && <EditorMenuSeparator />}
-      {onComment && show("Comment") && (
-        <EditorMenuItem icon={<EditorIcons.comment className="size-4" />} shortcut="⌘⇧M" onClick={() => onComment(block)}>
-          Comment
-        </EditorMenuItem>
-      )}
-      {onSuggestEdits && show("Suggest edits") && (
-        <EditorMenuItem icon={<EditorIcons.suggest className="size-4" />} shortcut="⌘⇧⌥X" onClick={() => onSuggestEdits(block)}>
-          Suggest edits
-        </EditorMenuItem>
-      )}
-      {host && !searching && <EditorMenuSeparator />}
-      {host}
-      {!searching && (
-        <>
-          <EditorMenuSeparator />
-          <div
-            data-slot="block-menu-footer"
-            className="flex flex-col p-[var(--editor-block-menu-footer-padding,0.25rem_var(--editor-menu-item-padding-x))] text-(length:--editor-menu-shortcut-size) text-editor-menu-muted leading-4"
-          >
-            {edited && (
-              <>
-                <span className="font-(--editor-menu-group-label-weight)">Last edited</span>
-                <span className="flex items-center gap-1">
-                  {edited.avatar}
-                  {edited.name}
-                </span>
-                <span>{edited.when}</span>
-              </>
-            )}
-            <span>
-              {info.words} {info.words === 1 ? "word" : "words"}, {info.characters} {info.characters === 1 ? "character" : "characters"}
-            </span>
-          </div>
-        </>
-      )}
+        {(onComment || onSuggestEdits) && !searching && <EditorMenuSeparator />}
+        {onComment && (
+          <EditorMenuItem icon={<EditorIcons.comment className="size-4" />} shortcut="⌘⇧M" onClick={() => onComment(block)}>
+            Comment
+          </EditorMenuItem>
+        )}
+        {onSuggestEdits && (
+          <EditorMenuItem icon={<EditorIcons.suggest className="size-4" />} shortcut="⌘⇧⌥X" onClick={() => onSuggestEdits(block)}>
+            Suggest edits
+          </EditorMenuItem>
+        )}
+        {host && !searching && <EditorMenuSeparator />}
+        {host}
+        {!searching && (
+          <>
+            <EditorMenuSeparator />
+            <div
+              data-slot="block-menu-footer"
+              className="flex flex-col p-[var(--editor-block-menu-footer-padding,0.25rem_var(--editor-menu-item-padding-x))] text-(length:--editor-menu-shortcut-size) text-editor-menu-muted leading-4"
+            >
+              {edited && (
+                <>
+                  <span className="font-(--editor-menu-group-label-weight)">Last edited</span>
+                  <span className="flex items-center gap-1">
+                    {edited.avatar}
+                    {edited.name}
+                  </span>
+                  <span>{edited.when}</span>
+                </>
+              )}
+              <span>
+                {info.words} {info.words === 1 ? "word" : "words"}, {info.characters} {info.characters === 1 ? "character" : "characters"}
+              </span>
+            </div>
+          </>
+        )}
+      </Menu.List>
     </>
   );
 }
@@ -645,22 +637,25 @@ function LanguageSubmenu({
   run: (command: Command) => void;
   submenuProps?: object;
 }) {
-  const [query, setQuery] = useState("");
-  const shown = CODE_LANGUAGES.filter((l) => matches(query, l.label, l.id));
+  const filter = useMenuFilter();
   return (
-    <EditorSubmenu>
-      <EditorSubmenuTrigger icon={<EditorIcons.language className="size-4" />}>Language</EditorSubmenuTrigger>
-      <EditorMenuContent side="right" align="start" data-menu="language" className={cn(blockMenuSurface, "max-h-80")} {...submenuProps}>
-        <MenuSearch placeholder="Search for a language…" value={query} onChange={setQuery} />
-        <EditorMenuRadioGroup value={language} onValueChange={(id: string) => run(setCodeLanguage(id, block.from))}>
-          {shown.map((l) => (
-            <EditorMenuRadioItem key={l.id} value={l.id} closeOnClick>
-              {l.label}
-            </EditorMenuRadioItem>
-          ))}
-        </EditorMenuRadioGroup>
-      </EditorMenuContent>
-    </EditorSubmenu>
+    <Menu.FilterProvider {...filter.provider}>
+      <EditorSubmenu {...filter.root}>
+        <EditorSubmenuTrigger icon={<EditorIcons.language className="size-4" />}>Language</EditorSubmenuTrigger>
+        <EditorMenuContent side="right" align="start" data-menu="language" className={cn(blockMenuSurface, "max-h-80")} {...filter.popup} {...submenuProps}>
+          <MenuSearch placeholder="Search for a language…" />
+          <Menu.List aria-label="Language" className={blockMenuList}>
+            <EditorMenuRadioGroup value={language} onValueChange={(id: string) => run(setCodeLanguage(id, block.from))}>
+              {CODE_LANGUAGES.map((l) => (
+                <EditorMenuRadioItem key={l.id} value={l.id} closeOnClick>
+                  {l.label}
+                </EditorMenuRadioItem>
+              ))}
+            </EditorMenuRadioGroup>
+          </Menu.List>
+        </EditorMenuContent>
+      </EditorSubmenu>
+    </Menu.FilterProvider>
   );
 }
 
@@ -704,36 +699,36 @@ export function BlockActionsButton({ getPos, className, ...options }: BlockMenuO
     (a, b) => a?.from === b?.from && a?.to === b?.to,
   );
   const { kinds, current } = useBlockKinds(block, open);
-  const popup = useRef<HTMLDivElement>(null);
   const focusAfter = useRef<(() => HTMLElement | null) | null>(null);
   const focus = useMenuFocus();
+  const filter = useMenuFilter();
   const run = (command: Command) => {
     if (view) command(view.state, view.dispatch, view);
   };
   return (
-    <EditorMenu
-      open={open}
-      onOpenChange={(next: boolean, details: Menu.Root.ChangeEventDetails) => {
-        focus.onOpenChange(next, details);
-        setOpen(next);
-      }}
-      onOpenChangeComplete={(next: boolean) => {
-        if (next) popup.current?.querySelector<HTMLElement>("[data-slot=block-menu-search]")?.focus();
-      }}
-    >
-      <EditorMenuTrigger aria-label="Block actions" className={className} onMouseDown={(e) => e.preventDefault()}>
-        <EditorIcons.more aria-hidden className="size-4" />
-      </EditorMenuTrigger>
-      <EditorMenuContent
-        aria-label="Block"
-        data-menu="block"
-        align="end"
-        ref={popup}
-        className={blockMenuSurface}
-        finalFocus={focusAfterClose(focusAfter, focus.finalFocus)}
+    <Menu.FilterProvider {...filter.provider}>
+      <EditorMenu
+        {...filter.root}
+        open={open}
+        onOpenChange={(next: boolean, details: Menu.Root.ChangeEventDetails) => {
+          focus.onOpenChange(next, details);
+          setOpen(next);
+        }}
       >
-        {block && <BlockMenuItems block={block} run={run} kinds={kinds} current={current} focusAfter={focusAfter} {...options} />}
-      </EditorMenuContent>
-    </EditorMenu>
+        <EditorMenuTrigger aria-label="Block actions" className={className} onMouseDown={(e) => e.preventDefault()}>
+          <EditorIcons.more aria-hidden className="size-4" />
+        </EditorMenuTrigger>
+        <EditorMenuContent
+          aria-label="Block"
+          data-menu="block"
+          align="end"
+          {...filter.popup}
+          className={blockMenuSurface}
+          finalFocus={focusAfterClose(focusAfter, focus.finalFocus)}
+        >
+          {block && <BlockMenuItems block={block} query={filter.query} run={run} kinds={kinds} current={current} focusAfter={focusAfter} {...options} />}
+        </EditorMenuContent>
+      </EditorMenu>
+    </Menu.FilterProvider>
   );
 }

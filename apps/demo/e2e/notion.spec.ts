@@ -216,7 +216,7 @@ test.describe("motion", () => {
     expect(frames.at(-1)![0]).toBeGreaterThan(first);
 
     await page.getByRole("button", { name: "Block options" }).click();
-    const menu = page.getByRole("menu");
+    const menu = page.locator("[data-menu=block]");
     await expect(menu).toBeVisible();
     const origin = await menu.evaluate((el: HTMLElement) => [getComputedStyle(el).transformOrigin, `${el.offsetWidth / 2}px ${el.offsetHeight / 2}px`]);
     expect(origin[0]).toBe(origin[1]);
