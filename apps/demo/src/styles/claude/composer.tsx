@@ -302,9 +302,10 @@ function AddMenu({ trigger, side = "bottom" }: { trigger: string; side?: "top" |
         <EditorMenuItem icon={<SFPaperclip size={16} />} shortcut="⌘U">
           Upload or add files
         </EditorMenuItem>
-        <EditorMenuItem icon={<SFExternaldrive size={16} />} className="min-h-9">
+        {/* Connect sits 8px from the row's end, inside the label, which clips what passes its edge. */}
+        <EditorMenuItem icon={<SFExternaldrive size={16} />} className="min-h-9 pr-2">
           Add from Google Drive
-          <span className="float-right -my-1 -mr-0.5 flex h-7 items-center rounded-[8px] bg-(--claude-hover) px-[9px]" aria-hidden>
+          <span className="float-right -my-1 flex h-7 items-center rounded-[8px] bg-(--claude-hover) px-[9px]" aria-hidden>
             Connect
           </span>
         </EditorMenuItem>
