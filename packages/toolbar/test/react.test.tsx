@@ -125,6 +125,16 @@ test("the bubble menu shows over a selection once the pointer is up, while the t
   expect(bubble()).toBe(null);
 });
 
+test("a selection set while the text doesn't have focus, as find selects its match, opens the menu only once the next is made in the text", async () => {
+  render(<App content="<p>hello</p>" />);
+  await act(async () => {});
+  await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6))));
+  await act(async () => view.dom.focus());
+  expect(bubble()).toBe(null);
+  await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 3))));
+  expect(bubble()).not.toBe(null);
+});
+
 let undoable = false;
 function Flippable({ editable = true }: { editable?: boolean }) {
   return (
