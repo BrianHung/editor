@@ -55,13 +55,13 @@ export function App() {
 - **Dragging.** Spread `dragProps` on the button that drags. The block moves where it is dropped; `defineDropIndicator` from `@editor-components/extensions` (in `defineBasicExtension`) shows a line where. A drop just above, below or beside the text lands at the nearest end.
 - **The menu.** `menuOpen` and `setMenuOpen` are Base UI's `open` and `onOpenChange`. The menu acts on the selection: call `select()` to select the handle's block before it opens. ⌘/ opens it from the text for the block with the cursor; `defineBlockHandle({ key })` sets another key. `openedFromKeyboard` says to return focus to the text when it closes.
 
-The state is plain ProseMirror: `blockHandleState(state)`, `openBlockMenu()`, `closeBlockMenu()`, `hideBlockHandle()` and `dragBlock(view, dataTransfer, block)`.
+The state is plain ProseMirror: `blockHandleOf(state)`, `openBlockMenu()`, `closeBlockMenu()`, `hideBlockHandle()` and `dragBlock(view, dataTransfer, block)`.
 
 ## Entry points
 
 | Import | Contents |
 |---|---|
-| `@editor-components/block-handle` | `defineBlockHandle`, `blockHandleState`, `openBlockMenu`, `closeBlockMenu`, `hideBlockHandle`, `dragBlock` |
+| `@editor-components/block-handle` | `defineBlockHandle`, `blockHandleOf`, `openBlockMenu`, `closeBlockMenu`, `hideBlockHandle`, `dragBlock` |
 | `@editor-components/block-handle/react` | `useBlockHandle` |
 
 ## License

@@ -6,7 +6,8 @@ export interface Match {
   ranges: MatchRanges;
 }
 
-const wordStart = (text: string, i: number) => i === 0 || /[\s\-_./(]/.test(text[i - 1]!) || (/[a-z]/.test(text[i - 1]!) && /[A-Z]/.test(text[i]!));
+const wordStart = (text: string, i: number) =>
+  i === 0 || /[\s\-_./(]/.test(text.charAt(i - 1)) || (/[a-z]/.test(text.charAt(i - 1)) && /[A-Z]/.test(text.charAt(i)));
 
 /**
  * How well `query` matches `label`, or null: a prefix scores highest, then the start of a later
@@ -31,7 +32,7 @@ export function match(label: string, query: string): Match | null {
     if (ch === " ") continue;
     let found = -1;
     for (let i = at; i < text.length; i++) {
-      if (text[i] === ch && (wordStart(label, i) || (ranges.length > 0 && ranges[ranges.length - 1]![1] === i))) {
+      if (text[i] === ch && (wordStart(label, i) || ranges.at(-1)?.[1] === i)) {
         found = i;
         break;
       }

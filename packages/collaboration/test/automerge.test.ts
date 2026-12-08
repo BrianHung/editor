@@ -3,7 +3,7 @@ import { basicSchemaAdapter, pmNodeToSpans } from "@automerge/prosemirror";
 import { defineMarks, defineNodes, union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { collaborators } from "../src";
+import { collaboratorsOf } from "../src";
 import { type AutomergeCursorPresence, defineAutomergeCursors, type PresenceEvent, type PresenceLike } from "../src/automerge";
 
 const path = ["text"];
@@ -52,7 +52,7 @@ test("another person's Automerge cursors are drawn where they point, and this ed
   emit();
   await Promise.resolve();
 
-  const [who] = collaborators(view.state) ?? [];
+  const [who] = collaboratorsOf(view.state) ?? [];
   expect(who).toMatchObject({ id: "peer-ada", name: "Ada", color: "#2383e2" });
   expect(view.state.doc.textBetween(who!.anchor!, who!.head!)).toBe("world");
   expect(view.dom.querySelector("[data-collaborator-label]")?.textContent).toBe("Ada");

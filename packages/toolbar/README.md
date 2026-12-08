@@ -66,7 +66,7 @@ The toolbar shows while text outside code is selected and the editor or the tool
 
 | Import | Contents |
 |---|---|
-| `@editor-components/toolbar` | `defineBubbleMenu`, `bubbleMenuState`, `focusBubbleMenu` |
+| `@editor-components/toolbar` | `defineBubbleMenu`, `bubbleMenuOf`, `focusBubbleMenu` |
 | `@editor-components/toolbar/react` | `Toolbar.*`, `useBubbleMenu` |
 
 ## License

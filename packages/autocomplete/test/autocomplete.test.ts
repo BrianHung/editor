@@ -5,7 +5,7 @@ import { type EditorState, Plugin } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import {
   acceptCompletion,
-  autocompleteState,
+  autocompleteOf,
   type Completion,
   type CompletionContext,
   type CompletionSource,
@@ -18,13 +18,13 @@ let current: ReturnType<typeof setup> | undefined;
 const editor = (...sources: CompletionSource[]) => (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources }))));
 afterEach(() => current?.destroy());
 
-const labels = (state: EditorState) => autocompleteState(state)?.options.map((o) => o.completion.label) ?? [];
+const labels = (state: EditorState) => autocompleteOf(state)?.options.map((o) => o.completion.label) ?? [];
 const highlighted = (state: EditorState) => {
-  const list = autocompleteState(state);
+  const list = autocompleteOf(state);
   return list ? (list.options[list.highlighted]?.completion.label ?? list.highlighted) : null;
 };
 const status = (state: EditorState) => {
-  const list = autocompleteState(state);
+  const list = autocompleteOf(state);
   return list ? (list.pending ? "pending" : "active") : null;
 };
 const text = (view: ReturnType<typeof setup>["view"]) => view.state.doc.textContent;
@@ -175,14 +175,14 @@ test("a close option ends the list: ↑ from the first lands on it, Enter on it 
   type("/h");
   await settle();
   press("ArrowUp");
-  expect(autocompleteState(view.state)?.highlighted).toBe(2);
+  expect(autocompleteOf(view.state)?.highlighted).toBe(2);
   press("ArrowDown");
   expect(highlighted(view.state)).toBe("Heading 1");
   press("Home");
   expect(status(view.state)).toBe("active");
   type("zzz");
   expect(labels(view.state)).toEqual([]);
-  expect(autocompleteState(view.state)?.highlighted).toBe(0);
+  expect(autocompleteOf(view.state)?.highlighted).toBe(0);
   type("z");
   expect(status(view.state)).toBeNull();
   const end = view.state.selection.from;
@@ -309,7 +309,7 @@ test("applying a transaction without a view asks no source; the view asks once t
 test.each(["view", "comment"] as const)("in the %s mode the slash menu neither opens nor inserts, and the text is unchanged", async (mode) => {
   const { view, type, press } = (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }), defineMode(mode)), "<p></p>"));
   type("/h1");
-  expect(autocompleteState(view.state)).toBeNull();
+  expect(autocompleteOf(view.state)).toBeNull();
   press("Enter");
   expect(text(view)).toBe("");
   // A list left open when the mode changed: picking from it changes nothing.

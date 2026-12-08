@@ -1,4 +1,4 @@
-import { getEmojiStore, supplyEmojiStore } from "@editor-components/emoji";
+import { emojiStoreOf, supplyEmojiStore } from "@editor-components/emoji";
 import type { EmojiStore } from "@emoji-components/core";
 import { useEditorView } from "@editor-components/react";
 import { useEmojiStore } from "emoji-components";
@@ -14,13 +14,13 @@ import { useEffect, useSyncExternalStore } from "react";
 export function useEditorEmojiStore(): EmojiStore {
   const view = useEditorView();
   const context = useEmojiStore();
-  const store = (view && getEmojiStore(view.state)) || context;
+  const store = (view && emojiStoreOf(view.state)) || context;
   useEffect(() => {
     if (!view) store.load().catch(() => {});
     // After the commit this effect may run inside: a dispatch there would flush React's render.
     else
       queueMicrotask(() => {
-        if (!view.isDestroyed && !getEmojiStore(view.state)) supplyEmojiStore(context)(view.state, view.dispatch);
+        if (!view.isDestroyed && !emojiStoreOf(view.state)) supplyEmojiStore(context)(view.state, view.dispatch);
       });
   }, [view, store, context]);
   useSyncExternalStore(store.subscribe, store.version, store.version);

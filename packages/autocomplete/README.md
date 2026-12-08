@@ -71,7 +71,7 @@ A list that moves its own highlight, such as a grid of emoji with ←→ as well
 
 ## State
 
-`autocompleteState(state)` returns the open list, or null while it's closed: its `options`, the `highlighted` index, whether it's `pending`, and the range the options replace (`from`, `queryFrom`).
+`autocompleteOf(state)` returns the open list, or null while it's closed: its `options`, the `highlighted` index, whether it's `pending`, and the range the options replace (`from`, `queryFrom`).
 
 | Command | Does |
 |---|---|
@@ -80,7 +80,7 @@ A list that moves its own highlight, such as a grid of emoji with ←→ as well
 | `acceptCompletion(index?)` | Picks the highlighted option, or the one at `index`. A completion whose `apply` is a function needs the view. |
 | `moveCompletionHighlight(dir, by?)` | Moves the highlight down (`1`) or up (`-1`), by an option or a `"page"`. |
 | `highlightCompletion(index)` | Highlights an option, as the pointer does. |
-| `setCompletionList(id, { ifCurrent?, ownKeys? })` | Names the listbox on screen, or none (`null`); with `ifCurrent`, only while that is its name. `ownKeys` leaves the list its keys (above). `Autocomplete.Root` does this for you, and `useCompletionList(id, { ownKeys? })` from `/react` for a list of your own. |
+| `setCompletionList(id, { ifCurrent?, ownKeys? })` | Names the listbox on screen, or none (`null`); with `ifCurrent`, only while that is its name. `ownKeys` leaves the list its keys (above). `Autocomplete.Root` does this for you, and `useCompletionList({ id, ownKeys? })` from `/react` for a list of your own. |
 
 While the list is open the text has `aria-expanded`, `aria-haspopup="listbox"` and `aria-autocomplete="list"`, and, once a listbox is named, `aria-controls` and `aria-activedescendant`. The trigger and query are in a `[data-autocomplete-query]` span whose value is the trigger (`[data-autocomplete-query="@"]`), and the placeholder in `.autocomplete-placeholder`, to style as a chip.
 

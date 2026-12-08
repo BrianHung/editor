@@ -1,132 +1,7 @@
-import { rectOf, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
-import type { Command } from "prosemirror-state";
-import type { EditorView } from "prosemirror-view";
-import {
-  type ComponentPropsWithoutRef,
-  createContext,
-  type MouseEvent,
-  type ReactNode,
-  useCallback,
-  useContext,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-} from "react";
-import {
-  acceptCompletion,
-  type AutocompleteState,
-  autocompleteState,
-  type Completion,
-  type CompletionSection,
-  closeCompletion,
-  highlightCompletion,
-  type Option,
-  setCompletionList,
-} from "@editor-components/autocomplete";
-
-/** The open list's options under their sections, in order, each with its index in the list. */
-export interface CompletionGroup<C extends Completion = Completion> {
-  section: CompletionSection | null;
-  options: { option: Option<C>; index: number }[];
-}
-
-/**
- * The query's box: the chip a style draws the trigger and query in (`[data-autocomplete-query]`),
- * so a list under it lines up with its edge, or the caret's box before the chip is drawn.
- */
-function queryAnchor(view: EditorView, pos: number): VirtualAnchor {
-  return {
-    getBoundingClientRect: () => {
-      const chip = view.isDestroyed ? null : view.dom.querySelector("[data-autocomplete-query]");
-      return chip?.getBoundingClientRect() ?? rectOf(view, { from: pos, to: pos }) ?? new DOMRect();
-    },
-    contextElement: view.dom,
-  };
-}
-
-/** Keeps the text's focus and selection while the pointer presses in the list. */
-const keepFocus = (e: MouseEvent) => e.preventDefault();
-
-/** What `useAutocomplete` returns. */
-export interface UseAutocomplete<C extends Completion = Completion> {
-  /** Whether the list shows: options, or a source still answering. */
-  open: boolean;
-  /** The trigger and query's box: put the list under it, aligned to its start. A new value when another list opens. */
-  anchor: VirtualAnchor | null;
-  /** Spread on the popover's popup: a press anywhere in it keeps the text's focus. */
-  popupProps: { "data-slot": "autocomplete-popup"; onMouseDown: (e: MouseEvent) => void };
-  /** Whether a source is still answering; the options are its last answer. */
-  pending: boolean;
-  options: readonly Option<C>[];
-  groups: CompletionGroup<C>[];
-  /** Whether the list ends with an option that closes it (its source's `closeOption`), at index `options.length`. */
-  closeOption: boolean;
-  /** What has been typed after the trigger: `ad` in `@ad`. */
-  query: string;
-  /** The highlighted option's index, or -1. */
-  highlighted: number;
-  /** The highlighted option, for a preview beside the list. */
-  highlightedOption: Option<C> | null;
-  /** Highlight an option. */
-  highlight: (index: number) => void;
-  /** Pick an option, and put focus back in the text. */
-  accept: (index: number) => void;
-  close: () => void;
-}
-
-/**
- * The open completion list, for a popover of your own: whether it is open, its options grouped by
- * section, the highlighted one, and an `anchor` at the trigger. The list's keys stay in the text.
- */
-export function useAutocomplete<C extends Completion = Completion>(): UseAutocomplete<C> {
-  const view = useEditorView();
-  const list = useEditorState<AutocompleteState | null>(autocompleteState, shallowEqual);
-  const query = useEditorState((state) => {
-    const at = autocompleteState(state)?.queryFrom;
-    return at == null || at > state.selection.from ? "" : state.doc.textBetween(at, state.selection.from, "\n", "\ufffc");
-  });
-  const options = (list?.options ?? []) as readonly Option<C>[];
-  const groups = useMemo(() => {
-    const groups: CompletionGroup<C>[] = [];
-    options.forEach((option, index) => {
-      const last = groups[groups.length - 1];
-      if (last && (last.section?.name ?? null) === (option.section?.name ?? null)) last.options.push({ option, index });
-      else groups.push({ section: option.section, options: [{ option, index }] });
-    });
-    return groups;
-  }, [options]);
-  const from = list?.from ?? null;
-  const anchor = useMemo(() => (view && from !== null ? queryAnchor(view, from) : null), [view, from]);
-  const highlight = useCallback((index: number) => void (view && highlightCompletion(index)(view.state, view.dispatch, view)), [view]);
-  const accept = useCallback(
-    (index: number) => {
-      if (!view) return;
-      acceptCompletion(index)(view.state, view.dispatch, view);
-      view.focus();
-    },
-    [view],
-  );
-  const close = useCallback(() => void (view && closeCompletion()(view.state, view.dispatch, view)), [view]);
-  const highlighted = list?.highlighted ?? -1;
-  return {
-    open: !!list,
-    anchor,
-    popupProps,
-    pending: list?.pending ?? false,
-    options,
-    groups,
-    closeOption: list?.closeOption ?? false,
-    query,
-    highlighted,
-    highlightedOption: highlighted >= 0 ? (options[highlighted] ?? null) : null,
-    highlight,
-    accept,
-    close,
-  };
-}
-
-const popupProps = { "data-slot": "autocomplete-popup", onMouseDown: keepFocus } as const;
+import { type ComponentPropsWithoutRef, createContext, type ReactNode, useContext, useId, useLayoutEffect, useMemo, useRef } from "react";
+import type { Completion, Option } from "@editor-components/autocomplete";
+import { keepFocus, type UseAutocomplete } from "./use-autocomplete";
+import { useCompletionList } from "./use-completion-list";
 
 interface Value {
   list: UseAutocomplete;
@@ -142,31 +17,13 @@ function useList(part: string): Value {
 }
 
 /**
- * While the component is mounted, the listbox `id` is the list on screen: the React way to call
- * `setCompletionList`, for a list of your own. `Autocomplete.Root` calls it.
- */
-export function useCompletionList(id: string, { ownKeys = false }: { ownKeys?: boolean } = {}): void {
-  const view = useEditorView();
-  useLayoutEffect(() => {
-    if (!view) return;
-    // After React's commit: a dispatch now would flush a render inside this one. Still before a key can come.
-    const later = (command: Command) =>
-      queueMicrotask(() => {
-        if (!view.isDestroyed) command(view.state, view.dispatch);
-      });
-    later(setCompletionList(id, { ownKeys }));
-    return () => later(setCompletionList(null, { ifCurrent: id }));
-  }, [view, id, ownKeys]);
-}
-
-/**
  * Gives the parts the list from `useAutocomplete`, and names it to the text: while it is mounted,
  * the text's `aria-controls` and `aria-activedescendant` point into it.
  */
 export function Root<C extends Completion>({ value, children }: { value: UseAutocomplete<C>; children?: ReactNode }) {
   const id = useId();
-  useCompletionList(id);
-  const context = useMemo(() => ({ list: value as unknown as UseAutocomplete, id }), [value, id]);
+  useCompletionList({ id });
+  const context = useMemo((): Value => ({ list: value, id }), [value, id]);
   return <Context.Provider value={context}>{children}</Context.Provider>;
 }
 

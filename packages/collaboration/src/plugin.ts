@@ -146,6 +146,6 @@ export function setCollaborators(collaborators: readonly Collaborator[]): Comman
 }
 
 /** Who else is here, with their cursors mapped through every change since they were set; null without the extension. */
-export function collaborators(state: EditorState): readonly Collaborator[] | null {
+export function collaboratorsOf(state: EditorState): readonly Collaborator[] | null {
   return key.getState(state)?.collaborators ?? null;
 }

@@ -14,7 +14,8 @@ export const emojiShortcodeRule = (store: (state: EditorState) => EmojiStore | n
     SHORTCODE,
     (state, match, start, end) => {
       const emojis = store(state);
-      const record = emojis?.fromShortcode(match[1]!);
+      const shortcode = match[1];
+      const record = shortcode === undefined ? undefined : emojis?.fromShortcode(shortcode);
       if (!emojis || !record || record.imageUrl) return null;
       const emoji = emojis.select(emojis.withSkinTone(record.unified))?.emoji;
       if (!emoji) return null;

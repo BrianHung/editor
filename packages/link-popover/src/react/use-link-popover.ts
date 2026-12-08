@@ -1,6 +1,6 @@
 import { indent, Priority, withPriority } from "@editor-components/core";
 import { linkAt, normalizeHref, removeLink, setLink } from "@editor-components/extensions/link";
-import { closeLinkEditor, closeLinkPopover, linkPopoverState, openLinkEditor } from "@editor-components/link-popover";
+import { closeLinkEditor, closeLinkPopover, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import type { EditorState } from "prosemirror-state";
 import { type FocusEvent as ReactFocusEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { rangeAnchor, shallowEqual, useEditable, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
@@ -50,7 +50,7 @@ export interface UseLinkPopover {
 }
 
 const select = (state: EditorState) => {
-  const popover = linkPopoverState(state);
+  const popover = linkPopoverOf(state);
   if (!popover) throw new Error("useLinkPopover needs defineLinkPopover() in the editor's extension.");
   const link = linkAt(state);
   const { from, to, empty } = state.selection;

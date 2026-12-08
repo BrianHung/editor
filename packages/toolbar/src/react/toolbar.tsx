@@ -2,7 +2,7 @@ import { isActive, isAllowedIn, isEditable, toggleBlockType, toggleMark } from "
 import type { Attrs } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
 import { type ComponentPropsWithoutRef, type ForwardedRef, type KeyboardEvent, forwardRef } from "react";
-import { type AriaToolbarProps, mergeProps, useObjectRef, useSeparator, useToolbar } from "react-aria";
+import { mergeProps, useObjectRef, useSeparator, useToolbar } from "react-aria";
 import { useEditorState, useEditorView } from "@editor-components/react";
 
 /** Props for `Toolbar.Root` and `Toolbar.Group`. */
@@ -21,7 +21,7 @@ const inField = (target: EventTarget) =>
  */
 function useRow({ "aria-orientation": orientation = "horizontal", onKeyDownCapture, ...props }: RootProps, forwarded: ForwardedRef<HTMLDivElement>) {
   const ref = useObjectRef(forwarded);
-  const { toolbarProps } = useToolbar({ ...props, orientation } as AriaToolbarProps, ref);
+  const { toolbarProps } = useToolbar({ ...props, orientation }, ref);
   const { onKeyDownCapture: rove, ...rest } = toolbarProps;
   return {
     ref,

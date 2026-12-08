@@ -2,7 +2,7 @@ import type { Completion, CompletionContext, CompletionResult, CompletionSource 
 import type { EditorView } from "prosemirror-view";
 import { insertEmoji } from "./commands";
 import { type EmojiMatch, findEmoji, type SearchEmojiOptions } from "./search";
-import { getEmojiStore } from "./store";
+import { emojiStoreOf } from "./store";
 
 /** An emoji as `@editor-components/autocomplete` offers it: its shortcode as the label, and the match. */
 export interface EmojiCompletion extends Completion {
@@ -36,7 +36,7 @@ export function emojiCompletions({ limit = 8, minQuery = 2, matchBy }: EmojiComp
   return (ctx: CompletionContext) => {
     const at = ctx.trigger(":");
     if (!at || [...at.query].length < minQuery || !SHORTCODE_TEXT.test(at.query)) return null;
-    const store = getEmojiStore(ctx.state);
+    const store = emojiStoreOf(ctx.state);
     if (!store) return null;
     const result = (found: readonly EmojiMatch[]): CompletionResult<EmojiCompletion> => ({
       from: at.from,

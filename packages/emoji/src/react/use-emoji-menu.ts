@@ -1,10 +1,10 @@
-import { autocompleteState } from "@editor-components/autocomplete";
+import { autocompleteOf } from "@editor-components/autocomplete";
 import { useAutocomplete, useCompletionList } from "@editor-components/autocomplete/react";
 import { useEditorView } from "@editor-components/react";
 import type { ShortcodeCompletion } from "@emoji-components/core";
 import { useEmojiLabels, type EmojiSuggestionsAnchor, type UseEmojiSuggestionsReturnValue } from "emoji-components";
 import { type MouseEvent, type PointerEvent, useCallback, useId, useMemo } from "react";
-import { type EmojiCompletion, getEmojiStore, insertEmoji } from "@editor-components/emoji";
+import { type EmojiCompletion, emojiStoreOf, insertEmoji } from "@editor-components/emoji";
 import { useEditorEmojiStore } from "./use-editor-emoji-store";
 
 const nowhere: EmojiSuggestionsAnchor = { getBoundingClientRect: () => new DOMRect(), contextElement: undefined };
@@ -60,7 +60,7 @@ export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): Use
   useEditorEmojiStore();
   // The listbox the text's `aria-controls` and `aria-activedescendant` name, as `Autocomplete.Root` does.
   const id = useId();
-  useCompletionList(id, { ownKeys });
+  useCompletionList({ id, ownKeys });
 
   // The emoji among the options, and where each is in the list: another source may answer beside them.
   const { suggestions, at } = useMemo(() => {
@@ -96,8 +96,8 @@ export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): Use
   const insert = useCallback<UseEmojiMenu["insert"]>(
     (selection) => {
       if (!view || view.isDestroyed) return;
-      const from = autocompleteState(view.state)?.from;
-      getEmojiStore(view.state)?.select(selection.unified);
+      const from = autocompleteOf(view.state)?.from;
+      emojiStoreOf(view.state)?.select(selection.unified);
       insertEmoji(selection.emoji, from == null ? undefined : { from, to: view.state.selection.to })(view.state, view.dispatch);
       view.focus();
     },

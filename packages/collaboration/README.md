@@ -85,7 +85,7 @@ setCollaborators([
 
 ## Presence
 
-`collaborators(state)` lists the other people, `{ id, name, color, anchor?, head? }`, or is null without the extension. With an adapter, it lists everyone in the awareness, store or presence; the Yjs and Loro adapters leave positions out, since their plugins place the carets.
+`collaboratorsOf(state)` lists the other people, `{ id, name, color, anchor?, head? }`, or is null without the extension. With an adapter, it lists everyone in the awareness, store or presence; the Yjs and Loro adapters leave positions out, since their plugins place the carets.
 
 `useCollaborators()`, from `@editor-components/collaboration/react`, gives the same list in a component and re-renders only when someone arrives, leaves or changes their name or color:
 

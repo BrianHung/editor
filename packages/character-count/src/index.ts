@@ -73,7 +73,7 @@ export function countText(doc: Node, range?: { from: number; to: number }): Char
 }
 
 /** The characters and words in the selection (every range of it, for a selection of table cells); zero when it is empty. */
-export function countSelection(state: EditorState): CharacterCount {
+export function selectionCountOf(state: EditorState): CharacterCount {
   const total = { characters: 0, words: 0 };
   for (const { $from, $to } of state.selection.ranges) {
     const { characters, words } = countText(state.doc, { from: $from.pos, to: $to.pos });
@@ -151,15 +151,15 @@ export interface CharacterCountState extends CharacterCount {
 }
 
 /** The count of an editor's document and selection, and its limits. */
-export function characterCountState(state: EditorState): CharacterCountState {
+export function characterCountOf(state: EditorState): CharacterCountState {
   const { characters, words } = countText(state.doc);
   const { maxCharacters, maxWords } = facetValue(state, limitsFacet);
-  return { characters, words, selection: state.selection.empty ? null : countSelection(state), maxCharacters, maxWords };
+  return { characters, words, selection: state.selection.empty ? null : selectionCountOf(state), maxCharacters, maxWords };
 }
 
 /**
  * A cap on the characters or words a document has (`maxCharacters`, `maxWords`), which
- * `characterCountState` and `useCharacterCount` report. Counting needs no extension:
+ * `characterCountOf` and `useCharacterCount` report. Counting needs no extension:
  * `countText(state.doc)`.
  */
 export function defineCharacterCount(options: CharacterCountOptions = {}): Extension<never, never> {

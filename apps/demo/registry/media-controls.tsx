@@ -7,7 +7,7 @@ import { Toolbar } from "@base-ui/react/toolbar";
 import type { MediaAlign } from "@editor-components/media";
 import type { UseMediaPicker, UseMediaToolbar } from "@editor-components/media/react";
 import { useEditorState, useExtension, usePortalContainer } from "@editor-components/react";
-import { bubbleMenuState, defineBubbleMenu } from "@editor-components/toolbar";
+import { bubbleMenuOf, defineBubbleMenu } from "@editor-components/toolbar";
 import { useBubbleMenu } from "@editor-components/toolbar/react";
 import { type FormEvent, type ReactNode, useCallback, useId, useRef, useState } from "react";
 import {
@@ -52,7 +52,7 @@ const bubbleMenu = defineBubbleMenu();
  */
 export function MediaToolbar(props: MediaToolbarProps) {
   useExtension(bubbleMenu);
-  const ready = useEditorState((state) => bubbleMenuState(state) !== null);
+  const ready = useEditorState((state) => bubbleMenuOf(state) !== null);
   return ready ? <MediaToolbarPopup {...props} /> : null;
 }
 
@@ -128,9 +128,10 @@ export function MediaToolbarButton({
 /** Where the block sits: an alignment, the column's width, or (on a page) past the text column. */
 type Placement = MediaAlign | "column" | NonNullable<UseMediaToolbar["layout"]>;
 
+const CENTER = { value: "center" as Placement, label: "Center", icon: <EditorIcons.alignCenter className="size-3.5" /> };
 const ALIGNS: { value: Placement; label: string; icon: ReactNode }[] = [
   { value: "start", label: "Start", icon: <EditorIcons.alignLeft className="size-3.5" /> },
-  { value: "center", label: "Center", icon: <EditorIcons.alignCenter className="size-3.5" /> },
+  CENTER,
   { value: "end", label: "End", icon: <EditorIcons.alignRight className="size-3.5" /> },
   { value: "column", label: "Column width", icon: <EditorIcons.fullWidth className="size-3.5" /> },
 ];
@@ -163,7 +164,7 @@ const SIZES: { share: number | null; label: string }[] = [
 export function MediaAlignMenu({ toolbar, sizes = false, breakout = false }: { toolbar: UseMediaToolbar; sizes?: boolean; breakout?: boolean }) {
   const aligns = breakout ? [...ALIGNS, ...BREAKOUTS] : ALIGNS;
   const value = placementOf(toolbar);
-  const current = [...ALIGNS, ...BREAKOUTS].find((a) => a.value === value) ?? ALIGNS[1]!;
+  const current = [...ALIGNS, ...BREAKOUTS].find((a) => a.value === value) ?? CENTER;
   const label = sizes ? "Alignment and size" : "Alignment";
   return (
     <EditorMenu>

@@ -1,20 +1,20 @@
 import { defineKeymap, definePlugin, union } from "@editor-components/core";
-import { search } from "prosemirror-search";
-import { closeFind, findNext, findPlugin, findPrevious, openFind } from "./plugin";
+import { findNext, findPrev, search } from "prosemirror-search";
+import { closeFind, findPlugin, openFind } from "./plugin";
 
 export {
   closeFind,
   type FindMatch,
   type FindOptions,
-  findNext,
-  findPrevious,
   type FindState,
-  findState,
+  findOf,
   openFind,
-  replaceAll,
-  replaceCurrent,
+  replaceAllMatches,
+  replaceMatch,
   setFindQuery,
 } from "./plugin";
+/** Select the next match, wrapping from the last to the first (⌘G), and the previous (⇧⌘G): prosemirror-search's own. */
+export { findNext, findPrev } from "prosemirror-search";
 
 /**
  * Find and replace, on prosemirror-search: whether find is open, the matches marked in the text
@@ -24,6 +24,6 @@ export {
 export function defineFind() {
   return union(
     definePlugin(() => [findPlugin(), search()]),
-    defineKeymap({ "Mod-f": openFind(), "Mod-g": findNext(), "Shift-Mod-g": findPrevious(), Escape: closeFind() }),
+    defineKeymap({ "Mod-f": openFind(), "Mod-g": findNext, "Shift-Mod-g": findPrev, Escape: closeFind() }),
   );
 }

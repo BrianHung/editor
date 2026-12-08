@@ -1,7 +1,7 @@
 import { addEffects, defineEffect, defineKeymap, definePlugin, effectOf, Priority, union, withPriority } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey, type Selection } from "prosemirror-state";
 
-/** What `bubbleMenuState` reads. */
+/** What `bubbleMenuOf` reads. */
 export interface BubbleMenuState {
   /** How many times the toolbar was asked to take focus (`focusBubbleMenu`, Alt+F10); a change asks once more. */
   focusRequests: number;
@@ -13,7 +13,7 @@ const key = new PluginKey<BubbleMenuState>("bubble-menu");
 const setState = defineEffect<BubbleMenuState>();
 
 /** The bubble menu's state, or null in an editor without `defineBubbleMenu`. */
-export const bubbleMenuState = (state: EditorState): BubbleMenuState | null => key.getState(state) ?? null;
+export const bubbleMenuOf = (state: EditorState): BubbleMenuState | null => key.getState(state) ?? null;
 
 /**
  * Move focus from the text into the toolbar over the selection. Applies while something is

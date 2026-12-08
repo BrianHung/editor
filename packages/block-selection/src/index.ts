@@ -11,7 +11,7 @@ import {
   union,
   withPriority,
 } from "@editor-components/core";
-import { type BlockRange, blockRange, deleteBlock } from "@editor-components/extensions/block-actions";
+import { type BlockRange, blockRangeOf, deleteBlock } from "@editor-components/extensions/block-actions";
 import type { Node, ResolvedPos } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, Selection, type SelectionBookmark, TextSelection } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
@@ -41,7 +41,7 @@ export class BlockSelection extends Selection {
     return head >= anchor ? new BlockSelection($anchor, doc.resolve(head + size(head))) : new BlockSelection(doc.resolve(anchor + size(anchor)), $head);
   }
 
-  /** The blocks of a `BlockRange` (from `blockRange`), selected. */
+  /** The blocks of a `BlockRange` (from `blockRangeOf`), selected. */
   static fromRange(doc: Node, range: { from: number; to: number }): BlockSelection {
     return new BlockSelection(doc.resolve(range.from), doc.resolve(range.to));
   }
@@ -122,8 +122,8 @@ class BlockBookmark implements SelectionBookmark {
 export const isBlockSelection = (selection: Selection): selection is BlockSelection => selection instanceof BlockSelection;
 
 /** The blocks a state has selected as blocks, as a `BlockRange`, or null. */
-export function selectedBlocks(state: EditorState): BlockRange | null {
-  return isBlockSelection(state.selection) ? blockRange(state) : null;
+export function selectedBlocksOf(state: EditorState): BlockRange | null {
+  return isBlockSelection(state.selection) ? blockRangeOf(state) : null;
 }
 
 /** Select the blocks from the one starting at `anchor` to the one starting at `head`. */
@@ -140,7 +140,7 @@ export const selectBlocks =
 /** Select the blocks the selection is in, as Escape does: a list item rather than its paragraph. */
 export const selectBlockAtCursor = (): Command => (state, dispatch) => {
   if (isBlockSelection(state.selection)) return false;
-  const range = blockRange(state);
+  const range = blockRangeOf(state);
   if (!range) return false;
   dispatch?.(state.tr.setSelection(BlockSelection.fromRange(state.doc, range)));
   return true;
@@ -259,7 +259,7 @@ export const keepBlockSelection =
     const after = state.apply(tr);
     const from = tr.mapping.map(before.from, 1);
     const to = tr.mapping.map(before.to, -1);
-    const range = from < to ? blockRange(after, TextSelection.between(after.doc.resolve(from), after.doc.resolve(to))) : null;
+    const range = from < to ? blockRangeOf(after, TextSelection.between(after.doc.resolve(from), after.doc.resolve(to))) : null;
     dispatch(range ? tr.setSelection(BlockSelection.fromRange(tr.doc, range)) : tr);
     return true;
   };

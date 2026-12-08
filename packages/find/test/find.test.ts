@@ -3,15 +3,15 @@ import { undo } from "@editor-components/extensions";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { closeFind, defineFind, findNext, findPrevious, findState, openFind, replaceAll, replaceCurrent, setFindQuery } from "../src";
+import { closeFind, defineFind, findNext, findOf, findPrev, openFind, replaceAllMatches, replaceMatch, setFindQuery } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 const editor = (content: string) => (current = setup(union(defineBasicExtension(), defineFind()), content));
 afterEach(() => current?.destroy());
 
 /** The text of each match, and of the current one. */
-const found = (state: Parameters<typeof findState>[0]) => {
-  const { matches, current } = findState(state);
+const found = (state: Parameters<typeof findOf>[0]) => {
+  const { matches, current } = findOf(state);
   const text = (m: { from: number; to: number }) => state.doc.textBetween(m.from, m.to);
   return { all: matches.map(text), current: matches[current] ? text(matches[current]) : null };
 };
@@ -24,17 +24,17 @@ test("matches are marked in the text, and next and previous wrap around", () => 
   expect(view.dom.querySelectorAll(".ProseMirror-search-match, .ProseMirror-active-search-match")).toHaveLength(3);
   expect(view.dom.querySelector(".ProseMirror-active-search-match")?.textContent).toBe("cat");
 
-  run(findPrevious());
-  expect(findState(view.state).current).toBe(2);
-  run(findNext());
-  expect(findState(view.state).current).toBe(0);
+  run(findPrev);
+  expect(findOf(view.state).current).toBe(2);
+  run(findNext);
+  expect(findOf(view.state).current).toBe(0);
 
   // Escape closes find, leaves the match selected, and takes the marks away; the query stays.
-  run(findNext());
+  run(findNext);
   expect(press("Escape")).toBe(true);
   expect(view.state.doc.textBetween(view.state.selection.from, view.state.selection.to)).toBe("Cat");
   expect(view.dom.querySelector(".ProseMirror-search-match")).toBeNull();
-  expect(findState(view.state)).toMatchObject({ open: false, query: "cat", matches: [] });
+  expect(findOf(view.state)).toMatchObject({ open: false, query: "cat", matches: [] });
 });
 
 test("case, whole word and regular expression options", () => {
@@ -48,39 +48,39 @@ test("case, whole word and regular expression options", () => {
   run(setFindQuery("c\\wt", { caseSensitive: false, wholeWord: false, regex: true }));
   expect(found(view.state).all).toEqual(["Cat", "cat", "cat", "c4t"]);
   run(setFindQuery("c(", {}));
-  expect(findState(view.state)).toMatchObject({ matches: [], error: expect.any(String) });
+  expect(findOf(view.state)).toMatchObject({ matches: [], error: expect.any(String) });
 });
 
 test("replace all is one change that one undo takes back, and fills in groups", () => {
   const { view, run, doc } = editor("<p>2024-01-05 and 2025-12-31</p>");
   run(openFind());
   run(setFindQuery("(\\d{4})-(\\d\\d)-(\\d\\d)", { regex: true }));
-  expect(findState(view.state).matches).toHaveLength(2);
-  run(replaceAll("$3/$2/$1"));
+  expect(findOf(view.state).matches).toHaveLength(2);
+  run(replaceAllMatches("$3/$2/$1"));
   expect(view.state.doc.textContent).toBe("05/01/2024 and 31/12/2025");
-  expect(findState(view.state).matches).toHaveLength(0);
-  run(undo());
+  expect(findOf(view.state).matches).toHaveLength(0);
+  run(undo);
   expect(doc()).toBe('doc(paragraph("2024-01-05 and 2025-12-31"))');
 });
 
 test("matches follow edits, and replacing selects the next", () => {
   const { view, run, select } = editor("<p>red fish</p><p>blue fish</p><p>old fish</p>");
   run(openFind("fish"));
-  run(findNext());
-  expect(findState(view.state).current).toBe(1);
+  run(findNext);
+  expect(findOf(view.state).current).toBe(1);
 
   // Typing in another paragraph makes a new match; breaking one leaves it out.
   select(1);
   view.dispatch(view.state.tr.insertText("fish "));
   expect(found(view.state).all).toEqual(["fish", "fish", "fish", "fish"]);
-  const { from } = findState(view.state).matches[3]!;
+  const { from } = findOf(view.state).matches[3]!;
   view.dispatch(view.state.tr.insertText("-", from + 2));
   expect(found(view.state).all).toEqual(["fish", "fish", "fish"]);
 
   // With no match selected, Replace selects the next; then it replaces it and selects the one after.
-  run(replaceCurrent("cod"));
-  expect(findState(view.state).current).toBe(1);
-  run(replaceCurrent("cod"));
+  run(replaceMatch("cod"));
+  expect(findOf(view.state).current).toBe(1);
+  run(replaceMatch("cod"));
   expect(view.state.doc.textContent).toBe("fish red codblue fishold fi-sh");
   expect(found(view.state).current).toBe("fish");
   run(closeFind());
@@ -92,10 +92,10 @@ test("another peer's edit moves the matches with the text, and the current match
     bob: union(defineBasicExtension(), defineFind()),
   });
   const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
-  for (const command of [openFind("fish"), findNext()]) command(ada.state, (tr) => ada.edit(() => tr));
+  for (const command of [openFind("fish"), findNext]) command(ada.state, (tr) => ada.edit(() => tr));
   bob.edit((state) => state.tr.insertText("red fish, ", 1));
   sync();
   expect(found(ada.state)).toEqual({ all: ["fish", "fish", "fish"], current: "fish" });
-  const { matches, current } = findState(ada.state);
+  const { matches, current } = findOf(ada.state);
   expect(ada.state.doc.textBetween(matches[current]!.from - 4, matches[current]!.to)).toBe("two fish");
 });

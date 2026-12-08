@@ -2,7 +2,7 @@ import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { type Collaborator, collaborators, defineCollaborationCursors, setCollaborators } from "../src";
+import { type Collaborator, collaboratorsOf, defineCollaborationCursors, setCollaborators } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 const editor = (content: string, idleAfter?: number) => (current = setup(union(defineBasicExtension(), defineCollaborationCursors({ idleAfter })), content));
@@ -47,7 +47,7 @@ test("a caret with a name and color for each person, and their selection highlig
 
   // Someone without a position is here, with no caret.
   run(setCollaborators([ada]));
-  expect(collaborators(view.state)).toEqual([ada]);
+  expect(collaboratorsOf(view.state)).toEqual([ada]);
   expect(carets(view.dom)).toEqual([]);
 });
 
@@ -57,7 +57,7 @@ test("cursors move with an edit made before them", () => {
 
   select(1);
   type("Oh, ");
-  expect(collaborators(view.state)).toEqual([{ ...ada, anchor: 11, head: 16 }]);
+  expect(collaboratorsOf(view.state)).toEqual([{ ...ada, anchor: 11, head: 16 }]);
   expect(view.dom.querySelector("[data-collaborator-selection]")?.textContent).toBe("world");
   expect(view.posAtDOM(view.dom.querySelector("[data-collaborator-caret]")!, 0)).toBe(16);
 });
@@ -89,7 +89,7 @@ test("positions past the end are clamped, and a person who leaves takes their ca
       { ...grace, anchor: 1, head: 1 },
     ]),
   );
-  expect(collaborators(view.state)?.map((c) => c.head)).toEqual([view.state.doc.content.size, 1]);
+  expect(collaboratorsOf(view.state)?.map((c) => c.head)).toEqual([view.state.doc.content.size, 1]);
   run(setCollaborators([{ ...grace, anchor: 1, head: 1 }]));
   expect(carets(view.dom).map((c) => c.id)).toEqual(["grace"]);
 });
@@ -97,5 +97,5 @@ test("positions past the end are clamped, and a person who leaves takes their ca
 test("setCollaborators needs the extension", () => {
   const plain = (current = setup(defineBasicExtension(), "<p>Hi</p>"));
   expect(setCollaborators([ada])(plain.view.state)).toBe(false);
-  expect(collaborators(plain.view.state)).toBeNull();
+  expect(collaboratorsOf(plain.view.state)).toBeNull();
 });

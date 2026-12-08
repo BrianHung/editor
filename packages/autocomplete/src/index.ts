@@ -8,7 +8,7 @@ export {
   acceptCompletion,
   type AutocompleteOptions,
   type AutocompleteState,
-  autocompleteState,
+  autocompleteOf,
   closeCompletion,
   type CompletionListOptions,
   highlightCompletion,

@@ -1,4 +1,4 @@
-import { bubbleMenuState } from "@editor-components/toolbar";
+import { bubbleMenuOf } from "@editor-components/toolbar";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type KeyboardEvent as ReactKeyboardEvent, type RefCallback, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -67,7 +67,7 @@ export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOption
   const view = useEditorView();
   const mode = useMode();
   const { show, focusRequests, from, to } = useEditorState((state) => {
-    const menu = bubbleMenuState(state);
+    const menu = bubbleMenuOf(state);
     if (!menu) throw new Error("useBubbleMenu needs defineBubbleMenu() in the editor's extension.");
     return { show: shouldShow(state) && !menu.dismissed, focusRequests: menu.focusRequests, from: state.selection.from, to: state.selection.to };
   }, shallowEqual);

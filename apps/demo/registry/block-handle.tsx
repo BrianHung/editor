@@ -6,7 +6,7 @@ import { CODE_LANGUAGES, languageLabel, setCodeCaption, setCodeLanguage, setCode
 import { defineKeymap, insertParagraph, sequence } from "@editor-components/core";
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlock } from "@editor-components/extensions/block-actions";
 import { backgroundOf, colorOf, type Palette, setBackground, setColor } from "@editor-components/extensions/color";
-import { blockHandleState, defineBlockHandle } from "@editor-components/block-handle";
+import { blockHandleOf, defineBlockHandle } from "@editor-components/block-handle";
 import { useBlockHandle } from "@editor-components/block-handle/react";
 import { isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { shallowEqual, useEditorState, useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
@@ -84,7 +84,7 @@ export interface BlockHandleProps extends BlockMenuOptions {
  */
 export function BlockHandle(props: BlockHandleProps) {
   useExtension(blockHandle);
-  const ready = useEditorState((state) => blockHandleState(state) !== null);
+  const ready = useEditorState((state) => blockHandleOf(state) !== null);
   return ready ? <Handle {...props} /> : null;
 }
 

@@ -9,7 +9,7 @@ import {
   isRemoteTransaction,
   union,
 } from "@editor-components/core";
-import type { Node, NodeType, ResolvedPos, Schema } from "prosemirror-model";
+import { type Node, type NodeType, ResolvedPos, type Schema } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 
 /** Which blocks get ids, and how ids are made. */
@@ -141,16 +141,17 @@ function assignIds(
   // Which of two blocks sharing an id keeps it: one with content over an empty line (Return at a
   // block's start leaves the id on the empty half), then one the edit didn't write, then the first.
   const rank = (b: (typeof blocks)[number]) => (b.empty ? 0 : 2) + (b.written ? 0 : 1);
-  const keeper = new Map<string, number>();
-  blocks.forEach((block, i) => {
-    if (typeof block.id !== "string") return;
+  const keeper = new Map<string, (typeof blocks)[number]>();
+  for (const block of blocks) {
+    if (typeof block.id !== "string") continue;
     const kept = keeper.get(block.id);
-    if (kept === undefined || rank(blocks[kept]!) < rank(block)) keeper.set(block.id, i);
-  });
+    if (!kept || rank(kept) < rank(block)) keeper.set(block.id, block);
+  }
   const used = new Set(keeper.keys());
   const tr = state.tr;
-  blocks.forEach(({ pos, id }, i) => {
-    if (typeof id === "string" && keeper.get(id) === i) return;
+  blocks.forEach((block) => {
+    const { pos, id } = block;
+    if (typeof id === "string" && keeper.get(id) === block) return;
     // A block that lost its id (made a heading with `setBlockType`) takes back the one it had, if free.
     const back = id == null ? previous(pos) : null;
     let fresh = back && !used.has(back) ? back : generate();
@@ -163,8 +164,7 @@ function assignIds(
 
 /** The id of the block that was at this position before the transactions. */
 function idBefore(trs: readonly Transaction[], doc: Node, pos: number, carriers: Set<NodeType>): string | null {
-  let at = pos;
-  for (let i = trs.length - 1; i >= 0; i--) at = trs[i]!.mapping.invert().map(at, 1);
+  const at = trs.reduceRight((at, tr) => tr.mapping.invert().map(at, 1), pos);
   const node = doc.nodeAt(at);
   const id = node?.attrs[BLOCK_ID];
   return node && carriers.has(node.type) && typeof id === "string" ? id : null;
@@ -186,7 +186,7 @@ export function findBlock(doc: Node, id: string): { node: Node; pos: number } | 
 export function blockIdAt($pos: ResolvedPos): string | null;
 export function blockIdAt(state: EditorState, pos: number): string | null;
 export function blockIdAt(at: ResolvedPos | EditorState, pos?: number): string | null {
-  const $pos = pos === undefined ? (at as ResolvedPos) : (at as EditorState).doc.resolve(pos);
+  const $pos = at instanceof ResolvedPos ? at : at.doc.resolve(pos ?? at.selection.head);
   const carriers = idTypes.get($pos.doc.type.schema);
   for (let depth = $pos.depth; depth > 0; depth--) {
     const node = $pos.node(depth);

@@ -5,7 +5,7 @@ import { isActive } from "@editor-components/core";
 import { toggleBlockquote } from "@editor-components/extensions";
 import type { Palette } from "@editor-components/extensions/color";
 import { scrollerOf, useEditorState, useEditorView, useExtension, useMode, usePortalContainer } from "@editor-components/react";
-import { bubbleMenuState, defineBubbleMenu } from "@editor-components/toolbar";
+import { bubbleMenuOf, defineBubbleMenu } from "@editor-components/toolbar";
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -250,7 +250,7 @@ const bubbleMenu = defineBubbleMenu();
  */
 export function BubbleToolbar(props: BubbleToolbarProps) {
   useExtension(bubbleMenu);
-  const ready = useEditorState((state) => bubbleMenuState(state) !== null);
+  const ready = useEditorState((state) => bubbleMenuOf(state) !== null);
   return ready ? <Bubble {...props} /> : null;
 }
 
