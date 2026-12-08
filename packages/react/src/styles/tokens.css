@@ -333,7 +333,7 @@
   --editor-menu-separator-display: block;
   /* Between a menu's rows */
   --editor-menu-item-spacing: 0px;
-  /* Unset, with fallbacks, in autocomplete menus: --editor-menu-max-height (22rem),
+  /* Unset, with fallbacks, in autocomplete menus: --editor-menu-max-height (22rem; 18rem in MentionMenu),
      --editor-menu-group-label-padding and -color, --editor-menu-separator-inset and -margin-after,
      --editor-menu-detail-size, --editor-menu-badge-* (a "New" pill), --editor-menu-skeleton and
      -skeleton-height (rows while a source searches), and --editor-menu-preview-* (display none:
