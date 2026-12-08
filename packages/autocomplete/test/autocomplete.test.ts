@@ -43,9 +43,12 @@ const slash: CompletionSource = (ctx) => {
   return t && { from: t.from, queryFrom: t.queryFrom, options: BLOCKS, validFor: /^\w*$/, placeholder: "Type to search" };
 };
 
-test("a trigger opens grouped options; typing filters by label and keyword; Enter applies; Escape stays closed for the word", () => {
+test("a trigger opens grouped options; typing filters by label and keyword; Enter applies; Escape stays closed for the word", async () => {
   const { view, type, press } = editor(slash);
   type("/");
+  // Asked once the dispatch is over, not while the view updates.
+  expect(status(view.state)).toBeNull();
+  await settle();
   expect(labels(view.state)).toEqual(["Notetaker", "Heading 1", "Heading 2", "Bulleted list"]);
   type("h");
   expect(labels(view.state)).toEqual(["Heading 1", "Heading 2"]);
@@ -56,38 +59,45 @@ test("a trigger opens grouped options; typing filters by label and keyword; Ente
   expect(status(view.state)).toBeNull();
 
   type(" /bul");
+  await settle();
   expect(highlighted(view.state)).toBe("Bulleted list");
   press("Escape");
   type("l");
+  await settle();
   expect(status(view.state)).toBeNull();
   // Deleting the trigger leaves the word; typing it again opens the list.
   const end = view.state.selection.from;
   view.dispatch(view.state.tr.delete(end - 5, end));
   type("/");
+  await settle();
   expect(labels(view.state)).toContain("Heading 1");
   // Not after a word: `a/b` is a path, not a trigger.
   type(" a/");
+  await settle();
   expect(status(view.state)).toBeNull();
 });
 
-test("edits that leave the cursor in the query keep the list open: an attribute set elsewhere, another peer's text, an input method's rewrite", () => {
+test("edits that leave the cursor in the query keep the list open: an attribute set elsewhere, another peer's text, an input method's rewrite", async () => {
   const { view, type, select } = (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash] })), "<h2>Plan</h2><p></p>"));
   select(view.state.doc.content.size - 1);
   type("/h");
+  await settle();
   view.dispatch(view.state.tr.setNodeAttribute(0, "level", 3));
   view.dispatch(addEffects(view.state.tr.insertText("x", 1), remote.of(true)));
   const end = view.state.selection.from;
   view.dispatch(view.state.tr.insertText("he", end - 1, end));
+  await settle();
   expect(labels(view.state)).toEqual(["Heading 1", "Heading 2"]);
 });
 
-test("acceptCompletion answers without dispatch, and a completion that applies itself needs the view", () => {
+test("acceptCompletion answers without dispatch, and a completion that applies itself needs the view", async () => {
   const applied: string[] = [];
   const { view, type } = editor((ctx) => {
     const t = ctx.trigger("/");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Date", apply: (_view, c) => void applied.push(c.label) }] };
   });
   type("/d");
+  await settle();
   expect(acceptCompletion()(view.state, undefined, view)).toBe(true);
   expect(acceptCompletion()(view.state, view.dispatch)).toBe(false);
   expect(applied).toEqual([]);
@@ -96,13 +106,14 @@ test("acceptCompletion answers without dispatch, and a completion that applies i
   expect(status(view.state)).toBeNull();
 });
 
-test("a source added with completionSources.of alone turns autocomplete on, and every source is asked", () => {
+test("a source added with completionSources.of alone turns autocomplete on, and every source is asked", async () => {
   const mention: CompletionSource = (ctx) => {
     const t = ctx.trigger("@");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Ada" }] };
   };
   const { view, type, press } = (current = setup(union(defineBasicExtension(), completionSources.of(mention), completionSources.of(slash))));
   type("/h1");
+  await settle();
   expect(labels(view.state)).toEqual(["Heading 1"]);
   press("Enter");
   expect(text(view)).toBe("# ");
@@ -129,6 +140,7 @@ test("an async source: one query in flight, the last options stay up while it an
   const people = deferred();
   const { view, type, select } = editor(people.source);
   type("@");
+  await settle();
   expect(people.asked).toEqual([""]);
   type("a");
   type("d");
@@ -147,6 +159,7 @@ test("an async source: one query in flight, the last options stay up while it an
 
   // Moving out of the query aborts what is in flight, and its answer is dropped.
   type("x");
+  await settle();
   select(1);
   people.answer(2, ["late"]);
   await settle();
@@ -154,12 +167,13 @@ test("an async source: one query in flight, the last options stay up while it an
   expect(people.aborted).toContain("adx");
 });
 
-test("a close option ends the list: ↑ from the first lands on it, Enter on it closes, and alone it lasts three characters past a match", () => {
+test("a close option ends the list: ↑ from the first lands on it, Enter on it closes, and alone it lasts three characters past a match", async () => {
   const { view, type, press } = editor((ctx) => {
     const t = ctx.trigger("/");
     return t && { from: t.from, queryFrom: t.queryFrom, options: BLOCKS, validFor: /^\w*$/, keepEmpty: 3, closeOption: true };
   });
   type("/h");
+  await settle();
   press("ArrowUp");
   expect(autocompleteState(view.state)?.highlighted).toBe(2);
   press("ArrowDown");
@@ -175,13 +189,14 @@ test("a close option ends the list: ↑ from the first lands on it, Enter on it 
   view.dispatch(view.state.tr.delete(end - 1, end));
   expect(status(view.state)).toBeNull();
   type(" /h");
+  await settle();
   press("ArrowUp");
   press("Enter");
   expect(status(view.state)).toBeNull();
   expect(text(view)).toBe("/hzzz /h");
 });
 
-test("a list that takes its own keys gets ↑ ↓ and Enter from the editor's DOM, untouched by the plugin and the editor; Escape still closes", () => {
+test("a list that takes its own keys gets ↑ ↓ and Enter from the editor's DOM, untouched by the plugin and the editor; Escape still closes", async () => {
   const { view, type, run } = editor(slash);
   // A grid listening on the editor, as emoji-components' `keyboardTarget` does, after the editor's own handler.
   const heard: string[] = [];
@@ -193,6 +208,7 @@ test("a list that takes its own keys gets ↑ ↓ and Enter from the editor's DO
   };
   run(setCompletionList("grid", { ownKeys: true }));
   type("/h");
+  await settle();
   expect(highlighted(view.state)).toBe("Heading 1");
   // Every key reaches the grid; the plugin moves nothing and picks nothing, and Enter splits no block.
   expect(["ArrowDown", "PageDown", "ArrowUp", "Enter", "Tab"].map(key)).toEqual([true, true, true, true, true]);
@@ -207,6 +223,7 @@ test("a list that takes its own keys gets ↑ ↓ and Enter from the editor's DO
   run(acceptCompletion(1));
   expect(text(view)).toBe("Heading 2");
   type(" /bul");
+  await settle();
   expect(key("Escape")).toBe(true);
   expect(status(view.state)).toBeNull();
 
@@ -214,6 +231,7 @@ test("a list that takes its own keys gets ↑ ↓ and Enter from the editor's DO
   run(setCompletionList(null, { ifCurrent: "grid" }));
   run(setCompletionList("list"));
   type(" /h");
+  await settle();
   key("ArrowDown");
   expect(highlighted(view.state)).toBe("Heading 2");
   expect(view.dom.getAttribute("aria-activedescendant")).toBe("list-1");
@@ -224,7 +242,9 @@ test("a list that takes its own keys gets ↑ ↓ and Enter from the editor's DO
 test("Enter pressed before a slow source's first answer waits for it, then picks, or goes on to the text when no list opens", async () => {
   const people = deferred();
   const { view, type, press } = editor(people.source);
-  type("@ad");
+  type("@");
+  await settle();
+  type("ad");
   // Nothing shows yet, but Enter is the list's, not the text's.
   expect(status(view.state)).toBeNull();
   expect(press("Enter")).toBe(true);
@@ -243,6 +263,7 @@ test("Enter pressed before a slow source's first answer waits for it, then picks
   const more = editor(others.source);
   more.type("@");
   more.press("Enter");
+  await settle();
   others.answer(0, []);
   await settle();
   expect(more.view.state.doc.childCount).toBe(2);
@@ -259,13 +280,14 @@ test("a query in flight survives the editor being reconfigured, and destroying t
   await settle();
   expect(labels(view.state)).toEqual(["Ada"]);
   type("x");
+  await settle();
   current!.destroy();
   current = undefined;
   await settle();
   expect(people.aborted).toEqual(["x"]);
 });
 
-test("applying a transaction without a view asks no source; the view asks once the state is its own", () => {
+test("applying a transaction without a view asks no source; the view asks once the state is its own", async () => {
   let asked = 0;
   const counting: CompletionSource = (ctx) => {
     asked++;
@@ -277,11 +299,14 @@ test("applying a transaction without a view asks no source; the view asks once t
   expect(status(next)).toBeNull();
   expect(asked).toBe(0);
   view.updateState(next);
+  // Not while the view updates: once the update is over.
+  expect(asked).toBe(0);
+  await settle();
   expect(asked).toBe(1);
   expect(labels(view.state)).toContain("Heading 1");
 });
 
-test.each(["view", "comment"] as const)("in the %s mode the slash menu neither opens nor inserts, and the text is unchanged", (mode) => {
+test.each(["view", "comment"] as const)("in the %s mode the slash menu neither opens nor inserts, and the text is unchanged", async (mode) => {
   const { view, type, press } = (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }), defineMode(mode)), "<p></p>"));
   type("/h1");
   expect(autocompleteState(view.state)).toBeNull();
@@ -290,6 +315,7 @@ test.each(["view", "comment"] as const)("in the %s mode the slash menu neither o
   // A list left open when the mode changed: picking from it changes nothing.
   view.updateState(setMode(view.state, "edit"));
   type("/h1");
+  await settle();
   expect(labels(view.state)).toEqual(["Heading 1"]);
   view.updateState(setMode(view.state, mode));
   acceptCompletion()(view.state, view.dispatch, view);

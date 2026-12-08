@@ -8,6 +8,9 @@ import data from "@emoji-components/data/en/iamcal.json";
 import { emojiStore } from "./data";
 import { setup } from "@editor-components/test-utils";
 
+/** Let the sources be asked, and answers in flight arrive. */
+const settle = () => new Promise((resolve) => setTimeout(resolve));
+
 let current: ReturnType<typeof setup> | undefined;
 let store = emojiStore();
 beforeEach(() => {
@@ -60,6 +63,7 @@ test("matchBy: by shortcode, the shortcodes the query starts, marked; by search,
 test("emojiCompletions by search offers names and keywords, and waits for a search engine that answers later; searchEmoji gives nothing from one", async () => {
   const shortcodes = editor();
   shortcodes.type(":party");
+  await settle();
   expect(autocompleteState(shortcodes.view.state)?.options[0]?.completion.label).toBe("partying_face");
   shortcodes.destroy();
 
@@ -75,9 +79,11 @@ test("emojiCompletions by search offers names and keywords, and waits for a sear
   const { type, view, press } = (current = setup(
     union(defineBasicExtension(), defineAutocomplete({ sources: [emojiCompletions({ matchBy: "search" })] }), defineEmoji({ store })),
   ));
-  type("hi :party");
+  type("hi :pa");
+  await settle();
+  type("rty");
   // Asked for `pa` first, it is asked again for the query typed since.
-  for (let i = 0; i < 3; i++) await new Promise((resolve) => setTimeout(resolve));
+  for (let i = 0; i < 3; i++) await settle();
   expect(autocompleteState(view.state)?.options.map((o) => o.completion.label)).toEqual(["tada", "partying_face"]);
   press("Enter");
   expect(view.state.doc.textContent).toBe("hi 🎉");
@@ -91,28 +97,35 @@ test("a lazy editor loads its data on the first `:` query, not when it mounts", 
   type("hi :");
   expect(store.status()).toBe("idle");
   type("sm");
+  // Asked in a microtask, once the dispatch is over.
+  await Promise.resolve();
   expect(store.status()).toBe("loading");
   await store.load();
-  await new Promise((resolve) => setTimeout(resolve));
+  await settle();
   expect(autocompleteState(view.state)?.options[0]?.completion.label).toBe("smile");
 });
 
-test("`:` completes emoji after two characters, best first; an emoticon offers none", () => {
+test("`:` completes emoji after two characters, best first; an emoticon offers none", async () => {
   const { type, view } = editor();
   type("hi :s");
+  await settle();
   expect(autocompleteState(view.state)).toBeNull();
   type("mile");
+  await settle();
   expect(autocompleteState(view.state)?.options.map((o) => o.completion.label)).toEqual(["smile", "smiley", "smile_cat"]);
   type(" ok :)");
+  await settle();
   expect(autocompleteState(view.state)).toBeNull();
 });
 
-test(":smile: becomes 😄 on its closing colon and closes the : list; Backspace right after brings the shortcode back", () => {
+test(":smile: becomes 😄 on its closing colon and closes the : list; Backspace right after brings the shortcode back", async () => {
   const { type, doc, view, press } = editor();
   type("hi :smile");
+  await settle();
   expect(autocompleteState(view.state)).not.toBeNull();
   type(":");
   expect(doc()).toBe('doc(paragraph("hi 😄"))');
+  await settle();
   expect(autocompleteState(view.state)).toBeNull();
   press("Backspace");
   expect(doc()).toBe('doc(paragraph("hi :smile:"))');

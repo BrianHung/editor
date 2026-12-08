@@ -313,10 +313,19 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
     // The state only says which sources are to be asked; asking them (user code, a fetch) is an
     // effect, so the view does it, as CodeMirror's completion plugin does. A state applied and
     // thrown away (a command asked whether it applies) asks nothing.
+    //
+    // The view never dispatches while it updates: an update is part of another dispatch, which a
+    // host may be rendering (react-prosemirror updates plugin views in a layout effect, where a
+    // dispatch would flush a render inside its own). It notes that a query is due and asks in a
+    // microtask, after that dispatch and before the browser paints, so a list from a source that
+    // answers at once shows in the same frame as the key that opened it. An answer to a request
+    // the state has since dropped is ignored when it is applied.
     view(view) {
       const flight = inFlight.get(view) ?? { asked: new WeakSet<Request>(), queries: new Set<Query>() };
       inFlight.set(view, flight);
       const { asked, queries } = flight;
+      let due = false;
+      let destroyed = false;
       /** Abort what the state no longer asks: everything, once the editor is gone or has no autocomplete. */
       const drop = () => {
         const value = view.isDestroyed ? undefined : key.getState(view.state);
@@ -368,11 +377,23 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         });
         if (now.length) answered(null, now);
       };
-      ask();
+      /** Abort what the state dropped now; ask what it waits on once the current dispatch is over. */
+      const update = () => {
+        drop();
+        const value = key.getState(view.state);
+        if (due || !value?.active.some((a) => a.state === PENDING && a.request && !asked.has(a.request))) return;
+        due = true;
+        queueMicrotask(() => {
+          due = false;
+          if (!destroyed && !view.isDestroyed) ask();
+        });
+      };
+      update();
       return {
-        update: ask,
+        update,
         // Destroyed for a reconfigure as well as with the editor: which one shows once it is over.
         destroy: () => {
+          destroyed = true;
           clearTimeout(blurTimers.get(view));
           queueMicrotask(drop);
         },

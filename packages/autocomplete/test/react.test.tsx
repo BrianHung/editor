@@ -1,11 +1,11 @@
-import { createState, union } from "@editor-components/core";
+import { createState, definePlugin, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
-import { TextSelection } from "prosemirror-state";
+import { Plugin, TextSelection, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { useLayoutEffect, useRef, useState } from "react";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { type CompletionSource, defineAutocomplete } from "../src";
 import { Autocomplete, useAutocomplete } from "../src/react";
 
@@ -75,6 +75,33 @@ test("the list is a listbox the text controls, with grouped options, the highlig
   expect(options[0]!.getAttribute("aria-selected")).toBe("true");
   expect(options[0]!.querySelector("mark")?.textContent).toBe("Al");
   expect(view.dom.querySelector("[data-autocomplete-query]")?.textContent).toBe("@al");
+});
+
+test("under Editor.Root, typing a trigger and a query opens the list with nothing dispatched while plugin views update", async () => {
+  // Plugin views update inside React's commit there (react-prosemirror's layout effect), where a
+  // dispatch flushes a render inside the one being committed. Two plugins around autocomplete's
+  // note when its view is updating; a transaction dispatched meanwhile came from its update.
+  let updating = false;
+  const inUpdate: Transaction[] = [];
+  const mark = (on: boolean) => withPriority(definePlugin(new Plugin({ view: () => ({ update: () => void (updating = on) }) })), Priority.highest);
+  const errors: string[] = [];
+  const spy = vi.spyOn(console, "error").mockImplementation((...args) => void errors.push(args.map(String).join(" ")));
+  render(
+    <Editor.Root
+      extension={union(defineBasicExtension(), mark(true), defineAutocomplete({ sources: [people] }), mark(false))}
+      defaultContent="<p></p>"
+      onStateChange={(_, tr) => void (updating && inUpdate.push(tr))}
+    >
+      <Menu />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  for (const ch of "@ad") await act(async () => view.dispatch(view.state.tr.insertText(ch)));
+  spy.mockRestore();
+  expect([...document.querySelectorAll("[role=option]")].map((o) => o.textContent)).toEqual(["Ada Lovelace"]);
+  expect(inUpdate).toEqual([]);
+  expect(errors.filter((e) => e.includes("flushSync"))).toEqual([]);
 });
 
 /** A view the app makes and owns (a composer's), its state in React. */
