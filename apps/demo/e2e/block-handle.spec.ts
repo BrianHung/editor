@@ -7,7 +7,9 @@ test("the handle follows the hovered block and centres on its first line; its me
   const options = page.getByRole("button", { name: "Block options" });
   const blocks = text.locator(":scope > :not([data-page-title])");
 
-  for (const i of [0, 1, 2, 4]) {
+  // The paragraph, "This week", the to-do with no items under it, and "Launch": the pointer near a
+  // block's bottom, past its first line, on the block itself rather than an item nested in it.
+  for (const i of [0, 1, 3, 4]) {
     const block = blocks.nth(i);
     await block.scrollIntoViewIfNeeded();
     const box = (await block.boundingBox())!;
@@ -83,8 +85,8 @@ test("a block dragged by its handle shows a line between blocks where it will la
   const from = (await handle.boundingBox())!;
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
-  // Into the lower half of the third block: the line is along its bottom edge, as wide as the block.
-  const target = (await blocks.nth(2).boundingBox())!;
+  // Into the lower half of the fourth block: the line is along its bottom edge, as wide as the block.
+  const target = (await blocks.nth(3).boundingBox())!;
   await page.mouse.move(target.x + 60, target.y + target.height - 2, { steps: 10 });
   // The browser sends dragover again while the pointer rests; a last small move stands in for it.
   await page.mouse.move(target.x + 61, target.y + target.height - 2);
@@ -96,5 +98,5 @@ test("a block dragged by its handle shows a line between blocks where it will la
 
   await page.mouse.up();
   await expect(line).toHaveCount(0);
-  await expect.poll(async () => blocks.nth(2).textContent()).toBe(moved);
+  await expect.poll(async () => blocks.nth(3).textContent()).toBe(moved);
 });

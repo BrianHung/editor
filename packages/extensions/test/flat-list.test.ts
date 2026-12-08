@@ -35,6 +35,14 @@ describe("flat lists as you type", () => {
     expect(outline(view.state.doc)).toBe(made);
   });
 
+  test("in a heading, `> ` makes a toggle heading, as with nested lists", () => {
+    const { type, view } = page();
+    type("## ");
+    type("> Plan");
+    expect(view.state.doc.firstChild?.type.name).toBe("toggle_heading");
+    expect(outline(view.state.doc)).not.toContain("toggle(");
+  });
+
   test("the everyday path: “- ”, Tab, Enter on an empty item, Shift-Tab", () => {
     const { type, press, view } = page();
     type("- one");

@@ -5,15 +5,17 @@ import {
   createDedentListCommand,
   createIndentListCommand,
   createListEventPlugin,
+  createListInputRuleHandler,
   createListSpec,
   createSplitListCommand,
   createToggleListCommand,
   isListNode,
   joinListUp,
   type ListAttributes,
+  type ListInputRuleAttributesGetter,
   listToDOM,
-  wrappingListInputRule,
 } from "prosemirror-flat-list";
+import { InputRule } from "prosemirror-inputrules";
 import { type Command, type EditorState, TextSelection } from "prosemirror-state";
 import { type ChecklistLabels, defaultChecklistLabels } from "../checklist";
 import { defineFolding, type ToggleLabels } from "../toggle-list/fold";
@@ -104,6 +106,18 @@ const parseRules: TagParseRule[] = [
   { tag: "img[aria-roledescription=checkbox]", priority: 70, ignore: true },
 ];
 
+/**
+ * prosemirror-flat-list's input rule, typed in a paragraph only. An item's line is a paragraph in
+ * nested lists, so there a marker typed in a heading leaves it a heading (`> ` makes a toggle
+ * heading); here too.
+ */
+function listInputRule(regexp: RegExp, getAttrs: ListAttributes | ListInputRuleAttributesGetter) {
+  const handler = createListInputRuleHandler(getAttrs);
+  return new InputRule(regexp, (state, match, start, end) =>
+    state.doc.resolve(start).parent.type.name === "paragraph" ? handler(state, match, start, end) : null,
+  );
+}
+
 /** Options for `defineFlatList`. */
 export interface FlatListOptions {
   /** What typing makes a toggle: `> ` by default, or null for nothing, leaving `> ` to a quote. */
@@ -144,13 +158,13 @@ export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions 
     outdent.handler(outdentList()),
     defineKeymap({ "Mod-Shift-8": toggleList({ kind: "bullet" }), "Mod-Shift-7": toggleList({ kind: "ordered" }), "Mod-Enter": toggleChecked() }),
     defineInputRule(() => [
-      wrappingListInputRule(/^\s?[-+*]\s$/, { kind: "bullet" }),
-      wrappingListInputRule(/^\s?(\d{1,9})\.\s$/, ({ match }) => {
+      listInputRule(/^\s?[-+*]\s$/, { kind: "bullet" }),
+      listInputRule(/^\s?(\d{1,9})\.\s$/, ({ match }) => {
         const order = Number(match[1]);
         return { kind: "ordered", order: order > 1 ? order : null };
       }),
-      wrappingListInputRule(/^\s?\[([ xX]?)\]\s$/, ({ match }) => ({ kind: "task", checked: match[1] === "x" || match[1] === "X" })),
-      ...(toggleTrigger ? [wrappingListInputRule(/^\s?>\s$/, { kind: "toggle" })] : []),
+      listInputRule(/^\s?\[([ xX]?)\]\s$/, ({ match }) => ({ kind: "task", checked: match[1] === "x" || match[1] === "X" })),
+      ...(toggleTrigger ? [listInputRule(/^\s?>\s$/, { kind: "toggle" })] : []),
     ]),
   );
 }

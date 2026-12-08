@@ -17,11 +17,13 @@ test("blocks selected from the keyboard or a box in the margin move together by 
   await page.keyboard.press("Shift+ArrowDown");
   await expect(selected).toHaveText([first!, second!]);
 
-  // Dragged by either one's handle, both land below "Launch".
+  // Dragged by either one's handle, both land below "Launch": over the second, the handle is the
+  // selection's, at the first.
   const handle = page.getByRole("button", { name: "Block options" });
   const box = (await blocks.nth(3).boundingBox())!;
+  const start = (await blocks.nth(2).boundingBox())!;
   await page.mouse.move(box.x + 30, box.y + 8);
-  await expect.poll(async () => Math.abs(((await handle.boundingBox())?.y ?? -999) - box.y)).toBeLessThan(30);
+  await expect.poll(async () => Math.abs(((await handle.boundingBox())?.y ?? -999) - start.y)).toBeLessThan(30);
   const grip = await positioned(handle);
   await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
   await page.mouse.down();

@@ -176,10 +176,10 @@ function toBlock(item: SlashItem, section: string, badge?: string): Block {
  * "Close menu" last. With nothing matching, "Close menu" stays alone for three more characters.
  */
 function slashSource(items: SlashItem[]): CompletionSource<Block> {
-  const suggested = Object.entries(SUGGESTED).flatMap(([label, badge]) => {
-    const item = items.find((i) => i.label === label);
-    return item ? [toBlock(item, "Suggested", badge)] : [];
-  });
+  // Every item of each label: one per list model, and the page offers those its schema has.
+  const suggested = Object.entries(SUGGESTED).flatMap(([label, badge]) =>
+    items.filter((i) => i.label === label).map((item) => toBlock(item, "Suggested", badge)),
+  );
   return slashCompletions(items, {
     toCompletion: (item) => toBlock(item, item.group),
     suggested,
