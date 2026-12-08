@@ -340,6 +340,17 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
     };
   }, [preview, highlighted]);
 
+  // A submenu shows in the list's place: on the side the list took, flipped or not, rather than
+  // flipping back to the preferred side because it is shorter.
+  const positioner = useRef<HTMLDivElement>(null);
+  const inSubmenu = !!list.parent;
+  const [kept, setKept] = useState<"top" | "bottom" | null>(null);
+  // As the submenu commits, before the positioner places it again: where the list was placed.
+  useLayoutEffect(() => {
+    const placed = positioner.current?.getAttribute("data-side");
+    setKept(inSubmenu && (placed === "top" || placed === "bottom") ? placed : null);
+  }, [inSubmenu]);
+
   const groups = list.groups.map((group) => ({ section: group.section, options: group.options, pending: false }));
   if (inSection) {
     const found = groups.findIndex((g) => g.section?.name === pendingSection.name);
@@ -356,14 +367,15 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
     <Popover.Root open={shown} onOpenChange={(next) => !next && list.close()}>
       <Popover.Portal container={container}>
         <Popover.Positioner
+          ref={positioner}
           anchor={anchor ?? along ?? at?.element ?? clear ?? list.anchor}
-          side={side ?? preferred}
+          side={(inSubmenu && kept) || (side ?? preferred)}
           align="start"
           sideOffset={sideOffset ?? at?.sideOffset ?? (() => tokenPx(view?.dom, "--editor-menu-trigger-gap", 4))}
           alignOffset={at?.alignOffset ?? (() => tokenPx(view?.dom, "--editor-menu-trigger-shift", 0))}
           collisionPadding={8}
           collisionBoundary={boundary ?? "clipping-ancestors"}
-          collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
+          collisionAvoidance={{ side: inSubmenu && kept ? "none" : "flip", align: "shift", fallbackAxisSide: "none" }}
           className="z-50"
         >
           <Popover.Popup

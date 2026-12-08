@@ -10,10 +10,13 @@ export {
   type AutocompleteState,
   autocompleteOf,
   closeCompletion,
+  closeCompletionSubmenu,
   type CompletionListOptions,
+  completionOptionId,
   highlightCompletion,
   moveCompletionHighlight,
   openCompletion,
+  openCompletionSubmenu,
   setCompletionList,
 } from "./state";
 export type { Completion, CompletionResult, CompletionSection, CompletionSource, Option } from "./types";
@@ -41,6 +44,7 @@ const config = defineFacet<Omit<AutocompleteOptions, "sources">, Config>({
   combine: (inputs) => ({
     activateOnTyping: inputs.find((c) => c.activateOnTyping !== undefined)?.activateOnTyping ?? true,
     closeOnBlur: inputs.find((c) => c.closeOnBlur !== undefined)?.closeOnBlur ?? true,
+    submenuKeys: inputs.find((c) => c.submenuKeys !== undefined)?.submenuKeys ?? false,
   }),
   enables: plugin,
 });
@@ -48,8 +52,9 @@ const config = defineFacet<Omit<AutocompleteOptions, "sources">, Config>({
 /**
  * Completions as you type, from sources that answer now or later: a `/` menu of blocks, `@` people
  * from a server, `:` emoji. While a source is answering, its last options stay up, marked pending,
- * and a stale answer is dropped. The arrows, Page Up and Down move the highlight, Enter and Tab pick,
- * Escape closes for the rest of the word, and ⌃Space asks for completions where the cursor is.
+ * and a stale answer is dropped. The arrows, Page Up and Down move the highlight, Enter and Tab pick
+ * (an option with a `submenu` shows it in the list's place), Escape closes for the rest of the word,
+ * and ⌃Space asks for completions where the cursor is.
  */
 export function defineAutocomplete({ sources = [], ...options }: AutocompleteOptions = {}): Extension {
   return union(config.of(options), ...sources.map((source) => completionSources.of(source)));

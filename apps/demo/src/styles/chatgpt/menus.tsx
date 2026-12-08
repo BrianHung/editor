@@ -7,6 +7,7 @@ import type { EditorView } from "prosemirror-view";
 import { type ComponentType, forwardRef, type ReactNode } from "react";
 import { SFBinoculars } from "sf-symbols-lib/monochrome/SFBinoculars";
 import { SFBookPages } from "sf-symbols-lib/monochrome/SFBookPages";
+import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { SFCube } from "sf-symbols-lib/monochrome/SFCube";
 import { SFExclamationmarkBubble } from "sf-symbols-lib/monochrome/SFExclamationmarkBubble";
@@ -57,14 +58,21 @@ export const TOOLS: Tool[] = [
   { id: "presentations", label: "Presentations", description: "Create and edit presentations", icon: SFRectangleOnRectangle, kind: "app" },
 ];
 
-/** The `/` commands. One with `more` opens a menu of its own; one with `tool` turns that tool on. */
+/** The `/` commands. Model opens a submenu of the efforts; one with `tool` turns that tool on. */
 export interface Command {
   label: string;
   description?: string;
   icon: Icon;
-  more?: boolean;
+  model?: boolean;
   tool?: Tool;
 }
+
+/** The thinking efforts, in the model button's slider and `/` Model's submenu. */
+export const EFFORTS = [
+  { label: "Instant", description: "Decides how long to think" },
+  { label: "Medium", description: "Thinks longer for better answers" },
+  { label: "High", description: "Thinks longer for better answers" },
+];
 
 const STUDY: Tool = { id: "study", label: "Study", description: "Learn a new concept", icon: SFBookPages, kind: "tool" };
 
@@ -72,7 +80,7 @@ export const COMMANDS: Command[] = [
   { label: "Add custom GPT", description: "Start a chat with one of your GPTs", icon: SFSquareGrid2x2 },
   { label: "Dictate", description: "Convert speech to text", icon: SFMicrophone },
   { label: "Feedback", description: "Send feedback about this chat", icon: SFExclamationmarkBubble },
-  { label: "Model", description: "Change from Medium", icon: SFCube, more: true },
+  { label: "Model", icon: SFCube, model: true },
   { label: "New page", icon: SFTextDocument },
   { label: "New slides", icon: SFRectangle },
   { label: "Study", description: STUDY.description, icon: SFBookPages, tool: STUDY },
@@ -86,7 +94,8 @@ const SECTIONS = { action: { name: "Add", rank: 0 }, tool: { name: "Plugins", ra
 interface ChatGPTCompletion extends MenuCompletion {
   /** Optional, so the base `Completion` stays assignable to it (its `apply` takes `this`). */
   glyph?: Icon;
-  more?: boolean;
+  /** The effort in use, checked in `/` Model's submenu. */
+  checked?: boolean;
   /** A `/` command, not a tool or app. */
   command?: boolean;
 }
@@ -94,16 +103,21 @@ interface ChatGPTCompletion extends MenuCompletion {
 /**
  * `@` offers tools and apps, under headings once there's a query; `/` offers commands, anywhere a
  * word could start. A tool goes to `onTool` (it becomes a pill), an app becomes a chip in the text,
- * and a command goes to `onCommand`. The typed trigger and query go either way. `offers` leaves out a
+ * and a command goes to `onCommand`; Model opens a submenu of the efforts, `effort()` checked, and
+ * one picked goes to `onEffort`. The typed trigger and query go either way. `offers` leaves out a
  * command the box can't run where it is.
  */
 export function defineChatGPTMenus({
   onTool,
   onCommand,
+  effort,
+  onEffort,
   offers = () => true,
 }: {
   onTool: (tool: Tool) => void;
   onCommand: (command: Command) => void;
+  effort: () => number;
+  onEffort: (effort: number) => void;
   offers?: (command: Command) => boolean;
 }) {
   const clear = (view: EditorView, from: number, to: number) => view.dispatch(view.state.tr.delete(from, to).scrollIntoView());
@@ -140,10 +154,24 @@ export function defineChatGPTMenus({
             options: COMMANDS.filter(offers).map(
               (command): ChatGPTCompletion => ({
                 label: command.label,
-                detail: command.description,
+                detail: command.model ? `Change from ${EFFORTS[effort()]?.label}` : command.description,
                 glyph: command.icon,
-                more: command.more,
                 command: true,
+                // As in the app, Model's efforts show in the list's place: Enter, Tab or a click opens them, and Escape closes the menu.
+                submenu: command.model
+                  ? EFFORTS.map(
+                      (e, i): ChatGPTCompletion => ({
+                        label: e.label,
+                        detail: e.description,
+                        checked: i === effort(),
+                        command: true,
+                        apply: (view, _, from, to) => {
+                          clear(view, from, to);
+                          onEffort(i);
+                        },
+                      }),
+                    )
+                  : undefined,
                 apply: (view, _, from, to) => {
                   clear(view, from, to);
                   onCommand(command);
@@ -175,18 +203,29 @@ export const ChatGPTMention = forwardRef<HTMLSpanElement, NodeViewComponentProps
   );
 });
 
-/** A row as the app draws it: icon, then the label and its description 12px apart. */
-function Row({ icon: Icon, label, description, more }: { icon?: Icon; label: ReactNode; description?: string; more?: boolean }) {
+/**
+ * A row as the app draws it: icon, then the label and its description 12px apart, and a chevron on
+ * one with a submenu. A submenu's rows have no icons, and a check on the one in use.
+ */
+function Row({ icon: Icon, label, description, more, checked }: { icon?: Icon; label: ReactNode; description?: string; more?: boolean; checked?: boolean }) {
   return (
     <>
-      <span aria-hidden className="flex size-(--editor-menu-icon-glyph-size) flex-none items-center justify-center text-editor-menu-icon-foreground">
-        {Icon && <Icon size={18} />}
-      </span>
+      {Icon && (
+        <span aria-hidden className="flex size-(--editor-menu-icon-glyph-size) flex-none items-center justify-center text-editor-menu-icon-foreground">
+          <Icon size={18} />
+        </span>
+      )}
       <span className="flex min-w-0 flex-1 items-center gap-3">
         <span className="flex-none">{label}</span>
         {description && <span className="truncate text-editor-menu-muted">{description}</span>}
       </span>
       {more && <SFChevronRight aria-hidden size={12} className="flex-none text-editor-menu-muted" />}
+      {checked && (
+        <>
+          <SFCheckmark aria-hidden size={12} className="flex-none" />
+          <span className="sr-only">, current</span>
+        </>
+      )}
     </>
   );
 }
@@ -213,7 +252,13 @@ export function ChatGPTMenus({ anchor, side }: { anchor: Element | null; side?: 
       end={!commands && !list.query && <SearchHint />}
     >
       {(option: Option<ChatGPTCompletion>) => (
-        <Row icon={option.completion.glyph} label={<MenuLabel option={option} />} description={option.completion.detail} more={option.completion.more} />
+        <Row
+          icon={option.completion.glyph}
+          label={<MenuLabel option={option} />}
+          description={option.completion.detail}
+          more={!!option.completion.submenu}
+          checked={option.completion.checked}
+        />
       )}
     </AutocompleteMenu>
   );

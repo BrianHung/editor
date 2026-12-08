@@ -40,6 +40,10 @@ export interface AutocompleteState {
   closeOption: boolean;
   /** @internal How long the query was when options last matched it, for `keepEmpty` given as a number. */
   matched: number;
+  /** The option whose submenu this is, or null for the list itself. */
+  parent: Option | null;
+  /** The index of each open submenu's option in the list it opened from, outermost first: empty for the list itself. */
+  path: readonly number[];
 }
 
 type Open = AutocompleteState;
@@ -64,6 +68,8 @@ interface PluginState {
   held: HeldKey | null;
   /** The list on screen; set by the React parts. */
   list: List | null;
+  /** The lists the open submenus opened from, outermost first. */
+  outer: readonly Open[];
 }
 
 /** A source's answer to a request, made when the document had `at` of the request's `maps`. */
@@ -80,6 +86,8 @@ const startEffect = defineEffect<null>();
 const closeEffect = defineEffect<boolean>();
 /** Highlight the option at an index. */
 const highlightEffect = defineEffect<number>();
+/** Show the submenu of the option at an index, or go back from one (null). */
+const submenuEffect = defineEffect<number | null>();
 /** Name the list on screen, or none (null). */
 const listEffect = defineEffect<List | null>();
 /** Hold a key until the sources answer, or let the held one go (null). */
@@ -238,7 +246,43 @@ function buildOpen(active: readonly Active[], state: EditorState, previous: Open
     placeholder: shown.map((result) => result.placeholder).find(Boolean),
     closeOption,
     matched,
+    parent: null,
+    path: [],
   };
+}
+
+/** The submenu of the option at `index`, in `list`'s place, or null where it has none. */
+function submenuOf(list: Open, index: number): Open | null {
+  const parent = list.options[index];
+  const submenu = parent?.completion.submenu;
+  if (!parent || !submenu?.length) return null;
+  const sections: CompletionSection[] = [];
+  const options = submenu.map((completion): Option => {
+    const s = completion.section;
+    const section = s === undefined ? null : typeof s === "string" ? (sections.find((x) => x.name === s) ?? { name: s }) : s;
+    if (section && !sections.includes(section)) sections.push(section);
+    return { completion, match: [], section, score: 0, source: parent.source };
+  });
+  return { ...list, options, highlighted: 0, pending: false, closeOption: false, parent, path: [...list.path, index] };
+}
+
+/**
+ * The list rebuilt, with the submenus `was` had open opened again where the same option is still at
+ * the same index: an edit elsewhere keeps them, a new answer from the source goes back to the top.
+ */
+function reopen(list: Open | null, was: Open | null, outer: readonly Open[]): { open: Open | null; outer: readonly Open[] } {
+  const stack: Open[] = [];
+  let open = list;
+  for (const [depth, index] of (was?.path ?? []).entries()) {
+    const parent = outer[depth + 1]?.parent ?? was?.parent;
+    const sub = open?.options[index]?.completion === parent?.completion && open ? submenuOf(open, index) : null;
+    if (!open || !sub) break;
+    stack.push({ ...open, highlighted: index });
+    open = sub;
+  }
+  if (open && was && open.path.length === was.path.length && open.path.length && was.highlighted < open.options.length)
+    open = { ...open, highlighted: was.highlighted };
+  return { open, outer: stack };
 }
 
 /** Options for `defineAutocomplete`. */
@@ -249,6 +293,12 @@ export interface AutocompleteOptions {
   activateOnTyping?: boolean;
   /** Close the list when the text loses focus. Default true. */
   closeOnBlur?: boolean;
+  /**
+   * A menu's keys for submenus: → opens the highlighted option's, and ← or Escape goes back to the
+   * list it opened from. Without them, Enter, Tab or a click opens one, ← and → move the caret, and
+   * Escape closes the whole list. Default false.
+   */
+  submenuKeys?: boolean;
 }
 
 /** The plugin, reading its sources and options from each state (from facets). */
@@ -262,6 +312,7 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         dismissed: null,
         held: null,
         list: null,
+        outer: [],
       }),
       apply(tr, value, before, state) {
         const kind = changeKind(tr, before);
@@ -305,11 +356,23 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
             else active[answer.source] = { state: RESULT, explicit: a.explicit, result, request: null, maps: [] };
           }
         const changed = active.some((a, i) => a !== value.active[i]);
-        let open = changed ? buildOpen(active, state, value.open) : value.open;
-        if (open && !changed && tr.docChanged) open = buildOpen(active, state, value.open);
+        let { open, outer } = value;
+        if (changed || (open && tr.docChanged)) ({ open, outer } = reopen(buildOpen(active, state, outer[0] ?? open), open, outer));
         if (open && highlighted !== null && highlighted >= 0 && highlighted < open.options.length + (open.closeOption ? 1 : 0)) open = { ...open, highlighted };
-        if (!changed && open === value.open && dismissed === value.dismissed && held === value.held && list === value.list) return value;
-        return { ...value, active, open, dismissed, held, list };
+        const submenu = effectOf(tr, submenuEffect);
+        if (open && submenu != null) {
+          const sub = submenuOf(open, submenu);
+          if (sub) {
+            outer = [...outer, { ...open, highlighted: submenu }];
+            open = sub;
+          }
+        } else if (open && submenu === null && outer.length) {
+          open = outer[outer.length - 1] ?? null;
+          outer = outer.slice(0, -1);
+        }
+        if (!changed && open === value.open && outer === value.outer && dismissed === value.dismissed && held === value.held && list === value.list)
+          return value;
+        return { ...value, active, open, outer, dismissed, held, list };
       },
     },
     // The state only says which sources are to be asked; asking them (user code, a fetch) is an
@@ -440,8 +503,14 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
               (open.pending && hold(view, event.key)) ||
               (!open.options.length && closeCompletion()(view.state, view.dispatch, view))
             );
+          case "ArrowRight":
+            return !owned && plain && read(view.state).submenuKeys && openCompletionSubmenu()(view.state, view.dispatch, view);
+          case "ArrowLeft":
+            return !owned && plain && read(view.state).submenuKeys && closeCompletionSubmenu()(view.state, view.dispatch, view);
           case "Escape":
-            return closeCompletion()(view.state, view.dispatch, view);
+            return (
+              (read(view.state).submenuKeys && closeCompletionSubmenu()(view.state, view.dispatch, view)) || closeCompletion()(view.state, view.dispatch, view)
+            );
         }
         return false;
       },
@@ -466,7 +535,7 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         // A list that takes its own keys names itself and its active option.
         if (value.list && !value.list.ownKeys) {
           attrs["aria-controls"] = value.list.id;
-          if (value.open.highlighted >= 0) attrs["aria-activedescendant"] = `${value.list.id}-${value.open.highlighted}`;
+          if (value.open.highlighted >= 0) attrs["aria-activedescendant"] = completionOptionId(value.list.id, value.open, value.open.highlighted);
         }
         return attrs;
       },
@@ -576,6 +645,7 @@ export function acceptCompletion(index?: number): Command {
     const result = option && value.active[option.source]?.result;
     if (!option || !result) return false;
     const { completion } = option;
+    if (completion.submenu?.length) return openCompletionSubmenu(at)(state, dispatch, view);
     const apply = completion.apply ?? completion.label;
     if (typeof apply !== "string" && !view) return false;
     if (!dispatch) return true;
@@ -590,6 +660,33 @@ export function acceptCompletion(index?: number): Command {
     return true;
   };
 }
+
+/**
+ * Show the submenu of the highlighted option, or the one at `index`, in the list's place: Enter,
+ * Tab or a click on an option with a `submenu`, and → with `submenuKeys`.
+ */
+export function openCompletionSubmenu(index?: number): Command {
+  return (state, dispatch) => {
+    const open = key.getState(state)?.open;
+    const at = index ?? open?.highlighted ?? -1;
+    if (!open?.options[at]?.completion.submenu?.length) return false;
+    dispatch?.(ui(state, submenuEffect.of(at)));
+    return true;
+  };
+}
+
+/** Go back from a submenu to the list it opened from, its option highlighted: ← and Escape with `submenuKeys`. */
+export const closeCompletionSubmenu = (): Command => (state, dispatch) => {
+  if (!key.getState(state)?.outer.length) return false;
+  dispatch?.(ui(state, submenuEffect.of(null)));
+  return true;
+};
+
+/**
+ * The id of the option at `index` in `list`, in the listbox `id`: `${id}-${index}`, with the
+ * indexes of the open submenus' options before it (`${id}-3-0`), so each list's options have their own.
+ */
+export const completionOptionId = (id: string, list: Pick<AutocompleteState, "path">, index: number) => [id, ...list.path, index].join("-");
 
 /** The open list, or null while it is closed: its options, the highlighted one, and the range they replace. */
 export function autocompleteOf(state: EditorState): AutocompleteState | null {

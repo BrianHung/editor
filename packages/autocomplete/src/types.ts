@@ -32,6 +32,12 @@ export interface Completion {
    * is given the range to replace and does it all. By default the label replaces it.
    */
   apply?: string | Apply<this>;
+  /**
+   * Options of its own, a submenu: picking it (Enter, Tab or a click) shows them in the list's
+   * place, named by its label, and Escape closes the list. With `submenuKeys`, → opens it as well,
+   * and ← or Escape goes back. It has no `apply` of its own then.
+   */
+  submenu?: readonly Completion[];
 }
 
 /**

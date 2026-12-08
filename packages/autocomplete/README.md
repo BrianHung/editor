@@ -33,7 +33,7 @@ const extension = union(defineBasicExtension(), defineAutocomplete({ sources: [b
 
 Return null synchronously where a source has nothing to offer, as `people` does before `@`; an answer that is a promise shows the list as pending until it comes.
 
-Sources are a facet, so any extension can add one: `completionSources.of(people)` adds a source and turns autocomplete on, which lets a menu bring its own source with `useExtension`. `defineAutocomplete({ sources, activateOnTyping, closeOnBlur })` adds sources and sets the options.
+Sources are a facet, so any extension can add one: `completionSources.of(people)` adds a source and turns autocomplete on, which lets a menu bring its own source with `useExtension`. `defineAutocomplete({ sources, activateOnTyping, closeOnBlur, submenuKeys })` adds sources and sets the options.
 
 ## Sources and results
 
@@ -47,7 +47,11 @@ Sources are a facet, so any extension can add one: `completionSources.of(people)
 | `keepEmpty` | Keep the list open while nothing matches: always (`true`), or for that many characters past the last query that matched. |
 | `closeOption` | End the list with an option that closes it, as Escape does: a "Close menu" row. |
 
-A completion has a `label`, and optionally `displayLabel`, `detail`, `keywords` (more words it matches), `boost`, a `section` (`{ name, rank }`) and `apply` (a string, or a function given the view and the range). Extend `Completion` with fields of your own for the view: an icon, an avatar, a shortcut.
+A completion has a `label`, and optionally `displayLabel`, `detail`, `keywords` (more words it matches), `boost`, a `section` (`{ name, rank }`), `apply` (a string, or a function given the view and the range) and a `submenu`. Extend `Completion` with fields of your own for the view: an icon, an avatar, a shortcut.
+
+## Submenus
+
+A completion with a `submenu` (completions of its own) opens it rather than applying: Enter, Tab or a click shows its options in the list's place, named by its label, as ChatGPT's `/` Model does. Picking one of them applies it with the range of the list it came from. The option has `aria-haspopup="listbox"`, and the text's `aria-activedescendant` moves into the submenu, so focus stays in the text. Escape closes the whole list and ← → move the caret, unless `submenuKeys` is on: then → opens the highlighted option's submenu, and ← or Escape goes back to the list it opened from, with that option highlighted. An edit elsewhere keeps a submenu open; a new answer from its source goes back to the top.
 
 The context gives `state`, `pos`, `explicit`, `textBefore()`, `matchBefore(regex)`, `trigger(chars, { spaced })`, and `aborted`, `addEventListener("abort", …)` and `signal` for cancelling.
 
@@ -62,7 +66,8 @@ One query per source is in flight at a time. While it is, the last options stay 
 | ↑ ↓, Page Up, Page Down | Move the highlight; ↑ and ↓ wrap, through the close option where the list has one |
 | Enter, Tab | Pick the highlighted option; on the close option, or with nothing to pick, close the list |
 | Home, End | Kept by a list with a close option, as a menu keeps them; otherwise they move the caret and close it |
-| Escape | Close, and stay closed for the rest of the word |
+| Escape | Close, and stay closed for the rest of the word; with `submenuKeys`, in a submenu, go back |
+| → ← | With `submenuKeys`: open the highlighted option's submenu, and go back from one |
 | ⌃Space | Ask the sources where the cursor is |
 
 While the list is open it takes these keys before any other binding, so Enter picks rather than sending a message or splitting a block.
@@ -71,7 +76,7 @@ A list that moves its own highlight, such as a grid of emoji with ←→ as well
 
 ## State
 
-`autocompleteOf(state)` returns the open list, or null while it's closed: its `options`, the `highlighted` index, whether it's `pending`, and the range the options replace (`from`, `queryFrom`).
+`autocompleteOf(state)` returns the open list, or null while it's closed: its `options`, the `highlighted` index, whether it's `pending`, the range the options replace (`from`, `queryFrom`), and in a submenu its `parent` option and the `path` of indexes to it.
 
 | Command | Does |
 |---|---|
@@ -80,6 +85,9 @@ A list that moves its own highlight, such as a grid of emoji with ←→ as well
 | `acceptCompletion(index?)` | Picks the highlighted option, or the one at `index`. A completion whose `apply` is a function needs the view. |
 | `moveCompletionHighlight(dir, by?)` | Moves the highlight down (`1`) or up (`-1`), by an option or a `"page"`. |
 | `highlightCompletion(index)` | Highlights an option, as the pointer does. |
+| `openCompletionSubmenu(index?)` | Shows the submenu of the highlighted option, or the one at `index`. |
+| `closeCompletionSubmenu()` | Goes back from a submenu to the list it opened from. |
+| `completionOptionId(id, list, index)` | The id of an option in the listbox `id`: `${id}-${index}`, after the `path` of open submenus. |
 | `setCompletionList(id, { ifCurrent?, ownKeys? })` | Names the listbox on screen, or none (`null`); with `ifCurrent`, only while that is its name. `ownKeys` leaves the list its keys (above). `Autocomplete.Root` does this for you, and `useCompletionList({ id, ownKeys? })` from `/react` for a list of your own. |
 
 While the list is open the text has `aria-expanded`, `aria-haspopup="listbox"` and `aria-autocomplete="list"`, and, once a listbox is named, `aria-controls` and `aria-activedescendant`. The trigger and query are in a `[data-autocomplete-query]` span whose value is the trigger (`[data-autocomplete-query="@"]`), and the placeholder in `.autocomplete-placeholder`, to style as a chip.
@@ -92,6 +100,7 @@ While the list is open the text has `aria-expanded`, `aria-haspopup="listbox"` a
 - `popupProps`, to spread on the popover's popup, so a press in it keeps the text's focus.
 - `options`, the same in `groups` by section, `pending`, and the `query` typed after the trigger.
 - `highlighted` and `highlightedOption`, for a preview beside the list.
+- `parent` and `path`, in a submenu: the option it opened from and the indexes to it.
 - `highlight(index)`, `accept(index)` and `close()`.
 
 The unstyled parts are `Autocomplete.Root`, `List`, `Group`, `Item`, `CloseItem` (the close option's row, after the list), `Label` (the match in `<mark>`s) and `Status`.

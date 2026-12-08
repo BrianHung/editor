@@ -20,13 +20,12 @@ import { EditorMenu, EditorMenuContent, EditorMenuItem, EditorMenuTrigger } from
 import { defineMessage, MessageComposer, send } from "@/components/message-composer";
 import type { StyleComposerProps } from "../style";
 import { HOVER } from "./colors";
-import { ChatGPTMention, ChatGPTMenus, type Command, defineChatGPTMenus, insertApp, SearchHint, TOOLS, type Tool } from "./menus";
+import { ChatGPTMention, ChatGPTMenus, type Command, defineChatGPTMenus, EFFORTS, insertApp, SearchHint, TOOLS, type Tool } from "./menus";
 
 const RING = "outline-none focus-visible:ring-2 focus-visible:ring-[#0285ff]";
 /** `+` and the mic: 36px circles, their glyphs in the tertiary text color. */
 const ICON = `inline-flex size-9 flex-none items-center justify-center rounded-full text-(--editor-muted) ${RING} ${HOVER}`;
 const OPEN = "data-popup-open:bg-[light-dark(rgb(0_0_0/0.05),rgb(255_255_255/0.1))]";
-const EFFORTS = ["Light", "Medium", "High"];
 const MODELS = [
   { id: "gpt-6.2", label: "GPT-6.2" },
   { id: "gpt-6", label: "GPT-6" },
@@ -43,16 +42,15 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const [tool, setTool] = useState<Tool | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const [modelOpen, setModelOpen] = useState(false);
+  const [effort, setEffort] = useState(1);
   const run = (command: Command) => {
     if (command.tool) setTool(command.tool);
-    if (command.more) setModelOpen(true);
   };
   // As the picker's @max-[400px]:hidden has it.
   const narrow = () => !!box && box.clientWidth <= 400;
-  const latest = useRef({ onSend, tool, run, narrow });
+  const latest = useRef({ onSend, tool, run, narrow, effort });
   useEffect(() => {
-    latest.current = { onSend, tool, run, narrow };
+    latest.current = { onSend, tool, run, narrow, effort };
   });
   const [extension] = useState(() => {
     // Backspace in an empty box takes the tool off, as the pill's own button does.
@@ -66,8 +64,10 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
       defineChatGPTMenus({
         onTool: setTool,
         onCommand: (command) => latest.current.run(command),
-        // /Model opens the model picker, which a box as narrow as a phone's leaves to the header.
-        offers: (command) => !command.more || !latest.current.narrow(),
+        effort: () => latest.current.effort,
+        onEffort: setEffort,
+        // /Model sets the model picker's effort, which a box as narrow as a phone's leaves to the header.
+        offers: (command) => !command.model || !latest.current.narrow(),
       }),
       withPriority(defineNodeComponents({ mention: ChatGPTMention }), Priority.high),
       defineMessage({
@@ -97,7 +97,7 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
               <Expander expanded={expanded} onChange={setExpanded} />
               <PlusMenu anchor={box} side={menuSide} finalFocus={backToText} onTool={setTool} />
               {tool && <ToolPill tool={tool} onRemove={() => setTool(null)} />}
-              <ModelPicker open={modelOpen} onOpenChange={setModelOpen} side={menuSide} finalFocus={backToText} />
+              <ModelPicker effort={effort} onEffortChange={setEffort} side={menuSide} finalFocus={backToText} />
               <Hint label="Dictate" keys="⌃⇧D">
                 <button type="button" aria-label="Dictate" onMouseDown={(e) => e.preventDefault()} className={ICON}>
                   <SFMicrophone size={18} />
@@ -182,18 +182,18 @@ function PlusMenu({
  * list of models in its place.
  */
 function ModelPicker({
-  open,
-  onOpenChange,
+  effort,
+  onEffortChange,
   side,
   finalFocus,
 }: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  effort: number;
+  onEffortChange: (effort: number) => void;
   side: "top" | "bottom";
   finalFocus: () => HTMLElement | boolean;
 }) {
   const container = usePortalContainer();
-  const [effort, setEffort] = useState(1);
+  const [open, onOpenChange] = useState(false);
   const [model, setModel] = useState("gpt-6.2");
   const [list, setList] = useState(false);
   const models = useRef<HTMLDivElement>(null);
@@ -212,7 +212,7 @@ function ModelPicker({
           aria-label="Select ChatGPT model"
           className={`ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full pr-3 pl-4 @max-[400px]:hidden text-(--editor-muted) text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`}
         >
-          {open ? "Thinking effort" : EFFORTS[effort]}
+          {open ? "Thinking effort" : EFFORTS[effort]?.label}
           <span aria-hidden className="flex size-4 items-center justify-center">
             <SFChevronDown size={9} />
           </span>
@@ -257,13 +257,13 @@ function ModelPicker({
                     onClick={() => setList(true)}
                     className={`flex h-[35px] items-center gap-1 rounded-lg px-1 font-medium text-[16px] ${RING} ${HOVER}`}
                   >
-                    {EFFORTS[effort]}
+                    {EFFORTS[effort]?.label}
                     <SFChevronRight aria-hidden size={9} className="text-(--editor-muted)" />
                   </button>
                 </div>
                 <Slider.Root
                   value={effort}
-                  onValueChange={(value) => setEffort(value as number)}
+                  onValueChange={(value) => onEffortChange(value as number)}
                   min={0}
                   max={EFFORTS.length - 1}
                   step={1}
@@ -275,7 +275,7 @@ function ModelPicker({
                       <Slider.Indicator className="bg-[#0285ff]" />
                       {EFFORTS.map((e, i) => (
                         <span
-                          key={e}
+                          key={e.label}
                           aria-hidden
                           className={`absolute top-1/2 size-1 -translate-1/2 rounded-full ${i <= effort ? "bg-white/30" : "bg-[light-dark(rgb(143_143_143/0.5),rgb(175_175_175/0.5))]"}`}
                           style={{ left: `calc(14px + (100% - 28px) * ${i / (EFFORTS.length - 1)})` }}
@@ -284,7 +284,7 @@ function ModelPicker({
                     </Slider.Track>
                     <Slider.Thumb
                       aria-label="Thinking effort"
-                      getAriaValueText={(_, value) => `${EFFORTS[value]}, ${value + 1} of ${EFFORTS.length}`}
+                      getAriaValueText={(_, value) => `${EFFORTS[value]?.label}, ${value + 1} of ${EFFORTS.length}`}
                       className="size-7 rounded-full border-[0.5px] border-[light-dark(rgb(0_0_0/0.15),rgb(255_255_255/0.2))] bg-white shadow-[0_0_2px_rgb(0_0_0/0.1)] outline-none has-focus-visible:ring-2 has-focus-visible:ring-[#0285ff]"
                     />
                   </Slider.Control>

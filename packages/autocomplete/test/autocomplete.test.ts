@@ -322,3 +322,31 @@ test.each(["view", "comment"] as const)("in the %s mode the slash menu neither o
   press("Enter");
   expect(text(view)).toBe("/h1");
 });
+
+test("with submenuKeys, → opens an option's submenu in the list's place and ← or Escape goes back to it; picking from it applies over the query", async () => {
+  const model: Completion = { label: "Model", submenu: [{ label: "Instant" }, { label: "High", apply: "high" }] };
+  const source: CompletionSource = (ctx) => {
+    const t = ctx.trigger("/");
+    return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Dictate" }, model] };
+  };
+  const { view, type, press } = (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [source], submenuKeys: true }))));
+  type("/");
+  await settle();
+  press("ArrowRight");
+  expect(autocompleteOf(view.state)?.parent).toBeNull();
+  press("ArrowDown");
+  press("ArrowRight");
+  expect(labels(view.state)).toEqual(["Instant", "High"]);
+  expect(autocompleteOf(view.state)?.path).toEqual([1]);
+  press("ArrowLeft");
+  expect(highlighted(view.state)).toBe("Model");
+  press("Enter");
+  press("ArrowDown");
+  press("Escape");
+  expect(labels(view.state)).toEqual(["Dictate", "Model"]);
+  press("ArrowRight");
+  press("ArrowDown");
+  press("Enter");
+  expect(text(view)).toBe("high");
+  expect(status(view.state)).toBeNull();
+});

@@ -120,11 +120,40 @@ test("ChatGPT's model button opens an effort slider under the box; the name abov
   await expect(panel).toHaveCount(0);
   await expect(button).toHaveText("High");
   await expect(box).toBeFocused();
+});
 
-  // `/model` opens it too.
+test("ChatGPT's `/` Model opens its efforts in the list's place, as the app does: Tab, Enter or a click, not →; Escape closes the menu", async ({ page }) => {
+  const { scene, box } = await chatgpt(page);
+  await page.keyboard.type("/");
+  const commands = page.getByRole("listbox", { name: "Slash commands" });
+  const model = commands.getByRole("option", { name: /^Model/ });
+  await expect(model).toHaveAttribute("aria-haspopup", "listbox");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(box).toHaveAttribute("aria-activedescendant", (await model.getAttribute("id"))!);
+  await page.keyboard.press("ArrowRight");
+  await expect(commands).toBeVisible();
+  await page.keyboard.press("Tab");
+  // Focus stays in the text, its active option now the submenu's first.
+  const efforts = page.getByRole("listbox", { name: "Model" });
+  const instant = efforts.getByRole("option", { name: /^Instant/ });
+  await expect(efforts.getByRole("option")).toHaveCount(3);
+  await expect(box).toHaveAttribute("aria-activedescendant", (await instant.getAttribute("id"))!);
+  await expect(efforts.getByRole("option", { name: /^Medium.*current/ })).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(efforts).toHaveCount(0);
+  await expect(box).toHaveText("");
+  await expect(scene.getByRole("button", { name: "Select ChatGPT model" })).toHaveText("High");
+
   await page.keyboard.type("/mod");
   await page.keyboard.press("Enter");
-  await expect(panel).toBeVisible();
+  await expect(efforts).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await expect(box).toHaveText("/mod");
 });
 test("ChatGPT: a list taller than its menu fades 16px at each end with more past it", async ({ page }) => {
   await chatgpt(page);

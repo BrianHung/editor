@@ -440,6 +440,8 @@
   --editor-toolbar-delay: 0ms;
   --editor-toolbar-easing: ease;
   --editor-toolbar-scale: 1;
+  /* The find bar: how far in from the top right corner of the frame the text scrolls in */
+  --editor-find-inset: 8px;
 
   /* The message box */
   --editor-composer-background: light-dark(#ffffff, #171717);

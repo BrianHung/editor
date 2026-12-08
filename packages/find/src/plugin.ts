@@ -61,7 +61,8 @@ function regexError(source: string): string | null {
 
 /**
  * Change find as given and update prosemirror-search's query to match. While find is open, the
- * first match at or after the selection is selected, so it becomes the current one.
+ * first match at or after the selection is selected, or else the first of all (one the selection
+ * starts inside of included), so it becomes the current one.
  */
 function update(
   state: EditorState,
@@ -81,7 +82,7 @@ function update(
     literal: true,
   });
   const { from } = state.selection;
-  const match = query.findNext(state, from) ?? query.findNext(state, 0, from);
+  const match = query.findNext(state, from) ?? query.findNext(state, 0);
   if (match) tr.setSelection(TextSelection.create(tr.doc, match.from, match.to)).scrollIntoView();
   return setSearchState(tr, query);
 }
@@ -107,8 +108,10 @@ function reveal(element: Element | null) {
 
 /**
  * Whether find is open, and its query and options. The matching, the marks and the replacing are
- * prosemirror-search's `search()` plugin, which `defineFind` adds next to it. While the find bar has
- * focus, ProseMirror doesn't scroll to the selection, so this does when a match is selected.
+ * prosemirror-search's `search()` plugin, which `defineFind` adds next to it. A selected match is
+ * brought into view below a find bar over the text, which keeps its height as its scroller's scroll
+ * padding: while the bar has focus, ProseMirror doesn't scroll to the selection, so this does, and
+ * while the text has it (⌘G), this scrolls in ProseMirror's place, which knows no scroll padding.
  */
 export function findPlugin(): Plugin<PluginState> {
   return new Plugin<PluginState>({
@@ -120,6 +123,14 @@ export function findPlugin(): Plugin<PluginState> {
         reveal(view.dom.querySelector(".ProseMirror-active-search-match"));
       },
     }),
+    props: {
+      handleScrollToSelection(view) {
+        const match = key.getState(view.state)?.open ? view.dom.querySelector(".ProseMirror-active-search-match") : null;
+        if (!match) return false;
+        reveal(match);
+        return true;
+      },
+    },
   });
 }
 

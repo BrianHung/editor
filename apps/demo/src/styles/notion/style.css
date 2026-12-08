@@ -259,6 +259,8 @@
   --editor-tooltip-easing: ease-out;
   --editor-handle-duration: 200ms;
   --editor-handle-easing: ease-out;
+  /* Find (⌘F), measured in Notion: its bar 16px in from the page frame's top right, the scrollbar included. */
+  --editor-find-inset: 16px;
 }
 
 /* A row the arrow keys reach: a 2px blue ring 2px out from it, measured in Notion (dark). */

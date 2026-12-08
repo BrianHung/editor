@@ -323,6 +323,7 @@ export const tokens = stylex.defineVars({
   "--editor-toolbar-delay": "0ms",
   "--editor-toolbar-easing": "ease",
   "--editor-toolbar-scale": "1",
+  "--editor-find-inset": "8px",
   "--editor-composer-background": "light-dark(#ffffff, #171717)",
   "--editor-composer-border": "light-dark(#e5e5e5, #2e2e2e)",
   "--editor-composer-border-width": "1px",

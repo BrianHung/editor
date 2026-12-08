@@ -1,5 +1,5 @@
 import { type ComponentPropsWithoutRef, createContext, type ReactNode, useContext, useId, useLayoutEffect, useMemo, useRef } from "react";
-import type { Completion, Option } from "@editor-components/autocomplete";
+import { type Completion, completionOptionId, type Option } from "@editor-components/autocomplete";
 import { keepFocus, type UseAutocomplete } from "./use-autocomplete";
 import { useCompletionList } from "./use-completion-list";
 
@@ -29,7 +29,7 @@ export function Root<C extends Completion>({ value, children }: { value: UseAuto
 
 /** Props for `List`. */
 export interface ListProps extends Omit<ComponentPropsWithoutRef<"div">, "id" | "role"> {
-  /** What a screen reader calls it: "Blocks", "People". */
+  /** What a screen reader calls it: "Blocks", "People". A submenu is named by its option's label. */
   "aria-label": string;
 }
 
@@ -44,9 +44,11 @@ export function List({ onMouseDown, children, ...props }: ListProps) {
     <div
       data-slot="autocomplete-list"
       {...props}
+      aria-label={list.parent ? list.parent.completion.label : props["aria-label"]}
+      data-submenu={list.parent ? "" : undefined}
       id={id}
       role="listbox"
-      aria-owns={list.closeOption ? `${id}-${list.options.length}` : undefined}
+      aria-owns={list.closeOption ? completionOptionId(id, list, list.options.length) : undefined}
       aria-busy={list.pending || undefined}
       data-pending={list.pending || undefined}
       onMouseDown={(e) => {
@@ -89,12 +91,15 @@ export interface ItemProps extends Omit<ComponentPropsWithoutRef<"div">, "id" | 
 
 /**
  * One option: `data-highlighted` and `aria-selected` while highlighted, scrolled into view then.
- * Moving the pointer onto it highlights it, and a click picks it.
+ * Moving the pointer onto it highlights it, and a click picks it. One with a `submenu` has
+ * `aria-haspopup`, and a click shows its submenu in the list's place; the text's `aria-expanded`
+ * and `aria-activedescendant` follow into it, as an option has no `aria-expanded` of its own.
  */
 export function Item({ index, onMouseMove, onClick, ...props }: ItemProps) {
   const { list, id } = useList("Item");
   const ref = useRef<HTMLDivElement>(null);
   const highlighted = list.highlighted === index;
+  const submenu = !!list.options[index]?.completion.submenu?.length;
   useLayoutEffect(() => {
     if (highlighted) ref.current?.scrollIntoView({ block: "nearest" });
   }, [highlighted]);
@@ -103,9 +108,10 @@ export function Item({ index, onMouseMove, onClick, ...props }: ItemProps) {
       data-slot="autocomplete-item"
       {...props}
       ref={ref}
-      id={`${id}-${index}`}
+      id={completionOptionId(id, list, index)}
       role="option"
       aria-selected={highlighted}
+      aria-haspopup={submenu ? "listbox" : undefined}
       data-highlighted={highlighted || undefined}
       onMouseMove={(e) => {
         // A real move, not the list scrolling under a still pointer.

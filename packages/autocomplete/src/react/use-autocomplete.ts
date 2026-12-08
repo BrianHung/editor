@@ -58,6 +58,10 @@ export interface UseAutocomplete<C extends Completion = Completion> {
   highlighted: number;
   /** The highlighted option, for a preview beside the list. */
   highlightedOption: Option<C> | null;
+  /** The option whose submenu the list shows, or null for the list itself. */
+  parent: Option<C> | null;
+  /** The index of each open submenu's option in the list it opened from, outermost first. */
+  path: readonly number[];
   /** Highlight an option. */
   highlight: (index: number) => void;
   /** Pick an option, and put focus back in the text. */
@@ -110,10 +114,13 @@ export function useAutocomplete<C extends Completion = Completion>(): UseAutocom
     query,
     highlighted,
     highlightedOption: highlighted >= 0 ? (options[highlighted] ?? null) : null,
+    parent: list?.parent ? (optionsAs<C>([list.parent])[0] ?? null) : null,
+    path: list?.path ?? noPath,
     highlight,
     accept,
     close,
   };
 }
 
+const noPath: readonly number[] = [];
 const popupProps = { "data-slot": "autocomplete-popup", onMouseDown: keepFocus } as const;

@@ -4,7 +4,7 @@ import { Popover } from "@base-ui/react/popover";
 import { Find, useFind } from "@editor-components/find/react";
 import { scrollerOf, useEditorView, usePortalContainer } from "@editor-components/react";
 import { dismissBubbleMenu } from "@editor-components/toolbar";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
@@ -36,38 +36,52 @@ const input =
 const text =
   "inline-flex h-(--editor-toolbar-button-size) flex-none items-center rounded-editor-toolbar-button px-2 text-editor-toolbar-foreground text-sm outline-none hover:bg-editor-toolbar-hover focus-visible:ring-2 focus-visible:ring-ring data-disabled:opacity-40 data-disabled:hover:bg-transparent";
 
+/** How far the bar sits in from the frame's top right corner: --editor-find-inset, 8px by default. */
+function insetOf(element: Element) {
+  const inset = Number.parseFloat(getComputedStyle(element).getPropertyValue("--editor-find-inset"));
+  return Number.isNaN(inset) ? 8 : inset;
+}
+
 /**
- * Find and replace in a Base UI popover at the editor's top right, open while find is (⌘F). It stays
- * open while you click in the text, and Escape closes it. Needs `defineFind()`; put `findHighlights`
- * on `Editor.Content` to see the matches. Styled by the --editor-menu-* and --editor-toolbar-* tokens.
+ * Find and replace in a Base UI popover at the top right of the frame the text scrolls in, open
+ * while find is (⌘F), where it stays as ⌘G steps through the matches, each brought into view below
+ * it. It stays open while you click in the text, and Escape closes it. Needs `defineFind()`; put
+ * `findHighlights` on `Editor.Content` to see the matches. Styled by the --editor-menu-*,
+ * --editor-toolbar-* and --editor-find-inset tokens.
  */
 export function FindBar({ replace = true, className }: { replace?: boolean; className?: string }) {
   const find = useFind();
   const container = usePortalContainer();
   const { anchor } = find;
-  // The top right corner of what scrolls the text (a panel's, under its header), over the page's
-  // margin above the text rather than its first lines; with only the window scrolling, the editor's,
-  // kept in view while the top of a long page is scrolled away.
+  // The top right corner of the frame that scrolls the text (a panel's, under its header, its
+  // scrollbar included), as Notion places its bar, whatever the length or width of the page in it;
+  // with only the window scrolling, the editor's, kept in view while the top of a long page is
+  // scrolled away. In from it by the inset.
   const corner = useMemo(
     () => ({
       getBoundingClientRect: () => {
-        const box = anchor?.getBoundingClientRect() ?? new DOMRect();
-        const scroller = anchor?.contextElement && scrollerOf(anchor.contextElement);
-        const top = scroller ? Math.max(scroller.getBoundingClientRect().top, 0) : Math.max(box.top, 0);
-        return new DOMRect(box.right, Math.min(top, box.bottom), 0, 0);
+        const text = anchor?.contextElement;
+        if (!anchor || !text) return new DOMRect();
+        const scroller = scrollerOf(text);
+        const box = anchor.getBoundingClientRect();
+        const frame = scroller?.getBoundingClientRect();
+        const inset = insetOf(text);
+        const top = frame ? Math.max(frame.top, 0) : Math.min(Math.max(box.top, 0), box.bottom);
+        return new DOMRect((frame ?? box).right - inset, top + inset, 0, 0);
       },
       contextElement: anchor?.contextElement,
     }),
     [anchor],
   );
-  // Find leaves its match selected as it closes; that's not a selection of the person's, so a
-  // toolbar over the selection stays away until they make one.
+  // Find selects its match, as ⌘G steps, and leaves it selected as it closes; that's not a
+  // selection of the person's, so a toolbar over the selection stays away until they make one, as
+  // Notion shows none over its matches.
   const view = useEditorView();
-  const wasOpen = useRef(find.open);
+  const match = find.open ? find.matches[find.current] : undefined;
+  const [from, to] = [match?.from, match?.to];
   useLayoutEffect(() => {
-    if (wasOpen.current && !find.open && view) dismissBubbleMenu()(view.state, view.dispatch);
-    wasOpen.current = find.open;
-  }, [find.open, view]);
+    if (from !== undefined && to !== undefined && view) dismissBubbleMenu()(view.state, view.dispatch);
+  }, [from, to, view]);
   // While it's open, what scrolls the text keeps the bar's height as scroll padding, so a match is
   // brought into view below the bar rather than under it.
   const [popup, setPopup] = useState<HTMLElement | null>(null);
@@ -96,7 +110,7 @@ export function FindBar({ replace = true, className }: { replace?: boolean; clas
       }}
     >
       <Popover.Portal container={container}>
-        <Popover.Positioner anchor={corner} side="bottom" align="end" sideOffset={8} alignOffset={8} collisionPadding={8} sticky className="z-50">
+        <Popover.Positioner anchor={corner} side="bottom" align="end" collisionPadding={8} sticky className="z-50">
           <Popover.Popup
             ref={setPopup}
             aria-label="Find and replace"
