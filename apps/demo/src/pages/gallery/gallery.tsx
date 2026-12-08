@@ -115,30 +115,37 @@ const SAMPLES = {
 const placeholder = (appStyle: Style) => appStyle.placeholder ?? "How can I help you today?";
 
 const tabFromHash = (): StyleId => {
-  const id = typeof location === "undefined" ? "" : location.hash.slice(1);
+  const id = location.hash.slice(1);
   return STYLES.some((l) => l.id === id) ? (id as StyleId) : STYLES[0]!.id;
+};
+const onHashChange = (change: () => void) => {
+  window.addEventListener("hashchange", change);
+  return () => window.removeEventListener("hashchange", change);
 };
 
 export function GalleryPage() {
-  // The docs site renders the page without a hash, so the URL's tab is picked once it is in the browser.
-  const [styleId, setStyleId] = React.useState<StyleId>(STYLES[0]!.id);
+  // The URL's tab, read before the first paint; a page rendered ahead (the docs site's) has no hash,
+  // so it shows the first and hydrates to the URL's.
+  const styleId = React.useSyncExternalStore(onHashChange, tabFromHash, () => STYLES[0]!.id);
   const appStyle = styleById(styleId);
-  React.useEffect(() => {
-    const sync = () => setStyleId(tabFromHash());
-    sync();
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
-  }, []);
+  // The underline moves only when a tab is picked, not as the page takes the URL's.
+  const [picked, setPicked] = React.useState(false);
   const select = (id: StyleId) => {
-    setStyleId(id);
-    history.replaceState(null, "", `#${id}`);
+    setPicked(true);
+    location.replace(`#${id}`);
   };
   const [sent, setSent] = React.useState<string[]>([]);
   const Composer = appStyle.Composer ?? MessageComposer;
 
   return (
     <div className="flex flex-col gap-8">
-      <Tabs label="Style" value={styleId} onChange={select} items={STYLES.map((l) => ({ value: l.id, label: l.label }))} />
+      <Tabs
+        label="Style"
+        value={styleId}
+        onChange={select}
+        items={STYLES.map((l) => ({ value: l.id, label: l.label }))}
+        className={picked ? undefined : "*:after:transition-none"}
+      />
       <div key={appStyle.id} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {(appStyle.chat ? (["home", "chat"] as const) : (["home"] as const)).map((view) => (
           <GalleryCard
