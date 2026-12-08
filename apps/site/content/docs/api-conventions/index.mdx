@@ -1,0 +1,76 @@
+---
+title: API conventions
+description: How the packages name and shape their API, so a function you haven't used yet works the way you expect.
+---
+
+import * as api from "@/docs/api";
+
+Every `@editor-components/*` package follows the same rules. Once you know one package, the others read the same way.
+
+## Entries
+
+A package's root entry is plain TypeScript over ProseMirror and never imports React. A `/react` entry adds node views, hooks and headless parts. A `/markdown` entry adds the package's Markdown rules. `@editor-components/extensions` has one entry per feature, such as `/bold` and `/list`.
+
+## Extensions
+
+An extension comes from a function named `define<Feature>`. It takes one optional options object, never positional arguments, and returns an `Extension` you combine with `union`.
+
+```ts
+union(defineHeading({ levels: 4 }), defineMath(), defineMathViews());
+```
+
+Where what it defines is keyed by node or mark name, the one argument is that map, as ProseMirror's `nodeViews` prop is:
+
+```ts
+defineNodeViews({ table: (node) => new TableView(node) });
+defineNodeComponents({ image: ImageView });
+```
+
+React node views come from `define<Feature>Views()` in the `/react` entry, plural even for one node.
+
+## Commands
+
+Every exported command is a command creator: call it, even with no arguments, to get a ProseMirror `Command`.
+
+```ts
+toggleBold()(view.state, view.dispatch);
+setHeading({ level: 2 })(state, dispatch);
+```
+
+Called without `dispatch`, a command only answers whether it applies. Several commands compose into one transaction and one undo step with `sequence(a, b)`.
+
+Named commands are the exception. Core's `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent`, and those made with `defineCommand({ name, keys, fallback })`, are plain `Command`s that other extensions extend with `command.handler(fn)`.
+
+A command keeps a ProseMirror package's name only with that package's signature. `undo` and `redo` are prosemirror-history's, and `findNext` and `findPrev` are prosemirror-search's. A command of ours that does something else has a name of its own: `continueList`, `replaceMatch`, `acceptAllChanges`, `actOnTableLine`.
+
+## Reading state
+
+Functions that read take a state and are named for what they return.
+
+<AttrTable head={["Shape", "Returns", "Examples"]} rows={api.stateReaders} />
+
+A plugin's state changes through effects, made with `defineEffect<T>()`, never through `tr.setMeta`.
+
+## Hooks and parts
+
+A hook is `use<Feature>(options?)`. Its options type is `Use<Feature>Options`, and the object it returns is typed `Use<Feature>`.
+
+A hook or part inside a node view reads its node from context with `useNodeProps()`, so none takes a `nodeProps` prop: `useCodeBlock()`, `useMediaBlock()`, `useTableOfContents()`.
+
+Headless parts are grouped under the feature's name, such as `Toolbar.Root` and `Find.Root`. A `Root` takes its hook's result as `value`:
+
+```tsx
+<TableControls.Root value={useTableControls()}>…</TableControls.Root>
+```
+
+Parts render no classes. Each has `data-slot="<feature>-<part>"`, and state a style depends on is a `data-*` attribute, such as `data-highlighted`.
+
+## Popovers
+
+Nothing in the packages positions itself, dismisses itself or traps focus. A hook says when and where something shows, and you put it in a popover of your own. Every such hook returns the same fields:
+
+<AttrTable head={["Field", "Meaning"]} rows={api.popoverFields} />
+
+## Options and names
+
+Options are objects, never positional booleans: `continueList({ leave: "list" })`. An option is named for what it does, not for the product it imitates. Node and mark names are ProseMirror's own where one exists, such as `paragraph`, `strong` and `code_block`, so documents stay portable.

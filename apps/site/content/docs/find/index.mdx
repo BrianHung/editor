@@ -80,7 +80,7 @@ const extension = union(defineBasicExtension(), defineFind());
 </Editor.Root>
 ```
 
-`findHighlights` colors the matches: each is a `[data-find-match]` span, and the current one also has `data-find-current`.
+`findHighlights` colors the matches. prosemirror-search marks each with the class `ProseMirror-search-match`, and the selected one with `ProseMirror-active-search-match`.
 
 <AttrTable head={["Keys", "Action"]} rows={api.findKeys} />
 

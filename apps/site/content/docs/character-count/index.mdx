@@ -31,7 +31,7 @@ function Count() {
 }
 ```
 
-`useCharacterCount()` reads the nearest `<Editor.Root>` and re-renders only when a count or a limit changes. Outside React, `characterCountState(state)` gives the same, and `countText(doc, range?)` and `countSelection(state)` are pure functions that need no extension.
+`useCharacterCount()` reads the nearest `<Editor.Root>` and re-renders only when a count or a limit changes. Outside React, `characterCountOf(state)` gives the same, and `countText(doc, range?)` and `selectionCountOf(state)` are pure functions that need no extension.
 
 - Characters are counted as people see them: an emoji or an accented letter is one.
 - Words follow the language's own word breaks, so text without spaces between words counts too.

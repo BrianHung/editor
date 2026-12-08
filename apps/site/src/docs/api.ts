@@ -28,13 +28,13 @@ export const math: string[][] = [
 export const entryPoints: string[][] = [
   [
     "`@editor-components/react`",
-    "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `shallowEqual`",
+    "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `shallowEqual`",
   ],
-  ["`@editor-components/toolbar`", "`defineBubbleMenu`, `bubbleMenuState`, `focusBubbleMenu`"],
+  ["`@editor-components/toolbar`", "`defineBubbleMenu`, `bubbleMenuOf`, `focusBubbleMenu`"],
   ["`@editor-components/toolbar/react`", "`Toolbar.*`, `useBubbleMenu`"],
   ["`@editor-components/link-popover`", "`defineLinkPopover`, `openLinkEditor`, `closeLinkEditor`, `isLinkEditorOpen`, `previewTargetAt`, `previewTargetOf`"],
   ["`@editor-components/link-popover/react`", "`LinkPopover.*`, `useLinkPopover`, `useLinkPreview`"],
-  ["`@editor-components/block-handle`", "`defineBlockHandle`, `blockHandleState`, `openBlockMenu`, `closeBlockMenu`, `dragBlock`"],
+  ["`@editor-components/block-handle`", "`defineBlockHandle`, `blockHandleOf`, `openBlockMenu`, `closeBlockMenu`, `dragBlock`"],
   ["`@editor-components/block-handle/react`", "`useBlockHandle`"],
   ["`@editor-components/block-selection/react`", "`useSelectedBlocks`"],
   ["`@editor-components/mermaid/react`", "`MermaidPreview`, `useMermaidDiagram`"],
@@ -51,13 +51,13 @@ export const extensionParts: [string, string][] = [
   ["definePlugin", "A ProseMirror plugin, or a function of the schema that returns plugins."],
   ["defineKeymap", "Key bindings; higher priorities run first."],
   ["defineInputRule", "Input rules, such as Markdown shortcuts."],
-  ["defineNodeView", "A node view for a node type."],
+  ["defineNodeViews({ name: view })", "Node views, keyed by node type, as ProseMirror's `nodeViews` prop takes them."],
 ];
 
 export const extensionPoints: [string, string][] = [
   ["defineFacet<Input, Output>({ combine, enables })", "An extension point of your own: `facet.of(value)` and `facet.derive(state => value)` add to it."],
   ["facetValue(state, facet)", "A facet's inputs, combined, in a state."],
-  ["defineCommand(name, { keys, fallback })", "A ProseMirror `Command` whose handlers extensions add with `command.handler(fn)`; they run by priority."],
+  ["defineCommand({ name, keys, fallback })", "A ProseMirror `Command` whose handlers extensions add with `command.handler(fn)`; they run by priority."],
   ["enter, deleteBackward, deleteForward, indent, outdent", "Enter, Backspace, Delete, Tab and Shift+Tab, as named commands."],
 ];
 
@@ -94,8 +94,9 @@ export const hooks: [string, string][] = [
   ["useMode()", 'The editor\'s mode: `"edit"`, `"suggest"`, `"comment"` or `"view"`.'],
   ["useEditable()", 'Whether the person can change the document (in `"edit"` or `"suggest"`).'],
   ["useExtension(extension)", "Adds plugins and keys while the component is mounted."],
-  ["defineNodeComponent(name, Component)", "Draws a node type with a React component."],
-  ["defineMarkComponent(name, Component)", "Draws a mark type with a React component."],
+  ["defineNodeComponents({ name: Component })", "Draws node types with React components."],
+  ["defineMarkComponents({ name: Component })", "Draws mark types with React components."],
+  ["useNodeProps()", "Inside a component that `defineNodeComponents` draws: its node, `getPos` and decorations."],
 ];
 
 export const registry: [string, string][] = [
@@ -344,7 +345,7 @@ export const tableCommands: [string, string][] = [
   ["insertTable({ rows, columns, headerRow })", "Inserts a table at the selection; with `headerRow`, its first row is header cells."],
   ["toggleTableHeader(tablePos, axis)", "Turns a table's header row or header column on or off, with prosemirror-tables' `toggleHeader`."],
   [
-    "selectTableLine(tablePos, line), tableLineAction(tablePos, line, action)",
+    "selectTableLine(tablePos, line), actOnTableLine(tablePos, line, action)",
     "Selects a whole row or column, or inserts before or after it, duplicates, clears or deletes it, as one undo step.",
   ],
   ["appendTableLine(tablePos, axis)", "Adds a row or column at the end."],
@@ -355,7 +356,7 @@ export const tableCommands: [string, string][] = [
     "Adds rows and columns at the end, or with negative counts removes up to that many trailing empty ones; one undo step. What dragging a + bar or the corner does when it ends.",
   ],
   [
-    "previewTableResize(tablePos, { row, column } | null), tableResizePreview(state)",
+    "previewTableResize(tablePos, { row, column } | null), tableResizePreviewOf(state)",
     "Shows what `resizeTable` would do as decorations in this editor alone, without changing the document; `null` ends it. What a + bar shows while it is dragged.",
   ],
 ];
@@ -406,13 +407,13 @@ export const pageHeaderProps: PropRow[] = [
 ];
 
 export const pageHeaderParts: [string, string][] = [
-  ["PageHeader.Root", "The header, on the page's grid: `data-cover`, `data-icon`, `data-full-width` and `data-repositioning` as they apply. Put it just before `Editor.Content`."],
+  ["PageHeader.Root", "The header, taking `usePageHeader()` as `value`, on the page's grid: `data-cover`, `data-icon`, `data-full-width` and `data-repositioning` as they apply. Put it just before `Editor.Content`."],
   ["PageHeader.Cover", "The cover image at its position. While repositioning, a vertical slider: drag, or ↑ and ↓, then Enter keeps it and Escape puts it back."],
   ["PageHeader.Icon", "The icon, an emoji or an image, hidden from assistive technology; put it in a button that says what it does."],
-  ["usePageHeader()", "Inside the header: the settings, `set`, and `reposition()`, `savePosition()` and `cancelReposition()`."],
+  ["usePageHeader()", "The header's state, for `PageHeader.Root`: the settings, `set`, and `reposition()`, `savePosition()` and `cancelReposition()`."],
   ["usePageAttrs()", "Anywhere in the editor: the settings and `set`, for a settings menu."],
   ["PageHeaderLabels", "The cover slider's name and value text for another language: a context, with `defaultPageHeaderLabels` in English."],
-  ["pageTitle(state)", "From `@editor-components/page`: the title as text, for a tab or a breadcrumb; null without a title node."],
+  ["pageTitleOf(state)", "From `@editor-components/page`: the title as text, for a tab or a breadcrumb; null without a title node."],
 ];
 
 export const tableKeys: string[][] = [
@@ -426,7 +427,7 @@ export const mathCommands: [string, string][] = [
   ["openMath(pos, select?)", "Opens the equation at a position, the cursor at its TeX's start or end, or all of it selected."],
   ["setMathSource(latex)", "Changes the open equation's TeX, only the characters that differ."],
   ["closeMath(exit?)", "Closes it, the cursor before or after it, or the equation selected."],
-  ["mathEditing(state)", "The open equation: its position, TeX and edit mode."],
+  ["mathEditingOf(state)", "The open equation: its position, TeX and edit mode."],
 ];
 
 export const embed: string[][] = [
@@ -540,7 +541,7 @@ export const columnsKeys: string[][] = [
 export const columnsCommands: [string, string][] = [
   ["insertColumns(count?)", "Inserts a row of `count` empty columns (2 by default), with the cursor in the first."],
   ["wrapInColumns(count?)", "Puts the selected blocks in the first of `count` columns. Not inside columns."],
-  ["placeBeside(from, to, target, side)", "Moves the blocks from `from` to `to` beside the block or column at `target`, on its `left` or `right`."],
+  ["placeBeside({ from, to, target, side })", "Moves the blocks from `from` to `to` beside the block or column at `target`, on its `left` or `right`."],
   ["setColumnWidths(widths, listPos)", "Sets the shares of the row at `listPos`'s columns, scaled to sum to 1."],
 ];
 
@@ -606,10 +607,10 @@ export const findKeys: string[][] = [
 export const findCommands: [string, string][] = [
   ["openFind(query?)", "Opens find; a find bar's field takes focus."],
   ["setFindQuery(query, options?)", "Looks for `query`, with `{ caseSensitive, wholeWord, regex }`."],
-  ["findNext(), findPrevious()", "Moves the current match. Both wrap around."],
-  ["replaceCurrent(text), replaceAll(text)", "Replaces the current match, or every match in one undo step."],
-  ["closeFind({ select })", "Closes find, selecting the current match unless `select` is false."],
-  ["findState(state)", "`{ open, query, options, matches, current, error }`."],
+  ["findNext, findPrev", "prosemirror-search's commands: select the next or previous match, wrapping around."],
+  ["replaceMatch(text), replaceAllMatches(text)", "Replaces the selected match and selects the next, or replaces every match in one undo step."],
+  ["closeFind()", "Closes find, leaving the current match selected. The query is kept for next time."],
+  ["findOf(state)", "`{ open, query, options, matches, current, error }`."],
 ];
 
 export const styleSheets: string[][] = [
@@ -672,7 +673,7 @@ export const toggleTokens: [string, string][] = [
 
 export const tocFunctions: [string, string][] = [
   ["defineTableOfContents()", "The `table_of_contents` block, the headings as a facet, and the mark on the heading last scrolled to."],
-  ["headings(state)", "The headings: `[{ id, level, text, pos }]`. The same array until a heading changes or moves."],
+  ["headingsOf(state)", "The headings: `[{ id, level, text, pos }]`. The same array until a heading changes or moves."],
   [
     "scrollToHeading(idOrPos, { behavior? })",
     "Puts the cursor at a heading's start and scrolls it to the top, marked with `data-toc-target` until the next edit or selection.",
@@ -684,9 +685,9 @@ export const tocFunctions: [string, string][] = [
 
 export const tocReact: [string, string][] = [
   ["defineTableOfContentsViews({ component? })", "Draws the block with React: `TableOfContentsView`, or your own."],
-  ["useTableOfContents(nodeProps)", "A block's headings, color and labels, and `getLinkProps(heading)` for each link."],
+  ["useTableOfContents(options?)", "Inside the block's view: its headings, color and labels, and `getLinkProps(heading)` for each link."],
   ["useHeadings()", "The headings, redrawn only when one changes."],
-  ["useActiveHeading(headings, { line? })", "The heading being read: the last above a line a third of the way down. Watched with an IntersectionObserver."],
+  ["useActiveHeading({ headings, line? })", "The heading being read: the last above a line a third of the way down. Watched with an IntersectionObserver."],
 ];
 
 export const pageOutlineProps: PropRow[] = [
@@ -827,4 +828,18 @@ export const modeApi: string[][] = [
   ["`defineSuggestions({ generateId? })`", "Records edits in the suggest mode as suggestions."],
   ["`suggestionsOf(state)`", "The suggestions, `{ id, kind, from, to }`."],
   ["`acceptSuggestion(id)`, `rejectSuggestion(id)`, `acceptAllSuggestions()`, `rejectAllSuggestions()`, `selectSuggestion(id)`", "Commands on suggestions."],
+];
+
+export const stateReaders: string[][] = [
+  ["`<thing>Of(state)`", "A plugin's state, or a value worked out from the state", "`findOf`, `headingsOf`, `pageAttrsOf`, `characterCountOf`"],
+  ["`is<Thing>(state)`", "Yes or no", "`isEditable`, `isActive`, `isBlockSelection`"],
+  ["`<thing>At(state, pos)`", "The same, at a position", "`blockIdAt`, `commentsAt`"],
+];
+
+export const popoverFields: string[][] = [
+  ["`open`", "Whether it shows."],
+  ["`anchor`", "What to position against, or `null`. Pass it to the positioner as it is."],
+  ["`popupProps`", "Spread on the popover's popup."],
+  ["`partProps`", "Spread on any other popup it opens, such as a submenu."],
+  ["`close()`", "Closes a popover that the editor opened."],
 ];

@@ -83,10 +83,10 @@ The page lays its blocks out on a grid with named lines, `[full-start] gutter [w
 The page's own settings are the `doc` node's attributes, so they save with the document and undo like any edit. `setPageAttrs` changes any of them in one step, and the editor's element gets `data-full-width` while it is on:
 
 ```ts
-import { pageAttrs, setPageAttrs } from "@editor-components/page";
+import { pageAttrsOf, setPageAttrs } from "@editor-components/page";
 
 setPageAttrs({ fullWidth: true })(view.state, view.dispatch);
-pageAttrs(view.state).fullWidth; // true
+pageAttrsOf(view.state).fullWidth; // true
 ```
 
 ## Keys
