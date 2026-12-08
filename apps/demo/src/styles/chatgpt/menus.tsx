@@ -94,9 +94,18 @@ interface ChatGPTCompletion extends MenuCompletion {
 /**
  * `@` offers tools and apps, under headings once there's a query; `/` offers commands, anywhere a
  * word could start. A tool goes to `onTool` (it becomes a pill), an app becomes a chip in the text,
- * and a command goes to `onCommand`. The typed trigger and query go either way.
+ * and a command goes to `onCommand`. The typed trigger and query go either way. `offers` leaves out a
+ * command the box can't run where it is.
  */
-export function defineChatGPTMenus({ onTool, onCommand }: { onTool: (tool: Tool) => void; onCommand: (command: Command) => void }) {
+export function defineChatGPTMenus({
+  onTool,
+  onCommand,
+  offers = () => true,
+}: {
+  onTool: (tool: Tool) => void;
+  onCommand: (command: Command) => void;
+  offers?: (command: Command) => boolean;
+}) {
   const clear = (view: EditorView, from: number, to: number) => view.dispatch(view.state.tr.delete(from, to).scrollIntoView());
   // One source for both: a second source isn't asked once the first answers nothing (the autocomplete plugin asks one per transaction).
   return defineAutocomplete({
@@ -128,7 +137,7 @@ export function defineChatGPTMenus({ onTool, onCommand }: { onTool: (tool: Tool)
           return {
             from: slash.from,
             queryFrom: slash.queryFrom,
-            options: COMMANDS.map(
+            options: COMMANDS.filter(offers).map(
               (command): ChatGPTCompletion => ({
                 label: command.label,
                 detail: command.description,

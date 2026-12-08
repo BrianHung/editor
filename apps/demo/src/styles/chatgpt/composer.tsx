@@ -48,9 +48,11 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
     if (command.tool) setTool(command.tool);
     if (command.more) setModelOpen(true);
   };
-  const latest = useRef({ onSend, tool, run });
+  // As the picker's @max-[400px]:hidden has it.
+  const narrow = () => !!box && box.clientWidth <= 400;
+  const latest = useRef({ onSend, tool, run, narrow });
   useEffect(() => {
-    latest.current = { onSend, tool, run };
+    latest.current = { onSend, tool, run, narrow };
   });
   const [extension] = useState(() => {
     // Backspace in an empty box takes the tool off, as the pill's own button does.
@@ -61,7 +63,12 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
     };
     return union(
       withPriority(defineKeymap({ Backspace: dropTool }), Priority.highest),
-      defineChatGPTMenus({ onTool: setTool, onCommand: (command) => latest.current.run(command) }),
+      defineChatGPTMenus({
+        onTool: setTool,
+        onCommand: (command) => latest.current.run(command),
+        // /Model opens the model picker, which a box as narrow as a phone's leaves to the header.
+        offers: (command) => !command.more || !latest.current.narrow(),
+      }),
       withPriority(defineNodeComponent("mention", ChatGPTMention), Priority.high),
       defineMessage({
         placeholder,
