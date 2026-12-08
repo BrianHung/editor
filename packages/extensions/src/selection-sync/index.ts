@@ -9,8 +9,9 @@ import type { EditorView } from "prosemirror-view";
  */
 export function syncSelection(view: EditorView): void {
   if (!(view.state.selection instanceof TextSelection) || view.composing || !view.hasFocus()) return;
-  // A shadow root has getSelection in Chromium, though not in the DOM types.
-  const dom = (view.root as Document).getSelection?.();
+  // A shadow root has getSelection in Chromium, though the DOM types give it only to a document.
+  const root: { activeElement: Element | null; getSelection?(): Selection | null } = view.root;
+  const dom = root.getSelection?.();
   if (!dom?.anchorNode || !dom.focusNode || !view.dom.contains(dom.anchorNode) || !view.dom.contains(dom.focusNode)) return;
   let anchor: number;
   let head: number;

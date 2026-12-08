@@ -1,5 +1,6 @@
 import { defineInputRule, defineKeymap, defineNodes, toggleWrap, union } from "@editor-components/core";
 import { wrappingInputRule } from "prosemirror-inputrules";
+import { nodeType } from "../utils/schema";
 
 /** Options for `defineBlockquote`. */
 export interface BlockquoteOptions {
@@ -23,6 +24,6 @@ export function defineBlockquote({ trigger = ">" }: BlockquoteOptions = {}) {
       },
     }),
     defineKeymap({ "Mod-Shift-9": toggleBlockquote() }),
-    defineInputRule(({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, schema.nodes.blockquote!)),
+    defineInputRule(({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, nodeType(schema, "blockquote"))),
   );
 }

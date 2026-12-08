@@ -1,5 +1,5 @@
 import { defineMarkdown } from "@editor-components/markdown";
-import { defaultMarkdownSerializer } from "prosemirror-markdown";
+import { defaultMarkWriter } from "./defaults";
 
 /** Italic as `*`. */
-export const defineItalicMarkdown = () => defineMarkdown({ marks: { em: defaultMarkdownSerializer.marks.em! }, tokens: { em: { mark: "em" } } });
+export const defineItalicMarkdown = () => defineMarkdown({ marks: { em: defaultMarkWriter("em") }, tokens: { em: { mark: "em" } } });

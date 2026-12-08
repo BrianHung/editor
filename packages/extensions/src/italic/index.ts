@@ -1,5 +1,6 @@
 import { defineInputRule, defineKeymap, defineMarks, toggleMark, union } from "@editor-components/core";
 import { markRule } from "../utils/rules";
+import { markType } from "../utils/schema";
 
 /** Toggle italic on the selection. */
 export const toggleItalic = () => toggleMark("em");
@@ -15,8 +16,8 @@ export function defineItalic() {
     }),
     defineKeymap({ "Mod-i": toggleItalic() }),
     defineInputRule(({ schema }) => [
-      markRule(/(?<![*\w])\*([^*\s](?:[^*]*[^*\s])?)\*$/, schema.marks.em!),
-      markRule(/(?<![_\w])_([^_\s](?:[^_]*[^_\s])?)_$/, schema.marks.em!),
+      markRule(/(?<![*\w])\*([^*\s](?:[^*]*[^*\s])?)\*$/, markType(schema, "em")),
+      markRule(/(?<![_\w])_([^_\s](?:[^_]*[^_\s])?)_$/, markType(schema, "em")),
     ]),
   );
 }

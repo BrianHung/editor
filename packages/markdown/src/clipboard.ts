@@ -15,6 +15,9 @@ const INLINE = /\*\*[^*\n]+\*\*|__[^_\n]+__|~~[^~\n]+~~|`[^`\n]+`|\[[^\]\n]+\]\(
 /** Whether text reads as Markdown: a block's marker at the start of a line, or inline markup. */
 export const looksLikeMarkdown = (text: string): boolean => BLOCK.test(text) || INLINE.test(text);
 
+// ProseMirror tries the next parser, then its own, when one returns nothing, though the prop's type says a Slice.
+const passOn = undefined as unknown as Slice;
+
 /**
  * Pasted Markdown becomes blocks, read by the same rules as `fromMarkdown`. Only plain text is read
  * as Markdown (a page's HTML is pasted as it is), not in code, and not when pasted as plain text (⌘⇧V).
@@ -25,7 +28,7 @@ export function defineMarkdownPaste({ test = looksLikeMarkdown }: MarkdownPasteO
       new Plugin({
         props: {
           clipboardTextParser(text, $context, plain) {
-            if (plain || $context.parent.type.spec.code || !test(text)) return undefined as unknown as Slice;
+            if (plain || $context.parent.type.spec.code || !test(text)) return passOn;
             const doc = fromMarkdown(text, schema);
             // A title the schema adds to every document isn't part of what was pasted.
             const content = doc.firstChild?.type.name === "title" && !doc.firstChild.content.size ? doc.content.cut(doc.firstChild.nodeSize) : doc.content;

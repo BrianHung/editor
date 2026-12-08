@@ -34,7 +34,7 @@ const isFixed = (node: Node, parent: Node) =>
  * a toggle heading rather than its heading, and a quote rather than its only paragraph. A selected
  * block node is itself.
  */
-export function blockRange(state: EditorState, selection: Selection = state.selection): BlockRange | null {
+export function blockRangeOf(state: EditorState, selection: Selection = state.selection): BlockRange | null {
   const { $from, $to } = selection;
   if (selection instanceof NodeSelection && selection.node.isBlock) {
     const $start = state.doc.resolve(selection.from);
@@ -61,12 +61,12 @@ export function blockRange(state: EditorState, selection: Selection = state.sele
   return range;
 }
 
-/** The block that starts at `pos`, as `blockRange` reads it: a list item's first paragraph stands for the item. */
+/** The block that starts at `pos`, as `blockRangeOf` reads it: a list item's first paragraph stands for the item. */
 export function blockRangeAt(state: EditorState, pos: number): BlockRange | null {
   const node = state.doc.nodeAt(pos);
   if (!node?.isBlock) return null;
-  if (node.isTextblock) return blockRange(state, TextSelection.create(state.doc, pos + 1));
-  return blockRange(state, NodeSelection.create(state.doc, pos));
+  if (node.isTextblock) return blockRangeOf(state, TextSelection.create(state.doc, pos + 1));
+  return blockRangeOf(state, NodeSelection.create(state.doc, pos));
 }
 
 /** Put the selection back where it was, shifted by `offset`, on the moved or copied blocks. */
@@ -87,7 +87,7 @@ function shiftSelection(tr: Transaction, selection: Selection, offset: number) {
 export const moveBlock =
   (dir: -1 | 1): Command =>
   (state, dispatch) => {
-    const range = blockRange(state);
+    const range = blockRangeOf(state);
     if (!range) return false;
     const index = dir < 0 ? range.startIndex - 1 : range.endIndex;
     if (index < 0 || index >= range.parent.childCount) return false;
@@ -111,7 +111,7 @@ export const moveBlock =
 
 /** Copy the selected blocks below themselves and select the copy, as ⌘D does. */
 export const duplicateBlock = (): Command => (state, dispatch) => {
-  const range = blockRange(state);
+  const range = blockRangeOf(state);
   if (!range) return false;
   const slice = state.doc.slice(range.from, range.to);
   if (!range.parent.canReplace(range.endIndex, range.endIndex, slice.content)) return false;
@@ -124,7 +124,7 @@ export const duplicateBlock = (): Command => (state, dispatch) => {
 
 /** Delete the selected blocks, putting the cursor in the block that takes their place. */
 export const deleteBlock = (): Command => (state, dispatch) => {
-  const range = blockRange(state);
+  const range = blockRangeOf(state);
   if (!range) return false;
   if (dispatch) {
     const tr = state.tr.delete(range.from, range.to);
@@ -140,7 +140,8 @@ export const selectBlock =
   (state, dispatch) => {
     const range = blockRangeAt(state, pos);
     if (!range || range.endIndex - range.startIndex !== 1) return false;
-    if (!NodeSelection.isSelectable(state.doc.nodeAt(range.from)!)) return false;
+    const node = state.doc.nodeAt(range.from);
+    if (!node || !NodeSelection.isSelectable(node)) return false;
     dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, range.from)));
     return true;
   };

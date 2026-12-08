@@ -1,4 +1,4 @@
-import { addComment, commentsState, defineComments } from "@editor-components/comments";
+import { addComment, commentsOf, defineComments } from "@editor-components/comments";
 import { type EditorMode, union } from "@editor-components/core";
 import { useCommand, useEditorState } from "@editor-components/react";
 import { acceptAllSuggestions, defineSuggestions, rejectAllSuggestions, suggestionsOf } from "@editor-components/review";
@@ -30,7 +30,7 @@ function CommentButton() {
 /** How many comments and suggestions the page has, with Accept all and Reject all for the suggestions while editing. */
 function Status({ mode }: { mode: EditorMode }) {
   const run = useCommand();
-  const comments = useEditorState((state) => commentsState(state).comments.filter((c) => !c.orphaned).length);
+  const comments = useEditorState((state) => commentsOf(state).comments.filter((c) => !c.orphaned).length);
   const suggestions = useEditorState((state) => suggestionsOf(state).length);
   return (
     <div className="flex min-h-8 items-center gap-3 text-sm text-muted-foreground" data-slot="modes-status">

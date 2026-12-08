@@ -41,7 +41,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `defineSubscript`, `defineSuperscript` | ⌘, and ⌘.; each takes the other off |
 | `defineColor` | Text and background colors; ⌘⇧H toggles a background |
 | `defineLink` | Links; a URL pasted over selected text links it; a web address typed and followed by a space becomes one; where the text can't be edited (the `"comment"` and `"view"` modes), a click opens a link in a new tab |
-| `defineHistory` | ⌘Z, ⌘⇧Z and ⌘Y; Backspace right after a Markdown shortcut takes it back |
+| `defineHistory` | ⌘Z, ⌘⇧Z and ⌘Y; Backspace right after a Markdown shortcut takes it back. `undo` and `redo` are prosemirror-history's own commands |
 | `defineBlockKeys` | Tab stays in the page, Backspace at the start of a block makes it text before it joins, ⌘A selects the block and then everything; `keepFirstHeading` and `tabNests` |
 | `defineBlockActions` | ⌘⇧↑ and ⌘⇧↓ (or ⌥⇧↑ and ⌥⇧↓) move the blocks the selection is in; ⌘D duplicates them |
 | `defineBaseKeymap` | ProseMirror's own keys, after every extension's: Enter splits, Backspace joins |
@@ -63,6 +63,8 @@ Pasting Markdown, and Markdown in and out, are [`@editor-components/markdown`](.
 
 ### Links
 
+`continueList({ leave? })` is the list's Enter: it starts the next item, or moves an empty one out a level (`leave: "list"`: out of every list). `indentListItem()` and `outdentListItem()` are its Tab and Shift+Tab.
+
 `linkAt(state, range?)` returns `{ from, to, href }` for the link around the cursor or selection, or around `range`, or null. `setLink(href, { title? })` links the selected text, or points the whole link around the cursor somewhere else, keeping its title unless given one. `removeLink()` takes off the whole link around the cursor, or every link in the selection. Each is one undo step.
 
 Editing a link in a popover, with ⌘K, is [`@editor-components/link-popover`](../link-popover/README.md).
@@ -73,7 +75,7 @@ A web address typed and followed by a space, `https://…`, `http://…` or `www
 
 ### Blocks
 
-A block, to the block actions, is what a person sees as one: a list item rather than its first paragraph, and a quote rather than its only paragraph. `blockRange(state)` returns the blocks the selection is in, `{ from, to, parent, startIndex, endIndex }`, and `blockRangeAt(state, pos)` the block starting at `pos`. `moveBlock(-1 | 1)`, `duplicateBlock()` and `deleteBlock()` act on them and keep the selection with them, and `selectBlock(pos)` selects one as a node. Each is one undo step. `@editor-components/block-handle/react`'s `useBlockHandle()` builds a drag handle and block menu on these.
+A block, to the block actions, is what a person sees as one: a list item rather than its first paragraph, and a quote rather than its only paragraph. `blockRangeOf(state)` returns the blocks the selection is in, `{ from, to, parent, startIndex, endIndex }`, and `blockRangeAt(state, pos)` the block starting at `pos`. `moveBlock(-1 | 1)`, `duplicateBlock()` and `deleteBlock()` act on them and keep the selection with them, and `selectBlock(pos)` selects one as a node. Each is one undo step. `@editor-components/block-handle/react`'s `useBlockHandle()` builds a drag handle and block menu on these.
 
 `turnInto(command, { into?, children? })` makes a block command work from any block, for a "Turn into" menu. A block whose text is a list item's or toggle heading's first line leaves it, with its children following it one level out and the items around it staying in their list; a block in a quote or callout leaves it alone. Then `command` makes it the new kind, all in one undo step. With `children`, a command that wraps (a list, a quote, a toggle heading) takes the children in too; `into` names the wrapper it makes, so a block already in one stays and the command can toggle it. `turnInto(setHeading({ level: 1 }))` makes a bulleted item a top-level heading, and `turnInto(toggleOrderedList(), { into: "ordered_list", children: true })` makes it a numbered item that keeps its nested items. A dry run, `command(state)`, says whether it can run, for a menu's enabled state.
 

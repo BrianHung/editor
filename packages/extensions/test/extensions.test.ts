@@ -16,7 +16,7 @@ import {
   setFocusMode,
   setLink,
   setToggleHeading,
-  splitListItem,
+  continueList,
   toggleBlockquote,
   toggleFocusMode,
   toggleOrderedList,
@@ -252,10 +252,10 @@ describe("keys", () => {
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"), bullet_list(list_item(paragraph("b")))), list_item(paragraph)))');
   });
 
-  test('splitListItem({ leave: "list" }) takes an empty nested item out of every list at once', () => {
+  test('continueList({ leave: "list" }) takes an empty nested item out of every list at once', () => {
     const { run, select, doc } = page("<ul><li><p>a</p><ul><li><p>b</p></li><li><p></p></li></ul></li></ul>");
     select(13);
-    expect(run(splitListItem({ leave: "list" }))).toBe(true);
+    expect(run(continueList({ leave: "list" }))).toBe(true);
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"), bullet_list(list_item(paragraph("b"))))), paragraph)');
   });
 

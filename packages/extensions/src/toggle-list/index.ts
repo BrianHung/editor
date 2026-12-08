@@ -2,6 +2,7 @@ import { defineInputRule, defineNodes, union } from "@editor-components/core";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { toggleList } from "../utils/list";
 import { defineFolding, type ToggleLabels } from "./fold";
+import { nodeType } from "../utils/schema";
 
 export { defaultToggleLabels, isFolded, type ToggleLabels, toggleFold } from "./fold";
 
@@ -34,6 +35,6 @@ export function defineToggleList({ trigger = ">", labels }: ToggleListOptions = 
       },
     }),
     defineFolding(labels),
-    trigger ? defineInputRule(({ schema }) => wrappingInputRule(/^>\s$/, schema.nodes.toggle_list!)) : union(),
+    trigger ? defineInputRule(({ schema }) => wrappingInputRule(/^>\s$/, nodeType(schema, "toggle_list"))) : union(),
   );
 }

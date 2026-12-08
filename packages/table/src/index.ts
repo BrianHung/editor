@@ -24,7 +24,7 @@ export {
   type TableLine,
   type TableLineAction,
   type TableResize,
-  tableLineAction,
+  actOnTableLine,
   toggleTableHeader,
 } from "./lines";
 export {
@@ -34,7 +34,7 @@ export {
   type TablePreviewWidget,
   type TableResizePreview,
   tablePreviewWidget,
-  tableResizePreview,
+  tableResizePreviewOf,
 } from "./preview";
 
 /** Elements that lay out as blocks, which an inline cell can't hold. */

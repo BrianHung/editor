@@ -14,7 +14,7 @@ function types(state: EditorState) {
 }
 
 /** Each column's share of the row, summing to 1: its `width`, or an equal share where it has none. */
-export function columnWidths(list: Node): number[] {
+export function columnWidthsOf(list: Node): number[] {
   const n = list.childCount;
   const raw: number[] = [];
   list.forEach((col) => {
@@ -57,16 +57,18 @@ export const insertColumns =
   (count = 2): Command =>
   (state, dispatch) => {
     const t = types(state);
-    if (!t?.paragraph || count < 2) return false;
+    const paragraph = t?.paragraph;
+    if (!t || !paragraph || count < 2) return false;
     const place = rowPlace(state, t.list);
     if (!place) return false;
     if (dispatch) {
       const row = t.list.create(
         null,
-        Array.from({ length: count }, () => t.column.create(null, t.paragraph!.create())),
+        Array.from({ length: count }, () => t.column.create(null, paragraph.create())),
       );
       const { pos, replace } = place;
-      const tr = replace ? state.tr.replaceWith(pos, pos + state.doc.nodeAt(pos)!.nodeSize, row) : state.tr.insert(pos, row);
+      const old = replace ? state.doc.nodeAt(pos) : null;
+      const tr = old ? state.tr.replaceWith(pos, pos + old.nodeSize, row) : state.tr.insert(pos, row);
       dispatch(tr.setSelection(TextSelection.create(tr.doc, pos + 3)).scrollIntoView());
     }
     return true;
@@ -117,7 +119,7 @@ export const setColumnWidths =
       const tr = state.tr;
       let pos = listPos + 1;
       list.forEach((col, _, i) => {
-        tr.setNodeAttribute(pos, "width", round(widths[i]! / sum));
+        tr.setNodeAttribute(pos, "width", round((widths[i] ?? 0) / sum));
         pos += col.nodeSize;
       });
       dispatch(tr);
@@ -164,13 +166,24 @@ function canPlace(state: EditorState, from: number, to: number, target: number):
   return !columnListDepth($target) && t.column.validContent(Fragment.from(node));
 }
 
+/** What `placeBeside` moves, and where. */
+export interface PlaceBesideOptions {
+  /** The start of the blocks to move. */
+  from: number;
+  /** Their end. */
+  to: number;
+  /** The block or column they go beside. */
+  target: number;
+  side: ColumnSide;
+}
+
 /**
  * Move the blocks from `from` to `to` beside the block at `target`, on its `side`: the two become
  * a row of columns. When `target` is a column, the blocks become a new column beside it. A column
  * the blocks leave empty goes, and a row left with one column is unwrapped.
  */
 export const placeBeside =
-  (from: number, to: number, target: number, side: ColumnSide): Command =>
+  ({ from, to, target, side }: PlaceBesideOptions): Command =>
   (state, dispatch) => {
     if (!canPlace(state, from, to, target)) return false;
     if (dispatch) {
@@ -182,7 +195,8 @@ export const placeBeside =
   };
 
 function placeBesideTr(state: EditorState, from: number, to: number, target: number, side: ColumnSide): Transaction | null {
-  const t = types(state)!;
+  const t = types(state);
+  if (!t) return null;
   const content = state.doc.slice(from, to).content;
   // Clear the blocks' old place first: their column goes with them if they were all it held.
   const tr = removeBlocks(state.tr, from, to);
@@ -197,7 +211,7 @@ function placeBesideTr(state: EditorState, from: number, to: number, target: num
     const n = list.childCount;
     const set = list.content.content.some((c) => c.attrs.width !== null);
     // The new column takes an equal share; the others give it up in proportion.
-    const widths = columnWidths(list).map((w) => round((w * n) / (n + 1)));
+    const widths = columnWidthsOf(list).map((w) => round((w * n) / (n + 1)));
     start = side === "left" ? at : at + node.nodeSize;
     tr.insert(start, t.column.create({ width: set ? round(1 / (n + 1)) : null }, content));
     if (set) {
@@ -205,15 +219,15 @@ function placeBesideTr(state: EditorState, from: number, to: number, target: num
       let pos = $start.start();
       let k = 0;
       $start.parent.forEach((col) => {
-        if (pos !== start) tr.setNodeAttribute(pos, "width", widths[k++]!);
+        if (pos !== start) tr.setNodeAttribute(pos, "width", widths[k++] ?? null);
         pos += col.nodeSize;
       });
     }
   } else {
-    const columns = [t.column.create(null, node), t.column.create(null, content)];
-    if (side === "left") columns.reverse();
-    tr.replaceWith(at, at + node.nodeSize, t.list.create(null, columns));
-    start = side === "left" ? at + 1 : at + 1 + columns[0]!.nodeSize;
+    const kept = t.column.create(null, node);
+    const added = t.column.create(null, content);
+    tr.replaceWith(at, at + node.nodeSize, t.list.create(null, side === "left" ? [added, kept] : [kept, added]));
+    start = side === "left" ? at + 1 : at + 1 + kept.nodeSize;
   }
   // Select what was dropped, as a drop does: the block itself when it is one.
   const dropped = tr.doc.nodeAt(start + 1);

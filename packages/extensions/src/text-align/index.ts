@@ -5,7 +5,7 @@ import type { Command, EditorState } from "prosemirror-state";
 export const ALIGNMENTS = ["left", "center", "right", "justify"] as const;
 export type Alignment = (typeof ALIGNMENTS)[number];
 
-const isAlignment = (value: unknown): value is Alignment => typeof value === "string" && (ALIGNMENTS as readonly string[]).includes(value);
+const isAlignment = (value: unknown): value is Alignment => ALIGNMENTS.some((alignment) => alignment === value);
 
 /** Options for `defineTextAlign`. */
 export interface TextAlignOptions {

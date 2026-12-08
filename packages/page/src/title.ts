@@ -64,7 +64,7 @@ const backspaceIntoTitle: Command = (state, dispatch) => {
 };
 
 /** The page's title as text, or null when the page has no title node (no `definePageTitle`). */
-export const pageTitle = (state: EditorState): string | null => {
+export const pageTitleOf = (state: EditorState): string | null => {
   const first = state.doc.firstChild;
   return first?.type.name === "title" ? first.textContent : null;
 };

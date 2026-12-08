@@ -7,46 +7,46 @@ import { EditorView } from "prosemirror-view";
 import { expect, test } from "vitest";
 import { moveBlock } from "@editor-components/extensions/block-actions";
 import { TextSelection } from "prosemirror-state";
-import { definePageAttrs, definePageTitle, DEFAULT_PAGE_ATTRS, pageAttrs, pageTitle, setPageAttrs } from "../src";
+import { definePageAttrs, definePageTitle, DEFAULT_PAGE_ATTRS, pageAttrsOf, pageTitleOf, setPageAttrs } from "../src";
 
 const extension = union(defineBasicExtension(), definePageAttrs());
 
 test("full width is the doc's attribute: set in one undoable step, kept in JSON, and written on the editor's element", () => {
   let state: EditorState = createState(extension, { content: "<p>One</p>" });
-  expect(pageAttrs(state)).toEqual(DEFAULT_PAGE_ATTRS);
+  expect(pageAttrsOf(state)).toEqual(DEFAULT_PAGE_ATTRS);
   const view = new EditorView(document.createElement("div"), { state, dispatchTransaction: (tr) => view.updateState((state = view.state.apply(tr))) });
   expect(view.dom.hasAttribute("data-page")).toBe(true);
   expect(view.dom.hasAttribute("data-full-width")).toBe(false);
 
   expect(setPageAttrs({ fullWidth: true })(view.state, view.dispatch)).toBe(true);
-  expect(pageAttrs(state).fullWidth).toBe(true);
+  expect(pageAttrsOf(state).fullWidth).toBe(true);
   expect(state.doc.toJSON().attrs).toEqual({ ...DEFAULT_PAGE_ATTRS, fullWidth: true });
   expect(view.dom.hasAttribute("data-full-width")).toBe(true);
   // Nothing to change: the command fails.
   expect(setPageAttrs({ fullWidth: true })(state)).toBe(false);
 
   undo(view.state, view.dispatch);
-  expect(pageAttrs(state).fullWidth).toBe(false);
+  expect(pageAttrsOf(state).fullWidth).toBe(false);
   expect(view.dom.hasAttribute("data-full-width")).toBe(false);
   view.destroy();
 
   // Without definePageAttrs the command fails and the settings are the defaults.
   const plain = createState(defineBasicExtension(), { content: "<p>One</p>" });
   expect(setPageAttrs({ fullWidth: true })(plain)).toBe(false);
-  expect(pageAttrs(plain)).toEqual(DEFAULT_PAGE_ATTRS);
+  expect(pageAttrsOf(plain)).toEqual(DEFAULT_PAGE_ATTRS);
 });
 
 test("cover, icon, typeface and small text change together in one step, and the element says how the text is set", () => {
   let state: EditorState = createState(extension, { content: "<p>One</p>" });
   const view = new EditorView(document.createElement("div"), { state, dispatchTransaction: (tr) => view.updateState((state = view.state.apply(tr))) });
   setPageAttrs({ cover: "/cover.jpg", coverPosition: 20, icon: "🌱", font: "serif", smallText: true })(view.state, view.dispatch);
-  expect(pageAttrs(state)).toMatchObject({ cover: "/cover.jpg", coverPosition: 20, icon: "🌱", font: "serif", smallText: true });
+  expect(pageAttrsOf(state)).toMatchObject({ cover: "/cover.jpg", coverPosition: 20, icon: "🌱", font: "serif", smallText: true });
   expect(view.dom.getAttribute("data-font")).toBe("serif");
   expect(view.dom.hasAttribute("data-small-text")).toBe(true);
   // A value the setting can't take doesn't load.
   expect(() => state.schema.nodeFromJSON({ type: "doc", attrs: { font: "comic" }, content: [{ type: "paragraph" }] })).toThrow();
   undo(view.state, view.dispatch);
-  expect(pageAttrs(state)).toEqual(DEFAULT_PAGE_ATTRS);
+  expect(pageAttrsOf(state)).toEqual(DEFAULT_PAGE_ATTRS);
   expect(view.dom.hasAttribute("data-font")).toBe(false);
   view.destroy();
 });
@@ -57,8 +57,8 @@ test("a title is the page's first node: every page has one, and blocks don't mov
   expect(state.doc.toJSON().content).toEqual([{ type: "title" }, { type: "paragraph" }]);
   const parsed = createState(titled, { content: "<h1 data-page-title>Notes</h1><p>One</p>" });
   expect(parsed.doc.firstChild?.textContent).toBe("Notes");
-  expect(pageTitle(parsed)).toBe("Notes");
-  expect(pageTitle(createState(defineBasicExtension()))).toBe(null);
+  expect(pageTitleOf(parsed)).toBe("Notes");
+  expect(pageTitleOf(createState(defineBasicExtension()))).toBe(null);
   const inFirst = parsed.apply(parsed.tr.setSelection(TextSelection.create(parsed.doc, parsed.doc.firstChild!.nodeSize + 1)));
   expect(moveBlock(-1)(inFirst)).toBe(false);
 });

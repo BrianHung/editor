@@ -33,7 +33,7 @@ The table's keys run before other extensions' Tab, wherever it comes in the unio
 
 A header row is a first row of `table_header` cells, and a header column a first column of them. `toggleTableHeader(tablePos, "row" | "column")` turns one on or off for the table at a position, with prosemirror-tables' `toggleHeader`, so a header column's corner cell stays a header when the header row goes.
 
-A header row stays first. `tableLineAction` inserts nothing before it, and `moveTableLine` moves nothing above it and doesn't move it. A row added below it is a body row.
+A header row stays first. `actOnTableLine` inserts nothing before it, and `moveTableLine` moves nothing above it and doesn't move it. A row added below it is a body row.
 
 While a long table scrolls, its header row stays at the top of the box it scrolls in, or of the window when that box is partly out of view. `defineTable({ stickyHeader: false })` turns this off.
 
@@ -44,7 +44,7 @@ These act on a table by its position, as a table's controls do:
 | Command | What it does |
 |---|---|
 | `selectTableLine(tablePos, { axis, index })` | Selects a whole row or column |
-| `tableLineAction(tablePos, line, action)` | `"before"`, `"after"`, `"duplicate"`, `"clear"` or `"delete"`, as one undo step |
+| `actOnTableLine(tablePos, line, action)` | `"before"`, `"after"`, `"duplicate"`, `"clear"` or `"delete"`, as one undo step |
 | `appendTableLine(tablePos, axis)` | Adds a row at the bottom or a column at the right |
 | `moveTableLine(tablePos, line, to)` | Moves a row or column, with prosemirror-tables' `moveTableRow` or `moveTableColumn` |
 | `resizeTable(tablePos, { row, column })` | Adds lines at the end, or removes empty ones from it, as one undo step |
@@ -52,7 +52,7 @@ These act on a table by its position, as a table's controls do:
 | `toggleTableHeader(tablePos, axis)` | Turns the header row or column on or off |
 | `exitTable()` | Leaves the table the cursor is in |
 
-`tableResizePreview(state)` reads the preview: the table's position and the lines it adds (negative: removes), counting only the empty lines that can go. The rows and cells it adds are widgets with `data-table-preview`; the ones it removes stay in the document, hidden.
+`tableResizePreviewOf(state)` reads the preview: the table's position and the lines it adds (negative: removes), counting only the empty lines that can go. The rows and cells it adds are widgets with `data-table-preview`; the ones it removes stay in the document, hidden.
 
 ## Width and scrolling
 

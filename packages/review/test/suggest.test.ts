@@ -82,7 +82,7 @@ test("in the suggest mode, accepting is refused; undo takes a suggestion back", 
   type("!");
   expect(run(acceptAllSuggestions())).toBe(true);
   expect(kinds(view.state)).toEqual(["insertion"]);
-  undo()(view.state, view.dispatch);
+  undo(view.state, view.dispatch);
   expect(view.state.doc.textContent).toBe("Hello");
   expect(suggestionsOf(view.state)).toEqual([]);
 });

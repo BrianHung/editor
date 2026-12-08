@@ -19,7 +19,7 @@ export function isTightList(list: Node): boolean {
 
 /** `state.renderList`, tight when the list can be. */
 export function renderList(state: MarkdownSerializerState, list: Node, delim: string, marker: (i: number) => string) {
-  const options = state.options as { tightLists?: boolean };
+  const { options } = state;
   const was = options.tightLists;
   options.tightLists = isTightList(list);
   try {

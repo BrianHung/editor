@@ -6,7 +6,7 @@ import { undo } from "prosemirror-history";
 import { Plugin, PluginKey } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineTable, tableResizePreview } from "../src";
+import { defineTable, tableResizePreviewOf } from "../src";
 import { TableControls, type UseTableControls, useTableControls } from "../src/react";
 
 afterEach(cleanup);
@@ -99,7 +99,7 @@ test("dragging the row bar previews rows in this editor alone, then adds them in
   expect(changes()).toBe(before);
   await pointer(bar, "pointerup", 100);
   expect(controls.dragging).toBeNull();
-  expect(tableResizePreview(view.state)).toBeNull();
+  expect(tableResizePreviewOf(view.state)).toBeNull();
   expect(previewed()).toBe(0);
   expect(rows()).toBe(4);
   expect(changes()).toBe(before + 1);

@@ -55,11 +55,16 @@ const MAX_EDITS = 1000;
  * nothing. Returns the kept pairs as `[indexInA, indexInB]`.
  */
 function align<T>(a: readonly T[], b: readonly T[], same: (x: T, y: T) => boolean): [number, number][] {
+  const sameAt = (i: number, j: number) => {
+    const x = a[i];
+    const y = b[j];
+    return x !== undefined && y !== undefined && same(x, y);
+  };
   let start = 0;
-  while (start < a.length && start < b.length && same(a[start]!, b[start]!)) start++;
+  while (start < a.length && start < b.length && sameAt(start, start)) start++;
   let endA = a.length;
   let endB = b.length;
-  while (endA > start && endB > start && same(a[endA - 1]!, b[endB - 1]!)) endA--, endB--;
+  while (endA > start && endB > start && sameAt(endA - 1, endB - 1)) endA--, endB--;
   const pairs: [number, number][] = [];
   for (let k = 0; k < start; k++) pairs.push([k, k]);
   for (const [i, j] of myers(a.slice(start, endA), b.slice(start, endB), same)) pairs.push([start + i, start + j]);
@@ -78,13 +83,19 @@ function myers<T>(a: readonly T[], b: readonly T[], same: (x: T, y: T) => boolea
   const offset = n + m + 1;
   // v[offset + k]: how far along `a` the furthest path on diagonal k (x - y) has reached.
   const v = new Int32Array(2 * offset + 1);
+  const reached = (k: number) => v[offset + k] ?? 0;
+  const sameAt = (x: number, y: number) => {
+    const p = a[x];
+    const q = b[y];
+    return p !== undefined && q !== undefined && same(p, q);
+  };
   const trace: Int32Array[] = [];
   for (let d = 0; d <= Math.min(n + m, MAX_EDITS); d++) {
     trace.push(v.slice(offset - d - 1, offset + d + 2));
     for (let k = -d; k <= d; k += 2) {
-      let x = k === -d || (k !== d && v[offset + k - 1]! < v[offset + k + 1]!) ? v[offset + k + 1]! : v[offset + k - 1]! + 1;
+      let x = k === -d || (k !== d && reached(k - 1) < reached(k + 1)) ? reached(k + 1) : reached(k - 1) + 1;
       let y = x - k;
-      while (x < n && y < m && same(a[x]!, b[y]!)) x++, y++;
+      while (x < n && y < m && sameAt(x, y)) x++, y++;
       v[offset + k] = x;
       if (x >= n && y >= m) return backtrack(trace, n, m);
     }
@@ -98,8 +109,8 @@ function backtrack(trace: readonly Int32Array[], n: number, m: number): [number,
   let x = n;
   let y = m;
   for (let d = trace.length - 1; d >= 0; d--) {
-    const before = trace[d]!;
-    const at = (k: number) => before[k + d + 1]!;
+    const before = trace[d];
+    const at = (k: number) => before?.[k + d + 1] ?? 0;
     const k = x - y;
     const prevK = k === -d || (k !== d && at(k - 1) < at(k + 1)) ? k + 1 : k - 1;
     const prevX = at(prevK);
@@ -231,11 +242,12 @@ export function diffBlocks(before: Node, after: Node): ReviewChange[] {
     });
   };
 
-  for (const [ki, kj] of [...kept, [a.length, b.length] as [number, number]]) {
+  const end: [number, number] = [a.length, b.length];
+  for (const [ki, kj] of [...kept, end]) {
     // The gap before the next kept pair: pair removed and added blocks of one type, in order.
     while (i < ki || j < kj) {
-      const x = i < ki ? a[i]! : null;
-      const y = j < kj ? b[j]! : null;
+      const x = i < ki ? (a[i] ?? null) : null;
+      const y = j < kj ? (b[j] ?? null) : null;
       if (x && y && blockId(x) === null && blockId(y) === null && alike(x, y)) {
         changed(x, y);
         beforePos += x.nodeSize;
@@ -255,9 +267,9 @@ export function diffBlocks(before: Node, after: Node): ReviewChange[] {
         j++;
       }
     }
-    if (ki === a.length) break;
-    const x = a[ki]!;
-    const y = b[kj]!;
+    const x = a[ki];
+    const y = b[kj];
+    if (!x || !y) break;
     if (!equal(x, y)) changed(x, y);
     beforePos += x.nodeSize;
     afterPos += y.nodeSize;

@@ -1,62 +1,7 @@
-import { isImageIcon, type PageAttrs, pageAttrs, setPageAttrs } from "@editor-components/page";
-import { shallowEqual, useEditable, useEditorState, useEditorView } from "@editor-components/react";
-import {
-  type ComponentPropsWithoutRef,
-  createContext,
-  type KeyboardEvent,
-  type ReactNode,
-  type RefObject,
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { isImageIcon } from "@editor-components/page";
+import { type ComponentPropsWithoutRef, createContext, type KeyboardEvent, type ReactNode, type RefObject, useContext, useRef } from "react";
 import { mergeProps, useMove } from "react-aria";
-
-/** The page's settings in the nearest `<Editor.Root>`, and a way to change them. */
-export interface UsePageAttrs extends PageAttrs {
-  /** Change some settings in one undoable step; false when nothing changed. */
-  set: (attrs: Partial<PageAttrs>) => boolean;
-  /** Whether the editor can be changed. */
-  editable: boolean;
-}
-
-/** The page's settings, to draw a header or a settings menu from. Add `definePageAttrs()` to the editor. */
-export function usePageAttrs(): UsePageAttrs {
-  const view = useEditorView();
-  const editable = useEditable();
-  const attrs = useEditorState(pageAttrs, shallowEqual);
-  const set = useCallback((next: Partial<PageAttrs>) => !!view && setPageAttrs(next)(view.state, view.dispatch), [view]);
-  return useMemo(() => ({ ...attrs, set, editable }), [attrs, set, editable]);
-}
-
-/** What `PageHeader`'s parts share: the page's settings, and the cover while it is being repositioned. */
-export interface UsePageHeader extends UsePageAttrs {
-  /** Whether the cover is being dragged to a new position. */
-  repositioning: boolean;
-  /** The cover's position as shown: the one being dragged while repositioning. */
-  position: number;
-  /** Start repositioning the cover. */
-  reposition: () => void;
-  /** Keep the dragged position, in one undoable step, and stop repositioning. */
-  savePosition: () => void;
-  /** Stop repositioning, keeping the position the cover had. */
-  cancelReposition: () => void;
-  /** Move the shown position by `delta`, from 0 (the cover's top) to 100 (its bottom). */
-  moveBy: (delta: number) => void;
-}
-
-const HeaderContext = createContext<UsePageHeader | null>(null);
-
-/** The header's state, inside `PageHeader.Root`: for a cover's buttons or an icon's picker of your own. */
-export function usePageHeader(): UsePageHeader {
-  const value = useContext(HeaderContext);
-  if (!value) throw new Error("usePageHeader() must be inside <PageHeader.Root>.");
-  return value;
-}
-
-const clamp = (n: number) => Math.min(100, Math.max(0, n));
+import type { UsePageHeader } from "./use-page-header";
 
 /** The words the header's parts say, for another language: wrap the editor in `<PageHeaderLabels.Provider value={…}>`. */
 export interface PageHeaderLabels {
@@ -76,47 +21,37 @@ export const defaultPageHeaderLabels: PageHeaderLabels = {
 export const PageHeaderLabels = createContext<PageHeaderLabels>(defaultPageHeaderLabels);
 
 /** Props for `PageHeader.Root`. */
-export type PageHeaderRootProps = ComponentPropsWithoutRef<"div"> & { children?: ReactNode };
+export type PageHeaderRootProps = ComponentPropsWithoutRef<"div"> & {
+  /** The header's state, from `usePageHeader()`. */
+  value: UsePageHeader;
+  children?: ReactNode;
+};
+
+const HeaderContext = createContext<UsePageHeader | null>(null);
+
+function useHeader(part: string): UsePageHeader {
+  const value = useContext(HeaderContext);
+  if (!value) throw new Error(`<PageHeader.${part}> must be inside <PageHeader.Root>.`);
+  return value;
+}
 
 /**
- * The page's header, above its title: the cover, the icon, and buttons that add them. Put it inside
- * `Editor.Root`, just before `Editor.Content`, so it shares the page's grid (`data-page-header`).
+ * The page's header, above its title: the cover, the icon, and buttons that add them, from
+ * `usePageHeader()`. Put it inside `Editor.Root`, just before `Editor.Content`, so it shares the
+ * page's grid (`data-page-header`).
  *
  * `data-cover` and `data-icon` while the page has them, `data-repositioning` while the cover is
  * being dragged, and `data-full-width` as the page has it.
  */
-export function Root({ children, ...props }: PageHeaderRootProps) {
-  const attrs = usePageAttrs();
-  const [repositioning, setRepositioning] = useState(false);
-  const [dragged, setDragged] = useState(attrs.coverPosition);
-  const position = repositioning ? dragged : attrs.coverPosition;
-  const { set, coverPosition } = attrs;
-  const value = useMemo<UsePageHeader>(
-    () => ({
-      ...attrs,
-      repositioning,
-      position,
-      reposition: () => {
-        setDragged(coverPosition);
-        setRepositioning(true);
-      },
-      savePosition: () => {
-        set({ coverPosition: Math.round(dragged * 10) / 10 });
-        setRepositioning(false);
-      },
-      cancelReposition: () => setRepositioning(false),
-      moveBy: (delta: number) => setDragged((p) => clamp(p + delta)),
-    }),
-    [attrs, repositioning, position, dragged, set, coverPosition],
-  );
+export function Root({ value, children, ...props }: PageHeaderRootProps) {
   return (
     <HeaderContext.Provider value={value}>
       <div
         data-page-header=""
-        data-cover={attrs.cover ? "" : undefined}
-        data-icon={attrs.icon ? "" : undefined}
-        data-full-width={attrs.fullWidth ? "" : undefined}
-        data-repositioning={repositioning ? "" : undefined}
+        data-cover={value.cover ? "" : undefined}
+        data-icon={value.icon ? "" : undefined}
+        data-full-width={value.fullWidth ? "" : undefined}
+        data-repositioning={value.repositioning ? "" : undefined}
         {...props}
       >
         {children}
@@ -137,7 +72,7 @@ const KEY_STEP = 5;
  * and Escape puts it back.
  */
 export function Cover({ style, alt = "", ...props }: PageCoverProps) {
-  const header = usePageHeader();
+  const header = useHeader("Cover");
   const labels = useContext(PageHeaderLabels);
   const img = useRef<HTMLImageElement>(null);
   const { moveProps } = useMove({
@@ -197,7 +132,7 @@ export type PageIconProps = ComponentPropsWithoutRef<"span">;
  * eye (`aria-hidden`): put it in a button that names what it does, such as "Change icon".
  */
 export function Icon({ children, ...props }: PageIconProps) {
-  const { icon } = usePageHeader();
+  const { icon } = useHeader("Icon");
   if (!icon) return null;
   const image = isImageIcon(icon);
   return (

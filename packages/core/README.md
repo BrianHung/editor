@@ -148,7 +148,7 @@ import { enter, Priority, withPriority } from "@editor-components/core";
 // Enter at the end of a quote's last line leaves the quote; other handlers and ProseMirror's own Enter run otherwise.
 const quoteKeys = enter.handler(leaveQuote);
 // A higher priority runs first.
-const listKeys = withPriority(enter.handler(splitListItem()), Priority.high);
+const listKeys = withPriority(enter.handler(continueList()), Priority.high);
 ```
 
 `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent` are built in, bound to Enter, Backspace, Delete, Tab and Shift+Tab. The first three fall back to ProseMirror's base keymap commands. A plugin's `handleKeyDown` and a keymap at a priority above low still run before any handler, so an open menu takes Enter first.

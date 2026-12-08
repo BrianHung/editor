@@ -5,10 +5,11 @@ import { column, columnList } from "./schema";
 
 export {
   type ColumnSide,
-  columnWidths,
+  columnWidthsOf,
   insertColumns,
   MIN_COLUMN_WIDTH,
   placeBeside,
+  type PlaceBesideOptions,
   setColumnWidths,
   wrapInColumns,
 } from "./commands";

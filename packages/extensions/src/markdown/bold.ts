@@ -1,5 +1,5 @@
 import { defineMarkdown } from "@editor-components/markdown";
-import { defaultMarkdownSerializer } from "prosemirror-markdown";
+import { defaultMarkWriter } from "./defaults";
 
 /** Bold as `**`. */
-export const defineBoldMarkdown = () => defineMarkdown({ marks: { strong: defaultMarkdownSerializer.marks.strong! }, tokens: { strong: { mark: "strong" } } });
+export const defineBoldMarkdown = () => defineMarkdown({ marks: { strong: defaultMarkWriter("strong") }, tokens: { strong: { mark: "strong" } } });

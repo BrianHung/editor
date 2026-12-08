@@ -151,7 +151,7 @@ the app's to keep. They render no classes, and no part takes `nodeProps`.
 
 ## Options and names
 
-- Options are objects, never positional booleans: `splitListItem({ leave: "list" })`.
+- Options are objects, never positional booleans: `continueList({ leave: "list" })`.
 - An option is named for what it does, not for the product it imitates: `tabNests`,
   `keepFirstHeading`, `leaveOnBlankLines`.
 - Node and mark names are ProseMirror's own where one exists (`paragraph`, `strong`, `code_block`,

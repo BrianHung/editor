@@ -1,3 +1,4 @@
+import { addEffects } from "@editor-components/core";
 import { closeHistory } from "prosemirror-history";
 import type { Node } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
@@ -20,7 +21,7 @@ import {
   TableMap,
   toggleHeader,
 } from "prosemirror-tables";
-import { previewKey } from "./preview";
+import { previewKey, setPreview } from "./preview";
 import { resizeIn, type TableAxis, type TableResize, tableAt } from "./resize";
 
 export type { TableAxis, TableResize };
@@ -74,7 +75,8 @@ const duplicateLine =
     const tr = state.tr;
     if (row) addRow(tr, rect, at);
     else addColumn(tr, rect, at);
-    const grown = tr.doc.nodeAt(tablePos)!;
+    const grown = tr.doc.nodeAt(tablePos);
+    if (!grown) return false;
     const map = TableMap.get(grown);
     const count = row ? before.width : before.height;
     // Each source once (a merged cell into the first new cell beside it), then filled from the far
@@ -100,7 +102,7 @@ const duplicateLine =
  * commands. The action runs with the line selected, and is its own undo step. A header row (or
  * column) stays first: nothing goes in before it. The only row or column can't be deleted.
  */
-export const tableLineAction =
+export const actOnTableLine =
   (tablePos: number, line: TableLine, action: TableLineAction): Command =>
   (state, dispatch) => {
     const table = tableAt(state.doc, tablePos);
@@ -129,7 +131,7 @@ export const appendTableLine =
     const table = tableAt(state.doc, tablePos);
     if (!table) return false;
     const map = TableMap.get(table);
-    return tableLineAction(tablePos, { axis, index: axis === "row" ? map.height - 1 : map.width - 1 }, "after")(state, dispatch);
+    return actOnTableLine(tablePos, { axis, index: axis === "row" ? map.height - 1 : map.width - 1 }, "after")(state, dispatch);
   };
 
 /**
@@ -160,7 +162,7 @@ export const resizeTable =
     resizeIn(tr, tablePos, "column", column);
     if (!tr.docChanged) return false;
     // Made, it is no longer previewed.
-    if (previewKey.getState(state)) tr.setMeta(previewKey, null);
+    if (previewKey.getState(state)) addEffects(tr, setPreview.of(null));
     dispatch?.(closeHistory(tr));
     return true;
   };

@@ -88,7 +88,8 @@ function normalize(state: EditorState, ranges: readonly { from: number; to: numb
   if (!unwrap.size && !widths.length) return null;
   const tr = state.tr;
   for (const pos of widths) {
-    const node = doc.nodeAt(pos)!;
+    const node = doc.nodeAt(pos);
+    if (!node) continue;
     const shares = filledWidths(node);
     let at = pos + 1;
     node.forEach((col, _, i) => {
@@ -173,9 +174,10 @@ export function findColumnDrop(view: EditorView, x: number, y: number): ColumnDr
     if (x < first.rect.left - LEFT_EDGE) found = { pos: first.pos, side: "left" };
     else if (x > last.rect.right) found = { pos: last.pos, side: "right" };
     else
-      for (let i = 0; i < columns.length - 1; i++) {
-        if (x > columns[i]!.rect.right && x < columns[i + 1]!.rect.left) found = { pos: columns[i]!.pos, side: "right" };
-      }
+      columns.forEach((column, i) => {
+        const next = columns[i + 1];
+        if (next && x > column.rect.right && x < next.rect.left) found = { pos: column.pos, side: "right" };
+      });
   });
   return found;
 }
@@ -204,7 +206,7 @@ class DropBeside implements PluginView {
     if (view.isDestroyed) return;
     const block = view.editable ? draggedBlock(view) : null;
     const drop = block && findColumnDrop(view, event.clientX, event.clientY);
-    const ok = drop && placeBeside(block.from, block.to, drop.pos, drop.side)(view.state);
+    const ok = drop && placeBeside({ from: block.from, to: block.to, target: drop.pos, side: drop.side })(view.state);
     if (!ok || !drop) return this.set(null);
     // The drop is this editor's: no line between blocks, and the browser lets it drop here.
     event.preventDefault();
@@ -223,7 +225,7 @@ class DropBeside implements PluginView {
     event.preventDefault();
     view.dragging = null;
     this.set(null);
-    placeBeside(block.from, block.to, drop.pos, drop.side)(view.state, view.dispatch);
+    placeBeside({ from: block.from, to: block.to, target: drop.pos, side: drop.side })(view.state, view.dispatch);
     view.focus();
   };
 
@@ -281,7 +283,7 @@ export function columnsPlugin() {
       // So ProseMirror leaves a drop this plugin took (and prevented) alone.
       handleDOMEvents: { drop: (_view, event) => event.defaultPrevented },
       decorations(state) {
-        const { drop, preview } = columnsKey.getState(state)!;
+        const { drop = null, preview = null } = columnsKey.getState(state) ?? {};
         const decorations: Decoration[] = [];
         const node = drop && state.doc.nodeAt(drop.pos);
         if (drop && node) decorations.push(Decoration.node(drop.pos, drop.pos + node.nodeSize, { "data-column-drop": drop.side }));

@@ -1,4 +1,4 @@
-import { container, defineMarkdown, type MarkdownItPlugin, writeContainer } from "@editor-components/markdown";
+import { container, defineMarkdown, type MarkdownItPlugin, type Token, writeContainer } from "@editor-components/markdown";
 import { renderList } from "./list";
 
 /** A toggle's container holds a heading and its blocks (a toggle heading) or a list (a toggle list). */
@@ -6,16 +6,18 @@ export const toggles: MarkdownItPlugin = (md) => {
   md.use(container("toggle"));
   md.core.ruler.push("toggles", (state) => {
     const { tokens } = state;
-    for (let i = 0; i < tokens.length; i++) {
-      const open = tokens[i]!;
+    for (let i = 0, open: Token | undefined; (open = tokens[i]); i++) {
       if (open.type !== "container_toggle_open") continue;
-      let end = i + 1;
-      while (end < tokens.length && !(tokens[end]!.type === "container_toggle_close" && tokens[end]!.level === open.level)) end++;
+      const { level } = open;
+      const end = tokens.findIndex((token, k) => k > i && token.type === "container_toggle_close" && token.level === level);
+      const close = tokens[end];
+      if (!close) continue;
       const first = tokens[i + 1];
+      const last = tokens[end - 1];
       if (first?.type === "heading_open") {
         open.type = "container_toggle_heading_open";
-        tokens[end]!.type = "container_toggle_heading_close";
-      } else if (first?.type === "bullet_list_open" && tokens[end - 1]?.type === "bullet_list_close" && tokens[end - 1]!.level === first.level) {
+        close.type = "container_toggle_heading_close";
+      } else if (first?.type === "bullet_list_open" && last?.type === "bullet_list_close" && last.level === first.level) {
         tokens.splice(end - 1, 1);
         tokens.splice(i + 1, 1);
       } else {

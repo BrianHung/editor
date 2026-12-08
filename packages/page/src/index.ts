@@ -1,7 +1,7 @@
 import { defineNodeAttr, definePlugin, union } from "@editor-components/core";
 import { type Command, type EditorState, Plugin } from "prosemirror-state";
 
-export { definePageTitle, type PageTitleOptions, pageTitle } from "./title";
+export { definePageTitle, type PageTitleOptions, pageTitleOf } from "./title";
 
 /** The typeface a page's text is set in. */
 export type PageFont = "default" | "serif" | "mono";
@@ -32,7 +32,7 @@ export interface PageAttrs {
 export const DEFAULT_PAGE_ATTRS: Readonly<PageAttrs> = { fullWidth: false, cover: null, coverPosition: 50, icon: null, font: "default", smallText: false };
 
 /** The settings' names, in `DEFAULT_PAGE_ATTRS`'s order. */
-export const PAGE_ATTR_NAMES = Object.keys(DEFAULT_PAGE_ATTRS) as readonly (keyof PageAttrs)[];
+export const PAGE_ATTR_NAMES: readonly (keyof PageAttrs)[] = ["fullWidth", "cover", "coverPosition", "icon", "font", "smallText"];
 
 const VALIDATE: Record<keyof PageAttrs, string | ((value: unknown) => void)> = {
   fullWidth: "boolean",
@@ -42,7 +42,7 @@ const VALIDATE: Record<keyof PageAttrs, string | ((value: unknown) => void)> = {
   },
   icon: "string|null",
   font: (value) => {
-    if (!PAGE_FONTS.includes(value as PageFont)) throw new RangeError(`font must be one of ${PAGE_FONTS.join(", ")}, not ${String(value)}`);
+    if (!PAGE_FONTS.some((font) => font === value)) throw new RangeError(`font must be one of ${PAGE_FONTS.join(", ")}, not ${String(value)}`);
   },
   smallText: "boolean",
 };
@@ -51,7 +51,7 @@ const VALIDATE: Record<keyof PageAttrs, string | ((value: unknown) => void)> = {
 export const isImageIcon = (icon: string): boolean => /^(https?:|data:image\/|blob:|\/)/.test(icon);
 
 /** The page's settings in `state`, with the defaults for any the document doesn't have. */
-export const pageAttrs = (state: EditorState): PageAttrs => {
+export const pageAttrsOf = (state: EditorState): PageAttrs => {
   const attrs = state.doc.attrs;
   const read = <K extends keyof PageAttrs>(name: K): PageAttrs[K] => (name in attrs ? attrs[name] : DEFAULT_PAGE_ATTRS[name]);
   return {
@@ -84,7 +84,7 @@ export const setPageAttrs =
 
 /** The editor's element says it is a page (`data-page`), and how its settings lay it out. */
 const pageDOMAttrs = (state: EditorState): Record<string, string> => {
-  const { fullWidth, font, smallText } = pageAttrs(state);
+  const { fullWidth, font, smallText } = pageAttrsOf(state);
   return {
     "data-page": "",
     ...(fullWidth ? { "data-full-width": "" } : {}),

@@ -61,9 +61,10 @@ function wordLists(doc: Document) {
   }
   for (const run of runs) {
     const anchor = doc.createComment("");
-    run[0]!.before(anchor);
+    run[0]?.before(anchor);
     const items: LeveledItem[] = run.map((p) => {
-      const [, list, level] = MSO_LIST.exec(p.getAttribute("style") ?? "")!;
+      // Every paragraph here matched MSO_LIST when it was picked.
+      const [, list = "", level = "1"] = MSO_LIST.exec(p.getAttribute("style") ?? "") ?? [];
       const marker = takeMarker(p);
       const format = formats.get(`${list}:${level}`);
       const known = [...formats.keys()].some((key) => key.startsWith(`${list}:`));
@@ -89,7 +90,7 @@ function wordOnlineLists(doc: Document) {
       continue;
     }
     const run = runs[runs.length - 1];
-    if (run && run[run.length - 1]!.nextElementSibling === wrapper) run.push(wrapper);
+    if (run && run[run.length - 1]?.nextElementSibling === wrapper) run.push(wrapper);
     else runs.push([wrapper]);
   }
   for (const run of runs) {
@@ -100,7 +101,7 @@ function wordOnlineLists(doc: Document) {
         ordered: li.parentElement?.tagName === "OL",
       })),
     );
-    run[0]!.before(...nestByLevel(doc, items));
+    run[0]?.before(...nestByLevel(doc, items));
     for (const wrapper of run) wrapper.remove();
   }
   // The space Word for the web ends each paragraph with.

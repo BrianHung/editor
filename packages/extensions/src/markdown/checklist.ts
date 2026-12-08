@@ -2,9 +2,9 @@ import { defineMarkdown, type MarkdownItPlugin, type StateCore, type Token } fro
 
 /** The index of the token closing the one at `open`. */
 function closing(tokens: readonly Token[], open: number): number {
-  const { level } = tokens[open]!;
-  for (let i = open + 1; i < tokens.length; i++) if (tokens[i]!.level === level && tokens[i]!.nesting === -1) return i;
-  return tokens.length - 1;
+  const level = tokens[open]?.level;
+  const end = tokens.findIndex((token, i) => i > open && token.level === level && token.nesting === -1);
+  return end < 0 ? tokens.length - 1 : end;
 }
 
 /** The checkbox GitHub's task list syntax (`- [ ] `) put first in the item starting at `item`, if it has one. */
@@ -19,32 +19,33 @@ const checkboxOf = (tokens: readonly Token[], item: number) => {
  */
 function rewrite(state: StateCore, tokens: Token[]): Token[] {
   const out: Token[] = [];
-  for (let i = 0; i < tokens.length; i++) {
-    const token = tokens[i]!;
-    if (token.type !== "bullet_list_open" && token.type !== "ordered_list_open") {
+  for (let i = 0, token: Token | undefined; (token = tokens[i]); i++) {
+    const end = token.type === "bullet_list_open" || token.type === "ordered_list_open" ? closing(tokens, i) : -1;
+    const close = tokens[end];
+    if (!close) {
       out.push(token);
       continue;
     }
-    const end = closing(tokens, i);
-    const items: [number, number][] = [];
-    for (let k = i + 1; k < end; k = items[items.length - 1]![1] + 1) items.push([k, closing(tokens, k)]);
+    // Each item: the tokens opening and closing it, with what is between.
+    const items: Token[][] = [];
+    for (let k = i + 1, to = closing(tokens, k); k < end; k = to + 1, to = closing(tokens, k)) items.push(tokens.slice(k, to + 1));
     let open: Token[] | null = null;
     const flush = () => {
-      if (open) out.push(token, ...open, tokens[end]!);
+      if (open) out.push(token, ...open, close);
       open = null;
     };
-    for (const [from, to] of items) {
-      const box = checkboxOf(tokens, from);
-      if (!box) {
-        (open ??= []).push(tokens[from]!, ...rewrite(state, tokens.slice(from + 1, to)), tokens[to]!);
+    for (const item of items) {
+      const box = checkboxOf(item, 0);
+      const inline = item[2];
+      if (!box || !inline?.children) {
+        (open ??= []).push(...item.slice(0, 1), ...rewrite(state, item.slice(1, -1)), ...item.slice(-1));
         continue;
       }
       flush();
       const todo = new state.Token("checklist_item_open", "div", 1);
       todo.attrs = [["checked", box.attrGet("checked") === null ? "false" : "true"]];
-      const inline = tokens[from + 2]!;
-      inline.children = inline.children!.slice(1);
-      out.push(todo, inline, new state.Token("checklist_item_close", "div", -1), ...rewrite(state, tokens.slice(from + 4, to)));
+      inline.children = inline.children.slice(1);
+      out.push(todo, inline, new state.Token("checklist_item_close", "div", -1), ...rewrite(state, item.slice(4, -1)));
     }
     flush();
     i = end;

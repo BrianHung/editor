@@ -118,12 +118,12 @@ const FRONT_MATTER = /^---[ \t]*\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n
 function readFrontMatter(text: string): Record<string, unknown> {
   const data: Record<string, unknown> = {};
   for (const line of text.split(/\r?\n/)) {
-    const m = /^([\w-]+)\s*:\s*(.*?)\s*$/.exec(line);
-    if (!m) continue;
+    const [, key, value] = /^([\w-]+)\s*:\s*(.*?)\s*$/.exec(line) ?? [];
+    if (key === undefined || value === undefined) continue;
     try {
-      data[m[1]!] = JSON.parse(m[2]!);
+      data[key] = JSON.parse(value);
     } catch {
-      data[m[1]!] = m[2]!.replace(/^'(.*)'$/, "$1");
+      data[key] = value.replace(/^'(.*)'$/, "$1");
     }
   }
   return data;
@@ -136,7 +136,7 @@ function readFrontMatter(text: string): Record<string, unknown> {
  */
 export function toMarkdown(doc: Node): string {
   const { serializer, frontMatter } = compile(doc.type.schema, rulesOf(doc.type.schema));
-  const data = Object.assign({}, ...frontMatter.map((r) => r.write?.(doc) ?? {})) as Record<string, unknown>;
+  const data: Record<string, unknown> = Object.assign({}, ...frontMatter.map((r) => r.write?.(doc) ?? {}));
   const keys = Object.entries(data).filter(([, value]) => value !== undefined);
   const head = keys.length ? `---\n${keys.map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join("\n")}\n---\n\n` : "";
   const body = serializer.serialize(doc, { tightLists: true });
@@ -153,7 +153,7 @@ export function fromMarkdown(text: string, schema: Schema): Node {
   const head = FRONT_MATTER.exec(text);
   // A core rule can read the schema from `state.env.schema`.
   let doc = parser.parse(head ? text.slice(head[0].length) : text, { schema });
-  const data = head ? readFrontMatter(head[1]!) : {};
+  const data = readFrontMatter(head?.[1] ?? "");
   for (const rule of frontMatter) if (rule.read) doc = rule.read(doc, data);
   return doc;
 }

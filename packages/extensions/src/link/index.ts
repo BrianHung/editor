@@ -3,6 +3,7 @@ import { InputRule } from "prosemirror-inputrules";
 import type { MarkType, Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
+import { markType } from "../utils/schema";
 
 const URL_PATTERN = /^(https?:\/\/|mailto:)[^\s]+$/i;
 
@@ -166,7 +167,8 @@ const autolinkRule = (type: MarkType) =>
   new InputRule(
     /(?:^|[\s(])((?:https?:\/\/|www\.)[^\s<>]+)\s$/i,
     (state, match, start, end) => {
-      const typed = match[1]!;
+      const typed = match[1];
+      if (!typed) return null;
       const url = typed.replace(TRAILING_PUNCTUATION, "");
       const href = normalizeHref(url);
       // The rule fires on the space, which isn't in the document yet: the address ends just before it.
@@ -211,6 +213,6 @@ export function defineLink({ autolink = true }: LinkOptions = {}) {
     }),
     definePlugin(pasteOverSelection()),
     definePlugin(openOnClick()),
-    autolink ? defineInputRule(({ schema }) => autolinkRule(schema.marks.link!)) : union(),
+    autolink ? defineInputRule(({ schema }) => autolinkRule(markType(schema, "link"))) : union(),
   );
 }

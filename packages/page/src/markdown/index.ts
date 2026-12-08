@@ -12,9 +12,10 @@ function withTitle(doc: Node, title: string | undefined): Node {
   if (first.content.size || next?.type.name !== "heading" || next.attrs.level !== 1) return doc;
   const text = next.textContent;
   const rest = doc.content.cut(first.nodeSize + next.nodeSize);
+  const { paragraph } = doc.type.schema.nodes;
   return doc.type.create(doc.attrs, [
     first.type.create(first.attrs, text ? doc.type.schema.text(text) : null),
-    ...(rest.childCount ? rest.content : [doc.type.schema.nodes.paragraph!.create()]),
+    ...(rest.childCount ? rest.content : paragraph ? [paragraph.create()] : []),
   ]);
 }
 

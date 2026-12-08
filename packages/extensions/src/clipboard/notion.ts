@@ -17,8 +17,8 @@ export function isNotion(doc: Document): boolean {
 /** The first text in an element, outside nested lists. */
 function firstText(el: Element): Text | null {
   for (const child of el.childNodes) {
-    if (child.nodeType === 3) {
-      if (child.textContent?.trim()) return child as Text;
+    if (child instanceof Text) {
+      if (child.textContent?.trim()) return child;
       continue;
     }
     if (child instanceof Element && !/^(UL|OL)$/.test(child.tagName)) {
@@ -252,21 +252,24 @@ export function notionBlocksToHTML(json: string, doc: Document): string | null {
   /** Blocks in order, with runs of list items and toggles as one list. */
   const blocks = (ids: string[]): Node[] => {
     const out: Node[] = [];
-    let list = null as { type: string; node: HTMLElement } | null;
+    // The list being added to, and its kind.
+    let list: HTMLElement | null = null;
+    let listKind: string | null = null;
     for (const id of ids) {
       const b = all.get(id);
       if (!b) continue;
       const kind = { bulleted_list: "ul", numbered_list: "ol", toggle: "toggle" }[b.type];
       if (!kind) {
-        list = null;
+        list = listKind = null;
         out.push(...block(b));
         continue;
       }
-      if (list?.type !== kind) {
-        list = { type: kind, node: kind === "toggle" ? el("ul", { "data-toggle-list": "" }) : el(kind) };
-        out.push(list.node);
+      if (!list || listKind !== kind) {
+        list = kind === "toggle" ? el("ul", { "data-toggle-list": "" }) : el(kind);
+        listKind = kind;
+        out.push(list);
       }
-      list.node.append(el("li", {}, el("p", {}, ...words(b)), ...children(b)));
+      list.append(el("li", {}, el("p", {}, ...words(b)), ...children(b)));
     }
     return out;
   };

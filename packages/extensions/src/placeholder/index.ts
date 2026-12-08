@@ -42,7 +42,8 @@ export function definePlaceholder({ text, strategy = "block" }: PlaceholderOptio
             if (!empty || !$from.parent.isTextblock || $from.parent.content.size || $from.parent.type.spec.code) return null;
             pos = $from.before();
           }
-          const node = doc.nodeAt(pos)!;
+          const node = doc.nodeAt(pos);
+          if (!node) return null;
           const label = typeof text === "string" ? text : text({ type: node.type.name, attrs: node.attrs }, state);
           if (!label) return null;
           return DecorationSet.create(doc, [Decoration.node(pos, pos + node.nodeSize, { "data-placeholder": label })]);

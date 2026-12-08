@@ -7,6 +7,7 @@ import { type Command, type EditorState, TextSelection, type Transaction } from 
 import { liftTarget } from "prosemirror-transform";
 import { forListItem, liftItem, toggleList } from "../utils/list";
 import { isTaskList } from "../utils/task";
+import { nodeType } from "../utils/schema";
 
 /** Whether the selection is an empty line that is a list item's own. */
 const inEmptyItem = (state: EditorState) => {
@@ -65,14 +66,17 @@ const liftWholeItem: Command = (state, dispatch) => {
 export const toggleBulletList = () => toggleList("bullet_list");
 /** Wrap the selection in a numbered list, lift it out of one, or turn the list it is in into one. */
 export const toggleOrderedList = () => toggleList("ordered_list");
-/** Options for `splitListItem`. */
-export interface SplitListItemOptions {
+/** Options for `continueList`. */
+export interface ContinueListOptions {
   /** Where an empty item goes: out one level (the default, as Enter does), or out of the whole list. */
   leave?: "level" | "list";
 }
 
-/** Start the next list item at the selection, or move an empty one out a level, or out of the list (Enter). */
-export const splitListItem = ({ leave = "level" }: SplitListItemOptions = {}) => (leave === "list" ? splitLeaving : split);
+/**
+ * Start the next list item at the selection, or move an empty one out a level, or out of the list
+ * (Enter). prosemirror-schema-list's `splitListItem` is the first half.
+ */
+export const continueList = ({ leave = "level" }: ContinueListOptions = {}) => (leave === "list" ? splitLeaving : split);
 /** Nest the list item at the selection one level deeper (Tab). */
 export const indentListItem = () => sink;
 /** Move the list item at the selection one level out, or out of its list (Shift+Tab). */
@@ -105,10 +109,10 @@ export function defineList() {
     outdent.handler(liftItem),
     defineKeymap({ "Mod-Shift-8": toggleBulletList(), "Mod-Shift-7": toggleOrderedList() }),
     defineInputRule(({ schema }) => [
-      wrappingInputRule(/^\s*[-+*]\s$/, schema.nodes.bullet_list!),
+      wrappingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),
       wrappingInputRule(
         /^(\d+)\.\s$/,
-        schema.nodes.ordered_list!,
+        nodeType(schema, "ordered_list"),
         (m) => ({ order: Number(m[1]) }),
         (m, node) => node.childCount + node.attrs.order === Number(m[1]),
       ),

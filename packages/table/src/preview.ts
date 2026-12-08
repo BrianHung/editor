@@ -1,4 +1,4 @@
-import { defineFacet, facetValue } from "@editor-components/core";
+import { addEffects, defineEffect, defineFacet, effectOf, facetValue, hasEffect } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { TableMap } from "prosemirror-tables";
@@ -18,6 +18,8 @@ export interface TablePreviewSpec {
 }
 
 export const previewKey = new PluginKey<TableResizePreview | null>("tableResizePreview");
+/** Sets the preview, or ends it with null. */
+export const setPreview = defineEffect<TableResizePreview | null>();
 
 /**
  * Show what `resizeTable(tablePos, resize)` would do without doing it: rows and columns it adds are
@@ -36,12 +38,12 @@ export const previewTableResize =
     }
     const current = previewKey.getState(state) ?? null;
     if (same(current, next)) return true;
-    dispatch?.(state.tr.setMeta(previewKey, next).setMeta("addToHistory", false));
+    dispatch?.(addEffects(state.tr, setPreview.of(next)).setMeta("addToHistory", false));
     return true;
   };
 
 /** The resize being previewed, as it would turn out: lines with something in them aren't removed. */
-export function tableResizePreview(state: EditorState): TableResizePreview | null {
+export function tableResizePreviewOf(state: EditorState): TableResizePreview | null {
   return previewKey.getState(state) ?? null;
 }
 
@@ -52,8 +54,8 @@ const same = (a: TableResizePreview | null, b: TableResizePreview | null) =>
 function header(table: Node, map: TableMap, axis: "row" | "column", index: number) {
   const across = axis === "row" ? map.width : map.height;
   for (let i = 0; i < across; i++) {
-    const at = axis === "row" ? map.map[index * map.width + i]! : map.map[i * map.width + index]!;
-    if (table.nodeAt(at)?.type.spec.tableRole !== "header_cell") return false;
+    const at = axis === "row" ? map.map[index * map.width + i] : map.map[i * map.width + index];
+    if (at === undefined || table.nodeAt(at)?.type.spec.tableRole !== "header_cell") return false;
   }
   return true;
 }
@@ -121,10 +123,12 @@ function decorate(state: EditorState, preview: TableResizePreview): DecorationSe
       decorations.push(Decoration.node(rowPos, rowPos + row.nodeSize, hidden));
     } else {
       for (let c = columns; c < map.width; c++) {
-        const at = map.map[r * map.width + c]!;
+        const at = map.map[r * map.width + c];
+        const cell = at === undefined ? null : table.nodeAt(at);
+        if (at === undefined || !cell) continue;
         const rect = map.findCell(at);
         // A cell merged across the edge starts before it, and stays.
-        if (rect.left === c && rect.top === r) decorations.push(Decoration.node(start + at, start + at + table.nodeAt(at)!.nodeSize, hidden));
+        if (rect.left === c && rect.top === r) decorations.push(Decoration.node(start + at, start + at + cell.nodeSize, hidden));
       }
       const kind = lastColumnHeader ? "td" : tag(map.map[r * map.width + columns - 1]);
       for (let i = 0; i < preview.column; i++) {
@@ -155,8 +159,7 @@ export const previewPlugin = new Plugin<TableResizePreview | null>({
   state: {
     init: () => null,
     apply(tr, value) {
-      const meta = tr.getMeta(previewKey) as TableResizePreview | null | undefined;
-      if (meta !== undefined) return meta;
+      if (hasEffect(tr, setPreview)) return effectOf(tr, setPreview) ?? null;
       if (!value || !tr.docChanged) return value;
       const pos = tr.mapping.mapResult(value.pos, 1);
       if (pos.deleted) return null;

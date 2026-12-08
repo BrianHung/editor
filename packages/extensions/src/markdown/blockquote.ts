@@ -1,6 +1,6 @@
 import { defineMarkdown } from "@editor-components/markdown";
-import { defaultMarkdownSerializer } from "prosemirror-markdown";
+import { defaultNodeWriter } from "./defaults";
 
 /** Quotes as `> `. */
 export const defineBlockquoteMarkdown = () =>
-  defineMarkdown({ nodes: { blockquote: defaultMarkdownSerializer.nodes.blockquote! }, tokens: { blockquote: { block: "blockquote" } } });
+  defineMarkdown({ nodes: { blockquote: defaultNodeWriter("blockquote") }, tokens: { blockquote: { block: "blockquote" } } });

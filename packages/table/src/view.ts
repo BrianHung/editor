@@ -13,7 +13,8 @@ function writeColumns(node: Node, colgroup: HTMLTableColElement, table: HTMLTabl
   const cols = [...colgroup.children].filter((el) => el instanceof HTMLTableColElement);
   let width = 0;
   row.forEach((cell) => {
-    width += cell.attrs.colspan as number;
+    const colspan: number = cell.attrs.colspan;
+    width += colspan;
   });
   // A previewed resize's columns: the ones it removes leave, the ones it adds come at the stylesheet's width.
   const keep = width + Math.min(preview, 0);
@@ -91,7 +92,7 @@ export class TableView implements NodeView {
   update(node: Node, decorations: readonly Decoration[] = []) {
     if (node.type !== this.node.type) return false;
     this.node = node;
-    const preview = decorations.find((d) => (d.spec as Partial<TablePreviewSpec>).tablePreview)?.spec as TablePreviewSpec | undefined;
+    const preview: TablePreviewSpec | undefined = decorations.find((d) => d.spec.tablePreview)?.spec;
     writeColumns(node, this.colgroup, this.table, preview?.tablePreview.column ?? 0);
     this.watch();
     if (this.listening) this.schedule();

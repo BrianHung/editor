@@ -1,5 +1,6 @@
 import { defineInputRule, defineKeymap, defineNodes, setBlockType, toggleBlockType, union } from "@editor-components/core";
 import { textblockRule } from "../utils/rules";
+import { nodeType } from "../utils/schema";
 
 /** Options for `defineHeading`. */
 export interface HeadingOptions {
@@ -31,6 +32,6 @@ export function defineHeading(options: HeadingOptions = {}) {
       },
     }),
     defineKeymap(Object.fromEntries(range.map((level) => [`Mod-Alt-${level}`, toggleHeading({ level })]))),
-    defineInputRule(({ schema }) => textblockRule(new RegExp(`^(#{1,${levels}})\\s$`), schema.nodes.heading!, (m) => ({ level: m[1]!.length }))),
+    defineInputRule(({ schema }) => textblockRule(new RegExp(`^(#{1,${levels}})\\s$`), nodeType(schema, "heading"), (m) => ({ level: (m[1] ?? "").length }))),
   );
 }

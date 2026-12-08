@@ -36,7 +36,7 @@ describe("turnInto", () => {
     const { run, doc, view } = page(list, "b");
     const before = doc();
     run(turnInto(setHeading({ level: 1 })));
-    undo()(view.state, view.dispatch);
+    undo(view.state, view.dispatch);
     expect(doc()).toBe(before);
   });
 
