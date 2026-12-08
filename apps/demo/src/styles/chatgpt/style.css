@@ -23,6 +23,8 @@
   --editor-math-hover-background: light-dark(#f5f5f5, #262626);
   --editor-code-foreground: inherit;
   --editor-accent: light-dark(#0169cc, #339cff);
+  /* A link in the box is the accent, as ChatGPT draws one: medium, underlined only under the pointer. */
+  --editor-link: var(--editor-accent);
   --editor-drop-indicator-color: light-dark(#2563eb, #60a5fa);
   --editor-file-progress-fill: light-dark(#2563eb, #60a5fa);
   --editor-table-resize-color: light-dark(#2563eb, #60a5fa);
@@ -81,7 +83,7 @@
   --editor-composer-gap: 0 4px;
   --editor-composer-text-inset: 0;
   --editor-send-background: #2c67c5;
-  --editor-send-foreground: light-dark(#fff, #ededed);
+  --editor-send-foreground: #fff;
   --editor-send-radius: 9999px;
   --editor-send-size: 36px;
   --editor-send-width: 2rem;
@@ -123,6 +125,15 @@
 /* Once the text has the top row to itself, the box rounds a little more. */
 .style-chatgpt [data-expanded] {
   --editor-composer-radius: 28px;
+}
+
+.style-chatgpt [data-slot="editor-content"] :where(a) {
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.style-chatgpt [data-slot="editor-content"] :where(a):hover {
+  text-decoration: underline;
 }
 
 .style-chatgpt [data-slot="editor-content"] strong {
