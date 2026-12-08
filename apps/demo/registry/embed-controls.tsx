@@ -1,7 +1,7 @@
 "use client";
 
 import { type CompletionSource, completionSources, openCompletion } from "@editor-components/autocomplete";
-import { type PasteAs, pasteAs, pasteChoices, pastedLink } from "@editor-components/embed";
+import { type PasteAs, pasteAs, pasteChoicesOf, pastedLinkOf } from "@editor-components/embed";
 import { useEmbedPicker, useEmbedToolbar, usePastedLink } from "@editor-components/embed/react";
 import { useEditorView, useExtension } from "@editor-components/react";
 import { type ReactNode, useEffect, useMemo } from "react";
@@ -83,8 +83,8 @@ const VIDEO = new Set(["youtube", "vimeo", "loom"]);
 
 /** The pasted link's choices, as a list the autocomplete menu shows under it. */
 const pasteSource: CompletionSource<MenuCompletion> = (ctx) => {
-  const choices = pasteChoices(ctx.state);
-  const link = choices.length ? pastedLink(ctx.state) : null;
+  const choices = pasteChoicesOf(ctx.state);
+  const link = choices.length ? pastedLinkOf(ctx.state) : null;
   if (!link) return null;
   return {
     from: link.from,
@@ -113,7 +113,7 @@ export function PasteMenu({ className }: { className?: string }) {
   useExtension(useMemo(() => completionSources.of(pasteSource), []));
   // A paste opens the list, as a key asking for it would.
   useEffect(() => {
-    if (link && view && pasteChoices(view.state).length) openCompletion()(view.state, view.dispatch, view);
+    if (link && view && pasteChoicesOf(view.state).length) openCompletion()(view.state, view.dispatch, view);
   }, [link, view]);
   return <AutocompleteMenu<MenuCompletion> aria-label="Paste as" trigger="http" menu="paste" className={cn("w-50", className)} />;
 }

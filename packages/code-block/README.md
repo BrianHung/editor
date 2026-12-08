@@ -43,7 +43,7 @@ Commands are creators that return a ProseMirror `Command`. Those that act on a b
 | `setCodeWrap(wrap, pos?)`, `toggleCodeWrap(pos?)` | Long lines wrap or scroll |
 | `setCodeCaption(caption, pos?)`, `toggleCodeCaption(pos?)` | Sets the caption, `""` to start one or `null` for none |
 | `deleteCodeBlock(pos?)` | Deletes the block, the cursor going to the block in its place |
-| `openCodeLanguageMenu(pos?)`, `closeCodeLanguageMenu()` | Opens or closes the language menu; `codeLanguageMenu(state)` is the open block's position |
+| `openCodeLanguageMenu(pos?)`, `closeCodeLanguageMenu()` | Opens or closes the language menu; `codeLanguageMenuOf(state)` is the open block's position |
 | `indentCode()`, `outdentCode()`, `newlineKeepingIndent()`, `leaveAfterBlankLines()`, `codeBlockToParagraph()` | What the keys above do |
 
 `CODE_LANGUAGES` (each a `CodeLanguage`, `{ id, label }`), `languageLabel` and `normalizeLanguage` describe the languages. The node is `code_block` (its spec, `codeBlock`, is exported for a schema of your own), with `attrs.language`, `attrs.wrap` (`data-wrap` in HTML) and `attrs.caption` (null for none; `data-caption`). The caption field groups its keys into undo steps as the text does, by history's `newGroupDelay`.

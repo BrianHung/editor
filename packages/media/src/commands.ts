@@ -2,27 +2,27 @@ import { facetValue } from "@editor-components/core";
 import { closeHistory } from "prosemirror-history";
 import type { Node, NodeType } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
-import { isMedia, mediaBlocks, mediaSource, mediaSpec } from "./blocks";
+import { isMedia, mediaBlocks, mediaSourceOf, mediaSpec } from "./blocks";
 import { type CaptionedBlock, captionedBlockAt } from "./caption";
 import type { FileAttrs } from "./file";
 import type { ImageAttrs } from "./image";
 import type { MediaAlign, MediaAttrs } from "./schema";
 import type { VideoAttrs } from "./video";
-import { mediaPicker, setMediaPicker } from "./state";
+import { mediaPickerOf, setMediaPicker } from "./state";
 import { mediaInsertPoint } from "./upload";
 
 /** A media block the selection is on: selected whole, or with the cursor in its caption. */
 export type SelectedMedia = CaptionedBlock;
 
 /** The media block (or one of type `name`: `"image"`, `["embed", "bookmark"]`) the selection is on, if it is on one. */
-export const selectedMedia = (state: EditorState, name?: string | readonly string[]): SelectedMedia | null =>
+export const selectedMediaOf = (state: EditorState, name?: string | readonly string[]): SelectedMedia | null =>
   captionedBlockAt(state, (node) =>
     name === undefined ? isMedia(state, node) : typeof name === "string" ? node.type.name === name : name.includes(node.type.name),
   );
 
 /** The media block at `pos`, or the selected one when `pos` is left out. */
 function mediaAt(state: EditorState, pos?: number) {
-  const at = pos ?? selectedMedia(state)?.pos;
+  const at = pos ?? selectedMediaOf(state)?.pos;
   const node = at === undefined ? null : state.doc.nodeAt(at);
   return at !== undefined && isMedia(state, node) ? { pos: at, node } : null;
 }
@@ -75,7 +75,7 @@ export const insertMedia =
     const emptyLine = $from.parent.isTextblock && !$from.parent.content.size && $from.depth > 0 && $from.before() === at;
     const block = type.create(attrs);
     placeMedia(tr, at, emptyLine ? at + $from.parent.nodeSize : at, block);
-    if (!mediaSource(state, block)) setMediaPicker(tr, at);
+    if (!mediaSourceOf(state, block)) setMediaPicker(tr, at);
     dispatch(tr.scrollIntoView());
     return true;
   };
@@ -131,7 +131,7 @@ export const editMediaCaption =
  * An empty caption hides again once the cursor leaves it.
  */
 export const toggleMediaCaption = (): Command => (state, dispatch) => {
-  const found = selectedMedia(state);
+  const found = selectedMediaOf(state);
   if (!found) return false;
   if (!found.inCaption) return editMediaCaption(found.pos)(state, dispatch);
   dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, found.pos)).scrollIntoView());
@@ -150,7 +150,7 @@ export const openMediaPicker =
 
 /** Close the media picker. Fails when none is open, so Escape goes on to others. */
 export const closeMediaPicker = (): Command => (state, dispatch) => {
-  if (mediaPicker(state) === null) return false;
+  if (mediaPickerOf(state) === null) return false;
   dispatch?.(setMediaPicker(state.tr, null));
   return true;
 };
@@ -182,7 +182,7 @@ function mediaLinkTarget(state: EditorState, pos: number, url: string): { type: 
 export const setMediaLink =
   (url: string, attrs: Record<string, unknown> = {}, pos?: number): Command =>
   (state, dispatch) => {
-    const block = mediaAt(state, pos ?? mediaPicker(state) ?? undefined);
+    const block = mediaAt(state, pos ?? mediaPickerOf(state) ?? undefined);
     const target = block && mediaLinkTarget(state, block.pos, url);
     if (!block || !target) return false;
     if (dispatch) {
@@ -205,6 +205,6 @@ export const setMediaLink =
 
 /** Whether a link would go in a media block (the one whose picker is open by default), as itself or as a block that claims it. */
 export const acceptsMediaLink = (state: EditorState, url: string, pos?: number): boolean => {
-  const at = pos ?? mediaPicker(state);
+  const at = pos ?? mediaPickerOf(state);
   return at !== null && !!mediaLinkTarget(state, at, url);
 };

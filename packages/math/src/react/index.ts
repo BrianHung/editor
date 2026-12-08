@@ -2,8 +2,9 @@ import { defineNodeComponents } from "@editor-components/react";
 import { MathBlockView, MathInlineView } from "./views";
 
 export * as MathEditor from "./editor";
-export { type UseMathEditor, useMathEditor } from "./editor";
-export { defaultMathLabels, MathBlockView, MathInlineView, MathLabels } from "./views";
+export { defaultMathLabels, MathLabels } from "./labels";
+export { type UseMathEditor, useMathEditor } from "./use-math-editor";
+export { MathBlockView, MathInlineView } from "./views";
 
 /**
  * Equations rendered with KaTeX, previewing the source as it is edited; edited in place, the source

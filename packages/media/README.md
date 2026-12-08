@@ -147,7 +147,7 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 | `uploadMedia(view, files, { pos, attrs })` | Uploads files as new blocks |
 | `insertImageInline(attrs)` | An image in the line, in place of the selection |
 
-`selectedMedia(state, names?)` gives the selected block, `mediaPicker(state)` the block whose picker is open, and `acceptsMediaLink(state, url, pos?)` whether it would take a link. `formatFileSize(bytes)` gives a size as people read it (`24.5 KB`), and `fileAttrsFrom(file)` a `File`'s attributes. `mediaAttrsOf(node)`, `imageAttrsOf`, `videoAttrsOf` and `fileAttrsOf` read a block's attributes, typed.
+`selectedMediaOf(state, names?)` gives the selected block, `mediaPickerOf(state)` the block whose picker is open, and `acceptsMediaLink(state, url, pos?)` whether it would take a link. `formatFileSize(bytes)` gives a size as people read it (`24.5 KB`), and `fileAttrsFrom(file)` a `File`'s attributes. `mediaAttrsOf(node)`, `imageAttrsOf`, `videoAttrsOf` and `fileAttrsOf` read a block's attributes, typed.
 
 ## React
 

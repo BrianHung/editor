@@ -1,64 +1,7 @@
-import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
-import { type ComponentPropsWithoutRef, type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { closeMath, type MathExit, mathEditing, setMathSource } from "@editor-components/math";
-import { renderMath, useKatex } from "./render";
-
-/** The equation open in a popover and what can be done to it; what `MathEditor`'s parts are built from. */
-export interface UseMathEditor {
-  /** An equation is open, edited in a popover (with `defineMath({ edit: "in-place" })`, never). */
-  open: boolean;
-  /** Its TeX source. */
-  latex: string;
-  /** It is a block equation. */
-  block: boolean;
-  /** KaTeX's message when the source doesn't parse; the equation shows it's invalid until it does. */
-  error: string | null;
-  /** Change the source; the equation previews it. Each change is an edit, undone with ⌘Z. */
-  setLatex: (latex: string) => void;
-  /**
-   * Close it, the cursor `exit` (by default after an inline equation, onto a block one). The text
-   * gets focus back unless `focusText` is false (a click went elsewhere).
-   */
-  close: (exit?: MathExit, focusText?: boolean) => void;
-  /** The open equation, to position a popover against (Base UI's `anchor`, Floating UI's reference). */
-  anchor: VirtualAnchor | null;
-}
-
-/** The equation open in a popover in the nearest `<Editor.Root>`, to build your own editor from. */
-export function useMathEditor(): UseMathEditor {
-  const view = useEditorView();
-  const editing = useEditorState((state) => {
-    const open = mathEditing(state);
-    return open?.edit === "popover" ? open : null;
-  });
-  const pos = editing?.pos ?? null;
-  const latex = editing?.latex ?? "";
-  const block = !!editing?.block;
-  const ready = useKatex();
-  const error = ready && latex.trim() ? (renderMath(latex, block)?.error ?? null) : null;
-  const close = useCallback(
-    (exit?: MathExit, focusText = true) => {
-      if (!view || !closeMath(exit)(view.state, view.dispatch)) return;
-      if (focusText) view.focus();
-    },
-    [view],
-  );
-  return {
-    open: !!editing,
-    latex,
-    block,
-    error,
-    setLatex: useCallback((next: string) => void (view && setMathSource(next)(view.state, view.dispatch)), [view]),
-    close,
-    anchor: useMemo(() => {
-      if (!view || pos === null) return null;
-      return elementAnchor(() => {
-        const dom = view.isDestroyed ? null : view.nodeDOM(pos);
-        return dom instanceof Element ? dom : null;
-      }, view.dom);
-    }, [view, pos]),
-  };
-}
+import { useEditorState, useEditorView } from "@editor-components/react";
+import { type ComponentPropsWithoutRef, type KeyboardEvent, useEffect, useLayoutEffect, useRef } from "react";
+import { mathEditingOf } from "@editor-components/math";
+import { useMathEditor } from "./use-math-editor";
 
 /** The TeX source of the equation you'd write a block with: a placeholder for block equations. */
 const blockPlaceholder = "|x| = \\begin{cases}\n  x, &\\quad x \\geq 0 \\\\\n -x, &\\quad x < 0\n\\end{cases}";
@@ -79,13 +22,13 @@ const editorKeys = (e: KeyboardEvent) => (e.metaKey || e.ctrlKey) && !e.altKey &
  */
 export function Input(props: ComponentPropsWithoutRef<"textarea">) {
   // A new field for each opening, which places its cursor as it mounts.
-  const opened = useEditorState((state) => mathEditing(state)?.opened ?? 0);
+  const opened = useEditorState((state) => mathEditingOf(state)?.opened ?? 0);
   return <Field key={opened} {...props} />;
 }
 
 function Field({ onKeyDown, placeholder, ...props }: ComponentPropsWithoutRef<"textarea">) {
   const view = useEditorView();
-  const select = useEditorState((state) => mathEditing(state)?.select ?? "all");
+  const select = useEditorState((state) => mathEditingOf(state)?.select ?? "all");
   const { latex, block, error, setLatex, close } = useMathEditor();
   const ref = useRef<HTMLTextAreaElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: where the cursor lands is read once, as the field opens.
@@ -126,7 +69,7 @@ function Field({ onKeyDown, placeholder, ...props }: ComponentPropsWithoutRef<"t
       e.preventDefault();
       if (view) {
         view.someProp("handleKeyDown", (f) => f(view, e.nativeEvent));
-        if (!mathEditing(view.state)) view.focus();
+        if (!mathEditingOf(view.state)) view.focus();
       }
     } else if (!block && collapsed && plain) {
       if (e.key === "ArrowLeft" && input.selectionStart === 0) {

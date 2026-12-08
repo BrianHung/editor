@@ -103,7 +103,6 @@ export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nod
     <MediaBlock.Root
       {...props}
       ref={ref}
-      nodeProps={nodeProps}
       kind="data-embed"
       source="url"
       fill
@@ -135,7 +134,7 @@ export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nod
 export const BookmarkView = forwardRef<HTMLElement, Props>(function BookmarkView({ nodeProps, children, ...props }, ref) {
   const { title } = bookmarkAttrsOf(nodeProps.node);
   return (
-    <MediaBlock.Root {...props} ref={ref} nodeProps={nodeProps} kind="data-bookmark" source="url" fill data-loading={title === null ? "" : undefined}>
+    <MediaBlock.Root {...props} ref={ref} kind="data-bookmark" source="url" fill data-loading={title === null ? "" : undefined}>
       <MediaBlock.Frame>
         <Card />
       </MediaBlock.Frame>

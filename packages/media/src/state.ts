@@ -68,7 +68,7 @@ export function blockOfUpload(doc: Node, id: string): number | null {
 }
 
 /** The media block whose picker is open, if one is. */
-export const mediaPicker = (state: EditorState): number | null => mediaKey.getState(state)?.picker ?? null;
+export const mediaPickerOf = (state: EditorState): number | null => mediaKey.getState(state)?.picker ?? null;
 
 /** Open the picker of the media block at `pos` in `tr`, or close it with `null`. */
 export const setMediaPicker = (tr: Transaction, pos: number | null): Transaction => addEffects(tr, pickerEffect.of(pos));

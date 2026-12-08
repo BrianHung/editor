@@ -1,91 +1,7 @@
-import { type NodeViewComponentProps, useEditable, useEditorState, useEditorView } from "@editor-components/react";
-import {
-  closeCodeLanguageMenu,
-  codeCaptionOf,
-  codeLanguageMenu,
-  codeLanguageOf,
-  deleteCodeBlock,
-  languageLabel,
-  openCodeLanguageMenu,
-  setCodeCaption,
-  toggleCodeWrap,
-} from "@editor-components/code-block";
-import type { Node } from "prosemirror-model";
-import {
-  type ButtonHTMLAttributes,
-  type ComponentType,
-  createContext,
-  forwardRef,
-  type MouseEvent,
-  type MouseEventHandler,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-
-/** The words a code block's header and caption say. */
-export interface CodeBlockLabels {
-  /** The language button's text for a block with no language. */
-  plainText: string;
-  /** Before the language, for screen readers: "Language: TypeScript". */
-  language: string;
-  copy: string;
-  wrap: string;
-  caption: string;
-  captionPlaceholder: string;
-}
-
-/** The English labels. */
-export const defaultCodeBlockLabels: CodeBlockLabels = {
-  plainText: "Plain text",
-  language: "Language",
-  copy: "Copy code",
-  wrap: "Wrap code",
-  caption: "Caption",
-  captionPlaceholder: "Write a caption…",
-};
-
-/** Other words for code blocks: wrap the editor in `<CodeBlockLabels.Provider value={…}>`. */
-export const CodeBlockLabels = createContext<CodeBlockLabels>(defaultCodeBlockLabels);
-
-/** A code block, as its header and preview read it. */
-export interface UseCodeBlock {
-  /** The block itself: its text and attributes. */
-  node: Node;
-  /** Its language id ('' for plain text), and what the header calls it. */
-  language: string;
-  label: string;
-  /** The language can be changed: false in a read-only editor. */
-  editable: boolean;
-  /** Its language menu is open. */
-  menuOpen: boolean;
-  /** Open or close its language menu. Does nothing in a read-only editor. */
-  setMenuOpen: (open: boolean) => void;
-  /** Its text went to the clipboard in the last moment, for a "Copied" label. */
-  copied: boolean;
-  copy: () => void;
-  /** Its long lines wrap rather than scroll. */
-  wrap: boolean;
-  toggleWrap: () => void;
-  /** Its caption, or null for none; `toggleCaption` starts an empty one or takes it away. */
-  caption: string | null;
-  toggleCaption: () => void;
-  /** Delete the block, putting the cursor in the block that takes its place. Does nothing in a read-only editor. */
-  remove: () => void;
-  /** Where the block is now, for commands of your own: a menu's. */
-  getPos: () => number;
-}
-
-const Context = createContext<UseCodeBlock | null>(null);
-
-/** The code block a header is in; for building your own header. */
-export function useCodeBlock(): UseCodeBlock {
-  const context = useContext(Context);
-  if (!context) throw new Error("useCodeBlock must be inside a code block's header or preview.");
-  return context;
-}
+import type { NodeViewComponentProps } from "@editor-components/react";
+import { type ButtonHTMLAttributes, type ComponentType, forwardRef, type MouseEvent, type MouseEventHandler, useContext } from "react";
+import { CodeBlockLabels } from "./labels";
+import { CodeBlockContext, useCodeBlock, useCodeBlockState } from "./use-code-block";
 
 type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type">;
 
@@ -225,67 +141,8 @@ const lineNumbers = (text: string) => Array.from({ length: text.split("\n").leng
  */
 export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?: ComponentType, numbered = false) {
   return forwardRef<HTMLPreElement, NodeViewComponentProps>(function CodeBlockView({ nodeProps, children, ...props }, ref) {
-    const { node, getPos, contentDOMRef } = nodeProps;
-    const view = useEditorView();
-    const editable = useEditable();
-    const labels = useContext(CodeBlockLabels);
-    const language = codeLanguageOf(node);
-    const wrap = !!node.attrs.wrap;
-    const caption = codeCaptionOf(node);
-    const menuOpen = useEditorState((state) => {
-      const open = codeLanguageMenu(state);
-      return open !== null && open === getPos();
-    });
-    const [copied, setCopied] = useState(false);
-    const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-    useEffect(() => () => clearTimeout(timer.current), []);
-    const setMenuOpen = useCallback(
-      (open: boolean) => {
-        // A read-only editor shows the language but doesn't change it.
-        if (!editable || !view || open === (codeLanguageMenu(view.state) === getPos())) return;
-        (open ? openCodeLanguageMenu(getPos()) : closeCodeLanguageMenu())(view.state, view.dispatch);
-      },
-      [view, editable, getPos],
-    );
-    const copy = useCallback(() => {
-      const text = view?.state.doc.nodeAt(getPos())?.textContent ?? "";
-      navigator.clipboard?.writeText(text).then(
-        () => {
-          setCopied(true);
-          clearTimeout(timer.current);
-          timer.current = setTimeout(() => setCopied(false), 1500);
-        },
-        // Refused (no permission, or the page isn't focused): nothing was copied, so nothing shows.
-        () => {},
-      );
-    }, [view, getPos]);
-    const toggleWrap = useCallback(() => {
-      if (editable && view) toggleCodeWrap(getPos())(view.state, view.dispatch);
-    }, [view, editable, getPos]);
-    const toggleCaption = useCallback(() => {
-      if (editable && view) setCodeCaption(caption === null ? "" : null, getPos())(view.state, view.dispatch);
-    }, [view, editable, getPos, caption]);
-    const remove = useCallback(() => {
-      if (!editable || !view) return;
-      deleteCodeBlock(getPos())(view.state, view.dispatch);
-      view.focus();
-    }, [view, editable, getPos]);
-    const value: UseCodeBlock = {
-      node,
-      language,
-      label: languageLabel(language) || labels.plainText,
-      editable,
-      menuOpen,
-      setMenuOpen,
-      copied,
-      copy,
-      wrap,
-      toggleWrap,
-      caption,
-      toggleCaption,
-      remove,
-      getPos,
-    };
+    const value = useCodeBlockState();
+    const { node, language, wrap, caption, menuOpen } = value;
     return (
       <pre
         {...props}
@@ -298,9 +155,9 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?:
       >
         {/* Outside the code, so it is never copied or edited with it. */}
         <div data-slot="code-header" contentEditable={false}>
-          <Context.Provider value={value}>
+          <CodeBlockContext.Provider value={value}>
             <Header />
-          </Context.Provider>
+          </CodeBlockContext.Provider>
         </div>
         {/* Drawn for the eye: the numbers are never read, copied or edited. */}
         {numbered && (
@@ -309,14 +166,14 @@ export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?:
           </div>
         )}
         {/* Code isn't prose: no squiggles under its names, as in an editor of code. */}
-        <code ref={contentDOMRef} spellCheck={false}>
+        <code ref={nodeProps.contentDOMRef} spellCheck={false}>
           {children}
         </code>
         {Preview && (
           <div data-slot="code-preview" contentEditable={false}>
-            <Context.Provider value={value}>
+            <CodeBlockContext.Provider value={value}>
               <Preview />
-            </Context.Provider>
+            </CodeBlockContext.Provider>
           </div>
         )}
       </pre>

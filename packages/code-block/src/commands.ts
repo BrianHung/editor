@@ -70,7 +70,7 @@ export const newlineKeepingIndent = (): Command => (state, dispatch) => {
   const { $from, $to } = state.selection;
   if (!$from.parent.type.spec.code || !$from.sameParent($to)) return false;
   const before = $from.parent.textBetween(0, $from.parentOffset);
-  const indent = /^[ \t]*/.exec(before.slice(before.lastIndexOf("\n") + 1))![0];
+  const indent = /^[ \t]*/.exec(before.slice(before.lastIndexOf("\n") + 1))?.[0] ?? "";
   dispatch?.(state.tr.insertText(`\n${indent}`).scrollIntoView());
   return true;
 };

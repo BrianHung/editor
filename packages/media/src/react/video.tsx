@@ -42,9 +42,9 @@ function Player() {
  * one. Until the block is selected, a shield over the player takes the pointer, so a click selects
  * the block and the next one plays. Unstyled; `[data-media][data-video]` has the `MediaBlock.Root` attributes.
  */
-export const VideoView = forwardRef<HTMLElement, NodeViewComponentProps>(function VideoView({ nodeProps, children, ...props }, ref) {
+export const VideoView = forwardRef<HTMLElement, NodeViewComponentProps>(function VideoView({ nodeProps: _, children, ...props }, ref) {
   return (
-    <Root {...props} ref={ref} nodeProps={nodeProps} kind="data-video" minWidth={MIN_VIDEO_WIDTH}>
+    <Root {...props} ref={ref} kind="data-video" minWidth={MIN_VIDEO_WIDTH}>
       <Frame>
         <Player />
       </Frame>

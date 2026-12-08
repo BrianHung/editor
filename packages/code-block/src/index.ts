@@ -35,10 +35,10 @@ export {
   setCodeLanguage,
 } from "./commands";
 export { CODE_LANGUAGES, type CodeLanguage, languageLabel, normalizeLanguage } from "./languages";
-export { closeCodeLanguageMenu, codeLanguageMenu, openCodeLanguageMenu } from "./menu";
+export { closeCodeLanguageMenu, codeLanguageMenuOf, openCodeLanguageMenu } from "./menu";
 export {
   clearCodeCaptionFocus,
-  codeCaptionFocus,
+  codeCaptionFocusOf,
   setCodeCaption,
   setCodeWrap,
   toggleCodeCaption,
@@ -93,7 +93,10 @@ export function defineCodeBlock({ defaultLanguage = "", leaveOnBlankLines = fals
     }),
     definePlugin(captionFocusPlugin()),
     definePlugin(languageMenuPlugin()),
-    defineInputRule(({ schema }) => codeRule(/^```$/, schema.nodes.code_block!, () => ({ language: language() }))),
+    defineInputRule(({ schema }) => {
+      const type = schema.nodes.code_block;
+      return type ? codeRule(/^```$/, type, () => ({ language: language() })) : [];
+    }),
     // Before the editor's own paste handling, so VS Code's text doesn't come in as paragraphs.
     withPriority(definePlugin(vscodePastePlugin()), Priority.high),
   );

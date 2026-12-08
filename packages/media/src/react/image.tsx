@@ -31,9 +31,9 @@ function Picture() {
  * `[data-slot=media-frame]`, `[data-slot=media-resize][data-side]`, `[data-slot=media-status]`,
  * `[data-slot=media-placeholder]` and the `figcaption`.
  */
-export const ImageView = forwardRef<HTMLElement, NodeViewComponentProps>(function ImageView({ nodeProps, children, ...props }, ref) {
+export const ImageView = forwardRef<HTMLElement, NodeViewComponentProps>(function ImageView({ nodeProps: _, children, ...props }, ref) {
   return (
-    <Root {...props} ref={ref} nodeProps={nodeProps} kind="data-image" minWidth={MIN_IMAGE_WIDTH}>
+    <Root {...props} ref={ref} kind="data-image" minWidth={MIN_IMAGE_WIDTH}>
       <Frame>
         <Picture />
       </Frame>

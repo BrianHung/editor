@@ -3,7 +3,7 @@ import { insertMedia, placeMedia, setMediaAttrs } from "@editor-components/media
 import { closeHistory } from "prosemirror-history";
 import type { NodeType } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
-import { isCaptioned, type PastedLink, pastedLink } from "./plugin";
+import { isCaptioned, type PastedLink, pastedLinkOf } from "./plugin";
 import { embedProviders, genericProvider, parseEmbedURL, type ResolvedEmbed, resolveEmbed } from "./providers";
 import type { BookmarkAttrs, EmbedAttrs } from "./schema";
 
@@ -48,7 +48,8 @@ export const setEmbedAttrs =
 
 /** Turn the block at `pos` into `type` with `attrs`, keeping its caption, as a step of its own in the history. */
 function convert(state: EditorState, pos: number, type: NodeType, attrs: Record<string, unknown>): Transaction {
-  const node = state.doc.nodeAt(pos)!;
+  const node = state.doc.nodeAt(pos);
+  if (!node) throw new RangeError(`No block at ${pos} to make into ${type.name}.`);
   const content = isCaptioned(node) ? node.content : undefined;
   return placeMedia(closeHistory(state.tr), pos, pos + node.nodeSize, type.create(attrs, content)).scrollIntoView();
 }
@@ -57,14 +58,14 @@ function convert(state: EditorState, pos: number, type: NodeType, attrs: Record<
 export type PasteAs = "embed" | "bookmark" | "link";
 
 /**
- * Turn the link just pasted on an empty line (`pastedLink`) into an embed or a bookmark, or keep
+ * Turn the link just pasted on an empty line (`pastedLinkOf`) into an embed or a bookmark, or keep
  * it as a link. Each is a step of its own, so undo gives the link back. Fails for an embed when no
  * provider takes the link, or when there is no pasted link.
  */
 export const pasteAs =
   (kind: PasteAs, link?: PastedLink): Command =>
   (state, dispatch) => {
-    const pasted = link ?? pastedLink(state);
+    const pasted = link ?? pastedLinkOf(state);
     if (!pasted) return false;
     const $line = state.doc.resolve(pasted.from);
     if ($line.depth === 0 || !$line.parent.isTextblock) return false;
@@ -84,8 +85,8 @@ export const pasteAs =
   };
 
 /** The paste-as menu's choices for the pasted link: an embed only when a provider (other than the generic one) takes it. */
-export function pasteChoices(state: EditorState): { kind: PasteAs; provider: ResolvedEmbed["provider"] | null }[] {
-  const pasted = pastedLink(state);
+export function pasteChoicesOf(state: EditorState): { kind: PasteAs; provider: ResolvedEmbed["provider"] | null }[] {
+  const pasted = pastedLinkOf(state);
   if (!pasted) return [];
   const resolved = resolveIn(state, pasted.url);
   const choices: { kind: PasteAs; provider: ResolvedEmbed["provider"] | null }[] = [];

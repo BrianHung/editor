@@ -3,7 +3,9 @@ import { type Heading, scrollParent } from "@editor-components/toc";
 import { useEffect, useState } from "react";
 
 /** Options for `useActiveHeading`. */
-export interface ActiveHeadingOptions {
+export interface UseActiveHeadingOptions {
+  /** The headings to watch, from `useHeadings()`. */
+  headings: readonly Heading[];
   /**
    * How far down the scrolling box, as a fraction of its height, a heading's top must pass to become
    * the one being read. Default 1/3.
@@ -16,7 +18,7 @@ export interface ActiveHeadingOptions {
  * the editor's scrolling box, or the first while none has. Watched with an IntersectionObserver, so
  * scrolling costs nothing until a heading crosses the line.
  */
-export function useActiveHeading(list: readonly Heading[], { line = 1 / 3 }: ActiveHeadingOptions = {}): Heading | null {
+export function useActiveHeading({ headings: list, line = 1 / 3 }: UseActiveHeadingOptions): Heading | null {
   const view = useEditorView();
   const [index, setIndex] = useState(-1);
   useEffect(() => {

@@ -178,7 +178,8 @@ const vimeo: EmbedProvider = {
     const at = parts.findIndex((part) => /^\d+$/.test(part));
     if (at < 0) return null;
     const src = new URL(`https://player.vimeo.com/video/${parts[at]}`);
-    const hash = url.searchParams.get("h") ?? (parts[at + 1] && /^[\da-f]+$/i.test(parts[at + 1]!) ? parts[at + 1] : null);
+    const next = parts[at + 1];
+    const hash = url.searchParams.get("h") ?? (next && /^[\da-f]+$/i.test(next) ? next : null);
     if (hash) src.searchParams.set("h", hash);
     src.searchParams.set("dnt", "1");
     return { src: src.href, aspectRatio: VIDEO };

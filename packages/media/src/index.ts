@@ -12,7 +12,7 @@ export {
   type MediaBlockSpec,
   type MediaFileOptions,
   type MediaSize,
-  mediaSource,
+  mediaSourceOf,
 } from "./blocks";
 export {
   acceptsMediaLink,
@@ -25,7 +25,7 @@ export {
   placeMedia,
   removeMedia,
   type SelectedMedia,
-  selectedMedia,
+  selectedMediaOf,
   setMediaAlign,
   setMediaAttrs,
   setMediaLink,
@@ -49,7 +49,7 @@ export {
   spansWidth,
   uploadAttrs,
 } from "./schema";
-export { mediaPicker } from "./state";
+export { mediaPickerOf } from "./state";
 export {
   defineMediaUpload,
   type MediaUpload,

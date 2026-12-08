@@ -1,4 +1,4 @@
-import { type Heading, headings, type ScrollToHeadingOptions, scrollToHeading, tableOfContentsAttrsOf } from "@editor-components/toc";
+import { type Heading, headingsOf, type ScrollToHeadingOptions, scrollToHeading, tableOfContentsAttrsOf } from "@editor-components/toc";
 import { useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
 import { type CSSProperties, type MouseEvent, useCallback, useContext } from "react";
@@ -9,8 +9,11 @@ const depthStyle = (depth: number): CSSProperties & { "--editor-toc-depth": numb
 
 /** The document's headings, redrawn only when one of them changes. */
 export function useHeadings(): readonly Heading[] {
-  return useEditorState(headings);
+  return useEditorState(headingsOf);
 }
+
+/** Options for `useTableOfContents`: how a link scrolls to its heading. */
+export interface UseTableOfContentsOptions extends ScrollToHeadingOptions {}
 
 /** A table of contents block's state, from `useTableOfContents`. */
 export interface UseTableOfContents {
@@ -35,7 +38,7 @@ export interface UseTableOfContents {
  * headings, and props for each one's link. Clicking a link runs `scrollToHeading`. The links take
  * their own pointer events, so a click on one doesn't select the block.
  */
-export function useTableOfContents(options?: ScrollToHeadingOptions): UseTableOfContents {
+export function useTableOfContents(options?: UseTableOfContentsOptions): UseTableOfContents {
   const block = useNodeProps();
   const view = useEditorView();
   const list = useHeadings();

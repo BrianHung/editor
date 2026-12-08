@@ -38,7 +38,7 @@ const pastedEffect = defineEffect<PastedLink>();
  * The link just pasted on an empty line, until anything else changes: what a "Paste as" menu
  * offers to turn into an embed or a bookmark (`pasteAs`).
  */
-export const pastedLink = (state: EditorState): PastedLink | null => pastedKey.getState(state) ?? null;
+export const pastedLinkOf = (state: EditorState): PastedLink | null => pastedKey.getState(state) ?? null;
 
 /** Whether the text is one `https:` link and nothing else. */
 const lonePastedURL = (text: string) => (/^https:\/\/\S+$/i.test(text) ? parseEmbedURL(text) : null);
@@ -54,7 +54,7 @@ function insertLink(state: EditorState, href: string): Transaction {
 
 /**
  * What embeds do with a link pasted alone on an empty line, as media's `pasteURL` asks them (after
- * image and video files): with `"menu"` it goes in as a link that `pastedLink` offers to turn into an
+ * image and video files): with `"menu"` it goes in as a link that `pastedLinkOf` offers to turn into an
  * embed or a bookmark; with `"embed"` one a provider (other than the generic one) takes is embedded,
  * and undo gives the link back; with `"link"` it is left to the text.
  */

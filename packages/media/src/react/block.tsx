@@ -1,12 +1,12 @@
 import { mediaWidthCSS } from "@editor-components/media";
 import { blockWidthOf } from "@editor-components/core";
-import type { NodeViewComponentProps } from "@editor-components/react";
+import { type NodeViewComponentProps, useNodeProps } from "@editor-components/react";
 import { type ComponentPropsWithoutRef, forwardRef, type MouseEvent as ReactMouseEvent, type ReactNode, useContext } from "react";
 import { MediaLabels } from "./labels";
 
 import { MediaBlockContext, type MediaBlockOptions, type MediaResizeSide, useMediaBlock, useMediaBlockState } from "./use-media-block";
 
-type RootProps = NodeViewComponentProps &
+type RootProps = Omit<NodeViewComponentProps, "nodeProps"> &
   MediaBlockOptions & {
     /** A `data-*` attribute that names the type, for styles: `"data-image"`. */
     kind: string;
@@ -14,7 +14,7 @@ type RootProps = NodeViewComponentProps &
   };
 
 /**
- * A media block's `<figure>`, for a node view: give it the view's props and ref. Unstyled; it has
+ * A media block's `<figure>`, for a node view: give it the view's props but `nodeProps`, and its ref. Unstyled; it has
  * `data-media`, the `kind` attribute, `data-align` (and `data-layout` past the text column),
  * `data-selected`, `data-status` (`empty`, `uploading`, `failed`, `ready`), `data-empty`,
  * `data-caption="hidden"` (no caption and the cursor elsewhere), `data-resizing`, and `data-fill`
@@ -22,10 +22,10 @@ type RootProps = NodeViewComponentProps &
  * `--editor-media-aspect` hold its size.
  */
 export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
-  { nodeProps, children, kind, source, fill, minWidth, minHeight, "data-placeholder": _placeholder, ...props },
+  { children, kind, source, fill, minWidth, minHeight, "data-placeholder": _placeholder, ...props },
   ref,
 ) {
-  const block = useMediaBlockState(nodeProps, { source, fill, minWidth, minHeight });
+  const block = useMediaBlockState({ source, fill, minWidth, minHeight });
   const style: Record<`--editor-media-${string}`, string> = {};
   const layout = blockWidthOf(block.node);
   const width = mediaWidthCSS(block.width);
@@ -187,9 +187,10 @@ export function Status({ children, ...props }: ComponentPropsWithoutRef<"div">) 
  */
 export function Caption({ placeholder, children }: { placeholder?: string; children?: ReactNode }) {
   const block = useMediaBlock();
+  const { contentDOMRef } = useNodeProps();
   const labels = useContext(MediaLabels);
   return (
-    <figcaption ref={block.contentDOMRef} data-placeholder={block.inCaption && !block.node.content.size ? (placeholder ?? labels.caption) : undefined}>
+    <figcaption ref={contentDOMRef} data-placeholder={block.inCaption && !block.node.content.size ? (placeholder ?? labels.caption) : undefined}>
       {children}
     </figcaption>
   );

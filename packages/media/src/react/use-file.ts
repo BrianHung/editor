@@ -1,5 +1,6 @@
 import { type FileAttrs, fileAttrsOf, formatFileSize, isSafeMediaSrc, openMediaPicker, removeMedia, setMediaAttrs } from "@editor-components/media";
 import { useEditorView } from "@editor-components/react";
+import type { EditorView } from "prosemirror-view";
 import { useCallback } from "react";
 import { type UseMediaPicker, useMediaPicker } from "./use-media";
 import { type MediaStatus, useMediaBlock } from "./use-media-block";
@@ -48,8 +49,8 @@ export function useFileBlock(): UseFileBlock {
   const { getPos } = block;
   const attrs = fileAttrsOf(block.node);
   const run = useCallback(
-    (fn: (pos: number) => void) => {
-      if (view && !view.isDestroyed) fn(getPos());
+    (fn: (view: EditorView, pos: number) => void) => {
+      if (view && !view.isDestroyed) fn(view, getPos());
     },
     [view, getPos],
   );
@@ -63,14 +64,15 @@ export function useFileBlock(): UseFileBlock {
     pickerOpen: block.pickerOpen,
     retry: block.retry,
     download: useCallback(() => downloadFile(attrs.src, attrs.name), [attrs.src, attrs.name]),
-    rename: useCallback((name: string) => run((pos) => setMediaAttrs({ name }, pos, "file")(view!.state, view!.dispatch)), [run, view]),
+    rename: useCallback((name: string) => run((view, pos) => setMediaAttrs({ name }, pos, "file")(view.state, view.dispatch)), [run]),
     // The picker takes focus, not the text.
-    replace: useCallback(() => run((pos) => openMediaPicker(pos)(view!.state, view!.dispatch)), [run, view]),
-    remove: useCallback(() => run((pos) => removeMedia(pos)(view!.state, view!.dispatch)), [run, view]),
+    replace: useCallback(() => run((view, pos) => openMediaPicker(pos)(view.state, view.dispatch)), [run]),
+    remove: useCallback(() => run((view, pos) => removeMedia(pos)(view.state, view.dispatch)), [run]),
   };
 }
 
 const FILE = ["file"] as const;
 
+export type UseFilePicker = UseMediaPicker;
 /** The file picker open in the nearest `<Editor.Root>`: Upload, or a link to the file. */
-export const useFilePicker = (): UseMediaPicker => useMediaPicker({ types: FILE });
+export const useFilePicker = (): UseFilePicker => useMediaPicker({ types: FILE });

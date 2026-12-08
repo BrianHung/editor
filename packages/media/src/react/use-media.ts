@@ -5,13 +5,13 @@ import {
   isMedia,
   type MediaAlign,
   mediaAttrsOf,
-  mediaPicker,
-  mediaSource,
+  mediaPickerOf,
+  mediaSourceOf,
   type MediaWidth,
   openMediaPicker,
   removeMedia,
   replaceMedia,
-  selectedMedia,
+  selectedMediaOf,
   setMediaAttrs,
   setMediaLink,
   spansWidth,
@@ -136,15 +136,15 @@ export function useMediaToolbar({ types }: UseMediaOptions = {}): UseMediaToolba
   const run = useCommand();
   const { hovered, popupProps } = useHoveredMedia(view);
   const select = useCallback(
-    (state: Parameters<typeof selectedMedia>[0]) => {
-      const found = selectedMedia(state, types);
+    (state: Parameters<typeof selectedMediaOf>[0]) => {
+      const found = selectedMediaOf(state, types);
       const isSelected = !!found && !found.inCaption;
       let pos = isSelected ? found.pos : null;
       if (pos === null && hovered && view) pos = posOf(view, hovered);
       const node = pos === null ? null : state.doc.nodeAt(pos);
       if (pos === null || !isMedia(state, node) || (types && !types.includes(node.type.name))) return null;
-      const src = mediaSource(state, node);
-      if (!src || mediaPicker(state) === pos) return null;
+      const src = mediaSourceOf(state, node);
+      if (!src || mediaPickerOf(state) === pos) return null;
       const inCaption = !!found?.inCaption && found.pos === pos;
       return {
         pos,
@@ -238,11 +238,11 @@ export function useMediaPicker({ types }: UseMediaOptions = {}): UseMediaPicker 
   const view = useEditorView();
   const picker = useEditorState(
     useCallback(
-      (state: Parameters<typeof mediaPicker>[0]) => {
-        const pos = mediaPicker(state);
+      (state: Parameters<typeof mediaPickerOf>[0]) => {
+        const pos = mediaPickerOf(state);
         const node = pos === null ? null : state.doc.nodeAt(pos);
         if (pos === null || !isMedia(state, node) || (types && !types.includes(node.type.name))) return null;
-        return { pos, type: node.type.name, src: mediaSource(state, node) };
+        return { pos, type: node.type.name, src: mediaSourceOf(state, node) };
       },
       [types],
     ),

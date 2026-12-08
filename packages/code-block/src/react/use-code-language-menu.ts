@@ -2,7 +2,7 @@ import {
   CODE_LANGUAGES,
   type CodeLanguage,
   closeCodeLanguageMenu,
-  codeLanguageMenu,
+  codeLanguageMenuOf,
   codeLanguageOf,
   languageLabel,
   setCodeLanguage,
@@ -42,7 +42,7 @@ export function useCodeLanguageMenu({ languages = CODE_LANGUAGES, onPick }: UseC
   const view = useEditorView();
   const open = useEditorState(
     (state) => {
-      const pos = codeLanguageMenu(state);
+      const pos = codeLanguageMenuOf(state);
       const node = pos === null ? null : state.doc.nodeAt(pos);
       return pos === null || !node ? null : { pos, language: codeLanguageOf(node) };
     },

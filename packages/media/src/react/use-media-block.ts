@@ -2,7 +2,7 @@ import {
   closeMediaPicker,
   type MediaAlign,
   mediaAttrsOf,
-  mediaPicker,
+  mediaPickerOf,
   mediaUploadAt,
   type MediaWidth,
   openMediaPicker,
@@ -10,7 +10,7 @@ import {
   setMediaAttrs,
   spansWidth,
 } from "@editor-components/media";
-import { type NodeViewComponentProps, shallowEqual, useEditable, useEditorState, useEditorView } from "@editor-components/react";
+import { shallowEqual, useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
@@ -101,8 +101,6 @@ export interface UseMediaBlock {
   resizeByKey: (side: MediaResizeSide) => (event: ReactKeyboardEvent<HTMLElement>) => void;
   /** The element the content is drawn in, which handles resize. */
   frameRef: (el: HTMLDivElement | null) => void;
-  /** The node view's `contentDOMRef`, for the caption. */
-  contentDOMRef: NodeViewComponentProps["nodeProps"]["contentDOMRef"];
 }
 
 type Size = { width: MediaWidth; height: number | null };
@@ -114,10 +112,13 @@ type Size = { width: MediaWidth; height: number | null };
  * drags and drops, which the editor handles, so a block dropped over a picture lands. `MediaBlock.Root`
  * puts it in context, for its parts and `useMediaBlock`.
  */
-export function useMediaBlockState(
-  { node, getPos, contentDOMRef }: Pick<NodeViewComponentProps["nodeProps"], "node" | "getPos" | "contentDOMRef">,
-  { source = "src", fill = false, minWidth = MIN_MEDIA_WIDTH, minHeight = MIN_MEDIA_HEIGHT }: MediaBlockOptions = {},
-): UseMediaBlock {
+export function useMediaBlockState({
+  source = "src",
+  fill = false,
+  minWidth = MIN_MEDIA_WIDTH,
+  minHeight = MIN_MEDIA_HEIGHT,
+}: MediaBlockOptions = {}): UseMediaBlock {
+  const { node, getPos } = useNodeProps();
   const view = useEditorView();
   const editable = useEditable();
   const dragging = useDragging();
@@ -126,7 +127,7 @@ export function useMediaBlockState(
     const { $from } = state.selection;
     return $from.depth > 0 && $from.parent.type === node.type && $from.before() === getPos();
   });
-  const pickerOpen = useEditorState((state) => mediaPicker(state) === getPos());
+  const pickerOpen = useEditorState((state) => mediaPickerOf(state) === getPos());
   const upload = useEditorState((state) => mediaUploadAt(state, getPos()), shallowEqual);
 
   const frame = useRef<HTMLDivElement | null>(null);
@@ -161,7 +162,7 @@ export function useMediaBlockState(
   }, [view, getPos]);
   const setPickerOpen = useCallback(
     (open: boolean) => {
-      if (!view || open === (mediaPicker(view.state) === getPos())) return;
+      if (!view || open === (mediaPickerOf(view.state) === getPos())) return;
       (open ? openMediaPicker(getPos()) : closeMediaPicker())(view.state, view.dispatch);
     },
     [view, getPos],
@@ -257,7 +258,6 @@ export function useMediaBlockState(
     startResize,
     resizeByKey,
     frameRef,
-    contentDOMRef,
   };
 }
 

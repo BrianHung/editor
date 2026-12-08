@@ -4,17 +4,10 @@ import type { ComponentType } from "react";
 import { defineCodeCaptions } from "./caption";
 import { codeBlockView } from "./view";
 
-export { type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, useCodeLanguageMenu } from "./menu";
-export {
-  CodeBlockCopyButton,
-  CodeBlockHeader,
-  CodeBlockLabels,
-  CodeBlockLanguageButton,
-  CodeBlockWrapButton,
-  defaultCodeBlockLabels,
-  type UseCodeBlock,
-  useCodeBlock,
-} from "./view";
+export { CodeBlockLabels, defaultCodeBlockLabels } from "./labels";
+export { type UseCodeBlock, useCodeBlock } from "./use-code-block";
+export { type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, useCodeLanguageMenu } from "./use-code-language-menu";
+export { CodeBlockCopyButton, CodeBlockHeader, CodeBlockLanguageButton, CodeBlockWrapButton } from "./view";
 
 /** Options for `defineCodeBlockViews`. */
 export interface CodeBlockViewOptions {

@@ -27,7 +27,7 @@ export interface PageOutlineProps {
 export function PageOutline({ className, label = "Outline", minHeadings = 2, container }: PageOutlineProps) {
   const view = useEditorView();
   const list = useHeadings();
-  const active = useActiveHeading(list);
+  const active = useActiveHeading({ headings: list });
   if (list.length < minHeadings) return null;
   const min = Math.min(...list.map((h) => h.level));
   const go = (heading: Heading) => (event: MouseEvent) => {

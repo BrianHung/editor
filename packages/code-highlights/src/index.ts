@@ -122,6 +122,13 @@ function lineStarts(text: string): number[] {
   return starts;
 }
 
+/** Where line `line` starts, from `lineStarts`. */
+function lineStart(starts: readonly number[], line: number): number {
+  const at = starts[line];
+  if (at === undefined) throw new RangeError(`Line ${line} is past the block's ${starts.length - 1} lines.`);
+  return at;
+}
+
 /** The one replacement that turns `before` into `after`, in `before`'s lines and columns. */
 function editBetween(before: string, after: string): LiveTextEdit {
   let start = 0;
@@ -167,7 +174,7 @@ function codeHighlightsPlugin({ highlights, loadLanguage, options: given }: Code
     }
   };
   /** The options. The default themes come with Pierre, or with the first language. */
-  const options = () => given ?? (defaults ??= defaultOptions(pierre!));
+  const options = (loaded: Highlights) => given ?? (defaults ??= defaultOptions(loaded));
 
   const supported = (language: string) => !!pierre && (pierre.isSupportedLanguage(language) || pierre.isRegisteredLanguage(language));
   const languageOf = (node: Node) => String(node.attrs.language ?? "").toLowerCase();
@@ -175,7 +182,7 @@ function codeHighlightsPlugin({ highlights, loadLanguage, options: given }: Code
   /** The block's colors, once per theme: a node decoration with `--editor-code-theme-foreground` and `-background`. */
   function root(tokens?: Tokens) {
     if (rootStyle === undefined) {
-      const result = pierre ? pierre.codeToTokens("", withLanguage(options(), "text")) : tokens?.("", "text");
+      const result = pierre ? pierre.codeToTokens("", withLanguage(options(pierre), "text")) : tokens?.("", "text");
       if (!result) return undefined;
       const { fg, bg, rootStyle: style } = result;
       rootStyle = style || (fg && bg ? `--editor-code-theme-foreground:${fg};--editor-code-theme-background:${bg}` : "");
@@ -192,9 +199,9 @@ function codeHighlightsPlugin({ highlights, loadLanguage, options: given }: Code
   function lineDecorations(live: LiveTokenizer, start: number, starts: number[], from: number, to: number) {
     const decorations: Decoration[] = [];
     for (let line = from; line < to; line++) {
-      const lineStart = start + starts[line]!;
+      const lineFrom = start + lineStart(starts, line);
       for (const item of live.getLineTokens(line).tokens) {
-        const decoration = token(lineStart + item.offset, item);
+        const decoration = token(lineFrom + item.offset, item);
         if (decoration) decorations.push(decoration);
       }
     }
@@ -202,9 +209,14 @@ function codeHighlightsPlugin({ highlights, loadLanguage, options: given }: Code
   }
 
   /** The block's tokenizer up to date with `text`, or a new one; null when its language has no lexer. */
-  function tokenizer(previous: Block | undefined, node: Node, text: string): { block: Block; fresh: boolean; lines: [number, number][] } | null {
+  function tokenizer(
+    previous: Block | undefined,
+    node: Node,
+    text: string,
+  ): { block: Block; live: LiveTokenizer; fresh: boolean; lines: [number, number][] } | null {
     const language = languageOf(node);
-    if (!language || !supported(language)) return null;
+    const loaded = pierre;
+    if (!language || !loaded || !supported(language)) return null;
     let current = false;
     try {
       current = !!previous?.live && previous.language === language && previous.live.revision === previous.revision;
@@ -212,14 +224,15 @@ function codeHighlightsPlugin({ highlights, loadLanguage, options: given }: Code
       // Disposed: this state's tokenizer went with a later one.
     }
     if (previous?.live && current) {
-      if (previous.text === text) return { block: previous, fresh: false, lines: [] };
-      const update = previous.live.applyEdits([editBetween(previous.text, text)]);
+      const { live } = previous;
+      if (previous.text === text) return { block: previous, live, fresh: false, lines: [] };
+      const update = live.applyEdits([editBetween(previous.text, text)]);
       const lines = update.lineChanges.map((change): [number, number] => [change.newStartLine, change.newEndLine]);
-      return { block: { ...previous, text, revision: update.revision }, fresh: false, lines };
+      return { block: { ...previous, text, revision: update.revision }, live, fresh: false, lines };
     }
-    const live = new pierre!.LiveTokenizer({ ...withLanguage(options(), language), code: text });
+    const live = new loaded.LiveTokenizer({ ...withLanguage(options(loaded), language), code: text });
     made.add(live);
-    return { block: { live, language, text, revision: live.revision }, fresh: true, lines: [[0, live.lineCount]] };
+    return { block: { live, language, text, revision: live.revision }, live, fresh: true, lines: [[0, live.lineCount]] };
   }
 
   /** Bring the decorations in line with `doc`'s code blocks, keeping what didn't change. */
@@ -248,10 +261,10 @@ function codeHighlightsPlugin({ highlights, loadLanguage, options: given }: Code
         if (style) add.push(Decoration.node(pos, pos + node.nodeSize, { style }, { highlights: "root" }));
       }
       for (const [from, to] of lines) {
-        const lineFrom = start + starts[from]!;
-        const lineTo = start + starts[Math.min(to, starts.length - 1)]!;
+        const lineFrom = start + lineStart(starts, from);
+        const lineTo = start + lineStart(starts, Math.min(to, starts.length - 1));
         remove.push(...decorations.find(lineFrom, lineTo, isTokenSpec).filter((d) => d.from >= lineFrom && d.from < lineTo));
-        add.push(...lineDecorations(result.block.live!, start, starts, from, Math.min(to, starts.length - 1)));
+        add.push(...lineDecorations(result.live, start, starts, from, Math.min(to, starts.length - 1)));
       }
     });
     return settle(doc, decorations, blocks, remove, add, false);
@@ -303,14 +316,14 @@ function codeHighlightsPlugin({ highlights, loadLanguage, options: given }: Code
    * lines are drawn again even when the new text is the same as the old.
    */
   function replacedLines(touched: [number, number][], start: number, starts: number[]): [number, number][] {
-    const end = start + starts[starts.length - 1]! - 1;
+    const end = start + lineStart(starts, starts.length - 1) - 1;
     const lines: [number, number][] = [];
     for (const [from, to] of touched) {
       if (to < start || from > end) continue;
       let first = 0;
-      while (first + 1 < starts.length - 1 && start + starts[first + 1]! <= from) first++;
+      while (first + 1 < starts.length - 1 && start + lineStart(starts, first + 1) <= from) first++;
       let last = first;
-      while (last + 1 < starts.length - 1 && start + starts[last + 1]! <= to) last++;
+      while (last + 1 < starts.length - 1 && start + lineStart(starts, last + 1) <= to) last++;
       lines.push([first, last + 1]);
     }
     return lines;

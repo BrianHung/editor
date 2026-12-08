@@ -1,7 +1,7 @@
 import { InputRule } from "prosemirror-inputrules";
 import type { NodeType, Schema } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
-import { enterMathIn, mathEditMode } from "./editing";
+import { enterMathIn, mathEditModeOf } from "./editing";
 
 /**
  * TeX between dollar signs, as Pandoc and most Markdown math reads it: the opening `$` has no
@@ -37,15 +37,19 @@ const inlineRule = (regexp: RegExp, type: NodeType) =>
     regexp,
     (state, match, start, end) => {
       const $start = state.doc.resolve(start);
-      if (!plainText(state, start, end, match[0]) || !$start.parent.canReplaceWith($start.index(), $start.index(), type)) return null;
+      const source = match[1];
+      if (!source || !plainText(state, start, end, match[0]) || !$start.parent.canReplaceWith($start.index(), $start.index(), type)) return null;
       // The rule fires on the closing `$`, which isn't in the document yet; `end` is where it would go.
-      return state.tr.replaceWith(start, end, type.create(null, state.schema.text(match[1]!))).scrollIntoView();
+      return state.tr.replaceWith(start, end, type.create(null, state.schema.text(source))).scrollIntoView();
     },
     { inCode: false, inCodeMark: false },
   );
 
 /** `$x^2$` or `$$x^2$$`, closed in a line, becomes inline math with the source between the dollar signs. */
-export const inlineMathRules = (schema: Schema) => [inlineRule(double, schema.nodes.math_inline!), inlineRule(single, schema.nodes.math_inline!)];
+export const inlineMathRules = (schema: Schema) => {
+  const type = schema.nodes.math_inline;
+  return type ? [inlineRule(double, type), inlineRule(single, type)] : [];
+};
 
 /** Replace the line the cursor is in, if it holds just `$$`, with an open block equation. */
 function blockFromLine(state: EditorState) {
@@ -59,7 +63,7 @@ function blockFromLine(state: EditorState) {
   // The `$$` goes, then the line changes type, so Backspace right after (undoing these steps) leaves
   // the cursor after the `$$` it puts back.
   const tr = state.tr.delete($from.start(), $from.pos).setBlockType(from + 1, from + 1, type);
-  return enterMathIn(tr, from, "start", mathEditMode(state));
+  return enterMathIn(tr, from, "start", mathEditModeOf(state));
 }
 
 /** `$$` and a space on an empty line becomes a block equation, open for editing. */

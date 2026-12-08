@@ -27,11 +27,11 @@ const extension = union(defineBasicExtension(), defineBlockIds(), defineTableOfC
 ```ts
 import { headings, scrollToHeading } from "@editor-components/toc";
 
-headings(state); // [{ id: "3f9a0c1e2b4d", level: 1, text: "Plan", pos: 0 }, …]
+headingsOf(state); // [{ id: "3f9a0c1e2b4d", level: 1, text: "Plan", pos: 0 }, …]
 scrollToHeading("3f9a0c1e2b4d")(view.state, view.dispatch, view);
 ```
 
-`headings(state)` is worked out once per document. An edit that changes no heading and moves none returns the same array, so a view that draws the list redraws only then.
+`headingsOf(state)` is worked out once per document. An edit that changes no heading and moves none returns the same array, so a view that draws the list redraws only then.
 
 A heading is `heading`, or any node with a `level` attribute in the `heading` group; one that holds blocks is listed by the words of its first block. Headings with no words are left out.
 
@@ -49,7 +49,7 @@ A heading is `heading`, or any node with a `level` attribute in the `heading` gr
 import { useActiveHeading, useHeadings } from "@editor-components/toc/react";
 
 const list = useHeadings();
-const active = useActiveHeading(list); // the last heading above a line a third of the way down
+const active = useActiveHeading({ headings: list }); // the last heading above a line a third of the way down
 ```
 
 `useActiveHeading` watches the headings with an IntersectionObserver, so scrolling does no work until a heading crosses the line.

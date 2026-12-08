@@ -2,9 +2,9 @@ import { defineNodeComponents, type NodeViewComponentProps } from "@editor-compo
 import type { ComponentType } from "react";
 import { TableOfContentsView } from "./view";
 
-export { type ActiveHeadingOptions, useActiveHeading } from "./use-active-heading";
+export { type UseActiveHeadingOptions, useActiveHeading } from "./use-active-heading";
 export { defaultTableOfContentsLabels, TableOfContentsLabels } from "./labels";
-export { type UseTableOfContents, useHeadings, useTableOfContents } from "./use-table-of-contents";
+export { type UseTableOfContents, type UseTableOfContentsOptions, useHeadings, useTableOfContents } from "./use-table-of-contents";
 export { TableOfContentsView } from "./view";
 
 /** Options for `defineTableOfContentsViews`. */
