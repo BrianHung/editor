@@ -92,12 +92,22 @@ function update(state: EditorState, change: Partial<Omit<PluginState, "options" 
   return setSearchState(tr, query);
 }
 
-/** Scroll an element into the middle of the window, unless all of it is already in view. */
+/**
+ * Scroll an element into the middle of what scrolls it, unless all of it is already in view there:
+ * inside the window, and inside its scroller less that scroller's scroll padding, where a find bar
+ * over the text keeps its space.
+ */
 function reveal(element: Element | null) {
   if (!element) return;
   const box = element.getBoundingClientRect();
   const doc = element.ownerDocument.documentElement;
-  if (box.top >= 0 && box.left >= 0 && box.bottom <= doc.clientHeight && box.right <= doc.clientWidth) return;
+  let scroller = element.parentElement;
+  while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+  const port = (scroller ?? doc).getBoundingClientRect();
+  const padding = getComputedStyle(scroller ?? doc);
+  const top = Math.max(scroller ? port.top : 0, 0) + (Number.parseFloat(padding.scrollPaddingTop) || 0);
+  const bottom = Math.min(scroller ? port.bottom : doc.clientHeight, doc.clientHeight) - (Number.parseFloat(padding.scrollPaddingBottom) || 0);
+  if (box.top >= top && box.bottom <= bottom && box.left >= 0 && box.right <= doc.clientWidth) return;
   element.scrollIntoView?.({ block: "center", inline: "nearest" });
 }
 
