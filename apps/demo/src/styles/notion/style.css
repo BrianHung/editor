@@ -332,8 +332,9 @@
 .style-notion [data-slot="editor-content"] > * {
   margin-block-start: 0;
 }
-/* A table's scroll area pads itself to the page (--editor-table-breakout-inset-*). */
-.style-notion [data-slot="editor-content"] > :not([data-table], :has(> [data-table])) {
+/* A table's scroll area pads itself to the page (--editor-table-breakout-inset-*). In :where(), so
+ * a block's own padding (code, quote) still outranks this one. */
+.style-notion [data-slot="editor-content"] > :where(:not([data-table], :has(> [data-table]))) {
   padding-inline: 2px;
 }
 
@@ -367,6 +368,11 @@
   padding-inline-start: 0;
   list-style: none;
   counter-reset: notion-list;
+}
+
+/* On the page, a list is a block like any other, 2px in, so its text is 30px past a paragraph's. */
+.style-notion [data-slot="editor-content"] > :is(ul, ol) {
+  padding-inline-start: 2px;
 }
 
 .style-notion [data-slot="editor-content"] :is(ul, ol) > li {
