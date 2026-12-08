@@ -7,21 +7,31 @@ import { shallowEqual, useEditable, useEditorState, useEditorView, type VirtualA
 
 /**
  * The screen box of the block at `pos`'s first line, so a handle centred on it lines up with the
- * text however much padding the block has above it (a heading's space). An atom (a divider, an
- * image) is its whole box.
+ * text however much padding the block has above it (a heading's space). A block of blocks (a list
+ * item, a quote) has its first line in its first text block. An atom (a divider, an image) is its
+ * whole box.
  */
 function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
   return {
     getBoundingClientRect: () => {
       if (view.isDestroyed) return new DOMRect();
-      const dom = view.nodeDOM(pos);
-      if (!(dom instanceof HTMLElement)) return new DOMRect();
-      const rect = dom.getBoundingClientRect();
-      if (view.state.doc.nodeAt(pos)?.isAtom) return rect;
-      const style = getComputedStyle(dom);
+      const block = view.nodeDOM(pos);
+      if (!(block instanceof HTMLElement)) return new DOMRect();
+      const outer = block.getBoundingClientRect();
+      let at = pos;
+      let node = view.state.doc.nodeAt(pos);
+      if (node?.isAtom) return outer;
+      while (node && !node.isTextblock && node.firstChild?.isBlock && !node.firstChild.isAtom) {
+        at += 1;
+        node = node.firstChild;
+      }
+      const dom = view.nodeDOM(at);
+      const first = dom instanceof HTMLElement ? dom : block;
+      const rect = first.getBoundingClientRect();
+      const style = getComputedStyle(first);
       const top = rect.top + (Number.parseFloat(style.borderTopWidth) || 0) + (Number.parseFloat(style.paddingTop) || 0);
       const line = Number.parseFloat(style.lineHeight) || (Number.parseFloat(style.fontSize) || 16) * 1.2;
-      return new DOMRect(rect.left, top, rect.width, Math.min(line, rect.bottom - top));
+      return new DOMRect(outer.left, top, outer.width, Math.min(line, rect.bottom - top));
     },
     contextElement: view.dom,
   };

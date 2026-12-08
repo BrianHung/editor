@@ -7,16 +7,18 @@ test("the handle follows the hovered block and centres on its first line; its me
   const options = page.getByRole("button", { name: "Block options" });
   const blocks = text.locator(":scope > :not([data-page-title])");
 
-  // The paragraph, "This week", the to-do with no items under it, and "Launch": the pointer near a
-  // block's bottom, past its first line, on the block itself rather than an item nested in it.
-  for (const i of [0, 1, 3, 4]) {
+  // The paragraph, "This week", the to-dos and "Launch". Near the bottom of the first to-do is the
+  // item nested in it, so the pointer stays on its first line.
+  for (const i of [0, 1, 2, 3, 4]) {
     const block = blocks.nth(i);
     await block.scrollIntoViewIfNeeded();
     const box = (await block.boundingBox())!;
-    await page.mouse.move(box.x + 40, box.y + box.height - 4);
+    await page.mouse.move(box.x + 40, i === 2 ? box.y + 8 : box.y + box.height - 4);
+    // A list item's first line is its first text block's.
     const line = await block.evaluate((el) => {
-      const style = getComputedStyle(el);
-      return el.getBoundingClientRect().top + Number.parseFloat(style.paddingTop) + Number.parseFloat(style.lineHeight) / 2;
+      const first = el.matches("p, h1, h2, h3") ? el : (el.querySelector("p, h1, h2, h3") ?? el);
+      const style = getComputedStyle(first);
+      return first.getBoundingClientRect().top + Number.parseFloat(style.paddingTop) + Number.parseFloat(style.lineHeight) / 2;
     });
     await expect
       .poll(async () => {
@@ -85,14 +87,17 @@ test("a block dragged by its handle shows a line between blocks where it will la
   const from = (await handle.boundingBox())!;
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
-  // Into the lower half of the fourth block: the line is along its bottom edge, as wide as the block.
+  // Into the lower half of the fourth block: the line is in the gap below it, as wide as the block.
   const target = (await blocks.nth(3).boundingBox())!;
+  const next = (await blocks.nth(4).boundingBox())!;
   await page.mouse.move(target.x + 60, target.y + target.height - 2, { steps: 10 });
   // The browser sends dragover again while the pointer rests; a last small move stands in for it.
   await page.mouse.move(target.x + 61, target.y + target.height - 2);
   await expect(line).toHaveCount(1);
   const drawn = (await line.boundingBox())!;
-  expect(Math.abs(drawn.y + drawn.height / 2 - (target.y + target.height))).toBeLessThan(4);
+  const middle = drawn.y + drawn.height / 2;
+  expect(middle).toBeGreaterThan(target.y + target.height - 4);
+  expect(middle).toBeLessThan(next.y + 4);
   expect(Math.abs(drawn.width - target.width)).toBeLessThan(2);
   await expect(page.locator(".editor-drop-cursor")).toBeHidden();
 

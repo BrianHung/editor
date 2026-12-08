@@ -78,7 +78,11 @@ function blockAtPoint(view: EditorView, x: number, y: number): number | null {
   const { doc } = view.state;
   const inside = hit.inside >= 0 ? doc.nodeAt(hit.inside) : null;
   // An atom (a divider, an image, an equation) is its own block.
-  const range = inside?.isBlock && inside.isAtom ? blockRangeAt(view.state, hit.inside) : blockRangeOf(view.state, Selection.near(doc.resolve(hit.pos)));
+  if (inside?.isBlock && inside.isAtom) return blockRangeAt(view.state, hit.inside)?.from ?? null;
+  // A point in a block's padding below its content is at the block's end: the block is the one
+  // before it, not the next.
+  const atEnd = inside != null && hit.pos === hit.inside + inside.nodeSize - 1;
+  const range = blockRangeOf(view.state, Selection.near(doc.resolve(hit.pos), atEnd ? -1 : 1));
   return range ? range.from : null;
 }
 
