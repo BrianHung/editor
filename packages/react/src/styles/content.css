@@ -731,6 +731,7 @@
   gap: 0.5rem;
 }
 :where([data-slot="editor-content"]) :where([data-checklist-box]) {
+  position: relative;
   flex: none;
   margin-block-start: calc((1lh - 1em) / 2 + 0.05em);
   width: 1em;
@@ -741,8 +742,18 @@
 }
 :where([data-slot="editor-content"])
   :where([data-checked="true"] [data-checklist-box], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-checklist-box]) {
-  border-color: var(--editor-accent);
-  background: var(--editor-accent);
+  border-color: var(--editor-checklist-checked-background);
+  background: var(--editor-checklist-checked-background);
+}
+:where([data-slot="editor-content"])
+  :where([data-checked="true"] [data-checklist-box], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-checklist-box])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--editor-checklist-check);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M12.7 4.3a1 1 0 0 1 0 1.4l-5.5 5.5a1 1 0 0 1-1.4 0L3.3 8.7a1 1 0 0 1 1.4-1.4l1.8 1.8 4.8-4.8a1 1 0 0 1 1.4 0z'/%3E%3C/svg%3E")
+    center / 100% no-repeat;
 }
 :where([data-slot="editor-content"]) :where([data-checklist-text]) {
   flex: 1;

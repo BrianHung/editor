@@ -161,3 +161,28 @@
   color: var(--editor-placeholder);
   pointer-events: none;
 }
+
+/* To-dos, measured in Claude's replies: the browser's 13px box, 0.625em past the text's edge and 0.5em
+ * before the text, which is 2em in (a bullet's is 2.5em); checked, in Claude's blue with a white check,
+ * the text struck through and muted. */
+.style-claude [data-slot="editor-content"] [data-checklist] {
+  gap: 0.5em;
+  padding-inline-start: 0.625em;
+}
+
+.style-claude [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="task"] {
+  padding-inline-start: 2em;
+}
+
+.style-claude [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="task"] > .list-marker {
+  inset-inline-start: 0.625em;
+}
+
+.style-claude [data-slot="editor-content"] [data-checklist-box] {
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  margin-block-start: calc((1lh - 13px) / 2);
+  border: 1px solid var(--editor-muted);
+  border-radius: 2px;
+}

@@ -93,6 +93,8 @@ export const tokens = stylex.defineVars({
   "--editor-list-number-5": "var(--editor-list-number-2)",
   "--editor-list-number-6": "var(--editor-list-number-3)",
   "--editor-list-number-variant": "normal",
+  "--editor-checklist-checked-background": "var(--editor-accent)",
+  "--editor-checklist-check": "#fff",
   "--editor-toggle-indent": "1.6em",
   "--editor-toggle-size": "1.25rem",
   "--editor-toggle-icon-size": "0.75rem",

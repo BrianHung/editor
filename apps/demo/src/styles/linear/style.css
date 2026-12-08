@@ -310,18 +310,80 @@
   cursor: default;
 }
 
+/* A checked box, measured in Linear: filled with the text's color, its check (Linear's own) in the
+ * page's, 1px from its start and 2px from its top; the text at 65% opacity, not struck through. */
+.style-linear [data-slot="editor-content"] {
+  --editor-checklist-checked-background: var(--editor-foreground);
+  --editor-checklist-check: light-dark(#fff, lch(5.52 0.4 272));
+}
+
 .style-linear
   [data-slot="editor-content"]
-  :where([data-checked="true"] [data-checklist-box], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-checklist-box]) {
-  border-color: var(--editor-foreground);
-  background: var(--editor-foreground);
+  :where([data-checked="true"] [data-checklist-box], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-checklist-box])::after {
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M3.47 5.708 1.884 4.122a.576.576 0 0 0-.815.815l1.996 1.994a.576.576 0 0 0 .815 0L8.931 1.883a.576.576 0 0 0-.815-.814z'/%3E%3C/svg%3E")
+    1px 2px / 10px 9px no-repeat;
 }
 
 .style-linear
   [data-slot="editor-content"]
   :where([data-checked="true"] [data-checklist-text], .prosemirror-flat-list[data-list-checked] > .list-content > :first-child) {
-  color: var(--editor-muted);
+  color: inherit;
   text-decoration: none;
+  opacity: 0.65;
+}
+
+/* Bullets, measured in Linear: centred in a 7.5px box 3.75px past the text's edge, with the text 24px
+ * in, as a to-do's is past its 14px box. Numbers are the browser's, right-aligned against the text. */
+.style-linear [data-slot="editor-content"] ul:not([data-toggle-list]) > li {
+  position: relative;
+  list-style: none;
+}
+
+.style-linear [data-slot="editor-content"] ul:not([data-toggle-list]) > li::before,
+.style-linear [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker::before {
+  content: counter(linear-list, var(--editor-list-bullet-1));
+  position: absolute;
+  inset-inline-start: calc(3.75px - var(--editor-list-indent));
+  width: 7.5px;
+  text-align: center;
+}
+
+.style-linear [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker {
+  display: block;
+  inset-inline-start: 0;
+  width: var(--editor-list-indent);
+  list-style: none;
+}
+
+.style-linear [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker::before {
+  inset-inline-start: 3.75px;
+}
+
+.style-linear [data-slot="editor-content"] ul ul:not([data-toggle-list]) > li::before,
+.style-linear [data-slot="editor-content"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker::before {
+  content: counter(linear-list, var(--editor-list-bullet-2));
+}
+
+.style-linear [data-slot="editor-content"] ul ul ul:not([data-toggle-list]) > li::before,
+.style-linear
+  [data-slot="editor-content"]
+  [data-list-kind="bullet"]
+  [data-list-kind="bullet"]
+  .prosemirror-flat-list[data-list-kind="bullet"]
+  > .list-marker::before {
+  content: counter(linear-list, var(--editor-list-bullet-3));
+}
+
+.style-linear [data-slot="editor-content"] ul ul ul ul:not([data-toggle-list]) > li::before,
+.style-linear
+  [data-slot="editor-content"]
+  [data-list-kind="bullet"]
+  [data-list-kind="bullet"]
+  [data-list-kind="bullet"]
+  .prosemirror-flat-list[data-list-kind="bullet"]
+  > .list-marker::before {
+  content: counter(linear-list, var(--editor-list-bullet-4));
 }
 
 /* The `/` or `:` being typed, while its menu is open, as a chip; `@` and its query stay plain text. */

@@ -214,3 +214,17 @@
   background: var(--editor-broadcast-background);
   color: var(--editor-broadcast-foreground);
 }
+
+/* To-dos: Slack's messages have none, so a to-do's text lines up with a bullet's, the box 8px before it. */
+.style-slack [data-slot="editor-content"] [data-checklist] {
+  gap: 8px;
+  padding-inline-start: calc(var(--editor-list-indent) - 1em - 8px);
+}
+
+.style-slack [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="task"] {
+  padding-inline-start: var(--editor-list-indent);
+}
+
+.style-slack [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="task"] > .list-marker {
+  inset-inline-start: calc(var(--editor-list-indent) - 1em - 8px);
+}
