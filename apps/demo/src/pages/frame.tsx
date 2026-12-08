@@ -11,7 +11,15 @@ import "@/globals.css";
 const dark = window.matchMedia("(prefers-color-scheme: dark)");
 const theme = () => document.documentElement.classList.toggle("dark", dark.matches);
 theme();
-dark.addEventListener("change", theme);
+// A theme change is no motion: nothing transitions while the new colors apply, as next-themes'
+// disableTransitionOnChange. Reading a style makes them apply before the rule goes.
+dark.addEventListener("change", () => {
+  const still = document.head.appendChild(document.createElement("style"));
+  still.textContent = "*, *::before, *::after { transition: none !important; }";
+  theme();
+  getComputedStyle(document.documentElement).color;
+  requestAnimationFrame(() => still.remove());
+});
 if (/Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent)) document.documentElement.classList.add("apple");
 
 const PAGES = [
