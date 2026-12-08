@@ -370,33 +370,41 @@
   counter-reset: notion-list;
 }
 
-/* On the page, a list is a block like any other, 2px in, so its text is 30px past a paragraph's. */
-.style-notion [data-slot="editor-content"] > :is(ul, ol) {
+/* On the page, a list is a block like any other, 2px in, so its text is 30px past a paragraph's;
+ * a nested one is 2px in from its parent's text, so each level is 32px further in. */
+.style-notion [data-slot="editor-content"] > :is(ul, ol),
+.style-notion [data-slot="editor-content"] li > :is(ul, ol) {
   padding-inline-start: 2px;
 }
 
+/* Each line is 3px over and under its text, an item's first as the blocks under it, so lines are
+ * 30px apart at every level. */
 .style-notion [data-slot="editor-content"] :is(ul, ol) > li {
   position: relative;
   margin-block-start: 0;
-  padding-block: 3px;
   padding-inline-start: 30px;
   counter-increment: notion-list;
+}
+
+.style-notion [data-slot="editor-content"] li > :is(p, h1, h2, h3) {
+  padding-block: 3px;
 }
 
 /* A run of lists of any kind (bullets, numbers, to-dos, toggles) is one list: lines 6px apart, 8px
  * only at the run's ends. */
 .style-notion [data-slot="editor-content"] > :is(ul, ol):not(:is(ul, ol, [data-checklist]) + *) > li:first-child {
-  padding-block-start: 8px;
+  padding-block-start: 5px;
 }
 
 .style-notion [data-slot="editor-content"] > :is(ul, ol):not(:has(+ :is(ul, ol, [data-checklist]))) > li:last-child {
-  padding-block-end: 8px;
+  padding-block-end: 5px;
 }
 
 .style-notion [data-slot="editor-content"] :is(ul, ol) > li::before {
   position: absolute;
   left: 0;
   width: 24px;
+  margin-block-start: 3px;
   text-align: center;
 }
 
@@ -412,6 +420,11 @@
   --editor-toggle-duration: 200ms;
   --editor-toggle-easing: ease-out;
   --editor-toggle-placeholder-padding: 8px;
+}
+
+/* In a list, the arrow sits on its line, 3px under the top of the summary's padding. */
+.style-notion [data-slot="editor-content"] :is([data-toggle-list] > li, .prosemirror-flat-list > .list-content) > :first-child [data-toggle-button] {
+  top: 3px;
 }
 
 .style-notion [data-slot="editor-content"] [data-toggle-placeholder] {
@@ -450,16 +463,154 @@
   line-height: 26px;
 }
 
+/* Markers, measured in Notion: bullets •, ◦ and ▪ by how many bullets an item is under, in 24px
+ * Arial (the square is U+25AA, where a browser's own square is larger), and numbers 1., a. and i.,
+ * each set repeating; both centered in a 24px box. */
+@counter-style notion-square {
+  system: cyclic;
+  symbols: "▪";
+  suffix: "";
+}
+
+.style-notion [data-slot="editor-content"] {
+  --editor-list-indent: 32px;
+  --editor-list-bullet-3: notion-square;
+  --editor-list-bullet-6: notion-square;
+}
+
+.style-notion [data-slot="editor-content"] ol > li::before {
+  content: counter(notion-list, var(--editor-list-number-1)) ".";
+}
+
+.style-notion [data-slot="editor-content"] ol ol > li::before {
+  content: counter(notion-list, var(--editor-list-number-2)) ".";
+}
+
+.style-notion [data-slot="editor-content"] ol ol ol > li::before {
+  content: counter(notion-list, var(--editor-list-number-3)) ".";
+}
+
+.style-notion [data-slot="editor-content"] ol ol ol ol > li::before {
+  content: counter(notion-list, var(--editor-list-number-4)) ".";
+}
+
 .style-notion [data-slot="editor-content"] ul:not([data-toggle-list]) > li::before {
-  content: "•";
+  content: counter(notion-list, var(--editor-list-bullet-1));
+  margin-block-start: 2.5px;
+  font:
+    24px / 1 Arial,
+    sans-serif;
+}
+
+.style-notion [data-slot="editor-content"] ul ul:not([data-toggle-list]) > li::before {
+  content: counter(notion-list, var(--editor-list-bullet-2));
+}
+
+.style-notion [data-slot="editor-content"] ul ul ul:not([data-toggle-list]) > li::before {
+  content: counter(notion-list, var(--editor-list-bullet-3));
+}
+
+.style-notion [data-slot="editor-content"] ul ul ul ul:not([data-toggle-list]) > li::before {
+  content: counter(notion-list, var(--editor-list-bullet-4));
+}
+
+/* Flat lists drawn the same: each line 3px over and under its text, so lines are 30px apart; a run
+ * of items 8px from the blocks around it; an item's marker in a 24px box 2px in, its text 32px in. */
+.style-notion [data-slot="editor-content"] .prosemirror-flat-list {
+  padding-inline: 32px 0;
+}
+
+.style-notion [data-slot="editor-content"] > .prosemirror-flat-list {
+  padding-inline-end: 2px;
+}
+
+.style-notion [data-slot="editor-content"] .prosemirror-flat-list > .list-marker {
+  inset-inline-start: 2px;
+  justify-content: center;
+  width: 24px;
+}
+
+.style-notion [data-slot="editor-content"] .prosemirror-flat-list > .list-content > :is(p, h1, h2, h3),
+.style-notion [data-slot="editor-content"] .prosemirror-flat-list > .list-marker {
+  padding-block: 3px;
+}
+
+.style-notion [data-slot="editor-content"] .prosemirror-flat-list + .prosemirror-flat-list,
+.style-notion [data-slot="editor-content"] .list-content > .prosemirror-flat-list {
+  margin-block-start: 0;
+}
+
+.style-notion [data-slot="editor-content"] > .prosemirror-flat-list:not(.prosemirror-flat-list + *) {
+  padding-block-start: 5px;
+}
+
+.style-notion [data-slot="editor-content"] > .prosemirror-flat-list:not(:has(+ .prosemirror-flat-list)) {
+  padding-block-end: 5px;
+}
+
+.style-notion [data-slot="editor-content"] .prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]) > .list-marker {
+  display: block;
+  list-style: none;
+  text-align: center;
+}
+
+.style-notion [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker::before {
+  content: counter(notion-list, var(--editor-list-bullet-1));
+  display: block;
   margin-block-start: -0.5px;
   font:
     24px / 1 Arial,
     sans-serif;
 }
 
-.style-notion [data-slot="editor-content"] ol:not([data-toggle-list]) > li::before {
-  content: counter(notion-list) ".";
+.style-notion [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="ordered"] > .list-marker::before {
+  content: counter(editor-list, var(--editor-list-number-1)) ".";
+}
+
+.style-notion [data-slot="editor-content"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker::before {
+  content: counter(notion-list, var(--editor-list-bullet-2));
+}
+
+.style-notion [data-slot="editor-content"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"] > .list-marker::before {
+  content: counter(editor-list, var(--editor-list-number-2)) ".";
+}
+
+.style-notion
+  [data-slot="editor-content"]
+  [data-list-kind="bullet"]
+  [data-list-kind="bullet"]
+  .prosemirror-flat-list[data-list-kind="bullet"]
+  > .list-marker::before {
+  content: counter(notion-list, var(--editor-list-bullet-3));
+}
+
+.style-notion
+  [data-slot="editor-content"]
+  [data-list-kind="ordered"]
+  [data-list-kind="ordered"]
+  .prosemirror-flat-list[data-list-kind="ordered"]
+  > .list-marker::before {
+  content: counter(editor-list, var(--editor-list-number-3)) ".";
+}
+
+.style-notion
+  [data-slot="editor-content"]
+  [data-list-kind="bullet"]
+  [data-list-kind="bullet"]
+  [data-list-kind="bullet"]
+  .prosemirror-flat-list[data-list-kind="bullet"]
+  > .list-marker::before {
+  content: counter(notion-list, var(--editor-list-bullet-4));
+}
+
+.style-notion
+  [data-slot="editor-content"]
+  [data-list-kind="ordered"]
+  [data-list-kind="ordered"]
+  [data-list-kind="ordered"]
+  .prosemirror-flat-list[data-list-kind="ordered"]
+  > .list-marker::before {
+  content: counter(editor-list, var(--editor-list-number-4)) ".";
 }
 
 .style-notion [data-slot="editor-content"] code {
@@ -634,12 +785,16 @@
   border-radius: 1.5px;
 }
 
-.style-notion [data-slot="editor-content"] [data-checked="true"] [data-checklist-box] {
+.style-notion [data-slot="editor-content"] .prosemirror-flat-list > .list-marker > [data-checklist-box] {
+  margin: 4px 0 0;
+}
+
+.style-notion [data-slot="editor-content"] :is([data-checked="true"], .prosemirror-flat-list[data-list-checked] > .list-marker) [data-checklist-box] {
   border-color: #2783de;
   background: #2783de;
 }
 
-.style-notion [data-slot="editor-content"] [data-checked="true"] [data-checklist-box]::after {
+.style-notion [data-slot="editor-content"] :is([data-checked="true"], .prosemirror-flat-list[data-list-checked] > .list-marker) [data-checklist-box]::after {
   content: "";
   position: absolute;
   inset: -0.5px;
@@ -649,7 +804,8 @@
     center / 14px 14px no-repeat;
 }
 
-.style-notion [data-slot="editor-content"] [data-checked="true"] [data-checklist-text] {
+.style-notion [data-slot="editor-content"] [data-checked="true"] [data-checklist-text],
+.style-notion [data-slot="editor-content"] .prosemirror-flat-list[data-list-checked] > .list-content > :first-child {
   color: inherit;
   opacity: 0.7;
   text-decoration: line-through color-mix(in srgb, currentColor 50%, transparent);

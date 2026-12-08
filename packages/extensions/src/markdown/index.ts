@@ -5,6 +5,7 @@ import { defineCalloutMarkdown } from "./callout";
 import { defineChecklistMarkdown } from "./checklist";
 import { defineCodeMarkdown } from "./code";
 import { defineColorMarkdown } from "./color";
+import { defineFlatListMarkdown } from "./flat-list";
 import { defineHardBreakMarkdown } from "./hard-break";
 import { defineHeadingMarkdown } from "./heading";
 import { defineHorizontalRuleMarkdown } from "./horizontal-rule";
@@ -26,6 +27,7 @@ export {
   defineChecklistMarkdown,
   defineCodeMarkdown,
   defineColorMarkdown,
+  defineFlatListMarkdown,
   defineHardBreakMarkdown,
   defineHeadingMarkdown,
   defineHorizontalRuleMarkdown,
@@ -56,6 +58,7 @@ export const defineExtensionsMarkdown = () =>
     defineListMarkdown(),
     defineChecklistMarkdown(),
     defineToggleListMarkdown(),
+    defineFlatListMarkdown(),
     defineToggleHeadingMarkdown(),
     defineCalloutMarkdown(),
     defineBoldMarkdown(),

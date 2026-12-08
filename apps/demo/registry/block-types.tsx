@@ -4,6 +4,8 @@ import { setCodeBlock } from "@editor-components/code-block";
 import { isActive } from "@editor-components/core";
 import {
   isToggleHeading,
+  type ListKind,
+  listKindOf,
   setChecklist,
   setHeading,
   setParagraph,
@@ -12,6 +14,7 @@ import {
   toggleBulletList,
   toggleOrderedList,
   toggleCallout,
+  toggleList,
   toggleToggleList,
   turnInto,
 } from "@editor-components/extensions";
@@ -89,7 +92,16 @@ const itemOf = (list: string) => (state: EditorState) => {
   return $from.depth >= 2 && $from.index(-1) === 0 && $from.node(-2).type.name === list;
 };
 
-/** Bulleted, numbered and to-do lists. */
+/** A flat list's kind of item, for a schema with flat lists: the selection starts in an item of the kind. */
+const flat = (label: string, icon: EditorIcon, kind: ListKind): Choice => ({
+  label,
+  icon,
+  node: "list",
+  active: (state) => listKindOf(state) === kind,
+  command: wraps("list", toggleList({ kind })),
+});
+
+/** Bulleted, numbered and to-do lists: nested lists' three, then flat lists' (a schema has one or the other). */
 export const LISTS: Choice[] = [
   {
     label: "Bulleted list",
@@ -106,16 +118,16 @@ export const LISTS: Choice[] = [
     command: wraps("ordered_list", toggleOrderedList()),
   },
   { label: "To-do list", icon: EditorIcons.todoList, node: "checklist_item", command: turnInto(setChecklist()) },
+  flat("Bulleted list", EditorIcons.bulletList, "bullet"),
+  flat("Numbered list", EditorIcons.orderedList, "ordered"),
+  flat("To-do list", EditorIcons.todoList, "task"),
 ];
 
-/** A toggle list, for "Turn into"; the toolbar's list menu leaves it out. */
-export const TOGGLE_LIST: Choice = {
-  label: "Toggle list",
-  icon: EditorIcons.toggleList,
-  node: "toggle_list",
-  active: itemOf("toggle_list"),
-  command: wraps("toggle_list", toggleToggleList()),
-};
+/** A toggle list, for "Turn into", in either kind of list; the toolbar's list menu leaves it out. */
+export const TOGGLE_LISTS: Choice[] = [
+  { label: "Toggle list", icon: EditorIcons.toggleList, node: "toggle_list", active: itemOf("toggle_list"), command: wraps("toggle_list", toggleToggleList()) },
+  flat("Toggle list", EditorIcons.toggleList, "toggle"),
+];
 
 /** Code, quote and callout. */
 export const OTHER_BLOCKS: Choice[] = [
@@ -125,4 +137,4 @@ export const OTHER_BLOCKS: Choice[] = [
 ];
 
 /** What "Turn into" offers, in this order, where the schema has it: text, headings, lists, code, quote, callout, toggle headings. */
-export const BLOCKS: Choice[] = [...TEXT_BLOCKS, ...LISTS, TOGGLE_LIST, ...OTHER_BLOCKS, ...TOGGLE_HEADINGS];
+export const BLOCKS: Choice[] = [...TEXT_BLOCKS, ...LISTS, ...TOGGLE_LISTS, ...OTHER_BLOCKS, ...TOGGLE_HEADINGS];

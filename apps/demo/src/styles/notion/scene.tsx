@@ -8,16 +8,15 @@ import { enter, insertParagraph, parseContent, Priority, resolve, union, withPri
 import { isImageIcon, pageTitleOf } from "@editor-components/page";
 import { usePageAttrs } from "@editor-components/page/react";
 import { useEditorState } from "@editor-components/react";
-import { defineCallout, toggleToggleList } from "@editor-components/extensions";
+import { defineCallout } from "@editor-components/extensions";
 import type { Command } from "prosemirror-state";
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { definePage, PageEditor } from "@/components/page-editor";
-import { EditorIcons } from "@/components/ui/editor-icons";
 import { PageHeader } from "@/components/ui/page-header";
 import type { LinkSuggestion } from "@/components/ui/link-popover";
 import { PageOutline } from "@/components/ui/page-outline";
-import { basicBlocks, type SlashItem } from "@/components/ui/slash-menu";
+import { basicBlocks, blockItems } from "@/components/ui/slash-menu";
 import { ld, SceneFrame } from "../kit";
 import { palette } from "./palette";
 import { people } from "../people";
@@ -34,7 +33,7 @@ const SIDEBAR_TEXT = ld("#5f5e59", "#9b9b9b");
 const DIVIDER = ld("#f0efed", "rgb(255 255 255 / 0.055)");
 const FONT = "ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', Helvetica, 'Apple Color Emoji', Arial, sans-serif";
 
-const CONTENT = `<p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><h3>This week</h3><div data-checklist data-checked="true"><span data-checklist-box></span><div data-checklist-text>Write the one-pager</div></div><div data-checklist data-checked="false"><span data-checklist-box></span><div data-checklist-text>Ship the gallery</div></div><h3>Launch</h3><p>Launch when the error rate stays under <span data-math-inline>0.1\\%</span> for a day.</p><p></p>`;
+const CONTENT = `<p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><h3>This week</h3><ul><li><input type="checkbox" checked><p>Write the one-pager</p><ul><li><p>Goals and non-goals</p></li></ul></li><li><input type="checkbox"><p>Ship the gallery</p></li></ul><h3>Launch</h3><p>Launch when the error rate stays under <span data-math-inline>0.1\\%</span> for a day.</p><p></p>`;
 
 /**
  * A quote is one block: Enter at the end of its last line starts a text block after it, and Shift+Enter
@@ -49,23 +48,23 @@ const leaveQuote: Command = (state, dispatch) => {
 };
 
 // The `/` and `@` menus are Notion's own (NotionMenus). A mention is one character to the caret:
-// the arrows step over it rather than select it. Tab nests a block in a list, toggle or quote above it;
-// under a paragraph it does nothing, as the page has no indented paragraphs.
+// the arrows step over it rather than select it. Its lists are flat, as Notion's are: an item of any
+// kind holds any blocks. Tab nests a block in a list, toggle or quote above it; under a paragraph it
+// does nothing, as the page has no indented paragraphs.
 const page = union(
   withPriority(enter.handler(leaveQuote), Priority.highest),
-  definePage({ mentions: { selectable: false }, placeholder: "Press / to insert blocks", title: "New page", blockKeys: { tabNests: true }, palette }),
+  definePage({
+    mentions: { selectable: false },
+    placeholder: "Press / to insert blocks",
+    title: "New page",
+    lists: "flat",
+    blockKeys: { tabNests: true },
+    palette,
+  }),
   defineCallout(),
 );
 
-const toggle: SlashItem = {
-  label: "Toggle list",
-  group: "Basic blocks",
-  description: "Toggles can hide and show content inside.",
-  icon: EditorIcons.toggleList,
-  keywords: "collapse expand fold",
-  command: toggleToggleList(),
-  node: "toggle_list",
-};
+const toggle = blockItems("Toggle list", { group: "Basic blocks", description: "Toggles can hide and show content inside.", keywords: "collapse expand fold" });
 
 const COLUMNS = ["2 columns", "3 columns", "4 columns", "5 columns"];
 const GROUP: Record<string, string> = {
@@ -104,7 +103,7 @@ const ORDER = [
 ];
 
 /** Notion's `/` menu: its blocks in its order and groups. */
-const blocks = [...basicBlocks, toggle]
+const blocks = [...basicBlocks, ...toggle]
   .map((item) => ({ ...item, group: GROUP[item.label] ?? "Basic blocks" }))
   .sort((a, b) => ORDER.indexOf(a.label) - ORDER.indexOf(b.label));
 

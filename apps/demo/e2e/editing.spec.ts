@@ -26,9 +26,9 @@ test("Markdown as you type, in a real browser", async ({ page }) => {
   await page.keyboard.press("Enter");
   await page.keyboard.type("two **bold** and `code`");
   await expect(text.locator("h2")).toHaveText("Steps");
-  await expect(text.locator("ul li")).toHaveText(["one", "two bold and code"]);
+  await expect(text.locator(':scope > [data-list-kind="bullet"]')).toHaveText(["one", "two bold and code"]);
   await expect(text.locator("strong")).toHaveText("bold");
-  await expect(text.locator("li code")).toHaveText("code");
+  await expect(text.locator("[data-list-kind] code")).toHaveText("code");
 });
 
 test("to-dos continue on Enter, end on an empty one, and tick on a click", async ({ page }) => {
@@ -39,18 +39,68 @@ test("to-dos continue on Enter, end on an empty one, and tick on a click", async
   await page.keyboard.press("Enter");
   await page.keyboard.press("Enter");
   await page.keyboard.type("after");
-  const todos = text.locator("[data-checklist]");
+  // After the scene's own two to-dos.
+  const todos = text.locator('[data-list-kind="task"]');
   await expect(todos).toHaveCount(4);
   await expect(text.locator("p").last()).toHaveText("after");
   const box = todos.nth(3).locator("[data-checklist-box]");
   await box.click();
-  await expect(todos.nth(3)).toHaveAttribute("data-checked", "true");
+  await expect(todos.nth(3)).toHaveAttribute("data-list-checked");
   // The text keeps its focus, and every press counts, however quick.
   await expect(text).toBeFocused();
   await box.dblclick();
-  await expect(todos.nth(3)).toHaveAttribute("data-checked", "true");
+  await expect(todos.nth(3)).toHaveAttribute("data-list-checked");
   await box.click();
-  await expect(todos.nth(3)).toHaveAttribute("data-checked", "false");
+  await expect(todos.nth(3)).not.toHaveAttribute("data-list-checked");
+});
+
+test("a list as you type: `- ` starts it, Tab nests, Enter on an empty item steps out, Shift+Tab outdents and stops at the top", async ({ page }) => {
+  const text = await atEnd(page);
+  const bullets = text.locator(':scope > [data-list-kind="bullet"]');
+  const under = (item: import("@playwright/test").Locator) => item.locator(':scope > .list-content > [data-list-kind="bullet"]');
+  await page.keyboard.type("- one");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("two");
+  await expect(bullets).toHaveCount(1);
+  await expect(under(bullets.first())).toHaveText(["two"]);
+
+  // An empty item's Enter takes it out a level, as Shift+Tab would.
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("three");
+  await expect(bullets).toHaveText(["onetwo", "three"]);
+  await page.keyboard.press("Tab");
+  await expect(under(bullets.first())).toHaveText(["two", "three"]);
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(bullets).toHaveText(["onetwo", "three"]);
+
+  // On screen: each item's marker sits before its text, and a nested item moves both in by one step.
+  const line = async (item: import("@playwright/test").Locator) => {
+    const marker = (await item.locator(":scope > .list-marker").boundingBox())!;
+    const words = (await item.locator(":scope > .list-content > p").boundingBox())!;
+    return { marker: marker.x, text: words.x, top: words.y };
+  };
+  const one = await line(bullets.first());
+  const two = await line(under(bullets.first()).first());
+  const three = await line(bullets.nth(1));
+  expect(one.marker).toBeLessThan(one.text);
+  expect(two.text - one.text).toBeGreaterThan(0);
+  expect(two.marker - one.marker).toBeCloseTo(two.text - one.text, 0);
+  expect(three.text).toBeCloseTo(one.text, 0);
+  expect(two.top).toBeGreaterThan(one.top);
+  for (const item of [bullets.first(), under(bullets.first()).first()]) {
+    const glyph = await item.locator(":scope > .list-marker").evaluate((el) => getComputedStyle(el, "::before").content);
+    expect(glyph).not.toBe("none");
+  }
+
+  // Enter on the empty top-level item ends the list.
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("after");
+  await expect(text.locator(":scope > p").last()).toHaveText("after");
+  await expect(bullets).toHaveCount(2);
 });
 
 test("Tab never leaves the page", async ({ page }) => {
@@ -107,7 +157,7 @@ test("Turn into from a bulleted item: the toolbar says Bulleted list, Heading 1 
   await page.keyboard.type("after");
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("End");
-  await expect(text.locator("li").filter({ hasText: /^milk$/ })).toHaveCount(1);
+  await expect(text.locator("[data-list-kind]").filter({ hasText: /^milk$/ })).toHaveCount(1);
   for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
 
   const turnInto = page.locator("[data-slot=bubble-menu]").getByRole("button", { name: /^Turn into/ });
@@ -118,12 +168,12 @@ test("Turn into from a bulleted item: the toolbar says Bulleted list, Heading 1 
   await page.getByRole("menuitemradio", { name: "Heading 1", exact: true }).click();
 
   await expect(text.locator(":scope > h1:not([data-page-title])")).toHaveText("milk");
-  await expect(text.locator("li").filter({ hasText: /^milk$/ })).toHaveCount(0);
-  await expect(text.locator("li").filter({ hasText: /^(before|after)$/ })).toHaveCount(2);
+  await expect(text.locator("[data-list-kind]").filter({ hasText: /^milk$/ })).toHaveCount(0);
+  await expect(text.locator("[data-list-kind]").filter({ hasText: /^(before|after)$/ })).toHaveCount(2);
 
   await page.keyboard.press("ControlOrMeta+z");
   await expect(text.locator("h1").filter({ hasText: "milk" })).toHaveCount(0);
-  await expect(text.locator("li").filter({ hasText: /^milk$/ })).toHaveCount(1);
+  await expect(text.locator("[data-list-kind]").filter({ hasText: /^milk$/ })).toHaveCount(1);
 });
 
 test("the message box is the same editor with fewer extensions: Enter sends, Shift+Enter starts a line, where `- ` starts a list", async ({ page }) => {

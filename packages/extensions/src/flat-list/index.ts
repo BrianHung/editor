@@ -1,0 +1,156 @@
+import { defineInputRule, defineKeymap, defineNodes, definePlugin, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
+import { joinTextblockBackward } from "prosemirror-commands";
+import type { DOMOutputSpec, Node, TagParseRule } from "prosemirror-model";
+import {
+  createDedentListCommand,
+  createIndentListCommand,
+  createListEventPlugin,
+  createListSpec,
+  createSplitListCommand,
+  createToggleListCommand,
+  isListNode,
+  joinListUp,
+  type ListAttributes,
+  listToDOM,
+  wrappingListInputRule,
+} from "prosemirror-flat-list";
+import { type Command, type EditorState, TextSelection } from "prosemirror-state";
+import { type ChecklistLabels, defaultChecklistLabels } from "../checklist";
+import { defineFolding, type ToggleLabels } from "../toggle-list/fold";
+import { isTaskChecked, isTaskItem, toggleChecked } from "../utils/task";
+
+export { toggleChecked };
+export { isFolded, toggleFold } from "../toggle-list/fold";
+
+/** The kinds of item a flat list has: prosemirror-flat-list's own. */
+export type ListKind = "bullet" | "ordered" | "task" | "toggle";
+
+/**
+ * Make the selected blocks items of this kind, turn the items they are into this kind, or, when
+ * they already are, take them out of their list (⌘⇧8, ⌘⇧7).
+ */
+export const toggleList = ({ kind }: { kind: ListKind }): Command => createToggleListCommand({ kind });
+// Strict, as a page of blocks has it: an item is never more than one level under the line above.
+/** Nest the selected items one level deeper, under the item before them (Tab). */
+export const indentList = (): Command => createIndentListCommand({ strict: true });
+/**
+ * Move the selected items one level out (Shift+Tab). An item at the top stays where it is: it leaves
+ * its list by Backspace, or by Enter when empty.
+ */
+export const outdentList = (): Command => {
+  const dedent = createDedentListCommand({ strict: true });
+  return (state, dispatch, view) => {
+    const { $from } = state.selection;
+    let depth = $from.depth;
+    while (depth > 0 && !isListNode($from.node(depth))) depth--;
+    if (depth === 1 && $from.index(depth) === 0) return true;
+    return dedent(state, dispatch, view);
+  };
+};
+
+/** The kind of item whose first line holds the selection's start, or null outside a list. */
+export function listKindOf(state: EditorState): ListKind | null {
+  const { $from } = state.selection;
+  const item = $from.depth >= 2 && $from.index(-1) === 0 ? $from.node(-1) : null;
+  return item && isListNode(item) ? item.attrs.kind : null;
+}
+
+/**
+ * Backspace at the start of a textblock just after a list joins its text to the list's last line,
+ * as it does after any text, rather than moving it into the list as an item.
+ */
+const joinAfterList: Command = (state, dispatch, view) => {
+  const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
+  if (!$cursor || $cursor.parentOffset > 0) return false;
+  const before = $cursor.index(-1) > 0 ? $cursor.node(-1).child($cursor.index(-1) - 1) : null;
+  return !!before && isListNode(before) && joinTextblockBackward(state, dispatch, view);
+};
+
+/**
+ * What an item's marker holds: a to-do's box, which the list's own mousedown ticks. Other kinds'
+ * markers are drawn in CSS, in the same box; a toggle's arrow is its fold's.
+ */
+const markers = (node: Node, labels: ChecklistLabels): DOMOutputSpec[] =>
+  node.attrs.kind === "task"
+    ? [
+        [
+          "span",
+          {
+            "data-checklist-box": "",
+            role: "checkbox",
+            "aria-checked": String(!!node.attrs.checked),
+            "aria-label": labels.checkbox,
+            // Ticked from the keyboard on its line: focusable, but not a tab stop, as Tab stays in the text.
+            tabindex: "-1",
+            "aria-keyshortcuts": "Meta+Enter Control+Enter",
+          },
+        ],
+      ]
+    : [];
+
+/**
+ * This editor's other lists, read as items of a flat list: a to-do block, a toggle list's items, and
+ * to-dos from elsewhere in every shape `isTaskItem` knows (a checkbox in the item's first line, Google Docs' `role="checkbox"`).
+ */
+const parseRules: TagParseRule[] = [
+  {
+    tag: "div[data-checklist]",
+    contentElement: "[data-checklist-text]",
+    getAttrs: (dom): ListAttributes => ({ kind: "task", checked: dom.getAttribute("data-checked") === "true" }),
+  },
+  { tag: "ul[data-toggle-list] > li", priority: 60, getAttrs: (): ListAttributes => ({ kind: "toggle" }) },
+  { tag: "li", priority: 60, getAttrs: (dom): ListAttributes | false => isTaskItem(dom) && { kind: "task", checked: isTaskChecked(dom) } },
+  // Google Docs draws a to-do's box as an image.
+  { tag: "img[aria-roledescription=checkbox]", priority: 70, ignore: true },
+];
+
+/** Options for `defineFlatList`. */
+export interface FlatListOptions {
+  /** What typing makes a toggle: `> ` by default, or null for nothing, leaving `> ` to a quote. */
+  toggleTrigger?: ">" | null;
+  /** Words a to-do's box and a toggle's arrow have, for people who can't see them. */
+  labels?: Partial<ChecklistLabels & ToggleLabels>;
+}
+
+/**
+ * Lists with one `list` node per item, from prosemirror-flat-list: each item has a kind (bullet,
+ * ordered, task or toggle) and holds any blocks, its first one its line and the rest nested under
+ * it. Items of different kinds sit side by side, and any item nests under any other.
+ *
+ * `- `, `1. `, `[] ` and `> ` as you type, at the start of a line or an item (which turns that item
+ * into the kind); Enter starts the next item, and on an empty one moves it out a level; Backspace at
+ * an item's start makes it text, then moves it out, then joins it; Tab and Shift+Tab nest and
+ * un-nest every selected item; ⌘⇧8 and ⌘⇧7; ⌘Enter ticks a to-do or folds a toggle.
+ */
+export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions = {}) {
+  const checkbox = { ...defaultChecklistLabels, ...labels };
+  const spec = createListSpec();
+  return union(
+    defineNodes({
+      list: {
+        ...spec,
+        parseDOM: [...parseRules, ...(spec.parseDOM ?? [])],
+        toDOM: (node) => listToDOM({ node, getMarkers: (n) => markers(n, checkbox) }),
+      },
+    }),
+    // Its mousedown ticks a to-do's box. Items are drawn by `toDOM`, with no node view of their
+    // own, so a host that draws nodes itself (React) draws them too. Folding is this reader's own.
+    definePlugin(createListEventPlugin()),
+    defineFolding(labels),
+    enter.handler(createSplitListCommand({ strict: true })),
+    deleteBackward.handler(joinListUp),
+    deleteBackward.handler(joinAfterList),
+    indent.handler(indentList()),
+    outdent.handler(outdentList()),
+    defineKeymap({ "Mod-Shift-8": toggleList({ kind: "bullet" }), "Mod-Shift-7": toggleList({ kind: "ordered" }), "Mod-Enter": toggleChecked() }),
+    defineInputRule(() => [
+      wrappingListInputRule(/^\s?[-+*]\s$/, { kind: "bullet" }),
+      wrappingListInputRule(/^\s?(\d{1,9})\.\s$/, ({ match }) => {
+        const order = Number(match[1]);
+        return { kind: "ordered", order: order > 1 ? order : null };
+      }),
+      wrappingListInputRule(/^\s?\[([ xX]?)\]\s$/, ({ match }) => ({ kind: "task", checked: match[1] === "x" || match[1] === "X" })),
+      ...(toggleTrigger ? [wrappingListInputRule(/^\s?>\s$/, { kind: "toggle" })] : []),
+    ]),
+  );
+}

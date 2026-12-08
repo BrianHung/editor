@@ -114,11 +114,13 @@ const TEXT = restyle(TEXT_BLOCKS, [
 ]);
 
 /** Lists in Linear's words, with its icons. */
-const LISTS = restyle(LIST_BLOCKS, [
+const LINEAR_LISTS = [
   { label: "List", icon: SFListBullet },
   { label: "Numbered list", icon: SFListNumber },
   { label: "Checklist", icon: SFChecklist },
-]);
+];
+// The same words for nested lists' three and flat lists'.
+const LISTS = restyle(LIST_BLOCKS, [...LINEAR_LISTS, ...LINEAR_LISTS]);
 
 /** Linear's dropdowns are smaller than its `/` menu: 200px wide, 28px rows, radius 8. */
 const DROPDOWN =

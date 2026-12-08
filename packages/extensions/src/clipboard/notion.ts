@@ -106,8 +106,11 @@ const language = (name: unknown) => {
   return id === "plain text" ? "" : id.replace(/\s+/g, "-");
 };
 
-/** Notion's blocks as HTML in this editor's own markup, so each becomes ours as far as the schema has it. */
-export function notionBlocksToHTML(json: string, doc: Document): string | null {
+/**
+ * Notion's blocks as HTML in this editor's own markup, so each becomes ours as far as the schema has
+ * it. With flat lists (`lists: "flat"`), a to-do holds the blocks under it, as in Notion.
+ */
+export function notionBlocksToHTML(json: string, doc: Document, { lists = "nested" }: { lists?: "nested" | "flat" } = {}): string | null {
   let data: NotionClipboard;
   try {
     data = JSON.parse(json);
@@ -166,6 +169,11 @@ export function notionBlocksToHTML(json: string, doc: Document): string | null {
         return [el("h3", {}, ...words(b)), ...children(b)];
       case "to_do": {
         const checked = plainText(b, "checked") === "Yes";
+        // A flat list's to-do holds what is under it; a to-do block is one line, followed by it.
+        if (lists === "flat") {
+          const attrs: Record<string, string> = checked ? { "data-list-kind": "task", "data-list-checked": "" } : { "data-list-kind": "task" };
+          return [el("ul", {}, el("li", attrs, el("p", {}, ...words(b)), ...children(b)))];
+        }
         return [el("div", { "data-checklist": "", "data-checked": String(checked) }, el("div", { "data-checklist-text": "" }, ...words(b))), ...children(b)];
       }
       case "quote":

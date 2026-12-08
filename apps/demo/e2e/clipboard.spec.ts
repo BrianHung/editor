@@ -23,11 +23,17 @@ async function atEnd(page: Page) {
 test("Word's list paragraphs paste as nested lists, without the markers Word drew", async ({ page }) => {
   const text = await atEnd(page);
   await paste(text, { "text/html": fixture("word/windows-nested-list.html") });
-  const list = text.locator(":scope > ol").last();
-  await expect(list.locator(":scope > li")).toHaveCount(2);
-  await expect(list.locator(":scope > li").first().locator(":scope > ol > li")).toHaveCount(2);
-  await expect(list.locator("ol ol li")).toHaveText(["Parent 1 Child 1 Grandchild 1", "Parent 1 Child 1 Grandchild 2", "Parent 1 Child 1 Grandchild 3"]);
-  await expect(list).not.toContainText("·");
+  // The scene's lists are flat: each item holds the items under it.
+  const ordered = '[data-list-kind="ordered"]';
+  const items = text.locator(`:scope > ${ordered}`);
+  await expect(items).toHaveCount(2);
+  await expect(items.first().locator(`:scope > .list-content > ${ordered}`)).toHaveCount(2);
+  await expect(text.locator(`${ordered} ${ordered} ${ordered}`)).toHaveText([
+    "Parent 1 Child 1 Grandchild 1",
+    "Parent 1 Child 1 Grandchild 2",
+    "Parent 1 Child 1 Grandchild 3",
+  ]);
+  await expect(items.first()).not.toContainText("·");
 });
 
 test("a Google Doc pastes with its headings, marks, to-dos, table and code, and colors from the page's palette", async ({ page }) => {
@@ -38,8 +44,9 @@ test("a Google Doc pastes with its headings, marks, to-dos, table and code, and 
   await expect(text.locator("strong", { hasText: "bold" })).toHaveCount(1);
   await expect(text.locator("a", { hasText: "link" }).locator("u")).toHaveCount(0);
   // After the scene's own two to-dos.
-  await expect(text.locator("[data-checklist]")).toHaveText(["Write the one-pager", "Ship the gallery", "Done task", "Open task"]);
-  await expect(text.locator('[data-checklist][data-checked="true"]', { hasText: "task" })).toHaveText("Done task");
+  const todos = text.locator('[data-list-kind="task"] > .list-content > p');
+  await expect(todos).toHaveText(["Write the one-pager", "Ship the gallery", "Done task", "Open task"]);
+  await expect(text.locator("[data-list-checked]", { hasText: "task" })).toHaveText("Done task");
   await expect(text.locator("table")).toHaveCount(1);
   await expect(text.locator("table [colspan='2']")).toHaveCount(1);
   await expect(text.locator("pre")).toContainText("console.log(x);");
@@ -54,7 +61,7 @@ test("copied out, to-dos are checkbox lists and colors are written out", async (
   const copied = await text.evaluate(async (el) => {
     const range = document.createRange();
     range.setStartBefore(el.querySelector('[data-color="red"]')!.closest("p")!);
-    range.setEndAfter([...el.querySelectorAll("[data-checklist]")].at(-1)!);
+    range.setEndAfter([...el.querySelectorAll('[data-list-kind="task"]')].at(-1)!);
     getSelection()!.removeAllRanges();
     getSelection()!.addRange(range);
     // The editor reads the selection when the browser says it changed.
@@ -64,7 +71,7 @@ test("copied out, to-dos are checkbox lists and colors are written out", async (
     return { html: data.getData("text/html"), plain: data.getData("text/plain") };
   });
   expect(copied.html).toMatch(
-    /<ul data-checklist-list=""><li><input type="checkbox" checked="">\s?Done task<\/li><li><input type="checkbox">\s?Open task<\/li><\/ul>/,
+    /<ul><li><input type="checkbox" checked=""><p[^>]*>Done task<\/p><\/li><li><input type="checkbox"><p[^>]*>Open task<\/p><\/li><\/ul>/,
   );
   expect(copied.html).toMatch(/data-color="red" style="color: [^"]+"/);
   expect(copied.plain).toContain("- [x] Done task\n- [ ] Open task");

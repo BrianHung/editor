@@ -1,7 +1,7 @@
 import { defineInputRule, defineKeymap, defineNodes, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
-import { chainCommands } from "prosemirror-commands";
-import { wrappingInputRule } from "prosemirror-inputrules";
-import { NodeRange } from "prosemirror-model";
+import { chainCommands, joinTextblockBackward } from "prosemirror-commands";
+import { InputRule, wrappingInputRule } from "prosemirror-inputrules";
+import { type Attrs, NodeRange, type NodeType } from "prosemirror-model";
 import { splitListItem as pmSplitListItem, sinkListItem } from "prosemirror-schema-list";
 import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
@@ -62,6 +62,50 @@ const liftWholeItem: Command = (state, dispatch) => {
   return true;
 };
 
+/** Whether a node is a list of items: bulleted, numbered or a toggle list. */
+const isList = (node: { type: NodeType }) => node.type.spec.content === "list_item+";
+
+/**
+ * Backspace at the start of a later block in an item (a line under a bullet, a toggle's body): it
+ * moves out of the item to the list's level, with the blocks after it, as in Notion. A second
+ * Backspace joins it to the line above.
+ */
+const liftItemBody: Command = (state, dispatch) => {
+  const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
+  if (!$cursor || $cursor.parentOffset > 0 || $cursor.depth < 2 || $cursor.index(-1) === 0) return false;
+  if ($cursor.node(-1).type !== state.schema.nodes.list_item) return false;
+  const range = new NodeRange(state.doc.resolve($cursor.before()), state.doc.resolve($cursor.end(-1)), $cursor.depth - 1);
+  const target = liftTarget(range);
+  if (target == null) return false;
+  dispatch?.(state.tr.lift(range, target).scrollIntoView());
+  return true;
+};
+
+/**
+ * Backspace at the start of a textblock just after a list joins its text to the list's last line,
+ * as it does after any text, rather than moving it into the list as an item.
+ */
+const joinAfterList: Command = (state, dispatch, view) => {
+  const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
+  if (!$cursor || $cursor.parentOffset > 0 || $cursor.depth < 1) return false;
+  const index = $cursor.index(-1);
+  const before = index > 0 ? $cursor.node(-1).child(index - 1) : null;
+  return !!before && isList(before) && joinTextblockBackward(state, dispatch, view);
+};
+
+/**
+ * Typing a list's marker at the start of an item of another kind of list turns that list into the
+ * kind, rather than starting a list inside the item.
+ */
+const convertingInputRule = (regexp: RegExp, type: NodeType, getAttrs?: (match: RegExpMatchArray) => Attrs) =>
+  new InputRule(regexp, (state, match, start, end) => {
+    const $start = state.doc.resolve(start);
+    if ($start.depth < 2 || $start.index(-1) !== 0 || $start.node(-1).type !== state.schema.nodes.list_item) return null;
+    const list = $start.node(-2);
+    if (list.type === type || !isList(list) || !type.validContent(list.content)) return null;
+    return state.tr.delete(start, end).setNodeMarkup($start.before(-2), type, getAttrs?.(match));
+  });
+
 /** Wrap the selection in a bulleted list, lift it out of one, or turn the list it is in into one. */
 export const toggleBulletList = () => toggleList("bullet_list");
 /** Wrap the selection in a numbered list, lift it out of one, or turn the list it is in into one. */
@@ -83,9 +127,10 @@ export const indentListItem = () => sink;
 export const outdentListItem = () => liftItem;
 
 /**
- * Bulleted and numbered lists: `- `, `* ` or `1. ` as you type; Enter starts the next
- * item (on an empty item, leaves the list); Backspace at an item's start takes it out of the list,
- * with the lines under it; Tab and Shift+Tab nest and un-nest; ⌘⇧8 and ⌘⇧7.
+ * Bulleted and numbered lists: `- `, `* ` or `1. ` as you type (in an item of the other kind, turning
+ * its list into that kind); Enter starts the next item (on an empty item, leaves the list); Backspace
+ * at an item's start takes it out of the list, with the lines under it, and at a later line's start
+ * moves that line out of the item; Tab and Shift+Tab nest and un-nest; ⌘⇧8 and ⌘⇧7.
  */
 export function defineList() {
   return union(
@@ -105,10 +150,14 @@ export function defineList() {
     defineNodes({ list_item: { content: "paragraph block*", defining: true, parseDOM: [{ tag: "li" }], toDOM: () => ["li", 0] } }),
     enter.handler(split),
     deleteBackward.handler(liftWholeItem),
+    deleteBackward.handler(liftItemBody),
+    deleteBackward.handler(joinAfterList),
     indent.handler(sink),
     outdent.handler(liftItem),
     defineKeymap({ "Mod-Shift-8": toggleBulletList(), "Mod-Shift-7": toggleOrderedList() }),
     defineInputRule(({ schema }) => [
+      convertingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),
+      convertingInputRule(/^(\d+)\.\s$/, nodeType(schema, "ordered_list"), (m) => ({ order: Number(m[1]) })),
       wrappingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),
       wrappingInputRule(
         /^(\d+)\.\s$/,

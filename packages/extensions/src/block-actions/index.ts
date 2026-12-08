@@ -82,7 +82,8 @@ function shiftSelection(tr: Transaction, selection: Selection, offset: number) {
 
 /**
  * Move the selected blocks past the block above (`-1`) or below (`1`), keeping the selection on
- * them. Doesn't apply at the start or end of their container.
+ * them. Doesn't apply at the start or end of their container, but in a flat list's item, where they
+ * move out to the item's own level, above or below it.
  */
 export const moveBlock =
   (dir: -1 | 1): Command =>
@@ -90,7 +91,9 @@ export const moveBlock =
     const range = blockRangeOf(state);
     if (!range) return false;
     const index = dir < 0 ? range.startIndex - 1 : range.endIndex;
-    if (index < 0 || index >= range.parent.childCount) return false;
+    // Out past the edge of a flat list's item, to its own level: above or below the item.
+    const edge = index >= range.parent.childCount || index < 0 || (index === 0 && titled(range.parent));
+    if (edge) return range.parent.type.isInGroup("flatList") && moveOut(state, range, dir, dispatch);
     const neighbour = range.parent.child(index);
     if (isFixed(neighbour, range.parent)) return false;
     // The blocks and their neighbour swap places, if the container takes them in that order:
@@ -108,6 +111,20 @@ export const moveBlock =
     }
     return true;
   };
+
+/** Move the blocks of a range out of the item that holds them, to just before or after it. */
+function moveOut(state: EditorState, range: BlockRange, dir: -1 | 1, dispatch?: (tr: Transaction) => void) {
+  const $item = state.doc.resolve(range.from);
+  if ($item.depth < 1) return false;
+  const [before, after] = [$item.before(), $item.after()];
+  const target = dir < 0 ? before : after - (range.to - range.from);
+  if (dispatch) {
+    const slice = state.doc.slice(range.from, range.to);
+    const tr = state.tr.delete(range.from, range.to).insert(target, slice.content);
+    dispatch(shiftSelection(tr, state.selection, target - range.from).scrollIntoView());
+  }
+  return true;
+}
 
 /** Copy the selected blocks below themselves and select the copy, as ⌘D does. */
 export const duplicateBlock = (): Command => (state, dispatch) => {

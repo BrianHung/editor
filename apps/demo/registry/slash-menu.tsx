@@ -33,29 +33,34 @@ export interface SlashItem {
   node?: string;
 }
 
-/** A kind of block from `BLOCKS`, as a / menu item: its command, icon and node, with how the menu lists it. */
-const kind = (label: string, item: Pick<SlashItem, "group" | "shortcut" | "description" | "keywords">): SlashItem => {
-  const block = BLOCKS.find((c) => c.label === label);
-  if (!block?.icon) throw new Error(`"${label}" isn't a block with an icon in BLOCKS.`);
-  const { icon, command, node } = block;
-  return { label, icon, command, node, ...item };
+/**
+ * A kind of block from `BLOCKS`, as / menu items: its command, icon and node, with how the menu lists
+ * it. One item for each block of the label (a list's nested and flat kinds), the schema's showing.
+ */
+export const blockItems = (label: string, item: Pick<SlashItem, "group" | "shortcut" | "description" | "keywords">): SlashItem[] => {
+  const blocks = BLOCKS.filter((c) => c.label === label);
+  if (!blocks.length) throw new Error(`"${label}" isn't a block in BLOCKS.`);
+  return blocks.map(({ icon, command, node }) => {
+    if (!icon) throw new Error(`"${label}" has no icon in BLOCKS.`);
+    return { label, icon, command, node, ...item };
+  });
 };
 
 /** The basic blocks: text, headings and toggle headings, lists, to-dos, quote, code, callout, divider, equations, a table, an image, a video, a file, an embed, columns and a table of contents. */
 export const basicBlocks: SlashItem[] = [
-  kind("Text", { group: "Headings", shortcut: "Mod-Alt-0", description: "Just start writing with plain text.", keywords: "paragraph" }),
-  kind("Heading 1", { group: "Headings", shortcut: "Mod-Alt-1", description: "Big section heading.", keywords: "h1 title" }),
-  kind("Heading 2", { group: "Headings", shortcut: "Mod-Alt-2", description: "Medium section heading.", keywords: "h2 subtitle" }),
-  kind("Heading 3", { group: "Headings", shortcut: "Mod-Alt-3", description: "Small section heading.", keywords: "h3" }),
-  kind("Toggle heading 1", { group: "Headings", description: "Hide content inside a large heading.", keywords: "h1 collapse expand fold" }),
-  kind("Toggle heading 2", { group: "Headings", description: "Hide content inside a medium heading.", keywords: "h2 collapse expand fold" }),
-  kind("Toggle heading 3", { group: "Headings", description: "Hide content inside a small heading.", keywords: "h3 collapse expand fold" }),
-  kind("Bulleted list", { group: "Lists", shortcut: "Mod-Shift-8", description: "Create a simple bulleted list.", keywords: "ul unordered" }),
-  kind("Numbered list", { group: "Lists", shortcut: "Mod-Shift-7", description: "Create a list with numbering.", keywords: "ol ordered" }),
-  kind("To-do list", { group: "Lists", description: "Track tasks with a to-do list.", keywords: "todo checkbox task" }),
-  kind("Quote", { group: "Blocks", shortcut: "Mod-Shift-9", description: "Capture a quote.", keywords: "blockquote" }),
-  kind("Code", { group: "Blocks", shortcut: "Mod-Alt-c", description: "Capture a code snippet.", keywords: "codeblock pre" }),
-  kind("Callout", { group: "Blocks", description: "Make writing stand out.", keywords: "note aside" }),
+  ...blockItems("Text", { group: "Headings", shortcut: "Mod-Alt-0", description: "Just start writing with plain text.", keywords: "paragraph" }),
+  ...blockItems("Heading 1", { group: "Headings", shortcut: "Mod-Alt-1", description: "Big section heading.", keywords: "h1 title" }),
+  ...blockItems("Heading 2", { group: "Headings", shortcut: "Mod-Alt-2", description: "Medium section heading.", keywords: "h2 subtitle" }),
+  ...blockItems("Heading 3", { group: "Headings", shortcut: "Mod-Alt-3", description: "Small section heading.", keywords: "h3" }),
+  ...blockItems("Toggle heading 1", { group: "Headings", description: "Hide content inside a large heading.", keywords: "h1 collapse expand fold" }),
+  ...blockItems("Toggle heading 2", { group: "Headings", description: "Hide content inside a medium heading.", keywords: "h2 collapse expand fold" }),
+  ...blockItems("Toggle heading 3", { group: "Headings", description: "Hide content inside a small heading.", keywords: "h3 collapse expand fold" }),
+  ...blockItems("Bulleted list", { group: "Lists", shortcut: "Mod-Shift-8", description: "Create a simple bulleted list.", keywords: "ul unordered" }),
+  ...blockItems("Numbered list", { group: "Lists", shortcut: "Mod-Shift-7", description: "Create a list with numbering.", keywords: "ol ordered" }),
+  ...blockItems("To-do list", { group: "Lists", description: "Track tasks with a to-do list.", keywords: "todo checkbox task" }),
+  ...blockItems("Quote", { group: "Blocks", shortcut: "Mod-Shift-9", description: "Capture a quote.", keywords: "blockquote" }),
+  ...blockItems("Code", { group: "Blocks", shortcut: "Mod-Alt-c", description: "Capture a code snippet.", keywords: "codeblock pre" }),
+  ...blockItems("Callout", { group: "Blocks", description: "Make writing stand out.", keywords: "note aside" }),
   {
     label: "Divider",
     group: "Blocks",

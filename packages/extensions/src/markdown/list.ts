@@ -1,7 +1,7 @@
 import { defineMarkdown, type MarkdownSerializerState } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
 
-const NESTED = new Set(["bullet_list", "ordered_list", "toggle_list", "checklist_item"]);
+const NESTED = new Set(["bullet_list", "ordered_list", "toggle_list", "checklist_item", "list"]);
 
 /**
  * Whether a list can be written without blank lines between its items: each item is one line of

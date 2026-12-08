@@ -94,6 +94,25 @@
   --editor-math-placeholder-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
   --editor-math-invalid-background: light-dark(rgb(253 235 236), rgb(80 44 41));
   --editor-math-invalid-foreground: light-dark(rgb(212 76 71), rgb(229 100 88));
+  /* Lists, nested or flat: how far in each level's text is, and each level's marker, as a counter
+     style (disc, circle, square; decimal, lower-alpha, lower-roman). A bullet's level counts the
+     bullets it is under, a number's the numbered items. Past the third, the levels repeat (a style
+     that changes the first three sets the next three too, as these are read where they are set). */
+  --editor-list-indent: 1.6em;
+  --editor-list-item-gap: var(--editor-block-gap);
+  --editor-list-bullet-1: disc;
+  --editor-list-bullet-2: circle;
+  --editor-list-bullet-3: square;
+  --editor-list-bullet-4: var(--editor-list-bullet-1);
+  --editor-list-bullet-5: var(--editor-list-bullet-2);
+  --editor-list-bullet-6: var(--editor-list-bullet-3);
+  --editor-list-number-1: decimal;
+  --editor-list-number-2: lower-alpha;
+  --editor-list-number-3: lower-roman;
+  --editor-list-number-4: var(--editor-list-number-1);
+  --editor-list-number-5: var(--editor-list-number-2);
+  --editor-list-number-6: var(--editor-list-number-3);
+  --editor-list-number-variant: normal;
   /* Toggles: the arrow before a toggle's first line, and the line in an empty one */
   --editor-toggle-indent: 1.6em;
   --editor-toggle-size: 1.25rem;

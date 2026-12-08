@@ -17,9 +17,11 @@ const key = new PluginKey<Folds>("toggle-list");
 /** Fold or unfold the toggle at a position. */
 const flipFold = defineEffect<number>();
 
-/** Whether `node`, a child of `parent`, is a toggle: an item of a toggle list, or a toggle heading. */
+/** Whether `node`, a child of `parent`, is a toggle: an item of a toggle list, a flat list's toggle item, or a toggle heading. */
 const isToggleNode = (node: Node, parent: Node | null) =>
-  node.type.name === "toggle_heading" || (node.type.name === "list_item" && parent?.type.name === "toggle_list");
+  node.type.name === "toggle_heading" ||
+  (node.type.name === "list_item" && parent?.type.name === "toggle_list") ||
+  (node.type.name === "list" && node.attrs.kind === "toggle");
 
 /** Whether the node at `pos` is a toggle. */
 const isToggleAt = (doc: Node, pos: number) => {
@@ -66,7 +68,7 @@ const foldAtCursor: Command = (state, dispatch) => {
 
 /**
  * Enter at the end of a summary: on an open toggle it starts the first block inside, on a folded
- * one the next block after it (another item in a toggle list; a paragraph after a toggle heading).
+ * one the next block after it (another toggle in a list; a paragraph after a toggle heading).
  * An empty summary is left to the list's own Enter, which leaves the list.
  */
 const enterAtSummaryEnd: Command = (state, dispatch) => {
@@ -76,10 +78,11 @@ const enterAtSummaryEnd: Command = (state, dispatch) => {
   if (!summary || !paragraph || !empty || $from.parentOffset !== $from.parent.content.size || $from.parent.content.size === 0) return false;
   const { pos, node } = summary;
   if (!isFolded(state, pos)) return insertParagraph(pos + 1 + (node.firstChild?.nodeSize ?? 0))(state, dispatch);
-  if (node.type.name !== "list_item") return insertParagraph(pos + node.nodeSize)(state, dispatch);
+  if (node.type.name === "toggle_heading") return insertParagraph(pos + node.nodeSize)(state, dispatch);
   if (dispatch) {
     const at = pos + node.nodeSize;
-    const tr = state.tr.insert(at, node.type.create(null, paragraph.create()));
+    // The next toggle: another item, or another toggle of a flat list.
+    const tr = state.tr.insert(at, node.type.create(node.type.name === "list" ? { kind: "toggle" } : null, paragraph.create()));
     dispatch(tr.setSelection(TextSelection.create(tr.doc, at + 2)).scrollIntoView());
   }
   return true;

@@ -1,4 +1,5 @@
 import { defineMarkdown, type MarkdownItPlugin, type StateCore, type Token } from "@editor-components/markdown";
+import { Schema } from "prosemirror-model";
 
 /** The index of the token closing the one at `open`. */
 function closing(tokens: readonly Token[], open: number): number {
@@ -55,6 +56,9 @@ function rewrite(state: StateCore, tokens: Token[]): Token[] {
 
 const taskItems: MarkdownItPlugin = (md) => {
   md.core.ruler.push("checklist_items", (state) => {
+    // A schema without to-do blocks keeps task items in their list (a flat list's to-dos).
+    const schema: unknown = state.env.schema;
+    if (schema instanceof Schema && !schema.nodes.checklist_item) return;
     state.tokens = rewrite(state, state.tokens);
   });
 };

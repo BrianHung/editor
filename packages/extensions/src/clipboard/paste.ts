@@ -78,11 +78,37 @@ function nestedTasks(doc: Document) {
 }
 
 /**
- * Pasted HTML as this editor's parse rules read it best: Word's, Google Docs' and Notion's own markup
- * made plain, monospace paragraphs as code, links without the underline and blue they're drawn with, `<details>` as toggles, and to-dos out of one another. The rules on each node and mark
- * read the rest; styles they don't read are ignored. HTML copied from this editor is left as it is.
+ * To-do items marked by a `data-type` and a `data-done` attribute (Linear's), as checkbox items: the
+ * box first, then their lines out of the wrapper they are drawn in.
  */
-export function normalizePastedHTML(html: string): string {
+function todoItems(doc: Document) {
+  for (const li of doc.body.querySelectorAll("li[data-type=todo_item]")) {
+    if (isTaskItem(li)) continue;
+    for (const child of [...li.children]) {
+      if (child.tagName === "DIV") child.replaceWith(...child.childNodes);
+      else if (child.tagName === "SPAN" && !child.textContent) child.remove();
+    }
+    const box = doc.createElement("input");
+    box.type = "checkbox";
+    if (li.getAttribute("data-done") === "true") box.setAttribute("checked", "");
+    li.prepend(box);
+  }
+}
+
+/** Options for `normalizePastedHTML`. */
+export interface NormalizeOptions {
+  /** The editor's lists: to-dos nest in flat lists, and follow one another in nested ones. */
+  lists?: "nested" | "flat";
+}
+
+/**
+ * Pasted HTML as this editor's parse rules read it best: Word's, Google Docs' and Notion's own markup
+ * made plain, monospace paragraphs as code, links without the underline and blue they're drawn with,
+ * `<details>` as toggles, to-dos from elsewhere as checkbox items, and, for nested lists, to-dos out
+ * of one another. The rules on each node and mark read the rest; styles they don't read are ignored.
+ * HTML copied from this editor is left as it is.
+ */
+export function normalizePastedHTML(html: string, { lists = "nested" }: NormalizeOptions = {}): string {
   if (typeof DOMParser === "undefined") return html;
   const doc = new DOMParser().parseFromString(html, "text/html");
   if (doc.querySelector("[data-pm-slice]")) return html;
@@ -93,7 +119,8 @@ export function normalizePastedHTML(html: string): string {
   headings(doc);
   links(doc);
   details(doc);
+  todoItems(doc);
   listsInLists(doc);
-  nestedTasks(doc);
+  if (lists === "nested") nestedTasks(doc);
   return doc.body.innerHTML;
 }

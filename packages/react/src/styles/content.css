@@ -18,9 +18,11 @@
 :where([data-slot="editor-content"]) :where(*) {
   margin: 0;
 }
-:where([data-slot="editor-content"]) > :where(* + *),
-:where([data-slot="editor-content"]) :where(li) {
+:where([data-slot="editor-content"]) > :where(* + *) {
   margin-block-start: var(--editor-block-gap);
+}
+:where([data-slot="editor-content"]) :where(li) {
+  margin-block-start: var(--editor-list-item-gap);
 }
 
 :where([data-slot="editor-content"]) :where(h1, h2, h3, h4, h5, h6) {
@@ -63,14 +65,192 @@
   margin-block-start: 0;
 }
 
+/* Nested lists: each level's marker by the lists of its kind it is in. */
 :where([data-slot="editor-content"]) :where(ul, ol) {
-  padding-inline-start: 1.6em;
+  padding-inline-start: var(--editor-list-indent);
 }
 :where([data-slot="editor-content"]) :where(ul) {
-  list-style: disc;
+  list-style-type: var(--editor-list-bullet-1);
+}
+:where([data-slot="editor-content"]) :where(ul ul) {
+  list-style-type: var(--editor-list-bullet-2);
+}
+:where([data-slot="editor-content"]) :where(ul ul ul) {
+  list-style-type: var(--editor-list-bullet-3);
+}
+:where([data-slot="editor-content"]) :where(ul ul ul ul) {
+  list-style-type: var(--editor-list-bullet-4);
+}
+:where([data-slot="editor-content"]) :where(ul ul ul ul ul) {
+  list-style-type: var(--editor-list-bullet-5);
+}
+:where([data-slot="editor-content"]) :where(ul ul ul ul ul ul) {
+  list-style-type: var(--editor-list-bullet-6);
 }
 :where([data-slot="editor-content"]) :where(ol) {
-  list-style: decimal;
+  list-style-type: var(--editor-list-number-1);
+}
+:where([data-slot="editor-content"]) :where(ol ol) {
+  list-style-type: var(--editor-list-number-2);
+}
+:where([data-slot="editor-content"]) :where(ol ol ol) {
+  list-style-type: var(--editor-list-number-3);
+}
+:where([data-slot="editor-content"]) :where(ol ol ol ol) {
+  list-style-type: var(--editor-list-number-4);
+}
+:where([data-slot="editor-content"]) :where(ol ol ol ol ol) {
+  list-style-type: var(--editor-list-number-5);
+}
+:where([data-slot="editor-content"]) :where(ol ol ol ol ol ol) {
+  list-style-type: var(--editor-list-number-6);
+}
+:where([data-slot="editor-content"]) :where(ol > li)::marker {
+  font-variant-numeric: var(--editor-list-number-variant);
+}
+
+/*
+ * Flat lists, from defineFlatList: an item is its marker and its blocks, its text as far in as a
+ * nested list's. A bullet or number is the browser's own marker, drawn where a nested list's is: a
+ * bullet in the style of its level, a number counting a run of numbered items from the first one's.
+ * A to-do is drawn as a to-do block: its box at the start, its text a box and a gap after it.
+ */
+:where([data-slot="editor-content"]) :where(.prosemirror-flat-list) {
+  position: relative;
+  padding-inline-start: var(--editor-list-indent);
+}
+:where([data-slot="editor-content"]) :where(.prosemirror-flat-list + .prosemirror-flat-list, .list-content > .prosemirror-flat-list) {
+  margin-block-start: var(--editor-list-item-gap);
+}
+:where([data-slot="editor-content"]) :where(.prosemirror-flat-list) > :where(.list-marker) {
+  position: absolute;
+  inset-inline-start: 0;
+  display: flex;
+  justify-content: center;
+  width: var(--editor-list-indent);
+  user-select: none;
+}
+:where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="task"]) {
+  padding-inline-start: calc(1em + 0.5rem);
+}
+:where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="task"]) > :where(.list-marker) {
+  justify-content: flex-start;
+  width: auto;
+}
+:where([data-slot="editor-content"]) :where(.prosemirror-flat-list:not([data-list-kind])) > :where(.list-marker),
+:where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="toggle"]) > :where(.list-marker) {
+  display: none;
+}
+:where([data-slot="editor-content"]) :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"])) > :where(.list-marker) {
+  display: list-item;
+  inset-inline-start: var(--editor-list-indent);
+  width: 0;
+  list-style-position: outside;
+}
+:where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
+  list-style-type: var(--editor-list-bullet-1);
+}
+:where([data-slot="editor-content"]) :where([data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
+  list-style-type: var(--editor-list-bullet-2);
+}
+:where([data-slot="editor-content"])
+  :where([data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
+  > :where(.list-marker) {
+  list-style-type: var(--editor-list-bullet-3);
+}
+:where([data-slot="editor-content"])
+  :where([data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
+  > :where(.list-marker) {
+  list-style-type: var(--editor-list-bullet-4);
+}
+:where([data-slot="editor-content"])
+  :where(
+    [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]
+  )
+  > :where(.list-marker) {
+  list-style-type: var(--editor-list-bullet-5);
+}
+:where([data-slot="editor-content"])
+  :where(
+    [data-list-kind="bullet"]
+      [data-list-kind="bullet"]
+      [data-list-kind="bullet"]
+      [data-list-kind="bullet"]
+      [data-list-kind="bullet"]
+      .prosemirror-flat-list[data-list-kind="bullet"]
+  )
+  > :where(.list-marker) {
+  list-style-type: var(--editor-list-bullet-6);
+}
+:where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="ordered"]) {
+  counter-increment: editor-list;
+}
+:where([data-slot="editor-content"])
+  :where(
+    .prosemirror-flat-list[data-list-kind="ordered"]:first-child,
+    :not(.prosemirror-flat-list[data-list-kind="ordered"]) + .prosemirror-flat-list[data-list-kind="ordered"]
+  ) {
+  counter-reset: editor-list;
+}
+:where([data-slot="editor-content"])
+  :where(
+    :is(
+      .prosemirror-flat-list[data-list-kind="ordered"]:first-child,
+      :not(.prosemirror-flat-list[data-list-kind="ordered"]) + .prosemirror-flat-list[data-list-kind="ordered"]
+    )[data-list-order]
+  ) {
+  counter-set: editor-list var(--prosemirror-flat-list-order);
+}
+/* Each item's blocks count their own lists. */
+:where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-content) {
+  contain: style;
+}
+:where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::marker {
+  content: counter(editor-list, var(--editor-list-number-1)) ". ";
+  font-variant-numeric: var(--editor-list-number-variant);
+}
+:where([data-slot="editor-content"]) :where([data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::marker {
+  content: counter(editor-list, var(--editor-list-number-2)) ". ";
+}
+:where([data-slot="editor-content"])
+  :where([data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
+  > :where(.list-marker)::marker {
+  content: counter(editor-list, var(--editor-list-number-3)) ". ";
+}
+:where([data-slot="editor-content"])
+  :where([data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
+  > :where(.list-marker)::marker {
+  content: counter(editor-list, var(--editor-list-number-4)) ". ";
+}
+:where([data-slot="editor-content"])
+  :where(
+    [data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"]
+  )
+  > :where(.list-marker)::marker {
+  content: counter(editor-list, var(--editor-list-number-5)) ". ";
+}
+:where([data-slot="editor-content"])
+  :where(
+    [data-list-kind="ordered"]
+      [data-list-kind="ordered"]
+      [data-list-kind="ordered"]
+      [data-list-kind="ordered"]
+      [data-list-kind="ordered"]
+      .prosemirror-flat-list[data-list-kind="ordered"]
+  )
+  > :where(.list-marker)::marker {
+  content: counter(editor-list, var(--editor-list-number-6)) ". ";
+}
+/* A to-do's box and its ticked text, as a to-do block's; a toggle's arrow, as a toggle list's. */
+:where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-checked]) > :where(.list-content) > :where(:first-child) {
+  color: var(--editor-muted);
+  text-decoration: line-through;
+}
+:where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="toggle"]) > :where(.list-content) > :where(:first-child) {
+  position: relative;
+}
+:where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-folded]) > :where(.list-content) > :where(:not(:first-child)) {
+  display: none;
 }
 :where([data-slot="editor-content"]) :where(li > p) {
   margin: 0;
@@ -121,7 +301,7 @@
 :where([data-slot="editor-content"]) :where([data-toggle-button][aria-expanded="false"])::before {
   rotate: 0deg;
 }
-:where([data-slot="editor-content"]) :where([data-folded] > :not(:first-child)) {
+:where([data-slot="editor-content"]) :where([data-folded]:not(.prosemirror-flat-list) > :not(:first-child)) {
   display: none;
 }
 /* A widget may come wrapped in an inline span; the line is a block of its own. */
@@ -559,7 +739,8 @@
   border-radius: 0.2em;
   cursor: pointer;
 }
-:where([data-slot="editor-content"]) :where([data-checked="true"] [data-checklist-box]) {
+:where([data-slot="editor-content"])
+  :where([data-checked="true"] [data-checklist-box], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-checklist-box]) {
   border-color: var(--editor-accent);
   background: var(--editor-accent);
 }

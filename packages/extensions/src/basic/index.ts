@@ -12,6 +12,7 @@ import { type CodeBlockOptions, defineCodeBlock } from "@editor-components/code-
 import { type ColorOptions, defineColor } from "../color";
 import { defineDoc } from "../doc";
 import { defineDropIndicator } from "../drop-indicator";
+import { defineFlatList } from "../flat-list";
 import { defineGapCursor } from "../gap-cursor";
 import { defineHardBreak } from "../hard-break";
 import { defineHeading } from "../heading";
@@ -47,6 +48,13 @@ export interface BasicExtensionOptions {
   color?: ColorOptions;
   /** Options for `defineClipboard`: how copied HTML writes colors. */
   clipboard?: ClipboardOptions;
+  /**
+   * Which lists: `"nested"` (the default), ProseMirror's own list schema with to-dos and toggle
+   * lists of their own (`defineList`, `defineChecklist`, `defineToggleList`), or `"flat"`, one
+   * `list` node per item of any kind (`defineFlatList`). A document's schema is fixed, so this is
+   * chosen per editor; content moves between the two as HTML or Markdown.
+   */
+  lists?: "nested" | "flat";
 }
 
 /**
@@ -58,16 +66,15 @@ export interface BasicExtensionOptions {
  * typography and Markdown paste are opt-in, and tables are in `@editor-components/table`. Pick
  * individual extensions instead for a smaller editor.
  */
-export function defineBasicExtension({ quoteTrigger = '"', codeBlock, blockKeys, color, clipboard }: BasicExtensionOptions = {}) {
+export function defineBasicExtension({ quoteTrigger = '"', codeBlock, blockKeys, color, clipboard, lists = "nested" }: BasicExtensionOptions = {}) {
+  const toggleTrigger = quoteTrigger === ">" ? null : ">";
   return union(
     defineDoc(),
     defineText(),
     defineParagraph(),
     defineHeading(),
-    defineList(),
-    defineToggleList({ trigger: quoteTrigger === ">" ? null : ">" }),
+    lists === "flat" ? defineFlatList({ toggleTrigger }) : union(defineList(), defineToggleList({ trigger: toggleTrigger }), defineChecklist()),
     defineToggleHeading(),
-    defineChecklist(),
     defineBlockquote({ trigger: quoteTrigger }),
     defineCodeBlock(codeBlock),
     defineHorizontalRule(),

@@ -23,7 +23,7 @@ toggleBold()(view.state, view.dispatch);
 
 `defineBasicExtension()` (from `@editor-components/extensions/basic`) includes every block and mark in this package except callouts, code blocks from [`@editor-components/code-block`](../code-block/README.md), the block keys and actions, the gap cursor, the drop indicator and a click below the last block. Callouts, alignment, a trailing paragraph, placeholders, focus mode, typography and Markdown paste are opt-in. Each extension is also its own entry point: `@editor-components/extensions/bold`, `/list`, `/link`. Commands are creators that return a ProseMirror `Command`: `toggleBold()`, `setHeading({ level: 2 })`. Tables are in [`@editor-components/table`](../table/README.md).
 
-Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists and toggle lists hold `list_item` nodes of `paragraph`s, so use toggle lists with `defineParagraph()` and `defineList()`. A to-do is a `checklist_item` block of its own.
+Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists and toggle lists hold `list_item` nodes of `paragraph`s, so use toggle lists with `defineParagraph()` and `defineList()`. A to-do is a `checklist_item` block of its own. `defineBasicExtension({ lists: "flat" })` uses flat lists instead: one `list` node per item, of any kind, holding any blocks ([prosemirror-flat-list](https://github.com/ocavue/prosemirror-flat-list)).
 
 | Extension | What it adds |
 |---|---|
@@ -32,6 +32,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `defineList` | `-`, `*`, `1.` then space; ⌘⇧8, ⌘⇧7; Tab and Shift+Tab nest (`indentListItem()`, `outdentListItem()`) |
 | `defineChecklist` | `[]` then space; ⌘Enter or a click on the box ticks, in an editable editor |
 | `defineToggleList` | `>` then space; ⌘Enter folds |
+| `defineFlatList` | In place of the three above: `-`, `1.`, `[]` and `>` then space make an item of that kind; Tab and Shift+Tab nest (`indentList()`, `outdentList()`, which does nothing at the top level); ⌘⇧8, ⌘⇧7; ⌘Enter ticks a to-do or folds a toggle; `toggleList({ kind })` and `listKindOf(state)` |
 | `defineToggleHeading` | `>` then space at the start of a heading; ⌘Enter folds; Backspace at its start makes it a plain heading |
 | `defineBlockquote` | `>` then space, or `"` with `trigger: '"'`; ⌘⇧9 |
 | `defineCallout` | Blocks in a tinted box with an emoji; `toggleCallout()` |

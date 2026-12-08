@@ -84,6 +84,24 @@ the one `new Schema({ nodes })` takes. Compared with the alternatives:
 The one addition over ProseMirror is `defineNodeAttr`: one extension adding an attribute to another's
 node (block ids on every block). ProseMirror has no way to do that short of rebuilding the spec.
 
+## Lists
+
+There are two list models, and a document uses one.
+
+- **Nested**, the default: ProseMirror's own `bullet_list`, `ordered_list` and `list_item`, with
+  to-dos and toggle lists of their own. It is the schema most ProseMirror code expects. A to-do
+  holds one line, so a pasted to-do with items under it keeps them as the items after it.
+- **Flat**: prosemirror-flat-list's `list` node, one item with a kind (bullet, numbered, to-do or
+  toggle) that holds any blocks, its nested items included. Any item can nest under any other, a
+  to-do can hold its own list, and turning one item into another kind leaves its neighbours alone.
+  Its commands are the library's own (`createSplitListCommand`, `createIndentListCommand`).
+
+Pick flat with `defineBasicExtension({ lists: "flat" })`, or add `defineFlatList()` in place of
+`defineList()`, `defineChecklist()` and `defineToggleList()`. Both models read and write the same
+Markdown and HTML. A style draws both from the same tokens (`--editor-list-indent`,
+`--editor-list-bullet-1` to `-6`, `--editor-list-number-1` to `-6`), so a page looks the same in
+either.
+
 ## Ergonomics we adopt, and what we leave
 
 We looked at Tiptap, ProseKit, BlockNote and Lexical for developer experience, and took only what
@@ -114,8 +132,7 @@ We leave:
 - **BlockNote's block JSON and styled UI.** Documents leave ProseMirror's format, and the UI is
   hard to restyle.
 - **Lexical's own engine and `editor.update(() => …)`.** We are ProseMirror by choice.
-- **ProseKit's web components and framework adapters, and its flat lists.** Our UI is React only.
-  We keep ProseMirror's standard list schema (`bullet_list`, `ordered_list`, `list_item`).
+- **ProseKit's web components and framework adapters.** Our UI is React only.
 
 ## API conventions
 

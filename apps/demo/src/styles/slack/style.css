@@ -10,6 +10,8 @@
   --editor-font-size: 15px;
   --editor-line-height: 1.5;
   --editor-block-gap: 0;
+  /* Lists, measured in Slack: each level 28px in; bullets •, ◦ and ▪ and numbers 1., a. and i., repeating. */
+  --editor-list-indent: 28px;
   --editor-muted: light-dark(#5e5d60, #9a9b9e);
   --editor-code-background: light-dark(rgb(29 28 29 / 0.04), rgb(232 232 232 / 0.04));
   --editor-code-foreground: light-dark(#bc6000, #cc771f);
@@ -178,11 +180,26 @@
   margin: 0;
   padding-inline-start: 22px;
 }
+.style-slack [data-slot="message-text"] li :is(ul, ol) {
+  padding-inline-start: var(--editor-list-indent);
+}
 .style-slack [data-slot="message-text"] ul {
-  list-style: disc;
+  list-style-type: var(--editor-list-bullet-1);
+}
+.style-slack [data-slot="message-text"] ul ul {
+  list-style-type: var(--editor-list-bullet-2);
+}
+.style-slack [data-slot="message-text"] ul ul ul {
+  list-style-type: var(--editor-list-bullet-3);
 }
 .style-slack [data-slot="message-text"] ol {
-  list-style: decimal;
+  list-style-type: var(--editor-list-number-1);
+}
+.style-slack [data-slot="message-text"] ol ol {
+  list-style-type: var(--editor-list-number-2);
+}
+.style-slack [data-slot="message-text"] ol ol ol {
+  list-style-type: var(--editor-list-number-3);
 }
 .style-slack [data-slot="message-text"] a {
   color: var(--editor-link);

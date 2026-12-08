@@ -2,7 +2,7 @@ import { defineInputRule, defineKeymap, defineNodes, definePlugin, enter, setBlo
 import { splitBlockAs } from "prosemirror-commands";
 import { type Command, Plugin } from "prosemirror-state";
 import { textblockRule } from "../utils/rules";
-import { isTaskChecked, isTaskItem, taskText } from "../utils/task";
+import { isTaskChecked, isTaskItem, taskText, toggleChecked } from "../utils/task";
 import { nodeType } from "../utils/schema";
 
 /** Enter in a to-do starts the next one, unticked; on an empty to-do, ends the list (a paragraph). */
@@ -12,14 +12,6 @@ const continueTodo: Command = (state, dispatch) => {
   if (!type || $from.parent.type !== type || !empty) return false;
   if ($from.parent.content.size === 0) return setBlockType("paragraph")(state, dispatch);
   return splitBlockAs(() => ({ type, attrs: { checked: false } }))(state, dispatch);
-};
-
-/** Tick or untick the to-do the cursor is in. */
-const tick: Command = (state, dispatch) => {
-  const { $from } = state.selection;
-  if ($from.parent.type.name !== "checklist_item") return false;
-  dispatch?.(state.tr.setNodeMarkup($from.before(), undefined, { ...$from.parent.attrs, checked: !$from.parent.attrs.checked }));
-  return true;
 };
 
 /**
@@ -50,8 +42,7 @@ const pressToTick = () =>
     },
   });
 
-/** Tick or untick the to-do the cursor is in (⌘Enter). */
-export const toggleChecked = (): Command => tick;
+export { toggleChecked };
 /** Make the selected textblocks to-dos. */
 export const setChecklist = () => setBlockType("checklist_item");
 
@@ -110,7 +101,7 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
       },
     }),
     enter.handler(continueTodo),
-    defineKeymap({ "Mod-Enter": tick }),
+    defineKeymap({ "Mod-Enter": toggleChecked() }),
     defineInputRule(({ schema }) => textblockRule(/^\[( |x)?\]\s$/, nodeType(schema, "checklist_item"), (m) => ({ checked: m[1] === "x" }))),
     definePlugin(pressToTick()),
   );

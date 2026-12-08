@@ -54,6 +54,15 @@ export { defineImeSpan } from "./ime-span";
 export { defineInactiveSelection } from "./inactive-selection";
 export { defineItalic, toggleItalic } from "./italic";
 export { defineLink, type LinkOptions, type LinkRange, linkAt, normalizeHref, removeLink, type SetLinkOptions, setLink } from "./link";
+export {
+  defineFlatList,
+  type FlatListOptions,
+  indentList,
+  type ListKind,
+  listKindOf,
+  outdentList,
+  toggleList,
+} from "./flat-list";
 export { defineFocusMode, type FocusModeOptions, isFocusMode, setFocusMode, toggleFocusMode } from "./focus-mode";
 export { defineList, indentListItem, outdentListItem, continueList, type ContinueListOptions, toggleBulletList, toggleOrderedList } from "./list";
 export { defineParagraph, setParagraph } from "./paragraph";

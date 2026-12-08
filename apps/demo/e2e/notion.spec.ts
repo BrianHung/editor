@@ -18,7 +18,7 @@ test("`> ` makes a toggle: Enter goes inside, a click on the arrow folds it and 
   await page.keyboard.type("> Details");
   await page.keyboard.press("Enter");
   await page.keyboard.type("hidden");
-  const item = text.locator("[data-toggle-list] > li");
+  const item = text.locator('[data-list-kind="toggle"]');
   const arrow = item.getByRole("button", { name: "Contents" });
   await expect(arrow).toHaveAttribute("aria-expanded", "true");
   await expect(item.locator("p").last()).toHaveText("hidden");

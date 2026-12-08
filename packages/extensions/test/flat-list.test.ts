@@ -1,0 +1,174 @@
+import { union } from "@editor-components/core";
+import { fromMarkdown, toMarkdown } from "@editor-components/markdown";
+import type { Node } from "prosemirror-model";
+import { afterEach, describe, expect, test } from "vitest";
+import { setup } from "@editor-components/test-utils";
+import { defineBasicExtension } from "../src/basic";
+import { isFolded, toggleFold } from "../src/flat-list";
+import { defineExtensionsMarkdown } from "../src/markdown";
+
+let current: ReturnType<typeof setup> | undefined;
+const page = (content?: string) => (current = setup(defineBasicExtension({ lists: "flat" }), content));
+afterEach(() => current?.destroy());
+
+/** The document as an outline: each list item by its kind (`task[x]` when ticked), its text, and what it holds. */
+const outline = (node: Node): string => {
+  const parts: string[] = [];
+  node.forEach((child) => {
+    if (child.type.name === "list") parts.push(`${child.attrs.kind}${child.attrs.checked ? "[x]" : ""}(${outline(child)})`);
+    else if (child.isTextblock) parts.push(JSON.stringify(child.textContent));
+    else parts.push(`${child.type.name}(${outline(child)})`);
+  });
+  return parts.join(" ");
+};
+
+describe("flat lists as you type", () => {
+  test.each([
+    ["- ", 'bullet("")'],
+    ["1. ", 'ordered("")'],
+    ["[] ", 'task("")'],
+    ["[x] ", 'task[x]("")'],
+    ["> ", 'toggle("")'],
+  ])("%j makes an item", (typed, made) => {
+    const { type, view } = page();
+    type(typed);
+    expect(outline(view.state.doc)).toBe(made);
+  });
+
+  test("the everyday path: “- ”, Tab, Enter on an empty item, Shift-Tab", () => {
+    const { type, press, view } = page();
+    type("- one");
+    press("Enter");
+    type("two");
+    press("Tab");
+    expect(outline(view.state.doc)).toBe('bullet("one" bullet("two"))');
+    press("Enter");
+    press("Enter");
+    expect(outline(view.state.doc)).toBe('bullet("one" bullet("two")) bullet("")');
+    type("three");
+    press("Tab");
+    press("Shift-Tab");
+    expect(outline(view.state.doc)).toBe('bullet("one" bullet("two")) bullet("three")');
+    press("Enter");
+    press("Enter");
+    expect(outline(view.state.doc)).toBe('bullet("one" bullet("two")) bullet("three") ""');
+  });
+
+  test("typing another marker at an item's start turns that item alone into its kind, children and all", () => {
+    const { type, view, select } = page("<ul><li><p>a</p><ul><li><p>b</p></li></ul></li><li><p>c</p></li></ul>");
+    select(2);
+    type("[] ");
+    expect(outline(view.state.doc)).toBe('task("a" bullet("b")) bullet("c")');
+  });
+});
+
+describe("flat list keys", () => {
+  test("Backspace at a nested item's start makes it text under its parent, then outdents it, then joins it above", () => {
+    const { press, view, select } = page("<ul><li><p>a</p><ul><li><p>b</p></li></ul></li></ul>");
+    select(6); // the start of "b"
+    press("Backspace");
+    expect(outline(view.state.doc)).toBe('bullet("a" "b")');
+    press("Backspace");
+    expect(outline(view.state.doc)).toBe('bullet("a") "b"');
+    press("Backspace");
+    expect(outline(view.state.doc)).toBe('bullet("ab")');
+  });
+
+  test("Backspace on a paragraph after a list joins it to the last item", () => {
+    const { press, view, select } = page("<ul><li><p>a</p></li></ul><p>b</p>");
+    select(view.state.doc.content.size - 2);
+    press("Backspace");
+    expect(outline(view.state.doc)).toBe('bullet("ab")');
+  });
+
+  test("Tab and Shift-Tab move every selected item", () => {
+    const { press, view, select } = page("<ul><li><p>a</p></li><li><p>b</p></li><li><p>c</p></li></ul>");
+    select(7, 12); // from "b" into "c"
+    press("Tab");
+    expect(outline(view.state.doc)).toBe('bullet("a" bullet("b") bullet("c"))');
+    press("Shift-Tab");
+    expect(outline(view.state.doc)).toBe('bullet("a") bullet("b") bullet("c")');
+  });
+
+  test("Shift-Tab on a top-level item leaves it in its list", () => {
+    const { press, view, select } = page("<ul><li><p>a</p></li></ul>");
+    select(3);
+    expect(press("Shift-Tab")).toBe(true);
+    expect(outline(view.state.doc)).toBe('bullet("a")');
+  });
+
+  test("⌘⇧↑ and ⌘⇧↓ move an item with what is under it, out of its parent at the edge", () => {
+    const { press, view, select } = page("<ul><li><p>a</p><ul><li><p>b</p><ul><li><p>c</p></li></ul></li></ul></li><li><p>d</p></li></ul>");
+    select(7); // in "b"
+    press("Mod-Shift-ArrowUp");
+    expect(outline(view.state.doc)).toBe('bullet("b" bullet("c")) bullet("a") bullet("d")');
+    press("Mod-Shift-ArrowDown");
+    expect(outline(view.state.doc)).toBe('bullet("a") bullet("b" bullet("c")) bullet("d")');
+    expect(view.state.selection.$from.parent.textContent).toBe("b");
+  });
+
+  test("⌘Enter ticks a to-do; Enter continues it unticked", () => {
+    const { type, press, view } = page();
+    type("[] one");
+    press("Mod-Enter");
+    press("Enter");
+    type("two");
+    expect(outline(view.state.doc)).toBe('task[x]("one") task("two")');
+  });
+
+  test("a toggle folds for its reader alone, leaving the document as it was", () => {
+    const { press, type, view, run } = page();
+    type("> title");
+    press("Enter");
+    type("inside");
+    const before = view.state.doc;
+    expect(outline(before)).toBe('toggle("title" "inside")');
+    run(toggleFold(0));
+    expect(isFolded(view.state, 0)).toBe(true);
+    expect(view.state.doc.eq(before)).toBe(true);
+  });
+});
+
+describe("flat lists in and out", () => {
+  test("HTML from other editors: nested lists, checkbox items and toggles", () => {
+    const { view } = page(
+      '<ul><li><p>a</p><ol><li><p>b</p></li></ol></li></ul><ul data-checklist-list><li><input type="checkbox" checked><p>done</p></li></ul><ul data-toggle-list><li><p>t</p></li></ul>',
+    );
+    expect(outline(view.state.doc)).toBe('bullet("a" ordered("b")) task[x]("done") toggle("t")');
+  });
+
+  test.each([
+    ["Notion", "<ul><li><p>[ ]  t1</p><ul><li>[x]  t2</li></ul></li></ul><!-- notionvc: 1 -->"],
+    [
+      "Linear",
+      '<ul data-type="todo_list"><li data-type="todo_item" data-done="false"><span></span><div><p>t1</p><ul data-type="todo_list"><li data-type="todo_item" data-done="true"><span></span><div><p>t2</p></div></li></ul></div></li></ul>',
+    ],
+  ])("to-dos pasted from %s keep their nesting", (_, html) => {
+    const { view, select } = page();
+    select(1);
+    const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {
+      clipboardData: { types: ["text/html"], files: [], items: [], getData: (type: string) => (type === "text/html" ? html : "") },
+    });
+    view.dom.dispatchEvent(event);
+    expect(outline(view.state.doc)).toBe('task("t1" task[x]("t2"))');
+  });
+
+  test("Markdown round-trips each kind and its nesting", () => {
+    const { view } = (current = setup(union(defineBasicExtension({ lists: "flat" }), defineExtensionsMarkdown())));
+    const markdown = "- a\n  1. b\n  2. c\n  - d\n- [x] done\n  - under\n- [ ] todo\n\n1. next\n";
+    const doc = fromMarkdown(markdown, view.state.schema);
+    expect(outline(doc)).toBe('bullet("a" ordered("b") ordered("c") bullet("d")) task[x]("done" bullet("under")) task("todo") ordered("next")');
+    expect(toMarkdown(doc)).toBe(markdown);
+  });
+
+  test("copied out, items are plain lists with checkboxes, and paste back the same", () => {
+    const { view } = page('<ul><li data-list-kind="task" data-list-checked><p>done</p><ul><li><p>under</p></li></ul></li></ul><ol><li><p>one</p></li></ol>');
+    const { dom, text } = view.serializeForClipboard(view.state.doc.slice(0, view.state.doc.content.size));
+    expect(dom.innerHTML).toContain('<li><input type="checkbox" checked=""><p>done</p><ul><li><p>under</p></li></ul></li>');
+    expect(dom.innerHTML).toContain("<ol><li>");
+    expect(text).toBe("- [x] done\n  - under\n1. one");
+    const into = setup(defineBasicExtension({ lists: "flat" }), dom.innerHTML);
+    expect(outline(into.view.state.doc)).toBe(outline(view.state.doc));
+    into.destroy();
+  });
+});

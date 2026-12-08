@@ -1,4 +1,5 @@
 import { definePlugin, Priority, union, withPriority } from "@editor-components/core";
+import type { Schema } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";
 import { clipboardSerializer, clipboardText } from "./copy";
@@ -6,7 +7,10 @@ import { NOTION_BLOCKS, notionBlocksToHTML } from "./notion";
 import { normalizePastedHTML } from "./paste";
 
 export { clipboardText } from "./copy";
-export { normalizePastedHTML } from "./paste";
+export { type NormalizeOptions, normalizePastedHTML } from "./paste";
+
+/** Which lists a schema has: flat ones when it has a node of prosemirror-flat-list's group. */
+const listsOf = (schema: Schema) => (Object.values(schema.nodes).some((type) => type.isInGroup("flatList")) ? "flat" : "nested");
 
 /** Options for `defineClipboard`. */
 export interface ClipboardOptions {
@@ -43,7 +47,7 @@ export function defineClipboard({ colors }: ClipboardOptions = {}) {
     const pasting = new WeakSet<Event>();
     return new Plugin({
       props: {
-        transformPastedHTML: (html) => normalizePastedHTML(html),
+        transformPastedHTML: (html, view) => normalizePastedHTML(html, { lists: listsOf(view.state.schema) }),
         clipboardSerializer: clipboardSerializer(schema, colors),
         handleDOMEvents: {
           keydown: (_view, event) => {
@@ -58,7 +62,7 @@ export function defineClipboard({ colors }: ClipboardOptions = {}) {
         handlePaste(view, event) {
           const json = event.clipboardData?.getData(NOTION_BLOCKS);
           if (!json || shift || pasting.has(event) || view.state.selection.$from.parent.type.spec.code) return false;
-          const html = notionBlocksToHTML(json, view.dom.ownerDocument);
+          const html = notionBlocksToHTML(json, view.dom.ownerDocument, { lists: listsOf(view.state.schema) });
           if (!html) return false;
           pasting.add(event);
           return view.pasteHTML(html, event);

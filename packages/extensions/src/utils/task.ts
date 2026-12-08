@@ -1,3 +1,5 @@
+import type { Command } from "prosemirror-state";
+
 /**
  * List items that are to-dos in HTML from elsewhere: a checkbox first in the item (GitHub, Markdown
  * renderers, Notion, this editor's copied HTML), or `role="checkbox"` (Google Docs).
@@ -39,3 +41,16 @@ export function taskText(li: HTMLElement): HTMLElement {
   if (first?.nodeType === 3) first.textContent = (first.textContent ?? "").replace(/^\s+/, "");
   return text;
 }
+
+/**
+ * Tick or untick the to-do the cursor is in: a to-do block, or a to-do item of a flat list whose
+ * first line holds the cursor.
+ */
+export const toggleChecked = (): Command => (state, dispatch) => {
+  const { $from } = state.selection;
+  const item = $from.depth >= 2 && $from.index(-1) === 0 ? $from.node(-1) : null;
+  const depth = $from.parent.type.name === "checklist_item" ? $from.depth : item?.type.name === "list" && item.attrs.kind === "task" ? $from.depth - 1 : 0;
+  if (!depth) return false;
+  dispatch?.(state.tr.setNodeAttribute($from.before(depth), "checked", !$from.node(depth).attrs.checked));
+  return true;
+};

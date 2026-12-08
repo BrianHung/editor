@@ -8,6 +8,16 @@
   --editor-menu-scroll-fade-curve: ease;
   --editor-composer-duration: 200ms;
   --editor-composer-easing: ease;
+  /* Lists, measured in Claude: each level 2.5em in, items 0.25em apart; bullets a disc, a circle,
+   * then a square from there on; numbers 1., a., then i. from there on. */
+  --editor-list-indent: 2.5em;
+  --editor-list-item-gap: 0.25em;
+  --editor-list-bullet-4: square;
+  --editor-list-bullet-5: square;
+  --editor-list-bullet-6: square;
+  --editor-list-number-4: lower-roman;
+  --editor-list-number-5: lower-roman;
+  --editor-list-number-6: lower-roman;
   --claude-hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
   --claude-faint: light-dark(rgb(0 0 0 / 0.467), rgb(255 255 255 / 0.4));
   --claude-tooltip-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(0 0 0 / 0.08);

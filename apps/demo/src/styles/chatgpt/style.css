@@ -9,6 +9,19 @@
   --editor-foreground: light-dark(#0d0d0d, #ededed);
   --editor-font-size: 16px;
   --editor-line-height: 26px;
+  /* Lists, measured in ChatGPT: each level 32px in, a disc or a number at every level, in tabular figures. */
+  --editor-list-indent: 32px;
+  --editor-list-bullet-2: disc;
+  --editor-list-bullet-3: disc;
+  --editor-list-bullet-4: disc;
+  --editor-list-bullet-5: disc;
+  --editor-list-bullet-6: disc;
+  --editor-list-number-2: decimal;
+  --editor-list-number-3: decimal;
+  --editor-list-number-4: decimal;
+  --editor-list-number-5: decimal;
+  --editor-list-number-6: decimal;
+  --editor-list-number-variant: tabular-nums;
   --editor-muted: light-dark(#8f8f8f, #afafaf);
   --editor-code-background: light-dark(#ececec, #424242);
   --editor-code-foreground: inherit;

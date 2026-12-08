@@ -176,14 +176,33 @@
   --editor-tooltip-shadow: var(--editor-toolbar-shadow);
 }
 
-.style-linear [data-slot="editor-content"] :where(li) {
+/* Lists, measured in Linear: items 6px apart, each level 24px in; bullets a disc and a circle by
+ * turns, numbers 1., a., then i. from there on, in tabular figures; to-dos 6px apart too. */
+.style-linear [data-slot="editor-content"] {
+  --editor-list-indent: 24px;
+  --editor-list-item-gap: 6px;
+  --editor-list-bullet-3: disc;
+  --editor-list-bullet-4: circle;
+  --editor-list-bullet-5: disc;
+  --editor-list-bullet-6: circle;
+  --editor-list-number-4: lower-roman;
+  --editor-list-number-5: lower-roman;
+  --editor-list-number-6: lower-roman;
+  --editor-list-number-variant: tabular-nums;
+}
+
+.style-linear [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="task"] {
+  padding-inline-start: var(--editor-list-indent);
+}
+
+.style-linear [data-slot="editor-content"] > [data-checklist] + [data-checklist] {
   margin-block-start: 6px;
 }
 
 /* Spacing, measured in Linear: 16px between blocks of text; a list 6px under the text it follows;
  * 22px around a quote, a code block or a rule; headings 48, 32 and 24px under what's before them,
  * and 16, 16 and 6px over what follows (16px over a block after a third-level heading). */
-.style-linear [data-slot="editor-content"] > p + :is(ul, ol, [data-checklist]) {
+.style-linear [data-slot="editor-content"] > p + :is(ul, ol, [data-checklist], .prosemirror-flat-list) {
   margin-block-start: 6px;
 }
 
@@ -269,10 +288,6 @@
   background: light-dark(lch(53 52.26 286.91 / 0.4), lch(47.918 59.303 288.421 / 0.4));
 }
 
-.style-linear [data-slot="editor-content"] :where(ul, ol) {
-  padding-inline-start: 24px;
-}
-
 .style-linear [data-slot="editor-content"] :where(a) {
   text-decoration: none;
 }
@@ -295,12 +310,16 @@
   cursor: default;
 }
 
-.style-linear [data-slot="editor-content"] :where([data-checked="true"] [data-checklist-box]) {
+.style-linear
+  [data-slot="editor-content"]
+  :where([data-checked="true"] [data-checklist-box], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-checklist-box]) {
   border-color: var(--editor-foreground);
   background: var(--editor-foreground);
 }
 
-.style-linear [data-slot="editor-content"] :where([data-checked="true"] [data-checklist-text]) {
+.style-linear
+  [data-slot="editor-content"]
+  :where([data-checked="true"] [data-checklist-text], .prosemirror-flat-list[data-list-checked] > .list-content > :first-child) {
   color: var(--editor-muted);
   text-decoration: none;
 }

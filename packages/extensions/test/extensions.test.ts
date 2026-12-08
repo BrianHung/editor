@@ -158,6 +158,28 @@ describe("keys", () => {
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("one")), list_item(paragraph("two"))))');
   });
 
+  test("Backspace at a nested item's start makes it text under its parent, then moves it out, then joins it above", () => {
+    const { press, doc, select } = page("<ul><li><p>a</p><ul><li><p>b</p></li></ul></li></ul><p>c</p>");
+    select(8); // the start of "b"
+    press("Backspace");
+    expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"), paragraph("b"))), paragraph("c"))');
+    press("Backspace");
+    expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"))), paragraph("b"), paragraph("c"))');
+    press("Backspace");
+    expect(doc()).toBe('doc(bullet_list(list_item(paragraph("ab"))), paragraph("c"))');
+    select(current!.view.state.doc.content.size - 2);
+    press("Backspace");
+    expect(doc()).toBe('doc(bullet_list(list_item(paragraph("abc"))))');
+  });
+
+  test("“1. ” at the start of a bulleted item makes its list numbered", () => {
+    const { type, press, doc } = page();
+    type("- one");
+    press("Enter");
+    type("1. ");
+    expect(doc()).toBe('doc(ordered_list(list_item(paragraph("one")), list_item(paragraph)))');
+  });
+
   test("to-dos: Enter continues them unticked, ⌘Enter ticks, Enter on an empty one ends them", () => {
     const { type, press, doc } = page();
     type("[x] done");

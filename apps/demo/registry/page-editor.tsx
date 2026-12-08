@@ -74,6 +74,8 @@ export interface PageOptions {
   title?: string;
   /** What typing makes a quote: `" ` (the default, `> ` making a toggle list) or `> `. */
   quoteTrigger?: '"' | ">";
+  /** Which lists the page has: `"nested"` (the default), lists of list items, or `"flat"`, one node per item, of any kind. */
+  lists?: "nested" | "flat";
   /** Options for code blocks (`defineCodeBlock`): `leaveOnBlankLines` for Enter on two blank lines at the end to leave one. */
   codeBlock?: CodeBlockOptions;
   /** Options for the page's keys (`defineBlockKeys`): `keepFirstHeading` for Backspace to leave the first block's heading one, `tabNests` for Tab to nest a block in the one above. */
@@ -161,13 +163,21 @@ export function definePage({
   blockSelection = true,
   title,
   quoteTrigger,
+  lists,
   codeBlock,
   blockKeys,
   palette = defaultPalette,
 }: PageOptions = {}) {
   return union(
     // Colors pasted from other apps become the palette's nearest; copied, they're written out for apps without its CSS.
-    defineBasicExtension({ quoteTrigger, codeBlock, blockKeys, color: { paste: matchPalette(palette) }, clipboard: { colors: { palette, scheme: "light" } } }),
+    defineBasicExtension({
+      quoteTrigger,
+      lists,
+      codeBlock,
+      blockKeys,
+      color: { paste: matchPalette(palette) },
+      clipboard: { colors: { palette, scheme: "light" } },
+    }),
     // The page's grid, which a style's --editor-page-* tokens size, and its settings on the doc.
     definePageAttrs(),
     title === undefined ? union() : definePageTitle({ placeholder: title }),

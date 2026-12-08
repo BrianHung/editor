@@ -100,6 +100,7 @@ function TypeOnMount({ text }: { text: string }) {
 }
 
 const page = definePage();
+const flatPage = definePage({ lists: "flat" });
 
 /** The `@` menu with what the style's own lists: users and issues, people and pages. */
 function StyleMentions({ appStyle }: { appStyle: Style }) {
@@ -109,6 +110,8 @@ function StyleMentions({ appStyle }: { appStyle: Style }) {
 const SAMPLES = {
   page: "<h2>Launch plan</h2><p>Type <code>/</code> for blocks, <code>@</code> to mention someone, or select text for the toolbar.</p><ul><li><p>Write the one-pager</p></li><li><p>Ship the gallery</p></li></ul><p></p>",
   slash: "<p>Pick a block, or keep typing to filter.</p><p></p>",
+  lists:
+    '<ul><li><p>Bullets</p><ul><li><p>a level in</p><ul><li><p>and another</p></li></ul></li></ul></li></ul><ol><li><p>Numbers</p><ol><li><p>a level in</p><ol><li><p>and another</p></li></ol></li></ol></li></ol><ul><li><input type="checkbox" checked><p>A to-do, done</p></li><li><input type="checkbox"><p>One still to do</p></li></ul><p></p>',
   toolbar: "<p>Select some of this text, then press <strong>Bold</strong>, <em>Italic</em>, <s>Strikethrough</s> or <code>Code</code>.</p>",
 };
 
@@ -172,6 +175,17 @@ export function GalleryPage() {
           <PageEditor defaultContent={SAMPLES.page} label={`${appStyle.label} page editor`}>
             <StyleMentions appStyle={appStyle} />
           </PageEditor>
+        </GalleryCard>
+        <GalleryCard
+          title="Lists"
+          description="Nested lists above, and flat lists below: an item of any kind, holding any blocks."
+          code={registrySource("page-editor")}
+          file="components/page-editor.tsx"
+          appStyle={appStyle}
+          previewClassName="justify-start gap-6 pl-14"
+        >
+          <PageEditor defaultContent={SAMPLES.lists} label={`${appStyle.label} nested lists`} />
+          <PageEditor extension={flatPage} defaultContent={SAMPLES.lists} label={`${appStyle.label} flat lists`} />
         </GalleryCard>
         <GalleryCard
           title="Message composer"
