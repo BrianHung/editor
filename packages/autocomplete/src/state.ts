@@ -58,6 +58,8 @@ interface List {
   id: string;
   /** Whether it moves its own highlight and picks with its own keys. */
   ownKeys: boolean;
+  /** Its accessible name, which announcements read. */
+  label: string | undefined;
 }
 
 interface PluginState {
@@ -465,7 +467,7 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
       const announce = () => {
         const say = read(view.state).announce;
         const value = key.getState(view.state);
-        if (say) announcerOf(view).update(value?.list ? value.open : null, say);
+        if (say) announcerOf(view).update(value?.list && value.open ? { label: value.list.label, state: value.open } : null, say);
       };
       const changed = () => {
         update();
@@ -728,18 +730,20 @@ export interface CompletionListOptions {
    * `acceptCompletion(index)` or a command of its own.
    */
   ownKeys?: boolean;
+  /** The listbox's accessible name, its `aria-label`, for announcements to say: "Blocks, 12 results". */
+  label?: string;
 }
 
 /**
  * Name the listbox on screen, for the text's `aria-controls` and `aria-activedescendant`
- * (`${id}-${index}` names each option), or null when it goes. `Autocomplete.Root` does this; a
+ * (`${id}-${index}` names each option), or null when it goes. `Autocomplete.List` does this; a
  * list of your own calls it.
  */
 export const setCompletionList =
-  (id: string | null, { ifCurrent, ownKeys = false }: CompletionListOptions = {}): Command =>
+  (id: string | null, { ifCurrent, ownKeys = false, label }: CompletionListOptions = {}): Command =>
   (state, dispatch) => {
     const value = key.getState(state);
     if (!value || (ifCurrent !== undefined && value.list?.id !== ifCurrent)) return false;
-    dispatch?.(ui(state, listEffect.of(id === null ? null : { id, ownKeys })));
+    dispatch?.(ui(state, listEffect.of(id === null ? null : { id, ownKeys, label })));
     return true;
   };

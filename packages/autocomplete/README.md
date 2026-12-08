@@ -88,11 +88,11 @@ A list that moves its own highlight, such as a grid of emoji with ←→ as well
 | `openCompletionSubmenu(index?)` | Shows the submenu of the highlighted option, or the one at `index`. |
 | `closeCompletionSubmenu()` | Goes back from a submenu to the list it opened from. |
 | `completionOptionId(id, list, index)` | The id of an option in the listbox `id`: `${id}-${index}`, after the `path` of open submenus. |
-| `setCompletionList(id, { ifCurrent?, ownKeys? })` | Names the listbox on screen, or none (`null`); with `ifCurrent`, only while that is its name. `ownKeys` leaves the list its keys (above). `Autocomplete.Root` does this for you, and `useCompletionList({ id, ownKeys? })` from `/react` for a list of your own. |
+| `setCompletionList(id, { ifCurrent?, ownKeys?, label? })` | Names the listbox on screen, or none (`null`); with `ifCurrent`, only while that is its name. `ownKeys` leaves the list its keys (above). `label` is its `aria-label`, which announcements say. `Autocomplete.List` does this for you, and `useCompletionList({ id, label?, ownKeys? })` from `/react` for a list of your own. |
 
 While a named listbox is open, the text has `aria-autocomplete="list"`, `aria-controls` and `aria-activedescendant`. It stays a `textbox`: it never takes `aria-expanded` or `aria-haspopup`, which a textbox doesn't allow, and its role never changes under the caret.
 
-Focus stays in the text, and screen readers follow `aria-activedescendant` on a contenteditable unreliably, so each editor has a live region of its own, out of sight and on the page from the start. As a list opens, and as typing changes its count, it says "12 results" or "No results"; once the highlight rests for 150ms, "Heading 2, 3 of 12". `announce: { count(count), option(option, index, count) }` says it in other words, and `announce: false` says nothing.
+Focus stays in the text, and screen readers follow `aria-activedescendant` on a contenteditable unreliably, so each editor has a live region of its own, out of sight and on the page from the start. As a list opens, and as typing changes its count, it says "Blocks, 12 results" or "Blocks, no results", after the list's `label` where it has one; once the highlight rests for 150ms, "Heading 2, 3 of 12". `announce: { count(count, list), option(option, index, count, list) }` says it in other words, given the list's `label` and `state`, and `announce: false` says nothing.
 
 The trigger and query are in a `[data-autocomplete-query]` span whose value is the trigger (`[data-autocomplete-query="@"]`), and the placeholder in `.autocomplete-placeholder`, to style as a chip.
 

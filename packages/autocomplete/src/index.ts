@@ -3,7 +3,7 @@ import { defaultAnnouncements } from "./announce";
 import { type AutocompleteOptions, autocompletePlugin } from "./state";
 import type { CompletionSource } from "./types";
 
-export type { CompletionAnnouncements } from "./announce";
+export type { AnnouncedList, CompletionAnnouncements } from "./announce";
 export { CompletionContext } from "./context";
 export { type Match, type MatchRanges, match } from "./match";
 export {

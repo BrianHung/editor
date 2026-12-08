@@ -60,7 +60,7 @@ export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): Use
   useEditorEmojiStore();
   // The listbox the text's `aria-controls` and `aria-activedescendant` name, as `Autocomplete.Root` does.
   const id = useId();
-  useCompletionList({ id, ownKeys });
+  useCompletionList({ id, label: labels.suggestions, ownKeys });
 
   // The emoji among the options, and where each is in the list: another source may answer beside them.
   const { suggestions, at } = useMemo(() => {

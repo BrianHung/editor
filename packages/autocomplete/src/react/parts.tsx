@@ -16,13 +16,9 @@ function useList(part: string): Value {
   return value;
 }
 
-/**
- * Gives the parts the list from `useAutocomplete`, and names it to the text: while it is mounted,
- * the text's `aria-controls` and `aria-activedescendant` point into it.
- */
+/** Gives the parts the list from `useAutocomplete`. */
 export function Root<C extends Completion>({ value, children }: { value: UseAutocomplete<C>; children?: ReactNode }) {
   const id = useId();
-  useCompletionList({ id });
   const context = useMemo((): Value => ({ list: value, id }), [value, id]);
   return <Context.Provider value={context}>{children}</Context.Provider>;
 }
@@ -34,17 +30,20 @@ export interface ListProps extends Omit<ComponentPropsWithoutRef<"div">, "id" | 
 }
 
 /**
- * The listbox, named by the text's `aria-controls`; the text's `aria-activedescendant` points at the
- * highlighted option, so focus stays in the text. `aria-busy` and `data-pending` while a source is
- * answering. A press in it keeps the text's focus and selection.
+ * The listbox: while it is mounted, the text's `aria-controls` names it and its
+ * `aria-activedescendant` points at the highlighted option, so focus stays in the text, and its
+ * name is what announcements say ("Blocks, 12 results"). `aria-busy` and `data-pending` while a
+ * source is answering. A press in it keeps the text's focus and selection.
  */
 export function List({ onMouseDown, children, ...props }: ListProps) {
   const { list, id } = useList("List");
+  const label = list.parent ? list.parent.completion.label : props["aria-label"];
+  useCompletionList({ id, label });
   return (
     <div
       data-slot="autocomplete-list"
       {...props}
-      aria-label={list.parent ? list.parent.completion.label : props["aria-label"]}
+      aria-label={label}
       data-submenu={list.parent ? "" : undefined}
       id={id}
       role="listbox"

@@ -250,13 +250,13 @@ test("while a named list is open the text points into it and stays a textbox, an
   expect(view.dom.hasAttribute("aria-autocomplete")).toBe(false);
   vi.useFakeTimers();
   try {
-    run(setCompletionList("menu"));
+    run(setCompletionList("menu", { label: "Blocks" }));
     expect(view.dom.getAttribute("aria-autocomplete")).toBe("list");
     expect(view.dom.getAttribute("aria-controls")).toBe("menu");
     expect(view.dom.getAttribute("aria-activedescendant")).toBe("menu-0");
     for (const name of ["aria-expanded", "aria-haspopup", "role"]) expect(view.dom.hasAttribute(name)).toBe(false);
     vi.advanceTimersByTime(150);
-    expect(region?.textContent).toBe("2 results");
+    expect(region?.textContent).toBe("Blocks, 2 results");
     // Arrowing past an option says only where the highlight rests.
     press("ArrowDown");
     press("ArrowDown");
@@ -274,6 +274,35 @@ test("while a named list is open the text points into it and stays a textbox, an
   current = undefined;
   await settle();
   expect(region?.isConnected).toBe(false);
+});
+
+test("an announcement in other words is given the list it is about", async () => {
+  const { type, press, run } = (current = setup(
+    union(
+      defineBasicExtension(),
+      defineAutocomplete({
+        sources: [slash],
+        announce: {
+          count: (count, list) => `${count} in ${list.label}`,
+          option: (option, _index, _count, list) => `${list.label}: ${option.completion.label}`,
+        },
+      }),
+    ),
+  ));
+  const said = () => document.querySelector("[data-autocomplete-status]")?.textContent;
+  type("/h");
+  await settle();
+  vi.useFakeTimers();
+  try {
+    run(setCompletionList("menu", { label: "Blocks" }));
+    vi.advanceTimersByTime(150);
+    expect(said()).toBe("2 in Blocks");
+    press("ArrowDown");
+    vi.advanceTimersByTime(150);
+    expect(said()).toBe("Blocks: Heading 2");
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test("Enter pressed before a slow source's first answer waits for it, then picks, or goes on to the text when no list opens", async () => {

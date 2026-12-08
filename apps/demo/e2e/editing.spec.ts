@@ -238,7 +238,7 @@ test("`/` opens the block menu at the cursor; typing filters, the arrows and Ent
   await page.keyboard.type("/");
   const menu = page.getByRole("listbox", { name: "Blocks" });
   await expect(menu).toBeVisible();
-  await expect(said).toHaveText([/^\d+ results$/]);
+  await expect(said).toHaveText([/^Blocks, \d+ results$/]);
   // The text points into the list and stays a textbox: no aria-expanded or aria-haspopup, which a textbox doesn't take.
   await expect(text).toHaveAttribute("role", "textbox");
   await expect(text).toHaveAttribute("aria-autocomplete", "list");
@@ -249,7 +249,7 @@ test("`/` opens the block menu at the cursor; typing filters, the arrows and Ent
   await page.keyboard.type("head");
   // Headings 1 to 3, then toggle headings 1 to 3.
   await expect(menu.getByRole("option")).toHaveCount(6);
-  await expect(said).toHaveText(["6 results"]);
+  await expect(said).toHaveText(["Blocks, 6 results"]);
   await page.keyboard.press("ArrowDown");
   const highlighted = menu.locator("[role=option][data-highlighted]");
   await expect(highlighted).toHaveText(/Heading 2/);
