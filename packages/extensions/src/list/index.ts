@@ -51,7 +51,7 @@ const sink = forListItem(sinkListItem);
  * would lift the first line alone, leaving the next one the title of an item of its own.
  */
 const liftWholeItem: Command = (state, dispatch) => {
-  const { $cursor } = state.selection as TextSelection;
+  const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
   if (!$cursor || $cursor.parentOffset > 0 || $cursor.depth < 2 || $cursor.index(-1) > 0) return false;
   const item = $cursor.node(-1);
   if (item.type !== state.schema.nodes.list_item || item.childCount < 2) return false;

@@ -1,6 +1,6 @@
 import { defineNodes, deleteBackward, toggleWrap, union } from "@editor-components/core";
 import { NodeRange } from "prosemirror-model";
-import type { Command, TextSelection } from "prosemirror-state";
+import { type Command, TextSelection } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
 
 /** A callout's icon and colour. */
@@ -18,7 +18,7 @@ export const toggleCallout = (attrs?: Partial<CalloutAttrs>) => toggleWrap("call
  * alone, leaving the rest in the box.
  */
 const unwrapAtStart: Command = (state, dispatch) => {
-  const { $cursor } = state.selection as TextSelection;
+  const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
   if (!$cursor || $cursor.parentOffset > 0 || $cursor.depth < 2 || $cursor.index(-1) > 0) return false;
   if ($cursor.node(-1).type !== state.schema.nodes.callout) return false;
   const range = new NodeRange(state.doc.resolve($cursor.start(-1)), state.doc.resolve($cursor.end(-1)), $cursor.depth - 1);

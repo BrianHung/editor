@@ -182,9 +182,10 @@ const arrowVertical =
     const role = $head.parent.type.spec.tableRole;
     if (!view || !empty || (role !== "cell" && role !== "header_cell") || !view.endOfTextblock(dir < 0 ? "up" : "down")) return false;
     const $next = nextCell(state.doc.resolve($head.before()), "vert", dir);
-    if (!$next) return false;
+    const cell = $next?.nodeAfter;
+    if (!$next || !cell) return false;
     // Into the cell's last line going up, its first going down, as from one line to the next.
-    const at = dir < 0 ? $next.pos + $next.nodeAfter!.nodeSize - 1 : $next.pos + 1;
+    const at = dir < 0 ? $next.pos + cell.nodeSize - 1 : $next.pos + 1;
     dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, at)).scrollIntoView());
     return true;
   };
