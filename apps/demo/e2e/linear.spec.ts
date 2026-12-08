@@ -71,8 +71,9 @@ test("Linear: Enter with no results keeps the text and sends nothing", async ({ 
   const { scene, box } = await comment(page);
   const before = await scene.locator("article").count();
   await page.keyboard.type("/zzzz");
-  // Said by the live region beside the list, which holds only options.
-  await expect(page.getByRole("status").filter({ hasText: "No results found" })).toBeVisible();
+  // Shown beside the list, which holds only options, and said by the editor's live region.
+  await expect(page.getByText("No results found")).toBeVisible();
+  await expect(page.locator("[data-autocomplete-status]", { hasText: "No results" })).toHaveCount(1);
   await expect(page.getByRole("listbox", { name: "Blocks" }).getByRole("option")).toHaveCount(0);
   await page.keyboard.press("Enter");
   await expect(box).toHaveText("/zzzz");

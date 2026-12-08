@@ -197,23 +197,36 @@ test("the message box is the same editor with fewer extensions: Enter sends, Shi
   await expect(box).toHaveText("");
 });
 
-test("`/` opens the block menu at the cursor; typing filters, the arrows and Enter pick", async ({ page }) => {
+test("`/` opens the block menu at the cursor; typing filters, the arrows and Enter pick, and a screen reader hears each", async ({ page }) => {
   const text = await atEnd(page);
+  // Said by the editor's own live region (one per editor), on the page before the menu opens.
+  const regions = page.locator("[data-autocomplete-status]");
+  await expect(regions.first()).toHaveAttribute("role", "status");
+  const said = regions.filter({ hasText: /./ });
   await page.keyboard.type("/");
   const menu = page.getByRole("listbox", { name: "Blocks" });
   await expect(menu).toBeVisible();
+  await expect(said).toHaveText([/^\d+ results$/]);
+  // The text points into the list and stays a textbox: no aria-expanded or aria-haspopup, which a textbox doesn't take.
+  await expect(text).toHaveAttribute("role", "textbox");
+  await expect(text).toHaveAttribute("aria-autocomplete", "list");
   await expect(text).toHaveAttribute("aria-controls", (await menu.getAttribute("id"))!);
-  await expect(text).toHaveAttribute("aria-expanded", "true");
+  await expect(text).not.toHaveAttribute("aria-expanded");
+  await expect(text).not.toHaveAttribute("aria-haspopup");
   await expect(menu.getByRole("group", { name: "Basic blocks" })).toBeVisible();
   await page.keyboard.type("head");
   // Headings 1 to 3, then toggle headings 1 to 3.
   await expect(menu.getByRole("option")).toHaveCount(6);
+  await expect(said).toHaveText(["6 results"]);
   await page.keyboard.press("ArrowDown");
   const highlighted = menu.locator("[role=option][data-highlighted]");
   await expect(highlighted).toHaveText(/Heading 2/);
-  // Focus stays in the text, which points a screen reader at the highlighted option.
+  // An option's name is its label: its Markdown shortcut is hidden from it.
+  await expect(highlighted).toHaveAccessibleName("Heading 2");
+  // Focus stays in the text, which points a screen reader at the highlighted option, and the region says it.
   await expect(text).toBeFocused();
   await expect(text).toHaveAttribute("aria-activedescendant", (await highlighted.getAttribute("id"))!);
+  await expect(said).toHaveText(["Heading 2, 2 of 6"]);
   await page.keyboard.press("Enter");
   await expect(menu).toHaveCount(0);
   await page.keyboard.type("Notes");
@@ -225,9 +238,12 @@ test("`/` opens the block menu at the cursor; typing filters, the arrows and Ent
   const line = (await text.locator("p").last().boundingBox())!;
   const box = await positioned(menu);
   expect(box.y >= line.y + line.height - 1 || box.y + box.height <= line.y + 1).toBe(true);
+  // Escape closes it, and the text points nowhere and the region falls silent.
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
   await expect(text.locator("p").last()).toHaveText("/");
+  for (const name of ["aria-autocomplete", "aria-controls", "aria-activedescendant"]) await expect(text).not.toHaveAttribute(name);
+  await expect(said).toHaveCount(0);
 });
 
 test("`@` in a message box mentions someone, then Enter sends", async ({ page }) => {

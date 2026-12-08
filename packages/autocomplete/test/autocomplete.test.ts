@@ -2,7 +2,7 @@ import { addEffects, defineMode, remote, setMode, union } from "@editor-componen
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { setup } from "@editor-components/test-utils";
 import { type EditorState, Plugin } from "prosemirror-state";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import {
   acceptCompletion,
   autocompleteOf,
@@ -216,7 +216,7 @@ test("a list that takes its own keys gets ↑ ↓ and Enter from the editor's DO
   expect(highlighted(view.state)).toBe("Heading 1");
   expect(view.state.doc.toString()).toBe('doc(paragraph("/h"))');
   // The grid names itself and its active option, so the text names neither.
-  expect(view.dom.getAttribute("aria-expanded")).toBe("true");
+  expect(view.dom.getAttribute("aria-autocomplete")).toBe("list");
   expect(view.dom.hasAttribute("aria-controls")).toBe(false);
   expect(view.dom.hasAttribute("aria-activedescendant")).toBe(false);
   // It picks by index, and Escape is still the plugin's.
@@ -237,6 +237,43 @@ test("a list that takes its own keys gets ↑ ↓ and Enter from the editor's DO
   expect(view.dom.getAttribute("aria-activedescendant")).toBe("list-1");
   key("Enter");
   expect(text(view)).toBe("Heading 2 /bul Heading 2");
+});
+
+test("while a named list is open the text points into it and stays a textbox, and the editor's live region says the count, then the option the highlight rests on", async () => {
+  const { view, type, press, run } = editor(slash);
+  const region = document.querySelector("[data-autocomplete-status]");
+  // On the page before any list opens, so a screen reader is listening when one does.
+  expect(region?.getAttribute("role")).toBe("status");
+  type("/h");
+  await settle();
+  // No list on screen yet: nothing to point at.
+  expect(view.dom.hasAttribute("aria-autocomplete")).toBe(false);
+  vi.useFakeTimers();
+  try {
+    run(setCompletionList("menu"));
+    expect(view.dom.getAttribute("aria-autocomplete")).toBe("list");
+    expect(view.dom.getAttribute("aria-controls")).toBe("menu");
+    expect(view.dom.getAttribute("aria-activedescendant")).toBe("menu-0");
+    for (const name of ["aria-expanded", "aria-haspopup", "role"]) expect(view.dom.hasAttribute(name)).toBe(false);
+    vi.advanceTimersByTime(150);
+    expect(region?.textContent).toBe("2 results");
+    // Arrowing past an option says only where the highlight rests.
+    press("ArrowDown");
+    press("ArrowDown");
+    press("ArrowDown");
+    vi.advanceTimersByTime(150);
+    expect(view.dom.getAttribute("aria-activedescendant")).toBe("menu-1");
+    expect(region?.textContent).toBe("Heading 2, 2 of 2");
+    press("Escape");
+    expect(region?.textContent).toBe("");
+    for (const name of ["aria-autocomplete", "aria-controls", "aria-activedescendant"]) expect(view.dom.hasAttribute(name)).toBe(false);
+  } finally {
+    vi.useRealTimers();
+  }
+  current?.destroy();
+  current = undefined;
+  await settle();
+  expect(region?.isConnected).toBe(false);
 });
 
 test("Enter pressed before a slow source's first answer waits for it, then picks, or goes on to the text when no list opens", async () => {

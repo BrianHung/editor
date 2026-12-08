@@ -92,8 +92,9 @@ export interface ItemProps extends Omit<ComponentPropsWithoutRef<"div">, "id" | 
 /**
  * One option: `data-highlighted` and `aria-selected` while highlighted, scrolled into view then.
  * Moving the pointer onto it highlights it, and a click picks it. One with a `submenu` has
- * `aria-haspopup`, and a click shows its submenu in the list's place; the text's `aria-expanded`
- * and `aria-activedescendant` follow into it, as an option has no `aria-expanded` of its own.
+ * `aria-haspopup`, and a click shows its submenu in the list's place; the text's
+ * `aria-activedescendant` follows into it. Mark hints in it (a shortcut, "Enter") `aria-hidden`,
+ * so its name is its label.
  */
 export function Item({ index, onMouseMove, onClick, ...props }: ItemProps) {
   const { list, id } = useList("Item");
@@ -169,13 +170,15 @@ export function Label({ option, ...props }: { option: Option } & ComponentPropsW
 
 /**
  * Shown while a source is answering with nothing to show yet (`pending`), or when nothing matches
- * (`empty`): a live region. Render it beside the `List`, not in it: a listbox holds only options and groups.
+ * (`empty`). It is for the eye: the editor's own live region, on the page before the list opens,
+ * says the count ("No results"). Render it beside the `List`, not in it: a listbox holds only
+ * options and groups.
  */
 export function Status({ pending, empty, ...props }: { pending?: ReactNode; empty?: ReactNode } & ComponentPropsWithoutRef<"div">) {
   const { list } = useList("Status");
   const content = list.options.length ? null : list.pending ? pending : empty;
   return (
-    <div data-slot="autocomplete-status" role="status" data-pending={list.pending || undefined} {...props}>
+    <div data-slot="autocomplete-status" data-pending={list.pending || undefined} {...props}>
       {content}
     </div>
   );

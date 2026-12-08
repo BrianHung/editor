@@ -249,6 +249,7 @@ function BlockRow({ option }: { option: Option<BlockCompletion> }) {
       </span>
       {shortcut && (
         <kbd
+          aria-hidden
           data-slot="shortcut"
           className="ml-auto flex-none font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted tracking-[0.2em] [display:var(--editor-menu-shortcut-display)]"
         >

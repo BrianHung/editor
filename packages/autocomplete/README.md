@@ -33,7 +33,7 @@ const extension = union(defineBasicExtension(), defineAutocomplete({ sources: [b
 
 Return null synchronously where a source has nothing to offer, as `people` does before `@`; an answer that is a promise shows the list as pending until it comes.
 
-Sources are a facet, so any extension can add one: `completionSources.of(people)` adds a source and turns autocomplete on, which lets a menu bring its own source with `useExtension`. `defineAutocomplete({ sources, activateOnTyping, closeOnBlur, submenuKeys })` adds sources and sets the options.
+Sources are a facet, so any extension can add one: `completionSources.of(people)` adds a source and turns autocomplete on, which lets a menu bring its own source with `useExtension`. `defineAutocomplete({ sources, activateOnTyping, closeOnBlur, submenuKeys, announce })` adds sources and sets the options.
 
 ## Sources and results
 
@@ -90,7 +90,11 @@ A list that moves its own highlight, such as a grid of emoji with ←→ as well
 | `completionOptionId(id, list, index)` | The id of an option in the listbox `id`: `${id}-${index}`, after the `path` of open submenus. |
 | `setCompletionList(id, { ifCurrent?, ownKeys? })` | Names the listbox on screen, or none (`null`); with `ifCurrent`, only while that is its name. `ownKeys` leaves the list its keys (above). `Autocomplete.Root` does this for you, and `useCompletionList({ id, ownKeys? })` from `/react` for a list of your own. |
 
-While the list is open the text has `aria-expanded`, `aria-haspopup="listbox"` and `aria-autocomplete="list"`, and, once a listbox is named, `aria-controls` and `aria-activedescendant`. The trigger and query are in a `[data-autocomplete-query]` span whose value is the trigger (`[data-autocomplete-query="@"]`), and the placeholder in `.autocomplete-placeholder`, to style as a chip.
+While a named listbox is open, the text has `aria-autocomplete="list"`, `aria-controls` and `aria-activedescendant`. It stays a `textbox`: it never takes `aria-expanded` or `aria-haspopup`, which a textbox doesn't allow, and its role never changes under the caret.
+
+Focus stays in the text, and screen readers follow `aria-activedescendant` on a contenteditable unreliably, so each editor has a live region of its own, out of sight and on the page from the start. As a list opens, and as typing changes its count, it says "12 results" or "No results"; once the highlight rests for 150ms, "Heading 2, 3 of 12". `announce: { count(count), option(option, index, count) }` says it in other words, and `announce: false` says nothing.
+
+The trigger and query are in a `[data-autocomplete-query]` span whose value is the trigger (`[data-autocomplete-query="@"]`), and the placeholder in `.autocomplete-placeholder`, to style as a chip.
 
 ## React
 
@@ -103,7 +107,7 @@ While the list is open the text has `aria-expanded`, `aria-haspopup="listbox"` a
 - `parent` and `path`, in a submenu: the option it opened from and the indexes to it.
 - `highlight(index)`, `accept(index)` and `close()`.
 
-The unstyled parts are `Autocomplete.Root`, `List`, `Group`, `Item`, `CloseItem` (the close option's row, after the list), `Label` (the match in `<mark>`s) and `Status`.
+The unstyled parts are `Autocomplete.Root`, `List`, `Group`, `Item`, `CloseItem` (the close option's row, after the list), `Label` (the match in `<mark>`s) and `Status` (what shows while nothing does: for the eye, as the editor's live region says the count). Mark an option's hints (a shortcut, "Enter") `aria-hidden`, so its name is its label.
 
 The hook and the parts read the nearest `Editor.Root`. For a view you own (a composer's), put `defineAutocomplete({ sources })` in its state and render the menu under `<Editor.Provider view={view} state={state}>` from `@editor-components/react`; every source, `@`, `/` or `:`, works the same there.
 

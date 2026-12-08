@@ -118,10 +118,11 @@ export interface AutocompleteMenuProps<C extends MenuCompletion> {
   itemClassName?: string;
 }
 
-/** A row's shortcut: one string as typed, or each key in its own `<kbd>`, which a style can box. */
+/** A row's shortcut: one string as typed, or each key in its own `<kbd>`, which a style can box. Hidden from the option's name, which is its label. */
 function Shortcut({ keys }: { keys: string | readonly string[] }) {
   return (
     <kbd
+      aria-hidden
       data-slot="shortcut"
       className="ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) [font-weight:var(--editor-menu-shortcut-weight)] font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted [display:var(--editor-menu-shortcut-display)]"
     >
@@ -454,7 +455,9 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
                       >
                         <span className="flex-1 truncate">{closeOption.label}</span>
                         {closeOption.hint && (
-                          <kbd className="ml-auto flex-none font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted">{closeOption.hint}</kbd>
+                          <kbd aria-hidden className="ml-auto flex-none font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted">
+                            {closeOption.hint}
+                          </kbd>
                         )}
                       </Autocomplete.CloseItem>
                     )}

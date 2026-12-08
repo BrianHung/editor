@@ -2,6 +2,7 @@ import { addEffects, defineEffect, type Effect, effectOf, effectsOf, hasEffect }
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { AttrStep, ReplaceStep, type StepMap } from "prosemirror-transform";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
+import { announcerOf, type CompletionAnnouncements, dropAnnouncer } from "./announce";
 import { CompletionContext } from "./context";
 import { match } from "./match";
 import type { Completion, CompletionResult, CompletionSection, CompletionSource, Option } from "./types";
@@ -299,6 +300,12 @@ export interface AutocompleteOptions {
    * Escape closes the whole list. Default false.
    */
   submenuKeys?: boolean;
+  /**
+   * What a screen reader hears, from a live region of the editor's own, while a list is on screen:
+   * how many options it has as it opens ("12 results", "No results"), and the highlighted one once
+   * the highlight rests ("Heading 2, 3 of 12"). False says nothing.
+   */
+  announce?: CompletionAnnouncements | false;
 }
 
 /** The plugin, reading its sources and options from each state (from facets). */
@@ -454,14 +461,27 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
           if (!destroyed && !view.isDestroyed) ask();
         });
       };
-      update();
+      /** Say what changed in the list on screen. */
+      const announce = () => {
+        const say = read(view.state).announce;
+        const value = key.getState(view.state);
+        if (say) announcerOf(view).update(value?.list ? value.open : null, say);
+      };
+      const changed = () => {
+        update();
+        announce();
+      };
+      changed();
       return {
-        update,
+        update: changed,
         // Destroyed for a reconfigure as well as with the editor: which one shows once it is over.
         destroy: () => {
           destroyed = true;
           clearTimeout(blurTimers.get(view));
-          queueMicrotask(drop);
+          queueMicrotask(() => {
+            drop();
+            dropAnnouncer(view);
+          });
         },
       };
     },
@@ -530,10 +550,12 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
       },
       attributes(state): Record<string, string> {
         const value = key.getState(state);
-        if (!value?.open) return {};
-        const attrs: Record<string, string> = { "aria-autocomplete": "list", "aria-haspopup": "listbox", "aria-expanded": "true" };
+        // Only while a list is on screen to point at. The text stays a textbox, which takes neither
+        // `aria-expanded` nor `aria-haspopup`, and its role never changes under the caret.
+        if (!value?.open || !value.list) return {};
+        const attrs: Record<string, string> = { "aria-autocomplete": "list" };
         // A list that takes its own keys names itself and its active option.
-        if (value.list && !value.list.ownKeys) {
+        if (!value.list.ownKeys) {
           attrs["aria-controls"] = value.list.id;
           if (value.open.highlighted >= 0) attrs["aria-activedescendant"] = completionOptionId(value.list.id, value.open, value.open.highlighted);
         }

@@ -1,7 +1,9 @@
 import { defineFacet, definePlugin, type Extension, facetValue, Priority, union, withPriority } from "@editor-components/core";
+import { defaultAnnouncements } from "./announce";
 import { type AutocompleteOptions, autocompletePlugin } from "./state";
 import type { CompletionSource } from "./types";
 
+export type { CompletionAnnouncements } from "./announce";
 export { CompletionContext } from "./context";
 export { type Match, type MatchRanges, match } from "./match";
 export {
@@ -45,6 +47,7 @@ const config = defineFacet<Omit<AutocompleteOptions, "sources">, Config>({
     activateOnTyping: inputs.find((c) => c.activateOnTyping !== undefined)?.activateOnTyping ?? true,
     closeOnBlur: inputs.find((c) => c.closeOnBlur !== undefined)?.closeOnBlur ?? true,
     submenuKeys: inputs.find((c) => c.submenuKeys !== undefined)?.submenuKeys ?? false,
+    announce: inputs.find((c) => c.announce !== undefined)?.announce ?? defaultAnnouncements,
   }),
   enables: plugin,
 });
