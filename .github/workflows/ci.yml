@@ -33,6 +33,8 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Every export has its built file
+        run: npm run check:exports
       - name: Registry is up to date
         run: npm run check:registry
 

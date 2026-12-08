@@ -1,7 +1,7 @@
 import { defineConfig } from "tsup";
 
 export default defineConfig([
-  { entry: ["src/index.ts"], external: ["mermaid"], format: ["esm"], dts: true, sourcemap: true, clean: true },
+  { entry: ["src/index.ts"], external: ["mermaid"], format: ["esm"], dts: true, sourcemap: true },
   {
     entry: { "react/index": "src/react/index.tsx" },
     format: ["esm"],
