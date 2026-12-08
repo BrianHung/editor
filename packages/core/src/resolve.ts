@@ -15,7 +15,7 @@ import {
   type Part,
   Priority,
 } from "./extension";
-import { builtFor, byFacet, type Facet, facets, facetsPlugin, type MarkComponent, type NodeComponent, sameItems } from "./facet";
+import { type Built, byFacet, type Facet, facets, facetsPlugin, type MarkComponent, type NodeComponent, outputOf, sameItems } from "./facet";
 
 /**
  * Every part in an extension tree, highest priority first, in the order given within a priority.
@@ -61,14 +61,19 @@ export interface ResolveOptions {
 
 /** What has been made for one schema, so resolving again hands back the same plugins and they keep their state. */
 interface Made {
-  /** What each part made, with the inputs of the static facets it read while making it. */
-  byPart: WeakMap<Part, { out: readonly unknown[]; read: Map<AnyFacet, readonly Part[]> }>;
+  /** What each part made, plugins or input rules. */
+  byPart: { plugins: WeakMap<Part, PartMade<Plugin>>; rules: WeakMap<Part, PartMade<InputRule>> };
   /** The combined input-rules and node-views plugins, with what they were made from. */
   rules?: { from: readonly InputRule[]; plugin: Plugin };
   views?: { from: Readonly<Record<string, NodeViewConstructor>>; plugin: Plugin };
   components?: Components;
   /** The facets plugin, with the inputs and contents it was made from: a new configuration gets a new one, with fresh values. */
-  facets?: { from: readonly Part[]; root: Extension; contents: ReadonlyMap<CompartmentRef, Extension>; plugin: Plugin };
+  facets?: { from: readonly Part[]; root: Extension; contents: ReadonlyMap<CompartmentRef, Extension>; built: Built };
+}
+/** What a part made, with the inputs of the static facets it read while making it. */
+interface PartMade<T> {
+  out: readonly T[];
+  read: Map<AnyFacet, readonly Part[]>;
 }
 const madeFor = new WeakMap<Schema, Made>();
 
@@ -99,7 +104,7 @@ export function resolve<E extends Extension>(
   const schema = existing ?? schemaOf(groups);
   if (existing) assertIn(existing, groups);
   let made = madeFor.get(schema);
-  if (!made) madeFor.set(schema, (made = { byPart: new WeakMap() }));
+  if (!made) madeFor.set(schema, (made = { byPart: { plugins: new WeakMap(), rules: new WeakMap() } }));
   // Static values, for plugins to read as they are made, and for `facetValue` to hand back as they are.
   const statics = new Map<AnyFacet, unknown>();
   for (const [facet, list] of groups) if (!list.some((p) => p.get)) statics.set(facet, facet.combine(list.map((p) => p.value)));
@@ -111,19 +116,19 @@ export function resolve<E extends Extension>(
     facet: <I, O>(facet: Facet<I, O>): O => {
       const f: AnyFacet = facet;
       reading?.set(f, groups.get(f) ?? []);
-      if (statics.has(f)) return statics.get(f) as O;
+      if (statics.has(f)) return outputOf(facet, statics.get(f));
       if (groups.has(f)) throw new Error(`"${f.name}" has derived inputs, which need a state: read it with facetValue(state, …).`);
-      return f.default as O;
+      return facet.default;
     },
   };
-  const once = <T>(part: Part, make: () => T[]): T[] => {
-    const had = made.byPart.get(part);
-    if (had && [...had.read].every(([f, inputs]) => sameItems(inputs, groups.get(f) ?? []))) return had.out as T[];
+  const once = <T>(cache: WeakMap<Part, PartMade<T>>, part: Part, make: () => T[]): readonly T[] => {
+    const had = cache.get(part);
+    if (had && [...had.read].every(([f, inputs]) => sameItems(inputs, groups.get(f) ?? []))) return had.out;
     const read = new Map<AnyFacet, readonly Part[]>();
     reading = read;
     try {
       const out = make();
-      made.byPart.set(part, { out, read });
+      cache.set(part, { out, read });
       return out;
     } finally {
       reading = null;
@@ -139,14 +144,14 @@ export function resolve<E extends Extension>(
   for (const part of parts) {
     if (isInput(part, facets.plugins)) {
       const source = part.value;
-      plugins.push(...once(part, () => [typeof source === "function" ? source(ctx) : source].flat()));
+      plugins.push(...once(made.byPart.plugins, part, () => [typeof source === "function" ? source(ctx) : source].flat()));
     } else if (isInput(part, facets.keymaps)) {
       const bindings = part.value;
-      plugins.push(...once(part, () => [keymap(bindings)]));
+      plugins.push(...once(made.byPart.plugins, part, () => [keymap(bindings)]));
     } else if (isInput(part, facets.inputRules)) {
       if (rulesAt < 0) rulesAt = plugins.length;
       const source = part.value;
-      rules.push(...once(part, () => [typeof source === "function" ? source(ctx) : source].flat()));
+      rules.push(...once(made.byPart.rules, part, () => [typeof source === "function" ? source(ctx) : source].flat()));
     } else if (isInput(part, facets.nodeViews)) {
       const { name, view } = part.value;
       views[name] ??= view;
@@ -169,16 +174,20 @@ export function resolve<E extends Extension>(
   }
   // Last, so a derived input can read every other plugin's state.
   if (!made.facets || !sameItems(made.facets.from, parts) || made.facets.root !== extension || !sameMap(made.facets.contents, compartments))
-    made.facets = { from: parts, root: extension, contents: compartments, plugin: facetsPlugin(groups, statics, extension, compartments) };
-  plugins.push(made.facets.plugin);
+    made.facets = { from: parts, root: extension, contents: compartments, built: facetsPlugin(groups, statics, extension, compartments) };
+  const { built } = made.facets;
+  plugins.push(built.plugin);
   const out = firstOfEachKey(plugins);
-  builtFor(made.facets.plugin)!.plugins = out;
+  built.plugins = out;
   // The same objects while nothing changed, so a framework doesn't redraw its node views.
   const nodes = Object.keys(nodeComponents).length ? nodeComponents : NONE;
   const marks = Object.keys(markComponents).length ? markComponents : NONE;
   if (!made.components || !sameRecord(made.components.nodes, nodes) || !sameRecord(made.components.marks, marks)) made.components = { nodes, marks };
-  return { schema: schema as Schema<NodesOf<E>, MarksOf<E>>, plugins: out, components: made.components };
+  return { schema: typed<E>(schema), plugins: out, components: made.components };
 }
+
+// An extension's node and mark names are in its type only, so the schema made from them can't be shown to have them.
+const typed = <E extends Extension>(schema: Schema): Schema<NodesOf<E>, MarksOf<E>> => schema as Schema<NodesOf<E>, MarksOf<E>>;
 
 /** A plugin with a `PluginKey` (history's) may be in a state once: keep the first of each. */
 function firstOfEachKey(plugins: Plugin[]): Plugin[] {
@@ -224,8 +233,11 @@ function schemaOf(groups: Map<AnyFacet, Part[]>): Schema {
   if (!nodes.has("text")) throw new Error("No `text` node: add defineText() from @editor-components/extensions, or a `text` in defineNodes().");
   // A test of node types needs the types: build the schema once without the attributes to ask it.
   const probe = attrs.some((a) => typeof a.type === "function") ? new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) }) : null;
-  const applies = (a: NodeAttr, name: string, spec: NodeSpec) =>
-    typeof a.type === "function" ? a.type(probe!.nodes[name]!) : a.type === name || (a.type === "*" && !!spec.group?.split(" ").includes("block"));
+  const applies = (a: NodeAttr, name: string, spec: NodeSpec) => {
+    if (typeof a.type !== "function") return a.type === name || (a.type === "*" && !!spec.group?.split(" ").includes("block"));
+    const type = probe?.nodes[name];
+    return !!type && a.type(type);
+  };
   for (const [name, spec] of nodes) {
     const own = attrs.filter((a) => applies(a, name, spec));
     if (own.length) nodes.set(name, withAttrs(spec, own));
@@ -235,8 +247,8 @@ function schemaOf(groups: Map<AnyFacet, Part[]>): Schema {
     // Which nodes hold blocks is known once the content expressions are read: ask a schema without them.
     const plain = new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) });
     for (const [name, spec] of nodes) {
-      const type = plain.nodes[name]!;
-      if (type.isLeaf || type.inlineContent || spec.marks === "_") continue;
+      const type = plain.nodes[name];
+      if (!type || type.isLeaf || type.inlineContent || spec.marks === "_") continue;
       nodes.set(name, { ...spec, marks: [...new Set([...(spec.marks ?? "").split(" ").filter(Boolean), ...blockMarks])].join(" ") });
     }
   }
@@ -266,9 +278,10 @@ function withAttrs(spec: NodeSpec, extra: { attr: string; spec: NodeAttrSpec }[]
       },
     }),
   );
-  const toDOM = spec.toDOM
+  const own = spec.toDOM;
+  const toDOM = own
     ? (node: Node): DOMOutputSpec => {
-        const out = spec.toDOM!(node);
+        const out = own(node);
         const written: Record<string, string> = {};
         for (const { attr, spec: a } of extra) {
           const value = node.attrs[attr];

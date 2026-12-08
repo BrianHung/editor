@@ -117,6 +117,36 @@ We leave:
 - **ProseKit's web components and framework adapters, and its flat lists.** Our UI is React only.
   We keep ProseMirror's standard list schema (`bullet_list`, `ordered_list`, `list_item`).
 
+## API conventions
+
+One shape for every package's API, so knowing one package is knowing how to use the next. The full
+rules, with examples, are in [API conventions](docs/api-conventions.md).
+
+- **Extensions.** `define<Feature>(options?)` returns an `Extension`. Its options are one object,
+  never positional arguments. A map from node names to what draws them is that one object, as
+  ProseMirror's `nodeViews` prop is: `defineNodeViews({ table: (node) => new TableView(node) })`,
+  `defineNodeComponents({ image: ImageView })`.
+- **Commands.** `<verb><Noun>(args)` returns a ProseMirror `Command`: `toggleHeading({ level: 2 })`.
+  A command ProseMirror's own packages export keeps its name only with their signature
+  (`toggleMark(type, attrs?, options?)`, `wrapIn`, `setBlockType`); used as they ship it, it is theirs
+  (`undo`, `findNext`), and one of ours that does something else has another name.
+- **Reading state.** A plugin's state, or a value worked out from a state, is `<thing>Of(state)`
+  (`findOf`, `modeOf`); a yes or no is `is<Thing>(state)` (`isEditable`); at a position,
+  `<thing>At(state, pos)` (`blockIdAt`). A plugin changes its state through effects (`defineEffect`),
+  read with `effectOf(tr, effect)`; never through `tr.setMeta`.
+- **React parts.** A part group's `X.Root` takes its hook's result as `value` (and `onValueChange`
+  where the value is the app's). Parts read context, never `nodeProps`: a part inside a node view
+  reads it with `useNodeProps()`. A hook is `use<Thing>(options?)`, with `Use<Thing>Options` and an
+  exported `Use<Thing>` return type.
+- **Files.** `src/index.ts` is the root entry, `src/react/` and `src/markdown/` the others; each hook
+  is in `src/react/use-<thing>.ts`.
+- **Names.** ProseMirror's and CodeMirror's nouns (node, mark, facet, effect, command, keymap,
+  decoration), the same word for the same thing in every package, and no synonyms.
+- **Types.** No `any`, no `!`, no cast the compiler is told to trust. Where the type system can't say
+  what is true (a facet's output in a map of many facets, ProseMirror's private `domObserver`), the
+  cast is in one small named helper that says why, listed in `scripts/casts-allowed.json`;
+  `npm run verify` fails on any other.
+
 ## Packages
 
 The layers, from the bottom up. The [README](README.md) lists every package.

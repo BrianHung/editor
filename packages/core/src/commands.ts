@@ -209,14 +209,16 @@ export interface NamedCommand extends Command {
 
 /** Options for `defineCommand`. */
 export interface CommandOptions {
+  /** Its name, for debugging. */
+  name: string;
   /** Keys bound to the command, at low priority, once any extension adds a handler: `["Enter"]`. */
   keys?: readonly string[];
   /** What runs when no handler applies. */
   fallback?: Command;
 }
 
-/** A command that extensions add handlers to: `const toggleFold = defineCommand("toggleFold", { keys: ["Mod-."] })`. */
-export function defineCommand(name: string, { keys = [], fallback }: CommandOptions = {}): NamedCommand {
+/** A command that extensions add handlers to: `const toggleFold = defineCommand({ name: "toggleFold", keys: ["Mod-."] })`. */
+export function defineCommand({ name, keys = [], fallback }: CommandOptions): NamedCommand {
   const command: Command = (state, dispatch, view) => {
     for (const handler of facetValue(state, handlers)) if (handler(state, dispatch, view)) return true;
     return fallback ? fallback(state, dispatch, view) : false;
@@ -229,12 +231,12 @@ export function defineCommand(name: string, { keys = [], fallback }: CommandOpti
 }
 
 /** Enter: handlers, then ProseMirror's own (a new line in code, split the block, lift an empty one). */
-export const enter = defineCommand("enter", { keys: ["Enter"], fallback: baseKeymap.Enter });
+export const enter = defineCommand({ name: "enter", keys: ["Enter"], fallback: baseKeymap.Enter });
 /** Backspace: handlers, then ProseMirror's own (delete the selection, join backward, select the node before). */
-export const deleteBackward = defineCommand("deleteBackward", { keys: ["Backspace"], fallback: baseKeymap.Backspace });
+export const deleteBackward = defineCommand({ name: "deleteBackward", keys: ["Backspace"], fallback: baseKeymap.Backspace });
 /** Delete: handlers, then ProseMirror's own (delete the selection, join forward, select the node after). */
-export const deleteForward = defineCommand("deleteForward", { keys: ["Delete"], fallback: baseKeymap.Delete });
+export const deleteForward = defineCommand({ name: "deleteForward", keys: ["Delete"], fallback: baseKeymap.Delete });
 /** Tab: handlers only. */
-export const indent = defineCommand("indent", { keys: ["Tab"] });
+export const indent = defineCommand({ name: "indent", keys: ["Tab"] });
 /** Shift+Tab: handlers only. */
-export const outdent = defineCommand("outdent", { keys: ["Shift-Tab"] });
+export const outdent = defineCommand({ name: "outdent", keys: ["Shift-Tab"] });

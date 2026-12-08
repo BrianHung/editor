@@ -4,7 +4,7 @@ import { type Completion, type CompletionSource, defineAutocomplete, type Option
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { Priority, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds, defineMentions, insertMention } from "@editor-components/mentions";
-import { defineNodeComponent, type NodeViewComponentProps, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
+import { defineNodeComponents, type NodeViewComponentProps, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentType, type CSSProperties, forwardRef, type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
@@ -184,7 +184,7 @@ const defineClaudeMessage = (placeholder: string, onSend: (text: string) => void
   union(
     defineAutocomplete({ sources: [completions] }),
     withPriority(defineMentions({ kinds: { ...defaultMentionKinds, skill: { prefix: "/" } }, backspace: "select" }), Priority.high),
-    withPriority(defineNodeComponent("mention", ClaudeMention), Priority.high),
+    withPriority(defineNodeComponents({ mention: ClaudeMention }), Priority.high),
     // `/` and `@` are the completion sources above; `:` is text.
     defineMessage({ placeholder, onSend }),
   );

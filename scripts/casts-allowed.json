@@ -1,0 +1,22 @@
+[
+  {
+    "file": "packages/core/src/facet.ts",
+    "code": "inputs as unknown as O",
+    "why": "A facet without `combine` outputs its inputs: `O` defaults to `readonly I[]`, which a type parameter's default can't promise."
+  },
+  {
+    "file": "packages/core/src/facet.ts",
+    "code": "value as O",
+    "why": "`outputOf`: a map or slot that holds many facets' outputs can't keep each one's type."
+  },
+  {
+    "file": "packages/core/src/html.ts",
+    "code": "stringDocument as unknown as Document",
+    "why": "`htmlDocument`: a stand-in with only the four methods DOMSerializer calls, for rendering HTML without a DOM."
+  },
+  {
+    "file": "packages/core/src/resolve.ts",
+    "code": "schema as Schema<NodesOf<E>, MarksOf<E>>",
+    "why": "`typed`: an extension's node and mark names are in its type only, so the schema made from them can't be shown to have them."
+  }
+]

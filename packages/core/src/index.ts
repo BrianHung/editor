@@ -5,7 +5,7 @@ export {
   defineMarks,
   defineNodeAttr,
   defineNodes,
-  defineNodeView,
+  defineNodeViews,
   definePlugin,
   type NodeAttrSpec,
   type NodeAttrTarget,

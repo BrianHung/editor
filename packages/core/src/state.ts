@@ -55,9 +55,15 @@ export interface CreateStateOptions {
  */
 export function createState(extension: Extension, { schema: given, content, selection }: CreateStateOptions = {}): EditorState {
   const { schema, plugins } = resolve(extension, given);
-  const doc = content === undefined ? schema.topNodeType.createAndFill()! : parseContent(schema, content);
+  const doc = content === undefined ? emptyDoc(schema) : parseContent(schema, content);
   const at = selection === "end" ? Selection.atEnd(doc) : selection === "start" ? Selection.atStart(doc) : undefined;
   return EditorState.create({ schema, plugins, doc, selection: at });
+}
+
+function emptyDoc(schema: Schema): Node {
+  const doc = schema.topNodeType.createAndFill();
+  if (!doc) throw new RangeError(`"${schema.topNodeType.name}" can't be made empty: its content needs a node that can't be made by itself.`);
+  return doc;
 }
 
 /**
@@ -124,7 +130,7 @@ export interface GetHTMLOptions {
 export function getHTML(doc: Node, { serializer = DOMSerializer.fromSchema(doc.type.schema) }: GetHTMLOptions = {}): string {
   if (typeof document === "undefined") {
     // A `toDOM` that makes real elements (rather than returning a spec) can't run here.
-    const fragment = serializer.serializeFragment(doc.content, { document: htmlDocument as unknown as Document });
+    const fragment = serializer.serializeFragment(doc.content, { document: htmlDocument });
     return String(fragment);
   }
   const el = document.createElement("div");
@@ -149,8 +155,8 @@ export function changedRanges(transactions: readonly Transaction[], include?: (t
   let ranges: { from: number; to: number }[] = [];
   for (const tr of transactions) {
     const writes = !include || include(tr);
-    tr.steps.forEach((step, i) => {
-      const map = tr.mapping.maps[i]!;
+    tr.mapping.maps.forEach((map, i) => {
+      const step = tr.steps[i];
       ranges = ranges.map(({ from, to }) => ({ from: map.map(from, -1), to: map.map(to, 1) }));
       if (!writes) return;
       if (step instanceof AttrStep) {

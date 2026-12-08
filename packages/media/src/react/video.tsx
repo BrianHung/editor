@@ -1,5 +1,5 @@
 import { isSafeMediaSrc, videoAttrsOf } from "@editor-components/media";
-import { defineNodeComponent, type NodeViewComponentProps } from "@editor-components/react";
+import { defineNodeComponents, type NodeViewComponentProps } from "@editor-components/react";
 import { type ComponentType, forwardRef, useContext } from "react";
 import { Caption, Frame, Placeholder, Resize, Root, Shield, Status } from "./block";
 import { useMediaBlock } from "./use-media-block";
@@ -58,5 +58,5 @@ export const VideoView = forwardRef<HTMLElement, NodeViewComponentProps>(functio
  * parts. Add with `defineVideo()`; build the toolbar and picker from `useVideoToolbar` and `useVideoPicker`.
  */
 export function defineVideoViews({ component = VideoView }: { component?: ComponentType<NodeViewComponentProps> } = {}) {
-  return defineNodeComponent("video", component);
+  return defineNodeComponents({ video: component });
 }

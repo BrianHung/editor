@@ -1,7 +1,7 @@
 import { defineAutocomplete } from "@editor-components/autocomplete";
 import { Priority, withPriority } from "@editor-components/core";
 import { MentionView } from "@editor-components/mentions/react";
-import { defineNodeComponent, type NodeViewComponentProps, useExtension } from "@editor-components/react";
+import { defineNodeComponents, type NodeViewComponentProps, useExtension } from "@editor-components/react";
 import { forwardRef } from "react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 import {
@@ -131,7 +131,7 @@ export const LinearMention = forwardRef<HTMLSpanElement, NodeViewComponentProps>
 });
 
 /** Issue mentions drawn as Linear draws them. */
-export const linearMentions = withPriority(defineNodeComponent("mention", LinearMention), Priority.high);
+export const linearMentions = withPriority(defineNodeComponents({ mention: LinearMention }), Priority.high);
 
 /** Linear's `/` and `@` menus over one autocomplete: blocks with their keys, and users and issues from a slow search. */
 export function LinearMenus() {

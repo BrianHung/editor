@@ -5,7 +5,7 @@ import { Slider } from "@base-ui/react/slider";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { Priority, defineKeymap, getText, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds } from "@editor-components/mentions";
-import { defineNodeComponent, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
+import { defineNodeComponents, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import type { Command as PMCommand } from "prosemirror-state";
 import { type ReactElement, useEffect, useRef, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
@@ -69,7 +69,7 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
         // /Model opens the model picker, which a box as narrow as a phone's leaves to the header.
         offers: (command) => !command.more || !latest.current.narrow(),
       }),
-      withPriority(defineNodeComponent("mention", ChatGPTMention), Priority.high),
+      withPriority(defineNodeComponents({ mention: ChatGPTMention }), Priority.high),
       defineMessage({
         placeholder,
         onSend: (text) => latest.current.onSend(text),

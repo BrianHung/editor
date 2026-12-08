@@ -79,7 +79,7 @@ export function defineInputRule(make: InputRule | InputRule[] | ((ctx: Extension
   return facets.inputRules.of(make);
 }
 
-/** A node view for a node type. */
-export function defineNodeView(name: string, view: NodeViewConstructor): Extension<never, never> {
-  return facets.nodeViews.of({ name, view });
+/** Node views by node type, as ProseMirror's `nodeViews` prop: `defineNodeViews({ image: (node) => new ImageView(node) })`. */
+export function defineNodeViews(views: Readonly<Record<string, NodeViewConstructor>>): Extension<never, never> {
+  return many<never, never>(Object.entries(views).map(([name, view]) => facets.nodeViews.of({ name, view })));
 }

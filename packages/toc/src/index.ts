@@ -51,8 +51,8 @@ const sameHeadings = (a: readonly Heading[] | null, b: readonly Heading[] | null
     !!b &&
     a.length === b.length &&
     a.every((h, i) => {
-      const o = b[i]!;
-      return h.id === o.id && h.level === o.level && h.text === o.text && h.pos === o.pos;
+      const o = b[i];
+      return !!o && h.id === o.id && h.level === o.level && h.text === o.text && h.pos === o.pos;
     }));
 
 /**

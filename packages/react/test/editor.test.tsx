@@ -11,7 +11,7 @@ import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import {
   defaultModeLabels,
-  defineNodeComponent,
+  defineNodeComponents,
   Editor,
   type NodeViewComponentProps,
   useCommand,
@@ -306,7 +306,7 @@ function Rule({ nodeProps, ...props }: NodeViewComponentProps) {
 
 test("a node view reads the state it is drawn for: a block added past the old document's end finds itself", async () => {
   render(
-    <Editor.Root extension={union(extension, defineNodeComponent("horizontal_rule", Rule))} defaultContent="<p>a</p>">
+    <Editor.Root extension={union(extension, defineNodeComponents({ horizontal_rule: Rule }))} defaultContent="<p>a</p>">
       <Probe />
       <Editor.Content />
     </Editor.Root>,

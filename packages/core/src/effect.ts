@@ -45,12 +45,9 @@ export function effectsOf<T>(tr: Transaction, type: EffectType<T>): T[] {
 
 /** The value of the last effect of `type` a transaction carries, or undefined when it carries none. */
 export function effectOf<T>(tr: Transaction, type: EffectType<T>): T | undefined {
-  const effects = effectsIn(tr);
-  for (let i = effects.length - 1; i >= 0; i--) {
-    const effect = effects[i]!;
-    if (isEffect(effect, type)) return effect.value;
-  }
-  return undefined;
+  let value: T | undefined;
+  for (const effect of effectsIn(tr)) if (isEffect(effect, type)) value = effect.value;
+  return value;
 }
 
 /** Whether a transaction carries an effect of `type`: for an effect whose value may be `undefined` or `null`. */

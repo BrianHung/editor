@@ -1,7 +1,7 @@
 import { resolveColor } from "@editor-components/extensions/color";
 import type { NodeViewComponentProps } from "@editor-components/react";
-import { type ComponentType, forwardRef } from "react";
-import { TableOfContentsBlock, useTableOfContents } from "./use-table-of-contents";
+import { forwardRef } from "react";
+import { useTableOfContents } from "./use-table-of-contents";
 
 /**
  * A table of contents: a `<nav>` of links, one to each heading, indented by its depth, or a line
@@ -39,22 +39,3 @@ export const TableOfContentsView = forwardRef<HTMLElement, NodeViewComponentProp
     </nav>
   );
 });
-
-/** Each view with the block it draws in context, for `useTableOfContents`; one per component, so it keeps its identity. */
-const provided = new WeakMap<ComponentType<NodeViewComponentProps>, ComponentType<NodeViewComponentProps>>();
-
-/** @internal */
-export function withBlock(View: ComponentType<NodeViewComponentProps>): ComponentType<NodeViewComponentProps> {
-  let wrapped = provided.get(View);
-  if (!wrapped) {
-    wrapped = forwardRef<unknown, Omit<NodeViewComponentProps, "ref">>(function TableOfContents(props, ref) {
-      return (
-        <TableOfContentsBlock.Provider value={props.nodeProps}>
-          <View {...props} ref={ref} />
-        </TableOfContentsBlock.Provider>
-      );
-    });
-    provided.set(View, wrapped);
-  }
-  return wrapped;
-}

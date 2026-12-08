@@ -1,6 +1,6 @@
-import { defineNodeComponent, type NodeViewComponentProps } from "@editor-components/react";
+import { defineNodeComponents, type NodeViewComponentProps } from "@editor-components/react";
 import type { ComponentType } from "react";
-import { TableOfContentsView, withBlock } from "./view";
+import { TableOfContentsView } from "./view";
 
 export { type ActiveHeadingOptions, useActiveHeading } from "./use-active-heading";
 export { defaultTableOfContentsLabels, TableOfContentsLabels } from "./labels";
@@ -15,5 +15,5 @@ export interface TableOfContentsViewsOptions {
 
 /** Draw the `table_of_contents` block with React. Add with `defineTableOfContents()`. */
 export function defineTableOfContentsViews({ component = TableOfContentsView }: TableOfContentsViewsOptions = {}) {
-  return defineNodeComponent("table_of_contents", withBlock(component));
+  return defineNodeComponents({ table_of_contents: component });
 }

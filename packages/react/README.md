@@ -39,11 +39,13 @@ For a view you own (a composer's or a field's, mounted by your own code), `<Edit
 
 `extension`, `schema` and `defaultContent` are read on mount. `schema` is a schema to use rather than one made from the extension (`createState`'s `schema`): give a CRDT binding's schema, and its document as `defaultContent` is used as it is. HTML content needs a DOM to parse, so a server renders the editor empty and the browser fills it in as it hydrates; to render the content on the server too, pass it as JSON (`doc.toJSON()`). `useEditorState(select, equal?)` re-renders a component only when its selected value changes. `useCommand()` runs a ProseMirror command on the view and returns focus to the text. `useExtension(extension)` adds plugins and keys while a component is mounted; when two components add the same extension, it stays until both have unmounted.
 
+`defineNodeComponents({ image: ImageView })` draws node types with React components, through react-prosemirror (`defineMarkComponents` marks). A component passes its `ref` to its outer element and `nodeProps.contentDOMRef` to the element holding `children`; a part inside it (a caption, a toolbar) reads the same `nodeProps` with `useNodeProps()` rather than taking them as a prop.
+
 ## Entry points
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCompartment`, `useExtension`, `defineNodeComponent`, `defineMarkComponent`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `PortalContainerProvider`, `usePortalContainer`, `ModeLabels`, `defaultModeLabels`, `shallowEqual` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCompartment`, `useExtension`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `PortalContainerProvider`, `usePortalContainer`, `ModeLabels`, `defaultModeLabels`, `shallowEqual` |
 | `/tokens.css` | Design tokens (`--editor-*`), light and dark |
 | `/content.css` | Typography for the document, at zero specificity |
 | `/theme.css` | Tailwind v4 utilities for the tokens |

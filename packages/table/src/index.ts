@@ -1,7 +1,7 @@
 import {
   defineKeymap,
   defineNodes,
-  defineNodeView,
+  defineNodeViews,
   definePlugin,
   indent,
   insertParagraph,
@@ -258,7 +258,7 @@ export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeade
     defineNodes({ table_cell: nodes.table_cell, table_header: nodes.table_header }),
     // Resizing draws the table with its view, and comes before cell selection so a press on a border
     // resizes; without it, the same view still draws the table.
-    resizable ? union() : defineNodeView("table", (node) => new View(node)),
+    resizable ? union() : defineNodeViews({ table: (node) => new View(node) }),
     withPriority(
       union(
         resizable ? definePlugin(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),

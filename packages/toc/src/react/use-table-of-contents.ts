@@ -1,7 +1,7 @@
 import { type Heading, headings, type ScrollToHeadingOptions, scrollToHeading, tableOfContentsAttrsOf } from "@editor-components/toc";
-import { type NodeViewComponentProps, useEditorState, useEditorView } from "@editor-components/react";
+import { useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
-import { createContext, type CSSProperties, type MouseEvent, useCallback, useContext } from "react";
+import { type CSSProperties, type MouseEvent, useCallback, useContext } from "react";
 import { TableOfContentsLabels } from "./labels";
 
 /** How far a link sits in, as `--editor-toc-depth`. */
@@ -30,17 +30,13 @@ export interface UseTableOfContents {
   };
 }
 
-/** The block a view draws, from `defineTableOfContentsViews`. */
-export const TableOfContentsBlock = createContext<NodeViewComponentProps["nodeProps"] | null>(null);
-
 /**
  * The state of the table of contents block whose view this is in, for a view of your own: the
  * headings, and props for each one's link. Clicking a link runs `scrollToHeading`. The links take
  * their own pointer events, so a click on one doesn't select the block.
  */
 export function useTableOfContents(options?: ScrollToHeadingOptions): UseTableOfContents {
-  const block = useContext(TableOfContentsBlock);
-  if (!block) throw new Error("useTableOfContents must be inside a table of contents' view (defineTableOfContentsViews).");
+  const block = useNodeProps();
   const view = useEditorView();
   const list = useHeadings();
   const labels = useContext(TableOfContentsLabels);
