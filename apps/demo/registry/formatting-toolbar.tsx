@@ -289,10 +289,11 @@ function Bubble({ className, placement = "above", offset, marks, onLink, actions
             // Appears by the --editor-toolbar-duration, -delay, -easing and -scale tokens; goes at once.
             className="origin-(--transform-origin) font-editor outline-none transition-[opacity,scale] delay-(--editor-toolbar-delay) duration-(--editor-toolbar-duration) ease-(--editor-toolbar-easing) data-starting-style:scale-(--editor-toolbar-scale) data-starting-style:opacity-0 motion-reduce:transition-none"
           >
+            {/* No wider than the room beside the selection: on a phone the buttons scroll, fading at the ends. */}
             <Toolbar.Root
               aria-label="Formatting"
               className={cn(
-                "flex items-center gap-(--editor-toolbar-gap) rounded-editor-toolbar border-(length:--editor-toolbar-border-width) border-editor-toolbar-border bg-editor-toolbar-background p-(--editor-toolbar-padding) text-editor-menu-foreground shadow-editor-toolbar",
+                "editor-scroll-fade flex max-w-(--available-width) items-center gap-(--editor-toolbar-gap) overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none rounded-editor-toolbar border-(length:--editor-toolbar-border-width) border-editor-toolbar-border bg-editor-toolbar-background p-(--editor-toolbar-padding) text-editor-menu-foreground shadow-editor-toolbar",
                 className,
               )}
             >

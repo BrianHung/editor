@@ -149,8 +149,8 @@ function Formatting() {
     <FormattingToolbar
       marks={[]}
       // Faded until the box has focus; a hover changes nothing, but on a button that's on. On a phone
-      // the row scrolls, its end fading out, and padded by the fade so the last button scrolls clear.
-      className="h-[38px] items-start gap-1 rounded-t-[8px] p-1 *:mt-0.5 max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:pr-6 max-sm:[mask-image:linear-gradient(to_left,transparent,black_24px)] max-sm:[scrollbar-width:none] max-sm:*:shrink-0 [&>button]:opacity-30 group-focus-within/composer:[&>button]:opacity-100"
+      // the row scrolls, fading out at the ends there's more to scroll to.
+      className="h-[38px] items-start gap-1 rounded-t-[8px] p-1 *:mt-0.5 max-sm:editor-scroll-fade max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:[scrollbar-width:none] max-sm:*:shrink-0 [&>button]:opacity-30 group-focus-within/composer:[&>button]:opacity-100"
     >
       {MARKS.map((m) => (
         <TipButton key={m.mark} tip={{ label: m.label, keys: m.keys }}>

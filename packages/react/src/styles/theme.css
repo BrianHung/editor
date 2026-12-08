@@ -58,3 +58,45 @@
   --color-editor-avatar-foreground: var(--editor-avatar-foreground);
   --radius-editor-avatar: var(--editor-avatar-radius);
 }
+
+/*
+ * `editor-scroll-fade`: a row that scrolls sideways (a toolbar on a phone) fades out at each end it
+ * can still scroll toward, so a button cut by the edge reads as more to scroll to. The mask is the
+ * animation's, so a row with nothing to scroll keeps its shadow; where scroll-driven animations
+ * aren't supported the row only scrolls.
+ */
+@property --editor-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --editor-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes editor-scroll-fade {
+  from {
+    --editor-fade-start: 0px;
+    --editor-fade-end: 24px;
+    mask-image: var(--editor-fade);
+  }
+  10% {
+    --editor-fade-start: 24px;
+  }
+  90% {
+    --editor-fade-end: 24px;
+  }
+  to {
+    --editor-fade-start: 24px;
+    --editor-fade-end: 0px;
+    mask-image: var(--editor-fade);
+  }
+}
+@utility editor-scroll-fade {
+  @supports (animation-timeline: scroll()) {
+    --editor-fade: linear-gradient(to right, transparent, #000 var(--editor-fade-start), #000 calc(100% - var(--editor-fade-end)), transparent);
+    animation: editor-scroll-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
