@@ -35,8 +35,10 @@ export interface SlashItem {
 
 /** A kind of block from `BLOCKS`, as a / menu item: its command, icon and node, with how the menu lists it. */
 const kind = (label: string, item: Pick<SlashItem, "group" | "shortcut" | "description" | "keywords">): SlashItem => {
-  const { icon, command, node } = BLOCKS.find((c) => c.label === label)!;
-  return { label, icon: icon!, command, node, ...item };
+  const block = BLOCKS.find((c) => c.label === label);
+  if (!block?.icon) throw new Error(`"${label}" isn't a block with an icon in BLOCKS.`);
+  const { icon, command, node } = block;
+  return { label, icon, command, node, ...item };
 };
 
 /** The basic blocks: text, headings and toggle headings, lists, to-dos, quote, code, callout, divider, equations, a table, an image, a video, a file, an embed, columns and a table of contents. */

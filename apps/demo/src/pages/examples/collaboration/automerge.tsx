@@ -40,7 +40,8 @@ function replica(person: Person, start: A.Doc<Text>) {
       let patches: A.Patch[] = [];
       let info: A.PatchInfo<Text> | undefined;
       const next = A.change(doc, { patchCallback: (p, i) => ((patches = p), (info = i)) }, fn);
-      commit(next, patches, info!);
+      if (info) commit(next, patches, info);
+      else doc = next;
       const changes = A.getChanges(before, next);
       for (const send of local) send(changes);
     },
@@ -48,7 +49,7 @@ function replica(person: Person, start: A.Doc<Text>) {
       let patches: A.Patch[] = [];
       let info: A.PatchInfo<Text> | undefined;
       const [next] = A.applyChanges(doc, changes, { patchCallback: (p, i) => ((patches = p), (info = i)) });
-      if (patches.length) commit(next, patches, info!);
+      if (patches.length && info) commit(next, patches, info);
       else doc = next;
     },
     // biome-ignore lint/suspicious/noExplicitAny: one signature for the binding's "change" and presence's "ephemeral-message".
@@ -116,8 +117,11 @@ function room() {
  * them, so they must be the editor's, not the copies the adapter made its schema with.
  */
 function rebind(adapter: SchemaAdapter, schema: Schema): SchemaAdapter {
-  const node = (type: { name: string }) => schema.nodes[type.name]!;
-  const mark = (type: { name: string }) => schema.marks[type.name]!;
+  const missing = (name: string): never => {
+    throw new RangeError(`"${name}" isn't in the editor's schema.`);
+  };
+  const node = ({ name }: { name: string }) => schema.nodes[name] ?? missing(name);
+  const mark = ({ name }: { name: string }) => schema.marks[name] ?? missing(name);
   return Object.assign(Object.create(SchemaAdapter.prototype), adapter, {
     schema,
     unknownBlock: node(adapter.unknownBlock),

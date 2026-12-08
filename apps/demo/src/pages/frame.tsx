@@ -23,7 +23,9 @@ const PAGES = [
 /** Renders a page: links to the others above it, in a column (or wide, for the gallery). */
 export function mount(page: React.ReactNode, { wide = false }: { wide?: boolean } = {}) {
   const here = location.pathname;
-  createRoot(document.getElementById("root")!).render(
+  const root = document.getElementById("root");
+  if (!root) throw new Error("The page has no #root to mount in.");
+  createRoot(root).render(
     <TooltipProvider>
       {/* The registry's colors for the whole page; each style sets its own over them. */}
       <PaletteStyle />

@@ -116,7 +116,7 @@ const placeholder = (appStyle: Style) => appStyle.placeholder ?? "How can I help
 
 const tabFromHash = (): StyleId => {
   const id = location.hash.slice(1);
-  return STYLES.some((l) => l.id === id) ? (id as StyleId) : STYLES[0]!.id;
+  return (STYLES.find((l) => l.id === id) ?? STYLES[0]).id;
 };
 const onHashChange = (change: () => void) => {
   window.addEventListener("hashchange", change);
@@ -126,7 +126,7 @@ const onHashChange = (change: () => void) => {
 export function GalleryPage() {
   // The URL's tab, read before the first paint; a page rendered ahead (the docs site's) has no hash,
   // so it shows the first and hydrates to the URL's.
-  const styleId = React.useSyncExternalStore(onHashChange, tabFromHash, () => STYLES[0]!.id);
+  const styleId = React.useSyncExternalStore(onHashChange, tabFromHash, () => STYLES[0].id);
   const appStyle = styleById(styleId);
   // The underline moves only when a tab is picked, not as the page takes the URL's.
   const [picked, setPicked] = React.useState(false);

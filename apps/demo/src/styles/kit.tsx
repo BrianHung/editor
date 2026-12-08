@@ -3,6 +3,7 @@ import * as React from "react";
 import { PaletteStyle } from "@/components/ui/color-palette";
 import { cn } from "@/lib/utils";
 import { PALETTES } from "./palettes";
+import type { StyleId } from "./style";
 
 /** A color for light and dark: the scene follows the site's color scheme. */
 export const ld = (light: string, dark: string) => `light-dark(${light}, ${dark})`;
@@ -30,7 +31,7 @@ export function SceneFrame({
   children,
 }: {
   label: string;
-  styleId: string;
+  styleId: StyleId;
   height?: number;
   className?: string;
   style?: React.CSSProperties;
@@ -58,7 +59,7 @@ export function SceneFrame({
  * of the body, so menus get the style's tokens without being clipped by the frame; and the style's
  * palette, for the text and the menus both.
  */
-export function StylePortal({ styleId, children }: { styleId: string; children: React.ReactNode }) {
+export function StylePortal({ styleId, children }: { styleId: StyleId; children: React.ReactNode }) {
   const [container, setContainer] = React.useState<HTMLElement | null>(null);
   React.useEffect(() => {
     const el = document.createElement("div");

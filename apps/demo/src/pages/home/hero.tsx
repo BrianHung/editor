@@ -3,8 +3,14 @@ import { ClientOnly, CodeBlock, Collapsible, CopyButton, Tabs } from "@/componen
 import { registrySource, STYLES, type StyleId, styleById, styleSource } from "@/styles";
 import { SceneFlush } from "@/styles/kit";
 
+interface StyleFile {
+  name: string;
+  code: string;
+  lang: "tsx" | "css";
+}
+
 /** The files behind a style: the registry item, the scene that places it, and the style's tokens. */
-export function styleFiles(id: StyleId) {
+export function styleFiles(id: StyleId): [StyleFile, ...StyleFile[]] {
   const appStyle = styleById(id);
   return [
     { name: `components/ui/${appStyle.item}.tsx`, code: registrySource(appStyle.item), lang: "tsx" as const },
@@ -18,8 +24,8 @@ export function Hero() {
   const [id, setId] = React.useState<StyleId>("notion");
   const appStyle = styleById(id);
   const files = React.useMemo(() => styleFiles(id), [id]);
-  const [fileName, setFileName] = React.useState(files[0]!.name);
-  const file = files.find((f) => f.name === fileName) ?? files[0]!;
+  const [fileName, setFileName] = React.useState(files[0].name);
+  const file = files.find((f) => f.name === fileName) ?? files[0];
 
   return (
     <div className="flex flex-col gap-4">
@@ -28,7 +34,7 @@ export function Hero() {
         value={id}
         onChange={(next) => {
           setId(next);
-          setFileName(styleFiles(next)[0]!.name);
+          setFileName(styleFiles(next)[0].name);
         }}
         items={STYLES.map((l) => ({ value: l.id, label: l.label }))}
       />

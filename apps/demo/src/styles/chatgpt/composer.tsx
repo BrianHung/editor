@@ -194,7 +194,7 @@ function ModelPicker({
 }) {
   const container = usePortalContainer();
   const [effort, setEffort] = useState(1);
-  const [model, setModel] = useState(MODELS[0]!.id);
+  const [model, setModel] = useState("gpt-6.2");
   const [list, setList] = useState(false);
   const models = useRef<HTMLDivElement>(null);
   // The list opens on the current model, for the arrows to move from.
