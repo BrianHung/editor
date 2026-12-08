@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 
 const LIMIT = 280;
 
+const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+
 const extension = union(defineBasicExtension(), defineCharacterCount({ maxCharacters: LIMIT }));
 
 /** The count under the text: the selection's while there is one, else the document's, and what is left. */
@@ -18,7 +20,7 @@ function Count() {
     <p aria-live="polite" className="flex w-full max-w-xl justify-between text-muted-foreground text-xs tabular-nums">
       <span>
         {selection ? "Selected: " : ""}
-        {shown.characters} characters, {shown.words} words
+        {count(shown.characters, "character")}, {count(shown.words, "word")}
       </span>
       <span className={cn(remaining !== null && remaining <= 20 && "text-destructive")}>
         {characters}/{LIMIT}

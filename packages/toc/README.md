@@ -25,7 +25,7 @@ const extension = union(defineBasicExtension(), defineBlockIds(), defineTableOfC
 ## Headings
 
 ```ts
-import { headings, scrollToHeading } from "@editor-components/toc";
+import { headingsOf, scrollToHeading } from "@editor-components/toc";
 
 headingsOf(state); // [{ id: "3f9a0c1e2b4d", level: 1, text: "Plan", pos: 0 }, …]
 scrollToHeading("3f9a0c1e2b4d")(view.state, view.dispatch, view);
