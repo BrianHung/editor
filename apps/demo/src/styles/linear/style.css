@@ -206,6 +206,15 @@
   margin-block-start: 6px;
 }
 
+/* Lists of different kinds side by side are separate blocks in Linear, 16px apart; flat items of
+ * another kind start a new one. */
+.style-linear [data-slot="editor-content"] > .prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"],
+.style-linear [data-slot="editor-content"] > .prosemirror-flat-list:not([data-list-kind="ordered"]) + [data-list-kind="ordered"],
+.style-linear [data-slot="editor-content"] > .prosemirror-flat-list:not([data-list-kind="task"]) + [data-list-kind="task"],
+.style-linear [data-slot="editor-content"] > .prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"] {
+  margin-block-start: 16px;
+}
+
 .style-linear [data-slot="editor-content"] > :is(h1, h2) + * {
   margin-block-start: 16px;
 }
