@@ -281,7 +281,7 @@ function Bubble({ className, placement = "above", offset, marks, onLink, actions
             <Toolbar.Root
               aria-label="Formatting"
               className={cn(
-                "editor-scroll-fade flex max-w-(--available-width) items-center gap-(--editor-toolbar-gap) overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none rounded-editor-toolbar border-(length:--editor-toolbar-border-width) border-editor-toolbar-border bg-editor-toolbar-background p-[var(--editor-toolbar-padding,var(--editor-menu-padding))] text-editor-menu-foreground shadow-editor-toolbar",
+                "editor-scroll-fade flex max-w-(--available-width) items-center gap-(--editor-toolbar-gap) overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none rounded-editor-toolbar border-(length:--editor-toolbar-border-width) border-editor-toolbar-border bg-editor-toolbar-background p-[var(--editor-toolbar-padding,var(--editor-menu-padding-block)_var(--editor-menu-padding-inline))] text-editor-menu-foreground shadow-editor-toolbar",
                 className,
               )}
             >

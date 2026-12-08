@@ -13,7 +13,7 @@ export function FormattingToolbarDemo() {
       defaultContent="<p>Select some of this text, then make it <strong>bold</strong>, <em>italic</em>, <s>struck through</s> or <code>code</code>, and give it a color.</p>"
     >
       <div className="flex w-full max-w-xl flex-col gap-4">
-        <FormattingToolbar className="w-fit rounded-editor-menu border border-editor-menu-border bg-editor-menu-background p-(--editor-menu-padding) shadow-editor-menu" />
+        <FormattingToolbar className="w-fit rounded-editor-menu border border-editor-menu-border bg-editor-menu-background py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) shadow-editor-menu" />
         <Editor.Content aria-label="Formatting toolbar demo" />
       </div>
     </Editor.Root>

@@ -102,7 +102,7 @@ export function useScrollFade(list?: (menu: HTMLElement) => HTMLElement | null) 
 
 /** The menu's surface, for menus and other popups that should look like one. */
 export const menuSurface =
-  "font-editor rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background p-(--editor-menu-padding) font-(--editor-menu-font-weight) text-editor-menu-foreground shadow-editor-menu outline-none";
+  "font-editor rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) font-(--editor-menu-font-weight) text-editor-menu-foreground shadow-editor-menu outline-none";
 
 /**
  * How a menu opens, by the --editor-menu-duration, -easing and -scale tokens: a fade from a slight

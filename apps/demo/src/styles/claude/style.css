@@ -83,14 +83,14 @@
   --editor-menu-match-weight: 600;
   --editor-menu-item-radius: 8px;
   --editor-language-search-radius: 6px;
-  --editor-menu-padding: 6px;
+  --editor-menu-padding-block: 6px;
+  --editor-menu-padding-inline: 6px;
   --editor-language-search-margin: 0.25rem 0.25rem 0;
   --editor-block-menu-search-margin: 0 0 0.25rem;
   --editor-toolbar-padding: 0.25rem;
   --editor-menu-font-size: 14px;
   --editor-menu-line-height: 20px;
   --editor-menu-width: 26.25rem;
-  --editor-menu-people-width: 20rem;
   --editor-menu-icon-size: 20px;
   --editor-menu-item-icon-size: 20px;
   --editor-menu-icon-foreground: currentColor;
@@ -154,6 +154,11 @@
   --editor-list-number-4: lower-roman;
   --editor-list-number-5: lower-roman;
   --editor-list-number-6: lower-roman;
+}
+
+/* The `@` menu: 320px, narrower than the others. */
+.style-claude [data-menu="people"] {
+  --editor-menu-width: 20rem;
 }
 
 .dark .style-claude {

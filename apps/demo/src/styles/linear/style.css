@@ -43,7 +43,8 @@
   --editor-menu-foreground: light-dark(lch(10 0 282), lch(100 0 272));
   --editor-menu-muted: light-dark(lch(40 1 282), lch(64.714 1.425 272));
   --editor-menu-enter-foreground: light-dark(#737373, #a3a3a3);
-  --editor-menu-padding: 4px;
+  --editor-menu-padding-block: 4px;
+  --editor-menu-padding-inline: 4px;
   --editor-menu-icon-size: 20px;
   --editor-menu-icon-border: transparent;
   --editor-menu-icon-background: transparent;
@@ -109,7 +110,6 @@
   --editor-menu-icon-foreground: var(--editor-menu-muted);
   --editor-menu-emoji-size: 15px;
   --editor-menu-font-weight: 450;
-  --editor-menu-people-width: 351px;
   --editor-menu-avatar-size: 18px;
   --editor-mention-weight: 450;
   --editor-menu-group-label-display: none;

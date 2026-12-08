@@ -47,13 +47,13 @@
   --editor-language-search-background: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
   --editor-menu-item-radius: 12px;
   --editor-language-search-radius: 6px;
-  --editor-menu-padding: 8px;
+  --editor-menu-padding-block: 8px;
+  --editor-menu-padding-inline: 8px;
   --editor-language-search-margin: 0.25rem 0.25rem 0;
   --editor-block-menu-search-margin: 0 0 0.25rem;
   --editor-toolbar-padding: 0.25rem;
   --editor-menu-font-size: 14px;
   --editor-menu-width: 48rem;
-  --editor-menu-people-width: 20rem;
   --editor-menu-icon-size: 20px;
   --editor-menu-icon-background: transparent;
   --editor-menu-icon-border: transparent;

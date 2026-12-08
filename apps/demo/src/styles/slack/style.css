@@ -37,8 +37,9 @@
   --editor-menu-foreground: light-dark(#1d1c1d, #d1d2d3);
   --editor-menu-muted: light-dark(#454447, #b9babd);
   --editor-menu-icon-foreground: light-dark(#737373, #a3a3a3);
-  --editor-menu-padding: 8px 0;
-  /* The menus' padding is two values, so the search fields' margins aren't taken from it. */
+  --editor-menu-padding-block: 8px;
+  --editor-menu-padding-inline: 0px;
+  /* The search fields sit 4px in, though the rows run edge to edge. */
   --editor-language-search-margin: 0.25rem 0.25rem 0;
   --editor-block-menu-search-margin: 0 0 0.25rem;
   --editor-toolbar-padding: 0.25rem;
@@ -52,7 +53,6 @@
   --editor-menu-emoji-size: 22px;
   --editor-menu-emoji-width: 26.25rem;
   --editor-menu-emoji-max-height: 13.75rem;
-  --editor-menu-people-width: 26.25rem;
   --editor-menu-match-color: light-dark(currentColor, #dea700);
   --editor-menu-match-background: light-dark(#ffc6002e, #a073002e);
   --editor-menu-enter-display: inline-block;
@@ -120,6 +120,11 @@
   /* A sent message's mention of @channel, @here or @everyone (light: --dt_color-surf-hgl-3). */
   --editor-broadcast-background: light-dark(rgb(255 198 0 / 0.18), rgb(242 199 68 / 0.2));
   --editor-broadcast-foreground: light-dark(#1d1c1d, #f2c744);
+}
+
+/* The `@` and `#` menus: at least 420px. */
+.style-slack [data-menu="people"] {
+  --editor-menu-width: 26.25rem;
 }
 
 /* The people menu doesn't mark what matched; the emoji menu does. */

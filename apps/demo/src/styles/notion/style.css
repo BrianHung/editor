@@ -92,7 +92,8 @@
   /* Notion's #a19e99 and #7d7a75, moved to 4.5:1 on the menu and its highlight */
   --editor-menu-muted: light-dark(#716f6b, #999793);
   --editor-menu-enter-foreground: light-dark(#737373, #a3a3a3);
-  --editor-menu-padding: 4px;
+  --editor-menu-padding-block: 4px;
+  --editor-menu-padding-inline: 4px;
   --editor-menu-font-size: 14px;
   --editor-menu-line-height: 1.2;
   --editor-menu-icon-size: 2.875rem;
@@ -107,7 +108,6 @@
   --editor-menu-item-gap: 8px;
   --editor-menu-item-radius: 6px;
   --editor-menu-width: 324px;
-  --editor-menu-people-width: 20rem;
   --editor-menu-max-height: 448px;
   --editor-menu-trigger-gap: 6.5px;
   --editor-menu-trigger-shift: -1px;

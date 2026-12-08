@@ -238,11 +238,11 @@ function Row({ option }: { option: Option<SlackOption> }) {
 }
 
 /** As wide as its rows, at least the people menu's width. */
-const NARROW = "w-max min-w-[min(var(--editor-menu-people-width),var(--available-width))] max-w-(--available-width) [--editor-menu-max-height:18rem]";
+const NARROW = "w-max min-w-[min(var(--editor-menu-width),var(--available-width))] max-w-(--available-width) [--editor-menu-max-height:18rem]";
 const LISTS = {
-  person: { label: "People", className: NARROW },
-  channel: { label: "Channels", className: NARROW },
-  shortcut: { label: "Shortcuts", className: "w-[min(35.75rem,var(--available-width))] rounded-[8px] [--editor-menu-max-height:262px]" },
+  person: { label: "People", menu: "people", className: NARROW },
+  channel: { label: "Channels", menu: "people", className: NARROW },
+  shortcut: { label: "Shortcuts", menu: "shortcuts", className: "w-[min(35.75rem,var(--available-width))] rounded-[8px] [--editor-menu-max-height:262px]" },
 };
 
 /**
@@ -256,6 +256,7 @@ export function SlackMenus() {
     <AutocompleteMenu<SlackOption>
       aria-label={list.label}
       trigger={["@", "#", "/"]}
+      menu={list.menu}
       className={list.className}
       itemClassName={kind === "shortcut" ? "h-15 shrink-0 items-start py-2.5 pr-4 pl-2" : undefined}
     >

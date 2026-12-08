@@ -400,7 +400,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
                   aria-label={label}
                   onMouseMove={(e) => (e.movementX || e.movementY) && setPointer(true)}
                   className={cn(
-                    "min-h-0 flex-1 overflow-y-auto overscroll-contain p-(--editor-menu-padding) [scrollbar-width:thin]",
+                    "min-h-0 flex-1 overflow-y-auto overscroll-contain py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) [scrollbar-width:thin]",
                     (bare || (!groups.length && !end)) && "p-0",
                   )}
                 >
@@ -410,7 +410,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
                         <div
                           aria-hidden
                           data-slot="menu-separator"
-                          className="mx-[var(--editor-menu-separator-inset,calc(var(--editor-menu-padding)*-1))] mt-(--editor-menu-separator-margin) mb-[var(--editor-menu-separator-margin-after,var(--editor-menu-separator-margin))] h-[var(--editor-menu-separator-height,var(--editor-menu-border-width))] bg-editor-menu-separator [display:var(--editor-menu-separator-display)]"
+                          className="mx-[var(--editor-menu-separator-inset,calc(var(--editor-menu-padding-inline)*-1))] mt-(--editor-menu-separator-margin) mb-[var(--editor-menu-separator-margin-after,var(--editor-menu-separator-margin))] h-[var(--editor-menu-separator-height,var(--editor-menu-border-width))] bg-editor-menu-separator [display:var(--editor-menu-separator-display)]"
                         />
                       )}
                       <Autocomplete.Group
@@ -438,12 +438,12 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
                 <Autocomplete.Status
                   pending={inSection ? undefined : pending}
                   empty={empty}
-                  className="m-(--editor-menu-padding) flex min-h-(--editor-menu-item-height) flex-none flex-col justify-center px-(--editor-menu-item-padding-x) text-(length:--editor-menu-font-size) text-editor-menu-muted empty:hidden"
+                  className="my-(--editor-menu-padding-block) mx-(--editor-menu-padding-inline) flex min-h-(--editor-menu-item-height) flex-none flex-col justify-center px-(--editor-menu-item-padding-x) text-(length:--editor-menu-font-size) text-editor-menu-muted empty:hidden"
                 />
                 {(footer || closeRow) && (
                   <div
                     className={cn(
-                      "flex-none border-editor-menu-separator border-t-[length:var(--editor-menu-footer-border-width,1px)] p-(--editor-menu-padding)",
+                      "flex-none border-editor-menu-separator border-t-[length:var(--editor-menu-footer-border-width,1px)] py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline)",
                       bare && "border-t-0",
                     )}
                   >

@@ -214,7 +214,7 @@ export function GalleryPage() {
           appStyle={appStyle}
         >
           <Editor.Root extension={page} defaultContent={SAMPLES.toolbar}>
-            <FormattingToolbar className="mb-3 w-fit rounded-editor-menu border border-editor-menu-border bg-editor-menu-background p-(--editor-menu-padding) shadow-editor-menu" />
+            <FormattingToolbar className="mb-3 w-fit rounded-editor-menu border border-editor-menu-border bg-editor-menu-background py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) shadow-editor-menu" />
             <Editor.Content aria-label={`${appStyle.label} formatting sample`} />
           </Editor.Root>
         </GalleryCard>

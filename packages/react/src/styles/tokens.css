@@ -270,7 +270,9 @@
   --editor-menu-radius: 8px;
   --editor-menu-item-radius: 6px;
   --editor-menu-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
-  --editor-menu-padding: 0.25rem;
+  /* Around a menu's rows: above and below, and at the sides */
+  --editor-menu-padding-block: 0.25rem;
+  --editor-menu-padding-inline: 0.25rem;
   --editor-menu-width: 20rem;
   /* From a trigger's chip to its menu, and the menu's edge from the chip's (negative: further left). */
   --editor-menu-trigger-gap: 4px;
@@ -303,8 +305,7 @@
   --editor-menu-emoji-width: 18rem;
   --editor-menu-emoji-max-height: 18rem;
   --editor-menu-icon-glyph-size: 1.1rem;
-  /* Unset, with fallbacks: the `@` menu's width, --editor-menu-people-width (to --editor-menu-width),
-     a menu item's icon box, --editor-menu-item-icon-size (to the glyph size), and its color,
+  /* Unset, with fallbacks: a menu item's icon box, --editor-menu-item-icon-size (to the glyph size), and its color,
      --editor-menu-icon-foreground (to --editor-menu-muted) */
   /* Between an item's label and its description, after a space */
   --editor-menu-description-gap: 0.25rem;
@@ -344,8 +345,8 @@
   --editor-language-search-height: 1.75rem;
   --editor-language-search-padding-x: 0.5rem;
   --editor-language-search-focus-shadow: none;
-  /* Unset, with fallbacks: the search field's --editor-language-search-margin (--editor-menu-padding
-     but below), -radius (to --editor-menu-item-radius), -background (--editor-menu-highlight at 40%),
+  /* Unset, with fallbacks: the search field's --editor-language-search-margin (the menu's
+     padding but below), -radius (to --editor-menu-item-radius), -background (--editor-menu-highlight at 40%),
      -font-size (to --editor-menu-font-size) and -placeholder (to --editor-menu-muted),
      --editor-language-menu-max-height (15rem), --editor-language-item-height
      and -item-padding-x (to the menus' --editor-menu-item-height and -padding-x), and
@@ -358,7 +359,7 @@
   --editor-link-input-background: transparent;
   --editor-link-input-focus-shadow: none;
   /* The block menu: its width. Unset, with fallbacks: its search field's --editor-block-menu-search-margin
-     (--editor-menu-padding below; drawn with the --editor-language-search-* tokens), and its footer's
+     (the menu's block padding below; drawn with the --editor-language-search-* tokens), and its footer's
      --editor-block-menu-footer-padding (0.25rem by --editor-menu-item-padding-x) */
   --editor-block-menu-width: auto;
   /* An on/off switch at a menu item's end: Wrap code. Unset, with fallbacks: --editor-switch-background

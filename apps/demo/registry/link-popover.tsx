@@ -85,7 +85,7 @@ function Popup({ className, suggestions, suggestionsLabel = "Recents" }: LinkPop
               finalFocus={false}
               className={cn(
                 "flex w-[min(var(--available-width),var(--editor-link-popover-width))] origin-(--transform-origin) items-center gap-1 outline-none",
-                "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background p-[var(--editor-link-popover-padding,var(--editor-toolbar-padding,var(--editor-menu-padding)))] text-editor-menu-foreground text-sm shadow-editor-menu",
+                "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background p-[var(--editor-link-popover-padding,var(--editor-toolbar-padding,var(--editor-menu-padding-block)_var(--editor-menu-padding-inline)))] text-editor-menu-foreground text-sm shadow-editor-menu",
                 "transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
                 link.mode === "edit" && suggestions && "p-0",
                 className,
@@ -143,7 +143,7 @@ function EditWithSuggestions({ link, suggestions, label }: { link: UseLinkPopove
     <div className="flex min-w-0 flex-1 flex-col">
       <div
         className={cn(
-          "flex items-center gap-1 p-[var(--editor-link-popover-padding,var(--editor-toolbar-padding,var(--editor-menu-padding)))]",
+          "flex items-center gap-1 p-[var(--editor-link-popover-padding,var(--editor-toolbar-padding,var(--editor-menu-padding-block)_var(--editor-menu-padding-inline)))]",
           shown.length > 0 && "pb-2",
         )}
       >

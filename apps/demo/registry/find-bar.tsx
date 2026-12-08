@@ -134,7 +134,7 @@ export function FindBar({ replace = true, className }: { replace?: boolean; clas
               className,
             )}
           >
-            <Find.Root value={find} className="flex flex-col gap-1 p-(--editor-menu-padding)">
+            <Find.Root value={find} className="flex flex-col gap-1 py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline)">
               <div className="flex items-center gap-1">
                 <div className={cn(field, "has-[[data-invalid]]:border-destructive")}>
                   <Find.Input className={input} />
