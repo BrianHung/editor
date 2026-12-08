@@ -1,4 +1,4 @@
-// The gallery's looks set their apps' own fonts. React puts these in <head>.
+// The gallery's styles set their apps' own fonts. React puts these in <head>.
 export function SceneFonts() {
   return (
     <>
