@@ -159,16 +159,24 @@ function blockHandleView(view: EditorView) {
     pressed = true;
     cancelAnimationFrame(frame);
   };
+  // A finger hovers nothing: the mouse events a tap fires after its pointer events show no handle,
+  // as Notion's phone app shows none, and the block's menu is ⌘/ away.
+  let touch = false;
+  const pointer = (e: PointerEvent) => {
+    touch = e.pointerType === "touch";
+  };
   const up = (e: MouseEvent) => {
     pressed = false;
-    if (e.target instanceof Node && view.dom.contains(e.target)) follow(e.clientX, e.clientY);
+    if (!touch && e.target instanceof Node && view.dom.contains(e.target)) follow(e.clientX, e.clientY);
   };
   const move = (e: MouseEvent) => {
     if (e.buttons) return cancelAnimationFrame(frame);
     pressed = false;
-    follow(e.clientX, e.clientY);
+    if (!touch) follow(e.clientX, e.clientY);
   };
   view.dom.addEventListener("mousemove", move);
+  window.addEventListener("pointerdown", pointer, true);
+  window.addEventListener("pointermove", pointer, true);
   window.addEventListener("mousedown", down, true);
   window.addEventListener("mouseup", up, true);
 
@@ -212,6 +220,8 @@ function blockHandleView(view: EditorView) {
     destroy: () => {
       cancelAnimationFrame(frame);
       view.dom.removeEventListener("mousemove", move);
+      window.removeEventListener("pointerdown", pointer, true);
+      window.removeEventListener("pointermove", pointer, true);
       window.removeEventListener("mousedown", down, true);
       window.removeEventListener("mouseup", up, true);
       listen(false);

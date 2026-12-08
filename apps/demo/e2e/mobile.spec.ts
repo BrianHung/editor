@@ -25,3 +25,12 @@ test("Phone: the Linear issue keeps its identifier on one line and truncates the
   expect(titleBox?.height).toBeLessThan(20);
   expect(Math.abs((idBox?.y ?? 0) - (titleBox?.y ?? 0))).toBeLessThan(2);
 });
+
+test("Phone: a tap in the page shows no block handle, as a finger hovers nothing", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.getByText("Ship the gallery").tap();
+  // The handle follows the pointer a frame later.
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await expect(page.getByRole("button", { name: "Block options" })).toHaveCount(0);
+});
