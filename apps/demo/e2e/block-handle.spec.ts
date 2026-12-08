@@ -87,8 +87,10 @@ test("a block dragged by its handle shows a line between blocks where it will la
   const from = (await handle.boundingBox())!;
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
-  // Into the lower half of the fourth block: the line is in the gap below it, as wide as the block.
+  // Into the lower half of the fourth block: the line is between its text and the next block, as
+  // wide as the block.
   const target = (await blocks.nth(3).boundingBox())!;
+  const words = (await blocks.nth(3).locator("p").last().boundingBox())!;
   const next = (await blocks.nth(4).boundingBox())!;
   await page.mouse.move(target.x + 60, target.y + target.height - 2, { steps: 10 });
   // The browser sends dragover again while the pointer rests; a last small move stands in for it.
@@ -96,7 +98,7 @@ test("a block dragged by its handle shows a line between blocks where it will la
   await expect(line).toHaveCount(1);
   const drawn = (await line.boundingBox())!;
   const middle = drawn.y + drawn.height / 2;
-  expect(middle).toBeGreaterThan(target.y + target.height - 4);
+  expect(middle).toBeGreaterThan(words.y + words.height - 4);
   expect(middle).toBeLessThan(next.y + 4);
   expect(Math.abs(drawn.width - target.width)).toBeLessThan(2);
   await expect(page.locator(".editor-drop-cursor")).toBeHidden();
