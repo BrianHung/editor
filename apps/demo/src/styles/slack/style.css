@@ -10,27 +10,43 @@
   --editor-font-size: 15px;
   --editor-line-height: 1.5;
   --editor-block-gap: 0;
+  --editor-list-item-gap: 0.125rem;
   /* Lists, measured in Slack: each level 28px in; bullets •, ◦ and ▪ and numbers 1., a. and i., repeating. */
   --editor-list-indent: 28px;
   --editor-muted: light-dark(#5e5d60, #9a9b9e);
+  --editor-code-caption-foreground: light-dark(#737373, #a3a3a3);
+  --editor-mention-identifier-color: light-dark(#737373, #a3a3a3);
   --editor-code-background: light-dark(rgb(29 28 29 / 0.04), rgb(232 232 232 / 0.04));
+  --editor-math-hover-background: light-dark(#f5f5f5, #262626);
   --editor-code-foreground: light-dark(#bc6000, #cc771f);
   --editor-font-mono: Monaco, Menlo, Consolas, "Courier New", monospace;
+  --editor-page-font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   --editor-link: light-dark(#1264a3, #2ba5ce);
   --editor-radius: 3px;
   --editor-menu-background: light-dark(#f8f8f8, #212428);
+  --editor-toolbar-background: light-dark(#ffffff, #171717);
   --editor-menu-border: transparent;
   --editor-menu-border-width: 0px;
   --editor-menu-radius: 6px;
+  --editor-toolbar-radius: 8px;
   --editor-menu-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
+  --editor-toolbar-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
   --editor-menu-highlight: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
+  --editor-language-search-background: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
   --editor-menu-highlight-foreground: inherit;
   --editor-menu-foreground: light-dark(#1d1c1d, #d1d2d3);
   --editor-menu-muted: light-dark(#454447, #b9babd);
+  --editor-menu-icon-foreground: light-dark(#737373, #a3a3a3);
   --editor-menu-padding: 8px 0;
+  /* The menus' padding is two values, so the search fields' margins aren't taken from it. */
+  --editor-language-search-margin: 0.25rem 0.25rem 0;
+  --editor-block-menu-search-margin: 0 0 0.25rem;
+  --editor-toolbar-padding: 0.25rem;
   --editor-menu-item-radius: 0;
+  --editor-language-search-radius: 6px;
   --editor-menu-item-height: 32px;
   --editor-menu-item-padding-x: 16px;
+  --editor-block-menu-footer-padding: 0.25rem 0.5rem;
   --editor-menu-item-gap: 8px;
   --editor-menu-avatar-size: 20px;
   --editor-menu-emoji-size: 22px;
@@ -43,6 +59,7 @@
   --editor-menu-enter-background: var(--editor-menu-background);
   --editor-menu-enter-foreground: light-dark(#1d1c1d, #f8f8f8);
   --editor-menu-font-size: 15px;
+  --editor-language-search-font-size: 0.875rem;
   --editor-menu-width: 32rem;
   --editor-mention-weight: 700;
   --editor-mention-background: light-dark(rgb(54 197 240 / 0.13), rgb(3 102 150 / 0.25));
@@ -103,30 +120,6 @@
   /* A sent message's mention of @channel, @here or @everyone (light: --dt_color-surf-hgl-3). */
   --editor-broadcast-background: light-dark(rgb(255 198 0 / 0.18), rgb(242 199 68 / 0.2));
   --editor-broadcast-foreground: light-dark(#1d1c1d, #f2c744);
-}
-
-/*
- * The tokens' defaults this style has shown though it sets the token each follows (see tokens.css:
- * a token now falls back where it is used, so the style's own value would reach it). Kept as shown;
- * each is to be decided, then set to the style's own or deleted.
- */
-.style-slack {
-  --editor-code-caption-foreground: light-dark(#737373, #a3a3a3);
-  --editor-math-hover-background: light-dark(#f5f5f5, #262626);
-  --editor-list-item-gap: 0.125rem;
-  --editor-page-font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  --editor-menu-icon-foreground: light-dark(#737373, #a3a3a3);
-  --editor-language-search-margin: 0.25rem 0.25rem 0;
-  --editor-language-search-radius: 6px;
-  --editor-language-search-background: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
-  --editor-language-search-font-size: 0.875rem;
-  --editor-block-menu-search-margin: 0 0 0.25rem;
-  --editor-block-menu-footer-padding: 0.25rem 0.5rem;
-  --editor-toolbar-background: light-dark(#ffffff, #171717);
-  --editor-toolbar-radius: 8px;
-  --editor-toolbar-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
-  --editor-toolbar-padding: 0.25rem;
-  --editor-mention-identifier-color: light-dark(#737373, #a3a3a3);
 }
 
 /* The people menu doesn't mark what matched; the emoji menu does. */

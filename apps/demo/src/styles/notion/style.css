@@ -4,6 +4,7 @@
   --editor-font-size: 16px;
   --editor-line-height: 1.5;
   --editor-block-gap: 1px;
+  --editor-list-item-gap: 0.125rem;
   --editor-h1-size: 1.875em;
   --editor-h2-size: 1.5em;
   --editor-h3-size: 1.25em;
@@ -21,15 +22,23 @@
   --editor-page-header-padding: 80px;
   --editor-page-icon-padding: 96px;
   --editor-muted: light-dark(rgb(55 53 47 / 0.5), rgb(255 255 255 / 0.28));
+  --editor-mention-identifier-color: light-dark(#737373, #a3a3a3);
   --editor-font-mono: SFMono-Regular, Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace;
   --editor-code-background: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+  --editor-math-hover-background: light-dark(#f5f5f5, #262626);
   /* Notion's #cf5148, a step darker in light and lighter in dark, for 4.5:1 on the code's fill */
   --editor-code-foreground: light-dark(#bc4a41, #d66961);
   --editor-accent: #2383e2;
+  --editor-drop-indicator-color: light-dark(#2563eb, #60a5fa);
+  --editor-checklist-checked-background: light-dark(#2563eb, #60a5fa);
+  --editor-file-progress-fill: light-dark(#2563eb, #60a5fa);
+  --editor-column-drop-color: light-dark(#2563eb, #60a5fa);
   --editor-link: inherit;
   --editor-radius: 4px;
   /* Light, measured in Notion: a table's rules (--c-borPri) and an empty block's placeholder (--ca-texDisTra). */
   --editor-border: light-dark(#e6e5e3, rgb(255 255 255 / 0.094));
+  --editor-code-separator: light-dark(#e5e5e5, #2e2e2e);
+  --editor-table-header-stuck-shadow: 0 1px 0 light-dark(#e5e5e5, #2e2e2e);
   --editor-placeholder: light-dark(rgb(21 14 0 / 0.286), rgb(255 252 235 / 0.306));
   /* The menus, measured in Notion: rows 32px tall 1px apart, a 20px icon, 14px labels, 12px
    * shortcuts and headings, a ring and two shadows for a border. */
@@ -82,6 +91,7 @@
   --editor-menu-foreground: light-dark(#2c2c2b, #f0efed);
   /* Notion's #a19e99 and #7d7a75, moved to 4.5:1 on the menu and its highlight */
   --editor-menu-muted: light-dark(#716f6b, #999793);
+  --editor-menu-enter-foreground: light-dark(#737373, #a3a3a3);
   --editor-menu-padding: 4px;
   --editor-menu-font-size: 14px;
   --editor-menu-line-height: 1.2;
@@ -97,6 +107,7 @@
   --editor-menu-item-gap: 8px;
   --editor-menu-item-radius: 6px;
   --editor-menu-width: 324px;
+  --editor-menu-people-width: 20rem;
   --editor-menu-max-height: 448px;
   --editor-menu-trigger-gap: 6.5px;
   --editor-menu-trigger-shift: -1px;
@@ -264,25 +275,6 @@
   --editor-handle-easing: ease-out;
   /* Find (⌘F), measured in Notion: its bar 16px in from the page frame's top right, the scrollbar included. */
   --editor-find-inset: 16px;
-}
-
-/*
- * The tokens' defaults this style has shown though it sets the token each follows (see tokens.css:
- * a token now falls back where it is used, so the style's own value would reach it). Kept as shown;
- * each is to be decided, then set to the style's own or deleted.
- */
-.style-notion {
-  --editor-code-separator: light-dark(#e5e5e5, #2e2e2e);
-  --editor-drop-indicator-color: light-dark(#2563eb, #60a5fa);
-  --editor-math-hover-background: light-dark(#f5f5f5, #262626);
-  --editor-list-item-gap: 0.125rem;
-  --editor-checklist-checked-background: light-dark(#2563eb, #60a5fa);
-  --editor-file-progress-fill: light-dark(#2563eb, #60a5fa);
-  --editor-table-header-stuck-shadow: 0 1px 0 light-dark(#e5e5e5, #2e2e2e);
-  --editor-column-drop-color: light-dark(#2563eb, #60a5fa);
-  --editor-menu-people-width: 20rem;
-  --editor-menu-enter-foreground: light-dark(#737373, #a3a3a3);
-  --editor-mention-identifier-color: light-dark(#737373, #a3a3a3);
 }
 
 /* A row the arrow keys reach: a 2px blue ring 2px out from it, measured in Notion (dark). */

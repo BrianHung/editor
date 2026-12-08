@@ -174,11 +174,11 @@ export function MessageComposer({
         )}
       >
         {header}
-        {/* A line Shift+Enter starts is a paragraph, which sits right under the last, as a line does. */}
+        {/* A line Shift+Enter starts is a paragraph, which sits right under the last, as a line does; a list's items keep a little air. */}
         <Editor.Content
           aria-label={placeholder ?? "Message"}
           className={cn(
-            "max-h-(--editor-composer-max-height) [--editor-block-gap:0] min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset)",
+            "max-h-(--editor-composer-max-height) [--editor-block-gap:0] [--editor-list-item-gap:0.125rem] min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset)",
             contentClassName,
           )}
         />
