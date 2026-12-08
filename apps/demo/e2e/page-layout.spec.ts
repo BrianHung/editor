@@ -124,18 +124,18 @@ test("the header adds a cover and an icon over the title, the page menu sets the
   await expect(title).toHaveText("Launch plan");
 });
 
-test("the home page shows each look flush in its frame, and the chat apps mid-conversation", async ({ page }) => {
+test("the home page shows each style flush in its frame, and the chat apps mid-conversation", async ({ page }) => {
   await page.goto("/");
-  for (const look of ["Notion", "Linear", "Slack", "Claude", "ChatGPT"]) {
-    await page.getByRole("tab", { name: look }).click();
-    const scene = page.getByRole("region", { name: look });
+  for (const style of ["Notion", "Linear", "Slack", "Claude", "ChatGPT"]) {
+    await page.getByRole("tab", { name: style }).click();
+    const scene = page.getByRole("region", { name: style });
     await expect(scene).toBeVisible();
     // No inset and no second border: the scene's edges are the frame's, inside its 1px border.
     const [inner, outer] = await scene.evaluate((el) =>
       [el.getBoundingClientRect(), el.parentElement!.closest(".rounded-xl")!.getBoundingClientRect()].map((r) => ({ x: r.x, y: r.y, w: r.width })),
     );
-    expect(inner, look).toEqual({ x: outer!.x + 1, y: outer!.y + 1, w: outer!.w - 2 });
-    await expect(scene, look).toHaveCSS("border-top-width", "0px");
+    expect(inner, style).toEqual({ x: outer!.x + 1, y: outer!.y + 1, w: outer!.w - 2 });
+    await expect(scene, style).toHaveCSS("border-top-width", "0px");
   }
   // Not the new chat, which is the gallery's.
   await expect(page.getByRole("tab", { name: "New chat" })).toHaveCount(0);

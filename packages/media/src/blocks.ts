@@ -121,7 +121,7 @@ export function mediaSpec(state: EditorState, name: string): MediaBlockSpec | un
 export const isMedia = (state: EditorState, node: Node | null | undefined): node is Node => !!node && !!mediaSpec(state, node.type.name);
 
 /** A media block's source: its `src` (or the spec's `source`), empty while it waits for one. */
-export const mediaSource = (state: EditorState, node: Node): string => textAttr(node, mediaSpec(state, node.type.name)?.source ?? "src");
+export const mediaSourceOf = (state: EditorState, node: Node): string => textAttr(node, mediaSpec(state, node.type.name)?.source ?? "src");
 
 /**
  * Make `name` a media block. Added once per node type; the shared plugin and keys come with the

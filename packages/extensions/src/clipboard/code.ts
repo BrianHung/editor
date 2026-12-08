@@ -8,7 +8,7 @@ const MONOSPACE = /mono|courier|consolas|menlo|monaco|source code/i;
 /** Whether a text node is set in a monospace font by an element around it, up to `block`. */
 function isMonospace(text: Node, block: Element) {
   for (let el = text.parentElement; el && el !== block.parentElement; el = el.parentElement)
-    if (MONOSPACE.test((el as HTMLElement).style?.fontFamily ?? "")) return true;
+    if (el instanceof HTMLElement && MONOSPACE.test(el.style.fontFamily)) return true;
   return false;
 }
 
@@ -36,16 +36,19 @@ export function monospaceCode(doc: Document) {
   const blocks: Element[][] = [];
   for (const line of lines) {
     const block = blocks[blocks.length - 1];
-    if (block && outer(block[block.length - 1]!).nextElementSibling === outer(line)) block.push(line);
+    const last = block?.[block.length - 1];
+    if (block && last && outer(last).nextElementSibling === outer(line)) block.push(line);
     else blocks.push([line]);
   }
   for (const block of blocks) {
+    const [first] = block;
+    if (!first) continue;
     const pre = doc.createElement("pre");
     const code = doc.createElement("code");
     // A line's own whitespace is HTML's to collapse; Word writes code's spaces as no-break ones.
     code.textContent = block.map((line) => (line.textContent ?? "").replace(/[ \t\r\n]+/g, " ").replace(/\u00a0/g, " ")).join("\n");
     pre.append(code);
-    outer(block[0]!).before(pre);
+    outer(first).before(pre);
     for (const line of block) outer(line).remove();
   }
   for (const el of doc.body.querySelectorAll<HTMLElement>("[style]")) {

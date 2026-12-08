@@ -12,14 +12,19 @@
     "enabled": true,
     "rules": {
       "preset": "recommended",
-      "style": { "noNonNullAssertion": "off" },
-      "suspicious": { "noAssignInExpressions": "off" },
+      "style": { "noNonNullAssertion": "error" },
+      "suspicious": { "noAssignInExpressions": "off", "noExplicitAny": "error" },
       "complexity": { "noCommaOperator": "off" },
       "a11y": { "useSemanticElements": "off", "useFocusableInteractive": "off", "useKeyWithClickEvents": "off" }
     }
   },
   "overrides": [
     { "includes": ["**/*.md"], "formatter": { "enabled": false } },
+    {
+      // A test asserts what it expects to be there: `!` reads as that assertion, and a wrong one fails the test.
+      "includes": ["**/test/**", "apps/demo/e2e/**", "packages/*/scripts/**"],
+      "linter": { "rules": { "style": { "noNonNullAssertion": "off" } } }
+    },
     {
       // A React entry is built on its own: a relative import of the root entry bundles a second copy of it, with a second plugin key.
       "includes": ["packages/*/src/react/**"],

@@ -16,10 +16,11 @@ import { SlackScene } from "./slack/scene";
 
 export type { SceneView, Style, StyleComposerProps, StyleId } from "./style";
 
-export const STYLES: Style[] = [
+/** The styles, the first the default. */
+export const STYLES: [Style, ...Style[]] = [
   {
     id: "notion",
-    palette: PALETTES.notion!,
+    palette: PALETTES.notion,
     label: "Notion",
     item: "page-editor",
     Scene: NotionScene,
@@ -28,7 +29,7 @@ export const STYLES: Style[] = [
   },
   {
     id: "linear",
-    palette: PALETTES.linear!,
+    palette: PALETTES.linear,
     label: "Linear",
     item: "page-editor",
     Scene: LinearScene,
@@ -38,7 +39,7 @@ export const STYLES: Style[] = [
   },
   {
     id: "slack",
-    palette: PALETTES.slack!,
+    palette: PALETTES.slack,
     label: "Slack",
     item: "message-composer",
     Scene: SlackScene,
@@ -48,7 +49,7 @@ export const STYLES: Style[] = [
   },
   {
     id: "claude",
-    palette: PALETTES.claude!,
+    palette: PALETTES.claude,
     label: "Claude",
     item: "message-composer",
     Scene: ClaudeScene,
@@ -58,7 +59,7 @@ export const STYLES: Style[] = [
   },
   {
     id: "chatgpt",
-    palette: PALETTES.chatgpt!,
+    palette: PALETTES.chatgpt,
     label: "ChatGPT",
     item: "message-composer",
     Scene: ChatGPTScene,
@@ -69,7 +70,7 @@ export const STYLES: Style[] = [
   },
 ];
 
-export const styleById = (id: string) => STYLES.find((s) => s.id === id) ?? STYLES[0]!;
+export const styleById = (id: string) => STYLES.find((s) => s.id === id) ?? STYLES[0];
 
 const registry = import.meta.glob<string>("../../registry/*.tsx", { eager: true, query: "?raw", import: "default" });
 const sources = import.meta.glob<string>("./*/*.{tsx,css}", { eager: true, query: "?raw", import: "default" });

@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineMath, type MathEditMode, mathEditing, openMath } from "../src";
+import { defineMath, type MathEditMode, mathEditingOf, openMath } from "../src";
 import { defineMathViews, MathEditor, useMathEditor } from "../src/react";
 import { loadKatex } from "../src/react/render";
 
@@ -108,7 +108,7 @@ test("in place, the open equation shows its source where it was, and a block its
   expect(part(inline(), "render").hidden).toBe(true);
   expect(screen.queryByRole("dialog")).toBeNull();
   await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 9))));
-  expect(mathEditing(view.state)).toMatchObject({ block: true, latex: "y^2" });
+  expect(mathEditingOf(view.state)).toMatchObject({ block: true, latex: "y^2" });
   const block = document.querySelector("[data-math-block]")!;
   expect(part(block, "source").hidden).toBe(false);
   expect(part(block, "render").hidden).toBe(false);

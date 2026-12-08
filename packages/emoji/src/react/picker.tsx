@@ -3,7 +3,7 @@ import { useEditorView } from "@editor-components/react";
 import { type EmojiPickerRootProps, type EmojiSelection, EmojiPicker as Parts } from "emoji-components";
 import type { EditorView } from "prosemirror-view";
 import { forwardRef } from "react";
-import { useEditorEmojiStore } from "./store";
+import { useEditorEmojiStore } from "./use-editor-emoji-store";
 
 /** Props for `EmojiPicker.Root`. */
 export interface EmojiPickerProps extends Omit<EmojiPickerRootProps, "onSelect"> {

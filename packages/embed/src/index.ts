@@ -5,8 +5,8 @@ import { type EmbedPaste, embedPlugins, type FetchBookmark, pasteEmbedLink } fro
 import { builtinProviders, type EmbedProvider, embedProviders, genericProvider } from "./providers";
 import { bookmark, embed } from "./schema";
 
-export { convertEmbed, insertBookmark, insertEmbed, type PasteAs, pasteAs, pasteChoices, resolveIn, setEmbedAttrs } from "./commands";
-export { type BookmarkMetadata, type EmbedPaste, type FetchBookmark, type PastedLink, pastedLink } from "./plugin";
+export { convertEmbed, insertBookmark, insertEmbed, type PasteAs, pasteAs, pasteChoicesOf, resolveIn, setEmbedAttrs } from "./commands";
+export { type BookmarkMetadata, type EmbedPaste, type FetchBookmark, type PastedLink, pastedLinkOf } from "./plugin";
 export {
   builtinProviders,
   type EmbedMatch,
@@ -30,7 +30,7 @@ export interface EmbedOptions {
   generic?: boolean;
   /**
    * What an `https:` link pasted on an empty line does: `"menu"` keeps it as a link and offers to
-   * turn it into an embed or a bookmark (`pastedLink`, `pasteAs`); `"embed"` embeds it at once when
+   * turn it into an embed or a bookmark (`pastedLinkOf`, `pasteAs`); `"embed"` embeds it at once when
    * a provider takes it; `"link"` leaves it to the text. Undo after either turns it back into the link.
    * Image and video addresses go first (media's `pasteURL`).
    * Default `"menu"`.

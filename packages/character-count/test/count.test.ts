@@ -4,7 +4,7 @@ import { defineMentions } from "@editor-components/mentions";
 import { setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { characterCountState, countText, defineCharacterCount } from "../src";
+import { characterCountOf, countText, defineCharacterCount } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
@@ -19,7 +19,7 @@ test("counts characters as people do and words across blocks; a mention counts a
   // Words: Hi, Ada, naïve, café, and the Japanese as 日本語, の, テキスト.
   expect(countText(doc)).toEqual({ characters: 27, words: 7 });
   view.dispatch(view.state.tr.setSelection(TextSelection.create(doc, 1, 3)));
-  expect(characterCountState(view.state)).toEqual({ characters: 27, words: 7, selection: { characters: 2, words: 1 }, maxCharacters: null, maxWords: null });
+  expect(characterCountOf(view.state)).toEqual({ characters: 27, words: 7, selection: { characters: 2, words: 1 }, maxCharacters: null, maxWords: null });
 });
 
 test("a limit stops typing past it, but lets a document over it get shorter", () => {
@@ -42,7 +42,7 @@ test("a word limit counts words, and the lowest of two limits holds", () => {
   view.dispatch(view.state.tr.insertText(" two", 4));
   view.dispatch(view.state.tr.insertText(" three", 8));
   expect(view.state.doc.textContent).toBe("one two");
-  expect(characterCountState(view.state)).toMatchObject({ maxCharacters: 100, maxWords: 2 });
+  expect(characterCountOf(view.state)).toMatchObject({ maxCharacters: 100, maxWords: 2 });
 });
 
 test("an edit counts only the block it changed again", () => {

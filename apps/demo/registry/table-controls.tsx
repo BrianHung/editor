@@ -12,7 +12,7 @@ import { EditorTooltip } from "@/components/ui/editor-tooltip";
 const grip =
   "z-40 flex items-center justify-center rounded-editor-menu-item border border-editor-menu-border bg-editor-menu-background text-editor-menu-muted shadow-editor-menu outline-none hover:text-editor-menu-foreground focus-visible:ring-2 focus-visible:ring-ring data-active:bg-editor-accent data-active:text-white";
 // A "+" bar shows while the pointer is in the table's last column (or row), and stays lit while dragged.
-// Its look is the --editor-table-add-* tokens, falling back to the menus'.
+// Its style is the --editor-table-add-* tokens, falling back to the menus'.
 const add =
   "z-40 flex items-center justify-center rounded-[var(--editor-table-add-radius,var(--editor-menu-item-radius))] border border-[var(--editor-table-add-border,transparent)] text-[var(--editor-table-add-foreground,var(--editor-menu-muted))] opacity-0 outline-none transition-opacity delay-50 duration-150 hover:bg-[var(--editor-table-add-hover,var(--editor-menu-highlight))] hover:opacity-100 focus-visible:opacity-100 data-dragging:bg-[var(--editor-table-add-hover,var(--editor-menu-highlight))] data-dragging:opacity-100 data-near:opacity-100 [&_svg]:size-[var(--editor-table-add-icon-size,14px)]";
 const size = "var(--editor-table-add-size,16px)";
@@ -80,7 +80,7 @@ export function TableControls() {
   ];
   return (
     <>
-      <Parts.Root controls={controls}>
+      <Parts.Root value={controls}>
         <Placed controls={controls} part="grip" axis="row">
           <Parts.Grip axis="row" className={`${grip} h-6 w-4`}>
             <EditorIcons.gripVertical className="size-3.5" />

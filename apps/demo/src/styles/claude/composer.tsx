@@ -4,7 +4,7 @@ import { type Completion, type CompletionSource, defineAutocomplete, type Option
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { Priority, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds, defineMentions, insertMention } from "@editor-components/mentions";
-import { defineNodeComponent, type NodeViewComponentProps, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
+import { defineNodeComponents, type NodeViewComponentProps, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentType, type CSSProperties, forwardRef, type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
@@ -184,7 +184,7 @@ const defineClaudeMessage = (placeholder: string, onSend: (text: string) => void
   union(
     defineAutocomplete({ sources: [completions] }),
     withPriority(defineMentions({ kinds: { ...defaultMentionKinds, skill: { prefix: "/" } }, backspace: "select" }), Priority.high),
-    withPriority(defineNodeComponent("mention", ClaudeMention), Priority.high),
+    withPriority(defineNodeComponents({ mention: ClaudeMention }), Priority.high),
     // `/` and `@` are the completion sources above; `:` is text.
     defineMessage({ placeholder, onSend }),
   );
@@ -405,7 +405,7 @@ const EFFORTS = ["Low", "Medium", "High", "Extra", "Max"];
 export function ModelMenu({ size = "large", side = "bottom" }: { size?: "small" | "large"; side?: "top" | "bottom" }) {
   const [model, setModel] = useState("opus");
   const [effort, setEffort] = useState("High");
-  const label = MODELS.find((m) => m.id === model)!.label;
+  const label = MODELS.find((m) => m.id === model)?.label ?? model;
   const button =
     size === "large"
       ? `${BUTTON} h-7 gap-1.5 rounded-[8px] px-2.5 text-[14px] leading-5`
@@ -470,7 +470,7 @@ export function ModelMenu({ size = "large", side = "bottom" }: { size?: "small" 
 const MODES = [
   { id: "Manual", description: "Claude asks before using new tools or opening new sites.", Icon: SFHandRaised },
   { id: "Auto", description: "Claude runs on its own and pauses to ask if anything looks unsafe.", Icon: SFForward },
-];
+] as const;
 
 /**
  * How much Claude does on its own: its tooltip says what the current mode means. Under a new chat's
@@ -478,7 +478,7 @@ const MODES = [
  */
 export function PermissionMenu({ size = "large", side = "bottom" }: { size?: "small" | "large"; side?: "top" | "bottom" }) {
   const [mode, setMode] = useState("Auto");
-  const current = MODES.find((m) => m.id === mode)!;
+  const current = MODES.find((m) => m.id === mode) ?? MODES[1];
   const button =
     size === "large"
       ? `${BUTTON} h-7 rounded-[8px] px-2.5 text-[14px] leading-5 @max-[480px]/claude-box:px-[5px]`

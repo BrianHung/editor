@@ -1,7 +1,7 @@
 import {
   defineKeymap,
   defineNodes,
-  defineNodeView,
+  defineNodeViews,
   definePlugin,
   indent,
   insertParagraph,
@@ -11,7 +11,7 @@ import {
   withPriority,
 } from "@editor-components/core";
 import { type Command, Plugin, Selection, TextSelection, type Transaction } from "prosemirror-state";
-import { addRowAfter, CellSelection, columnResizing, goToNextCell, isInTable, tableEditing, tableNodes } from "prosemirror-tables";
+import { addRowAfter, CellSelection, columnResizing, goToNextCell, isInTable, nextCell, tableEditing, tableNodes } from "prosemirror-tables";
 import { previewPlugin } from "./preview";
 import { TableView } from "./view";
 
@@ -24,7 +24,7 @@ export {
   type TableLine,
   type TableLineAction,
   type TableResize,
-  tableLineAction,
+  actOnTableLine,
   toggleTableHeader,
 } from "./lines";
 export {
@@ -34,7 +34,7 @@ export {
   type TablePreviewWidget,
   type TableResizePreview,
   tablePreviewWidget,
-  tableResizePreview,
+  tableResizePreviewOf,
 } from "./preview";
 
 /** Elements that lay out as blocks, which an inline cell can't hold. */
@@ -170,6 +170,26 @@ export const exitTable = (): Command => (state, dispatch) => {
   return insertParagraph(at.after)(state, dispatch);
 };
 
+/**
+ * ↑ and ↓ on a cell's first or last line go to the cell above or below. prosemirror-tables does this
+ * for cells of blocks, looking above the cursor's textblock for its cell; here a cell is the
+ * textblock, so the key would fall to the browser, which goes to the next cell along the row.
+ */
+const arrowVertical =
+  (dir: -1 | 1): Command =>
+  (state, dispatch, view) => {
+    const { $head, empty } = state.selection;
+    const role = $head.parent.type.spec.tableRole;
+    if (!view || !empty || (role !== "cell" && role !== "header_cell") || !view.endOfTextblock(dir < 0 ? "up" : "down")) return false;
+    const $next = nextCell(state.doc.resolve($head.before()), "vert", dir);
+    const cell = $next?.nodeAfter;
+    if (!$next || !cell) return false;
+    // Into the cell's last line going up, its first going down, as from one line to the next.
+    const at = dir < 0 ? $next.pos + cell.nodeSize - 1 : $next.pos + 1;
+    dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, at)).scrollIntoView());
+    return true;
+  };
+
 /** ↓ on the last line of the last row, and → at the end of the last cell, leave the table. */
 const arrowOut =
   (key: "down" | "right"): Command =>
@@ -239,7 +259,7 @@ export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeade
     defineNodes({ table_cell: nodes.table_cell, table_header: nodes.table_header }),
     // Resizing draws the table with its view, and comes before cell selection so a press on a border
     // resizes; without it, the same view still draws the table.
-    resizable ? union() : defineNodeView("table", (node) => new View(node)),
+    resizable ? union() : defineNodeViews({ table: (node) => new View(node) }),
     withPriority(
       union(
         resizable ? definePlugin(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),
@@ -248,6 +268,7 @@ export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeade
         definePlugin(previewPlugin),
         indent.handler(tabAddingRows),
         outdent.handler(goToNextCell(-1)),
+        defineKeymap({ ArrowUp: arrowVertical(-1), ArrowDown: arrowVertical(1) }),
         defineKeymap({ ArrowDown: arrowOut("down"), ArrowRight: arrowOut("right") }),
       ),
       Priority.high,

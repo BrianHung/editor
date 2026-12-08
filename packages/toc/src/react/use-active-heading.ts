@@ -1,0 +1,45 @@
+import { useEditorView } from "@editor-components/react";
+import { type Heading, scrollParent } from "@editor-components/toc";
+import { useEffect, useState } from "react";
+
+/** Options for `useActiveHeading`. */
+export interface UseActiveHeadingOptions {
+  /** The headings to watch, from `useHeadings()`. */
+  headings: readonly Heading[];
+  /**
+   * How far down the scrolling box, as a fraction of its height, a heading's top must pass to become
+   * the one being read. Default 1/3.
+   */
+  line?: number;
+}
+
+/**
+ * The heading being read: the last one whose top has scrolled above a line a third of the way down
+ * the editor's scrolling box, or the first while none has. Watched with an IntersectionObserver, so
+ * scrolling costs nothing until a heading crosses the line.
+ */
+export function useActiveHeading({ headings: list, line = 1 / 3 }: UseActiveHeadingOptions): Heading | null {
+  const view = useEditorView();
+  const [index, setIndex] = useState(-1);
+  useEffect(() => {
+    if (!view || !list.length || typeof IntersectionObserver === "undefined") return;
+    const targets = list.map((h) => view.nodeDOM(h.pos)).map((dom) => (dom instanceof Element ? dom : null));
+    const above = new Set<number>();
+    // The band is everything above the line, so a heading that crosses it in one long jump still
+    // changes sides: intersecting is above, not intersecting is below.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const i = targets.indexOf(entry.target);
+          if (entry.isIntersecting) above.add(i);
+          else above.delete(i);
+        }
+        setIndex(above.size ? Math.max(...above) : -1);
+      },
+      { root: scrollParent(view.dom), rootMargin: `1000000px 0px -${Math.round((1 - line) * 100)}% 0px` },
+    );
+    for (const target of targets) if (target) observer.observe(target);
+    return () => observer.disconnect();
+  }, [view, list, line]);
+  return list[index] ?? list[0] ?? null;
+}

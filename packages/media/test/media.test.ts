@@ -4,7 +4,7 @@ import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
-import { defineMediaBlock, insertMedia, type MediaSize, type MediaUpload, mediaAttrs, mediaPicker, mediaUploadAt, replaceMedia, setMediaLink } from "../src";
+import { defineMediaBlock, insertMedia, type MediaSize, type MediaUpload, mediaAttrs, mediaPickerOf, mediaUploadAt, replaceMedia, setMediaLink } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
@@ -39,9 +39,9 @@ test("a node of your own becomes a media block: its picker opens when it goes in
   select(1);
   run(insertMedia("audio"));
   expect(doc()).toBe("doc(audio, paragraph)");
-  expect(mediaPicker(view.state)).toBe(0);
+  expect(mediaPickerOf(view.state)).toBe(0);
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
-  expect(mediaPicker(view.state)).toBeNull();
+  expect(mediaPickerOf(view.state)).toBeNull();
 });
 
 test("a file that fails to replace a block's source leaves the block as it was", async () => {

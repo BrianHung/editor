@@ -40,7 +40,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "tsup",
+    "build": "rm -rf dist && tsup",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "prepack": "npm run build"
@@ -48,6 +48,7 @@
   "peerDependencies": {
     "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
+    "prosemirror-keymap": "^1.2.3",
     "prosemirror-model": "^1.25.7",
     "prosemirror-search": "^1.1.1",
     "prosemirror-state": "^1.4.4",
@@ -80,6 +81,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "jsdom": "^26.1.0",
+    "prosemirror-keymap": "^1.2.3",
     "prosemirror-model": "^1.25.7",
     "prosemirror-search": "^1.1.1",
     "prosemirror-state": "^1.4.4",

@@ -35,8 +35,8 @@ export {
   type MathExit,
   type MathSelect,
   mathClipboardText,
-  mathEditing,
-  mathEditMode,
+  mathEditingOf,
+  mathEditModeOf,
   openMath,
   setMathSource,
 } from "./editing";
@@ -59,7 +59,7 @@ export interface MathOptions {
  * own. `$x^2$` or `$$x^2$$` closed in a line makes inline math; `$$` and a space or Enter on an
  * empty line, a block; ⌘⌥E turns selected text into inline math. Backspace right after takes the
  * conversion back. Clicking an equation, an arrow key onto one, or Enter on a selected one opens it
- * for editing (`mathEditing`), in a popover or in place (`edit`); Enter, Escape or an arrow key off
+ * for editing (`mathEditingOf`), in a popover or in place (`edit`); Enter, Escape or an arrow key off
  * either end of its source closes it.
  *
  * The nodes render as their source. For rendered equations and the popover's field, add

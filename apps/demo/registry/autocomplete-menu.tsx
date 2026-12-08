@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { autocompleteState, type Completion, type CompletionSection, type Option } from "@editor-components/autocomplete";
+import { autocompleteOf, type Completion, type CompletionSection, type Option } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { useEditorState, useEditorView, usePortalContainer, type VirtualAnchor } from "@editor-components/react";
 import {
@@ -292,7 +292,7 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   // Which trigger the open list's range starts with.
   const mine = useEditorState((state) => {
     if (!trigger) return true;
-    const from = autocompleteState(state)?.from;
+    const from = autocompleteOf(state)?.from;
     if (from == null) return false;
     const text = state.doc.textBetween(from, Math.min(from + 4, state.doc.content.size));
     return (typeof trigger === "string" ? [trigger] : trigger).some((t) => text.startsWith(t));
@@ -343,7 +343,8 @@ export function AutocompleteMenu<C extends MenuCompletion = MenuCompletion>({
   const groups = list.groups.map((group) => ({ section: group.section, options: group.options, pending: false }));
   if (inSection) {
     const found = groups.findIndex((g) => g.section?.name === pendingSection.name);
-    if (found >= 0) groups[found] = { ...groups[found]!, pending: true };
+    const group = groups[found];
+    if (group) groups[found] = { ...group, pending: true };
     else {
       const rank = pendingSection.rank ?? 1e9;
       const before = groups.findIndex((g) => (g.section?.rank ?? 1e9) > rank);

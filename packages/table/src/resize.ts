@@ -1,6 +1,5 @@
 import type { Node } from "prosemirror-model";
 import { EditorState, type Transaction } from "prosemirror-state";
-import { Transform } from "prosemirror-transform";
 import { addColumn, addRow, removeColumn, removeRow, TableMap } from "prosemirror-tables";
 
 /** A row or a column. */
@@ -13,7 +12,10 @@ export function tableAt(doc: Node, pos: number) {
 }
 
 /** Whether a cell holds nothing: no text, no inline node, at most one empty textblock. */
-const emptyCell = (cell: Node) => cell.content.size === 0 || (cell.childCount === 1 && cell.firstChild!.isTextblock && cell.firstChild!.content.size === 0);
+const emptyCell = (cell: Node) => {
+  const only = cell.childCount === 1 ? cell.firstChild : null;
+  return cell.content.size === 0 || (!!only && only.isTextblock && only.content.size === 0);
+};
 
 /** Whether the table's last row (or column) is empty, and not its only one. */
 function emptyLast(table: Node, axis: TableAxis): boolean {
@@ -65,10 +67,13 @@ export interface TableResize {
 export function resizedBy(doc: Node, tablePos: number, { row = 0, column = 0 }: TableResize): { row: number; column: number } | null {
   const table = tableAt(doc, tablePos);
   if (!table) return null;
-  const tr = new Transform(doc) as Transaction;
+  // prosemirror-tables' line helpers take a Transaction, so this resizes in a state of its own.
+  const tr = EditorState.create({ doc }).tr;
   resizeIn(tr, tablePos, "row", row);
   resizeIn(tr, tablePos, "column", column);
   const before = TableMap.get(table);
-  const after = TableMap.get(tr.doc.nodeAt(tablePos)!);
+  const resized = tr.doc.nodeAt(tablePos);
+  if (!resized) return null;
+  const after = TableMap.get(resized);
   return { row: after.height - before.height, column: after.width - before.width };
 }

@@ -131,12 +131,12 @@ const blocksOrText = (node: Node) => (node.inlineContent ? inlineText(node) : bl
 export function clipboardText(slice: Slice): string {
   let { content, openStart } = slice;
   // Into the one block the copy is inside, but not into a list of several items, whose markers it keeps.
-  while (openStart > 0 && content.childCount === 1) {
-    const only = content.firstChild!;
+  for (let only = content.firstChild; openStart > 0 && only && content.childCount === 1; only = content.firstChild) {
     if (only.isTextblock || only.isLeaf || (isList(only) && only.childCount > 1)) break;
     content = only.content;
     openStart--;
   }
-  if (openStart > 0 && content.childCount === 1 && content.firstChild!.isTextblock) return inlineText(content.firstChild!);
+  const only = content.childCount === 1 ? content.firstChild : null;
+  if (openStart > 0 && only?.isTextblock) return inlineText(only);
   return blocks(content);
 }

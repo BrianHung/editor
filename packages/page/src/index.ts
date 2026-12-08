@@ -1,7 +1,7 @@
 import { defineNodeAttr, definePlugin, union } from "@editor-components/core";
 import { type Command, type EditorState, Plugin } from "prosemirror-state";
 
-export { definePageTitle, type PageTitleOptions, pageTitle } from "./title";
+export { definePageTitle, type PageTitleOptions, pageTitleOf } from "./title";
 
 /** The typeface a page's text is set in. */
 export type PageFont = "default" | "serif" | "mono";
@@ -31,7 +31,8 @@ export interface PageAttrs {
 /** Each setting's value on a new page. */
 export const DEFAULT_PAGE_ATTRS: Readonly<PageAttrs> = { fullWidth: false, cover: null, coverPosition: 50, icon: null, font: "default", smallText: false };
 
-const NAMES = Object.keys(DEFAULT_PAGE_ATTRS) as (keyof PageAttrs)[];
+/** The settings' names, in `DEFAULT_PAGE_ATTRS`'s order. */
+export const PAGE_ATTR_NAMES: readonly (keyof PageAttrs)[] = ["fullWidth", "cover", "coverPosition", "icon", "font", "smallText"];
 
 const VALIDATE: Record<keyof PageAttrs, string | ((value: unknown) => void)> = {
   fullWidth: "boolean",
@@ -41,7 +42,7 @@ const VALIDATE: Record<keyof PageAttrs, string | ((value: unknown) => void)> = {
   },
   icon: "string|null",
   font: (value) => {
-    if (!PAGE_FONTS.includes(value as PageFont)) throw new RangeError(`font must be one of ${PAGE_FONTS.join(", ")}, not ${String(value)}`);
+    if (!PAGE_FONTS.some((font) => font === value)) throw new RangeError(`font must be one of ${PAGE_FONTS.join(", ")}, not ${String(value)}`);
   },
   smallText: "boolean",
 };
@@ -50,7 +51,7 @@ const VALIDATE: Record<keyof PageAttrs, string | ((value: unknown) => void)> = {
 export const isImageIcon = (icon: string): boolean => /^(https?:|data:image\/|blob:|\/)/.test(icon);
 
 /** The page's settings in `state`, with the defaults for any the document doesn't have. */
-export const pageAttrs = (state: EditorState): PageAttrs => {
+export const pageAttrsOf = (state: EditorState): PageAttrs => {
   const attrs = state.doc.attrs;
   const read = <K extends keyof PageAttrs>(name: K): PageAttrs[K] => (name in attrs ? attrs[name] : DEFAULT_PAGE_ATTRS[name]);
   return {
@@ -70,8 +71,8 @@ export const pageAttrs = (state: EditorState): PageAttrs => {
 export const setPageAttrs =
   (attrs: Partial<PageAttrs>): Command =>
   (state, dispatch) => {
-    if (!NAMES.every((name) => name in state.doc.attrs)) return false;
-    const changed = NAMES.filter((name) => attrs[name] !== undefined && state.doc.attrs[name] !== attrs[name]);
+    if (!PAGE_ATTR_NAMES.every((name) => name in state.doc.attrs)) return false;
+    const changed = PAGE_ATTR_NAMES.filter((name) => attrs[name] !== undefined && state.doc.attrs[name] !== attrs[name]);
     if (!changed.length) return false;
     if (dispatch) {
       const tr = state.tr;
@@ -83,7 +84,7 @@ export const setPageAttrs =
 
 /** The editor's element says it is a page (`data-page`), and how its settings lay it out. */
 const pageDOMAttrs = (state: EditorState): Record<string, string> => {
-  const { fullWidth, font, smallText } = pageAttrs(state);
+  const { fullWidth, font, smallText } = pageAttrsOf(state);
   return {
     "data-page": "",
     ...(fullWidth ? { "data-full-width": "" } : {}),
@@ -93,14 +94,22 @@ const pageDOMAttrs = (state: EditorState): Record<string, string> => {
 };
 
 /**
+ * How far from the scroller's edges a page keeps the caret as it moves, in pixels: ProseMirror's
+ * `scrollMargin`, and its `scrollThreshold` too, so the page scrolls before the caret reaches an
+ * edge. A block added at the bottom comes in with room under it, as in Notion, not at the edge.
+ */
+const SCROLL_MARGIN = { top: 40, bottom: 120, left: 5, right: 5 };
+
+/**
  * Makes the editor a page: its element gets `data-page`, which lays its blocks out on the page's
  * grid (a text column with room either side, so a block can sit wider than the text), and the `doc`
  * node gets the page's settings, `PageAttrs`, set with `setPageAttrs`. The element gets
- * `data-full-width`, `data-font` and `data-small-text` for the settings that lay it out.
+ * `data-full-width`, `data-font` and `data-small-text` for the settings that lay it out. The caret
+ * is kept clear of the top and bottom of what scrolls the page.
  */
 export function definePageAttrs() {
   return union(
-    ...NAMES.map((attr) => defineNodeAttr({ type: "doc", attr, default: DEFAULT_PAGE_ATTRS[attr], validate: VALIDATE[attr] })),
-    definePlugin(new Plugin({ props: { attributes: pageDOMAttrs } })),
+    ...PAGE_ATTR_NAMES.map((attr) => defineNodeAttr({ type: "doc", attr, default: DEFAULT_PAGE_ATTRS[attr], validate: VALIDATE[attr] })),
+    definePlugin(new Plugin({ props: { attributes: pageDOMAttrs, scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } })),
   );
 }

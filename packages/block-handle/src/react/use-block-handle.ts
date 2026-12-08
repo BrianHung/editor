@@ -1,5 +1,5 @@
-import { blockHandleState, closeBlockMenu, dragBlock, hideBlockHandle, openBlockMenu } from "@editor-components/block-handle";
-import { type BlockRange, blockRange, blockRangeAt } from "@editor-components/extensions/block-actions";
+import { blockHandleOf, closeBlockMenu, dragBlock, hideBlockHandle, openBlockMenu } from "@editor-components/block-handle";
+import { type BlockRange, blockRangeOf, blockRangeAt } from "@editor-components/extensions/block-actions";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
@@ -74,17 +74,17 @@ export function useBlockHandle(): UseBlockHandle {
   const view = useEditorView();
   const editable = useEditable();
   const { hovered, menu, dragging } = useEditorState((state) => {
-    const value = blockHandleState(state);
+    const value = blockHandleOf(state);
     if (!value) throw new Error("useBlockHandle needs defineBlockHandle() in the editor's extension.");
     return value;
   }, shallowEqual);
   const menuOpen = menu !== null;
   const doc = useEditorState((state) => state.doc);
   // While the menu is open it acts on the selection, so the handle stays on the selection's block.
-  const selected = useEditorState((state) => (menuOpen ? (blockRange(state)?.from ?? null) : null));
+  const selected = useEditorState((state) => (menuOpen ? (blockRangeOf(state)?.from ?? null) : null));
   // Blocks selected whole (a block selection, a selected node): the handle of any of them is for all of them.
   const whole = useEditorState(
-    (state) => (state.selection instanceof TextSelection ? null : blockRange(state)),
+    (state) => (state.selection instanceof TextSelection ? null : blockRangeOf(state)),
     (a, b) => a?.from === b?.from && a?.to === b?.to && a?.parent === b?.parent,
   );
 

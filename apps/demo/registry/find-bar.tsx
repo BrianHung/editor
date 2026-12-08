@@ -2,8 +2,9 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { Find, useFind } from "@editor-components/find/react";
-import { usePortalContainer } from "@editor-components/react";
-import { useMemo } from "react";
+import { scrollerOf, useEditorView, usePortalContainer } from "@editor-components/react";
+import { dismissBubbleMenu } from "@editor-components/toolbar";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
@@ -44,17 +45,48 @@ export function FindBar({ replace = true, className }: { replace?: boolean; clas
   const find = useFind();
   const container = usePortalContainer();
   const { anchor } = find;
-  // The editor's top right corner, kept on screen while the top of a long page is scrolled away.
+  // The top right corner of what scrolls the text (a panel's, under its header), over the page's
+  // margin above the text rather than its first lines; with only the window scrolling, the editor's,
+  // kept in view while the top of a long page is scrolled away.
   const corner = useMemo(
     () => ({
       getBoundingClientRect: () => {
         const box = anchor?.getBoundingClientRect() ?? new DOMRect();
-        return new DOMRect(box.right, Math.min(Math.max(box.top, 0), box.bottom), 0, 0);
+        const scroller = anchor?.contextElement && scrollerOf(anchor.contextElement);
+        const top = scroller ? Math.max(scroller.getBoundingClientRect().top, 0) : Math.max(box.top, 0);
+        return new DOMRect(box.right, Math.min(top, box.bottom), 0, 0);
       },
       contextElement: anchor?.contextElement,
     }),
     [anchor],
   );
+  // Find leaves its match selected as it closes; that's not a selection of the person's, so a
+  // toolbar over the selection stays away until they make one.
+  const view = useEditorView();
+  const wasOpen = useRef(find.open);
+  useLayoutEffect(() => {
+    if (wasOpen.current && !find.open && view) dismissBubbleMenu()(view.state, view.dispatch);
+    wasOpen.current = find.open;
+  }, [find.open, view]);
+  // While it's open, what scrolls the text keeps the bar's height as scroll padding, so a match is
+  // brought into view below the bar rather than under it.
+  const [popup, setPopup] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const scroller = find.open && popup && anchor?.contextElement && scrollerOf(anchor.contextElement);
+    if (!popup || !scroller) return;
+    const before = scroller.style.scrollPaddingTop;
+    const fit = () => {
+      scroller.style.scrollPaddingTop = `${popup.offsetHeight + 16}px`;
+      scroller.querySelector(".ProseMirror-active-search-match")?.scrollIntoView({ block: "nearest" });
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(popup);
+    return () => {
+      observer.disconnect();
+      scroller.style.scrollPaddingTop = before;
+    };
+  }, [find.open, popup, anchor]);
   return (
     <Popover.Root
       open={find.open}
@@ -66,6 +98,7 @@ export function FindBar({ replace = true, className }: { replace?: boolean; clas
       <Popover.Portal container={container}>
         <Popover.Positioner anchor={corner} side="bottom" align="end" sideOffset={8} alignOffset={8} collisionPadding={8} sticky className="z-50">
           <Popover.Popup
+            ref={setPopup}
             aria-label="Find and replace"
             initialFocus={false}
             finalFocus={false}

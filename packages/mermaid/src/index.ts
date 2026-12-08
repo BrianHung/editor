@@ -7,7 +7,7 @@ export type CodePreview = "code" | "preview" | "split";
 
 const MODES: readonly CodePreview[] = ["code", "preview", "split"];
 
-const isMode = (value: unknown): value is CodePreview => (MODES as readonly unknown[]).includes(value);
+const isMode = (value: unknown): value is CodePreview => MODES.some((mode) => mode === value);
 
 /** Whether `node` is a code block in Mermaid. */
 const isMermaid = (node: Node | null | undefined): node is Node => !!node?.type.spec.code && node.attrs.language === "mermaid";
@@ -74,10 +74,7 @@ let queue: Promise<unknown> = Promise.resolve();
  * Draw Mermaid `code` as SVG, loading Mermaid the first time. Mermaid runs at its `strict` security
  * level, so a diagram's labels can't hold script or links that run it.
  */
-export function renderMermaid(
-  code: string,
-  { load = () => import("mermaid") as Promise<{ default: MermaidApi }>, theme = "default" }: RenderMermaidOptions = {},
-): Promise<MermaidResult> {
+export function renderMermaid(code: string, { load = () => import("mermaid"), theme = "default" }: RenderMermaidOptions = {}): Promise<MermaidResult> {
   const run = async (): Promise<MermaidResult> => {
     if (!code.trim()) return { error: "Empty diagram" };
     try {
@@ -130,7 +127,8 @@ export interface DiagramImageOptions {
  */
 export async function diagramImage(svg: SVGSVGElement, { type = "image/svg+xml", scale = 2, background }: DiagramImageOptions = {}): Promise<Blob> {
   const { width, height } = diagramSize(svg);
-  const copy = svg.cloneNode(true) as SVGSVGElement;
+  const copy = svg.cloneNode(true);
+  if (!(copy instanceof SVGSVGElement)) return new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" });
   copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   copy.setAttribute("width", String(width));
   copy.setAttribute("height", String(height));
@@ -145,7 +143,8 @@ export async function diagramImage(svg: SVGSVGElement, { type = "image/svg+xml",
     const canvas = document.createElement("canvas");
     canvas.width = Math.ceil(width * scale);
     canvas.height = Math.ceil(height * scale);
-    const context = canvas.getContext("2d")!;
+    const context = canvas.getContext("2d");
+    if (!context) return file;
     const fill = background ?? (type === "image/jpeg" ? "#fff" : undefined);
     if (fill) {
       context.fillStyle = fill;

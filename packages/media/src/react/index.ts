@@ -4,18 +4,20 @@
  * views of images, videos and files on them, and the hooks a toolbar and a picker are built from.
  */
 export * as MediaBlock from "./parts";
+export { defineFileViews, FileRow, FileView } from "./file";
+export { defineImageViews, ImageView } from "./image";
+export { defaultMediaLabels, MediaLabels } from "./labels";
+export { downloadFile, type UseFileBlock, type UseFilePicker, useFileBlock, useFilePicker } from "./use-file";
+export { type UseImagePicker, type UseImageToolbar, useImagePicker, useImageToolbar } from "./use-image";
+export { type UseMediaOptions, type UseMediaPicker, type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "./use-media";
 export {
-  MIN_MEDIA_HEIGHT,
-  MIN_MEDIA_WIDTH,
+  type MediaBlockOptions,
   type MediaResizeSide,
   type MediaStatus,
+  MIN_MEDIA_HEIGHT,
+  MIN_MEDIA_WIDTH,
   type UseMediaBlock,
-  type UseMediaBlockOptions,
   useMediaBlock,
-  useMediaBlockContext,
-} from "./block";
-export { defineFileViews, downloadFile, FileRow, FileView, type UseFileBlock, useFileBlock, useFilePicker } from "./file";
-export { type UseMediaPicker, type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "./hooks";
-export { defineImageViews, ImageView, type UseImagePicker, type UseImageToolbar, useImagePicker, useImageToolbar } from "./image";
-export { defaultMediaLabels, MediaLabels } from "./labels";
-export { defineVideoViews, useVideoPicker, useVideoToolbar, VideoView } from "./video";
+} from "./use-media-block";
+export { type UseVideoPicker, type UseVideoToolbar, useVideoPicker, useVideoToolbar } from "./use-video";
+export { defineVideoViews, VideoView } from "./video";

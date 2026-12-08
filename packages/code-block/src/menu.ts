@@ -9,7 +9,7 @@ const key = new PluginKey<number | null>("code-language-menu");
 const setMenu = defineEffect<number | null>();
 
 /** The position of the code block whose language menu is open, if any. */
-export const codeLanguageMenu = (state: EditorState): number | null => key.getState(state) ?? null;
+export const codeLanguageMenuOf = (state: EditorState): number | null => key.getState(state) ?? null;
 
 /** Tracks the open language menu, following its block through edits; closes if the block goes. */
 export const languageMenuPlugin = () =>
@@ -39,7 +39,7 @@ export const openCodeLanguageMenu =
 
 /** Close the language menu. */
 export const closeCodeLanguageMenu = (): Command => (state, dispatch) => {
-  if (codeLanguageMenu(state) === null) return false;
+  if (codeLanguageMenuOf(state) === null) return false;
   dispatch?.(addEffects(state.tr, setMenu.of(null)).setMeta("addToHistory", false));
   return true;
 };

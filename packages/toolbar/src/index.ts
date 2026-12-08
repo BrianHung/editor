@@ -1,17 +1,19 @@
 import { addEffects, defineEffect, defineKeymap, definePlugin, effectOf, Priority, union, withPriority } from "@editor-components/core";
-import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
+import { type Command, type EditorState, Plugin, PluginKey, type Selection } from "prosemirror-state";
 
-/** What `bubbleMenuState` reads. */
+/** What `bubbleMenuOf` reads. */
 export interface BubbleMenuState {
   /** How many times the toolbar was asked to take focus (`focusBubbleMenu`, Alt+F10); a change asks once more. */
   focusRequests: number;
+  /** The selection the toolbar was put away for (`dismissBubbleMenu`), until the selection changes. */
+  dismissed: Selection | null;
 }
 
 const key = new PluginKey<BubbleMenuState>("bubble-menu");
 const setState = defineEffect<BubbleMenuState>();
 
 /** The bubble menu's state, or null in an editor without `defineBubbleMenu`. */
-export const bubbleMenuState = (state: EditorState): BubbleMenuState | null => key.getState(state) ?? null;
+export const bubbleMenuOf = (state: EditorState): BubbleMenuState | null => key.getState(state) ?? null;
 
 /**
  * Move focus from the text into the toolbar over the selection. Applies while something is
@@ -20,7 +22,18 @@ export const bubbleMenuState = (state: EditorState): BubbleMenuState | null => k
 export const focusBubbleMenu = (): Command => (state, dispatch) => {
   const value = key.getState(state);
   if (!value || state.selection.empty) return false;
-  dispatch?.(addEffects(state.tr, setState.of({ focusRequests: value.focusRequests + 1 })).setMeta("addToHistory", false));
+  dispatch?.(addEffects(state.tr, setState.of({ ...value, focusRequests: value.focusRequests + 1 })).setMeta("addToHistory", false));
+  return true;
+};
+
+/**
+ * Put the toolbar away for the selection as it is, until it changes: for a selection the person
+ * didn't make, as find leaves its match selected when it closes. Applies while something is selected.
+ */
+export const dismissBubbleMenu = (): Command => (state, dispatch) => {
+  const value = key.getState(state);
+  if (!value || state.selection.empty) return false;
+  dispatch?.(addEffects(state.tr, setState.of({ ...value, dismissed: state.selection })).setMeta("addToHistory", false));
   return true;
 };
 
@@ -40,8 +53,11 @@ export function defineBubbleMenu({ key: focusKey = "Alt-F10" }: BubbleMenuOption
       new Plugin<BubbleMenuState>({
         key,
         state: {
-          init: () => ({ focusRequests: 0 }),
-          apply: (tr, value) => effectOf(tr, setState) ?? value,
+          init: () => ({ focusRequests: 0, dismissed: null }),
+          apply: (tr, value) => {
+            const next = effectOf(tr, setState) ?? value;
+            return next.dismissed && !tr.selection.eq(next.dismissed) ? { ...next, dismissed: null } : next;
+          },
         },
       }),
     ),

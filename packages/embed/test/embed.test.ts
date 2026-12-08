@@ -12,8 +12,8 @@ import {
   embedFrameAttrs,
   parseEmbedURL,
   pasteAs,
-  pasteChoices,
-  pastedLink,
+  pasteChoicesOf,
+  pastedLinkOf,
   resolveEmbed,
   setEmbedAttrs,
 } from "../src";
@@ -83,8 +83,8 @@ test("a link pasted on an empty line stays a link and is offered as an embed; un
   const { view, doc, press } = page("<p></p>");
   pasteText(view, "https://youtu.be/dQw4w9WgXcQ");
   expect(doc()).toBe('doc(paragraph(link("https://youtu.be/dQw4w9WgXcQ")))');
-  expect(pastedLink(view.state)?.url).toBe("https://youtu.be/dQw4w9WgXcQ");
-  expect(pasteChoices(view.state).map((c) => c.kind)).toEqual(["embed", "bookmark", "link"]);
+  expect(pastedLinkOf(view.state)?.url).toBe("https://youtu.be/dQw4w9WgXcQ");
+  expect(pasteChoicesOf(view.state).map((c) => c.kind)).toEqual(["embed", "bookmark", "link"]);
   pasteAs("embed")(view.state, view.dispatch);
   expect(doc()).toMatch(/^doc\(embed/);
   expect(view.state.selection).toBeInstanceOf(NodeSelection);

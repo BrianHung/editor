@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { Decoration, type DecorationSet, EditorView } from "prosemirror-view";
 import { expect, test, vi } from "vitest";
-import { createState, defineBlockWidth, defineNodes, defineNodeView, getHTML, setBlockWidth, union } from "../src";
+import { createState, defineBlockWidth, defineNodes, defineNodeViews, getHTML, setBlockWidth, union } from "../src";
 
 const nodes = defineNodes({
   doc: { content: "block+" },
@@ -14,9 +14,11 @@ test("a block's width is its layout attribute, in and out of HTML, and data-layo
   const extension = union(
     nodes,
     defineBlockWidth({ type: "box", widths: ["wide"] }),
-    defineNodeView("box", () => {
-      const dom = document.createElement("div");
-      return { dom, contentDOM: dom };
+    defineNodeViews({
+      box: () => {
+        const dom = document.createElement("div");
+        return { dom, contentDOM: dom };
+      },
     }),
   );
   let state = createState(extension, { content: '<section data-layout="wide"><p>a</p></section><section data-layout="full"><p>b</p></section>' });

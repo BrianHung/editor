@@ -74,11 +74,11 @@ Commands:
 | Command | Does |
 |---|---|
 | `showReview(before)`, `hideReview()` | Start and stop the review. |
-| `rejectChange(id)`, `rejectAll()` | Put the block back as it was in the base. One undoable step. |
-| `acceptChange(id)`, `acceptAll()` | Take the change into the base. The document doesn't change. |
+| `rejectChange(id)`, `rejectAllChanges()` | Put the block back as it was in the base. One undoable step. |
+| `acceptChange(id)`, `acceptAllChanges()` | Take the change into the base. The document doesn't change. |
 | `selectChange(target)` | Makes a change current and moves the cursor to it: the change with that id, or the next (`1`) or previous (`-1`), wrapping around. |
 
-`reviewState(state)` returns the base, the changes and the current change, or null. Another peer's edit shows as a change against the base, and doesn't change which change is current.
+`reviewOf(state)` returns the base, the changes and the current change, or null. Another peer's edit shows as a change against the base, and doesn't change which change is current.
 
 ## React
 

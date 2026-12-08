@@ -5,6 +5,7 @@ import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFDocumentBadgePlus } from "sf-symbols-lib/monochrome/SFDocumentBadgePlus";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
+import { cn } from "@/lib/utils";
 import { ld, SceneFrame } from "../kit";
 import { people } from "../people";
 import { SlackComposer } from "./composer";
@@ -13,9 +14,10 @@ type Message = { id: number; author: string; color: string; time: string; text: 
 
 const INITIAL: Message[] = [
   { id: 1, author: "Grace Hopper", color: "#2d9ee0", time: "9:58 AM", text: "standup in 2, who's taking notes?" },
-  { id: 2, author: "Alan Turing", color: "#1264a3", time: "9:59 AM", text: "I can. Agenda's in the canvas." },
+  { id: 2, author: "Alan Turing", color: "#1264a3", time: "9:59 AM", text: "I can." },
+  { id: 3, author: "Alan Turing", color: "#1264a3", time: "9:59 AM", text: "Agenda's in the canvas." },
   {
-    id: 3,
+    id: 4,
     author: "Ada Lovelace",
     color: "#e8912d",
     time: "10:02 AM",
@@ -52,26 +54,42 @@ export function SlackScene() {
         <Tabs />
         <div ref={list} className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2">
           <div className="mt-auto flex flex-col">
-            {messages.map((m) => (
-              <div key={m.id} className="flex gap-2 px-5 py-2 hover:bg-[light-dark(#f8f8f8,#222529)]">
-                <span
-                  className="flex size-9 flex-none items-center justify-center rounded-[8px] font-bold text-[15px] text-white"
-                  style={{ background: m.color }}
-                  aria-hidden
-                >
-                  {m.author[0]}
-                </span>
-                <div className="-mt-1 min-w-0 flex-1">
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-black text-[15px] text-[light-dark(#1d1c1d,#f8f8f8)] leading-[22.5px]">{m.author}</span>
-                    <span className="text-[12px] leading-[18px]" style={{ color: MUTED }}>
-                      {m.time}
-                    </span>
+            {messages.map((m, i) => {
+              // A message after one of the same author's reads on under it, as in Slack: no avatar or
+              // name, its time in the avatar's place while hovered, 4px between them.
+              const continues = messages[i - 1]?.author === m.author;
+              const continued = messages[i + 1]?.author === m.author;
+              const row = cn("group flex gap-2 px-5 hover:bg-[light-dark(#f8f8f8,#222529)]", continues ? "pt-1" : "pt-2", continued ? "pb-1" : "pb-2");
+              return continues ? (
+                <div key={m.id} className={row}>
+                  <span className="w-9 flex-none text-right text-[12px] leading-[22px] opacity-0 group-hover:opacity-100" style={{ color: MUTED }}>
+                    {m.time.replace(/ [AP]M$/, "")}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <MessageText text={m.text} doc={m.doc} />
                   </div>
-                  <MessageText text={m.text} doc={m.doc} />
                 </div>
-              </div>
-            ))}
+              ) : (
+                <div key={m.id} className={row}>
+                  <span
+                    className="flex size-9 flex-none items-center justify-center rounded-[8px] font-bold text-[15px] text-white"
+                    style={{ background: m.color }}
+                    aria-hidden
+                  >
+                    {m.author[0]}
+                  </span>
+                  <div className="-mt-1 min-w-0 flex-1">
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-black text-[15px] text-[light-dark(#1d1c1d,#f8f8f8)] leading-[22.5px]">{m.author}</span>
+                      <span className="text-[12px] leading-[18px]" style={{ color: MUTED }}>
+                        {m.time}
+                      </span>
+                    </div>
+                    <MessageText text={m.text} doc={m.doc} />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
         {/* The hint under the box ("Shift + Return to add a new line") takes the 24px below it. */}

@@ -35,9 +35,10 @@ export const toggleFold =
   (pos: number): Command =>
   (state, dispatch) => {
     const node = state.doc.nodeAt(pos);
-    if (!key.getState(state) || !node || !isToggleAt(state.doc, pos)) return false;
+    const summary = node?.firstChild;
+    if (!key.getState(state) || !node || !summary || !isToggleAt(state.doc, pos)) return false;
     const tr = addEffects(state.tr, flipFold.of(pos));
-    const bodyFrom = pos + 1 + node.firstChild!.nodeSize;
+    const bodyFrom = pos + 1 + summary.nodeSize;
     const { from, to } = state.selection;
     if (!isFolded(state, pos) && to > bodyFrom && from < pos + node.nodeSize) tr.setSelection(TextSelection.create(tr.doc, bodyFrom - 1));
     dispatch?.(tr);
@@ -74,7 +75,7 @@ const enterAtSummaryEnd: Command = (state, dispatch) => {
   const paragraph = state.schema.nodes.paragraph;
   if (!summary || !paragraph || !empty || $from.parentOffset !== $from.parent.content.size || $from.parent.content.size === 0) return false;
   const { pos, node } = summary;
-  if (!isFolded(state, pos)) return insertParagraph(pos + 1 + node.firstChild!.nodeSize)(state, dispatch);
+  if (!isFolded(state, pos)) return insertParagraph(pos + 1 + (node.firstChild?.nodeSize ?? 0))(state, dispatch);
   if (node.type.name !== "list_item") return insertParagraph(pos + node.nodeSize)(state, dispatch);
   if (dispatch) {
     const at = pos + node.nodeSize;

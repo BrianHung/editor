@@ -19,8 +19,9 @@ class Fragment {
   readonly nodeType: number = 11;
   readonly childNodes: (Element | Text)[] = [];
   appendChild<T extends Element | Text | Fragment>(child: T): T {
-    if (child.nodeType === 11) this.childNodes.push(...(child as Fragment).childNodes);
-    else this.childNodes.push(child as Element | Text);
+    const node: Element | Text | Fragment = child;
+    if (node instanceof Element || node instanceof Text) this.childNodes.push(node);
+    else this.childNodes.push(...node.childNodes);
     return child;
   }
   get innerHTML() {
@@ -49,10 +50,15 @@ class Element extends Fragment {
   }
 }
 
-/** A stand-in `document` for `DOMSerializer`'s `{ document }` option, and the HTML of what it made. */
-export const htmlDocument = {
+const stringDocument = {
   createElement: (tag: string) => new Element(tag),
   createElementNS: (_ns: string | null, tag: string) => new Element(tag),
   createTextNode: (text: string) => new Text(text),
   createDocumentFragment: () => new Fragment(),
 };
+
+/**
+ * A stand-in `document` for `DOMSerializer`'s `{ document }` option, whose fragments print as HTML. It has
+ * only the four methods DOMSerializer calls, which `Document`'s type can't be told.
+ */
+export const htmlDocument = stringDocument as unknown as Document;

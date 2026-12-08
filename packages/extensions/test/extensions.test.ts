@@ -5,6 +5,7 @@ import { type EditorState, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import {
+  defineCallout,
   defineFocusMode,
   definePlaceholder,
   defineTrailingNode,
@@ -15,7 +16,7 @@ import {
   setFocusMode,
   setLink,
   setToggleHeading,
-  splitListItem,
+  continueList,
   toggleBlockquote,
   toggleFocusMode,
   toggleOrderedList,
@@ -217,6 +218,33 @@ describe("keys", () => {
     expect(doc()).toBe('doc(toggle_list(list_item(paragraph("Why now"))), paragraph)');
   });
 
+  test("Enter in a line of a toggle's body starts the next line there, not the next toggle", () => {
+    const { type, press, doc } = page();
+    type("> Why now");
+    press("Enter");
+    type("one");
+    press("Enter");
+    type("two");
+    expect(doc()).toBe('doc(toggle_list(list_item(paragraph("Why now"), paragraph("one"), paragraph("two"))))');
+  });
+
+  test("Backspace at a nested toggle's start makes it text, its body following it", () => {
+    const { press, select, doc } = page("<ul data-toggle-list><li><p>a</p><ul data-toggle-list><li><p>b</p><p>c</p></li></ul></li></ul>");
+    select(8);
+    press("Backspace");
+    expect(doc()).toBe('doc(toggle_list(list_item(paragraph("a"), paragraph("b"), paragraph("c"))))');
+  });
+
+  test("Backspace at a callout's start undoes it, leaving all its lines", () => {
+    const { press, select, doc } = (current = setup(
+      union(defineBasicExtension(), defineCallout()),
+      "<aside data-callout><div data-callout-body><p>a</p><p>b</p></div></aside>",
+    ));
+    select(2);
+    press("Backspace");
+    expect(doc()).toBe('doc(paragraph("a"), paragraph("b"))');
+  });
+
   test("Enter on an empty last line under a nested item starts the next item out a level", () => {
     const { press, select, doc } = page("<ul><li><p>a</p><ul><li><p>b</p><p></p></li></ul></li></ul>");
     select(11);
@@ -224,10 +252,10 @@ describe("keys", () => {
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"), bullet_list(list_item(paragraph("b")))), list_item(paragraph)))');
   });
 
-  test('splitListItem({ leave: "list" }) takes an empty nested item out of every list at once', () => {
+  test('continueList({ leave: "list" }) takes an empty nested item out of every list at once', () => {
     const { run, select, doc } = page("<ul><li><p>a</p><ul><li><p>b</p></li><li><p></p></li></ul></li></ul>");
     select(13);
-    expect(run(splitListItem({ leave: "list" }))).toBe(true);
+    expect(run(continueList({ leave: "list" }))).toBe(true);
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"), bullet_list(list_item(paragraph("b"))))), paragraph)');
   });
 

@@ -15,7 +15,7 @@ const key = new PluginKey<Slot>("emoji");
 const supply = defineEffect<EmojiStore>();
 
 /** The emoji data the editor's `:shortcode:` rule reads: the store `defineEmoji` was given, else one supplied since. */
-export const getEmojiStore = (state: EditorState): EmojiStore | null => {
+export const emojiStoreOf = (state: EditorState): EmojiStore | null => {
   const slot = key.getState(state);
   return slot?.own ?? slot?.supplied ?? null;
 };

@@ -125,7 +125,7 @@ The syntax helpers the packages use are exported:
 - `leafContainer(name, { caption? })` does the same for a block whose content is a caption, or an atom.
 - `htmlElement(name, match, { atom? })` reads inline HTML elements as tokens.
 - `writeContainer(state, node, name, attrs, body?)` writes a container.
-- `htmlTag(tag, attrs)`, `formatAttrs`, `parseAttrs`, `tokenAttrs` and `renderToString` cover the rest.
+- `htmlTag(tag, attrs)`, `formatAttrs`, `parseAttrs`, `tokenAttrs` and `renderToString(state, node, write)` (what `write` writes for `node`, as a string) cover the rest.
 
 ## Why prosemirror-markdown
 

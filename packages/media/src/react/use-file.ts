@@ -1,0 +1,78 @@
+import { type FileAttrs, fileAttrsOf, formatFileSize, isSafeMediaSrc, openMediaPicker, removeMedia, setMediaAttrs } from "@editor-components/media";
+import { useEditorView } from "@editor-components/react";
+import type { EditorView } from "prosemirror-view";
+import { useCallback } from "react";
+import { type UseMediaPicker, useMediaPicker } from "./use-media";
+import { type MediaStatus, useMediaBlock } from "./use-media-block";
+
+/** A file block's node view, inside `MediaBlock.Root`: its file, where its upload is, and what can be done to it. */
+export interface UseFileBlock extends FileAttrs {
+  status: MediaStatus;
+  /** Its size as people read it (`24.5 KB`), or empty when it isn't known. */
+  sizeLabel: string;
+  /** The share uploaded, 0 to 1, while it uploads here and the upload says; else null. */
+  progress: number | null;
+  /** Its address, when it is one a link may open; else undefined. */
+  href: string | undefined;
+  editable: boolean;
+  /** Its picker is open. */
+  pickerOpen: boolean;
+  /** Upload the file that failed again. */
+  retry: () => void;
+  /** Download it, or open it in a new tab when its address is on another site. */
+  download: () => void;
+  /** Give it another name. */
+  rename: (name: string) => void;
+  /** Open its picker, for another file. */
+  replace: () => void;
+  remove: () => void;
+}
+
+/**
+ * Download a file by its address with `name`; one on another site opens in a new tab, as browsers
+ * only name downloads from their own site.
+ */
+export function downloadFile(src: string, name: string): void {
+  if (!isSafeMediaSrc(src)) return;
+  const link = document.createElement("a");
+  link.href = src;
+  link.download = name;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.click();
+}
+
+/** The file block a part is in (inside `MediaBlock.Root`), for a view of your own. */
+export function useFileBlock(): UseFileBlock {
+  const view = useEditorView();
+  const block = useMediaBlock();
+  const { getPos } = block;
+  const attrs = fileAttrsOf(block.node);
+  const run = useCallback(
+    (fn: (view: EditorView, pos: number) => void) => {
+      if (view && !view.isDestroyed) fn(view, getPos());
+    },
+    [view, getPos],
+  );
+  return {
+    ...attrs,
+    status: block.status,
+    sizeLabel: formatFileSize(attrs.size),
+    progress: block.progress,
+    href: block.status === "ready" && isSafeMediaSrc(attrs.src) ? attrs.src : undefined,
+    editable: block.editable,
+    pickerOpen: block.pickerOpen,
+    retry: block.retry,
+    download: useCallback(() => downloadFile(attrs.src, attrs.name), [attrs.src, attrs.name]),
+    rename: useCallback((name: string) => run((view, pos) => setMediaAttrs({ name }, pos, "file")(view.state, view.dispatch)), [run]),
+    // The picker takes focus, not the text.
+    replace: useCallback(() => run((view, pos) => openMediaPicker(pos)(view.state, view.dispatch)), [run]),
+    remove: useCallback(() => run((view, pos) => removeMedia(pos)(view.state, view.dispatch)), [run]),
+  };
+}
+
+const FILE = ["file"] as const;
+
+export type UseFilePicker = UseMediaPicker;
+/** The file picker open in the nearest `<Editor.Root>`: Upload, or a link to the file. */
+export const useFilePicker = (): UseFilePicker => useMediaPicker({ types: FILE });

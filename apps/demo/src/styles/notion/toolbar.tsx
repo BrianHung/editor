@@ -51,9 +51,9 @@ const MARKS: { mark: string; name: string; hint: string; keys: string; icon: Rea
 ];
 
 function MarkButton({ mark }: { mark: string }) {
-  const m = MARKS.find((x) => x.mark === mark)!;
+  const m = MARKS.find((x) => x.mark === mark);
   const has = useEditorState((state) => !!state.schema.marks[mark]);
-  if (!has) return null;
+  if (!m || !has) return null;
   return (
     <Hint label={m.hint} keys={m.keys}>
       <Toolbar.Mark mark={mark} aria-label={m.name} className={button}>

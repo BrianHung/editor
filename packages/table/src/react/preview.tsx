@@ -9,12 +9,22 @@ const empty = (
   </p>
 );
 
+/** The part a widget's spec carries, from `defineTablePreviewViews`. */
+function partOf(spec: unknown): TablePreviewPart | null {
+  const part = typeof spec === "object" && spec !== null && "part" in spec ? spec.part : null;
+  if (typeof part !== "object" || part === null) return null;
+  if ("cell" in part && (part.cell === "td" || part.cell === "th")) return { cell: part.cell };
+  if ("row" in part && Array.isArray(part.row)) return { row: part.row.map((tag) => (tag === "th" ? "th" : "td")) };
+  return null;
+}
+
 /**
  * A previewed cell or row, as the element itself: react-prosemirror puts a plain DOM widget in a
  * `<span>`, which a row or a table can't hold.
  */
 const Part = forwardRef<HTMLTableRowElement & HTMLTableCellElement, WidgetViewComponentProps>(function Part({ widget, getPos: _, ...props }, ref) {
-  const part = widget.type.spec.part as TablePreviewPart;
+  const part = partOf(widget.type.spec);
+  if (!part) return null;
   if ("cell" in part) {
     const Cell = part.cell;
     return (

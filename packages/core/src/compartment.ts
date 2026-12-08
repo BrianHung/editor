@@ -18,7 +18,7 @@ import { resolve } from "./resolve";
  */
 export interface Compartment extends CompartmentRef {
   /** The compartment in an extension tree, holding `extension` until it is reconfigured. */
-  of(extension: Extension): Extension;
+  of<Nodes extends string, Marks extends string>(extension: Extension<Nodes, Marks>): Extension<Nodes, Marks>;
   /**
    * `state` with the compartment holding `extension` instead: ProseMirror's own `state.reconfigure`
    * with the plugins the new configuration makes. Plugins in both keep their state. Plugins added to
@@ -35,7 +35,8 @@ let count = 0;
 export function defineCompartment(name = `compartment${++count}`): Compartment {
   const compartment: Compartment = {
     name,
-    of: (extension) => makeExtension({ parts: null, children: [extension], priority: undefined, compartment }),
+    of: <Nodes extends string, Marks extends string>(extension: Extension<Nodes, Marks>) =>
+      makeExtension<Nodes, Marks>({ parts: null, children: [extension], priority: undefined, compartment }),
     get(state) {
       const built = locate(state);
       if (!built) return undefined;

@@ -59,7 +59,7 @@ const safe = (src: string | null) => (src && isSafeMediaSrc(src, "image") ? src.
 /** A width from `width="320"`, `style="width: 320px"` or `style="width: 100%"`; other units are dropped. */
 function widthOf(img: HTMLElement): MediaWidth {
   const style = /(?:^|;)\s*width:\s*([\d.]+)(px|%)/.exec(attr(img, "style") ?? "");
-  return parseWidth(attr(img, "width") ?? (style ? (style[2] === "%" ? `${style[1]}%` : style[1]!) : null));
+  return parseWidth(attr(img, "width") ?? (style?.[1] ? (style[2] === "%" ? `${style[1]}%` : style[1]) : null));
 }
 
 /** An image's shape from its `width` and `height`, when it has both. */

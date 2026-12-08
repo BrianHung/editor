@@ -1,9 +1,8 @@
-import { union } from "@editor-components/core";
-import { defineNodeComponent, type NodeViewComponentProps } from "@editor-components/react";
+import { defineNodeComponents, type NodeViewComponentProps } from "@editor-components/react";
 import type { ComponentType } from "react";
 import { BookmarkView, EmbedView } from "./view";
 
-export { type UseEmbedPicker, type UseEmbedToolbar, useEmbedPicker, useEmbedToolbar, usePastedLink } from "./hooks";
+export { type UseEmbedPicker, type UseEmbedToolbar, useEmbedPicker, useEmbedToolbar, usePastedLink } from "./use-embed";
 export { BookmarkView, defaultEmbedLabels, EmbedLabels, EmbedView } from "./view";
 
 type View = ComponentType<NodeViewComponentProps>;
@@ -15,5 +14,5 @@ type View = ComponentType<NodeViewComponentProps>;
  * way. Add with `defineEmbed()`; build a toolbar and the link picker from `useEmbedToolbar` and `useEmbedPicker`.
  */
 export function defineEmbedViews({ component = EmbedView, bookmark = BookmarkView }: { component?: View; bookmark?: View } = {}) {
-  return union(defineNodeComponent("embed", component), defineNodeComponent("bookmark", bookmark));
+  return defineNodeComponents({ embed: component, bookmark });
 }

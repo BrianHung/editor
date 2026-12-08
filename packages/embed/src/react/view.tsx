@@ -1,6 +1,6 @@
 import { facetValue } from "@editor-components/core";
 import { bookmarkAttrsOf, embedAttrsOf, embedFrameAttrs, embedProviders, parseEmbedURL, resolveEmbed } from "@editor-components/embed";
-import { MediaBlock, useMediaBlockContext } from "@editor-components/media/react";
+import { MediaBlock, useMediaBlock } from "@editor-components/media/react";
 import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";
 import { type CSSProperties, createContext, forwardRef, useContext, useMemo, useState } from "react";
 
@@ -32,7 +32,7 @@ type Props = NodeViewComponentProps & { "data-placeholder"?: string };
 
 /** The frame of a link a provider takes, or the link alone when none does. */
 function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrameAttrs> | null; loading: boolean; onLoad: (src: string) => void }) {
-  const block = useMediaBlockContext();
+  const block = useMediaBlock();
   const labels = useContext(EmbedLabels);
   const url = block.src;
   if (!frame) {
@@ -103,7 +103,6 @@ export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nod
     <MediaBlock.Root
       {...props}
       ref={ref}
-      nodeProps={nodeProps}
       kind="data-embed"
       source="url"
       fill
@@ -119,7 +118,7 @@ export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nod
         {url ? <Frame frame={frame} loading={loading} onLoad={setLoaded} /> : <MediaBlock.Placeholder>{labels.addEmbed}</MediaBlock.Placeholder>}
         {url && frame && !aspect && <MediaBlock.Resize side="bottom" />}
       </MediaBlock.Frame>
-      <MediaBlock.Caption nodeProps={nodeProps}>{children}</MediaBlock.Caption>
+      <MediaBlock.Caption>{children}</MediaBlock.Caption>
     </MediaBlock.Root>
   );
 });
@@ -135,17 +134,17 @@ export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nod
 export const BookmarkView = forwardRef<HTMLElement, Props>(function BookmarkView({ nodeProps, children, ...props }, ref) {
   const { title } = bookmarkAttrsOf(nodeProps.node);
   return (
-    <MediaBlock.Root {...props} ref={ref} nodeProps={nodeProps} kind="data-bookmark" source="url" fill data-loading={title === null ? "" : undefined}>
+    <MediaBlock.Root {...props} ref={ref} kind="data-bookmark" source="url" fill data-loading={title === null ? "" : undefined}>
       <MediaBlock.Frame>
         <Card />
       </MediaBlock.Frame>
-      <MediaBlock.Caption nodeProps={nodeProps}>{children}</MediaBlock.Caption>
+      <MediaBlock.Caption>{children}</MediaBlock.Caption>
     </MediaBlock.Root>
   );
 });
 
 function Card() {
-  const block = useMediaBlockContext();
+  const block = useMediaBlock();
   const { url, title, description, image, icon } = bookmarkAttrsOf(block.node);
   const href = parseEmbedURL(url)?.href;
   const host = href ? new URL(href).hostname.replace(/^www\./, "") : url;

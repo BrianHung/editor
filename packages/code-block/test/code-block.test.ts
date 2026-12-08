@@ -6,8 +6,8 @@ import { Slice } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";
 import {
   closeCodeLanguageMenu,
-  codeCaptionFocus,
-  codeLanguageMenu,
+  codeCaptionFocusOf,
+  codeLanguageMenuOf,
   defineCodeBlock,
   deleteCodeBlock,
   openCodeLanguageMenu,
@@ -73,9 +73,9 @@ test("commands act on the code block at a position or the selection's, and say n
   select(4);
   expect(run(setCodeLanguage("PY"))).toBe(true);
   expect(run(openCodeLanguageMenu())).toBe(true);
-  expect(codeLanguageMenu(view.state)).toBe(3);
+  expect(codeLanguageMenuOf(view.state)).toBe(3);
   run(closeCodeLanguageMenu());
-  expect(codeLanguageMenu(view.state)).toBe(null);
+  expect(codeLanguageMenuOf(view.state)).toBe(null);
   expect(view.state.doc.child(1).attrs.language).toBe("python");
   for (const command of [setCodeLanguage("ts", 0), deleteCodeBlock(0), toggleCodeWrap(99), openCodeLanguageMenu(99)]) expect(run(command)).toBe(false);
   expect(run(deleteCodeBlock(3))).toBe(true);
@@ -87,7 +87,7 @@ test("⌘⌥M starts a caption, which takes focus, and takes an empty one away",
   const { view, select } = page('<pre data-wrap=""><code>x</code></pre>');
   select(1);
   expect(toggleCodeCaption()(view.state, view.dispatch)).toBe(true);
-  expect(codeCaptionFocus(view.state)).toBe(0);
+  expect(codeCaptionFocusOf(view.state)).toBe(0);
   toggleCodeCaption()(view.state, view.dispatch);
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ caption: null, wrap: true });
 });
@@ -97,5 +97,5 @@ test("⌘⌥M in code that has a caption moves focus to it", () => {
   select(1);
   expect(toggleCodeCaption()(view.state, view.dispatch)).toBe(true);
   expect(view.state.doc.firstChild!.attrs.caption).toBe("Setup");
-  expect(codeCaptionFocus(view.state)).toBe(0);
+  expect(codeCaptionFocusOf(view.state)).toBe(0);
 });

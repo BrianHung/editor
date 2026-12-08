@@ -25,7 +25,7 @@ interface Active {
   maps: readonly StepMap[];
 }
 
-/** The open list: what `autocompleteState` returns. */
+/** The open list: what `autocompleteOf` returns. */
 export interface AutocompleteState {
   options: readonly Option[];
   /** The highlighted option's index, or -1. `options.length` is the close option, where the list has one. */
@@ -152,8 +152,8 @@ function valid(result: CompletionResult, state: EditorState, pos: number): boole
 }
 
 /** Whether the cursor is still in the result's query: not back before it, over the trigger. */
-function stillIn(result: CompletionResult, pos: number | null): boolean {
-  return pos !== null && pos >= (result.queryFrom ?? result.from);
+function stillIn(result: CompletionResult, pos: number): boolean {
+  return pos >= (result.queryFrom ?? result.from);
 }
 
 function updateActive(a: Active, kind: ReturnType<typeof changeKind>, tr: Transaction, state: EditorState, typing: boolean): Active {
@@ -164,8 +164,8 @@ function updateActive(a: Active, kind: ReturnType<typeof changeKind>, tr: Transa
   if (kind === "typing" && next.state === INACTIVE && typing) return pending(false);
   if (kind !== "none" && next.state !== INACTIVE && next.result) {
     const pos = cursor(state);
-    if (!stillIn(next.result, pos)) return kind === "typing" && typing ? pending(false) : inactive;
-    if (next.state === RESULT && !valid(next.result, state, pos!)) return pending(next.explicit, next.result);
+    if (pos === null || !stillIn(next.result, pos)) return kind === "typing" && typing ? pending(false) : inactive;
+    if (next.state === RESULT && !valid(next.result, state, pos)) return pending(next.explicit, next.result);
   }
   return next;
 }
@@ -185,9 +185,11 @@ function sortOptions(active: readonly Active[], state: EditorState): Option[] {
       else {
         const found = match(completion.label, query);
         const word = found ? null : (completion.keywords ?? []).map((k) => match(k, query)).find(Boolean);
-        if (!found && !word) return;
-        score = found ? found.score : word!.score - 500;
-        ranges = found?.ranges ?? [];
+        if (found) {
+          score = found.score;
+          ranges = found.ranges;
+        } else if (word) score = word.score - 500;
+        else return;
       }
       score += (completion.boost ?? 0) * 10;
       const s = completion.section;
@@ -197,30 +199,30 @@ function sortOptions(active: readonly Active[], state: EditorState): Option[] {
     });
   });
   const ranked = [...sections].sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9) || sections.indexOf(a) - sections.indexOf(b));
-  const rank = (o: Option) => (o.section ? ranked.findIndex((s) => s.name === o.section!.name) : -1);
+  const rank = ({ section }: Option) => (section ? ranked.findIndex((s) => s.name === section.name) : -1);
   return options.sort((a, b) => rank(a) - rank(b) || b.score - a.score || a.order - b.order).map(({ order: _, ...o }) => o);
 }
 
 function buildOpen(active: readonly Active[], state: EditorState, previous: Open | null): Open | null {
   const isPending = active.some((a) => a.state === PENDING);
-  const shown = active.filter((a) => a.result);
+  const shown = active.flatMap((a) => (a.result ? [a.result] : []));
   if (!shown.length && !isPending) return null;
   const options = sortOptions(active, state);
-  const first = shown.map((a) => a.result!).sort((a, b) => a.from - b.from)[0];
+  const first = [...shown].sort((a, b) => a.from - b.from)[0];
   const queryFrom = first ? (first.queryFrom ?? first.from) : (previous?.queryFrom ?? null);
   const length = queryFrom === null ? 0 : Math.max(0, (cursor(state) ?? queryFrom) - queryFrom);
   const matched = options.length ? length : (previous?.matched ?? 0);
   if (!options.length && !isPending) {
     // How many characters past the last match the list stays open: some, or any.
-    const keeps = shown.flatMap((a) => {
-      const keep = a.result!.keepEmpty;
+    const keeps = shown.flatMap((result) => {
+      const keep = result.keepEmpty;
       return keep === true ? [Infinity] : typeof keep === "number" ? [keep] : [];
     });
     if (!keeps.length || length - matched > Math.max(...keeps)) return null;
   }
   // Waiting for a source that has said nothing yet: show "searching" only if it was asked for, or something was showing.
   if (!shown.length && !previous && !active.some((a) => a.state === PENDING && a.explicit)) return null;
-  const closeOption = shown.some((a) => a.result!.closeOption);
+  const closeOption = shown.some((result) => result.closeOption);
   let highlighted = options.length || closeOption ? 0 : -1;
   if (previous && previous.highlighted >= 0) {
     const was = previous.options[previous.highlighted]?.completion;
@@ -233,7 +235,7 @@ function buildOpen(active: readonly Active[], state: EditorState, previous: Open
     pending: isPending,
     from: first ? first.from : (previous?.from ?? null),
     queryFrom,
-    placeholder: shown.map((a) => a.result!.placeholder).find(Boolean),
+    placeholder: shown.map((result) => result.placeholder).find(Boolean),
     closeOption,
     matched,
   };
@@ -298,8 +300,8 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
             if (result && dismissed !== null && result.from === dismissed) result = null;
             const pos = cursor(state);
             active = [...active];
-            if (!result || !stillIn(result, pos)) active[answer.source] = inactive;
-            else if (since.length && !valid(result, state, pos!)) active[answer.source] = pending(a.explicit, result);
+            if (!result || pos === null || !stillIn(result, pos)) active[answer.source] = inactive;
+            else if (since.length && !valid(result, state, pos)) active[answer.source] = pending(a.explicit, result);
             else active[answer.source] = { state: RESULT, explicit: a.explicit, result, request: null, maps: [] };
           }
         const changed = active.some((a, i) => a !== value.active[i]);
@@ -313,10 +315,19 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
     // The state only says which sources are to be asked; asking them (user code, a fetch) is an
     // effect, so the view does it, as CodeMirror's completion plugin does. A state applied and
     // thrown away (a command asked whether it applies) asks nothing.
+    //
+    // The view never dispatches while it updates: an update is part of another dispatch, which a
+    // host may be rendering (react-prosemirror updates plugin views in a layout effect, where a
+    // dispatch would flush a render inside its own). It notes that a query is due and asks in a
+    // microtask, after that dispatch and before the browser paints, so a list from a source that
+    // answers at once shows in the same frame as the key that opened it. An answer to a request
+    // the state has since dropped is ignored when it is applied.
     view(view) {
       const flight = inFlight.get(view) ?? { asked: new WeakSet<Request>(), queries: new Set<Query>() };
       inFlight.set(view, flight);
       const { asked, queries } = flight;
+      let due = false;
+      let destroyed = false;
       /** Abort what the state no longer asks: everything, once the editor is gone or has no autocomplete. */
       const drop = () => {
         const value = view.isDestroyed ? undefined : key.getState(view.state);
@@ -347,11 +358,12 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         const now: Answer[] = [];
         value.active.forEach((a, source) => {
           const { request } = a;
-          if (a.state !== PENDING || !request || asked.has(request)) return;
+          const ask = sources[source];
+          if (a.state !== PENDING || !request || !ask || asked.has(request)) return;
           asked.add(request);
           const context = new CompletionContext(state, cursor(state) ?? state.selection.head, a.explicit);
           const at = a.maps.length;
-          const answer = sources[source]!(context);
+          const answer = ask(context);
           if (!isPromise(answer)) {
             now.push({ source, request, at, result: answer });
             return;
@@ -368,11 +380,23 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         });
         if (now.length) answered(null, now);
       };
-      ask();
+      /** Abort what the state dropped now; ask what it waits on once the current dispatch is over. */
+      const update = () => {
+        drop();
+        const value = key.getState(view.state);
+        if (due || !value?.active.some((a) => a.state === PENDING && a.request && !asked.has(a.request))) return;
+        due = true;
+        queueMicrotask(() => {
+          due = false;
+          if (!destroyed && !view.isDestroyed) ask();
+        });
+      };
+      update();
       return {
-        update: ask,
+        update,
         // Destroyed for a reconfigure as well as with the editor: which one shows once it is over.
         destroy: () => {
+          destroyed = true;
           clearTimeout(blurTimers.get(view));
           queueMicrotask(drop);
         },
@@ -472,7 +496,8 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
   });
 }
 
-const isPromise = <T>(value: T | Promise<T>): value is Promise<T> => typeof (value as Promise<T> | null)?.then === "function";
+const isPromise = <T>(value: T | Promise<T>): value is Promise<T> =>
+  typeof value === "object" && value !== null && "then" in value && typeof value.then === "function";
 
 /** Keep Enter or Tab until the sources have answered (`release`). */
 function hold(view: EditorView, pressed: HeldKey): true {
@@ -558,16 +583,16 @@ export function acceptCompletion(index?: number): Command {
     const to = Math.max(cursor(state) ?? from, result.to ?? from);
     const tr = addEffects(state.tr, closeEffect.of(false));
     if (typeof apply === "string") dispatch(tr.insertText(apply, from, to).scrollIntoView());
-    else {
+    else if (view) {
       dispatch(tr.setMeta("addToHistory", false));
-      apply(view!, completion, from, to);
+      apply(view, completion, from, to);
     }
     return true;
   };
 }
 
 /** The open list, or null while it is closed: its options, the highlighted one, and the range they replace. */
-export function autocompleteState(state: EditorState): AutocompleteState | null {
+export function autocompleteOf(state: EditorState): AutocompleteState | null {
   return key.getState(state)?.open ?? null;
 }
 

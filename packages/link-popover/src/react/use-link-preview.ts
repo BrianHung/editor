@@ -178,7 +178,10 @@ export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreview
     if (shown !== SELECTION) return elementAnchor(() => shown);
     if (target.kind === "link") return rangeAnchor(view, target);
     const pos = target.pos;
-    return elementAnchor(() => view.nodeDOM(pos) as Element | null, view.dom);
+    return elementAnchor(() => {
+      const dom = view.nodeDOM(pos);
+      return dom instanceof Element ? dom : null;
+    }, view.dom);
   }, [view, shown, targetKey]);
   const popupProps = useMemo(
     () => ({

@@ -11,10 +11,10 @@ npm i @editor-components/character-count
 ## Counting
 
 ```ts
-import { countSelection, countText } from "@editor-components/character-count";
+import { countText, selectionCountOf } from "@editor-components/character-count";
 
 countText(state.doc); // { characters: 42, words: 8 }
-countSelection(state); // the same, for what is selected
+selectionCountOf(state); // the same, for what is selected
 countText(state.doc, { from, to }); // the same, for a range
 ```
 
@@ -41,7 +41,7 @@ A change that would take the document past a limit doesn't happen: typing stops 
 - Another peer's change (`isRemoteTransaction` in `@editor-components/core`). Refusing it would leave this copy of the document different from the others.
 - Text being composed with an input method, as Chinese, Japanese and Korean are typed. Refusing it would break the composition. A composition that ends past the limit stays, and the next change can only shorten the text.
 
-`characterCountState(state)` returns the counts of the document and the selection, and the limits: `{ characters, words, selection, maxCharacters, maxWords }`, with `selection` null when nothing is selected and a limit null when there is none.
+`characterCountOf(state)` returns the counts of the document and the selection, and the limits: `{ characters, words, selection, maxCharacters, maxWords }`, with `selection` null when nothing is selected and a limit null when there is none.
 
 ## React
 
@@ -54,7 +54,7 @@ function Count() {
 }
 ```
 
-`useCharacterCount()` returns `characterCountState` for the nearest `<Editor.Root>`. The component re-renders only when a count or a limit changes.
+`useCharacterCount()` returns `characterCountOf` for the nearest `<Editor.Root>`. The component re-renders only when a count or a limit changes.
 
 ## License
 

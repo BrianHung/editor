@@ -3,7 +3,7 @@ import { linkAt, setLink } from "@editor-components/extensions/link";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
-/** What `linkPopoverState` reads. */
+/** What `linkPopoverOf` reads. */
 export interface LinkPopoverState {
   /** The link editor is open: someone pressed ⌘K, or chose to edit a link. */
   editing: boolean;
@@ -20,7 +20,7 @@ const updatePopover = defineEffect<Partial<PluginState>>();
 const ui = (state: EditorState, change: Partial<PluginState>) => addEffects(state.tr, updatePopover.of(change)).setMeta("addToHistory", false);
 
 /** The link popover's state, or null in an editor without `defineLinkPopover`. */
-export function linkPopoverState(state: EditorState): LinkPopoverState | null {
+export function linkPopoverOf(state: EditorState): LinkPopoverState | null {
   const value = key.getState(state);
   return value ? { editing: value.editing, dismissed: !!value.dismissed } : null;
 }

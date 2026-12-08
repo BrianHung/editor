@@ -21,9 +21,10 @@ export function nestByLevel(doc: Document, items: readonly LeveledItem[]): HTMLE
   for (const item of items) {
     const level = Math.min(Math.max(1, item.level), stack.length + 1);
     stack.length = Math.min(stack.length, level);
-    if (stack.length === level && stack[level - 1]!.tagName !== tag(item)) stack.length = level - 1;
-    if (stack.length < level) {
-      const list = doc.createElement(tag(item).toLowerCase());
+    if (stack.length === level && stack[level - 1]?.tagName !== tag(item)) stack.length = level - 1;
+    let list = stack[level - 1];
+    if (!list) {
+      list = doc.createElement(tag(item).toLowerCase());
       if (item.ordered && item.start && item.start !== 1) list.setAttribute("start", String(item.start));
       const parent = stack[stack.length - 1];
       if (parent) {
@@ -33,7 +34,7 @@ export function nestByLevel(doc: Document, items: readonly LeveledItem[]): HTMLE
       } else roots.push(list);
       stack.push(list);
     }
-    stack[level - 1]!.append(item.li);
+    list.append(item.li);
   }
   return roots;
 }

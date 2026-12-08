@@ -1,9 +1,9 @@
 import { addEffects, defineEffect, defineKeymap, definePlugin, effectOf, isRemoteTransaction, Priority, union, withPriority } from "@editor-components/core";
-import { type BlockRange, blockRange, blockRangeAt } from "@editor-components/extensions/block-actions";
+import { type BlockRange, blockRangeOf, blockRangeAt } from "@editor-components/extensions/block-actions";
 import { type Command, type EditorState, Plugin, PluginKey, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
-/** What `blockHandleState` reads. */
+/** What `blockHandleOf` reads. */
 export interface BlockHandleState {
   /** Where the block under the pointer starts, or null. Another peer's edit moves it; typing clears it. */
   hovered: number | null;
@@ -16,7 +16,7 @@ export interface BlockHandleState {
 const key = new PluginKey<BlockHandleState>("block-handle");
 
 /** The block handle's state, or null in an editor without `defineBlockHandle`. */
-export const blockHandleState = (state: EditorState): BlockHandleState | null => key.getState(state) ?? null;
+export const blockHandleOf = (state: EditorState): BlockHandleState | null => key.getState(state) ?? null;
 
 /** A change to the handle's state: any of its fields. */
 const setHandle = defineEffect<Partial<BlockHandleState>>();
@@ -33,7 +33,7 @@ export interface OpenBlockMenuOptions {
 export const openBlockMenu =
   ({ from = "pointer" }: OpenBlockMenuOptions = {}): Command =>
   (state, dispatch) => {
-    if (!key.getState(state) || (from === "keyboard" && !blockRange(state))) return false;
+    if (!key.getState(state) || (from === "keyboard" && !blockRangeOf(state))) return false;
     dispatch?.(update(state, { menu: from }));
     return true;
   };
@@ -78,7 +78,7 @@ function blockAtPoint(view: EditorView, x: number, y: number): number | null {
   const { doc } = view.state;
   const inside = hit.inside >= 0 ? doc.nodeAt(hit.inside) : null;
   // An atom (a divider, an image, an equation) is its own block.
-  const range = inside?.isBlock && inside.isAtom ? blockRangeAt(view.state, hit.inside) : blockRange(view.state, Selection.near(doc.resolve(hit.pos)));
+  const range = inside?.isBlock && inside.isAtom ? blockRangeAt(view.state, hit.inside) : blockRangeOf(view.state, Selection.near(doc.resolve(hit.pos)));
   return range ? range.from : null;
 }
 
@@ -147,10 +147,11 @@ function blockHandleView(view: EditorView) {
   const follow = (x: number, y: number) => {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      if (view.isDestroyed || pressed || view.composing || !key.getState(view.state) || key.getState(view.state)!.dragging) return;
+      if (view.isDestroyed || pressed || view.composing || key.getState(view.state)?.dragging !== false) return;
       // Read a selection the press just made before writing, or this state would put the old one back.
       flushDomSelection(view);
-      const state = key.getState(view.state)!;
+      const state = key.getState(view.state);
+      if (!state) return;
       const hovered = blockAtPoint(view, x, y);
       if (hovered !== state.hovered) view.dispatch(update(view.state, { hovered }));
     });
@@ -159,16 +160,24 @@ function blockHandleView(view: EditorView) {
     pressed = true;
     cancelAnimationFrame(frame);
   };
+  // A finger hovers nothing: the mouse events a tap fires after its pointer events show no handle,
+  // as Notion's phone app shows none, and the block's menu is ⌘/ away.
+  let touch = false;
+  const pointer = (e: PointerEvent) => {
+    touch = e.pointerType === "touch";
+  };
   const up = (e: MouseEvent) => {
     pressed = false;
-    if (e.target instanceof Node && view.dom.contains(e.target)) follow(e.clientX, e.clientY);
+    if (!touch && e.target instanceof Node && view.dom.contains(e.target)) follow(e.clientX, e.clientY);
   };
   const move = (e: MouseEvent) => {
     if (e.buttons) return cancelAnimationFrame(frame);
     pressed = false;
-    follow(e.clientX, e.clientY);
+    if (!touch) follow(e.clientX, e.clientY);
   };
   view.dom.addEventListener("mousemove", move);
+  window.addEventListener("pointerdown", pointer, true);
+  window.addEventListener("pointermove", pointer, true);
   window.addEventListener("mousedown", down, true);
   window.addEventListener("mouseup", up, true);
 
@@ -185,8 +194,8 @@ function blockHandleView(view: EditorView) {
   // shows there and the block moves to the start or the end. It listens last (bubbling, on the
   // window) and leaves alone what something nearer took first: a drop beside a block, which the
   // columns plugin takes past a block's edge, would otherwise be pulled inside and land between blocks.
-  const forward = (e: DragEvent) => {
-    if (typeof DragEvent === "undefined" || view.isDestroyed || e.defaultPrevented) return;
+  const forward = (e: Event) => {
+    if (typeof DragEvent === "undefined" || !(e instanceof DragEvent) || view.isDestroyed || e.defaultPrevented) return;
     if (e.target instanceof Node && view.dom.contains(e.target)) return;
     const point = nearestInside(view.dom, e.clientX, e.clientY);
     if (!point) return;
@@ -195,8 +204,8 @@ function blockHandleView(view: EditorView) {
     view.dom.dispatchEvent(new DragEvent(e.type, { bubbles: true, cancelable: true, clientX: point.x, clientY: point.y, dataTransfer: e.dataTransfer }));
   };
   const listeners: [string, EventListener][] = [
-    ["dragover", forward as EventListener],
-    ["drop", forward as EventListener],
+    ["dragover", forward],
+    ["drop", forward],
     ["drop", end],
     ["dragend", end],
     ["mousemove", end],
@@ -212,6 +221,8 @@ function blockHandleView(view: EditorView) {
     destroy: () => {
       cancelAnimationFrame(frame);
       view.dom.removeEventListener("mousemove", move);
+      window.removeEventListener("pointerdown", pointer, true);
+      window.removeEventListener("pointermove", pointer, true);
       window.removeEventListener("mousedown", down, true);
       window.removeEventListener("mouseup", up, true);
       listen(false);
@@ -226,7 +237,7 @@ export interface BlockHandleOptions {
 }
 
 /**
- * The handle beside the block under the pointer (`blockHandleState`): which block it is for, its
+ * The handle beside the block under the pointer (`blockHandleOf`): which block it is for, its
  * menu, and dragging. The block is mapped through another peer's edit (`isRemoteTransaction`) and
  * forgotten when you type. ⌘/ (`key`) opens the menu for the block with the cursor. Needs
  * `defineBlockActions`. `useBlockHandle` in `/react` reads it.

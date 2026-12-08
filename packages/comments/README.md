@@ -67,7 +67,7 @@ Adding, moving and removing anchors isn't part of the undo history.
 
 | Helper | Returns |
 |---|---|
-| `commentsState(state)` | `{ comments, active }`: every comment as `{ id, from, to, orphaned }`, in the order added, and the active comment's id or null. |
+| `commentsOf(state)` | `{ comments, active }`: every comment as `{ id, from, to, orphaned }`, in the order added, and the active comment's id or null. |
 | `commentsAt(state, pos)` | The comments whose text covers `pos`. |
 
 ## Storing comments

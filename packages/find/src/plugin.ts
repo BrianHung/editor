@@ -1,15 +1,6 @@
 import { addEffects, defineEffect, effectOf } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
-import {
-  findNext as nextMatch,
-  findPrev as previousMatch,
-  getMatchHighlights,
-  getSearchState,
-  replaceAll as replaceEvery,
-  replaceNext,
-  SearchQuery,
-  setSearchState,
-} from "prosemirror-search";
+import { getMatchHighlights, getSearchState, replaceAll, replaceNext, SearchQuery, setSearchState } from "prosemirror-search";
 import type { DecorationSet } from "prosemirror-view";
 
 /** How a query is matched. */
@@ -28,7 +19,7 @@ export interface FindMatch {
   to: number;
 }
 
-/** Where find is: what `findState` returns. */
+/** Where find is: what `findOf` returns. */
 export interface FindState {
   /** The find bar is open. Matches are marked only while it is. */
   open: boolean;
@@ -72,8 +63,11 @@ function regexError(source: string): string | null {
  * Change find as given and update prosemirror-search's query to match. While find is open, the
  * first match at or after the selection is selected, so it becomes the current one.
  */
-function update(state: EditorState, change: Partial<Omit<PluginState, "options" | "error">> & { options?: Partial<FindOptions> }): Transaction {
-  const prev = key.getState(state)!;
+function update(
+  state: EditorState,
+  prev: PluginState,
+  change: Partial<Omit<PluginState, "options" | "error">> & { options?: Partial<FindOptions> },
+): Transaction {
   const options = { ...prev.options, ...change.options };
   const next: PluginState = { ...prev, ...change, options, error: null };
   if (next.open && options.regex && next.query) next.error = regexError(next.query);
@@ -92,12 +86,22 @@ function update(state: EditorState, change: Partial<Omit<PluginState, "options" 
   return setSearchState(tr, query);
 }
 
-/** Scroll an element into the middle of the window, unless all of it is already in view. */
+/**
+ * Scroll an element into the middle of what scrolls it, unless all of it is already in view there:
+ * inside the window, and inside its scroller less that scroller's scroll padding, where a find bar
+ * over the text keeps its space.
+ */
 function reveal(element: Element | null) {
   if (!element) return;
   const box = element.getBoundingClientRect();
   const doc = element.ownerDocument.documentElement;
-  if (box.top >= 0 && box.left >= 0 && box.bottom <= doc.clientHeight && box.right <= doc.clientWidth) return;
+  let scroller = element.parentElement;
+  while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+  const port = (scroller ?? doc).getBoundingClientRect();
+  const padding = getComputedStyle(scroller ?? doc);
+  const top = Math.max(scroller ? port.top : 0, 0) + (Number.parseFloat(padding.scrollPaddingTop) || 0);
+  const bottom = Math.min(scroller ? port.bottom : doc.clientHeight, doc.clientHeight) - (Number.parseFloat(padding.scrollPaddingBottom) || 0);
+  if (box.top >= top && box.bottom <= bottom && box.left >= 0 && box.right <= doc.clientWidth) return;
   element.scrollIntoView?.({ block: "center", inline: "nearest" });
 }
 
@@ -136,7 +140,7 @@ function matchesOf(state: EditorState): readonly FindMatch[] {
 }
 
 /** Where find is in `state`: the query, its options, the matches and which is selected. */
-export function findState(state: EditorState): FindState {
+export function findOf(state: EditorState): FindState {
   const { open, query, options, error } = key.getState(state) ?? initial;
   const matches = matchesOf(state);
   const { from, to } = state.selection;
@@ -159,7 +163,7 @@ export const openFind =
   (state, dispatch) => {
     const find = key.getState(state);
     if (!find) return false;
-    dispatch?.(update(state, { open: true, query: query ?? selectedQuery(state) ?? find.query }));
+    dispatch?.(update(state, find, { open: true, query: query ?? selectedQuery(state) ?? find.query }));
     return true;
   };
 
@@ -167,16 +171,11 @@ export const openFind =
 export const setFindQuery =
   (query: string, options?: Partial<FindOptions>): Command =>
   (state, dispatch) => {
-    if (!key.getState(state)) return false;
-    dispatch?.(update(state, { query, options }));
+    const find = key.getState(state);
+    if (!find) return false;
+    dispatch?.(update(state, find, { query, options }));
     return true;
   };
-
-/** Select the next match, wrapping from the last to the first (⌘G). */
-export const findNext = (): Command => nextMatch;
-
-/** Select the previous match, wrapping from the first to the last (⇧⌘G). */
-export const findPrevious = (): Command => previousMatch;
 
 /**
  * Run one of prosemirror-search's replace commands with `replace` as the query's replacement. The
@@ -198,14 +197,15 @@ const withReplacement =
  * Replace the selected match with `replacement`, then select the next; with no match selected,
  * select the next one. In a regular expression, `$&` and `$1` stand for the match and its groups.
  */
-export const replaceCurrent = (replacement: string): Command => withReplacement(replaceNext, replacement);
+export const replaceMatch = (replacement: string): Command => withReplacement(replaceNext, replacement);
 
 /** Replace every match with `replacement`, as one change that a single undo takes back. */
-export const replaceAll = (replacement: string): Command => withReplacement(replaceEvery, replacement);
+export const replaceAllMatches = (replacement: string): Command => withReplacement(replaceAll, replacement);
 
 /** Close find (Escape), leaving the current match selected. The query is kept for next time. */
 export const closeFind = (): Command => (state, dispatch) => {
-  if (!key.getState(state)?.open) return false;
-  dispatch?.(update(state, { open: false }));
+  const find = key.getState(state);
+  if (!find?.open) return false;
+  dispatch?.(update(state, find, { open: false }));
   return true;
 };

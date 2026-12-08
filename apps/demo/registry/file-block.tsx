@@ -127,11 +127,11 @@ function FileMenu({ anchor }: { anchor: () => Element | null }) {
  * button that opens its picker. On `@editor-components/media/react`'s hook and `MediaBlock`'s parts,
  * drawn by `content.css` and the --editor-file-* tokens.
  */
-export const FileBlock = forwardRef<HTMLElement, NodeViewComponentProps>(function FileBlock({ nodeProps, children: _, ...props }, ref) {
+export const FileBlock = forwardRef<HTMLElement, NodeViewComponentProps>(function FileBlock({ nodeProps: _, children: __, ...props }, ref) {
   const frame = useRef<HTMLDivElement>(null);
   const anchor = useCallback(() => frame.current, []);
   return (
-    <MediaBlock.Root {...props} ref={ref} nodeProps={nodeProps} kind="data-file" fill>
+    <MediaBlock.Root {...props} ref={ref} kind="data-file" fill>
       <MediaBlock.Frame ref={frame}>
         <FileRow>
           <FileMenu anchor={anchor} />

@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { defineLinkPopover, linkPopoverState } from "@editor-components/link-popover";
+import { defineLinkPopover, linkPopoverOf } from "@editor-components/link-popover";
 import { LinkPopover as Parts, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
 import { useEditorState, useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -35,7 +35,7 @@ export interface LinkSuggestion {
  */
 export function LinkPopover(props: LinkPopoverProps) {
   useExtension(linkPopover);
-  const ready = useEditorState((state) => linkPopoverState(state) !== null);
+  const ready = useEditorState((state) => linkPopoverOf(state) !== null);
   return ready ? <Popup {...props} /> : null;
 }
 

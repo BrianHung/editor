@@ -22,7 +22,7 @@ const setCurrent = defineEffect<string | null>();
 const key = new PluginKey<Shown | null>("review");
 
 /** The review shown in `state`, or null when there is none. */
-export function reviewState(state: EditorState): Review | null {
+export function reviewOf(state: EditorState): Review | null {
   return key.getState(state)?.review ?? null;
 }
 
@@ -173,14 +173,14 @@ export function showReview(before: Content): Command {
 /** Stop showing the review. The document stays as it is. */
 export function hideReview(): Command {
   return (state, dispatch) => {
-    if (!reviewState(state)) return false;
+    if (!reviewOf(state)) return false;
     dispatch?.(addEffects(state.tr, setBase.of(null)));
     return true;
   };
 }
 
 const find = (state: EditorState, id: string) => {
-  const review = reviewState(state);
+  const review = reviewOf(state);
   const change = review?.changes.find((c) => c.id === id);
   return review && change ? { review, change } : null;
 };
@@ -209,9 +209,9 @@ export function acceptChange(id: string): Command {
 }
 
 /** Undo every change, as one undoable step. */
-export function rejectAll(): Command {
+export function rejectAllChanges(): Command {
   return (state, dispatch) => {
-    const review = reviewState(state);
+    const review = reviewOf(state);
     if (!review?.changes.length) return false;
     if (dispatch) {
       const tr = state.tr;
@@ -226,9 +226,9 @@ export function rejectAll(): Command {
 }
 
 /** Keep every change: the current document becomes the base. */
-export function acceptAll(): Command {
+export function acceptAllChanges(): Command {
   return (state, dispatch) => {
-    const review = reviewState(state);
+    const review = reviewOf(state);
     if (!review?.changes.length) return false;
     dispatch?.(addEffects(state.tr, setBase.of(state.doc)));
     return true;
@@ -241,12 +241,12 @@ export function acceptAll(): Command {
  */
 export function selectChange(target: string | -1 | 1): Command {
   return (state, dispatch) => {
-    const review = reviewState(state);
+    const review = reviewOf(state);
     const changes = review?.changes ?? [];
     let change: ReviewChange | undefined;
     if (typeof target === "string") change = changes.find((c) => c.id === target);
     else if (changes.length) {
-      const at = changes.findIndex((c) => c.id === review!.current);
+      const at = changes.findIndex((c) => c.id === review?.current);
       const head = state.selection.head;
       let to = at;
       if (at < 0) {

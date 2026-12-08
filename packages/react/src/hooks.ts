@@ -10,15 +10,14 @@ import { useIsomorphicLayoutEffect } from "./layout-effect";
  * with any helper that takes a state (`isActive(state, "strong")`), run any command on the view.
  */
 
-const same = <T>(state: T) => state;
+const same = (state: EditorState) => state;
 
 /** Two objects with the same keys and `Object.is` values; for selectors that return a few fields. */
 export function shallowEqual<T>(a: T, b: T): boolean {
   if (Object.is(a, b)) return true;
   if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
-  const keys = Object.keys(a);
-  if (keys.length !== Object.keys(b).length) return false;
-  return keys.every((k) => Object.is((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));
+  const entries = Object.entries(a);
+  return entries.length === Object.keys(b).length && entries.every(([k, v]) => Object.is(v, Reflect.get(b, k)));
 }
 
 /**
@@ -29,11 +28,11 @@ export function shallowEqual<T>(a: T, b: T): boolean {
  */
 export function useEditorState(): EditorState;
 export function useEditorState<T>(select: (state: EditorState) => T, equal?: (a: T, b: T) => boolean): T;
-export function useEditorState<T>(select: (state: EditorState) => T = same as (state: EditorState) => T, equal: (a: T, b: T) => boolean = Object.is): T {
+export function useEditorState(select: (state: EditorState) => unknown = same, equal: (a: unknown, b: unknown) => boolean = Object.is): unknown {
   const { store } = useEditorContext("useEditorState");
   // The last answer, per state and selector, so the snapshot is stable between renders and a value
   // equal to the last keeps its identity.
-  const last = useRef<{ state: EditorState; select: typeof select; value: T } | null>(null);
+  const last = useRef<{ state: EditorState; select: typeof select; value: unknown } | null>(null);
   const snapshot = () => {
     const state = store.get();
     const prev = last.current;

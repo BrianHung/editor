@@ -1,5 +1,6 @@
 import { defineInputRule, defineKeymap, defineMarks, toggleMark, union } from "@editor-components/core";
 import { markRule } from "../utils/rules";
+import { markType } from "../utils/schema";
 
 /** Toggle strikethrough on the selection. */
 export const toggleStrike = () => toggleMark("strike");
@@ -15,8 +16,8 @@ export function defineStrike() {
     }),
     defineKeymap({ "Mod-Shift-s": toggleStrike(), "Mod-Shift-x": toggleStrike() }),
     defineInputRule(({ schema }) => [
-      markRule(/~~([^~\s](?:[^~]*[^~\s])?)~~$/, schema.marks.strike!),
-      markRule(/(?<![~\w])~([^~\s](?:[^~]*[^~\s])?)~$/, schema.marks.strike!),
+      markRule(/~~([^~\s](?:[^~]*[^~\s])?)~~$/, markType(schema, "strike")),
+      markRule(/(?<![~\w])~([^~\s](?:[^~]*[^~\s])?)~$/, markType(schema, "strike")),
     ]),
   );
 }

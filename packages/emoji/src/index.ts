@@ -1,13 +1,13 @@
 import { defineInputRule, definePlugin, union } from "@editor-components/core";
 import type { EmojiStore } from "@emoji-components/core";
 import { emojiShortcodeRule } from "./rules";
-import { emojiStorePlugin, getEmojiStore } from "./store";
+import { emojiStorePlugin, emojiStoreOf } from "./store";
 
 export { insertEmoji } from "./commands";
 export { type EmojiCompletion, type EmojiCompletionsOptions, emojiCompletions } from "./completions";
 export { emojiShortcodeRule } from "./rules";
 export { type EmojiMatch, type SearchEmojiOptions, searchEmoji } from "./search";
-export { getEmojiStore, supplyEmojiStore } from "./store";
+export { emojiStoreOf, supplyEmojiStore } from "./store";
 
 /** Options for `defineEmoji`. */
 export interface EmojiOptions {
@@ -31,6 +31,6 @@ export interface EmojiOptions {
 export function defineEmoji({ store, lazy }: EmojiOptions = {}) {
   return union(
     definePlugin(emojiStorePlugin(store ?? null, lazy)),
-    defineInputRule(() => emojiShortcodeRule(getEmojiStore)),
+    defineInputRule(() => emojiShortcodeRule(emojiStoreOf)),
   );
 }

@@ -3,6 +3,7 @@ import { splitBlockAs } from "prosemirror-commands";
 import { type Command, Plugin } from "prosemirror-state";
 import { textblockRule } from "../utils/rules";
 import { isTaskChecked, isTaskItem, taskText } from "../utils/task";
+import { nodeType } from "../utils/schema";
 
 /** Enter in a to-do starts the next one, unticked; on an empty to-do, ends the list (a paragraph). */
 const continueTodo: Command = (state, dispatch) => {
@@ -110,7 +111,7 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
     }),
     enter.handler(continueTodo),
     defineKeymap({ "Mod-Enter": tick }),
-    defineInputRule(({ schema }) => textblockRule(/^\[( |x)?\]\s$/, schema.nodes.checklist_item!, (m) => ({ checked: m[1] === "x" }))),
+    defineInputRule(({ schema }) => textblockRule(/^\[( |x)?\]\s$/, nodeType(schema, "checklist_item"), (m) => ({ checked: m[1] === "x" }))),
     definePlugin(pressToTick()),
   );
 }

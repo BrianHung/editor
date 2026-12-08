@@ -11,7 +11,7 @@ export interface ColumnControlsProps {
 
 /**
  * The handle between two columns: a line down the gap while the pointer is in it, which drags to
- * share the row between them. Needs `defineColumns()`. Its look is the --editor-column-resize-*
+ * share the row between them. Needs `defineColumns()`. Its style is the --editor-column-resize-*
  * tokens; dropping a block beside another, which makes the columns, needs only a block handle.
  */
 export function ColumnControls({ className }: ColumnControlsProps) {

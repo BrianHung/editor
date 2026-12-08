@@ -6,29 +6,30 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { undo } from "prosemirror-history";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { definePageAttrs, pageAttrs } from "../src";
+import { definePageAttrs, pageAttrsOf } from "../src";
 import { PageHeader, PageHeaderLabels, type UsePageHeader, usePageHeader } from "../src/react";
 
 afterEach(cleanup);
 
 let view: EditorView;
 let header: UsePageHeader;
-function Probe() {
+function Header() {
   const mounted = useEditorView();
   if (mounted) view = mounted;
   header = usePageHeader();
-  return null;
+  return (
+    <PageHeader.Root value={header}>
+      <PageHeader.Cover />
+      <PageHeader.Icon />
+    </PageHeader.Root>
+  );
 }
 
 test("a cover repositioned from the keyboard is saved in one undoable step, and its slider reads the labels given", async () => {
   render(
     <PageHeaderLabels.Provider value={{ coverPosition: "Position", coverPositionValue: (n) => `${n}%` }}>
       <Editor.Root extension={union(defineBasicExtension(), definePageAttrs())}>
-        <PageHeader.Root>
-          <PageHeader.Cover />
-          <PageHeader.Icon />
-          <Probe />
-        </PageHeader.Root>
+        <Header />
         <Editor.Content />
       </Editor.Root>
     </PageHeaderLabels.Provider>,
@@ -47,11 +48,11 @@ test("a cover repositioned from the keyboard is saved in one undoable step, and 
   });
   expect(slider.getAttribute("aria-valuetext")).toBe("60%");
   // Not saved while repositioning.
-  expect(pageAttrs(view.state).coverPosition).toBe(50);
+  expect(pageAttrsOf(view.state).coverPosition).toBe(50);
   await act(async () => void fireEvent.keyDown(slider, { key: "Enter" }));
-  expect(pageAttrs(view.state).coverPosition).toBe(60);
+  expect(pageAttrsOf(view.state).coverPosition).toBe(60);
   expect(screen.queryByRole("slider")).toBe(null);
 
   await act(async () => void undo(view.state, view.dispatch));
-  expect(pageAttrs(view.state)).toMatchObject({ cover: "/cover.jpg", coverPosition: 50 });
+  expect(pageAttrsOf(view.state)).toMatchObject({ cover: "/cover.jpg", coverPosition: 50 });
 });

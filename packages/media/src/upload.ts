@@ -209,7 +209,9 @@ export async function uploadMedia(
     const at: number | null = next ?? (point === null ? null : tr.mapping.map(point));
     if (at === null) continue;
     const id = newId();
-    const block = state.schema.nodes[spec.name]!.create({ ...attrs, ...spec.fileAttrs?.(file), upload: id });
+    const type = state.schema.nodes[spec.name];
+    if (!type) continue;
+    const block = type.create({ ...attrs, ...spec.fileAttrs?.(file), upload: id });
     tr.insert(at, block);
     next = at + block.nodeSize;
     started.push({ spec, upload: { id, pos: at, file, preview: URL.createObjectURL(file), progress: null, failed: false, before: null } });

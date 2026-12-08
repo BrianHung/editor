@@ -8,5 +8,5 @@ export {
   tableAnchor,
   type UseTableControls,
   useTableControls,
-} from "./controls";
+} from "./use-table-controls";
 export { defineTablePreviewViews } from "./preview";

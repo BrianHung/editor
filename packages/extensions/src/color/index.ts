@@ -168,7 +168,8 @@ function parseRGB(css: string): [number, number, number] | null {
   if (hex) {
     const full = hex.length <= 4 ? [...hex].map((c) => c + c).join("") : hex;
     if (full.length === 8 && full.endsWith("00")) return null;
-    return [0, 2, 4].map((i) => Number.parseInt(full.slice(i, i + 2), 16)) as [number, number, number];
+    const byte = (i: number) => Number.parseInt(full.slice(i, i + 2), 16);
+    return [byte(0), byte(2), byte(4)];
   }
   const fn = /^rgba?\(([^)]*)\)$/.exec(value)?.[1];
   if (!fn) return null;
@@ -177,8 +178,9 @@ function parseRGB(css: string): [number, number, number] | null {
   const alpha = parts[3];
   if (alpha !== undefined && Number.parseFloat(alpha) === 0) return null;
   const channel = (part: string) => (part.endsWith("%") ? (Number.parseFloat(part) * 255) / 100 : Number.parseFloat(part));
-  const rgb = parts.slice(0, 3).map(channel);
-  return rgb.every((c) => Number.isFinite(c)) ? (rgb as [number, number, number]) : null;
+  const [r = "", g = "", b = ""] = parts;
+  const rgb: [number, number, number] = [channel(r), channel(g), channel(b)];
+  return rgb.every((c) => Number.isFinite(c)) ? rgb : null;
 }
 
 /** Hue in degrees, saturation and lightness from 0 to 1. */

@@ -40,7 +40,7 @@ export class CompletionContext {
     if ($pos.parent.type.spec.code) return null;
     const text = this.textBefore();
     const at = text.lastIndexOf(chars);
-    if (at < 0 || (at > 0 && !/[\s(]/.test(text[at - 1]!))) return null;
+    if (at < 0 || (at > 0 && !/[\s(]/.test(text.charAt(at - 1)))) return null;
     const query = text.slice(at + chars.length);
     if (query.length > 32 || /￼|\s\s/.test(query) || (!spaced && /\s/.test(query)) || /^\s/.test(query)) return null;
     const from = this.pos - text.length + at;

@@ -269,6 +269,24 @@
     light-dark(#fff, #191919) 0 0 0 6px;
 }
 
+/* Code colors, read with code-highlights' cssVariablesTheme: Prism's default in light, Tomorrow Night in dark. Names stay the text's color. */
+.style-notion {
+  --editor-code-comment: light-dark(#708090, #999999);
+  --editor-code-keyword: light-dark(#0077aa, #cc99cd);
+  --editor-code-operator: light-dark(#9a6e3a, #67cdcc);
+  --editor-code-punctuation: light-dark(#999999, #cccccc);
+  --editor-code-string: light-dark(#669900, #7ec699);
+  --editor-code-regex: light-dark(#ee9900, #7ec699);
+  --editor-code-number: light-dark(#990055, #f08d49);
+  --editor-code-constant: light-dark(#990055, #f8c555);
+  --editor-code-function: light-dark(#dd4a68, #f08d49);
+  --editor-code-type: light-dark(#dd4a68, #f8c555);
+  --editor-code-variable: currentColor;
+  --editor-code-property: light-dark(#990055, #f8c555);
+  --editor-code-attribute: light-dark(#669900, #e2777a);
+  --editor-code-tag: light-dark(#990055, #e2777a);
+}
+
 .dark .style-notion {
   --editor-menu-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
   --editor-toolbar-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
@@ -631,24 +649,6 @@
   text-decoration: line-through color-mix(in srgb, currentColor 50%, transparent);
 }
 
-/* Code colors, read with code-highlights' cssVariablesTheme: Prism's default in light, Tomorrow Night in dark. Names stay the text's color. */
-.style-notion {
-  --editor-code-comment: light-dark(#708090, #999999);
-  --editor-code-keyword: light-dark(#0077aa, #cc99cd);
-  --editor-code-operator: light-dark(#9a6e3a, #67cdcc);
-  --editor-code-punctuation: light-dark(#999999, #cccccc);
-  --editor-code-string: light-dark(#669900, #7ec699);
-  --editor-code-regex: light-dark(#ee9900, #7ec699);
-  --editor-code-number: light-dark(#990055, #f08d49);
-  --editor-code-constant: light-dark(#990055, #f8c555);
-  --editor-code-function: light-dark(#dd4a68, #f08d49);
-  --editor-code-type: light-dark(#dd4a68, #f8c555);
-  --editor-code-variable: currentColor;
-  --editor-code-property: light-dark(#990055, #f8c555);
-  --editor-code-attribute: light-dark(#669900, #e2777a);
-  --editor-code-tag: light-dark(#990055, #e2777a);
-}
-
 /* A page mention: its icon, then its title in the text's color, weight 500, underlined. */
 .style-notion [data-slot="editor-content"] [data-mention][data-kind="page"] {
   color: var(--editor-foreground);
@@ -698,15 +698,18 @@
 /*
  * Tables, measured in Notion: columns 120px until dragged by their border (a 3px blue line), cells
  * 7px 9px of 14px text on 20px lines, and as wide as their columns. A table's scroll area spans the
- * page from edge to edge, its first column 8px in from the text and the page's gutter after its last,
- * so a table wider than the text reaches toward the page's right edge, and past it scrolls under a
- * thin grey bar (measured in dark).
+ * page from edge to edge, its first column 8px in from the text and the page's gutter after its
+ * last, so a table wider than the text reaches toward the page's right edge, and past it scrolls
+ * under a thin grey bar (measured in dark). It is 8px from the blocks around it, as a paragraph is.
  */
 .style-notion [data-slot="editor-content"] :is([data-table], :has(> [data-table])) {
   --editor-table-breakout-start: full-start;
   --editor-table-breakout-end: full-end;
   --editor-table-breakout-inset-start: calc(var(--editor-page-inset) + 8px);
   --editor-table-breakout-inset-end: var(--editor-page-inset);
+}
+.style-notion [data-slot="editor-content"] > :is([data-table], :has(> [data-table])) {
+  padding-block: 8px;
 }
 .style-notion [data-slot="editor-content"] :is(td, th) {
   font-size: 14px;

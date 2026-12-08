@@ -3,11 +3,11 @@ import {
   type FindOptions,
   type FindState,
   findNext,
-  findPrevious,
-  findState,
+  findOf,
+  findPrev,
   openFind,
-  replaceAll,
-  replaceCurrent,
+  replaceAllMatches,
+  replaceMatch,
   setFindQuery,
 } from "@editor-components/find";
 import { elementAnchor, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
@@ -53,7 +53,7 @@ export const focusField = (input: HTMLInputElement | null) => {
 /** Find in the nearest `<Editor.Root>`, to build your own find bar from. Add `defineFind()` to the editor. */
 export function useFind(): UseFind {
   const view = useEditorView();
-  const find = useEditorState(findState, shallowEqual);
+  const find = useEditorState(findOf, shallowEqual);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const run = useCallback((command: Command) => !!view && command(view.state, view.dispatch, view), [view]);
   const { query } = find;
@@ -68,10 +68,10 @@ export function useFind(): UseFind {
       show: () => {
         if (run(openFind(query))) focusField(inputRef.current);
       },
-      next: () => void run(findNext()),
-      previous: () => void run(findPrevious()),
-      replace: (replacement: string) => void run(replaceCurrent(replacement)),
-      replaceAll: (replacement: string) => void run(replaceAll(replacement)),
+      next: () => void run(findNext),
+      previous: () => void run(findPrev),
+      replace: (replacement: string) => void run(replaceMatch(replacement)),
+      replaceAll: (replacement: string) => void run(replaceAllMatches(replacement)),
       close: ({ focus = true }: CloseOptions = {}) => {
         if (run(closeFind()) && focus) view?.focus();
       },

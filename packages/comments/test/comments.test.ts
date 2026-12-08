@@ -5,7 +5,7 @@ import { collabPeers } from "@editor-components/test-utils";
 import { redo, undo } from "prosemirror-history";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
-import { addComment, type Comment, commentsAt, commentsState, defineComments, removeComment, setActiveComment, setComments } from "../src";
+import { addComment, type Comment, commentsAt, commentsOf, defineComments, removeComment, setActiveComment, setComments } from "../src";
 
 let view: EditorView;
 afterEach(() => view?.destroy());
@@ -17,7 +17,7 @@ function setup(onChange?: (comments: readonly Comment[]) => void) {
   return (command: ReturnType<typeof addComment>) => command(view.state, view.dispatch);
 }
 
-const ranges = (state = view.state) => commentsState(state).comments.map(({ id, from, to, orphaned }) => ({ id, from, to, orphaned }));
+const ranges = (state = view.state) => commentsOf(state).comments.map(({ id, from, to, orphaned }) => ({ id, from, to, orphaned }));
 
 test("anchors map through edits with typing at either edge outside, and deleted text orphans them", () => {
   const onChange = vi.fn();
@@ -30,7 +30,7 @@ test("anchors map through edits with typing at either edge outside, and deleted 
   view.dispatch(view.state.tr.insertText("!", 16)); // at its end: outside
   view.dispatch(view.state.tr.insertText("-", 13)); // inside: it grows
   expect(ranges()).toEqual([{ id: "a", from: 11, to: 17, orphaned: false }]);
-  expect(onChange).toHaveBeenLastCalledWith(commentsState(view.state).comments);
+  expect(onChange).toHaveBeenLastCalledWith(commentsOf(view.state).comments);
 
   view.dispatch(view.state.tr.delete(10, 17));
   expect(ranges()).toEqual([{ id: "a", from: 10, to: 10, orphaned: true }]);
@@ -70,11 +70,11 @@ test("overlapping comments split into pieces; a click makes the shortest under i
   ]);
   const click = (pos: number) => view.someProp("handleClick", (f) => f(view, pos, new MouseEvent("click")));
   click(3);
-  expect(commentsState(view.state).active).toBe("a");
+  expect(commentsOf(view.state).active).toBe("a");
   click(10);
-  expect(commentsState(view.state).active).toBe("b");
+  expect(commentsOf(view.state).active).toBe("b");
   click(12);
-  expect(commentsState(view.state).active).toBeNull();
+  expect(commentsOf(view.state).active).toBeNull();
 });
 
 test("with two peers, an edit moves the anchors on both, and only the peer that made it reports them", () => {
@@ -117,13 +117,13 @@ test("in the comment mode a comment is added, replied to and resolved while the 
   expect(run(addComment("c1"))).toBe(true);
   bo.edit((s) => s.tr.insertText("typed", 7));
   expect(bo.state.doc.textContent).toBe("hello world");
-  expect(commentsState(bo.state).comments.map((c) => bo.state.doc.textBetween(c.from, c.to))).toEqual(["world"]);
+  expect(commentsOf(bo.state).comments.map((c) => bo.state.doc.textBetween(c.from, c.to))).toEqual(["world"]);
   // Ada edits before it; the comment moves with its text.
   ada.edit((s) => s.tr.insertText("oh ", 1));
   sync();
   expect(bo.state.doc.textContent).toBe("oh hello world");
-  expect(commentsState(bo.state).comments.map((c) => bo.state.doc.textBetween(c.from, c.to))).toEqual(["world"]);
+  expect(commentsOf(bo.state).comments.map((c) => bo.state.doc.textBetween(c.from, c.to))).toEqual(["world"]);
   // Resolving takes its anchor away.
   expect(run(removeComment("c1"))).toBe(true);
-  expect(commentsState(bo.state).comments).toEqual([]);
+  expect(commentsOf(bo.state).comments).toEqual([]);
 });

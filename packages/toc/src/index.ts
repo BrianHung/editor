@@ -51,8 +51,8 @@ const sameHeadings = (a: readonly Heading[] | null, b: readonly Heading[] | null
     !!b &&
     a.length === b.length &&
     a.every((h, i) => {
-      const o = b[i]!;
-      return h.id === o.id && h.level === o.level && h.text === o.text && h.pos === o.pos;
+      const o = b[i];
+      return !!o && h.id === o.id && h.level === o.level && h.text === o.text && h.pos === o.pos;
     }));
 
 /**
@@ -71,7 +71,7 @@ const unconfigured = new WeakMap<Node, readonly Heading[]>();
  * The headings in a state: `[{ id, level, text, pos }]`. With `defineTableOfContents()` they are
  * worked out once per document; without it, once per document asked about.
  */
-export function headings(state: EditorState): readonly Heading[] {
+export function headingsOf(state: EditorState): readonly Heading[] {
   const listed = facetValue(state, headingsFacet);
   if (listed) return listed;
   let list = unconfigured.get(state.doc);
@@ -132,7 +132,7 @@ function scrollToTop(el: Element, behavior: ScrollBehavior) {
 export const scrollToHeading =
   (target: string | number, { behavior = "auto" }: ScrollToHeadingOptions = {}): Command =>
   (state, dispatch, view) => {
-    const heading = headings(state).find((h) => (typeof target === "string" ? h.id === target : h.pos === target));
+    const heading = headingsOf(state).find((h) => (typeof target === "string" ? h.id === target : h.pos === target));
     if (!heading) return false;
     if (dispatch) {
       const $inside = state.doc.resolve(heading.pos + 1);
@@ -216,7 +216,7 @@ export const setTableOfContentsColor =
   };
 
 /**
- * A table of contents: the `table_of_contents` block, the headings as a facet (`headings(state)`),
+ * A table of contents: the `table_of_contents` block, the headings as a facet (`headingsOf(state)`),
  * and the mark on the heading `scrollToHeading` went to. Add `defineBlockIds()` from
  * `@editor-components/block-ids` for each heading's `id`.
  *

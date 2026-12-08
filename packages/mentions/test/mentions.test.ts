@@ -55,9 +55,11 @@ test("mentions of any kind round-trip through HTML with their attributes, and re
   expect(getText(view.state.doc)).toBe("ask @Ada about ENG-123 Menus open in #general");
 });
 
-test("an @ completion that inserts a mention puts it in with a space after", () => {
+test("an @ completion that inserts a mention puts it in with a space after", async () => {
   const { view, type, press, doc } = page();
   type("hi @ad");
+  // The sources are asked once the dispatch is over.
+  await new Promise((resolve) => setTimeout(resolve));
   expect(press("Enter")).toBe(true);
   expect(doc()).toBe('doc(paragraph("hi ", mention, " "))');
   expect(view.state.doc.firstChild!.child(1).attrs).toMatchObject({ id: "u1", label: "Ada Lovelace" });

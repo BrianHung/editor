@@ -4,7 +4,7 @@ import { closeHistory } from "prosemirror-history";
 import { Plugin, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineTable, exitTable, insertTable, moveTableLine, resizeTable, tableLineAction, toggleTableHeader } from "../src";
+import { defineTable, exitTable, insertTable, moveTableLine, resizeTable, actOnTableLine, toggleTableHeader } from "../src";
 
 let view: EditorView | undefined;
 afterEach(() => view?.destroy());
@@ -118,10 +118,10 @@ test("headers are prosemirror-tables' table_header cells, written <th>; turning 
 
 test("a header row stays first: nothing is inserted or moved above it, and a row inserted below it is a body row", () => {
   const { view } = page("<table><tr><th>h</th></tr><tr><td>a</td></tr><tr><td>b</td></tr></table>");
-  expect(tableLineAction(0, { axis: "row", index: 0 }, "before")(view.state)).toBe(false);
+  expect(actOnTableLine(0, { axis: "row", index: 0 }, "before")(view.state)).toBe(false);
   expect(moveTableLine(0, { axis: "row", index: 2 }, 0)(view.state)).toBe(false);
   expect(moveTableLine(0, { axis: "row", index: 0 }, 1)(view.state)).toBe(false);
-  tableLineAction(0, { axis: "row", index: 0 }, "after")(view.state, view.dispatch);
+  actOnTableLine(0, { axis: "row", index: 0 }, "after")(view.state, view.dispatch);
   moveTableLine(0, { axis: "row", index: 3 }, 1)(view.state, view.dispatch);
   expect(cells(view)).toEqual([["#h"], ["b"], [""], ["a"]]);
 });
@@ -133,8 +133,8 @@ test("row and column actions are each one undo step, and a duplicate beside merg
       ["c", "d"],
     ]),
   );
-  const run = (axis: "row" | "column", index: number, action: Parameters<typeof tableLineAction>[2]) =>
-    tableLineAction(0, { axis, index }, action)(view.state, view.dispatch);
+  const run = (axis: "row" | "column", index: number, action: Parameters<typeof actOnTableLine>[2]) =>
+    actOnTableLine(0, { axis, index }, action)(view.state, view.dispatch);
   run("row", 0, "duplicate");
   run("column", 0, "clear");
   run("row", 1, "delete");
@@ -153,7 +153,7 @@ test("row and column actions are each one undo step, and a duplicate beside merg
   view.destroy();
 
   const merged = page('<table><tr><td colspan="2">ab</td><td>c</td></tr><tr><td>d</td><td>e</td><td>f</td></tr></table>');
-  tableLineAction(0, { axis: "column", index: 0 }, "duplicate")(merged.view.state, merged.view.dispatch);
+  actOnTableLine(0, { axis: "column", index: 0 }, "duplicate")(merged.view.state, merged.view.dispatch);
   expect(merged.view.state.doc.firstChild!.textContent).toBe("ababcdedf");
 });
 

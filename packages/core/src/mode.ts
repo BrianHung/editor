@@ -94,7 +94,7 @@ const modeCompartment = defineCompartment("mode");
  * `Editor.Root` takes it as its `mode` prop.
  */
 export function defineMode(mode: EditorMode = "edit"): Extension<never, never> {
-  return modeCompartment.of(modeFacet.of(mode)) as Extension<never, never>;
+  return modeCompartment.of(modeFacet.of(mode));
 }
 
 /** `state` in another mode: the editor's own plugins keep their state. The state needs `defineMode` in its extension. */

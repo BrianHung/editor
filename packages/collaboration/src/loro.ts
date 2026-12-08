@@ -15,11 +15,14 @@ export interface LoroCursorsOptions {
   idleAfter?: number;
 }
 
+/** Loro's peer ids are decimal numbers, as its `PeerID` type says; its cursors plugin hands them over as strings. */
+const isPeerID = (peer: string): peer is PeerID => /^\d+$/.test(peer);
+
 /**
  * Other people's cursors from a Loro `CursorEphemeralStore`, beside loro-prosemirror's
  * `LoroSyncPlugin`. It is loro-prosemirror's own `LoroEphemeralCursorPlugin`, drawing this package's
  * caret and selection, so it publishes this editor's cursor while it has focus and places others' by
- * Loro's cursors. `collaborators(state)` lists who is here (without positions; the carets are
+ * Loro's cursors. `collaboratorsOf(state)` lists who is here (without positions; the carets are
  * loro-prosemirror's).
  *
  * ```ts
@@ -29,7 +32,7 @@ export interface LoroCursorsOptions {
 export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: LoroCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
   const identity = (peer: string) => {
-    const who = store.getAll()[peer as PeerID]?.user;
+    const who = isPeerID(peer) ? store.getAll()[peer]?.user : undefined;
     return { id: peer, name: who?.name ?? `User ${peer.slice(0, 6)}`, color: who?.color ?? "#ffa500" };
   };
   const cursors = LoroEphemeralCursorPlugin(store, {
@@ -51,7 +54,7 @@ export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER 
   const presence = presencePlugin(activity, read, (view, changed) => {
     const last = new Map<string, string>();
     const key = (peer: string) => {
-      const state = store.get(peer as PeerID);
+      const state = isPeerID(peer) ? store.get(peer) : undefined;
       return state?.focus ? `${state.anchor?.join()}|${state.focus.join()}` : "";
     };
     // Typing at a caret leaves its Loro cursor as it was: whoever wrote to the document is moving too.

@@ -5,7 +5,7 @@ import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
 import { enter, insertParagraph, parseContent, Priority, resolve, union, withPriority } from "@editor-components/core";
-import { isImageIcon, pageTitle } from "@editor-components/page";
+import { isImageIcon, pageTitleOf } from "@editor-components/page";
 import { usePageAttrs } from "@editor-components/page/react";
 import { useEditorState } from "@editor-components/react";
 import { defineCallout, toggleToggleList } from "@editor-components/extensions";
@@ -222,7 +222,7 @@ function Outline({ container }: { container: HTMLElement | null }) {
 /** The top bar's page: its icon and title as the page has them, "New page" while untitled. */
 function PageCrumb({ container }: { container: HTMLElement | null }) {
   const { icon } = usePageAttrs();
-  const title = useEditorState(pageTitle);
+  const title = useEditorState(pageTitleOf);
   if (!container) return null;
   return createPortal(
     <>

@@ -1,8 +1,6 @@
 import { defineMarkdown } from "@editor-components/markdown";
-import { DEFAULT_PAGE_ATTRS, type PageAttrs } from "@editor-components/page";
+import { DEFAULT_PAGE_ATTRS, PAGE_ATTR_NAMES } from "@editor-components/page";
 import type { Node } from "prosemirror-model";
-
-const NAMES = Object.keys(DEFAULT_PAGE_ATTRS) as (keyof PageAttrs)[];
 
 /** The document with `title` as its title's text, or the title it has when `title` is undefined. */
 function withTitle(doc: Node, title: string | undefined): Node {
@@ -14,9 +12,10 @@ function withTitle(doc: Node, title: string | undefined): Node {
   if (first.content.size || next?.type.name !== "heading" || next.attrs.level !== 1) return doc;
   const text = next.textContent;
   const rest = doc.content.cut(first.nodeSize + next.nodeSize);
+  const { paragraph } = doc.type.schema.nodes;
   return doc.type.create(doc.attrs, [
     first.type.create(first.attrs, text ? doc.type.schema.text(text) : null),
-    ...(rest.childCount ? rest.content : [doc.type.schema.nodes.paragraph!.create()]),
+    ...(rest.childCount ? rest.content : paragraph ? [paragraph.create()] : []),
   ]);
 }
 
@@ -33,12 +32,12 @@ export const definePageMarkdown = () =>
       write: (doc) => {
         const data: Record<string, unknown> = {};
         if (doc.firstChild?.type.name === "title") data.title = doc.firstChild.textContent;
-        for (const name of NAMES) if (name in doc.attrs && doc.attrs[name] !== DEFAULT_PAGE_ATTRS[name]) data[name] = doc.attrs[name];
+        for (const name of PAGE_ATTR_NAMES) if (name in doc.attrs && doc.attrs[name] !== DEFAULT_PAGE_ATTRS[name]) data[name] = doc.attrs[name];
         return data;
       },
       read: (doc, data) => {
         let attrs = doc.attrs;
-        for (const name of NAMES) {
+        for (const name of PAGE_ATTR_NAMES) {
           if (!(name in data) || !(name in doc.attrs)) continue;
           const next = { ...attrs, [name]: data[name] };
           try {

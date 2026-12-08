@@ -11,11 +11,11 @@ import {
   resolve,
   union,
 } from "@editor-components/core";
-import { type MarkViewComponentProps, type NodeViewComponentProps, ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
+import { ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import { EditorState, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentType, type ReactNode, useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { EditorContext, createEditorStore } from "../context";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 
@@ -53,10 +53,6 @@ export interface RootProps {
 
 const NONE: readonly Extension[] = [];
 const NO_CONTENTS: ReadonlyMap<Compartment, Extension> = new Map();
-
-// The components `defineNodeComponent` and `defineMarkComponent` typed; core keeps them opaque.
-type NodeViewComponents = Record<string, ComponentType<NodeViewComponentProps>>;
-type MarkViewComponents = Record<string, ComponentType<MarkViewComponentProps>>;
 
 const subscribeNever = () => () => {};
 const onClient = () => true;
@@ -109,13 +105,15 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
     latest.current = next;
     setState(next);
   }, []);
-  const filled = useRef(!waiting);
+  // HTML waiting for a DOM to parse it in.
+  const pending = useRef(waiting ? defaultContent : undefined);
   useIsomorphicLayoutEffect(() => {
-    if (filled.current || !onPage) return;
-    filled.current = true;
+    const content = pending.current;
+    if (content === undefined || !onPage) return;
+    pending.current = undefined;
     // A new state rather than a transaction: the content is where the editor starts, not an edit to undo.
     const { schema, plugins } = latest.current;
-    update(EditorState.create({ schema, plugins, doc: parseContent(schema, defaultContent!) }));
+    update(EditorState.create({ schema, plugins, doc: parseContent(schema, content) }));
   }, [onPage]);
   // The callbacks of the last committed render, so a render that is thrown away never runs its own.
   const callbacks = useRef({ onDocChange, onStateChange });
@@ -183,8 +181,8 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
       <ProseMirror
         state={state}
         dispatchTransaction={dispatchTransaction}
-        nodeViewComponents={resolved.components.nodes as NodeViewComponents}
-        markViewComponents={resolved.components.marks as MarkViewComponents}
+        nodeViewComponents={resolved.components.nodes}
+        markViewComponents={resolved.components.marks}
       >
         <ViewBridge onView={setView} />
         {children}

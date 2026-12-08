@@ -17,8 +17,8 @@ export function isNotion(doc: Document): boolean {
 /** The first text in an element, outside nested lists. */
 function firstText(el: Element): Text | null {
   for (const child of el.childNodes) {
-    if (child.nodeType === 3) {
-      if (child.textContent?.trim()) return child as Text;
+    if (child instanceof Text) {
+      if (child.textContent?.trim()) return child;
       continue;
     }
     if (child instanceof Element && !/^(UL|OL)$/.test(child.tagName)) {
@@ -85,6 +85,18 @@ function colorAttrs(color: unknown): Record<string, string> {
   return background ? { "data-background": background } : /^[a-z]+$/.test(color) ? { "data-color": color } : {};
 }
 
+/** A block's rich-text property, `title` or `caption`: empty when it has none, or something else. */
+function richText(block: NotionBlock, key: string): RichText {
+  const value = block.properties?.[key];
+  return Array.isArray(value) ? value : [];
+}
+
+/** A block's rich-text property as plain text: a code block's language, an image's source. */
+const plainText = (block: NotionBlock, key: string) =>
+  richText(block, key)
+    .map(([text]) => text)
+    .join("");
+
 /** Only links that are web addresses, mail or phone. */
 const safeURL = (url: unknown): url is string => typeof url === "string" && /^(https?:|mailto:|tel:)/i.test(url);
 
@@ -114,12 +126,12 @@ export function notionBlocksToHTML(json: string, doc: Document): string | null {
   };
 
   /** Rich text as inline nodes: marks, links, colors, inline equations and dates. */
-  const inline = (value: unknown): Node[] =>
-    (Array.isArray(value) ? (value as RichText) : []).map(([text, annotations = []]) => {
+  const inline = (value: RichText): Node[] =>
+    value.map(([text, annotations = []]) => {
       let node: Node = doc.createTextNode(text);
       for (const [kind, arg] of annotations) {
         if (kind === "e" && typeof arg === "string") node = el("span", { "data-math-inline": "", "data-latex": arg }, arg);
-        else if (kind === "d" && arg && typeof arg === "object") node = doc.createTextNode(String((arg as { start_date?: string }).start_date ?? text));
+        else if (kind === "d" && arg && typeof arg === "object") node = doc.createTextNode(String(("start_date" in arg && arg.start_date) || text));
         // A mention of a person or a page is a placeholder character; its name isn't on the clipboard.
         else if (kind === "u" || kind === "p") node = doc.createTextNode("");
       }
@@ -135,7 +147,7 @@ export function notionBlocksToHTML(json: string, doc: Document): string | null {
       return node;
     });
 
-  const title = (block: NotionBlock) => inline(block.properties?.title);
+  const title = (block: NotionBlock) => inline(richText(block, "title"));
   /** A block's words, in its block color when it has one. */
   const words = (block: NotionBlock): Node[] => {
     const attrs = colorAttrs(block.format?.block_color);
@@ -153,7 +165,7 @@ export function notionBlocksToHTML(json: string, doc: Document): string | null {
       case "sub_sub_header":
         return [el("h3", {}, ...words(b)), ...children(b)];
       case "to_do": {
-        const checked = (b.properties?.checked as RichText | undefined)?.[0]?.[0] === "Yes";
+        const checked = plainText(b, "checked") === "Yes";
         return [el("div", { "data-checklist": "", "data-checked": String(checked) }, el("div", { "data-checklist-text": "" }, ...words(b))), ...children(b)];
       }
       case "quote":
@@ -170,21 +182,21 @@ export function notionBlocksToHTML(json: string, doc: Document): string | null {
         return [el("aside", attrs, el("div", { "data-callout-body": "" }, ...(text.length || !body.length ? [el("p", {}, ...text)] : []), ...body))];
       }
       case "code": {
-        const lang = language((b.properties?.language as RichText | undefined)?.[0]?.[0]);
-        const text = ((b.properties?.title as RichText | undefined) ?? []).map(([t]) => t).join("");
+        const lang = language(plainText(b, "language"));
+        const text = plainText(b, "title");
         return [el("pre", lang ? { "data-language": lang } : {}, el("code", {}, text))];
       }
       case "divider":
         return [el("hr")];
       case "equation": {
-        const latex = ((b.properties?.title as RichText | undefined) ?? []).map(([t]) => t).join("");
+        const latex = plainText(b, "title");
         return [el("div", { "data-math-block": "", "data-latex": latex }, latex)];
       }
       case "image": {
-        const src = (b.properties?.source as RichText | undefined)?.[0]?.[0];
+        const src = plainText(b, "source");
         if (!safeURL(src)) return [];
-        const alt = (b.properties?.alt_text as RichText | undefined)?.[0]?.[0];
-        const caption = inline(b.properties?.caption);
+        const alt = plainText(b, "alt_text");
+        const caption = inline(richText(b, "caption"));
         return [el("figure", {}, el("img", { src, ...(alt ? { alt } : {}) }), ...(caption.length ? [el("figcaption", {}, ...caption)] : []))];
       }
       case "bookmark":
@@ -192,11 +204,12 @@ export function notionBlocksToHTML(json: string, doc: Document): string | null {
       case "video":
       case "file":
       case "pdf": {
-        const src = (b.properties?.link as RichText | undefined)?.[0]?.[0] ?? (b.properties?.source as RichText | undefined)?.[0]?.[0];
+        const src = plainText(b, "link") || plainText(b, "source");
         return safeURL(src) ? [el("p", {}, el("a", { href: src }, ...(title(b).length ? title(b) : [src])))] : [];
       }
       case "table": {
-        const columns = (b.format?.table_block_column_order as string[] | undefined) ?? [];
+        const order = b.format?.table_block_column_order;
+        const columns: string[] = Array.isArray(order) ? order : [];
         const headerRow = !!b.format?.table_block_column_header;
         const headerColumn = !!b.format?.table_block_row_header;
         const rows = (b.content ?? []).flatMap((id) => {
@@ -214,7 +227,7 @@ export function notionBlocksToHTML(json: string, doc: Document): string | null {
                 el(
                   "tr",
                   {},
-                  ...columns.map((column, c) => el((headerRow && r === 0) || (headerColumn && c === 0) ? "th" : "td", {}, ...inline(row.properties?.[column]))),
+                  ...columns.map((column, c) => el((headerRow && r === 0) || (headerColumn && c === 0) ? "th" : "td", {}, ...inline(richText(row, column)))),
                 ),
               ),
             ),
@@ -239,21 +252,24 @@ export function notionBlocksToHTML(json: string, doc: Document): string | null {
   /** Blocks in order, with runs of list items and toggles as one list. */
   const blocks = (ids: string[]): Node[] => {
     const out: Node[] = [];
-    let list = null as { type: string; node: HTMLElement } | null;
+    // The list being added to, and its kind.
+    let list: HTMLElement | null = null;
+    let listKind: string | null = null;
     for (const id of ids) {
       const b = all.get(id);
       if (!b) continue;
       const kind = { bulleted_list: "ul", numbered_list: "ol", toggle: "toggle" }[b.type];
       if (!kind) {
-        list = null;
+        list = listKind = null;
         out.push(...block(b));
         continue;
       }
-      if (list?.type !== kind) {
-        list = { type: kind, node: kind === "toggle" ? el("ul", { "data-toggle-list": "" }) : el(kind) };
-        out.push(list.node);
+      if (!list || listKind !== kind) {
+        list = kind === "toggle" ? el("ul", { "data-toggle-list": "" }) : el(kind);
+        listKind = kind;
+        out.push(list);
       }
-      list.node.append(el("li", {}, el("p", {}, ...words(b)), ...children(b)));
+      list.append(el("li", {}, el("p", {}, ...words(b)), ...children(b)));
     }
     return out;
   };

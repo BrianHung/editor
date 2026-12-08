@@ -1,4 +1,4 @@
-import { columnWidths, MIN_COLUMN_WIDTH, previewColumnWidths, setColumnWidths } from "@editor-components/columns";
+import { columnWidthsOf, MIN_COLUMN_WIDTH, previewColumnWidths, setColumnWidths } from "@editor-components/columns";
 import { useEditable, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -29,12 +29,11 @@ function gapAt(view: EditorView, target: EventTarget | null, x: number): ColumnG
   }
   if (view.state.doc.nodeAt(pos)?.type.name !== "column_list") return null;
   const columns = columnsOf(view, pos);
-  for (let i = 0; i < columns.length - 1; i++) {
-    const right = columns[i]!.getBoundingClientRect().right;
-    const left = columns[i + 1]!.getBoundingClientRect().left;
-    if (x >= right && x <= left) return { pos, index: i };
-  }
-  return null;
+  const index = columns.findIndex((column, i) => {
+    const next = columns[i + 1];
+    return !!next && x >= column.getBoundingClientRect().right && x <= next.getBoundingClientRect().left;
+  });
+  return index < 0 ? null : { pos, index };
 }
 
 /** The gap's box: between the two columns, as tall as the row. */
@@ -107,11 +106,14 @@ export function useColumnResize(): UseColumnResize {
       event.preventDefault();
       const handle = event.currentTarget;
       handle.setPointerCapture?.(event.pointerId);
-      const start = columnWidths(list);
+      const start = columnWidthsOf(list);
       // The row's width less its gaps: what the shares divide.
-      const gaps = columns.slice(1).reduce((sum, col, i) => sum + col.getBoundingClientRect().left - columns[i]!.getBoundingClientRect().right, 0);
+      const gaps = columns.slice(1).reduce((sum, col, i) => sum + col.getBoundingClientRect().left - (columns[i]?.getBoundingClientRect().right ?? 0), 0);
       const free = row.getBoundingClientRect().width - gaps;
       const { index } = gap;
+      const first = start[index];
+      const second = start[index + 1];
+      if (first === undefined || second === undefined) return;
       // Where the row is now: edits elsewhere (a collaborator's) move it while the handle is dragged.
       const rowPos = () => {
         if (!row.isConnected) return -1;
@@ -122,13 +124,13 @@ export function useColumnResize(): UseColumnResize {
           return -1;
         }
       };
-      const pair = start[index]! + start[index + 1]!;
+      const pair = first + second;
       const x = event.clientX;
       let widths = start;
       resizingRef.current = true;
       setResizing(true);
       const move = (e: PointerEvent) => {
-        const left = Math.min(pair - MIN_COLUMN_WIDTH, Math.max(MIN_COLUMN_WIDTH, start[index]! + (free ? (e.clientX - x) / free : 0)));
+        const left = Math.min(pair - MIN_COLUMN_WIDTH, Math.max(MIN_COLUMN_WIDTH, first + (free ? (e.clientX - x) / free : 0)));
         const pos = rowPos();
         if (pos < 0) return;
         widths = start.map((w, i) => (i === index ? left : i === index + 1 ? pair - left : w));

@@ -59,6 +59,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Build
         run: npm run build
+      - name: Every export has its built file
+        run: npm run check:exports
       - name: Pack every package, publishing nothing
         run: |
           npm run release:prepare

@@ -3,7 +3,7 @@ import type { Node } from "prosemirror-model";
 
 /** A cell's text on one line: line breaks as `<br>`, and pipes escaped. */
 function cellText(state: MarkdownSerializerState, cell: Node): string {
-  return renderToString(state, (inner) => inner.renderInline(cell))
+  return renderToString(state, cell, (inner) => inner.renderInline(cell))
     .trim()
     .replace(/\|/g, "\\|")
     .replace(/\\\n/g, "<br>")

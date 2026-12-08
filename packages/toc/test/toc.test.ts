@@ -4,7 +4,7 @@ import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
-import { defineTableOfContents, headings, insertTableOfContents, scrollToHeading, setTableOfContentsColor } from "../src";
+import { defineTableOfContents, headingsOf, insertTableOfContents, scrollToHeading, setTableOfContentsColor } from "../src";
 
 const extension = union(defineBasicExtension(), defineBlockIds(), defineTableOfContents());
 const page = "<h1>Plan</h1><p>Intro</p><h2>Goals</h2><p>Grow</p><h3>Detail</h3><h2></h2><p>End</p>";
@@ -14,7 +14,7 @@ afterEach(() => view?.destroy());
 
 test("lists the headings with their level, words and place, leaving out empty ones", () => {
   const state = createState(extension, { content: page });
-  expect(headings(state).map(({ level, text, pos }) => [level, text, pos])).toEqual([
+  expect(headingsOf(state).map(({ level, text, pos }) => [level, text, pos])).toEqual([
     [1, "Plan", 0],
     [2, "Goals", 13],
     [3, "Detail", 26],
@@ -25,18 +25,18 @@ test("an edit away from the headings keeps the same list; an edit to one makes a
   // Ids come with the first edit.
   let state = createState(extension, { content: page });
   state = state.apply(state.tr.insertText("!", 8));
-  const before = headings(state);
+  const before = headingsOf(state);
   expect(before.every((h) => typeof h.id === "string")).toBe(true);
 
   // Typing at the end of the last paragraph moves no heading, and selection changes don't either.
   const end = state.doc.content.size - 1;
   let next = state.apply(state.tr.setSelection(TextSelection.create(state.doc, end)));
   next = next.apply(next.tr.insertText("."));
-  expect(headings(next)).toBe(before);
+  expect(headingsOf(next)).toBe(before);
 
   const renamed = next.apply(next.tr.insertText("s", 20));
-  expect(headings(renamed)).not.toBe(before);
-  expect(headings(renamed)[1]).toMatchObject({ text: "Goalss", id: before[1]!.id });
+  expect(headingsOf(renamed)).not.toBe(before);
+  expect(headingsOf(renamed)[1]).toMatchObject({ text: "Goalss", id: before[1]!.id });
 });
 
 test("`heading`, or a node in the heading group with a level, is a heading, including one that holds blocks", () => {
@@ -52,7 +52,7 @@ test("`heading`, or a node in the heading group with a level, is a heading, incl
   const state = createState(union(defineBasicExtension(), toggle, defineTableOfContents()), {
     content: '<section data-level="2"><p>Folded</p><h3>Inside</h3></section>',
   });
-  expect(headings(state).map((h) => [h.level, h.text])).toEqual([
+  expect(headingsOf(state).map((h) => [h.level, h.text])).toEqual([
     [2, "Folded"],
     [3, "Inside"],
   ]);

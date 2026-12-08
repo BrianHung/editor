@@ -70,7 +70,8 @@ function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaStat
   const remember = (id: string, attrs: Record<string, unknown>) => {
     const next = new Map(settled);
     next.set(id, { ...next.get(id), ...attrs });
-    if (next.size > SETTLED_LIMIT) next.delete(next.keys().next().value!);
+    const oldest = next.keys().next();
+    if (next.size > SETTLED_LIMIT && !oldest.done) next.delete(oldest.value);
     settled = next;
   };
   const added = effectOf(tr, addUploads);
@@ -152,7 +153,9 @@ export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
     // A block this peer's upload put in, undone and then redone, comes back as it went in: still
     // uploading. Give it what its upload gave it, or let it go.
     appendTransaction(trs, _old, state) {
-      const { settled, uploads } = mediaKey.getState(state)!;
+      const media = mediaKey.getState(state);
+      if (!media) return null;
+      const { settled, uploads } = media;
       const local = (tr: Transaction) => tr.docChanged && !isRemoteTransaction(tr, state);
       if (!settled.size || !trs.some(local)) return null;
       const tr = state.tr;
@@ -168,8 +171,9 @@ export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
       let measured = mediaKey.getState(view.state)?.measure.at(-1)?.serial ?? 0;
       return {
         update(view, prevState) {
-          const before = mediaKey.getState(prevState)!;
-          const now = mediaKey.getState(view.state)!;
+          const before = mediaKey.getState(prevState);
+          const now = mediaKey.getState(view.state);
+          if (!before || !now) return;
           if (before.uploads !== now.uploads) for (const u of before.uploads) if (!now.uploads.some((n) => n.id === u.id)) letGo(view, u);
           for (const { serial, src, name } of now.measure) {
             if (serial <= measured) continue;

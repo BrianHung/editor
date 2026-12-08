@@ -358,7 +358,7 @@
       "type": "registry:ui",
       "title": "Find Bar",
       "description": "Find and replace in a Base UI popover at the editor's top right, with options for case, whole words and regular expressions. Needs defineFind.",
-      "dependencies": ["@base-ui/react", "@editor-components/find", "@editor-components/react"],
+      "dependencies": ["@base-ui/react", "@editor-components/find", "@editor-components/react", "@editor-components/toolbar"],
       "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
         {
@@ -450,7 +450,7 @@
       "name": "diagram-viewer",
       "type": "registry:ui",
       "title": "Diagram Viewer",
-      "description": "Expand and Download for a diagram's code block: the diagram over the page in Base UI's Dialog, zoomed by a click or the bar near the bottom (a Base UI Toolbar), and saved as a JPEG. Its look is the --editor-diagram-* tokens. Needs defineMermaid and MermaidPreview.",
+      "description": "Expand and Download for a diagram's code block: the diagram over the page in Base UI's Dialog, zoomed by a click or the bar near the bottom (a Base UI Toolbar), and saved as a JPEG. Its style is the --editor-diagram-* tokens. Needs defineMermaid and MermaidPreview.",
       "dependencies": ["@base-ui/react", "@editor-components/mermaid", "@editor-components/react"],
       "registryDependencies": [
         "utils",

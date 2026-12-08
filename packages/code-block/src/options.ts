@@ -26,7 +26,7 @@ const focusKey = new PluginKey<number | null>("code-caption-focus");
 const setCaptionFocus = defineEffect<number | null>();
 
 /** The position of the code block whose caption is waiting for focus. */
-export const codeCaptionFocus = (state: EditorState): number | null => focusKey.getState(state) ?? null;
+export const codeCaptionFocusOf = (state: EditorState): number | null => focusKey.getState(state) ?? null;
 
 /** Tracks a caption waiting for focus through edits. The caption's view focuses it and clears it. */
 export const captionFocusPlugin = () =>
@@ -46,7 +46,7 @@ export const captionFocusPlugin = () =>
 
 /** Clear the caption waiting for focus: its view has it. */
 export const clearCodeCaptionFocus = (): Command => (state, dispatch) => {
-  if (codeCaptionFocus(state) === null) return false;
+  if (codeCaptionFocusOf(state) === null) return false;
   dispatch?.(addEffects(state.tr, setCaptionFocus.of(null)).setMeta("addToHistory", false));
   return true;
 };

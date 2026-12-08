@@ -4,8 +4,8 @@ import { Popover } from "@base-ui/react/popover";
 import { isActive } from "@editor-components/core";
 import { toggleBlockquote } from "@editor-components/extensions";
 import type { Palette } from "@editor-components/extensions/color";
-import { useEditorState, useEditorView, useExtension, useMode, usePortalContainer } from "@editor-components/react";
-import { bubbleMenuState, defineBubbleMenu } from "@editor-components/toolbar";
+import { scrollerOf, useEditorState, useEditorView, useExtension, useMode, usePortalContainer } from "@editor-components/react";
+import { bubbleMenuOf, defineBubbleMenu } from "@editor-components/toolbar";
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -250,7 +250,7 @@ const bubbleMenu = defineBubbleMenu();
  */
 export function BubbleToolbar(props: BubbleToolbarProps) {
   useExtension(bubbleMenu);
-  const ready = useEditorState((state) => bubbleMenuState(state) !== null);
+  const ready = useEditorState((state) => bubbleMenuOf(state) !== null);
   return ready ? <Bubble {...props} /> : null;
 }
 
@@ -260,6 +260,7 @@ function Bubble({ className, placement = "above", offset, marks, onLink, actions
   const commenting = useMode() === "comment";
   const open = shown && (!commenting || !!actions);
   const container = usePortalContainer();
+  const view = useEditorView();
   const after = placement === "after";
   return (
     <Popover.Root open={open}>
@@ -271,9 +272,14 @@ function Bubble({ className, placement = "above", offset, marks, onLink, actions
           sideOffset={offset ?? (after ? 16 : 8)}
           alignOffset={after ? (offset ?? 16) : 0}
           collisionPadding={8}
+          // Above the selection it stays inside what the text scrolls in, flipping under the selection
+          // rather than cover a panel's header, and hides once the selection scrolls out of sight. A
+          // panel after it opens downward, past the scroller's end if it must, as a page's menus do,
+          // and stays while it is scrolled to.
+          collisionBoundary={(open && !after && view && scrollerOf(view.dom)) || undefined}
           // Shifting along the line would pull a panel after the selection back onto its end.
           collisionAvoidance={{ side: "flip", align: after ? "none" : "shift", fallbackAxisSide: "none" }}
-          className="z-50"
+          className={cn("z-50", !after && "data-anchor-hidden:invisible")}
         >
           <Popover.Popup
             {...popupProps}
@@ -283,10 +289,11 @@ function Bubble({ className, placement = "above", offset, marks, onLink, actions
             // Appears by the --editor-toolbar-duration, -delay, -easing and -scale tokens; goes at once.
             className="origin-(--transform-origin) font-editor outline-none transition-[opacity,scale] delay-(--editor-toolbar-delay) duration-(--editor-toolbar-duration) ease-(--editor-toolbar-easing) data-starting-style:scale-(--editor-toolbar-scale) data-starting-style:opacity-0 motion-reduce:transition-none"
           >
+            {/* No wider than the room beside the selection: on a phone the buttons scroll, fading at the ends. */}
             <Toolbar.Root
               aria-label="Formatting"
               className={cn(
-                "flex items-center gap-(--editor-toolbar-gap) rounded-editor-toolbar border-(length:--editor-toolbar-border-width) border-editor-toolbar-border bg-editor-toolbar-background p-(--editor-toolbar-padding) text-editor-menu-foreground shadow-editor-toolbar",
+                "editor-scroll-fade flex max-w-(--available-width) items-center gap-(--editor-toolbar-gap) overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none rounded-editor-toolbar border-(length:--editor-toolbar-border-width) border-editor-toolbar-border bg-editor-toolbar-background p-(--editor-toolbar-padding) text-editor-menu-foreground shadow-editor-toolbar",
                 className,
               )}
             >

@@ -11,7 +11,7 @@ import {
   tokenAttrs,
   writeContainer,
 } from "@editor-components/markdown";
-import type { Node, Schema } from "prosemirror-model";
+import { type Node, Schema } from "prosemirror-model";
 
 /** A link destination as Markdown writes it: in angle brackets when it has spaces or parentheses. */
 const destination = (src: string) => (/[\s()<>]/.test(src) ? `<${src.replace(/[<>]/g, encodeURIComponent)}>` : src);
@@ -36,7 +36,8 @@ const imageAttrs = (image: Token) => ({ src: image.attrGet("src") ?? "", alt: im
  */
 const imageBlocks: MarkdownItPlugin = (md) => {
   md.core.ruler.push("image_blocks", (state: StateCore) => {
-    if (!(state.env?.schema as Schema | undefined)?.nodes.image) return;
+    const schema: unknown = state.env?.schema;
+    if (!(schema instanceof Schema) || !schema.nodes.image) return;
     const { tokens } = state;
     const block = (attrs: Record<string, unknown>, caption: Token[]) => {
       const open = new state.Token("image_block_open", "figure", 1);
@@ -47,20 +48,22 @@ const imageBlocks: MarkdownItPlugin = (md) => {
     };
     const lone = (inline: Token | undefined) => {
       const children = inline?.children?.filter((t) => !(t.type === "text" && !t.content.trim())) ?? [];
-      return children.length === 1 && children[0]!.type === "image" ? children[0]! : null;
+      const [only] = children;
+      return children.length === 1 && only?.type === "image" ? only : null;
     };
     for (let i = 0; i < tokens.length; i++) {
-      const token = tokens[i]!;
-      if (token.type === "container_figure_open") {
+      const token = tokens[i];
+      if (token?.type === "container_figure_open") {
         let end = i + 1;
-        while (end < tokens.length && !(tokens[end]!.type === "container_figure_close" && tokens[end]!.level === token.level)) end++;
+        const closes = (t: Token | undefined) => t?.type === "container_figure_close" && t.level === token.level;
+        while (end < tokens.length && !closes(tokens[end])) end++;
         const inlines = tokens.slice(i + 1, end).filter((t) => t.type === "inline");
         const image = lone(inlines[0]);
         if (!image) continue;
         const { width, align } = tokenAttrs(token);
         const caption = inlines.slice(1).flatMap((t, k) => [...(k ? [new state.Token("softbreak", "br", 0)] : []), ...(t.children ?? [])]);
         tokens.splice(i, end - i + 1, ...block({ ...imageAttrs(image), width: widthOf(width), align: align ?? "center" }, caption));
-      } else if (token.type === "paragraph_open" && tokens[i + 2]?.type === "paragraph_close") {
+      } else if (token?.type === "paragraph_open" && tokens[i + 2]?.type === "paragraph_close") {
         const image = lone(tokens[i + 1]);
         if (image) tokens.splice(i, 3, ...block(imageAttrs(image), []));
       }

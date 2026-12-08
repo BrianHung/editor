@@ -3,7 +3,7 @@ import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
-import { closeMath, defineMath, insertMathInline, type MathEditMode, mathClipboardText, mathEditing, openMath, setMathSource } from "../src";
+import { closeMath, defineMath, insertMathInline, type MathEditMode, mathClipboardText, mathEditingOf, openMath, setMathSource } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string, edit: MathEditMode = "popover") => (current = setup(union(defineBasicExtension(), defineMath({ edit })), content));
@@ -48,7 +48,7 @@ describe("typing dollar signs", () => {
     type("$$");
     press("Enter");
     expect(doc()).toBe("doc(math_block)");
-    expect(mathEditing(view.state)).toMatchObject({ pos: 0, block: true, select: "start" });
+    expect(mathEditingOf(view.state)).toMatchObject({ pos: 0, block: true, select: "start" });
 
     const rule = page("<p></p>");
     rule.type("$$ ");
@@ -69,17 +69,17 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
     const { press, select, view } = page(content, edit);
     select(2);
     press("ArrowRight");
-    expect(mathEditing(view.state)).toMatchObject({ pos: 2, edit, select: "start" });
+    expect(mathEditingOf(view.state)).toMatchObject({ pos: 2, edit, select: "start" });
     if (edit === "in-place") {
       expect(view.state.selection.from).toBe(3);
       // The browser moves the cursor through the source; at its end, the key leaves.
       view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 4)));
       press("ArrowRight");
-      expect(mathEditing(view.state)).toBeNull();
+      expect(mathEditingOf(view.state)).toBeNull();
       expect(view.state.selection.from).toBe(5);
       press("ArrowLeft");
       expect(view.state.selection.from).toBe(4);
-      expect(mathEditing(view.state)?.select).toBe("end");
+      expect(mathEditingOf(view.state)?.select).toBe("end");
       view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
       press("ArrowLeft");
       expect(view.state.selection.from).toBe(2);
@@ -89,7 +89,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
       closeMath("after")(view.state, view.dispatch);
       expect(view.state.selection.from).toBe(5);
       press("ArrowLeft");
-      expect(mathEditing(view.state)).toMatchObject({ pos: 2, select: "end" });
+      expect(mathEditingOf(view.state)).toMatchObject({ pos: 2, select: "end" });
     }
   });
 
@@ -97,11 +97,11 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
     const { press, view, doc, run } = page(content, edit);
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 2)));
     expect(press("Enter")).toBe(true);
-    expect(mathEditing(view.state)?.pos).toBe(2);
+    expect(mathEditingOf(view.state)?.pos).toBe(2);
     run(setMathSource("x^2"));
     expect(doc()).toBe('doc(paragraph("a", math_inline("x^2"), "b"))');
     expect(press(edit === "in-place" ? "Enter" : "Escape")).toBe(true);
-    expect(mathEditing(view.state)).toBeNull();
+    expect(mathEditingOf(view.state)).toBeNull();
     expect(view.state.selection.from).toBe(7);
     press("Mod-z");
     expect(doc()).toBe('doc(paragraph("a", math_inline("x"), "b"))');
@@ -113,7 +113,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
     const { run, press, doc, view, select } = page("<p>a</p>", edit);
     select(2);
     run(insertMathInline());
-    expect(mathEditing(view.state)).toMatchObject({ pos: 2, latex: "" });
+    expect(mathEditingOf(view.state)).toMatchObject({ pos: 2, latex: "" });
     press("Escape");
     expect(doc()).toBe('doc(paragraph("a"))');
 
@@ -121,7 +121,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
     next.select(5);
     next.press("Backspace");
     expect(next.view.state.selection).toBeInstanceOf(NodeSelection);
-    expect(mathEditing(next.view.state)).toBeNull();
+    expect(mathEditingOf(next.view.state)).toBeNull();
     next.press("Backspace");
     expect(next.doc()).toBe('doc(paragraph("ab"))');
   });

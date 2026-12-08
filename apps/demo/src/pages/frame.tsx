@@ -23,9 +23,11 @@ const PAGES = [
 /** Renders a page: links to the others above it, in a column (or wide, for the gallery). */
 export function mount(page: React.ReactNode, { wide = false }: { wide?: boolean } = {}) {
   const here = location.pathname;
-  createRoot(document.getElementById("root")!).render(
+  const root = document.getElementById("root");
+  if (!root) throw new Error("The page has no #root to mount in.");
+  createRoot(root).render(
     <TooltipProvider>
-      {/* The registry's colors for the whole page; each look sets its own over them. */}
+      {/* The registry's colors for the whole page; each style sets its own over them. */}
       <PaletteStyle />
       <main className={cn("mx-auto w-full min-w-0 px-4 pt-6 pb-24 sm:px-6", wide ? "max-w-[1400px]" : "max-w-3xl")}>
         <nav aria-label="Demo pages" className="mb-8 flex gap-4 text-sm">

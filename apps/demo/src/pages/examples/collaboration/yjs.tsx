@@ -27,9 +27,9 @@ function room() {
     const send = (update: Uint8Array, origin: unknown) => {
       if (origin !== online) for (const other of others(me)) queueMicrotask(() => Y.applyUpdate(other.doc, update, online));
     };
-    const sendPresence = ({ added, updated, removed }: Record<string, number[]>, origin: unknown) => {
+    const sendPresence = ({ added, updated, removed }: { added: number[]; updated: number[]; removed: number[] }, origin: unknown) => {
       if (origin === online) return;
-      const update = encodeAwarenessUpdate(me.awareness, [...added!, ...updated!, ...removed!]);
+      const update = encodeAwarenessUpdate(me.awareness, [...added, ...updated, ...removed]);
       for (const other of others(me)) queueMicrotask(() => applyAwarenessUpdate(other.awareness, update, online));
     };
     online.add(me);

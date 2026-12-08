@@ -27,7 +27,8 @@ export function setup(extension: Extension, content?: string) {
   /** Press a key like "Enter", "Mod-b" or "Shift-Tab"; Mod is Ctrl here (jsdom isn't a Mac). Returns whether a handler took it. */
   const press = (combo: string) => {
     const parts = combo.split("-");
-    const key = parts.pop()!;
+    // "Mod--" is Mod and "-": the key is what follows the last modifier.
+    const key = parts.pop() || "-";
     const has = (m: string) => parts.includes(m);
     const event = new KeyboardEvent("keydown", {
       key,

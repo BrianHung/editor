@@ -70,7 +70,7 @@ test("a block dropped beside another makes a row; beside a column, a new column;
   const move = (text: string, target: number, side: "left" | "right") => {
     const pos = at(view, text);
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)));
-    return placeBeside(pos, pos + view.state.doc.nodeAt(pos)!.nodeSize, target, side)(view.state, view.dispatch);
+    return placeBeside({ from: pos, to: pos + view.state.doc.nodeAt(pos)!.nodeSize, target, side })(view.state, view.dispatch);
   };
   expect(move("B", at(view, "A"), "right")).toBe(true);
   expect(doc()).toBe('doc(column_list(column(paragraph("A")), column(paragraph("B"))), paragraph("C"))');

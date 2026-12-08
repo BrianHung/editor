@@ -1,10 +1,13 @@
-import { defineInputRule, defineKeymap, defineNodes, enter, indent, outdent, union } from "@editor-components/core";
+import { defineInputRule, defineKeymap, defineNodes, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
 import { chainCommands } from "prosemirror-commands";
 import { wrappingInputRule } from "prosemirror-inputrules";
+import { NodeRange } from "prosemirror-model";
 import { splitListItem as pmSplitListItem, sinkListItem } from "prosemirror-schema-list";
 import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
+import { liftTarget } from "prosemirror-transform";
 import { forListItem, liftItem, toggleList } from "../utils/list";
 import { isTaskList } from "../utils/task";
+import { nodeType } from "../utils/schema";
 
 /** Whether the selection is an empty line that is a list item's own. */
 const inEmptyItem = (state: EditorState) => {
@@ -29,25 +32,51 @@ const leaveEmpty: Command = (state, dispatch) => {
   dispatch(tr.setSelection(TextSelection.create(tr.doc, at.selection.from)).scrollIntoView());
   return true;
 };
+/** Whether the selection is in a line with text that is a later child of a list item: a toggle's body, a line under a bullet. */
+const inItemBody = (state: EditorState) => {
+  const { $from } = state.selection;
+  return $from.depth >= 2 && $from.node(-1).type === state.schema.nodes.list_item && $from.index(-1) > 0 && $from.parent.content.size > 0;
+};
 // ProseMirror's split leaves a top-level empty item to the next command; lifting it here makes the
-// command whole, for a key of its own (Shift+Enter in a message box).
-const splitItem = forListItem(pmSplitListItem);
+// command whole, for a key of its own (Shift+Enter in a message box). In an item's body it splits
+// only the line, as in Notion, leaving the item whole: only an item's first line starts the next.
+const splitItem: Command = (state, dispatch, view) => !inItemBody(state) && forListItem(pmSplitListItem)(state, dispatch, view);
 const split = chainCommands(splitItem, liftEmpty);
 const splitLeaving = chainCommands(leaveEmpty, splitItem);
 const sink = forListItem(sinkListItem);
+
+/**
+ * Backspace at the start of an item with more than its first line (a toggle and its body): the
+ * item's lines come out of the list together, its first as text, as in Notion. ProseMirror's join
+ * would lift the first line alone, leaving the next one the title of an item of its own.
+ */
+const liftWholeItem: Command = (state, dispatch) => {
+  const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
+  if (!$cursor || $cursor.parentOffset > 0 || $cursor.depth < 2 || $cursor.index(-1) > 0) return false;
+  const item = $cursor.node(-1);
+  if (item.type !== state.schema.nodes.list_item || item.childCount < 2) return false;
+  const range = new NodeRange(state.doc.resolve($cursor.start(-1)), state.doc.resolve($cursor.end(-1)), $cursor.depth - 1);
+  const target = liftTarget(range);
+  if (target == null) return false;
+  dispatch?.(state.tr.lift(range, target).scrollIntoView());
+  return true;
+};
 
 /** Wrap the selection in a bulleted list, lift it out of one, or turn the list it is in into one. */
 export const toggleBulletList = () => toggleList("bullet_list");
 /** Wrap the selection in a numbered list, lift it out of one, or turn the list it is in into one. */
 export const toggleOrderedList = () => toggleList("ordered_list");
-/** Options for `splitListItem`. */
-export interface SplitListItemOptions {
+/** Options for `continueList`. */
+export interface ContinueListOptions {
   /** Where an empty item goes: out one level (the default, as Enter does), or out of the whole list. */
   leave?: "level" | "list";
 }
 
-/** Start the next list item at the selection, or move an empty one out a level, or out of the list (Enter). */
-export const splitListItem = ({ leave = "level" }: SplitListItemOptions = {}) => (leave === "list" ? splitLeaving : split);
+/**
+ * Start the next list item at the selection, or move an empty one out a level, or out of the list
+ * (Enter). prosemirror-schema-list's `splitListItem` is the first half.
+ */
+export const continueList = ({ leave = "level" }: ContinueListOptions = {}) => (leave === "list" ? splitLeaving : split);
 /** Nest the list item at the selection one level deeper (Tab). */
 export const indentListItem = () => sink;
 /** Move the list item at the selection one level out, or out of its list (Shift+Tab). */
@@ -55,7 +84,8 @@ export const outdentListItem = () => liftItem;
 
 /**
  * Bulleted and numbered lists: `- `, `* ` or `1. ` as you type; Enter starts the next
- * item (on an empty item, leaves the list); Tab and Shift+Tab nest and un-nest; ⌘⇧8 and ⌘⇧7.
+ * item (on an empty item, leaves the list); Backspace at an item's start takes it out of the list,
+ * with the lines under it; Tab and Shift+Tab nest and un-nest; ⌘⇧8 and ⌘⇧7.
  */
 export function defineList() {
   return union(
@@ -74,14 +104,15 @@ export function defineList() {
     }),
     defineNodes({ list_item: { content: "paragraph block*", defining: true, parseDOM: [{ tag: "li" }], toDOM: () => ["li", 0] } }),
     enter.handler(split),
+    deleteBackward.handler(liftWholeItem),
     indent.handler(sink),
     outdent.handler(liftItem),
     defineKeymap({ "Mod-Shift-8": toggleBulletList(), "Mod-Shift-7": toggleOrderedList() }),
     defineInputRule(({ schema }) => [
-      wrappingInputRule(/^\s*[-+*]\s$/, schema.nodes.bullet_list!),
+      wrappingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),
       wrappingInputRule(
         /^(\d+)\.\s$/,
-        schema.nodes.ordered_list!,
+        nodeType(schema, "ordered_list"),
         (m) => ({ order: Number(m[1]) }),
         (m, node) => node.childCount + node.attrs.order === Number(m[1]),
       ),

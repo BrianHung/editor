@@ -166,7 +166,7 @@ describe("named commands", () => {
         seen.push(name);
         return applies;
       };
-    const go = defineCommand("go", { fallback: step("fallback", true) });
+    const go = defineCommand({ name: "go", fallback: step("fallback", true) });
     const state = createState(
       union(
         base,
@@ -184,7 +184,7 @@ describe("named commands", () => {
   });
 
   test("a handler alone binds the command's keys, once", () => {
-    const go = defineCommand("go", { keys: ["Mod-g"] });
+    const go = defineCommand({ name: "go", keys: ["Mod-g"] });
     const { plugins } = resolve(
       union(
         base,

@@ -4,15 +4,19 @@ import { mount } from "../frame";
 // /examples/<id>/ renders every component ./<id>/*.tsx exports, each in its own box; /examples/
 // lists them. The docs site imports the same files beside its prose.
 const modules = import.meta.glob<Record<string, unknown>>(["./*/*.tsx"]);
-const ids = [...new Set(Object.keys(modules).map((path) => path.split("/")[1]!))].sort();
+// "./<id>/<file>.tsx": the folder is the example's id.
+const idOf = (path: string) => path.split("/")[1] ?? "";
+const ids = [...new Set(Object.keys(modules).map(idOf))].sort();
 const id = location.pathname.split("/")[2] ?? "";
 
 const isComponent = (name: string, value: unknown): value is React.ComponentType => /^[A-Z]/.test(name) && typeof value === "function";
 
 if (ids.includes(id)) {
-  const files = Object.keys(modules).filter((path) => path.split("/")[1] === id);
-  Promise.all(files.map((path) => modules[path]!())).then((loaded) => {
-    const demos = loaded.flatMap((mod) => Object.entries(mod).filter(([name, value]) => isComponent(name, value))) as [string, React.ComponentType][];
+  const loads = Object.entries(modules).flatMap(([path, load]) => (idOf(path) === id ? [load()] : []));
+  Promise.all(loads).then((loaded) => {
+    const demos = loaded.flatMap((mod) =>
+      Object.entries(mod).flatMap(([name, value]): [string, React.ComponentType][] => (isComponent(name, value) ? [[name, value]] : [])),
+    );
     mount(
       <div className="flex flex-col gap-8">
         <h1 className="text-2xl font-semibold tracking-tight">{id}</h1>

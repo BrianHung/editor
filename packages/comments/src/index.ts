@@ -8,7 +8,7 @@ export {
   type CommentsOptions,
   type CommentsState,
   commentsAt,
-  commentsState,
+  commentsOf,
   removeComment,
   setActiveComment,
   setComments,

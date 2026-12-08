@@ -1,8 +1,8 @@
 import { container as mditContainer } from "@mdit/plugin-container";
 import MarkdownIt, { type StateCore, type Token } from "markdown-it";
-import type { MarkdownSerializerState } from "prosemirror-markdown";
+import { MarkdownSerializer, type MarkdownSerializerState } from "prosemirror-markdown";
 import type { Node } from "prosemirror-model";
-import type { MarkdownItPlugin } from "./rules";
+import type { MarkdownItPlugin, NodeSerializer } from "./rules";
 
 /*
  * The syntax for what Markdown has none for, shared by the packages' rules:
@@ -37,10 +37,9 @@ const ATTR = /([\w-]+)(?:="([^"]*)"|=([^\s"}]+))?/g;
 
 /** The attributes in `{icon="💡" wrap}`, each a string ("" for a bare name), or none for text without braces. */
 export function parseAttrs(text: string): Record<string, string> {
-  const braces = /\{([^}]*)\}\s*$/.exec(text);
+  const inside = /\{([^}]*)\}\s*$/.exec(text)?.[1] ?? "";
   const out: Record<string, string> = {};
-  if (!braces) return out;
-  for (const m of braces[1]!.matchAll(ATTR)) out[m[1]!] = util().unescapeAll(m[2] ?? m[3] ?? "");
+  for (const [, name = "", quoted, bare] of inside.matchAll(ATTR)) out[name] = util().unescapeAll(quoted ?? bare ?? "");
   return out;
 }
 
@@ -59,9 +58,9 @@ export const tokenAttrs = (token: Token): Record<string, string> => Object.fromE
 
 /** The index of the token that closes the one at `open`. */
 function closing(tokens: readonly Token[], open: number): number {
-  const { level } = tokens[open]!;
-  for (let i = open + 1; i < tokens.length; i++) if (tokens[i]!.level === level && tokens[i]!.nesting === -1) return i;
-  return tokens.length - 1;
+  const level = tokens[open]?.level;
+  const end = tokens.findIndex((token, i) => i > open && token.level === level && token.nesting === -1);
+  return end < 0 ? tokens.length - 1 : end;
 }
 
 const nameOf = (params: string) => /^\s*([\w-]+)/.exec(params)?.[1];
@@ -110,14 +109,14 @@ export function leafContainer(name: string, { caption = true }: { caption?: bool
       md.use(container(name));
       md.core.ruler.push(`container_${name}_leaf`, (state) => {
         const { tokens } = state;
-        for (let i = 0; i < tokens.length; i++) {
-          if (tokens[i]!.type !== `container_${name}_open`) continue;
+        for (let i = 0, token: Token | undefined; (token = tokens[i]); i++) {
+          if (token.type !== `container_${name}_open`) continue;
           const end = closing(tokens, i);
           const inlines = tokens.slice(i + 1, end).filter((t) => t.type === "inline");
           if (caption) tokens.splice(i + 1, end - i - 1, joinInline(state, inlines));
           else {
-            tokens[i]!.type = `container_${name}`;
-            tokens[i]!.nesting = 0;
+            token.type = `container_${name}`;
+            token.nesting = 0;
             tokens.splice(i + 1, end - i);
           }
         }
@@ -134,12 +133,12 @@ const HTML_ATTR = /([^\s"'=<>/`]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+
 
 /** An inline HTML start tag's name and attributes, and whether it closes itself. */
 function startTag(html: string): { tag: string; attrs: Record<string, string>; empty: boolean } | null {
-  const m = START.exec(html.trim());
-  if (!m) return null;
+  const [, name, list = "", close] = START.exec(html.trim()) ?? [];
+  if (!name) return null;
   const attrs: Record<string, string> = {};
-  for (const a of m[2]!.matchAll(HTML_ATTR)) attrs[a[1]!.toLowerCase()] = util().unescapeAll(a[2] ?? a[3] ?? a[4] ?? "");
-  const tag = m[1]!.toLowerCase();
-  return { tag, attrs, empty: !!m[3] || VOID.has(tag) };
+  for (const [, attr = "", a, b, c] of list.matchAll(HTML_ATTR)) attrs[attr.toLowerCase()] = util().unescapeAll(a ?? b ?? c ?? "");
+  const tag = name.toLowerCase();
+  return { tag, attrs, empty: !!close || VOID.has(tag) };
 }
 
 const endTag = (html: string) => /^<\/([a-zA-Z][\w-]*)\s*>$/.exec(html.trim())?.[1]?.toLowerCase();
@@ -161,8 +160,7 @@ export function htmlElement(
   { atom = false }: HtmlElementOptions = {},
 ): MarkdownItPlugin {
   const rewrite = (children: Token[]) => {
-    for (let i = 0; i < children.length; i++) {
-      const token = children[i]!;
+    for (let i = 0, token: Token | undefined; (token = children[i]); i++) {
       if (token.type !== "html_inline") continue;
       const start = startTag(token.content);
       if (!start || !match(start.tag, start.attrs)) continue;
@@ -173,14 +171,14 @@ export function htmlElement(
         continue;
       }
       let depth = 0;
-      let end = -1;
-      for (let j = i + 1; j < children.length && end < 0; j++) {
-        const t = children[j]!;
-        if (t.type !== "html_inline") continue;
+      const end = children.findIndex((t, j) => {
+        if (j <= i || t.type !== "html_inline") return false;
         if (startTag(t.content)?.tag === start.tag) depth++;
-        else if (endTag(t.content) === start.tag && depth-- === 0) end = j;
-      }
-      if (end < 0) continue;
+        else if (endTag(t.content) === start.tag && depth-- === 0) return true;
+        return false;
+      });
+      const close = children[end];
+      if (!close) continue;
       if (atom) {
         token.type = name;
         token.content = children
@@ -191,8 +189,8 @@ export function htmlElement(
       } else {
         token.type = `${name}_open`;
         token.nesting = 1;
-        children[end]!.type = `${name}_close`;
-        children[end]!.nesting = -1;
+        close.type = `${name}_close`;
+        close.nesting = -1;
       }
     }
   };
@@ -203,16 +201,41 @@ export function htmlElement(
   };
 }
 
-/** What `write` puts in a fresh serializer state that shares `state`'s rules, as a string. */
-export function renderToString(state: MarkdownSerializerState, write: (state: MarkdownSerializerState) => void): string {
-  const own = state as unknown as {
-    nodes: unknown;
-    marks: unknown;
-    constructor: new (nodes: unknown, marks: unknown, options: unknown) => MarkdownSerializerState;
-  };
-  const inner = new own.constructor(own.nodes, own.marks, state.options);
-  write(inner);
-  return (inner as unknown as { out: string }).out;
+/** The serializer writing into each state, for `renderToString` to make another like it. */
+const writers = new WeakMap<MarkdownSerializerState, MarkdownSerializer>();
+
+/** @internal `serializer`'s node writers, each noting the state it writes into as `serializer`'s. */
+export function noteWriters(nodes: Readonly<Record<string, NodeSerializer>>, serializer: () => MarkdownSerializer): Record<string, NodeSerializer> {
+  const noted: Record<string, NodeSerializer> = {};
+  for (const [name, write] of Object.entries(nodes))
+    noted[name] = (state, node, parent, index) => {
+      writers.set(state, serializer());
+      write(state, node, parent, index);
+    };
+  return noted;
+}
+
+/**
+ * What `write` puts in a fresh serializer state that shares `state`'s rules, as a string: `node`
+ * written by `write` in place of its own rule, alone in a document of its own.
+ */
+export function renderToString(state: MarkdownSerializerState, node: Node, write: (state: MarkdownSerializerState) => void): string {
+  const serializer = writers.get(state);
+  if (!serializer) throw new Error("renderToString takes a state that toMarkdown is writing into.");
+  const own = serializer.nodes[node.type.name];
+  const alone = new MarkdownSerializer(
+    {
+      ...serializer.nodes,
+      [node.type.name]: (inner, n, parent, index) => {
+        if (n !== node) return own?.(inner, n, parent, index);
+        writers.set(inner, serializer);
+        write(inner);
+      },
+    },
+    serializer.marks,
+    state.options,
+  );
+  return alone.serialize(node.type.schema.topNodeType.create(null, node));
 }
 
 /**
@@ -226,9 +249,9 @@ export function writeContainer(
   attrs: Readonly<Record<string, AttrValue>>,
   body?: (state: MarkdownSerializerState) => void,
 ): void {
-  const inner = body ? renderToString(state, body).replace(/\s+$/, "") : "";
+  const inner = body ? renderToString(state, node, body).replace(/\s+$/, "") : "";
   let longest = 2;
-  for (const m of inner.matchAll(/^ *(:{3,})/gm)) longest = Math.max(longest, m[1]!.length);
+  for (const [, colons = ""] of inner.matchAll(/^ *(:{3,})/gm)) longest = Math.max(longest, colons.length);
   const fence = ":".repeat(longest + 1);
   state.write(`${fence}${name}${formatAttrs(attrs)}\n`);
   if (inner) state.text(inner, false);

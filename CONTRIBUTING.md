@@ -12,7 +12,7 @@ You need Node.js 20 or later and npm.
 
 ```bash
 npm install
-npm run dev         # the demo app: the looks, the gallery and an example per component
+npm run dev         # the demo app: the styles, the gallery and an example per component
 ```
 
 ## Checks
@@ -90,4 +90,4 @@ Releases are made by the maintainer from GitHub Actions, never from a machine:
 - Keep a pull request to one change, with tests that fail without it.
 - Collaboration matters: a plugin that writes to the document must behave when the transaction is
   someone else's (see [docs/api-conventions.md](docs/api-conventions.md#remote-edits)).
-- Check the demo for the components your change touches, in each look.
+- Check the demo for the components your change touches, in each style.

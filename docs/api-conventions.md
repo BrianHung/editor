@@ -17,6 +17,11 @@ packages already do.
 - `@editor-components/extensions` has one entry per feature (`/bold`, `/list`), so importing one
   feature doesn't bring in the others.
 - An internal helper that nothing outside its package uses isn't exported.
+- An entry is a folder with an `index.ts`: `src/react/`, `src/markdown/`. All of a package's
+  Markdown rules are in `src/markdown/` (in `@editor-components/extensions`, a file per feature
+  there: `src/markdown/bold.ts`).
+- A hook is in `src/react/use-<name>.ts`, alone or with its family (`use-image.ts` has
+  `useImageToolbar` and `useImagePicker`). Views and parts files hold components.
 
 ## Extensions: `define*`
 
@@ -31,6 +36,9 @@ defineCodeBlock();
   `defineBlockIds({ types, generate }: BlockIdsOptions = {})`.
 - It returns an `Extension`. Combine extensions with `union`, and set their order with
   `withPriority`.
+- Never positional arguments. Where what it defines is keyed by node or mark name, the one argument
+  is that map, as ProseMirror's own `nodeViews` prop is: `defineNodes({ … })`,
+  `defineNodeViews({ table: (node) => new TableView(node) })`, `defineNodeComponents({ image: ImageView })`.
 - React node views come from `define<Kind>Views(options?)` in the `/react` entry, always plural, even
   for one node: `defineCodeBlockViews()`, `defineTableOfContentsViews()`. Add them beside the root
   extension: `union(defineMath(), defineMathViews())`.
@@ -59,18 +67,38 @@ acceptCompletion(index);
 - Commands of several steps compose with `sequence(a, b)`: one transaction and one undo step, and if
   one fails none apply.
 - **Named commands** are the exception. Core's `enter`, `deleteBackward`, `deleteForward`, `indent`
-  and `outdent`, and those made with `defineCommand(name, options)`, are plain `Command`s that other
+  and `outdent`, and those made with `defineCommand({ name, keys, fallback })`, are plain `Command`s that other
   extensions extend with `command.handler(fn)`. Keys bind to the named command, so a key, a button
   and a mobile return key run the same handlers.
-- Helpers that read are functions of a state or a view, not commands: `isActive(view, "heading",
-  { level: 2 })`, `linkAt(state)`.
+- A command ProseMirror's own packages export keeps its name only with their signature: core's
+  `toggleMark(type, attrs?, options?)`, `setBlockType` and `wrapIn` are prosemirror-commands' own.
+  Used as they ship them, they are theirs, plain `Command`s: `undo` and `redo` from prosemirror-history,
+  `findNext` and `findPrev` from prosemirror-search. A command of ours that does something else has a
+  name of its own.
+
+## Reading state
+
+Helpers that read are functions of a state (or a view, or anything with a `state`), never commands,
+and are named for what they return:
+
+| Shape | Returns | Examples |
+|---|---|---|
+| `<thing>Of(state)` | A plugin's state, or a value worked out from the state | `modeOf`, `findOf`, `autocompleteOf`, `suggestionsOf` |
+| `is<Thing>(state)` | Yes or no | `isEditable`, `isActive(view, "heading", { level: 2 })`, `isBlockSelection` |
+| `<thing>At(state, pos)` | The same, at a position | `blockIdAt`, `commentsAt`, `previewTargetAt` |
+
+A plugin's state changes through effects: `defineEffect<T>()` makes one, a command adds it with
+`addEffects(tr, effect.of(value))`, and the plugin reads it with `effectOf(tr, effect)`. Never through
+`tr.setMeta`, whose key and value nothing types.
 
 ## Hooks: `use*`
 
 - A hook is `use<Feature>(options?)`. Its options type is `Use<Feature>Options`, and a hook that
   returns an object has a named return type `Use<Feature>`: `useBubbleMenu(options?): UseBubbleMenu`.
-- A hook for a node view takes the node view's props first, then its options:
-  `useTableOfContents(nodeProps, options)`.
+- A hook or part inside a node view reads the node it is in from context, never from a `nodeProps`
+  prop: `useNodeProps()` gives react-prosemirror's `nodeProps` to anything inside a component that
+  `defineNodeComponents` draws. It takes only its options: `useCodeBlock()`, `useMediaBlock()`,
+  `useTableOfContents(options?)`.
 - A hook reads the editor through `useEditorState(select, equal?)` with a selector, so a component
   re-renders only when what it selected changes.
 - A hook adds keys with `useExtension(extension)` only for what it draws: Tab moving focus into the
@@ -110,7 +138,8 @@ UI's virtual references take.
 ### Parts
 
 Headless parts are components grouped under the feature's name: `Toolbar.Root`, `Find.Root`,
-`LinkPopover.Root`. A `Root` takes its hook's result as `value`. They render no classes.
+`LinkPopover.Root`. A `Root` takes its hook's result as `value`, and `onValueChange` where the value is
+the app's to keep. They render no classes, and no part takes `nodeProps`.
 
 - Each part's element has `data-slot="<feature>-<part>"` (`autocomplete-item`), so a style can select
   it.
@@ -122,12 +151,21 @@ Headless parts are components grouped under the feature's name: `Toolbar.Root`, 
 
 ## Options and names
 
-- Options are objects, never positional booleans: `splitListItem({ leave: "list" })`.
+- Options are objects, never positional booleans: `continueList({ leave: "list" })`.
 - An option is named for what it does, not for the product it imitates: `tabNests`,
   `keepFirstHeading`, `leaveOnBlankLines`.
 - Node and mark names are ProseMirror's own where one exists (`paragraph`, `strong`, `code_block`,
   `bullet_list`), so documents stay portable. Node and mark names and their attributes are stored in
   documents, so they are part of the public API: renaming one is a breaking change.
+
+## Types
+
+- No `any`, no non-null `!` and no cast in a package's sources. Narrow instead: `instanceof`, a type
+  guard, a check that throws with a message saying what is wrong.
+- Where the type system can't say what is true (a facet's output read from a map of many facets,
+  ProseMirror's private `domObserver`), the cast is in one small named helper with a comment saying
+  why, and `scripts/casts-allowed.json` lists it. Biome refuses `any` and `!`; `npm run check` runs
+  `scripts/check-casts.mjs`, which refuses any other cast.
 
 ## Dependencies
 

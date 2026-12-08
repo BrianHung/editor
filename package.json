@@ -17,13 +17,14 @@
     "test:e2e": "npm run test:e2e -w demo",
     "typecheck": "npm run typecheck --workspaces",
     "format": "biome format --write .",
-    "check": "biome check .",
+    "check": "biome check . && node scripts/check-casts.mjs",
     "check:registry": "npm run build:registry -w demo && git diff --exit-code -- apps/demo/public/r packages/react/r",
     "changeset": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
+    "check:exports": "node scripts/check-exports.mjs",
     "release:prepare": "node scripts/prepare-publish.mjs",
-    "release": "npm run build && npm run release:prepare -- --publish && changeset publish",
-    "verify": "npm run check && npm run typecheck && npm test && npm run check:registry && npm run test:e2e && npm run build",
+    "release": "npm run build && npm run check:exports && npm run release:prepare -- --publish && changeset publish",
+    "verify": "npm run check && npm run typecheck && npm test && npm run check:registry && npm run test:e2e && npm run build && npm run check:exports",
     "publish:github": "node scripts/publish-github.mjs"
   },
   "devDependencies": {

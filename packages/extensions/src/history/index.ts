@@ -1,5 +1,5 @@
 import { Priority, defineKeymap, definePlugin, deleteBackward, union, withPriority } from "@editor-components/core";
-import { history, redo as redoCommand, undo as undoCommand } from "prosemirror-history";
+import { history, redo, undo } from "prosemirror-history";
 import { undoInputRule } from "prosemirror-inputrules";
 
 /** Options for `defineHistory`. */
@@ -10,10 +10,7 @@ export interface HistoryOptions {
   newGroupDelay?: number;
 }
 
-/** Undo the last change. */
-export const undo = () => undoCommand;
-/** Redo what undo took back. */
-export const redo = () => redoCommand;
+export { redo, undo } from "prosemirror-history";
 
 /**
  * Undo and redo: ⌘Z, ⌘⇧Z and ⌘Y. Backspace right after a Markdown shortcut takes the shortcut
@@ -22,9 +19,6 @@ export const redo = () => redoCommand;
 export function defineHistory({ depth = 200, newGroupDelay = 500 }: HistoryOptions = {}) {
   return union(
     definePlugin(history({ depth, newGroupDelay })),
-    withPriority(
-      union(defineKeymap({ "Mod-z": undoCommand, "Mod-Shift-z": redoCommand, "Mod-y": redoCommand }), deleteBackward.handler(undoInputRule)),
-      Priority.high,
-    ),
+    withPriority(union(defineKeymap({ "Mod-z": undo, "Mod-Shift-z": redo, "Mod-y": redo }), deleteBackward.handler(undoInputRule)), Priority.high),
   );
 }

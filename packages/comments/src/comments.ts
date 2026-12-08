@@ -17,7 +17,7 @@ export interface Comment extends CommentAnchor {
   orphaned: boolean;
 }
 
-/** What `commentsState` returns. */
+/** What `commentsOf` returns. */
 export interface CommentsState {
   /** Every comment, in the order they were added, orphaned ones included. */
   comments: readonly Comment[];
@@ -52,14 +52,13 @@ const key = new PluginKey<PluginState>("comments");
 const empty: CommentsState = { comments: [], active: null };
 
 /** The comments and the active one. */
-export function commentsState(state: EditorState): CommentsState {
+export function commentsOf(state: EditorState): CommentsState {
   const value = key.getState(state);
   return value ? { comments: value.comments, active: value.active } : empty;
 }
 
 /** The comments whose text covers `pos`, its ends included; orphaned ones have no text, so never. */
-export const commentsAt = (state: EditorState, pos: number): Comment[] =>
-  commentsState(state).comments.filter((c) => !c.orphaned && c.from <= pos && pos <= c.to);
+export const commentsAt = (state: EditorState, pos: number): Comment[] => commentsOf(state).comments.filter((c) => !c.orphaned && c.from <= pos && pos <= c.to);
 
 const comment = (doc: Node, { id, from, to }: CommentAnchor): Comment => {
   const size = doc.content.size;
@@ -69,7 +68,11 @@ const comment = (doc: Node, { id, from, to }: CommentAnchor): Comment => {
 };
 
 const same = (a: readonly Comment[], b: readonly Comment[]) =>
-  a.length === b.length && a.every((c, i) => c.id === b[i]!.id && c.from === b[i]!.from && c.to === b[i]!.to);
+  a.length === b.length &&
+  a.every((c, i) => {
+    const d = b[i];
+    return !!d && c.id === d.id && c.from === d.from && c.to === d.to;
+  });
 
 /**
  * One inline decoration per stretch of text with the same comments on it, so overlapping comments
@@ -80,15 +83,15 @@ function decorate(doc: Node, comments: readonly Comment[], active: string | null
   if (live.length === 0) return DecorationSet.empty;
   const edges = [...new Set(live.flatMap((c) => [c.from, c.to]))].sort((a, b) => a - b);
   const decorations: Decoration[] = [];
-  for (let i = 0; i < edges.length - 1; i++) {
-    const from = edges[i]!;
-    const to = edges[i + 1]!;
+  edges.forEach((from, i) => {
+    const to = edges[i + 1];
+    if (to === undefined) return;
     const ids = live.filter((c) => c.from <= from && to <= c.to).map((c) => c.id);
-    if (ids.length === 0) continue;
+    if (ids.length === 0) return;
     const attrs: Record<string, string> = { "data-comment": "", "data-comment-ids": ids.join(" ") };
     if (active && ids.includes(active)) attrs["data-active"] = "";
     decorations.push(Decoration.inline(from, to, attrs));
-  }
+  });
   return DecorationSet.create(doc, decorations);
 }
 
@@ -186,7 +189,7 @@ export function commentsPlugin({ onChange }: CommentsOptions = {}): Plugin<Plugi
         const under = commentsAt(view.state, pos);
         const shortest = under.reduce<Comment | null>((best, c) => (!best || c.to - c.from < best.to - best.from ? c : best), null);
         const id = shortest?.id ?? null;
-        if (id !== commentsState(view.state).active) setActiveComment(id)(view.state, view.dispatch);
+        if (id !== commentsOf(view.state).active) setActiveComment(id)(view.state, view.dispatch);
         // The click still places the cursor.
         return false;
       },
@@ -220,7 +223,7 @@ export const addComment =
 export const removeComment =
   (id: string): Command =>
   (state, dispatch) =>
-    commentsState(state).comments.some((c) => c.id === id) && run(state, dispatch, removeEffect.of(id));
+    commentsOf(state).comments.some((c) => c.id === id) && run(state, dispatch, removeEffect.of(id));
 
 /**
  * Replace every anchor with the app's, as its storage has them now. `onChange` isn't called for
@@ -235,4 +238,4 @@ export const setComments =
 export const setActiveComment =
   (id: string | null): Command =>
   (state, dispatch) =>
-    (id === null || commentsState(state).comments.some((c) => c.id === id)) && run(state, dispatch, activeEffect.of(id));
+    (id === null || commentsOf(state).comments.some((c) => c.id === id)) && run(state, dispatch, activeEffect.of(id));

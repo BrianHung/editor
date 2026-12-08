@@ -1,7 +1,10 @@
-import { setBlockType as pmSetBlockType, toggleMark as pmToggleMark, wrapIn as pmWrapIn } from "prosemirror-commands";
+import { baseKeymap, setBlockType as pmSetBlockType, toggleMark as pmToggleMark, wrapIn as pmWrapIn } from "prosemirror-commands";
 import type { Attrs, Fragment, MarkType, Node, NodeType, Schema } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
+import { defineKeymap } from "./builtins";
+import { type Extension, Priority, union, withPriority } from "./extension";
+import { defineFacet, type Facet, facetValue } from "./facet";
 
 /*
  * Commands by type name, so an extension can say "toggle bold" without holding the schema: the
@@ -18,15 +21,20 @@ const markType = (schema: Schema, type: string | MarkType) => (typeof type === "
 /** Whether `attrs` has every attribute in `want` (any, when there is no `want`). */
 const hasAttrs = (attrs: Attrs, want?: Attrs | null) => !want || Object.entries(want).every(([k, v]) => attrs[k] === v);
 
-/** Toggle a mark on the selection (or the stored marks at the cursor). */
+/*
+ * `toggleMark`, `setBlockType` and `wrapIn` are prosemirror-commands' own, with its arguments,
+ * taking a type's name as well as the type.
+ */
+
+/** prosemirror-commands' `toggleMark`, by name too: toggle a mark on the selection, or the stored marks at the cursor. */
 export const toggleMark =
-  (type: string | MarkType, attrs?: Attrs | null): Command =>
+  (type: string | MarkType, attrs?: Attrs | null, options?: Parameters<typeof pmToggleMark>[2]): Command =>
   (state, dispatch) => {
     const mark = markType(state.schema, type);
-    return !!mark && pmToggleMark(mark, attrs)(state, dispatch);
+    return !!mark && pmToggleMark(mark, attrs, options)(state, dispatch);
   };
 
-/** Make the selected textblocks this type. */
+/** prosemirror-commands' `setBlockType`, by name too: make the selected textblocks this type. */
 export const setBlockType =
   (type: string | NodeType, attrs?: Attrs | null): Command =>
   (state, dispatch) => {
@@ -48,7 +56,7 @@ export const toggleBlockType =
     return pmSetBlockType(node, attrs)(state, dispatch);
   };
 
-/** Wrap the selected blocks in this type (a quote). */
+/** prosemirror-commands' `wrapIn`, by name too: wrap the selected blocks in this type (a quote). */
 export const wrapIn =
   (type: string | NodeType, attrs?: Attrs | null): Command =>
   (state, dispatch) => {
@@ -182,3 +190,53 @@ export function isActive(source: StateLike, name: string, attrs?: Attrs): boolea
   const { selection } = state;
   return (selection instanceof NodeSelection && matches(selection.node)) || around(state, matches);
 }
+
+/**
+ * A ProseMirror `Command` that extensions extend, as Wordgard's commands are: run, it asks each
+ * handler in priority order until one applies, then its fallback. Keys bind to the command, so a
+ * key, a toolbar button and a mobile return key all run the same handlers.
+ */
+export interface NamedCommand extends Command {
+  /** Its name, for debugging. */
+  readonly name: string;
+  /** The handlers, highest priority first. */
+  readonly handlers: Facet<Command>;
+  /** An extension that adds a handler. Several in one priority run in the order given. */
+  handler(handler: Command): Extension;
+  /** Its keys bound to it, at low priority. Any handler adds it; add it alone to bind the keys with only the fallback. */
+  readonly keymap: Extension;
+}
+
+/** Options for `defineCommand`. */
+export interface CommandOptions {
+  /** Its name, for debugging. */
+  name: string;
+  /** Keys bound to the command, at low priority, once any extension adds a handler: `["Enter"]`. */
+  keys?: readonly string[];
+  /** What runs when no handler applies. */
+  fallback?: Command;
+}
+
+/** A command that extensions add handlers to: `const toggleFold = defineCommand({ name: "toggleFold", keys: ["Mod-."] })`. */
+export function defineCommand({ name, keys = [], fallback }: CommandOptions): NamedCommand {
+  const command: Command = (state, dispatch, view) => {
+    for (const handler of facetValue(state, handlers)) if (handler(state, dispatch, view)) return true;
+    return fallback ? fallback(state, dispatch, view) : false;
+  };
+  // The keys run the command itself, which reads the handlers from the state at the key press.
+  const bound = keys.length ? withPriority(defineKeymap(Object.fromEntries(keys.map((key) => [key, command]))), Priority.low) : union();
+  const handlers = defineFacet<Command>({ name: `${name} handlers`, enables: keys.length ? bound : undefined });
+  Object.defineProperty(command, "name", { value: name });
+  return Object.assign(command, { handlers, handler: (handler: Command) => handlers.of(handler), keymap: bound });
+}
+
+/** Enter: handlers, then ProseMirror's own (a new line in code, split the block, lift an empty one). */
+export const enter = defineCommand({ name: "enter", keys: ["Enter"], fallback: baseKeymap.Enter });
+/** Backspace: handlers, then ProseMirror's own (delete the selection, join backward, select the node before). */
+export const deleteBackward = defineCommand({ name: "deleteBackward", keys: ["Backspace"], fallback: baseKeymap.Backspace });
+/** Delete: handlers, then ProseMirror's own (delete the selection, join forward, select the node after). */
+export const deleteForward = defineCommand({ name: "deleteForward", keys: ["Delete"], fallback: baseKeymap.Delete });
+/** Tab: handlers only. */
+export const indent = defineCommand({ name: "indent", keys: ["Tab"] });
+/** Shift+Tab: handlers only. */
+export const outdent = defineCommand({ name: "outdent", keys: ["Shift-Tab"] });

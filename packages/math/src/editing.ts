@@ -71,7 +71,7 @@ function openOf(state: EditorState): Open | null {
 const shown = new WeakMap<PMNode, MathEditing>();
 
 /** The equation open for editing, if any: the same object until it, its source or its place changes. */
-export const mathEditing = (state: EditorState): MathEditing | null => {
+export const mathEditingOf = (state: EditorState): MathEditing | null => {
   const plugin = key.getState(state);
   const open = openOf(state);
   const node = open && state.doc.nodeAt(open.pos);
@@ -84,7 +84,7 @@ export const mathEditing = (state: EditorState): MathEditing | null => {
 };
 
 /** Where this editor edits equations: `defineMath({ edit })`. */
-export const mathEditMode = (state: EditorState): MathEditMode => key.getState(state)?.edit ?? "popover";
+export const mathEditModeOf = (state: EditorState): MathEditMode => key.getState(state)?.edit ?? "popover";
 
 /**
  * Open the equation at `pos` in `tr`'s document. In a popover it is selected and its field opens;
@@ -104,7 +104,7 @@ export const openMath =
   (pos: number, select: MathSelect = "all"): Command =>
   (state, dispatch) => {
     if (!isMath(state.doc.nodeAt(pos))) return false;
-    dispatch?.(enterMathIn(state.tr, pos, select, mathEditMode(state)).scrollIntoView());
+    dispatch?.(enterMathIn(state.tr, pos, select, mathEditModeOf(state)).scrollIntoView());
     return true;
   };
 
@@ -179,7 +179,7 @@ function removeMath(state: EditorState, pos: number, dispatch?: (tr: Transaction
 function rtl(view: EditorView | undefined, pos: number) {
   if (!view || typeof getComputedStyle !== "function") return false;
   const { node } = view.domAtPos(pos);
-  const element = node.nodeType === 1 ? (node as Element) : node.parentElement;
+  const element = node instanceof Element ? node : node.parentElement;
   return !!element && getComputedStyle(element).direction === "rtl";
 }
 
@@ -207,7 +207,7 @@ export const mathArrow =
       const node = forward ? $cursor.nodeAfter : $cursor.nodeBefore;
       if (node?.type.name === "math_inline") return openMath(forward ? $cursor.pos : $cursor.pos - node.nodeSize, forward ? "start" : "end")(state, dispatch);
     }
-    if (mathEditMode(state) === "in-place" && $cursor.depth > 0 && view?.endOfTextblock(dir)) {
+    if (mathEditModeOf(state) === "in-place" && $cursor.depth > 0 && view?.endOfTextblock(dir)) {
       const $edge = state.doc.resolve(forward ? $cursor.after() : $cursor.before());
       const node = forward ? $edge.nodeAfter : $edge.nodeBefore;
       if (node?.type.name === "math_block") return openMath(forward ? $edge.pos : $edge.pos - node.nodeSize, forward ? "start" : "end")(state, dispatch);
@@ -219,7 +219,7 @@ export const mathArrow =
 export const mathEnter = (): Command => (state, dispatch, view) => {
   const { selection } = state;
   if (selection instanceof NodeSelection && isMath(selection.node))
-    return (!view || view.editable) && openMath(selection.from, mathEditMode(state) === "in-place" ? "end" : "all")(state, dispatch);
+    return (!view || view.editable) && openMath(selection.from, mathEditModeOf(state) === "in-place" ? "end" : "all")(state, dispatch);
   return !!openOf(state) && closeMath()(state, dispatch);
 };
 
@@ -341,7 +341,9 @@ export const mathEditingPlugin = (edit: MathEditMode) =>
         // Into the source from its start, or out before the equation, the position leans right.
         const side = inside ? ($head.parentOffset === 0 ? 1 : -1) : $head.nodeAfter?.type.name === "math_inline" ? -1 : 1;
         const { node, offset } = view.domAtPos($head.pos, side);
-        const domSelection = (view.root as Document).getSelection?.();
+        // A shadow root has `getSelection` only where the browser gives it one (Chromium), which its type doesn't say.
+        const root: DocumentOrShadowRoot & { getSelection?: () => globalThis.Selection | null } = view.root;
+        const domSelection = root.getSelection?.();
         if (domSelection && (domSelection.anchorNode !== node || domSelection.anchorOffset !== offset)) domSelection.collapse(node, offset);
       },
     }),
@@ -380,7 +382,7 @@ function text(fragment: Fragment, openStart: number, openEnd: number): string {
     if (node.isText) out += node.text;
     // Part of one equation's source copies as just that.
     else if (math) out += open ? node.textContent : node.isBlock ? `$$\n${node.textContent}\n$$` : `$${node.textContent}$`;
-    else if (node.isLeaf) out += (node.type.spec.leafText as ((node: PMNode) => string) | undefined)?.(node) ?? "";
+    else if (node.isLeaf) out += node.type.spec.leafText?.(node) ?? "";
     else out += text(node.content, first ? Math.max(openStart - 1, 0) : 0, last ? Math.max(openEnd - 1, 0) : 0);
     if (node.isBlock && !last) out += "\n\n";
   });

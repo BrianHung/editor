@@ -3,7 +3,7 @@
 import { Menu } from "@base-ui/react/menu";
 import { Popover } from "@base-ui/react/popover";
 import { isImageIcon, PAGE_FONTS, type PageFont } from "@editor-components/page";
-import { PageHeader as Header, usePageAttrs, usePageHeader } from "@editor-components/page/react";
+import { PageHeader as Header, type UsePageHeader, usePageAttrs, usePageHeader } from "@editor-components/page/react";
 import { usePortalContainer } from "@editor-components/react";
 import { type ReactNode, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
@@ -48,7 +48,7 @@ export const PAGE_COVERS: PageCover[] = [
 
 /** What Add icon picks from. */
 const ICONS = ["🚀", "📓", "🗺️", "📚", "🎨", "🧭", "🌱", "⭐️", "🧪", "🏔️", "🎯", "💡"];
-const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]!;
+const pick = <T,>(items: readonly T[]): T | undefined => items[Math.floor(Math.random() * items.length)];
 
 const isImageURL = (url: string) => /^(https?:\/\/\S+|data:image\/\S+|\/\S*)$/.test(url.trim());
 
@@ -79,7 +79,7 @@ function HeaderPopover({ trigger, label, children }: { trigger: ReactNode; label
 
 /** The cover's picker: a gallery, a link to an image, and Remove. */
 function CoverPicker({ covers, trigger }: { covers: PageCover[]; trigger: ReactNode }) {
-  const page = usePageHeader();
+  const page = usePageAttrs();
   return (
     <HeaderPopover label="Cover" trigger={trigger}>
       {(close) => (
@@ -149,7 +149,7 @@ function CoverPicker({ covers, trigger }: { covers: PageCover[]; trigger: ReactN
 
 /** The icon's picker: emoji, a link to an image, and Remove. */
 function IconPicker({ trigger }: { trigger: ReactNode }) {
-  const page = usePageHeader();
+  const page = usePageAttrs();
   return (
     <HeaderPopover label="Icon" trigger={trigger}>
       {(close) => (
@@ -207,8 +207,7 @@ function IconPicker({ trigger }: { trigger: ReactNode }) {
 }
 
 /** The cover across the page, with Change cover and Reposition while the pointer is on it. */
-function Cover({ covers }: { covers: PageCover[] }) {
-  const page = usePageHeader();
+function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
   if (!page.cover) return null;
   return (
     <div data-layout="full" data-slot="page-cover" className="group/cover relative h-(--editor-page-cover-height) overflow-hidden">
@@ -275,16 +274,16 @@ export interface PageHeaderProps {
  * without a cover, --editor-page-header-padding above the buttons and --editor-page-icon-padding above an icon.
  */
 export function PageHeader({ covers = PAGE_COVERS, className }: PageHeaderProps) {
+  const page = usePageHeader();
   return (
-    <Header.Root className={cn("group/page-header", className)}>
-      <Cover covers={covers} />
-      <HeaderBody covers={covers} />
+    <Header.Root value={page} className={cn("group/page-header", className)}>
+      <Cover page={page} covers={covers} />
+      <HeaderBody page={page} covers={covers} />
     </Header.Root>
   );
 }
 
-function HeaderBody({ covers }: { covers: PageCover[] }) {
-  const page = usePageHeader();
+function HeaderBody({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
   const icon = page.icon;
   return (
     <div className={cn("flex flex-col items-start", !page.cover && (icon ? "pt-(--editor-page-icon-padding)" : "pt-(--editor-page-header-padding)"))}>
@@ -297,13 +296,13 @@ function HeaderBody({ covers }: { covers: PageCover[] }) {
                   aria-label="Change icon"
                   className="flex size-(--editor-page-icon-size) items-center justify-center rounded-[4px] outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-editor-menu-hover"
                 >
-                  <PageIconGlyph />
+                  <PageIconGlyph icon={icon} />
                 </Popover.Trigger>
               }
             />
           ) : (
             <span className="flex size-(--editor-page-icon-size) items-center justify-center">
-              <PageIconGlyph />
+              <PageIconGlyph icon={icon} />
             </span>
           )}
         </div>
@@ -318,13 +317,13 @@ function HeaderBody({ covers }: { covers: PageCover[] }) {
         )}
       >
         {page.editable && !icon && (
-          <button type="button" className={headerButton} onClick={() => page.set({ icon: pick(ICONS) })}>
+          <button type="button" className={headerButton} onClick={() => page.set({ icon: pick(ICONS) ?? null })}>
             <EditorIcons.emoji aria-hidden className="size-4" />
             Add icon
           </button>
         )}
         {page.editable && !page.cover && (
-          <button type="button" className={headerButton} onClick={() => page.set({ cover: pick(covers).url, coverPosition: 50 })}>
+          <button type="button" className={headerButton} onClick={() => page.set({ cover: pick(covers)?.url ?? null, coverPosition: 50 })}>
             <EditorIcons.image aria-hidden className="size-4" />
             Add cover
           </button>
@@ -334,13 +333,12 @@ function HeaderBody({ covers }: { covers: PageCover[] }) {
   );
 }
 
-function PageIconGlyph() {
-  const { icon } = usePageHeader();
+function PageIconGlyph({ icon }: { icon: string }) {
   return (
     <Header.Icon
       className={cn(
         "flex size-full items-center justify-center leading-none",
-        icon && isImageIcon(icon) ? "overflow-hidden rounded-[4px]" : "text-[calc(var(--editor-page-icon-size)*0.82)]",
+        isImageIcon(icon) ? "overflow-hidden rounded-[4px]" : "text-[calc(var(--editor-page-icon-size)*0.82)]",
       )}
     />
   );

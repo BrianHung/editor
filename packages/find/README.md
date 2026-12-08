@@ -74,13 +74,13 @@ Matches stay within a block.
 
 ## State and commands
 
-`findState(state)` returns `{ open, query, options, matches, current, error }`. `matches` lists `{ from, to }` positions in document order, `current` is the index of the selected match (-1 when the selection isn't one), and `error` describes a regular expression that doesn't compile.
+`findOf(state)` returns `{ open, query, options, matches, current, error }`. `matches` lists `{ from, to }` positions in document order, `current` is the index of the selected match (-1 when the selection isn't one), and `error` describes a regular expression that doesn't compile.
 
 - `openFind(query?)` opens find, selects the first match from the selection on, and asks for the find field.
 - `setFindQuery(query, options?)` looks for `query`, with `{ caseSensitive, wholeWord, regex }` changed as given.
-- `findNext()` and `findPrevious()` select the next and previous match.
-- `replaceCurrent(text)` replaces the selected match and selects the next.
-- `replaceAll(text)` replaces every match in one change, which a single undo reverts.
+- `findNext` and `findPrev`, prosemirror-search's own commands, select the next and previous match.
+- `replaceMatch(text)` replaces the selected match and selects the next.
+- `replaceAllMatches(text)` replaces every match in one change, which a single undo reverts.
 - `closeFind()` closes find.
 
 A replacement can refer to the match with `$&`, to groups of a regular expression with `$1`, and to a dollar sign with `$$`.

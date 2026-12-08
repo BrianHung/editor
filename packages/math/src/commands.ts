@@ -1,5 +1,5 @@
 import { type Command, NodeSelection } from "prosemirror-state";
-import { enterMathIn, mathEditMode } from "./editing";
+import { enterMathIn, mathEditModeOf } from "./editing";
 
 /**
  * Inline math from the selection (⌘⌥E): the selected text in a line becomes the equation's source.
@@ -13,7 +13,7 @@ export const insertMathInline = (): Command => (state, dispatch) => {
   if (!dispatch) return true;
   const latex = empty ? "" : state.doc.textBetween(from, to, " ");
   const tr = state.tr.replaceWith(from, to, type.create(null, latex ? state.schema.text(latex) : null));
-  dispatch((latex ? tr : enterMathIn(tr, from, "start", mathEditMode(state))).scrollIntoView());
+  dispatch((latex ? tr : enterMathIn(tr, from, "start", mathEditModeOf(state))).scrollIntoView());
   return true;
 };
 
@@ -40,7 +40,7 @@ export const insertMathBlock = (): Command => (state, dispatch) => {
   const tr = state.tr;
   if (inline) tr.delete(selection.from, selection.to);
   const at = tr.mapping.map(from);
-  tr.replaceWith(at, emptyLine ? tr.mapping.map(from + block!.nodeSize) : at, type.create(null, inline?.content));
-  dispatch(enterMathIn(tr, at, inline ? "end" : "start", mathEditMode(state)).scrollIntoView());
+  tr.replaceWith(at, emptyLine && block ? tr.mapping.map(from + block.nodeSize) : at, type.create(null, inline?.content));
+  dispatch(enterMathIn(tr, at, inline ? "end" : "start", mathEditModeOf(state)).scrollIntoView());
   return true;
 };

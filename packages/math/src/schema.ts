@@ -22,7 +22,7 @@ const rendered = (tag: string, accept: (dom: HTMLElement) => boolean = () => tru
   ...(priority === undefined ? {} : { priority }),
   getAttrs: (dom) => (accept(dom) && texOf(dom) !== null ? null : false),
   getContent: (dom, schema: Schema) => {
-    const tex = texOf(dom as HTMLElement)?.trim();
+    const tex = dom instanceof HTMLElement ? texOf(dom)?.trim() : undefined;
     return tex ? Fragment.from(schema.text(tex)) : Fragment.empty;
   },
 });

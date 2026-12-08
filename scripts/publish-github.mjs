@@ -46,6 +46,9 @@ const sha = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "u
 const alias = (deps) =>
   deps && Object.fromEntries(Object.entries(deps).map(([name, range]) => [name, name.startsWith(FROM) ? `npm:${renamed(name)}@${version}` : range]));
 
+// A package whose exports point at files the build didn't write must not ship.
+execFileSync("node", [join(root, "scripts", "check-exports.mjs")], { cwd: root, stdio: "inherit" });
+
 const staging = mkdtempSync(join(tmpdir(), "editor-gh-"));
 const npmrc = join(staging, ".npmrc");
 writeFileSync(npmrc, `${SCOPE}:registry=${REGISTRY}\n//npm.pkg.github.com/:_authToken=\${NODE_AUTH_TOKEN}\n`);

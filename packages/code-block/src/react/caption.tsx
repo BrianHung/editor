@@ -1,4 +1,4 @@
-import { clearCodeCaptionFocus, codeCaptionFocus, codeCaptionOf, setCodeCaption } from "@editor-components/code-block";
+import { clearCodeCaptionFocus, codeCaptionFocusOf, codeCaptionOf, setCodeCaption } from "@editor-components/code-block";
 import { definePlugin } from "@editor-components/core";
 import { useEditable, useEditorState, useEditorView } from "@editor-components/react";
 import { widget } from "@handlewithcare/react-prosemirror";
@@ -6,7 +6,7 @@ import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, Selection, TextSelection } from "prosemirror-state";
 import { DecorationSet } from "prosemirror-view";
 import { forwardRef, type KeyboardEvent, useContext, useEffect, useRef } from "react";
-import { CodeBlockLabels } from "./view";
+import { CodeBlockLabels } from "./labels";
 
 /**
  * How long a pause starts a new undo step: prosemirror-history's `newGroupDelay`, as the editor's
@@ -14,7 +14,8 @@ import { CodeBlockLabels } from "./view";
  */
 function newGroupDelay(state: EditorState): number {
   for (const plugin of state.plugins) {
-    const delay = (plugin.spec as { config?: { newGroupDelay?: unknown } }).config?.newGroupDelay;
+    const config: unknown = Reflect.get(plugin.spec, "config");
+    const delay = typeof config === "object" && config ? Reflect.get(config, "newGroupDelay") : undefined;
     if (typeof delay === "number") return delay;
   }
   return 500;
@@ -54,7 +55,7 @@ const CodeCaption = forwardRef<HTMLDivElement, CaptionProps>(function CodeCaptio
     (state) => {
       const after = getPos();
       const found = after === undefined ? null : blockBefore(state.doc, after);
-      return found ? { pos: found.pos, caption: codeCaptionOf(found.node), focus: codeCaptionFocus(state) === found.pos } : null;
+      return found ? { pos: found.pos, caption: codeCaptionOf(found.node), focus: codeCaptionFocusOf(state) === found.pos } : null;
     },
     (a, b) => a?.pos === b?.pos && a?.caption === b?.caption && a?.focus === b?.focus,
   );

@@ -56,13 +56,13 @@ export interface MessageOptions {
 
 /**
  * A message box's extensions: the page's, fewer of them (no headings, tables or to-dos), with
- * mentions, `:shortcode:` emoji, and Enter to send. Shift+Enter is what Enter is in a page: the next
+ * mentions, `:shortcode:` emoji, and Enter or ⌘Enter (Linear's) to send. Shift+Enter is what Enter is in a page: the next
  * list item, a new line in code, else a new paragraph, so `- ` on the next line starts a list. The
  * `@`, `/` and `:` menus add their own completions; `mentions` goes to `defineMentions`.
  */
 export function defineMessage({ placeholder = "Message", onSend, mentions }: MessageOptions) {
   return union(
-    withPriority(defineKeymap({ Enter: send(onSend), "Shift-Enter": enter }), Priority.high),
+    withPriority(defineKeymap({ Enter: send(onSend), "Mod-Enter": send(onSend), "Shift-Enter": enter }), Priority.high),
     defineDoc(),
     defineText(),
     defineParagraph(),

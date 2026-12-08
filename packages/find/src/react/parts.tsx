@@ -1,7 +1,10 @@
 import { announce } from "@react-aria/live-announcer";
 import { defineKeymap, Priority, withPriority } from "@editor-components/core";
 import { type FindOptions, openFind } from "@editor-components/find";
-import { useExtension } from "@editor-components/react";
+import { useEditorView, useExtension } from "@editor-components/react";
+import { keydownHandler } from "prosemirror-keymap";
+import type { Command } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 import {
   type ComponentPropsWithoutRef,
   createContext,
@@ -33,9 +36,24 @@ function useFindContext(part: string): FindContextValue {
   return value;
 }
 
-// The same test prosemirror-keymap makes for "Mod", so ⌘G here and the editor's keys agree.
-const isMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
-const isMod = (e: KeyboardEvent) => (isMac() ? e.metaKey : e.ctrlKey);
+/**
+ * Keys bound as the editor's keymaps bind them, so ⌘G here (Ctrl-G off a Mac) and in the text agree:
+ * each runs its action and takes the key. False when no key matched, or there is no view yet.
+ */
+function keyHandler(bindings: Readonly<Record<string, () => void>>) {
+  const handle = keydownHandler(
+    Object.fromEntries(
+      Object.entries(bindings).map(([key, run]): [string, Command] => [
+        key,
+        () => {
+          run();
+          return true;
+        },
+      ]),
+    ),
+  );
+  return (view: EditorView | null, e: KeyboardEvent) => !!view && handle(view, e.nativeEvent);
+}
 
 /** The count as the labels read it, or nothing when there is no query. */
 function countText({ query, current, total }: UseFind, labels: FindLabels) {
@@ -80,15 +98,12 @@ export function Root({ value: find, children, onKeyDown, ...props }: RootProps &
     return () => clearTimeout(timer);
   }, [message]);
 
+  const view = useEditorView();
+  const handle = keyHandler({ Escape: () => find.close(), "Mod-g": find.next, "Shift-Mod-g": find.previous, "Mod-f": find.show });
   const keyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e);
     if (e.defaultPrevented || e.nativeEvent.isComposing) return;
-    const key = e.key.toLowerCase();
-    if (e.key === "Escape") find.close();
-    else if (key === "g" && isMod(e)) (e.shiftKey ? find.previous : find.next)();
-    else if (key === "f" && isMod(e)) find.show();
-    else return;
-    e.preventDefault();
+    if (handle(view, e)) e.preventDefault();
   };
 
   return (
@@ -182,6 +197,8 @@ export function Input(props: InputProps) {
 /** The replacement field. Enter replaces the current match; ⌘Enter replaces them all. */
 export function ReplaceInput(props: InputProps) {
   const { find, replacement, setReplacement } = useFindContext("ReplaceInput");
+  const view = useEditorView();
+  const handle = keyHandler({ Enter: () => find.replace(replacement), "Mod-Enter": () => find.replaceAll(replacement) });
   const labels = useContext(FindLabels);
   const ref = useRef<HTMLInputElement>(null);
   const { inputProps } = useTextField(
@@ -199,11 +216,7 @@ export function ReplaceInput(props: InputProps) {
       {...mergeProps(props, inputProps)}
       ref={ref}
       data-slot="find-replace-input"
-      onKeyDown={keys(props.onKeyDown, inputProps.onKeyDown, (e) => {
-        if (e.key !== "Enter") return false;
-        (isMod(e) ? find.replaceAll : find.replace)(replacement);
-        return true;
-      })}
+      onKeyDown={keys(props.onKeyDown, inputProps.onKeyDown, (e) => handle(view, e))}
     />
   );
 }

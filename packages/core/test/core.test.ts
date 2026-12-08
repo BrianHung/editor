@@ -21,7 +21,7 @@ import {
   defineKeymap,
   defineMarks,
   defineNodeAttr,
-  defineNodeView,
+  defineNodeViews,
   defineNodes,
   definePlugin,
   getText,
@@ -203,11 +203,7 @@ describe("resolving again", () => {
   const rule = () => defineInputRule(new InputRule(/->$/, "→"));
 
   test("hands back the same plugins for the same schema, the input rules' and node views' included", () => {
-    const ext = union(
-      basics(),
-      rule(),
-      defineNodeView("heading", () => ({ dom: document.createElement("h1") })),
-    );
+    const ext = union(basics(), rule(), defineNodeViews({ heading: () => ({ dom: document.createElement("h1") }) }));
     const first = resolve(ext);
     expect(resolve(ext, first.schema).plugins).toEqual(first.plugins);
     expect(resolve(ext, first.schema).plugins.every((p, i) => p === first.plugins[i])).toBe(true);

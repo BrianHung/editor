@@ -29,7 +29,9 @@ export function markRule(pattern: RegExp, type: MarkType): InputRule {
     if (marks.some((m) => m.type !== type && m.type.excludes(type))) return null;
     // The rule fires on the closing marker's last character, which isn't in the document yet; `end`
     // is where it would go. The markers are the same length on each side.
-    const marker = (match[0].length - match[1]!.length) / 2;
+    const text = match[1];
+    if (text === undefined) return null;
+    const marker = (match[0].length - text.length) / 2;
     const tr = state.tr.delete(end - marker + 1, end).delete(start, start + marker);
     return tr.addMark(start, end - 2 * marker + 1, type.create()).removeStoredMark(type);
   });

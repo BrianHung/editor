@@ -1,17 +1,17 @@
 import { Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import type { Activity } from "./caret";
-import { type Collaborator, collaborators, setCollaborators } from "./plugin";
+import { type Collaborator, collaboratorsOf, setCollaborators } from "./plugin";
 
 const same = (a: readonly Collaborator[], b: readonly Collaborator[]) =>
   a.length === b.length &&
   a.every((c, i) => {
-    const d = b[i]!;
-    return c.id === d.id && c.name === d.name && c.color === d.color && c.anchor === d.anchor && c.head === d.head;
+    const d = b[i];
+    return !!d && c.id === d.id && c.name === d.name && c.color === d.color && c.anchor === d.anchor && c.head === d.head;
   });
 
 /**
- * Keeps `collaborators(state)` in step with a binding's presence: `read` gives who is here, and
+ * Keeps `collaboratorsOf(state)` in step with a binding's presence: `read` gives who is here, and
  * `subscribe` calls back when that may have changed. The update goes out after the current one
  * finishes (a presence store may change while the editor is drawing), and only when it differs.
  */
@@ -31,7 +31,7 @@ export function presencePlugin(
           queued = false;
           if (gone || view.isDestroyed) return;
           const next = read(view);
-          if (!same(next, collaborators(view.state) ?? [])) setCollaborators(next)(view.state, view.dispatch);
+          if (!same(next, collaboratorsOf(view.state) ?? [])) setCollaborators(next)(view.state, view.dispatch);
         });
       };
       activity.attach(view.dom);

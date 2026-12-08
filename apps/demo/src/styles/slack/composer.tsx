@@ -5,7 +5,7 @@ import {
   defineHeading,
   defineHorizontalRule,
   insertHorizontalRule,
-  splitListItem,
+  continueList,
   toggleBlockquote,
   toggleBulletList,
   toggleOrderedList,
@@ -64,7 +64,7 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
       defineHeading(),
       defineHorizontalRule(),
       // In a list, Shift+Enter (the box's Enter) starts the next item, and on an empty one, however deep, leaves the whole list.
-      withPriority(enter.handler(splitListItem({ leave: "list" })), Priority.high),
+      withPriority(enter.handler(continueList({ leave: "list" })), Priority.high),
     ),
   );
   // Menus open over the box, their bottom edge just inside the text's top, and along the line at the
@@ -74,7 +74,7 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
     <MenuAnchor.Provider value={anchor}>
       <Tips>
         {/* The hint under the box shows while it has focus. */}
-        <div className="group/slack-input">
+        <div className="group/slack-input @container">
           <MessageComposer
             placeholder={placeholder}
             onSend={onSend}
@@ -148,8 +148,9 @@ function Formatting() {
   return (
     <FormattingToolbar
       marks={[]}
-      // Faded until the box has focus; a hover changes nothing, but on a button that's on.
-      className="h-[38px] items-start gap-1 rounded-t-[8px] p-1 *:mt-0.5 max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:[scrollbar-width:none] max-sm:*:shrink-0 [&>button]:opacity-30 group-focus-within/composer:[&>button]:opacity-100"
+      // Faded until the box has focus; a hover changes nothing, but on a button that's on. On a phone
+      // the row scrolls, fading out at the ends there's more to scroll to.
+      className="h-[38px] items-start gap-1 rounded-t-[8px] p-1 *:mt-0.5 max-sm:editor-scroll-fade max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:[scrollbar-width:none] max-sm:*:shrink-0 [&>button]:opacity-30 group-focus-within/composer:[&>button]:opacity-100"
     >
       {MARKS.map((m) => (
         <TipButton key={m.mark} tip={{ label: m.label, keys: m.keys }}>
@@ -336,10 +337,11 @@ function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatti
           <EditorIcons.at className="size-[18px]" />
         </button>
       </WithTip>
-      {/* 6px before the line and 8px after, as Slack spaces it. */}
-      <span aria-hidden className={`${DIVIDER_LINE} mr-1 ml-0.5`} />
+      {/* 6px before the line and 8px after, as Slack spaces it. A narrow box, as on a phone, keeps only
+          the audio clip of the clips, and leaves shortcuts to the / menu, so the row clears the send button. */}
+      <span aria-hidden className={`${DIVIDER_LINE} mr-1 ml-0.5 @max-[400px]:hidden`} />
       <WithTip tip={{ label: "Record video clip" }}>
-        <button type="button" aria-label="Record video clip" className={ICON}>
+        <button type="button" aria-label="Record video clip" className={`${ICON} @max-[400px]:hidden`}>
           <EditorIcons.videoClip className="size-[18px]" />
         </button>
       </WithTip>
@@ -348,9 +350,16 @@ function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatti
           <EditorIcons.microphone className="size-[18px]" />
         </button>
       </WithTip>
-      <span aria-hidden className={`${DIVIDER_LINE} mx-1`} />
+      <span aria-hidden className={`${DIVIDER_LINE} mx-1 @max-[400px]:hidden`} />
       <WithTip tip={{ label: "Run shortcut" }} disabled={!empty}>
-        <button type="button" aria-label="Run shortcut" disabled={!empty} className={ICON} onMouseDown={(e) => e.preventDefault()} onClick={command}>
+        <button
+          type="button"
+          aria-label="Run shortcut"
+          disabled={!empty}
+          className={`${ICON} @max-[400px]:hidden`}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={command}
+        >
           <EditorIcons.shortcuts className="size-[18px]" />
         </button>
       </WithTip>

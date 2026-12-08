@@ -5,7 +5,7 @@ import { Slider } from "@base-ui/react/slider";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { Priority, defineKeymap, getText, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds } from "@editor-components/mentions";
-import { defineNodeComponent, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
+import { defineNodeComponents, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import type { Command as PMCommand } from "prosemirror-state";
 import { type ReactElement, useEffect, useRef, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
@@ -36,7 +36,8 @@ const MODELS = [
 /**
  * ChatGPT's box: one line, `+` and the text and the model, mic and send in a row, until the text
  * needs a second line; then the text gets the top row to itself, and keeps it until the box is
- * emptied. `@` and `+` offer tools and apps, `/` commands, each as wide as the box.
+ * emptied. `@` and `+` offer tools and apps, `/` commands, each as wide as the box. In a box
+ * as narrow as a phone's the model is left to the header, as in the app, so the text has room.
  */
 export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide = "top", children }: StyleComposerProps & { menuSide?: "top" | "bottom" }) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
@@ -47,9 +48,11 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
     if (command.tool) setTool(command.tool);
     if (command.more) setModelOpen(true);
   };
-  const latest = useRef({ onSend, tool, run });
+  // As the picker's @max-[400px]:hidden has it.
+  const narrow = () => !!box && box.clientWidth <= 400;
+  const latest = useRef({ onSend, tool, run, narrow });
   useEffect(() => {
-    latest.current = { onSend, tool, run };
+    latest.current = { onSend, tool, run, narrow };
   });
   const [extension] = useState(() => {
     // Backspace in an empty box takes the tool off, as the pill's own button does.
@@ -60,8 +63,13 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
     };
     return union(
       withPriority(defineKeymap({ Backspace: dropTool }), Priority.highest),
-      defineChatGPTMenus({ onTool: setTool, onCommand: (command) => latest.current.run(command) }),
-      withPriority(defineNodeComponent("mention", ChatGPTMention), Priority.high),
+      defineChatGPTMenus({
+        onTool: setTool,
+        onCommand: (command) => latest.current.run(command),
+        // /Model opens the model picker, which a box as narrow as a phone's leaves to the header.
+        offers: (command) => !command.more || !latest.current.narrow(),
+      }),
+      withPriority(defineNodeComponents({ mention: ChatGPTMention }), Priority.high),
       defineMessage({
         placeholder,
         onSend: (text) => latest.current.onSend(text),
@@ -75,7 +83,7 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
 
   return (
     <Tooltip.Provider>
-      <div ref={setBox} data-expanded={expanded ? "" : undefined} className="w-full">
+      <div ref={setBox} data-expanded={expanded ? "" : undefined} className="@container w-full">
         <MessageComposer
           extension={extension}
           placeholder={placeholder}
@@ -186,7 +194,7 @@ function ModelPicker({
 }) {
   const container = usePortalContainer();
   const [effort, setEffort] = useState(1);
-  const [model, setModel] = useState(MODELS[0]!.id);
+  const [model, setModel] = useState("gpt-6.2");
   const [list, setList] = useState(false);
   const models = useRef<HTMLDivElement>(null);
   // The list opens on the current model, for the arrows to move from.
@@ -202,7 +210,7 @@ function ModelPicker({
       <Hint label="Thinking effort" keys="⌃⇧M">
         <Popover.Trigger
           aria-label="Select ChatGPT model"
-          className={`ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full pr-3 pl-4 text-(--editor-muted) text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`}
+          className={`ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full pr-3 pl-4 @max-[400px]:hidden text-(--editor-muted) text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`}
         >
           {open ? "Thinking effort" : EFFORTS[effort]}
           <span aria-hidden className="flex size-4 items-center justify-center">

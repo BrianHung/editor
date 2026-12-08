@@ -2,7 +2,7 @@ export { defineBaseKeymap } from "./base-keymap";
 export {
   type BlockActionsOptions,
   type BlockRange,
-  blockRange,
+  blockRangeOf,
   blockRangeAt,
   defineBlockActions,
   deleteBlock,
@@ -55,7 +55,7 @@ export { defineInactiveSelection } from "./inactive-selection";
 export { defineItalic, toggleItalic } from "./italic";
 export { defineLink, type LinkOptions, type LinkRange, linkAt, normalizeHref, removeLink, type SetLinkOptions, setLink } from "./link";
 export { defineFocusMode, type FocusModeOptions, isFocusMode, setFocusMode, toggleFocusMode } from "./focus-mode";
-export { defineList, indentListItem, outdentListItem, splitListItem, type SplitListItemOptions, toggleBulletList, toggleOrderedList } from "./list";
+export { defineList, indentListItem, outdentListItem, continueList, type ContinueListOptions, toggleBulletList, toggleOrderedList } from "./list";
 export { defineParagraph, setParagraph } from "./paragraph";
 export { definePlaceholder, type PlaceholderOptions } from "./placeholder";
 export { syncSelection, defineSelectionSync } from "./selection-sync";

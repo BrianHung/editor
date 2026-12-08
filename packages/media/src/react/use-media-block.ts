@@ -1,0 +1,272 @@
+import {
+  closeMediaPicker,
+  type MediaAlign,
+  mediaAttrsOf,
+  mediaPickerOf,
+  mediaUploadAt,
+  type MediaWidth,
+  openMediaPicker,
+  retryMediaUpload,
+  setMediaAttrs,
+  spansWidth,
+} from "@editor-components/media";
+import { shallowEqual, useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
+import { useStopEvent } from "@handlewithcare/react-prosemirror";
+import type { Node } from "prosemirror-model";
+import { NodeSelection } from "prosemirror-state";
+import {
+  createContext,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { useDragging } from "./dragging";
+
+/** The narrowest a dragged block gets by default, in CSS pixels. */
+export const MIN_MEDIA_WIDTH = 64;
+/** The shortest a frame with its own height gets, in CSS pixels. */
+export const MIN_MEDIA_HEIGHT = 80;
+
+/** A side a block is resized from: its width from `left` or `right`, its height from `bottom`. */
+export type MediaResizeSide = "left" | "right" | "bottom";
+
+/**
+ * Where a media block is: waiting for a source (`empty`), filling in from a file (`uploading`, here
+ * or on another peer), failed to (`failed`, with Retry here), or showing its source (`ready`).
+ */
+export type MediaStatus = "empty" | "uploading" | "failed" | "ready";
+
+/** Options for `MediaBlock.Root`: what the block draws from, and how small it resizes. */
+export interface MediaBlockOptions {
+  /** The attribute that holds the block's source. Default `"src"`. */
+  source?: string;
+  /**
+   * Without a width, the block is as wide as the column (a player, a page), rather than as wide as
+   * its content (an image). Dragging it to the column's width then stores no width.
+   */
+  fill?: boolean;
+  /** The narrowest a drag makes it. Default `MIN_MEDIA_WIDTH`. */
+  minWidth?: number;
+  /** The shortest a drag from the bottom makes it. Default `MIN_MEDIA_HEIGHT`. */
+  minHeight?: number;
+}
+
+/** A media block's node view: its state, and the props for each of its parts. */
+export interface UseMediaBlock {
+  node: Node;
+  getPos: () => number;
+  /** Selected whole. */
+  selected: boolean;
+  /** The cursor is in its caption. */
+  inCaption: boolean;
+  /** Its picker is open. */
+  pickerOpen: boolean;
+  editable: boolean;
+  status: MediaStatus;
+  /** The file uploading into it here: its object URL, shown meanwhile. */
+  preview: string | null;
+  /** The share uploaded, 0 to 1, while it uploads here and the upload says; else null. */
+  progress: number | null;
+  /** What it shows: the file uploading here, else its source; empty when there is neither. */
+  src: string;
+  align: MediaAlign;
+  /** Its width now, live while a handle is dragged: CSS pixels, a share of the column (`"100%"`), or null for its default. */
+  width: MediaWidth;
+  /** It spans its column (`width: "100%"`) or reaches past it (a `layout`): no width of its own to drag. */
+  spans: boolean;
+  /** Its height now, live while the bottom handle is dragged; null for its default. */
+  height: number | null;
+  /** Its width over its height, when it is known. */
+  aspectRatio: number | null;
+  /** The least width and height its handles give, in CSS pixels. */
+  minWidth: number;
+  minHeight: number;
+  /** A handle is being dragged. */
+  resizing: boolean;
+  /** Something (a block, a file) is being dragged over the page. */
+  dragging: boolean;
+  /** Select the block whole. */
+  select: () => void;
+  /** Open or close its picker. */
+  setPickerOpen: (open: boolean) => void;
+  /** Upload the file that failed again. */
+  retry: () => void;
+  /** Start dragging a handle, from its `pointerdown`. */
+  startResize: (side: MediaResizeSide) => (event: ReactPointerEvent<HTMLElement>) => void;
+  /** Move a handle a step with the arrow keys (ten pixels, fifty with Shift), from its `keydown`. */
+  resizeByKey: (side: MediaResizeSide) => (event: ReactKeyboardEvent<HTMLElement>) => void;
+  /** The element the content is drawn in, which handles resize. */
+  frameRef: (el: HTMLDivElement | null) => void;
+}
+
+type Size = { width: MediaWidth; height: number | null };
+
+/**
+ * @internal The behaviour of a media block's node view: whether it is selected, its caption, its picker, its
+ * upload, and resizing by its handles (a centered block grows on both sides, so a side follows the
+ * pointer at twice the pace). The view leaves events inside its frame to its own elements, except
+ * drags and drops, which the editor handles, so a block dropped over a picture lands. `MediaBlock.Root`
+ * puts it in context, for its parts and `useMediaBlock`.
+ */
+export function useMediaBlockState({
+  source = "src",
+  fill = false,
+  minWidth = MIN_MEDIA_WIDTH,
+  minHeight = MIN_MEDIA_HEIGHT,
+}: MediaBlockOptions = {}): UseMediaBlock {
+  const { node, getPos } = useNodeProps();
+  const view = useEditorView();
+  const editable = useEditable();
+  const dragging = useDragging();
+  const selected = useEditorState((state) => state.selection instanceof NodeSelection && state.selection.from === getPos());
+  const inCaption = useEditorState((state) => {
+    const { $from } = state.selection;
+    return $from.depth > 0 && $from.parent.type === node.type && $from.before() === getPos();
+  });
+  const pickerOpen = useEditorState((state) => mediaPickerOf(state) === getPos());
+  const upload = useEditorState((state) => mediaUploadAt(state, getPos()), shallowEqual);
+
+  const frame = useRef<HTMLDivElement | null>(null);
+  const frameRef = useCallback((el: HTMLDivElement | null) => {
+    frame.current = el;
+  }, []);
+  useStopEvent((_view, event) => {
+    if (event.type.startsWith("drag") || event.type === "drop") return false;
+    return !!frame.current && event.target instanceof globalThis.Node && frame.current.contains(event.target);
+  });
+
+  const [live, setLive] = useState<Size | null>(null);
+  // A drag still under way when the block goes (a peer deleted it) stops with it.
+  const stopDrag = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopDrag.current?.(), []);
+
+  const { width, align, aspectRatio } = mediaAttrsOf(node);
+  // An embed has a height of its own; other blocks take theirs from their width and shape.
+  const height = typeof node.attrs.height === "number" ? node.attrs.height : null;
+  const spans = spansWidth(node.attrs);
+  /** Its width in pixels, when it has one; a share of the column is measured instead. */
+  const px = typeof width === "number" ? width : null;
+  const value: unknown = node.attrs[source];
+  const own = typeof value === "string" ? value : "";
+  const preview = upload?.local ? upload.preview : null;
+  const status: MediaStatus = upload?.status === "failed" ? "failed" : upload && (upload.local || !own) ? "uploading" : own ? "ready" : "empty";
+
+  const select = useCallback(() => {
+    if (!view) return;
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, getPos())));
+    view.focus();
+  }, [view, getPos]);
+  const setPickerOpen = useCallback(
+    (open: boolean) => {
+      if (!view || open === (mediaPickerOf(view.state) === getPos())) return;
+      (open ? openMediaPicker(getPos()) : closeMediaPicker())(view.state, view.dispatch);
+    },
+    [view, getPos],
+  );
+  const retry = useCallback(() => {
+    if (view && !view.isDestroyed) void retryMediaUpload(view, getPos());
+  }, [view, getPos]);
+
+  /** The size a handle moved by `dx`, `dy` from where it started gives, from the frame's size then. */
+  const sizeFor = (side: MediaResizeSide, rect: { width: number; height: number }, column: number, dx: number, dy: number): Size => {
+    if (side === "bottom") return { width, height: Math.round(Math.max(minHeight, rect.height + dy)) };
+    const pace = (align === "center" ? 2 : 1) * (side === "left" ? -1 : 1);
+    const w = Math.round(Math.min(column, Math.max(minWidth, rect.width + dx * pace)));
+    // As wide as the column, a block that fills it by default needs no width of its own.
+    return { width: fill && w >= column ? null : w, height };
+  };
+  /** Store a size a handle gave, when it changed, on the block if it is still there. */
+  const commitSize = (side: MediaResizeSide, next: Size) => {
+    if (!view || view.isDestroyed || view.state.doc.nodeAt(getPos())?.type !== node.type) return;
+    // A width of its own puts a block that reached past the column back in it.
+    const attrs: Record<string, unknown> = side === "bottom" ? { height: next.height } : { width: next.width, layout: null };
+    const changed = side === "bottom" ? next.height !== height : next.width !== width;
+    if (changed) setMediaAttrs(attrs, getPos())(view.state, view.dispatch);
+  };
+
+  const startResize = (side: MediaResizeSide) => (event: ReactPointerEvent<HTMLElement>) => {
+    const box = frame.current;
+    if (!editable || !view || !box || event.button !== 0) return;
+    // Not a click into the text: keep the selection and the focus where they are.
+    event.preventDefault();
+    stopDrag.current?.();
+    const handle = event.currentTarget;
+    handle.setPointerCapture(event.pointerId);
+    const rect = box.getBoundingClientRect();
+    const column = box.parentElement?.clientWidth ?? rect.width;
+    const start = { x: event.clientX, y: event.clientY };
+    let next: Size = { width, height };
+    const move = (e: PointerEvent) => {
+      next = sizeFor(side, rect, column, e.clientX - start.x, e.clientY - start.y);
+      setLive(next);
+    };
+    const stop = () => {
+      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) handle.removeEventListener(type, end);
+      handle.removeEventListener("pointermove", move);
+      stopDrag.current = null;
+    };
+    const end = () => {
+      stop();
+      setLive(null);
+      commitSize(side, next);
+    };
+    handle.addEventListener("pointermove", move);
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) handle.addEventListener(type, end);
+    stopDrag.current = stop;
+  };
+
+  const resizeByKey = (side: MediaResizeSide) => (event: ReactKeyboardEvent<HTMLElement>) => {
+    const box = frame.current;
+    const keys: Readonly<Record<string, number>> = side === "bottom" ? { ArrowUp: -1, ArrowDown: 1 } : { ArrowLeft: -1, ArrowRight: 1 };
+    const direction = keys[event.key];
+    if (!editable || !view || !box || !direction) return;
+    event.preventDefault();
+    const step = (event.shiftKey ? 50 : 10) * direction;
+    const rect = box.getBoundingClientRect();
+    const column = box.parentElement?.clientWidth ?? rect.width;
+    // From its stored size, so keys pressed faster than it draws each count.
+    commitSize(side, sizeFor(side, { width: px ?? rect.width, height: height ?? rect.height }, column, step, step));
+  };
+
+  return {
+    node,
+    getPos,
+    selected,
+    inCaption,
+    pickerOpen,
+    editable,
+    status,
+    preview,
+    progress: upload?.local ? upload.progress : null,
+    src: preview ?? own,
+    align,
+    width: live ? live.width : width,
+    spans,
+    height: live ? live.height : height,
+    aspectRatio: aspectRatio ?? null,
+    minWidth,
+    minHeight,
+    resizing: !!live,
+    dragging,
+    select,
+    setPickerOpen,
+    retry,
+    startResize,
+    resizeByKey,
+    frameRef,
+  };
+}
+
+/** @internal The block `MediaBlock.Root` draws, for its parts. */
+export const MediaBlockContext = createContext<UseMediaBlock | null>(null);
+
+/** The media block a part is in (inside `MediaBlock.Root`), for a part or a view of your own. */
+export function useMediaBlock(): UseMediaBlock {
+  const value = useContext(MediaBlockContext);
+  if (!value) throw new Error("MediaBlock parts go inside <MediaBlock.Root>.");
+  return value;
+}

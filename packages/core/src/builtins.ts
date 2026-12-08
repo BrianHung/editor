@@ -3,9 +3,9 @@ import type { AttributeSpec, MarkSpec, NodeSpec, NodeType } from "prosemirror-mo
 import type { Command, Plugin } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
 import { type Extension, type ExtensionContext, makeExtension, nodeOf } from "./extension";
-import * as facets from "./facets";
+import { facets } from "./facet";
 
-/* The `define*` functions: shorthand for the built-in facets' `of` (`./facets`). */
+/* The `define*` functions: shorthand for the built-in facets' `of` (`facets` in `./facet`). */
 
 /** Anything that lists specs by name: a plain record, or ProseMirror's OrderedMap (`schema.spec.nodes`). */
 export type SpecMap<S> = Record<string, S> | { forEach(fn: (name: string, spec: S) => void): void };
@@ -79,16 +79,7 @@ export function defineInputRule(make: InputRule | InputRule[] | ((ctx: Extension
   return facets.inputRules.of(make);
 }
 
-/** A node view for a node type. */
-export function defineNodeView(name: string, view: NodeViewConstructor): Extension<never, never> {
-  return facets.nodeViews.of({ name, view });
-}
-
-/**
- * A UI framework's component that draws a node or mark, such as a React node view. The core never
- * calls it: `resolve` hands it back in `components`, for the framework's editor to render.
- * `@editor-components/react`'s `defineNodeComponent` and `defineMarkComponent` type it for React.
- */
-export function defineComponent<C>(target: "node" | "mark", name: string, component: C): Extension<never, never> {
-  return facets.components.of({ target, name, component });
+/** Node views by node type, as ProseMirror's `nodeViews` prop: `defineNodeViews({ image: (node) => new ImageView(node) })`. */
+export function defineNodeViews(views: Readonly<Record<string, NodeViewConstructor>>): Extension<never, never> {
+  return many<never, never>(Object.entries(views).map(([name, view]) => facets.nodeViews.of({ name, view })));
 }
