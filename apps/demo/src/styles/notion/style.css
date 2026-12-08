@@ -23,7 +23,8 @@
   --editor-muted: light-dark(rgb(55 53 47 / 0.5), rgb(255 255 255 / 0.28));
   --editor-font-mono: SFMono-Regular, Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace;
   --editor-code-background: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-  --editor-code-foreground: #cf5148;
+  /* Notion's #cf5148, a step darker in light and lighter in dark, for 4.5:1 on the code's fill */
+  --editor-code-foreground: light-dark(#bc4a41, #d66961);
   --editor-accent: #2383e2;
   --editor-link: inherit;
   --editor-radius: 4px;
@@ -79,7 +80,8 @@
   --editor-menu-radius: 10px;
   --editor-menu-highlight: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
   --editor-menu-foreground: light-dark(#2c2c2b, #f0efed);
-  --editor-menu-muted: light-dark(#a19e99, #7d7a75);
+  /* Notion's #a19e99 and #7d7a75, moved to 4.5:1 on the menu and its highlight */
+  --editor-menu-muted: light-dark(#716f6b, #999793);
   --editor-menu-padding: 4px;
   --editor-menu-font-size: 14px;
   --editor-menu-line-height: 1.2;
@@ -100,7 +102,7 @@
   --editor-menu-trigger-shift: -1px;
   --editor-menu-group-label-size: 12px;
   --editor-menu-group-label-weight: 500;
-  --editor-menu-group-label-color: light-dark(#7d7a75, #ada9a3);
+  --editor-menu-group-label-color: light-dark(#797671, #ada9a3);
   --editor-menu-group-label-padding: 6px 8px 8px;
   --editor-menu-label-padding: 6px 8px 8px;
   /* Each color swatch has a 1px inner ring tinted by its color; the colors themselves are palette.ts */
@@ -190,7 +192,8 @@
   --editor-language-search-background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
   --editor-language-search-padding-x: 6px;
   --editor-language-search-font-size: 14px;
-  --editor-language-search-placeholder: color-mix(in srgb, currentColor 37.5%, transparent);
+  /* Notion's is 37.5% of the text; these are the least for 4.5:1 */
+  --editor-language-search-placeholder: light-dark(color-mix(in srgb, currentColor 66%, transparent), color-mix(in srgb, currentColor 53%, transparent));
   --editor-language-search-focus-shadow: #2383e2 0 0 0 1px inset, #2383e2 0 0 0 1px;
   --editor-language-item-height: 28px;
   --editor-language-item-padding-x: 8px;

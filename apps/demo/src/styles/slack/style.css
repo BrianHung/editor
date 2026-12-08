@@ -25,7 +25,6 @@
   --editor-menu-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
   --editor-menu-highlight: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
   --editor-menu-highlight-foreground: inherit;
-  --editor-menu-highlight-muted: var(--editor-menu-muted);
   --editor-menu-foreground: light-dark(#1d1c1d, #d1d2d3);
   --editor-menu-muted: light-dark(#454447, #b9babd);
   --editor-menu-padding: 8px 0;

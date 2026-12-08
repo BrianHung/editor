@@ -109,10 +109,17 @@ export function EmojiPickerButton({
   align?: "start" | "center" | "end";
 }) {
   const [open, setOpen] = useState(false);
+  const escaped = useRef(false);
   const popup = useRef<HTMLDivElement>(null);
   const container = usePortalContainer();
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
+    <Popover.Root
+      open={open}
+      onOpenChange={(next, { reason }) => {
+        escaped.current = reason === "escape-key";
+        setOpen(next);
+      }}
+    >
       <Popover.Trigger aria-label={label} className={className}>
         {children}
       </Popover.Trigger>
@@ -122,11 +129,11 @@ export function EmojiPickerButton({
             ref={popup}
             aria-label="Emoji picker"
             initialFocus={() => emojiPickerInitialFocus(popup.current)}
-            // The picker gives focus back to the text after a pick.
-            finalFocus={false}
+            // The picker gives focus back to the text after a pick; Escape gives it back to the button.
+            finalFocus={() => escaped.current}
             className={cn(
               "origin-(--transform-origin) overflow-hidden rounded-editor-menu border border-editor-menu-border bg-editor-menu-background shadow-editor-menu outline-none",
-              "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0",
+              "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
             )}
           >
             <EmojiPickerPanel

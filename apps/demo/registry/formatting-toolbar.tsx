@@ -9,10 +9,10 @@ import { bubbleMenuOf, defineBubbleMenu } from "@editor-components/toolbar";
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { createContext, type ReactElement, type ReactNode, useContext, useRef } from "react";
+import { createContext, type ReactElement, type ReactNode, useContext } from "react";
 import { BLOCKS, type Choice, currentChoice, LISTS } from "@/components/ui/block-types";
 import { ColorMenu } from "@/components/ui/color-menu";
-import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
+import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger, useMenuFocus } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
@@ -91,7 +91,8 @@ export const useBubblePart = () => useContext(BubblePart);
 
 /**
  * A toolbar button that opens a Base UI menu of blocks ("Turn into", lists). Picking one runs its
- * command and puts focus back in the text; Escape puts it back on the button.
+ * command and puts focus back in the text; Escape puts it back on the button when the keys opened
+ * the menu (`useMenuFocus`).
  */
 export function BlockMenu({
   label,
@@ -112,7 +113,7 @@ export function BlockMenu({
   /** Classes for the button; a toolbar button's by default. */
   className?: string;
   contentClassName?: string;
-  /** Where focus goes when Escape closes the menu: its button, or back to the text. */
+  /** Where focus goes when Escape closes a menu the keys opened: its button, or back to the text. */
   escapeTo?: "button" | "text";
   /** Which side of the button the menu opens on, and how far from it. */
   side?: "bottom" | "right";
@@ -132,7 +133,7 @@ export function BlockMenu({
   );
   // A block that wraps text (a list, a quote) says more than the paragraph inside it.
   const current = useEditorState((state) => currentChoice(state, items));
-  const picked = useRef<EditorView | null>(null);
+  const focus = useMenuFocus({ escapeTo });
   if (!items.length) return null;
   const button = (
     <EditorMenuTrigger aria-label={current ? `${label}: ${current.label}` : label} className={className} openOnHover={openOnHover}>
@@ -141,27 +142,14 @@ export function BlockMenu({
     </EditorMenuTrigger>
   );
   return (
-    <EditorMenu
-      onOpenChange={(open: boolean) => {
-        if (open) picked.current = null;
-      }}
-    >
+    <EditorMenu onOpenChange={focus.onOpenChange}>
       {tooltip ? <Hint title={label}>{button}</Hint> : button}
-      <EditorMenuContent
-        {...partProps}
-        aria-label={label}
-        side={side}
-        sideOffset={sideOffset}
-        className={contentClassName}
-        // After a pick the text has focus; Escape gives it to `escapeTo`.
-        finalFocus={() => picked.current?.dom ?? (escapeTo === "text" && view ? view.dom : true)}
-      >
+      <EditorMenuContent {...partProps} aria-label={label} side={side} sideOffset={sideOffset} className={contentClassName} finalFocus={focus.finalFocus}>
         <EditorMenuRadioGroup
           value={current?.label ?? null}
           onValueChange={(value: string) => {
             const choice = items.find((c) => c.label === value);
             if (!view || !choice) return;
-            picked.current = view;
             choice.command(view.state, view.dispatch, view);
           }}
         >

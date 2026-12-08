@@ -14,7 +14,7 @@ export function NotionPageMenu({ container }: { container: HTMLElement | null })
     <EditorMenu>
       <EditorMenuTrigger
         aria-label="Page settings"
-        className="flex size-7 items-center justify-center rounded-[6px] outline-none hover:bg-[rgb(33_27_23/0.05)] dark:hover:bg-white/5"
+        className="flex size-7 items-center justify-center rounded-[6px] outline-none hover:bg-[rgb(33_27_23/0.05)] focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-white/5"
       >
         <SFEllipsis size={16} />
       </EditorMenuTrigger>

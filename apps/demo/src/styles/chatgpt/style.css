@@ -36,7 +36,8 @@
   --editor-menu-border: transparent;
   --editor-menu-border-width: 0px;
   --editor-menu-foreground: light-dark(#0d0d0d, #ededed);
-  --editor-menu-muted: light-dark(#8f8f8f, #afafaf);
+  /* ChatGPT's #8f8f8f, a step darker in light for 4.5:1 on the menu and its highlight */
+  --editor-menu-muted: light-dark(#6e6e6e, #afafaf);
   --editor-menu-radius: 20px;
   --editor-menu-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
   --editor-menu-highlight: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));

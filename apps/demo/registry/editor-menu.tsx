@@ -1,9 +1,10 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { usePortalContainer } from "@editor-components/react";
-import { type ComponentProps, type ReactNode, useCallback, useEffect, useState } from "react";
+import { useEditorView, usePortalContainer } from "@editor-components/react";
+import { type ComponentProps, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
+import { ariaKeyShortcuts } from "@/components/ui/editor-tooltip";
 import { cn } from "@/lib/utils";
 
 /**
@@ -24,7 +25,7 @@ export const menuItem =
 
 /** A muted part of a row (shortcut, chevron), in --editor-menu-highlight-muted while the keys highlight it. */
 const mutedPart =
-  "text-editor-menu-muted group-focus-visible/item:text-(--editor-menu-highlight-muted) group-data-focus-visible/item:text-(--editor-menu-highlight-muted)";
+  "text-editor-menu-muted group-focus-visible/item:text-editor-menu-highlight-muted group-data-focus-visible/item:text-editor-menu-highlight-muted";
 
 /**
  * A length token's value in pixels where `element` sits, or `fallback`: the gap a style puts between
@@ -114,9 +115,51 @@ export const menuEnter =
 /** How a menu opens and closes: `menuEnter`, then the same back over --editor-menu-exit-duration. */
 export const menuMotion = `${menuEnter} data-ending-style:scale-(--editor-menu-scale) data-ending-style:opacity-0 data-ending-style:duration-(--editor-menu-exit-duration)`;
 
-export const EditorMenu = Menu.Root;
+/**
+ * The menu's root: Base UI's `Menu.Root`, not modal by default, so the page stays live and the
+ * editor keeps its selection painted while the menu is open.
+ */
+export function EditorMenu({ modal = false, ...props }: ComponentProps<typeof Menu.Root>) {
+  return <Menu.Root modal={modal} {...props} />;
+}
+
 export const EditorMenuTrigger = Menu.Trigger;
 export const EditorMenuGroup = Menu.Group;
+
+/** Whether an event came from the keys: a key, or the click a key makes on a button, which has no detail. */
+const fromKeys = (event: Event) => event instanceof KeyboardEvent || (event.type === "click" && event instanceof MouseEvent && event.detail === 0);
+
+/**
+ * Where focus goes as an editor's menu closes: spread `onOpenChange` on `EditorMenu` and pass
+ * `finalFocus` to `EditorMenuContent`. After a pick, a press of its button, or Escape in a menu the
+ * pointer opened, focus goes back to the text, where ProseMirror puts the selection back. Escape in
+ * a menu the keys opened goes back to its button, as in WAI-ARIA's menu button pattern, unless
+ * `escapeTo` is `"text"`. A press outside that focused something else leaves focus there.
+ */
+export function useMenuFocus({ escapeTo = "button" }: { escapeTo?: "button" | "text" } = {}) {
+  const view = useEditorView();
+  const last = useRef({ byKeys: false, closed: "" });
+  return useMemo(
+    () => ({
+      onOpenChange(open: boolean, { reason, event }: Menu.Root.ChangeEventDetails) {
+        if (open) last.current = { byKeys: fromKeys(event), closed: "" };
+        else last.current.closed = reason;
+      },
+      finalFocus(): HTMLElement | boolean {
+        const { byKeys, closed } = last.current;
+        // A menu opened from code (a shortcut in the text) starts afresh.
+        last.current = { byKeys: false, closed: "" };
+        if (!view || view.isDestroyed) return true;
+        // Back to the button, or on past it with Tab.
+        if ((closed === "escape-key" && byKeys && escapeTo === "button") || closed === "focus-out") return true;
+        const doc = view.dom.ownerDocument;
+        if (closed === "outside-press" && doc.activeElement !== doc.body) return false;
+        return view.dom;
+      },
+    }),
+    [view, escapeTo],
+  );
+}
 
 export interface EditorMenuContentProps extends Omit<ComponentProps<typeof Menu.Popup>, "className"> {
   className?: string;
@@ -165,7 +208,7 @@ export interface EditorMenuItemProps extends Omit<ComponentProps<typeof Menu.Ite
 /** One action. */
 export function EditorMenuItem({ className, icon, description, shortcut, children, ...props }: EditorMenuItemProps) {
   return (
-    <Menu.Item {...props} className={cn(menuItem, className)}>
+    <Menu.Item aria-keyshortcuts={shortcut && itemKeys(shortcut)} {...props} className={cn(menuItem, className)}>
       <ItemContent icon={icon} description={description} shortcut={shortcut}>
         {children}
       </ItemContent>
@@ -198,10 +241,17 @@ function ItemContent({ icon, description, shortcut, children }: Pick<EditorMenuI
   );
 }
 
-/** A key at an item's end, `⌘U`; each key in its own `<kbd>`, so a style can box them (`[data-slot=shortcut] kbd`). */
+/** An item's shortcut as `aria-keyshortcuts` names it: `⌘⇧S` is `Meta+Shift+S`, `Del` is `Delete`. */
+const itemKeys = (shortcut: string) => ariaKeyShortcuts(/^\w+$/.test(shortcut) ? [shortcut] : [...shortcut]);
+
+/**
+ * A key at an item's end, `⌘U`; each key in its own `<kbd>`, so a style can box them
+ * (`[data-slot=shortcut] kbd`). Hidden from screen readers, which hear the item's `aria-keyshortcuts`.
+ */
 function Shortcut({ keys }: { keys: string }) {
   return (
     <kbd
+      aria-hidden
       data-slot="shortcut"
       className={`ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) ${mutedPart}`}
     >
@@ -271,7 +321,7 @@ export function EditorMenuRadioItem({
   ...props
 }: EditorMenuItemProps & ComponentProps<typeof Menu.RadioItem>) {
   return (
-    <Menu.RadioItem {...props} className={cn(menuItem, className as string)}>
+    <Menu.RadioItem aria-keyshortcuts={shortcut && itemKeys(shortcut)} {...props} className={cn(menuItem, className as string)}>
       <ItemContent icon={icon} description={description}>
         {children}
       </ItemContent>

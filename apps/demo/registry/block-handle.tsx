@@ -1,5 +1,6 @@
 "use client";
 
+import type { Menu } from "@base-ui/react/menu";
 import { Popover } from "@base-ui/react/popover";
 import { BLOCK_ID, findBlock } from "@editor-components/block-ids";
 import { CODE_LANGUAGES, languageLabel, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
@@ -25,6 +26,7 @@ import {
   EditorMenuTrigger,
   EditorSubmenu,
   EditorSubmenuTrigger,
+  useMenuFocus,
 } from "@/components/ui/editor-menu";
 import { BLOCKS, type Choice, currentChoice } from "@/components/ui/block-types";
 import { useRunnable } from "@/components/ui/formatting-toolbar";
@@ -97,8 +99,8 @@ function Handle({ className, slash = true, ...menu }: BlockHandleProps) {
   useBlockLinks(menu);
   const { block } = handle;
   const { kinds, current } = useBlockKinds(block, handle.menuOpen);
-  // After an action the text has focus; Escape puts it back where the menu was opened from.
-  const acted = useRef(false);
+  // After an action the text has focus (or what the action asked for); Escape puts it back where the menu was opened from.
+  const focus = useMenuFocus();
   const focusAfter = useRef<(() => HTMLElement | null) | null>(null);
   const popup = useRef<HTMLDivElement>(null);
   // Whether the menu was open when the handle was pressed, so the click that ends the press toggles it.
@@ -106,7 +108,6 @@ function Handle({ className, slash = true, ...menu }: BlockHandleProps) {
 
   const run = (command: Command) => {
     if (!view || !block) return;
-    acted.current = true;
     command(view.state, view.dispatch, view);
   };
 
@@ -170,14 +171,12 @@ function Handle({ className, slash = true, ...menu }: BlockHandleProps) {
                 // The search field takes focus, from ⌘/ or a click, so typing filters the actions.
                 if (open) popup.current?.querySelector<HTMLElement>("[data-slot=block-menu-search]")?.focus();
               }}
-              onOpenChange={(open: boolean, details: { event?: Event }) => {
+              onOpenChange={(open: boolean, details: Menu.Root.ChangeEventDetails) => {
                 // The handle is also what drags, so a press opens nothing: the click that ends it does.
-                if (open && details.event?.type === "mousedown") return;
-                if (open) {
-                  acted.current = false;
-                  // From the handle the block is selected, as a drag selects it.
-                  if (!handle.openedFromKeyboard) handle.select();
-                }
+                if (open && details.event.type === "mousedown") return;
+                focus.onOpenChange(open, details);
+                // From the handle the block is selected, as a drag selects it.
+                if (open && !handle.openedFromKeyboard) handle.select();
                 handle.setMenuOpen(open);
               }}
             >
@@ -200,7 +199,6 @@ function Handle({ className, slash = true, ...menu }: BlockHandleProps) {
                   onClick={(e) => {
                     // A pointer's click (a key's has no detail, and the menu handles it); a drag ends in none.
                     if (e.detail === 0 || openAtPress.current) return;
-                    acted.current = false;
                     handle.select();
                     handle.setMenuOpen(true);
                   }}
@@ -216,7 +214,7 @@ function Handle({ className, slash = true, ...menu }: BlockHandleProps) {
                 align="start"
                 ref={popup}
                 className={blockMenuSurface}
-                finalFocus={focusAfterClose(focusAfter, () => (acted.current || handle.openedFromKeyboard ? (view?.dom ?? true) : true))}
+                finalFocus={focusAfterClose(focusAfter, focus.finalFocus)}
               >
                 {block && (
                   <BlockMenuItems block={block} run={run} kinds={kinds} current={current} submenuProps={handle.partProps} focusAfter={focusAfter} {...menu} />
@@ -396,7 +394,7 @@ function MenuSearch({ placeholder, value, onChange }: { placeholder: string; val
         // The menu's typeahead would take the letters; Escape and Tab are still the menu's.
         if (e.key !== "Escape" && e.key !== "Tab") e.stopPropagation();
       }}
-      className="box-border block h-(--editor-language-search-height) w-auto flex-none rounded-(--editor-language-search-radius) border-0 bg-(--editor-language-search-background) px-(--editor-language-search-padding-x) text-(length:--editor-language-search-font-size) text-editor-menu-foreground outline-none [margin:var(--editor-block-menu-search-margin)] placeholder:text-(--editor-language-search-placeholder) focus:shadow-(--editor-language-search-focus-shadow)"
+      className="box-border block h-(--editor-language-search-height) w-auto flex-none rounded-(--editor-language-search-radius) border-0 bg-(--editor-language-search-background) px-(--editor-language-search-padding-x) text-(length:--editor-language-search-font-size) text-editor-menu-foreground outline-none [margin:var(--editor-block-menu-search-margin)] placeholder:text-[var(--editor-language-search-placeholder,var(--editor-menu-muted))] focus:shadow-(--editor-language-search-focus-shadow)"
     />
   );
 }
@@ -708,13 +706,17 @@ export function BlockActionsButton({ getPos, className, ...options }: BlockMenuO
   const { kinds, current } = useBlockKinds(block, open);
   const popup = useRef<HTMLDivElement>(null);
   const focusAfter = useRef<(() => HTMLElement | null) | null>(null);
+  const focus = useMenuFocus();
   const run = (command: Command) => {
     if (view) command(view.state, view.dispatch, view);
   };
   return (
     <EditorMenu
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={(next: boolean, details: Menu.Root.ChangeEventDetails) => {
+        focus.onOpenChange(next, details);
+        setOpen(next);
+      }}
       onOpenChangeComplete={(next: boolean) => {
         if (next) popup.current?.querySelector<HTMLElement>("[data-slot=block-menu-search]")?.focus();
       }}
@@ -728,7 +730,7 @@ export function BlockActionsButton({ getPos, className, ...options }: BlockMenuO
         align="end"
         ref={popup}
         className={blockMenuSurface}
-        finalFocus={focusAfterClose(focusAfter, () => view?.dom ?? true)}
+        finalFocus={focusAfterClose(focusAfter, focus.finalFocus)}
       >
         {block && <BlockMenuItems block={block} run={run} kinds={kinds} current={current} focusAfter={focusAfter} {...options} />}
       </EditorMenuContent>

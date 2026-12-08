@@ -37,7 +37,11 @@
       "title": "Editor Menu",
       "description": "A menu in the editor's look, on Base UI's Menu: items with an icon, description and shortcut, radio items, submenus. The + menu of a message box, a toolbar's Turn into.",
       "dependencies": ["@base-ui/react", "@editor-components/react"],
-      "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/editor-icons.json"],
+      "registryDependencies": [
+        "utils",
+        "https://editor-components.brianhung.me/r/editor-icons.json",
+        "https://editor-components.brianhung.me/r/editor-tooltip.json"
+      ],
       "files": [
         {
           "path": "registry/editor-menu.tsx",

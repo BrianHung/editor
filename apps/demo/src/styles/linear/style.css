@@ -30,7 +30,6 @@
   --editor-menu-highlight: light-dark(lch(95 0 282), lch(20.82 1.3 272));
   --editor-menu-foreground: light-dark(lch(10 0 282), lch(100 0 272));
   --editor-menu-muted: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-  --editor-menu-highlight-muted: var(--editor-menu-muted);
   --editor-menu-padding: 4px;
   --editor-menu-icon-size: 20px;
   --editor-menu-icon-border: transparent;
@@ -110,7 +109,6 @@
   --editor-tooltip-offset: 8px;
   --editor-tooltip-background: var(--editor-menu-background);
   --editor-tooltip-foreground: light-dark(lch(20 1 282), lch(91.178 1.425 272));
-  --editor-tooltip-muted: var(--editor-tooltip-foreground);
   --editor-tooltip-border: var(--editor-menu-border);
   --editor-tooltip-border-width: 0.5px;
   --editor-tooltip-radius: 8px;

@@ -13,8 +13,7 @@ import {
 } from "@editor-components/extensions/color";
 import { shallowEqual, useEditorState, useEditorView } from "@editor-components/react";
 import type { Command } from "prosemirror-state";
-import type { EditorView } from "prosemirror-view";
-import { useRef, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import {
   EditorMenu,
   EditorMenuContent,
@@ -25,6 +24,7 @@ import {
   EditorMenuRadioItem,
   EditorMenuSeparator,
   EditorMenuTrigger,
+  useMenuFocus,
 } from "@/components/ui/editor-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { palette as defaultPalette } from "@/components/ui/color-palette";
@@ -187,32 +187,27 @@ export interface ColorMenuProps {
 
 /**
  * A toolbar button that opens the palette's text colors and backgrounds for the selection. Picking
- * one colors the selection and gives the text its focus back; Escape gives it back to the button.
+ * one colors the selection and gives the text its focus back; Escape gives it back to the button
+ * when the keys opened the menu (`useMenuFocus`).
  * Needs `defineColor`.
  */
 export function ColorMenu({ palette = defaultPalette, className, partProps }: ColorMenuProps) {
   const view = useEditorView();
   const has = useEditorState((state) => !!state.schema.marks.color);
   const { text, background } = useSelectionColors();
-  const picked = useRef<EditorView | null>(null);
+  const focus = useMenuFocus();
   if (!has) return null;
   const run = (command: Command) => {
-    if (!view) return;
-    picked.current = view;
-    command(view.state, view.dispatch, view);
+    if (view) command(view.state, view.dispatch, view);
   };
   const current = [text && labelOf(palette, text), background && `${labelOf(palette, background)} background`].filter(Boolean).join(", ");
   return (
-    <EditorMenu
-      onOpenChange={(open: boolean) => {
-        if (open) picked.current = null;
-      }}
-    >
+    <EditorMenu onOpenChange={focus.onOpenChange}>
       <EditorMenuTrigger aria-label={current ? `Color: ${current}` : "Color"} title="Color" className={className}>
         <ColorSwatch color={text} background={background} />
         <EditorIcons.chevronDown aria-hidden className="size-3 opacity-60" />
       </EditorMenuTrigger>
-      <EditorMenuContent {...partProps} aria-label="Color" sideOffset={6} finalFocus={() => picked.current?.dom ?? true}>
+      <EditorMenuContent {...partProps} aria-label="Color" sideOffset={6} finalFocus={focus.finalFocus}>
         <ColorItems palette={palette} text={text} background={background} onText={(c) => run(setColor(c))} onBackground={(c) => run(setBackground(c))} />
       </EditorMenuContent>
     </EditorMenu>

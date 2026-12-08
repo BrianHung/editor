@@ -21,6 +21,7 @@
   --color-editor-menu-highlight-foreground: var(--editor-menu-highlight-foreground);
   --color-editor-menu-hover: var(--editor-menu-hover, var(--editor-menu-highlight));
   --color-editor-menu-hover-foreground: var(--editor-menu-hover-foreground, var(--editor-menu-highlight-foreground));
+  --color-editor-menu-highlight-muted: var(--editor-menu-highlight-muted, var(--editor-menu-muted));
   --color-editor-menu-icon-foreground: var(--editor-menu-icon-foreground, var(--editor-menu-muted));
   --color-editor-menu-separator: var(--editor-menu-separator-color, var(--editor-menu-border));
   --radius-editor-menu: var(--editor-menu-radius);

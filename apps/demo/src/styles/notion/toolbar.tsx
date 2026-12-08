@@ -4,12 +4,11 @@ import { insertMathInline } from "@editor-components/math";
 import { useEditorState, useEditorView } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import type { Command } from "prosemirror-state";
-import type { EditorView } from "prosemirror-view";
-import { type CSSProperties, type ReactElement, type ReactNode, useRef } from "react";
+import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { colorName, type PickedColor, rememberColor, useRecentColors, useSelectionColors } from "@/components/ui/color-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
-import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuRadioGroup, EditorMenuTrigger } from "@/components/ui/editor-menu";
+import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuRadioGroup, EditorMenuTrigger, useMenuFocus } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { BLOCKS } from "@/components/ui/block-types";
 import { BlockMenu, BubbleToolbar, useBubblePart } from "@/components/ui/formatting-toolbar";
@@ -127,12 +126,10 @@ function ColorButton() {
   const has = useEditorState((state) => !!state.schema.marks.color);
   const { text, background } = useSelectionColors();
   const recent = useRecentColors();
-  const picked = useRef<EditorView | null>(null);
+  const focus = useMenuFocus();
   if (!has) return null;
   const run = (command: Command) => {
-    if (!view) return;
-    picked.current = view;
-    command(view.state, view.dispatch, view);
+    if (view) command(view.state, view.dispatch, view);
   };
   const pick = (color: PickedColor) => {
     rememberColor(color);
@@ -140,11 +137,7 @@ function ColorButton() {
   };
   const current = [text && name(text), background && `${name(background)} background`].filter(Boolean).join(", ");
   return (
-    <EditorMenu
-      onOpenChange={(open: boolean) => {
-        if (open) picked.current = null;
-      }}
-    >
+    <EditorMenu onOpenChange={focus.onOpenChange}>
       <Hint label="Text color">
         <EditorMenuTrigger aria-label={current ? `Color: ${current}` : "Color"} className={button}>
           <span
@@ -167,7 +160,7 @@ function ColorButton() {
         aria-label="Color"
         sideOffset={4}
         className="w-[190px] min-w-0 p-0 [--editor-menu-radius:10px]"
-        finalFocus={() => picked.current?.dom ?? true}
+        finalFocus={focus.finalFocus}
       >
         {!!recent.length && (
           <SwatchGroup label="Recently used">

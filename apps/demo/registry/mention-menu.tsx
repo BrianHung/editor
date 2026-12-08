@@ -202,7 +202,7 @@ export function MentionRow({ option }: { option: Option<MentionCompletion> }) {
       <>
         {item.icon ?? <Avatar item={item} />}
         <MenuLabel option={option} className="truncate font-(--editor-mention-weight)" />
-        {item.detail && <span className="truncate text-editor-menu-muted group-data-highlighted/item:text-(--editor-menu-highlight-muted)">{item.detail}</span>}
+        {item.detail && <span className="truncate text-editor-menu-muted group-data-highlighted/item:text-editor-menu-highlight-muted">{item.detail}</span>}
         {item.badge && <MenuBadge>{item.badge}</MenuBadge>}
         <EnterHint />
       </>

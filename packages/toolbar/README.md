@@ -60,7 +60,7 @@ function Bubble() {
 }
 ```
 
-The toolbar shows while text outside code is selected and the editor or the toolbar has focus, once the pointer is up; `shouldShow(state)` decides otherwise. It shows in the `"comment"` mode too, for a Comment button, and never in `"view"`. Spread `popupProps` on the popover, and `partProps` on any popup the toolbar opens in a portal of its own, so focus moving into it doesn't close the toolbar. Alt+F10 in the text moves focus into the toolbar (`focusBubbleMenu()`), and Escape returns it; `defineBubbleMenu({ key })` sets another key.
+The toolbar shows while text outside code is selected and the editor or the toolbar has focus, once the pointer is up; `shouldShow(state)` decides otherwise. It shows in the `"comment"` mode too, for a Comment button, and never in `"view"`. Spread `popupProps` on the popover, and `partProps` on any popup the toolbar opens in a portal of its own, so focus moving into it doesn't close the toolbar. Alt+F10 in the text moves focus into the toolbar (`focusBubbleMenu()`), and Escape returns it; `defineBubbleMenu({ key })` sets another key. While something is selected the editable's `aria-keyshortcuts` names the key, so a screen reader can tell of it.
 
 ## Entry points
 

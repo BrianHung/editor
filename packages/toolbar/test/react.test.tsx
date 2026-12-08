@@ -91,7 +91,7 @@ test("toolbar buttons show what's on and run commands; the arrows move between t
 
 const bubble = () => document.querySelector("[data-slot=bubble-menu]");
 
-test("the bubble menu shows over a selection once the pointer is up, while the text, the menu or its parts have focus; Alt+F10 goes in and Escape out", async () => {
+test("the bubble menu shows over a selection once the pointer is up, while the text, the menu or its parts have focus; Alt+F10, which the editable names, goes in and Escape out", async () => {
   render(<App content="<p>hello</p>" />);
   await act(async () => {});
   // A press that becomes a drag of the text ends in pointercancel, never pointerup.
@@ -103,6 +103,7 @@ test("the bubble menu shows over a selection once the pointer is up, while the t
   expect(bubble()).toBe(null);
   await act(async () => void fireEvent.pointerCancel(document));
   expect(bubble()!.hasAttribute("data-anchored")).toBe(true);
+  expect(view.dom.getAttribute("aria-keyshortcuts")).toBe("Alt+F10");
   // Alt+F10 moves into it from the text; focus in a part in its own portal keeps it; Escape goes back.
   await act(async () => {
     view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F10", altKey: true })));
@@ -123,6 +124,7 @@ test("the bubble menu shows over a selection once the pointer is up, while the t
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
   });
   expect(bubble()).toBe(null);
+  expect(view.dom.hasAttribute("aria-keyshortcuts")).toBe(false);
 });
 
 test("dismissBubbleMenu puts the menu away for the selection as it is, until the selection changes", async () => {

@@ -148,6 +148,38 @@ test("the toolbar floats over the selection and toggles bold", async ({ page }) 
   await expect(toolbar).toBeVisible();
 });
 
+test("a toolbar menu gives focus back to the text after a pick, and on Escape to the button only when the keys opened it", async ({ page }) => {
+  await page.goto("/gallery/#notion");
+  const text = page.getByLabel("Notion page editor", { exact: true });
+  const line = text.locator(":scope > p").first();
+  await line.dblclick({ position: { x: 8, y: 8 } }); // "Type"
+  const turnInto = page.locator("[data-slot=bubble-menu]").getByRole("button", { name: /^Turn into/ });
+  const heading = page.getByRole("menuitemradio", { name: "Heading 3", exact: true });
+
+  // Opened by the pointer: Escape, and a pick, go back to the text with the selection as it was.
+  await turnInto.click();
+  await expect(heading).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(text).toBeFocused();
+  await turnInto.click();
+  await heading.click();
+  await expect(text).toBeFocused();
+  await expect(text.locator("h3")).toHaveText(/^Type/);
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe("Type");
+
+  // Opened by the keys: Escape goes back to the button, a pick to the text.
+  await page.keyboard.press("Alt+F10");
+  await expect(turnInto).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(heading).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Escape");
+  await expect(turnInto).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.getByRole("menuitemradio", { name: "Text", exact: true }).press("Enter");
+  await expect(text).toBeFocused();
+  await expect(line).toHaveText(/^Type/);
+});
+
 test("Turn into from a bulleted item: the toolbar says Bulleted list, Heading 1 makes it a top-level heading, one undo restores it", async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type("- before");

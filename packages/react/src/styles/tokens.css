@@ -325,11 +325,11 @@
   --editor-menu-shortcut-size: 0.75rem;
   --editor-menu-shortcut-weight: 400;
   --editor-menu-shortcut-gap: 0px;
-  /* The letters a result matched, and the muted text of a highlighted option */
+  /* The letters a result matched. Unset, with a fallback: the muted text of a highlighted option,
+     --editor-menu-highlight-muted (to --editor-menu-muted) */
   --editor-menu-match-color: inherit;
   --editor-menu-match-weight: inherit;
   --editor-menu-match-background: transparent;
-  --editor-menu-highlight-muted: var(--editor-menu-muted);
   /* "Enter" on the highlighted option */
   --editor-menu-enter-display: none;
   --editor-menu-enter-background: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
@@ -355,9 +355,9 @@
   --editor-language-search-background: color-mix(in srgb, var(--editor-menu-highlight) 40%, transparent);
   --editor-language-search-padding-x: 0.5rem;
   --editor-language-search-font-size: var(--editor-menu-font-size);
-  --editor-language-search-placeholder: var(--editor-menu-muted);
   --editor-language-search-focus-shadow: none;
-  /* Unset, with fallbacks: --editor-language-menu-max-height (15rem), --editor-language-item-height
+  /* Unset, with fallbacks: --editor-language-search-placeholder (to --editor-menu-muted),
+     --editor-language-menu-max-height (15rem), --editor-language-item-height
      and -item-padding-x (to the menus' --editor-menu-item-height and -padding-x), and
      --editor-language-check-size (1rem) */
   /* The link popover under a link: its width and padding, and its field. Unset, with fallbacks:
@@ -399,7 +399,8 @@
   /* Unset: --editor-tooltip-side, where a style puts them (top or bottom) */
   --editor-tooltip-background: light-dark(#171717, #fafafa);
   --editor-tooltip-foreground: light-dark(#fafafa, #171717);
-  --editor-tooltip-muted: var(--editor-tooltip-foreground);
+  /* Unset, with fallbacks: the text beside a <b>, --editor-tooltip-muted (to the foreground), and
+     the keys, --editor-tooltip-key-foreground (to the muted text) */
   --editor-tooltip-border: transparent;
   --editor-tooltip-border-width: 0px;
   --editor-tooltip-radius: 6px;
@@ -415,7 +416,6 @@
   --editor-tooltip-key-padding: 3px;
   --editor-tooltip-key-radius: 3px;
   --editor-tooltip-key-border: transparent;
-  --editor-tooltip-key-foreground: var(--editor-tooltip-muted);
 
   /* Toolbars; a floating one is drawn like a menu unless a style says otherwise */
   --editor-toolbar-background: var(--editor-menu-background);

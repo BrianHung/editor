@@ -53,7 +53,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "https://editor-components.brianhung.me/r/editor-icons.json",
+        "https://editor-components.brianhung.me/r/editor-tooltip.json"
       ],
       "files": [
         {
