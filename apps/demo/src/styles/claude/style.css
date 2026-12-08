@@ -58,12 +58,13 @@
   --editor-menu-muted: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
   --editor-menu-radius: 14px;
   --editor-menu-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
-  /* The keys' highlight is a blue fill; the pointer's a gray one */
+  /* The keys' highlight is a blue fill; the pointer's a gray one, the row's text keeping its color.
+   * currentColor, not inherit: a custom property set to inherit takes its parent's value of itself. */
   --editor-menu-highlight: #2476d6;
   --editor-menu-highlight-foreground: #fff;
   --editor-menu-highlight-muted: #fff;
   --editor-menu-hover: var(--claude-hover);
-  --editor-menu-hover-foreground: inherit;
+  --editor-menu-hover-foreground: currentColor;
   --editor-menu-match-weight: 600;
   --editor-menu-item-radius: 8px;
   --editor-menu-padding: 6px;
@@ -72,7 +73,7 @@
   --editor-menu-width: 26.25rem;
   --editor-menu-icon-size: 20px;
   --editor-menu-item-icon-size: 20px;
-  --editor-menu-icon-foreground: inherit;
+  --editor-menu-icon-foreground: currentColor;
   --editor-menu-icon-background: transparent;
   --editor-menu-icon-border: transparent;
   --editor-menu-description-display: none;
