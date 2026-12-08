@@ -266,6 +266,25 @@
   --editor-find-inset: 16px;
 }
 
+/*
+ * The tokens' defaults this style has shown though it sets the token each follows (see tokens.css:
+ * a token now falls back where it is used, so the style's own value would reach it). Kept as shown;
+ * each is to be decided, then set to the style's own or deleted.
+ */
+.style-notion {
+  --editor-code-separator: light-dark(#e5e5e5, #2e2e2e);
+  --editor-drop-indicator-color: light-dark(#2563eb, #60a5fa);
+  --editor-math-hover-background: light-dark(#f5f5f5, #262626);
+  --editor-list-item-gap: 0.125rem;
+  --editor-checklist-checked-background: light-dark(#2563eb, #60a5fa);
+  --editor-file-progress-fill: light-dark(#2563eb, #60a5fa);
+  --editor-table-header-stuck-shadow: 0 1px 0 light-dark(#e5e5e5, #2e2e2e);
+  --editor-column-drop-color: light-dark(#2563eb, #60a5fa);
+  --editor-menu-people-width: 20rem;
+  --editor-menu-enter-foreground: light-dark(#737373, #a3a3a3);
+  --editor-mention-identifier-color: light-dark(#737373, #a3a3a3);
+}
+
 /* A row the arrow keys reach: a 2px blue ring 2px out from it, measured in Notion (dark). */
 .style-notion [data-slot="autocomplete-item"][data-highlighted][data-focus-visible] {
   box-shadow:
@@ -480,7 +499,6 @@
 .style-notion [data-slot="editor-content"] {
   --editor-list-indent: 32px;
   --editor-list-bullet-3: notion-square;
-  --editor-list-bullet-6: notion-square;
 }
 
 .style-notion [data-slot="editor-content"] ol > li::before {
@@ -496,7 +514,7 @@
 }
 
 .style-notion [data-slot="editor-content"] ol ol ol ol > li::before {
-  content: counter(notion-list, var(--editor-list-number-4)) ".";
+  content: counter(notion-list, var(--editor-list-number-4, var(--editor-list-number-1))) ".";
 }
 
 .style-notion [data-slot="editor-content"] ul:not([data-toggle-list]) > li::before {
@@ -516,7 +534,7 @@
 }
 
 .style-notion [data-slot="editor-content"] ul ul ul ul:not([data-toggle-list]) > li::before {
-  content: counter(notion-list, var(--editor-list-bullet-4));
+  content: counter(notion-list, var(--editor-list-bullet-4, var(--editor-list-bullet-1)));
 }
 
 /* Flat lists drawn the same: each line 3px over and under its text, so lines are 30px apart; a run
@@ -605,7 +623,7 @@
   [data-list-kind="bullet"]
   .prosemirror-flat-list[data-list-kind="bullet"]
   > .list-marker::before {
-  content: counter(notion-list, var(--editor-list-bullet-4));
+  content: counter(notion-list, var(--editor-list-bullet-4, var(--editor-list-bullet-1)));
 }
 
 .style-notion
@@ -615,7 +633,7 @@
   [data-list-kind="ordered"]
   .prosemirror-flat-list[data-list-kind="ordered"]
   > .list-marker::before {
-  content: counter(editor-list, var(--editor-list-number-4)) ".";
+  content: counter(editor-list, var(--editor-list-number-4, var(--editor-list-number-1))) ".";
 }
 
 .style-notion [data-slot="editor-content"] code {

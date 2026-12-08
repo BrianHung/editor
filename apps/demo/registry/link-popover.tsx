@@ -9,7 +9,7 @@ import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
 const field =
-  "h-7 min-w-0 flex-1 rounded-(--editor-link-input-radius) bg-(--editor-link-input-background) px-1.5 text-base outline-none placeholder:text-editor-menu-muted focus:shadow-(--editor-link-input-focus-shadow) data-invalid:text-destructive sm:text-sm";
+  "h-7 min-w-0 flex-1 rounded-[var(--editor-link-input-radius,var(--editor-toolbar-button-radius))] bg-(--editor-link-input-background) px-1.5 text-base outline-none placeholder:text-editor-menu-muted focus:shadow-(--editor-link-input-focus-shadow) data-invalid:text-destructive sm:text-sm";
 
 const button =
   "group inline-flex size-(--editor-toolbar-button-size) flex-none items-center justify-center rounded-editor-toolbar-button text-editor-menu-muted outline-none hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40";
@@ -85,7 +85,7 @@ function Popup({ className, suggestions, suggestionsLabel = "Recents" }: LinkPop
               finalFocus={false}
               className={cn(
                 "flex w-[min(var(--available-width),var(--editor-link-popover-width))] origin-(--transform-origin) items-center gap-1 outline-none",
-                "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background p-(--editor-link-popover-padding) text-editor-menu-foreground text-sm shadow-editor-menu",
+                "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background p-[var(--editor-link-popover-padding,var(--editor-toolbar-padding,var(--editor-menu-padding)))] text-editor-menu-foreground text-sm shadow-editor-menu",
                 "transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
                 link.mode === "edit" && suggestions && "p-0",
                 className,
@@ -141,7 +141,12 @@ function EditWithSuggestions({ link, suggestions, label }: { link: UseLinkPopove
   const highlighted = shown[Math.min(active, shown.length - 1)];
   return (
     <div className="flex min-w-0 flex-1 flex-col">
-      <div className={cn("flex items-center gap-1 p-(--editor-link-popover-padding)", shown.length > 0 && "pb-2")}>
+      <div
+        className={cn(
+          "flex items-center gap-1 p-[var(--editor-link-popover-padding,var(--editor-toolbar-padding,var(--editor-menu-padding)))]",
+          shown.length > 0 && "pb-2",
+        )}
+      >
         <Parts.Input
           className={field}
           role="combobox"

@@ -285,7 +285,10 @@ export function MentionMenu({ people, group, entities, sections, empty, classNam
       menu="people"
       empty={empty ?? (onlyPeople ? "No one matches" : "No results")}
       pending={all.some((s) => s.search) ? <MenuSkeleton /> : undefined}
-      className={cn("max-h-[min(var(--available-height),18rem)] w-[min(var(--editor-menu-people-width),var(--available-width))]", className)}
+      className={cn(
+        "max-h-[min(var(--available-height),18rem)] w-[min(var(--editor-menu-people-width,var(--editor-menu-width)),var(--available-width))]",
+        className,
+      )}
     >
       {(option) => <MentionRow option={option} />}
     </AutocompleteMenu>

@@ -354,7 +354,7 @@ export function EditorMenuCheckboxItem({
         <span
           aria-hidden
           data-slot="editor-menu-switch"
-          className="flex h-(--editor-switch-height) w-(--editor-switch-width) flex-none rounded-full bg-(--editor-switch-background) p-(--editor-switch-padding) transition-[background] duration-200 group-data-checked/item:bg-(--editor-switch-checked-background)"
+          className="flex h-(--editor-switch-height) w-(--editor-switch-width) flex-none rounded-full bg-[var(--editor-switch-background,var(--editor-border))] p-(--editor-switch-padding) transition-[background] duration-200 group-data-checked/item:bg-[var(--editor-switch-checked-background,var(--editor-accent))]"
         >
           <span className="aspect-square h-full rounded-full bg-(--editor-switch-thumb) transition-transform duration-200 ease-out group-data-checked/item:translate-x-[calc(var(--editor-switch-width)-var(--editor-switch-height))] motion-reduce:transition-none" />
         </span>

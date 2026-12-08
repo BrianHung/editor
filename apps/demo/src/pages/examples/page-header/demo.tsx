@@ -6,7 +6,8 @@ const extension = definePage({ title: "Untitled" });
 
 export function PageHeaderDemo() {
   return (
-    <div className="relative w-full max-w-3xl [--editor-page-content-width:560px] [--editor-page-cover-height:180px] [--editor-page-gutter:24px] [--editor-page-header-padding:48px]">
+    // An icon's room and a wide block's width as they were while they ignored this page's header padding and text column.
+    <div className="relative w-full max-w-3xl [--editor-page-content-width:560px] [--editor-page-cover-height:180px] [--editor-page-gutter:24px] [--editor-page-header-padding:48px] [--editor-page-icon-padding:80px] [--editor-page-wide-width:100%]">
       <PageEditor
         extension={extension}
         header={<PageHeader />}

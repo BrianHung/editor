@@ -35,7 +35,7 @@ const MARKS: MarkType[] = [
 
 /** A toolbar button, sized and colored by the --editor-toolbar-* tokens. */
 export const toolbarButton =
-  "inline-flex h-(--editor-toolbar-button-size) min-w-(--editor-toolbar-button-size) items-center justify-center gap-0.5 rounded-editor-toolbar-button px-1 text-editor-toolbar-foreground outline-none hover:bg-editor-toolbar-hover hover:text-[var(--editor-toolbar-hover-foreground,var(--editor-toolbar-foreground))] focus-visible:ring-2 focus-visible:ring-ring aria-disabled:opacity-40 data-active:bg-[var(--editor-toolbar-active-background,transparent)] data-active:text-editor-toolbar-active data-active:hover:bg-[var(--editor-toolbar-active-hover,var(--editor-toolbar-hover))] data-popup-open:bg-editor-toolbar-hover";
+  "inline-flex h-(--editor-toolbar-button-size) min-w-(--editor-toolbar-button-size) items-center justify-center gap-0.5 rounded-editor-toolbar-button px-1 text-editor-toolbar-foreground outline-none hover:bg-editor-toolbar-hover hover:text-[var(--editor-toolbar-hover-foreground,var(--editor-toolbar-foreground))] focus-visible:ring-2 focus-visible:ring-ring aria-disabled:opacity-40 data-active:bg-[var(--editor-toolbar-active-background,var(--editor-toolbar-hover))] data-active:text-editor-toolbar-active data-active:hover:bg-[var(--editor-toolbar-active-hover,var(--editor-toolbar-hover))] data-popup-open:bg-editor-toolbar-hover";
 const icon = "size-(--editor-toolbar-icon-size)";
 /** A line between groups of toolbar buttons. */
 export const toolbarSeparator = "mx-0.5 my-1 w-px self-stretch bg-editor-toolbar-border";
@@ -281,7 +281,7 @@ function Bubble({ className, placement = "above", offset, marks, onLink, actions
             <Toolbar.Root
               aria-label="Formatting"
               className={cn(
-                "editor-scroll-fade flex max-w-(--available-width) items-center gap-(--editor-toolbar-gap) overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none rounded-editor-toolbar border-(length:--editor-toolbar-border-width) border-editor-toolbar-border bg-editor-toolbar-background p-(--editor-toolbar-padding) text-editor-menu-foreground shadow-editor-toolbar",
+                "editor-scroll-fade flex max-w-(--available-width) items-center gap-(--editor-toolbar-gap) overflow-x-auto overflow-y-hidden [scrollbar-width:none] *:flex-none rounded-editor-toolbar border-(length:--editor-toolbar-border-width) border-editor-toolbar-border bg-editor-toolbar-background p-[var(--editor-toolbar-padding,var(--editor-menu-padding))] text-editor-menu-foreground shadow-editor-toolbar",
                 className,
               )}
             >

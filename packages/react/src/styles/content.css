@@ -22,7 +22,7 @@
   margin-block-start: var(--editor-block-gap);
 }
 :where([data-slot="editor-content"]) :where(li) {
-  margin-block-start: var(--editor-list-item-gap);
+  margin-block-start: var(--editor-list-item-gap, var(--editor-block-gap));
 }
 
 :where([data-slot="editor-content"]) :where(h1, h2, h3, h4, h5, h6) {
@@ -79,13 +79,13 @@
   list-style-type: var(--editor-list-bullet-3);
 }
 :where([data-slot="editor-content"]) :where(ul ul ul ul) {
-  list-style-type: var(--editor-list-bullet-4);
+  list-style-type: var(--editor-list-bullet-4, var(--editor-list-bullet-1));
 }
 :where([data-slot="editor-content"]) :where(ul ul ul ul ul) {
-  list-style-type: var(--editor-list-bullet-5);
+  list-style-type: var(--editor-list-bullet-5, var(--editor-list-bullet-2));
 }
 :where([data-slot="editor-content"]) :where(ul ul ul ul ul ul) {
-  list-style-type: var(--editor-list-bullet-6);
+  list-style-type: var(--editor-list-bullet-6, var(--editor-list-bullet-3));
 }
 :where([data-slot="editor-content"]) :where(ol) {
   list-style-type: var(--editor-list-number-1);
@@ -97,13 +97,13 @@
   list-style-type: var(--editor-list-number-3);
 }
 :where([data-slot="editor-content"]) :where(ol ol ol ol) {
-  list-style-type: var(--editor-list-number-4);
+  list-style-type: var(--editor-list-number-4, var(--editor-list-number-1));
 }
 :where([data-slot="editor-content"]) :where(ol ol ol ol ol) {
-  list-style-type: var(--editor-list-number-5);
+  list-style-type: var(--editor-list-number-5, var(--editor-list-number-2));
 }
 :where([data-slot="editor-content"]) :where(ol ol ol ol ol ol) {
-  list-style-type: var(--editor-list-number-6);
+  list-style-type: var(--editor-list-number-6, var(--editor-list-number-3));
 }
 :where([data-slot="editor-content"]) :where(ol > li)::marker {
   font-variant-numeric: var(--editor-list-number-variant);
@@ -120,7 +120,7 @@
   padding-inline-start: var(--editor-list-indent);
 }
 :where([data-slot="editor-content"]) :where(.prosemirror-flat-list + .prosemirror-flat-list, .list-content > .prosemirror-flat-list) {
-  margin-block-start: var(--editor-list-item-gap);
+  margin-block-start: var(--editor-list-item-gap, var(--editor-block-gap));
 }
 :where([data-slot="editor-content"]) :where(.prosemirror-flat-list) > :where(.list-marker) {
   position: absolute;
@@ -161,14 +161,14 @@
 :where([data-slot="editor-content"])
   :where([data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
   > :where(.list-marker) {
-  list-style-type: var(--editor-list-bullet-4);
+  list-style-type: var(--editor-list-bullet-4, var(--editor-list-bullet-1));
 }
 :where([data-slot="editor-content"])
   :where(
     [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]
   )
   > :where(.list-marker) {
-  list-style-type: var(--editor-list-bullet-5);
+  list-style-type: var(--editor-list-bullet-5, var(--editor-list-bullet-2));
 }
 :where([data-slot="editor-content"])
   :where(
@@ -180,7 +180,7 @@
       .prosemirror-flat-list[data-list-kind="bullet"]
   )
   > :where(.list-marker) {
-  list-style-type: var(--editor-list-bullet-6);
+  list-style-type: var(--editor-list-bullet-6, var(--editor-list-bullet-3));
 }
 :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="ordered"]) {
   counter-increment: editor-list;
@@ -220,14 +220,14 @@
 :where([data-slot="editor-content"])
   :where([data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
   > :where(.list-marker)::marker {
-  content: counter(editor-list, var(--editor-list-number-4)) ". ";
+  content: counter(editor-list, var(--editor-list-number-4, var(--editor-list-number-1))) ". ";
 }
 :where([data-slot="editor-content"])
   :where(
     [data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"]
   )
   > :where(.list-marker)::marker {
-  content: counter(editor-list, var(--editor-list-number-5)) ". ";
+  content: counter(editor-list, var(--editor-list-number-5, var(--editor-list-number-2))) ". ";
 }
 :where([data-slot="editor-content"])
   :where(
@@ -239,7 +239,7 @@
       .prosemirror-flat-list[data-list-kind="ordered"]
   )
   > :where(.list-marker)::marker {
-  content: counter(editor-list, var(--editor-list-number-6)) ". ";
+  content: counter(editor-list, var(--editor-list-number-6, var(--editor-list-number-3))) ". ";
 }
 /* A to-do's box and its ticked text, as a to-do block's; a toggle's arrow, as a toggle list's. */
 :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-checked]) > :where(.list-content) > :where(:first-child) {
@@ -377,7 +377,7 @@
   box-sizing: content-box;
   min-width: 2ch;
   padding-inline-end: var(--editor-code-gutter-gap);
-  color: var(--editor-code-line-number-foreground);
+  color: var(--editor-code-line-number-foreground, var(--editor-muted));
   text-align: end;
   white-space: pre;
   user-select: none;
@@ -399,7 +399,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--editor-code-caption-foreground);
+  color: var(--editor-code-caption-foreground, var(--editor-muted));
   font-family: var(--editor-font);
   font-size: var(--editor-code-caption-font-size);
   line-height: var(--editor-code-caption-line-height);
@@ -525,7 +525,7 @@
   width: 1px;
   height: 1rem;
   margin-inline: 2px;
-  background: var(--editor-code-separator);
+  background: var(--editor-code-separator, var(--editor-border));
 }
 @media (prefers-reduced-motion: reduce) {
   :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button) {
@@ -652,12 +652,12 @@
   height: var(--editor-drop-indicator-width);
   margin-top: calc(var(--editor-drop-indicator-width) / -2);
   border-radius: var(--editor-drop-indicator-radius);
-  background: var(--editor-drop-indicator-color);
+  background: var(--editor-drop-indicator-color, var(--editor-accent));
   pointer-events: none;
 }
 :where(.editor-drop-cursor) {
   border-radius: var(--editor-drop-indicator-radius);
-  background: var(--editor-drop-indicator-color);
+  background: var(--editor-drop-indicator-color, var(--editor-accent));
 }
 :where(:has(> [data-slot="editor-drop-indicator"]) > .editor-drop-cursor) {
   display: none;
@@ -709,7 +709,7 @@
   object-fit: cover;
 }
 :where([data-slot="editor-content"]) :where([data-mention-identifier]) {
-  color: var(--editor-mention-identifier-color);
+  color: var(--editor-mention-identifier-color, var(--editor-muted));
 }
 :where([data-slot="editor-content"]) :where([data-mention]):where([data-selected], .ProseMirror-selectednode) {
   background: var(--editor-mention-selected-background);
@@ -742,8 +742,8 @@
 }
 :where([data-slot="editor-content"])
   :where([data-checked="true"] [data-checklist-box], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-checklist-box]) {
-  border-color: var(--editor-checklist-checked-background);
-  background: var(--editor-checklist-checked-background);
+  border-color: var(--editor-checklist-checked-background, var(--editor-accent));
+  background: var(--editor-checklist-checked-background, var(--editor-accent));
 }
 :where([data-slot="editor-content"])
   :where([data-checked="true"] [data-checklist-box], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-checklist-box])::after {
@@ -792,9 +792,9 @@
   display: grid;
   grid-template-columns:
     [full-start] minmax(var(--editor-page-gutter), 1fr)
-    [wide-start] minmax(0, calc((var(--editor-page-wide-width) - var(--editor-page-content-width)) / 2))
+    [wide-start] minmax(0, calc((var(--editor-page-wide-width, var(--editor-page-content-width)) - var(--editor-page-content-width)) / 2))
     [content-start] min(var(--editor-page-content-width), 100% - 2 * var(--editor-page-gutter))
-    [content-end] minmax(0, calc((var(--editor-page-wide-width) - var(--editor-page-content-width)) / 2))
+    [content-end] minmax(0, calc((var(--editor-page-wide-width, var(--editor-page-content-width)) - var(--editor-page-content-width)) / 2))
     [wide-end] minmax(var(--editor-page-gutter), 1fr) [full-end];
   align-content: start;
 }
@@ -830,7 +830,7 @@
   --editor-font: var(--editor-page-font-serif);
 }
 :where([data-slot="editor-content"][data-page][data-font="mono"]) {
-  --editor-font: var(--editor-page-font-mono);
+  --editor-font: var(--editor-page-font-mono, var(--editor-font-mono));
 }
 :where([data-slot="editor-content"][data-page][data-small-text]) {
   --editor-font-size: var(--editor-page-small-font-size);
@@ -901,7 +901,7 @@
   transform: translateY(var(--editor-table-header-offset, 0px));
 }
 :where([data-slot="editor-content"]) :where(table[data-stuck]) > :where(tbody) > :where(tr:first-child) > :where(th) {
-  box-shadow: var(--editor-table-header-stuck-shadow);
+  box-shadow: var(--editor-table-header-stuck-shadow, 0 1px 0 var(--editor-border));
 }
 /* A column's border while the pointer is on it, to drag it wider or narrower (prosemirror-tables' handle). */
 :where([data-slot="editor-content"]) :where(.column-resize-handle) {
@@ -911,7 +911,7 @@
   right: calc(var(--editor-table-resize-width) / -2 - 0.5px);
   z-index: 1;
   width: var(--editor-table-resize-width);
-  background: var(--editor-table-resize-color);
+  background: var(--editor-table-resize-color, var(--editor-accent));
   pointer-events: none;
 }
 :where([data-slot="editor-content"].resize-cursor) {
@@ -965,7 +965,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   :where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]):hover {
-    background: var(--editor-math-hover-background);
+    background: var(--editor-math-hover-background, var(--editor-code-background));
   }
 }
 :where([data-slot="editor-content"]) :where([data-math-inline], [data-math-block]):where([data-editing], .ProseMirror-selectednode) {
@@ -1200,16 +1200,16 @@
   border-radius: 2px;
   appearance: none;
   background: var(--editor-file-progress-track);
-  color: var(--editor-file-progress-fill);
+  color: var(--editor-file-progress-fill, var(--editor-accent));
 }
 :where([data-slot="editor-content"]) :where([data-slot="media-status"]) progress::-webkit-progress-bar {
   background: transparent;
 }
 :where([data-slot="editor-content"]) :where([data-slot="media-status"]) progress::-webkit-progress-value {
-  background: var(--editor-file-progress-fill);
+  background: var(--editor-file-progress-fill, var(--editor-accent));
 }
 :where([data-slot="editor-content"]) :where([data-slot="media-status"]) progress::-moz-progress-bar {
-  background: var(--editor-file-progress-fill);
+  background: var(--editor-file-progress-fill, var(--editor-accent));
 }
 :where([data-slot="editor-content"]) :where([data-slot="media-status"][data-state="failed"]) {
   color: var(--editor-file-error-foreground);
@@ -1341,16 +1341,16 @@
   border-radius: 2px;
   appearance: none;
   background: var(--editor-file-progress-track);
-  color: var(--editor-file-progress-fill);
+  color: var(--editor-file-progress-fill, var(--editor-accent));
 }
 :where([data-slot="editor-content"]) :where([data-slot="file-progress"])::-webkit-progress-bar {
   background: transparent;
 }
 :where([data-slot="editor-content"]) :where([data-slot="file-progress"])::-webkit-progress-value {
-  background: var(--editor-file-progress-fill);
+  background: var(--editor-file-progress-fill, var(--editor-accent));
 }
 :where([data-slot="editor-content"]) :where([data-slot="file-progress"])::-moz-progress-bar {
-  background: var(--editor-file-progress-fill);
+  background: var(--editor-file-progress-fill, var(--editor-accent));
 }
 /* Failed: says so, with Retry. */
 :where([data-slot="editor-content"]) :where([data-slot="file-error"]) {
@@ -1553,7 +1553,7 @@
   position: absolute;
   inset-block: 0;
   width: var(--editor-column-drop-width);
-  background: var(--editor-column-drop-color);
+  background: var(--editor-column-drop-color, var(--editor-accent));
   pointer-events: none;
 }
 :where([data-slot="editor-content"]) :where([data-column-drop="left"])::after {

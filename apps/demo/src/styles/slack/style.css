@@ -105,6 +105,30 @@
   --editor-broadcast-foreground: light-dark(#1d1c1d, #f2c744);
 }
 
+/*
+ * The tokens' defaults this style has shown though it sets the token each follows (see tokens.css:
+ * a token now falls back where it is used, so the style's own value would reach it). Kept as shown;
+ * each is to be decided, then set to the style's own or deleted.
+ */
+.style-slack {
+  --editor-code-caption-foreground: light-dark(#737373, #a3a3a3);
+  --editor-math-hover-background: light-dark(#f5f5f5, #262626);
+  --editor-list-item-gap: 0.125rem;
+  --editor-page-font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  --editor-menu-icon-foreground: light-dark(#737373, #a3a3a3);
+  --editor-language-search-margin: 0.25rem 0.25rem 0;
+  --editor-language-search-radius: 6px;
+  --editor-language-search-background: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
+  --editor-language-search-font-size: 0.875rem;
+  --editor-block-menu-search-margin: 0 0 0.25rem;
+  --editor-block-menu-footer-padding: 0.25rem 0.5rem;
+  --editor-toolbar-background: light-dark(#ffffff, #171717);
+  --editor-toolbar-radius: 8px;
+  --editor-toolbar-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
+  --editor-toolbar-padding: 0.25rem;
+  --editor-mention-identifier-color: light-dark(#737373, #a3a3a3);
+}
+
 /* The people menu doesn't mark what matched; the emoji menu does. */
 .style-slack [role="listbox"][aria-label="People"] mark[data-slot="match"] {
   background: none;

@@ -286,9 +286,17 @@ export function PageHeader({ covers = PAGE_COVERS, className }: PageHeaderProps)
 function HeaderBody({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
   const icon = page.icon;
   return (
-    <div className={cn("flex flex-col items-start", !page.cover && (icon ? "pt-(--editor-page-icon-padding)" : "pt-(--editor-page-header-padding)"))}>
+    <div
+      className={cn(
+        "flex flex-col items-start",
+        !page.cover && (icon ? "pt-[var(--editor-page-icon-padding,var(--editor-page-header-padding))]" : "pt-(--editor-page-header-padding)"),
+      )}
+    >
       {icon && (
-        <div data-slot="page-icon" className={cn("relative z-[1]", page.cover && "-mt-(--editor-page-icon-overlap)")}>
+        <div
+          data-slot="page-icon"
+          className={cn("relative z-[1]", page.cover && "-mt-[var(--editor-page-icon-overlap,calc(var(--editor-page-icon-size)*0.54))]")}
+        >
           {page.editable ? (
             <IconPicker
               trigger={
@@ -345,7 +353,11 @@ function PageIconGlyph({ icon }: { icon: string }) {
 }
 
 const FONT_LABELS: Record<PageFont, string> = { default: "Default", serif: "Serif", mono: "Mono" };
-const FONT_FAMILIES: Record<PageFont, string> = { default: "var(--editor-font)", serif: "var(--editor-page-font-serif)", mono: "var(--editor-page-font-mono)" };
+const FONT_FAMILIES: Record<PageFont, string> = {
+  default: "var(--editor-font)",
+  serif: "var(--editor-page-font-serif)",
+  mono: "var(--editor-page-font-mono, var(--editor-font-mono))",
+};
 
 /**
  * A page menu's appearance settings: the typeface (Default, Serif, Mono, each shown in its face),

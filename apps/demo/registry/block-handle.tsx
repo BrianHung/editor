@@ -394,7 +394,7 @@ function MenuSearch({ placeholder, value, onChange }: { placeholder: string; val
         // The menu's typeahead would take the letters; Escape and Tab are still the menu's.
         if (e.key !== "Escape" && e.key !== "Tab") e.stopPropagation();
       }}
-      className="box-border block h-(--editor-language-search-height) w-auto flex-none rounded-(--editor-language-search-radius) border-0 bg-(--editor-language-search-background) px-(--editor-language-search-padding-x) text-(length:--editor-language-search-font-size) text-editor-menu-foreground outline-none [margin:var(--editor-block-menu-search-margin)] placeholder:text-[var(--editor-language-search-placeholder,var(--editor-menu-muted))] focus:shadow-(--editor-language-search-focus-shadow)"
+      className="box-border block h-(--editor-language-search-height) w-auto flex-none rounded-[var(--editor-language-search-radius,var(--editor-menu-item-radius))] border-0 bg-[var(--editor-language-search-background,color-mix(in_srgb,var(--editor-menu-highlight)_40%,transparent))] px-(--editor-language-search-padding-x) text-[length:var(--editor-language-search-font-size,var(--editor-menu-font-size))] text-editor-menu-foreground outline-none [margin:var(--editor-block-menu-search-margin,0_0_var(--editor-menu-padding))] placeholder:text-[var(--editor-language-search-placeholder,var(--editor-menu-muted))] focus:shadow-(--editor-language-search-focus-shadow)"
     />
   );
 }
@@ -608,7 +608,7 @@ export function BlockMenuItems({
           <EditorMenuSeparator />
           <div
             data-slot="block-menu-footer"
-            className="flex flex-col p-(--editor-block-menu-footer-padding) text-(length:--editor-menu-shortcut-size) text-editor-menu-muted leading-4"
+            className="flex flex-col p-[var(--editor-block-menu-footer-padding,0.25rem_var(--editor-menu-item-padding-x))] text-(length:--editor-menu-shortcut-size) text-editor-menu-muted leading-4"
           >
             {edited && (
               <>

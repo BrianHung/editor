@@ -124,7 +124,7 @@ export function CodeLanguageMenu({
               aria-label="Search languages"
               placeholder="Search for a language…"
               data-slot="language-search"
-              className="m-(--editor-language-search-margin) h-(--editor-language-search-height) flex-none rounded-(--editor-language-search-radius) bg-(--editor-language-search-background) px-(--editor-language-search-padding-x) text-(length:--editor-language-search-font-size) outline-none placeholder:text-[var(--editor-language-search-placeholder,var(--editor-menu-muted))] focus:[box-shadow:var(--editor-language-search-focus-shadow)]"
+              className="m-[var(--editor-language-search-margin,var(--editor-menu-padding)_var(--editor-menu-padding)_0)] h-(--editor-language-search-height) flex-none rounded-[var(--editor-language-search-radius,var(--editor-menu-item-radius))] bg-[var(--editor-language-search-background,color-mix(in_srgb,var(--editor-menu-highlight)_40%,transparent))] px-(--editor-language-search-padding-x) text-[length:var(--editor-language-search-font-size,var(--editor-menu-font-size))] outline-none placeholder:text-[var(--editor-language-search-placeholder,var(--editor-menu-muted))] focus:[box-shadow:var(--editor-language-search-focus-shadow)]"
             />
             <Combobox.Empty className="flex min-h-[var(--editor-language-item-height,var(--editor-menu-item-height))] items-center px-[calc(var(--editor-menu-padding)+var(--editor-language-item-padding-x,var(--editor-menu-item-padding-x)))] text-(length:--editor-menu-font-size) text-editor-menu-muted empty:hidden">
               No languages
