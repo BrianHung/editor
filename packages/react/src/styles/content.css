@@ -24,10 +24,16 @@
 :where([data-slot="editor-content"]) :where(li) {
   margin-block-start: var(--editor-list-item-gap, var(--editor-block-gap));
 }
+/* Line blocks at the top level pad their text; a block drawn as a box (code, a callout) has its own. */
+:where([data-slot="editor-content"]) > :where(p, h1, h2, h3, h4, h5, h6, [data-checklist]) {
+  padding-block: var(--editor-block-padding-block);
+  padding-inline: var(--editor-block-padding-inline);
+}
 
 :where([data-slot="editor-content"]) :where(h1, h2, h3, h4, h5, h6) {
   font-weight: var(--editor-heading-weight);
   line-height: 1.25;
+  letter-spacing: var(--editor-heading-letter-spacing, var(--editor-letter-spacing));
 }
 /* A heading lands this far below the top when scrolled to (`scrollToHeading`), and is marked until the next edit or selection. */
 :where([data-slot="editor-content"]) :where(h1, h2, h3, h4, h5, h6, [data-toc-target]) {
@@ -131,7 +137,7 @@
   user-select: none;
 }
 :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="task"]) {
-  padding-inline-start: calc(1em + 0.5rem);
+  padding-inline-start: calc(var(--editor-checklist-size) + var(--editor-checklist-gap));
 }
 :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="task"]) > :where(.list-marker) {
   justify-content: flex-start;
@@ -272,7 +278,7 @@
 :where([data-slot="editor-content"]) :where([data-toggle-button]) {
   position: absolute;
   inset-inline-end: calc(100% + var(--editor-toggle-gap));
-  top: calc((1lh - var(--editor-toggle-size)) / 2);
+  top: calc((1lh - var(--editor-toggle-size)) / 2 + var(--editor-toggle-offset-y));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -355,9 +361,10 @@
 }
 :where([data-slot="editor-content"]) :where(pre:not([data-wrap]) > code) {
   display: block;
-  width: max-content;
+  /* As wide as its longest line when lines don't break (pre), else as the block. */
+  width: fit-content;
   min-width: 100%;
-  white-space: pre;
+  white-space: var(--editor-code-white-space);
 }
 /* A code block's line numbers (`data-line-numbers`): a gutter before the code, one number a line,
    shown where a style sets --editor-code-line-numbers-display, and hidden while lines wrap. */
@@ -536,14 +543,14 @@
 :where([data-slot="editor-content"]) :where(hr) {
   margin-block: 0.75rem;
   border: 0;
-  border-block-start: 1px solid var(--editor-border);
+  border-block-start: 1px solid var(--editor-divider, var(--editor-border));
 }
 
 :where([data-slot="editor-content"]) :where(a) {
   color: var(--editor-link);
   text-decoration: underline;
-  text-decoration-color: var(--editor-muted);
-  text-underline-offset: 3px;
+  text-decoration-color: var(--editor-link-underline, var(--editor-muted));
+  text-underline-offset: var(--editor-link-underline-offset);
 }
 
 /* Mentions, from @editor-components/mentions */
@@ -728,16 +735,16 @@
 :where([data-slot="editor-content"]) :where([data-checklist]) {
   display: flex;
   align-items: flex-start;
-  gap: 0.5rem;
+  gap: var(--editor-checklist-gap);
 }
 :where([data-slot="editor-content"]) :where([data-checklist-box]) {
   position: relative;
   flex: none;
-  margin-block-start: calc((1lh - 1em) / 2 + 0.05em);
-  width: 1em;
-  height: 1em;
-  border: 1.5px solid currentColor;
-  border-radius: 0.2em;
+  margin-block-start: calc((1lh - var(--editor-checklist-size)) / 2 + 0.05em);
+  width: var(--editor-checklist-size);
+  height: var(--editor-checklist-size);
+  border: var(--editor-checklist-border-width) solid var(--editor-checklist-border);
+  border-radius: var(--editor-checklist-radius);
   cursor: pointer;
 }
 :where([data-slot="editor-content"])
@@ -748,12 +755,16 @@
 :where([data-slot="editor-content"])
   :where([data-checked="true"] [data-checklist-box], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-checklist-box])::after {
   content: "";
+  display: var(--editor-checklist-check-display);
   position: absolute;
   inset: 0;
   background: var(--editor-checklist-check);
   mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M12.7 4.3a1 1 0 0 1 0 1.4l-5.5 5.5a1 1 0 0 1-1.4 0L3.3 8.7a1 1 0 0 1 1.4-1.4l1.8 1.8 4.8-4.8a1 1 0 0 1 1.4 0z'/%3E%3C/svg%3E")
-    center / 100% no-repeat;
+    var(
+      --editor-checklist-check-image,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M12.7 4.3a1 1 0 0 1 0 1.4l-5.5 5.5a1 1 0 0 1-1.4 0L3.3 8.7a1 1 0 0 1 1.4-1.4l1.8 1.8 4.8-4.8a1 1 0 0 1 1.4 0z'/%3E%3C/svg%3E")
+    )
+    center / var(--editor-checklist-check-size) no-repeat;
 }
 :where([data-slot="editor-content"]) :where([data-checklist-text]) {
   flex: 1;
@@ -1034,7 +1045,8 @@
 :where([data-slot="editor-content"]) :where([data-media][data-fill]) {
   grid-template-columns: minmax(0, var(--editor-media-width, 100%));
 }
-/* Narrower than its column, at its start or end (logical sides, mirrored right to left). */
+/* Narrower than its column: centered (`data-align="center"`, as above), or at its start or end
+   (logical sides, mirrored right to left). */
 :where([data-slot="editor-content"]) :where([data-media][data-align="start"]) {
   justify-content: start;
 }

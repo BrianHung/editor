@@ -1,3 +1,9 @@
+/*
+ * Slack's message composer, as measured: tokens and rules under `.style-slack`, so the look applies
+ * only inside an element with that class. Import after tokens.css and content.css, and put the
+ * class on an ancestor of the editor and on the portal its menus render in
+ * (`PortalContainerProvider`). Light and dark follow `color-scheme`.
+ */
 .style-slack {
   /* Motion, measured in Slack: its menus (`@`, `:`, the paragraph menu) open and close at once; a
    * tooltip fades in over 80ms and goes at once. */

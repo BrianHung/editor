@@ -247,15 +247,15 @@ export function GalleryPage() {
           title="Tokens"
           description="The style itself: Editor Components' tokens on an ancestor."
           code={styleSource(appStyle.id, "style.css")}
-          file={`styles/${appStyle.id}/style.css`}
+          file={`@editor-components/react/styles/${appStyle.id}.css`}
           lang="css"
           appStyle={appStyle}
           className="md:col-span-2 xl:col-span-3"
           previewClassName="min-h-0 text-[14px]"
         >
           <p>
-            {`.style-${appStyle.id}`} sets <code>--editor-font</code>, <code>--editor-menu-*</code>, <code>--editor-composer-*</code> and the rest, light and
-            dark. Every surface above is the same component under it.
+            {`.style-${appStyle.id}`}, from <code>{`@editor-components/react/styles/${appStyle.id}.css`}</code>, sets <code>--editor-font</code>,{" "}
+            <code>--editor-menu-*</code>, <code>--editor-composer-*</code> and the rest, light and dark. Every surface above is the same component under it.
           </p>
         </GalleryCard>
       </div>

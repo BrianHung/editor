@@ -29,7 +29,7 @@ async function description(page: Page) {
 /*
  * Measured in Linear, kept here so a change to a token or to the content styles under them fails a
  * test rather than drifts: the description's type and spacing (1bc79385; its text agrees with
- * coauthor's docs/parity/linear-issue.linear.json), its lists, to-dos, code and quotes (style.css),
+ * coauthor's docs/parity/linear-issue.linear.json), its lists, to-dos, code and quotes (styles/linear.css),
  * and the comment box (coauthor's docs/parity/linear-comment.linear.json). Offsets are read from
  * inside a box's border, so its half-pixel ring, drawn a whole pixel at 1x, moves nothing.
  */

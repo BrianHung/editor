@@ -1,3 +1,10 @@
+/*
+ * Claude's prompt box, as measured: tokens and rules under `.style-claude`, so the look applies
+ * only inside an element with that class. Import after tokens.css and content.css, and put the
+ * class on an ancestor of the editor and on the portal its menus render in
+ * (`PortalContainerProvider`). Light and dark follow `color-scheme`; a `.dark` ancestor takes the
+ * shadows measured in dark.
+ */
 .style-claude {
   /* Motion, measured in Claude: its menus, `/` and +, open and close at once; the box's shadow deepens
    * over 200ms as it takes focus. */

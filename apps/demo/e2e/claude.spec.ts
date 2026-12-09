@@ -164,7 +164,7 @@ test.describe("motion", () => {
  * Measured on claude.ai, kept here so a change to a token or to the content styles under them fails
  * a test rather than drifts: the box's text and corners (352ff413, measured again in 1b6af02e and
  * 077e365d, the home box 656px wide), its 430px before it scrolls, and its lists and to-dos
- * (style.css).
+ * (styles/claude.css).
  */
 test("Claude, as measured: the box's 15/21px Figtree, 656px wide, 14px corners, 8px in and the text 8px more; it grows to 430px, then scrolls", async ({
   page,

@@ -50,6 +50,7 @@ For a view you own (a composer's or a field's, mounted by your own code), `<Edit
 | `/content.css` | Typography for the document, at zero specificity |
 | `/theme.css` | Tailwind v4 utilities for the tokens |
 | `/shadcn.css` | The tokens from a shadcn/ui theme |
+| `/styles/notion.css`, `/styles/linear.css`, `/styles/slack.css`, `/styles/claude.css`, `/styles/chatgpt.css` | A style measured from each app, under `.style-<name>` |
 | `/tokens.stylex` | The tokens as StyleX variables |
 
 `Editor.Content` renders no styles; it is a `role="textbox"` with `aria-multiline`. `Editor.Root` dispatches each transaction through `filterDispatch`, so an extension's dispatch filter (suggestions) applies.
@@ -82,6 +83,26 @@ Every part reads the tokens in `tokens.css`, CSS variables named `--editor-*`, w
   --editor-code-keyword: #7c3aed;
 }
 ```
+
+### Styles
+
+The site's styles, each measured from the app it is named for, ship as stylesheets: tokens and rules under one class, so a style applies only inside an element with it. Import one after `tokens.css` and `content.css`, and put its class on an ancestor of the editor and on the element its menus portal into (`PortalContainerProvider`):
+
+```css
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/content.css";
+@import "@editor-components/react/styles/notion.css";
+```
+
+```tsx
+<div className="style-notion">
+  <Editor.Root extension={extension}>
+    <Editor.Content />
+  </Editor.Root>
+</div>
+```
+
+A style is tokens like any other: set one inside it to change that part.
 
 ### Tailwind
 

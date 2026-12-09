@@ -174,7 +174,7 @@ test("ChatGPT: a list taller than its menu fades 16px at each end with more past
 /*
  * Measured on chatgpt.com, kept here so a change to a token or to the content styles under them
  * fails a test rather than drifts: the box's text and its corners (352ff413, measured again in
- * 1b6af02e), where it starts to scroll (440dbf73), and its lists and to-dos (style.css).
+ * 1b6af02e), where it starts to scroll (440dbf73), and its lists and to-dos (styles/chatgpt.css).
  */
 test("ChatGPT, as measured: the box's 16/26px text, 26px corners (28px once it grows), 8px in, scrolling past 286px", async ({ page }) => {
   const { scene, box } = await chatgpt(page);

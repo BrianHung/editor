@@ -1,0 +1,109 @@
+import { expect, type Page, test } from "@playwright/test";
+
+/*
+ * content.css's tokens for what it once wrote as fixed values: their defaults draw what those values
+ * drew, and setting one restyles its part with no rule of your own. Measured on blocks as the
+ * editor renders them, in a page with content.css and no style around them.
+ */
+const BLOCKS = `
+  <h2>Heading</h2>
+  <p>Text with <a href="#">a link</a></p>
+  <div data-checklist data-checked="false"><span data-checklist-box></span><div data-checklist-text><p>To do</p></div></div>
+  <div data-checklist data-checked="true"><span data-checklist-box></span><div data-checklist-text><p>Done</p></div></div>
+  <ul data-toggle-list><li><p><span data-toggle-button aria-expanded="true"></span>Toggle</p></li></ul>
+  <pre><code>${"long line ".repeat(40)}</code></pre>
+  <hr>
+`;
+
+async function blocks(page: Page, tokens: Record<string, string> = {}) {
+  await page.goto("/examples/markdown/");
+  await page.evaluate(
+    ([html, tokens]) => {
+      const root = document.createElement("div");
+      root.dataset.slot = "editor-content";
+      root.dataset.testBlocks = "";
+      root.style.cssText = "width: 400px; font-size: 16px; line-height: 24px";
+      for (const [name, value] of Object.entries(tokens)) root.style.setProperty(name, value);
+      root.innerHTML = html;
+      document.body.prepend(root);
+    },
+    [BLOCKS, tokens] as const,
+  );
+  return page.locator("[data-test-blocks]");
+}
+
+const measure = (page: Page) =>
+  page.locator("[data-test-blocks]").evaluate((root) => {
+    const $ = (selector: string) => root.querySelector(selector)!;
+    const style = (selector: string, pseudo?: string) => getComputedStyle($(selector), pseudo);
+    const rect = (selector: string) => $(selector).getBoundingClientRect();
+    const box = style("[data-checklist-box]");
+    const check = style('[data-checked="true"] [data-checklist-box]', "::after");
+    const code = $("pre code") as HTMLElement;
+    // From the top of the summary's line: (24px - the 20px button) / 2, then the offset.
+    const line = rect("[data-toggle-button]").top - rect("[data-toggle-list] p").top;
+    return {
+      box: `${box.width} ${box.borderTopWidth} ${box.borderTopColor} ${box.borderTopLeftRadius}`,
+      gap: style("[data-checklist]").columnGap,
+      check: `${check.display} ${check.maskSize.split(" ")[0]}`,
+      glyph: check.maskImage.includes("M12.7") ? "tick" : check.maskImage,
+      text: `${style("p").padding} ${style("h2").padding} ${style("[data-checklist]").padding}`,
+      heading: style("h2").letterSpacing,
+      toggle: line,
+      wraps: code.scrollWidth <= (code.parentElement as HTMLElement).clientWidth,
+      whiteSpace: getComputedStyle(code).whiteSpace,
+      link: style("a").textUnderlineOffset,
+      divider: style("hr").borderTopColor,
+    };
+  });
+
+test("content.css's new tokens default to what it drew before", async ({ page }) => {
+  await blocks(page);
+  expect(await measure(page)).toEqual({
+    // 1.5px, which Chrome computes as a whole pixel.
+    box: "16px 1px rgb(23, 23, 23) 3.2px",
+    gap: "8px",
+    check: "block 100%",
+    glyph: "tick",
+    text: "0px 0px 0px",
+    heading: "normal",
+    toggle: 2,
+    wraps: false,
+    whiteSpace: "pre",
+    link: "3px",
+    divider: "rgb(229, 229, 229)",
+  });
+});
+
+test("content.css's tokens restyle to-dos, line blocks, toggles, code, links and dividers", async ({ page }) => {
+  await blocks(page, {
+    "--editor-checklist-size": "20px",
+    "--editor-checklist-border-width": "2px",
+    "--editor-checklist-border": "rgb(255, 0, 0)",
+    "--editor-checklist-radius": "4px",
+    "--editor-checklist-gap": "12px",
+    "--editor-checklist-check-size": "14px",
+    "--editor-checklist-check-display": "none",
+    "--editor-checklist-check-image": "linear-gradient(red, red)",
+    "--editor-block-padding-block": "3px",
+    "--editor-block-padding-inline": "2px",
+    "--editor-heading-letter-spacing": "-0.5px",
+    "--editor-toggle-offset-y": "3px",
+    "--editor-code-white-space": "pre-wrap",
+    "--editor-link-underline-offset": "10%",
+    "--editor-divider": "rgb(0, 0, 255)",
+  });
+  expect(await measure(page)).toEqual({
+    box: "20px 2px rgb(255, 0, 0) 4px",
+    gap: "12px",
+    check: "none 14px",
+    glyph: "linear-gradient(rgb(255, 0, 0), rgb(255, 0, 0))",
+    text: "3px 2px 3px 2px 3px 2px",
+    heading: "-0.5px",
+    toggle: 5,
+    wraps: true,
+    whiteSpace: "pre-wrap",
+    link: "10%",
+    divider: "rgb(0, 0, 255)",
+  });
+});

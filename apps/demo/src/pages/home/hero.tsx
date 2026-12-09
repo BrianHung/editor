@@ -16,7 +16,7 @@ export function styleFiles(id: StyleId): [StyleFile, ...StyleFile[]] {
     { name: `components/ui/${appStyle.item}.tsx`, code: registrySource(appStyle.item), lang: "tsx" as const },
     { name: `styles/${id}/scene.tsx`, code: styleSource(id, "scene.tsx"), lang: "tsx" as const },
     ...(appStyle.Composer ? [{ name: `styles/${id}/composer.tsx`, code: styleSource(id, "composer.tsx"), lang: "tsx" as const }] : []),
-    { name: `styles/${id}/style.css`, code: styleSource(id, "style.css"), lang: "css" as const },
+    { name: `@editor-components/react/styles/${id}.css`, code: styleSource(id, "style.css"), lang: "css" as const },
   ];
 }
 

@@ -39,6 +39,11 @@
     "./theme.css": "./src/styles/theme.css",
     "./shadcn.css": "./src/styles/shadcn.css",
     "./content.css": "./src/styles/content.css",
+    "./styles/notion.css": "./src/styles/notion.css",
+    "./styles/linear.css": "./src/styles/linear.css",
+    "./styles/slack.css": "./src/styles/slack.css",
+    "./styles/claude.css": "./src/styles/claude.css",
+    "./styles/chatgpt.css": "./src/styles/chatgpt.css",
     "./tokens.stylex": "./src/styles/tokens.stylex.ts",
     "./package.json": "./package.json"
   },

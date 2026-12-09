@@ -73,13 +73,16 @@ export const STYLES: [Style, ...Style[]] = [
 export const styleById = (id: string) => STYLES.find((s) => s.id === id) ?? STYLES[0];
 
 const registry = import.meta.glob<string>("../../registry/*.tsx", { eager: true, query: "?raw", import: "default" });
-const sources = import.meta.glob<string>("./*/*.{tsx,css}", { eager: true, query: "?raw", import: "default" });
+const sources = import.meta.glob<string>("./*/*.tsx", { eager: true, query: "?raw", import: "default" });
+// A style's stylesheet ships in @editor-components/react, as `@editor-components/react/styles/<id>.css`.
+const stylesheets = import.meta.glob<string>("../../../../packages/react/src/styles/*.css", { eager: true, query: "?raw", import: "default" });
 
 /** A registry item's source, as `npx shadcn add` writes it to components/ui. */
 export const registrySource = (item: string) => registry[`../../registry/${item}.tsx`] ?? "";
 
 /** A style's file: its scene, composer or stylesheet. */
-export const styleSource = (id: StyleId, file: "scene.tsx" | "composer.tsx" | "style.css") => sources[`./${id}/${file}`] ?? "";
+export const styleSource = (id: StyleId, file: "scene.tsx" | "composer.tsx" | "style.css") =>
+  (file === "style.css" ? stylesheets[`../../../../packages/react/src/styles/${id}.css`] : sources[`./${id}/${file}`]) ?? "";
 
 /** The registry, served from the npm package by jsDelivr, so installing needs no site of ours. */
 export const REGISTRY = `https://cdn.jsdelivr.net/npm/@editor-components/react@${version}/r`;

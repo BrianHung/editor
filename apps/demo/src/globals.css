@@ -5,11 +5,11 @@
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/theme.css";
 @import "@editor-components/react/content.css";
-@import "./styles/notion/style.css";
-@import "./styles/linear/style.css";
-@import "./styles/slack/style.css";
-@import "./styles/claude/style.css";
-@import "./styles/chatgpt/style.css";
+@import "@editor-components/react/styles/notion.css";
+@import "@editor-components/react/styles/linear.css";
+@import "@editor-components/react/styles/slack.css";
+@import "@editor-components/react/styles/claude.css";
+@import "@editor-components/react/styles/chatgpt.css";
 
 /*
  * No shadcn.css: it resolves the editor's tokens from the site theme once, at :root, so a style

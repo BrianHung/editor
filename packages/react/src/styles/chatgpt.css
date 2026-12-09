@@ -1,3 +1,10 @@
+/*
+ * ChatGPT's prompt box, as measured: tokens and rules under `.style-chatgpt`, so the look applies
+ * only inside an element with that class. Import after tokens.css and content.css, and put the
+ * class on an ancestor of the editor and on the portal its menus render in
+ * (`PortalContainerProvider`). Light and dark follow `color-scheme`; a `.dark` ancestor takes the
+ * shadows measured in dark.
+ */
 .style-chatgpt {
   /* Motion, measured in ChatGPT: its menus, `/` and +, open and close at once. */
   --editor-menu-duration: 0ms;
