@@ -805,6 +805,11 @@
   grid-column: content;
   min-width: 0;
 }
+/* A grid's blocks keep their children's margins inside them, where a page laid out in a column let the
+   two meet: a list's first item adds no gap to the list's own, so a list starts where a flat one does. */
+:where([data-slot="editor-content"][data-page]) > :where(ul, ol) > :where(li:first-child) {
+  margin-block-start: 0;
+}
 :where([data-slot="editor-content"][data-page], [data-page-header]) > :where([data-layout="wide"]) {
   grid-column: wide;
 }
