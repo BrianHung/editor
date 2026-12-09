@@ -51,6 +51,7 @@ test("mentions of any kind round-trip through HTML with their attributes, and re
     identifier: "ENG-123",
     status: "done",
     url: "/i/1",
+    date: null,
   });
   expect(getText(view.state.doc)).toBe("ask @Ada about ENG-123 Menus open in #general");
 });

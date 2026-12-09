@@ -120,7 +120,8 @@
         "prosemirror-view",
         "sf-symbols-lib",
         "@editor-components/columns@1.0.0-alpha.0",
-        "@editor-components/toc@1.0.0-alpha.0"
+        "@editor-components/toc@1.0.0-alpha.0",
+        "@editor-components/mentions@1.0.0-alpha.0"
       ],
       "registryDependencies": [
         "https://editor-components.brianhung.me/r/autocomplete-menu.json",
@@ -138,7 +139,7 @@
       "name": "mention-menu",
       "type": "registry:ui",
       "title": "Mention Menu",
-      "description": "An @ menu of people, pages, issues, channels or any kind of your own, under their headings, on Autocomplete Menu. mentionCompletions, searchMentions and applyMention for sources of your own.",
+      "description": "An @ menu of people, pages, issues, channels or any kind of your own, under their headings, and with dates, days first (@today, @tomorrow, @next friday, @dec 25), on Autocomplete Menu. mentionCompletions, searchMentions, dateCompletions and applyMention for sources of your own.",
       "dependencies": [
         "@editor-components/autocomplete@1.0.0-alpha.0",
         "@editor-components/core@1.0.0-alpha.0",
@@ -319,6 +320,46 @@
       "files": [
         {
           "path": "registry/math-editor.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "A month of days to pick from: shadcn's Base UI Calendar (react-day-picker, as shadcn composes it), drawn with the editor's menu tokens.",
+      "dependencies": [
+        "react-day-picker"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://editor-components.brianhung.me/r/editor-icons.json"
+      ],
+      "files": [
+        {
+          "path": "registry/calendar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date Picker",
+      "description": "The picker for a date mention, under it when it is clicked, selected and Enter pressed, or put in with /date: the Calendar in a Base UI popover. Needs defineMentions and defineMentionViews.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/mentions@1.0.0-alpha.0",
+        "@editor-components/react@1.0.0-alpha.0"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://editor-components.brianhung.me/r/calendar.json"
+      ],
+      "files": [
+        {
+          "path": "registry/date-picker.tsx",
           "type": "registry:ui"
         }
       ]
@@ -648,6 +689,7 @@
         "https://editor-components.brianhung.me/r/image-controls.json",
         "https://editor-components.brianhung.me/r/link-popover.json",
         "https://editor-components.brianhung.me/r/math-editor.json",
+        "https://editor-components.brianhung.me/r/date-picker.json",
         "https://editor-components.brianhung.me/r/slash-menu.json",
         "https://editor-components.brianhung.me/r/table-controls.json",
         "https://editor-components.brianhung.me/r/column-controls.json",

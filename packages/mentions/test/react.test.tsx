@@ -4,7 +4,7 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { defineMentions } from "../src";
 import { defineMentionViews } from "../src/react";
 
@@ -38,4 +38,30 @@ test("MentionView shows the prefix and label, its state as data-*, and data-sele
 
   await act(async () => view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 4))));
   expect(chip.hasAttribute("data-selected")).toBe(true);
+});
+
+test("a date mention shows its day relative to today, in the locale, and changes at midnight", async () => {
+  vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+  vi.setSystemTime(new Date(2026, 11, 9, 23, 59, 30));
+  try {
+    render(
+      <Editor.Root
+        extension={union(defineBasicExtension(), defineMentions(), defineMentionViews({ locale: "en-US" }))}
+        defaultContent='<p><span data-mention data-kind="date" data-id="2026-12-10" data-date="2026-12-10">@December 10, 2026</span> <span data-mention data-kind="date" data-id="2026-12-25" data-date="2026-12-25">@December 25, 2026</span></p>'
+      >
+        <Editor.Content />
+      </Editor.Root>,
+    );
+    await act(async () => {});
+    const [first, second] = [...document.querySelectorAll("[data-mention]")];
+    expect(first?.textContent).toBe("@Tomorrow");
+    expect(first?.querySelector("time")?.getAttribute("datetime")).toBe("2026-12-10");
+    expect(second?.textContent).toBe("@Dec 25");
+    await act(async () => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(first?.textContent).toBe("@Today");
+  } finally {
+    vi.useRealTimers();
+  }
 });

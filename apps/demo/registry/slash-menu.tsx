@@ -7,6 +7,7 @@ import { insertEmbed } from "@editor-components/embed";
 import { insertColumns } from "@editor-components/columns";
 import { insertMedia } from "@editor-components/media";
 import { insertMathBlock, insertMathInline } from "@editor-components/math";
+import { insertDateMention } from "@editor-components/mentions";
 import { insertTable } from "@editor-components/table";
 import { insertTableOfContents } from "@editor-components/toc";
 import type { Command } from "prosemirror-state";
@@ -46,7 +47,7 @@ export const blockItems = (label: string, item: Pick<SlashItem, "group" | "short
   });
 };
 
-/** The basic blocks: text, headings and toggle headings, lists, to-dos, quote, code, callout, divider, equations, a table, an image, a video, a file, an embed, columns and a table of contents. */
+/** The basic blocks: text, headings and toggle headings, lists, to-dos, quote, code, callout, divider, equations, a date, a table, an image, a video, a file, an embed, columns and a table of contents. */
 export const basicBlocks: SlashItem[] = [
   ...blockItems("Text", { group: "Headings", shortcut: "Mod-Alt-0", description: "Just start writing with plain text.", keywords: "paragraph" }),
   ...blockItems("Heading 1", { group: "Headings", shortcut: "Mod-Alt-1", description: "Big section heading.", keywords: "h1 title" }),
@@ -88,6 +89,15 @@ export const basicBlocks: SlashItem[] = [
     keywords: "math tex latex katex",
     command: insertMathInline(),
     node: "math_inline",
+  },
+  {
+    label: "Date",
+    group: "Inline",
+    description: "Insert today's date, then pick another.",
+    icon: EditorIcons.date,
+    keywords: "today calendar day mention reminder",
+    command: insertDateMention({ open: true }),
+    node: "mention",
   },
   {
     label: "Table",

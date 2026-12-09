@@ -1,9 +1,22 @@
-import { Priority, defineInputRule, defineNodes, deleteBackward, union, withPriority } from "@editor-components/core";
+import { Priority, defineInputRule, defineNodes, definePlugin, deleteBackward, union, withPriority } from "@editor-components/core";
 import { deleteMentionBefore, mentionBeforeToText, selectMentionBefore } from "./commands";
+import { datePickerPlugin } from "./date-picker";
 import { pageLinkRule, type ResolvePage } from "./rules";
 import { defaultMentionKinds, type MentionKind, mentionSpec } from "./schema";
 
 export { deleteMentionBefore, insertMention, mentionBeforeToText, selectMentionBefore } from "./commands";
+export {
+  closeDatePicker,
+  type DatePicker,
+  dateMention,
+  datePickerOf,
+  type InsertDateMentionOptions,
+  insertDateMention,
+  isDateMention,
+  openDatePicker,
+  setMentionDate,
+} from "./date-picker";
+export { type DateOptions, type DateSuggestion, dateSuggestions, formatDate, formatLongDate, fromISODate, parseDate, toISODate } from "./dates";
 export { pageLinkRule, type ResolvePage } from "./rules";
 export { defaultMentionKinds, type MentionAttrs, type MentionKind, type MentionSpecOptions, mentionAttrsOf, mentionSpec, mentionText } from "./schema";
 
@@ -26,9 +39,10 @@ export interface MentionsOptions {
 }
 
 /**
- * Mentions of people, pages, issues, channels or any kind of your own: the `mention` node, and Backspace after one deleting it whole
+ * Mentions of people, pages, issues, channels, dates or any kind of your own: the `mention` node, and Backspace after one deleting it whole
  * (`backspace: "select"` selects it first; `"text"` turns it back into text). Insert one with
- * `insertMention` from an `@` completion.
+ * `insertMention` from an `@` completion, or a date with `insertDateMention`. A click on a date
+ * mention, or Enter while it is selected, opens its picker (`datePickerOf`).
  */
 export function defineMentions({ kinds = defaultMentionKinds, resolvePage, backspace = "delete", selectable = true }: MentionsOptions = {}) {
   const press = { delete: deleteMentionBefore, select: selectMentionBefore, text: mentionBeforeToText }[backspace];
@@ -36,5 +50,6 @@ export function defineMentions({ kinds = defaultMentionKinds, resolvePage, backs
     defineNodes({ mention: mentionSpec({ kinds, selectable }) }),
     ...(resolvePage ? [defineInputRule(({ schema }) => pageLinkRule(schema, resolvePage))] : []),
     withPriority(deleteBackward.handler(press()), Priority.high),
+    definePlugin(datePickerPlugin()),
   );
 }

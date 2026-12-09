@@ -48,9 +48,32 @@ Show the `@` list with `useAutocomplete()` from `@editor-components/autocomplete
 
 ## The node
 
-`mention`, with `attrs.id`, `attrs.kind` (`"person"` by default, or any string: `"group"`, `"page"`, `"issue"`, `"project"`, `"channel"`, `"date"`, a kind of your own) and `attrs.label`. Optionally, `attrs.icon` (an emoji or a picture's URL), `attrs.identifier` (an issue's `ENG-123`), `attrs.status` and `attrs.url`.
+`mention`, with `attrs.id`, `attrs.kind` (`"person"` by default, or any string: `"group"`, `"page"`, `"issue"`, `"project"`, `"channel"`, `"date"`, a kind of your own) and `attrs.label`. Optionally, `attrs.icon` (an emoji or a picture's URL), `attrs.identifier` (an issue's `ENG-123`), `attrs.status`, `attrs.url` and a date's `attrs.date`.
 
-In HTML it is `<span data-mention data-kind="person" data-id="u1">@<span data-mention-label>Ada</span></span>`, with `data-icon`, `data-identifier`, `data-status` and `data-url` when set, and it reads back from the same. As plain text, such as `getText` or copied text, a mention reads as its kind's prefix, its identifier and its label: `@Ada`, `#general`, `ENG-123 Menus open at the caret`, a page's title. People, groups and dates take `@`, channels `#`, and other kinds nothing. Change the prefixes, or add kinds, with `defineMentions({ kinds: { ...defaultMentionKinds, ticket: { prefix: "!" } } })`; `mentionText(attrs, kinds)` gives the text.
+In HTML it is `<span data-mention data-kind="person" data-id="u1">@<span data-mention-label>Ada</span></span>`, with `data-icon`, `data-identifier`, `data-status`, `data-url` and `data-date` when set, and it reads back from the same. As plain text, such as `getText` or copied text, a mention reads as its kind's prefix, its identifier and its label: `@Ada`, `#general`, `ENG-123 Menus open at the caret`, a page's title. People, groups and dates take `@`, channels `#`, and other kinds nothing. Change the prefixes, or add kinds, with `defineMentions({ kinds: { ...defaultMentionKinds, ticket: { prefix: "!" } } })`; `mentionText(attrs, kinds)` gives the text.
+
+## Dates
+
+A date mention is a `mention` with `kind: "date"` and the day in `attrs.date`, as ISO 8601 (`2026-12-25`): a day on the calendar, with no time or time zone, so it means the same day to every reader. Its `id` is the day too, and its `label` the day written out ("December 25, 2026"), which is what it reads as in plain text and Markdown. `MentionView` doesn't show the label: it shows the day relative to today, "Today", "Tomorrow", "Yesterday", else "Dec 12", with the year when it isn't this one ("Jan 20, 2027"), in a `<time datetime>`, and changes at midnight.
+
+| Input | Result |
+|---|---|
+| `@today`, `@tomorrow`, `@yesterday` | That day |
+| `@fri`, `@friday` | The coming Friday (never today) |
+| `@next friday`, `@last friday` | The Friday in next week; the last one before today |
+| `@in 3 days`, `@2 weeks ago` | Counted from today |
+| `@dec 25`, `@25 december`, `@december 25, 2027`, `@2027-01-20` | That day; this year unless one is given |
+| `/date` (the registry's slash menu) | Today, with the picker open on it |
+| A click on a date mention, or Enter while it is selected | Its picker |
+
+- `dateSuggestions(query, { today?, locale? })` gives the days an `@` query may mean, as `{ label, date }`: those whose words it starts (`tom` is Tomorrow, `next f` Next Friday), or the day it names; Today and Tomorrow while nothing is typed. The registry's `MentionMenu dates` lists them first, under "Date". `parseDate(text, { today? })` reads one day, or null; the words are English.
+- `formatDate(date, { today?, locale? })` is what `MentionView` shows, from `Intl.RelativeTimeFormat` and `Intl.DateTimeFormat`, so "Demain" in French. `formatLongDate(date, { locale? })` writes the label. `toISODate(Date)` and `fromISODate(iso)` convert, by the local calendar.
+- `dateMention(date, { locale? })` is a date mention's attributes. `insertDateMention({ date?, range?, open?, locale? })` puts one in (today by default) and, with `open`, opens its picker.
+- `setMentionDate(pos, date)` points the date mention at `pos` at another day. `openDatePicker(pos)`, `closeDatePicker()` and `datePickerOf(state)` (`{ pos, date }` or null) are the picker's state, which `defineMentions()` keeps: it follows its mention through edits and closes when the mention goes or the selection moves away from it. `isDateMention(node)` tells one apart.
+
+`defineMentionViews({ locale })` writes dates in a locale of your choosing; by default, the browser's. In React, `useDatePicker({ locale? })` gives `{ open, date, setDate, close, anchor }` to build a picker from, and `useToday()` today's ISO date, re-rendering at midnight. The registry's `date-picker` is one: shadcn's Base UI Calendar (react-day-picker) in a Base UI popover under the mention, and the page editor has it.
+
+Notion, measured on a scratch page, shows a date as "@Tomorrow" in the muted mention color at weight 400, its @ fainter, and the `notion.css` style does the same. Notion also writes "Next Friday" for a day in the coming week and "December 25, 2026" in full for the rest, where `formatDate` writes "Dec 18" and "Dec 25"; and its picker has an end date, a time, a format and reminders, which this one doesn't.
 
 ## Commands
 

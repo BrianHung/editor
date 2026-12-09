@@ -10,7 +10,7 @@ const extension = union(
   defineBasicExtension(),
   defineMentions(),
   defineMentionViews(),
-  definePlaceholder({ text: "Type '@' to mention a person, page or issue" }),
+  definePlaceholder({ text: "Type '@' to mention a person, page, issue or day" }),
 );
 
 const sections: MentionSection[] = [
@@ -42,7 +42,7 @@ export function MentionMenuDemo() {
   return (
     <Editor.Root extension={extension} defaultContent="<p>Ask someone to review this.</p><p></p>">
       <Editor.Content aria-label="Mentions demo" className="min-h-24 w-full max-w-xl" />
-      <MentionMenu sections={sections} />
+      <MentionMenu sections={sections} dates />
     </Editor.Root>
   );
 }

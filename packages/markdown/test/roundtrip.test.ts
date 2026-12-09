@@ -199,6 +199,13 @@ describe("media, embeds and mentions", () => {
     );
     expect(md).toContain('<span data-mention data-id="u1" data-kind="person" data-label="Ada">@Ada</span>');
   });
+
+  test("a date mention keeps its day", () => {
+    const md = roundTrips(doc(p("Due ", n("mention", { id: "2026-12-25", kind: "date", label: "December 25, 2026", date: "2026-12-25" }))));
+    expect(md).toContain('data-kind="date"');
+    expect(md).toContain('data-date="2026-12-25"');
+    expect(md).toContain(">@December 25, 2026</span>");
+  });
 });
 
 describe("marks", () => {

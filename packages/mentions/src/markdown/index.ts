@@ -7,7 +7,7 @@ export interface MentionsMarkdownOptions {
   kinds?: Record<string, MentionKind>;
 }
 
-const OPTIONAL = ["icon", "identifier", "status", "url"] as const;
+const OPTIONAL = ["icon", "identifier", "status", "url", "date"] as const;
 
 const element = htmlElement("html_mention", (tag, attrs) => tag === "span" && "data-mention" in attrs, { atom: true });
 

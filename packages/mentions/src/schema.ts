@@ -14,6 +14,7 @@ export const mentionAttrsOf = (node: Node): MentionAttrs => {
     identifier: read("identifier"),
     status: read("status"),
     url: read("url"),
+    date: read("date"),
   };
 };
 
@@ -34,6 +35,8 @@ export interface MentionAttrs {
   status?: string | null;
   /** Where the mentioned thing lives. */
   url?: string | null;
+  /** A date mention's day, as ISO 8601 (`2026-12-10`), which it shows relative to today. */
+  date?: string | null;
 }
 
 /** How a kind of mention reads as plain text: `prefix` comes before its label. */
@@ -53,7 +56,7 @@ export const defaultMentionKinds: Record<string, MentionKind> = {
 };
 
 /** The optional attributes, each written to HTML as `data-<name>` when set. */
-const OPTIONAL = ["icon", "identifier", "status", "url"] as const;
+const OPTIONAL = ["icon", "identifier", "status", "url", "date"] as const;
 
 /**
  * A mention's plain text: its kind's prefix, its identifier if it has one, and its label
@@ -74,8 +77,8 @@ export interface MentionSpecOptions {
 
 /**
  * A mention: an inline atom with `id`, `kind`, `label`, and optionally `icon`, `identifier`,
- * `status` and `url`. In HTML it is `<span data-mention data-kind data-id>@<span data-mention-label>label</span></span>`, with
- * `data-icon`, `data-identifier`, `data-status` and `data-url` when set; as plain text, `@label`.
+ * `status`, `url` and a date's `date`. In HTML it is `<span data-mention data-kind data-id>@<span data-mention-label>label</span></span>`, with
+ * `data-icon`, `data-identifier`, `data-status`, `data-url` and `data-date` when set; as plain text, `@label`.
  * The `@` is its kind's prefix.
  */
 export function mentionSpec({ kinds = defaultMentionKinds, selectable = true }: MentionSpecOptions = {}): NodeSpec {

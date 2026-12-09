@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "date-picker",
+  "title": "Date Picker",
+  "description": "The picker for a date mention, under it when it is clicked, selected and Enter pressed, or put in with /date: the Calendar in a Base UI popover. Needs defineMentions and defineMentionViews.",
+  "dependencies": [
+    "@base-ui/react",
+    "@editor-components/mentions@1.0.0-alpha.0",
+    "@editor-components/react@1.0.0-alpha.0"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/calendar.json"
+  ],
+  "files": [
+    {
+      "path": "registry/date-picker.tsx",
+      "content": "\"use client\";\n\nimport { Popover } from \"@base-ui/react/popover\";\nimport { formatLongDate, fromISODate, toISODate } from \"@editor-components/mentions\";\nimport { useDatePicker } from \"@editor-components/mentions/react\";\nimport { usePortalContainer } from \"@editor-components/react\";\nimport { Calendar } from \"@/components/ui/calendar\";\nimport { cn } from \"@/lib/utils\";\n\n/**\n * The picker for a date mention: a click on one, Enter while one is selected, or `/date` opens a\n * month under it, and a day picked points the mention there. Shadcn's Base UI Calendar in a Base UI\n * popover, styled by the --editor-menu-* tokens; arrows move between days, Enter picks, Escape gives\n * focus back to the text. Needs `defineMentions()` and `defineMentionViews()`.\n */\nexport function DatePicker({ locale, className }: { locale?: string; className?: string }) {\n  const { open, date, setDate, close, anchor } = useDatePicker({ locale });\n  const container = usePortalContainer();\n  const selected = (date && fromISODate(date)) || undefined;\n  const pick = (day: Date | undefined) => day && setDate(toISODate(day));\n  return (\n    <Popover.Root\n      open={open}\n      onOpenChange={(next, { reason }) => {\n        // A click elsewhere leaves focus where it went; Escape gives it back to the text.\n        if (!next) close(reason === \"escape-key\");\n      }}\n    >\n      <Popover.Portal container={container}>\n        <Popover.Positioner\n          anchor={anchor}\n          side=\"bottom\"\n          align=\"start\"\n          sideOffset={6}\n          collisionPadding={8}\n          collisionAvoidance={{ side: \"flip\", align: \"shift\", fallbackAxisSide: \"none\" }}\n          className=\"z-50\"\n        >\n          <Popover.Popup\n            aria-label=\"Date\"\n            initialFocus={false}\n            finalFocus={false}\n            className={cn(\n              \"flex origin-(--transform-origin) flex-col gap-2 p-3 outline-none\",\n              \"rounded-editor-menu border border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-editor-menu\",\n              \"transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0\",\n              className,\n            )}\n          >\n            <div className=\"flex h-7 items-center justify-between gap-2 rounded-md border border-editor-menu-border px-2 text-sm\">\n              <span data-slot=\"date-picker-value\" className=\"truncate\">\n                {date ? formatLongDate(date, { locale }) : null}\n              </span>\n              <button\n                type=\"button\"\n                className=\"rounded px-1 font-medium text-editor-menu-muted text-xs hover:bg-editor-menu-hover hover:text-editor-menu-hover-foreground\"\n                onClick={() => setDate(toISODate(new Date()))}\n              >\n                Today\n              </button>\n            </div>\n            {/* Keyed by the mention's day, so another mention's picker opens on its own month. */}\n            <Calendar key={date} mode=\"single\" required selected={selected} defaultMonth={selected} onSelect={pick} autoFocus />\n          </Popover.Popup>\n        </Popover.Positioner>\n      </Popover.Portal>\n    </Popover.Root>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

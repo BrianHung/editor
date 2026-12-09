@@ -3,7 +3,15 @@ import type { Extension } from "@editor-components/core";
 import { useExtension } from "@editor-components/react";
 import type { ReactNode } from "react";
 import { AutocompleteMenu, type MenuCompletion, MenuSkeleton } from "@/components/ui/autocomplete-menu";
-import { applyMention, type MentionSection, mentionTrigger, type Person, peopleCompletions, personMention } from "@/components/ui/mention-menu";
+import {
+  applyMention,
+  dateCompletions,
+  type MentionSection,
+  mentionTrigger,
+  type Person,
+  peopleCompletions,
+  personMention,
+} from "@/components/ui/mention-menu";
 import { type BlockCompletion, blockCompletion, type SlashItem, slashCompletions } from "@/components/ui/slash-menu";
 
 type Block = BlockCompletion;
@@ -245,21 +253,8 @@ const PEOPLE = { name: "People", rank: 1 };
 export const LINK_TO_PAGE = { name: "Link to page", rank: 2 };
 const NEW_PAGE = { name: "New page", rank: 3 };
 
-const day = (offset: number) => new Date(Date.now() + offset * 864e5).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-
-const dateSource: CompletionSource = (ctx) => {
-  const found = mentionTrigger(ctx);
-  if (!found) return null;
-  return {
-    from: found.from,
-    queryFrom: found.queryFrom,
-    validFor: /^[\w ]*$/,
-    options: [
-      { label: "Today", section: DATE, apply: applyMention({ id: day(0), kind: "date", label: "Today" }) },
-      { label: "Remind me", detail: "Tomorrow 9am", section: DATE, apply: applyMention({ id: day(1), kind: "date", label: "Tomorrow 9:00 AM" }) },
-    ],
-  };
-};
+// Notion's days: Today and Tomorrow, then what the query names; its Remind me isn't here.
+const dateSource = dateCompletions({ section: DATE });
 
 function Avatar({ person }: { person: Person }) {
   return (

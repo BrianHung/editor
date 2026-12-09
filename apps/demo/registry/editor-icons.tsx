@@ -25,6 +25,7 @@ import { SFChecklist } from "sf-symbols-lib/monochrome/SFChecklist";
 import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFChevronLeftForwardslashChevronRight } from "sf-symbols-lib/monochrome/SFChevronLeftForwardslashChevronRight";
+import { SFChevronLeft } from "sf-symbols-lib/monochrome/SFChevronLeft";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { SFChevronUp } from "sf-symbols-lib/monochrome/SFChevronUp";
 import { SFCircleDashed } from "sf-symbols-lib/monochrome/SFCircleDashed";
@@ -131,6 +132,7 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
   SFChecklist: [28.35, 25.44],
   SFCheckmark: [21.68, 21.83],
   SFChevronDown: [21.69, 12.96],
+  SFChevronLeft: [14.87, 21.32],
   SFChevronLeftForwardslashChevronRight: [35.08, 23.75],
   SFChevronRight: [14.87, 21.32],
   SFChevronUp: [21.69, 12.86],
@@ -327,6 +329,7 @@ export const EditorIcons = {
   regex: sf(SFAsterisk),
   // Indicators
   check: sf(SFCheckmark),
+  chevronLeft: sf(SFChevronLeft),
   chevronRight: sf(SFChevronRight),
   chevronDown: sf(SFChevronDown),
   chevronUp: sf(SFChevronUp),

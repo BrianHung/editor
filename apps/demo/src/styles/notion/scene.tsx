@@ -75,6 +75,7 @@ const GROUP: Record<string, string> = {
   "Block equation": "Advanced blocks",
   ...Object.fromEntries(COLUMNS.map((label) => [label, "Advanced blocks"])),
   "Inline equation": "Inline",
+  Date: "Inline",
 };
 // Notion's own order: text and headings, the lists, then the boxes.
 const ORDER = [
@@ -100,6 +101,7 @@ const ORDER = [
   "Block equation",
   ...COLUMNS,
   "Inline equation",
+  "Date",
 ];
 
 /** Notion's `/` menu: its blocks in its order and groups. */

@@ -48,6 +48,7 @@ import { DiagramActions } from "@/components/ui/diagram-viewer";
 import { defineLastColorKey } from "@/components/ui/color-menu";
 import { palette as defaultPalette } from "@/components/ui/color-palette";
 import { ColumnControls } from "@/components/ui/column-controls";
+import { DatePicker } from "@/components/ui/date-picker";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { FindBar, findHighlights } from "@/components/ui/find-bar";
 import { defineFileBlock, FilePicker } from "@/components/ui/file-block";
@@ -271,7 +272,7 @@ export interface PageEditorProps {
 
 /**
  * A page: the text, `/` and `:` menus, a toolbar over the selection, a handle beside each block (⌘/
- * for its menu), the link at the cursor (⌘K), and find and replace (⌘F).
+ * for its menu), the link at the cursor (⌘K), a date mention's picker, and find and replace (⌘F).
  */
 export function PageEditor({
   defaultContent,
@@ -300,6 +301,7 @@ export function PageEditor({
       {toolbar ?? <BubbleToolbar onLink={openLink} palette={palette} />}
       <LinkPopover suggestions={linkSuggestions} />
       <MathEditor />
+      <DatePicker />
       <ImageControls breakout={mediaBreakout} />
       <FilePicker />
       <ColumnControls />

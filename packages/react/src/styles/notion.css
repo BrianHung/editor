@@ -851,6 +851,11 @@
   text-underline-offset: 0.1em;
 }
 
+/* A date mention, measured on a scratch page: "@Tomorrow" in the muted mention color at weight 400, its @ at 60%. */
+.style-notion [data-slot="editor-content"] [data-mention][data-kind="date"] {
+  font-weight: 400;
+}
+
 /*
  * The page, measured in Notion: a 708px text column (720 less its blocks' 6px sides); Full width
  * widens it to the gutters, which the scene sets (96px, 24px on a phone): a page editor alone in a

@@ -116,7 +116,7 @@ test("Mentions: one @ menu lists people, pages and issues under headings; each p
   const text = page.getByLabel("Mentions demo");
   await text.locator(":scope > p").last().click();
   await page.keyboard.type("@");
-  await expect.poll(() => groups(page, "Mentions")).toEqual(["People", "Pages", "Issues"]);
+  await expect.poll(() => groups(page, "Mentions")).toEqual(["Date", "People", "Pages", "Issues"]);
   await page.keyboard.type("eng-1");
   await expect(page.getByRole("listbox", { name: "Mentions" }).getByRole("option")).toHaveText([
     "ENG-123Menus open at the caret",

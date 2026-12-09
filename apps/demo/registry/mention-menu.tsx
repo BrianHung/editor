@@ -2,7 +2,7 @@
 
 import { type CompletionContext, type CompletionSection, type CompletionSource, completionSources, type Option } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
-import { type MentionAttrs, insertMention } from "@editor-components/mentions";
+import { type MentionAttrs, dateMention, dateSuggestions, formatLongDate, insertMention } from "@editor-components/mentions";
 import { useExtension } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useMemo } from "react";
@@ -156,6 +156,39 @@ export function searchMentions(search: MentionSearch, { section, keepEmpty }: Me
   };
 }
 
+export interface DateCompletionsOptions {
+  /** The heading over them. "Date" by default, first in the list. */
+  section?: string | CompletionSection;
+  /** The locale the days are written in, as `Intl` takes it. Default: the browser's. */
+  locale?: string;
+}
+
+/**
+ * The `@` completions for days: Today and Tomorrow while nothing is typed, then the days the query
+ * starts or names (`tom`, `next fri`, `dec 25`), each a date mention when picked.
+ */
+export function dateCompletions({
+  section = { name: MENTION_SECTIONS.date ?? "Date", rank: -1 },
+  locale,
+}: DateCompletionsOptions = {}): CompletionSource<MentionCompletion> {
+  return (ctx) => {
+    const at = mentionTrigger(ctx);
+    if (!at) return null;
+    return {
+      from: at.from,
+      queryFrom: at.queryFrom,
+      // Asked again as the query changes: the days are worked out from it, not filtered.
+      filter: false,
+      options: dateSuggestions(at.query, { locale }).map(({ label, date }) => ({
+        label,
+        section,
+        mention: { id: date, kind: "date", label, detail: label === formatLongDate(date, { locale }) ? undefined : formatLongDate(date, { locale }) },
+        apply: applyMention(dateMention(date, { locale })),
+      })),
+    };
+  };
+}
+
 export interface PeopleCompletionsOptions extends MentionCompletionsOptions {
   /** A person's picture in the row, instead of `MentionMenu`'s. */
   icon?: (person: Person) => ReactNode;
@@ -249,6 +282,8 @@ export interface MentionMenuProps {
   entities?: Mentionable[];
   /** Sections in order, each with its heading and its things, or a search for them. */
   sections?: MentionSection[];
+  /** Days first, under "Date": Today and Tomorrow, then what the query names (`tom`, `next fri`, `dec 25`). */
+  dates?: boolean;
   /** When nothing matches. "No results" by default. */
   empty?: ReactNode;
   className?: string;
@@ -256,11 +291,11 @@ export interface MentionMenuProps {
 
 /**
  * The `@` menu, on `AutocompleteMenu`: people, pages, issues, channels or anything else, under
- * their headings. It adds a completion source per section to the editor while it is mounted.
+ * their headings, and with `dates`, days first. It adds a completion source per section to the editor while it is mounted.
  * Picking a row inserts a mention of it when the editor has `defineMentions()`, and otherwise
  * writes `@Label`, linked to it when it has links.
  */
-export function MentionMenu({ people, group, entities, sections, empty, className }: MentionMenuProps) {
+export function MentionMenu({ people, group, entities, sections, dates, empty, className }: MentionMenuProps) {
   const all = useMemo(
     () => [...(people ? [{ name: group, items: people.map(personMention) }] : []), ...(entities ? sectionsByKind(entities) : []), ...(sections ?? [])],
     [people, group, entities, sections],
@@ -269,15 +304,16 @@ export function MentionMenu({ people, group, entities, sections, empty, classNam
     useMemo(
       () =>
         union(
+          dates ? completionSources.of(dateCompletions()) : union(),
           ...all.map((s, rank) => {
             const options = { section: s.name ? { name: s.name, rank } : undefined, keepEmpty: true };
             return completionSources.of(s.search ? searchMentions(s.search, options) : mentionCompletions(s.items ?? [], options));
           }),
         ),
-      [all],
+      [all, dates],
     ),
   );
-  const onlyPeople = all.every((s) => s.items?.every((item) => item.kind === "person"));
+  const onlyPeople = !dates && all.every((s) => s.items?.every((item) => item.kind === "person"));
   return (
     <AutocompleteMenu<MentionCompletion>
       aria-label={onlyPeople ? "People" : "Mentions"}
