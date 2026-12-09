@@ -63,6 +63,14 @@ export {
   outdentList,
   toggleList,
 } from "./flat-list";
+export {
+  defineInvisibleCharacters,
+  type InvisibleCharacter,
+  type InvisibleCharactersOptions,
+  isInvisibleCharacters,
+  setInvisibleCharacters,
+  toggleInvisibleCharacters,
+} from "./invisible-characters";
 export { defineFocusMode, type FocusModeOptions, isFocusMode, setFocusMode, toggleFocusMode } from "./focus-mode";
 export { defineList, indentListItem, outdentListItem, continueList, type ContinueListOptions, toggleBulletList, toggleOrderedList } from "./list";
 export { defineParagraph, setParagraph } from "./paragraph";

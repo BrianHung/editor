@@ -265,6 +265,8 @@
   --editor-block-selection-band: rgb(35 131 226 / 0.1);
   /* Blocks other than the one being written in, in focus mode (`defineFocusMode`) */
   --editor-focus-mode-opacity: 0.3;
+  /* Spaces, line breaks and paragraph ends shown by `defineInvisibleCharacters`. Unset, with a
+     fallback: --editor-invisible-characters-color (to --editor-placeholder, then --editor-muted) */
   /* Other people's cursors (@editor-components/collaboration): each is in its person's color,
      --editor-collab-color; their caret's line, the name above it, which fades after they stop moving
      and shows on hover, and how much of the color tints their selection */

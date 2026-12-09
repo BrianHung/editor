@@ -144,6 +144,11 @@
       "types": "./dist/inactive-selection/index.d.ts",
       "default": "./dist/inactive-selection/index.js"
     },
+    "./invisible-characters": {
+      "@editor-components/source": "./src/invisible-characters/index.ts",
+      "types": "./dist/invisible-characters/index.d.ts",
+      "default": "./dist/invisible-characters/index.js"
+    },
     "./italic": {
       "@editor-components/source": "./src/italic/index.ts",
       "types": "./dist/italic/index.d.ts",

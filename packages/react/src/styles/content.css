@@ -676,6 +676,29 @@
   transition: opacity 150ms ease;
 }
 
+/* Invisible characters (`defineInvisibleCharacters`): a space's ·, a line break's ¬ and a paragraph's ¶,
+   drawn by CSS so they are never text to select or copy */
+:where([data-slot="editor-invisible-character"]) {
+  color: var(--editor-invisible-characters-color, var(--editor-placeholder, var(--editor-muted)));
+  pointer-events: none;
+  user-select: none;
+}
+:where([data-slot="editor-invisible-character"][data-kind="space"]) {
+  position: relative;
+}
+:where([data-slot="editor-invisible-character"][data-kind="space"])::before {
+  content: "·";
+  position: absolute;
+  inset: 0;
+  text-align: center;
+}
+:where([data-slot="editor-invisible-character"][data-kind="break"])::before {
+  content: "¬";
+}
+:where([data-slot="editor-invisible-character"][data-kind="paragraph"])::before {
+  content: "¶";
+}
+
 /* Text colors and backgrounds (`defineColor`) draw from their own inline style; a background's box, and sub- and superscript */
 :where([data-slot="editor-content"]) :where(mark) {
   color: inherit;

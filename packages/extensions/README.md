@@ -56,6 +56,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `defineTrailingNode` | An empty paragraph after a last block that isn't one. Opt-in |
 | `definePlaceholder` | Text on an empty block, as `data-placeholder`, and the editor's `aria-placeholder` while the document is empty. Opt-in |
 | `defineFocusMode` | Every block but the one with the cursor fades; `setFocusMode(on)` and `toggleFocusMode()`. Opt-in |
+| `defineInvisibleCharacters` | Spaces as ·, line breaks as ¬ and each paragraph's end as ¶, as decorations only; `setInvisibleCharacters(visible)`, `toggleInvisibleCharacters()`, `isInvisibleCharacters(state)`. Opt-in. See [Invisible characters](#invisible-characters) |
 | `defineTypography` | Smart quotes and apostrophes, `--` —, `...` …, `->` →, `<-` ←, `>=` ≥, `<=` ≤, `!=` ≠, `+/-` ±, `(c)` ©, `(r)` ®, `(tm)` ™, `1/2` ½, `1/4` ¼, `3/4` ¾; each group off with an option. Opt-in. See [Typography](#typography) |
 
 Pasting Markdown, and Markdown in and out, are [`@editor-components/markdown`](../markdown/README.md). Each feature's Markdown rule is in `@editor-components/extensions/markdown`: `defineExtensionsMarkdown()` adds all of them.
@@ -77,6 +78,12 @@ Pasting Markdown, and Markdown in and out, are [`@editor-components/markdown`](.
 | `fractions` | `1/2` `1/4` `3/4` | ½ ¼ ¾, as a word of their own once a space follows, so 1/2/2026 stays |
 
 `defineTypography({ quotes: false, symbols: false })` keeps straight quotes and `(c)`. Notion, measured on a scratch page, replaces quotes, `--` (at once, on the second dash), `...`, the arrows, ≥, ≤ and ≠, but not ±, ©, ®, ™ or fractions, and its Backspace deletes the replacement rather than taking it back.
+
+### Invisible characters
+
+`defineInvisibleCharacters({ visible? })` shows what is otherwise blank, as Tiptap's InvisibleCharacters does: each space as ·, each line break (`hard_break`, or whichever node is the schema's `linebreakReplacement`) as ¬ and the end of each text block as ¶. They are decorations, so the document, the selection and what is copied never change. Each is a `[data-slot="editor-invisible-character"]` with a `data-kind` of `space`, `break` or `paragraph`; `content.css` draws its glyph with CSS in `--editor-invisible-characters-color` (unset, falling back to `--editor-placeholder`, then `--editor-muted`). A transaction redraws only the blocks it touched and maps the rest.
+
+They show from the start unless `visible: false`. `setInvisibleCharacters(visible)` and `toggleInvisibleCharacters()` show and hide them, and `isInvisibleCharacters(state)` says whether they show.
 
 ### Links
 
