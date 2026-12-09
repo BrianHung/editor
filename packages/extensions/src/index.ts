@@ -85,5 +85,5 @@ export {
 export { defineToggleHeading, isToggleHeading, setToggleHeading, type ToggleHeadingOptions, unsetToggleHeading } from "./toggle-heading";
 export { turnInto, type TurnIntoOptions } from "./turn-into";
 export { defineTrailingNode, type TrailingNodeOptions } from "./trailing-node";
-export { defineTypography } from "./typography";
+export { defineTypography, type TypographyOptions } from "./typography";
 export { defineUnderline, toggleUnderline } from "./underline";

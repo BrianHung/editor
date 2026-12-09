@@ -56,11 +56,27 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `defineTrailingNode` | An empty paragraph after a last block that isn't one. Opt-in |
 | `definePlaceholder` | Text on an empty block, as `data-placeholder`, and the editor's `aria-placeholder` while the document is empty. Opt-in |
 | `defineFocusMode` | Every block but the one with the cursor fades; `setFocusMode(on)` and `toggleFocusMode()`. Opt-in |
-| `defineTypography` | `->` →, `<-` ←, `>=` ≥, `<=` ≤, `!=` ≠, `--` —. Opt-in |
+| `defineTypography` | Smart quotes and apostrophes, `--` —, `...` …, `->` →, `<-` ←, `>=` ≥, `<=` ≤, `!=` ≠, `+/-` ±, `(c)` ©, `(r)` ®, `(tm)` ™, `1/2` ½, `1/4` ¼, `3/4` ¾; each group off with an option. Opt-in. See [Typography](#typography) |
 
 Pasting Markdown, and Markdown in and out, are [`@editor-components/markdown`](../markdown/README.md). Each feature's Markdown rule is in `@editor-components/extensions/markdown`: `defineExtensionsMarkdown()` adds all of them.
 
 `defineBasicExtension({ quoteTrigger: ">" })` gives `> ` to quotes, as Markdown does, and none to toggle lists; by default `" ` makes a quote and `> ` a toggle list.
+
+### Typography
+
+`defineTypography(options?)` replaces what you type with its typographic character, as Tiptap's Typography does, through prosemirror-inputrules (its own `smartQuotes` and `ellipsis`). Never in a code block or inline code, and Backspace right after a replacement takes it back, with or without `defineHistory`. Each group is on unless its option is `false`:
+
+| Option | Typed | Becomes |
+|---|---|---|
+| `quotes` | `"` `'` | “ ” ‘ ’, opening at the start of a block and after a space, a bracket, a quote, a dash or a line break, closing elsewhere, so an apostrophe is ’ |
+| `dashes` | `--` | —, once the next character isn't another `-`, so `---` still makes a divider |
+| `ellipsis` | `...` | … |
+| `arrows` | `->` `<-` | → ← |
+| `math` | `>=` `<=` `!=` `+/-` | ≥ ≤ ≠ ± |
+| `symbols` | `(c)` `(r)` `(tm)` | © ® ™, in either case |
+| `fractions` | `1/2` `1/4` `3/4` | ½ ¼ ¾, as a word of their own once a space follows, so 1/2/2026 stays |
+
+`defineTypography({ quotes: false, symbols: false })` keeps straight quotes and `(c)`. Notion, measured on a scratch page, replaces quotes, `--` (at once, on the second dash), `...`, the arrows, ≥, ≤ and ≠, but not ±, ©, ®, ™ or fractions, and its Backspace deletes the replacement rather than taking it back.
 
 ### Links
 
