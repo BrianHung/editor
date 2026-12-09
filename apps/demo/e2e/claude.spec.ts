@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { css, listLayout } from "./measured";
 import { positioned } from "./position";
 
 /** Claude's new-chat page, its box focused. */
@@ -157,4 +158,80 @@ test.describe("motion", () => {
     await expect(menu).toBeVisible();
     await expect(menu).toHaveCSS("transition-duration", "0s");
   });
+});
+
+/*
+ * Measured on claude.ai, kept here so a change to a token or to the content styles under them fails
+ * a test rather than drifts: the box's text and corners (352ff413, measured again in 1b6af02e and
+ * 077e365d, the home box 656px wide), its 430px before it scrolls, and its lists and to-dos
+ * (style.css).
+ */
+test("Claude, as measured: the box's 15/21px Figtree, 656px wide, 14px corners, 8px in and the text 8px more; it grows to 430px, then scrolls", async ({
+  page,
+}) => {
+  const { scene, box } = await claudeBox(page);
+  const composer = scene.locator("[data-slot=message-composer]");
+  expect(await css(box, ["font-family", "font-size", "line-height", "padding-left", "padding-right"])).toEqual({
+    "font-family": expect.stringMatching(/^Figtree, /),
+    "font-size": "15px",
+    "line-height": "21px",
+    "padding-left": "8px",
+    "padding-right": "8px",
+  });
+  expect(await css(composer, ["border-radius", "padding"])).toEqual({ "border-radius": "14px", padding: "8px" });
+  expect((await composer.boundingBox())!.width).toBe(656);
+  for (let i = 0; i < 25; i++) {
+    await page.keyboard.type(`line ${i}`);
+    await page.keyboard.press("Shift+Enter");
+  }
+  await expect.poll(async () => (await composer.boundingBox())!.height).toBe(430);
+  expect(await box.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+});
+
+test("Claude, as measured: each list level 2.5em in, items 0.25em apart; a to-do's 13px box 0.625em in, 0.5em before its text, struck through when done", async ({
+  page,
+}) => {
+  await page.goto("/gallery/#claude");
+  const nested = await listLayout(page.getByLabel("Claude nested lists"));
+  // 15px text on 21px lines: levels 37.5px apart, a line every 21 + 3.75px.
+  expect(nested.items.map(({ text, x }) => `${text} ${x}`)).toEqual([
+    "Bullets 37.5",
+    "a level in 75",
+    "and another 112.5",
+    "Numbers 37.5",
+    "a level in 75",
+    "and another 112.5",
+    // 0.625em + 13px + 0.5em: 2em, to the 0.125px.
+    "A to-do, done 29.88",
+    "One still to do 29.88",
+  ]);
+  const ys = nested.items.map(({ y }) => y);
+  expect(ys.slice(1).map((y, i) => Math.round((y - ys[i]!) * 100) / 100)).toEqual(Array(ys.length - 1).fill(24.75));
+  const todo = { x: 9.38, size: "13x13", radius: "2px", gap: 7.5 };
+  expect(nested.todos).toEqual([
+    { ...todo, done: "line-through 1" },
+    { ...todo, done: "none 1" },
+  ]);
+  // Flat lists are drawn as nested ones are, but for a flat to-do's text, which is at 2em itself.
+  const flat = await listLayout(page.getByLabel("Claude flat lists"));
+  expect(flat.items.map(({ y }) => y)).toEqual(ys);
+  expect(flat.items.map(({ x }) => x)).toEqual([37.5, 75, 112.5, 37.5, 75, 112.5, 30, 30]);
+  expect(flat.todos.map(({ gap, ...t }) => t)).toEqual(nested.todos.map(({ gap, ...t }) => t));
+
+  // Bullets a disc, a circle, then a square from there on; numbers 1., a., then i. from there on.
+  const { box } = await claudeBox(page);
+  const markers = async (start: string) => {
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.press("Backspace");
+    await page.keyboard.type(`${start}one`);
+    for (const line of ["two", "three", "four"]) {
+      await page.keyboard.press("Shift+Enter");
+      await page.keyboard.press("Tab");
+      await page.keyboard.type(line);
+    }
+    await expect(box.locator("li")).toHaveCount(4);
+    return box.locator(":is(ul, ol)").evaluateAll((els) => els.map((el) => getComputedStyle(el).listStyleType));
+  };
+  expect(await markers("- ")).toEqual(["disc", "circle", "square", "square"]);
+  expect(await markers("1. ")).toEqual(["decimal", "lower-alpha", "lower-roman", "lower-roman"]);
 });

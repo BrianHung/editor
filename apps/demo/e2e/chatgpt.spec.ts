@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { css, listLayout } from "./measured";
 import { positioned } from "./position";
 
 async function chatgpt(page: Page) {
@@ -168,4 +169,60 @@ test("ChatGPT: a list taller than its menu fades 16px at each end with more past
     el.scrollTop = el.scrollHeight;
   });
   await expect.poll(() => list.evaluate((el) => el.style.maskImage)).toMatch(/rgb\(0, 0, 0\) 16px, rgb\(0, 0, 0\) calc\(100% - 0px\)/);
+});
+
+/*
+ * Measured on chatgpt.com, kept here so a change to a token or to the content styles under them
+ * fails a test rather than drifts: the box's text and its corners (352ff413, measured again in
+ * 1b6af02e), where it starts to scroll (440dbf73), and its lists and to-dos (style.css).
+ */
+test("ChatGPT, as measured: the box's 16/26px text, 26px corners (28px once it grows), 8px in, scrolling past 286px", async ({ page }) => {
+  const { scene, box } = await chatgpt(page);
+  const composer = scene.locator("[data-slot=message-composer]");
+  expect(await css(box, ["font-family", "font-size", "line-height", "max-height"])).toEqual({
+    "font-family": expect.stringMatching(/^ui-sans-serif, /),
+    "font-size": "16px",
+    "line-height": "26px",
+    "max-height": "286px",
+  });
+  expect(await css(composer, ["border-radius", "padding"])).toEqual({ "border-radius": "26px", padding: "8px" });
+  await page.keyboard.type("one");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("two");
+  await expect(composer).toHaveCSS("border-radius", "28px");
+});
+
+test("ChatGPT, as measured: each list level 32px in, a disc or a number at every level; a to-do's 13px box 0.25em in, 8px before its text, left as it is when done", async ({
+  page,
+}) => {
+  await page.goto("/gallery/#chatgpt");
+  const nested = await listLayout(page.getByLabel("ChatGPT nested lists"));
+  expect(nested.items.map(({ text, x }) => `${text} ${x}`)).toEqual([
+    "Bullets 32",
+    "a level in 64",
+    "and another 96",
+    "Numbers 32",
+    "a level in 64",
+    "and another 96",
+    "A to-do, done 25",
+    "One still to do 25",
+  ]);
+  const todo = { x: 4, size: "13x13", radius: "2px", gap: 8 };
+  expect(nested.todos).toEqual([
+    { ...todo, done: "none 1" },
+    { ...todo, done: "none 1" },
+  ]);
+  // Flat lists are drawn as nested ones are, to the pixel.
+  expect(await listLayout(page.getByLabel("ChatGPT flat lists"))).toEqual(nested);
+  const lists = page.getByLabel("ChatGPT nested lists").locator(":is(ul, ol)");
+  expect(await lists.evaluateAll((els) => els.map((el) => getComputedStyle(el).listStyleType))).toEqual([
+    "disc",
+    "disc",
+    "disc",
+    "decimal",
+    "decimal",
+    "decimal",
+  ]);
+  const number = page.getByLabel("ChatGPT nested lists").locator("ol > li").first();
+  expect(await css(number, ["font-variant-numeric"], "::marker")).toEqual({ "font-variant-numeric": "tabular-nums" });
 });
