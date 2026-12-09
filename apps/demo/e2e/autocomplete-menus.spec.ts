@@ -4,7 +4,7 @@ import { positioned } from "./position";
 /** The cursor on a scene's empty last line: Notion's page, or a new line in Linear's description. */
 async function atEnd(page: Page, scene: "Notion" | "Linear") {
   await page.goto("/");
-  await page.getByRole("tab", { name: scene }).click();
+  await page.getByRole("tab", { name: scene, exact: true }).click();
   const region = page.getByRole("region", { name: scene });
   if (scene === "Notion") {
     const text = region.getByLabel("Page text");

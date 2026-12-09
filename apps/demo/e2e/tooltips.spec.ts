@@ -3,7 +3,7 @@ import { positioned } from "./position";
 
 test("Notion: the handle's buttons say what they do, under them, after the pointer rests", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: "Notion" }).click();
+  await page.getByRole("tab", { name: "Notion", exact: true }).click();
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > :not([data-page-title])").first().hover();
   const drag = page.getByRole("button", { name: "Block options" });
@@ -18,7 +18,7 @@ test("Notion: the handle's buttons say what they do, under them, after the point
 
 test("Linear: a toolbar button's tooltip has its name and its keys, above it", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: "Linear" }).click();
+  await page.getByRole("tab", { name: "Linear", exact: true }).click();
   await page
     .getByRole("region", { name: "Linear" })
     .getByLabel("Issue description")

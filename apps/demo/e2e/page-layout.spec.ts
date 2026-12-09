@@ -127,7 +127,7 @@ test("the header adds a cover and an icon over the title, the page menu sets the
 test("the home page shows each style flush in its frame, and the chat apps mid-conversation", async ({ page }) => {
   await page.goto("/");
   for (const style of ["Notion", "Linear", "Slack", "Claude", "ChatGPT"]) {
-    await page.getByRole("tab", { name: style }).click();
+    await page.getByRole("tab", { name: style, exact: true }).click();
     const scene = page.getByRole("region", { name: style });
     await expect(scene).toBeVisible();
     // No inset and no second border: the scene's edges are the frame's, inside its 1px border.
@@ -139,8 +139,8 @@ test("the home page shows each style flush in its frame, and the chat apps mid-c
   }
   // Not the new chat, which is the gallery's.
   await expect(page.getByRole("tab", { name: "New chat" })).toHaveCount(0);
-  await page.getByRole("tab", { name: "Claude" }).click();
+  await page.getByRole("tab", { name: "Claude", exact: true }).click();
   await expect(page.getByRole("region", { name: "Claude" }).getByLabel("Reply")).toBeVisible();
-  await page.getByRole("tab", { name: "ChatGPT" }).click();
+  await page.getByRole("tab", { name: "ChatGPT", exact: true }).click();
   await expect(page.getByRole("region", { name: "ChatGPT" }).getByText("How do I rename a git branch?")).toBeVisible();
 });

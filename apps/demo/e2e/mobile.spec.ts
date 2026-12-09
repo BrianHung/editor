@@ -7,7 +7,7 @@ test("Phone: no gallery style, nor an example, is wider than the screen", async 
   const width = () => page.evaluate(() => [document.documentElement.scrollWidth, document.body.scrollWidth, innerWidth]);
   await page.goto("/gallery/");
   for (const style of ["Notion", "Linear", "Slack", "Claude", "ChatGPT"]) {
-    await page.getByRole("tab", { name: style }).tap();
+    await page.getByRole("tab", { name: style, exact: true }).tap();
     await expect(page.getByRole("region", { name: style }).first()).toBeVisible();
     expect(await width(), style).toEqual([375, 375, 375]);
   }

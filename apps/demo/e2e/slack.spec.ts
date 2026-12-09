@@ -3,7 +3,7 @@ import { positioned } from "./position";
 
 async function slackBox(page: Page) {
   await page.goto("/");
-  await page.getByRole("tab", { name: "Slack" }).click();
+  await page.getByRole("tab", { name: "Slack", exact: true }).click();
   const slack = page.getByRole("region", { name: "Slack" });
   const box = slack.getByLabel("Message #general");
   await box.click();

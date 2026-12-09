@@ -6,7 +6,7 @@ import { positioned, toMiddle } from "./position";
 /** The Linear scene's comment box, empty and focused. */
 async function comment(page: Page) {
   await page.goto("/");
-  await page.getByRole("tab", { name: "Linear" }).click();
+  await page.getByRole("tab", { name: "Linear", exact: true }).click();
   const scene = page.getByRole("region", { name: "Linear" });
   const box = scene.getByRole("textbox").last();
   await box.click();
@@ -16,7 +16,7 @@ async function comment(page: Page) {
 /** The Linear scene's issue description, the caret on a new line after the list it ends with. */
 async function description(page: Page) {
   await page.goto("/");
-  await page.getByRole("tab", { name: "Linear" }).click();
+  await page.getByRole("tab", { name: "Linear", exact: true }).click();
   const text = page.getByRole("region", { name: "Linear" }).getByRole("textbox", { name: "Issue description" });
   await text.click();
   await focusSettled(page);
@@ -266,7 +266,7 @@ test("Linear: ⌘⇧9 makes a numbered list", async ({ page }) => {
 
 test("Linear: the selection toolbar runs in Linear's order", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: "Linear" }).click();
+  await page.getByRole("tab", { name: "Linear", exact: true }).click();
   const text = page.getByRole("region", { name: "Linear" }).getByLabel("Issue description");
   await text.locator("p").first().click();
   await focusSettled(page);
@@ -286,7 +286,7 @@ test("Linear: the selection toolbar runs in Linear's order", async ({ page }) =>
 
 test("Linear: a code block's line numbers stay put while its code scrolls; Enter on two blank lines at its end leaves it", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: "Linear" }).click();
+  await page.getByRole("tab", { name: "Linear", exact: true }).click();
   const text = page.getByRole("region", { name: "Linear" }).getByLabel("Issue description");
   await text.click();
   await focusSettled(page);
@@ -312,7 +312,7 @@ test("Linear: a code block's line numbers stay put while its code scrolls; Enter
 
 test("Linear: a code block's header ends with Delete, which takes the block out", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: "Linear" }).click();
+  await page.getByRole("tab", { name: "Linear", exact: true }).click();
   const text = page.getByRole("region", { name: "Linear" }).getByLabel("Issue description");
   await text.locator("p").first().click();
   await focusSettled(page);

@@ -4,7 +4,7 @@ import { positioned } from "./position";
 /** Where the open menu's box (its list's, or with `card`, its bordered card's) sits from the chip's box (the trigger and its query) in a style's scene. */
 async function offset(page: Page, scene: string, typed: string, menu: string, card = false) {
   await page.goto("/");
-  await page.getByRole("tab", { name: scene }).click();
+  await page.getByRole("tab", { name: scene, exact: true }).click();
   // The page's text in Notion, the comment box in Linear.
   const text =
     scene === "Notion"
