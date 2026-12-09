@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, definePlugin, effectOf } from "@editor-components/core";
+import { addEffects, changedRanges, defineEffect, definePlugin, effectOf } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -72,23 +72,11 @@ function decorateBetween(doc: Node, from: number, to: number): Decoration[] {
   return decorations;
 }
 
-/** The ranges of `tr.doc` its steps touched. */
-function changedRanges(tr: Transaction): [number, number][] {
-  const ranges: [number, number][] = [];
-  tr.mapping.maps.forEach((map, i) => {
-    const after = tr.mapping.slice(i + 1);
-    map.forEach((_oldFrom, _oldTo, from, to) => {
-      ranges.push([after.map(from, -1), after.map(to, 1)]);
-    });
-  });
-  return ranges;
-}
-
 /** Redraw only the textblocks a transaction touched; the rest of the set is mapped. */
 function update(decorations: DecorationSet, tr: Transaction): DecorationSet {
   let set = decorations.map(tr.mapping, tr.doc);
   const { doc } = tr;
-  for (const [changedFrom, changedTo] of changedRanges(tr)) {
+  for (const { from: changedFrom, to: changedTo } of changedRanges([tr])) {
     const from = Math.max(0, changedFrom - 1);
     const to = Math.min(doc.content.size, changedTo + 1);
     doc.nodesBetween(from, to, (node, pos) => {
