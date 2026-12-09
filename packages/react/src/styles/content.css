@@ -1251,10 +1251,17 @@
 :where([data-slot="editor-content"]) :where([data-slot="media-status"]) progress::-moz-progress-bar {
   background: var(--editor-file-progress-fill, var(--editor-accent));
 }
-:where([data-slot="editor-content"]) :where([data-slot="media-status"][data-state="failed"]) {
+:where([data-slot="editor-content"]) :where([data-slot="media-upload-name"]) {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--editor-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where([data-slot="editor-content"]) :where([data-slot="media-status"]:is([data-state="failed"], [data-state="stale"])) {
   color: var(--editor-file-error-foreground);
 }
-:where([data-slot="editor-content"]) :where([data-slot="media-retry"]) {
+:where([data-slot="editor-content"]) :where([data-slot="media-retry"], [data-slot="media-remove"]) {
   padding: 0 4px;
   border: 0;
   border-radius: var(--editor-file-radius);
@@ -1264,7 +1271,7 @@
   text-decoration: underline;
   cursor: pointer;
 }
-:where([data-slot="editor-content"]) :where([data-slot="media-retry"]):focus-visible {
+:where([data-slot="editor-content"]) :where([data-slot="media-retry"], [data-slot="media-remove"]):focus-visible {
   outline: 2px solid var(--editor-accent);
 }
 /* No source yet: a wide button, with the kind's icon, that opens the picker. */
@@ -1392,14 +1399,14 @@
 :where([data-slot="editor-content"]) :where([data-slot="file-progress"])::-moz-progress-bar {
   background: var(--editor-file-progress-fill, var(--editor-accent));
 }
-/* Failed: says so, with Retry. */
+/* Failed or unfinished: says so, with Retry or Remove. */
 :where([data-slot="editor-content"]) :where([data-slot="file-error"]) {
   flex: none;
   margin-inline-start: 6px;
   color: var(--editor-file-error-foreground);
   font-size: var(--editor-file-size-font-size);
 }
-:where([data-slot="editor-content"]) :where([data-slot="file-retry"]) {
+:where([data-slot="editor-content"]) :where([data-slot="file-retry"], [data-slot="file-remove"]) {
   flex: none;
   margin-inline-start: 4px;
   padding: 0 4px;
@@ -1412,7 +1419,7 @@
   text-decoration: underline;
   cursor: pointer;
 }
-:where([data-slot="editor-content"]) :where([data-slot="file-retry"]):focus-visible {
+:where([data-slot="editor-content"]) :where([data-slot="file-retry"], [data-slot="file-remove"]):focus-visible {
   outline: 2px solid var(--editor-accent);
 }
 /* In a line: as tall as the text. */

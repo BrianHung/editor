@@ -63,5 +63,14 @@ export {
   toggleWrap,
   wrapIn,
 } from "./commands";
+export {
+  defineFileDropHandler,
+  defineFilePasteHandler,
+  type FileDropOptions,
+  type FileHandler,
+  type FilePasteOptions,
+  fileDropHandlers,
+  filePasteHandlers,
+} from "./files";
 export { isSafeURL, type SafeURLOptions } from "./url";
 export { type BlockWidth, type BlockWidthOptions, blockWidthOf, defineBlockWidth, setBlockWidth } from "./width";

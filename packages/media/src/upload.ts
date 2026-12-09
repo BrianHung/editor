@@ -54,14 +54,28 @@ const readAsDataURL: MediaUpload = (file, { signal }) =>
 /** Where a block's files upload: its own `upload`, else the app's, else into `data:` URLs. */
 const uploaderOf = (state: EditorState, spec: MediaBlockSpec): MediaUpload => spec.upload ?? facetValue(state, mediaUpload) ?? readAsDataURL;
 
+/** How often an uploader renews its lease on the blocks it fills in, in ms. */
+export const LEASE_RENEW = 15_000;
+/**
+ * How long a peer waits for a lease to be renewed before it takes the upload as abandoned, in ms.
+ * Past a minute: a browser runs a hidden page's timers as seldom as once a minute.
+ */
+export const LEASE_TIMEOUT = 120_000;
+
 /** Where the block filling in from a file is, and how far it has got: what its view shows. */
 export interface MediaUploadState {
-  status: "uploading" | "failed";
+  /**
+   * `uploading`; `failed`, here or on the peer that uploaded it; or `stale`: another peer's upload
+   * whose uploader stopped saying it is still at it (it closed the page), so it won't finish.
+   */
+  status: "uploading" | "failed" | "stale";
   /**
    * This peer is uploading it: it has the file's `preview` and the upload's `progress`, and Retry
-   * when it fails. Another peer's upload is only `uploading`.
+   * when it fails. Another peer's upload has only its status and name.
    */
   local: boolean;
+  /** The file's name, as the document keeps it while it uploads. */
+  name: string | null;
   /** The file's object URL, to show until the block's source is in. */
   preview: string | null;
   /** The share uploaded, 0 to 1, once the upload has said. */
@@ -71,9 +85,24 @@ export interface MediaUploadState {
 /** The upload filling in the block at `pos`: this peer's, or another's as the document says; null when none is. */
 export function mediaUploadAt(state: EditorState, pos: number): MediaUploadState | null {
   const local = uploadAt(state, pos);
-  if (local) return { status: local.failed ? "failed" : "uploading", local: true, preview: local.preview, progress: local.failed ? null : local.progress };
-  return state.doc.nodeAt(pos)?.attrs.upload ? { status: "uploading", local: false, preview: null, progress: null } : null;
+  if (local)
+    return {
+      status: local.failed ? "failed" : "uploading",
+      local: true,
+      name: local.file.name,
+      preview: local.preview,
+      progress: local.failed ? null : local.progress,
+    };
+  const node = state.doc.nodeAt(pos);
+  const id: unknown = node?.attrs.upload;
+  if (!node || typeof id !== "string") return null;
+  const name: unknown = node.attrs.uploadName;
+  const status = node.attrs.uploadLease == null ? "failed" : mediaKey.getState(state)?.stale.has(id) ? "stale" : "uploading";
+  return { status, local: false, name: typeof name === "string" ? name : null, preview: null, progress: null };
 }
+
+/** What a block keeps of an upload while it is under way: its id, the file's name, and a fresh lease. */
+const marker = (id: string, file: File) => ({ upload: id, uploadName: file.name, uploadLease: Date.now() });
 
 /** The aborts of the uploads each view runs. */
 const running = new WeakMap<EditorView, Map<string, AbortController>>();
@@ -153,11 +182,18 @@ async function run(view: EditorView, spec: MediaBlockSpec, upload: Upload): Prom
     last = Math.round(share * 100);
     view.dispatch(addEffects(view.state.tr, uploadProgress.of({ id, progress: last / 100 })));
   };
+  // Other peers take an upload whose lease goes unrenewed as abandoned; while this one runs, renew it.
+  const renew = setInterval(() => {
+    const found = live();
+    if (found) view.dispatch(setAttrs(view.state.tr, found.pos, { uploadLease: Date.now() }).setMeta("addToHistory", false));
+  }, LEASE_RENEW);
   let src: string | null = null;
   try {
     src = (await uploaderOf(view.state, spec)(file, { onProgress, signal: controller.signal })).src;
   } catch {
     // Said below: the block keeps what it had, marked failed here.
+  } finally {
+    clearInterval(renew);
   }
   // A replaced source's shape goes in with it; the file has almost always said by now.
   if (upload.before) await Promise.race([measuring, new Promise((resolve) => setTimeout(resolve, 250))]);
@@ -167,12 +203,15 @@ async function run(view: EditorView, spec: MediaBlockSpec, upload: Upload): Prom
   if (!found) return false;
   const pos = found.pos;
   const source = spec.source ?? "src";
-  // Out of the history: the block is no longer uploading, and has what it had before the file.
-  const settle = setAttrs(view.state.tr, pos, { ...upload.before, upload: null }).setMeta("addToHistory", false);
   if (!src) {
-    view.dispatch(addEffects(settle, uploadFailed.of(id)));
+    // Out of the history. A block the upload put in stays marked, its lease ended, so every peer
+    // sees it failed; one that was there gets back what it had before the file.
+    const failed = upload.before ? { ...upload.before, upload: null, uploadName: null, uploadLease: null } : { uploadLease: null };
+    view.dispatch(addEffects(setAttrs(view.state.tr, pos, failed).setMeta("addToHistory", false), uploadFailed.of(id)));
     return false;
   }
+  // Out of the history: the block is no longer uploading, and has what it had before the file.
+  const settle = setAttrs(view.state.tr, pos, { ...upload.before, upload: null, uploadName: null, uploadLease: null }).setMeta("addToHistory", false);
   const attrs = { ...(upload.before ? { aspectRatio: null, ...spec.fileAttrs?.(file), ...measured } : {}), [source]: src };
   if (upload.before) {
     view.dispatch(addEffects(settle, uploadDone.of({ id })));
@@ -211,7 +250,7 @@ export async function uploadMedia(
     const id = newId();
     const type = state.schema.nodes[spec.name];
     if (!type) continue;
-    const block = type.create({ ...attrs, ...spec.fileAttrs?.(file), upload: id });
+    const block = type.create({ ...attrs, ...spec.fileAttrs?.(file), ...marker(id, file) });
     tr.insert(at, block);
     next = at + block.nodeSize;
     started.push({ spec, upload: { id, pos: at, file, preview: URL.createObjectURL(file), progress: null, failed: false, before: null } });
@@ -247,7 +286,9 @@ export async function replaceMedia(view: EditorView, file: File, pos?: number): 
   // A failed upload into this block gives way to this one.
   const failed = uploadAt(view.state, block.pos);
   if (failed) view.dispatch(addEffects(view.state.tr, uploadDone.of({ id: failed.id })));
-  view.dispatch(addEffects(setAttrs(view.state.tr, block.pos, { ...fileAttrs, upload: upload.id }), addUploads.of([upload])).setMeta("addToHistory", false));
+  view.dispatch(
+    addEffects(setAttrs(view.state.tr, block.pos, { ...fileAttrs, ...marker(upload.id, file) }), addUploads.of([upload])).setMeta("addToHistory", false),
+  );
   return run(view, spec, upload);
 }
 
@@ -256,7 +297,7 @@ export async function retryMediaUpload(view: EditorView, pos?: number): Promise<
   const block = blockAt(view.state, pos);
   const failed = block && uploadAt(view.state, block.pos);
   if (!block || !failed?.failed) return false;
-  const attrs = { ...(failed.before ? block.spec.fileAttrs?.(failed.file) : {}), upload: failed.id };
+  const attrs = { ...(failed.before ? block.spec.fileAttrs?.(failed.file) : {}), ...marker(failed.id, failed.file) };
   view.dispatch(addEffects(setAttrs(view.state.tr, block.pos, attrs), uploadRetried.of(failed.id)).setMeta("addToHistory", false));
   return run(view, block.spec, { ...failed, failed: false, progress: null });
 }

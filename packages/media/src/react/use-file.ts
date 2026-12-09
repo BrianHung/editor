@@ -1,4 +1,4 @@
-import { type FileAttrs, fileAttrsOf, formatFileSize, isSafeMediaSrc, openMediaPicker, removeMedia, setMediaAttrs } from "@editor-components/media";
+import { type FileAttrs, fileAttrsOf, formatFileSize, isSafeMediaSrc, openMediaPicker, setMediaAttrs } from "@editor-components/media";
 import { useEditorView } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { useCallback } from "react";
@@ -17,6 +17,8 @@ export interface UseFileBlock extends FileAttrs {
   editable: boolean;
   /** Its picker is open. */
   pickerOpen: boolean;
+  /** The upload that failed was this peer's, so Retry has its file; elsewhere, Remove. */
+  canRetry: boolean;
   /** Upload the file that failed again. */
   retry: () => void;
   /** Download it, or open it in a new tab when its address is on another site. */
@@ -62,12 +64,13 @@ export function useFileBlock(): UseFileBlock {
     href: block.status === "ready" && isSafeMediaSrc(attrs.src) ? attrs.src : undefined,
     editable: block.editable,
     pickerOpen: block.pickerOpen,
+    canRetry: block.canRetry,
     retry: block.retry,
     download: useCallback(() => downloadFile(attrs.src, attrs.name), [attrs.src, attrs.name]),
     rename: useCallback((name: string) => run((view, pos) => setMediaAttrs({ name }, pos, "file")(view.state, view.dispatch)), [run]),
     // The picker takes focus, not the text.
     replace: useCallback(() => run((view, pos) => openMediaPicker(pos)(view.state, view.dispatch)), [run]),
-    remove: useCallback(() => run((view, pos) => removeMedia(pos)(view.state, view.dispatch)), [run]),
+    remove: block.remove,
   };
 }
 

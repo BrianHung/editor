@@ -21,7 +21,18 @@ test("images, videos and files read in from HTML with their shape, write out as 
   const { view, doc } = page(html);
   expect(doc()).toBe('doc(image("Sales ", strong("up")), image, paragraph("An ", image_inline, " in a line"), video("Launch"), video, video, file)');
   const [figure, lone, line, video, bare, unsafe, file] = view.state.doc.children;
-  expect(figure!.attrs).toEqual({ src: "/a.png", alt: "A chart", title: null, width: 320, align: "start", aspectRatio: 1.7778, layout: null, upload: null });
+  expect(figure!.attrs).toEqual({
+    src: "/a.png",
+    alt: "A chart",
+    title: null,
+    width: 320,
+    align: "start",
+    aspectRatio: 1.7778,
+    layout: null,
+    upload: null,
+    uploadName: null,
+    uploadLease: null,
+  });
   expect(lone!.attrs).toMatchObject({ src: "/b.png", alt: "", width: 400, aspectRatio: 1.3333 });
   expect(line!.child(1).attrs).toEqual({ src: "/c.png", alt: "icon", title: null });
   expect(video!.attrs).toMatchObject({ src: "https://cdn.example/a.mp4", poster: "data:image/png;base64,iVBORw0KGgo=" });

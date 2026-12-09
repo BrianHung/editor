@@ -63,7 +63,9 @@ Every captioned media block has:
 | `width` | CSS pixels, a percentage of the column, or `null` | How wide it is. `"100%"` fills the column; `null` is its natural width, never wider than the column. |
 | `aspectRatio` | Width over height, or `null` | Its shape, so it keeps its box before its file loads. Written as `data-aspect-ratio`, and as the `height` of a block with a width in pixels. |
 | `layout` | `null`, `wide`, `full` | How far past the text column it reaches on a page (`defineBlockWidth` from `@editor-components/core`, as for code blocks and tables), written as `data-layout`. |
-| `upload` | An id, or `null` | The upload filling the block in, while one is under way. |
+| `upload` | An id, or `null` | The upload filling the block in, while one is under way or after it failed. |
+| `uploadName` | A file name, or `null` | The file uploading, so other peers can say which. |
+| `uploadLease` | A time in ms, or `null` | When the uploader last said it is still at it; `null` once the upload failed. |
 
 `aspectRatio` comes from the file as its upload starts, or from the source when a link goes in, measured off the page by the peer that put it in. A block with no width also takes the natural width then. HTML with `width` and `height` gives it too.
 
@@ -71,16 +73,21 @@ Every captioned media block has:
 
 `defineMediaUpload(upload)` sets where every media block's files go: pasted, dropped, or chosen in a picker. A `MediaUpload` takes the file and `{ onProgress, signal }`, and returns the URL the block keeps. Call `onProgress({ loaded, total })` as it goes, and stop when `signal` aborts. A kind's own `upload` option, of the same shape, wins over it. Without either, files become `data:` URLs.
 
-A block goes in as its upload starts. Its `upload` attribute holds the upload's id until it is done, so every peer sees it uploading rather than empty. The peer uploading it also shows the file itself and how far it has got. When the upload is done, the block takes its address outside the undo history, so undo removes the block in one step.
+A block goes in as its upload starts. Its `upload` attributes hold the upload's id and the file's name until it is done, so every peer sees "Uploading… photo.png" rather than an empty block. The peer uploading it also shows the file itself and how far it has got. When the upload is done, the block takes its address outside the undo history, so undo removes the block in one step.
+
+While it runs, the uploader renews `uploadLease` every 15 seconds. A peer that sees the lease go two minutes without changing takes the uploader as gone (it closed the page, or lost its connection) and shows the block as `stale`: "Upload didn't finish", with Remove. Peers time only the change, never the lease against their own clock, so their clocks needn't agree; and a lease that moves again puts the block back to uploading.
 
 | Event | Result |
 |---|---|
 | The block is deleted or undone, or the editor closes | The upload's `signal` aborts |
-| The upload fails | The block stays as it was, marked failed on this peer, with Retry: `retryMediaUpload(view, pos?)` |
+| The upload fails | A block it put in stays, marked failed for every peer: Retry (`retryMediaUpload(view, pos?)`) on the peer with the file, Remove on the others. A block whose source it was replacing keeps what it had |
+| The uploader goes away mid-upload | Other peers show "Upload didn't finish", with Remove |
 | A file replaces a block's source (`replaceMedia(view, file, pos?)`) | The new source and the file's attributes are one undo step |
 | Redo brings back a block whose upload finished | It comes back with its address |
 
-`mediaUploadAt(state, pos)` gives a block's upload: `status` (`uploading` or `failed`), whether it is `local`, and on this peer its `preview` and `progress`. It is `null` when none is under way.
+`mediaUploadAt(state, pos)` gives a block's upload: `status` (`uploading`, `failed` or `stale`), whether it is `local`, the file's `name`, and on this peer its `preview` and `progress`. It is `null` when none is under way.
+
+Files pasted and dropped come in through core's `defineFilePasteHandler` and `defineFileDropHandler`, at high priority. A handler of your own above them sees the files first.
 
 ## A media block of your own
 
@@ -158,11 +165,11 @@ The views are built from the headless parts in `MediaBlock`: `Root`, `Frame`, `R
 - `data-media`, and the kind's attribute (`data-image`).
 - `data-align`, and `data-layout` past the text column.
 - `data-selected`, `data-caption="hidden"` and `data-resizing`.
-- `data-status`: `empty`, `uploading`, `failed` or `ready`. `data-empty` is set when the status is `empty`.
+- `data-status`: `empty`, `uploading`, `failed`, `stale` or `ready`. `data-empty` is set when the status is `empty`.
 - `aria-busy` while the block uploads.
 - Its size, in `--editor-media-width`, `--editor-media-height` and `--editor-media-aspect`.
 
-`Status` says how far an upload has got, or that it failed, with Retry. A file's row is `FileRow`, and `useFileBlock()` gives its state and actions (`download`, `rename`, `replace`, `retry`, `remove`). `@editor-components/react/content.css` styles every part from the `--editor-media-*` and `--editor-file-*` tokens. For other words, wrap the editor in `<MediaLabels.Provider value={…}>`.
+`Status` says how far an upload has got and the file's name, or that it failed (with Retry on the peer that has the file, Remove elsewhere) or didn't finish (with Remove). `useMediaBlock()` has `uploadName`, `canRetry`, `retry` and `remove` for a status of your own. A file's row is `FileRow`, and `useFileBlock()` gives its state and actions (`download`, `rename`, `replace`, `retry`, `remove`). `@editor-components/react/content.css` styles every part from the `--editor-media-*` and `--editor-file-*` tokens. For other words, wrap the editor in `<MediaLabels.Provider value={…}>`.
 
 Resize handles are focusable separators. The arrow keys move one ten pixels a press, or fifty with Shift, and a centred block grows on both sides.
 

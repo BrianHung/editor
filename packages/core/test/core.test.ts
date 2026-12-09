@@ -1,3 +1,4 @@
+import { Slice } from "prosemirror-model";
 import { InputRule, undoInputRule } from "prosemirror-inputrules";
 import { EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -17,6 +18,8 @@ import {
   isSafeURL,
   remote,
   remoteTransactions,
+  defineFileDropHandler,
+  defineFilePasteHandler,
   defineInputRule,
   defineKeymap,
   defineMarks,
@@ -279,4 +282,58 @@ test("effects: typed values a transaction carries, read back by their kind, in o
   expect(hasEffect(tr, close)).toBe(true);
   expect(hasEffect(state.tr, close)).toBe(false);
   expect(effectsOf(state.tr, open)).toEqual([]);
+});
+
+describe("file handlers", () => {
+  const pdf = new File(["%PDF"], "a.pdf", { type: "application/pdf" });
+  const paste = (view: EditorView, files: File[]) =>
+    view.someProp("handlePaste", (f) => f(view, { clipboardData: { files, getData: () => "" } } as unknown as ClipboardEvent, Slice.empty));
+
+  test("files pasted go to the handlers, highest priority first, until one takes them", () => {
+    const seen: string[] = [];
+    const view = mount(
+      union(
+        basics(),
+        defineFilePasteHandler(({ files }) => (seen.push(`default ${files[0]!.name}`), true)),
+        withPriority(
+          defineFilePasteHandler(() => (seen.push("high"), false)),
+          Priority.high,
+        ),
+      ),
+      "<p>hi</p>",
+    );
+    expect(paste(view, [pdf])).toBe(true);
+    expect(seen).toEqual(["high", "default a.pdf"]);
+    // A paste with no files never reaches them.
+    expect(paste(view, [])).toBeFalsy();
+    expect(seen).toHaveLength(2);
+    view.destroy();
+  });
+
+  test("files dropped from outside go to the drop handlers, with where they fell; a move inside the editor doesn't", () => {
+    const seen: number[] = [];
+    const view = mount(
+      union(
+        basics(),
+        defineFileDropHandler(({ pos }) => (seen.push(pos), true)),
+      ),
+      "<p>hi</p>",
+    );
+    view.posAtCoords = () => ({ pos: 2, inside: -1 });
+    let prevented = false;
+    const drop = (moved: boolean) =>
+      view.someProp("handleDrop", (f) =>
+        f(
+          view,
+          { dataTransfer: { files: [pdf] }, clientX: 0, clientY: 0, preventDefault: () => (prevented = true) } as unknown as DragEvent,
+          Slice.empty,
+          moved,
+        ),
+      );
+    expect(drop(true)).toBeFalsy();
+    expect(drop(false)).toBe(true);
+    expect(seen).toEqual([2]);
+    expect(prevented).toBe(true);
+    view.destroy();
+  });
 });

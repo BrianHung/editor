@@ -6,6 +6,7 @@ import {
   mediaUploadAt,
   type MediaWidth,
   openMediaPicker,
+  removeMedia,
   retryMediaUpload,
   setMediaAttrs,
   spansWidth,
@@ -36,9 +37,10 @@ export type MediaResizeSide = "left" | "right" | "bottom";
 
 /**
  * Where a media block is: waiting for a source (`empty`), filling in from a file (`uploading`, here
- * or on another peer), failed to (`failed`, with Retry here), or showing its source (`ready`).
+ * or on another peer), failed to (`failed`, with Retry here), left unfinished by a peer that went
+ * away mid-upload (`stale`), or showing its source (`ready`).
  */
-export type MediaStatus = "empty" | "uploading" | "failed" | "ready";
+export type MediaStatus = "empty" | "uploading" | "failed" | "stale" | "ready";
 
 /** Options for `MediaBlock.Root`: what the block draws from, and how small it resizes. */
 export interface MediaBlockOptions {
@@ -67,6 +69,10 @@ export interface UseMediaBlock {
   pickerOpen: boolean;
   editable: boolean;
   status: MediaStatus;
+  /** The name of the file uploading into it, here or on another peer, as the document keeps it. */
+  uploadName: string | null;
+  /** The upload that failed was this peer's, so Retry has its file. */
+  canRetry: boolean;
   /** The file uploading into it here: its object URL, shown meanwhile. */
   preview: string | null;
   /** The share uploaded, 0 to 1, while it uploads here and the upload says; else null. */
@@ -95,6 +101,8 @@ export interface UseMediaBlock {
   setPickerOpen: (open: boolean) => void;
   /** Upload the file that failed again. */
   retry: () => void;
+  /** Delete the block: a failed or unfinished upload's way out. */
+  remove: () => void;
   /** Start dragging a handle, from its `pointerdown`. */
   startResize: (side: MediaResizeSide) => (event: ReactPointerEvent<HTMLElement>) => void;
   /** Move a handle a step with the arrow keys (ten pixels, fifty with Shift), from its `keydown`. */
@@ -153,7 +161,8 @@ export function useMediaBlockState({
   const value: unknown = node.attrs[source];
   const own = typeof value === "string" ? value : "";
   const preview = upload?.local ? upload.preview : null;
-  const status: MediaStatus = upload?.status === "failed" ? "failed" : upload && (upload.local || !own) ? "uploading" : own ? "ready" : "empty";
+  const status: MediaStatus =
+    upload?.status === "failed" || upload?.status === "stale" ? upload.status : upload && (upload.local || !own) ? "uploading" : own ? "ready" : "empty";
 
   const select = useCallback(() => {
     if (!view) return;
@@ -169,6 +178,9 @@ export function useMediaBlockState({
   );
   const retry = useCallback(() => {
     if (view && !view.isDestroyed) void retryMediaUpload(view, getPos());
+  }, [view, getPos]);
+  const remove = useCallback(() => {
+    if (view && !view.isDestroyed) removeMedia(getPos())(view.state, view.dispatch);
   }, [view, getPos]);
 
   /** The size a handle moved by `dx`, `dy` from where it started gives, from the frame's size then. */
@@ -240,6 +252,8 @@ export function useMediaBlockState({
     pickerOpen,
     editable,
     status,
+    uploadName: upload?.name ?? null,
+    canRetry: !!upload?.local,
     preview,
     progress: upload?.local ? upload.progress : null,
     src: preview ?? own,
@@ -255,6 +269,7 @@ export function useMediaBlockState({
     select,
     setPickerOpen,
     retry,
+    remove,
     startResize,
     resizeByKey,
     frameRef,

@@ -93,11 +93,21 @@ export const mediaAttrs: Record<keyof MediaAttrs, AttributeSpec> = {
 };
 
 /**
- * `upload`, for a block that takes files: the id of the upload filling it in, while one is under
- * way, or `null`. It is in the document, so every peer sees the block as uploading rather than empty.
- * Only the peer that started the upload sets it and clears it.
+ * What a block that takes files keeps of an upload into it, in the document, so every peer sees it
+ * rather than an empty block. Only the peer that started the upload writes them:
+ *
+ * - `upload`: the upload's id while one is under way or failed, else `null`.
+ * - `uploadName`: the file's name, which other peers show: "Uploading photo.png…".
+ * - `uploadLease`: when the uploader last said it is still uploading (a time in ms, renewed every
+ *   few seconds), or `null` once it failed. A peer that sees it unchanged for a while takes the
+ *   uploader as gone: the upload didn't finish. Peers compare it with nothing but its last value,
+ *   so their clocks needn't agree.
  */
-export const uploadAttrs: Record<"upload", AttributeSpec> = { upload: { default: null, validate: "string|null" } };
+export const uploadAttrs: Record<"upload" | "uploadName" | "uploadLease", AttributeSpec> = {
+  upload: { default: null, validate: "string|null" },
+  uploadName: { default: null, validate: "string|null" },
+  uploadLease: { default: null, validate: "number|null" },
+};
 
 /** A positive number from an attribute, rounded to whole pixels, or `null`. */
 export const parseSize = (value: string | null): number | null => {

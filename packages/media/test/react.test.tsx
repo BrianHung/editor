@@ -80,15 +80,29 @@ test("the toolbar sets a share of the column, the alignment and alt text, and ke
   expect(toolbar.open).toBe(true);
 });
 
+/** An image another peer put in and is uploading into, as it arrives here. */
+const remoteUpload = (attrs: Record<string, unknown>) =>
+  act(() => view.dispatch(addEffects(view.state.tr.insert(0, view.state.schema.nodes.image!.create(attrs)), remote.of(true))));
+
 test("an image another peer is uploading keeps its box and says it is uploading, with no button to pick one", async () => {
   const { container } = await mount("<p></p>");
-  act(() =>
-    view.dispatch(addEffects(view.state.tr.insert(0, view.state.schema.nodes.image!.create({ upload: "u1", aspectRatio: 1.5, width: 300 })), remote.of(true))),
-  );
+  remoteUpload({ upload: "u1", uploadName: "photo.png", uploadLease: 1, aspectRatio: 1.5, width: 300 });
   const figure = container.querySelector<HTMLElement>("figure[data-image]")!;
   expect(figure.dataset.status).toBe("uploading");
   expect(figure.getAttribute("aria-busy")).toBe("true");
   expect(figure.style.getPropertyValue("--editor-media-aspect")).toBe("1.5");
   expect(figure.querySelector("[data-slot=media-status]")?.getAttribute("role")).toBe("status");
   expect(figure.querySelector("[data-slot=media-placeholder]")).toBeNull();
+  expect(figure.querySelector("[data-slot=media-upload-name]")?.textContent).toBe("photo.png");
+});
+
+test("an image whose upload failed on another peer says so, with Remove rather than Retry", async () => {
+  const { container } = await mount("<p></p>");
+  remoteUpload({ upload: "u1", uploadName: "photo.png", uploadLease: null });
+  const figure = container.querySelector<HTMLElement>("figure[data-image]")!;
+  expect(figure.dataset.status).toBe("failed");
+  expect(figure.querySelector("[role=alert]")?.textContent).toBe("Upload failed");
+  expect(figure.querySelector("[data-slot=media-retry]")).toBeNull();
+  act(() => fireEvent.click(figure.querySelector("[data-slot=media-remove]")!));
+  expect(view.state.doc.toString()).toBe("doc(paragraph)");
 });

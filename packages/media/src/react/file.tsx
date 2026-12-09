@@ -6,10 +6,11 @@ import { useFileBlock } from "./use-file";
 
 /**
  * The row of a file block, inside its frame: with no file, a button that opens its picker; while it
- * uploads, its name and a `<progress>` (here) or "Uploading…" (on another peer); when that failed,
- * an alert and Retry; and with its file, a link with its name and size that downloads it.
- * `children` go after it: a menu of your own. Inside are `[data-slot=file-link]`, `file-name`,
- * `file-size`, `file-progress`, `file-error` and `file-retry`.
+ * uploads, its name and a `<progress>`; when that failed, an alert and Retry (on the peer with the
+ * file) or Remove (elsewhere); when its uploader went away mid-upload, "Upload didn't finish" and
+ * Remove; and with its file, a link with its name and size that downloads it. `children` go after
+ * it: a menu of your own. Inside are `[data-slot=file-link]`, `file-name`, `file-size`,
+ * `file-progress`, `file-error`, `file-retry` and `file-remove`.
  */
 export function FileRow({ children }: { children?: ReactNode }) {
   const file = useFileBlock();
@@ -24,16 +25,22 @@ export function FileRow({ children }: { children?: ReactNode }) {
         {children}
       </span>
     );
-  if (file.status === "failed")
+  if (file.status === "failed" || file.status === "stale")
     return (
-      <span data-slot="file-link">
+      <span data-slot="file-link" data-state={file.status}>
         {name}
         <span data-slot="file-error" role="alert">
-          {labels.failed}
+          {file.status === "stale" ? labels.stale : labels.failed}
         </span>
-        <button type="button" data-slot="file-retry" disabled={!file.editable} onClick={file.retry}>
-          {labels.retry}
-        </button>
+        {file.canRetry ? (
+          <button type="button" data-slot="file-retry" disabled={!file.editable} onClick={file.retry}>
+            {labels.retry}
+          </button>
+        ) : (
+          <button type="button" data-slot="file-remove" disabled={!file.editable} onClick={file.remove}>
+            {labels.remove}
+          </button>
+        )}
         {children}
       </span>
     );

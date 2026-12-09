@@ -123,7 +123,7 @@ function FileMenu({ anchor }: { anchor: () => Element | null }) {
 
 /**
  * A file block: the file's icon, name and size in a row that downloads it (or opens it in a new tab),
- * with a ⋯ menu at its end; while it uploads, its progress; when that failed, Retry; with no file, a
+ * with a ⋯ menu at its end; while it uploads, its progress; when that failed, Retry (Remove, for another peer's upload or one that didn't finish); with no file, a
  * button that opens its picker. On `@editor-components/media/react`'s hook and `MediaBlock`'s parts,
  * drawn by `content.css` and the --editor-file-* tokens.
  */

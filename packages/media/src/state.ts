@@ -36,6 +36,14 @@ export const uploadDone = defineEffect<{ id: string; settle?: Record<string, unk
 export const uploadSettled = defineEffect<{ id: string; attrs: Record<string, unknown> }>();
 /** Open the picker of the block at a position, or close it (null). */
 export const pickerEffect = defineEffect<number | null>();
+/** Uploads, by id, whose uploader this peer takes as gone: their lease went unrenewed. */
+export const uploadsStale = defineEffect<readonly string[]>();
+
+/** An upload the document says is under way or failed, on any peer: where its block is, and its lease. */
+export interface PendingUpload {
+  pos: number;
+  lease: number | null;
+}
 
 export interface MediaState {
   /** Uploads this peer runs, and failed ones it can retry. */
@@ -46,6 +54,10 @@ export interface MediaState {
   picker: number | null;
   /** Sources this peer put in that have no `aspectRatio` yet, to measure; each with a running count. */
   measure: readonly { serial: number; src: string; name: string }[];
+  /** Every upload the document marks, by id: this peer's and other peers'. */
+  pending: ReadonlyMap<string, PendingUpload>;
+  /** The marked uploads this peer takes as abandoned: their lease stopped being renewed. */
+  stale: ReadonlySet<string>;
 }
 
 export const mediaKey = new PluginKey<MediaState>("media");

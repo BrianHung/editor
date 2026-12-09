@@ -1,12 +1,16 @@
 import { defineYjsCursors } from "@editor-components/collaboration/yjs";
 import { defineKeymap, definePlugin, parseContent, Priority, remoteTransactions, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineFile, defineImage, defineMediaUpload } from "@editor-components/media";
+import { defineImageViews } from "@editor-components/media/react";
 import type { Plugin } from "prosemirror-state";
 import { useState } from "react";
 import { prosemirrorToYXmlFragment, redoCommand, undoCommand, ySyncPlugin, ySyncPluginKey, yUndoPlugin } from "y-prosemirror";
 import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate, removeAwarenessStates } from "y-protocols/awareness";
 import * as Y from "yjs";
+import { defineFileBlock } from "@/components/ui/file-block";
 import { connection, type Person, Peers, people, SEED } from "./shared/peers";
+import { upload } from "./shared/upload";
 
 /** One person's copy of the document, and their presence: who they are and where their cursor is. */
 function replica(person: Person) {
@@ -58,12 +62,17 @@ function room() {
  * y-prosemirror in an editor: the document is the replica's, cursors come from its awareness
  * (`defineYjsCursors`), and undo takes back only this person's changes. The plugins are made once,
  * so turning the connection off and on keeps their state. `seed` is HTML for a replica that starts
- * with the document.
+ * with the document. Images and files paste in and upload, and the other editor follows the upload.
  */
 function yjs(r: Replica, seed?: string) {
   let plugins: Plugin[] | undefined;
   return union(
     defineBasicExtension(),
+    defineImage(),
+    defineImageViews(),
+    defineFile(),
+    defineFileBlock(),
+    defineMediaUpload(upload),
     definePlugin(({ schema }) => {
       if (seed && r.fragment.length === 0) prosemirrorToYXmlFragment(parseContent(schema, seed), r.fragment);
       plugins ??= [ySyncPlugin(r.fragment), yUndoPlugin()];

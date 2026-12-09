@@ -153,6 +153,21 @@ const listKeys = withPriority(enter.handler(continueList()), Priority.high);
 
 `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent` are built in, bound to Enter, Backspace, Delete, Tab and Shift+Tab. The first three fall back to ProseMirror's base keymap commands. A plugin's `handleKeyDown` and a keymap at a priority above low still run before any handler, so an open menu takes Enter first.
 
+## Files pasted and dropped
+
+`defineFilePasteHandler(handler)` and `defineFileDropHandler(handler)` give files pasted into the editor, or dropped on it from outside, to `handler`, before ProseMirror's own paste and drop. Handlers run highest priority first until one returns true; a drop one took has its default prevented. A drop's handler also gets `pos`, the position under the pointer:
+
+```ts
+import { defineFileDropHandler, defineFilePasteHandler, union } from "@editor-components/core";
+
+const attachments = union(
+  defineFilePasteHandler(({ view, files }) => attach(view, files, view.state.selection.from)),
+  defineFileDropHandler(({ view, files, pos }) => attach(view, files, pos)),
+);
+```
+
+A paste with no files, and a drag that moves content inside the editor, never reach them. `@editor-components/media` takes its files this way.
+
 ## Collaboration
 
 A collaboration binding (y-prosemirror, prosemirror-collab, Automerge, Loro) dispatches another peer's edits as transactions. `isRemoteTransaction(tr, state)` says whether a transaction is one of those. A binding that dispatches them itself adds the `remote` effect:

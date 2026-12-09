@@ -16,7 +16,7 @@ type RootProps = Omit<NodeViewComponentProps, "nodeProps"> &
 /**
  * A media block's `<figure>`, for a node view: give it the view's props but `nodeProps`, and its ref. Unstyled; it has
  * `data-media`, the `kind` attribute, `data-align` (and `data-layout` past the text column),
- * `data-selected`, `data-status` (`empty`, `uploading`, `failed`, `ready`), `data-empty`,
+ * `data-selected`, `data-status` (`empty`, `uploading`, `failed`, `stale`, `ready`), `data-empty`,
  * `data-caption="hidden"` (no caption and the cursor elsewhere), `data-resizing`, and `data-fill`
  * for one as wide as the column by default. `--editor-media-width`, `--editor-media-height` and
  * `--editor-media-aspect` hold its size.
@@ -147,33 +147,44 @@ export function Placeholder({ children, ...props }: ComponentPropsWithoutRef<"bu
 }
 
 /**
- * Where the block's upload is, `[data-slot=media-status][data-state]`, drawn only while it uploads
- * or after it failed. Uploading, a status with `MediaLabels`' uploading and, here, a `<progress>`;
- * failed, an alert and a Retry button (`[data-slot=media-retry]`). `children` replace what it says.
+ * Where the block's upload is, `[data-slot=media-status][data-state]`, drawn only while it uploads,
+ * after it failed, or when it didn't finish. Uploading, a status with `MediaLabels`' uploading, the
+ * file's name (`[data-slot=media-upload-name]`) and, here, a `<progress>`; failed, an alert and Retry
+ * (`[data-slot=media-retry]`) on the peer that has the file, Remove (`[data-slot=media-remove]`) on
+ * the others; stale (its uploader went away), an alert and Remove. `children` replace what it says.
  */
 export function Status({ children, ...props }: ComponentPropsWithoutRef<"div">) {
   const block = useMediaBlock();
   const labels = useContext(MediaLabels);
+  const name = block.uploadName && <span data-slot="media-upload-name">{block.uploadName}</span>;
   if (block.status === "uploading")
     return (
       <div role="status" {...props} data-slot="media-status" data-state="uploading">
         {children ?? (
           <>
             <span>{labels.uploading}</span>
+            {!block.preview && name}
             {block.progress !== null && <progress aria-label={labels.uploading} max={1} value={block.progress} />}
           </>
         )}
       </div>
     );
-  if (block.status === "failed")
+  if (block.status === "failed" || block.status === "stale")
     return (
-      <div {...props} data-slot="media-status" data-state="failed">
+      <div {...props} data-slot="media-status" data-state={block.status}>
         {children ?? (
           <>
-            <span role="alert">{labels.failed}</span>
-            <button type="button" data-slot="media-retry" disabled={!block.editable} onClick={block.retry}>
-              {labels.retry}
-            </button>
+            <span role="alert">{block.status === "stale" ? labels.stale : labels.failed}</span>
+            {!block.preview && name}
+            {block.canRetry ? (
+              <button type="button" data-slot="media-retry" disabled={!block.editable} onClick={block.retry}>
+                {labels.retry}
+              </button>
+            ) : (
+              <button type="button" data-slot="media-remove" disabled={!block.editable} onClick={block.remove}>
+                {labels.remove}
+              </button>
+            )}
           </>
         )}
       </div>

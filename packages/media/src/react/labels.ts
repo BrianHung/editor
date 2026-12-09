@@ -10,6 +10,10 @@ export interface MediaLabels {
   failed: string;
   /** The button that uploads it again. */
   retry: string;
+  /** A block another peer was uploading into when it went away. */
+  stale: string;
+  /** The button that deletes a block whose upload failed or didn't finish. */
+  remove: string;
   /** The resize handles, for screen readers. */
   resizeWidth: string;
   resizeHeight: string;
@@ -25,6 +29,8 @@ export const defaultMediaLabels: MediaLabels = {
   uploading: "Uploading…",
   failed: "Upload failed",
   retry: "Retry",
+  stale: "Upload didn't finish",
+  remove: "Remove",
   resizeWidth: "Resize width",
   resizeHeight: "Resize height",
   addImage: "Add an image",

@@ -1,4 +1,4 @@
-import { changedRanges, effectOf, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, changedRanges, effectOf, isRemoteTransaction } from "@editor-components/core";
 import { keymap } from "prosemirror-keymap";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, type Transaction } from "prosemirror-state";
@@ -12,6 +12,7 @@ import {
   blockOfUpload,
   type MediaState,
   mediaKey,
+  type PendingUpload,
   pickerEffect,
   type Upload,
   uploadDone,
@@ -19,8 +20,9 @@ import {
   uploadProgress,
   uploadRetried,
   uploadSettled,
+  uploadsStale,
 } from "./state";
-import { controllersOf, sizeAttrs, specFor, uploadMedia } from "./upload";
+import { controllersOf, LEASE_TIMEOUT, sizeAttrs } from "./upload";
 
 /** The most sources waiting to be measured, and uploads remembered for redo. */
 const MEASURE_LIMIT = 32;
@@ -57,8 +59,47 @@ function locate(upload: Upload, tr: Transaction, state: EditorState): Upload | n
   return pos === null ? null : { ...upload, pos };
 }
 
+/** The upload a block marks, with its lease, or null. */
+function marked(node: Node, pos: number): [string, PendingUpload] | null {
+  const id: unknown = node.attrs.upload;
+  const lease: unknown = node.attrs.uploadLease;
+  return typeof id === "string" ? [id, { pos, lease: typeof lease === "number" ? lease : null }] : null;
+}
+
+/** Every upload `doc` marks, by id. */
+function pendingIn(state: EditorState): Map<string, PendingUpload> {
+  const pending = new Map<string, PendingUpload>();
+  blocksIn(state, [{ from: 0, to: state.doc.content.size }], (node, pos) => {
+    const mark = marked(node, pos);
+    if (mark) pending.set(...mark);
+  });
+  return pending;
+}
+
+/**
+ * The uploads marked after `tr`, from those before: each known one mapped and read again, and the
+ * blocks `tr` wrote looked at for new ones. The same map when nothing changed.
+ */
+function trackPending(prev: ReadonlyMap<string, PendingUpload>, tr: Transaction, state: EditorState): ReadonlyMap<string, PendingUpload> {
+  let next: Map<string, PendingUpload> | null = null;
+  const write = () => (next ??= new Map(prev));
+  for (const [id, { pos, lease }] of prev) {
+    const at = tr.mapping.map(pos);
+    const node = state.doc.nodeAt(at);
+    const mark = node && marked(node, at);
+    if (mark?.[0] !== id) write().delete(id);
+    else if (at !== pos || mark[1].lease !== lease) write().set(id, mark[1]);
+  }
+  blocksIn(state, changedRanges([tr]), (node, pos) => {
+    const mark = marked(node, pos);
+    const known = mark && (next ?? prev).get(mark[0]);
+    if (mark && (known?.pos !== pos || known.lease !== mark[1].lease)) write().set(...mark);
+  });
+  return next ?? prev;
+}
+
 function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaState {
-  let { uploads, settled, picker, measure } = prev;
+  let { uploads, settled, picker, measure, pending, stale } = prev;
   const update = (id: string, change: Partial<Upload>) => (uploads = uploads.map((u) => (u.id === id ? { ...u, ...change } : u)));
   // Marked failed first: the same step takes its id off the block, and a failed one is found by mapping.
   const failed = effectOf(tr, uploadFailed);
@@ -113,8 +154,23 @@ function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaStat
     if (add.length) measure = [...measure, ...add].slice(-MEASURE_LIMIT);
   }
 
-  const same = uploads === prev.uploads && settled === prev.settled && picker === prev.picker && measure === prev.measure;
-  return same ? prev : { uploads, settled, picker, measure };
+  // Uploads marked in the document; one whose lease moves again, or that is gone, isn't stale.
+  if (tr.docChanged) pending = trackPending(pending, tr, state);
+  const abandoned = effectOf(tr, uploadsStale);
+  if (abandoned || (pending !== prev.pending && stale.size)) {
+    const next = new Set([...stale].filter((id) => pending.get(id)?.lease === prev.pending.get(id)?.lease));
+    for (const id of abandoned ?? []) if (pending.has(id)) next.add(id);
+    if (next.size !== stale.size || [...next].some((id) => !stale.has(id))) stale = next;
+  }
+
+  const same =
+    uploads === prev.uploads &&
+    settled === prev.settled &&
+    picker === prev.picker &&
+    measure === prev.measure &&
+    pending === prev.pending &&
+    stale === prev.stale;
+  return same ? prev : { uploads, settled, picker, measure, pending, stale };
 }
 
 /** Give each block of `src` that has no shape the one it loaded at, outside the history. */
@@ -140,14 +196,50 @@ function letGo(view: EditorView, upload: Upload) {
   if (controller || upload.failed) URL.revokeObjectURL(upload.preview);
 }
 
-/** The shared plugins of media blocks: uploads, files pasted and dropped, the picker's state, measuring, and the keys. */
+/** What a block keeps of an upload that is over. */
+const SETTLED = { upload: null, uploadName: null, uploadLease: null };
+
+/**
+ * A timer per upload under way that the document marks: one whose lease isn't renewed within
+ * `LEASE_TIMEOUT` of this peer seeing it last change is taken as abandoned (its uploader closed the
+ * page, or lost its connection for good). Only the change is timed, never the lease's value against
+ * this peer's clock, which may not agree with the uploader's.
+ */
+class LeaseWatch {
+  private timers = new Map<string, { lease: number; timer: ReturnType<typeof setTimeout> }>();
+  constructor(private view: EditorView) {}
+
+  update(pending: ReadonlyMap<string, PendingUpload> | undefined) {
+    for (const [id, { timer }] of this.timers)
+      if (!pending?.get(id)?.lease) {
+        clearTimeout(timer);
+        this.timers.delete(id);
+      }
+    for (const [id, { lease }] of pending ?? []) {
+      const known = this.timers.get(id);
+      if (lease === null || known?.lease === lease) continue;
+      if (known) clearTimeout(known.timer);
+      const timer = setTimeout(() => {
+        this.timers.delete(id);
+        if (!this.view.isDestroyed) this.view.dispatch(addEffects(this.view.state.tr, uploadsStale.of([id])));
+      }, LEASE_TIMEOUT);
+      this.timers.set(id, { lease, timer });
+    }
+  }
+
+  destroy() {
+    for (const { timer } of this.timers.values()) clearTimeout(timer);
+    this.timers.clear();
+  }
+}
+
+/** The shared plugins of media blocks: uploads, links pasted, the picker's state, measuring, and the keys. */
 export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
   const names = new Set(specs.map((spec) => spec.name));
-  const files = (state: EditorState, data: DataTransfer | null) => Array.from(data?.files ?? []).filter((file) => specFor(state, file));
   const plugin: Plugin<MediaState> = new Plugin<MediaState>({
     key: mediaKey,
     state: {
-      init: () => ({ uploads: [], settled: new Map(), picker: null, measure: [] }),
+      init: (_config, state) => ({ uploads: [], settled: new Map(), picker: null, measure: [], pending: pendingIn(state), stale: new Set() }),
       apply: (tr, prev, _old, state) => apply(tr, prev, state),
     },
     // A block this peer's upload put in, undone and then redone, comes back as it went in: still
@@ -163,17 +255,20 @@ export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
         const id = optionalTextAttr(node, "upload");
         const attrs = id && !uploads.some((u) => u.id === id) ? settled.get(id) : undefined;
         if (!attrs) return;
-        for (const [name, value] of Object.entries({ ...attrs, upload: null })) if (name in node.attrs) tr.setNodeAttribute(pos, name, value);
+        for (const [name, value] of Object.entries({ ...attrs, ...SETTLED })) if (name in node.attrs) tr.setNodeAttribute(pos, name, value);
       });
       return tr.docChanged ? tr.setMeta("addToHistory", false) : null;
     },
     view(view) {
       let measured = mediaKey.getState(view.state)?.measure.at(-1)?.serial ?? 0;
+      const leases = new LeaseWatch(view);
+      leases.update(mediaKey.getState(view.state)?.pending);
       return {
         update(view, prevState) {
           const before = mediaKey.getState(prevState);
           const now = mediaKey.getState(view.state);
           if (!before || !now) return;
+          if (before.pending !== now.pending) leases.update(now.pending);
           if (before.uploads !== now.uploads) for (const u of before.uploads) if (!now.uploads.some((n) => n.id === u.id)) letGo(view, u);
           for (const { serial, src, name } of now.measure) {
             if (serial <= measured) continue;
@@ -187,31 +282,24 @@ export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
           }
         },
         destroy() {
-          for (const u of mediaKey.getState(view.state)?.uploads ?? []) letGo(view, u);
+          leases.destroy();
+          // A view whose plugins change (a compartment reconfigured) draws them again at once, and
+          // its uploads go on; only a view that is gone lets them go.
+          const uploads = mediaKey.getState(view.state)?.uploads ?? [];
+          if (uploads.length)
+            queueMicrotask(() => {
+              if (view.isDestroyed) for (const u of uploads) letGo(view, u);
+            });
         },
       };
     },
     props: {
       handlePaste(view, event) {
+        // Files a block takes went to `mediaFiles`, through core's file handlers; a lone link comes here.
         const data = event.clipboardData;
-        // A copied web image comes with its HTML too: keep its URL rather than upload a copy.
         if (!data || /<img[\s>]/i.test(data.getData("text/html"))) return false;
-        const taken = files(view.state, data);
-        if (taken.length) {
-          void uploadMedia(view, taken);
-          return true;
-        }
         const url = pastedURL(data);
         return !!url && pasteURL(view, url);
-      },
-      handleDrop(view, event, _slice, moved) {
-        if (moved) return false;
-        const taken = files(view.state, event.dataTransfer);
-        if (!taken.length) return false;
-        const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
-        void uploadMedia(view, taken, { pos: pos ?? view.state.selection.from });
-        event.preventDefault();
-        return true;
       },
     },
   });

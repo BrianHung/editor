@@ -1,6 +1,8 @@
 import {
   deleteBackward,
   defineFacet,
+  defineFileDropHandler,
+  defineFilePasteHandler,
   definePlugin,
   enter,
   type Extension,
@@ -17,7 +19,7 @@ import type { EditorView } from "prosemirror-view";
 import { mediaKeys } from "./keymap";
 import { mediaPlugins } from "./plugin";
 import { textAttr } from "./schema";
-import type { MediaUpload } from "./upload";
+import { type MediaUpload, specFor, uploadMedia } from "./upload";
 
 /** A picture's or a player's size in CSS pixels, as it loads. */
 export interface MediaSize {
@@ -94,6 +96,24 @@ const ACTIVE = /^(?:text\/html|application\/xhtml\+xml|image\/svg\+xml|text\/xml
 export const isSafeMediaSrc = (src: string, kind?: string): boolean =>
   isSafeURL(src, { schemes: MEDIA_SCHEMES, data: kind ? [`${kind}/`] : (type) => !ACTIVE.test(type) });
 
+/**
+ * Files pasted or dropped that a media block takes: each uploads into a new block. A copied web
+ * image comes with its HTML too: keep its URL (the HTML's) rather than upload a copy.
+ */
+const mediaFiles: Extension<never, never> = union(
+  defineFilePasteHandler(({ view, event, files }) => {
+    if (/<img[\s>]/i.test(event.clipboardData?.getData("text/html") ?? "")) return false;
+    const taken = files.filter((file) => specFor(view.state, file));
+    if (taken.length) void uploadMedia(view, taken);
+    return !!taken.length;
+  }),
+  defineFileDropHandler(({ view, files, pos }) => {
+    const taken = files.filter((file) => specFor(view.state, file));
+    if (taken.length) void uploadMedia(view, taken, { pos });
+    return !!taken.length;
+  }),
+);
+
 /** The media blocks an editor has. `defineMediaBlock` adds to it, and brings the shared plugin and keys once. */
 export const mediaBlocks: Facet<MediaBlockSpec> = defineFacet<MediaBlockSpec>({
   static: true,
@@ -102,6 +122,7 @@ export const mediaBlocks: Facet<MediaBlockSpec> = defineFacet<MediaBlockSpec>({
   enables: withPriority(
     union(
       definePlugin((ctx): Plugin[] => mediaPlugins(ctx.facet(mediaBlocks))),
+      mediaFiles,
       enter.handler((state, dispatch, view) => keysIn(state).enter(state, dispatch, view)),
       deleteBackward.handler((state, dispatch, view) => keysIn(state).backspace(state, dispatch, view)),
     ),
