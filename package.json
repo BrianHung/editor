@@ -24,7 +24,8 @@
     "check:exports": "node scripts/check-exports.mjs",
     "release:prepare": "node scripts/prepare-publish.mjs",
     "release": "npm run build && npm run check:exports && npm run release:prepare -- --publish && changeset publish",
-    "verify": "npm run check && npm run typecheck && npm test && npm run check:registry && npm run test:e2e && npm run build && npm run check:exports"
+    "verify": "npm run check && npm run typecheck && npm test && npm run check:registry && npm run test:e2e && npm run build && npm run check:exports",
+    "publish:github": "node scripts/publish-github.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.5",

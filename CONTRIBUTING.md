@@ -85,6 +85,21 @@ Releases are made by the maintainer from GitHub Actions, never from a machine:
 3. Run **Release** again with `publish`. It builds every package and publishes the new versions
    with npm provenance.
 
+### Private builds
+
+An app that uses the editor before a release (coauthor) installs a private build from GitHub
+Packages, never npm. `publish:github` publishes every package as `@brianhung/editor-components-<name>`
+at `<version>-gh.N`, where N is the commit count on HEAD, with restricted access:
+
+```bash
+npm run build
+NODE_AUTH_TOKEN=$(gh auth token) npm run publish:github -- --dry-run   # then without --dry-run
+```
+
+The registry is fixed to `npm.pkg.github.com`; the script has no way to publish to npmjs.org. The
+app depends on each package by alias:
+`"@editor-components/core": "npm:@brianhung/editor-components-core@1.0.0-gh.N"`.
+
 ## Pull requests
 
 - Keep a pull request to one change, with tests that fail without it.
