@@ -36,7 +36,7 @@ export const canEditIn = (mode: EditorMode): boolean => mode === "edit" || mode 
  */
 export function isAllowedIn(state: EditorState, tr: Transaction): boolean {
   const mode = modeOf(state);
-  if (mode === "edit" || hasEffect(tr, allowed) || isRemoteTransaction(tr, state)) return true;
+  if (mode === "edit" || isAllowedDocChange(tr) || isRemoteTransaction(tr, state)) return true;
   // ProseMirror's own meta on what a plugin appends.
   if (mode === "suggest") return !tr.docChanged || hasEffect(tr, suggested) || tr.getMeta("appendedTransaction") != null;
   return !tr.docChanged && !tr.storedMarksSet;
@@ -44,11 +44,18 @@ export function isAllowedIn(state: EditorState, tr: Transaction): boolean {
 
 /**
  * Let `tr` change the document in any mode: a change the app makes on its own, not the person's
- * (loading a newer version, say). Returns `tr`.
+ * (loading a newer version, say, or an upload putting its file's address in). A suggest mode makes
+ * it as it is rather than suggest it. Returns `tr`.
  */
 export function allowDocChange(tr: Transaction): Transaction {
   return addEffects(tr, allowed.of(true));
 }
+
+/**
+ * Whether `tr` is marked with `allowDocChange`: a change the app makes on its own, which every mode
+ * lets through and a suggest mode records as it is, never as a suggestion.
+ */
+export const isAllowedDocChange = (tr: Transaction): boolean => hasEffect(tr, allowed);
 
 /** Mark `tr` as an edit rewritten as suggestions, which the `"suggest"` mode lets through. Returns `tr`. */
 export function asSuggestion(tr: Transaction): Transaction {

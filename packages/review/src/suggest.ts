@@ -1,4 +1,14 @@
-import { asSuggestion, defineMarks, definePlugin, type Extension, facets, isRemoteTransaction, modeOf, union } from "@editor-components/core";
+import {
+  asSuggestion,
+  defineMarks,
+  definePlugin,
+  type Extension,
+  facets,
+  isAllowedDocChange,
+  isRemoteTransaction,
+  modeOf,
+  union,
+} from "@editor-components/core";
 import {
   applySuggestion,
   applySuggestions,
@@ -48,10 +58,11 @@ const isReview = (tr: Transaction) => "skip" in (tr.getMeta(suggestChangesKey) ?
 
 /**
  * What the suggest mode dispatches in place of `tr`: a local edit rewritten as suggestions. An undo
- * or redo goes through as it is, taking back or putting again what was suggested.
+ * or redo goes through as it is, taking back or putting again what was suggested; so does a change
+ * the app makes on its own (`allowDocChange`: an upload's address going in), which isn't the person's.
  */
 const suggest = (generateId: () => string) => (tr: Transaction, state: EditorState) => {
-  if (modeOf(state) !== "suggest" || !tr.docChanged || isRemoteTransaction(tr, state) || isReview(tr)) return tr;
+  if (modeOf(state) !== "suggest" || !tr.docChanged || isRemoteTransaction(tr, state) || isReview(tr) || isAllowedDocChange(tr)) return tr;
   return asSuggestion(isHistoryTransaction(tr) ? tr : transformToSuggestionTransaction(tr, state, generateId));
 };
 

@@ -1,4 +1,4 @@
-import { defineMode, setMode, union } from "@editor-components/core";
+import { allowDocChange, defineMode, setMode, union } from "@editor-components/core";
 import { undo } from "@editor-components/extensions";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
@@ -107,4 +107,11 @@ test("a suggestion reaches the other peer as it is, and another peer's edit reac
   sync();
   expect(suggestionsOf(bo.state)).toEqual([]);
   expect(bo.state.doc.textContent).toBe("Oh, Hello!");
+});
+
+test("a change the app makes on its own (allowDocChange) goes in as it is, not as a suggestion", () => {
+  const { view } = suggesting("<p>Hello world</p>");
+  view.dispatch(allowDocChange(view.state.tr.insertText("!", 12)));
+  expect(view.state.doc.textContent).toBe("Hello world!");
+  expect(suggestionsOf(view.state)).toEqual([]);
 });

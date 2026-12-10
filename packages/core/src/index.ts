@@ -13,7 +13,7 @@ export {
 export { defineInputRule } from "./input-rules";
 export { type Compartment, defineCompartment } from "./compartment";
 export { addEffects, defineEffect, type Effect, type EffectType, effectOf, effectsOf, hasEffect } from "./effect";
-export { allowDocChange, asSuggestion, canEditIn, defineMode, type EditorMode, isAllowedIn, isEditable, modeOf, setMode } from "./mode";
+export { allowDocChange, asSuggestion, canEditIn, defineMode, type EditorMode, isAllowedDocChange, isAllowedIn, isEditable, modeOf, setMode } from "./mode";
 export {
   type ComponentTypes,
   defineFacet,
