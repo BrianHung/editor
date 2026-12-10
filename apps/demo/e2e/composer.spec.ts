@@ -7,10 +7,13 @@ const sizes = [
   { name: "phone", viewport: { width: 390, height: 844 } },
 ] as const;
 
-/** Every edge of `inner` inside `outer`, to the pixel. */
+/** Every edge of `inner` inside `outer`, to the pixel; read in one frame, as the page may be scrolling. */
 async function inside(inner: Locator, outer: Locator) {
-  const [i, o] = [(await inner.boundingBox())!, (await outer.boundingBox())!];
-  return i.x >= o.x - 1 && i.y >= o.y - 1 && i.x + i.width <= o.x + o.width + 1 && i.y + i.height <= o.y + o.height + 1;
+  const o = await outer.elementHandle();
+  return inner.evaluate((i, o) => {
+    const [a, b] = [i.getBoundingClientRect(), o!.getBoundingClientRect()];
+    return a.left >= b.left - 1 && a.top >= b.top - 1 && a.right <= b.right + 1 && a.bottom <= b.bottom + 1;
+  }, o);
 }
 
 async function scene(page: Page, style: string) {
