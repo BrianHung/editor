@@ -9,7 +9,7 @@ import { MentionMenu } from "@/components/ui/mention-menu";
 import { MessageComposer } from "@/components/message-composer";
 import { MenuBoundary } from "@/components/ui/autocomplete-menu";
 import { definePage, PageEditor } from "@/components/page-editor";
-import { registrySource, STYLES, type Style, type StyleId, styleById, styleSource } from "@/styles";
+import { registrySource, STYLES, type Style, type StyleComposerProps, type StyleId, styleById, styleSource } from "@/styles";
 import { SceneFlush, StylePortal } from "@/styles/kit";
 import { people } from "@/styles/people";
 import { cn } from "@/lib/utils";
@@ -138,7 +138,7 @@ export function GalleryPage() {
     location.replace(`#${id}`);
   };
   const [sent, setSent] = React.useState<string[]>([]);
-  const Composer = appStyle.Composer ?? MessageComposer;
+  const Composer = appStyle.Composer ?? PlainComposer;
 
   return (
     <div className="flex flex-col gap-8">
@@ -201,7 +201,7 @@ export function GalleryPage() {
               {text}
             </p>
           ))}
-          <Composer placeholder={placeholder(appStyle)} onSend={(text) => setSent((s) => [...s, text])}>
+          <Composer placeholder={placeholder(appStyle)} onSend={({ text }) => setSent((s) => [...s, text])}>
             {/* A style's own composer has its own `@`. */}
             {!appStyle.Composer && <StyleMentions appStyle={appStyle} />}
           </Composer>
@@ -260,5 +260,21 @@ export function GalleryPage() {
         </GalleryCard>
       </div>
     </div>
+  );
+}
+
+/** The message box of a style that has none of its own: the text, and send under it. */
+function PlainComposer({ children, ...props }: StyleComposerProps) {
+  return (
+    <MessageComposer {...props}>
+      <MessageComposer.Content />
+      <MessageComposer.Footer>
+        <MessageComposer.Start />
+        <MessageComposer.End>
+          <MessageComposer.Send />
+        </MessageComposer.End>
+      </MessageComposer.Footer>
+      {children}
+    </MessageComposer>
   );
 }

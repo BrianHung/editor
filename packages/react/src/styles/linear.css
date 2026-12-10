@@ -99,6 +99,7 @@
   --editor-composer-padding: 0.75rem 1rem;
   --editor-composer-gap: 0.5rem;
   --editor-composer-text-inset: 0;
+  --editor-composer-footer-padding: 0 2px 2px 0;
   --editor-send-background: lch(47.918 59.303 288.421);
   --editor-send-foreground: lch(100 5 288.421);
   /* Empty, the button is only its arrow, in the text's color. */
@@ -107,6 +108,7 @@
   --editor-send-radius: 9999px;
   --editor-send-size: 24px;
   --editor-send-width: 24px;
+  --editor-send-icon-size: 14px;
   --editor-menu-border-width: 0.5px;
   --editor-menu-item-height: 34px;
   --editor-menu-item-padding-x: 10px;

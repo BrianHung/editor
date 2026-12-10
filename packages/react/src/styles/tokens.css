@@ -466,6 +466,8 @@
   --editor-composer-gap: 0.5rem;
   --editor-composer-text-inset: 0.25rem;
   --editor-composer-max-height: 12rem;
+  /* Around the row of buttons under the text, inside the box's own padding */
+  --editor-composer-footer-padding: 0;
   /* How its border and shadow change as it takes and loses focus (0ms: at once) */
   --editor-composer-duration: 0ms;
   --editor-composer-easing: ease;
@@ -478,6 +480,7 @@
   --editor-send-radius: 9999px;
   /* Unset, with a fallback: --editor-send-width (to its size) */
   --editor-send-size: 2rem;
+  --editor-send-icon-size: 1.1rem;
 
   /* Mentions in the text, from @editor-components/mentions */
   --editor-mention-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.08));

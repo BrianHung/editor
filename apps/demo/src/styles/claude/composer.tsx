@@ -7,7 +7,7 @@ import { defaultMentionKinds, defineMentions, insertMention } from "@editor-comp
 import { defineNodeComponents, type NodeViewComponentProps, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentType, type CSSProperties, forwardRef, type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
+import { type ComponentType, type CSSProperties, forwardRef, type ReactElement, type ReactNode, useEffect, useState } from "react";
 import { SFArrowTurnDownLeft } from "sf-symbols-lib/monochrome/SFArrowTurnDownLeft";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFArrowUpRight } from "sf-symbols-lib/monochrome/SFArrowUpRight";
@@ -49,7 +49,7 @@ import {
   EditorSubmenu,
   EditorSubmenuTrigger,
 } from "@/components/ui/editor-menu";
-import { defineMessage, MessageComposer, SendButton } from "@/components/message-composer";
+import { defineMessage, MessageComposer, useComposer } from "@/components/message-composer";
 import { cn } from "@/lib/utils";
 import type { StyleComposerProps } from "../style";
 import { HOVER, MUTED, TEXT } from "./colors";
@@ -180,13 +180,13 @@ const ClaudeMention = forwardRef<HTMLSpanElement, NodeViewComponentProps>(functi
   );
 });
 
-const defineClaudeMessage = (placeholder: string, onSend: (text: string) => void) =>
+const claudeMessage = () =>
   union(
     defineAutocomplete({ sources: [completions] }),
     withPriority(defineMentions({ kinds: { ...defaultMentionKinds, skill: { prefix: "/" } }, backspace: "select" }), Priority.high),
     withPriority(defineNodeComponents({ mention: ClaudeMention }), Priority.high),
     // `/` and `@` are the completion sources above; `:` is text.
-    defineMessage({ placeholder, onSend }),
+    defineMessage(),
   );
 
 /** A button's name under it, near-black in both modes, after 300ms; then the key that does the same, dimmed. */
@@ -508,18 +508,10 @@ export function PermissionMenu({ size = "large", side = "bottom" }: { size?: "sm
   );
 }
 
-/** With nothing to send, the send button's place has voice mode. */
-function SendOrVoice({ onSend }: { onSend: (text: string) => void }) {
-  const empty = useEditorState((state) => !state.doc.textContent.trim());
-  if (!empty)
-    return (
-      <SendButton onSend={onSend}>
-        <SFArrowUp size={14} />
-      </SendButton>
-    );
+function Voice({ small }: { small?: boolean }) {
   return (
     <Tip label="Use voice mode">
-      <button type="button" aria-label="Use voice mode" className={ICON}>
+      <button type="button" aria-label="Use voice mode" className={small ? SMALL : ICON}>
         <SFWaveform size={14} />
       </button>
     </Tip>
@@ -561,12 +553,7 @@ export interface ClaudeComposerProps extends StyleComposerProps {
 }
 
 export function ClaudeComposer({ placeholder = "How can I help you today?", onSend, docked, children }: ClaudeComposerProps) {
-  // Enter sends to the latest onSend, though the extension is made once.
-  const latest = useRef(onSend);
-  useEffect(() => {
-    latest.current = onSend;
-  });
-  const [extension] = useState(() => defineClaudeMessage(placeholder, (text) => latest.current(text)));
+  const [extension] = useState(claudeMessage);
   if (docked)
     return (
       <MessageComposer
@@ -575,33 +562,32 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
         extension={extension}
         emoji={false}
         className="w-full flex-row items-end border-0 [--editor-composer-gap:0px] [--editor-send-disabled-background:transparent] [--editor-send-disabled-display:inline-flex]"
-        contentClassName="py-[3.5px] px-1.5"
-        footerClassName="flex-none"
-        sendIcon={<DockedSendIcon />}
       >
+        <MessageComposer.Content className="px-1.5 py-[3.5px]" />
+        <MessageComposer.Send className="ml-2">
+          <DockedSendIcon />
+        </MessageComposer.Send>
         <ClaudeCompletions />
         {children}
       </MessageComposer>
     );
   return (
-    <MessageComposer
-      placeholder={placeholder}
-      onSend={onSend}
-      extension={extension}
-      emoji={false}
-      className="min-h-[103px] w-full border-0"
-      contentClassName="pt-[3.3px]"
-      sendButton={<SendOrVoice onSend={onSend} />}
-      actions={
-        <span className="flex w-full items-center gap-2" style={{ color: TEXT }}>
+    <MessageComposer placeholder={placeholder} onSend={onSend} extension={extension} emoji={false} className="min-h-[103px] w-full border-0">
+      <MessageComposer.Content className="pt-[3.3px]" />
+      <MessageComposer.Footer>
+        <MessageComposer.Start className="gap-2" style={{ color: TEXT }}>
           <AddMenu trigger={ICON} />
           <span className="ml-auto flex items-center gap-2">
             <Dictate />
             <Microphone />
           </span>
-        </span>
-      }
-    >
+        </MessageComposer.Start>
+        <MessageComposer.End>
+          <MessageComposer.Send idle={<Voice />}>
+            <SFArrowUp size={14} />
+          </MessageComposer.Send>
+        </MessageComposer.End>
+      </MessageComposer.Footer>
       <ClaudeCompletions />
       {children}
     </MessageComposer>
@@ -610,8 +596,8 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
 
 /** Enter's key while the box is empty, the arrow once there is something to send. */
 function DockedSendIcon() {
-  const empty = useEditorState((state) => !state.doc.textContent.trim());
-  return empty ? <SFArrowTurnDownLeft size={14} /> : <SFArrowUp size={14} />;
+  const { isEmpty } = useComposer();
+  return isEmpty ? <SFArrowTurnDownLeft size={14} /> : <SFArrowUp size={14} />;
 }
 
 /** Under a conversation's box: add, dictate and voice on the left, the model and mode on the right. */
@@ -620,11 +606,7 @@ export function ClaudeTools() {
     <div className="flex items-center gap-1 px-[7px] font-[435] text-[13px] leading-[19px]" style={{ color: TEXT }}>
       <AddMenu trigger={SMALL} side="top" />
       <Dictate small />
-      <Tip label="Use voice mode">
-        <button type="button" aria-label="Use voice mode" className={SMALL}>
-          <SFWaveform size={14} />
-        </button>
-      </Tip>
+      <Voice small />
       <Microphone small />
       {/* Too narrow for the note between the buttons, it goes, as it does in Claude's narrow view. */}
       <span className="flex-1 text-center font-normal text-[13px] leading-[17px] @max-[560px]:hidden" style={{ color: "var(--claude-faint)" }}>

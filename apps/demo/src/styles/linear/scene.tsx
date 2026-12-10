@@ -1,6 +1,5 @@
 import { union } from "@editor-components/core";
 import { type ReactNode, useState } from "react";
-import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { SFEllipsis } from "sf-symbols-lib/monochrome/SFEllipsis";
 import { SFFaceSmiling } from "sf-symbols-lib/monochrome/SFFaceSmiling";
@@ -8,9 +7,11 @@ import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { CommentComposer } from "@/components/comment-composer";
+import { defineMessage } from "@/components/message-composer";
 import { definePage, PageEditor } from "@/components/page-editor";
 import { Avatar, ld, SceneFrame } from "../kit";
+import type { StyleComposerProps } from "../style";
 import { palette } from "./palette";
 import { LinearKeys, LinearToolbar } from "./blocks";
 import { LinearMenus, linearMentions } from "./menus";
@@ -24,7 +25,7 @@ const page = union(
 
 const PLACEHOLDER = "Leave a comment…";
 
-const commentBox = (onSend: (text: string) => void) => union(linearMentions, defineMessage({ placeholder: PLACEHOLDER, onSend }));
+const commentExtension = union(linearMentions, defineMessage());
 
 const C = {
   panel: ld("lch(97.94 0.5 282)", "lch(5.52 0.4 272)"),
@@ -63,8 +64,8 @@ const COMMENTS: Comment[] = [
 
 export function LinearScene() {
   const [comments, setComments] = useState(COMMENTS);
-  const send = (text: string) => setComments((cs) => [...cs, { id: Date.now(), author: "Ada Lovelace", color: "#5e6ad2", time: "just now", text }]);
-  const [commentExtension] = useState(() => commentBox(send));
+  const send: StyleComposerProps["onSend"] = ({ text }) =>
+    setComments((cs) => [...cs, { id: Date.now(), author: "Ada Lovelace", color: "#5e6ad2", time: "just now", text }]);
   return (
     <SceneFrame label="Linear" styleId="linear" style={{ background: C.panel, borderColor: C.panelBorder, color: C.text, fontFamily: FONT }}>
       <Breadcrumb />
@@ -139,23 +140,20 @@ export function LinearScene() {
               ))}
             </div>
             <div className={`mt-4 @min-[640px]:-ml-2 @min-[640px]:w-[612px] ${BODY}`}>
-              <MessageComposer
+              <CommentComposer
                 placeholder={PLACEHOLDER}
                 extension={commentExtension}
-                menuSide="bottom"
                 onSend={send}
-                className="min-h-[83px] border-[0.5px]"
-                footerClassName="pr-0.5 pb-0.5"
-                sendIcon={<SFArrowUp size={14} />}
+                className="min-h-[83px]"
                 actions={
-                  <span className="mr-1 ml-auto flex size-6 items-center justify-center" style={{ color: C.text }} aria-hidden>
+                  <span className="mr-2 flex size-6 items-center justify-center" style={{ color: C.text }} aria-hidden>
                     <SFPaperclip size={14} />
                   </span>
                 }
               >
                 <LinearKeys />
                 <LinearMenus />
-              </MessageComposer>
+              </CommentComposer>
             </div>
           </div>
         </div>

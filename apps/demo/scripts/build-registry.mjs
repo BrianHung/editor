@@ -29,10 +29,13 @@ const undeclared = json(join(demo, "registry.json")).items.flatMap((item) => {
   const deps = new Set((item.dependencies ?? []).map((dep) => dep.replace(/(?<=.)@[^/]*$/, "")));
   const items = new Set((item.registryDependencies ?? []).map((dep) => dep.replace(SITE, "").replace(/\.json$/, "")));
   const imports = item.files.flatMap((file) => [...readFileSync(join(demo, file.path), "utf8").matchAll(/^import [^;]*?from "([^"]+)"/gms)].map((m) => m[1]));
-  return imports
-    .map((spec) => (spec === "@/lib/utils" ? "utils" : spec.startsWith("@/components/ui/") ? spec.slice(16) : packageOf(spec)))
-    .filter((need) => !["react", "react-dom"].includes(need) && !need.startsWith(".") && !deps.has(need) && !items.has(need))
-    .map((need) => `${item.name}: ${need}`);
+  return (
+    imports
+      // A part (`@/components/ui/<name>`) or a block (`@/components/<name>`) is the registry item of that name.
+      .map((spec) => (spec === "@/lib/utils" ? "utils" : spec.startsWith("@/components/") ? spec.replace(/^@\/components\/(ui\/)?/, "") : packageOf(spec)))
+      .filter((need) => !["react", "react-dom"].includes(need) && !need.startsWith(".") && !deps.has(need) && !items.has(need))
+      .map((need) => `${item.name}: ${need}`)
+  );
 });
 if (undeclared.length) throw new Error(`registry.json leaves out what these items import:\n  ${[...new Set(undeclared)].join("\n  ")}`);
 

@@ -1,5 +1,6 @@
 import { Menu } from "@base-ui/react/menu";
 import { defineAutocomplete, openCompletion } from "@editor-components/autocomplete";
+import { openMentionMenu, openSlashMenu } from "@editor-components/composer";
 import { defineKeymap, enter, isActive, Priority, union, withPriority } from "@editor-components/core";
 import {
   defineHeading,
@@ -14,12 +15,12 @@ import { openLinkEditor } from "@editor-components/link-popover";
 import { defaultMentionKinds, mentionBeforeToText } from "@editor-components/mentions";
 import { shallowEqual, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
-import { type ReactElement, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactElement, useEffect, useMemo, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 import { restyle, TEXT_BLOCKS } from "@/components/ui/block-types";
 import { FormattingToolbar, markTypes, toolbarButton } from "@/components/ui/formatting-toolbar";
-import { defineMessage, MessageComposer, send } from "@/components/message-composer";
+import { defineMessage, MessageComposer, useComposer } from "@/components/message-composer";
 import { MenuAnchor } from "@/components/ui/autocomplete-menu";
 import type { StyleComposerProps } from "../style";
 import { loadDirectory, SlackMenus, slackSource } from "./menus";
@@ -28,15 +29,14 @@ import { type Tip, Tips, WithTip } from "./tips";
 /** A line between groups of buttons: 1px of --editor-toolbar-border, 20px tall. */
 const DIVIDER_LINE = "h-5 w-px flex-none bg-editor-toolbar-border";
 
+/**
+ * Slack's box: the formatting row, the text, then attach, formatting, emoji, @, clips and shortcuts
+ * on the left, and drafts, send and schedule on the right. `@` and `#` load the members and channels.
+ */
 export function SlackComposer({ placeholder = "Message #general", onSend, children }: StyleComposerProps) {
   // On a phone the box starts as one line, its formatting a tap on "Aa" away, as Slack's mobile one does.
   const [formatting, setFormatting] = useState(() => typeof matchMedia === "undefined" || !matchMedia("(max-width: 639px)").matches);
   const [text, setText] = useState<HTMLElement | null>(null);
-  // Enter sends to the latest onSend, though the extension is made once.
-  const latest = useRef(onSend);
-  useEffect(() => {
-    latest.current = onSend;
-  });
   // The members and channels start loading with the box, as Slack's do with the app.
   useEffect(() => {
     loadDirectory();
@@ -56,11 +56,7 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
         }),
         Priority.high,
       ),
-      defineMessage({
-        placeholder,
-        onSend: (message, doc) => latest.current(message, doc),
-        mentions: { kinds: { ...defaultMentionKinds, channel: { prefix: "#" }, broadcast: { prefix: "@" } } },
-      }),
+      defineMessage({ mentions: { kinds: { ...defaultMentionKinds, channel: { prefix: "#" }, broadcast: { prefix: "@" } } } }),
       defineHeading(),
       defineHorizontalRule(),
       // In a list, Shift+Enter (the box's Enter) starts the next item, and on an empty one, however deep, leaves the whole list.
@@ -73,26 +69,21 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
   return (
     <MenuAnchor.Provider value={anchor}>
       <Tips>
-        {/* The hint under the box shows while it has focus. */}
-        <div className="group/slack-input @container">
-          <MessageComposer
-            placeholder={placeholder}
-            onSend={onSend}
-            extension={extension}
-            className="group/composer focus-within:shadow-[0_1px_2px_rgb(0_0_0/0.047)]"
-            contentClassName="min-h-[38.5px] py-2"
-            footerClassName="px-1.5 py-1.5"
-            header={formatting ? <Formatting /> : null}
-            actions={<Actions formatting={formatting} onFormatting={() => setFormatting((on) => !on)} />}
-            sendButton={
-              <>
+        {/* The hint under the box shows while it has focus; the room under the box is its. */}
+        <div className="group/slack-input @container relative pb-5">
+          <MessageComposer placeholder={placeholder} onSend={onSend} extension={extension} className="focus-within:shadow-[0_1px_2px_rgb(0_0_0/0.047)]">
+            {formatting && <Formatting />}
+            <MessageComposer.Content ref={setText} className="min-h-[38.5px] py-2" />
+            <MessageComposer.Footer className="px-1.5 py-1.5">
+              <MessageComposer.Start>
+                <Actions formatting={formatting} onFormatting={() => setFormatting((on) => !on)} />
+              </MessageComposer.Start>
+              <MessageComposer.End>
                 <ManageDrafts />
-                <SendNow onSend={onSend} />
-              </>
-            }
-            sendOptions={<ScheduleButton />}
-          >
-            <TextElement onElement={setText} />
+                <SendNow />
+                <ScheduleButton />
+              </MessageComposer.End>
+            </MessageComposer.Footer>
             <SlackMenus />
             <NewLineHint />
             {children}
@@ -103,21 +94,15 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
   );
 }
 
-function TextElement({ onElement }: { onElement: (element: HTMLElement | null) => void }) {
-  const view = useEditorView();
-  useEffect(() => onElement(view?.dom ?? null), [view, onElement]);
-  return null;
-}
-
 /** "Shift + Return to add a new line", under the box's right edge, while it has focus and text. */
 function NewLineHint() {
-  const empty = useEditorState((state) => !state.doc.textContent.trim());
+  const { isEmpty } = useComposer();
   return (
     <p
       aria-hidden
-      className="invisible mt-1 h-4 truncate pr-2 text-right font-editor text-(--editor-hint-foreground) text-[10.5px] leading-4 group-focus-within/slack-input:visible"
+      className="invisible absolute inset-x-0 bottom-0 h-4 truncate pr-2 text-right font-editor text-(--editor-hint-foreground) text-[10.5px] leading-4 group-focus-within/slack-input:visible"
     >
-      {!empty && (
+      {!isEmpty && (
         <>
           <b>Shift + Return</b> to add a new line
         </>
@@ -281,24 +266,8 @@ function TextStyleMenu() {
 const ICON =
   "inline-flex size-7 items-center justify-center rounded-[4px] text-editor-toolbar-foreground outline-none hover:bg-[light-dark(#eaeaea,#212428)] hover:text-editor-toolbar-active focus-visible:ring-2 focus-visible:ring-(--editor-focus-ring) disabled:text-(--editor-toolbar-disabled) disabled:opacity-30";
 
-/** Types `text` at the caret, after a space if the caret follows a word, and opens its menu. */
-function useTypeTrigger(text: string) {
-  const view = useEditorView();
-  return () => {
-    if (!view) return;
-    const { state } = view;
-    const before = state.selection.$from.nodeBefore?.text?.slice(-1);
-    const at = state.selection.from;
-    const typed = before && !/\s/.test(before) ? ` ${text}` : text;
-    // As typed text, so the trigger's menu opens.
-    if (!view.someProp("handleTextInput", (f) => f(view, at, at, typed, () => state.tr.insertText(typed)))) view.dispatch(state.tr.insertText(typed));
-    view.focus();
-  };
-}
-
 function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatting: () => void }) {
-  const mention = useTypeTrigger("@");
-  const command = useTypeTrigger("/");
+  const run = useCommand();
   // A shortcut starts the message, so it's offered only while the box is empty.
   const empty = useEditorState((state) => !state.doc.textContent);
   return (
@@ -333,7 +302,7 @@ function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatti
         </span>
       </WithTip>
       <WithTip tip={{ label: "Mention someone" }}>
-        <button type="button" aria-label="Mention someone" className={ICON} onMouseDown={(e) => e.preventDefault()} onClick={mention}>
+        <button type="button" aria-label="Mention someone" className={ICON} onMouseDown={(e) => e.preventDefault()} onClick={() => run(openMentionMenu())}>
           <EditorIcons.at className="size-[18px]" />
         </button>
       </WithTip>
@@ -358,7 +327,7 @@ function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatti
           disabled={!empty}
           className={`${ICON} @max-[400px]:hidden`}
           onMouseDown={(e) => e.preventDefault()}
-          onClick={command}
+          onClick={() => run(openSlashMenu())}
         >
           <EditorIcons.shortcuts className="size-[18px]" />
         </button>
@@ -381,21 +350,13 @@ function ManageDrafts() {
 }
 
 /** The send button, "Send now": green once there's text, its tooltip the key that does the same. */
-function SendNow({ onSend }: { onSend: StyleComposerProps["onSend"] }) {
-  const empty = useEditorState((state) => !state.doc.textContent.trim());
-  const run = useCommand();
+function SendNow() {
+  const { isEmpty } = useComposer();
   return (
-    <WithTip tip={{ label: "Send now", keys: ["Return"], align: "end" }} disabled={empty}>
-      <button
-        type="button"
-        aria-label="Send now"
-        disabled={empty}
-        onMouseDown={(e) => e.preventDefault()}
-        onClick={() => run(send(onSend))}
-        className="inline-flex h-(--editor-send-size) w-(--editor-send-width) flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground enabled:hover:bg-[#148567] disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground"
-      >
+    <WithTip tip={{ label: "Send now", keys: ["Return"], align: "end" }} disabled={isEmpty}>
+      <MessageComposer.Send aria-label="Send now" className="active:scale-100 enabled:hover:bg-[#148567]">
         <EditorIcons.sendPlane className="size-[16px] rotate-45" />
-      </button>
+      </MessageComposer.Send>
     </WithTip>
   );
 }

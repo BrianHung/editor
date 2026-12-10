@@ -3,9 +3,9 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { Slider } from "@base-ui/react/slider";
 import { Tooltip } from "@base-ui/react/tooltip";
-import { Priority, defineKeymap, getText, union, withPriority } from "@editor-components/core";
+import { Priority, defineKeymap, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds } from "@editor-components/mentions";
-import { defineNodeComponents, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
+import { defineNodeComponents, useEditorView, usePortalContainer } from "@editor-components/react";
 import type { Command as PMCommand } from "prosemirror-state";
 import { type ReactElement, useEffect, useRef, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
@@ -17,7 +17,7 @@ import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFWaveform } from "sf-symbols-lib/monochrome/SFWaveform";
 import { SFXmarkCircleFill } from "sf-symbols-lib/monochrome/SFXmarkCircleFill";
 import { EditorMenu, EditorMenuContent, EditorMenuItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
-import { defineMessage, MessageComposer, send } from "@/components/message-composer";
+import { defineMessage, MessageComposer } from "@/components/message-composer";
 import type { StyleComposerProps } from "../style";
 import { HOVER } from "./colors";
 import { ChatGPTMention, ChatGPTMenus, type Command, defineChatGPTMenus, EFFORTS, insertApp, SearchHint, TOOLS, type Tool } from "./menus";
@@ -25,6 +25,8 @@ import { ChatGPTMention, ChatGPTMenus, type Command, defineChatGPTMenus, EFFORTS
 const RING = "outline-none focus-visible:ring-2 focus-visible:ring-[#0285ff]";
 /** `+` and the mic: 36px circles, their glyphs in the tertiary text color. */
 const ICON = `inline-flex size-9 flex-none items-center justify-center rounded-full text-(--editor-muted) ${RING} ${HOVER}`;
+/** Send and voice: a filled circle, which doesn't shrink as it's pressed. */
+const SEND = `ml-1 size-(--editor-send-size) active:scale-100 ${RING} focus-visible:ring-offset-1 disabled:opacity-50`;
 const OPEN = "data-popup-open:bg-[light-dark(rgb(0_0_0/0.05),rgb(255_255_255/0.1))]";
 const MODELS = [
   { id: "gpt-6.2", label: "GPT-6.2" },
@@ -34,23 +36,23 @@ const MODELS = [
 
 /**
  * ChatGPT's box: one line, `+` and the text and the model, mic and send in a row, until the text
- * needs a second line; then the text gets the top row to itself, and keeps it until the box is
- * emptied. `@` and `+` offer tools and apps, `/` commands, each as wide as the box. In a box
- * as narrow as a phone's the model is left to the header, as in the app, so the text has room.
+ * runs past a line (`data-multiline`); then the text gets the top row to itself, and keeps it until
+ * the box is emptied. `@` and `+` offer tools and apps, `/` commands, each as wide as the box. In a
+ * box as narrow as a phone's the model is left to the header, as in the app, so the text has room.
  */
 export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide = "top", children }: StyleComposerProps & { menuSide?: "top" | "bottom" }) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const [tool, setTool] = useState<Tool | null>(null);
-  const [expanded, setExpanded] = useState(false);
   const [effort, setEffort] = useState(1);
   const run = (command: Command) => {
     if (command.tool) setTool(command.tool);
   };
   // As the picker's @max-[400px]:hidden has it.
   const narrow = () => !!box && box.clientWidth <= 400;
-  const latest = useRef({ onSend, tool, run, narrow, effort });
+  // The menus and keys are made once; they read the latest of these.
+  const latest = useRef({ tool, run, narrow, effort });
   useEffect(() => {
-    latest.current = { onSend, tool, run, narrow, effort };
+    latest.current = { tool, run, narrow, effort };
   });
   const [extension] = useState(() => {
     // Backspace in an empty box takes the tool off, as the pill's own button does.
@@ -70,42 +72,53 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
         offers: (command) => !command.model || !latest.current.narrow(),
       }),
       withPriority(defineNodeComponents({ mention: ChatGPTMention }), Priority.high),
-      defineMessage({
-        placeholder,
-        onSend: (text) => latest.current.onSend(text),
-        mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } },
-      }),
+      defineMessage({ mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } } }),
     );
   });
 
   // The text keeps the caret when a menu closes, as it does in the app, not the button that opened it.
   const backToText = () => box?.querySelector<HTMLElement>("[data-slot=editor-content]") ?? true;
+  // Multiline, the text takes the first row and the buttons wrap under it.
+  const twoRows =
+    "group-data-multiline/composer:order-first group-data-multiline/composer:mx-[10px] group-data-multiline/composer:mt-[7px] group-data-multiline/composer:mb-4 group-data-multiline/composer:basis-full group-data-multiline/composer:py-0";
 
   return (
     <Tooltip.Provider>
-      <div ref={setBox} data-expanded={expanded ? "" : undefined} className="@container w-full">
+      <div ref={setBox} className="@container w-full">
         <MessageComposer
           extension={extension}
           placeholder={placeholder}
           onSend={onSend}
           emoji={false}
-          className="flex-row flex-wrap items-center border-0 [&_[data-slot=message-composer-actions]]:contents [&_[data-slot=message-composer-footer]]:contents"
-          contentClassName={expanded ? "order-first mx-[10px] mt-[7px] mb-4 basis-full" : "mx-1 min-w-0 py-[5px]"}
-          sendButton={<SendOrVoice onSend={onSend} tool={tool} />}
-          actions={
-            <>
-              <Expander expanded={expanded} onChange={setExpanded} />
-              <PlusMenu anchor={box} side={menuSide} finalFocus={backToText} onTool={setTool} />
-              {tool && <ToolPill tool={tool} onRemove={() => setTool(null)} />}
-              <ModelPicker effort={effort} onEffortChange={setEffort} side={menuSide} finalFocus={backToText} />
-              <Hint label="Dictate" keys="⌃⇧D">
-                <button type="button" aria-label="Dictate" onMouseDown={(e) => e.preventDefault()} className={ICON}>
-                  <SFMicrophone size={18} />
-                </button>
-              </Hint>
-            </>
-          }
+          menuSide={menuSide}
+          className="flex-row flex-wrap items-center border-0"
         >
+          <MessageComposer.Start className="contents">
+            <PlusMenu anchor={box} side={menuSide} finalFocus={backToText} onTool={setTool} />
+            {tool && <ToolPill tool={tool} onRemove={() => setTool(null)} />}
+          </MessageComposer.Start>
+          <MessageComposer.Content className={`mx-1 min-w-0 py-[5px] ${twoRows}`} />
+          <MessageComposer.End className="contents">
+            <ModelPicker effort={effort} onEffortChange={setEffort} side={menuSide} finalFocus={backToText} />
+            <Hint label="Dictate" keys="⌃⇧D">
+              <button type="button" aria-label="Dictate" onMouseDown={(e) => e.preventDefault()} className={ICON}>
+                <SFMicrophone size={18} />
+              </button>
+            </Hint>
+            <MessageComposer.Send
+              className={SEND}
+              idle={
+                // While the box is empty, voice, unless a tool is on: then a send that's off.
+                tool ? undefined : (
+                  <button type="button" aria-label="Start Voice" onMouseDown={(e) => e.preventDefault()} className={SEND}>
+                    <SFWaveform size={15} />
+                  </button>
+                )
+              }
+            >
+              <SFArrowUp size={18} />
+            </MessageComposer.Send>
+          </MessageComposer.End>
           <ChatGPTMenus anchor={box} side={menuSide} />
           {children}
         </MessageComposer>
@@ -154,7 +167,7 @@ function PlusMenu({
   return (
     <EditorMenu>
       <Hint label="Add files and more" keys="@">
-        <EditorMenuTrigger aria-label="Add files and more" className={`${ICON} ${OPEN} order-first`}>
+        <EditorMenuTrigger aria-label="Add files and more" className={`${ICON} ${OPEN}`}>
           <SFPlus size={15} />
         </EditorMenuTrigger>
       </Hint>
@@ -298,37 +311,6 @@ function ModelPicker({
   );
 }
 
-/** The text's top row: taken once it runs past a line, given back when the box is emptied. */
-function Expander({ expanded, onChange }: { expanded: boolean; onChange: (expanded: boolean) => void }) {
-  const view = useEditorView();
-  const empty = useEditorState((state) => state.doc.content.size <= 2);
-  const breaks = useEditorState((state) => getText(state.doc, "\n").includes("\n"));
-  // Wrapping shows only in the layout, so the height is read after every render: one line is 36px.
-  useEffect(() => {
-    if (empty) onChange(false);
-    else if (!expanded && view && (breaks || view.dom.scrollHeight > 40)) onChange(true);
-  });
-  return null;
-}
-
-/** Send while there's text; the voice button while the box is empty, unless a tool is on. */
-function SendOrVoice({ onSend, tool }: { onSend: (text: string) => void; tool: Tool | null }) {
-  const empty = useEditorState((state) => !state.doc.textContent.trim() && !state.doc.firstChild?.firstChild);
-  const run = useCommand();
-  const button = `ml-1 inline-flex size-(--editor-send-size) flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground ${RING} focus-visible:ring-offset-1 disabled:opacity-50`;
-  if (empty && !tool)
-    return (
-      <button type="button" aria-label="Start Voice" onMouseDown={(e) => e.preventDefault()} className={button}>
-        <SFWaveform size={15} />
-      </button>
-    );
-  return (
-    <button type="button" aria-label="Send" disabled={empty} onMouseDown={(e) => e.preventDefault()} onClick={() => run(send(onSend))} className={button}>
-      <SFArrowUp size={18} />
-    </button>
-  );
-}
-
 /** A tool that's on: its icon and name, which turn into a remove button under the pointer. */
 function ToolPill({ tool, onRemove }: { tool: Tool; onRemove: () => void }) {
   return (
@@ -337,7 +319,7 @@ function ToolPill({ tool, onRemove }: { tool: Tool; onRemove: () => void }) {
       aria-label={`Remove ${tool.pill ?? tool.label}`}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onRemove}
-      className={`group/pill order-first inline-flex h-9 flex-none items-center gap-1 rounded-full pr-3 pl-3.5 text-(--editor-muted) ${RING} ${HOVER}`}
+      className={`group/pill inline-flex h-9 flex-none items-center gap-1 rounded-full pr-3 pl-3.5 text-(--editor-muted) ${RING} ${HOVER}`}
     >
       <span aria-hidden className="grid size-4 place-items-center">
         <tool.icon size={15} className="col-start-1 row-start-1 group-hover/pill:invisible" />

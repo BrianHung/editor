@@ -95,7 +95,7 @@ export function SlackScene() {
         {/* The hint under the box ("Shift + Return to add a new line") takes the 24px below it. */}
         <div className="shrink-0 px-5 pb-1">
           <SlackComposer
-            onSend={(text, doc) => setMessages((m) => [...m, { id: Date.now(), author: "Ada Lovelace", color: "#e8912d", time: "now", text, doc }])}
+            onSend={({ text, doc }) => setMessages((m) => [...m, { id: Date.now(), author: "Ada Lovelace", color: "#e8912d", time: "now", text, doc }])}
           />
         </div>
       </div>

@@ -26,6 +26,7 @@
     "@editor-components/collaboration": "^1.0.0-alpha.0",
     "@editor-components/columns": "^1.0.0-alpha.0",
     "@editor-components/comments": "^1.0.0-alpha.0",
+    "@editor-components/composer": "^1.0.0-alpha.0",
     "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/embed": "^1.0.0-alpha.0",
     "@editor-components/emoji": "^1.0.0-alpha.0",

@@ -46,7 +46,7 @@ export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" }) {
   const composer = (
     <ChatGPTComposer
       menuSide={messages.length ? "top" : "bottom"}
-      onSend={(text) => setMessages((m) => [...m, { id: Date.now(), role: "user", content: text }])}
+      onSend={({ text }) => setMessages((m) => [...m, { id: Date.now(), role: "user", content: text }])}
     />
   );
   return (

@@ -1,5 +1,5 @@
 import type { Palette } from "@editor-components/extensions/color";
-import type { Node } from "prosemirror-model";
+import type { Message } from "@editor-components/composer";
 import type { ComponentType, ReactNode } from "react";
 import type { MentionSection } from "@/components/ui/mention-menu";
 
@@ -31,8 +31,8 @@ export interface Style {
 /** What a style's message box takes. */
 export interface StyleComposerProps {
   placeholder?: string;
-  /** Gets the text, and the document for showing it with its marks and mentions. */
-  onSend: (text: string, doc?: Node) => void;
+  /** Gets the message: its text, and its document for showing it with its marks and mentions. */
+  onSend: (message: Message) => void;
   /** Menus: `<MentionMenu people={…} />` or `<MentionMenu sections={…} />`. */
   children?: ReactNode;
 }

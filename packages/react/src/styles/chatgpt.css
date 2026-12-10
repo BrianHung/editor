@@ -130,7 +130,7 @@
 }
 
 /* Once the text has the top row to itself, the box rounds a little more. */
-.style-chatgpt [data-expanded] {
+.style-chatgpt [data-slot="message-composer"][data-multiline] {
   --editor-composer-radius: 28px;
 }
 

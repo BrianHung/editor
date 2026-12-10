@@ -581,16 +581,15 @@
       "name": "message-composer",
       "type": "registry:block",
       "title": "Message Composer",
-      "description": "A message box: Enter sends, Shift+Enter breaks the line, with @, / and : menus.",
+      "description": "A message box from parts: MessageComposer owns the editor and the key that sends; put MessageComposer.Content, .Send and controls of your own anywhere inside. @, / and : menus, an edit mode, a pending send.",
       "dependencies": [
         "@editor-components/code-block",
+        "@editor-components/composer",
         "@editor-components/core",
         "@editor-components/emoji",
         "@editor-components/extensions",
         "@editor-components/mentions",
-        "@editor-components/react",
-        "prosemirror-model",
-        "prosemirror-state"
+        "@editor-components/react"
       ],
       "registryDependencies": [
         "utils",
@@ -602,6 +601,20 @@
       "files": [
         {
           "path": "registry/message-composer.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "comment-composer",
+      "type": "registry:block",
+      "title": "Comment Composer",
+      "description": "A comment box for an issue or a page, from MessageComposer's parts: ⌘Enter sends, menus open below the line, and an edit mode with Cancel and Save.",
+      "dependencies": ["@editor-components/composer"],
+      "registryDependencies": ["https://editor-components.brianhung.me/r/message-composer.json"],
+      "files": [
+        {
+          "path": "registry/comment-composer.tsx",
           "type": "registry:component"
         }
       ]

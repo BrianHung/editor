@@ -12,6 +12,7 @@ import { SFSidebarLeft } from "sf-symbols-lib/monochrome/SFSidebarLeft";
 import { SFSpeakerWave2 } from "sf-symbols-lib/monochrome/SFSpeakerWave2";
 import { SFSquareAndArrowUp } from "sf-symbols-lib/monochrome/SFSquareAndArrowUp";
 import { ld, SceneFrame } from "../kit";
+import type { StyleComposerProps } from "../style";
 import { TEXT, MUTED, BORDER, HOVER, ACCENT, SERIF } from "./colors";
 import { ClaudeComposer, ClaudeTools, ModelMenu, PermissionMenu } from "./composer";
 
@@ -49,7 +50,7 @@ const CONVERSATION: Message[] = [
 
 export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
   const [messages, setMessages] = useState<Message[]>(view === "chat" ? CONVERSATION : []);
-  const send = (text: string) => setMessages((m) => [...m, { id: Date.now(), role: "user", content: text }]);
+  const send: StyleComposerProps["onSend"] = ({ text }) => setMessages((m) => [...m, { id: Date.now(), role: "user", content: text }]);
   const composer = messages.length ? (
     <div className="flex w-full flex-col gap-2">
       <ClaudeComposer docked placeholder="Reply" onSend={send} />
