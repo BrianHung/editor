@@ -39,10 +39,35 @@ describe("typography", () => {
     expect(doc()).toBe('doc(blockquote(paragraph("a")))');
   });
 
-  test("---  stays three dashes for a divider", () => {
+  test("--- makes a divider, never a dash and a hyphen", () => {
     const { type, doc } = page();
     type("---");
-    expect(doc()).not.toContain("—");
+    expect(doc()).toBe("doc(horizontal_rule, paragraph)");
+    expect(typed("a --- b")).toBe("a --- b");
+  });
+
+  test("in CJK text a quote opens after a letter unless one is open, and after full-width punctuation", () => {
+    expect(typed(`他说"你好"`)).toBe("他说“你好”");
+    expect(typed(`他说："好"，（"对"）`)).toBe("他说：“好”，（“对”）");
+    expect(typed(`「'a'」`)).toBe("「‘a’」");
+  });
+
+  test("an apostrophe for a decade's century turns round: '90s", () => {
+    expect(typed("the '90s and '05")).toBe("the ’90s and ‘05");
+    expect(typed("'90s")).toBe("’90s");
+  });
+
+  test("no rule runs while an IME composes; they run on what it gave once it ends", async () => {
+    const { type, view } = page();
+    view.dom.dispatchEvent(new CompositionEvent("compositionstart", { data: "" }));
+    expect(view.composing).toBe(true);
+    type(`他说"`);
+    expect(view.state.doc.textContent).toBe(`他说"`);
+    view.dom.dispatchEvent(new CompositionEvent("compositionend", { data: "" }));
+    // prosemirror-inputrules runs its rules a moment after the composition ends.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(view.composing).toBe(false);
+    expect(view.state.doc.textContent).toBe("他说“");
   });
 
   test("©, ® and ™, in either case", () => {
@@ -79,6 +104,18 @@ describe("typography", () => {
     expect(view.state.doc.textContent).toBe("©");
     press("Backspace");
     expect(view.state.doc.textContent).toBe("(c)");
+  });
+
+  test("Backspace takes back a Markdown shortcut too, as it does with or without typography", () => {
+    for (const extension of [defineBasicExtension(), union(defineBasicExtension(), defineTypography())]) {
+      const { type, press, doc } = (current = setup(extension, "<p></p>"));
+      type("## ");
+      expect(doc()).toBe("doc(heading)");
+      press("Backspace");
+      expect(doc()).toBe('doc(paragraph("## "))');
+      current.destroy();
+      current = undefined;
+    }
   });
 
   test("never in inline code or a code block", () => {

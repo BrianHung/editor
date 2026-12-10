@@ -42,7 +42,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `defineSubscript`, `defineSuperscript` | ⌘, and ⌘.; each takes the other off |
 | `defineColor` | Text and background colors; ⌘⇧H toggles a background |
 | `defineLink` | Links; a URL pasted over selected text links it; a web address typed and followed by a space becomes one; where the text can't be edited (the `"comment"` and `"view"` modes), a click opens a link in a new tab |
-| `defineHistory` | ⌘Z, ⌘⇧Z and ⌘Y; Backspace right after a Markdown shortcut takes it back. `undo` and `redo` are prosemirror-history's own commands |
+| `defineHistory` | ⌘Z, ⌘⇧Z and ⌘Y. `undo` and `redo` are prosemirror-history's own commands. (Backspace right after a Markdown shortcut takes it back without it: that is core's, with the input rules.) |
 | `defineBlockKeys` | Tab stays in the page, Backspace at the start of a block makes it text before it joins, ⌘A selects the block and then everything; `keepFirstHeading` and `tabNests` |
 | `defineBlockActions` | ⌘⇧↑ and ⌘⇧↓ (or ⌥⇧↑ and ⌥⇧↓) move the blocks the selection is in; ⌘D duplicates them |
 | `defineBaseKeymap` | ProseMirror's own keys, after every extension's: Enter splits, Backspace joins |
@@ -65,11 +65,11 @@ Pasting Markdown, and Markdown in and out, are [`@editor-components/markdown`](.
 
 ### Typography
 
-`defineTypography(options?)` replaces what you type with its typographic character, as Tiptap's Typography does, through prosemirror-inputrules (its own `smartQuotes` and `ellipsis`). Never in a code block or inline code, and Backspace right after a replacement takes it back, with or without `defineHistory`. Each group is on unless its option is `false`:
+`defineTypography(options?)` replaces what you type with its typographic character, as Tiptap's Typography does, through prosemirror-inputrules (its own `smartQuotes` and `ellipsis`). Never in a code block or inline code. Backspace right after a replacement takes it back, as it does any input rule's (core's `defineInputRule` binds it once), with or without `defineHistory`. Each group is on unless its option is `false`:
 
 | Option | Typed | Becomes |
 |---|---|---|
-| `quotes` | `"` `'` | “ ” ‘ ’, opening at the start of a block and after a space, a bracket, a quote, a dash or a line break, closing elsewhere, so an apostrophe is ’ |
+| `quotes` | `"` `'` | “ ” ‘ ’, opening at the start of a block and after a space, a bracket, a quote, a dash, a line break or CJK punctuation (`他说：“`, `（“`); straight after a CJK letter, opening unless one is open (`他说“你好”`); closing elsewhere, so an apostrophe is ’, and ’90s |
 | `dashes` | `--` | —, once the next character isn't another `-`, so `---` still makes a divider |
 | `ellipsis` | `...` | … |
 | `arrows` | `->` `<-` | → ← |
