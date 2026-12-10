@@ -21,6 +21,8 @@ import {
   defineFileDropHandler,
   defineFilePasteHandler,
   defineInputRule,
+  deleteBackward,
+  facetValue,
   defineKeymap,
   defineMarks,
   defineNodeAttr,
@@ -179,6 +181,19 @@ describe("input rules", () => {
     expect(view.state.doc.toString()).toBe('doc(paragraph("# "))');
     type(view, "a->");
     expect(view.state.doc.textContent).toBe("# a→");
+    view.destroy();
+  });
+
+  test("Backspace takes back the rule that just fired, bound once however many extensions add rules", () => {
+    const view = mount(union(basics(), defineInputRule(new InputRule(/->$/, "→")), defineInputRule(new InputRule(/<-$/, "←"))));
+    expect(facetValue(view.state, deleteBackward.handlers).filter((handler) => handler === undoInputRule)).toHaveLength(1);
+    type(view, "a<-");
+    expect(deleteBackward(view.state, view.dispatch)).toBe(true);
+    expect(view.state.doc.textContent).toBe("a<-");
+    // Typed past, the rule is no longer the last thing done: Backspace is left to the browser.
+    type(view, "->b");
+    expect(deleteBackward(view.state, view.dispatch)).toBe(false);
+    expect(view.state.doc.textContent).toBe("a<-→b");
     view.destroy();
   });
 });

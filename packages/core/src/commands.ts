@@ -202,7 +202,7 @@ export interface NamedCommand extends Command {
   /** The handlers, highest priority first. */
   readonly handlers: Facet<Command>;
   /** An extension that adds a handler. Several in one priority run in the order given. */
-  handler(handler: Command): Extension;
+  handler(handler: Command): Extension<never, never>;
   /** Its keys bound to it, at low priority. Any handler adds it; add it alone to bind the keys with only the fallback. */
   readonly keymap: Extension;
 }

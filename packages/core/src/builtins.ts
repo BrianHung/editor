@@ -1,4 +1,3 @@
-import type { InputRule } from "prosemirror-inputrules";
 import type { AttributeSpec, MarkSpec, NodeSpec, NodeType } from "prosemirror-model";
 import type { Command, Plugin } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
@@ -72,11 +71,6 @@ export function definePlugin(plugin: Plugin | Plugin[] | ((ctx: ExtensionContext
 /** Keys: `{ "Mod-b": toggleMark("bold") }`. A key handled by a higher extension never reaches a lower one. Shorthand for `facets.keymaps.of`. */
 export function defineKeymap(keys: Record<string, Command>): Extension<never, never> {
   return facets.keymaps.of(keys);
-}
-
-/** Input rules, gathered into the editor's one input-rules plugin (so `undoInputRule` takes any of them back). */
-export function defineInputRule(make: InputRule | InputRule[] | ((ctx: ExtensionContext) => InputRule | InputRule[])): Extension<never, never> {
-  return facets.inputRules.of(make);
 }
 
 /** Node views by node type, as ProseMirror's `nodeViews` prop: `defineNodeViews({ image: (node) => new ImageView(node) })`. */

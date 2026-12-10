@@ -1,6 +1,5 @@
 export { type Extension, type ExtensionContext, type MarksOf, type NodesOf, type PluginSource, Priority, union, withPriority } from "./extension";
 export {
-  defineInputRule,
   defineKeymap,
   defineMarks,
   defineNodeAttr,
@@ -11,6 +10,7 @@ export {
   type NodeAttrTarget,
   type SpecMap,
 } from "./builtins";
+export { defineInputRule } from "./input-rules";
 export { type Compartment, defineCompartment } from "./compartment";
 export { addEffects, defineEffect, type Effect, type EffectType, effectOf, effectsOf, hasEffect } from "./effect";
 export { allowDocChange, asSuggestion, canEditIn, defineMode, type EditorMode, isAllowedIn, isEditable, modeOf, setMode } from "./mode";
