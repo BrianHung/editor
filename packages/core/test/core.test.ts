@@ -1,4 +1,4 @@
-import { Slice } from "prosemirror-model";
+import { Fragment, Slice } from "prosemirror-model";
 import { InputRule, undoInputRule } from "prosemirror-inputrules";
 import { EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -12,6 +12,7 @@ import {
   effectsOf,
   hasEffect,
   type Extension,
+  changedMapping,
   changedRanges,
   createState,
   isRemoteTransaction,
@@ -143,6 +144,32 @@ test("changedRanges: what a group of transactions wrote, in the last one's docum
     { from: 9, to: 11 },
     { from: 1, to: 2 },
   ]);
+});
+
+test("changedRanges and changedMapping: a step that replaces the whole document, as y-prosemirror's do, counts only where it differs", () => {
+  const state = createState(basics(), { content: "<p>one</p><p>two</p><p>three</p>" });
+  const local = state.tr.insertText("!", 4); // "one!", before the rewrite
+  const after = state.apply(local);
+  // Another peer's "X" at the start of "three", the rest of the document the same nodes.
+  const { doc } = after;
+  const three = doc.child(2);
+  const rewrite = after.tr.replaceWith(0, doc.content.size, doc.content.replaceChild(2, three.copy(three.content.addToStart(after.schema.text("X")))));
+  expect(changedRanges([rewrite])).toEqual([{ from: 12, to: 13 }]);
+  // An earlier transaction's range moves through it as through the change alone, not to the document's ends.
+  expect(changedRanges([local, rewrite])).toEqual([
+    { from: 4, to: 5 },
+    { from: 12, to: 13 },
+  ]);
+  const mapping = changedMapping(rewrite);
+  expect([mapping.map(2), mapping.map(12, -1), mapping.map(14)]).toEqual([2, 12, 15]);
+  expect(rewrite.mapping.map(2, -1)).toBe(0);
+  // A rewrite that changes nothing changes no range.
+  expect(changedRanges([after.tr.replaceWith(0, doc.content.size, doc.content)])).toEqual([]);
+  // Typing a letter that repeats the one beside it ("oo" in "two") is one letter, wherever the diff finds it.
+  const two = doc.child(1);
+  const repeat = after.tr.replaceWith(0, doc.content.size, doc.content.replaceChild(1, two.copy(two.content.append(Fragment.from(after.schema.text("o"))))));
+  const [range] = changedRanges([repeat]);
+  expect(range && range.to - range.from).toBe(1);
 });
 
 test("isRemoteTransaction: the remote effect, a binding's own mark through remoteTransactions, and not a local edit kept out of history", () => {

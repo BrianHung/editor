@@ -43,7 +43,8 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `sequence` | Several commands as one transaction and one undo step. |
 | `isActive`, `isInside` | Read a state or a view. |
 | `getHTML`, `getText` | A document as HTML or text. `getHTML(doc, { serializer })` writes it with a `DOMSerializer` of your own. |
-| `changedRanges` | The ranges a group of transactions wrote, for an `appendTransaction` that normalizes only those; `changedRanges(transactions, include)` counts only the transactions `include` passes. |
+| `changedRanges` | The ranges a group of transactions wrote, for an `appendTransaction` that normalizes only those; `changedRanges(transactions, include)` counts only the transactions `include` passes. A step that replaces the whole document (y-prosemirror's, for each change another peer makes) counts only where the document differs. |
+| `changedMapping` | `changedMapping(tr)`: `tr.mapping`, with a step that replaces the whole document narrowed to where it differs (prosemirror-model's `findDiffStart` and `findDiffEnd`), so decorations and positions mapped through it stay put outside the change rather than collapsing to the document's ends. |
 | `isRemoteTransaction` | Whether a transaction brings in another peer's edit. See [Collaboration](#collaboration). |
 | `remote` | The effect that marks a transaction as another peer's edit. |
 | `remoteTransactions` | Facet: how a binding's own remote transactions are recognised. |

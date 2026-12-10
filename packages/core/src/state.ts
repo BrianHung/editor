@@ -1,6 +1,6 @@
 import { DOMParser, DOMSerializer, type Node, type Schema } from "prosemirror-model";
 import { type Command, EditorState, Selection, type Transaction } from "prosemirror-state";
-import { AttrStep } from "prosemirror-transform";
+import { AttrStep, Mapping, ReplaceStep, StepMap } from "prosemirror-transform";
 import { defineEffect, effectOf } from "./effect";
 import type { Extension } from "./extension";
 import { defineFacet, facets, facetValue } from "./facet";
@@ -146,16 +146,56 @@ export function getText(doc: Node, separator = "\n\n"): string {
 }
 
 /**
+ * Where two documents differ, as a step map from `before` to `after`: empty when they are equal.
+ * `findDiffStart` and `findDiffEnd` walk in from either end and pass a node the two share without
+ * looking inside it, so this costs about one comparison per unchanged node above the change.
+ */
+function diffMap(before: Node, after: Node): StepMap {
+  const start = before.content.findDiffStart(after.content);
+  const end = before.content.findDiffEnd(after.content);
+  if (start == null || !end) return StepMap.empty;
+  // Where the change repeats what is beside it ("aa" to "aaa"), the two ends overlap the start:
+  // move both on by as much, which keeps what the change adds or removes.
+  const overlap = Math.max(0, start - Math.min(end.a, end.b));
+  return new StepMap([start, end.a + overlap - start, end.b + overlap - start]);
+}
+
+const narrowed = new WeakMap<Transaction, { steps: number; mapping: Mapping }>();
+
+/**
+ * `tr.mapping`, with each step that replaces the whole document narrowed to where the document
+ * changed. A binding that rewrites the document rather than stepping through it (y-prosemirror, on
+ * each change another peer makes) replaces it whole, so its own map says everything changed and
+ * maps every position to an end of the document. This one moves a position before the change not
+ * at all and one after it by what the change added or removed, as a step of that change would:
+ * what a plugin maps its decorations or positions through to keep them across such a change.
+ */
+export function changedMapping(tr: Transaction): Mapping {
+  const known = narrowed.get(tr);
+  if (known?.steps === tr.steps.length) return known.mapping;
+  const mapping = new Mapping(
+    tr.steps.map((step, i) => {
+      const before = tr.docs[i];
+      const whole = before && step instanceof ReplaceStep && step.from === 0 && step.to === before.content.size;
+      return whole ? diffMap(before, tr.docs[i + 1] ?? tr.doc) : step.getMap();
+    }),
+  );
+  narrowed.set(tr, { steps: tr.steps.length, mapping });
+  return mapping;
+}
+
+/**
  * The ranges of the last transaction's document that a group of transactions wrote: what an
  * `appendTransaction` looks at to normalize only what changed. A node whose attributes changed
- * (`setNodeAttribute`, which moves nothing) is written whole. With `include`, only the transactions it
- * passes count as writing; the rest still move the ranges.
+ * (`setNodeAttribute`, which moves nothing) is written whole. A step that replaces the whole
+ * document writes only where it differs (`changedMapping`). With `include`, only the transactions
+ * it passes count as writing; the rest still move the ranges.
  */
 export function changedRanges(transactions: readonly Transaction[], include?: (tr: Transaction) => boolean): { from: number; to: number }[] {
   let ranges: { from: number; to: number }[] = [];
   for (const tr of transactions) {
     const writes = !include || include(tr);
-    tr.mapping.maps.forEach((map, i) => {
+    changedMapping(tr).maps.forEach((map, i) => {
       const step = tr.steps[i];
       ranges = ranges.map(({ from, to }) => ({ from: map.map(from, -1), to: map.map(to, 1) }));
       if (!writes) return;

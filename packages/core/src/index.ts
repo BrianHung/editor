@@ -27,6 +27,7 @@ export {
 export {
   type Content,
   type CreateStateOptions,
+  changedMapping,
   changedRanges,
   createState,
   filterDispatch,
