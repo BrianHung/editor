@@ -1,0 +1,259 @@
+import { type Content as ContentValue, type Extension, getText, union } from "@editor-components/core";
+import { defineComposer, isEmpty, isPending, type Message, type SendKey, setAttachments } from "@editor-components/composer";
+import { Editor, useEditorState, useEditorView } from "@editor-components/react";
+import { useEditorEffect } from "@handlewithcare/react-prosemirror";
+import type { Node } from "prosemirror-model";
+import { Selection } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import { type ComponentProps, type ComponentPropsWithoutRef, forwardRef, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ComposerLabels } from "./labels";
+import { ComposerContext, useComposer } from "./use-composer";
+
+/** Props for `Composer.Root`. */
+export interface RootProps extends ComponentPropsWithoutRef<"div"> {
+  /** The text's nodes, marks and menus: `defineMessage()`. Read once. */
+  extension: Extension;
+  /**
+   * Gets the message. Return a promise to hold the box pending until it settles (`data-pending`,
+   * send off); a message that fails comes back into the box, if nothing was typed since.
+   */
+  onSend?: (message: Message) => unknown;
+  /** Which key sends: `"enter"` (Shift+Enter starts a line) or `"mod-enter"` (Enter does). Default `"enter"`. Read once. */
+  sendKey?: SendKey;
+  /** Shown while the box is empty, and the text's name. Read once. */
+  placeholder?: string;
+  /** What the box starts with: a message being edited. Read once. */
+  defaultContent?: ContentValue;
+  /** Editing a message already sent: send saves, `Composer.Cancel` shows, and Escape cancels. Read once. */
+  editing?: boolean;
+  /** Leave the edit without saving: `Composer.Cancel`, and Escape. */
+  onCancel?: () => void;
+  /** Files pasted or dropped in the box, to attach. Unset, the editor handles them. */
+  onFiles?: (files: File[]) => void;
+  /** How many files are attached, shown in a slot of yours: with any, the message can be sent with no text. */
+  attachments?: number;
+  /** Nothing can be typed or sent. */
+  disabled?: boolean;
+  /** Focus the text as the box mounts, the caret at its end. */
+  autoFocus?: boolean;
+}
+
+/**
+ * The text has a line break or a second block, or has wrapped: it is taller than one line. Measured
+ * from the element, not with `coordsAtPos`, which flushes the DOM observer, and so would read a key
+ * the browser has typed in the middle of React's commit.
+ */
+function spansLines(view: EditorView): boolean {
+  if (getText(view.state.doc, "\n").includes("\n")) return true;
+  const style = getComputedStyle(view.dom);
+  const line = Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.2;
+  const text = view.dom.scrollHeight - Number.parseFloat(style.paddingTop) - Number.parseFloat(style.paddingBottom);
+  // Half a line over: a chip a little taller than the text doesn't count.
+  return text > line * 1.5;
+}
+
+/** One empty block: the box as it starts, and as sending leaves it. */
+const emptied = (doc: Node) => doc.childCount === 1 && doc.firstChild?.content.size === 0;
+
+/**
+ * Whether the text runs past one line. It stays so until the box is emptied: a layout that gives
+ * multiline text more room (ChatGPT's own row) would otherwise unwrap it and flip back.
+ */
+function useMultiline(view: EditorView | null): boolean {
+  const doc = useEditorState((state) => state.doc);
+  const [multiline, setMultiline] = useState(false);
+  // Before paint, so the layout it picks is the first one drawn.
+  useLayoutEffect(() => {
+    if (!view) return;
+    const measure = () => setMultiline((was) => !emptied(doc) && (was || spansLines(view)));
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    // A narrower box can wrap what fitted.
+    const observer = new ResizeObserver(measure);
+    observer.observe(view.dom);
+    return () => observer.disconnect();
+  }, [view, doc]);
+  return multiline;
+}
+
+/** Whether the text has focus: unlike `:focus-within`, not while a button in the box does. */
+function useTextFocus(view: EditorView | null): boolean {
+  const [focused, setFocused] = useState(false);
+  useEffect(() => {
+    if (!view) return;
+    const focus = () => setFocused(true);
+    const blur = () => setFocused(false);
+    setFocused(view.hasFocus());
+    view.dom.addEventListener("focus", focus);
+    view.dom.addEventListener("blur", blur);
+    return () => {
+      view.dom.removeEventListener("focus", focus);
+      view.dom.removeEventListener("blur", blur);
+    };
+  }, [view]);
+  return focused;
+}
+
+type BoxProps = ComponentPropsWithoutRef<"div"> & Pick<RootProps, "placeholder" | "editing" | "disabled" | "autoFocus" | "attachments">;
+
+/** The box's element, inside the editor: its state as `data-*` attributes, for a layout to select. */
+const Box = forwardRef<HTMLDivElement, BoxProps>(function Box({ placeholder, editing = false, disabled = false, autoFocus, attachments = 0, ...props }, ref) {
+  const view = useEditorView();
+  const multiline = useMultiline(view);
+  const focused = useTextFocus(view);
+  const empty = useEditorState(isEmpty);
+  const pending = useEditorState(isPending);
+  // Read once, as the view mounts. The dispatches here are in react-prosemirror's editor effects,
+  // which let a dispatch wait for React rather than flush in the middle of its commit.
+  const [focusOnMount] = useState(autoFocus);
+  useEditorEffect(
+    (mounted) => {
+      if (!focusOnMount) return;
+      mounted.dispatch(mounted.state.tr.setSelection(Selection.atEnd(mounted.state.doc)));
+      mounted.focus();
+    },
+    [focusOnMount],
+  );
+  // The files are the app's; their count is in the box's state, where `send()` and the keys read it.
+  useEditorEffect(
+    (mounted) => {
+      setAttachments(attachments)(mounted.state, mounted.dispatch);
+    },
+    [attachments],
+  );
+  const context = useMemo(() => ({ placeholder, editing, disabled, multiline, focused }), [placeholder, editing, disabled, multiline, focused]);
+  return (
+    <ComposerContext.Provider value={context}>
+      <div
+        data-slot="composer"
+        data-empty={empty || undefined}
+        data-multiline={multiline || undefined}
+        data-focused={focused || undefined}
+        data-disabled={disabled || undefined}
+        data-editing={editing || undefined}
+        data-pending={pending || undefined}
+        {...props}
+        ref={ref}
+      />
+    </ComposerContext.Provider>
+  );
+});
+
+/**
+ * A message box: an editor whose key sends (`sendKey`), with the parts inside laid out by you. Its
+ * state is on it for a layout to select: `data-empty`, `data-multiline` (the text runs past a line,
+ * until the box is emptied), `data-focused` (the text has focus), `data-disabled`, `data-editing`,
+ * `data-pending`. Menus (`@`, `/`, `:`) take Enter and Escape before the box does.
+ */
+export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
+  { extension, onSend, sendKey, placeholder, defaultContent, editing, onCancel, onFiles, disabled, ...props },
+  ref,
+) {
+  // The extension is made once; its callbacks reach the latest props.
+  const latest = useRef({ onSend, onCancel, onFiles });
+  useLayoutEffect(() => {
+    latest.current = { onSend, onCancel, onFiles };
+  });
+  const [made] = useState(() =>
+    union(
+      defineComposer({
+        sendKey,
+        editing,
+        placeholder,
+        onSend: (message) => latest.current.onSend?.(message),
+        onCancel: () => latest.current.onCancel?.(),
+        onFiles: (files) => {
+          const take = latest.current.onFiles;
+          if (!take) return false;
+          take(files);
+          return true;
+        },
+      }),
+      extension,
+    ),
+  );
+  return (
+    <Editor.Root extension={made} defaultContent={defaultContent} mode={disabled ? "view" : "edit"}>
+      <Box ref={ref} placeholder={placeholder} editing={editing} disabled={disabled} {...props} />
+    </Editor.Root>
+  );
+});
+
+/** Props for `Composer.Content`: `Editor.Content`'s. */
+export type ContentProps = ComponentProps<typeof Editor.Content>;
+
+/** The text: `Editor.Content`, named by the placeholder unless it has an `aria-label` of its own. */
+export function Content(props: ContentProps) {
+  const { placeholder } = useContext(ComposerContext) ?? {};
+  return <Editor.Content aria-label={placeholder} {...props} />;
+}
+
+/** Above the text: a formatting toolbar, files attached, the message being replied to. */
+export const Header = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function Header(props, ref) {
+  return <div data-slot="composer-header" {...props} ref={ref} />;
+});
+
+/** Below the text, or beside it in a one-line layout: the box's buttons, in `Start` and `End`. */
+export const Footer = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function Footer(props, ref) {
+  return <div data-slot="composer-footer" {...props} ref={ref} />;
+});
+
+/** The buttons at the start: attach, formatting, emoji. */
+export const Start = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function Start(props, ref) {
+  return <div data-slot="composer-start" {...props} ref={ref} />;
+});
+
+/** The buttons at the end: a model picker, then `Send`. */
+export const End = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function End(props, ref) {
+  return <div data-slot="composer-end" {...props} ref={ref} />;
+});
+
+/**
+ * Sends the message, or saves the edit: named Send, or Save while editing (`ComposerLabels`).
+ * Disabled while there is nothing to send or a send is pending (`data-pending`). Pressing it leaves
+ * focus in the text.
+ */
+export const Send = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(function Send({ disabled, onMouseDown, onClick, ...props }, ref) {
+  const composer = useComposer();
+  const labels = useContext(ComposerLabels);
+  return (
+    <button
+      type="button"
+      data-slot="composer-send"
+      aria-label={composer.isEditing ? labels.save : labels.send}
+      data-pending={composer.isPending || undefined}
+      {...props}
+      ref={ref}
+      disabled={disabled || !composer.canSend}
+      onMouseDown={(e) => {
+        e.preventDefault();
+        onMouseDown?.(e);
+      }}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented) composer.send();
+      }}
+    />
+  );
+});
+
+/** Leaves the edit without saving: `onCancel`, as Escape does. Drawn only while editing. */
+export const Cancel = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(function Cancel({ onClick, children, ...props }, ref) {
+  const composer = useComposer();
+  const labels = useContext(ComposerLabels);
+  if (!composer.isEditing) return null;
+  return (
+    <button
+      type="button"
+      data-slot="composer-cancel"
+      {...props}
+      ref={ref}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented) composer.cancel();
+      }}
+    >
+      {children ?? labels.cancel}
+    </button>
+  );
+});
