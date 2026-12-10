@@ -49,6 +49,7 @@ export {
   spansWidth,
   uploadAttrs,
 } from "./schema";
+export { defineUploadPresence, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, uploadPresence } from "./presence";
 export { mediaPickerOf } from "./state";
 export {
   defineMediaUpload,

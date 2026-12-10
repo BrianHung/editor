@@ -4,12 +4,29 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineImage } from "../src";
+import { defineImage, defineUploadPresence, type UploadPresenceEntry } from "../src";
 import { defineImageViews, useImageToolbar } from "../src/react";
 
 afterEach(cleanup);
 
-const extension = union(defineBasicExtension(), defineImage(), defineImageViews());
+/** What other peers' presence says they upload, as the test sets it. */
+let heard: UploadPresenceEntry[] = [];
+const listeners = new Set<() => void>();
+const hear = (entries: UploadPresenceEntry[]) =>
+  act(async () => {
+    heard = entries;
+    for (const listener of listeners) listener();
+  });
+const presence = defineUploadPresence({
+  publish: () => {},
+  read: () => heard,
+  subscribe: (changed) => {
+    listeners.add(changed);
+    return () => listeners.delete(changed);
+  },
+});
+
+const extension = union(defineBasicExtension(), defineImage(), defineImageViews(), presence);
 
 let view: EditorView;
 let toolbar: ReturnType<typeof useImageToolbar>;
@@ -86,7 +103,8 @@ const remoteUpload = (attrs: Record<string, unknown>) =>
 
 test("an image another peer is uploading keeps its box and says it is uploading, with no button to pick one", async () => {
   const { container } = await mount("<p></p>");
-  remoteUpload({ upload: "u1", uploadName: "photo.png", uploadLease: 1, aspectRatio: 1.5, width: 300 });
+  await hear([{ id: "u1", status: "uploading" }]);
+  remoteUpload({ upload: "u1", uploadName: "photo.png", aspectRatio: 1.5, width: 300 });
   const figure = container.querySelector<HTMLElement>("figure[data-image]")!;
   expect(figure.dataset.status).toBe("uploading");
   expect(figure.getAttribute("aria-busy")).toBe("true");
@@ -98,11 +116,24 @@ test("an image another peer is uploading keeps its box and says it is uploading,
 
 test("an image whose upload failed on another peer says so, with Remove rather than Retry", async () => {
   const { container } = await mount("<p></p>");
-  remoteUpload({ upload: "u1", uploadName: "photo.png", uploadLease: null });
+  await hear([{ id: "u1", status: "failed" }]);
+  remoteUpload({ upload: "u1", uploadName: "photo.png" });
   const figure = container.querySelector<HTMLElement>("figure[data-image]")!;
   expect(figure.dataset.status).toBe("failed");
   expect(figure.querySelector("[role=alert]")?.textContent).toBe("Upload failed");
   expect(figure.querySelector("[data-slot=media-retry]")).toBeNull();
   act(() => fireEvent.click(figure.querySelector("[data-slot=media-remove]")!));
   expect(view.state.doc.toString()).toBe("doc(paragraph)");
+});
+
+test("an image whose uploader went away says it didn't finish, with Remove", async () => {
+  const { container } = await mount("<p></p>");
+  await hear([{ id: "u1", status: "uploading" }]);
+  remoteUpload({ upload: "u1", uploadName: "photo.png" });
+  const figure = container.querySelector<HTMLElement>("figure[data-image]")!;
+  expect(figure.dataset.status).toBe("uploading");
+  await hear([]);
+  expect(figure.dataset.status).toBe("stale");
+  expect(figure.querySelector("[role=alert]")?.textContent).toBe("Upload didn't finish");
+  expect(figure.querySelector("[data-slot=media-remove]")).not.toBeNull();
 });

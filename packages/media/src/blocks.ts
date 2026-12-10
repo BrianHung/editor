@@ -17,6 +17,7 @@ import type { Node } from "prosemirror-model";
 import type { Command, EditorState, Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { mediaKeys } from "./keymap";
+import { isCopiedImage } from "./paste";
 import { mediaPlugins } from "./plugin";
 import { textAttr } from "./schema";
 import { type MediaUpload, specFor, uploadMedia } from "./upload";
@@ -102,7 +103,7 @@ export const isSafeMediaSrc = (src: string, kind?: string): boolean =>
  */
 const mediaFiles: Extension<never, never> = union(
   defineFilePasteHandler(({ view, event, files }) => {
-    if (/<img[\s>]/i.test(event.clipboardData?.getData("text/html") ?? "")) return false;
+    if (event.clipboardData && isCopiedImage(event.clipboardData)) return false;
     const taken = files.filter((file) => specFor(view.state, file));
     if (taken.length) void uploadMedia(view, taken);
     return !!taken.length;

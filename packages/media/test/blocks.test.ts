@@ -31,7 +31,6 @@ test("images, videos and files read in from HTML with their shape, write out as 
     layout: null,
     upload: null,
     uploadName: null,
-    uploadLease: null,
   });
   expect(lone!.attrs).toMatchObject({ src: "/b.png", alt: "", width: 400, aspectRatio: 1.3333 });
   expect(line!.child(1).attrs).toEqual({ src: "/c.png", alt: "icon", title: null });

@@ -63,9 +63,8 @@ Every captioned media block has:
 | `width` | CSS pixels, a percentage of the column, or `null` | How wide it is. `"100%"` fills the column; `null` is its natural width, never wider than the column. |
 | `aspectRatio` | Width over height, or `null` | Its shape, so it keeps its box before its file loads. Written as `data-aspect-ratio`, and as the `height` of a block with a width in pixels. |
 | `layout` | `null`, `wide`, `full` | How far past the text column it reaches on a page (`defineBlockWidth` from `@editor-components/core`, as for code blocks and tables), written as `data-layout`. |
-| `upload` | An id, or `null` | The upload filling the block in, while one is under way or after it failed. |
+| `upload` | An id, or `null` | The upload filling the block in, from when the block goes in until its source does; it stays after a failure, for the uploader's Retry. |
 | `uploadName` | A file name, or `null` | The file uploading, so other peers can say which. |
-| `uploadLease` | A time in ms, or `null` | When the uploader last said it is still at it; `null` once the upload failed. |
 
 `aspectRatio` comes from the file as its upload starts, or from the source when a link goes in, measured off the page by the peer that put it in. A block with no width also takes the natural width then. HTML with `width` and `height` gives it too.
 
@@ -73,17 +72,67 @@ Every captioned media block has:
 
 `defineMediaUpload(upload)` sets where every media block's files go: pasted, dropped, or chosen in a picker. A `MediaUpload` takes the file and `{ onProgress, signal }`, and returns the URL the block keeps. Call `onProgress({ loaded, total })` as it goes, and stop when `signal` aborts. A kind's own `upload` option, of the same shape, wins over it. Without either, files become `data:` URLs.
 
-A block goes in as its upload starts. Its `upload` attributes hold the upload's id and the file's name until it is done, so every peer sees "Uploading… photo.png" rather than an empty block. The peer uploading it also shows the file itself and how far it has got. When the upload is done, the block takes its address outside the undo history, so undo removes the block in one step.
+A block goes in as its upload starts. Its `upload` attributes hold the upload's id and the file's name until it is done, so every peer sees "Uploading… photo.png" rather than an empty block. The peer uploading it also shows the file itself and how far it has got. Nothing is written while it runs: progress stays on this peer, every upload's in one transaction a frame. When the upload is done, the block takes its address outside the undo history, so undo removes the block in one step. Those writes are the upload's, not the person's: `allowDocChange` lets them through in every mode, and the suggest mode makes them rather than suggest them.
 
-While it runs, the uploader renews `uploadLease` every 15 seconds. A peer that sees the lease go two minutes without changing takes the uploader as gone (it closed the page, or lost its connection) and shows the block as `stale`: "Upload didn't finish", with Remove. Peers time only the change, never the lease against their own clock, so their clocks needn't agree; and a lease that moves again puts the block back to uploading.
+### Presence: who is still uploading
+
+Whether an upload is still going isn't in the document. It is presence, like a cursor: it ends when its peer does. `defineUploadPresence({ publish, read, subscribe })` connects it to the binding's (a Yjs or Loro awareness, automerge-repo's `Presence`):
+
+| Member | Does |
+|---|---|
+| `publish(uploads)` | Says what this peer is uploading: `{ id, status }[]`, `status` being `uploading` or `failed`. Called with the whole list each time it changes. |
+| `read()` | Every other peer's uploads, or `null` while this peer can't see the others (connecting or offline). |
+| `subscribe(changed)` | Calls `changed` whenever `read()` may give something else; returns what stops it. |
+
+A block another peer marks is `uploading` or `failed` as that peer's presence says, and `stale` ("Upload didn't finish", with Remove) once no peer's presence lists it: its uploader closed the page, or dropped off and its presence timed out. No clock decides it, so a peer that is offline itself (`read()` gives `null`) keeps what it last knew rather than take everyone as gone. An upload comes into its uploader's presence before the change that marks its block goes out, and leaves it five seconds after it is over, so a peer that hears presence before the document never sees it unfinished.
+
+With Yjs, the uploads go in a field of the awareness; y-protocols drops a client's state when it disconnects or goes 30 seconds without a heartbeat:
+
+```ts
+import { defineUploadPresence, type UploadPresenceEntry } from "@editor-components/media";
+
+defineUploadPresence({
+  publish: (uploads) => awareness.setLocalStateField("uploads", uploads),
+  read: () =>
+    provider.wsconnected
+      ? [...awareness.getStates()].flatMap(([client, state]): UploadPresenceEntry[] => (client === awareness.clientID ? [] : (state.uploads ?? [])))
+      : null,
+  subscribe(changed) {
+    awareness.on("change", changed);
+    return () => awareness.off("change", changed);
+  },
+});
+```
+
+With automerge-repo, they go on a channel of the document's `Presence`, which forgets a peer on its goodbye or when its heartbeats stop:
+
+```ts
+const presence = new Presence<{ uploads?: UploadPresenceEntry[] }>({ handle });
+presence.start({ initialState: { uploads: [] } });
+const events = ["update", "snapshot", "goodbye", "pruning"] as const;
+
+defineUploadPresence({
+  publish: (uploads) => presence.broadcast("uploads", [...uploads]),
+  read: () => (repo.peers.length ? Object.values(presence.getPeerStates().value).flatMap(({ value }) => value.uploads ?? []) : null),
+  subscribe(changed) {
+    for (const event of events) presence.on(event, changed);
+    return () => events.forEach((event) => presence.off(event, changed));
+  },
+});
+```
+
+Without `defineUploadPresence`, the editor takes itself as the only one writing: a block marked as uploading that it isn't uploading itself, left by a page closed or reloaded mid-upload, shows "Upload didn't finish" with Remove. A collaborative editor wants presence, or each peer sees the others' uploads that way.
 
 | Event | Result |
 |---|---|
-| The block is deleted or undone, or the editor closes | The upload's `signal` aborts |
-| The upload fails | A block it put in stays, marked failed for every peer: Retry (`retryMediaUpload(view, pos?)`) on the peer with the file, Remove on the others. A block whose source it was replacing keeps what it had |
-| The uploader goes away mid-upload | Other peers show "Upload didn't finish", with Remove |
-| A file replaces a block's source (`replaceMedia(view, file, pos?)`) | The new source and the file's attributes are one undo step |
+| The block is deleted or undone, or the editor closes | The upload's `signal` aborts, and it stops at once even if the app's upload ignores the signal |
+| Redo (here, or the binding's own, as y-prosemirror's) brings back a block still uploading | It uploads the same file again |
 | Redo brings back a block whose upload finished | It comes back with its address |
+| The upload fails | A block it put in stays marked, and presence says it failed: Retry (`retryMediaUpload(view, pos?)`) on the peer with the file, Remove on the others. A block whose source it was replacing gets back what it had |
+| The uploader goes away mid-upload | Other peers show "Upload didn't finish", with Remove |
+| The page closes or reloads mid-upload | Its block shows "Upload didn't finish", with Remove, there and everywhere else |
+| A file replaces a block's source (`replaceMedia(view, file, pos?)`) | The new source and the file's attributes are one undo step |
+| The editor is in the comment or view mode | Nothing uploads |
 
 `mediaUploadAt(state, pos)` gives a block's upload: `status` (`uploading`, `failed` or `stale`), whether it is `local`, the file's `name`, and on this peer its `preview` and `progress`. It is `null` when none is under way.
 
@@ -127,7 +176,7 @@ A `MediaBlockSpec` says how a node takes its source:
 | `fileURL(url)` | Whether a pasted link is the address of a file this kind shows, so it becomes the block |
 | `pasteLink(view, url)` | Puts in what a pasted link becomes (an embed), or returns `false` to pass it on |
 
-`mediaAttrs` adds `width`, `align` and `aspectRatio`, and `uploadAttrs` adds `upload`. `parseMediaFigure(element)` and `mediaFigureAttrs(attrs)` read and write them on a `<figure>`. `spansWidth(attrs)` says whether a block fills its column or reaches past it, and so has no width of its own to drag.
+`mediaAttrs` adds `width`, `align` and `aspectRatio`, and `uploadAttrs` adds `upload` and `uploadName`. `parseMediaFigure(element)` and `mediaFigureAttrs(attrs)` read and write them on a `<figure>`. `spansWidth(attrs)` says whether a block fills its column or reaches past it, and so has no width of its own to drag.
 
 ### Pasted links
 

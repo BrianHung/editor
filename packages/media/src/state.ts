@@ -1,10 +1,11 @@
 import { addEffects, defineEffect } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
+import type { UploadPresenceStatus } from "./presence";
 
 /** A file this peer is uploading into a block, or failed to. */
 export interface Upload {
-  /** Its id, which the block holds in `upload` while it uploads. */
+  /** Its id, which the block holds in `upload` until it is done. */
   id: string;
   /** Where its block is. */
   pos: number;
@@ -24,7 +25,7 @@ export interface Upload {
 
 /** Uploads started. */
 export const addUploads = defineEffect<readonly Upload[]>();
-/** How far an upload has got. */
+/** How far an upload has got. A transaction carries one for each upload that moved. */
 export const uploadProgress = defineEffect<{ id: string; progress: number }>();
 /** An upload failed, by id. */
 export const uploadFailed = defineEffect<string>();
@@ -36,28 +37,25 @@ export const uploadDone = defineEffect<{ id: string; settle?: Record<string, unk
 export const uploadSettled = defineEffect<{ id: string; attrs: Record<string, unknown> }>();
 /** Open the picker of the block at a position, or close it (null). */
 export const pickerEffect = defineEffect<number | null>();
-/** Uploads, by id, whose uploader this peer takes as gone: their lease went unrenewed. */
-export const uploadsStale = defineEffect<readonly string[]>();
-
-/** An upload the document says is under way or failed, on any peer: where its block is, and its lease. */
-export interface PendingUpload {
-  pos: number;
-  lease: number | null;
-}
+/** What other peers' presence says they are uploading, by id. */
+export const peerUploads = defineEffect<ReadonlyMap<string, UploadPresenceStatus>>();
 
 export interface MediaState {
   /** Uploads this peer runs, and failed ones it can retry. */
   uploads: readonly Upload[];
-  /** What each upload this peer started gave its block, by id; `{}` until it is done. */
-  settled: ReadonlyMap<string, Record<string, unknown>>;
+  /**
+   * Uploads this peer started whose block went before they finished (deleted, or undone), by id,
+   * with their file: one whose block comes back (redo) starts again. The oldest are let go.
+   */
+  stopped: ReadonlyMap<string, Upload>;
+  /** What each upload this peer finished gave its block, by id, to give it again on redo. */
+  finished: ReadonlyMap<string, Record<string, unknown>>;
   /** The block whose picker is open. */
   picker: number | null;
   /** Sources this peer put in that have no `aspectRatio` yet, to measure; each with a running count. */
   measure: readonly { serial: number; src: string; name: string }[];
-  /** Every upload the document marks, by id: this peer's and other peers'. */
-  pending: ReadonlyMap<string, PendingUpload>;
-  /** The marked uploads this peer takes as abandoned: their lease stopped being renewed. */
-  stale: ReadonlySet<string>;
+  /** Other peers' uploads, from `uploadPresence`; null until it has said. */
+  peers: ReadonlyMap<string, UploadPresenceStatus> | null;
 }
 
 export const mediaKey = new PluginKey<MediaState>("media");

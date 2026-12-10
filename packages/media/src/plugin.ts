@@ -1,18 +1,19 @@
-import { addEffects, changedRanges, effectOf, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, allowDocChange, changedMapping, changedRanges, effectOf, effectsOf, facetValue, isRemoteTransaction } from "@editor-components/core";
 import { keymap } from "prosemirror-keymap";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { isMedia, type MediaBlockSpec, mediaSpec } from "./blocks";
 import { mediaKeys } from "./keymap";
-import { pastedURL, pasteURL } from "./paste";
+import { isCopiedImage, pastedURL, pasteURL } from "./paste";
+import { type UploadPresenceStatus, uploadPresence } from "./presence";
 import { optionalTextAttr } from "./schema";
 import {
   addUploads,
   blockOfUpload,
   type MediaState,
   mediaKey,
-  type PendingUpload,
+  peerUploads,
   pickerEffect,
   type Upload,
   uploadDone,
@@ -20,13 +21,14 @@ import {
   uploadProgress,
   uploadRetried,
   uploadSettled,
-  uploadsStale,
 } from "./state";
-import { controllersOf, LEASE_TIMEOUT, sizeAttrs } from "./upload";
+import { runUpload, SETTLED, sizeAttrs, uploadsOf } from "./upload";
 
 /** The most sources waiting to be measured, and uploads remembered for redo. */
 const MEASURE_LIMIT = 32;
-const SETTLED_LIMIT = 200;
+const FINISHED_LIMIT = 200;
+/** The most stopped uploads kept for redo: each holds its file. */
+const STOPPED_LIMIT = 20;
 
 /** Each media block (or block holding one) in `ranges` of `doc`, once. */
 function blocksIn(state: EditorState, ranges: { from: number; to: number }[], visit: (node: Node, pos: number, spec: MediaBlockSpec) => void) {
@@ -44,98 +46,80 @@ function blocksIn(state: EditorState, ranges: { from: number; to: number }[], vi
 }
 
 /**
- * Where an upload's block is after `tr`: found by its id, which it holds while it uploads, or
- * mapped, for a failed one or a block without `upload`. Null when it is gone: deleted, undone, or
- * given another source (another peer's link).
+ * Where an upload's block is after `tr`: mapped (through `changedMapping`, so a binding that
+ * rewrites the whole document, as y-prosemirror does, moves it as an edit would), and checked by
+ * the id it holds while it uploads; a failed replacement, which no longer holds it, by mapping
+ * alone. Null when it is gone: deleted, undone, or given another source (another peer's link).
  */
 function locate(upload: Upload, tr: Transaction, state: EditorState): Upload | null {
-  const mapped = tr.mapping.mapResult(upload.pos);
+  const mapped = changedMapping(tr).mapResult(upload.pos);
   const node = mapped.deleted ? null : state.doc.nodeAt(mapped.pos);
-  const marked = (n: Node | null | undefined) => !!n && "upload" in n.attrs;
-  if (upload.failed || (node && !marked(node))) return node && isMedia(state, node) ? { ...upload, pos: mapped.pos } : null;
+  if (upload.failed && upload.before) return node && isMedia(state, node) ? { ...upload, pos: mapped.pos } : null;
   if (node?.attrs.upload === upload.id) return mapped.pos === upload.pos ? upload : { ...upload, pos: mapped.pos };
-  // A binding that rewrites the document (y-prosemirror) moves it without a mapping: look for it.
   const pos = blockOfUpload(state.doc, upload.id);
   return pos === null ? null : { ...upload, pos };
 }
 
-/** The upload a block marks, with its lease, or null. */
-function marked(node: Node, pos: number): [string, PendingUpload] | null {
-  const id: unknown = node.attrs.upload;
-  const lease: unknown = node.attrs.uploadLease;
-  return typeof id === "string" ? [id, { pos, lease: typeof lease === "number" ? lease : null }] : null;
-}
-
-/** Every upload `doc` marks, by id. */
-function pendingIn(state: EditorState): Map<string, PendingUpload> {
-  const pending = new Map<string, PendingUpload>();
-  blocksIn(state, [{ from: 0, to: state.doc.content.size }], (node, pos) => {
-    const mark = marked(node, pos);
-    if (mark) pending.set(...mark);
-  });
-  return pending;
-}
-
-/**
- * The uploads marked after `tr`, from those before: each known one mapped and read again, and the
- * blocks `tr` wrote looked at for new ones. The same map when nothing changed.
- */
-function trackPending(prev: ReadonlyMap<string, PendingUpload>, tr: Transaction, state: EditorState): ReadonlyMap<string, PendingUpload> {
-  let next: Map<string, PendingUpload> | null = null;
-  const write = () => (next ??= new Map(prev));
-  for (const [id, { pos, lease }] of prev) {
-    const at = tr.mapping.map(pos);
-    const node = state.doc.nodeAt(at);
-    const mark = node && marked(node, at);
-    if (mark?.[0] !== id) write().delete(id);
-    else if (at !== pos || mark[1].lease !== lease) write().set(id, mark[1]);
+/** `map` with `key` set to `value`, its oldest entries dropped past `limit`. */
+function withEntry<V>(map: ReadonlyMap<string, V>, key: string, value: V, limit: number): ReadonlyMap<string, V> {
+  const next = new Map(map);
+  next.delete(key);
+  next.set(key, value);
+  for (const oldest of next.keys()) {
+    if (next.size <= limit) break;
+    next.delete(oldest);
   }
-  blocksIn(state, changedRanges([tr]), (node, pos) => {
-    const mark = marked(node, pos);
-    const known = mark && (next ?? prev).get(mark[0]);
-    if (mark && (known?.pos !== pos || known.lease !== mark[1].lease)) write().set(...mark);
-  });
-  return next ?? prev;
+  return next;
 }
 
 function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaState {
-  let { uploads, settled, picker, measure, pending, stale } = prev;
+  let { uploads, stopped, finished, picker, measure, peers } = prev;
   const update = (id: string, change: Partial<Upload>) => (uploads = uploads.map((u) => (u.id === id ? { ...u, ...change } : u)));
-  // Marked failed first: the same step takes its id off the block, and a failed one is found by mapping.
-  const failed = effectOf(tr, uploadFailed);
-  if (failed !== undefined) update(failed, { failed: true, progress: null });
+  // Before the blocks are looked for: the same step takes the id off a block whose upload ended.
+  for (const id of effectsOf(tr, uploadFailed)) update(id, { failed: true, progress: null });
+  for (const done of effectsOf(tr, uploadDone)) {
+    uploads = uploads.filter((u) => u.id !== done.id);
+    if (done.settle) finished = withEntry(finished, done.id, { ...finished.get(done.id), ...done.settle }, FINISHED_LIMIT);
+  }
+  for (const { id, attrs } of effectsOf(tr, uploadSettled)) finished = withEntry(finished, id, { ...finished.get(id), ...attrs }, FINISHED_LIMIT);
+
   if (tr.docChanged && uploads.length) {
-    const next = uploads.flatMap((u) => locate(u, tr, state) ?? []);
+    const next: Upload[] = [];
+    for (const upload of uploads) {
+      const found = locate(upload, tr, state);
+      if (found) next.push(found);
+      // Its block went before it finished: kept, with its file, in case the block comes back.
+      else stopped = withEntry(stopped, upload.id, upload, STOPPED_LIMIT);
+    }
     if (next.length !== uploads.length || next.some((u, i) => u !== uploads[i])) uploads = next;
   }
-  const remember = (id: string, attrs: Record<string, unknown>) => {
-    const next = new Map(settled);
-    next.set(id, { ...next.get(id), ...attrs });
-    const oldest = next.keys().next();
-    if (next.size > SETTLED_LIMIT && !oldest.done) next.delete(oldest.value);
-    settled = next;
-  };
   const added = effectOf(tr, addUploads);
-  if (added) {
-    uploads = [...uploads, ...added];
-    for (const u of added) remember(u.id, {});
-  }
-  const progress = effectOf(tr, uploadProgress);
-  if (progress) update(progress.id, { progress: progress.progress });
+  if (added) uploads = [...uploads, ...added];
+  for (const { id, progress } of effectsOf(tr, uploadProgress)) update(id, { progress });
   const retried = effectOf(tr, uploadRetried);
   if (retried !== undefined) update(retried, { failed: false, progress: null });
-  const done = effectOf(tr, uploadDone);
-  if (done) {
-    uploads = uploads.filter((u) => u.id !== done.id);
-    if (done.settle) remember(done.id, done.settle);
-  }
-  const given = effectOf(tr, uploadSettled);
-  if (given) remember(given.id, given.attrs);
+
+  // A block whose upload stopped here comes back (redo, here or by another peer's undo): its upload
+  // is this peer's again, and starts over unless it had failed. Only this peer has the file, so
+  // only it does, whoever's transaction brought the block back.
+  if (tr.docChanged && stopped.size)
+    blocksIn(state, changedRanges([tr]), (node, pos) => {
+      const id = optionalTextAttr(node, "upload");
+      const upload = id === null ? undefined : stopped.get(id);
+      if (!id || !upload || uploads.some((u) => u.id === id)) return;
+      uploads = [...uploads, { ...upload, pos, progress: null }];
+      const next = new Map(stopped);
+      next.delete(id);
+      stopped = next;
+    });
+
+  const heard = effectOf(tr, peerUploads);
+  if (heard) peers = heard;
 
   const picked = effectOf(tr, pickerEffect);
   if (picked !== undefined) picker = picked;
   else if (picker !== null) {
-    const mapped = tr.mapping.mapResult(picker);
+    const mapped = changedMapping(tr).mapResult(picker);
     // It stays open while its block is selected; a click or key elsewhere closes it.
     const { selection } = state;
     picker = mapped.deleted || (tr.selectionSet && !(selection instanceof NodeSelection && selection.from === mapped.pos)) ? null : mapped.pos;
@@ -154,23 +138,14 @@ function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaStat
     if (add.length) measure = [...measure, ...add].slice(-MEASURE_LIMIT);
   }
 
-  // Uploads marked in the document; one whose lease moves again, or that is gone, isn't stale.
-  if (tr.docChanged) pending = trackPending(pending, tr, state);
-  const abandoned = effectOf(tr, uploadsStale);
-  if (abandoned || (pending !== prev.pending && stale.size)) {
-    const next = new Set([...stale].filter((id) => pending.get(id)?.lease === prev.pending.get(id)?.lease));
-    for (const id of abandoned ?? []) if (pending.has(id)) next.add(id);
-    if (next.size !== stale.size || [...next].some((id) => !stale.has(id))) stale = next;
-  }
-
   const same =
     uploads === prev.uploads &&
-    settled === prev.settled &&
+    stopped === prev.stopped &&
+    finished === prev.finished &&
     picker === prev.picker &&
     measure === prev.measure &&
-    pending === prev.pending &&
-    stale === prev.stale;
-  return same ? prev : { uploads, settled, picker, measure, pending, stale };
+    peers === prev.peers;
+  return same ? prev : { uploads, stopped, finished, picker, measure, peers };
 }
 
 /** Give each block of `src` that has no shape the one it loaded at, outside the history. */
@@ -182,56 +157,15 @@ function applySize(view: EditorView, src: string, size: { width: number; height:
       for (const [name, value] of Object.entries(sizeAttrs(node, size))) tr.setNodeAttribute(pos, name, value);
     return node.isBlock && !node.isTextblock;
   });
-  if (tr.docChanged) view.dispatch(tr.setMeta("addToHistory", false));
+  if (tr.docChanged) view.dispatch(allowDocChange(tr).setMeta("addToHistory", false));
 }
 
-/** An upload this view no longer has: stop it if it still runs, and let its preview go. */
-function letGo(view: EditorView, upload: Upload) {
-  const controller = controllersOf(view).get(upload.id);
-  if (controller) {
-    controller.abort();
-    controllersOf(view).delete(upload.id);
-  }
-  // A finished upload lets its own preview go, once its block has drawn the new source.
-  if (controller || upload.failed) URL.revokeObjectURL(upload.preview);
-}
+const sameUploads = (a: ReadonlyMap<string, UploadPresenceStatus> | null | undefined, b: ReadonlyMap<string, UploadPresenceStatus>) =>
+  !!a && a.size === b.size && [...b].every(([id, status]) => a.get(id) === status);
 
-/** What a block keeps of an upload that is over. */
-const SETTLED = { upload: null, uploadName: null, uploadLease: null };
-
-/**
- * A timer per upload under way that the document marks: one whose lease isn't renewed within
- * `LEASE_TIMEOUT` of this peer seeing it last change is taken as abandoned (its uploader closed the
- * page, or lost its connection for good). Only the change is timed, never the lease's value against
- * this peer's clock, which may not agree with the uploader's.
- */
-class LeaseWatch {
-  private timers = new Map<string, { lease: number; timer: ReturnType<typeof setTimeout> }>();
-  constructor(private view: EditorView) {}
-
-  update(pending: ReadonlyMap<string, PendingUpload> | undefined) {
-    for (const [id, { timer }] of this.timers)
-      if (!pending?.get(id)?.lease) {
-        clearTimeout(timer);
-        this.timers.delete(id);
-      }
-    for (const [id, { lease }] of pending ?? []) {
-      const known = this.timers.get(id);
-      if (lease === null || known?.lease === lease) continue;
-      if (known) clearTimeout(known.timer);
-      const timer = setTimeout(() => {
-        this.timers.delete(id);
-        if (!this.view.isDestroyed) this.view.dispatch(addEffects(this.view.state.tr, uploadsStale.of([id])));
-      }, LEASE_TIMEOUT);
-      this.timers.set(id, { lease, timer });
-    }
-  }
-
-  destroy() {
-    for (const { timer } of this.timers.values()) clearTimeout(timer);
-    this.timers.clear();
-  }
-}
+/** The uploads `stopped` let go of since `before`: the oldest, past the limit, or ones that started again. */
+const droppedFrom = (before: MediaState, now: MediaState) =>
+  [...before.stopped.values()].filter((u) => !now.stopped.has(u.id) && !now.uploads.some((n) => n.id === u.id));
 
 /** The shared plugins of media blocks: uploads, links pasted, the picker's state, measuring, and the keys. */
 export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
@@ -239,37 +173,75 @@ export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
   const plugin: Plugin<MediaState> = new Plugin<MediaState>({
     key: mediaKey,
     state: {
-      init: (_config, state) => ({ uploads: [], settled: new Map(), picker: null, measure: [], pending: pendingIn(state), stale: new Set() }),
+      init: () => ({ uploads: [], stopped: new Map(), finished: new Map(), picker: null, measure: [], peers: null }),
       apply: (tr, prev, _old, state) => apply(tr, prev, state),
     },
     // A block this peer's upload put in, undone and then redone, comes back as it went in: still
-    // uploading. Give it what its upload gave it, or let it go.
+    // marked. Give it what its upload gave it. Only the peer that uploaded it knows that, so it
+    // writes it whoever's transaction brought the block back (y-prosemirror's undo comes as one
+    // from the binding).
     appendTransaction(trs, _old, state) {
       const media = mediaKey.getState(state);
-      if (!media) return null;
-      const { settled, uploads } = media;
-      const local = (tr: Transaction) => tr.docChanged && !isRemoteTransaction(tr, state);
-      if (!settled.size || !trs.some(local)) return null;
+      if (!media?.finished.size || !trs.some((tr) => tr.docChanged)) return null;
       const tr = state.tr;
-      blocksIn(state, changedRanges(trs, local), (node, pos) => {
+      blocksIn(state, changedRanges(trs), (node, pos) => {
         const id = optionalTextAttr(node, "upload");
-        const attrs = id && !uploads.some((u) => u.id === id) ? settled.get(id) : undefined;
+        const attrs = id && !media.uploads.some((u) => u.id === id) ? media.finished.get(id) : undefined;
         if (!attrs) return;
         for (const [name, value] of Object.entries({ ...attrs, ...SETTLED })) if (name in node.attrs) tr.setNodeAttribute(pos, name, value);
       });
-      return tr.docChanged ? tr.setMeta("addToHistory", false) : null;
+      return tr.docChanged ? allowDocChange(tr).setMeta("addToHistory", false) : null;
     },
     view(view) {
+      const uploads = uploadsOf(view);
+      const presence = facetValue(view.state, uploadPresence);
       let measured = mediaKey.getState(view.state)?.measure.at(-1)?.serial ?? 0;
-      const leases = new LeaseWatch(view);
-      leases.update(mediaKey.getState(view.state)?.pending);
+      let gone = false;
+
+      /** Start each upload the state has that isn't running: new, retried, or back with its block. */
+      const start = (state: MediaState) => {
+        for (const upload of state.uploads) if (!upload.failed && !uploads.running.has(upload.id)) void runUpload(view, upload);
+      };
+
+      // Other peers' uploads, read again after each change their presence says, once the current update is done.
+      let queued = false;
+      const heard = () => {
+        if (queued || !presence) return;
+        queued = true;
+        queueMicrotask(() => {
+          queued = false;
+          if (gone || view.isDestroyed) return;
+          const read = presence.read();
+          // Offline: keep what was last known, rather than take every peer as gone.
+          if (!read) return;
+          const next = new Map<string, UploadPresenceStatus>();
+          for (const { id, status } of read) next.set(id, status);
+          if (!sameUploads(mediaKey.getState(view.state)?.peers, next))
+            view.dispatch(addEffects(view.state.tr, peerUploads.of(next)).setMeta("addToHistory", false));
+        });
+      };
+      const unsubscribe = presence?.subscribe(heard);
+      heard();
+      const initial = mediaKey.getState(view.state);
+      if (initial) start(initial);
+      uploads.publish();
+
       return {
         update(view, prevState) {
           const before = mediaKey.getState(prevState);
           const now = mediaKey.getState(view.state);
           if (!before || !now) return;
-          if (before.pending !== now.pending) leases.update(now.pending);
-          if (before.uploads !== now.uploads) for (const u of before.uploads) if (!now.uploads.some((n) => n.id === u.id)) letGo(view, u);
+          if (before.uploads !== now.uploads) {
+            for (const upload of before.uploads) {
+              if (now.uploads.some((u) => u.id === upload.id)) continue;
+              uploads.stop(upload.id);
+              // Kept for redo, it keeps its preview; else the block draws from its own source by now.
+              if (!now.stopped.has(upload.id)) setTimeout(() => URL.revokeObjectURL(upload.preview), 1000);
+            }
+            start(now);
+            uploads.publish();
+          }
+          if (before.stopped !== now.stopped) for (const upload of droppedFrom(before, now)) URL.revokeObjectURL(upload.preview);
           for (const { serial, src, name } of now.measure) {
             if (serial <= measured) continue;
             measured = serial;
@@ -282,14 +254,16 @@ export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
           }
         },
         destroy() {
-          leases.destroy();
+          gone = true;
+          unsubscribe?.();
           // A view whose plugins change (a compartment reconfigured) draws them again at once, and
-          // its uploads go on; only a view that is gone lets them go.
-          const uploads = mediaKey.getState(view.state)?.uploads ?? [];
-          if (uploads.length)
-            queueMicrotask(() => {
-              if (view.isDestroyed) for (const u of uploads) letGo(view, u);
-            });
+          // its uploads go on; only a view that is gone stops them, and takes them out of presence.
+          const media = mediaKey.getState(view.state);
+          queueMicrotask(() => {
+            if (!view.isDestroyed) return;
+            uploads.destroy(presence);
+            for (const upload of [...(media?.uploads ?? []), ...(media?.stopped.values() ?? [])]) URL.revokeObjectURL(upload.preview);
+          });
         },
       };
     },
@@ -297,7 +271,7 @@ export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
       handlePaste(view, event) {
         // Files a block takes went to `mediaFiles`, through core's file handlers; a lone link comes here.
         const data = event.clipboardData;
-        if (!data || /<img[\s>]/i.test(data.getData("text/html"))) return false;
+        if (!data || isCopiedImage(data)) return false;
         const url = pastedURL(data);
         return !!url && pasteURL(view, url);
       },

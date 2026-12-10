@@ -14,6 +14,12 @@ export function onEmptyLine(state: EditorState): boolean {
   return empty && $from.depth > 0 && line.isTextblock && !line.type.spec.code && line.content.size === 0 && !isMedia(state, line);
 }
 
+/**
+ * Whether a paste is an image copied from a web page: its HTML has the `<img>`, with the image's own
+ * address, so the editor pastes that rather than upload the copy that comes with it or link its URL.
+ */
+export const isCopiedImage = (data: DataTransfer): boolean => /<img[\s>]/i.test(data.getData("text/html"));
+
 /** The link a paste is, when its text is one link and nothing else: `http(s)` or a `data:` URL. */
 export function pastedURL(data: DataTransfer | null): string | null {
   const text = data?.getData("text/plain")?.trim() ?? "";
