@@ -54,24 +54,30 @@ In HTML it is `<span data-mention data-kind="person" data-id="u1">@<span data-me
 
 ## Dates
 
-A date mention is a `mention` with `kind: "date"` and the day in `attrs.date`, as ISO 8601 (`2026-12-25`): a day on the calendar, with no time or time zone, so it means the same day to every reader. Its `id` is the day too, and its `label` the day written out ("December 25, 2026"), which is what it reads as in plain text and Markdown. `MentionView` doesn't show the label: it shows the day relative to today, "Today", "Tomorrow", "Yesterday", else "Dec 12", with the year when it isn't this one ("Jan 20, 2027"), in a `<time datetime>`, and changes at midnight.
+A date mention is a `mention` with `kind: "date"` and the day in `attrs.date`, as ISO 8601 (`2026-12-25`): a day on the calendar, with no time or time zone, so it means the same day to every reader. Its `id` is the day too, and its `label` the day written out in English ("December 25, 2026", `dateLabel(date)`), which is what it reads as in plain text and Markdown. The label never depends on the writer's locale or browser, so a document's text doesn't change with who wrote it. `MentionView` doesn't show the label: it shows the day relative to today, "Today", "Tomorrow", "Yesterday", else "Dec 12", with the year when it isn't this one ("Jan 20, 2027"), in a `<time datetime>`, in the reader's locale, and changes at midnight.
 
 | Input | Result |
 |---|---|
 | `@today`, `@tomorrow`, `@yesterday` | That day |
-| `@fri`, `@friday` | The coming Friday (never today) |
-| `@next friday`, `@last friday` | The Friday in next week; the last one before today |
-| `@in 3 days`, `@2 weeks ago` | Counted from today |
-| `@dec 25`, `@25 december`, `@december 25, 2027`, `@2027-01-20` | That day; this year unless one is given |
+| `@fri`, `@friday`, `@this friday` | The coming Friday, one to seven days on (on a Friday, next week's) |
+| `@next friday` | The Friday in next week, never the coming one: see below |
+| `@last friday` | The last Friday before today |
+| `@in 3 days`, `@2 weeks ago` | Counted from today; one to five digits, no sign |
+| `@dec 25`, `@25 december` | Its next time from today on: on December 26, `@dec 5` is next year's |
+| `@december 25, 2027`, `@2027-01-20` | That day |
 | `/date` (the registry's slash menu) | Today, with the picker open on it |
-| A click on a date mention, or Enter while it is selected | Its picker |
+| A click on a date mention, Enter while it is selected, or Alt+↓ beside it | Its picker |
 
-- `dateSuggestions(query, { today?, locale? })` gives the days an `@` query may mean, as `{ label, date }`: those whose words it starts (`tom` is Tomorrow, `next f` Next Friday), or the day it names; Today and Tomorrow while nothing is typed. The registry's `MentionMenu dates` lists them first, under "Date". `parseDate(text, { today? })` reads one day, or null; the words are English.
-- `formatDate(date, { today?, locale? })` is what `MentionView` shows, from `Intl.RelativeTimeFormat` and `Intl.DateTimeFormat`, so "Demain" in French. `formatLongDate(date, { locale? })` writes the label. `toISODate(Date)` and `fromISODate(iso)` convert, by the local calendar.
-- `dateMention(date, { locale? })` is a date mention's attributes. `insertDateMention({ date?, range?, open?, locale? })` puts one in (today by default) and, with `open`, opens its picker.
-- `setMentionDate(pos, date)` points the date mention at `pos` at another day. `openDatePicker(pos)`, `closeDatePicker()` and `datePickerOf(state)` (`{ pos, date }` or null) are the picker's state, which `defineMentions()` keeps: it follows its mention through edits and closes when the mention goes or the selection moves away from it. `isDateMention(node)` tells one apart.
+`next friday` is the Friday of next week, with weeks starting on the locale's first day (`firstDayOfWeek(locale)`: Sunday in the US, Monday in France, from `Intl.Locale`'s week info, and Monday, as ISO 8601 has it, where the runtime has none). When that is also the coming Friday, as `next monday` is on a Wednesday in a week from Sunday, it is a week later, so `next friday` and `friday` are never the same day. On a Saturday in the US, `@sunday` is tomorrow and `@next sunday` a week on. Notion wasn't measured for these.
 
-`defineMentionViews({ locale })` writes dates in a locale of your choosing; by default, the browser's. In React, `useDatePicker({ locale? })` gives `{ open, date, setDate, close, anchor }` to build a picker from, and `useToday()` today's ISO date, re-rendering at midnight. The registry's `date-picker` is one: shadcn's Base UI Calendar (react-day-picker) in a Base UI popover under the mention, and the page editor has it.
+Typed words are English. A day past 9999, or a count that would reach one, isn't read: `parseDate` returns null rather than a day a mention can't store.
+
+- `dateSuggestions(query, { today?, locale? })` gives the days an `@` query may mean, as `{ label, date }`: those whose words it starts (`tom` is Tomorrow, `next f` next week's Friday), or the day it names; Today and Tomorrow while nothing is typed. Labels are the locale's, from `Intl`: "Tomorrow", "Friday, Dec 18", "Demain", "vendredi 18 déc.". The registry's `MentionMenu dates` lists them first, under "Date". `parseDate(text, { today?, locale? })` reads one day, or null.
+- `formatDate(date, { today?, locale? })` is what `MentionView` shows, from `Intl.RelativeTimeFormat` and `Intl.DateTimeFormat`, so "Demain" in French. `formatLongDate(date, { locale? })` writes a day out in the locale, as the picker does. `toISODate(Date)` and `fromISODate(iso)` convert, by the local calendar; `fromISODate` is null for anything that isn't a day.
+- `dateMention(date)` is a date mention's attributes, or null when `date` isn't an ISO day. `insertDateMention({ date?, range?, open? })` puts one in (today by default) and, with `open`, opens its picker.
+- `setMentionDate(pos, date)` points the date mention at `pos` at another day; it doesn't apply to one that isn't an ISO day. `openDatePicker(pos)`, `closeDatePicker()`, `datePickerOf(state)` (`{ pos, date }` or null) and `hasDatePicker(state)` are the picker's state, which `defineMentions()` keeps: it follows its mention through edits, another peer's too, even from a binding that writes a remote edit as one step over the whole document (y-prosemirror), and closes when the mention goes or the selection moves away from it here. `isDateMention(node)` tells one apart.
+
+`defineMentions({ locale })` sets the locale dates are shown in, once, for the view, the `@` list and the picker; `mentionLocaleOf(state)` reads it, and without it they use the runtime's. In React, `useDatePicker()` gives `{ open, date, locale, setDate, close, anchor, popupProps }` to build a picker from, and throws without `defineMentions()`; spread `popupProps` on the popup, and focus leaving both it and the text closes the picker. The chip is a button with `aria-haspopup="dialog"` and `aria-expanded`. `useToday()` is today's ISO date from one store shared by every date on the page, with one timer to midnight; it is null on the server and while the page hydrates, where the reader's day isn't known, and a date shows its label until the next render. The registry's `date-picker` is one: shadcn's Base UI Calendar (react-day-picker), its weeks from the locale's first day, in a Base UI popover under the mention, and the page editor has it.
 
 Notion, measured on a scratch page, shows a date as "@Tomorrow" in the muted mention color at weight 400, its @ fainter, and the `notion.css` style does the same. Notion also writes "Next Friday" for a day in the coming week and "December 25, 2026" in full for the rest, where `formatDate` writes "Dec 18" and "Dec 25"; and its picker has an end date, a time, a format and reminders, which this one doesn't.
 

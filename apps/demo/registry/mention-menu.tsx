@@ -2,7 +2,7 @@
 
 import { type CompletionContext, type CompletionSection, type CompletionSource, completionSources, type Option } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
-import { type MentionAttrs, dateMention, dateSuggestions, formatLongDate, insertMention } from "@editor-components/mentions";
+import { type MentionAttrs, dateMention, dateSuggestions, formatLongDate, insertMention, mentionLocaleOf } from "@editor-components/mentions";
 import { useExtension } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useMemo } from "react";
@@ -159,32 +159,32 @@ export function searchMentions(search: MentionSearch, { section, keepEmpty }: Me
 export interface DateCompletionsOptions {
   /** The heading over them. "Date" by default, first in the list. */
   section?: string | CompletionSection;
-  /** The locale the days are written in, as `Intl` takes it. Default: the browser's. */
-  locale?: string;
 }
 
 /**
  * The `@` completions for days: Today and Tomorrow while nothing is typed, then the days the query
- * starts or names (`tom`, `next fri`, `dec 25`), each a date mention when picked.
+ * starts or names (`tom`, `next fri`, `dec 25`), each a date mention when picked. Written in the
+ * locale `defineMentions({ locale })` gives.
  */
 export function dateCompletions({
   section = { name: MENTION_SECTIONS.date ?? "Date", rank: -1 },
-  locale,
 }: DateCompletionsOptions = {}): CompletionSource<MentionCompletion> {
   return (ctx) => {
     const at = mentionTrigger(ctx);
     if (!at) return null;
+    const locale = mentionLocaleOf(ctx.state);
     return {
       from: at.from,
       queryFrom: at.queryFrom,
       // Asked again as the query changes: the days are worked out from it, not filtered.
       filter: false,
-      options: dateSuggestions(at.query, { locale }).map(({ label, date }) => ({
-        label,
-        section,
-        mention: { id: date, kind: "date", label, detail: label === formatLongDate(date, { locale }) ? undefined : formatLongDate(date, { locale }) },
-        apply: applyMention(dateMention(date, { locale })),
-      })),
+      options: dateSuggestions(at.query, { locale }).flatMap(({ label, date }) => {
+        const attrs = dateMention(date);
+        const long = formatLongDate(date, { locale });
+        return attrs
+          ? [{ label, section, mention: { id: date, kind: "date", label, detail: label === long ? undefined : long }, apply: applyMention(attrs) }]
+          : [];
+      }),
     };
   };
 }

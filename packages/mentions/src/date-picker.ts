@@ -1,9 +1,9 @@
 import { addEffects, defineEffect, effectOf, isRemoteTransaction } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
-import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, TextSelection } from "prosemirror-state";
+import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { insertMention } from "./commands";
-import { type DateOptions, formatLongDate, toISODate } from "./dates";
+import { dateLabel, fromISODate, toISODate } from "./dates";
 import { type MentionAttrs, mentionAttrsOf } from "./schema";
 
 /** The date mention whose picker is open: where it is and its day. */
@@ -22,27 +22,29 @@ const key = new PluginKey<number | null>("date-picker");
 export const isDateMention = (node: Node | null | undefined): node is Node =>
   node?.type.name === "mention" && node.attrs.kind === "date" && typeof node.attrs.date === "string";
 
-/** A mention of a day, given as ISO 8601: `kind: "date"`, the day as its `date` and id, and the day written out as its label. */
-export const dateMention = (date: string, { locale }: Pick<DateOptions, "locale"> = {}): MentionAttrs => ({
-  id: date,
-  kind: "date",
-  label: formatLongDate(date, { locale }),
-  date,
-});
+/**
+ * A mention of a day, given as ISO 8601: `kind: "date"`, the day as its `date` and id, and as its
+ * label the day written out in English ("December 25, 2026", `dateLabel`), which is its plain text
+ * whoever wrote it. Null when `date` isn't an ISO day.
+ */
+export const dateMention = (date: string): MentionAttrs | null => (fromISODate(date) ? { id: date, kind: "date", label: dateLabel(date), date } : null);
+
+/** Whether the editor keeps a date picker's state: it has `defineMentions()`. */
+export const hasDatePicker = (state: EditorState): boolean => key.getState(state) !== undefined;
 
 /** The date mention whose picker is open, if any. */
 export const datePickerOf = (state: EditorState): DatePicker | null => {
   const pos = key.getState(state);
-  if (pos == null) return null;
-  const node = state.doc.nodeAt(pos);
-  return isDateMention(node) ? { pos, date: mentionAttrsOf(node).date ?? "" } : null;
+  const node = pos == null ? null : state.doc.nodeAt(pos);
+  const date = node && isDateMention(node) ? mentionAttrsOf(node).date : null;
+  return pos != null && date ? { pos, date } : null;
 };
 
 /** Open the date picker on the date mention at `pos`. */
 export const openDatePicker =
   (pos: number): Command =>
   (state, dispatch) => {
-    if (key.getState(state) === undefined || !isDateMention(state.doc.nodeAt(pos))) return false;
+    if (!hasDatePicker(state) || !isDateMention(state.doc.nodeAt(pos))) return false;
     dispatch?.(addEffects(state.tr, setOpen.of(pos)));
     return true;
   };
@@ -54,18 +56,19 @@ export const closeDatePicker = (): Command => (state, dispatch) => {
   return true;
 };
 
-/** Point the date mention at `pos` at another day, given as ISO 8601; its label is the day written out. */
+/** Point the date mention at `pos` at another day, given as ISO 8601. Doesn't apply to a day that isn't one. */
 export const setMentionDate =
-  (pos: number, date: string, { locale }: Pick<DateOptions, "locale"> = {}): Command =>
+  (pos: number, date: string): Command =>
   (state, dispatch) => {
     const node = state.doc.nodeAt(pos);
-    if (!isDateMention(node)) return false;
-    dispatch?.(state.tr.setNodeMarkup(pos, null, { ...node.attrs, ...dateMention(date, { locale }) }));
+    const attrs = dateMention(date);
+    if (!isDateMention(node) || !attrs) return false;
+    dispatch?.(state.tr.setNodeMarkup(pos, null, { ...node.attrs, ...attrs }));
     return true;
   };
 
 /** Options for `insertDateMention`. */
-export interface InsertDateMentionOptions extends Pick<DateOptions, "locale"> {
+export interface InsertDateMentionOptions {
   /** The day, as ISO 8601. Default: today. */
   date?: string;
   /** What it replaces, as `insertMention` takes it: a completion's `@query`. Default: the selection. */
@@ -76,14 +79,13 @@ export interface InsertDateMentionOptions extends Pick<DateOptions, "locale"> {
 
 /** Put a mention of a day in, followed by a space, as `insertMention` does; `/date` opens the picker on today. */
 export const insertDateMention =
-  ({ date, range, open = false, locale }: InsertDateMentionOptions = {}): Command =>
+  ({ date, range, open = false }: InsertDateMentionOptions = {}): Command =>
   (state, dispatch) => {
-    const from = range?.from ?? state.selection.from;
     // Today when the command runs, not when it was made: a menu makes its commands once.
-    return insertMention(dateMention(date ?? toISODate(new Date()), { locale }), range)(
-      state,
-      dispatch && ((tr) => dispatch(open && key.getState(state) !== undefined ? addEffects(tr, setOpen.of(from)) : tr)),
-    );
+    const attrs = dateMention(date ?? toISODate(new Date()));
+    if (!attrs) return false;
+    const from = range?.from ?? state.selection.from;
+    return insertMention(attrs, range)(state, dispatch && ((tr) => dispatch(open && hasDatePicker(state) ? addEffects(tr, setOpen.of(from)) : tr)));
   };
 
 /** A click on a date mention opens its picker. Selectable or not, the cursor goes after it, where Escape and a pick leave it. */
@@ -93,10 +95,65 @@ function openOnClick(view: EditorView, _pos: number, node: Node, nodePos: number
   return true;
 }
 
+/** The date mention the keys act on: the selected one, or one right beside an empty cursor (the one before first). */
+function dateMentionAtCursor(state: EditorState): number | null {
+  const { selection } = state;
+  if (selection instanceof NodeSelection) return isDateMention(selection.node) ? selection.from : null;
+  if (!selection.empty) return null;
+  const { $from } = selection;
+  if (isDateMention($from.nodeBefore)) return $from.pos - $from.nodeBefore.nodeSize;
+  return isDateMention($from.nodeAfter) ? $from.pos : null;
+}
+
 /**
- * Tracks the date mention whose picker is open. A click on a date mention, or Enter while one is
- * the selected node, opens it, where the text can be edited; it closes when the mention goes or the
- * selection moves.
+ * Where `pos` in `tr.before` is in `tr.doc`, found from where the two documents differ rather than
+ * from the steps. A binding that writes another peer's edit as one step over the whole document
+ * (y-prosemirror does) maps every position in it to an end; the documents themselves still agree
+ * outside the edit. Null when `pos` is inside what changed.
+ */
+function mapByDiff(pos: number, tr: Transaction): number | null {
+  const before = tr.before.content;
+  const after = tr.doc.content;
+  const start = before.findDiffStart(after);
+  if (start === null || pos < start) return pos;
+  const end = before.findDiffEnd(after);
+  return end && pos >= end.a ? pos + end.b - end.a : null;
+}
+
+/** The positions of the date mentions of `date` in `doc`, in order. */
+function mentionsOf(doc: Node, date: string): number[] {
+  const found: number[] = [];
+  doc.descendants((node, pos) => {
+    if (isDateMention(node) && node.attrs.date === date) found.push(pos);
+  });
+  return found;
+}
+
+/**
+ * Where the open mention at `pos` is after `tr`, or null when it went: by the steps' mapping; else
+ * by where the documents differ; else, when another peer's edits on both sides of it make it look
+ * changed, as the same one of the mentions of its day, if there are as many of them as before.
+ */
+function follow(pos: number, tr: Transaction): number | null {
+  // Text typed just before it moves it on (1); a new day for it replaces it, which keeps its start (-1).
+  for (const assoc of [1, -1]) {
+    const mapped = tr.mapping.map(pos, assoc);
+    if (isDateMention(tr.doc.nodeAt(mapped))) return mapped;
+  }
+  const diffed = mapByDiff(pos, tr);
+  if (diffed !== null && isDateMention(tr.doc.nodeAt(diffed))) return diffed;
+  const node = tr.before.nodeAt(pos);
+  if (!isDateMention(node)) return null;
+  const before = mentionsOf(tr.before, node.attrs.date);
+  const after = mentionsOf(tr.doc, node.attrs.date);
+  return before.length === after.length ? (after[before.indexOf(pos)] ?? null) : null;
+}
+
+/**
+ * Tracks the date mention whose picker is open. A click on a date mention, Enter while one is the
+ * selected node, or Alt+↓ beside one (the key a date field opens its calendar with, which works when
+ * mentions aren't selectable) opens it, where the text can be edited; it closes when the mention
+ * goes or the selection moves away from it here.
  */
 export const datePickerPlugin = () =>
   new Plugin<number | null>({
@@ -106,11 +163,10 @@ export const datePickerPlugin = () =>
       apply(tr, pos, _old, state) {
         const set = effectOf(tr, setOpen);
         if (set !== undefined) return set;
-        if (pos == null) return pos;
-        // A change to the mention's own attributes (a new day) maps its start to itself; anything else there closes it.
-        const at = tr.mapping.map(pos);
-        const node = state.doc.nodeAt(at);
-        if (!isDateMention(node)) return null;
+        if (pos == null || (!tr.docChanged && !tr.selectionSet)) return pos;
+        const at = tr.docChanged ? follow(pos, tr) : pos;
+        const node = at === null ? null : state.doc.nodeAt(at);
+        if (at === null || !node) return null;
         // A local move of the selection away from it (a click elsewhere, a key) closes it; another
         // peer's edit doesn't, nor the browser putting the cursor beside it as it is clicked.
         const { selection } = state;
@@ -126,9 +182,11 @@ export const datePickerPlugin = () =>
       // A click soon after another on the same spot is a double click to ProseMirror; it opens it too.
       handleDoubleClickOn: openOnClick,
       handleKeyDown(view, event) {
-        const { selection } = view.state;
-        if (event.key !== "Enter" || !view.editable || !(selection instanceof NodeSelection) || !isDateMention(selection.node)) return false;
-        return openDatePicker(selection.from)(view.state, view.dispatch);
+        const selected = event.key === "Enter" && view.state.selection instanceof NodeSelection;
+        const opener = event.key === "ArrowDown" && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+        if (!view.editable || !(selected || opener)) return false;
+        const pos = dateMentionAtCursor(view.state);
+        return pos !== null && openDatePicker(pos)(view.state, view.dispatch);
       },
     },
   });

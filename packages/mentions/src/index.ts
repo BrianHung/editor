@@ -1,6 +1,7 @@
 import { Priority, defineInputRule, defineNodes, definePlugin, deleteBackward, union, withPriority } from "@editor-components/core";
 import { deleteMentionBefore, mentionBeforeToText, selectMentionBefore } from "./commands";
 import { datePickerPlugin } from "./date-picker";
+import { mentionLocale } from "./locale";
 import { pageLinkRule, type ResolvePage } from "./rules";
 import { defaultMentionKinds, type MentionKind, mentionSpec } from "./schema";
 
@@ -10,13 +11,27 @@ export {
   type DatePicker,
   dateMention,
   datePickerOf,
+  hasDatePicker,
   type InsertDateMentionOptions,
   insertDateMention,
   isDateMention,
   openDatePicker,
   setMentionDate,
 } from "./date-picker";
-export { type DateOptions, type DateSuggestion, dateSuggestions, formatDate, formatLongDate, fromISODate, parseDate, toISODate } from "./dates";
+export {
+  type DateOptions,
+  type DateSuggestion,
+  dateLabel,
+  dateSuggestions,
+  firstDayOfWeek,
+  formatDate,
+  formatLongDate,
+  fromISODate,
+  parseDate,
+  toISODate,
+  type Weekday,
+} from "./dates";
+export { mentionLocaleOf } from "./locale";
 export { pageLinkRule, type ResolvePage } from "./rules";
 export { defaultMentionKinds, type MentionAttrs, type MentionKind, type MentionSpecOptions, mentionAttrsOf, mentionSpec, mentionText } from "./schema";
 
@@ -36,20 +51,27 @@ export interface MentionsOptions {
    * steps over it. Default true.
    */
   selectable?: boolean;
+  /**
+   * The locale dates are shown in, as `Intl` takes it: by `MentionView`, the `@` list's days and the
+   * picker, all read with `mentionLocaleOf(state)`. Default: the runtime's. What a date mention stores,
+   * and reads as in plain text, doesn't depend on it.
+   */
+  locale?: Intl.LocalesArgument;
 }
 
 /**
  * Mentions of people, pages, issues, channels, dates or any kind of your own: the `mention` node, and Backspace after one deleting it whole
  * (`backspace: "select"` selects it first; `"text"` turns it back into text). Insert one with
  * `insertMention` from an `@` completion, or a date with `insertDateMention`. A click on a date
- * mention, or Enter while it is selected, opens its picker (`datePickerOf`).
+ * mention, Enter while it is selected, or Alt+↓ beside it opens its picker (`datePickerOf`).
  */
-export function defineMentions({ kinds = defaultMentionKinds, resolvePage, backspace = "delete", selectable = true }: MentionsOptions = {}) {
+export function defineMentions({ kinds = defaultMentionKinds, resolvePage, backspace = "delete", selectable = true, locale }: MentionsOptions = {}) {
   const press = { delete: deleteMentionBefore, select: selectMentionBefore, text: mentionBeforeToText }[backspace];
   return union(
     defineNodes({ mention: mentionSpec({ kinds, selectable }) }),
     ...(resolvePage ? [defineInputRule(({ schema }) => pageLinkRule(schema, resolvePage))] : []),
     withPriority(deleteBackward.handler(press()), Priority.high),
     definePlugin(datePickerPlugin()),
+    locale === undefined ? union() : mentionLocale.of(locale),
   );
 }

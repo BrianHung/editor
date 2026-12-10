@@ -1,9 +1,6 @@
-import { closeDatePicker, type DateOptions, datePickerOf, setMentionDate } from "@editor-components/mentions";
+import { closeDatePicker, datePickerOf, hasDatePicker, mentionLocaleOf, setMentionDate } from "@editor-components/mentions";
 import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
-import { useCallback, useMemo } from "react";
-
-/** Options for `useDatePicker`. */
-export interface UseDatePickerOptions extends Pick<DateOptions, "locale"> {}
+import { type FocusEvent, useCallback, useEffect, useMemo, useRef } from "react";
 
 /** The date mention whose picker is open, and what can be done to it; what a date picker is built from. */
 export interface UseDatePicker {
@@ -11,22 +8,37 @@ export interface UseDatePicker {
   open: boolean;
   /** Its day, as ISO 8601, or null while none is open. */
   date: string | null;
+  /** The locale to write days in, from `defineMentions({ locale })`; undefined for the runtime's. */
+  locale: Intl.LocalesArgument;
   /** Point it at another day, given as ISO 8601, and close the picker, focus back in the text. */
   setDate: (date: string) => void;
   /** Close it. The text gets focus back unless `focusText` is false (a click went elsewhere). */
   close: (focusText?: boolean) => void;
   /** The open mention, to position a popover against. */
   anchor: VirtualAnchor | null;
+  /** Spread on the popover's popup: its ref and `data-slot`, and focus leaving it for anywhere but the text closes the picker. */
+  popupProps: {
+    ref: (element: HTMLElement | null) => void;
+    "data-slot": "date-picker";
+    onBlur: (event: FocusEvent<HTMLElement>) => void;
+  };
 }
 
-/** The date picker of the nearest `<Editor.Root>`, opened by a click on a date mention or by `/date`. Needs `defineMentions()`. */
-export function useDatePicker({ locale }: UseDatePickerOptions = {}): UseDatePicker {
+/**
+ * The date picker of the nearest `<Editor.Root>`, opened by a click on a date mention, Enter on a
+ * selected one, Alt+↓ beside one, or `/date`. It closes when focus leaves both the text and the
+ * popup (Tab out, a click on another control), but not when the window itself loses focus. Throws
+ * without `defineMentions()`.
+ */
+export function useDatePicker(): UseDatePicker {
   const view = useEditorView();
-  const picker = useEditorState(
-    (state) => datePickerOf(state),
-    (a, b) => a?.pos === b?.pos && a?.date === b?.date,
-  );
+  const has = useEditorState(hasDatePicker);
+  if (!has) throw new Error("useDatePicker needs defineMentions() in the editor's extension.");
+  const picker = useEditorState(datePickerOf, (a, b) => a?.pos === b?.pos && a?.date === b?.date);
+  const locale = useEditorState(mentionLocaleOf);
   const pos = picker?.pos ?? null;
+  const popup = useRef<HTMLElement | null>(null);
+
   const close = useCallback(
     (focusText = true) => {
       if (!view || !closeDatePicker()(view.state, view.dispatch)) return;
@@ -37,11 +49,31 @@ export function useDatePicker({ locale }: UseDatePickerOptions = {}): UseDatePic
   const setDate = useCallback(
     (date: string) => {
       if (!view || pos === null) return;
-      setMentionDate(pos, date, { locale })(view.state, view.dispatch);
+      setMentionDate(pos, date)(view.state, view.dispatch);
       close();
     },
-    [view, pos, locale, close],
+    [view, pos, close],
   );
+
+  // Focus is somewhere new: close unless it is in the text or the popup. Read once the move is
+  // over, as `relatedTarget` is null for a move into a portal in some browsers; and kept when the
+  // window lost focus (another app, another tab), which leaves `document.hasFocus()` false.
+  const focusMoved = useCallback(() => {
+    setTimeout(() => {
+      if (!view || view.isDestroyed || !document.hasFocus()) return;
+      const at = document.activeElement;
+      if (at && (view.dom.contains(at) || popup.current?.contains(at))) return;
+      close(false);
+    });
+  }, [view, close]);
+
+  const open = pos !== null;
+  useEffect(() => {
+    if (!open || !view) return;
+    view.dom.addEventListener("focusout", focusMoved);
+    return () => view.dom.removeEventListener("focusout", focusMoved);
+  }, [open, view, focusMoved]);
+
   const anchor = useMemo(() => {
     if (!view || pos === null) return null;
     return elementAnchor(() => {
@@ -49,5 +81,9 @@ export function useDatePicker({ locale }: UseDatePickerOptions = {}): UseDatePic
       return dom instanceof Element ? dom : null;
     }, view.dom);
   }, [view, pos]);
-  return { open: !!picker, date: picker?.date ?? null, setDate, close, anchor };
+  const ref = useCallback((element: HTMLElement | null) => {
+    popup.current = element;
+  }, []);
+  const popupProps = useMemo<UseDatePicker["popupProps"]>(() => ({ ref, "data-slot": "date-picker", onBlur: focusMoved }), [ref, focusMoved]);
+  return { open, date: picker?.date ?? null, locale, setDate, close, anchor, popupProps };
 }

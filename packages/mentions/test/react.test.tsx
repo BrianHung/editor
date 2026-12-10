@@ -2,11 +2,12 @@ import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, render } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { defineMentions } from "../src";
-import { defineMentionViews } from "../src/react";
+import { defineMentionViews, useDatePicker, useToday } from "../src/react";
 
 afterEach(cleanup);
 
@@ -46,7 +47,7 @@ test("a date mention shows its day relative to today, in the locale, and changes
   try {
     render(
       <Editor.Root
-        extension={union(defineBasicExtension(), defineMentions(), defineMentionViews({ locale: "en-US" }))}
+        extension={union(defineBasicExtension(), defineMentions({ locale: "en-US" }), defineMentionViews())}
         defaultContent='<p><span data-mention data-kind="date" data-id="2026-12-10" data-date="2026-12-10">@December 10, 2026</span> <span data-mention data-kind="date" data-id="2026-12-25" data-date="2026-12-25">@December 25, 2026</span></p>'
       >
         <Editor.Content />
@@ -61,7 +62,36 @@ test("a date mention shows its day relative to today, in the locale, and changes
       vi.advanceTimersByTime(60_000);
     });
     expect(first?.textContent).toBe("@Today");
+    // A date opens a dialog, and says whether it is open.
+    expect(first?.getAttribute("role")).toBe("button");
+    expect(first?.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(first?.getAttribute("aria-expanded")).toBe("false");
   } finally {
     vi.useRealTimers();
   }
+});
+
+function Picker() {
+  useDatePicker();
+  return null;
+}
+
+function Today() {
+  return <>{useToday() ?? "unknown"}</>;
+}
+
+test("useDatePicker needs defineMentions", () => {
+  const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+  expect(() =>
+    render(
+      <Editor.Root extension={defineBasicExtension()}>
+        <Picker />
+      </Editor.Root>,
+    ),
+  ).toThrow("useDatePicker needs defineMentions()");
+  quiet.mockRestore();
+});
+
+test("useToday is null on the server, so a date drawn there matches what hydration draws", () => {
+  expect(renderToString(<Today />)).toBe("unknown");
 });

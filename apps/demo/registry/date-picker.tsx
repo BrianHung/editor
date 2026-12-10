@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { formatLongDate, fromISODate, toISODate } from "@editor-components/mentions";
+import { firstDayOfWeek, formatLongDate, fromISODate, toISODate } from "@editor-components/mentions";
 import { useDatePicker } from "@editor-components/mentions/react";
 import { usePortalContainer } from "@editor-components/react";
 import { Calendar } from "@/components/ui/calendar";
@@ -9,12 +9,14 @@ import { cn } from "@/lib/utils";
 
 /**
  * The picker for a date mention: a click on one, Enter while one is selected, or `/date` opens a
- * month under it, and a day picked points the mention there. Shadcn's Base UI Calendar in a Base UI
- * popover, styled by the --editor-menu-* tokens; arrows move between days, Enter picks, Escape gives
- * focus back to the text. Needs `defineMentions()` and `defineMentionViews()`.
+ * month under it, and a day picked points the mention there. So does Alt+↓ beside one, for mentions
+ * that aren't selectable. Shadcn's Base UI Calendar in a Base UI popover, styled by the
+ * --editor-menu-* tokens; arrows move between days, Enter picks, Escape gives focus back to the text,
+ * and focus leaving for elsewhere closes it. Its words and weeks are `defineMentions({ locale })`'s.
+ * Needs `defineMentions()` and `defineMentionViews()`.
  */
-export function DatePicker({ locale, className }: { locale?: string; className?: string }) {
-  const { open, date, setDate, close, anchor } = useDatePicker({ locale });
+export function DatePicker({ className }: { className?: string }) {
+  const { open, date, locale, setDate, close, anchor, popupProps } = useDatePicker();
   const container = usePortalContainer();
   const selected = (date && fromISODate(date)) || undefined;
   const pick = (day: Date | undefined) => day && setDate(toISODate(day));
@@ -37,6 +39,7 @@ export function DatePicker({ locale, className }: { locale?: string; className?:
           className="z-50"
         >
           <Popover.Popup
+            {...popupProps}
             aria-label="Date"
             initialFocus={false}
             finalFocus={false}
@@ -60,7 +63,16 @@ export function DatePicker({ locale, className }: { locale?: string; className?:
               </button>
             </div>
             {/* Keyed by the mention's day, so another mention's picker opens on its own month. */}
-            <Calendar key={date} mode="single" required selected={selected} defaultMonth={selected} onSelect={pick} autoFocus />
+            <Calendar
+              key={date}
+              mode="single"
+              required
+              selected={selected}
+              defaultMonth={selected}
+              onSelect={pick}
+              weekStartsOn={firstDayOfWeek(locale)}
+              autoFocus
+            />
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>

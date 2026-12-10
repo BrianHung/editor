@@ -24,7 +24,8 @@ test("@ lists days, and a picked one is a date mention shown relative to today",
   const menu = page.getByRole("listbox", { name: "Mentions" });
   await expect(menu.getByRole("option")).toHaveText([/^Today/, /^Tomorrow/]);
   await page.keyboard.type("next fri");
-  await expect(menu.getByRole("option")).toHaveText([/^Next Friday/]);
+  // In the page's locale (en-US): next week's Friday, by its weekday and day.
+  await expect(menu.getByRole("option")).toHaveText([/^Friday, Dec 18/]);
   await page.keyboard.press("Enter");
   const mention = editor.locator('[data-mention][data-kind="date"]');
   await expect(mention).toHaveText("@Dec 18");
@@ -76,5 +77,23 @@ test("a click opens a date's picker, the keys move between days, Enter picks and
   await page.keyboard.press("Escape");
   await expect(picker(page)).toBeHidden();
   await expect(mention).toHaveText("@Dec 11");
+  await expect(editor).toBeFocused();
+});
+
+test("Alt+↓ beside a date opens its picker; the chip says it has one and whether it is open", async ({ page }) => {
+  const { editor } = await open(page);
+  await page.keyboard.type("@tomorrow");
+  await page.keyboard.press("Enter");
+  const mention = editor.locator('[data-mention][data-kind="date"]');
+  await expect(mention).toHaveAttribute("aria-haspopup", "dialog");
+  await expect(mention).toHaveAttribute("aria-expanded", "false");
+  // The cursor is after its space: step back beside it.
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect(picker(page)).toBeVisible();
+  await expect(mention).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Escape");
+  await expect(picker(page)).toBeHidden();
+  await expect(mention).toHaveAttribute("aria-expanded", "false");
   await expect(editor).toBeFocused();
 });
