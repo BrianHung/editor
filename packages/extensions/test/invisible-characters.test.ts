@@ -1,5 +1,6 @@
 import { getHTML, union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
+import { Fragment } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
 import {
@@ -16,6 +17,9 @@ let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 const page = (content: string, options?: InvisibleCharactersOptions) =>
   (current = setup(union(defineBasicExtension(), defineInvisibleCharacters(options)), content));
+
+/** The indexes of the paragraphs whose ¶ is drawn. */
+const drawn = (view: EditorView) => [...view.dom.querySelectorAll("p")].flatMap((p, i) => (p.querySelector('[data-kind="paragraph"]') ? [i] : []));
 
 /** Each drawn invisible character's kind, in document order. */
 const kinds = (view: EditorView) => [...view.dom.querySelectorAll<HTMLElement>('[data-slot="editor-invisible-character"]')].map((el) => el.dataset.kind);
@@ -72,6 +76,72 @@ describe("invisible characters", () => {
     expect(kinds(view)).toEqual(["space", "paragraph"]);
     run(setInvisibleCharacters(false));
     expect(kinds(view)).toEqual([]);
+  });
+
+  test("another peer's edit that rewrites the whole document, as y-prosemirror's do, redraws only the block it changed", () => {
+    const { view } = page("<p>a b</p><p>c d</p>");
+    const [first] = view.dom.querySelectorAll('[data-kind="paragraph"]');
+    const { doc, schema } = view.state;
+    const second = doc.child(1);
+    view.dispatch(
+      view.state.tr.replaceWith(0, doc.content.size, doc.content.replaceChild(1, second.copy(second.content.append(Fragment.from(schema.text(" e")))))),
+    );
+    expect(kinds(view)).toEqual(["space", "paragraph", "space", "space", "paragraph"]);
+    expect(view.dom.querySelectorAll('[data-kind="paragraph"]')[0]).toBe(first);
+  });
+
+  test("a change of marks only maps them", () => {
+    const { view } = page("<p>a b c</p>");
+    const end = view.dom.querySelector('[data-kind="paragraph"]');
+    const { strong } = view.state.schema.marks;
+    if (!strong) throw new Error("The basic extension has no strong mark");
+    view.dispatch(view.state.tr.addMark(1, 4, strong.create()));
+    expect(kinds(view)).toEqual(["space", "space", "paragraph"]);
+    expect(view.dom.querySelector('[data-kind="paragraph"]')).toBe(end);
+  });
+
+  describe("a long document", () => {
+    // 300 paragraphs of 48 characters, 10 of them spaces, each 50 positions long: 15,000 in all, past the few
+    // screens drawn before the editor measures.
+    const line = (i: number) => `line ${String(i).padStart(3, "0")} of a long document, in a few more words`;
+    const long = Array.from({ length: 300 }, (_, i) => `<p>${line(i)}</p>`).join("");
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+    test("draws its start at once, and all of it once a frame shows it can't measure what is on screen", async () => {
+      const { view } = page(long);
+      expect(line(0)).toHaveLength(48);
+      const total = 300 * 11;
+      expect(kinds(view).length).toBeLessThan(total);
+      await frame();
+      expect(kinds(view)).toHaveLength(total);
+    });
+
+    test("laid out, draws what is on screen and a screen either side, following a scroll", async () => {
+      const { view } = page(long);
+      const size = view.state.doc.content.size;
+      // A window 500px tall over an editor 15,000px tall, with 1px of it a position.
+      Object.defineProperty(window, "innerHeight", { value: 500, configurable: true });
+      let scrolled = 0;
+      view.dom.getBoundingClientRect = () => {
+        const top = -scrolled;
+        return { x: 0, y: top, top, left: 0, width: 600, height: 15_000, right: 600, bottom: top + 15_000, toJSON: () => ({}) };
+      };
+      view.posAtCoords = ({ top }) => ({ pos: Math.min(size, Math.round(scrolled + top)), inside: -1 });
+      const paragraphs = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+      // On screen are positions 1 to 499, inside the first 10,000 drawn before measuring: no redraw.
+      await frame();
+      expect(drawn(view)).toEqual(paragraphs(0, 199));
+      // Then 12,001 to 12,499 (paragraphs 240 to 249), past them: 2,000 more either side are drawn.
+      scrolled = 12_000;
+      window.dispatchEvent(new Event("scroll"));
+      await frame();
+      expect(drawn(view)).toEqual(paragraphs(200, 289));
+      // Back up a little, still inside what is drawn: nothing moves.
+      scrolled = 11_000;
+      window.dispatchEvent(new Event("scroll"));
+      await frame();
+      expect(drawn(view)).toEqual(paragraphs(200, 289));
+    });
   });
 
   test("the commands don't apply without the extension", () => {

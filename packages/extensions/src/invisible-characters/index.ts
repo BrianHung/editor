@@ -1,18 +1,40 @@
-import { addEffects, changedRanges, defineEffect, definePlugin, effectOf } from "@editor-components/core";
+import { addEffects, changedMapping, changedRanges, defineEffect, definePlugin, effectOf } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
-import { Decoration, DecorationSet } from "prosemirror-view";
+import { ReplaceAroundStep, ReplaceStep } from "prosemirror-transform";
+import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 
 /** What an invisible character stands for, as its `data-kind`. */
 export type InvisibleCharacter = "space" | "break" | "paragraph";
 
+/** A part of the document. */
+interface Range {
+  from: number;
+  to: number;
+}
+
 interface InvisibleCharactersState {
   visible: boolean;
+  /**
+   * The part drawn, whether they show or not: what is on screen and as much again either side, or
+   * `null`, all of it, for a short document or an editor that can't measure what is on screen.
+   */
+  range: Range | null;
   decorations: DecorationSet;
 }
 
 const key = new PluginKey<InvisibleCharactersState>("invisible-characters");
 const setVisible = defineEffect<boolean>();
+const setRange = defineEffect<Range | null>();
+
+/**
+ * How much of a document is drawn before the editor has measured what is on screen, and the most
+ * drawn whole: a few screens of text. A space each is a decoration and an element, so a long
+ * document drawn whole costs as much again as its text.
+ */
+const FIRST = 10_000;
+/** The least drawn either side of what is on screen, so a short scroll needs no redraw. */
+const MARGIN = 2_000;
 
 /** Whether invisible characters show. */
 export const isInvisibleCharacters = (state: EditorState): boolean => !!key.getState(state)?.visible;
@@ -62,9 +84,10 @@ function decorate(block: Node, pos: number): Decoration[] {
   return decorations;
 }
 
-function decorateBetween(doc: Node, from: number, to: number): Decoration[] {
+/** The decorations of every textblock in `range` of `doc`, or in all of it. */
+function decorateIn(doc: Node, range: Range | null): Decoration[] {
   const decorations: Decoration[] = [];
-  doc.nodesBetween(from, to, (node, pos) => {
+  doc.nodesBetween(range?.from ?? 0, Math.min(range?.to ?? doc.content.size, doc.content.size), (node, pos) => {
     if (!node.isTextblock) return true;
     decorations.push(...decorate(node, pos));
     return false;
@@ -72,13 +95,22 @@ function decorateBetween(doc: Node, from: number, to: number): Decoration[] {
   return decorations;
 }
 
-/** Redraw only the textblocks a transaction touched; the rest of the set is mapped. */
-function update(decorations: DecorationSet, tr: Transaction): DecorationSet {
-  let set = decorations.map(tr.mapping, tr.doc);
+/** Whether a step can add or remove a space or a line break: marks and attributes move no text. */
+const movesText = (tr: Transaction) => tr.steps.some((step) => step instanceof ReplaceStep || step instanceof ReplaceAroundStep);
+
+/**
+ * The set after `tr`: mapped, and the textblocks in `range` that its steps wrote drawn again. Mapped
+ * through `changedMapping`, so another peer's keystroke that y-prosemirror brings in as the whole
+ * document replaced moves the set rather than emptying it, and redraws one block.
+ */
+function update(decorations: DecorationSet, tr: Transaction, range: Range | null): DecorationSet {
   const { doc } = tr;
-  for (const { from: changedFrom, to: changedTo } of changedRanges([tr])) {
-    const from = Math.max(0, changedFrom - 1);
-    const to = Math.min(doc.content.size, changedTo + 1);
+  let set = decorations.map(changedMapping(tr), doc);
+  if (!movesText(tr)) return set;
+  for (const changed of changedRanges([tr])) {
+    const from = Math.max(range?.from ?? 0, changed.from - 1);
+    const to = Math.min(range?.to ?? doc.content.size, changed.to + 1, doc.content.size);
+    if (from > to) continue;
     doc.nodesBetween(from, to, (node, pos) => {
       if (!node.isTextblock) return true;
       set = set.remove(set.find(pos + 1, pos + node.nodeSize - 1)).add(doc, decorate(node, pos));
@@ -88,29 +120,104 @@ function update(decorations: DecorationSet, tr: Transaction): DecorationSet {
   return set;
 }
 
+/** `range` after `tr`, grown by what was typed at its ends. */
+function mapRange(range: Range | null, tr: Transaction): Range | null {
+  if (!range || !tr.docChanged) return range;
+  const mapping = changedMapping(tr);
+  return { from: mapping.map(range.from, -1), to: Math.min(mapping.map(range.to, 1), tr.doc.content.size) };
+}
+
+/**
+ * The part of the document on screen: from the editor's line at the top of the window to the one at
+ * its bottom. `null` when the editor has no layout to measure (a test's DOM, or the editor hidden),
+ * and `undefined` when none of it is on screen.
+ */
+function onScreen(view: EditorView): Range | null | undefined {
+  const rect = view.dom.getBoundingClientRect();
+  if (!rect.height) return null;
+  const top = Math.max(rect.top, 0);
+  const bottom = Math.min(rect.bottom, view.dom.ownerDocument.defaultView?.innerHeight ?? rect.bottom);
+  if (bottom <= top) return undefined;
+  const left = rect.left + rect.width / 2;
+  const from = view.posAtCoords({ left, top: top + 1 })?.pos;
+  const to = view.posAtCoords({ left, top: bottom - 1 })?.pos;
+  return from === undefined || to === undefined ? undefined : { from: Math.min(from, to), to: Math.max(from, to) };
+}
+
+/**
+ * Follows what is on screen: after a scroll, a resize or an edit, once a frame, it measures, and when
+ * the part on screen isn't all drawn, draws it and as much again either side. Only a document longer
+ * than `FIRST` is ever drawn in part.
+ */
+function followScreen(view: EditorView) {
+  const window = view.dom.ownerDocument.defaultView;
+  let frame = 0;
+  const measure = () => {
+    frame = 0;
+    const state = key.getState(view.state);
+    if (view.isDestroyed || !state?.visible) return;
+    const seen = onScreen(view);
+    if (seen === undefined) return;
+    const { range } = state;
+    const size = view.state.doc.content.size;
+    const draw = (range: Range | null) => view.dispatch(addEffects(view.state.tr, setRange.of(range)).setMeta("addToHistory", false));
+    // A short document, or one with no layout to go by, is drawn whole.
+    if (seen === null || size <= FIRST) {
+      if (range !== null) draw(null);
+    } else if (!range || seen.from < range.from || seen.to > range.to) {
+      const margin = Math.max(seen.to - seen.from, MARGIN);
+      draw({ from: Math.max(0, seen.from - margin), to: Math.min(size, seen.to + margin) });
+    }
+  };
+  const schedule = () => {
+    if (window && !frame) frame = window.requestAnimationFrame(measure);
+  };
+  window?.addEventListener("scroll", schedule, { capture: true, passive: true });
+  window?.addEventListener("resize", schedule, { passive: true });
+  schedule();
+  return {
+    update(view: EditorView, prev: EditorState) {
+      if (view.state.doc !== prev.doc || isInvisibleCharacters(view.state) !== isInvisibleCharacters(prev)) schedule();
+    },
+    destroy() {
+      if (frame) window?.cancelAnimationFrame(frame);
+      window?.removeEventListener("scroll", schedule, { capture: true });
+      window?.removeEventListener("resize", schedule);
+    },
+  };
+}
+
 /**
  * Shows spaces as ·, line breaks as ¬ and the end of each paragraph as ¶, as decorations: the
  * document never changes. Each is a `[data-slot="editor-invisible-character"]` with a `data-kind`
  * of `space`, `break` or `paragraph`, which `content.css` draws in
- * `--editor-invisible-characters-color`. A transaction redraws only the blocks it touched. Show and
- * hide them with `setInvisibleCharacters(visible)` or `toggleInvisibleCharacters()`.
+ * `--editor-invisible-characters-color`. Show and hide them with `setInvisibleCharacters(visible)` or
+ * `toggleInvisibleCharacters()`.
+ *
+ * A space each is an element, so a long document (past about 10,000 positions, a few screens) is
+ * drawn only on screen and a screen either side, following scrolls; a transaction maps the rest and
+ * redraws the blocks it wrote there, none when it only changes marks or attributes.
  */
 export function defineInvisibleCharacters({ visible = true }: InvisibleCharactersOptions = {}) {
   return definePlugin(
     new Plugin<InvisibleCharactersState>({
       key,
       state: {
-        init: (_config, state) => ({
-          visible,
-          decorations: visible ? DecorationSet.create(state.doc, decorateBetween(state.doc, 0, state.doc.content.size)) : DecorationSet.empty,
-        }),
+        init: (_config, { doc }) => {
+          const range = doc.content.size > FIRST ? { from: 0, to: FIRST } : null;
+          return { visible, range, decorations: visible ? DecorationSet.create(doc, decorateIn(doc, range)) : DecorationSet.empty };
+        },
         apply(tr, value) {
-          const next = effectOf(tr, setVisible) ?? value.visible;
-          if (!next) return next === value.visible ? value : { visible: false, decorations: DecorationSet.empty };
-          if (!value.visible) return { visible: true, decorations: DecorationSet.create(tr.doc, decorateBetween(tr.doc, 0, tr.doc.content.size)) };
-          return tr.docChanged ? { visible: true, decorations: update(value.decorations, tr) } : value;
+          const visible = effectOf(tr, setVisible) ?? value.visible;
+          const moved = effectOf(tr, setRange);
+          const range = moved === undefined ? mapRange(value.range, tr) : moved;
+          if (!visible) return value.visible || range !== value.range ? { visible, range, decorations: DecorationSet.empty } : value;
+          // Shown, or another part on screen: draw it afresh.
+          if (!value.visible || moved !== undefined) return { visible, range, decorations: DecorationSet.create(tr.doc, decorateIn(tr.doc, range)) };
+          return tr.docChanged ? { visible, range, decorations: update(value.decorations, tr, range) } : value;
         },
       },
+      view: followScreen,
       props: {
         decorations: (state) => key.getState(state)?.decorations,
       },
