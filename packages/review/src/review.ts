@@ -143,7 +143,7 @@ function rediff(prev: Review, tr: Transaction): Rediffed {
   return { changes: [...before, ...region, ...moved], stale };
 }
 
-function next(prev: Review | null, tr: Transaction, state: EditorState): { review: Review | null; stale: ReadonlySet<string> | null } {
+function reviewAfter(prev: Review | null, tr: Transaction, state: EditorState): { review: Review | null; stale: ReadonlySet<string> | null } {
   const based = hasEffect(tr, setBase);
   let review = prev;
   // The ids drawn again, or null to draw every change.
@@ -243,8 +243,8 @@ function redecorate(prev: Shown, review: Review, stale: ReadonlySet<string>, tr:
   return set.remove(remove).add(tr.doc, add);
 }
 
-function apply(tr: Transaction, prev: Shown | null, state: EditorState): Shown | null {
-  const { review, stale } = next(prev?.review ?? null, tr, state);
+function applyTransaction(tr: Transaction, prev: Shown | null, state: EditorState): Shown | null {
+  const { review, stale } = reviewAfter(prev?.review ?? null, tr, state);
   if (!review) return null;
   if (review === prev?.review) return tr.docChanged ? { review, decorations: prev.decorations.map(changedMapping(tr), tr.doc) } : prev;
   if (!prev || !stale || review.base !== prev.review.base) return { review, decorations: decorateAll(tr.doc, review) };
@@ -263,7 +263,7 @@ export function defineReview(): Extension {
   return definePlugin(
     new Plugin<Shown | null>({
       key,
-      state: { init: () => null, apply: (tr, prev, _old, state) => apply(tr, prev, state) },
+      state: { init: () => null, apply: (tr, prev, _old, state) => applyTransaction(tr, prev, state) },
       props: { decorations: (state) => key.getState(state)?.decorations ?? null },
     }),
   );
@@ -291,7 +291,7 @@ export const reviewBaseOf = (state: EditorState): Node | null => reviewOf(state)
 /** `tr`, making the review's change of `id` the current one. */
 export const withCurrent = (tr: Transaction, id: string): Transaction => addEffects(tr, setCurrent.of(id));
 
-const find = (state: EditorState, id: string) => {
+const diffChangeById = (state: EditorState, id: string) => {
   const review = reviewOf(state);
   const change = review?.changes.find((c) => c.id === id);
   return review && change ? { review, change } : null;
@@ -300,7 +300,7 @@ const find = (state: EditorState, id: string) => {
 /** Reject a block's change: put it, or its text, back as it was in the base. One undoable step. */
 export function rejectDiff(id: string): Command {
   return (state, dispatch) => {
-    const found = find(state, id);
+    const found = diffChangeById(state, id);
     if (!found) return false;
     const { review, change } = found;
     dispatch?.(state.tr.replace(change.after.from, change.after.to, review.base.slice(change.before.from, change.before.to)));
@@ -311,7 +311,7 @@ export function rejectDiff(id: string): Command {
 /** Accept a block's change: take it into the base, so it no longer shows. The document doesn't change. */
 export function acceptDiff(id: string): Command {
   return (state, dispatch) => {
-    const found = find(state, id);
+    const found = diffChangeById(state, id);
     if (!found) return false;
     const { review, change } = found;
     const base = review.base.replace(change.before.from, change.before.to, state.doc.slice(change.after.from, change.after.to));

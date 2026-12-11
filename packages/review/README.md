@@ -64,12 +64,12 @@ Changes come from two sources, and the package has one model for both:
 - **A review**, the current document compared block by block with an earlier one (`showReview(before)`). `source: "diff"`.
 
 ```ts
-import { acceptAllChanges, acceptChange, changesOf, proposeEdit, rejectAllChanges, rejectChange, selectChange } from "@editor-components/review";
+import { acceptAllChanges, acceptChange, changesOf, proposeEdit, goToChange, rejectAllChanges, rejectChange, selectChange } from "@editor-components/review";
 
 changesOf(state);           // [{ id, kind: "insert", from, to, source: "suggestion" }, …]
 acceptChange(id);
 rejectAllChanges;           // a command: rejectAllChanges(state, dispatch)
-selectChange(1);            // the next change; -1 the previous, or an id
+goToChange(1);              // the next change; -1 the previous
 proposeEdit(setHeading({ level: 2 })); // an agent's edit, as a suggestion, in any mode
 ```
 
@@ -79,7 +79,8 @@ proposeEdit(setHeading({ level: 2 })); // an agent's edit, as a suggestion, in a
 | `currentChangeOf(state)` | The change last moved to, or the one the cursor is in. |
 | `acceptChange(id)`, `acceptAllChanges` | A suggestion is made (its insertion stays, its deletion goes). A reviewed block's change is taken into the base, so it no longer shows; the document doesn't change. One undoable step. |
 | `rejectChange(id)`, `rejectAllChanges` | A suggestion is dropped (its insertion goes, its deletion stays, its format is undone). A reviewed block goes back to how it was in the base. One undoable step. |
-| `selectChange(target)` | Makes a change current and moves to it, scrolled into view: the change with that id, or the next (`1`) or previous (`-1`), wrapping around. A suggestion's content is selected; for a reviewed block, the cursor goes to its start. |
+| `selectChange(id)` | Makes the change with that id current and moves to it, scrolled into view. A suggestion's content is selected; for a reviewed block, the cursor goes to its start. |
+| `goToChange(direction)` | Selects the next (`1`) or previous (`-1`) change from the current one or the cursor, wrapping around. |
 | `proposeEdit(command)` | Runs `command` with its edit recorded as a suggestion, in any mode: an agent's or an inline prompt's edit, for someone to accept. Needs `defineSuggestions`. |
 
 Accepting and rejecting suggestions are edits, so they work in the `"edit"` mode, not in `"suggest"`.

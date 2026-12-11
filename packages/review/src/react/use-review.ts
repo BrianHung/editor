@@ -10,6 +10,7 @@ import {
   rejectAllChanges,
   rejectChange,
   reviewBaseOf,
+  goToChange,
   selectChange,
 } from "@editor-components/review";
 
@@ -71,8 +72,8 @@ export function useReview(): UseReview {
     active,
     changes,
     current: changes.find((c) => c.id === currentId) ?? null,
-    next: useCallback(() => void run(selectChange(1)), [run]),
-    previous: useCallback(() => void run(selectChange(-1)), [run]),
+    next: useCallback(() => void run(goToChange(1)), [run]),
+    previous: useCallback(() => void run(goToChange(-1)), [run]),
     select: useCallback((id: string) => void run(selectChange(id)), [run]),
     accept: useCallback((id: string) => void run(acceptChange(id)), [run]),
     reject: useCallback((id: string) => void run(rejectChange(id)), [run]),

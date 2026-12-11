@@ -1,5 +1,5 @@
 import { sequence } from "@editor-components/core";
-import { type Command, type EditorState, Selection, TextSelection } from "prosemirror-state";
+import { type Command, type EditorState, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { acceptDiff, acceptDiffs, rejectDiff, rejectDiffs, reviewOf, withCurrent } from "./review";
 import { acceptSuggestion, acceptSuggestions, rejectSuggestion, rejectSuggestions, suggestionsIn } from "./suggest";
 
@@ -59,7 +59,7 @@ function both(suggestions: Command, diffs: Command): Command {
   };
 }
 
-const find = (state: EditorState, id: string) => changesOf(state).find((c) => c.id === id);
+const changeById = (state: EditorState, id: string) => changesOf(state).find((c) => c.id === id);
 
 /**
  * Accept a change: a suggestion is made (its insertion stays, its deletion goes), and a reviewed
@@ -69,7 +69,7 @@ const find = (state: EditorState, id: string) => changesOf(state).find((c) => c.
 export const acceptChange =
   (id: string): Command =>
   (state, dispatch, view) => {
-    const change = find(state, id);
+    const change = changeById(state, id);
     if (!change) return false;
     return (change.source === "suggestion" ? acceptSuggestion(id) : acceptDiff(id))(state, dispatch, view);
   };
@@ -81,7 +81,7 @@ export const acceptChange =
 export const rejectChange =
   (id: string): Command =>
   (state, dispatch, view) => {
-    const change = find(state, id);
+    const change = changeById(state, id);
     if (!change) return false;
     return (change.source === "suggestion" ? rejectSuggestion(id) : rejectDiff(id))(state, dispatch, view);
   };
@@ -93,33 +93,45 @@ export const acceptAllChanges: Command = both(acceptSuggestions, acceptDiffs);
 export const rejectAllChanges: Command = both(rejectSuggestions, rejectDiffs);
 
 /**
- * Make a change the current one and move to it, scrolled into view: the change with that id, or
- * the next (`1`) or previous (`-1`) from the current one or the cursor, wrapping around. A
- * suggestion's content is selected; for a reviewed block, the cursor goes to its start.
+ * Make the change with `id` the current one and move to it, scrolled into view. A suggestion's
+ * content is selected; for a reviewed block, the cursor goes to its start.
  */
-export function selectChange(target: string | -1 | 1): Command {
-  return (state, dispatch) => {
-    const changes = changesOf(state);
-    let change: Change | undefined;
-    if (typeof target === "string") change = changes.find((c) => c.id === target);
-    else if (changes.length) {
-      const current = currentChangeOf(state);
-      const at = current ? changes.findIndex((c) => c.id === current.id) : -1;
-      const head = state.selection.head;
-      let to = at;
-      if (at < 0) {
-        // From the cursor: the first change after it, or the last before it.
-        to = target > 0 ? changes.findIndex((c) => c.from > head) : changes.map((c) => c.to < head).lastIndexOf(true);
-        if (to < 0) to = target > 0 ? 0 : changes.length - 1;
-      } else to = (at + target + changes.length) % changes.length;
-      change = changes[to];
-    }
+export const selectChange =
+  (id: string): Command =>
+  (state, dispatch) => {
+    const change = changeById(state, id);
     if (!change) return false;
-    if (dispatch) {
-      const { doc } = state;
-      if (change.source === "diff") dispatch(withCurrent(state.tr.setSelection(Selection.near(doc.resolve(change.from))), change.id).scrollIntoView());
-      else dispatch(state.tr.setSelection(TextSelection.between(doc.resolve(change.from), doc.resolve(change.to))).scrollIntoView());
-    }
+    dispatch?.(moveTo(state, change));
     return true;
   };
+
+/**
+ * Select the next change (`1`) or the previous one (`-1`) from the current one, or from the
+ * cursor, wrapping around, as `selectChange` does.
+ */
+export const goToChange =
+  (direction: 1 | -1): Command =>
+  (state, dispatch) => {
+    const changes = changesOf(state);
+    if (!changes.length) return false;
+    const current = currentChangeOf(state);
+    const at = current ? changes.findIndex((c) => c.id === current.id) : -1;
+    let to: number;
+    if (at < 0) {
+      // From the cursor: the first change after it, or the last before it.
+      const { head } = state.selection;
+      to = direction > 0 ? changes.findIndex((c) => c.from > head) : changes.map((c) => c.to < head).lastIndexOf(true);
+      if (to < 0) to = direction > 0 ? 0 : changes.length - 1;
+    } else to = (at + direction + changes.length) % changes.length;
+    const change = changes[to];
+    if (!change) return false;
+    dispatch?.(moveTo(state, change));
+    return true;
+  };
+
+/** A transaction moving to `change`, scrolled into view. */
+function moveTo(state: EditorState, change: Change): Transaction {
+  const { doc } = state;
+  if (change.source === "diff") return withCurrent(state.tr.setSelection(Selection.near(doc.resolve(change.from))), change.id).scrollIntoView();
+  return state.tr.setSelection(TextSelection.between(doc.resolve(change.from), doc.resolve(change.to))).scrollIntoView();
 }

@@ -11,3 +11,5 @@ Breaking: one verb pair, accept and reject, for every change: `acceptChange("all
 An edit while a review is shown diffs again only the top-level blocks it wrote, mapping the rest through `changedMapping`, so a whole-document replace (y-prosemirror) keeps the review's decorations; suggestions are kept in a plugin field and found again only where an edit wrote; and `changesOf(state)` is worked out once per state, so `useReview` no longer walks the document twice per state.
 
 A transaction's review effects are all read, in order, so `sequence(showReview(base), selectChange(-1))` shows the review and moves to its last change.
+
+Breaking: `selectChange(id)` selects a change by id, and `goToChange(direction)` the next (`1`) or previous (`-1`), as prosemirror-tables' `goToNextCell(direction)`; `selectChange` no longer takes a direction. Inside, the plugin's steps have exact names (`reviewAfter`, `applyTransaction`, `diffChangeById`, `changeById`).

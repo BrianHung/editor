@@ -3,7 +3,7 @@ import { undo } from "@editor-components/extensions/history";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
-import type { EditorState, Transaction } from "prosemirror-state";
+import type { Command, EditorState, Transaction } from "prosemirror-state";
 import { Decoration, type DecorationSet } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import {
@@ -18,6 +18,7 @@ import {
   rejectAllChanges,
   rejectChange,
   reviewBaseOf,
+  goToChange,
   selectChange,
   showReview,
 } from "../src";
@@ -86,14 +87,14 @@ test("rejecting puts the old block back in one undoable step; accepting takes th
   expect(ids()).toEqual([]);
 });
 
-test("selectChange moves by id or direction; another peer's edit keeps the current change", () => {
+test("selectChange moves by id and goToChange by direction; another peer's edit keeps the current change", () => {
   const { peers, sync } = collabPeers("<p>One</p><p>Two!</p><p>Three!</p>", { ada: extension, bob: extension });
   const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
-  const run = (command: ReturnType<typeof selectChange>) => command(ada.state, (tr) => ada.edit(() => tr));
+  const run = (command: Command) => command(ada.state, (tr) => ada.edit(() => tr));
   run(showReview("<p>One</p><p>Two</p><p>Three</p>"));
-  run(selectChange(-1));
+  run(goToChange(-1));
   expect(currentChangeOf(ada.state)?.id).toBe("changed:2:2");
-  run(selectChange(1));
+  run(goToChange(1));
   expect(currentChangeOf(ada.state)?.id).toBe("changed:1:1");
   bob.edit((state) => state.tr.insertText("Zero ", 1));
   sync();
@@ -134,7 +135,7 @@ test("one model: suggestions and a review's changes are listed, stepped through 
   ]);
   run(selectChange("s1"));
   expect(currentChangeOf(view.state)?.id).toBe("s1");
-  run(selectChange(1));
+  run(goToChange(1));
   expect(currentChangeOf(view.state)?.id).toBe("changed:1:1");
   run(acceptAllChanges);
   expect(changesOf(view.state)).toEqual([]);
@@ -245,7 +246,19 @@ test("typing in a long reviewed document diffs the blocks typed in, not the docu
 test("every effect in a transaction is read, in order: a new base, then a change chosen in it", () => {
   const { view } = (current = setup(extension, "<p>One!</p><p>Two!</p>"));
   const ids = () => changesOf(view.state).map((c) => c.id);
-  sequence(showReview("<p>One</p><p>Two</p>"), selectChange(-1))(view.state, view.dispatch);
+  sequence(showReview("<p>One</p><p>Two</p>"), goToChange(-1))(view.state, view.dispatch);
   expect(ids()).toEqual(["changed:0:0", "changed:1:1"]);
   expect(currentChangeOf(view.state)?.id).toBe("changed:1:1");
+});
+
+test("two editors from one extension each keep their own review", () => {
+  const a = setup(extension, "<p>One</p><p>Two</p>");
+  const b = setup(extension, "<p>One</p><p>Two</p>");
+  showReview("<p>One</p>")(a.view.state, a.view.dispatch);
+  expect(changesOf(a.view.state).length).toBe(1);
+  expect(changesOf(b.view.state)).toEqual([]);
+  goToChange(1)(a.view.state, a.view.dispatch);
+  expect(goToChange(1)(b.view.state)).toBe(false);
+  a.view.destroy();
+  b.view.destroy();
 });
