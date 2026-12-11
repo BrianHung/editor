@@ -26,6 +26,8 @@ function topLevelAt(doc: ProseMirrorNode, pos: number): number | null {
  */
 function nearestBlock(view: EditorView, y: number): number | null {
   const rect = view.dom.getBoundingClientRect();
+  // An editor that isn't laid out (hidden, or in a DOM without layout) has no block at any height.
+  if (rect.height <= 0 || rect.width <= 0) return null;
   const top = Math.min(Math.max(y, rect.top + 1), rect.bottom - 1);
   const found = view.posAtCoords({ left: rect.left + rect.width / 2, top });
   return found ? topLevelAt(view.state.doc, found.inside >= 0 ? found.inside : found.pos) : null;
