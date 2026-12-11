@@ -17,3 +17,5 @@ Breaking: `insertDateMention(date, { range?, open? })` takes the date first and 
 A paste that brings many mentions of pages looks each one up, however many: lookups are heard of per transaction, as CodeMirror's `updateListener` hears them, rather than queued in plugin state, and the date picker follows its mention through a whole-document replace by core's `changedMapping`.
 
 A link mention pasted while the editor was behind its log (a gap, whose changes are unknown) is looked up: across a gap every mention still without a title is.
+
+The date picker follows its mention by the change's mapping alone: an edit delivered as one replace that spans the mention (another peer typing on both sides of it at once) closes the picker, rather than guessing which of the day's mentions it was.

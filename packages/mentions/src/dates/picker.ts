@@ -201,20 +201,9 @@ function dateMentionAtCursor(state: EditorState): number | null {
   return isDateMention($from.nodeAfter) ? $from.pos : null;
 }
 
-/** The positions of the date mentions of `date` in `doc`, in order. */
-function mentionsOf(doc: Node, date: string): number[] {
-  const found: number[] = [];
-  doc.descendants((node, pos) => {
-    if (isDateMention(node) && node.attrs.date === date) found.push(pos);
-  });
-  return found;
-}
-
 /**
  * Where the open mention at `pos` is after `tr`, or null when it went: by the steps' mapping (core's
- * `changedMapping`, which maps a whole-document replace by where the documents differ); else, when
- * another peer's edits on both sides of it make it look changed, as the same one of the mentions of
- * its day, if there are as many of them as before.
+ * `changedMapping`, which maps a whole-document replace by where the documents differ).
  */
 function follow(pos: number, tr: Transaction): number | null {
   // Text typed just before it moves it on (1); a new day for it replaces it, which keeps its start (-1).
@@ -222,11 +211,7 @@ function follow(pos: number, tr: Transaction): number | null {
     const mapped = changedMapping(tr).map(pos, assoc);
     if (isDateMention(tr.doc.nodeAt(mapped))) return mapped;
   }
-  const node = tr.before.nodeAt(pos);
-  if (!isDateMention(node)) return null;
-  const before = mentionsOf(tr.before, node.attrs.date);
-  const after = mentionsOf(tr.doc, node.attrs.date);
-  return before.length === after.length ? (after[before.indexOf(pos)] ?? null) : null;
+  return null;
 }
 
 /**

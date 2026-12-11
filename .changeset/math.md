@@ -17,3 +17,5 @@ Breaking: `closeMath` is a `Command` value (Escape), and `closeMathTo(exit)` clo
 Breaking: `MathEditor.Error` is `MathEditor.ErrorMessage`, so the module no longer shadows `Error`.
 
 `setMathSource` asked without `dispatch` builds no transaction.
+
+The equation field runs the editor's `undo`, `redo` and `deleteBackward` commands for ⌘Z, ⌘⇧Z, ⌘Y and Backspace in an empty field, rather than replaying the key event into the editor's key handlers.

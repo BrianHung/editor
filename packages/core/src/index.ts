@@ -49,11 +49,13 @@ export {
   keysOf,
   type NamedCommand,
   outdent,
+  redo,
   type StateLike,
   setBlockType,
   toggleBlockType,
   toggleMark,
   toggleWrap,
+  undo,
   wrapIn,
 } from "./commands";
 export { leafText } from "./text";

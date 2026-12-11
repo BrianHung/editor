@@ -238,11 +238,15 @@ const run = <T>(state: EditorState, dispatch: ((tr: Transaction) => void) | unde
   return true;
 };
 
-/** Anchor a comment to `range`, the selection by default. An id already used moves to the new range. Fails on an empty range. */
+/**
+ * Anchor a comment to `range`, the selection by default. An id already used moves to the new range.
+ * Fails on an empty range; throws a `RangeError` for one outside the document.
+ */
 export const addComment =
   (id: string, range?: { from: number; to: number }): Command =>
   (state, dispatch) => {
     const { from, to } = range ?? state.selection;
+    if (from < 0 || to > state.doc.content.size) throw new RangeError(`Comment range ${from}-${to} is outside the document`);
     if (from >= to) return false;
     return run(state, dispatch, addEffect.of({ id, from, to }));
   };

@@ -284,7 +284,7 @@ describe("date mentions", () => {
     expect(openDatePicker(1)(view.state)).toBe(true);
   });
 
-  test("the picker stays on its mention through another peer's edit written over the whole document", () => {
+  test("the picker stays on its mention through another peer's edit written over the whole document, and closes when the edit spans it", () => {
     const { view, run, select } = page("<p>Due</p><p>Later</p>");
     select(4);
     run(insertDateMention("2026-12-09"));
@@ -297,15 +297,15 @@ describe("date mentions", () => {
     // "Now " before it.
     replaceAll(Fragment.from([first.copy(Fragment.from(schema.text("Now ")).append(first.content)), second]));
     expect(datePickerOf(view.state)).toMatchObject({ pos: 8, date: "2026-12-09" });
-    // Edits on both sides of it, in one go: the documents differ across it, and it is found as the day's one mention.
+    // Edits on both sides of it, in one go: the documents differ across it, so nothing maps it, and the picker closes.
     const [now, later] = [view.state.doc.child(0), view.state.doc.child(1)];
     replaceAll(
       Fragment.from([now.copy(Fragment.from(schema.text("So ")).append(now.content)), later.copy(later.content.append(Fragment.from(schema.text("!"))))]),
     );
-    expect(datePickerOf(view.state)).toMatchObject({ pos: 11, date: "2026-12-09" });
+    expect(datePickerOf(view.state)).toBeNull();
   });
 
-  test("the picker follows its mention through a peer's edits delivered as whole-document replaces, as y-prosemirror does", () => {
+  test("the picker follows its mention through a peer's edit delivered as a whole-document replace, as y-prosemirror does", () => {
     const extension = union(defineBasicExtension(), defineMentions(), defineDateMentions());
     const { peers, sync } = collabPeers("<p>Due</p><p>Later</p>", { ada: extension, bob: extension }, { wholeDocument: true });
     const [ada, bob] = peers;
@@ -317,8 +317,8 @@ describe("date mentions", () => {
     });
     run(insertDateMention("2026-12-09", { open: true }));
     sync();
-    // Bob types before the mention and after it, in one sync.
-    bob.edit((state) => state.tr.insertText("Now ", 1).insertText("!", state.doc.content.size - 1 + 4));
+    // Bob types before the mention.
+    bob.edit((state) => state.tr.insertText("Now ", 1));
     sync();
     expect(datePickerOf(ada.state)).toMatchObject({ pos: 8, date: "2026-12-09" });
     expect(ada.state.doc.nodeAt(8)?.attrs.date).toBe("2026-12-09");

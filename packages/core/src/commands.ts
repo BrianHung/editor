@@ -260,6 +260,10 @@ export const enter = defineCommand({ name: "enter", keys: ["Enter"], fallback: b
 export const deleteBackward = defineCommand({ name: "deleteBackward", keys: ["Backspace"], fallback: baseKeymap.Backspace });
 /** The Delete command, falling back to ProseMirror's `baseKeymap.Delete`. */
 export const deleteForward = defineCommand({ name: "deleteForward", keys: ["Delete"], fallback: baseKeymap.Delete });
+/** The undo command (⌘Z), with no fallback: a history adds its handler (`defineHistory`, or a collaboration's own). */
+export const undo = defineCommand({ name: "undo", keys: ["Mod-z"], priority: Priority.high });
+/** The redo command (⌘⇧Z, ⌘Y), with no fallback: a history adds its handler. */
+export const redo = defineCommand({ name: "redo", keys: ["Mod-Shift-z", "Mod-y"], priority: Priority.high });
 /** The Tab command, with no fallback. */
 export const indent = defineCommand({ name: "indent", keys: ["Tab"] });
 /** The Shift-Tab command, with no fallback. */

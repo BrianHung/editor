@@ -1,14 +1,20 @@
+import { deleteBackward, redo, undo } from "@editor-components/core";
 import { useEditorState, useEditorView } from "@editor-components/react";
 import { mathEditingOf } from "@editor-components/math";
-import { type ComponentPropsWithoutRef, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type ComponentPropsWithoutRef, type KeyboardEvent, useEffect, useLayoutEffect, useRef } from "react";
+import type { Command } from "prosemirror-state";
 import { sharedEnds } from "#internal";
 import { useMathEditor } from "./use-math-editor";
 
 /** The TeX source of the equation you'd write a block with: a placeholder for block equations. */
 const blockPlaceholder = "|x| = \\begin{cases}\n  x, &\\quad x \\geq 0 \\\\\n -x, &\\quad x < 0\n\\end{cases}";
 
-/** Keys the field hands to the editor: undo and redo, so the one history covers the field's edits. */
-const editorKeys = (e: KeyboardEvent) => (e.metaKey || e.ctrlKey) && !e.altKey && (e.key.toLowerCase() === "z" || e.key.toLowerCase() === "y");
+/** The editor's command for a key the field hands it: undo and redo, so the one history covers the field's edits. */
+function editorCommand(e: KeyboardEvent): Command | null {
+  if (!(e.metaKey || e.ctrlKey) || e.altKey) return null;
+  const key = e.key.toLowerCase();
+  return key === "z" ? (e.shiftKey ? redo : undo) : key === "y" ? redo : null;
+}
 
 /**
  * The parts of an equation editor, each reading the open equation from the editor: put them in a
@@ -32,15 +38,14 @@ function Field({ onKeyDown, placeholder, ...props }: ComponentPropsWithoutRef<"t
   const select = useEditorState((state) => mathEditingOf(state)?.select ?? "all");
   const { latex, block, error, setLatex, close } = useMathEditor();
   const ref = useRef<HTMLTextAreaElement>(null);
-  // Where the cursor lands is read once: the field is made anew for each opening.
-  const [landing] = useState(select);
+  // Where the cursor lands: the field is made anew for each opening, so this runs as it mounts.
   useEffect(() => {
     const input = ref.current;
     if (!input) return;
     input.focus({ preventScroll: true });
-    if (landing === "all") input.select();
-    else input.setSelectionRange(landing === "start" ? 0 : input.value.length, landing === "start" ? 0 : input.value.length);
-  }, [landing]);
+    if (select === "all") input.select();
+    else input.setSelectionRange(select === "start" ? 0 : input.value.length, select === "start" ? 0 : input.value.length);
+  }, [select]);
   // Uncontrolled: the source comes from the document, and a change there (another person's, an
   // undo) keeps the cursor on the same characters.
   useLayoutEffect(() => {
@@ -63,12 +68,12 @@ function Field({ onKeyDown, placeholder, ...props }: ComponentPropsWithoutRef<"t
     if (e.key === "Escape" || (e.key === "Enter" && (!e.shiftKey || !block))) {
       e.preventDefault();
       close();
-    } else if (editorKeys(e) || (e.key === "Backspace" && plain && !input.value)) {
-      // The editor's own keys, run by its key handlers as if pressed there: its history may be
-      // another's (y-prosemirror's), and Backspace takes out the selected equation.
+    } else if (editorCommand(e) || (e.key === "Backspace" && plain && !input.value)) {
+      // The editor's own commands: its history may be another's (y-prosemirror's), and Backspace
+      // takes out the selected equation.
       e.preventDefault();
       if (view) {
-        view.someProp("handleKeyDown", (f) => f(view, e.nativeEvent));
+        (editorCommand(e) ?? deleteBackward)(view.state, view.dispatch, view);
         if (!mathEditingOf(view.state)) view.focus();
       }
     } else if (!block && collapsed && plain) {

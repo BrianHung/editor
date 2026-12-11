@@ -6,7 +6,17 @@ import { type WidgetViewComponentProps, widget } from "@handlewithcare/react-pro
 import type { Node, Schema } from "prosemirror-model";
 import { type EditorState, Selection } from "prosemirror-state";
 import { DecorationSet } from "prosemirror-view";
-import { type ClipboardEvent, type ComponentProps, type ComponentPropsWithoutRef, forwardRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  type ClipboardEvent,
+  type ComponentProps,
+  type ComponentPropsWithoutRef,
+  forwardRef,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { MessageContext, useMessage } from "./use-message";
 
 /** Props for `Message.Root`: what it shows, `content` or `markdown`, and how. */
