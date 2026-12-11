@@ -8,8 +8,9 @@ import { container, defineMarkdown, tokenAttrs, writeContainer } from "@editor-c
 export const defineColumnsMarkdown = () =>
   defineMarkdown({
     nodes: {
-      column_list: (state, node) => writeContainer(state, node, "columns", {}, (inner) => inner.renderContent(node)),
-      column: (state, node) => writeContainer(state, node, "column", { width: node.attrs.width }, (inner) => inner.renderContent(node)),
+      column_list: (state, node, _parent, _index, serializer) => writeContainer(state, serializer, node, "columns", {}, (inner) => inner.renderContent(node)),
+      column: (state, node, _parent, _index, serializer) =>
+        writeContainer(state, serializer, node, "column", { width: node.attrs.width }, (inner) => inner.renderContent(node)),
     },
     tokens: {
       container_columns: { block: "column_list" },

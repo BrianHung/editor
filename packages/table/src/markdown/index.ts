@@ -1,9 +1,9 @@
-import { defineMarkdown, type MarkdownSerializerState, renderToString } from "@editor-components/markdown";
+import { defineMarkdown, type MarkdownSerializer, type MarkdownSerializerState, renderToString } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
 
 /** A cell's text on one line: line breaks as `<br>`, and pipes escaped. */
-function cellText(state: MarkdownSerializerState, cell: Node): string {
-  return renderToString(state, cell, (inner) => inner.renderInline(cell))
+function cellText(state: MarkdownSerializerState, serializer: MarkdownSerializer, cell: Node): string {
+  return renderToString(state, serializer, cell, (inner) => inner.renderInline(cell))
     .trim()
     .replace(/\|/g, "\\|")
     .replace(/\\\n/g, "<br>")
@@ -18,12 +18,12 @@ function cellText(state: MarkdownSerializerState, cell: Node): string {
 export const defineTableMarkdown = () =>
   defineMarkdown({
     nodes: {
-      table: (state, node) => {
+      table: (state, node, _parent, _index, serializer) => {
         const rows: string[][] = [];
         node.forEach((row) => {
           const cells: string[] = [];
           row.forEach((cell) => {
-            cells.push(cellText(state, cell));
+            cells.push(cellText(state, serializer, cell));
             for (let i = 1; i < (cell.attrs.colspan ?? 1); i++) cells.push("");
           });
           rows.push(cells);

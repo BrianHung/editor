@@ -90,6 +90,39 @@ describe("copying as Markdown", () => {
     expect(copied(view)).toBe("## Plan\n\n- **One**\n- Two\n\n$$\nx^2\n$$");
   });
 
+  test("lists with their markers and nesting, to-dos, quotes and tables", () => {
+    const { view } = editor(
+      [
+        "<ul><li><p>One</p><ul><li><p>Nested</p></li></ul></li><li><p>Two</p></li></ul>",
+        '<ol start="3"><li><p>Three</p></li><li><p>Four</p></li></ol>',
+        '<div data-node="checklist_item" data-checked="true"><div data-slot="checklist-text">Done</div></div>',
+        '<div data-node="checklist_item" data-checked="false"><div data-slot="checklist-text">Open</div></div>',
+        "<blockquote><p>Quoted</p></blockquote>",
+        "<table><tr><th>Name</th><th>Role</th></tr><tr><td>Ada</td><td>Engineer</td></tr></table>",
+      ].join(""),
+    );
+    view.dispatch(view.state.tr.setSelection(new AllSelection(view.state.doc)));
+    expect(copied(view)).toBe(
+      [
+        "- One",
+        "  - Nested",
+        "- Two",
+        "",
+        "3. Three",
+        "4. Four",
+        "",
+        "- [x] Done",
+        "- [ ] Open",
+        "",
+        "> Quoted",
+        "",
+        "| Name | Role |",
+        "| --- | --- |",
+        "| Ada | Engineer |",
+      ].join("\n"),
+    );
+  });
+
   test("words inside a line, with their marks", () => {
     const { view } = editor("<p>a <em>bc</em> d</p>");
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3, 7)));

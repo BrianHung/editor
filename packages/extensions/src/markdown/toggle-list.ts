@@ -1,5 +1,4 @@
 import { container, defineMarkdown, type MarkdownItPlugin, type Token, writeContainer } from "@editor-components/markdown";
-import { renderList } from "./list";
 
 /** A toggle's container holds a heading and its blocks (a toggle heading) or a list (a toggle list). */
 export const toggles: MarkdownItPlugin = (md) => {
@@ -32,7 +31,10 @@ export const toggles: MarkdownItPlugin = (md) => {
 /** Toggle lists as a container holding the list: `:::toggle`, `- ` items, `:::`. Each item's first line is its summary. */
 export const defineToggleListMarkdown = () =>
   defineMarkdown({
-    nodes: { toggle_list: (state, node) => writeContainer(state, node, "toggle", {}, (inner) => renderList(inner, node, "  ", () => "- ")) },
+    nodes: {
+      toggle_list: (state, node, _parent, _index, serializer) =>
+        writeContainer(state, serializer, node, "toggle", {}, (inner) => inner.renderList(node, "  ", () => "- ")),
+    },
     tokens: { container_toggle: { block: "toggle_list" } },
     plugins: [toggles],
   });

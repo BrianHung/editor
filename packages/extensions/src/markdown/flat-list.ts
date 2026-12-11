@@ -1,6 +1,14 @@
-import { defineMarkdown, type MarkdownItPlugin, type MarkdownSerializerState, type StateCore, type Token, writeContainer } from "@editor-components/markdown";
+import {
+  defineMarkdown,
+  type MarkdownItPlugin,
+  type MarkdownSerializer,
+  type MarkdownSerializerState,
+  renderToString,
+  type StateCore,
+  type Token,
+  writeContainer,
+} from "@editor-components/markdown";
 import { type Node, Schema } from "prosemirror-model";
-import { renderList } from "./list";
 import { toggles } from "./toggle-list";
 
 /** Whether `node` is a flat list's item. */
@@ -24,21 +32,28 @@ function run(parent: Node, index: number): Node[] {
   return items;
 }
 
-/** The items of a run, gathered into a list node of their own so `renderList` writes them as one list. */
-const runs = new WeakSet<Node>();
+/** An item's blocks: its first line, then what is nested under it, items from the next line on. */
+function writeBody(state: MarkdownSerializerState, item: Node) {
+  item.forEach((child, _, i) => {
+    if (i === 0 && child.type.name === "paragraph" && isItem(item.maybeChild(1))) {
+      state.renderInline(child);
+      state.ensureNewLine();
+    } else state.render(child, item, i);
+  });
+}
 
-function writeRun(state: MarkdownSerializerState, items: Node[]) {
-  const first = items[0];
-  if (!first) return;
-  const list = first.type.create(null, items);
-  runs.add(list);
-  const kind = runOf(first);
-  if (kind === "toggle") writeContainer(state, list, "toggle", {}, (inner) => renderList(inner, list, "  ", () => "- "));
-  else if (kind === "ordered") {
-    const start: number = first.attrs.order ?? 1;
-    const width = String(start + items.length - 1).length;
-    renderList(state, list, " ".repeat(width + 2), (i) => `${String(start + i).padStart(width, " ")}. `);
-  } else renderList(state, list, "  ", (i) => (items[i]?.attrs.kind === "task" ? `- [${items[i]?.attrs.checked ? "x" : " "}] ` : "- "));
+/**
+ * Write `items` as one list: each its marker, then its blocks, written apart and indented by `indent`
+ * under the marker. Items follow one another on the next line.
+ */
+function writeItems(state: MarkdownSerializerState, serializer: MarkdownSerializer, items: readonly Node[], marker: (i: number) => string, indent: number) {
+  items.forEach((item, i) => {
+    const body = renderToString(state, serializer, item, (inner) => writeBody(inner, item));
+    state.write(marker(i));
+    state.text(body.replace(/\n(?=.)/g, `\n${" ".repeat(indent)}`), false);
+    if (i < items.length - 1) state.ensureNewLine();
+    else state.closeBlock(item);
+  });
 }
 
 /**
@@ -93,17 +108,22 @@ const flatItems: MarkdownItPlugin = (md) => {
 export const defineFlatListMarkdown = () =>
   defineMarkdown({
     nodes: {
-      list: (state, node, parent, index) => {
-        // An item in its run's list: its blocks, after the marker `renderList` wrote.
-        if (runs.has(parent)) return state.renderContent(node);
+      list: (state, node, parent, index, serializer) => {
         // A later item of a run: written with the first.
         const before = parent.maybeChild(index - 1);
         if (isItem(before) && runOf(before) === runOf(node)) return;
-        // Runs of other kinds stay apart by their markers. `renderList` parts two lists of one node
-        // type with an extra blank line, and every run is a `list`, so the run before closes as a
-        // block of another type: then they are as far apart as two blocks, or a line in a tight list.
-        if (isItem(before)) state.closeBlock(node.type.schema.topNodeType.create());
-        writeRun(state, run(parent, index));
+        const items = run(parent, index);
+        const kind = runOf(node);
+        if (kind === "toggle") {
+          writeContainer(state, serializer, node, "toggle", {}, (inner) => writeItems(inner, serializer, items, () => "- ", 2));
+        } else if (kind === "ordered") {
+          const start: number = node.attrs.order ?? 1;
+          const width = String(start + items.length - 1).length;
+          writeItems(state, serializer, items, (i) => `${String(start + i).padStart(width, " ")}. `, width + 2);
+        } else {
+          const marker = (i: number) => (items[i]?.attrs.kind === "task" ? `- [${items[i]?.attrs.checked ? "x" : " "}] ` : "- ");
+          writeItems(state, serializer, items, marker, 2);
+        }
       },
     },
     tokens: {

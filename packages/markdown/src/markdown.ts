@@ -5,7 +5,6 @@ import MarkdownIt, { type StateCore, type Token } from "markdown-it";
 import { MarkdownParser, MarkdownSerializer, type ParseSpec } from "prosemirror-markdown";
 import type { Fragment, Node, Schema } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
-import { noteWriters } from "./syntax";
 import { type FrontMatterRule, type MarkdownItPlugin, type MarkdownRule, type MarkSerializerSpec, markdownRules, type NodeSerializer } from "./rules";
 
 /** Whether a parse spec's node or mark is in the schema. */
@@ -24,11 +23,9 @@ function handledTypes(tokens: Readonly<Record<string, ParseSpec>>): Set<string> 
 }
 
 /**
- * What no rule reads is kept as text rather than refused: an element no rule knows is unwrapped,
- * its content kept; a block of HTML or other source becomes a code block (or a paragraph, with no
- * code blocks); inline HTML and other inline source become their text, delimiters and all (`$x$`
- * in a schema with no inline math). HTML comments are dropped.
- * Inline content left where a block must be is put in a paragraph.
+ * Keep what no rule reads as text: an unknown element's content, a block of HTML as a code block
+ * (or a paragraph), inline source as its text, delimiters and all. HTML comments are dropped, and
+ * inline content where a block must be goes in a paragraph.
  */
 function unknownTokens(schema: Schema, tokens: Readonly<Record<string, ParseSpec>>): MarkdownItPlugin {
   const handled = handledTypes(tokens);
@@ -79,13 +76,16 @@ function escapes(rules: readonly MarkdownRule[]): RegExp {
 }
 
 /**
- * What a parsed document's text read as: its content, less the nodes the schema puts in front of any
- * content (a page's empty title), which belong to the document, not to what was read.
+ * What a parsed document's text read as: its content, less the nodes the schema puts before any
+ * content (a page's empty title).
  */
 export function contentRead(doc: Node): Fragment {
-  // The longest run of leading children that is only what the schema fills in before the rest.
-  for (let i = doc.childCount - 1, offset = doc.content.size; i > 0; i--) {
-    offset -= doc.child(i).nodeSize;
+  // The shortest run of leading children, each as the schema fills it in, that it puts before the rest.
+  for (let i = 0, offset = 0; i < doc.childCount - 1; i++) {
+    const child = doc.child(i);
+    const filled = child.type.createAndFill();
+    if (!filled || !child.eq(filled)) break;
+    offset += child.nodeSize;
     const rest = doc.content.cut(offset);
     if (doc.type.contentMatch.fillBefore(rest)?.eq(doc.content.cut(0, offset))) return rest;
   }
@@ -110,11 +110,9 @@ function readFrontMatter(text: string): Record<string, unknown> {
 }
 
 /**
- * A schema's Markdown: prosemirror-markdown's `MarkdownSerializer` and `MarkdownParser`, built from
- * Markdown rules, highest priority first, with the front matter they read and write. GitHub's
- * Markdown where it has the syntax; containers (`:::callout`) and inline HTML (`<u>`) where it has
- * none. An editor's is `markdownOf(state)`, from the rules its extension added (each package's
- * `define*Markdown()`); `new Markdown(schema, rules)` builds one from rules of your own.
+ * A schema's Markdown: a `MarkdownSerializer` and a `MarkdownParser` built from rules, highest
+ * priority first. GitHub's Markdown where it has the syntax; containers (`:::callout`) and inline
+ * HTML (`<u>`) where it has none. An editor's is `markdownOf(state)`.
  */
 export class Markdown {
   /** Writes documents, by the rules' `nodes` and `marks`. Attributes no rule writes are left out. */
@@ -142,11 +140,10 @@ export class Markdown {
     const md = MarkdownIt({ html: true, linkify: true }).use(tasklist, { label: false }).use(alert);
     for (const plugin of plugins) md.use(plugin);
     md.use(unknownTokens(schema, tokens));
-    const serializer: MarkdownSerializer = new MarkdownSerializer(
-      noteWriters(nodes, () => serializer),
-      marks,
-      { escapeExtraCharacters: escapes(rules), strict: false },
-    );
+    // Each writer is given the serializer, to write part of its node apart (`renderToString`).
+    const writers: MarkdownSerializer["nodes"] = {};
+    for (const [name, write] of Object.entries(nodes)) writers[name] = (state, node, parent, index) => write(state, node, parent, index, serializer);
+    const serializer = new MarkdownSerializer(writers, marks, { escapeExtraCharacters: escapes(rules), strict: false });
     this.serializer = serializer;
     this.parser = new MarkdownParser(schema, md, tokens);
     this.frontMatter = rules.flatMap((r) => (r.frontMatter ? [r.frontMatter] : []));

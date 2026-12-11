@@ -31,7 +31,7 @@ describe("text blocks", () => {
 });
 
 describe("lists", () => {
-  test("bulleted and numbered lists, nested, tight when each item is one line", () => {
+  test("bulleted and numbered lists, nested, each item on the next line", () => {
     const md = roundTrips(
       doc(
         n("bullet_list", n("list_item", p("a"), n("bullet_list", n("list_item", p("a.1")))), n("list_item", p("b"))),
@@ -41,7 +41,7 @@ describe("lists", () => {
     expect(md).toBe("- a\n  - a.1\n- b\n\n3. three\n4. four\n");
   });
 
-  test("an item of several paragraphs is loose, and two lists in a row stay two", () => {
+  test("an item of several paragraphs keeps them apart, and two lists in a row stay two", () => {
     const md = roundTrips(
       doc(
         n("bullet_list", n("list_item", p("one"), p("more")), n("list_item", p("two"))),
@@ -78,7 +78,7 @@ describe("lists", () => {
         n("toggle_heading", n("heading", { level: 2 }, "Section"), p("Folded")),
       ),
     );
-    expect(md).toBe(":::toggle\n- Summary\n\n  Hidden\n\n- Another\n:::\n\n:::toggle\n## Section\n\nFolded\n:::\n");
+    expect(md).toBe(":::toggle\n- Summary\n\n  Hidden\n- Another\n:::\n\n:::toggle\n## Section\n\nFolded\n:::\n");
   });
 });
 

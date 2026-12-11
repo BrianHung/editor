@@ -1,5 +1,4 @@
-import MarkdownIt, { type Token } from "markdown-it";
-import { MarkdownParser } from "prosemirror-markdown";
+import type { Token } from "markdown-it";
 import { Fragment, type Node } from "prosemirror-model";
 import { contentRead, type Markdown } from "./markdown";
 
@@ -10,37 +9,27 @@ export interface MarkdownStream {
   /** The document so far: what the last `push` or `done` returned. */
   readonly doc: Node;
   /**
-   * Add the next piece of text, of any length, and get the document so far. Blocks that can no
-   * longer change are the same nodes as in the last document, so a renderer that compares by
-   * identity redraws only the block being written. That block reads as it will once finished: an
-   * open `**` or `` ` `` is closed, a link being written shows its text, and a line that so far is
-   * only a list's, quote's or heading's marker waits for its text.
+   * Add text and get the document so far. Finished blocks keep their nodes. The block being written
+   * reads as it will once finished: an open `**` or `` ` `` is closed, a link shows its text, and a
+   * line that is only a marker so far is left out.
    */
   push(chunk: string): Node;
-  /** The text is complete: the document exactly as `Markdown.parse` reads it, finished blocks still the same nodes. */
+  /** End the text: the document as `Markdown.parse` reads it, finished blocks keeping their nodes. */
   done(): Node;
 }
 
-/** One top-level block's tokens, and the line of the text it starts on, when markdown-it gave one. */
-interface Block {
-  tokens: Token[];
-  line: number | null;
-}
-
-/** The top-level blocks in markdown-it's tokens: each from a token at depth 0 to where its depth is back to 0. */
-function blocksOf(tokens: readonly Token[]): Block[] {
-  const blocks: Block[] = [];
-  let block: Block | undefined;
+/**
+ * The line each top-level block in markdown-it's tokens starts on, or null for a block a plugin made
+ * without one.
+ */
+function blockLines(tokens: readonly Token[]): (number | null)[] {
+  const lines: (number | null)[] = [];
   let depth = 0;
   for (const token of tokens) {
-    if (depth === 0 || !block) {
-      block = { tokens: [], line: token.map?.[0] ?? null };
-      blocks.push(block);
-    }
-    block.tokens.push(token);
+    if (depth === 0) lines.push(token.map?.[0] ?? null);
     depth += token.nesting;
   }
-  return blocks;
+  return lines;
 }
 
 /** Where line `line` (from 0) of `text` starts. */
@@ -156,25 +145,6 @@ function finishing(text: string): string {
   return [...lines.slice(0, start), closeInline(paragraph)].join("\n");
 }
 
-/**
- * A parser by `parser`'s token specs over a tokenizer that hands back the tokens it is given, so
- * tokens already made (a stream's blocks, one at a time) become nodes by the same specs.
- */
-function replaying(parser: MarkdownParser): (tokens: Token[]) => Node {
-  let given: Token[] = [];
-  const replay = MarkdownIt();
-  replay.parse = () => given;
-  const replayed = new MarkdownParser(parser.schema, replay, parser.tokens);
-  return (tokens) => {
-    given = tokens;
-    try {
-      return replayed.parse("");
-    } finally {
-      given = [];
-    }
-  };
-}
-
 class Stream implements MarkdownStream {
   text = "";
   doc: Node;
@@ -185,10 +155,8 @@ class Stream implements MarkdownStream {
   private from = 0;
   /** The blocks before `from`, which nothing after can change. */
   private settled = Fragment.empty;
-  private readonly fromTokens: (tokens: Token[]) => Node;
 
   constructor(private readonly markdown: Markdown) {
-    this.fromTokens = replaying(markdown.parser);
     this.doc = this.make(Fragment.empty);
   }
 
@@ -199,16 +167,18 @@ class Stream implements MarkdownStream {
     if (this.carriage) more = more.slice(0, -1);
     this.source += more.replace(/\r\n?/g, "\n");
     const tail = this.source.slice(this.from);
-    let blocks = blocksOf(this.markdown.parser.tokenizer.parse(finishing(tail), { schema: this.markdown.schema }));
-    // Every block but the last is finished: the text after it started another. Only the last is
-    // parsed again as more comes.
-    const last = blocks[blocks.length - 1];
-    if (last && blocks.length > 1 && last.line !== null && last.line > 0) {
-      for (const block of blocks.slice(0, -1)) this.settled = this.settled.append(contentRead(this.fromTokens(block.tokens)));
-      this.from += lineStart(tail, last.line);
-      blocks = [last];
+    let open = finishing(tail);
+    // Every block but the last is finished: the text after it started another. They are read once,
+    // as written, and only the last is read again as more comes.
+    const lines = blockLines(this.markdown.parser.tokenizer.parse(open, { schema: this.markdown.schema }));
+    const last = lines[lines.length - 1];
+    if (lines.length > 1 && last) {
+      const at = lineStart(tail, last);
+      this.settled = this.settled.append(this.read(tail.slice(0, at)));
+      this.from += at;
+      open = open.slice(lineStart(open, last));
     }
-    this.doc = this.make(blocks.reduce((open, block) => open.append(contentRead(this.fromTokens(block.tokens))), Fragment.empty));
+    this.doc = this.make(this.read(open));
     return this.doc;
   }
 
@@ -225,6 +195,11 @@ class Stream implements MarkdownStream {
     return this.doc;
   }
 
+  /** The blocks `text` reads as. */
+  private read(text: string): Fragment {
+    return contentRead(this.markdown.parser.parse(text, { schema: this.markdown.schema }));
+  }
+
   /** The document of the settled blocks and `open`, filled as the schema needs; read whole where they don't make one. */
   private make(open: Fragment): Node {
     const top = this.markdown.schema.topNodeType;
@@ -233,11 +208,8 @@ class Stream implements MarkdownStream {
 }
 
 /**
- * Read Markdown as it arrives, a model's reply token by token, by `markdown`'s rules:
- * `const stream = streamMarkdown(markdownOf(state)); stream.push(token)` gives the document so far,
- * and `stream.done()` the finished one, exactly as `markdown.parse` reads it. Each push parses only
- * the blocks still being written, so a long reply costs no more per token than a short one, and the
- * blocks before them stay the same nodes.
+ * Read Markdown as it arrives, a model's reply token by token. Each push reads only the block still
+ * being written, so a long reply costs no more per token than a short one.
  */
 export function streamMarkdown(markdown: Markdown): MarkdownStream {
   return new Stream(markdown);

@@ -2,7 +2,7 @@ import { container as mditContainer } from "@mdit/plugin-container";
 import MarkdownIt, { type StateCore, type Token } from "markdown-it";
 import { MarkdownSerializer, type MarkdownSerializerState } from "prosemirror-markdown";
 import type { Node } from "prosemirror-model";
-import type { MarkdownItPlugin, NodeSerializer } from "./rules";
+import type { MarkdownItPlugin } from "./rules";
 
 /*
  * The syntax for what Markdown has none for, shared by the packages' rules:
@@ -201,41 +201,23 @@ export function htmlElement(
   };
 }
 
-/** The serializer writing into each state, for `renderToString` to make another like it. */
-const writers = new WeakMap<MarkdownSerializerState, MarkdownSerializer>();
-
-/** @internal `serializer`'s node writers, each noting the state it writes into as `serializer`'s. */
-export function noteWriters(nodes: Readonly<Record<string, NodeSerializer>>, serializer: () => MarkdownSerializer): Record<string, NodeSerializer> {
-  const noted: Record<string, NodeSerializer> = {};
-  for (const [name, write] of Object.entries(nodes))
-    noted[name] = (state, node, parent, index) => {
-      writers.set(state, serializer());
-      write(state, node, parent, index);
-    };
-  return noted;
-}
-
 /**
- * What `write` puts in a fresh serializer state that shares `state`'s rules, as a string: `node`
- * written by `write` in place of its own rule, alone in a document of its own.
+ * What `write` writes for `node`, as a string: `node` alone in a document, written by `serializer`
+ * with `write` in place of its own rule.
  */
-export function renderToString(state: MarkdownSerializerState, node: Node, write: (state: MarkdownSerializerState) => void): string {
-  const serializer = writers.get(state);
-  if (!serializer) throw new Error("renderToString takes a state that a Markdown serializer is writing into.");
+export function renderToString(
+  state: MarkdownSerializerState,
+  serializer: MarkdownSerializer,
+  node: Node,
+  write: (state: MarkdownSerializerState) => void,
+): string {
   const own = serializer.nodes[node.type.name];
   const alone = new MarkdownSerializer(
-    {
-      ...serializer.nodes,
-      [node.type.name]: (inner, n, parent, index) => {
-        if (n !== node) return own?.(inner, n, parent, index);
-        writers.set(inner, serializer);
-        write(inner);
-      },
-    },
+    { ...serializer.nodes, [node.type.name]: (inner, n, parent, index) => (n === node ? write(inner) : own?.(inner, n, parent, index)) },
     serializer.marks,
-    state.options,
+    serializer.options,
   );
-  return alone.serialize(node.type.schema.topNodeType.create(null, node));
+  return alone.serialize(node.type.schema.topNodeType.create(null, node), { tightLists: state.options.tightLists });
 }
 
 /**
@@ -244,12 +226,13 @@ export function renderToString(state: MarkdownSerializerState, node: Node, write
  */
 export function writeContainer(
   state: MarkdownSerializerState,
+  serializer: MarkdownSerializer,
   node: Node,
   name: string,
   attrs: Readonly<Record<string, AttrValue>>,
   body?: (state: MarkdownSerializerState) => void,
 ): void {
-  const inner = body ? renderToString(state, node, body).replace(/\s+$/, "") : "";
+  const inner = body ? renderToString(state, serializer, node, body).replace(/\s+$/, "") : "";
   let longest = 2;
   for (const [, colons = ""] of inner.matchAll(/^ *(:{3,})/gm)) longest = Math.max(longest, colons.length);
   const fence = ":".repeat(longest + 1);

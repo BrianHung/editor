@@ -47,6 +47,15 @@ describe("streamed, a reply reads as Markdown.parse reads it whole", () => {
     expect(stream.done().toJSON()).toEqual(pageMarkdown.parse(source).toJSON());
   });
 
+  test("a finished block is read as written, not as the block being written is", () => {
+    const stream = streamMarkdown(markdown);
+    // While the heading is being written, the paragraph's `[` reads as a link to come; once the
+    // heading is followed by more, the paragraph is read as it is.
+    stream.push("See [x\n# Head\n\nNe");
+    expect(stream.doc.child(0).textContent).toBe("See [x");
+    expect(stream.done().toJSON()).toEqual(markdown.parse("See [x\n# Head\n\nNe").toJSON());
+  });
+
   test("a block, once another starts after it, is the same node until the end", () => {
     const stream = streamMarkdown(markdown);
     stream.push("First paragraph.\n\nSecond ");

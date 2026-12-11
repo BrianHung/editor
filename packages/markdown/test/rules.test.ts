@@ -20,7 +20,10 @@ describe("rules through the facet", () => {
     const spoiler = union(
       defineNodes({ spoiler: { content: "block+", group: "block", attrs: { reason: { default: "" } }, toDOM: () => ["details", 0] } }),
       defineMarkdown({
-        nodes: { spoiler: (state, node) => writeContainer(state, node, "spoiler", { reason: node.attrs.reason }, (inner) => inner.renderContent(node)) },
+        nodes: {
+          spoiler: (state, node, _parent, _index, serializer) =>
+            writeContainer(state, serializer, node, "spoiler", { reason: node.attrs.reason }, (inner) => inner.renderContent(node)),
+        },
         tokens: { container_spoiler: { block: "spoiler", getAttrs: (token) => ({ reason: tokenAttrs(token).reason ?? "" }) } },
         plugins: [container("spoiler")],
       }),
@@ -51,14 +54,12 @@ describe("rules through the facet", () => {
 
   test("syntax no rule reads stays text: math without the math package, HTML without code blocks, a container no rule knows", () => {
     const markdown = markdownFor(union(defineBasicExtension(), defineExtensionsMarkdown()));
-    const { schema } = markdown;
     const read = markdown.parse("Costs $5 or $x$.\n\n<div>raw</div>\n\n:::unknown\nbody\n:::");
     expect(read.toString()).toBe('doc(paragraph("Costs $5 or $x$."), paragraph("<div>raw</div>"), paragraph(":::unknown body :::"))');
   });
 
   test("inline syntax whose node the schema lacks stays text, delimiters and all: math with block equations only", () => {
     const markdown = markdownFor(union(defineBasicExtension(), defineExtensionsMarkdown(), defineMath({ inline: false }), defineMathMarkdown()));
-    const { schema } = markdown;
     const read = markdown.parse("Euler: $e^{i\\pi}$ and `code`\n\n$$\nx^2\n$$");
     expect(read.toString()).toBe('doc(paragraph("Euler: $e^{i\\\\pi}$ and ", code("code")), math_block("x^2"))');
     expect(markdown.parse(markdown.serialize(read)).eq(read)).toBe(true);

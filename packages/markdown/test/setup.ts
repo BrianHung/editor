@@ -82,3 +82,9 @@ export function roundTrips(doc: Node, m: Markdown = markdown): string {
   expect(back.toJSON(), `Markdown:\n${written}`).toEqual(doc.toJSON());
   return written;
 }
+
+/** `text` reads as `doc`, and `doc` writes as `text`: prosemirror-markdown's `same`. */
+export function same(text: string, doc: Node, m: Markdown = markdown) {
+  expect(m.parse(text).toJSON(), `Read:\n${text}`).toEqual(doc.toJSON());
+  expect(m.serialize(doc)).toBe(text);
+}

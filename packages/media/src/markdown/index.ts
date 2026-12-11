@@ -82,14 +82,14 @@ const imageBlocks: MarkdownItPlugin = (md) => {
 export const defineMediaMarkdown = () =>
   defineMarkdown({
     nodes: {
-      image: (state, node) => {
+      image: (state, node, _parent, _index, serializer) => {
         const { width, align } = node.attrs;
         if (!node.content.size && width === null && align === "center") {
           state.write(imageMarkdown(state, node.attrs));
           state.closeBlock(node);
           return;
         }
-        writeContainer(state, node, "figure", { width, align: alignOf(align) }, (inner) => {
+        writeContainer(state, serializer, node, "figure", { width, align: alignOf(align) }, (inner) => {
           inner.write(imageMarkdown(inner, node.attrs));
           inner.closeBlock(node);
           if (node.content.size) {
@@ -101,13 +101,13 @@ export const defineMediaMarkdown = () =>
       image_inline: (state, node) => {
         state.text(imageMarkdown(state, node.attrs), false);
       },
-      video: (state, node) => {
+      video: (state, node, _parent, _index, serializer) => {
         const { src, poster, title, width, align } = node.attrs;
-        writeContainer(state, node, "video", { src, poster, title, width, align: alignOf(align) }, (inner) => inner.renderInline(node));
+        writeContainer(state, serializer, node, "video", { src, poster, title, width, align: alignOf(align) }, (inner) => inner.renderInline(node));
       },
-      file: (state, node) => {
+      file: (state, node, _parent, _index, serializer) => {
         const { src, name, size, mimeType } = node.attrs;
-        writeContainer(state, node, "file", { src, name, size, mimeType });
+        writeContainer(state, serializer, node, "file", { src, name, size, mimeType });
       },
     },
     tokens: {

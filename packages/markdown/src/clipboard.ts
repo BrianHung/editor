@@ -1,8 +1,7 @@
 import { definePlugin } from "@editor-components/core";
-import { type Node, Slice } from "prosemirror-model";
+import { Slice } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
-import { contentRead, Markdown } from "./markdown";
-import { markdownRules } from "./rules";
+import { contentRead, markdownOf } from "./markdown";
 
 /** Options for `defineMarkdownPaste`. */
 export interface MarkdownPasteOptions {
@@ -24,29 +23,18 @@ const passOn = undefined as unknown as Slice;
  * as Markdown (a page's HTML is pasted as it is), not in code, and not when pasted as plain text (⌘⇧V).
  */
 export function defineMarkdownPaste({ test = looksLikeMarkdown }: MarkdownPasteOptions = {}) {
-  return definePlugin((ctx) => {
-    const markdown = new Markdown(ctx.schema, ctx.facet(markdownRules));
-    return new Plugin({
+  return definePlugin(
+    new Plugin({
       props: {
-        clipboardTextParser(text, $context, plain) {
+        clipboardTextParser(text, $context, plain, view) {
           if (plain || $context.parent.type.spec.code || !test(text)) return passOn;
           // Open, so a single line of text joins the line it lands in, as pasted HTML does; a title
           // the schema adds to every document isn't part of what was pasted.
-          return Slice.maxOpen(contentRead(markdown.parse(text)), true);
+          return Slice.maxOpen(contentRead(markdownOf(view.state).parse(text)), true);
         },
       },
-    });
-  });
-}
-
-/** The copied slice as Markdown, or null when its nodes don't make a document. */
-function sliceMarkdown(slice: Slice, markdown: Markdown): string | null {
-  try {
-    const doc = markdown.schema.topNodeType.create(null, slice.content);
-    return markdown.serialize(doc).replace(/\n$/, "");
-  } catch {
-    return null;
-  }
+    }),
+  );
 }
 
 /**
@@ -55,12 +43,14 @@ function sliceMarkdown(slice: Slice, markdown: Markdown): string | null {
  * on the clipboard is unchanged. Opt-in: without it, plain text is the text alone.
  */
 export function defineMarkdownCopy() {
-  return definePlugin((ctx) => {
-    const markdown = new Markdown(ctx.schema, ctx.facet(markdownRules));
-    return new Plugin({
+  return definePlugin(
+    new Plugin({
       props: {
-        clipboardTextSerializer: (slice) => sliceMarkdown(slice, markdown) ?? slice.content.textBetween(0, slice.content.size, "\n\n"),
+        clipboardTextSerializer(slice, view) {
+          const markdown = markdownOf(view.state);
+          return markdown.serialize(markdown.schema.topNodeType.create(null, slice.content)).replace(/\n$/, "");
+        },
       },
-    });
-  });
+    }),
+  );
 }

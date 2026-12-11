@@ -12,13 +12,13 @@ const sizeOf = (value: string | undefined) => (value === undefined ? null : /%$/
 export const defineEmbedMarkdown = () =>
   defineMarkdown({
     nodes: {
-      embed: (state, node) => {
+      embed: (state, node, _parent, _index, serializer) => {
         const { url, width, height, align } = node.attrs;
-        writeContainer(state, node, "embed", { url, width, height, align: align === "center" ? null : align }, (inner) => inner.renderInline(node));
+        writeContainer(state, serializer, node, "embed", { url, width, height, align: align === "center" ? null : align }, (inner) => inner.renderInline(node));
       },
-      bookmark: (state, node) => {
+      bookmark: (state, node, _parent, _index, serializer) => {
         const { url, title, description, image, icon } = node.attrs;
-        writeContainer(state, node, "bookmark", { url, title, description, image, icon }, (inner) => inner.renderInline(node));
+        writeContainer(state, serializer, node, "bookmark", { url, title, description, image, icon }, (inner) => inner.renderInline(node));
       },
     },
     tokens: {
