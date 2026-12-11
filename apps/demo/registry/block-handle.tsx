@@ -4,8 +4,8 @@ import { Menu } from "@base-ui/react/menu";
 import { Popover } from "@base-ui/react/popover";
 import { BLOCK_ID, findBlock } from "@editor-components/block-ids";
 import { CODE_LANGUAGES, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
-import { defineKeymap, insertParagraph, sequence } from "@editor-components/core";
-import { type BlockRange, deleteBlock, duplicateBlock, moveBlock } from "@editor-components/extensions/block-actions";
+import { defineKeymap, sequence } from "@editor-components/core";
+import { addBlock, type BlockRange, deleteBlock, duplicateBlock, moveBlock } from "@editor-components/extensions/block-actions";
 import { backgroundOf, colorOf, type Palette, setBackground, setColor } from "@editor-components/extensions/color";
 import { blockHandleOf, defineBlockHandle } from "@editor-components/block-handle";
 import { useBlockHandle } from "@editor-components/block-handle/react";
@@ -77,7 +77,8 @@ export interface BlockHandleProps extends BlockMenuOptions {
 }
 
 /**
- * The handle beside the block under the pointer: + adds a block below (⌥ above), and ⋮⋮ drags the
+ * The handle beside the block under the pointer: + adds a block below (⌥ above), another item beside
+ * a list item, and ⋮⋮ drags the
  * block or, clicked, opens its menu (`BlockMenuItems`): a search field, Turn into, Color (or a code
  * block's caption, Copy code, Wrap code and Language), Copy link, Duplicate, Move up and down,
  * Delete, and what the host adds. ⌘/ opens the same menu from the text for the block with the
@@ -114,7 +115,8 @@ function Handle({ className, slash = true, ...menu }: BlockHandleProps) {
 
   const add = (above: boolean) => {
     if (!view || !block) return;
-    if (!insertParagraph(above ? block.from : block.to)(view.state, view.dispatch)) return;
+    // Beside a list item, another item of its kind, as in Notion; beside anything else, a paragraph.
+    if (!addBlock(block.from, { above })(view.state, view.dispatch)) return;
     // Typed into the new block, as a person would, so the slash menu opens on it.
     if (slash) view.dispatch(view.state.tr.insertText("/"));
     view.focus();

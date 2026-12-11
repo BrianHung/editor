@@ -5,6 +5,7 @@ export {
   blockRangeOf,
   blockRangeAt,
   defineBlockActions,
+  addBlock,
   deleteBlock,
   duplicateBlock,
   moveBlock,

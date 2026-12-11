@@ -111,3 +111,14 @@ test("the / menu offers Notion's blocks with the Markdown that makes each, and c
   await expect(menu).toHaveCount(0);
   await expect(text.locator(":scope > p").last()).toHaveText("/h1zzq");
 });
+
+test("the handle's + beside a list item adds another item below it, with the / menu open", async ({ page }) => {
+  const text = textOf(page);
+  const items = text.locator("li");
+  await items.first().hover();
+  await page.getByRole("button", { name: "Add a block below" }).click();
+  await expect(items).toHaveCount(3);
+  await expect(items.nth(1)).toHaveText("/");
+  await expect(page.getByRole("listbox", { name: "Blocks" })).toBeVisible();
+  await expect(text).toBeFocused();
+});

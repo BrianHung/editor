@@ -3,6 +3,7 @@ import { defineTable } from "@editor-components/table";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
 import {
+  addBlock,
   blockRangeAt,
   defineDoc,
   defineParagraph,
@@ -210,5 +211,38 @@ describe("the selection while focus is elsewhere", () => {
     expect(view.dom.querySelector("[data-inactive-selection]")).toBeNull();
     view.dom.dispatchEvent(new FocusEvent("blur"));
     expect(view.dom.querySelector("[data-inactive-selection]")?.textContent).toBe("hello");
+  });
+});
+
+describe("adding a block beside another, as a block's + does", () => {
+  const add = (view: ReturnType<typeof setup>["view"], pos: number, above = false) => addBlock(pos, { above })(view.state, view.dispatch);
+
+  test("beside a list item, another item of the list; beside a list of one, an item inside it", () => {
+    const { view } = page("<ul><li><p>a</p></li><li><p>b</p></li></ul><ol><li><p>c</p></li></ol>");
+    const a = view.state.doc.resolve(posOf(view, "a")).before(2);
+    expect(add(view, a)).toBe(true);
+    expect(getHTML(view.state.doc)).toContain("<ul><li><p>a</p></li><li><p></p></li><li><p>b</p></li></ul>");
+    expect(view.state.selection.$from.parent.type.name).toBe("paragraph");
+    expect(view.state.selection.$from.node(-1).type.name).toBe("list_item");
+    // The numbered list of one item is the block its handle stands for: the item goes in it, above or below.
+    const ol = view.state.doc.resolve(posOf(view, "c")).before(1);
+    expect(add(view, ol, true)).toBe(true);
+    expect(getHTML(view.state.doc)).toContain("<ol><li><p></p></li><li><p>c</p></li></ol>");
+  });
+
+  test("beside a to-do, an unticked to-do; beside a flat list's item, an item of its kind; elsewhere a paragraph", () => {
+    const { view } = page('<div data-checklist="" data-checked="true"><div data-checklist-text="">done</div></div><h2>title</h2>');
+    expect(add(view, 0)).toBe(true);
+    expect(view.state.doc.child(1).type.name).toBe("checklist_item");
+    expect(view.state.doc.child(1).attrs.checked).toBe(false);
+    const heading = view.state.doc.child(0).nodeSize + view.state.doc.child(1).nodeSize;
+    expect(add(view, heading)).toBe(true);
+    expect(view.state.doc.child(3).type.name).toBe("paragraph");
+
+    const flat = setup(defineBasicExtension({ lists: "flat" }), '<ul><li><input type="checkbox" checked><p>task</p></li></ul>');
+    expect(addBlock(0)(flat.view.state, flat.view.dispatch)).toBe(true);
+    const [first, second] = [flat.view.state.doc.child(0), flat.view.state.doc.child(1)];
+    expect([first.attrs.kind, second.type.name, second.attrs.kind, second.attrs.checked]).toEqual(["task", "list", "task", false]);
+    flat.destroy();
   });
 });

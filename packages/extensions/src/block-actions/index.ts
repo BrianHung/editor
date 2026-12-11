@@ -1,5 +1,5 @@
-import { defineKeymap } from "@editor-components/core";
-import { Fragment, type Node, type ResolvedPos } from "prosemirror-model";
+import { defineKeymap, insertParagraph } from "@editor-components/core";
+import { type Attrs, Fragment, type Node, type ResolvedPos } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { titled } from "../utils/titled";
 
@@ -150,6 +150,55 @@ export const deleteBlock = (): Command => (state, dispatch) => {
   }
   return true;
 };
+
+/** A flat list's attributes that carry to the next item, as its Enter carries them: its kind, not whether it is ticked. */
+const splittableAttrs = (node: Node): Attrs =>
+  Object.fromEntries(
+    Object.entries(node.attrs).filter(([name]) => {
+      const spec = node.type.spec.attrs?.[name];
+      return !!spec && "splittable" in spec && !!spec.splittable;
+    }),
+  );
+
+/** Whether a node holds list items: bullets, numbers, a toggle list. */
+const holdsItems = (node: Node) => {
+  const item = node.type.schema.nodes.list_item;
+  return !!item && node.type.contentMatch.defaultType === item;
+};
+
+/**
+ * The empty block that goes at `$at` beside `node`: another item of the list there, another to-do or
+ * flat list item of `node`'s kind, unticked, or null for a paragraph.
+ */
+function nextOfKind(node: Node, $at: ResolvedPos): Node | null {
+  if (holdsItems($at.parent)) return $at.parent.type.contentMatch.defaultType?.createAndFill() ?? null;
+  if (node.type.name === "checklist_item" || node.type.isInGroup("flatList")) return node.type.createAndFill(splittableAttrs(node));
+  return null;
+}
+
+/**
+ * Add an empty block beside the block at `pos`, below it or with `above` above it, and put the
+ * cursor in it, as a block's + does in Notion. Beside a list item it is another item of the same
+ * list, and beside a to-do or a flat list's item another of its kind, unticked; beside anything else
+ * a paragraph. A list takes the new item inside it, at its end or start, as a list of one item
+ * stands for the item.
+ */
+export const addBlock =
+  (pos: number, { above = false }: { above?: boolean } = {}): Command =>
+  (state, dispatch) => {
+    const node = state.doc.nodeAt(pos);
+    if (!node?.isBlock) return false;
+    const at = holdsItems(node) ? (above ? pos + 1 : pos + node.nodeSize - 1) : above ? pos : pos + node.nodeSize;
+    const $at = state.doc.resolve(at);
+    const block = nextOfKind(node, $at);
+    if (!block) return insertParagraph(at)(state, dispatch);
+    if (!$at.parent.canReplaceWith($at.index(), $at.index(), block.type)) return false;
+    if (dispatch) {
+      const tr = state.tr.insert(at, block);
+      dispatch(tr.setSelection(Selection.near(tr.doc.resolve(at + 1))).scrollIntoView());
+    }
+    return true;
+  };
 
 /** Select the block at `pos` as a node, as a click on its handle does before a drag or a menu. */
 export const selectBlock =
