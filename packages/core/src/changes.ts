@@ -1,4 +1,4 @@
-import type { Fragment, Node } from "prosemirror-model";
+import { Fragment, type Node } from "prosemirror-model";
 import type { Transaction } from "prosemirror-state";
 import { AddMarkStep, AddNodeMarkStep, AttrStep, Mapping, RemoveMarkStep, RemoveNodeMarkStep, ReplaceStep, StepMap } from "prosemirror-transform";
 
@@ -8,12 +8,8 @@ import { AddMarkStep, AddNodeMarkStep, AttrStep, Mapping, RemoveMarkStep, Remove
  */
 
 /**
- * Where two documents differ, as a step map from `before` to `after` with one range for each place
- * they differ: empty when they are equal. A binding that rebuilds the document from its own (y-prosemirror)
- * keeps each node it didn't change, the same object, so the children the two share are matched by
- * identity, and only the runs between them are looked into: a run of one node on each side with the
- * same markup by its content, any other by `findDiffStart` and `findDiffEnd` from either end. So two
- * changes far apart are two ranges, and what lies between them stays where it is.
+ * A step map from `before` to `after` with one range for each place they differ. Children the two
+ * share by identity bound the places, so two changes far apart are two ranges.
  */
 function diffMap(before: Node, after: Node): StepMap {
   const ranges: number[] = [];
@@ -23,37 +19,47 @@ function diffMap(before: Node, after: Node): StepMap {
 
 /** Add the ranges where `a` and `b` differ, `a` starting at `pos` in the old document. */
 function diffContent(a: Fragment, b: Fragment, pos: number, ranges: number[]) {
-  // The children the two share by identity, in order. Most changes touch one place, so first the
-  // children both start and end with, then a lookup for those between.
-  let first = 0;
-  let offset = 0;
-  while (first < a.childCount && first < b.childCount && a.child(first) === b.child(first)) offset += a.child(first++).nodeSize;
+  let index = 0;
+  for (const [fromA, toA, fromB, toB] of runs(a, b)) {
+    for (; index < fromA; index++) pos += a.child(index).nodeSize;
+    diffRun(Fragment.from(a.content.slice(fromA, toA)), Fragment.from(b.content.slice(fromB, toB)), pos, ranges);
+  }
+}
+
+/**
+ * The runs of children between those `a` and `b` share, as child indices `[fromA, toA, fromB, toB]`.
+ * A shared child is the same object in both, in the same order.
+ */
+function runs(a: Fragment, b: Fragment): [number, number, number, number][] {
+  let start = 0;
+  while (start < a.childCount && start < b.childCount && a.child(start) === b.child(start)) start++;
   let endA = a.childCount;
   let endB = b.childCount;
-  while (endA > first && endB > first && a.child(endA - 1) === b.child(endB - 1)) endA--, endB--;
-  const inB = new Map<Node, number>();
-  for (let j = first; j < endB; j++) inB.set(b.child(j), j);
-  // A run is `a`'s children from `runA` and `b`'s from `j` (at `runB`) up to the next pair they share.
-  let runA = offset;
-  let runB = offset;
-  let i = first;
-  let j = first;
-  for (let k = first, atA = offset; k <= endA; k++) {
-    const match = k < endA ? inB.get(a.child(k)) : endB;
-    const size = k < endA ? a.child(k).nodeSize : 0;
-    if (match === undefined || match < j) {
-      atA += size;
-      continue;
-    }
-    let atB = runB;
-    for (let m = j; m < match; m++) atB += b.child(m).nodeSize;
-    if (k > i || match > j) diffRun(a.cut(runA, atA), b.cut(runB, atB), pos + runA, ranges);
-    atA += size;
-    runA = atA;
-    runB = atB + size;
-    i = k + 1;
-    j = match + 1;
+  while (endA > start && endB > start && a.child(endA - 1) === b.child(endB - 1)) endA--, endB--;
+  const result: [number, number, number, number][] = [];
+  let fromA = start;
+  let fromB = start;
+  const ends: [number, number] = [endA, endB];
+  for (const [i, j] of [...shared(a, b, start, endA, endB), ends]) {
+    if (i > fromA || j > fromB) result.push([fromA, i, fromB, j]);
+    fromA = i + 1;
+    fromB = j + 1;
   }
+  return result;
+}
+
+/** The pairs of indices of children both have, between `start` and the ends, in order in both. */
+function shared(a: Fragment, b: Fragment, start: number, endA: number, endB: number): [number, number][] {
+  const inB = new Map<Node, number>();
+  for (let j = start; j < endB; j++) inB.set(b.child(j), j);
+  const pairs: [number, number][] = [];
+  for (let i = start, after = start; i < endA; i++) {
+    const j = inB.get(a.child(i));
+    if (j === undefined || j < after) continue;
+    pairs.push([i, j]);
+    after = j + 1;
+  }
+  return pairs;
 }
 
 /** Add the ranges where two runs of children with nothing shared differ, `a` starting at `pos`. */
