@@ -1,27 +1,20 @@
-import { effectsOf, addEffects, changedMapping, changedRanges, defineEffect, effectOf } from "@editor-components/core";
-import type { LiveTokenizer, ThemedToken } from "@pierre/highlights";
+import { addEffects, changedMapping, changedRanges, defineEffect, type Effect, effectsIn } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
-import { Plugin, PluginKey, type Transaction } from "prosemirror-state";
-import { Decoration, DecorationSet } from "prosemirror-view";
-import { codeBlocks, codeBlocksTouched, editBetween, lineStart, lineStarts, merge, replacedLines, tokenStyle } from "./lines";
-import { type CodeHighlightsOptions, type Highlights, type HighlightsOptions, withLanguage } from "./options";
+import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
+import { DecorationSet, type EditorView } from "prosemirror-view";
+import { blockOf, highlight, isRoot, languageOf, paint, type Redraw, settle, type Theme, themeOf } from "./draw";
+import { codeBlocks, codeBlocksTouched } from "./lines";
+import type { CodeHighlightsOptions, Highlights, HighlightsOptions } from "./options";
 import { defaultOptions, painter, type Tokens } from "./themes";
-
-/**
- * A code block as it was last highlighted with the live tokenizer: its language and text. It rides
- * in the spec of the block's node decoration, so it maps with the decorations and a block nothing
- * touched is never looked at.
- */
-interface Block {
-  readonly language: string;
-  readonly text: string;
-}
+import { type Block, Tokenizers } from "./tokenizers";
 
 interface HighlightState {
   /** The token decorations, and a node decoration per highlighted block carrying its `Block`. */
   decorations: DecorationSet;
   /** Pierre, once it is here. */
   pierre: Highlights | null;
+  /** Null until Pierre or a language's tokens are here. */
+  theme: Theme | null;
   /** While Pierre isn't here: the languages of the code blocks, for `loadLanguage`. */
   languages: ReadonlySet<string>;
   /** Code was edited before Pierre loaded: it is wanted now. */
@@ -30,368 +23,230 @@ interface HighlightState {
   tokenizers: Tokenizers;
 }
 
-/** One update to the decorations: the set as mapped, and what goes from it and comes into it. */
-interface Redraw {
-  readonly decorations: DecorationSet;
-  readonly remove: Decoration[];
-  readonly add: Decoration[];
-}
-
-interface RootSpec {
-  highlights: "root";
-  /** Null for a block painted whole, before Pierre loaded. */
-  block: Block | null;
-}
-
 const key = new PluginKey<HighlightState>("code-highlights");
 /** Pierre has loaded: highlight every block with it. */
-const loadedEffect = defineEffect<Highlights>({ set: true });
-/** A language's tokens came before Pierre: paint its blocks. */
-const paintEffect = defineEffect<{ language: string; tokens: Tokens }>();
+const loadedEffect = defineEffect<Highlights>();
+/** A language's tokens came before Pierre, with the options they were made with: paint its blocks. */
+const paintEffect = defineEffect<{ language: string; tokens: Tokens; options: HighlightsOptions }>();
 
-const isToken = (spec: { highlights?: string }) => spec.highlights === "token";
-/** The `Block` a block's node decoration carries; null for one painted before Pierre. */
-const blockOf = (root: Decoration | undefined): Block | null => root?.spec.block ?? null;
-const isRoot = (spec: { highlights?: string }) => spec.highlights === "root";
+function init(doc: Node, { highlights, options }: CodeHighlightsOptions): HighlightState {
+  const tokenizers = new Tokenizers();
+  if (typeof highlights !== "function") {
+    const highlighter = { pierre: highlights, theme: themeOf(highlights, options ?? defaultOptions(highlights)), tokenizers };
+    const redraw: Redraw = { decorations: DecorationSet.empty, remove: [], add: [] };
+    codeBlocks(doc, (node, pos) => highlight(highlighter, node, pos, null, redraw));
+    return {
+      decorations: DecorationSet.create(doc, redraw.add),
+      pierre: highlights,
+      theme: highlighter.theme,
+      languages: new Set(),
+      edited: false,
+      tokenizers,
+    };
+  }
+  const languages = new Set<string>();
+  codeBlocks(doc, (node) => {
+    if (languageOf(node)) languages.add(languageOf(node));
+  });
+  return { decorations: DecorationSet.empty, pierre: null, theme: null, languages, edited: false, tokenizers };
+}
 
-/** Frees the Wasm of the tokenizers of states nothing holds any more, when no view did. */
-const unreachable = new FinalizationRegistry<Map<LiveTokenizer, Block>>((owners) => {
-  for (const live of owners.keys()) live.dispose();
-});
+function apply(tr: Transaction, value: HighlightState, { options }: CodeHighlightsOptions): HighlightState {
+  let { pierre, theme } = value;
+  const painted: { language: string; tokens: Tokens }[] = [];
+  for (const effect of effectsIn(tr)) {
+    if (effect.is(loadedEffect)) {
+      pierre ??= effect.value;
+      theme ??= themeOf(effect.value, options ?? defaultOptions(effect.value));
+    } else if (effect.is(paintEffect)) {
+      theme ??= themeOf(effect.value.tokens, effect.value.options);
+      painted.push(effect.value);
+    }
+  }
+  if (!tr.docChanged && pierre === value.pierre && !painted.length) return value;
+  // Through `changedMapping`, so a binding's whole-document replace keeps what it didn't change.
+  const redraw: Redraw = { decorations: value.decorations.map(changedMapping(tr), tr.doc), remove: [], add: [] };
+  const touched = changedRanges([tr]).map(({ from, to }): [number, number] => [from, to]);
+  const { tokenizers } = value;
+  if (pierre && theme) {
+    const highlighter = { pierre, theme, tokenizers };
+    if (!value.pierre) codeBlocks(tr.doc, (node, pos) => highlight(highlighter, node, pos, null, redraw));
+    else codeBlocksTouched(tr.doc, touched, (node, pos) => highlight(highlighter, node, pos, touched, redraw));
+    return { decorations: settle(tr.doc, redraw), pierre, theme, languages: value.languages, edited: false, tokenizers };
+  }
+  // Before Pierre: an edited block keeps its colors, mapped through the edit, and asks for it.
+  let { languages, edited } = value;
+  codeBlocksTouched(tr.doc, touched, (node) => {
+    edited = true;
+    const language = languageOf(node);
+    if (language && !languages.has(language)) languages = new Set(languages).add(language);
+  });
+  if (theme) for (const { language, tokens } of painted) paint(tr.doc, language, tokens, theme, redraw);
+  return { decorations: settle(tr.doc, redraw), pierre: null, theme, languages, edited, tokenizers };
+}
+
+/** Free the tokenizers no block of `state` holds: of blocks that went, or of states never shown. With `all`, every one. */
+function release(state: HighlightState, all = false) {
+  const keep = new Set<Block>();
+  if (!all)
+    for (const root of state.decorations.find(undefined, undefined, isRoot)) {
+      const block = blockOf(root);
+      if (block) keep.add(block);
+    }
+  state.tokenizers.release(keep);
+}
+
+/** What loads once for every editor made from the extension, and again after a failed load: Pierre, and each language's painter. */
+class Loader {
+  private pierre: Promise<Highlights> | null = null;
+  private painters = new Map<string, ReturnType<typeof painter>>();
+
+  constructor(readonly options: CodeHighlightsOptions) {}
+
+  loadPierre(): Promise<Highlights> {
+    const { highlights } = this.options;
+    if (typeof highlights !== "function") return Promise.resolve(highlights);
+    if (!this.pierre) {
+      const started = highlights();
+      this.pierre = started;
+      started.catch(() => {
+        if (this.pierre === started) this.pierre = null;
+      });
+    }
+    return this.pierre;
+  }
+
+  painter(language: string, load: NonNullable<CodeHighlightsOptions["loadLanguage"]>): ReturnType<typeof painter> {
+    let made = this.painters.get(language);
+    if (!made) this.painters.set(language, (made = painter(language, load, this.options.options)));
+    return made;
+  }
+}
 
 /**
- * An editor's live tokenizers, each held for the `Block` whose text it has. A tokenizer is a cache,
- * as CodeMirror's parse context is beside the immutable tree its state keeps: highlighting a block
- * takes the tokenizer from the block it last saw, sends it the edit, and gives it to the block it
- * made. A state whose tokenizer went to another (a dry run, a state never shown) finds none and
- * makes a new one, so no state reads a tokenizer out of step with its text.
+ * Loads what one editor highlights with. With `loadLanguage`, it paints each language's blocks as
+ * its tokens arrive, then loads Pierre while the browser is idle (an editable editor only), as soon
+ * as the cursor is in code, or at the latest on the first edit to code. Once typing pauses, it frees
+ * the tokenizers of blocks that went.
  */
-class Tokenizers {
-  private held = new WeakMap<Block, LiveTokenizer>();
-  private owners = new Map<LiveTokenizer, Block>();
+class HighlightsView implements PluginView {
+  /** Languages this editor asked to paint. */
+  private asked = new Set<string>();
+  private idle = false;
+  private waiting = false;
+  private cancelPreload: (() => void) | null = null;
+  private sweep: ReturnType<typeof setTimeout> | null = null;
 
-  constructor() {
-    unreachable.register(this, this.owners);
+  constructor(
+    private readonly view: EditorView,
+    private readonly loader: Loader,
+  ) {
+    this.paintLanguages();
+    this.load();
   }
 
-  take(block: Block): LiveTokenizer | undefined {
-    const live = this.held.get(block);
-    if (live) {
-      this.held.delete(block);
-      this.owners.delete(live);
+  private get current(): HighlightState | undefined {
+    return key.getState(this.view.state);
+  }
+
+  update(view: EditorView, prev: EditorState) {
+    this.paintLanguages();
+    this.load();
+    if (view.state.doc === prev.doc || !this.current?.tokenizers.size) return;
+    if (this.sweep) clearTimeout(this.sweep);
+    this.sweep = setTimeout(() => {
+      this.sweep = null;
+      const now = this.current;
+      if (!this.view.isDestroyed && now) release(now);
+    }, 1000);
+  }
+
+  destroy() {
+    this.cancelPreload?.();
+    if (this.sweep) clearTimeout(this.sweep);
+    const state = this.current;
+    if (state) release(state, true);
+  }
+
+  /** Ask for the tokens of each language not asked for yet, and paint its blocks when they come. */
+  private paintLanguages() {
+    const { loadLanguage } = this.loader.options;
+    const state = this.current;
+    if (!state || state.pierre || !loadLanguage) return;
+    const painting: Promise<unknown>[] = [];
+    for (const language of state.languages) {
+      if (this.asked.has(language)) continue;
+      this.asked.add(language);
+      const painted = this.loader.painter(language, loadLanguage).then(
+        ({ tokens, options }) => this.dispatch(paintEffect.of({ language, tokens, options })),
+        // No lexer by that name, or offline: the block stays plain until Pierre loads.
+        () => {},
+      );
+      painting.push(painted);
     }
-    return live;
+    if (painting.length) Promise.all(painting).then(() => !this.view.isDestroyed && this.schedulePreload());
   }
 
-  give(block: Block, live: LiveTokenizer) {
-    this.held.set(block, live);
-    this.owners.set(live, block);
-  }
-
-  /** Free the Wasm of every tokenizer whose block isn't in `keep`. */
-  release(keep: ReadonlySet<Block>) {
-    for (const [live, block] of this.owners) {
-      if (keep.has(block)) continue;
-      live.dispose();
-      this.owners.delete(live);
-      this.held.delete(block);
+  /** Once the first paint is done, load Pierre while nothing else is happening. */
+  private schedulePreload() {
+    const state = this.current;
+    if (this.cancelPreload || !state || state.pierre || !this.view.editable || !state.languages.size) return;
+    const run = () => {
+      this.idle = true;
+      this.load();
+    };
+    const win = this.view.dom.ownerDocument.defaultView;
+    if (win && typeof win.requestIdleCallback === "function") {
+      const id = win.requestIdleCallback(run, { timeout: 2000 });
+      this.cancelPreload = () => win.cancelIdleCallback(id);
+    } else {
+      const id = setTimeout(run, 200);
+      this.cancelPreload = () => clearTimeout(id);
     }
   }
 
-  get size() {
-    return this.owners.size;
+  /** Load Pierre when it is wanted: for any language without `loadLanguage`; with it, as the class says. */
+  private load() {
+    const { highlights, loadLanguage } = this.loader.options;
+    const state = this.current;
+    if (!state || state.pierre || this.waiting || typeof highlights !== "function") return;
+    const cursorInCode = this.view.hasFocus() && !!this.view.state.selection.$from.parent.type.spec.code;
+    if (loadLanguage ? !(state.edited || this.idle || cursorInCode) : !state.languages.size) return;
+    this.waiting = true;
+    this.loader.loadPierre().then(
+      (pierre) => {
+        this.waiting = false;
+        this.dispatch(loadedEffect.of(pierre));
+      },
+      () => {
+        // Tried again on the next change.
+        this.waiting = false;
+      },
+    );
+  }
+
+  /** Bring what loaded into the state, unless Pierre beat it there. */
+  private dispatch(effect: Effect<unknown>) {
+    if (!this.view.isDestroyed && !this.current?.pierre) this.view.dispatch(addEffects(this.view.state.tr, effect));
   }
 }
 
 /**
  * The plugin. It is made once per schema and shared by every editor made from the extension, so
- * its closure holds only what loads once and never changes: Pierre, and each language's painter.
- * An editor's tokenizers are in its state, and its timers in its plugin view.
+ * what it keeps beside its state is only what loads once for all of them (`Loader`). An editor's
+ * tokenizers and theme are in its state, its timers in its plugin view.
  */
-export function codeHighlightsPlugin({ highlights, loadLanguage, options: given }: CodeHighlightsOptions): Plugin<HighlightState> {
-  let loading: Promise<Highlights> | null = null;
-  /** Pierre, loaded once for every editor, and again after a failed load. */
-  const loadPierre = () => {
-    if (typeof highlights !== "function") return Promise.resolve(highlights);
-    if (!loading) {
-      const started = highlights();
-      loading = started;
-      started.catch(() => {
-        if (loading === started) loading = null;
-      });
-    }
-    return loading;
-  };
-  /** Each language's painter, loaded once for every editor. */
-  const painters = new Map<string, Promise<Awaited<ReturnType<typeof painter>>>>();
-  const painterOf = (language: string, load: NonNullable<CodeHighlightsOptions["loadLanguage"]>) => {
-    let made = painters.get(language);
-    if (!made) painters.set(language, (made = painter(language, load, given)));
-    return made;
-  };
-  let rootStyle: string | undefined;
-  let defaults: HighlightsOptions | undefined;
-  /** The options. The default themes come with Pierre, or with the first language. */
-  const options = (loaded: Highlights) => given ?? (defaults ??= defaultOptions(loaded));
-
-  const supported = (loaded: Highlights, language: string) => loaded.isSupportedLanguage(language) || loaded.isRegisteredLanguage(language);
-  const languageOf = (node: Node) => String(node.attrs.language ?? "").toLowerCase();
-
-  /** The block's colors, once per theme: `--editor-code-theme-foreground` and `-background`. */
-  function root(from: Highlights | Tokens) {
-    if (rootStyle === undefined) {
-      const { fg, bg, rootStyle: style } = typeof from === "function" ? from("", "text") : from.codeToTokens("", withLanguage(options(from), "text"));
-      rootStyle = style || (fg && bg ? `--editor-code-theme-foreground:${fg};--editor-code-theme-background:${bg}` : "");
-    }
-    return rootStyle;
-  }
-
-  const rootDecoration = (node: Node, pos: number, block: Block | null, style: string) =>
-    Decoration.node(pos, pos + node.nodeSize, style ? { style } : {}, { highlights: "root", block } satisfies RootSpec);
-
-  const token = (at: number, item: ThemedToken) => {
-    const style = item.content && tokenStyle(item);
-    return style ? Decoration.inline(at, at + item.content.length, { style, "data-code-token": "" }, { highlights: "token" }) : null;
-  };
-
-  /** The node decoration of the block at `pos`, if it is highlighted. */
-  const rootAt = (decorations: DecorationSet, node: Node, pos: number) =>
-    decorations.find(pos, pos + node.nodeSize, isRoot).find((d) => d.from === pos && d.to === pos + node.nodeSize);
-
-  const inBlock = (decorations: DecorationSet, node: Node, pos: number) =>
-    decorations.find(pos, pos + node.nodeSize).filter((d) => d.from >= pos && d.to <= pos + node.nodeSize);
-
-  /**
-   * Highlight the block at `pos` again, as far as it changed from the `Block` its decoration
-   * carries: a block of the same language sends its tokenizer the edit and redraws the lines it
-   * re-tokenized, and those the `touched` ranges cover (mapping dropped their decorations); any other
-   * is tokenized whole. With `touched` null, it is tokenized whole whatever it was.
-   */
-  function highlight(
-    loaded: Highlights,
-    tokenizers: Tokenizers,
-    node: Node,
-    pos: number,
-    touched: readonly [number, number][] | null,
-    { decorations, remove, add }: Redraw,
-  ) {
-    const language = languageOf(node);
-    const text = node.textContent;
-    const previousRoot = rootAt(decorations, node, pos);
-    const previous = touched ? blockOf(previousRoot) : null;
-    if (!language || !supported(loaded, language)) {
-      if (previousRoot) remove.push(...inBlock(decorations, node, pos));
-      return;
-    }
-    const start = pos + 1;
-    const starts = lineStarts(text);
-    const block = previous && previous.language === language && previous.text === text ? previous : { language, text };
-    let live = previous?.language === language ? tokenizers.take(previous) : undefined;
-    let lines: [number, number][];
-    if (live && previous) {
-      const changes = previous.text === text ? [] : live.applyEdits([editBetween(previous.text, text)]).lineChanges;
-      lines = merge(changes.map((change): [number, number] => [change.newStartLine, change.newEndLine]).concat(replacedLines(touched ?? [], start, starts)));
-      if (block !== previous && previousRoot) {
-        remove.push(previousRoot);
-        add.push(rootDecoration(node, pos, block, root(loaded)));
-      }
-    } else {
-      // New, of a new language, or its tokenizer gone with another state: drawn whole.
-      if (previous) tokenizers.take(previous)?.dispose();
-      live = new loaded.LiveTokenizer({ ...withLanguage(options(loaded), language), code: text });
-      lines = [[0, starts.length - 1]];
-      remove.push(...inBlock(decorations, node, pos));
-      add.push(rootDecoration(node, pos, block, root(loaded)));
-    }
-    tokenizers.give(block, live);
-    for (const [from, to] of lines) {
-      const last = Math.min(to, starts.length - 1);
-      const lineFrom = start + lineStart(starts, from);
-      const lineTo = start + lineStart(starts, last);
-      remove.push(...decorations.find(lineFrom, lineTo, isToken).filter((d) => d.from >= lineFrom && d.from < lineTo));
-      for (let line = from; line < last; line++) {
-        const at = start + lineStart(starts, line);
-        for (const item of live.getLineTokens(line).tokens) {
-          const decoration = token(at + item.offset, item);
-          if (decoration) add.push(decoration);
-        }
-      }
-    }
-  }
-
-  /** Paint the blocks of `language` whole, from the tokens `loadLanguage` gave, before Pierre is here. */
-  function paint(doc: Node, language: string, tokens: Tokens, { decorations, remove, add }: Redraw) {
-    codeBlocks(doc, (node, pos) => {
-      if (languageOf(node) !== language) return;
-      remove.push(...inBlock(decorations, node, pos));
-      add.push(rootDecoration(node, pos, null, root(tokens)));
-      for (const line of tokens(node.textContent, language).tokens) {
-        for (const item of line) {
-          const decoration = token(pos + 1 + item.offset, item);
-          if (decoration) add.push(decoration);
-        }
-      }
-    });
-  }
-
-  function settle(doc: Node, { decorations, remove, add }: Redraw): DecorationSet {
-    if (!remove.length && !add.length) return decorations;
-    // `remove` looks each decoration up in its node's list, so past a few it is cheaper to build
-    // the set again from what stays.
-    if (remove.length <= 64) return decorations.remove(remove).add(doc, add);
-    const gone = new Set(remove);
-    return DecorationSet.create(
-      doc,
-      decorations
-        .find()
-        .filter((d) => !gone.has(d))
-        .concat(add),
-    );
-  }
-
-  function init(doc: Node): HighlightState {
-    const languages = new Set<string>();
-    const tokenizers = new Tokenizers();
-    const redraw: Redraw = { decorations: DecorationSet.empty, remove: [], add: [] };
-    const pierre = typeof highlights === "function" ? null : highlights;
-    codeBlocks(doc, (node, pos) => {
-      if (pierre) highlight(pierre, tokenizers, node, pos, null, redraw);
-      else if (languageOf(node)) languages.add(languageOf(node));
-    });
-    return { decorations: DecorationSet.create(doc, redraw.add), pierre, languages, edited: false, tokenizers };
-  }
-
-  function apply(tr: Transaction, value: HighlightState): HighlightState {
-    const loaded = effectOf(tr, loadedEffect);
-    const painted = effectsOf(tr, paintEffect).at(-1);
-    if (!tr.docChanged && !loaded && !painted) return value;
-    // Through `changedMapping`, so a binding's whole-document replace keeps what it didn't change.
-    const redraw: Redraw = { decorations: value.decorations.map(changedMapping(tr), tr.doc), remove: [], add: [] };
-    const touched = changedRanges([tr]).map(({ from, to }): [number, number] => [from, to]);
-    const { tokenizers } = value;
-    const pierre = value.pierre ?? loaded ?? null;
-    if (pierre) {
-      if (!value.pierre) codeBlocks(tr.doc, (node, pos) => highlight(pierre, tokenizers, node, pos, null, redraw));
-      else codeBlocksTouched(tr.doc, touched, (node, pos) => highlight(pierre, tokenizers, node, pos, touched, redraw));
-      return { decorations: settle(tr.doc, redraw), pierre, languages: value.languages, edited: false, tokenizers };
-    }
-    // Before Pierre: an edited block keeps its colors, mapped through the edit, and asks for it.
-    let { languages, edited } = value;
-    codeBlocksTouched(tr.doc, touched, (node) => {
-      edited = true;
-      const language = languageOf(node);
-      if (language && !languages.has(language)) languages = new Set(languages).add(language);
-    });
-    if (painted) paint(tr.doc, painted.language, painted.tokens, redraw);
-    return { decorations: settle(tr.doc, redraw), pierre: null, languages, edited, tokenizers };
-  }
-
-  /** Free the tokenizers no block of the view's state holds: of blocks that went, or of states never shown. */
-  function release(state: HighlightState, all = false) {
-    const keep = new Set<Block>();
-    if (!all)
-      for (const root of state.decorations.find(undefined, undefined, isRoot)) {
-        const block = blockOf(root);
-        if (block) keep.add(block);
-      }
-    state.tokenizers.release(keep);
-  }
-
+export function codeHighlightsPlugin(options: CodeHighlightsOptions): Plugin<HighlightState> {
+  const loader = new Loader(options);
   return new Plugin<HighlightState>({
     key,
     state: {
-      init: (_, state) => init(state.doc),
-      apply: (tr, value) => apply(tr, value),
+      init: (_, state) => init(state.doc, options),
+      apply: (tr, value) => apply(tr, value, options),
     },
     props: {
       decorations: (state) => key.getState(state)?.decorations,
     },
-    view(view) {
-      const current = () => key.getState(view.state);
-      const languages = () => current()?.languages ?? new Set<string>();
-      const pierre = () => current()?.pierre ?? null;
-      /** Languages this editor asked to paint. */
-      const asked = new Set<string>();
-      let idle = false;
-      let waiting = false;
-      let preload: (() => void) | null = null;
-      /** A sweep of unused tokenizers, once typing pauses. */
-      let sweep: ReturnType<typeof setTimeout> | null = null;
-      const cursorInCode = () => view.hasFocus() && !!view.state.selection.$from.parent.type.spec.code;
-      /** Once the first paint is done, load Pierre while nothing else is happening. */
-      const schedulePreload = () => {
-        if (preload || pierre() || !view.editable || !languages().size) return;
-        const run = () => {
-          idle = true;
-          load();
-        };
-        const win = view.dom.ownerDocument.defaultView;
-        if (win && typeof win.requestIdleCallback === "function") {
-          const id = win.requestIdleCallback(run, { timeout: 2000 });
-          preload = () => win.cancelIdleCallback(id);
-        } else {
-          const id = setTimeout(run, 200);
-          preload = () => clearTimeout(id);
-        }
-      };
-      const load = () => {
-        if (pierre() || waiting || typeof highlights !== "function") return;
-        // Without `loadLanguage`, Pierre loads for any language. With it, once the page's languages
-        // are painted and the browser is idle (when the editor can be edited), as soon as the cursor
-        // is in code, or at the latest on the first edit to code.
-        if (loadLanguage ? !(current()?.edited || idle || cursorInCode()) : !languages().size) return;
-        waiting = true;
-        loadPierre().then(
-          (module) => {
-            waiting = false;
-            if (!view.isDestroyed && !pierre()) view.dispatch(addEffects(view.state.tr, loadedEffect.of(module)));
-          },
-          () => {
-            // Tried again on the next change.
-            waiting = false;
-          },
-        );
-      };
-      const first = () => {
-        if (pierre() || !loadLanguage) return;
-        const painting: Promise<unknown>[] = [];
-        for (const language of languages()) {
-          if (asked.has(language)) continue;
-          asked.add(language);
-          const painted = painterOf(language, loadLanguage).then(
-            ({ tokens, options }) => {
-              defaults ??= options;
-              if (!pierre() && !view.isDestroyed) view.dispatch(addEffects(view.state.tr, paintEffect.of({ language, tokens })));
-            },
-            // No lexer by that name, or offline: the block stays plain until Pierre loads.
-            () => {},
-          );
-          painting.push(painted);
-        }
-        if (painting.length) Promise.all(painting).then(() => !view.isDestroyed && schedulePreload());
-      };
-      first();
-      load();
-      return {
-        update(view, prev) {
-          first();
-          load();
-          const state = current();
-          if (view.state.doc === prev.doc || !state?.tokenizers.size) return;
-          if (sweep) clearTimeout(sweep);
-          sweep = setTimeout(() => {
-            sweep = null;
-            const now = current();
-            if (!view.isDestroyed && now) release(now);
-          }, 1000);
-        },
-        destroy() {
-          preload?.();
-          if (sweep) clearTimeout(sweep);
-          const state = current();
-          if (state) release(state, true);
-        },
-      };
-    },
+    view: (view) => new HighlightsView(view, loader),
   });
 }
