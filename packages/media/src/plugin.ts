@@ -27,7 +27,7 @@ import { runUpload, SETTLED, sizeAttrs, uploadsOf } from "./upload";
 /** The most sources waiting to be measured, and uploads remembered for redo. */
 const MEASURE_LIMIT = 32;
 const FINISHED_LIMIT = 200;
-/** The most stopped uploads kept for redo: each holds its file. */
+/** The most stopped uploads kept for redo: each keeps its file beside the view. */
 const STOPPED_LIMIT = 20;
 
 /** Each media block (or block holding one) in `ranges` of `doc`, once. */
@@ -242,6 +242,9 @@ export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
             uploads.publish();
           }
           if (before.stopped !== now.stopped) for (const upload of droppedFrom(before, now)) URL.revokeObjectURL(upload.preview);
+          // A file is kept while its upload is in the state, running, failed or stopped for redo.
+          if (before.uploads !== now.uploads || before.stopped !== now.stopped)
+            for (const id of uploads.files.keys()) if (!now.stopped.has(id) && !now.uploads.some((u) => u.id === id)) uploads.files.delete(id);
           for (const { serial, src, name } of now.measure) {
             if (serial <= measured) continue;
             measured = serial;

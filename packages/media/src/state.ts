@@ -9,7 +9,8 @@ export interface Upload {
   id: string;
   /** Where its block is. */
   pos: number;
-  file: File;
+  /** The file's name. The file itself is beside the view (`uploadsOf(view).files`), not in the state. */
+  name: string;
   /** The file's object URL, which the block shows until its own source is in. */
   preview: string;
   /** The share uploaded, 0 to 1, once the upload has said. */
@@ -45,7 +46,7 @@ export interface MediaState {
   uploads: readonly Upload[];
   /**
    * Uploads this peer started whose block went before they finished (deleted, or undone), by id,
-   * with their file: one whose block comes back (redo) starts again. The oldest are let go.
+   * their files still beside the view: one whose block comes back (redo) starts again. The oldest are let go.
    */
   stopped: ReadonlyMap<string, Upload>;
   /** What each upload this peer finished gave its block, by id, to give it again on redo. */

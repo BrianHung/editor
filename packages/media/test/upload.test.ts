@@ -3,7 +3,7 @@ import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
 import { closeHistory, redo, undo } from "prosemirror-history";
 import { Slice } from "prosemirror-model";
-import type { Transaction } from "prosemirror-state";
+import type { EditorState, Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import {
@@ -244,6 +244,38 @@ test("undo takes out a block still uploading and stops it; redo brings it back u
   expect(calls[1]!.file).toBe(calls[0]!.file);
   calls[1]!.finish("https://cdn.example/a.png");
   await vi.waitFor(() => expect(view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/a.png", upload: null }));
+});
+
+/** Whether any plugin's state holds a `File`, however deep: a state is data, and files are the view's. */
+function holdsFile(state: EditorState): boolean {
+  const seen = new Set<unknown>();
+  const visit = (value: unknown): boolean => {
+    if (value instanceof File) return true;
+    if (!value || typeof value !== "object" || seen.has(value) || value instanceof Node) return false;
+    seen.add(value);
+    const entries = value instanceof Map ? [...value.values()] : Object.values(value);
+    return entries.some(visit);
+  };
+  return state.plugins.some((plugin) => visit(plugin.getState(state)));
+}
+
+test("no file is in the editor's state: uploading, failed, or stopped for redo, the file is beside the view", async () => {
+  const { upload, calls } = controlled();
+  const { view, run, select } = page(upload);
+  select(1);
+  void uploadMedia(view, [png("a.png"), pdf()]);
+  await vi.waitFor(() => expect(calls).toHaveLength(2));
+  expect(holdsFile(view.state)).toBe(false);
+  calls[1]!.fail();
+  await written();
+  expect(holdsFile(view.state)).toBe(false);
+  run(undo);
+  expect(holdsFile(view.state)).toBe(false);
+  // Stopped for redo, it still has its file: redo uploads the same one.
+  run(redo);
+  await vi.waitFor(() => expect(calls.length).toBeGreaterThan(2));
+  expect(calls[2]!.file).toBe(calls[0]!.file);
+  expect(holdsFile(view.state)).toBe(false);
 });
 
 test("a finished upload's block, undone and redone, comes back with its address", async () => {

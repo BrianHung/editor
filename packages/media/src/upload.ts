@@ -89,7 +89,7 @@ export function mediaUploadAt(state: EditorState, pos: number): MediaUploadState
     return {
       status: local.failed ? "failed" : "uploading",
       local: true,
-      name: local.file.name,
+      name: local.name,
       preview: local.preview,
       progress: local.failed ? null : local.progress,
     };
@@ -103,7 +103,7 @@ export function mediaUploadAt(state: EditorState, pos: number): MediaUploadState
 }
 
 /** What a block keeps of an upload while it is under way: its id and the file's name. */
-const marker = (id: string, file: File) => ({ upload: id, uploadName: file.name });
+const marker = (id: string, name: string) => ({ upload: id, uploadName: name });
 /** What a block keeps of an upload that is over. */
 export const SETTLED = { upload: null, uploadName: null };
 
@@ -171,6 +171,11 @@ interface Pending {
  */
 class Uploads {
   readonly running = new Map<string, AbortController>();
+  /**
+   * The file of each upload this peer has, running, failed or stopped (kept for redo), by id: beside
+   * the view, so the state holds only what can be compared and sent.
+   */
+  readonly files = new Map<string, File>();
   private waiting = new Map<string, ((uploaded: boolean) => void)[]>();
   private pending: Pending = { progress: new Map(), shapes: new Map(), failed: new Set(), done: new Map() };
   private urgent = false;
@@ -277,7 +282,7 @@ class Uploads {
       if (upload.before) {
         replaced.push({
           pos: upload.pos,
-          attrs: { aspectRatio: null, ...spec.fileAttrs?.(upload.file), ...(size ? sizeAttrs(node, size, spec) : {}), [source]: src },
+          attrs: { aspectRatio: null, ...this.fileAttrs(spec, upload.id), ...(size ? sizeAttrs(node, size, spec) : {}), [source]: src },
         });
         effects.push(uploadDone.of({ id: upload.id }));
       } else {
@@ -334,9 +339,16 @@ class Uploads {
     presence.publish(entries);
   }
 
-  /** The view is gone: stop every upload, and take them out of presence at once, as the peer is gone. */
+  /** What the block's spec takes from the upload's file. */
+  fileAttrs(spec: MediaBlockSpec, id: string): Record<string, unknown> {
+    const file = this.files.get(id);
+    return (file && spec.fileAttrs?.(file)) ?? {};
+  }
+
+  /** The view is gone: stop every upload, let go of the files, and take them out of presence at once, as the peer is gone. */
   destroy(presence: UploadPresence | undefined) {
     for (const id of [...this.running.keys()]) this.stop(id);
+    this.files.clear();
     for (const id of [...this.waiting.keys()]) this.answer(id, false);
     for (const { timer } of this.leaving.values()) clearTimeout(timer);
     this.leaving.clear();
@@ -376,7 +388,8 @@ export async function runUpload(view: EditorView, upload: Upload): Promise<void>
   const uploads = uploadsOf(view);
   const node = view.state.doc.nodeAt(upload.pos);
   const spec = node && mediaSpec(view.state, node.type.name);
-  if (!spec) return uploads.answer(upload.id, false);
+  const file = uploads.files.get(upload.id);
+  if (!spec || !file) return uploads.answer(upload.id, false);
   const controller = new AbortController();
   const { signal } = controller;
   uploads.running.set(upload.id, controller);
@@ -403,7 +416,7 @@ export async function runUpload(view: EditorView, upload: Upload): Promise<void>
   const aborted = whenAborted(signal);
   let src: string | null = null;
   try {
-    src = (await Promise.race([uploaderOf(view.state, spec)(upload.file, { onProgress, signal }), aborted.promise])).src;
+    src = (await Promise.race([uploaderOf(view.state, spec)(file, { onProgress, signal }), aborted.promise])).src;
   } catch {
     // Failed, or stopped: said below.
   } finally {
@@ -439,6 +452,7 @@ export async function uploadMedia(
   if (!mediaKey.getState(state) || !isEditable(state)) return false;
   const tr = state.tr;
   const started: Upload[] = [];
+  const taken = new Map<string, File>();
   let next: number | null = null;
   for (const file of files) {
     const spec = specFor(state, file);
@@ -448,13 +462,15 @@ export async function uploadMedia(
     const at: number | null = next ?? (point === null ? null : tr.mapping.map(point));
     if (at === null) continue;
     const id = newId();
-    const block = type.create({ ...attrs, ...spec.fileAttrs?.(file), ...marker(id, file) });
+    const block = type.create({ ...attrs, ...spec.fileAttrs?.(file), ...marker(id, file.name) });
     tr.insert(at, block);
     next = at + block.nodeSize;
-    started.push({ id, pos: at, file, preview: URL.createObjectURL(file), progress: null, failed: false, before: null });
+    taken.set(id, file);
+    started.push({ id, pos: at, name: file.name, preview: URL.createObjectURL(file), progress: null, failed: false, before: null });
   }
   if (!started.length) return false;
   const uploads = uploadsOf(view);
+  for (const [id, file] of taken) uploads.files.set(id, file);
   const outcomes = started.map((upload) => uploads.outcome(upload.id));
   uploads.publish(started);
   view.dispatch(addEffects(tr, addUploads.of(started)).scrollIntoView());
@@ -483,11 +499,12 @@ export function replaceMedia(view: EditorView, file: File, pos?: number): Promis
   const { node, spec } = block;
   const fileAttrs = spec.fileAttrs?.(file) ?? {};
   const before = Object.fromEntries(Object.keys(fileAttrs).map((name) => [name, node.attrs[name]]));
-  const upload: Upload = { id: newId(), pos: block.pos, file, preview: URL.createObjectURL(file), progress: null, failed: false, before };
+  const upload: Upload = { id: newId(), pos: block.pos, name: file.name, preview: URL.createObjectURL(file), progress: null, failed: false, before };
   const uploads = uploadsOf(view);
+  uploads.files.set(upload.id, file);
   const outcome = uploads.outcome(upload.id);
   uploads.publish([upload]);
-  const tr = setAttrs(view.state.tr, block.pos, { ...fileAttrs, ...marker(upload.id, file) });
+  const tr = setAttrs(view.state.tr, block.pos, { ...fileAttrs, ...marker(upload.id, file.name) });
   // A failed upload into this block gives way to this one.
   const failed = uploadAt(view.state, block.pos);
   if (failed) addEffects(tr, uploadDone.of({ id: failed.id }));
@@ -500,10 +517,11 @@ export function retryMediaUpload(view: EditorView, pos?: number): Promise<boolea
   const block = blockAt(view.state, pos);
   const failed = block && uploadAt(view.state, block.pos);
   if (!block || !failed?.failed) return Promise.resolve(false);
-  const outcome = uploadsOf(view).outcome(failed.id);
+  const uploads = uploadsOf(view);
+  const outcome = uploads.outcome(failed.id);
   // A block it put in is still marked; one that was there took back what it had, and takes the file again.
   const tr = failed.before
-    ? bookkeeping(setAttrs(view.state.tr, block.pos, { ...block.spec.fileAttrs?.(failed.file), ...marker(failed.id, failed.file) }))
+    ? bookkeeping(setAttrs(view.state.tr, block.pos, { ...uploads.fileAttrs(block.spec, failed.id), ...marker(failed.id, failed.name) }))
     : view.state.tr;
   view.dispatch(addEffects(tr, uploadRetried.of(failed.id)).setMeta("addToHistory", false));
   return outcome;

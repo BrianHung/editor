@@ -233,16 +233,19 @@ export const AttachmentSize = forwardRef<HTMLSpanElement, ComponentPropsWithoutR
   );
 });
 
+const noSubscribe = () => () => {};
+
 /**
  * How far this file's upload has got, 0 to 1, or null until it says. It reads the composer's
- * progress store (`uploadProgressOf`), not the editor's state: a tick redraws only what calls this.
+ * progress store beside the view (`uploadProgressOf`), not the editor's state: a tick redraws only what calls this.
  */
 export function useAttachmentProgress(): number | null {
   const { attachment } = useAttachment();
-  const store = useEditorState(uploadProgressOf);
+  const view = useEditorView();
+  const store = view ? uploadProgressOf(view) : null;
   return useSyncExternalStore(
-    store.subscribe,
-    () => store.get(attachment.id),
+    store?.subscribe ?? noSubscribe,
+    () => store?.get(attachment.id) ?? null,
     () => null,
   );
 }

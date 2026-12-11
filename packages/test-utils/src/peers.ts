@@ -37,7 +37,7 @@ export function collabPeers(
 ) {
   // Steps travel as JSON, as over a network: each peer has its own schema.
   const log: { step: Record<string, unknown>; client: string }[] = [];
-  const peers = Object.entries(extensions).map(([name, extension]) => {
+  const members = Object.entries(extensions).map(([name, extension]) => {
     const state = createState(
       wholeDocument
         ? extension
@@ -56,7 +56,7 @@ export function collabPeers(
       for (const t of transactions) for (const step of t.steps) tr.step(step);
       if (tr.docChanged) shadow = shadow.apply(tr);
     };
-    const peer: Peer & { collabState: EditorState } = {
+    const peer: Peer = {
       name,
       state,
       edit(make: (state: EditorState) => Transaction) {
@@ -66,57 +66,58 @@ export function collabPeers(
         peer.state = applied.state;
         follow(applied.transactions);
       },
-      get collabState() {
-        return shadow ?? peer.state;
-      },
-      set collabState(next: EditorState) {
-        if (!shadow) {
-          peer.state = next;
-          return;
-        }
-        shadow = next;
-        if (next.doc.eq(peer.state.doc)) return;
-        // One step from 0 to the end, as y-prosemirror writes another peer's change.
-        const before = peer.state;
-        const tr = addEffects(before.tr.replaceWith(0, before.doc.content.size, next.doc.content), remote.of(true)).setMeta("addToHistory", false);
-        tr.setSelection(before.selection.map(tr.doc, changedMapping(tr)));
-        const applied = before.applyTransaction(tr);
-        peer.state = applied.state;
-        // What plugins append to it is this peer's own, to send.
-        follow(applied.transactions.slice(1));
-      },
     };
-    return peer;
+    /** The state prosemirror-collab runs in, and taking in what it received. */
+    const collabState = () => shadow ?? peer.state;
+    const received = (next: EditorState) => {
+      if (!shadow) {
+        peer.state = next;
+        return;
+      }
+      shadow = next;
+      if (next.doc.eq(peer.state.doc)) return;
+      // One step from 0 to the end, as y-prosemirror writes another peer's change.
+      const before = peer.state;
+      const tr = addEffects(before.tr.replaceWith(0, before.doc.content.size, next.doc.content), remote.of(true)).setMeta("addToHistory", false);
+      tr.setSelection(before.selection.map(tr.doc, changedMapping(tr)));
+      const applied = before.applyTransaction(tr);
+      peer.state = applied.state;
+      // What plugins append to it is this peer's own, to send.
+      follow(applied.transactions.slice(1));
+    };
+    return { peer, collabState, received };
   });
 
-  const receive = (peer: (typeof peers)[number]) => {
-    const state = peer.collabState;
+  const receive = ({ collabState, received }: (typeof members)[number]) => {
+    const state = collabState();
     const version = getVersion(state);
     if (version === log.length) return;
     const missed = log.slice(version);
     const steps = missed.map((m) => Step.fromJSON(state.schema, m.step));
     // prosemirror-collab marks its own with a key it doesn't export: mark it as a binding does.
-    peer.collabState = state.apply(
-      addEffects(
-        receiveTransaction(
-          state,
-          steps,
-          missed.map((m) => m.client),
+    received(
+      state.apply(
+        addEffects(
+          receiveTransaction(
+            state,
+            steps,
+            missed.map((m) => m.client),
+          ),
+          remote.of(true),
         ),
-        remote.of(true),
       ),
     );
   };
 
   /** Send each peer's steps in turn (an out-of-date peer first takes in the others'), then deliver everything to everyone. */
   const sync = () => {
-    for (const peer of peers) {
-      receive(peer);
-      const sendable = sendableSteps(peer.collabState);
+    for (const member of members) {
+      receive(member);
+      const sendable = sendableSteps(member.collabState());
       if (sendable) for (const step of sendable.steps) log.push({ step: step.toJSON(), client: String(sendable.clientID) });
     }
-    for (const peer of peers) receive(peer);
+    for (const member of members) receive(member);
   };
 
-  return { peers, sync };
+  return { peers: members.map((m) => m.peer), sync };
 }

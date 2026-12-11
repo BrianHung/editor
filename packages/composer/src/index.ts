@@ -171,8 +171,6 @@ interface PluginState {
   attachments: readonly Attachment[] | null;
   editing: boolean;
   placeholder: string | null;
-  /** How far the uploads have got: the same store for the editor's life, written outside transactions. */
-  progress: ProgressStore;
 }
 
 const key = new PluginKey<PluginState>("composer");
@@ -241,10 +239,17 @@ export function composerOf(state: EditorState): ComposerState | null {
   return { pending: !!pending, attachments: attachments ?? none, editing, placeholder };
 }
 
-const noProgress: UploadProgress = { get: () => null, subscribe: () => () => {} };
+/** How far each view's uploads have got: beside the view, as its handlers are, never in its state. */
+const progresses = new WeakMap<EditorView, ProgressStore>();
 
-/** How far each upload in the tray has got: a store to subscribe to, the same one for the editor's life. */
-export const uploadProgressOf = (state: EditorState): UploadProgress => key.getState(state)?.progress ?? noProgress;
+const progressOf = (view: EditorView): ProgressStore => {
+  let progress = progresses.get(view);
+  if (!progress) progresses.set(view, (progress = new ProgressStore()));
+  return progress;
+};
+
+/** How far each upload in the tray of the box in `view` has got: a store to subscribe to, the same one for the view's life. */
+export const uploadProgressOf = (view: EditorView): UploadProgress => progressOf(view);
 
 /** The files in the tray: none without `defineComposer`'s `attachments`. */
 export const attachmentsOf = (state: EditorState): readonly Attachment[] => key.getState(state)?.attachments ?? none;
@@ -432,11 +437,9 @@ class ComposerView {
     for (const a of attachmentsOf(this.view.state)) if (a.preview) URL.revokeObjectURL(a.preview);
   }
 
-  /** How far the uploads have got: the store in the plugin's state, the same for the editor's life. */
+  /** How far the uploads have got: the store beside the view, the same for its life. */
   private get progress() {
-    const value = key.getState(this.view.state);
-    if (!value) throw new Error("The composer's plugin view outlived its plugin.");
-    return value.progress;
+    return progressOf(this.view);
   }
 
   /** Start the uploads the tray wants, stop those it no longer has, and let go of removed previews. */
@@ -542,7 +545,6 @@ function composerPlugin(attachments: boolean) {
         attachments: attachments ? none : null,
         editing: false,
         placeholder: null,
-        progress: new ProgressStore(),
       }),
       apply(tr, value) {
         const sent = effectOf(tr, sending);

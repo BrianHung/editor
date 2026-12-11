@@ -202,11 +202,15 @@ test("files go in the tray, not the text, and upload as they go: progress, then 
   expect(isEmpty(view.state)).toBe(false);
   await settle();
   expect(calls.map((c) => c.file.name)).toEqual(["a.txt", "b.png"]);
-  // Progress is not state: a tick makes no transaction, and the store has it.
+  // Progress is not state: a tick makes no transaction, and the store beside the view has it.
   const before = view.state;
   calls[0]?.progress(42.4);
   expect(view.state).toBe(before);
-  expect(uploadProgressOf(view.state).get(attachmentsOf(view.state)[0]?.id ?? "")).toBe(0.42);
+  expect(uploadProgressOf(view).get(attachmentsOf(view.state)[0]?.id ?? "")).toBe(0.42);
+  // Nothing of it is in the editor's state: no plugin's state is a store to subscribe to.
+  expect(view.state.plugins.some((p) => Object.values(p.getState(view.state) ?? {}).some((v) => typeof v === "object" && v !== null && "subscribe" in v))).toBe(
+    false,
+  );
   calls[0]?.land("https://files/a");
   await settle();
   expect(statuses(view.state)).toEqual(["a.txt done", "b.png uploading"]);
