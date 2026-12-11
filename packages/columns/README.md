@@ -30,7 +30,7 @@ const extension = union(defineBasicExtension(), defineColumns());
 | Arrows at a column's first or last line | To the column before or after, in reading order |
 | Backspace at the start of a column | Joins its first line to the end of the column before |
 
-Dragging needs a handle that drags whole blocks, such as `useBlockHandle` from `@editor-components/block-handle/react`. While a block is dragged past another's side, that block has `data-column-drop="left"` or `"right"`, for a line down that side.
+Dragging needs a handle that drags whole blocks, such as `useBlockHandle` from `@editor-components/block-handle/react`. While a block is dragged past another's side, that block has `data-column-drop="left"` or `"right"`, for a line down that side, and the line between blocks is hidden. The block under the pointer comes from `posAtCoords`, and at most two blocks are measured per move.
 
 ## Nodes
 
@@ -40,7 +40,7 @@ After an edit, the editor keeps rows whole: a row left with one column gives way
 
 ## React
 
-`@editor-components/columns/react` has `useColumnResize()`: the gap under the pointer, an `anchor` the size of the gap, and `handleProps` for a handle over it (`[data-slot=column-resize]`). Dragging the handle shares the row between the two columns and stores their widths when it ends. `@editor-components/columns/styles.css` lays out the columns from the `--editor-column-*` tokens. The registry's `column-controls` builds the handle on Base UI.
+`@editor-components/columns/react` has `useColumnResize()`: the gap under the pointer, an `anchor` the size of the gap, and `handleProps` for a handle over it (`[data-slot=column-resize]`). Dragging the handle shares the row between the two columns: the widths are drawn on the columns' `--editor-column-width` as it moves, and stored as one change when it ends. `@editor-components/columns/styles.css` lays out the columns from the `--editor-column-*` tokens. The registry's `column-controls` builds the handle on Base UI.
 
 Commands: `insertColumns(count)`, `wrapInColumns(count)`, `placeBeside({ from, to, target, side })` and `setColumnWidths(widths, pos)`. `columnWidthsOf(row)` reads a row's shares.
 

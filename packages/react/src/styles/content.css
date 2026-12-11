@@ -2132,6 +2132,10 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"][data-column-drop="right"])::after {
     inset-inline-end: calc((var(--editor-column-gap) + var(--editor-column-drop-width)) / -2);
   }
+  /* A drop beside a block takes the place of the line between blocks, which the drag would show. */
+  :where(:has([data-column-drop]) > [data-slot="editor-drop-indicator"]) {
+    display: none;
+  }
 }
 
 @layer editor-components.comments {

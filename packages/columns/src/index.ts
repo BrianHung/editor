@@ -14,7 +14,7 @@ export {
   setColumnWidths,
   wrapInColumns,
 } from "./commands";
-export { type ColumnDrop, previewColumnWidths } from "./plugin";
+export type { ColumnDrop } from "./drop";
 
 /**
  * Columns: `column_list`, a row of two or more `column`s, each holding blocks. A block dragged
