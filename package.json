@@ -23,6 +23,7 @@
     "changeset": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
     "check:exports": "node scripts/check-exports.mjs",
+    "count:exports": "node scripts/count-exports.mjs",
     "check:pack": "node scripts/check-pack.mjs",
     "release:prepare": "node scripts/prepare-publish.mjs",
     "release:dry-run": "node scripts/publish-dry-run.mjs",
