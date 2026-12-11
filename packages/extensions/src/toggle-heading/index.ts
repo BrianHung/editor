@@ -57,7 +57,7 @@ function wrapInToggleHeading(tr: Transaction, pos: number, level: number, until 
  * inside too.
  */
 export const setToggleHeading =
-  ({ level = 1 }: { level?: number } = {}): Command =>
+  ({ level }: { level: number }): Command =>
   (state, dispatch) => {
     const at = toggleHeadingAt(state);
     if (at) {

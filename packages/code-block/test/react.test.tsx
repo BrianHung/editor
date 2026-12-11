@@ -4,7 +4,7 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { undo } from "prosemirror-history";
-import { toggleCodeCaption } from "@editor-components/code-block";
+import { toggleCodeCaptionAt } from "@editor-components/code-block";
 import { afterEach, expect, test } from "vitest";
 import {
   CodeBlockCopyButton,
@@ -71,7 +71,7 @@ test("the language button opens the menu at itself; pick sets the language and h
 test("a caption is the figure's figcaption, with a placeholder while empty, and the header's toggle goes to it", async () => {
   await mount('<pre data-language="ts"><code>a</code></pre>');
   expect(document.querySelector("figcaption")).toBeNull();
-  await act(async () => void toggleCodeCaption(0)(view.state, view.dispatch));
+  await act(async () => void toggleCodeCaptionAt(0)(view.state, view.dispatch));
   const caption = document.querySelector("figure[data-node=code_figure] > figcaption");
   expect(caption?.getAttribute("data-placeholder")).toBe("Write a caption…");
   // Its text is editable in place: the figcaption is the node's content, not a leaf.

@@ -115,24 +115,30 @@ export const openMath =
   };
 
 /**
- * Close the open equation, with the cursor `exit`: by default after an inline equation and onto a
- * block one, selected. The source is already in the document; an inline equation left empty goes.
+ * Close the open equation, the cursor going after an inline equation and onto a block one, selected:
+ * Escape. The source is already in the document; an inline equation left empty goes.
  */
-export const closeMath =
-  (exit?: MathExit): Command =>
+export const closeMath: Command = (state, dispatch) => {
+  const open = openOf(state);
+  const node = open && state.doc.nodeAt(open.pos);
+  return !!node && closeMathTo(node.isBlock ? "select" : "after")(state, dispatch);
+};
+
+/** Close the open equation with the cursor `exit`: before it, after it, or onto it, selected. */
+export const closeMathTo =
+  (exit: MathExit): Command =>
   (state, dispatch) => {
     const open = openOf(state);
     const node = open && state.doc.nodeAt(open.pos);
     if (!open || !isMath(node)) return false;
     if (!dispatch) return true;
-    const where = exit ?? (node.isBlock ? "select" : "after");
     const tr = addEffects(state.tr, setOpen.of(null));
     const { pos } = open;
     let selection: Selection;
-    if (where === "select") selection = NodeSelection.create(tr.doc, pos);
-    else if (node.isInline) selection = TextSelection.create(tr.doc, where === "before" ? pos : pos + node.nodeSize);
+    if (exit === "select") selection = NodeSelection.create(tr.doc, pos);
+    else if (node.isInline) selection = TextSelection.create(tr.doc, exit === "before" ? pos : pos + node.nodeSize);
     // Beside a block, the nearest place for a cursor: the line before or after it, or the block itself.
-    else selection = where === "before" ? Selection.near(tr.doc.resolve(pos), -1) : Selection.near(tr.doc.resolve(pos + node.nodeSize), 1);
+    else selection = exit === "before" ? Selection.near(tr.doc.resolve(pos), -1) : Selection.near(tr.doc.resolve(pos + node.nodeSize), 1);
     dispatch(tr.setSelection(selection).scrollIntoView());
     return true;
   };
@@ -207,7 +213,7 @@ export const mathArrow =
       const atEdge = horizontal
         ? $cursor.parentOffset === (forward ? $cursor.parent.content.size : 0)
         : $cursor.parent.isBlock && (!view || view.endOfTextblock(dir));
-      return atEdge && closeMath(forward ? "after" : "before")(state, dispatch);
+      return atEdge && closeMathTo(forward ? "after" : "before")(state, dispatch);
     }
     if (horizontal) {
       const node = forward ? $cursor.nodeAfter : $cursor.nodeBefore;
@@ -226,14 +232,14 @@ export const mathEnter: Command = (state, dispatch, view) => {
   const { selection } = state;
   if (selection instanceof NodeSelection && isMath(selection.node))
     return (!view || view.editable) && openMath(selection.from, mathEditModeOf(state) === "in-place" ? "end" : "all")(state, dispatch);
-  return !!openOf(state) && closeMath()(state, dispatch);
+  return !!openOf(state) && closeMath(state, dispatch);
 };
 
 /** Shift-Enter in a block equation's source: a new line. In an inline one, leave it. */
 export const mathNewline: Command = (state, dispatch) => {
   const { $from, $to } = state.selection;
   if (!$from.sameParent($to) || !isMath($from.parent)) return false;
-  if ($from.parent.isInline) return closeMath()(state, dispatch);
+  if ($from.parent.isInline) return closeMath(state, dispatch);
   dispatch?.(state.tr.insertText("\n").scrollIntoView());
   return true;
 };
@@ -248,9 +254,6 @@ export const mathSelectAll: Command = (state, dispatch) => {
   dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, from, to)));
   return true;
 };
-
-/** Escape in an equation's source, or with one open: close it. */
-export const mathEscape: Command = (state, dispatch) => closeMath()(state, dispatch);
 
 /**
  * Backspace (`forward` for Delete) by an equation: right after (before) an inline one it selects it,

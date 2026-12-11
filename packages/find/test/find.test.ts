@@ -3,7 +3,7 @@ import { undo } from "@editor-components/extensions/history";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { closeFind, defineFind, findNext, findOf, findPrev, openFind, replaceAllMatches, replaceMatch, setFindQuery } from "../src";
+import { closeFind, defineFind, findNext, findOf, findPrev, openFind, openFindWith, replaceAllMatches, replaceMatch, setFindQuery } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 const editor = (content: string) => (current = setup(union(defineBasicExtension(), defineFind()), content));
@@ -39,7 +39,7 @@ test("matches are marked in the text, and next and previous wrap around", () => 
 
 test("case, whole word and regular expression options", () => {
   const { view, run } = editor("<p>Cat cat catalog c4t</p>");
-  run(openFind("cat"));
+  run(openFindWith("cat"));
   expect(found(view.state).all).toEqual(["Cat", "cat", "cat"]);
   run(setFindQuery("cat", { caseSensitive: true }));
   expect(found(view.state).all).toEqual(["cat", "cat"]);
@@ -53,7 +53,7 @@ test("case, whole word and regular expression options", () => {
 
 test("replace all is one change that one undo takes back, and fills in groups", () => {
   const { view, run, doc } = editor("<p>2024-01-05 and 2025-12-31</p>");
-  run(openFind());
+  run(openFind);
   run(setFindQuery("(\\d{4})-(\\d\\d)-(\\d\\d)", { regex: true }));
   expect(findOf(view.state).matches).toHaveLength(2);
   run(replaceAllMatches("$3/$2/$1"));
@@ -65,7 +65,7 @@ test("replace all is one change that one undo takes back, and fills in groups", 
 
 test("matches follow edits, and replacing selects the next", () => {
   const { view, run, select } = editor("<p>red fish</p><p>blue fish</p><p>old fish</p>");
-  run(openFind("fish"));
+  run(openFindWith("fish"));
   run(findNext);
   expect(findOf(view.state).current).toBe(1);
 
@@ -92,7 +92,7 @@ test("another peer's edit moves the matches with the text, and the current match
     bob: union(defineBasicExtension(), defineFind()),
   });
   const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
-  for (const command of [openFind("fish"), findNext]) command(ada.state, (tr) => ada.edit(() => tr));
+  for (const command of [openFindWith("fish"), findNext]) command(ada.state, (tr) => ada.edit(() => tr));
   bob.edit((state) => state.tr.insertText("red fish, ", 1));
   sync();
   expect(found(ada.state)).toEqual({ all: ["fish", "fish", "fish"], current: "fish" });

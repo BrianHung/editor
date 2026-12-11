@@ -15,16 +15,15 @@ export const resolveIn = (state: EditorState, url: string): ResolvedEmbed | null
 export const frameAttrs = (resolved: ResolvedEmbed): Partial<EmbedAttrs> => ({ url: resolved.url, aspectRatio: resolved.aspectRatio, height: null });
 
 /**
- * An embed, selected, in place of an empty line or after the block the selection ends in. With a
- * link it embeds it, and fails unless a provider takes it; without, it waits for one with its
- * picker open: the `/` menu's "Embed".
+ * An embed of `url`, selected, in place of an empty line or after the block the selection ends in.
+ * Fails unless a provider takes the link. An empty embed waiting for a link, its picker open, is
+ * media's `insertMedia("embed")`: the `/` menu's "Embed".
  */
 export const insertEmbed =
-  (url?: string): Command =>
+  (url: string): Command =>
   (state, dispatch) => {
-    const resolved = url === undefined ? null : resolveIn(state, url);
-    if (url !== undefined && !resolved) return false;
-    return insertMedia("embed", resolved ? frameAttrs(resolved) : {})(state, dispatch);
+    const resolved = resolveIn(state, url);
+    return !!resolved && insertMedia("embed", frameAttrs(resolved))(state, dispatch);
   };
 
 /** A bookmark of `url`, selected, in place of an empty line or after the block the selection ends in. */

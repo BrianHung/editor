@@ -9,12 +9,13 @@ export { CompletionContext } from "./context";
 export { type Match, type MatchRanges, match } from "./match";
 export {
   acceptCompletion,
+  acceptCompletionAt,
   closeCompletion,
   type CompletionListOptions,
   completionOptionId,
   highlightCompletion,
   openCompletion,
-  type OpenCompletionOptions,
+  openCompletionWith,
   setCompletionList,
 } from "./commands";
 export type { AutocompleteOptions } from "./config";

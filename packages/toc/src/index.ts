@@ -173,31 +173,28 @@ export const tableOfContents: NodeSpec = {
 
 /**
  * Put a table of contents in place of the empty line the cursor is on, or after the block it is in
- * or has selected,
- * and the cursor in the line after it (a new one, if none follows).
+ * or has selected, and the cursor in the line after it (a new one, if none follows).
  */
-export const insertTableOfContents =
-  (attrs?: Partial<TableOfContentsAttrs>): Command =>
-  (state, dispatch) => {
-    const type = state.schema.nodes.table_of_contents;
-    if (!type) return false;
-    const { $from } = state.selection;
-    const emptyLine = $from.depth > 0 && $from.parent.isTextblock && $from.parent.content.size === 0;
-    // A block selected whole (a divider, an image): after it.
-    const from = $from.depth === 0 ? state.selection.to : emptyLine ? $from.before() : $from.after();
-    const $at = state.doc.resolve(from);
-    if (!$at.parent.canReplaceWith($at.index(), $at.index() + (emptyLine ? 1 : 0), type)) return false;
-    if (dispatch) {
-      const tr = state.tr.replaceWith(from, emptyLine ? $from.after() : from, type.create(attrs));
-      const after = from + 1;
-      const next = tr.doc.resolve(after).nodeAfter;
-      const line = tr.doc.resolve(after).parent.contentMatchAt(tr.doc.resolve(after).index()).defaultType;
-      if (!next?.isTextblock && line?.isTextblock) tr.insert(after, line.create());
-      tr.setSelection(tr.doc.resolve(after).nodeAfter?.isTextblock ? TextSelection.create(tr.doc, after + 1) : Selection.near(tr.doc.resolve(after)));
-      dispatch(tr.scrollIntoView());
-    }
-    return true;
-  };
+export const insertTableOfContents: Command = (state, dispatch) => {
+  const type = state.schema.nodes.table_of_contents;
+  if (!type) return false;
+  const { $from } = state.selection;
+  const emptyLine = $from.depth > 0 && $from.parent.isTextblock && $from.parent.content.size === 0;
+  // A block selected whole (a divider, an image): after it.
+  const from = $from.depth === 0 ? state.selection.to : emptyLine ? $from.before() : $from.after();
+  const $at = state.doc.resolve(from);
+  if (!$at.parent.canReplaceWith($at.index(), $at.index() + (emptyLine ? 1 : 0), type)) return false;
+  if (dispatch) {
+    const tr = state.tr.replaceWith(from, emptyLine ? $from.after() : from, type.create());
+    const after = from + 1;
+    const next = tr.doc.resolve(after).nodeAfter;
+    const line = tr.doc.resolve(after).parent.contentMatchAt(tr.doc.resolve(after).index()).defaultType;
+    if (!next?.isTextblock && line?.isTextblock) tr.insert(after, line.create());
+    tr.setSelection(tr.doc.resolve(after).nodeAfter?.isTextblock ? TextSelection.create(tr.doc, after + 1) : Selection.near(tr.doc.resolve(after)));
+    dispatch(tr.scrollIntoView());
+  }
+  return true;
+};
 
 /**
  * Give the table of contents at `pos`, or the selected one, a text color: a palette's name or a CSS
@@ -233,7 +230,7 @@ export function defineTableOfContents() {
       keywords: ["toc", "outline"],
       icon: "tableOfContents",
       node: "table_of_contents",
-      insert: insertTableOfContents(),
+      insert: insertTableOfContents,
     }),
   );
 }

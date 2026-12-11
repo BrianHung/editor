@@ -35,7 +35,7 @@ const command = (name: string, keys: readonly string[], fallback: Command): Name
  * `completionKeymap` is: rebind one with `completionKeys.pick.bind(["Enter"])`, or take it off with
  * `bind([])`.
  *
- * - `start`, ⌃Space: ask for completions where the cursor is (`openCompletion()`).
+ * - `start`, ⌃Space: ask for completions where the cursor is (`openCompletion`).
  * - `next`, `previous` (↓ ↑) and `nextPage`, `previousPage` (Page Down, Page Up): move the highlight.
  * - `pick`, Enter and Tab: pick the highlighted option, or dismiss an empty list.
  * - `close`, Escape: back out of a submenu (with `submenuKeys`), or close the list.
@@ -44,7 +44,7 @@ const command = (name: string, keys: readonly string[], fallback: Command): Name
  *   rather than move the caret out of the query.
  */
 export const completionKeys = {
-  start: command("startCompletion", ["Ctrl-Space"], (state, dispatch, view) => !openList(state) && openCompletion()(state, dispatch, view)),
+  start: command("startCompletion", ["Ctrl-Space"], (state, dispatch, view) => !openList(state) && openCompletion(state, dispatch, view)),
   next: command("nextCompletion", ["ArrowDown"], whileOpen(moveCompletionHighlight(1))),
   previous: command("previousCompletion", ["ArrowUp"], whileOpen(moveCompletionHighlight(-1))),
   nextPage: command("nextCompletionPage", ["PageDown"], whileOpen(moveCompletionHighlight(1, "page"))),
@@ -54,7 +54,7 @@ export const completionKeys = {
     ["Enter", "Tab"],
     // An empty list kept open (keepEmpty) is dismissed, rather than the key going on to the text.
     whileOpen(
-      (state, dispatch, view) => acceptCompletion()(state, dispatch, view) || (!openList(state)?.options.length && closeCompletion(state, dispatch, view)),
+      (state, dispatch, view) => acceptCompletion(state, dispatch, view) || (!openList(state)?.options.length && closeCompletion(state, dispatch, view)),
     ),
   ),
   close: command(
@@ -83,5 +83,5 @@ export function holdPendingKey(view: EditorView, event: KeyboardEvent): boolean 
   const { open } = value;
   if (!open) return value.active.some((a) => a.state === PENDING) && hold(view, pressed);
   // While the list is waiting with nothing to pick, the key waits for it, rather than breaking the line.
-  return open.pending && !acceptCompletion()(view.state, undefined, view) && hold(view, pressed);
+  return open.pending && !acceptCompletion(view.state, undefined, view) && hold(view, pressed);
 }

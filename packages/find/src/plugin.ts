@@ -166,15 +166,23 @@ function selectedQuery(state: EditorState): string | undefined {
 }
 
 /**
- * Open find (⌘F), looking for `query`, or else the selected text, or else the last query, and
- * select the first match from the selection on. A find bar's field takes focus when find opens.
+ * Open find (⌘F), looking for the selected text, or else the last query, and select the first match
+ * from the selection on. A find bar's field takes focus when find opens.
  */
-export const openFind =
-  (query?: string): Command =>
+export const openFind: Command = (state, dispatch) => {
+  const find = key.getState(state);
+  if (!find) return false;
+  dispatch?.(update(state, find, { open: true, query: selectedQuery(state) ?? find.query }));
+  return true;
+};
+
+/** Open find looking for `query`, as `openFind` does the selected text. */
+export const openFindWith =
+  (query: string): Command =>
   (state, dispatch) => {
     const find = key.getState(state);
     if (!find) return false;
-    dispatch?.(update(state, find, { open: true, query: query ?? selectedQuery(state) ?? find.query }));
+    dispatch?.(update(state, find, { open: true, query }));
     return true;
   };
 

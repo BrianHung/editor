@@ -11,7 +11,7 @@ const extension = union(defineBasicExtension(), defineFind());
 function FindButton() {
   const view = useEditorView();
   return (
-    <Button variant="outline" size="sm" onClick={() => view && openFind()(view.state, view.dispatch)}>
+    <Button variant="outline" size="sm" onClick={() => view && openFind(view.state, view.dispatch)}>
       Find ⌘F
     </Button>
   );

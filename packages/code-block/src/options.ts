@@ -11,10 +11,15 @@ export const setCodeWrap =
     return true;
   };
 
-/** Wrap the code block's long lines, or let them scroll again. */
-export const toggleCodeWrap =
-  (pos?: number): Command =>
-  (state, dispatch) => {
+/** Wrap the long lines of the selection's code block, or let them scroll again. */
+export const toggleCodeWrap: Command = toggleWrap();
+
+/** Wrap the long lines of the code block at `pos`, or let them scroll again. */
+export const toggleCodeWrapAt = (pos: number): Command => toggleWrap(pos);
+
+function toggleWrap(pos?: number): Command {
+  return (state, dispatch) => {
     const block = targetCodeBlock(state, pos);
     return !!block && setCodeWrap(!block.node.attrs.wrap, block.pos)(state, dispatch);
   };
+}

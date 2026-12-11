@@ -232,7 +232,7 @@ export interface NamedCommand extends Command {
    * An extension that adds a handler for the command's keys only: pressed, a key bound to the command
    * asks these first, then the command; run any other way (a button), the command skips them. For
    * what a key means besides the command, as Enter in a list starts an item where it would send:
-   * `sendMessage.keyHandler(continueList())`, while the Send button still sends.
+   * `sendMessage.keyHandler(continueList)`, while the Send button still sends.
    */
   keyHandler(handler: Command): Extension<never, never>;
   /**

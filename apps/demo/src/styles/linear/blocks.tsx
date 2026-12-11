@@ -61,7 +61,7 @@ const linearKeys = withPriority(
     "Mod-Shift-9": toggleOrderedList,
     "Mod-Shift-7": setChecklist,
     "Alt-Shift-.": toggleBlockquote,
-    "Mod-Shift-\\": setCodeBlock(),
+    "Mod-Shift-\\": setCodeBlock,
     "Mod-Shift--": insertHorizontalRule,
   }),
   Priority.high,

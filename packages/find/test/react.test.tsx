@@ -40,7 +40,7 @@ test("the find bar: typing finds, Enter and Shift-Enter move, options toggle, Es
     </Editor.Root>,
   );
   await act(async () => {});
-  await act(async () => void openFind()(view.state, view.dispatch));
+  await act(async () => void openFind(view.state, view.dispatch));
   const input = screen.getByRole<HTMLInputElement>("searchbox", { name: "Find" });
   expect(document.activeElement).toBe(input);
   expect(screen.getByRole("search")).toBeTruthy();

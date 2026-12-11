@@ -1,7 +1,7 @@
 import type { Node } from "prosemirror-model";
 import * as React from "react";
 import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
-import { openCompletion } from "@editor-components/autocomplete";
+import { openCompletionWith } from "@editor-components/autocomplete";
 import { defineComposer, newLineOnEnter, newLineOnShiftEnter, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { type BlockType, blockTypes, type Extension, union } from "@editor-components/core";
 import { toggleCode } from "@editor-components/extensions/code";
@@ -29,9 +29,9 @@ const notionCommentCommands: BlockType[] = [
     group: "Insert",
     icon: "at",
     keywords: ["@", "people", "user", "page"],
-    insert: openCompletion({ trigger: "@" }),
+    insert: openCompletionWith("@"),
   },
-  { id: "emoji", title: "Emoji", group: "Insert", icon: "emoji", keywords: ["smiley"], insert: openCompletion({ trigger: ":" }) },
+  { id: "emoji", title: "Emoji", group: "Insert", icon: "emoji", keywords: ["smiley"], insert: openCompletionWith(":") },
   { id: "inline-code", title: "Inline code", group: "Style", icon: "code", keys: "Mod-e", keywords: ["code"], insert: toggleCode },
 ];
 /** The `/` menu offers only these: a comment's text is a paragraph, so "Text" would turn nothing into anything. */

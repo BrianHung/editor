@@ -79,21 +79,19 @@ for (const name of ["table_cell", "table_header"] as const) {
 
 /** Options for `insertTable`. */
 export interface InsertTableOptions {
-  /** Default 3. */
-  rows?: number;
-  /** Default 3. */
-  columns?: number;
+  rows: number;
+  columns: number;
   /** The first row is header cells (`table_header`). Default false. */
   headerRow?: boolean;
 }
 
 /**
- * Insert a table (3×3 by default) in place of the empty line the cursor is on, or after the line
+ * Insert a table of `rows` and `columns` in place of the empty line the cursor is on, or after the line
  * or block the selection ends in, with the cursor in its first cell. Inside a list item or a column
  * it goes there, beside the line.
  */
 export const insertTable =
-  ({ rows = 3, columns = 3, headerRow = false }: InsertTableOptions = {}): Command =>
+  ({ rows, columns, headerRow = false }: InsertTableOptions): Command =>
   (state, dispatch) => {
     const { table, table_row, table_cell, table_header } = state.schema.nodes;
     if (!table || !table_row || !table_cell || !table_header || rows < 1 || columns < 1) return false;

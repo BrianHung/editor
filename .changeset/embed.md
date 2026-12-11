@@ -7,3 +7,5 @@ First release. An `embed` node that frames a page in a sandboxed iframe, and a `
 Breaking: removed `isSafeEmbedSrc`; a frame's address is checked by `parseEmbedURL` and the schema.
 
 `defineEmbed()` adds the `"embed"` block type to core's `blockTypes`, for `/` menus.
+
+Breaking: `insertEmbed(url)` needs its link. An empty embed waiting for one, its picker open, is media's `insertMedia("embed")`, what the `/` menu's Embed runs.

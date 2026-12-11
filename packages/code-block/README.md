@@ -38,17 +38,17 @@ const extension = union(defineDoc(), defineText(), defineParagraph(), defineCode
 
 Code copied from VS Code pastes as a block in its language. HTML from GitHub, GitLab and syntax highlighters (`language-*`, `lang-*`) keeps its language. Languages are stored lower case with common aliases resolved (`ts` is `typescript`).
 
-Commands follow prosemirror-commands: one that takes no arguments is the `Command` itself, and one that takes arguments returns one. Those that act on a block take its position last (the code block's, or its figure's), and without it act on the block the selection is in:
+Commands follow prosemirror-commands: one that takes no arguments is the `Command` itself, and one that takes arguments returns one. Those that set something take the block's position last (the code block's, or its figure's), and without it act on the block the selection is in. One that takes nothing else is the command for the selection's block, with an `…At(pos)` creator for another block:
 
 | Command | What it does |
 |---|---|
-| `setCodeBlock(attrs?)` | Makes the selected blocks code |
+| `setCodeBlock` | Makes the selected blocks code (⌘⌥C) |
 | `setCodeLanguage(language, pos?)` | Sets the language, normalized |
-| `setCodeWrap(wrap, pos?)`, `toggleCodeWrap(pos?)` | Long lines wrap or scroll |
+| `setCodeWrap(wrap, pos?)`, `toggleCodeWrap`, `toggleCodeWrapAt(pos)` | Long lines wrap or scroll |
 | `setCodeCaption(caption, pos?)` | Sets the caption's words, `""` for an empty one, or takes it away with `null` |
-| `toggleCodeCaption(pos?)` | What ⌘⌥M does |
-| `deleteCodeBlock(pos?)` | Deletes the block, the cursor going to the block in its place |
-| `openCodeLanguageMenu(pos?)`, `closeCodeLanguageMenu` | Opens or closes the language menu; `codeLanguageMenuOf(state)` is the open block's position |
+| `toggleCodeCaption`, `toggleCodeCaptionAt(pos)` | What ⌘⌥M does |
+| `deleteCodeBlock`, `deleteCodeBlockAt(pos)` | Deletes the block, the cursor going to the block in its place |
+| `openCodeLanguageMenu`, `openCodeLanguageMenuAt(pos)`, `closeCodeLanguageMenu` | Opens or closes the language menu; `codeLanguageMenuOf(state)` is the open block's position |
 | `indentCode`, `outdentCode`, `newlineKeepingIndent`, `leaveAfterBlankLines`, `codeBlockToParagraph` | What the keys above do |
 
 `CODE_LANGUAGES` (each a `CodeLanguage`, `{ id, label }`) lists the languages a menu offers. A language is stored in lower case with its alias resolved (`TS` is `typescript`), and a header shows its label (`useCodeBlock().label`). A header of your own, without React, uses the same two: `normalizeLanguage(text)` stores what someone typed or pasted (`" TS "` is `"typescript"`, `"text"` is `""`), and `languageLabel(id)` names it (`"TypeScript"`, or the id itself for a language not in the list). The node is `code_block` (its spec, `codeBlock`, is exported for a schema of your own), with `attrs.language` and `attrs.wrap` (`data-wrap` in HTML).

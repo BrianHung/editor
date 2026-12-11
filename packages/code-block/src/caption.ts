@@ -113,9 +113,13 @@ export const setCodeCaption =
  * ⌘⌥M. In code, go to its caption, starting one when it has none. In a caption, go back to the code,
  * taking the caption away when it is empty.
  */
-export const toggleCodeCaption =
-  (pos?: number): Command =>
-  (state, dispatch) => {
+export const toggleCodeCaption: Command = toggleCaption();
+
+/** `toggleCodeCaption` for the code block at `pos`. */
+export const toggleCodeCaptionAt = (pos: number): Command => toggleCaption(pos);
+
+function toggleCaption(pos?: number): Command {
+  return (state, dispatch) => {
     const block = targetCodeBlock(state, pos);
     if (!block) return false;
     const figure = figureAround(state.doc, block.pos);
@@ -126,6 +130,7 @@ export const toggleCodeCaption =
     dispatch?.(state.tr.setSelection(there).scrollIntoView());
     return true;
   };
+}
 
 /** The figure the cursor's caption is in, with the cursor. */
 function captionAtCursor(state: EditorState) {

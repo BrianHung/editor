@@ -77,7 +77,8 @@ test("scrollToHeading puts the cursor in the heading, scrolls it to the top, and
 test("inserting takes the empty line's place or goes after a selected block, leaves the cursor on the next line, and keeps its color through HTML", () => {
   let state = createState(extension, { content: "<h1>Plan</h1><p></p>" });
   state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 7)));
-  insertTableOfContents({ color: "blue" })(state, (tr) => (state = state.apply(tr)));
+  insertTableOfContents(state, (tr) => (state = state.apply(tr)));
+  setTableOfContentsColor("blue", 6)(state, (tr) => (state = state.apply(tr)));
   expect(state.doc.toString()).toBe('doc(heading("Plan"), table_of_contents, paragraph)');
   expect(state.selection.$from.parent.type.name).toBe("paragraph");
 
@@ -89,6 +90,6 @@ test("inserting takes the empty line's place or goes after a selected block, lea
   state = state.apply(state.tr.setSelection(NodeSelection.create(state.doc, 6)));
   setTableOfContentsColor("red")(state, (tr) => (state = state.apply(tr)));
   expect(state.doc.child(1).attrs.color).toBe("red");
-  insertTableOfContents()(state, (tr) => (state = state.apply(tr)));
+  insertTableOfContents(state, (tr) => (state = state.apply(tr)));
   expect(state.doc.toString()).toBe('doc(heading("Plan"), table_of_contents, table_of_contents, paragraph)');
 });

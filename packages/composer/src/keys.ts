@@ -1,5 +1,5 @@
 import { defineCommand, enter, type Extension, Priority, union } from "@editor-components/core";
-import { continueList } from "@editor-components/extensions/list";
+import { continueOrLeaveList } from "@editor-components/extensions/list";
 import { cancel, editLast, intoTray, refuse, send } from "./commands";
 import { key } from "./state";
 
@@ -7,7 +7,7 @@ import { key } from "./state";
  * The box's keys, as named commands: a key runs one, so a key, a button and a phone's return key do
  * the same. The behaviours below bind them (`sendOnEnter()`), and an app moves one with `bind`
  * (`sendMessage.bind(["Mod-Enter"])`), takes it off its keys with `bind([])`, or claims its key first
- * with a handler (`sendMessage.handler(continueList())`). They are bound at high priority, above the
+ * with a handler (`sendMessage.handler(continueList)`). They are bound at high priority, above the
  * text's own Enter, Escape and arrows, and below a menu's (highest), so an open `@` menu takes Enter
  * and Escape first.
  */
@@ -80,5 +80,4 @@ export const editLastOnArrowUp = (): Extension => editLastMessage.bind(["ArrowUp
  * leave the whole list; out of a list, they send and start a line as ever. The Send button still
  * sends: it is the send key's only (`sendMessage.keyHandler`).
  */
-export const continueListOnSend = (): Extension =>
-  union(sendMessage.keyHandler(continueList({ leave: "list" })), newLine.handler(continueList({ leave: "list" })));
+export const continueListOnSend = (): Extension => union(sendMessage.keyHandler(continueOrLeaveList), newLine.handler(continueOrLeaveList));

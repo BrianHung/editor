@@ -1,6 +1,6 @@
 import { blockTypes, definePlugin, union } from "@editor-components/core";
 import { mentionLocale } from "./locale";
-import { datePickerPlugin, insertDateMention } from "./picker";
+import { datePickerPlugin, insertToday } from "./picker";
 
 export {
   type DateFormat,
@@ -31,6 +31,7 @@ export {
   hasDatePicker,
   type InsertDateMentionOptions,
   insertDateMention,
+  insertToday,
   setMentionDate,
 } from "./picker";
 
@@ -63,7 +64,7 @@ export function defineDateMentions({ locale }: DateMentionsOptions = {}) {
       keywords: ["today", "calendar", "day", "mention", "reminder"],
       icon: "date",
       node: "mention",
-      insert: insertDateMention({ open: true }),
+      insert: insertToday,
     }),
   );
 }

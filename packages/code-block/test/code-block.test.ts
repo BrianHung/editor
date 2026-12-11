@@ -8,17 +8,18 @@ import { Slice } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";
 import {
   closeCodeLanguageMenu,
+  codeCaptionOf,
   codeLanguageMenuOf,
   defineCodeBlock,
-  deleteCodeBlock,
+  deleteCodeBlockAt,
   languageLabel,
   normalizeLanguage,
   openCodeLanguageMenu,
-  codeCaptionOf,
+  openCodeLanguageMenuAt,
   setCodeCaption,
   setCodeLanguage,
   toggleCodeCaption,
-  toggleCodeWrap,
+  toggleCodeWrapAt,
 } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -77,13 +78,13 @@ test("commands act on the code block at a position or the selection's, and say n
   const { view, run, select } = page("<p>a</p><pre><code>x</code></pre><p>b</p>");
   select(4);
   expect(run(setCodeLanguage("PY"))).toBe(true);
-  expect(run(openCodeLanguageMenu())).toBe(true);
+  expect(run(openCodeLanguageMenu)).toBe(true);
   expect(codeLanguageMenuOf(view.state)).toBe(3);
   run(closeCodeLanguageMenu);
   expect(codeLanguageMenuOf(view.state)).toBe(null);
   expect(view.state.doc.child(1).attrs.language).toBe("python");
-  for (const command of [setCodeLanguage("ts", 0), deleteCodeBlock(0), toggleCodeWrap(99), openCodeLanguageMenu(99)]) expect(run(command)).toBe(false);
-  expect(run(deleteCodeBlock(3))).toBe(true);
+  for (const command of [setCodeLanguage("ts", 0), deleteCodeBlockAt(0), toggleCodeWrapAt(99), openCodeLanguageMenuAt(99)]) expect(run(command)).toBe(false);
+  expect(run(deleteCodeBlockAt(3))).toBe(true);
   expect(view.state.doc.childCount).toBe(2);
   expect(view.state.selection.$from.parent.textContent).toBe("b");
 });
@@ -93,11 +94,11 @@ const figure = '<figure data-node="code_figure"><pre data-wrap=""><code>x</code>
 test("⌘⌥M starts a caption, a figure around the code with the cursor in it, and takes an empty one away", () => {
   const { view, select, doc } = page('<pre data-wrap=""><code>x</code></pre>');
   select(1);
-  expect(toggleCodeCaption()(view.state, view.dispatch)).toBe(true);
+  expect(toggleCodeCaption(view.state, view.dispatch)).toBe(true);
   expect(doc()).toBe('doc(code_figure(code_block("x"), code_caption))');
   expect(view.state.selection.$from.parent.type.name).toBe("code_caption");
   expect(view.state.doc.firstChild!.firstChild!.attrs.wrap).toBe(true);
-  toggleCodeCaption()(view.state, view.dispatch);
+  toggleCodeCaption(view.state, view.dispatch);
   expect(doc()).toBe('doc(code_block("x"))');
   expect(view.state.doc.firstChild!.attrs.wrap).toBe(true);
   expect(view.state.selection.$from.parent.type.name).toBe("code_block");
@@ -106,10 +107,10 @@ test("⌘⌥M starts a caption, a figure around the code with the cursor in it, 
 test("⌘⌥M goes between code and a caption with words, which stays", () => {
   const { view, select, doc } = page(figure);
   select(2);
-  expect(toggleCodeCaption()(view.state, view.dispatch)).toBe(true);
+  expect(toggleCodeCaption(view.state, view.dispatch)).toBe(true);
   expect(view.state.selection.$from.parent.textContent).toBe("Setup");
   expect(view.state.selection.$from.parentOffset).toBe(5);
-  toggleCodeCaption()(view.state, view.dispatch);
+  toggleCodeCaption(view.state, view.dispatch);
   expect(view.state.selection.$from.parent.type.name).toBe("code_block");
   expect(doc()).toBe('doc(code_figure(code_block("x"), code_caption("Setup")))');
 });

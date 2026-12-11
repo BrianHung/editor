@@ -87,7 +87,7 @@ export function useRecentColors(): PickedColor[] {
 /** Color the selection with the color picked last (`rememberColor`); before any pick, toggle a yellow background. */
 export const applyLastColor: Command = (state, dispatch) => {
   const last = recent[0];
-  if (!last) return toggleBackground()(state, dispatch);
+  if (!last) return toggleBackground("yellow")(state, dispatch);
   return (last.kind === "text" ? setColor : setBackground)(last.color)(state, dispatch);
 };
 

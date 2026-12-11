@@ -78,7 +78,7 @@ Matches stay within a block.
 
 `findOf(state)` returns `{ open, query, options, matches, current, error }`. `matches` lists `{ from, to }` positions in document order, `current` is the index of the selected match (-1 when the selection isn't one), and `error` describes a regular expression that doesn't compile.
 
-- `openFind(query?)` opens find, selects the first match from the selection on, and asks for the find field.
+- `openFind` opens find on the selected text, or else the last query, selects the first match from the selection on, and asks for the find field. `openFindWith(query)` opens it on `query`.
 - `setFindQuery(query, options?)` looks for `query`, with `{ caseSensitive, wholeWord, regex }` changed as given.
 - `findNext` and `findPrev`, prosemirror-search's own commands, select the next and previous match.
 - `replaceMatch(text)` replaces the selected match and selects the next.

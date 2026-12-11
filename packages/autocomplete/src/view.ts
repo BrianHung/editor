@@ -144,7 +144,7 @@ function release(view: EditorView) {
   const held = value?.held;
   if (!held || value.active.some((a) => a.state === PENDING)) return;
   view.dispatch(addEffects(view.state.tr, holdEffect.of(null)));
-  if (value.open?.options.length) acceptCompletion()(view.state, view.dispatch, view);
+  if (value.open?.options.length) acceptCompletion(view.state, view.dispatch, view);
   else if (value.open) closeCompletion(view.state, view.dispatch, view);
   else view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: held })));
 }

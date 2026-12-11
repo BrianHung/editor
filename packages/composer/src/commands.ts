@@ -1,5 +1,5 @@
 import { addEffects, isEditable, randomId } from "@editor-components/core";
-import { type Command, Selection } from "prosemirror-state";
+import { type Command, type EditorState, Selection } from "prosemirror-state";
 import { handlersOf } from "./handlers";
 import {
   attached,
@@ -38,13 +38,20 @@ export const configureComposer =
   };
 
 /**
+ * Whether the message can go now: there is something to send, every file has uploaded, nothing is
+ * pending, the editor can edit, and no `refuseSend` rule holds it back. What a Send button's
+ * `disabled` reads; `sendMessage` sends.
+ */
+export const canSend = (state: EditorState): boolean => !!key.getState(state) && ready(state) && sendRefusalOf(state) === null;
+
+/**
  * Send the message: `onSend` gets it, and the box and its tray empty (or, editing, keep it until the
  * save lands). Applies when there is something to send, every file has uploaded, nothing is pending,
  * the editor can edit, and no `refuseSend` rule holds it back.
  */
 export const send: Command = (state, dispatch) => {
   const value = key.getState(state);
-  if (!value || !ready(state) || sendRefusalOf(state) !== null) return false;
+  if (!value || !canSend(state)) return false;
   if (dispatch) {
     const tr = addEffects(state.tr, sending.of({ doc: state.doc, attachments: value.attachments ?? none }));
     // Undo brings a sent message back, as it would any deleted text.

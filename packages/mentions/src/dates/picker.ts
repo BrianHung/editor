@@ -164,24 +164,24 @@ export const changeMentionDate =
 
 /** Options for `insertDateMention`. */
 export interface InsertDateMentionOptions {
-  /** The day or time, or a range (`DateValue`), as ISO 8601. Default: today. */
-  date?: string | DateValue;
   /** What it replaces, as `insertMention` takes it: a completion's `@query`. Default: the selection. */
   range?: { from: number; to: number };
   /** Open the picker on it once it is in. Default false. */
   open?: boolean;
 }
 
-/** Put a mention of a day in, followed by a space, as `insertMention` does; `/date` opens the picker on today. */
+/** Put a mention of `date`, a day or time or a range as ISO 8601, in, followed by a space, as `insertMention` does. */
 export const insertDateMention =
-  ({ date, range, open = false }: InsertDateMentionOptions = {}): Command =>
+  (date: string | DateValue, { range, open = false }: InsertDateMentionOptions = {}): Command =>
   (state, dispatch) => {
-    // Today when the command runs, not when it was made: a menu makes its commands once.
-    const attrs = dateMention(date ?? toISODate(new Date()));
+    const attrs = dateMention(date);
     if (!attrs) return false;
     const from = range?.from ?? state.selection.from;
     return insertMention(attrs, range)(state, dispatch && ((tr) => dispatch(open && hasDatePicker(state) ? addEffects(tr, setOpen.of(from)) : tr)));
   };
+
+/** Put a mention of today in, with its picker open on it: the `/` menu's "Date". Today when it runs, not when a menu made it. */
+export const insertToday: Command = (state, dispatch) => insertDateMention(toISODate(new Date()), { open: true })(state, dispatch);
 
 /** A click on a date mention opens its picker. Selectable or not, the cursor goes after it, where Escape and a pick leave it. */
 function openOnClick(view: EditorView, _pos: number, node: Node, nodePos: number, _event: MouseEvent, direct: boolean): boolean {

@@ -5,7 +5,7 @@ import {
   findNext,
   findOf,
   findPrev,
-  openFind,
+  openFindWith,
   replaceAllMatches,
   replaceMatch,
   setFindQuery,
@@ -66,7 +66,7 @@ export function useFind(): UseFind {
       setQuery: (next: string) => void run(setFindQuery(next)),
       setOption: (option: keyof FindOptions, on: boolean) => void run(setFindQuery(query, { [option]: on })),
       show: () => {
-        if (run(openFind(query))) focusField(inputRef.current);
+        if (run(openFindWith(query))) focusField(inputRef.current);
       },
       next: () => void run(findNext),
       previous: () => void run(findPrev),

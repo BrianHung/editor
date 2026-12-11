@@ -4,30 +4,24 @@ import { type AutocompleteState, closeEffect, cursor, highlightEffect, key, list
 
 const ui = <T>(state: EditorState, effect: Effect<T>) => addEffects(state.tr, effect).setMeta("addToHistory", false);
 
-/** Options for `openCompletion`. */
-export interface OpenCompletionOptions {
-  /**
-   * Text to type first, as a button that opens a menu does: `"/"`, `"@"`, `"+"`. It goes in at the
-   * cursor, after a space where the cursor follows a word, as one undo step, and the sources answer
-   * it as they answer typing it, so which menu opens is theirs to say.
-   */
-  trigger?: string;
-}
+/** Open the list where the cursor is, asking every source: ⌃Space. Applies with `defineAutocomplete`. */
+export const openCompletion: Command = (state, dispatch) => {
+  if (!key.getState(state)) return false;
+  dispatch?.(ui(state, startEffect.of(null)));
+  return true;
+};
 
 /**
- * Open the list where the cursor is, asking every source: ⌃Space. With a `trigger`, type it first:
- * `openCompletion({ trigger: "/" })` opens the `/` menu from a button. Applies with
- * `defineAutocomplete`, and with a trigger, where the editor can edit.
+ * Type `trigger` at the cursor and open the list, as a button that opens a menu does:
+ * `openCompletionWith("/")` opens the `/` menu, as typing `/` would. The trigger goes in after a
+ * space where the cursor follows a word, as one undo step, and the sources answer it as they answer
+ * typing it, so which menu opens is theirs to say. Applies with `defineAutocomplete`, where the
+ * editor can edit.
  */
-export const openCompletion =
-  ({ trigger }: OpenCompletionOptions = {}): Command =>
+export const openCompletionWith =
+  (trigger: string): Command =>
   (state, dispatch) => {
-    if (!key.getState(state)) return false;
-    if (!trigger) {
-      dispatch?.(ui(state, startEffect.of(null)));
-      return true;
-    }
-    if (!isEditable(state)) return false;
+    if (!key.getState(state) || !isEditable(state)) return false;
     if (dispatch) {
       const before = state.selection.$from.nodeBefore?.text?.slice(-1);
       const text = before && !/\s/.test(before) ? ` ${trigger}` : trigger;
@@ -71,11 +65,15 @@ export function highlightCompletion(index: number): Command {
 }
 
 /**
- * Pick the highlighted option, or the one at `index`: Enter and Tab, or a click. The close option
- * closes the list, as Escape does. A completion whose `apply` is a function needs the view, and
- * fails without one.
+ * Pick the highlighted option: Enter and Tab. The close option closes the list, as Escape does. A
+ * completion whose `apply` is a function needs the view, and fails without one.
  */
-export function acceptCompletion(index?: number): Command {
+export const acceptCompletion: Command = pick(null);
+
+/** Pick the option at `index`, as a click does. */
+export const acceptCompletionAt = (index: number): Command => pick(index);
+
+function pick(index: number | null): Command {
   return (state, dispatch, view) => {
     const value = key.getState(state);
     const open = value?.open;
@@ -139,7 +137,7 @@ export interface CompletionListOptions {
    * plugin leaves it ↑ ↓, Page Up and Down, Enter and Tab, and keeps them from the editor's other
    * bindings, so Enter neither sends nor splits a block. Escape and closing stay with the plugin.
    * The list sets the text's `aria-controls` and `aria-activedescendant` itself, and picks with
-   * `acceptCompletion(index)` or a command of its own.
+   * `acceptCompletionAt(index)` or a command of its own.
    */
   ownKeys?: boolean;
   /** The listbox's accessible name, its `aria-label`, for announcements to say: "Blocks, 12 results". */

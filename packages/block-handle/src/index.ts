@@ -61,26 +61,22 @@ const setHandle = defineEffect<Partial<BlockHandleState>>();
 
 const update = (state: EditorState, change: Partial<BlockHandleState>) => addEffects(state.tr, setHandle.of(change)).setMeta("addToHistory", false);
 
-/** Options for `openBlockMenu`. */
-export interface OpenBlockMenuOptions {
-  /** What opened it: the handle (the default), or a key, which puts focus back in the text after. */
-  from?: "pointer" | "keyboard";
-}
-
-/** Open the block's menu. From the keyboard it is for the block with the cursor, so it needs one. */
-export const openBlockMenu =
-  ({ from = "pointer" }: OpenBlockMenuOptions = {}): Command =>
+const openMenu =
+  (from: "pointer" | "keyboard"): Command =>
   (state, dispatch) => {
     if (!key.getState(state) || (from === "keyboard" && !blockRangeOf(state))) return false;
     dispatch?.(update(state, { menu: from }));
     return true;
   };
 
+/** Open the block's menu, from its handle. */
+export const openBlockMenu: Command = openMenu("pointer");
+
 /**
- * Open the menu of the block with the cursor, from the text (`openBlockMenu({ from: "keyboard" })`):
+ * Open the menu of the block with the cursor, from the text, putting focus back in the text after:
  * ⌘/. Move it with `showBlockMenu.bind(keys)`, or take it off with `showBlockMenu.bind([])`.
  */
-export const showBlockMenu = defineCommand({ name: "showBlockMenu", keys: ["Mod-/"], priority: Priority.high, fallback: openBlockMenu({ from: "keyboard" }) });
+export const showBlockMenu = defineCommand({ name: "showBlockMenu", keys: ["Mod-/"], priority: Priority.high, fallback: openMenu("keyboard") });
 
 /** Close the block's menu. */
 export const closeBlockMenu: Command = (state, dispatch) => {

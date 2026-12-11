@@ -250,12 +250,12 @@ import { enter, Priority, withPriority } from "@editor-components/core";
 // Enter at the end of a quote's last line leaves the quote; other handlers and ProseMirror's own Enter run otherwise.
 const quoteKeys = enter.handler(leaveQuote);
 // A higher priority runs first.
-const listKeys = withPriority(enter.handler(continueList()), Priority.high);
+const listKeys = withPriority(enter.handler(continueList), Priority.high);
 ```
 
 Move a command to other keys with `command.bind(keys)` in place of its defaults (the highest `bind` wins), or take it off its keys with `command.bind([])`. Every package's own shortcut is a named command, so this is how any of them is rebound: `union(defineLinkPopover(), editLink.bind(["Mod-Shift-k"]))`. `keysOf(state, command)` reads the keys a command is bound to, for a hint or `aria-keyshortcuts` that names the key the host chose.
 
-A key can mean more than the command it runs: in a message box Enter sends, but in a list it starts the next item. `command.keyHandler(fn)` is a handler for the command's keys alone: a key bound to the command asks it before the command's handlers, and the command run another way (a Send button) never does. So a handler on `sendMessage` applies to the key and the button, and `sendMessage.keyHandler(continueList())` leaves the button sending. A handler is a command: called without `dispatch` (a button asking whether to enable itself) it only answers, and has no effects, so something to say when a command is refused belongs where it is dispatched, as composer's `refuseSend` and `onRefused` do.
+A key can mean more than the command it runs: in a message box Enter sends, but in a list it starts the next item. `command.keyHandler(fn)` is a handler for the command's keys alone: a key bound to the command asks it before the command's handlers, and the command run another way (a Send button) never does. So a handler on `sendMessage` applies to the key and the button, and `sendMessage.keyHandler(continueList)` leaves the button sending. A handler is a command: called without `dispatch` (a button asking whether to enable itself) it only answers, and has no effects, so something to say when a command is refused belongs where it is dispatched, as composer's `refuseSend` and `onRefused` do.
 
 `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent` are built in, bound to Enter, Backspace, Delete, Tab and Shift+Tab. The first three fall back to ProseMirror's base keymap commands. A plugin's `handleKeyDown` and a keymap at a priority above low still run before any handler, so an open menu takes Enter first.
 

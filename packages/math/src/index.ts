@@ -14,13 +14,13 @@ import {
 } from "@editor-components/core";
 import { insertMathBlock, insertMathInline } from "./commands";
 import {
+  closeMath,
   type MathEditMode,
   mathArrow,
   mathClipboardPlugin,
   mathDelete,
   mathEditingPlugin,
   mathEnter,
-  mathEscape,
   mathNewline,
   mathSelectAll,
   undoMathRule,
@@ -32,6 +32,7 @@ export { insertMathBlock, insertMathInline } from "./commands";
 export { mathBlock, mathInline } from "./schema";
 export {
   closeMath,
+  closeMathTo,
   type MathEditing,
   type MathEditMode,
   type MathExit,
@@ -97,7 +98,7 @@ export function defineMath({ edit = "popover", inline = true }: MathOptions = {}
         definePlugin(mathEditingPlugin(edit)),
         defineKeymap({
           "Shift-Enter": mathNewline,
-          Escape: mathEscape,
+          Escape: closeMath,
           "Mod-a": mathSelectAll,
           ArrowLeft: mathArrow("left"),
           ArrowRight: mathArrow("right"),

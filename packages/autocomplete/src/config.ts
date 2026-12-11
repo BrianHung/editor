@@ -6,7 +6,7 @@ import type { CompletionSource } from "./types";
 export interface AutocompleteOptions {
   /** Where completions come from: tried in order, every one shown, grouped by section. More can be added with `completionSources.of`. */
   sources?: readonly CompletionSource[];
-  /** Ask the sources as you type. Otherwise only ⌃Space (or `openCompletion()`) does. Default true. */
+  /** Ask the sources as you type. Otherwise only ⌃Space (or `openCompletion`) does. Default true. */
   activateOnTyping?: boolean;
   /** Close the list when the text loses focus. Default true. */
   closeOnBlur?: boolean;

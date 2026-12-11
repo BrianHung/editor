@@ -1,8 +1,11 @@
 // Fails on an exported command of the wrong shape (docs/api-conventions.md, "Commands"). As in
-// prosemirror-commands and CodeMirror: a command that takes no arguments is a `Command` value
-// (`joinBackward`, `undo`, `toggleBold`), and only one that takes arguments is a creator, a function
-// returning a `Command` (`setBlockType(type, attrs)`). So a function exported from a package entry
-// that takes no parameters and returns a `Command` is refused: export the command itself.
+// prosemirror-commands and CodeMirror: a command that needs nothing is a `Command` value
+// (`joinBackward`, `undo`, `toggleBold`), and only one that needs arguments is a creator, a function
+// returning a `Command` (`setBlockType(type, attrs?)`). So a function exported from a package entry
+// that returns a `Command` must take at least one argument its caller has to give: one with none, or
+// with only optional ones, is refused. Export the command for the default instead, and a creator
+// named for what it takes (`toggleCodeWrap` and `toggleCodeWrapAt(pos)`). A rest parameter counts as
+// given, as `chainCommands(...commands)`'s does.
 // With --list, prints every exported command and its shape instead.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -63,6 +66,12 @@ function isCommand(type) {
   return !!tr && nameOf(checker.getTypeOfSymbol(tr)) === "Transaction";
 }
 
+/** Whether a caller may leave the parameter out: it is optional, or has a default. A rest parameter is not. */
+const isOptional = (parameter) => {
+  const declaration = parameter.valueDeclaration;
+  return !!declaration && ts.isParameter(declaration) && !declaration.dotDotDotToken && checker.isOptionalParameter(declaration);
+};
+
 const bad = [];
 const list = [];
 const seen = new Set();
@@ -86,9 +95,9 @@ for (const entry of entries) {
     for (const signature of type.getCallSignatures()) {
       const returned = signature.getReturnType();
       if (!isCommand(returned)) continue;
-      const takes = signature.getParameters().length;
-      list.push(`creator  ${symbol.getName()}(${takes ? "…" : ""})  ${where}`);
-      if (takes === 0) bad.push(`${where}: ${entry.id} exports ${symbol.getName()}, a command creator that takes no arguments.`);
+      const parameters = signature.getParameters();
+      list.push(`creator  ${symbol.getName()}(${parameters.length ? "…" : ""})  ${where}`);
+      if (!parameters.some((p) => !isOptional(p))) bad.push(`${where}: ${entry.id} exports ${symbol.getName()}, a command creator that needs no arguments.`);
     }
   }
 }
@@ -97,6 +106,8 @@ if (process.argv.includes("--list")) {
   console.log(list.sort().join("\n"));
 } else {
   for (const line of bad)
-    console.error(`${line}\n  A command with no arguments is the Command itself, as prosemirror-commands' joinBackward is: export it as a value.`);
+    console.error(
+      `${line}\n  A command that needs nothing is the Command itself, as prosemirror-commands' joinBackward is: export it as a value, and a creator with required arguments for any other form (toggleCodeWrap, toggleCodeWrapAt(pos)).`,
+    );
   if (bad.length) process.exit(1);
 }

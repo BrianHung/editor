@@ -114,7 +114,7 @@ export function useBlockHandle(): UseBlockHandle {
 
   const setMenuOpen = useCallback(
     (open: boolean) => {
-      if (view) (open ? openBlockMenu() : closeBlockMenu)(view.state, view.dispatch);
+      if (view) (open ? openBlockMenu : closeBlockMenu)(view.state, view.dispatch);
     },
     [view],
   );

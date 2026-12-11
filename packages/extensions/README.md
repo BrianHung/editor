@@ -41,7 +41,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `defineFlatList` | In place of the three above: `-`, `1.`, `[]` and `>` then space make an item of that kind; Tab and Shift+Tab nest (`indentList`, `outdentList`, which does nothing at the top level); ⌘⇧8, ⌘⇧7; ⌘Enter ticks a to-do or folds a toggle; `toggleList({ kind })` and `listKindOf(state)` |
 | `defineToggleHeading` | `>` then space at the start of a heading; ⌘Enter folds; Backspace at its start makes it a plain heading |
 | `defineBlockquote` | `>` then space, or `"` with `trigger: '"'`; ⌘⇧9 |
-| `defineCallout` | Blocks in a tinted box with an emoji; `toggleCallout()` |
+| `defineCallout` | Blocks in a tinted box with an emoji; `toggleCallout` |
 | `defineHorizontalRule` | `---` |
 | `defineHardBreak` | Shift+Enter |
 | `defineBold`, `defineItalic`, `defineUnderline`, `defineStrike`, `defineCode` | ⌘B, ⌘I, ⌘U, ⌘⇧S or ⌘⇧X, ⌘E; `**`, `*` or `_`, `~~`, `` ` `` |
@@ -103,7 +103,7 @@ They show from the start unless `visible: false`. `setInvisibleCharacters(visibl
 
 ### Links
 
-`continueList({ leave? })` is the list's Enter: it starts the next item, or moves an empty one out a level (`leave: "list"`: out of every list). `indentListItem` and `outdentListItem` are its Tab and Shift+Tab.
+`continueList` is the list's Enter: it starts the next item, or moves an empty one out a level. `continueOrLeaveList` takes an empty one out of every list instead, as a chat box's Enter does. `indentListItem` and `outdentListItem` are its Tab and Shift+Tab.
 
 `linkAt(state, range?)` returns `{ from, to, href }` for the link around the cursor or selection, or around `range`, or null. `setLink(href, { title? })` links the selected text, or points the whole link around the cursor somewhere else, keeping its title unless given one. `removeLink` takes off the whole link around the cursor, or every link in the selection. Each is one undo step.
 

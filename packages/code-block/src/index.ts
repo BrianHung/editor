@@ -25,12 +25,13 @@ import { codeCaption, codeFigure, deleteCodeCaptionBackward, exitCodeFigure, lea
 import { vscodePastePlugin } from "./paste";
 import { codeBlock } from "./schema";
 
-export { codeCaption, codeCaptionOf, codeFigure, setCodeCaption, toggleCodeCaption } from "./caption";
+export { codeCaption, codeCaptionOf, codeFigure, setCodeCaption, toggleCodeCaption, toggleCodeCaptionAt } from "./caption";
 export { codeBlock, codeLanguageOf } from "./schema";
 
 export {
   codeBlockToParagraph,
   deleteCodeBlock,
+  deleteCodeBlockAt,
   indentCode,
   leaveAfterBlankLines,
   newlineKeepingIndent,
@@ -39,8 +40,8 @@ export {
   setCodeLanguage,
 } from "./commands";
 export { CODE_LANGUAGES, type CodeLanguage, languageLabel, normalizeLanguage } from "./languages";
-export { closeCodeLanguageMenu, codeLanguageMenuOf, openCodeLanguageMenu } from "./menu";
-export { setCodeWrap, toggleCodeWrap } from "./options";
+export { closeCodeLanguageMenu, codeLanguageMenuOf, openCodeLanguageMenu, openCodeLanguageMenuAt } from "./menu";
+export { setCodeWrap, toggleCodeWrap, toggleCodeWrapAt } from "./options";
 
 /**
  * The line becomes a code block. It stays the same block: attributes both types have (a block id,
@@ -90,8 +91,8 @@ export function defineCodeBlock({ defaultLanguage = "", leaveOnBlankLines = fals
     deleteBackward.handler(deleteCodeCaptionBackward),
     defineKeymap({
       "Mod-Enter": chainCommands(exitCodeFigure, exitCode),
-      "Mod-Alt-c": setCodeBlock(),
-      "Mod-Alt-m": toggleCodeCaption(),
+      "Mod-Alt-c": setCodeBlock,
+      "Mod-Alt-m": toggleCodeCaption,
       Escape: leaveCaptionToCode,
     }),
     definePlugin(languageMenuPlugin()),
@@ -111,7 +112,7 @@ export function defineCodeBlock({ defaultLanguage = "", leaveOnBlankLines = fals
       markdown: "```",
       keys: "Mod-Alt-c",
       node: "code_block",
-      turnInto: turnInto(setCodeBlock()),
+      turnInto: turnInto(setCodeBlock),
       isActive: (state) => isActive(state, "code_block"),
     }),
   );

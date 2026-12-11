@@ -94,10 +94,24 @@ defineKeymap({ "Mod-b": toggleBold, "Mod-Alt-2": setHeading({ level: 2 }) });
 acceptChange(id);
 ```
 
-- A command with only optional arguments is a creator, called with none: `closeMath()`,
-  `toggleCodeWrap()`. One with none at all is never wrapped in a function: `toggleBold`, not
-  `toggleBold()`. `npm run check` fails on an exported creator that takes no arguments
-  (`scripts/check-commands.mjs`).
+- **A creator's caller always gives it something.** A command whose arguments would all be optional
+  is the command itself, doing what it does with none, and each other form is a creator of its own
+  with required arguments, named for what it takes. prosemirror-commands has no creator that can be
+  called with nothing either: `setBlockType` and `wrapIn` need a type. So:
+  - a command for the selection's block is a value, and the same for another block is `…At(pos)`:
+    `toggleCodeWrap` and `toggleCodeWrapAt(pos)`, `removeMedia` and `removeMediaAt(pos)`,
+    `acceptCompletion` and `acceptCompletionAt(index)`;
+  - a command with a configured form is a value, and the configured form a creator named for what
+    it adds: `openFind` and `openFindWith(query)`, `openCompletion` and `openCompletionWith("/")`,
+    `closeMath` and `closeMathTo("before")`, `toggleHighlight` and `toggleBackground(color)`;
+  - a creator whose argument has no natural default needs it: `setHeading({ level: 2 })`,
+    `insertTable({ rows: 3, columns: 3 })`, `insertColumns(2)`.
+
+  One with none at all is never wrapped in a function: `toggleBold`, not `toggleBold()`. Setters
+  that take a value may still take the block last, optionally (`setCodeWrap(wrap, pos?)`), as
+  `setBlockType(type, attrs?)` takes optional attributes. `npm run check` fails on an exported
+  creator that can be called with no arguments (`scripts/check-commands.mjs`); a rest parameter, as
+  `sequence(...commands)` has, counts as given.
 - Called without `dispatch`, a command only answers whether it applies, and changes nothing. That is
   how a toolbar disables a button.
 - Commands of several steps compose with `sequence(a, b)`: each runs on the real state the one
@@ -127,7 +141,7 @@ acceptChange(id);
 Keys are one model: `defineKeymap(keys)` (prosemirror-keymap's bindings, as a facet), at a priority.
 A key a higher keymap handles never reaches a lower one.
 
-- **Bind keys to named commands**, not to functions: a host that sends with ⌘Enter moves `send`'s
+- **Bind keys to named commands**, not to functions: a host that sends with ⌘Enter moves `sendMessage`'s
   keys, it doesn't write a second send. `command.bind(keys)` binds a named command to other keys in
   place of its defaults (the highest `bind` wins), and `command.bind([])` takes it off them.
 - **A feature's own shortcut is a named command, never a `key` option**: ⌘K is `editLink`, ⌘/
@@ -298,7 +312,7 @@ state (`scripts/check-data-attrs.mjs`): a new element is named with `data-node` 
 
 ## Options and names
 
-- Options are objects, never positional booleans: `continueList({ leave: "list" })`.
+- Options are objects, never positional booleans: `continueOrLeaveList`.
 - An option is named for what it does, not for the product it imitates: `tabNests`,
   `keepFirstHeading`, `leaveOnBlankLines`.
 - Node and mark names are ProseMirror's own where one exists (`paragraph`, `strong`, `code_block`,

@@ -72,7 +72,7 @@ One query per source is in flight at a time. While it is, the last options stay 
 
 The keys are named commands, bound above every other binding, as CodeMirror's `completionKeymap` is: while the list is open Enter picks rather than sending a message or splitting a block. Rebind one with `completionKeys.pick.bind(["Mod-Enter"])`, or take it off with `bind([])`, and its key goes on to the editor; `keysOf(state, completionKeys.pick)` names the key for a hint. Only Enter or Tab held while a source is still answering is read by the plugin itself, since it is pressed again as it was.
 
-A list that moves its own highlight, such as a grid of emoji with ←→ as well as ↑↓, names itself with `setCompletionList(id, { ownKeys: true })` and listens for its keys on the editor's DOM (emoji-components' `keyboardTarget`). While it is named and open, the plugin leaves it ↑ ↓, Page Up, Page Down, Enter and Tab, and still keeps them from every other binding, so Enter neither sends nor splits a block when the grid has nothing highlighted. Escape, ⌃Space and closing stay with the plugin. The list picks with `acceptCompletion(index)` or a command of its own, and sets the text's `aria-controls` and `aria-activedescendant` itself.
+A list that moves its own highlight, such as a grid of emoji with ←→ as well as ↑↓, names itself with `setCompletionList(id, { ownKeys: true })` and listens for its keys on the editor's DOM (emoji-components' `keyboardTarget`). While it is named and open, the plugin leaves it ↑ ↓, Page Up, Page Down, Enter and Tab, and still keeps them from every other binding, so Enter neither sends nor splits a block when the grid has nothing highlighted. Escape, ⌃Space and closing stay with the plugin. The list picks with `acceptCompletionAt(index)` or a command of its own, and sets the text's `aria-controls` and `aria-activedescendant` itself.
 
 ## State
 
@@ -80,9 +80,11 @@ A list that moves its own highlight, such as a grid of emoji with ←→ as well
 
 | Command | Does |
 |---|---|
-| `openCompletion({ trigger? })` | Asks every source where the cursor is (⌃Space). With a `trigger`, types it first, after a space past a word, as one undo step: `openCompletion({ trigger: "/" })` opens the `/` menu from a button, as typing `/` would. |
+| `openCompletion` | Asks every source where the cursor is (⌃Space). |
+| `openCompletionWith(trigger)` | Types `trigger` first, after a space past a word, as one undo step: `openCompletionWith("/")` opens the `/` menu from a button, as typing `/` would. |
 | `closeCompletion` | Closes the list for the rest of the word (Escape). |
-| `acceptCompletion(index?)` | Picks the highlighted option, or the one at `index`. A completion whose `apply` is a function needs the view. |
+| `acceptCompletion` | Picks the highlighted option. A completion whose `apply` is a function needs the view. |
+| `acceptCompletionAt(index)` | Picks the option at `index`, as a click does. |
 | `highlightCompletion(index)` | Highlights an option, as the pointer does. |
 | `completionOptionId(id, list, index)` | The id of an option in the listbox `id`: `${id}-${index}`, after the `path` of open submenus. |
 | `setCompletionList(id, { ifCurrent?, ownKeys?, label? })` | Names the listbox on screen, or none (`null`); with `ifCurrent`, only while that is its name. `ownKeys` leaves the list its keys (above). `label` is its `aria-label`, which announcements say. `Autocomplete.List` does this for you, and `useCompletionList({ id, label?, ownKeys? })` from `/react` for a list of your own. |

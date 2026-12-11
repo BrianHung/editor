@@ -19,6 +19,7 @@ import {
   fromISODate,
   hasDatePicker,
   insertDateMention,
+  insertToday,
   setMentionDate,
   toISODate,
 } from "../src/dates";
@@ -201,7 +202,7 @@ describe("date mentions", () => {
     const { view, run, select } = (current = setup(union(defineBasicExtension(), defineMentions()), "<p>Due</p>"));
     expect(hasDatePicker(view.state)).toBe(false);
     select(4);
-    run(insertDateMention({ date: "2026-12-25", open: true }));
+    run(insertDateMention("2026-12-25", { open: true }));
     expect(getText(view.state.doc)).toBe("Due@December 25, 2026 ");
     expect(datePickerOf(view.state)).toBeNull();
   });
@@ -209,7 +210,7 @@ describe("date mentions", () => {
   test("keep their day through HTML and read as the day written out", () => {
     const { view, run, select } = page();
     select(4);
-    run(insertDateMention({ date: "2026-12-25" }));
+    run(insertDateMention("2026-12-25"));
     const html = getHTML(view.state.doc);
     expect(html).toContain('data-kind="date"');
     expect(html).toContain('data-date="2026-12-25"');
@@ -228,14 +229,23 @@ describe("date mentions", () => {
     expect(dateMention("2026-02-30")).toBeNull();
   });
 
+  test("insertToday puts in the day it runs on, with its picker open, as /date does", () => {
+    const { view, run, select } = page();
+    select(4);
+    run(insertToday);
+    const day = toISODate(new Date());
+    expect(view.state.doc.nodeAt(4)?.attrs).toMatchObject({ kind: "date", date: day });
+    expect(datePickerOf(view.state)).toMatchObject({ pos: 4, date: day });
+  });
+
   test("insertDateMention can open the picker, which a new day closes, the label following", () => {
     const { view, run, select } = page();
     select(4);
-    run(insertDateMention({ date: "2026-12-09", open: true }));
+    run(insertDateMention("2026-12-09", { open: true }));
     expect(datePickerOf(view.state)).toMatchObject({ pos: 4, date: "2026-12-09", end: null });
     // Not a day: nothing changes.
     expect(run(setMentionDate(4, "+010240-09-01"))).toBe(false);
-    expect(run(insertDateMention({ date: "2026-13-01" }))).toBe(false);
+    expect(run(insertDateMention("2026-13-01"))).toBe(false);
     run(setMentionDate(4, "2026-12-18"));
     expect(view.state.doc.nodeAt(4)?.attrs).toMatchObject({ id: "2026-12-18", date: "2026-12-18", label: "December 18, 2026" });
     expect(datePickerOf(view.state)).toMatchObject({ pos: 4, date: "2026-12-18" });
@@ -246,7 +256,7 @@ describe("date mentions", () => {
   test("the picker follows its mention through edits, and closes when the selection moves or it goes", () => {
     const { view, run, select } = page();
     select(4);
-    run(insertDateMention({ date: "2026-12-09" }));
+    run(insertDateMention("2026-12-09"));
     run(openDatePicker(4));
     run((state, dispatch) => {
       dispatch?.(state.tr.insertText("Now ", 1));
@@ -269,14 +279,14 @@ describe("date mentions", () => {
     expect(openDatePicker(1)(view.state)).toBe(false);
     expect(openDatePicker(3)(view.state)).toBe(false);
     select(1);
-    expect(run(insertDateMention({ date: "2026-12-09" }))).toBe(true);
+    expect(run(insertDateMention("2026-12-09"))).toBe(true);
     expect(openDatePicker(1)(view.state)).toBe(true);
   });
 
   test("the picker stays on its mention through another peer's edit written over the whole document", () => {
     const { view, run, select } = page("<p>Due</p><p>Later</p>");
     select(4);
-    run(insertDateMention({ date: "2026-12-09" }));
+    run(insertDateMention("2026-12-09"));
     run(openDatePicker(4));
     // As y-prosemirror writes a remote edit: the whole document replaced by a new one, with text
     // put in before the mention and after it.
@@ -299,7 +309,7 @@ describe("date mentions", () => {
       current?.destroy();
       const { view, run, select, press } = (current = setup(union(defineBasicExtension(), defineMentions({ selectable }), defineDateMentions()), "<p>Due</p>"));
       select(4);
-      run(insertDateMention({ date: "2026-12-09" }));
+      run(insertDateMention("2026-12-09"));
       // The cursor is after it, past its space.
       select(5);
       expect(press("Alt-ArrowDown")).toBe(true);
@@ -313,7 +323,7 @@ describe("date mentions", () => {
   test("a click on a date mention opens its picker, the cursor after it", () => {
     const { view, run, select } = page();
     select(4);
-    run(insertDateMention({ date: "2026-12-09" }));
+    run(insertDateMention("2026-12-09"));
     const chip = view.dom.querySelector('[data-kind="date"]');
     expect(chip).not.toBeNull();
     const node = view.state.doc.nodeAt(4);
@@ -326,7 +336,7 @@ describe("date mentions", () => {
   test("a range, a time, a format and a time zone, as the picker changes them, in one form and through HTML", () => {
     const { view, run, select } = page();
     select(4);
-    run(insertDateMention({ date: "2026-12-09" }));
+    run(insertDateMention("2026-12-09"));
     const value = () => dateValueOf(view.state.doc.nodeAt(4));
     // A time on a mention of days isn't one.
     expect(run(changeMentionDate(4, { time: "15:00" }))).toBe(false);
@@ -364,7 +374,7 @@ describe("date mentions", () => {
   test("an end an hour on runs past midnight, and setMentionDate keeps what it isn't given", () => {
     const { view, run, select } = page();
     select(4);
-    run(insertDateMention({ date: { date: "2026-12-09T23:30-08:00", timeZone: "America/Los_Angeles" } }));
+    run(insertDateMention({ date: "2026-12-09T23:30-08:00", timeZone: "America/Los_Angeles" }));
     run(changeMentionDate(4, { includeEnd: true }));
     expect(dateValueOf(view.state.doc.nodeAt(4))).toMatchObject({ date: "2026-12-09T23:30-08:00", end: "2026-12-10T00:30-08:00" });
     run(setMentionDate(4, "2026-12-09T22:00-08:00"));

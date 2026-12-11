@@ -7,8 +7,8 @@ import { targetCodeBlock } from "./schema";
 /** One level of indent in code: two spaces. */
 const INDENT = "  ";
 
-/** Make the selected blocks code, in `language` (none by default). */
-export const setCodeBlock = (attrs?: { language: string }) => setBlockType("code_block", attrs && { language: normalizeLanguage(attrs.language) });
+/** Make the selected blocks code, in no language: ⌘⌥C. Set one with `setCodeLanguage(language)`. */
+export const setCodeBlock: Command = setBlockType("code_block");
 
 /** Set the language of the code block at `pos`, or the selection's. */
 export const setCodeLanguage =
@@ -107,10 +107,14 @@ export const codeBlockToParagraph: Command = (state, dispatch) => {
   return true;
 };
 
-/** Delete the code block at `pos` (or the selection's), putting the cursor in the block that takes its place. */
-export const deleteCodeBlock =
-  (pos?: number): Command =>
-  (state, dispatch) => {
+/** Delete the selection's code block, putting the cursor in the block that takes its place. */
+export const deleteCodeBlock: Command = deleteCode();
+
+/** Delete the code block at `pos`, as `deleteCodeBlock` does the selection's. */
+export const deleteCodeBlockAt = (pos: number): Command => deleteCode(pos);
+
+function deleteCode(pos?: number): Command {
+  return (state, dispatch) => {
     const block = targetCodeBlock(state, pos);
     if (!block) return false;
     if (dispatch) {
@@ -120,3 +124,4 @@ export const deleteCodeBlock =
     }
     return true;
   };
+}

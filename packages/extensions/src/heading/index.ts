@@ -1,3 +1,4 @@
+import type { Command } from "prosemirror-state";
 import { blockTypes, defineInputRule, defineKeymap, defineNodes, isActive, setBlockType, toggleBlockType, turnInto, union } from "@editor-components/core";
 import { textblockRule } from "../utils/rules";
 import { nodeType } from "../utils/schema";
@@ -12,9 +13,9 @@ export interface HeadingOptions {
 }
 
 /** Make the selected textblocks headings of `level`. */
-export const setHeading = (attrs: { level: number } = { level: 1 }) => setBlockType("heading", attrs);
+export const setHeading = (attrs: { level: number }): Command => setBlockType("heading", attrs);
 /** Make the selected textblocks headings of `level`, or paragraphs again when they already are. */
-export const toggleHeading = (attrs: { level: number } = { level: 1 }) => toggleBlockType("heading", attrs);
+export const toggleHeading = (attrs: { level: number }): Command => toggleBlockType("heading", attrs);
 
 const DESCRIPTIONS = ["Big section heading.", "Medium section heading.", "Small section heading.", "The smallest section heading."];
 const KEYWORDS: Record<number, string[]> = { 1: ["title"], 2: ["subtitle"] };

@@ -54,7 +54,7 @@ function rowPlace(state: EditorState, list: NodeType): { pos: number; replace: b
  * with the cursor in the first: the `/` menu's "2 columns".
  */
 export const insertColumns =
-  (count = 2): Command =>
+  (count: number): Command =>
   (state, dispatch) => {
     const t = types(state);
     const paragraph = t?.paragraph;
@@ -79,7 +79,7 @@ export const insertColumns =
  * 2 columns". Not inside columns.
  */
 export const wrapInColumns =
-  (count = 2): Command =>
+  (count: number): Command =>
   (state, dispatch) => {
     const t = types(state);
     if (!t?.paragraph || count < 2) return false;

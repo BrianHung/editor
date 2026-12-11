@@ -193,16 +193,16 @@ A link pasted alone on an empty line goes, in order:
 
 ## Commands
 
-Every command that takes `pos` works on the selected block when `pos` is left out.
+Every command that takes `pos` works on the selected block when `pos` is left out. One that takes nothing else is the command for the selected block, with an `…At(pos)` creator for another.
 
 | Command | Does |
 |---|---|
 | `insertMedia(name, attrs?)` | Puts in a block, selected, in place of an empty line or after the block the selection is in |
 | `setMediaAttrs(attrs, pos?, name?)`, `setMediaAlign(align, pos?)` | Changes its attributes. `setBlockWidth` from `@editor-components/core` sets `layout` |
 | `setMediaLink(url, attrs?, pos?)` | Gives the block whose picker is open a link as its source, or turns it into the kind that claims the link |
-| `editMediaCaption(pos?)`, `toggleMediaCaption` | Moves into the caption, or between it and the block |
-| `openMediaPicker(pos?)`, `closeMediaPicker` | Opens and closes the picker |
-| `removeMedia(pos?)` | Deletes the block |
+| `editMediaCaption`, `editMediaCaptionAt(pos)`, `toggleMediaCaption` | Moves into the caption, or between it and the block |
+| `openMediaPicker`, `openMediaPickerAt(pos)`, `closeMediaPicker` | Opens and closes the picker |
+| `removeMedia`, `removeMediaAt(pos)` | Deletes the block |
 | `uploadMedia(view, files, { pos, attrs })` | Uploads files as new blocks |
 | `insertImageInline(attrs)` | An image in the line, in place of the selection |
 

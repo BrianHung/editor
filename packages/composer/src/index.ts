@@ -8,7 +8,7 @@ import { cancelled, editingLast, key, refused } from "./state";
 import type { ComposerOptions } from "./types";
 import { composerPlugin } from "./view";
 
-export { addAttachments, configureComposer, removeAttachment, retryAttachment, send } from "./commands";
+export { addAttachments, canSend, configureComposer, removeAttachment, retryAttachment } from "./commands";
 export { connectComposer } from "./handlers";
 export {
   cancelEdit,
@@ -42,7 +42,7 @@ function takeFiles(files: File[], view: EditorView): boolean {
  * send while `onSend`'s promise settles, an edit mode and a placeholder (`configureComposer`), a tray
  * of files that upload as they go in (`attachments`), and files pasted or dropped going to `onFiles`,
  * else to the tray. What it calls is the app's, connected to the view (`Composer.Root`, or
- * `connectComposer`). Read `composerOf`, `isEmpty`, `isPending` and `attachmentsOf`; run `send`,
+ * `connectComposer`). Read `composerOf`, `isEmpty`, `isPending` and `attachmentsOf`; ask `canSend`; run `sendMessage`,
  * `addAttachments(files)`, `removeAttachment(id)` and `retryAttachment(id)`.
  */
 export function defineComposer({ attachments = false, placeholderDecoration = true }: ComposerOptions = {}): Extension {

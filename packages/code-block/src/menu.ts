@@ -33,15 +33,20 @@ export const languageMenuPlugin = () =>
     },
   });
 
-/** Open the language menu of the code block at `pos`, or the selection's. */
-export const openCodeLanguageMenu =
-  (pos?: number): Command =>
-  (state, dispatch) => {
+/** Open the language menu of the selection's code block. */
+export const openCodeLanguageMenu: Command = openMenu();
+
+/** Open the language menu of the code block at `pos`. */
+export const openCodeLanguageMenuAt = (pos: number): Command => openMenu(pos);
+
+function openMenu(pos?: number): Command {
+  return (state, dispatch) => {
     const block = targetCodeBlock(state, pos);
     if (key.getState(state) === undefined || !block) return false;
     dispatch?.(addEffects(state.tr, setMenu.of(block.pos)).setMeta("addToHistory", false));
     return true;
   };
+}
 
 /** Close the language menu. */
 export const closeCodeLanguageMenu: Command = (state, dispatch) => {

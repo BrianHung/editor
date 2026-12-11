@@ -3,7 +3,7 @@ import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
-import { closeMath, defineMath, insertMathInline, type MathEditMode, mathEditingOf, openMath, setMathSource } from "../src";
+import { closeMathTo, defineMath, insertMathInline, mathEditingOf, type MathEditMode, openMath, setMathSource } from "../src";
 import { mathClipboardText } from "../src/editing";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -87,7 +87,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
     } else {
       expect(view.state.selection).toBeInstanceOf(NodeSelection);
       // The popover's field leaves by the same command.
-      closeMath("after")(view.state, view.dispatch);
+      closeMathTo("after")(view.state, view.dispatch);
       expect(view.state.selection.from).toBe(5);
       press("ArrowLeft");
       expect(mathEditingOf(view.state)).toMatchObject({ pos: 2, select: "end" });

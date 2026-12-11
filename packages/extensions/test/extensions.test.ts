@@ -8,7 +8,7 @@ import { toggleBlockquote } from "../src/blockquote";
 import { defineCallout } from "../src/callout";
 import { defineFocusMode, setFocusMode, toggleFocusMode } from "../src/focus-mode";
 import { linkAt, normalizeHref, removeLink, setLink } from "../src/link";
-import { continueList, toggleBulletList, toggleOrderedList } from "../src/list";
+import { continueOrLeaveList, toggleBulletList, toggleOrderedList } from "../src/list";
 import { definePlaceholder } from "../src/placeholder";
 import { setToggleHeading } from "../src/toggle-heading";
 import { isFolded, toggleFold } from "../src/toggle-list";
@@ -282,10 +282,10 @@ describe("keys", () => {
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"), bullet_list(list_item(paragraph("b")))), list_item(paragraph)))');
   });
 
-  test('continueList({ leave: "list" }) takes an empty nested item out of every list at once', () => {
+  test("continueOrLeaveList takes an empty nested item out of every list at once", () => {
     const { run, select, doc } = page("<ul><li><p>a</p><ul><li><p>b</p></li><li><p></p></li></ul></li></ul>");
     select(13);
-    expect(run(continueList({ leave: "list" }))).toBe(true);
+    expect(run(continueOrLeaveList)).toBe(true);
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"), bullet_list(list_item(paragraph("b"))))), paragraph)');
   });
 

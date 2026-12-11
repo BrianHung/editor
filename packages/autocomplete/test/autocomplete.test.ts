@@ -5,14 +5,15 @@ import { type EditorState, Plugin } from "prosemirror-state";
 import { afterEach, expect, test, vi } from "vitest";
 import {
   acceptCompletion,
+  acceptCompletionAt,
   autocompleteOf,
   type Completion,
   type CompletionContext,
-  type CompletionSource,
   completionKeys,
+  type CompletionSource,
   completionSources,
   defineAutocomplete,
-  openCompletion,
+  openCompletionWith,
   setCompletionList,
 } from "../src";
 
@@ -100,10 +101,10 @@ test("acceptCompletion answers without dispatch, and a completion that applies i
   });
   type("/d");
   await settle();
-  expect(acceptCompletion()(view.state, undefined, view)).toBe(true);
-  expect(acceptCompletion()(view.state, view.dispatch)).toBe(false);
+  expect(acceptCompletion(view.state, undefined, view)).toBe(true);
+  expect(acceptCompletion(view.state, view.dispatch)).toBe(false);
   expect(applied).toEqual([]);
-  expect(acceptCompletion()(view.state, view.dispatch, view)).toBe(true);
+  expect(acceptCompletion(view.state, view.dispatch, view)).toBe(true);
   expect(applied).toEqual(["Date"]);
   expect(status(view.state)).toBeNull();
 });
@@ -222,7 +223,7 @@ test("a list that takes its own keys gets ↑ ↓ and Enter from the editor's DO
   expect(view.dom.hasAttribute("aria-controls")).toBe(false);
   expect(view.dom.hasAttribute("aria-activedescendant")).toBe(false);
   // It picks by index, and Escape is still the plugin's.
-  run(acceptCompletion(1));
+  run(acceptCompletionAt(1));
   expect(text(view)).toBe("Heading 2");
   type(" /bul");
   await settle();
@@ -386,7 +387,7 @@ test.each(["view", "comment"] as const)("in the %s mode the slash menu neither o
   await settle();
   expect(labels(view.state)).toEqual(["Heading 1"]);
   view.updateState(setMode(view.state, mode));
-  acceptCompletion()(view.state, view.dispatch, view);
+  acceptCompletion(view.state, view.dispatch, view);
   press("Enter");
   expect(text(view)).toBe("/h1");
 });
@@ -419,21 +420,21 @@ test("with submenuKeys, → opens an option's submenu in the list's place and �
   expect(status(view.state)).toBeNull();
 });
 
-test("openCompletion({ trigger }) types the trigger, after a space past a word, and opens the list its sources answer", async () => {
+test("openCompletionWith(trigger) types the trigger, after a space past a word, and opens the list its sources answer", async () => {
   const people: CompletionSource = (ctx) => {
     const t = ctx.trigger("@");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Ada" }] };
   };
   const { view, type, run, press } = editor(slash, people);
   type("see");
-  expect(run(openCompletion({ trigger: "/" }))).toBe(true);
+  expect(run(openCompletionWith("/"))).toBe(true);
   await settle();
   expect(text(view)).toBe("see /");
   expect(labels(view.state)).toEqual(["Notetaker", "Heading 1", "Heading 2", "Bulleted list"]);
   press("Escape");
   // Another trigger is another source's: which menu opens is the sources' to say, not the button's.
   type(" ");
-  run(openCompletion({ trigger: "@" }));
+  run(openCompletionWith("@"));
   await settle();
   expect(text(view)).toBe("see / @");
   expect(labels(view.state)).toEqual(["Ada"]);
@@ -441,7 +442,7 @@ test("openCompletion({ trigger }) types the trigger, after a space past a word, 
   current?.destroy();
   current = undefined;
   const ro = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }), defineMode("view")));
-  expect(openCompletion({ trigger: "/" })(ro.view.state)).toBe(false);
+  expect(openCompletionWith("/")(ro.view.state)).toBe(false);
   ro.destroy();
 });
 

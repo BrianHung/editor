@@ -56,7 +56,7 @@ test("/3 columns takes an empty line's place, with the cursor in the first; Turn
   expect(doc()).toBe('doc(paragraph("Intro"), column_list(column(paragraph("One")), column(paragraph), column(paragraph)))');
 
   // Not inside a column: they never nest.
-  expect(wrapInColumns()(view.state)).toBe(false);
+  expect(wrapInColumns(2)(view.state)).toBe(false);
   select(3);
   wrapInColumns(2)(view.state, view.dispatch);
   expect(doc()).toBe(

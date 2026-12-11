@@ -90,7 +90,7 @@ test("insertTable takes an empty line's place, goes beside a line in a list item
     ),
   );
   titled.view.dispatch(titled.view.state.tr.setSelection(TextSelection.create(titled.view.state.doc, 1)));
-  expect(insertTable()(titled.view.state, titled.view.dispatch)).toBe(true);
+  expect(insertTable({ rows: 3, columns: 3 })(titled.view.state, titled.view.dispatch)).toBe(true);
   expect(titled.view.state.doc.child(1).type.name).toBe("table");
 });
 

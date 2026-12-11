@@ -12,3 +12,5 @@ A block spec's `naturalWidth` (`defineImage({ naturalWidth: true })`, `defineVid
 The media keys (the arrows, Escape, ⌘⌥M) are a keymap in core's keymap facet at `Priority.high`, so an app can unbind or rebind them from a higher one.
 
 Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `closeMediaPicker`, `toggleMediaCaption` are now `Command` values, so write `closeMediaPicker(state, dispatch)` and bind `closeMediaPicker` in a keymap, not `closeMediaPicker()`.
+
+Breaking: a command whose only argument was the block is the command for the selected block, with an `…At(pos)` creator for another: `removeMedia` and `removeMediaAt(pos)`, `editMediaCaption` and `editMediaCaptionAt(pos)`, `openMediaPicker` and `openMediaPickerAt(pos)`.

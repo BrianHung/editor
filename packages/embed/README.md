@@ -35,13 +35,13 @@ The registry's `embed-controls` adds the link field and the toolbar on a selecte
 | Input | Result |
 |---|---|
 | An `https:` link pasted on an empty line | The link, which the paste menu offers to turn into a bookmark, or an embed when one of your providers takes it, beside what other extensions offer (a mention). Undo turns it back. An image's or video's address becomes that block first; see `@editor-components/media`. |
-| "Embed" in the slash menu (`insertEmbed()`) | An empty embed with its link field open |
+| "Embed" in the slash menu (`insertMedia("embed")`) | An empty embed with its link field open |
 
 Arrows, Enter, Backspace, Escape and ⌘⌥M work as on every media block; see `@editor-components/media`.
 
 The paste menu is `pasteLinkChoices` from `@editor-components/extensions/link`: `defineEmbed()` adds its Bookmark and Embed choices, offered only for a link alone on its line, and `pasteLinkAs("embed")` makes one. `defineEmbed({ paste: "embed" })` embeds a supported link at once instead; `paste: "link"` offers neither. With no `providers`, nothing embeds: a pasted link is offered as a bookmark or a link.
 
-Commands: `insertEmbed(url?)`, `insertBookmark(url)`, `setEmbedAttrs(attrs, pos?)`, `pasteAs(kind, link)` (what the menu's choices run) and `convertEmbed(to, pos)`. To set a link, open the picker or remove a block, use the media commands (`setMediaLink`, `openMediaPicker`, `removeMedia`), which work on any media block.
+Commands: `insertEmbed(url)`, `insertBookmark(url)`, `setEmbedAttrs(attrs, pos?)`, `pasteAs(kind, link)` (what the menu's choices run) and `convertEmbed(to, pos)`. To set a link, open the picker or remove a block, use the media commands (`setMediaLink`, `openMediaPicker`, `removeMedia`), which work on any media block.
 
 ## Nodes
 

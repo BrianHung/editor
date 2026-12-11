@@ -6,8 +6,10 @@ First release. Inline mentions of people, pages or any kind of your own: an atom
 
 Breaking: dates moved from the root entry to `@editor-components/mentions/dates`: `defineMentions({ locale })` is `defineDateMentions({ locale })`, which also adds the date picker `defineMentions()` used to, and `dateMention`, `insertDateMention`, `setMentionDate`, `changeMentionDate`, `closeDatePicker`, `datePickerOf`, `dateValueOf`, `hasDatePicker`, `mentionLocaleOf` and the date helpers (`dateSuggestions`, `formatDateRange`, `formatLongDate`, `dateLabel`, `dayAndTime`, `firstDayOfWeek`, `toISODate`, `fromISODate`, `isDateFormat`, `dateFormats`) are imported from there. In React, `MentionView` shows a date as its label; `defineDateMentionViews()` (`DateMentionView`) shows it relative to today and opens its picker.
 
-Breaking: `deleteMentionBefore` and `selectMentionBefore` (use `defineMentions({ backspace })`), `pageLinkRule` (use `defineMentions({ resolvePage })`), `openDatePicker` (use `insertDateMention({ open: true })`), `isDateMention`, `isLinkMention`, `linkMention`, `formatDate` (use `formatDateRange`), `parseDate`, `normalizeDate`, `toISODateTime`, `fromISODateTime` and `isTimeZone`, and `useToday` from `/react`, are no longer exported.
+Breaking: `deleteMentionBefore` and `selectMentionBefore` (use `defineMentions({ backspace })`), `pageLinkRule` (use `defineMentions({ resolvePage })`), `openDatePicker` (use `insertToday`), `isDateMention`, `isLinkMention`, `linkMention`, `formatDate` (use `formatDateRange`), `parseDate`, `normalizeDate`, `toISODateTime`, `fromISODateTime` and `isTimeZone`, and `useToday` from `/react`, are no longer exported.
 
 `defineDateMentions()` adds the `"date"` block type to core's `blockTypes`, so a `/` menu offers a date only where dates are.
 
 Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `closeDatePicker`, `mentionBeforeToText` are now `Command` values, so write `closeDatePicker(state, dispatch)` and bind `closeDatePicker` in a keymap, not `closeDatePicker()`.
+
+Breaking: `insertDateMention(date, { range?, open? })` takes the date first and needs it (was `insertDateMention({ date?, range?, open? })`), and `insertToday` puts today in with its picker open, as `/date` does.

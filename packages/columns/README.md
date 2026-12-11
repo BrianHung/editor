@@ -42,7 +42,7 @@ After an edit, the editor keeps rows whole: a row left with one column gives way
 
 `@editor-components/columns/react` has `useColumnResize()`: the gap under the pointer, an `anchor` the size of the gap, and `handleProps` for a handle over it (`[data-slot=column-resize]`). Dragging the handle shares the row between the two columns and stores their widths when it ends. `@editor-components/columns/styles.css` lays out the columns from the `--editor-column-*` tokens. The registry's `column-controls` builds the handle on Base UI.
 
-Commands: `insertColumns(count?)`, `wrapInColumns(count?)`, `placeBeside({ from, to, target, side })` and `setColumnWidths(widths, pos)`. `columnWidthsOf(row)` reads a row's shares.
+Commands: `insertColumns(count)`, `wrapInColumns(count)`, `placeBeside({ from, to, target, side })` and `setColumnWidths(widths, pos)`. `columnWidthsOf(row)` reads a row's shares.
 
 ## Markdown
 

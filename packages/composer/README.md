@@ -27,7 +27,7 @@ const message = union(defineComposer({ attachments: true }), messageSchema);
 /** The app's own button: opens the `/` menu, as typing `/` would. */
 function SlashButton() {
   const run = useCommand();
-  return <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => run(openCompletion({ trigger: "/" }))}>/</button>;
+  return <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => run(openCompletionWith("/"))}>/</button>;
 }
 
 /** The app's own model select, reading the box. */
@@ -152,7 +152,7 @@ Who gets a key is priority: a menu's keys are `highest`, so an open `@` menu's E
 
 ### Menus
 
-The box knows no menu and no trigger: which menus there are, and what opens them (`/`, `@`, `:`, `#`, or `+`), are the editor's completion sources (`@editor-components/autocomplete`'s `completionSources`, or `defineAutocomplete({ sources })`). An open menu binds Enter and Escape at a higher priority, so it takes Enter before the composer sends. A button opens one as typing its trigger would, with `openCompletion({ trigger: "/" })`.
+The box knows no menu and no trigger: which menus there are, and what opens them (`/`, `@`, `:`, `#`, or `+`), are the editor's completion sources (`@editor-components/autocomplete`'s `completionSources`, or `defineAutocomplete({ sources })`). An open menu binds Enter and Escape at a higher priority, so it takes Enter before the composer sends. A button opens one as typing its trigger would, with `openCompletionWith("/")`.
 
 `menuAnchor` says what they open against: `"caret"` (the default), `"box"` (the whole box, at its edge, as Slack's and Claude's open above it), or an element or virtual anchor of the app's. A menu reads it from `useComposer().menuAnchor` and hands it to Base UI's positioner: `anchor={menuAnchor ?? useAutocomplete().anchor}`.
 

@@ -1,4 +1,4 @@
-import { closeMath, type MathExit, mathEditingOf, setMathSource } from "@editor-components/math";
+import { closeMath, closeMathTo, type MathExit, mathEditingOf, setMathSource } from "@editor-components/math";
 import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
 import { renderMath } from "./render";
@@ -39,7 +39,7 @@ export function useMathEditor(): UseMathEditor {
   const error = ready && latex.trim() ? (renderMath(latex, block)?.error ?? null) : null;
   const close = useCallback(
     (exit?: MathExit, focusText = true) => {
-      if (!view || !closeMath(exit)(view.state, view.dispatch)) return;
+      if (!view || !(exit ? closeMathTo(exit) : closeMath)(view.state, view.dispatch)) return;
       if (focusText) view.focus();
     },
     [view],

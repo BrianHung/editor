@@ -1,15 +1,15 @@
 import {
   acceptsMediaLink,
   closeMediaPicker,
-  editMediaCaption,
+  editMediaCaptionAt,
   isMedia,
   type MediaAlign,
   mediaAttrsOf,
   mediaPickerOf,
   mediaSourceOf,
   type MediaWidth,
-  openMediaPicker,
-  removeMedia,
+  openMediaPickerAt,
+  removeMediaAt,
   replaceMedia,
   selectedMediaOf,
   setMediaAttrs,
@@ -197,11 +197,11 @@ export function useMediaToolbar({ types }: UseMediaOptions = {}): UseMediaToolba
     toggleCaption: useCallback(() => {
       if (pos === null || !view) return;
       if (block?.inCaption) run((state, dispatch) => (dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, pos))), true));
-      else run(editMediaCaption(pos));
+      else run(editMediaCaptionAt(pos));
     }, [run, view, pos, block?.inCaption]),
     // The picker takes focus, not the text.
-    replace: useCallback(() => pos !== null && view && openMediaPicker(pos)(view.state, view.dispatch), [view, pos]),
-    remove: useCallback(() => pos !== null && run(removeMedia(pos)), [run, pos]),
+    replace: useCallback(() => pos !== null && view && openMediaPickerAt(pos)(view.state, view.dispatch), [view, pos]),
+    remove: useCallback(() => pos !== null && run(removeMediaAt(pos)), [run, pos]),
     anchor: useFrameAnchor(view, pos),
     popupProps,
   };

@@ -7,3 +7,5 @@ First release. A handle beside the block under the pointer: drag it to move the 
 Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `closeBlockMenu`, `hideBlockHandle` are now `Command` values, so write `closeBlockMenu(state, dispatch)` and bind `closeBlockMenu` in a keymap, not `closeBlockMenu()`.
 
 Breaking: the block under the pointer is no longer editor state, so a pointer crossing blocks makes no transaction (no plugin's `apply`, no decorations, no `useEditorState` selector run). `blockHandleOf(state).hovered` is gone; `blockHoverOf(view)` is a store of it (`get`, `subscribe`), mapped through another peer's edit and cleared when you type. `hideBlockHandle` needs the view as its third argument. `useBlockHandle()` returns the same shape.
+
+Breaking: `openBlockMenu` is a `Command` value, for the handle; from the keyboard it is the named command `showBlockMenu` (⌘/). `OpenBlockMenuOptions` is gone.

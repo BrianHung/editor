@@ -118,9 +118,9 @@ export const colorOf = (state: EditorState) => markColorOf(state, "color", state
 /** The selected text's background as stored, or null when it has none or a mix. */
 export const backgroundOf = (state: EditorState) => markColorOf(state, "background", state.schema.marks.color);
 
-/** Give the selection a background, or take it off when all of it has one. */
+/** Give the selection the background `value`, or take it off when all of it has one. */
 export const toggleBackground =
-  (value = "yellow"): Command =>
+  (value: string): Command =>
   (state, dispatch) =>
     setBackground(backgroundOf(state) ? null : value)(state, dispatch);
 

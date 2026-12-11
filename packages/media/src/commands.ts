@@ -101,10 +101,14 @@ export const setMediaAttrs =
 /** Align a media block narrower than its column, the selected one by default: `start`, `center` or `end`. */
 export const setMediaAlign = (align: MediaAlign, pos?: number): Command => setMediaAttrs({ align }, pos);
 
-/** Remove a media block, the selected one by default, the cursor going to the nearest line. */
-export const removeMedia =
-  (pos?: number): Command =>
-  (state, dispatch) => {
+/** Remove the selected media block, the cursor going to the nearest line. */
+export const removeMedia: Command = remove();
+
+/** Remove the media block at `pos`, as `removeMedia` does the selected one. */
+export const removeMediaAt = (pos: number): Command => remove(pos);
+
+function remove(pos?: number): Command {
+  return (state, dispatch) => {
     const block = mediaAt(state, pos);
     if (!block) return false;
     if (dispatch) {
@@ -114,17 +118,23 @@ export const removeMedia =
     }
     return true;
   };
+}
 
-/** Put the cursor at the end of a media block's caption (the selected block's by default), which shows while it is there. */
-export const editMediaCaption =
-  (pos?: number): Command =>
-  (state, dispatch) => {
+/** Put the cursor at the end of the selected media block's caption, which shows while it is there. */
+export const editMediaCaption: Command = editCaption();
+
+/** Put the cursor at the end of the caption of the media block at `pos`. */
+export const editMediaCaptionAt = (pos: number): Command => editCaption(pos);
+
+function editCaption(pos?: number): Command {
+  return (state, dispatch) => {
     const block = mediaAt(state, pos);
     // A block with no caption (a file, an atom) has nowhere to go.
     if (!block?.node.type.inlineContent) return false;
     dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, block.pos + 1 + block.node.content.size)).scrollIntoView());
     return true;
   };
+}
 
 /**
  * ⌘⌥M: from a selected media block to the end of its caption; from the caption back to the block.
@@ -133,20 +143,25 @@ export const editMediaCaption =
 export const toggleMediaCaption: Command = (state, dispatch) => {
   const found = selectedMediaOf(state);
   if (!found) return false;
-  if (!found.inCaption) return editMediaCaption(found.pos)(state, dispatch);
+  if (!found.inCaption) return editMediaCaptionAt(found.pos)(state, dispatch);
   dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, found.pos)).scrollIntoView());
   return true;
 };
 
-/** Open the picker of a media block (the selected one by default), selecting it: to give it a source, or another one. */
-export const openMediaPicker =
-  (pos?: number): Command =>
-  (state, dispatch) => {
+/** Open the selected media block's picker: to give it a source, or another one. */
+export const openMediaPicker: Command = openPicker();
+
+/** Open the picker of the media block at `pos`, selecting it. */
+export const openMediaPickerAt = (pos: number): Command => openPicker(pos);
+
+function openPicker(pos?: number): Command {
+  return (state, dispatch) => {
     const block = mediaAt(state, pos);
     if (!block) return false;
     dispatch?.(setMediaPicker(state.tr.setSelection(NodeSelection.create(state.doc, block.pos)), block.pos));
     return true;
   };
+}
 
 /** Close the media picker. Fails when none is open, so Escape goes on to others. */
 export const closeMediaPicker: Command = (state, dispatch) => {

@@ -41,8 +41,6 @@ const inItemBody = (state: EditorState) => {
 // command whole, for a key of its own (Shift+Enter in a message box). In an item's body it splits
 // only the line, as in Notion, leaving the item whole: only an item's first line starts the next.
 const splitItem: Command = (state, dispatch, view) => !inItemBody(state) && forListItem(pmSplitListItem)(state, dispatch, view);
-const split = chainCommands(splitItem, liftEmpty);
-const splitLeaving = chainCommands(leaveEmpty, splitItem);
 const sink = forListItem(sinkListItem);
 
 /**
@@ -110,17 +108,14 @@ const convertingInputRule = (regexp: RegExp, type: NodeType, getAttrs?: (match: 
 export const toggleBulletList: Command = toggleList("bullet_list");
 /** Wrap the selection in a numbered list, lift it out of one, or turn the list it is in into one. */
 export const toggleOrderedList: Command = toggleList("ordered_list");
-/** Options for `continueList`. */
-export interface ContinueListOptions {
-  /** Where an empty item goes: out one level (the default, as Enter does), or out of the whole list. */
-  leave?: "level" | "list";
-}
 
 /**
- * Start the next list item at the selection, or move an empty one out a level, or out of the list
- * (Enter). prosemirror-schema-list's `splitListItem` is the first half.
+ * Start the next list item at the selection, or move an empty one out a level (Enter).
+ * prosemirror-schema-list's `splitListItem` is the first half.
  */
-export const continueList = ({ leave = "level" }: ContinueListOptions = {}) => (leave === "list" ? splitLeaving : split);
+export const continueList: Command = chainCommands(splitItem, liftEmpty);
+/** Start the next list item at the selection, or take an empty one out of the whole list, as a chat box's Enter does. */
+export const continueOrLeaveList: Command = chainCommands(leaveEmpty, splitItem);
 /** Nest the list item at the selection one level deeper (Tab). */
 export const indentListItem: Command = sink;
 /** Move the list item at the selection one level out, or out of its list (Shift+Tab). */
@@ -148,7 +143,7 @@ export function defineList() {
       },
     }),
     defineNodes({ list_item: { content: "paragraph block*", defining: true, parseDOM: [{ tag: "li" }], toDOM: () => ["li", 0] } }),
-    enter.handler(split),
+    enter.handler(continueList),
     deleteBackward.handler(liftWholeItem),
     deleteBackward.handler(liftItemBody),
     deleteBackward.handler(joinAfterList),

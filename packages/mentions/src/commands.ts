@@ -51,7 +51,7 @@ export const deleteMentionBefore: Command = (state, dispatch) => {
 
 /**
  * Backspace just after a mention turns it back into its text, less the last character
- * (`@Ada Lovelac`). Follow it with autocomplete's `openCompletion()` to open the list on that text,
+ * (`@Ada Lovelac`). Follow it with autocomplete's `openCompletion` to open the list on that text,
  * so the next pick replaces it.
  */
 export const mentionBeforeToText: Command = (state, dispatch) => {

@@ -2,7 +2,7 @@ import { rectOf, shallowEqual, useEditorState, useEditorView, type VirtualAnchor
 import type { EditorView } from "prosemirror-view";
 import { type MouseEvent, useCallback, useMemo } from "react";
 import {
-  acceptCompletion,
+  acceptCompletionAt,
   type AutocompleteState,
   autocompleteOf,
   type Completion,
@@ -96,7 +96,7 @@ export function useAutocomplete<C extends Completion = Completion>(): UseAutocom
   const accept = useCallback(
     (index: number) => {
       if (!view) return;
-      acceptCompletion(index)(view.state, view.dispatch, view);
+      acceptCompletionAt(index)(view.state, view.dispatch, view);
       view.focus();
     },
     [view],

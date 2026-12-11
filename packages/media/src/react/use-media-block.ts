@@ -5,8 +5,8 @@ import {
   mediaPickerOf,
   mediaUploadAt,
   type MediaWidth,
-  openMediaPicker,
-  removeMedia,
+  openMediaPickerAt,
+  removeMediaAt,
   retryMediaUpload,
   setMediaAttrs,
   spansWidth,
@@ -172,7 +172,7 @@ export function useMediaBlockState({
   const setPickerOpen = useCallback(
     (open: boolean) => {
       if (!view || open === (mediaPickerOf(view.state) === getPos())) return;
-      (open ? openMediaPicker(getPos()) : closeMediaPicker)(view.state, view.dispatch);
+      (open ? openMediaPickerAt(getPos()) : closeMediaPicker)(view.state, view.dispatch);
     },
     [view, getPos],
   );
@@ -180,7 +180,7 @@ export function useMediaBlockState({
     if (view && !view.isDestroyed) void retryMediaUpload(view, getPos());
   }, [view, getPos]);
   const remove = useCallback(() => {
-    if (view && !view.isDestroyed) removeMedia(getPos())(view.state, view.dispatch);
+    if (view && !view.isDestroyed) removeMediaAt(getPos())(view.state, view.dispatch);
   }, [view, getPos]);
 
   /** The size a handle moved by `dx`, `dy` from where it started gives, from the frame's size then. */

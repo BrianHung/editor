@@ -10,7 +10,7 @@ export interface CalloutAttrs {
 }
 
 /** Wrap the selected blocks in a callout, or lift them out of the one they are in. */
-export const toggleCallout = (attrs?: Partial<CalloutAttrs>) => toggleWrap("callout", attrs);
+export const toggleCallout: Command = toggleWrap("callout");
 
 /**
  * Backspace at the start of a callout's first line: the callout is undone, its blocks left where it
@@ -32,7 +32,7 @@ const unwrapAtStart: Command = (state, dispatch) => {
 export type CalloutOptions = Partial<CalloutAttrs>;
 
 /**
- * Callouts: blocks in a tinted box with an emoji, and `toggleCallout()`. The colour is a name your
+ * Callouts: blocks in a tinted box with an emoji, and `toggleCallout`. The colour is a name your
  * theme styles (`[data-color=yellow]`). The icon (`[data-slot=callout-icon]`) is decoration, hidden from
  * screen readers; to let people change it, draw it as a button in a node view. Backspace at the
  * start of its first line undoes the callout, leaving its blocks.
@@ -69,7 +69,7 @@ export function defineCallout({ icon = "💡", color = "gray" }: CalloutOptions 
       keywords: ["note", "aside"],
       icon: "callout",
       node: "callout",
-      turnInto: turnInto(toggleCallout(), { into: "callout", children: true }),
+      turnInto: turnInto(toggleCallout, { into: "callout", children: true }),
       isActive: (state) => isActive(state, "callout"),
     }),
   );

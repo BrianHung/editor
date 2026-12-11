@@ -1,5 +1,5 @@
 import { Menu } from "@base-ui/react/menu";
-import { defineAutocomplete, openCompletion } from "@editor-components/autocomplete";
+import { defineAutocomplete, openCompletion, openCompletionWith } from "@editor-components/autocomplete";
 import { continueListOnSend, defineComposer, editLastOnArrowUp, newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
 import { defineKeymap, isActive, Priority, union, withPriority } from "@editor-components/core";
 import { toggleBlockquote } from "@editor-components/extensions/blockquote";
@@ -49,7 +49,7 @@ export function slackMessage() {
       defineKeymap({
         Backspace: (state, dispatch, view) => {
           if (!mentionBeforeToText(state, dispatch)) return false;
-          if (view) openCompletion()(view.state, view.dispatch, view);
+          if (view) openCompletion(view.state, view.dispatch, view);
           return true;
         },
       }),
@@ -335,7 +335,7 @@ function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatti
           aria-label="Mention someone"
           className={ICON}
           onMouseDown={(e) => e.preventDefault()}
-          onClick={() => run(openCompletion({ trigger: "@" }))}
+          onClick={() => run(openCompletionWith("@"))}
         >
           <EditorIcons.at className="size-[18px]" />
         </button>
@@ -361,7 +361,7 @@ function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatti
           disabled={!empty}
           className={`${ICON} @max-[400px]:hidden`}
           onMouseDown={(e) => e.preventDefault()}
-          onClick={() => run(openCompletion({ trigger: "/" }))}
+          onClick={() => run(openCompletionWith("/"))}
         >
           <EditorIcons.shortcuts className="size-[18px]" />
         </button>

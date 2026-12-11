@@ -1,5 +1,5 @@
 import { formatFileSize } from "@editor-components/core";
-import { type FileAttrs, fileAttrsOf, isSafeMediaSrc, openMediaPicker, setMediaAttrs } from "@editor-components/media";
+import { type FileAttrs, fileAttrsOf, isSafeMediaSrc, openMediaPickerAt, setMediaAttrs } from "@editor-components/media";
 import { useEditorView } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { useCallback } from "react";
@@ -70,7 +70,7 @@ export function useFileBlock(): UseFileBlock {
     download: useCallback(() => downloadFile(attrs.src, attrs.name), [attrs.src, attrs.name]),
     rename: useCallback((name: string) => run((view, pos) => setMediaAttrs({ name }, pos, "file")(view.state, view.dispatch)), [run]),
     // The picker takes focus, not the text.
-    replace: useCallback(() => run((view, pos) => openMediaPicker(pos)(view.state, view.dispatch)), [run]),
+    replace: useCallback(() => run((view, pos) => openMediaPickerAt(pos)(view.state, view.dispatch)), [run]),
     remove: block.remove,
   };
 }

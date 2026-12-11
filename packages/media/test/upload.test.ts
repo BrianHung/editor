@@ -12,14 +12,14 @@ import {
   defineUploadPresence,
   defineVideo,
   type MediaUpload,
-  type MediaUploadOptions,
   mediaUploadAt,
-  removeMedia,
+  type MediaUploadOptions,
+  removeMediaAt,
   replaceMedia,
   retryMediaUpload,
+  uploadMedia,
   type UploadPresence,
   type UploadPresenceEntry,
-  uploadMedia,
 } from "../src";
 
 let current: { destroy(): void } | undefined;
@@ -223,7 +223,7 @@ test("deleting a block mid-upload stops its upload, even one that doesn't listen
   const { view, select } = page(() => new Promise(() => {}));
   select(1);
   const done = uploadMedia(view, [png()]);
-  removeMedia(0)(view.state, view.dispatch);
+  removeMediaAt(0)(view.state, view.dispatch);
   expect(await done).toBe(true);
   expect(view.state.doc.toString()).toBe("doc(paragraph)");
 });
@@ -394,7 +394,7 @@ test("another peer sees that an upload failed, with Remove rather than Retry", a
   await done;
   await vi.waitFor(() => expect(mediaUploadAt(ben.state, 0)).toMatchObject({ status: "failed", local: false, name: "photo.png" }));
   expect(mediaUploadAt(ada.state, 0)).toMatchObject({ status: "failed", local: true });
-  removeMedia(0)(ben.state, ben.dispatch);
+  removeMediaAt(0)(ben.state, ben.dispatch);
   sync();
   expect(ada.state.doc.toString()).toBe("doc(paragraph)");
 });
@@ -408,7 +408,7 @@ test("an upload whose uploader leaves (its presence ends) shows the others it di
   ada.destroy();
   await vi.waitFor(() => expect(room.lists.get("ada")).toEqual([]));
   await vi.waitFor(() => expect(mediaUploadAt(ben.state, 0)).toMatchObject({ status: "stale", name: "photo.png" }));
-  removeMedia(0)(ben.state, ben.dispatch);
+  removeMediaAt(0)(ben.state, ben.dispatch);
   expect(ben.state.doc.toString()).toBe("doc(paragraph)");
 });
 

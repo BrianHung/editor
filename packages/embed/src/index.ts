@@ -1,7 +1,7 @@
 import { blockTypes, defineBlockWidth, defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
 import { pasteLinkChoices } from "@editor-components/extensions/link";
-import { defineMediaBlock } from "@editor-components/media";
-import { frameAttrs, insertEmbed, pasteAs, resolveIn } from "./commands";
+import { defineMediaBlock, insertMedia } from "@editor-components/media";
+import { frameAttrs, pasteAs, resolveIn } from "./commands";
 import { type EmbedPaste, embedPlugins, type FetchBookmark, pasteEmbedLink } from "./plugin";
 import { type EmbedProvider, embedProviders, genericProvider } from "./providers";
 import { bookmark, embed, serializeEmbedsWith } from "./schema";
@@ -108,7 +108,7 @@ export function defineEmbed({ providers: given = [], generic = false, paste = "m
       keywords: ["iframe", "video", "youtube", "vimeo", "loom", "figma", "codepen", "maps", "spotify", "tweet", "x"],
       icon: "embed",
       node: "embed",
-      insert: insertEmbed(),
+      insert: insertMedia("embed"),
     }),
   );
 }
