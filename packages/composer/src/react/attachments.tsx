@@ -1,13 +1,13 @@
 import {
   type Attachment as AttachmentValue,
   attachmentsOf,
-  composerOf,
   removeAttachment,
   retryAttachment,
+  trayFocusRequested,
   uploadProgressOf,
 } from "@editor-components/composer";
 import { formatFileSize } from "@editor-components/core";
-import { useEditorState, useEditorView } from "@editor-components/react";
+import { useEditorState, useEditorView, useEffectListener } from "@editor-components/react";
 import { Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import {
@@ -18,7 +18,6 @@ import {
   type ReactNode,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useRef,
   useSyncExternalStore,
@@ -58,15 +57,9 @@ export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function
     },
     [ref],
   );
-  // ← or ↑ from the start of the text (`focusAttachments`) asks for the last file.
-  const requests = useEditorState((state) => composerOf(state)?.trayFocusRequests ?? 0);
-  const seen = useRef(requests);
-  useEffect(() => {
-    if (requests === seen.current) return;
-    seen.current = requests;
-    // After the commit: focus leaving the text makes the editor dispatch, which can't flush inside one.
-    queueMicrotask(() => items(tray.current).at(-1)?.focus());
-  }, [requests]);
+  // ← or ↑ from the start of the text (`focusAttachments`) asks for the last file. Not inside the
+  // view's update: focus leaving the text makes the editor dispatch, which can't flush inside one.
+  useEffectListener(trayFocusRequested, () => queueMicrotask(() => items(tray.current).at(-1)?.focus()));
 
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);

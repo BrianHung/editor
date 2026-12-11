@@ -4,6 +4,7 @@
 
 Breaking: the React package is reshaped since `1.0.0-alpha.0`.
 
+- `useEffectListener(effect, fn)` runs `fn` for each effect of a kind a transaction carries, with the latest render's closure, under `Editor.Root` or `Editor.Provider`: the React side of an event.
 - `Editor.Root`, `Editor.Content` and `Editor.Provider` are the parts (`EditorRoot`, `EditorContent` and their props types are gone). `Editor.Provider` gives the hooks to a view you own, such as a composer's. `Editor.Root` takes `mode` (in place of `editable`) and `schema`.
 - Removed: `BubbleMenu`, `Toolbar`, `SuggestionMenu`, `useSuggestionMenu` and `useFloatingAt`. Their replacements are `@editor-components/toolbar` and `@editor-components/autocomplete`, and anchors (`elementAnchor`, `lineAnchor`, `rangeAnchor`, `VirtualAnchor`) that any popover library can position against.
 - Node and mark views as components: `defineNodeComponents({ name: Component })`, `defineMarkComponents`, and `useNodeProps()` inside a view.

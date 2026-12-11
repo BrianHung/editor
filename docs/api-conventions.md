@@ -144,6 +144,45 @@ A plugin's state changes through effects: `defineEffect<T>()` makes one, a comma
 `addEffects(tr, effect.of(value))`, and the plugin reads it with `effectOf(tr, effect)`. Never through
 `tr.setMeta`, whose key and value nothing types.
 
+## Events
+
+Something that happens because of a transaction (a callback runs, focus moves into a toolbar) is an
+**event**: an effect that no plugin state keeps, heard by a listener. It is never a counter in
+plugin state for a view or a hook to compare with the last one it saw.
+
+```ts
+// The package: the command dispatches the effect, and nothing stores it.
+export const toolbarFocusRequested = defineEffect<null>();
+dispatch(addEffects(state.tr, toolbarFocusRequested.of(null)).setMeta("addToHistory", false));
+
+// Heard in an extension…
+onEffect(cancelled, (_, { view }) => handlersOf(view).onCancel?.());
+// …or in a component, with the latest render's closure.
+useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
+```
+
+- **One mechanism, after CodeMirror's.** `transactionListeners` is core's one listener facet, as
+  `EditorView.updateListener` is CodeMirror's: each listener gets a `TransactionUpdate`
+  (`{ view, tr, startState, state }`) for every transaction the view applies, appended ones
+  included, once each, in order, after the view has drawn it. `onEffect(type, fn)` is a listener for
+  one kind of effect, and `useEffectListener(type, fn)` in `@editor-components/react` is the same for
+  a component. `addTransactionListener(view, fn)` adds one to a running view, which is how the hook
+  works without reconfiguring the editor (so it works under `Editor.Provider` too).
+- **Why not a counter.** A counter makes state of something that isn't, every hook that reads it
+  keeps a ref of the last value it saw, and a dry run of a command must not bump it. A listener hears
+  the transaction itself, so it fires once per transaction, and never for a command asked without
+  `dispatch`.
+- **Why a log, not the state before.** React draws only the newest of several states dispatched in
+  one task, so a plugin view's `update(view, prevState)` can skip a state, and the effects of the
+  transaction that made it. Every editor `resolve` makes logs its transactions (the `transactions`
+  plugin), and each view tells its listeners of those it hasn't yet, then lets go of them.
+- **Where events don't go.** An effect travels with the transaction it was dispatched with, on the
+  peer that dispatched it: another peer's edit arrives as a transaction of its own, which that
+  peer's listeners hear, without the first peer's effects. A listener that reports changes (comments'
+  `onChange`) skips remote transactions with `isRemoteTransaction`, as a plugin that writes does.
+- **Data stays in options.** What a package asks the app for and waits on (an upload, a link's
+  title, `onSend`'s promise) is a function the app gives it, not an event.
+
 ## Hooks: `use*`
 
 - A hook is `use<Feature>(options?)`. Its options type is `Use<Feature>Options`, and a hook that
@@ -294,7 +333,8 @@ the packages safe under any collaboration binding:
    upload's progress in a decoration, shows as an empty block to everyone else. Store a marker in the
    document if other peers need to know.
 8. **UI state is not an edit.** Opening a menu or a find bar dispatches a transaction with an effect
-   (`defineEffect` from core), no document change, and `addToHistory: false`.
+   (`defineEffect` from core), no document change, and `addToHistory: false`. So does an event
+   (asking a toolbar for focus), which only listeners hear.
 
 Test a plugin that writes to the document with two peers (`test-utils` runs peers through
 prosemirror-collab): check that both documents end the same and that neither wrote anything twice.

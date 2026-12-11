@@ -262,8 +262,8 @@ describe("resolving again", () => {
     const { plugins } = resolve(union(basics(), definePlugin(a), definePlugin(b), definePlugin(new Plugin({ key: new PluginKey("one") }))));
     expect(plugins).toContain(a);
     expect(plugins).not.toContain(b);
-    // A key made apart is another key, however it is named.
-    expect(plugins.filter((p) => p.spec.key)).toHaveLength(2);
+    // A key made apart is another key, however it is named. The third is the transaction log's.
+    expect(plugins.filter((p) => p.spec.key)).toHaveLength(3);
     expect(() => EditorState.create({ schema: resolve(basics()).schema, plugins })).not.toThrow();
   });
 

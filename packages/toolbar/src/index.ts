@@ -3,14 +3,19 @@ import { type Command, type EditorState, Plugin, PluginKey, type Selection } fro
 
 /** What `bubbleMenuOf` reads. */
 export interface BubbleMenuState {
-  /** How many times the toolbar was asked to take focus (`focusToolbar`, Alt+F10); a change asks once more. */
-  focusRequests: number;
   /** The selection the toolbar was put away for (`dismissBubbleMenu`), until the selection changes. */
   dismissed: Selection | null;
 }
 
 const key = new PluginKey<BubbleMenuState>("bubble-menu");
 const setState = defineEffect<BubbleMenuState>();
+
+/**
+ * The toolbar over the selection was asked to take focus (`focusToolbar`, Alt+F10): an event, not
+ * state. `useBubbleMenu` hears it and focuses the toolbar's first button; a toolbar of your own
+ * listens with `useEffectListener(toolbarFocusRequested, …)`.
+ */
+export const toolbarFocusRequested = defineEffect<null>();
 
 /** The bubble menu's state, or null in an editor without `defineBubbleMenu`. */
 export const bubbleMenuOf = (state: EditorState): BubbleMenuState | null => key.getState(state) ?? null;
@@ -20,9 +25,8 @@ export const bubbleMenuOf = (state: EditorState): BubbleMenuState | null => key.
  * selected; the toolbar's hook takes the focus.
  */
 const focusBubbleMenu = (): Command => (state, dispatch) => {
-  const value = key.getState(state);
-  if (!value || state.selection.empty) return false;
-  dispatch?.(addEffects(state.tr, setState.of({ ...value, focusRequests: value.focusRequests + 1 })).setMeta("addToHistory", false));
+  if (!key.getState(state) || state.selection.empty) return false;
+  dispatch?.(addEffects(state.tr, toolbarFocusRequested.of(null)).setMeta("addToHistory", false));
   return true;
 };
 
@@ -70,7 +74,7 @@ export function defineBubbleMenu() {
       new Plugin<BubbleMenuState>({
         key,
         state: {
-          init: () => ({ focusRequests: 0, dismissed: null }),
+          init: () => ({ dismissed: null }),
           apply: (tr, value) => {
             const next = effectOf(tr, setState) ?? value;
             return next.dismissed && !tr.selection.eq(next.dismissed) ? { ...next, dismissed: null } : next;

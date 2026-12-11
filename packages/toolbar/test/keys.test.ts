@@ -1,9 +1,9 @@
-import { createState, type Extension, union } from "@editor-components/core";
+import { createState, type Extension, onEffect, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { bubbleMenuOf, defineBubbleMenu, focusToolbar } from "../src";
+import { defineBubbleMenu, focusToolbar, toolbarFocusRequested } from "../src";
 
 /** Press a key as ProseMirror names it (`Mod-Shift-h`; Mod is Ctrl here); whether a binding took it. */
 function press(view: EditorView, combo: string) {
@@ -20,14 +20,18 @@ function press(view: EditorView, combo: string) {
 }
 
 let view: EditorView | undefined;
+/** How many times the toolbar was asked for focus, as `useBubbleMenu` hears it. */
+let requested = 0;
 afterEach(() => view?.destroy());
 function mount(extension: Extension, html: string, from: number, to = from) {
-  const state = createState(extension, { content: html });
+  requested = 0;
+  const heard = onEffect(toolbarFocusRequested, () => requested++);
+  const state = createState(union(extension, heard), { content: html });
   view = new EditorView(document.createElement("div"), { state: state.apply(state.tr.setSelection(TextSelection.create(state.doc, from, to))) });
   return view;
 }
 
-const requests = () => bubbleMenuOf(view!.state)?.focusRequests;
+const requests = () => requested;
 
 test("focusToolbar moves with bind, and aria-keyshortcuts names the key it is bound to", () => {
   const moved = mount(union(defineBasicExtension(), defineBubbleMenu(), focusToolbar.bind(["Mod-Shift-y"])), "<p>hello</p>", 1, 6);

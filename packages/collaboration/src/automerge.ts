@@ -1,6 +1,6 @@
 import * as A from "@automerge/automerge/slim";
 import type { SchemaAdapter } from "@automerge/prosemirror";
-import { definePlugin, type Extension, isRemoteTransaction } from "@editor-components/core";
+import { definePlugin, type Extension, isRemoteTransaction, transactionListeners, union } from "@editor-components/core";
 import { Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { editorPosAt, textIndexAt } from "./automerge-positions";
@@ -120,16 +120,15 @@ export function defineAutomergeCursors({ handle, path, adapter, presence, user, 
     };
   });
 
+  /** Each view's `update`, which sends its cursor; `again` sends it even when it hasn't moved. */
+  const publishers = new WeakMap<EditorView, (again?: boolean) => void>();
+
   /**
    * This editor's cursor, out on the `cursor` channel while it has focus: again after each edit made
    * here, though an Automerge cursor doesn't change as text is typed before it, so others see this
-   * person is typing. The state counts edits made here; another peer's arrive outside history.
+   * person is typing. Another peer's edits arrive outside history, and only move it.
    */
-  const publish = new Plugin<number>({
-    state: {
-      init: () => 0,
-      apply: (tr, typed, _old, state) => (tr.docChanged && tr.getMeta("addToHistory") !== false && !isRemoteTransaction(tr, state) ? typed + 1 : typed),
-    },
+  const publish = new Plugin({
     view(view) {
       let sent: string | null = null;
       const send = (cursor: AutomergeCursor | null, again = false) => {
@@ -155,12 +154,10 @@ export function defineAutomergeCursors({ handle, path, adapter, presence, user, 
       const onFocus = () => update();
       view.dom.addEventListener("focusin", onFocus);
       view.dom.addEventListener("focusout", onFocus);
+      publishers.set(view, update);
       return {
-        update(view, prev) {
-          const typed = publish.getState(view.state) !== publish.getState(prev);
-          if (typed || !view.state.selection.eq(prev.selection) || view.state.doc !== prev.doc) update(typed);
-        },
         destroy() {
+          publishers.delete(view);
           view.dom.removeEventListener("focusin", onFocus);
           view.dom.removeEventListener("focusout", onFocus);
           send(null);
@@ -168,6 +165,10 @@ export function defineAutomergeCursors({ handle, path, adapter, presence, user, 
       };
     },
   });
+  const published = transactionListeners.of(({ view, tr, startState, state }) => {
+    const typed = tr.docChanged && tr.getMeta("addToHistory") !== false && !isRemoteTransaction(tr, state);
+    if (typed || tr.docChanged || !state.selection.eq(startState.selection)) publishers.get(view)?.(typed);
+  });
 
-  return definePlugin([collaborationPlugin(activity), listen, publish]);
+  return union(definePlugin([collaborationPlugin(activity), listen, publish]), published);
 }

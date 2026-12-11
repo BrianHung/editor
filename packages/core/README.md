@@ -33,6 +33,7 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `defineFacet`, `facetValue` | Extension points, and their values in a state. |
 | `defineCompartment` | A part of the configuration that can change while the editor runs. |
 | `defineEffect`, `addEffects`, `effectOf`, `effectsOf`, `hasEffect` | Typed values a transaction carries to a plugin's state. See [Effects](#effects). |
+| `transactionListeners`, `onEffect`, `addTransactionListener` | Listeners told of each transaction a view applies, and of each effect of a kind: events. See [Events](#events). |
 | `defineMode`, `setMode`, `modeOf`, `isEditable` | Edit, suggest, comment or view. See [Modes](#modes). |
 | `filterDispatch` | The transaction a view dispatches in place of another, through `facets.dispatchFilters`. |
 | `defineCommand`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent`, `keysOf` | Commands that extensions add handlers to, with `command.handler(fn)`, rebound with `command.bind(keys)`; `keysOf` reads the keys one is bound to. |
@@ -103,6 +104,25 @@ view.dispatch(addEffects(view.state.tr, setOpen.of(true)));
 ```
 
 `effectOf(tr, kind)` is the last value of a kind, `effectsOf(tr, kind)` all of them in order, and `hasEffect(tr, kind)` says whether there is one (for an effect with no value, `defineEffect<null>()`).
+
+## Events
+
+An effect that no plugin state keeps is an event: something that happens because of a transaction, such as a callback running or focus moving. Listen for it rather than counting it in state:
+
+```ts
+import { addEffects, defineEffect, onEffect, transactionListeners, union } from "@editor-components/core";
+
+const cancelled = defineEffect<null>();
+const extension = union(
+  onEffect(cancelled, (_, { view }) => onCancel(view)),
+  transactionListeners.of(({ tr, startState, state, view }) => {
+    if (tr.docChanged) save(state.doc);
+  }),
+);
+view.dispatch(addEffects(view.state.tr, cancelled.of(null)));
+```
+
+`transactionListeners` is CodeMirror's `updateListener`: each listener hears every transaction the view applies, appended ones too, once each, in order, after the view has drawn it, and never one a command was only asked about. A view shown several states at once (React draws only the newest of those dispatched in one task) still tells of each. `addTransactionListener(view, fn)` adds one to a running view and returns its removal; `useEffectListener` in `@editor-components/react` is built on it.
 
 ## Facets
 

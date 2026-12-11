@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, type Effect, effectOf, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, defineEffect, type Effect, effectOf, hasEffect, isRemoteTransaction, transactionListeners } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { isHistoryTransaction } from "prosemirror-history";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -29,8 +29,6 @@ interface PluginState extends CommentsState {
   decorations: DecorationSet;
   /** Where each orphaned comment sat in the text that went, so undo can put it back. */
   lost: ReadonlyMap<string, Lost>;
-  /** Goes up each time this peer changes the anchors: by an edit, `addComment` or `removeComment`. */
-  version: number;
 }
 
 /** An orphaned comment's place in the deleted text: its offset from where that text started, and its length. */
@@ -144,17 +142,15 @@ export interface CommentsOptions {
  * active comment's. Clicking commented text makes its comment active (the shortest, where comments
  * overlap); clicking other text clears it.
  */
-export function commentsPlugin({ onChange }: CommentsOptions = {}): Plugin<PluginState> {
+export function commentsPlugin(): Plugin<PluginState> {
   return new Plugin<PluginState>({
     key,
     state: {
-      init: () => ({ comments: [], active: null, decorations: DecorationSet.empty, lost: new Map(), version: 0 }),
+      init: () => ({ comments: [], active: null, decorations: DecorationSet.empty, lost: new Map() }),
       apply(tr, prev, _old, state) {
         const mapped = tr.docChanged ? mapComments(tr, prev.comments, prev.lost) : { comments: prev.comments, lost: prev.lost, restored: false };
         let { comments, lost } = mapped;
         let active = prev.active;
-        // Another peer's edit moves the anchors here as it does there, but it is theirs to report.
-        let local = comments !== prev.comments && !isRemoteTransaction(tr, state);
         const set = effectOf(tr, setEffect);
         const add = effectOf(tr, addEffect);
         const removed = effectOf(tr, removeEffect);
@@ -163,24 +159,20 @@ export function commentsPlugin({ onChange }: CommentsOptions = {}): Plugin<Plugi
           const loaded = set.map((a) => comment(state.doc, a));
           if (!same(loaded, comments)) comments = loaded;
           lost = new Map([...lost].filter(([id]) => comments.some((c) => c.id === id && c.orphaned)));
-          local = false;
         } else if (add) {
           const added = comment(state.doc, add);
           comments = comments.some((c) => c.id === added.id) ? comments.map((c) => (c.id === added.id ? added : c)) : [...comments, added];
-          local = true;
         } else if (removed !== undefined) {
           comments = comments.filter((c) => c.id !== removed);
-          local = true;
         } else if (activated !== undefined) active = activated;
         if (active && !comments.some((c) => c.id === active)) active = null;
-        const version = local ? prev.version + 1 : prev.version;
         if (comments === prev.comments && active === prev.active) {
           return tr.docChanged ? { ...prev, lost, decorations: prev.decorations.map(tr.mapping, tr.doc) } : prev;
         }
         // An edit only moves the decorations with the text, unless it put an orphaned comment back.
         const told = set !== undefined || add !== undefined || removed !== undefined || activated !== undefined;
         const decorations = !told && tr.docChanged && !mapped.restored ? prev.decorations.map(tr.mapping, tr.doc) : decorate(state.doc, comments, active);
-        return { comments, active, decorations, lost, version };
+        return { comments, active, decorations, lost };
       },
     },
     props: {
@@ -194,15 +186,25 @@ export function commentsPlugin({ onChange }: CommentsOptions = {}): Plugin<Plugi
         return false;
       },
     },
-    view: () => ({
-      update(view, prevState) {
-        const before = key.getState(prevState);
-        const after = key.getState(view.state);
-        if (onChange && before && after && after.version !== before.version) onChange(after.comments);
-      },
-    }),
   });
 }
+
+/**
+ * Whether `tr` changed the anchors here, for this peer to report: `addComment`, `removeComment`, or
+ * its own edit moving or orphaning one. Not `setComments`, which loads what the app has, and not
+ * another peer's edit, which moves the anchors here as it does there but is theirs to report.
+ */
+function changedHere(tr: Transaction, startState: EditorState, state: EditorState): boolean {
+  if (hasEffect(tr, setEffect)) return false;
+  if (hasEffect(tr, addEffect) || hasEffect(tr, removeEffect)) return true;
+  return key.getState(state)?.comments !== key.getState(startState)?.comments && !isRemoteTransaction(tr, state);
+}
+
+/** `onChange`, told of each transaction that changed the anchors here. */
+export const commentsListener = ({ onChange }: CommentsOptions = {}) =>
+  transactionListeners.of(({ tr, startState, state }) => {
+    if (onChange && changedHere(tr, startState, state)) onChange(commentsOf(state).comments);
+  });
 
 const run = <T>(state: EditorState, dispatch: ((tr: Transaction) => void) | undefined, effect: Effect<T>) => {
   if (!key.getState(state)) return false;

@@ -2,6 +2,7 @@ import {
   addEffects,
   defineCommand,
   defineCompartment,
+  defineEffect,
   defineFacet,
   defineKeymap,
   type EditorMode,
@@ -34,6 +35,7 @@ import {
   useCompartment,
   useEditorState,
   useEditorView,
+  useEffectListener,
   useExtension,
   useKeymap,
   useMode,
@@ -459,4 +461,42 @@ test("the mode prop: view and comment are read-only and say so, a remote edit st
   await act(async () => {});
   expect(shownMode).toBe("view");
   expect(content.getAttribute("contenteditable")).toBe("false");
+});
+
+/** An event for `useEffectListener`, and what its listeners heard. */
+const ping = defineEffect<number>();
+const heard: string[] = [];
+function Listener({ name }: { name: string }) {
+  useEffectListener(ping, (value) => heard.push(`${name} ${value}`));
+  return null;
+}
+function ListeningHost({ name, listening }: { name: string; listening: boolean }) {
+  return (
+    <StrictMode>
+      <Editor.Root extension={extension} defaultContent="<p>hello</p>">
+        <Probe />
+        {listening && <Listener name={name} />}
+        <Editor.Content />
+      </Editor.Root>
+    </StrictMode>
+  );
+}
+
+test("useEffectListener hears each effect once with the latest render's listener, several dispatched in one task included, and stops on unmount", async () => {
+  const { rerender } = render(<ListeningHost name="a" listening />);
+  await act(async () => {});
+  await act(async () => {
+    view.dispatch(addEffects(view.state.tr, ping.of(1)));
+    // A second in the same task: React draws only the newest state.
+    view.dispatch(addEffects(view.state.tr, ping.of(2)));
+  });
+  rerender(<ListeningHost name="b" listening />);
+  await act(async () => {
+    view.dispatch(addEffects(view.state.tr.insertText("!"), ping.of(3)));
+  });
+  rerender(<ListeningHost name="b" listening={false} />);
+  await act(async () => {
+    view.dispatch(addEffects(view.state.tr, ping.of(4)));
+  });
+  expect(heard).toEqual(["a 1", "a 2", "b 3"]);
 });

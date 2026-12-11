@@ -105,6 +105,31 @@ test("with two peers, an edit moves the anchors on both, and only the peer that 
   for (const v of views) v.destroy();
 });
 
+test("each change made here is reported once, when the view is shown several at once, and another peer's never", () => {
+  const reports = { ada: vi.fn(), bob: vi.fn() };
+  const { peers, sync } = collabPeers("<p>hello world</p>", {
+    ada: union(defineBasicExtension(), defineComments({ onChange: reports.ada })),
+    bob: union(defineBasicExtension(), defineComments({ onChange: reports.bob })),
+  });
+  const views = peers.map((peer) => new EditorView(document.createElement("div"), { state: peer.state }));
+  const show = () => {
+    for (const [i, peer] of peers.entries()) views[i]?.updateState(peer.state);
+  };
+  const [ada] = peers as [(typeof peers)[0]];
+  // Three changes before Ada's view is drawn again, as React draws only the newest state.
+  addComment("a", { from: 7, to: 12 })(ada.state, (tr) => ada.edit(() => tr));
+  ada.edit((state) => state.tr.insertText("oh ", 1));
+  removeComment("a")(ada.state, (tr) => ada.edit(() => tr));
+  show();
+  sync();
+  show();
+  show();
+  expect(reports.ada).toHaveBeenCalledTimes(3);
+  expect(reports.ada.mock.calls.map(([comments]) => comments.length)).toEqual([1, 1, 0]);
+  expect(reports.bob).not.toHaveBeenCalled();
+  for (const v of views) v.destroy();
+});
+
 test("in the comment mode a comment is added, replied to and resolved while the text stays as it is, and another peer's edit moves it", () => {
   const { peers, sync } = collabPeers("<p>hello world</p>", {
     ada: union(defineBasicExtension(), defineMode("edit")),

@@ -7,6 +7,7 @@ export {
   useEditable,
   useEditorState,
   useEditorView,
+  useEffectListener,
   useExtension,
   useKeymap,
   useMode,

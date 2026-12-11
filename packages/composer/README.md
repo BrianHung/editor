@@ -92,7 +92,7 @@ Under `Editor.Provider`, the box serves a view the app made and keeps, such as a
 
 ### Keys
 
-Every key runs a named command, bound at high priority: `sendMessage` (`send()`; while an IME composes, Enter is the IME's and never sends), `newLine` (what Enter is in a page: the next list item, a line in code, a new paragraph), `cancelEdit` (`onCancel`, while editing), `editLastMessage` (`onEditLast`, in an empty box) and `focusAttachments` (← or ↑ from the start of the text, into the tray). With no options, Enter and ⌘Enter send, Shift+Enter starts a line, and Escape cancels an edit.
+Every key runs a named command, bound at high priority: `sendMessage` (`send()`; while an IME composes, Enter is the IME's and never sends), `newLine` (what Enter is in a page: the next list item, a line in code, a new paragraph), `cancelEdit` (`onCancel`, while editing), `editLastMessage` (`onEditLast`, in an empty box) and `focusAttachments` (← or ↑ from the start of the text, into the tray, by the event `trayFocusRequested`, which `Composer.Attachments` hears; a tray of your own listens with `useEffectListener`). With no options, Enter and ⌘Enter send, Shift+Enter starts a line, and Escape cancels an edit.
 
 Which key runs which command is a key behaviour: a plain extension that binds one command, to `union` into the editor's extension, beside `defineComposer()`. Pick one per command.
 
@@ -160,7 +160,7 @@ No part checks the viewport. Put the controls in `Start` and `End`, and move the
 
 | Import | Contents |
 |---|---|
-| `@editor-components/composer` | `defineComposer`, `connectComposer`, `configureComposer`, `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`, `focusAttachments`, `sendOnEnter`, `sendOnModEnter`, `newLineOnShiftEnter`, `newLineOnEnter`, `cancelOnEscape`, `editLastOnArrowUp`, `continueListOnSend`, `composerOf`, `isEmpty`, `isPending`, `attachmentsOf`, `uploadProgressOf`, `send`, `addAttachments`, `removeAttachment`, `retryAttachment` |
+| `@editor-components/composer` | `defineComposer`, `connectComposer`, `configureComposer`, `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`, `focusAttachments`, `trayFocusRequested`, `sendOnEnter`, `sendOnModEnter`, `newLineOnShiftEnter`, `newLineOnEnter`, `cancelOnEscape`, `editLastOnArrowUp`, `continueListOnSend`, `composerOf`, `isEmpty`, `isPending`, `attachmentsOf`, `uploadProgressOf`, `send`, `addAttachments`, `removeAttachment`, `retryAttachment` |
 | `@editor-components/composer/react` | `Composer.*`, `useComposer`, `useAttachment`, `useAttachmentProgress`, `ComposerLabels` |
 
 ## License

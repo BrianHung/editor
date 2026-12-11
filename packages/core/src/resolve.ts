@@ -16,6 +16,7 @@ import {
   type Part,
   Priority,
 } from "./extension";
+import { transactionLog } from "./listen";
 import { type Built, byFacet, type Facet, facets, facetsPlugin, type MarkComponent, type NodeComponent, outputOf, sameItems } from "./facet";
 
 /**
@@ -214,7 +215,7 @@ export function resolve<E extends Extension>(
       made.views = v = { from: views, plugin: new Plugin({ props: { nodeViews: views } }) };
     plugins.push(v.plugin);
   }
-  plugins.push(clickCount);
+  plugins.push(clickCount, transactionLog);
   // Last, so a derived input can read every other plugin's state.
   if (!made.facets || !sameItems(made.facets.from, parts) || made.facets.root !== extension || !sameMap(made.facets.contents, compartments))
     made.facets = { from: parts, root: extension, contents: compartments, built: facetsPlugin(groups, statics, extension, compartments) };

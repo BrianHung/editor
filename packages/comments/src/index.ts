@@ -1,5 +1,5 @@
-import { definePlugin } from "@editor-components/core";
-import { type CommentsOptions, commentsPlugin } from "./comments";
+import { definePlugin, union } from "@editor-components/core";
+import { type CommentsOptions, commentsListener, commentsPlugin } from "./comments";
 
 export {
   addComment,
@@ -21,5 +21,8 @@ export {
  * changes from `onChange`.
  */
 export function defineComments(options?: CommentsOptions) {
-  return definePlugin(() => commentsPlugin(options));
+  return union(
+    definePlugin(() => commentsPlugin()),
+    commentsListener(options),
+  );
 }

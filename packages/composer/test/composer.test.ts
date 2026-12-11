@@ -1,5 +1,5 @@
 import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
-import { defineKeymap, type Extension, Priority, union, withPriority } from "@editor-components/core";
+import { addTransactionListener, defineKeymap, effectsOf, type Extension, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
@@ -30,6 +30,7 @@ import {
   sendMessage,
   sendOnEnter,
   sendOnModEnter,
+  trayFocusRequested,
   uploadProgressOf,
 } from "../src";
 
@@ -471,9 +472,31 @@ test("cancelEdit runs onCancel only while editing", async () => {
   expect(onCancel).toHaveBeenCalledTimes(1);
 });
 
+test("each cancelEdit runs onCancel once, when the view is shown several states at once, and a dry run never", () => {
+  const onCancel = vi.fn();
+  const { view, run } = box({ onCancel });
+  run(configureComposer({ editing: true }));
+  let state = view.state;
+  expect(cancelEdit(state, undefined, view)).toBe(true);
+  // Two Escapes before the view is drawn again, as React draws only the newest state.
+  for (let i = 0; i < 2; i++)
+    cancelEdit(
+      state,
+      (tr) => {
+        state = state.apply(tr);
+      },
+      view,
+    );
+  view.updateState(state);
+  view.updateState(state);
+  expect(onCancel).toHaveBeenCalledTimes(2);
+});
+
 test("focusAttachments: ← or ↑ from the start of the text, with files, asks the tray for focus; bind moves it", async () => {
   const { view, run, press, type } = box({ attachments: true });
-  const requests = () => composerOf(view.state)?.trayFocusRequests;
+  let requested = 0;
+  addTransactionListener(view, ({ tr }) => void (requested += effectsOf(tr, trayFocusRequested).length));
+  const requests = () => requested;
   // No files: the arrows are the caret's.
   expect(press("ArrowLeft")).toBe(false);
   run(addAttachments([file("a.txt")]));

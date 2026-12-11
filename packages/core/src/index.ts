@@ -14,6 +14,7 @@ export {
 export { defineInputRule } from "./input-rules";
 export { type Compartment, defineCompartment } from "./compartment";
 export { addEffects, defineEffect, type Effect, type EffectType, effectOf, effectsOf, hasEffect } from "./effect";
+export { addTransactionListener, onEffect, type TransactionListener, type TransactionUpdate, transactionListeners } from "./listen";
 export { allowDocChange, asSuggestion, defineMode, type EditorMode, isAllowedDocChange, isAllowedIn, isEditable, modeOf, setMode } from "./mode";
 export {
   type ComponentTypes,

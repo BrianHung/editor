@@ -1,8 +1,8 @@
-import { bubbleMenuOf } from "@editor-components/toolbar";
+import { bubbleMenuOf, toolbarFocusRequested } from "@editor-components/toolbar";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type KeyboardEvent as ReactKeyboardEvent, type RefCallback, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { rangeAnchor, shallowEqual, useEditorState, useEditorView, useMode, type VirtualAnchor } from "@editor-components/react";
+import { rangeAnchor, shallowEqual, useEditorState, useEditorView, useEffectListener, useMode, type VirtualAnchor } from "@editor-components/react";
 
 /** Options for `useBubbleMenu`. */
 export interface UseBubbleMenuOptions {
@@ -66,10 +66,10 @@ const endOf = (view: EditorView, to: number): VirtualAnchor => ({
 export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOptions = {}): UseBubbleMenu {
   const view = useEditorView();
   const mode = useMode();
-  const { show, focusRequests, from, to } = useEditorState((state) => {
+  const { show, from, to } = useEditorState((state) => {
     const menu = bubbleMenuOf(state);
     if (!menu) throw new Error("useBubbleMenu needs defineBubbleMenu() in the editor's extension.");
-    return { show: shouldShow(state) && !menu.dismissed, focusRequests: menu.focusRequests, from: state.selection.from, to: state.selection.to };
+    return { show: shouldShow(state) && !menu.dismissed, from: state.selection.from, to: state.selection.to };
   }, shallowEqual);
 
   // Focus in the text, the toolbar or a part. Moving between them blurs one and focuses the next in
@@ -118,12 +118,9 @@ export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOption
   const ref = useCallback((node: HTMLElement | null) => {
     element.current = node;
   }, []);
-  const requests = useRef(focusRequests);
-  useEffect(() => {
-    if (requests.current === focusRequests) return;
-    requests.current = focusRequests;
+  useEffectListener(toolbarFocusRequested, () => {
     element.current?.querySelector<HTMLElement>("button:not([aria-disabled=true]):not(:disabled)")?.focus();
-  }, [focusRequests]);
+  });
   const onKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLElement>) => {
       // Only from the toolbar itself: a popup it opened (a menu) closes on Escape first.

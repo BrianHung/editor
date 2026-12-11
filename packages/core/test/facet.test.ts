@@ -68,8 +68,8 @@ describe("facets", () => {
     const items = defineFacet<string>({ enables: plugin });
     const { plugins } = resolve(union(base, items.of("a"), items.of("b"), withPriority(items.of("c"), Priority.high)));
     expect(made).toBe(1);
-    // That plugin, the click count and the facets plugin.
-    expect(plugins).toHaveLength(3);
+    // That plugin, the click count, the transaction log and the facets plugin.
+    expect(plugins).toHaveLength(4);
   });
 
   test("state.reconfigure gives a new configuration fresh values", () => {
@@ -192,9 +192,10 @@ describe("named commands", () => {
         go.handler(() => false),
       ),
     );
-    // The keymap, the click count and the facets plugin.
-    expect(plugins).toHaveLength(3);
-    // Every editor has the click count, and the facets plugin, so compartments can find their configuration.
-    expect(resolve(base).plugins).toHaveLength(2);
+    // The keymap, the click count, the transaction log and the facets plugin.
+    expect(plugins).toHaveLength(4);
+    // Every editor has the click count, the transaction log (for listeners added while it runs), and
+    // the facets plugin, so compartments can find their configuration.
+    expect(resolve(base).plugins).toHaveLength(3);
   });
 });

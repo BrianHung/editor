@@ -1,12 +1,16 @@
 import {
+  addTransactionListener,
   type Compartment,
   defineKeymap,
   type EditorMode,
+  type EffectType,
+  effectsOf,
   type Extension,
   isEditable,
   type KeyBindings,
   modeOf,
   Priority,
+  type TransactionUpdate,
   withPriority,
 } from "@editor-components/core";
 import type { Command, EditorState } from "prosemirror-state";
@@ -150,4 +154,32 @@ export function useKeymap(keys: KeyBindings, { priority = Priority.default }: Us
 export function useCompartment(compartment: Compartment, extension: Extension): void {
   const { reconfigure } = useEditorContext("useCompartment");
   useIsomorphicLayoutEffect(() => reconfigure(compartment, extension), [reconfigure, compartment, extension]);
+}
+
+/**
+ * Run `listener` for each effect of `type` a transaction carries, once per effect, while the
+ * component is mounted: the React side of an event, an effect that no state keeps. The listener is
+ * the latest render's, so it can close over props; it runs after the view has drawn the transaction.
+ *
+ * ```tsx
+ * useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
+ * ```
+ *
+ * It adds no extension (`addTransactionListener`), so it works under `Editor.Provider` too.
+ */
+export function useEffectListener<T>(type: EffectType<T>, listener: (value: T, update: TransactionUpdate) => void): void {
+  const { view } = useEditorContext("useEffectListener");
+  const latest = useRef(listener);
+  useIsomorphicLayoutEffect(() => {
+    latest.current = listener;
+  });
+  useIsomorphicLayoutEffect(
+    () =>
+      view
+        ? addTransactionListener(view, (update) => {
+            for (const value of effectsOf(update.tr, type)) latest.current(value, update);
+          })
+        : undefined,
+    [view, type],
+  );
 }
