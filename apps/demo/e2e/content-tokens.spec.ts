@@ -390,8 +390,9 @@ test("--editor-selection-background colors selected text in the editor alone; un
   expect(browser).not.toEqual(await highlight(page, onPage, false));
   expect(await highlight(page, inEditor)).toEqual(browser);
 
-  // A page's own ::selection shows in the editor too.
-  await page.addStyleTag({ content: "::selection { background: rgb(255, 200, 0) }" });
+  // A page's own ::selection shows in the editor too. It is in a layer before the editor's (Tailwind's
+  // base, in this page), so the token below wins over it.
+  await page.addStyleTag({ content: "@layer base { ::selection { background: rgb(255, 200, 0) } }" });
   const colors = () =>
     page.evaluate((swatches) => swatches.map((s) => getComputedStyle(document.querySelector(s)!, "::selection").backgroundColor), [inEditor, onPage]);
   expect(await colors()).toEqual(["rgb(255, 200, 0)", "rgb(255, 200, 0)"]);
@@ -401,6 +402,10 @@ test("--editor-selection-background colors selected text in the editor alone; un
   await root.evaluate((el) => el.style.setProperty("--editor-selection-background", "rgb(35, 131, 226)"));
   expect(await colors()).toEqual(["rgb(35, 131, 226)", "rgb(255, 200, 0)"]);
   expect(await highlight(page, inEditor)).not.toEqual(await highlight(page, onPage));
+
+  // An unlayered ::selection of the page's wins over the editor's layers, token and all.
+  await page.addStyleTag({ content: "::selection { background: rgb(0, 160, 80) }" });
+  expect(await colors()).toEqual(["rgb(0, 160, 80)", "rgb(0, 160, 80)"]);
 });
 
 /** Where a list's markers and text are, and how they are drawn. */
