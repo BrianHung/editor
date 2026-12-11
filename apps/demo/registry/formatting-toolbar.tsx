@@ -91,8 +91,9 @@ export const useBubblePart = () => useContext(BubblePart);
 
 /**
  * A toolbar button that opens a Base UI menu of blocks ("Turn into", lists). Picking one runs its
- * command and puts focus back in the text; Escape puts it back on the button when the keys opened
- * the menu (`useMenuFocus`).
+ * command and puts focus back in the text, and so does Escape, as in Notion: the next Escape then
+ * closes a toolbar over the selection and selects the block. With `escapeTo="button"`, Escape in a
+ * menu the keys opened goes back to its button instead (`useMenuFocus`), as in a toolbar that stays.
  */
 export function BlockMenu({
   label,
@@ -100,7 +101,7 @@ export function BlockMenu({
   trigger,
   className = toolbarButton,
   contentClassName,
-  escapeTo = "button",
+  escapeTo = "text",
   side = "bottom",
   sideOffset = 6,
   openOnHover = false,
@@ -113,7 +114,7 @@ export function BlockMenu({
   /** Classes for the button; a toolbar button's by default. */
   className?: string;
   contentClassName?: string;
-  /** Where focus goes when Escape closes a menu the keys opened: its button, or back to the text. */
+  /** Where focus goes when Escape closes a menu the keys opened: back to the text (the default), or its button. */
   escapeTo?: "button" | "text";
   /** Which side of the button the menu opens on, and how far from it. */
   side?: "bottom" | "right";

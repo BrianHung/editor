@@ -148,7 +148,7 @@ test("the toolbar floats over the selection and toggles bold", async ({ page }) 
   await expect(toolbar).toBeVisible();
 });
 
-test("a toolbar menu gives focus back to the text after a pick, and on Escape to the button only when the keys opened it", async ({ page }) => {
+test("a toolbar menu gives focus back to the text after a pick and on Escape, however it was opened", async ({ page }) => {
   await page.goto("/gallery/#notion");
   const text = page.getByLabel("Notion page editor", { exact: true });
   const line = text.locator(":scope > p").first();
@@ -167,13 +167,14 @@ test("a toolbar menu gives focus back to the text after a pick, and on Escape to
   await expect(text.locator("h3")).toHaveText(/^Type/);
   expect(await page.evaluate(() => getSelection()?.toString())).toBe("Type");
 
-  // Opened by the keys: Escape goes back to the button, a pick to the text.
+  // Opened by the keys: Escape goes back to the text too, as in Notion, and so does a pick.
   await page.keyboard.press("Alt+F10");
   await expect(turnInto).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(heading).toHaveAttribute("aria-checked", "true");
   await page.keyboard.press("Escape");
-  await expect(turnInto).toBeFocused();
+  await expect(text).toBeFocused();
+  await page.keyboard.press("Alt+F10");
   await page.keyboard.press("Enter");
   await page.getByRole("menuitemradio", { name: "Text", exact: true }).press("Enter");
   await expect(text).toBeFocused();

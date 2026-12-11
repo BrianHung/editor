@@ -1,0 +1,45 @@
+import { expect, type Page, test } from "@playwright/test";
+
+// The default page editor behaves as Notion's page does; its look stays the neutral one.
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/examples/page-editor/");
+});
+
+const textOf = (page: Page) => page.getByLabel("Page text", { exact: true });
+
+/** Select a word of the page's first paragraph, with the pointer: "blocks". */
+async function selectWord(page: Page) {
+  const line = textOf(page).locator(":scope > p").first();
+  await line.getByText("blocks").dblclick();
+  return line;
+}
+
+test("Escape leaves the toolbar's menu for the text, and the next one closes the toolbar and selects the block", async ({ page }) => {
+  const text = textOf(page);
+  const line = await selectWord(page);
+  const toolbar = page.locator("[data-slot=bubble-menu]");
+  const turnInto = toolbar.getByRole("button", { name: /^Turn into/ });
+
+  // Opened by the pointer.
+  await turnInto.click();
+  await expect(page.getByRole("menu", { name: "Turn into" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu", { name: "Turn into" })).toHaveCount(0);
+  await expect(text).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(toolbar).toHaveCount(0);
+  await expect(line).toHaveAttribute("data-block-selected", "");
+
+  // Opened by the keys: the same two presses.
+  await selectWord(page);
+  await page.keyboard.press("Alt+F10");
+  await expect(turnInto).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menu", { name: "Turn into" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(text).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(toolbar).toHaveCount(0);
+  await expect(line).toHaveAttribute("data-block-selected", "");
+});

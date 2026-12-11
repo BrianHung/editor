@@ -133,7 +133,7 @@ const DROPDOWN =
 export function LinearToolbar() {
   return (
     <BubbleToolbar>
-      <BlockMenu label="Text style" choices={TEXT} contentClassName={DROPDOWN} escapeTo="text" trigger={() => <span className="px-0.5 text-[13px]">Aa</span>} />
+      <BlockMenu label="Text style" choices={TEXT} contentClassName={DROPDOWN} trigger={() => <span className="px-0.5 text-[13px]">Aa</span>} />
       <MarkButtons marks={["strong", "em", "strike", "underline"]} />
       <LinkButton onLink={openLink} />
       <QuoteButton title="Blockquote ⌥⇧." />
@@ -143,7 +143,6 @@ export function LinearToolbar() {
         label="List"
         choices={LISTS}
         contentClassName={DROPDOWN}
-        escapeTo="text"
         trigger={(current) => (current?.icon ? <current.icon className="size-4" /> : <SFListBullet className="size-4" />)}
       />
     </BubbleToolbar>
