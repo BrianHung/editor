@@ -74,9 +74,12 @@ const extension = definePage({ title: "Untitled" });
 ```
 
 ```tsx
-<PageEditor extension={extension} header={<PageHeader />} defaultContent='<h1 data-node="title">Field notes</h1><p></p>'>
+<PageEditor.Root extension={extension} defaultContent='<h1 data-node="title">Field notes</h1><p></p>'>
+  <PageHeader />
+  <PageEditor.Content />
+  {/* the menus: <SlashMenu />, <BlockHandle />, <BubbleToolbar />, <PageEditor.Controls /> */}
   <PageSettingsMenu />
-</PageEditor>
+</PageEditor.Root>
 ```
 
 Without `PageEditor`, add `definePageAttrs()` and `definePageTitle()` from `@editor-components/page`, and put `PageHeader` inside `Editor.Root`, just before `Editor.Content`.

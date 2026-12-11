@@ -7,6 +7,9 @@ import * as api from "@/docs/api";
 import { BlockHandleDemo } from "@/pages/examples/block-handle/demo";
 import demo from "@/pages/examples/block-handle/demo.tsx?raw";
 import source from "@/registry/block-handle.tsx?raw";
+import blockMenu from "@/registry/block-menu.tsx?raw";
+import { BlockHandleWithOwnMenu } from "@/pages/examples/composition/block-handle-menu";
+import ownMenuDemo from "@/pages/examples/composition/block-handle-menu.tsx?raw";
 
 <ComponentPreview code={demo}>
   <BlockHandleDemo />
@@ -36,9 +39,10 @@ import source from "@/registry/block-handle.tsx?raw";
 
 <CodeTabs collapse={10}>
   <Code title="components/ui/block-handle.tsx" label="block-handle.tsx" code={source} />
+  <Code title="components/ui/block-menu.tsx" label="block-menu.tsx" code={blockMenu} />
 </CodeTabs>
 
-It uses `editor-menu`, `color-menu`, `editor-tooltip` and `editor-icons`; add them the same way.
+They use `editor-menu`, `color-menu`, `editor-tooltip`, `editor-icons`, `block-types` and `formatting-toolbar`; add them the same way.
 
 </Step>
 
@@ -65,7 +69,68 @@ import { BlockHandle } from "@/components/ui/block-handle";
 </Editor.Root>
 ```
 
-Leave room beside the text for the handle. Drag ⋮⋮ to move the block, with a line where it will drop. Click it, or press ⌘/ in the text (the named command `showBlockMenu`, which `showBlockMenu.bind(keys)` moves), for the block's menu: Turn into, Color, Copy link to block, Duplicate, Move, Comment (with `onComment`) and Delete. + adds a block below and types `/` in it, for a slash menu; beside a list item or a to-do, the new block is another item of that list, as in Notion (`addBlock` from `@editor-components/extensions/block-actions`).
+Leave room beside the text for the handle. Drag ⋮⋮ to move the block, with a line where it will drop. Click it, or press ⌘/ in the text (the named command `showBlockMenu`, which `showBlockMenu.bind(keys)` moves), for the block's menu (`BlockMenuItems`, from `block-menu`): Turn into, Color, Copy link to block, Duplicate, Move, Delete, Comment (with `onComment`), Suggest edits (with `onSuggestEdits`), your own actions as `children`, and who last edited the block (`lastEdited`). + adds a block below and types `/` in it, for a slash menu; beside a list item or a to-do, the new block is another item of that list, as in Notion (`addBlock` from `@editor-components/extensions/block-actions`).
+
+## Anatomy
+
+`BlockHandle` is an arrangement of its parts. Arrange them yourself to leave out +, or to give the handle a menu of your own:
+
+```tsx
+<BlockHandle.Root>
+  <BlockHandle.Positioner>
+    <BlockHandle.Add />
+    <BlockHandle.Menu>
+      <BlockHandle.Drag />
+      <BlockHandle.MenuContent>
+        <BlockMenuItems />
+      </BlockHandle.MenuContent>
+    </BlockHandle.Menu>
+  </BlockHandle.Positioner>
+</BlockHandle.Root>
+```
+
+<AttrTable head={["Part", "What it is"]} rows={api.blockHandleParts} />
+
+The registry's parts are styled ones over the headless parts of `@editor-components/block-handle/react`, which render no classes and position nothing, for a handle built on another popover:
+
+<AttrTable head={["Part", "What it is"]} rows={api.blockHandleHeadlessParts} />
+
+Both take `render`, as Base UI's parts do, and say their words from `BlockHandleLabels` ("Add a block below", "Block options").
+
+## Examples
+
+### A menu of your own
+
+The handle here has no +, and its menu is the app's: three actions on `useBlockMenu().block`, with `onBlock` from `block-menu` running each command on the whole block.
+
+<ComponentPreview code={ownMenuDemo}>
+  <BlockHandleWithOwnMenu />
+</ComponentPreview>
+
+```tsx
+<BlockHandle.Root>
+  <BlockHandle.Positioner>
+    <BlockHandle.Menu>
+      <BlockHandle.Drag />
+      <BlockHandle.MenuContent>
+        <ShortMenu />
+      </BlockHandle.MenuContent>
+    </BlockHandle.Menu>
+  </BlockHandle.Positioner>
+</BlockHandle.Root>
+```
+
+The menu's keys (⌘⌃L, ⌘⇧M, ⌘⇧⌥X) are `useBlockMenuKeys()`, which `BlockHandle` binds; call it beside a handle of your own that keeps them.
+
+### More actions
+
+`children` adds actions to the default menu, in a group of their own:
+
+```tsx
+<BlockHandle onComment={openThread} lastEdited={(block) => authorOf(block)}>
+  <MoveToItem />
+</BlockHandle>
+```
 
 ## Selecting several blocks
 

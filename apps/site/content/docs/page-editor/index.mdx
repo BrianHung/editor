@@ -7,6 +7,8 @@ import * as api from "@/docs/api";
 import { PageEditorDemo } from "@/pages/examples/page-editor/demo";
 import demo from "@/pages/examples/page-editor/demo.tsx?raw";
 import pageEditor from "@/registry/page-editor.tsx?raw";
+import { PageWithAppTitle } from "@/pages/examples/composition/page-title";
+import titleDemo from "@/pages/examples/composition/page-title.tsx?raw";
 
 <ComponentPreview code={demo} align="start">
   <PageEditorDemo />
@@ -66,6 +68,27 @@ import { PageEditor } from "@/components/page-editor";
 
 `defaultContent` is read on mount. Save the document from `onDocChange`, as HTML with `getHTML` or as JSON.
 
+## Anatomy
+
+`PageEditor` is an arrangement of its parts and the menus, each a registry item of its own. Arrange them yourself to put a header or a title before the text, or menus of your own in place of the defaults:
+
+```tsx
+<PageEditor.Root extension={page} defaultContent={content}>
+  <PageHeader />
+  <PageEditor.Content />
+  <SlashMenu />
+  <MentionMenu dates />
+  <BlockHandle />
+  <EmojiMenu />
+  <BubbleToolbar onLink={openLink} />
+  <PageEditor.Controls />
+</PageEditor.Root>
+```
+
+<AttrTable head={["Part", "What it is"]} rows={api.pageEditorParts} />
+
+The menus' order is the order their keys are tried in, and the order their popovers stack in.
+
 ## Layout
 
 The page lays its blocks out on a grid with named lines, `[full-start] gutter [wide-start] … [content-start] text [content-end] … [wide-end] gutter [full-end]` (`@editor-components/page`). Every block sits in the text column; one with `data-layout="wide"` or `"full"` spans past it: a code block, a row of columns, an image, a video or an embed given a width with `setBlockWidth(pos, "wide")` (an image's menu calls these Wide and Full width). A table's scroll area spans what its tokens say ([Table](/docs/table/)). The tracks are tokens, which a style sets:
@@ -97,7 +120,7 @@ pageAttrsOf(view.state).fullWidth; // true
 
 ### Your own blocks
 
-`definePage()` is the page's extensions; its options change the placeholder and the menus typing opens. The `/` menu, Turn into and the toolbar offer the block types its extensions add, so a block of your own is one more extension, and `slashMenu` puts a menu that offers fewer in place of the default:
+`definePage()` is the page's extensions; its options change the placeholder and the menus typing opens. The `/` menu, Turn into and the toolbar offer the block types its extensions add, so a block of your own is one more extension. A `/` menu that offers fewer goes in the default one's place:
 
 ```tsx
 import { definePage, PageEditor } from "@/components/page-editor";
@@ -106,12 +129,16 @@ import { SlashMenu } from "@/components/ui/slash-menu";
 const extension = definePage({ placeholder: "Start writing…" });
 const noMath = (type: BlockType) => type.group !== "math";
 
-<PageEditor extension={extension} slashMenu={<SlashMenu filter={noMath} />} />;
+<PageEditor.Root extension={extension}>
+  <PageEditor.Content />
+  <SlashMenu filter={noMath} />
+  {/* … the other menus, and <PageEditor.Controls /> */}
+</PageEditor.Root>;
 ```
 
 ### Mentions
 
-`@` opens a mention menu, as in Notion: days first (@today, @next friday), then the people and pages you pass as `mentions`, each section listed or searched for. `mentionMenu` puts your own menu in its place, or `null` none.
+`@` opens a mention menu, as in Notion: days first (@today, @next friday), then the people and pages you pass as `mentions`, each section listed or searched for. With the parts, a `MentionMenu` of your own goes in its place, or none.
 
 ```tsx
 <PageEditor
@@ -121,6 +148,14 @@ const noMath = (type: BlockType) => type.group !== "math";
   ]}
 />
 ```
+
+### A title of your own
+
+The title here is the app's own field, kept in its state rather than in the document, above `PageEditor.Content`; Enter in it goes on into the text. With `definePage({ title })` the title is the page's first node instead, as in [Page Header](/docs/page-header/).
+
+<ComponentPreview code={titleDemo} align="start">
+  <PageWithAppTitle />
+</ComponentPreview>
 
 ### Comments
 
@@ -135,6 +170,10 @@ const noMath = (type: BlockType) => type.group !== "math";
 ### PageEditor
 
 <PropsTable rows={api.pageEditorProps} />
+
+### Parts
+
+<AttrTable head={["Part", "What it is"]} rows={api.pageEditorParts} />
 
 ### definePage
 

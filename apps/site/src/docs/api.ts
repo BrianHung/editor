@@ -172,24 +172,28 @@ export const pageEditorProps: PropRow[] = [
     description: "What the person may do; read-only modes hide the handle, the menus and the formatting. See [Modes](/docs/modes/).",
   },
   { name: "label", type: "string", default: '`"Page text"`', description: "The text's accessible name." },
-  { name: "toolbar", type: "ReactNode", description: "The toolbar after selected text, in place of `BubbleToolbar`'s default row." },
   {
     name: "onComment",
     type: "(view: EditorView) => void",
     description: "Comment on the selection, as Notion's toolbar and block menu do: anchor a thread to it (`addComment`) and open your composer. Shows Comment in the toolbar and in each block's menu, where the block's text is selected first.",
   },
   { name: "palette", type: "Palette", default: "`palette` from color-palette", description: "The colors the toolbar's and the block menu's Color offer." },
-  { name: "slashMenu", type: "ReactNode", description: "Your own `/` menu; `null` for none." },
-  { name: "mentionMenu", type: "ReactNode", description: "Your own `@` menu; `null` for none." },
   {
     name: "mentions",
     type: "MentionSection[]",
     description: "The people and pages the default `@` menu offers after the days (@today, @next friday), each listed or searched for.",
   },
   { name: "mediaBreakout", type: "boolean", default: "`true`", description: "Whether an image's align menu offers Wide and Full width, past the text column (its `layout`)." },
-  { name: "header", type: "ReactNode", description: "Just before the text, inside the editor, such as a `PageHeader`." },
+  { name: "linkSuggestions", type: "LinkSuggestion[]", description: "Pages offered under the link field (⌘K), as Recents." },
   { name: "className", type: "string", description: "Classes for the text." },
   { name: "children", type: "ReactNode", description: "More parts inside the editor, such as an `EmojiPickerButton` or a page outline." },
+];
+
+export const pageEditorParts: string[][] = [
+  ["`PageEditor.Root`", "The page's editor, `definePage()`'s by default, with `defaultContent`, `onDocChange` and `mode`. It renders only its children, in order: a header or a title of your own, then `PageEditor.Content`, then the menus."],
+  ["`PageEditor.Content`", "The text, named \"Page text\" unless given `aria-label`, with find's matches highlighted."],
+  ["`PageEditor.Controls`", "What the page's own blocks open: the link popover (`linkSuggestions`), the equation editor, the date picker, the image, video and embed toolbars (`mediaBreakout`), a pasted link's choices, the file picker, and the column, code language, table and find controls."],
+  ["The menus", "Registry items of their own, placed as children: `SlashMenu`, `MentionMenu`, `BlockHandle`, `EmojiMenu` and `BubbleToolbar`, or menus of yours in their place."],
 ];
 
 export const definePageOptions: PropRow[] = [
@@ -458,6 +462,44 @@ export const bubbleToolbarProps: PropRow[] = [
 export const blockHandleProps: PropRow[] = [
   { name: "slash", type: "boolean", default: "`true`", description: "Whether + types `/` in the new block, to open a slash menu." },
   { name: "className", type: "string", description: "Classes for the handle." },
+  { name: "onComment", type: "(block: BlockRange, view: EditorView) => void", description: "Comment on the block, from its menu and ⌘⇧M: open your thread, say with `addComment`." },
+  { name: "onSuggestEdits", type: "(block: BlockRange) => void", description: "Suggest edits to the block, from its menu and ⌘⇧⌥X." },
+  { name: "lastEdited", type: "(block: BlockRange) => LastEdited | null", description: "Who last edited the block and when, for the menu's footer: `{ name, avatar?, when }`." },
+  { name: "linkTo", type: "(id: string) => string", default: "this page with `#id`", description: "The address Copy link to block (⌘⌃L) copies, from the block's id." },
+  { name: "palette", type: "Palette", default: "`palette` from color-palette", description: "The colors the menu's Color offers." },
+  { name: "children", type: "ReactNode", description: "More actions in their own group of the menu: `EditorMenuItem`s, which read the block from `useBlockMenu()`." },
+];
+
+export const blockHandleParts: string[][] = [
+  ["`BlockHandle.Root`", "The handle's state (`useBlockHandle`). Adds `defineBlockHandle` while mounted, and renders nothing of its own."],
+  ["`BlockHandle.Positioner`", "A Base UI popover at the left of the block under the pointer, centred on its first line, fading between blocks by `--editor-handle-duration`. `data-slot=\"block-handle\"`."],
+  ["`BlockHandle.Add`", "+ with its tooltip: adds a block below (⌥-click, above), another item beside a list item; it types `/` in it unless `slash={false}`."],
+  ["`BlockHandle.Menu`", "The block's menu, open while the handle's is. The click that ends a press on ⋮⋮ (not the press, which may start a drag) or ⌘/ opens it, and selects the block."],
+  ["`BlockHandle.Drag`", "⋮⋮ with its tooltip: drags the block, and is the menu's trigger."],
+  ["`BlockHandle.MenuContent`", "The menu's popup, to the handle's left, filtered by a search field: `BlockMenuItems`, or items of yours in a `Menu.List`."],
+  ["`BlockMenuItems`", "From `block-menu`: Turn into, Color (or a code block's caption, wrap and language), Copy link, Duplicate, Move, Delete, Comment, your actions, and who last edited the block. `BlockActionsButton` opens the same menu from a ⋯ button."],
+  ["`useBlockMenu()`", "Inside the menu: the `block` it acts on, whether it is `open`, and the search `query`."],
+  ["`useBlockMenuKeys(options)`", "⌘⌃L, ⌘⇧M and ⌘⇧⌥X without the menu, and a page opened at `#id` scrolling to the block. `BlockHandle` binds them; call it beside a handle of your own."],
+];
+
+export const blockHandleHeadlessParts: string[][] = [
+  ["`BlockHandle.Root`", "Gives the parts the handle: `value` is `useBlockHandle()`. Renders and positions nothing."],
+  ["`BlockHandle.Add`", "A `<button>`, `data-slot=\"block-handle-add\"`: adds a block below the handle's (⌥-click, above) and puts the cursor in it; `insertText` types into it."],
+  ["`BlockHandle.Drag`", "A `<button>`, `data-slot=\"block-handle-drag\"` and `data-dragging`: drags the block, and a click selects it and opens the menu. `render={<Menu.Trigger />}` makes it the menu's trigger."],
+];
+
+export const autocompleteMenuParts: string[][] = [
+  ["`AutocompleteMenu.Root`", "The menu's state: `trigger` (the characters its list starts with), `openWhenEmpty` and `openWhilePending`. Renders nothing; `useAutocompleteMenu()` reads it for a popover of your own."],
+  ["`AutocompleteMenu.Positioner`", "A Base UI popover under the query's chip: `side`, `anchor`, `sideOffset`, `alignOffset`, `followChip`, `clearance` and `collisionBoundary`, or a `MenuPlacement` around it. Focus stays in the text."],
+  ["`AutocompleteMenu.Popup`", "The card, by the `--editor-menu-*` tokens, its list scrolling with faded edges. `menu` names it for a style (`data-menu`)."],
+  ["`AutocompleteMenu.List`", "The listbox. Its children are each option's `Item`, `(option) => …`, or a `Collection` and what follows it in the scroll."],
+  ["`AutocompleteMenu.Collection`", "The options under their sections' headings, a line between sections, and a slow source's `Pending` rows in its section."],
+  ["`AutocompleteMenu.Item`", "One option's row, highlighted by the keys (`data-focus-visible`) or the pointer. Its content is yours, such as `MenuRow` or the slash menu's `BlockRow`."],
+  ["`AutocompleteMenu.Empty`", "Shown when nothing matches, with `openWhenEmpty`."],
+  ["`AutocompleteMenu.Pending`", "Shown while a source answers, with `openWhilePending`; with `section`, at the end of that section."],
+  ["`AutocompleteMenu.Footer`", "Below the list, outside its scroll, with a line over it."],
+  ["`AutocompleteMenu.CloseItem`", "The row that closes the list, where its source sets `closeOption`, with a `hint` such as `esc`."],
+  ["`AutocompleteMenu.Preview`", "The highlighted option's `preview`, beside the card, where a style shows previews."],
 ];
 
 export const classNameOnly: PropRow[] = [{ name: "className", type: "string", description: "Classes for the popup." }];
