@@ -1,6 +1,7 @@
 import { type LinkPreviewTarget, previewTargetAt, previewTargetOf } from "@editor-components/link-popover";
 import { elementAnchor, rangeAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
 
 /** Options for `useLinkPreview`. */
 export interface UseLinkPreviewOptions {
@@ -24,18 +25,85 @@ export interface UseLinkPreview {
   /** The link or mention to place the card against. */
   anchor: VirtualAnchor | null;
   /** Spread on the card, so the pointer can move onto it and stay. */
-  popupProps: { "data-slot": "link-preview"; onPointerEnter: () => void; onPointerLeave: () => void };
+  popupProps: { "data-slot": "link-preview"; onPointerEnter: () => void; onPointerLeave: (e: ReactPointerEvent) => void };
   /** Close the card now (Escape, or a click inside it that goes elsewhere). */
   close: () => void;
 }
 
 /** The card follows the selection rather than an element under the pointer. */
 const SELECTION = "selection";
-type Source = Element | typeof SELECTION;
 
-const keyOf = (t: LinkPreviewTarget | null) => (!t ? "" : t.kind === "link" ? `link:${t.from}:${t.to}:${t.href}` : `mention:${t.pos}:${t.id}`);
-/** Which link or mention it is, through typing that makes a link longer. */
-const idOf = (t: LinkPreviewTarget | null) => (!t ? "" : t.kind === "link" ? `link:${t.from}:${t.href}` : `mention:${t.pos}:${t.id}`);
+/** A card's target, and what it follows: the element the pointer rests on, or the selection. */
+interface Preview {
+  readonly source: Element | typeof SELECTION;
+  readonly target: LinkPreviewTarget;
+}
+
+interface PreviewState {
+  /** The card showing. */
+  shown: Preview | null;
+  /** What the pointer or the selection rests on, until it has rested long enough to show. */
+  resting: Preview | null;
+  /** The pointer is off both the link and the card the pointer opened: it closes after `closeDelay`. */
+  leaving: boolean;
+}
+
+type Action =
+  | { type: "over"; preview: Preview }
+  | { type: "select"; target: LinkPreviewTarget | null }
+  | { type: "leave" }
+  | { type: "stay" }
+  | { type: "key"; escape: boolean }
+  | { type: "open" }
+  | { type: "close" };
+
+/** Which link or mention a target is, through typing that makes a link longer. */
+const idOf = (t: LinkPreviewTarget) => (t.kind === "link" ? `link:${t.from}:${t.href}` : `mention:${t.pos}:${t.id}`);
+const keyOf = (t: LinkPreviewTarget | null) => (!t ? "" : t.kind === "link" ? `${idOf(t)}:${t.to}` : idOf(t));
+
+const show = (preview: Preview | null): PreviewState => ({ shown: preview, resting: null, leaving: false });
+const followsPointer = (preview: Preview | null) => !!preview && preview.source !== SELECTION;
+/** A link or mention under the pointer stops resting; one the selection is on still opens. */
+const unrest = (state: PreviewState): PreviewState => (followsPointer(state.resting) ? { ...state, resting: null } : state);
+
+function reduce(state: PreviewState, action: Action): PreviewState {
+  switch (action.type) {
+    // Onto a link or mention: while a card shows, it switches at once; otherwise it opens after the delay.
+    case "over": {
+      const { shown, resting } = state;
+      if (shown?.source === action.preview.source || (!shown && resting?.source === action.preview.source)) return { ...state, leaving: false };
+      return shown ? show(action.preview) : { ...state, resting: action.preview, leaving: false };
+    }
+    // The selection is on a new link or mention, or none. A card the pointer opened stays; one the
+    // selection opened switches at once, keeping its place in the delay while it is the same.
+    case "select": {
+      const { shown, resting } = state;
+      const preview: Preview | null = action.target && { source: SELECTION, target: action.target };
+      if (!preview) return shown?.source === SELECTION ? show(null) : resting?.source === SELECTION ? { ...state, resting: null } : state;
+      if (shown?.source === SELECTION || (shown && !shown.source.isConnected)) return show(preview);
+      return shown ? state : { ...state, resting: preview };
+    }
+    // Nothing shown, nothing to close: a card the selection is about to open stays coming.
+    case "leave":
+      return followsPointer(state.shown) ? { ...unrest(state), leaving: true } : unrest(state);
+    case "stay":
+      return state.leaving ? { ...state, leaving: false } : state;
+    // Escape closes any card, and any key one the pointer opened.
+    case "key":
+      return action.escape || followsPointer(state.shown) ? show(null) : unrest(state);
+    case "open":
+      return state.resting ? show(state.resting) : state;
+    case "close":
+      return state.shown || state.resting ? show(null) : state;
+  }
+}
+
+/** The preview a still-connected source has: a card whose link or mention an edit removed has none. */
+const live = (preview: Preview | null) => (preview && (preview.source === SELECTION || preview.source.isConnected) ? preview : null);
+
+// By node type, as `instanceof` can't tell a node of another window (an editor in an iframe).
+const isElement = (target: EventTarget | null): target is Element => !!target && "nodeType" in target && target.nodeType === 1;
+const isNode = (target: EventTarget | null): target is Node => !!target && "nodeType" in target;
 
 /**
  * A card for the link or mention the pointer rests on, or the selection is on, in the editor: a
@@ -46,89 +114,50 @@ const idOf = (t: LinkPreviewTarget | null) => (!t ? "" : t.kind === "link" ? `li
  */
 export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreviewOptions = {}): UseLinkPreview {
   const view = useEditorView();
-  const [shown, setShown] = useState<Source | null>(null);
-  const [resting, setRestingState] = useState<Source | null>(null);
-  const restingRef = useRef<Source | null>(null);
-  const setResting = useCallback((source: Source | null) => {
-    restingRef.current = source;
-    setRestingState(source);
-  }, []);
-  const shownRef = useRef<Source | null>(null);
-  const opening = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
-  // React tells the card the pointer arrived before the editor hears it left, so the card's word wins.
-  const onCard = useRef(false);
+  const [state, dispatch] = useReducer(reduce, { shown: null, resting: null, leaving: false });
 
-  const show = useCallback(
-    (source: Source | null) => {
-      clearTimeout(opening.current);
-      clearTimeout(closing.current);
-      if (!source) onCard.current = false;
-      shownRef.current = source;
-      setResting(null);
-      setShown(source);
-    },
-    [setResting],
-  );
-  const rest = useCallback(
-    (source: Source) => {
-      clearTimeout(opening.current);
-      setResting(source);
-      opening.current = setTimeout(() => show(source), delay);
-    },
-    [delay, show, setResting],
-  );
-  const stay = useCallback(() => clearTimeout(closing.current), []);
-  // The pointer moving off, or a key, stops a link or mention under the pointer from opening; one the
-  // selection is on still opens.
-  const unrest = useCallback(() => {
-    if (restingRef.current === SELECTION) return;
-    clearTimeout(opening.current);
-    setResting(null);
-  }, [setResting]);
-  const leave = useCallback(() => {
-    unrest();
-    // Nothing shown, nothing to close: a card the selection is about to open stays coming.
-    if (onCard.current || !shownRef.current || shownRef.current === SELECTION) return;
-    clearTimeout(closing.current);
-    closing.current = setTimeout(() => show(null), closeDelay);
-  }, [closeDelay, show, unrest]);
-  const close = useCallback(() => show(null), [show]);
+  // Resting long enough opens the card; a selection resting on a link it types in keeps its place.
+  const resting = state.resting && (state.resting.source === SELECTION ? `${SELECTION}:${idOf(state.resting.target)}` : state.resting.source);
+  useEffect(() => {
+    if (!resting) return;
+    const timer = setTimeout(() => dispatch({ type: "open" }), delay);
+    return () => clearTimeout(timer);
+  }, [resting, delay]);
+  useEffect(() => {
+    if (!state.leaving) return;
+    const timer = setTimeout(() => dispatch({ type: "close" }), closeDelay);
+    return () => clearTimeout(timer);
+  }, [state.leaving, closeDelay]);
 
-  // Typing closes a card the pointer opened; one the selection opened follows the selection, and
-  // Escape closes either. A key can move the selection onto a mention before this hears it.
+  // Keys: Escape closes any card; any other closes one the pointer opened, and stops one from opening.
   useEffect(() => {
     const dom = view?.dom;
     if (!dom) return;
-    const keydown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" || (shownRef.current !== SELECTION && shownRef.current)) close();
-      else unrest();
-    };
+    const keydown = (event: KeyboardEvent) => dispatch({ type: "key", escape: event.key === "Escape" });
     dom.addEventListener("keydown", keydown);
     return () => dom.removeEventListener("keydown", keydown);
-  }, [view, close, unrest]);
+  }, [view]);
 
-  // The pointer.
+  // The pointer, its link or mention read from the document as it arrives.
   useEffect(() => {
     if (!view?.dom.ownerDocument.defaultView?.matchMedia?.("(hover: hover)").matches) return;
     const { dom } = view;
     const over = (event: PointerEvent) => {
-      const element = event.target instanceof Element ? event.target.closest("a[href], [data-node=mention]") : null;
-      if (!element || !dom.contains(element) || !previewTargetAt(view, element)) return leave();
-      stay();
-      if (element === shownRef.current) return;
-      if (shownRef.current) show(element);
-      else rest(element);
+      const element = isElement(event.target) ? event.target.closest("a[href], [data-node=mention]") : null;
+      const target = element && dom.contains(element) ? previewTargetAt(view, element) : null;
+      dispatch(element && target ? { type: "over", preview: { source: element, target } } : { type: "leave" });
+    };
+    // Onto the card is staying, which the card says.
+    const leave = (event: PointerEvent) => {
+      if (!(isElement(event.relatedTarget) && event.relatedTarget.closest("[data-slot=link-preview]"))) dispatch({ type: "leave" });
     };
     dom.addEventListener("pointerover", over);
     dom.addEventListener("pointerleave", leave);
     return () => {
       dom.removeEventListener("pointerover", over);
       dom.removeEventListener("pointerleave", leave);
-      clearTimeout(opening.current);
-      clearTimeout(closing.current);
     };
-  }, [view, show, rest, stay, leave]);
+  }, [view]);
 
   // The selection, while the editor has focus.
   const [focused, setFocused] = useState(false);
@@ -146,56 +175,31 @@ export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreview
     };
   }, [view]);
   const selected = useEditorState(previewTargetOf, (a, b) => keyOf(a) === keyOf(b));
-  const selectedKey = focused ? idOf(selected) : "";
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new selected target, or none, is what changes it.
-  useEffect(() => {
-    const current = shownRef.current;
-    if (!selectedKey) {
-      if (current === SELECTION) show(null);
-      else if (restingRef.current === SELECTION) {
-        clearTimeout(opening.current);
-        setResting(null);
-      }
-      return;
-    }
-    // A card the pointer opened stays; one the selection opened switches at once.
-    if (current === SELECTION || (current && !current.isConnected)) show(SELECTION);
-    else if (!current) rest(SELECTION);
-  }, [selectedKey]);
+  const selection = focused ? selected : null;
+  useEffect(() => dispatch({ type: "select", target: selection }), [selection]);
 
-  const targetOf = (source: Source | null): LinkPreviewTarget | null => {
-    if (!source || !view) return null;
-    if (source === SELECTION) return selectedKey ? selected : null;
-    // An edit that removes the link or mention takes its card with it.
-    return source.isConnected ? previewTargetAt(view, source) : null;
-  };
-  const target = targetOf(shown);
-  const pending = targetOf(resting);
-  const targetKey = keyOf(target);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new anchor for each link or mention, kept while it is the same.
+  const shown = live(state.shown);
   const anchor = useMemo(() => {
-    if (!view || !target || !shown) return null;
-    if (shown !== SELECTION) return elementAnchor(() => shown);
+    if (!view || !shown) return null;
+    const { source, target } = shown;
+    if (source !== SELECTION) return elementAnchor(() => source);
     if (target.kind === "link") return rangeAnchor(view, target);
-    const pos = target.pos;
     return elementAnchor(() => {
-      const dom = view.nodeDOM(pos);
-      return dom instanceof Element ? dom : null;
+      const dom = view.nodeDOM(target.pos);
+      return isElement(dom) ? dom : null;
     }, view.dom);
-  }, [view, shown, targetKey]);
+  }, [view, shown]);
   const popupProps = useMemo(
     () => ({
       "data-slot": "link-preview" as const,
-      onPointerEnter: () => {
-        onCard.current = true;
-        stay();
-      },
-      onPointerLeave: () => {
-        onCard.current = false;
-        leave();
+      onPointerEnter: () => dispatch({ type: "stay" }),
+      // Back onto the text is the editor's to say.
+      onPointerLeave: (e: ReactPointerEvent) => {
+        if (!(isNode(e.relatedTarget) && view?.dom.contains(e.relatedTarget))) dispatch({ type: "leave" });
       },
     }),
-    [stay, leave],
+    [view],
   );
-  return { open: !!target, target, pending, anchor, popupProps, close };
+  const close = useCallback(() => dispatch({ type: "close" }), []);
+  return { open: !!shown, target: shown?.target ?? null, pending: live(state.resting)?.target ?? null, anchor, popupProps, close };
 }

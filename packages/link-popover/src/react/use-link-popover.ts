@@ -57,6 +57,9 @@ const select = (state: EditorState) => {
   return { ...popover, empty, from, to, linkFrom: link?.from ?? -1, linkTo: link?.to ?? -1, linkHref: link?.href ?? null };
 };
 
+// By node type, as `instanceof` can't tell a node of another window (an editor in an iframe).
+const isNode = (target: EventTarget | null): target is Node => !!target && "nodeType" in target;
+
 const FOCUSABLE = "a[href], button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex='-1'])";
 
 /**
@@ -90,12 +93,17 @@ export function useLinkPopover(): UseLinkPopover {
     popover.current = element;
   }, []);
   const [focused, setFocused] = useState(false);
+  // Focus leaving both the text and the popover closes the link editor too.
+  const blurred = useCallback(() => {
+    setFocused(false);
+    if (view && !view.isDestroyed) closeLinkEditor(view.state, view.dispatch);
+  }, [view]);
   useEffect(() => {
     const dom = view?.dom;
     if (!dom) return;
     const focus = () => setFocused(true);
     const blur = (e: FocusEvent) => {
-      if (!(e.relatedTarget instanceof Node && popover.current?.contains(e.relatedTarget))) setFocused(false);
+      if (!(isNode(e.relatedTarget) && popover.current?.contains(e.relatedTarget))) blurred();
     };
     setFocused(view.hasFocus());
     dom.addEventListener("focus", focus);
@@ -104,15 +112,10 @@ export function useLinkPopover(): UseLinkPopover {
       dom.removeEventListener("focus", focus);
       dom.removeEventListener("blur", blur);
     };
-  }, [view]);
+  }, [view, blurred]);
 
   const viewing = !s.editing && s.empty && !!link && focused && !s.dismissed;
   const open = !!view && (s.editing || viewing);
-
-  // Focus leaving both the text and the popover leaves the editor too.
-  useEffect(() => {
-    if (!focused && s.editing && view) closeLinkEditor(view.state, view.dispatch);
-  }, [focused, s.editing, view]);
 
   const close = useCallback(
     (focusText = true) => {
@@ -179,9 +182,9 @@ export function useLinkPopover(): UseLinkPopover {
   const onBlur = useCallback(
     (e: ReactFocusEvent<HTMLElement>) => {
       const to = e.relatedTarget;
-      if (!(to instanceof Node && (e.currentTarget.contains(to) || view?.dom.contains(to)))) setFocused(false);
+      if (!(isNode(to) && (e.currentTarget.contains(to) || view?.dom.contains(to)))) blurred();
     },
-    [view],
+    [view, blurred],
   );
 
   // While it closes (and fades), the popover keeps showing the link it showed, where it was,
