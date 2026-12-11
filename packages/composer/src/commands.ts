@@ -1,4 +1,4 @@
-import { addEffects, isEditable } from "@editor-components/core";
+import { addEffects, isEditable, randomId } from "@editor-components/core";
 import { type Command, Selection } from "prosemirror-state";
 import { handlersOf } from "./handlers";
 import {
@@ -76,9 +76,6 @@ export const editLast: Command = (state, dispatch, view) => {
   return true;
 };
 
-let lastId = 0;
-const newId = () => `attachment-${++lastId}`;
-
 /**
  * Put files in the tray, after those there: each uploads as it goes in, through the app's `upload`.
  * Not an edit. Applies with `defineComposer`'s `attachments`, in a box that can edit.
@@ -92,7 +89,7 @@ export const addAttachments =
     if (dispatch) {
       const added = list.map(
         (file): Attachment => ({
-          id: newId(),
+          id: randomId(),
           file,
           preview: file.type.startsWith("image/") ? URL.createObjectURL(file) : null,
           status: "uploading",

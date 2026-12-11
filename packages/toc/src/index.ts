@@ -1,9 +1,8 @@
-import { addEffects, blockTypes, defineEffect, defineFacet, defineNodes, definePlugin, effectOf, facetValue, union } from "@editor-components/core";
+import { addEffects, blockTypes, defineEffect, defineFacet, defineNodes, definePlugin, effectOf, facetValue, scrollerOf, union } from "@editor-components/core";
 import { resolveColor } from "@editor-components/extensions/color";
 import type { Node, NodeSpec, NodeType } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
-import { scrollParent } from "./scroll";
 
 /** A heading in the document, as a table of contents lists it. */
 export interface Heading {
@@ -115,7 +114,7 @@ const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(pre
 
 /** Scroll only the box `el` scrolls in, not the page around it, so `el` sits its `scroll-margin-top` below the box's top. */
 function scrollToTop(el: Element, behavior: ScrollBehavior) {
-  const box = scrollParent(el);
+  const box = scrollerOf(el, true);
   const margin = Number.parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
   const offset = el.getBoundingClientRect().top - (box ? box.getBoundingClientRect().top : 0) - margin;
   (box ?? el.ownerDocument.defaultView)?.scrollBy({ top: offset, behavior });

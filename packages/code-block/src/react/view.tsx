@@ -9,7 +9,7 @@ import {
   toggleCodeCaption,
   toggleCodeWrap,
 } from "@editor-components/code-block";
-import { type NodeViewComponentProps, useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
+import { type NodeViewComponentProps, useCopy, useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
 import {
   type ButtonHTMLAttributes,
   type ComponentType,
@@ -169,9 +169,7 @@ function useCodeBlockState(): UseCodeBlock {
     const open = codeLanguageMenuOf(state);
     return open !== null && open === getPos();
   });
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const { copied, copy: copyText } = useCopy();
   const setMenuOpen = useCallback(
     (open: boolean) => {
       // A read-only editor shows the language but doesn't change it.
@@ -182,17 +180,7 @@ function useCodeBlockState(): UseCodeBlock {
   );
   // The block's own text, which a view-less one (`Editor.Static`) has as well as an editor's.
   const text = node.textContent;
-  const copy = useCallback(() => {
-    navigator.clipboard?.writeText(text).then(
-      () => {
-        setCopied(true);
-        clearTimeout(timer.current);
-        timer.current = setTimeout(() => setCopied(false), 1500);
-      },
-      // Refused (no permission, or the page isn't focused): nothing was copied, so nothing shows.
-      () => {},
-    );
-  }, [text]);
+  const copy = useCallback(() => copyText(text), [copyText, text]);
   const toggleWrap = useCallback(() => {
     if (editable && view) toggleCodeWrap(getPos())(view.state, view.dispatch);
   }, [view, editable, getPos]);

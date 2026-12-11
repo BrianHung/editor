@@ -1,4 +1,4 @@
-import { addEffects, allowDocChange, defineFacet, type Effect, type Extension, type Facet, facetValue, isEditable } from "@editor-components/core";
+import { addEffects, allowDocChange, defineFacet, type Effect, type Extension, type Facet, facetValue, isEditable, randomId } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { insertPoint } from "prosemirror-transform";
@@ -114,8 +114,6 @@ export const SETTLED = { upload: null, uploadName: null };
  * change that ended it (its source, or its block deleted) would say it didn't finish.
  */
 const SETTLE_GRACE = 5_000;
-
-const newId = () => (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
 
 /** The attributes a size gives a block: its shape, and its width when it has none of its own and its spec doesn't keep the natural width. */
 export function sizeAttrs(node: Node, { width, height }: MediaSize, spec?: MediaBlockSpec): Record<string, unknown> {
@@ -461,7 +459,7 @@ export async function uploadMedia(
     const point: number | null = next === null ? mediaInsertPoint(state, pos ?? state.selection.from, spec.name) : null;
     const at: number | null = next ?? (point === null ? null : tr.mapping.map(point));
     if (at === null) continue;
-    const id = newId();
+    const id = randomId();
     const block = type.create({ ...attrs, ...spec.fileAttrs?.(file), ...marker(id, file.name) });
     tr.insert(at, block);
     next = at + block.nodeSize;
@@ -499,7 +497,7 @@ export function replaceMedia(view: EditorView, file: File, pos?: number): Promis
   const { node, spec } = block;
   const fileAttrs = spec.fileAttrs?.(file) ?? {};
   const before = Object.fromEntries(Object.keys(fileAttrs).map((name) => [name, node.attrs[name]]));
-  const upload: Upload = { id: newId(), pos: block.pos, name: file.name, preview: URL.createObjectURL(file), progress: null, failed: false, before };
+  const upload: Upload = { id: randomId(), pos: block.pos, name: file.name, preview: URL.createObjectURL(file), progress: null, failed: false, before };
   const uploads = uploadsOf(view);
   uploads.files.set(upload.id, file);
   const outcome = uploads.outcome(upload.id);

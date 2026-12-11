@@ -1,4 +1,5 @@
-import { scrollerOf, useEditorView } from "@editor-components/react";
+import { scrollerOf } from "@editor-components/core";
+import { useEditorView } from "@editor-components/react";
 import type { Heading } from "@editor-components/toc";
 import { useEffect, useState } from "react";
 

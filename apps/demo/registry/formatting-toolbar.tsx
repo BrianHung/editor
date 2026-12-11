@@ -1,11 +1,11 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { clearFormatting, isActive } from "@editor-components/core";
+import { clearFormatting, isActive, scrollerOf } from "@editor-components/core";
 import { toggleBlockquote } from "@editor-components/extensions/blockquote";
 import type { Palette } from "@editor-components/extensions/color";
 import { insertMathInline } from "@editor-components/math";
-import { scrollerOf, useEditorState, useEditorView, useExtension, useMode, usePortalContainer } from "@editor-components/react";
+import { useEditorState, useEditorView, useExtension, useMode, usePortalContainer } from "@editor-components/react";
 import { bubbleMenuOf, defineBubbleMenu } from "@editor-components/toolbar";
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { Command, EditorState } from "prosemirror-state";

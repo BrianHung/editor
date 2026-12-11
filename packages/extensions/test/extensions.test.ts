@@ -597,7 +597,7 @@ test("a binding that replaces the whole document on a remote keystroke (y-prosem
 
 test("a heading becomes a list item's paragraph: a dry run says so, and running it does it in one step", () => {
   const { view, run, doc } = (current = setup(defineBasicExtension(), "<h2>Plan</h2>"));
-  expect(toggleBulletList()(view.state)).toBe(true);
-  expect(run(toggleBulletList())).toBe(true);
+  expect(toggleBulletList(view.state)).toBe(true);
+  expect(run(toggleBulletList)).toBe(true);
   expect(doc()).toBe('doc(bullet_list(list_item(paragraph("Plan"))))');
 });

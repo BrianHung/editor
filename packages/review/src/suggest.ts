@@ -11,6 +11,7 @@ import {
   isAllowedDocChange,
   isRemoteTransaction,
   modeOf,
+  randomId,
   union,
 } from "@editor-components/core";
 import {
@@ -53,8 +54,6 @@ export interface SuggestionsOptions {
    */
   generateId?: () => string;
 }
-
-const randomId = () => Math.random().toString(36).slice(2, 10);
 
 /** How the editor's suggestions get their ids: the first `defineSuggestions`'s. */
 const suggestionIds = defineFacet<() => string, () => string>({ combine: (ids) => ids[0] ?? randomId, static: true, name: "suggestionIds" });

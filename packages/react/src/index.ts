@@ -21,7 +21,8 @@ export {
   type NodeViewComponentProps,
   useNodeProps,
 } from "./components";
-export { elementAnchor, lineAnchor, rangeAnchor, rectOf, scrollerOf, type VirtualAnchor } from "./anchor";
+export { elementAnchor, lineAnchor, rangeAnchor, rectOf, type VirtualAnchor } from "./anchor";
+export { type UseCopy, useCopy } from "./copy";
 export { PortalContainerProvider, type PortalContainerProviderProps, usePortalContainer } from "./portal";
 export { defaultModeLabels, ModeLabels } from "./content";
 export { BlockTypeLabels, defaultBlockTypeLabels, useBlockTypes } from "./block-types";

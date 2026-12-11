@@ -1,4 +1,4 @@
-import { addEffects, defineEffect } from "@editor-components/core";
+import { addEffects, defineEffect, scrollerOf } from "@editor-components/core";
 import { PluginKey, Selection, type SelectionBookmark } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { BlockSelection, isBlockSelection } from "./selection";
@@ -48,15 +48,6 @@ function blocksInBox(view: EditorView, box: { left: number; right: number; top: 
     pos += view.state.doc.child(i).nodeSize;
   }
   return first === null || last === null ? null : [first, last];
-}
-
-/** The nearest ancestor of `element` that scrolls vertically, or null for the page itself. */
-function scroller(element: HTMLElement): HTMLElement | null {
-  for (let at = element.parentElement; at && at !== at.ownerDocument.documentElement; at = at.parentElement) {
-    const { overflowY } = getComputedStyle(at);
-    if ((overflowY === "auto" || overflowY === "scroll") && at.scrollHeight > at.clientHeight) return at;
-  }
-  return null;
 }
 
 /** How near the top or bottom of the visible page a box's corner starts scrolling it, in px, and its fastest step per frame. */
@@ -186,7 +177,7 @@ export function marquee(view: EditorView, margin: number) {
   const down = (e: MouseEvent) => {
     if (!startsBox(e)) return;
     e.preventDefault();
-    scroll = scroller(view.dom);
+    scroll = scrollerOf(view.dom, true);
     start = { x: e.clientX + scrollLeft(), y: e.clientY + scrollTop() };
     pointer = { x: e.clientX, y: e.clientY };
     doc.addEventListener("mousemove", move);

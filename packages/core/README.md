@@ -260,6 +260,8 @@ const attachments = union(
 
 A paste with no files, and a drag that moves content inside the editor, never reach them. `@editor-components/media` takes its files this way. `formatFileSize(bytes)` gives a file's size as people read it: `8 B`, `2.5 KB`, `3 MB`.
 
+Two small helpers the packages share: `randomId()`, 12 random hex characters (block ids, suggestions and uploads use it), and `scrollerOf(element, scrolling?)`, the nearest element above that scrolls up and down, or null for the page; with `scrolling`, only one with more to show than fits.
+
 ## Collaboration
 
 A collaboration binding (y-prosemirror, prosemirror-collab, Automerge, Loro) dispatches another peer's edits as transactions. `isRemoteTransaction(tr, state)` says whether a transaction is one of those. A binding that dispatches them itself adds the `remote` effect:

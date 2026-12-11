@@ -1,3 +1,4 @@
+import { scrollerOf } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import type { Decoration, NodeView, ViewMutationRecord } from "prosemirror-view";
 import type { TablePreviewSpec } from "./preview";
@@ -49,15 +50,6 @@ const hasHeaderRow = (node: Node) => {
   });
   return header;
 };
-
-/** The nearest ancestor that scrolls vertically, or null for the window. */
-function scrollParent(el: Element): Element | null {
-  for (let at = el.parentElement; at; at = at.parentElement) {
-    const { overflowY } = getComputedStyle(at);
-    if (overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay") return at;
-  }
-  return null;
-}
 
 /**
  * A table in its scroll area: `<div data-node="table">` around the `<table>`, which a page's layout lets
@@ -135,7 +127,7 @@ export class TableView implements NodeView {
   private measure() {
     const row = this.contentDOM.firstElementChild;
     if (!this.listening || !row || !this.dom.isConnected) return this.place(0);
-    const box = scrollParent(this.dom);
+    const box = scrollerOf(this.dom);
     const inset = Number.parseFloat(getComputedStyle(this.dom).getPropertyValue("--editor-table-sticky-top")) || 0;
     // The box's top, or the window's when the box itself has scrolled partly out of view.
     const top = Math.max(box ? box.getBoundingClientRect().top : 0, 0) + inset;

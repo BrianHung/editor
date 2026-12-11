@@ -1,5 +1,6 @@
 import { type ComponentPropsWithoutRef, createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { isSafeURL } from "@editor-components/core";
+import { useCopy } from "@editor-components/react";
 import { normalizeHref } from "@editor-components/extensions/link";
 import { mergeProps, useButton, useLink, useTextField } from "react-aria";
 import { LinkPopoverLabels } from "./labels";
@@ -119,17 +120,8 @@ export function Copy({ disabled, ...props }: ButtonProps) {
   const popover = usePopover("Copy");
   const labels = useContext(LinkPopoverLabels);
   const href = popover.link?.href ?? popover.href;
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(timer);
-  }, [copied]);
-  const copy = () => {
-    navigator.clipboard?.writeText(href).then(
-      () => setCopied(true),
-      () => {},
-    );
-  };
-  return <Action {...props} slot="link-popover-copy" label={labels.copy} onPress={copy} disabled={disabled || !href} data-copied={copied || undefined} />;
+  const { copied, copy } = useCopy(2000);
+  return (
+    <Action {...props} slot="link-popover-copy" label={labels.copy} onPress={() => copy(href)} disabled={disabled || !href} data-copied={copied || undefined} />
+  );
 }

@@ -49,7 +49,7 @@ For a view you own (a composer's or a field's, mounted by your own code), `<Edit
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `PortalContainerProvider`, `usePortalContainer`, `ModeLabels`, `defaultModeLabels`, `useBlockTypes`, `BlockTypeLabels`, `defaultBlockTypeLabels`, `shallowEqual` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `PortalContainerProvider`, `usePortalContainer`, `ModeLabels`, `defaultModeLabels`, `useBlockTypes`, `BlockTypeLabels`, `defaultBlockTypeLabels`, `shallowEqual` |
 | `/tokens.css` | Design tokens (`--editor-*`), light and dark |
 | `/base.css` | The text: paragraphs, headings, lists, quotes, code, dividers, links, tables (prosemirror-tables' nodes) and the selection, at zero specificity |
 | `/content.css` | `base.css` and every package's `styles.css` in one file |
@@ -60,7 +60,7 @@ For a view you own (a composer's or a field's, mounted by your own code), `<Edit
 
 `Editor.Content` renders no styles; it is a `role="textbox"` with `aria-multiline`. `Editor.Root` dispatches each transaction through `filterDispatch`, so an extension's dispatch filter (suggestions) applies, and one that returns `null` drops it. A transaction made from a document the editor has moved past (a key pressed again before React drew the first, a plugin view dispatching from the view's older state) is rebased, as prosemirror-collab rebases a peer's steps: each step is mapped over what was applied since, and one whose text is gone is left out. Its selection, stored marks and meta go with it.
 
-Nothing here floats or positions itself. `rangeAnchor(view, { from, to })`, `lineAnchor(view, pos)` and `rectOf(view, { from, to })` give a box in the text, and `elementAnchor` an element found again each time it is measured, for a popover of your own: Base UI's `Popover` takes it as `anchor`, and so does any Floating UI reference. `<PortalContainerProvider container={element}>` and `usePortalContainer()` say where such a popover renders.
+Nothing here floats or positions itself. `rangeAnchor(view, { from, to })`, `lineAnchor(view, pos)` and `rectOf(view, { from, to })` give a box in the text, and `elementAnchor` an element found again each time it is measured, for a popover of your own: Base UI's `Popover` takes it as `anchor`, and so does any Floating UI reference. `<PortalContainerProvider container={element}>` and `usePortalContainer()` say where such a popover renders; core's `scrollerOf(element)` is the box it should stay inside. `useCopy(duration?)` gives `copy(text)` and `copied`, true for a moment after, for a Copy button.
 
 The hooks in the other packages share one shape for a popover of your own:
 

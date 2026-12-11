@@ -44,7 +44,7 @@ Add only the kinds you need. A file goes to the first kind that takes it: an ima
 | ⌘⌥M | From the block to its caption, and from the caption back to the block |
 | Escape | Closes the picker |
 
-The keys are a keymap at `Priority.high`, so one above it rebinds them: `withPriority(defineKeymap({ "Mod-Alt-m": null, "Mod-Alt-c": toggleMediaCaption() }), Priority.highest)`.
+The keys are a keymap at `Priority.high`, so one above it rebinds them: `withPriority(defineKeymap({ "Mod-Alt-m": null, "Mod-Alt-c": toggleMediaCaption }), Priority.highest)`.
 
 ## Nodes
 

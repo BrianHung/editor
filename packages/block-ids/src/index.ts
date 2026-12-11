@@ -7,6 +7,7 @@ import {
   type Extension,
   hasEffect,
   isRemoteTransaction,
+  randomId,
   union,
 } from "@editor-components/core";
 import { type Node, type NodeType, ResolvedPos, type Schema } from "prosemirror-model";
@@ -27,9 +28,6 @@ export interface BlockIdsOptions {
 export const BLOCK_ID = "id";
 
 const isDefaultBlock = (type: NodeType) => type.isBlock && !type.isLeaf && type !== type.schema.topNodeType;
-
-/** 12 random hex characters. `getRandomValues`, unlike `randomUUID`, works on plain-http pages too. */
-const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
 /** The types that carry ids, by schema, so the helpers can tell a block id from another `id` attribute. */
 const idTypes = new WeakMap<Schema, Set<NodeType>>();
