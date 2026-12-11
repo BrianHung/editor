@@ -53,8 +53,17 @@
 :where([data-slot="editor-content"]) > :where(h2) {
   padding-block-start: var(--editor-h2-padding-start, var(--editor-block-padding-block));
 }
-:where([data-slot="editor-content"]) > :where(h3, h4, h5, h6) {
+:where([data-slot="editor-content"]) > :where(h3) {
   padding-block-start: var(--editor-h3-padding-start, var(--editor-block-padding-block));
+}
+:where([data-slot="editor-content"]) > :where(h4) {
+  padding-block-start: var(--editor-h4-padding-start, var(--editor-block-padding-block));
+}
+:where([data-slot="editor-content"]) > :where(h5) {
+  padding-block-start: var(--editor-h5-padding-start, var(--editor-block-padding-block));
+}
+:where([data-slot="editor-content"]) > :where(h6) {
+  padding-block-start: var(--editor-h6-padding-start, var(--editor-block-padding-block));
 }
 
 /* A box of text at the top level (code, a quote, a callout) is as far from the blocks around it as their
@@ -85,20 +94,21 @@
   font-size: var(--editor-h2-size);
   margin-block-start: var(--editor-h2-margin-start);
 }
-:where([data-slot="editor-content"]) :where(h3, h4, h5, h6) {
-  margin-block-start: var(--editor-h3-margin-start);
-}
 :where([data-slot="editor-content"]) :where(h3) {
   font-size: var(--editor-h3-size);
+  margin-block-start: var(--editor-h3-margin-start);
 }
 :where([data-slot="editor-content"]) :where(h4) {
   font-size: var(--editor-h4-size);
+  margin-block-start: var(--editor-h4-margin-start);
 }
 :where([data-slot="editor-content"]) :where(h5) {
   font-size: var(--editor-h5-size);
+  margin-block-start: var(--editor-h5-margin-start);
 }
 :where([data-slot="editor-content"]) :where(h6) {
   font-size: var(--editor-h6-size);
+  margin-block-start: var(--editor-h6-margin-start);
 }
 :where([data-slot="editor-content"]) > :where(:first-child) {
   margin-block-start: 0;

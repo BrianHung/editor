@@ -298,3 +298,36 @@ test("a list's lines end where a paragraph's text does by default, and run past 
   // As Notion's: a list's inset is only the room before its markers.
   expect(await ends(page)).toEqual({ paragraph: 2, bullet: 0, toggle: 0, todo: 0, flat: 0 });
 });
+
+/** Each heading's room above it at the top level: its margin, then its padding. */
+const headingRoom = (page: Page) =>
+  page.locator("[data-test-blocks]").evaluate((root) =>
+    Object.fromEntries(
+      ["h3", "h4", "h5", "h6"].map((h) => {
+        const s = getComputedStyle(root.querySelector(`:scope > ${h}`)!);
+        return [h, `${s.marginTop} ${s.paddingTop}`];
+      }),
+    ),
+  );
+
+const HEADINGS = "<p>Text</p><h3>Three</h3><h4>Four</h4><h5>Five</h5><h6>Six</h6>";
+
+test("h4 to h6 have room of their own above them, not h3's, each set by its own tokens", async ({ page }) => {
+  const root = await blocks(page, {
+    "--editor-block-padding-block": "8px",
+    "--editor-h3-margin-start": "0px",
+    "--editor-h3-padding-start": "24px",
+  });
+  await root.evaluate((el, html) => {
+    el.innerHTML = html;
+  }, HEADINGS);
+  // 1em of each heading's own size (1.125em, 1em, 0.875em of 16px), over the text's padding.
+  expect(await headingRoom(page)).toEqual({ h3: "0px 24px", h4: "18px 8px", h5: "16px 8px", h6: "14px 8px" });
+  await root.evaluate((el) => {
+    for (const [level, padding] of [["4", "20px"], ["5", "18px"], ["6", "16px"]]) {
+      el.style.setProperty(`--editor-h${level}-margin-start`, "0px");
+      el.style.setProperty(`--editor-h${level}-padding-start`, padding!);
+    }
+  });
+  expect(await headingRoom(page)).toEqual({ h3: "0px 24px", h4: "0px 20px", h5: "0px 18px", h6: "0px 16px" });
+});

@@ -122,12 +122,15 @@
   --editor-h6-size: 0.875em;
   --editor-heading-weight: 600;
   --editor-heading-line-height: 1.25;
-  /* The room above a heading, outside it; h4 to h6 take h3's. Unset, with fallbacks: a top-level
-     heading's room above its text, --editor-h1-padding-start to -h3- (to --editor-block-padding-block),
+  /* The room above a heading, outside it, in its own size. Unset, with fallbacks: a top-level
+     heading's room above its text, --editor-h1-padding-start to -h6- (to --editor-block-padding-block),
      and --editor-heading-letter-spacing (to the text's, inherited) */
   --editor-h1-margin-start: 1.4em;
   --editor-h2-margin-start: 1.2em;
   --editor-h3-margin-start: 1em;
+  --editor-h4-margin-start: 1em;
+  --editor-h5-margin-start: 1em;
+  --editor-h6-margin-start: 1em;
   --editor-radius: 6px;
   /* The gap cursor, between blocks that hold no text. Unset, with a fallback: --editor-gap-cursor-color, to the text's color */
   --editor-gap-cursor-width: 20px;
