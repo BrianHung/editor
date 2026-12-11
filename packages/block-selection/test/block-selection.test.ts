@@ -242,3 +242,39 @@ test("a margin drag finds the blocks at the box's edges from a point, measuring 
   expect(measured).toBeLessThanOrEqual(8);
   doc.dispatchEvent(new MouseEvent("mouseup", { clientX: 90, clientY: 175, bubbles: true }));
 });
+
+test("in a padded editor, a margin drag measures the blocks inside the padding, and a box in the padding alone selects none", () => {
+  const { view, select } = (current = setup(union(defineBasicExtension(), defineBlockSelection()), "<p>b0</p><p>b1</p><p>b2</p>"));
+  const doc = view.dom.ownerDocument;
+  select(2);
+  // The editor from x 0 to 700 and y 0 to 170, padded 40px above and below and 100px beside: its
+  // blocks 20px tall with a 10px gap, from y 40, across x 100 to 600.
+  view.dom.style.padding = "40px 100px";
+  view.dom.getBoundingClientRect = () => new DOMRect(0, 0, 700, 170);
+  const starts: number[] = [];
+  view.state.doc.forEach((_, pos) => void starts.push(pos));
+  starts.forEach((pos, i) => {
+    (view.nodeDOM(pos) as HTMLElement).getBoundingClientRect = () => new DOMRect(100, 40 + i * 30, 500, 20);
+  });
+  const asked: number[] = [];
+  view.posAtCoords = ({ left, top }) => {
+    asked.push(left);
+    const i = Math.max(0, Math.min(starts.length - 1, Math.round((top - 50) / 30)));
+    return { pos: starts[i]! + 1, inside: starts[i]!, affinity: 1 as const };
+  };
+  const drag = (from: [number, number], to: [number, number]) => {
+    view.dom.dispatchEvent(new MouseEvent("mousedown", { button: 0, clientX: from[0], clientY: from[1], bubbles: true, cancelable: true }));
+    doc.dispatchEvent(new MouseEvent("mousemove", { clientX: to[0], clientY: to[1], bubbles: true }));
+    const selected = texts(view.state.selection);
+    doc.dispatchEvent(new MouseEvent("mouseup", { clientX: to[0], clientY: to[1], bubbles: true }));
+    return selected;
+  };
+
+  // In the left padding, from beside b0 down to beside b1.
+  expect(drag([20, 45], [60, 75])).toEqual(["b0", "b1"]);
+  expect(asked.every((left) => left === 350)).toBe(true);
+  // Only in the padding above the first block, or below the last: no block.
+  select(2);
+  expect(drag([20, 5], [60, 30])).toBeNull();
+  expect(drag([20, 140], [60, 165])).toBeNull();
+});

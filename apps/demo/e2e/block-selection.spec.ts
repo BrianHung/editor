@@ -82,3 +82,36 @@ test("an IME composition over selected blocks goes after them, and their text st
   await cdp.send("Input.imeSetComposition", { text: "か", selectionStart: 1, selectionEnd: 1 });
   await expect.poll(async () => (await texts()).slice(2, 4)).toEqual([first, `${second}か`]);
 });
+
+test("in a padded editor, a box dragged in the padding selects the blocks beside it, and one above them selects none", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  // A page with room around its text, as a host lays one out: the blocks sit inside the padding.
+  await text.evaluate((el) => {
+    el.style.padding = "48px 160px";
+  });
+  const blocks = text.locator(":scope > :not([data-node=title])");
+  const selected = text.locator("[data-block-selected]");
+  const editor = (await text.boundingBox())!;
+  const first = (await blocks.nth(0).boundingBox())!;
+  const second = (await blocks.nth(1).boundingBox())!;
+  expect(first.x - editor.x).toBeGreaterThanOrEqual(150);
+
+  // Down the left padding, beside the first two blocks.
+  await page.mouse.move(editor.x + 20, first.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(editor.x + 60, second.y + 10, { steps: 8 });
+  await page.mouse.up();
+  await expect(selected).toHaveCount(2);
+  await expect(selected).toHaveText([(await blocks.nth(0).textContent())!, (await blocks.nth(1).textContent())!]);
+
+  // Only in the padding above the title: no block.
+  await page.mouse.click(10, 10);
+  await page.mouse.move(editor.x + 20, editor.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(editor.x + 60, editor.y + 40, { steps: 8 });
+  await expect(page.locator("[data-slot=block-selection-band]")).toBeVisible();
+  await expect(selected).toHaveCount(0);
+  await page.mouse.up();
+});

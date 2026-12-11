@@ -19,17 +19,35 @@ function topLevelAt(doc: ProseMirrorNode, pos: number): number | null {
   return $pos.nodeBefore ? pos - $pos.nodeBefore.nodeSize : null;
 }
 
+type Box = { left: number; right: number; top: number; bottom: number };
+
+/**
+ * The editor's text: its box inside its border and padding, where its blocks are. A padded editor
+ * (a page with room around its text) has blocks only there, so heights and the middle are measured
+ * on it, not on the editor's own box.
+ */
+function textBox(view: EditorView): Box {
+  const rect = view.dom.getBoundingClientRect();
+  const style = (view.dom.ownerDocument.defaultView ?? window).getComputedStyle(view.dom);
+  const px = (value: string) => Number.parseFloat(value) || 0;
+  return {
+    left: rect.left + px(style.borderLeftWidth) + px(style.paddingLeft),
+    right: rect.right - px(style.borderRightWidth) - px(style.paddingRight),
+    top: rect.top + px(style.borderTopWidth) + px(style.paddingTop),
+    bottom: rect.bottom - px(style.borderBottomWidth) - px(style.paddingBottom),
+  };
+}
+
 /**
  * The start of the top-level block nearest a point's height, for a press beside the text: found as
- * prosemirror-view finds a position from a point (`posAtCoords`), across the middle of the editor,
+ * prosemirror-view finds a position from a point (`posAtCoords`), across the middle of the text,
  * so it reads the layout of the block there, not of every block.
  */
-function nearestBlock(view: EditorView, y: number): number | null {
-  const rect = view.dom.getBoundingClientRect();
+function nearestBlock(view: EditorView, text: Box, y: number): number | null {
   // An editor that isn't laid out (hidden, or in a DOM without layout) has no block at any height.
-  if (rect.height <= 0 || rect.width <= 0) return null;
-  const top = Math.min(Math.max(y, rect.top + 1), rect.bottom - 1);
-  const found = view.posAtCoords({ left: rect.left + rect.width / 2, top });
+  if (text.bottom <= text.top || text.right <= text.left) return null;
+  const top = Math.min(Math.max(y, text.top + 1), text.bottom - 1);
+  const found = view.posAtCoords({ left: (text.left + text.right) / 2, top });
   return found ? topLevelAt(view.state.doc, found.inside >= 0 ? found.inside : found.pos) : null;
 }
 
@@ -40,26 +58,26 @@ const boxOf = (view: EditorView, pos: number) => {
 };
 
 /**
- * The first and last top-level blocks a box crosses, from the blocks at its top and bottom edges:
- * one stepped past when the edge is in the gap after it (or before it), so only the blocks at the
- * edges are measured.
+ * The first and last top-level blocks a box crosses, from the blocks nearest its top and bottom
+ * edges: stepped past when the edge is in the gap after it (or before it), so only the blocks at
+ * the edges are measured. A box in a gap, or in the padding above or below every block, crosses none.
  */
-function blocksInBox(view: EditorView, box: { left: number; right: number; top: number; bottom: number }): [number, number] | null {
-  const rect = view.dom.getBoundingClientRect();
-  if (box.bottom < rect.top || box.top > rect.bottom || box.right < rect.left || box.left > rect.right) return null;
+function blocksInBox(view: EditorView, text: Box, box: Box): [number, number] | null {
+  if (box.bottom < text.top || box.top > text.bottom || box.right < text.left || box.left > text.right) return null;
   const { doc } = view.state;
-  let first = nearestBlock(view, box.top);
-  let last = nearestBlock(view, box.bottom);
+  let first = nearestBlock(view, text, box.top);
+  let last = nearestBlock(view, text, box.bottom);
   if (first === null || last === null) return null;
   const firstBox = boxOf(view, first);
   if (firstBox && firstBox.bottom <= box.top) {
-    const next = first + (doc.nodeAt(first)?.nodeSize ?? 0);
-    first = next < doc.content.size ? next : first;
+    first += doc.nodeAt(first)?.nodeSize ?? 0;
+    if (first >= doc.content.size) return null;
   }
   const lastBox = boxOf(view, last);
   if (lastBox && lastBox.top >= box.bottom) {
     const before = doc.resolve(last).nodeBefore;
-    last = before ? last - before.nodeSize : last;
+    if (!before) return null;
+    last -= before.nodeSize;
   }
   return first <= last ? [first, last] : null;
 }
@@ -98,8 +116,15 @@ export function marquee(view: EditorView, margin: number) {
     // The text's own padding, or the page around it: an element that holds the editor. A control, a
     // menu or the block handle beside the text doesn't hold it, so a press there never starts a box.
     if (target !== view.dom && !target.contains(view.dom)) return false;
+    // In the editor's own box (its padding included), or `margin` beside its text.
     const rect = view.dom.getBoundingClientRect();
-    return e.clientX >= rect.left - margin && e.clientX <= rect.right + margin && e.clientY >= rect.top && e.clientY <= rect.bottom;
+    const text = textBox(view);
+    return (
+      e.clientX >= Math.min(rect.left, text.left - margin) &&
+      e.clientX <= Math.max(rect.right, text.right + margin) &&
+      e.clientY >= rect.top &&
+      e.clientY <= rect.bottom
+    );
   };
 
   /** Draw the box from the press to the pointer, and select the blocks it crosses. */
@@ -114,9 +139,9 @@ export function marquee(view: EditorView, margin: number) {
       bottom: Math.max(y, pointer.y),
     };
     Object.assign(band.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.right - box.left}px`, height: `${box.bottom - box.top}px` });
-    // A box that only spans the margin's width still selects the blocks beside it.
-    const rect = view.dom.getBoundingClientRect();
-    const crossed = blocksInBox(view, { ...box, left: Math.min(box.left, rect.right - 1), right: Math.max(box.right, rect.left + 1) });
+    // A box that only spans the margin, or the editor's padding, still selects the blocks beside it.
+    const text = textBox(view);
+    const crossed = blocksInBox(view, text, { ...box, left: Math.min(box.left, text.right - 1), right: Math.max(box.right, text.left + 1) });
     // Crossing none, the selection from before the drag, mapped through any edit since (a collaborator's).
     const next = crossed ? BlockSelection.create(view.state.doc, crossed[0], crossed[1]) : key.getState(view.state)?.resolve(view.state.doc);
     if (next && !next.eq(view.state.selection)) view.dispatch(view.state.tr.setSelection(next));
@@ -178,7 +203,7 @@ export function marquee(view: EditorView, margin: number) {
       // nearest block, as a click past a line's end does.
       const at = view.posAtCoords({ left: e.clientX, top: e.clientY });
       const handled = !!at && !!view.someProp("handleClick", (f) => f(view, at.pos, e));
-      const pos = handled ? null : nearestBlock(view, e.clientY);
+      const pos = handled ? null : nearestBlock(view, textBox(view), e.clientY);
       if (pos !== null) {
         const end = pos + (view.state.doc.nodeAt(pos)?.nodeSize ?? 0);
         view.dispatch(view.state.tr.setSelection(Selection.near(view.state.doc.resolve(end), -1)));
