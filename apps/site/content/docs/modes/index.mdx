@@ -24,9 +24,9 @@ import demo from "@/pages/examples/modes/demo.tsx?raw";
 Outside React, `defineMode` puts it in the extension and `setMode` changes it. It is held in a [compartment](/docs/extensions/), so plugins keep their state:
 
 ```ts
-import { createState, defineMode, setMode, union } from "@editor-components/core";
+import { createState, defineMode, dispatchTransaction, setMode, union } from "@editor-components/core";
 
-const view = new EditorView(place, { state: createState(union(defineBasicExtension(), defineMode("view"))) });
+const view = new EditorView(place, { state: createState(union(defineBasicExtension(), defineMode("view"))), dispatchTransaction });
 view.updateState(setMode(view.state, "edit"));
 ```
 
@@ -69,7 +69,7 @@ proposeEdit(setHeading({ level: 2 }))(view.state, view.dispatch);
 
 A review of the changes since an earlier version (`defineReview`, `showReview(before)`) lists its changed blocks in `changesOf` too, with `source: "diff"`, so one review bar accepts, rejects and steps through both (`useReview` from `@editor-components/review/react`).
 
-The edit is rewritten before it is applied, in a dispatch filter (`facets.dispatchFilters`): `Editor.Root` runs them on every dispatch, and a plain view calls `filterDispatch(state, tr)` in its `dispatchTransaction`. Without `defineSuggestions`, the suggest mode changes nothing.
+The edit is rewritten before it is applied, in a dispatch filter (`facets.dispatchFilters`): `Editor.Root` runs them on every dispatch, and so does core's `dispatchTransaction`, which a plain view takes as its own. Without `defineSuggestions`, the suggest mode changes nothing.
 
 ## API Reference
 

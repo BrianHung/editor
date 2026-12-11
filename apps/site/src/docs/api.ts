@@ -61,9 +61,11 @@ export const extensionPoints: [string, string][] = [
   ["facetValue(state, facet)", "A facet's inputs, combined, in a state."],
   ["defineCommand({ name, keys, fallback })", "A ProseMirror `Command` whose handlers extensions add with `command.handler(fn)`; they run by priority. `command.keyHandler(fn)` runs only from its keys, never from a button that runs the command."],
   ["enter, deleteBackward, deleteForward, indent, outdent", "Enter, Backspace, Delete, Tab and Shift+Tab, as named commands."],
-  ["transactionListeners", "Listeners told of each transaction a view applies, once, after it is drawn: `transactionListeners.of(({ tr, state, view }) => …)`."],
+  ["transactionListeners", "Listeners told of each dispatch a view applies, once, after it is drawn: `transactionListeners.of(({ transactions, startState, state, view }) => …)`. A state the view was given unrecorded is one update with `gap: true`."],
   ["onEffect(effect, fn)", "A listener for one kind of effect: an event, which no state keeps."],
   ["facets.dispatchFilters", "What a view dispatches in place of a transaction: the transaction, another, or `null` to drop it. `filterDispatch(state, tr)` runs them."],
+  ["dispatchTransaction", "A plain view's `dispatchTransaction`: `new EditorView(place, { state, dispatchTransaction })` runs the dispatch filters and records what the view applies for its listeners. `logTransactions(view, startState, applied)` records it in a view whose state you keep."],
+  ["defineEffect<T>({ map })", "A kind of effect; `map` moves one that holds a position through later changes, as CodeMirror's `StateEffect.define({ map })`."],
 ];
 
 export const helpers: [string, string][] = [

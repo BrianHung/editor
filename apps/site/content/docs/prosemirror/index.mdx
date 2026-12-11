@@ -10,7 +10,7 @@ Nothing under `@editor-components/core` needs React or `Editor.Root`. An extensi
 `resolve(extension)` returns `{ schema, plugins }`, ready for `EditorState.create`:
 
 ```ts title="editor.ts"
-import { resolve, union } from "@editor-components/core";
+import { dispatchTransaction, resolve, union } from "@editor-components/core";
 import { toggleBold } from "@editor-components/extensions/bold";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineTable, insertTable } from "@editor-components/table";
@@ -18,7 +18,7 @@ import { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 
 const { schema, plugins } = resolve(union(defineBasicExtension(), defineTable()));
-const view = new EditorView(document.querySelector("#editor"), { state: EditorState.create({ schema, plugins }) });
+const view = new EditorView(document.querySelector("#editor"), { state: EditorState.create({ schema, plugins }), dispatchTransaction });
 
 insertTable({ rows: 2, columns: 2 })(view.state, view.dispatch);
 toggleBold(view.state, view.dispatch);

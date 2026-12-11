@@ -37,7 +37,7 @@ union(
 );
 ```
 
-The binding's undo keys go in at a high priority, so they come before the editor's own history. `remoteTransactions` says which transactions bring in another peer's edit (see [Plugins that write](#plugins-that-write)).
+The binding's undo keys go in at a high priority, so they come before the editor's own history. `remoteTransactions` says which transactions bring in another peer's edit (see [Plugins that write](#plugins-that-write)). y-prosemirror writes each change another peer makes as one step replacing the whole document, keeping the nodes it didn't change; every package maps what it keeps (comments, folds, open menus) through core's `changedMapping(tr)`, which matches those nodes by identity and narrows the step to one range per place that changed, so a batch or a reconnect with edits far apart leaves everything between them where it is.
 
 ## Automerge
 

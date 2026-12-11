@@ -10,16 +10,18 @@ An extension is a value: nodes, marks, plugins and keys. `union` combines severa
 <PackageManagers install="-E @editor-components/core@alpha" />
 
 ```ts title="editor.ts"
-import { createState, defineMarks, defineNodes, definePlugin, isActive, union } from "@editor-components/core";
+import { createState, defineMarks, defineNodes, definePlugin, dispatchTransaction, isActive, union } from "@editor-components/core";
 import { history } from "prosemirror-history";
 import { marks, nodes } from "prosemirror-schema-basic";
 import { EditorView } from "prosemirror-view";
 
 const extension = union(defineNodes(nodes), defineMarks(marks), definePlugin(history()));
-const view = new EditorView(document.body, { state: createState(extension, { content: "<p>Hello</p>" }) });
+const view = new EditorView(document.body, { state: createState(extension, { content: "<p>Hello</p>" }), dispatchTransaction });
 
 isActive(view.state, "strong");
 ```
+
+Core's `dispatchTransaction` runs the extensions' dispatch filters and records what the view applies, so `transactionListeners` and `onEffect` hear it. `Editor.Root` does both itself.
 
 ## Parts
 
