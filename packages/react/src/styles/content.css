@@ -39,6 +39,10 @@
 :where([data-slot="editor-content"]) > :where(pre, blockquote, hr, aside, figure) {
   margin-inline: var(--editor-box-margin-inline, var(--editor-block-padding-inline));
 }
+/* A list's lines run to the column's end, as Notion's do: its inset is only the room before its markers. */
+:where([data-slot="editor-content"]) > :where(ul, ol, [data-checklist], .prosemirror-flat-list) {
+  padding-inline-end: 0;
+}
 /* Line blocks at the top level pad their text above and below; a heading by its level above it. */
 :where([data-slot="editor-content"]) > :where(p, h1, h2, h3, h4, h5, h6) {
   padding-block: var(--editor-block-padding-block);

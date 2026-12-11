@@ -108,7 +108,8 @@
   --editor-block-gap: 0.125rem;
   /* Around a line block's text (a paragraph, a heading, a to-do) at the top level: above and below it,
      and at its sides. A box (code, a quote, a callout, a divider, a picture, an embed) keeps them
-     outside its edges, so they line up with the text around it, and a table takes neither. Unset, with
+     outside its edges, so they line up with the text around it; a list only before its markers, so
+     its lines run to the column's end; and a table takes neither. Unset, with
      a fallback: --editor-box-margin-inline, a box's room at its sides (to the text's; 0px sets boxes
      at the column's edges) */
   --editor-block-padding-block: 0px;

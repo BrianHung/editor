@@ -126,7 +126,7 @@ test("content.css's tokens restyle to-dos, line blocks, lists, toggles, code, qu
     gap: "12px",
     check: "none 14px",
     glyph: "linear-gradient(rgb(255, 0, 0), rgb(255, 0, 0))",
-    text: "3px 2px 3px 2px 3px 2px",
+    text: "3px 2px 3px 2px 3px 0px 3px 2px",
     heading: "-0.5px",
     // 2px, then the 3px offset and the summary's 3px padding.
     toggle: 8,
@@ -246,4 +246,40 @@ test("--editor-box-margin-inline sets boxes apart from the text: 0px spans the c
     table: "0 0",
     tableArea: "0 0",
   });
+});
+
+/** How far each line's text box ends from the editor's end side. */
+const ends = (page: Page) =>
+  page.locator("[data-test-blocks]").evaluate((root) => {
+    const edge = root.getBoundingClientRect().right;
+    const end = (selector: string) => {
+      const el = root.querySelector(selector)!;
+      return edge - el.getBoundingClientRect().right + Number.parseFloat(getComputedStyle(el).paddingRight);
+    };
+    return {
+      paragraph: end(":scope > p"),
+      bullet: end(":scope > ul:not([data-toggle-list]) > li > p"),
+      toggle: end("[data-toggle-list] > li > p"),
+      todo: end("[data-checklist-text]"),
+      flat: end(".list-content > p"),
+    };
+  });
+
+const LISTS = `
+  <p>Text</p>
+  <ul><li><p>Item</p></li></ul>
+  <ul data-toggle-list><li><p><span data-toggle-button aria-expanded="true"></span>Toggle</p></li></ul>
+  <div data-checklist data-checked="false"><span data-checklist-box></span><div data-checklist-text><p>To do</p></div></div>
+  <div class="prosemirror-flat-list" data-list-kind="bullet"><div class="list-marker"></div><div class="list-content"><p>Flat</p></div></div>
+`;
+
+test("a list's lines end where a paragraph's text does by default, and run past it to the column's end with an inset", async ({ page }) => {
+  const root = await blocks(page);
+  await root.evaluate((el, html) => {
+    el.innerHTML = html;
+  }, LISTS);
+  expect(await ends(page)).toEqual({ paragraph: 0, bullet: 0, toggle: 0, todo: 0, flat: 0 });
+  await root.evaluate((el) => el.style.setProperty("--editor-block-padding-inline", "2px"));
+  // As Notion's: a list's inset is only the room before its markers.
+  expect(await ends(page)).toEqual({ paragraph: 2, bullet: 0, toggle: 0, todo: 0, flat: 0 });
 });
