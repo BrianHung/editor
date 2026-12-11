@@ -142,22 +142,37 @@ test("content.css's tokens restyle to-dos, line blocks, lists, toggles, code, qu
   });
 });
 
-test("a long line of code stays in its column where the editor is sized by its content, and scrolls there", async ({ page }) => {
-  await page.goto("/examples/markdown/");
-  const widths = await page.evaluate(() => {
-    // A phone's column: the editor a grid item, stretched to the column, whose content would set its least width.
+/** A long name in a code block in a phone's column: the editor a grid item, stretched to the column, whose content would set its least width. */
+const phoneCode = (page: Page, whiteSpace?: string) =>
+  page.evaluate((whiteSpace) => {
     const column = document.createElement("div");
     column.style.cssText = "display: grid; width: 358px";
     column.innerHTML = `<div data-slot="editor-content"><p>Text</p><pre><code>const ${"aVeryLongIdentifier".repeat(8)} = 1;</code></pre></div>`;
+    const editor = column.firstElementChild as HTMLElement;
+    if (whiteSpace) editor.style.setProperty("--editor-code-white-space", whiteSpace);
     document.body.prepend(column);
     const pre = column.querySelector("pre")!;
-    return {
-      editor: column.firstElementChild!.getBoundingClientRect().width,
+    const code = pre.querySelector("code")!;
+    const widths = {
+      editor: editor.getBoundingClientRect().width,
       pre: pre.getBoundingClientRect().width,
       scrolls: pre.scrollWidth > pre.clientWidth,
+      lines: Math.round(code.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(code).lineHeight)),
     };
-  });
-  expect(widths).toEqual({ editor: 358, pre: 358, scrolls: true });
+    column.remove();
+    return widths;
+  }, whiteSpace);
+
+test("a long line of code stays in its column where the editor is sized by its content, and scrolls there", async ({ page }) => {
+  await page.goto("/examples/markdown/");
+  expect(await phoneCode(page)).toEqual({ editor: 358, pre: 358, scrolls: true, lines: 1 });
+});
+
+test("with --editor-code-white-space: pre-wrap, a name longer than the column wraps inside it rather than scrolling", async ({ page }) => {
+  await page.goto("/examples/markdown/");
+  const { lines, ...widths } = await phoneCode(page, "pre-wrap");
+  expect(widths).toEqual({ editor: 358, pre: 358, scrolls: false });
+  expect(lines).toBeGreaterThan(2);
 });
 
 test("a heading with no letter-spacing of its own has the text's, however the text's was set", async ({ page }) => {

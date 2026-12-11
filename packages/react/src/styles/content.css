@@ -440,10 +440,12 @@
 }
 :where([data-slot="editor-content"]) :where(pre:not([data-wrap]) > code) {
   display: block;
-  /* As wide as its longest line when lines don't break (pre), else as the block. */
+  /* As wide as its longest line when lines don't break (pre), else as the block: a word may break
+     anywhere, so a name longer than the block wraps rather than widening the code past it. */
   width: fit-content;
   min-width: 100%;
   white-space: var(--editor-code-white-space);
+  overflow-wrap: anywhere;
 }
 /* A code block's line numbers (`data-line-numbers`): a gutter before the code, one number a line,
    shown where a style sets --editor-code-line-numbers-display, and hidden while lines wrap. */
