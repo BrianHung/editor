@@ -26,8 +26,8 @@ test("the slash menu's parts work in the app's own popover: its heading, the row
   await page.keyboard.press("Enter");
   await expect(picker).toBeHidden();
   await expect(text.locator("ol")).toHaveCount(1);
-  // Nothing matching keeps it open with the app's words.
-  await page.keyboard.type("/zzz");
+  // Nothing matching keeps it open with the app's words, for two characters past the last match.
+  await page.keyboard.type("/zz");
   await expect(picker.getByText("Nothing matches")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(picker).toBeHidden();
