@@ -1,7 +1,9 @@
+import { hasRule } from "@mdit/helper";
 import { container as mditContainer } from "@mdit/plugin-container";
 import MarkdownIt, { type StateCore, type Token } from "markdown-it";
 import { MarkdownSerializer, type MarkdownSerializerState } from "prosemirror-markdown";
 import type { Node } from "prosemirror-model";
+import { Markdown } from "./markdown";
 import type { MarkdownItPlugin } from "./rules";
 
 /*
@@ -65,25 +67,19 @@ function closing(tokens: readonly Token[], open: number): number {
 
 const nameOf = (params: string) => /^\s*([\w-]+)/.exec(params)?.[1];
 
-const containers = new Map<string, MarkdownItPlugin>();
-
 /**
  * A markdown-it plugin reading `:::name{attrs}`, the body, and `:::` as `container_<name>_open` and
- * `container_<name>_close` tokens, with the attributes on the opening one. One plugin per name, so
- * two rules asking for the same name share it.
+ * `container_<name>_close` tokens, with the attributes on the opening one. Rules asking for the same
+ * name share one, by its rules' names.
  */
 export function container(name: string): MarkdownItPlugin {
-  let plugin = containers.get(name);
-  if (!plugin) {
-    plugin = (md) => {
-      md.use(mditContainer, { name, validate: (params: string) => nameOf(params) === name });
-      md.core.ruler.push(`container_${name}_attrs`, (state) => {
-        for (const token of state.tokens) if (token.type === `container_${name}_open`) token.attrs = Object.entries(parseAttrs(token.info));
-      });
-    };
-    containers.set(name, plugin);
-  }
-  return plugin;
+  return (md) => {
+    md.use(mditContainer, { name, validate: (params: string) => nameOf(params) === name });
+    if (hasRule(md, `container_${name}_attrs`, "core")) return;
+    md.core.ruler.push(`container_${name}_attrs`, (state) => {
+      for (const token of state.tokens) if (token.type === `container_${name}_open`) token.attrs = Object.entries(parseAttrs(token.info));
+    });
+  };
 }
 
 /** An inline token joining the inline content of `inlines`, a line break between each. */
@@ -94,37 +90,30 @@ function joinInline(state: StateCore, inlines: readonly Token[]): Token {
   return joined;
 }
 
-const leaves = new Map<string, MarkdownItPlugin>();
-
 /**
  * A container for a block whose content is a caption, or nothing (`caption: false`): `:::video{src="…"}`,
  * its caption as the body, then `:::`. It reads as `container_<name>_open`, one inline token with the
  * caption's words, and `container_<name>_close`, or with no caption as one `container_<name>` token.
  */
 export function leafContainer(name: string, { caption = true }: { caption?: boolean } = {}): MarkdownItPlugin {
-  const key = `${name}:${caption}`;
-  let plugin = leaves.get(key);
-  if (!plugin) {
-    plugin = (md) => {
-      md.use(container(name));
-      md.core.ruler.push(`container_${name}_leaf`, (state) => {
-        const { tokens } = state;
-        for (let i = 0, token: Token | undefined; (token = tokens[i]); i++) {
-          if (token.type !== `container_${name}_open`) continue;
-          const end = closing(tokens, i);
-          const inlines = tokens.slice(i + 1, end).filter((t) => t.type === "inline");
-          if (caption) tokens.splice(i + 1, end - i - 1, joinInline(state, inlines));
-          else {
-            token.type = `container_${name}`;
-            token.nesting = 0;
-            tokens.splice(i + 1, end - i);
-          }
+  return (md) => {
+    md.use(container(name));
+    if (hasRule(md, `container_${name}_leaf`, "core")) return;
+    md.core.ruler.push(`container_${name}_leaf`, (state) => {
+      const { tokens } = state;
+      for (let i = 0, token: Token | undefined; (token = tokens[i]); i++) {
+        if (token.type !== `container_${name}_open`) continue;
+        const end = closing(tokens, i);
+        const inlines = tokens.slice(i + 1, end).filter((t) => t.type === "inline");
+        if (caption) tokens.splice(i + 1, end - i - 1, joinInline(state, inlines));
+        else {
+          token.type = `container_${name}`;
+          token.nesting = 0;
+          tokens.splice(i + 1, end - i);
         }
-      });
-    };
-    leaves.set(key, plugin);
-  }
-  return plugin;
+      }
+    });
+  };
 }
 
 const VOID = new Set(["br", "img", "hr", "wbr"]);
@@ -202,15 +191,13 @@ export function htmlElement(
 }
 
 /**
- * What `write` writes for `node`, as a string: `node` alone in a document, written by `serializer`
- * with `write` in place of its own rule.
+ * What `write` writes for `node`, written apart by the `Markdown` that `state` writes for, with `write`
+ * in place of the node's own rule.
  */
-export function renderToString(
-  state: MarkdownSerializerState,
-  serializer: MarkdownSerializer,
-  node: Node,
-  write: (state: MarkdownSerializerState) => void,
-): string {
+function writeApart(state: MarkdownSerializerState, node: Node, write: (state: MarkdownSerializerState) => void): string {
+  const markdown = "markdown" in state.options ? state.options.markdown : null;
+  if (!(markdown instanceof Markdown)) throw new RangeError("writeContainer writes only for a Markdown's serializer");
+  const { serializer } = markdown;
   const own = serializer.nodes[node.type.name];
   const alone = new MarkdownSerializer(
     { ...serializer.nodes, [node.type.name]: (inner, n, parent, index) => (n === node ? write(inner) : own?.(inner, n, parent, index)) },
@@ -226,13 +213,12 @@ export function renderToString(
  */
 export function writeContainer(
   state: MarkdownSerializerState,
-  serializer: MarkdownSerializer,
   node: Node,
   name: string,
   attrs: Readonly<Record<string, AttrValue>>,
   body?: (state: MarkdownSerializerState) => void,
 ): void {
-  const inner = body ? renderToString(state, serializer, node, body).replace(/\s+$/, "") : "";
+  const inner = body ? writeApart(state, node, body).replace(/\s+$/, "") : "";
   let longest = 2;
   for (const [, colons = ""] of inner.matchAll(/^ *(:{3,})/gm)) longest = Math.max(longest, colons.length);
   const fence = ":".repeat(longest + 1);

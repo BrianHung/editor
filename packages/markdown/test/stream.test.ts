@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Node } from "prosemirror-model";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { streamMarkdown } from "../src";
 import { markdown, markdownFor, page } from "./setup";
 
@@ -118,7 +118,7 @@ describe("the block being written reads as it will once finished", () => {
   });
 });
 
-test("5,000 tokens: each push parses only the open block", () => {
+test("5,000 tokens: each push reads only the blocks still being written, not the reply so far", () => {
   const block = (i: number) =>
     i % 3 === 0
       ? `Paragraph ${i} with **bold**, \`code\` and a [link](https://example.com/${i}).\n\n`
@@ -129,11 +129,17 @@ test("5,000 tokens: each push parses only the open block", () => {
   for (let i = 0; source.length < 5000 * 4; i++) source += block(i);
   const pieces = tokens(source).slice(0, 5000);
   const stream = streamMarkdown(markdown);
-  const start = performance.now();
-  for (const piece of pieces) stream.push(piece);
-  const perToken = (performance.now() - start) / pieces.length;
+  // The characters markdown-it is given, per push: the work a push does.
+  const tokenize = vi.spyOn(markdown.parser.tokenizer, "parse");
+  let most = 0;
+  for (const piece of pieces) {
+    tokenize.mockClear();
+    stream.push(piece);
+    most = Math.max(most, tokenize.mock.calls.reduce((sum, [text]) => sum + text.length, 0));
+  }
+  tokenize.mockRestore();
   stream.done();
-  console.log(`streamMarkdown: ${pieces.length} tokens, ${perToken.toFixed(3)} ms a token, ${stream.doc.childCount} blocks`);
-  // Generous: a whole re-parse per token of this reply is several times this.
-  expect(perToken).toBeLessThan(2);
+  // A block here is under 90 characters; a push reads the open one, and once the one it finished.
+  expect(most).toBeLessThan(300);
+  expect(stream.text.length).toBeGreaterThan(19_000);
 });

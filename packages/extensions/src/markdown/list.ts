@@ -1,5 +1,11 @@
-import { defineMarkdown } from "@editor-components/markdown";
+import { defineMarkdown, type Token } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
+
+/** Whether markdown-it read the list opening at `i` as tight: its paragraphs hidden. */
+function listIsTight(tokens: readonly Token[], i: number): boolean {
+  while (++i < tokens.length) if (tokens[i]?.type !== "list_item_open") return !!tokens[i]?.hidden;
+  return false;
+}
 
 /** How many lists of `node`'s type come just before it: two lists in a row alternate their markers, or they read back as one. */
 function runBefore(node: Node, parent: Node, index: number): number {
@@ -9,8 +15,9 @@ function runBefore(node: Node, parent: Node, index: number): number {
 }
 
 /**
- * Bulleted lists as `- `, numbered lists from their first number (`3. `). A list right after one of
- * its kind takes the other marker (`*`, `1)`), so the two stay apart.
+ * Bulleted lists as `- `, numbered lists from their first number (`3. `), tight or loose as the
+ * list's `tight` says. A list right after one of its kind takes the other marker (`*`, `1)`), so the
+ * two stay apart.
  */
 export const defineListMarkdown = () =>
   defineMarkdown({
@@ -28,8 +35,8 @@ export const defineListMarkdown = () =>
       list_item: (state, node) => state.renderContent(node),
     },
     tokens: {
-      bullet_list: { block: "bullet_list" },
-      ordered_list: { block: "ordered_list", getAttrs: (token) => ({ order: Number(token.attrGet("start")) || 1 }) },
+      bullet_list: { block: "bullet_list", getAttrs: (_, tokens, i) => ({ tight: listIsTight(tokens, i) }) },
+      ordered_list: { block: "ordered_list", getAttrs: (token, tokens, i) => ({ order: Number(token.attrGet("start")) || 1, tight: listIsTight(tokens, i) }) },
       list_item: { block: "list_item" },
     },
   });

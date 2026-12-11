@@ -41,10 +41,10 @@ describe("lists", () => {
     expect(md).toBe("- a\n  - a.1\n- b\n\n3. three\n4. four\n");
   });
 
-  test("an item of several paragraphs keeps them apart, and two lists in a row stay two", () => {
+  test("an item of several paragraphs keeps them apart in a loose list, and two lists in a row stay two", () => {
     const md = roundTrips(
       doc(
-        n("bullet_list", n("list_item", p("one"), p("more")), n("list_item", p("two"))),
+        n("bullet_list", { tight: false }, n("list_item", p("one"), p("more")), n("list_item", p("two"))),
         n("bullet_list", n("list_item", p("other list"))),
         n("ordered_list", n("list_item", p("x"))),
         n("ordered_list", n("list_item", p("y"))),

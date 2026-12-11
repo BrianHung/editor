@@ -214,6 +214,9 @@
     },
     {
       "type": "bullet_list",
+      "attrs": {
+        "tight": true
+      },
       "content": [
         {
           "type": "list_item",
@@ -257,6 +260,9 @@
             },
             {
               "type": "bullet_list",
+              "attrs": {
+                "tight": true
+              },
               "content": [
                 {
                   "type": "list_item",
@@ -300,6 +306,9 @@
                     },
                     {
                       "type": "bullet_list",
+                      "attrs": {
+                        "tight": true
+                      },
                       "content": [
                         {
                           "type": "list_item",

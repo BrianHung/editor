@@ -1,13 +1,10 @@
 import { defineFacet, type Extension } from "@editor-components/core";
 import type { MarkdownIt } from "markdown-it";
-import type { MarkdownSerializer, MarkdownSerializerState, ParseSpec } from "prosemirror-markdown";
+import type { MarkdownSerializer, ParseSpec } from "prosemirror-markdown";
 import type { Node } from "prosemirror-model";
 
-/**
- * How a node is written: prosemirror-markdown's node serializer, also given the serializer, so that
- * part of a node can be written apart (`renderToString`).
- */
-export type NodeSerializer = (state: MarkdownSerializerState, node: Node, parent: Node, index: number, serializer: MarkdownSerializer) => void;
+/** How a node is written: prosemirror-markdown's node serializer. */
+export type NodeSerializer = MarkdownSerializer["nodes"][string];
 
 /** How a mark is written: prosemirror-markdown's mark spec, its `open` and `close` strings. */
 export type MarkSerializerSpec = MarkdownSerializer["marks"][string];

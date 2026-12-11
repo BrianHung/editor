@@ -4,7 +4,8 @@
     {
       "type": "ordered_list",
       "attrs": {
-        "order": 1
+        "order": 1,
+        "tight": true
       },
       "content": [
         {
@@ -22,7 +23,8 @@
             {
               "type": "ordered_list",
               "attrs": {
-                "order": 1
+                "order": 1,
+                "tight": true
               },
               "content": [
                 {
@@ -40,7 +42,8 @@
                     {
                       "type": "ordered_list",
                       "attrs": {
-                        "order": 1
+                        "order": 1,
+                        "tight": true
                       },
                       "content": [
                         {
@@ -122,7 +125,8 @@
             {
               "type": "ordered_list",
               "attrs": {
-                "order": 1
+                "order": 1,
+                "tight": true
               },
               "content": [
                 {

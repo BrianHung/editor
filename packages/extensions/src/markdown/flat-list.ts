@@ -1,13 +1,4 @@
-import {
-  defineMarkdown,
-  type MarkdownItPlugin,
-  type MarkdownSerializer,
-  type MarkdownSerializerState,
-  renderToString,
-  type StateCore,
-  type Token,
-  writeContainer,
-} from "@editor-components/markdown";
+import { defineMarkdown, type MarkdownItPlugin, type MarkdownSerializerState, type StateCore, type Token, writeContainer } from "@editor-components/markdown";
 import { type Node, Schema } from "prosemirror-model";
 import { toggles } from "./toggle-list";
 
@@ -32,27 +23,58 @@ function run(parent: Node, index: number): Node[] {
   return items;
 }
 
-/** An item's blocks: its first line, then what is nested under it, items from the next line on. */
-function writeBody(state: MarkdownSerializerState, item: Node) {
-  item.forEach((child, _, i) => {
-    if (i === 0 && child.type.name === "paragraph" && isItem(item.maybeChild(1))) {
-      state.renderInline(child);
-      state.ensureNewLine();
-    } else state.render(child, item, i);
+/** A run's markers, by item, and how far its items' blocks are indented under them. */
+function markersOf(items: readonly Node[]): { marker: (i: number) => string; indent: number } {
+  const first = items[0];
+  if (first?.attrs.kind === "ordered") {
+    const start: number = first.attrs.order ?? 1;
+    const width = String(start + items.length - 1).length;
+    return { marker: (i) => `${String(start + i).padStart(width, " ")}. `, indent: width + 2 };
+  }
+  const marker = (i: number) => (items[i]?.attrs.kind === "task" ? `- [${items[i]?.attrs.checked ? "x" : " "}] ` : "- ");
+  return { marker, indent: 2 };
+}
+
+/** Whether an item is one line of text with only tight items under it, so its run is written tight. */
+function isTight(item: Node): boolean {
+  if (item.firstChild?.type.name !== "paragraph") return false;
+  for (let i = 1; i < item.childCount; i++) {
+    const child = item.child(i);
+    if (!isItem(child) || runOf(child) === "toggle" || !isTight(child)) return false;
+  }
+  return true;
+}
+
+/** A tight run, line by line: each item's marker and line `indent` in, then the runs under it. */
+function writeLines(state: MarkdownSerializerState, items: readonly Node[], indent: string) {
+  const { marker, indent: width } = markersOf(items);
+  items.forEach((item, i) => {
+    state.ensureNewLine();
+    state.write(indent + marker(i));
+    state.renderInline(item.child(0));
+    for (let k = 1; k < item.childCount; ) {
+      const nested = run(item, k);
+      writeLines(state, nested, indent + " ".repeat(width));
+      k += nested.length;
+    }
   });
 }
 
 /**
- * Write `items` as one list: each its marker, then its blocks, written apart and indented by `indent`
- * under the marker. Items follow one another on the next line.
+ * Write `items` as one list. A tight run is a line per item; otherwise each item is a block, its
+ * blocks indented under its marker by `wrapBlock`, with a blank line between items.
  */
-function writeItems(state: MarkdownSerializerState, serializer: MarkdownSerializer, items: readonly Node[], marker: (i: number) => string, indent: number) {
+function writeRun(state: MarkdownSerializerState, items: readonly Node[]) {
+  const last = items[items.length - 1];
+  if (!last) return;
+  if (items.every(isTight)) {
+    writeLines(state, items, "");
+    state.closeBlock(last);
+    return;
+  }
+  const { marker, indent } = markersOf(items);
   items.forEach((item, i) => {
-    const body = renderToString(state, serializer, item, (inner) => writeBody(inner, item));
-    state.write(marker(i));
-    state.text(body.replace(/\n(?=.)/g, `\n${" ".repeat(indent)}`), false);
-    if (i < items.length - 1) state.ensureNewLine();
-    else state.closeBlock(item);
+    state.wrapBlock(" ".repeat(indent), marker(i), item, () => state.renderContent(item));
   });
 }
 
@@ -108,22 +130,13 @@ const flatItems: MarkdownItPlugin = (md) => {
 export const defineFlatListMarkdown = () =>
   defineMarkdown({
     nodes: {
-      list: (state, node, parent, index, serializer) => {
+      list: (state, node, parent, index) => {
         // A later item of a run: written with the first.
         const before = parent.maybeChild(index - 1);
         if (isItem(before) && runOf(before) === runOf(node)) return;
         const items = run(parent, index);
-        const kind = runOf(node);
-        if (kind === "toggle") {
-          writeContainer(state, serializer, node, "toggle", {}, (inner) => writeItems(inner, serializer, items, () => "- ", 2));
-        } else if (kind === "ordered") {
-          const start: number = node.attrs.order ?? 1;
-          const width = String(start + items.length - 1).length;
-          writeItems(state, serializer, items, (i) => `${String(start + i).padStart(width, " ")}. `, width + 2);
-        } else {
-          const marker = (i: number) => (items[i]?.attrs.kind === "task" ? `- [${items[i]?.attrs.checked ? "x" : " "}] ` : "- ");
-          writeItems(state, serializer, items, marker, 2);
-        }
+        if (runOf(node) === "toggle") writeContainer(state, node, "toggle", {}, (inner) => writeRun(inner, items));
+        else writeRun(state, items);
       },
     },
     tokens: {

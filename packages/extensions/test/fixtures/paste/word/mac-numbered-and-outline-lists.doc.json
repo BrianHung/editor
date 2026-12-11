@@ -13,7 +13,8 @@
     {
       "type": "ordered_list",
       "attrs": {
-        "order": 1
+        "order": 1,
+        "tight": true
       },
       "content": [
         {
@@ -80,7 +81,8 @@
     {
       "type": "ordered_list",
       "attrs": {
-        "order": 1
+        "order": 1,
+        "tight": true
       },
       "content": [
         {
@@ -98,7 +100,8 @@
             {
               "type": "ordered_list",
               "attrs": {
-                "order": 1
+                "order": 1,
+                "tight": true
               },
               "content": [
                 {
@@ -154,6 +157,9 @@
     },
     {
       "type": "bullet_list",
+      "attrs": {
+        "tight": true
+      },
       "content": [
         {
           "type": "list_item",

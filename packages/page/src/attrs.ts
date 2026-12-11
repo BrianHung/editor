@@ -31,3 +31,19 @@ export const DEFAULT_PAGE_ATTRS: Readonly<PageAttrs> = { fullWidth: false, cover
 
 /** The settings' names, in `DEFAULT_PAGE_ATTRS`'s order. */
 export const PAGE_ATTR_NAMES: readonly (keyof PageAttrs)[] = ["fullWidth", "cover", "coverPosition", "icon", "font", "smallText"];
+
+/** Whether `value` is one the setting `name` can take. */
+export function isPageAttr(name: keyof PageAttrs, value: unknown): boolean {
+  switch (name) {
+    case "fullWidth":
+    case "smallText":
+      return typeof value === "boolean";
+    case "cover":
+    case "icon":
+      return value === null || typeof value === "string";
+    case "coverPosition":
+      return typeof value === "number" && value >= 0 && value <= 100;
+    case "font":
+      return PAGE_FONTS.some((font) => font === value);
+  }
+}

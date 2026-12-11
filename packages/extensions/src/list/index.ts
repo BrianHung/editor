@@ -149,13 +149,21 @@ export const outdentListItem: Command = liftItem;
  */
 export function defineList() {
   return union(
-    // A list of only to-dos is their wrapper, not a list: each item is a to-do of its own.
+    // A list of only to-dos is their wrapper, not a list: each item is a to-do of its own. `tight`
+    // is whether Markdown writes the items without blank lines between them, as prosemirror-markdown's
+    // schema has it.
     defineNodes({
-      bullet_list: { content: "list_item+", group: "block", parseDOM: [{ tag: "ul", getAttrs: (dom) => !isTaskList(dom) && null }], toDOM: () => ["ul", 0] },
+      bullet_list: {
+        attrs: { tight: { default: true, validate: "boolean" } },
+        content: "list_item+",
+        group: "block",
+        parseDOM: [{ tag: "ul", getAttrs: (dom) => !isTaskList(dom) && null }],
+        toDOM: () => ["ul", 0],
+      },
     }),
     defineNodes({
       ordered_list: {
-        attrs: { order: { default: 1, validate: "number" } },
+        attrs: { order: { default: 1, validate: "number" }, tight: { default: true, validate: "boolean" } },
         content: "list_item+",
         group: "block",
         parseDOM: [{ tag: "ol", getAttrs: (dom) => !isTaskList(dom) && { order: Number.parseInt(dom.getAttribute("start") ?? "", 10) || 1 } }],

@@ -18,7 +18,6 @@ export {
   htmlTag,
   leafContainer,
   parseAttrs,
-  renderToString,
   tokenAttrs,
   writeContainer,
 } from "./syntax";

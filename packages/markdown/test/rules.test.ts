@@ -21,8 +21,7 @@ describe("rules through the facet", () => {
       defineNodes({ spoiler: { content: "block+", group: "block", attrs: { reason: { default: "" } }, toDOM: () => ["details", 0] } }),
       defineMarkdown({
         nodes: {
-          spoiler: (state, node, _parent, _index, serializer) =>
-            writeContainer(state, serializer, node, "spoiler", { reason: node.attrs.reason }, (inner) => inner.renderContent(node)),
+          spoiler: (state, node) => writeContainer(state, node, "spoiler", { reason: node.attrs.reason }, (inner) => inner.renderContent(node)),
         },
         tokens: { container_spoiler: { block: "spoiler", getAttrs: (token) => ({ reason: tokenAttrs(token).reason ?? "" }) } },
         plugins: [container("spoiler")],

@@ -5,7 +5,7 @@ import { toggles } from "./toggle-list";
 export const defineToggleHeadingMarkdown = () =>
   defineMarkdown({
     nodes: {
-      toggle_heading: (state, node, _parent, _index, serializer) => writeContainer(state, serializer, node, "toggle", {}, (inner) => inner.renderContent(node)),
+      toggle_heading: (state, node) => writeContainer(state, node, "toggle", {}, (inner) => inner.renderContent(node)),
     },
     tokens: { container_toggle_heading: { block: "toggle_heading" } },
     plugins: [toggles],

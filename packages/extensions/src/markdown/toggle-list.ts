@@ -32,8 +32,7 @@ export const toggles: MarkdownItPlugin = (md) => {
 export const defineToggleListMarkdown = () =>
   defineMarkdown({
     nodes: {
-      toggle_list: (state, node, _parent, _index, serializer) =>
-        writeContainer(state, serializer, node, "toggle", {}, (inner) => inner.renderList(node, "  ", () => "- ")),
+      toggle_list: (state, node) => writeContainer(state, node, "toggle", {}, (inner) => inner.renderList(node, "  ", () => "- ")),
     },
     tokens: { container_toggle: { block: "toggle_list" } },
     plugins: [toggles],

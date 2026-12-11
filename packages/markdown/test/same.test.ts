@@ -16,8 +16,11 @@ describe("lists", () => {
       ),
     ));
 
-  test("an item's second paragraph stays apart; items still follow on the next line", () =>
-    same("- one\n\n  more\n- two\n", doc(n("bullet_list", n("list_item", p("one"), p("more")), n("list_item", p("two"))))));
+  test("a loose list: a blank line between items, and an item's paragraphs apart", () =>
+    same("- one\n\n  more\n\n- two\n", doc(n("bullet_list", { tight: false }, n("list_item", p("one"), p("more")), n("list_item", p("two"))))));
+
+  test("a loose list of one-line items stays loose", () =>
+    same("1. one\n\n2. two\n", doc(n("ordered_list", { tight: false }, n("list_item", p("one")), n("list_item", p("two"))))));
 
   test("two lists in a row take other markers, two blank lines apart", () =>
     same(
@@ -43,6 +46,16 @@ describe("flat lists", () => {
     same(
       "- a\n- [x] done\n\n1. one\n2. two\n",
       f.doc(item("bullet", "a"), f.n("list", { kind: "task", checked: true }, f.p("done")), item("ordered", "one"), item("ordered", "two")),
+      flat,
+    ));
+
+  test("a run with an item of several blocks is loose: a blank line between items", () =>
+    same("- a\n\n  more\n\n- b\n", f.doc(f.n("list", { kind: "bullet" }, f.p("a"), f.p("more")), item("bullet", "b")), flat));
+
+  test("a tight run's nested items, one line each", () =>
+    same(
+      "- a\n  1. b\n  2. c\n- d\n",
+      f.doc(f.n("list", { kind: "bullet" }, f.p("a"), item("ordered", "b"), item("ordered", "c")), item("bullet", "d")),
       flat,
     ));
 

@@ -163,7 +163,7 @@ describe("flat lists in and out", () => {
 
   test("Markdown round-trips each kind and its nesting", () => {
     const { view } = (current = setup(union(defineBasicExtension({ lists: "flat" }), defineExtensionsMarkdown())));
-    const markdown = "- a\n  1. b\n  2. c\n\n  - d\n- [x] done\n  - under\n- [ ] todo\n\n1. next\n";
+    const markdown = "- a\n  1. b\n  2. c\n  - d\n- [x] done\n  - under\n- [ ] todo\n\n1. next\n";
     const format = markdownOf(view.state);
     const doc = format.parse(markdown);
     expect(outline(doc)).toBe('bullet("a" ordered("b") ordered("c") bullet("d")) task[x]("done" bullet("under")) task("todo") ordered("next")');

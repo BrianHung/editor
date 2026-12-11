@@ -1,24 +1,11 @@
 import { defineNodeAttr, definePlugin, union } from "@editor-components/core";
 import { type Command, type EditorState, Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { DEFAULT_PAGE_ATTRS, PAGE_ATTR_NAMES, PAGE_FONTS, type PageAttrs } from "./attrs";
+import { DEFAULT_PAGE_ATTRS, isPageAttr, PAGE_ATTR_NAMES, type PageAttrs } from "./attrs";
 
 export { definePageTitle, type PageTitleOptions, pageTitleOf } from "./title";
 
 export { PAGE_FONTS, type PageAttrs, type PageFont } from "./attrs";
-
-const VALIDATE: Record<keyof PageAttrs, string | ((value: unknown) => void)> = {
-  fullWidth: "boolean",
-  cover: "string|null",
-  coverPosition: (value) => {
-    if (typeof value !== "number" || !(value >= 0 && value <= 100)) throw new RangeError(`coverPosition must be from 0 to 100, not ${String(value)}`);
-  },
-  icon: "string|null",
-  font: (value) => {
-    if (!PAGE_FONTS.some((font) => font === value)) throw new RangeError(`font must be one of ${PAGE_FONTS.join(", ")}, not ${String(value)}`);
-  },
-  smallText: "boolean",
-};
 
 /** Whether a page's icon is an image's URL rather than an emoji. */
 export const isImageIcon = (icon: string): boolean => /^(https?:|data:image\/|blob:|\/)/.test(icon);
@@ -82,7 +69,16 @@ const SCROLL_MARGIN = { top: 40, bottom: 120, left: 5, right: 5 };
  */
 export function definePageAttrs() {
   return union(
-    ...PAGE_ATTR_NAMES.map((attr) => defineNodeAttr({ type: "doc", attr, default: DEFAULT_PAGE_ATTRS[attr], validate: VALIDATE[attr] })),
+    ...PAGE_ATTR_NAMES.map((attr) =>
+      defineNodeAttr({
+        type: "doc",
+        attr,
+        default: DEFAULT_PAGE_ATTRS[attr],
+        validate: (value) => {
+          if (!isPageAttr(attr, value)) throw new RangeError(`A page's ${attr} can't be ${String(value)}`);
+        },
+      }),
+    ),
     definePlugin(new Plugin({ props: { attributes: pageDOMAttrs, scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } })),
     definePlugin(pressKeepsPageStill()),
   );

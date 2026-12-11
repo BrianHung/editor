@@ -13,3 +13,5 @@ Breaking: commands that take no arguments are the command itself, as prosemirror
 Breaking: `insertTable({ rows, columns, headerRow? })` needs `rows` and `columns`.
 
 Asked without `dispatch`, `actOnTableLine`, `toggleTableHeader` and `resizeTable` only answer, building no state.
+
+Markdown writes each cell in place, a `|` escaped and a line break as `<br>`.

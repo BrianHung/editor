@@ -3,7 +3,8 @@ import { defineMarkdown, htmlElement } from "@editor-components/markdown";
 const br = htmlElement("html_br", (tag) => tag === "br");
 
 /**
- * Line breaks as a backslash at the end of the line; `<br>` and two trailing spaces read as one too.
+ * Line breaks as a backslash at the end of the line, or `<br>` in a table's cell, which is one line;
+ * `<br>` and two trailing spaces read as one too.
  *
  * prosemirror-markdown's own writer for this node calls `write`, which in 1.14 puts the blank line
  * closing the block before into the paragraph, and the quote's `>` twice. Inline content goes in as
@@ -16,7 +17,7 @@ export const defineHardBreakMarkdown = () =>
       hard_break: (state, node, parent, index) => {
         for (let i = index + 1; i < parent.childCount; i++)
           if (parent.child(i).type !== node.type) {
-            state.text("\\\n", false);
+            state.text(parent.type.spec.tableRole ? "<br>" : "\\\n", false);
             return;
           }
       },

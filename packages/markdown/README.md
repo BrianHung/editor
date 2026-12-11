@@ -60,7 +60,7 @@ Lossless means `markdown.parse(markdown.serialize(doc))` gives `doc` back.
 | Node or mark | Markdown | Lost |
 |---|---|---|
 | paragraph, heading 1–6, blockquote, horizontal rule | `#`, `>`, `---` | An empty paragraph |
-| bullet and numbered lists | `- `, `3. `; a list right after one of its kind takes `*` or `1)` | Nothing |
+| bullet and numbered lists | `- `, `3. `, tight or loose as the list's `tight` says (read from the Markdown, tight for a list made in the editor); a list right after one of its kind takes `*` or `1)` | Nothing |
 | to-do (`checklist_item`) | `- [ ] `, `- [x] ` | Nothing. Read back, blocks nested under a task follow it, as a to-do holds only its line |
 | toggle list, toggle heading | `:::toggle` holding the list, or the heading and its blocks | Nothing |
 | callout | `:::callout{icon color}`. GitHub's alerts (`> [!TIP]`) read as callouts | Nothing |
@@ -115,7 +115,7 @@ import { container, defineMarkdown, tokenAttrs, writeContainer } from "@editor-c
 
 defineMarkdown({
   nodes: {
-    spoiler: (state, node, _parent, _index, serializer) => writeContainer(state, serializer, node, "spoiler", { reason: node.attrs.reason }, (inner) => inner.renderContent(node)),
+    spoiler: (state, node) => writeContainer(state, node, "spoiler", { reason: node.attrs.reason }, (inner) => inner.renderContent(node)),
   },
   tokens: {
     container_spoiler: { block: "spoiler", getAttrs: (token) => ({ reason: tokenAttrs(token).reason ?? "" }) },
@@ -126,7 +126,7 @@ defineMarkdown({
 
 | Field | What |
 |---|---|
-| `nodes`, `marks` | How each is written: prosemirror-markdown's `(state, node, parent, index)`, given the serializer too, and `{ open, close }` |
+| `nodes`, `marks` | How each is written: prosemirror-markdown's `(state, node, parent, index)` and `{ open, close }` |
 | `tokens` | How each markdown-it token is read: prosemirror-markdown's `ParseSpec` |
 | `plugins` | markdown-it plugins the tokens need. A core rule can read the schema from `state.env.schema` |
 | `escape` | Characters to escape in text, so they aren't read back as syntax: `/\$/` |
@@ -134,11 +134,11 @@ defineMarkdown({
 
 The syntax helpers the packages use are exported:
 
-- `container(name)` reads `:::name{attrs}` as `container_<name>_open` and `_close`.
+- `container(name)` reads `:::name{attrs}` as `container_<name>_open` and `_close`; rules asking for one name share it, by markdown-it's rule names.
 - `leafContainer(name, { caption? })` does the same for a block whose content is a caption, or an atom.
 - `htmlElement(name, match, { atom? })` reads inline HTML elements as tokens.
-- `writeContainer(state, serializer, node, name, attrs, body?)` writes a container.
-- `htmlTag(tag, attrs)`, `formatAttrs`, `parseAttrs`, `tokenAttrs` and `renderToString(state, serializer, node, write)` (what `write` writes for `node`, as a string) cover the rest.
+- `writeContainer(state, node, name, attrs, body?)` writes a container.
+- `htmlTag(tag, attrs)`, `formatAttrs`, `parseAttrs` and `tokenAttrs` cover the rest.
 
 ## Why prosemirror-markdown
 

@@ -1,6 +1,6 @@
 import { defineMarkdown } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
-import { DEFAULT_PAGE_ATTRS, PAGE_ATTR_NAMES } from "#internal";
+import { DEFAULT_PAGE_ATTRS, isPageAttr, PAGE_ATTR_NAMES } from "#internal";
 
 /** The document with `title` as its title's text, or the title it has when `title` is undefined. */
 function withTitle(doc: Node, title: string | undefined): Node {
@@ -37,17 +37,8 @@ export const definePageMarkdown = () =>
       },
       read: (doc, data) => {
         let attrs = doc.attrs;
-        for (const name of PAGE_ATTR_NAMES) {
-          if (!(name in data) || !(name in doc.attrs)) continue;
-          const next = { ...attrs, [name]: data[name] };
-          try {
-            // Checked on the smallest page with them, not the whole document.
-            (doc.type.createAndFill(next) ?? doc.type.create(next, doc.content)).check();
-            attrs = next;
-          } catch {
-            // A value the page can't take is left at its default.
-          }
-        }
+        // A value the page can't take is left at its default.
+        for (const name of PAGE_ATTR_NAMES) if (name in data && name in doc.attrs && isPageAttr(name, data[name])) attrs = { ...attrs, [name]: data[name] };
         const titled = withTitle(doc, typeof data.title === "string" ? data.title : "title" in data ? String(data.title ?? "") : undefined);
         return attrs === doc.attrs ? titled : doc.type.create(attrs, titled.content, titled.marks);
       },

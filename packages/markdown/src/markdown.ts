@@ -140,11 +140,9 @@ export class Markdown {
     const md = MarkdownIt({ html: true, linkify: true }).use(tasklist, { label: false }).use(alert);
     for (const plugin of plugins) md.use(plugin);
     md.use(unknownTokens(schema, tokens));
-    // Each writer is given the serializer, to write part of its node apart (`renderToString`).
-    const writers: MarkdownSerializer["nodes"] = {};
-    for (const [name, write] of Object.entries(nodes)) writers[name] = (state, node, parent, index) => write(state, node, parent, index, serializer);
-    const serializer = new MarkdownSerializer(writers, marks, { escapeExtraCharacters: escapes(rules), strict: false });
-    this.serializer = serializer;
+    // The serializer's options carry this `Markdown`, which `writeContainer` writes a container's body apart with.
+    const options = { escapeExtraCharacters: escapes(rules), strict: false, markdown: this };
+    this.serializer = new MarkdownSerializer(nodes, marks, options);
     this.parser = new MarkdownParser(schema, md, tokens);
     this.frontMatter = rules.flatMap((r) => (r.frontMatter ? [r.frontMatter] : []));
   }

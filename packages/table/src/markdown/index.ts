@@ -1,46 +1,47 @@
-import { defineMarkdown, type MarkdownSerializer, type MarkdownSerializerState, renderToString } from "@editor-components/markdown";
+import { defineMarkdown, type MarkdownSerializerState } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
 
-/** A cell's text on one line: line breaks as `<br>`, and pipes escaped. */
-function cellText(state: MarkdownSerializerState, serializer: MarkdownSerializer, cell: Node): string {
-  return renderToString(state, serializer, cell, (inner) => inner.renderInline(cell))
-    .trim()
-    .replace(/\|/g, "\\|")
-    .replace(/\\\n/g, "<br>")
-    .replace(/\n/g, " ");
+/** A row as one line: `| a | b |`, each cell's text in place, a merged cell's place left empty. */
+function writeRow(state: MarkdownSerializerState, row: Node, width: number) {
+  let column = 0;
+  const cell = () => state.write(column++ ? " | " : "| ");
+  row.forEach((node) => {
+    cell();
+    state.renderInline(node);
+    for (let i = 1; i < (node.attrs.colspan ?? 1); i++) cell();
+  });
+  while (column < width) cell();
+  state.write(" |");
 }
 
 /**
- * Tables as GitHub's tables, the first row as the header. A line break in a cell is `<br>`. What GitHub's tables can't hold is lost: merged cells (written as the first cell and empty
- * ones), column widths, a header column, a table whose first row isn't a header (it becomes one),
- * and columns' alignment.
+ * Tables as GitHub's tables, the first row as the header. A line break in a cell is `<br>`, and a
+ * `|` is escaped. What GitHub's tables can't hold is lost: merged cells (written as the first cell
+ * and empty ones), column widths, a header column, a table whose first row isn't a header (it
+ * becomes one), and columns' alignment.
  */
 export const defineTableMarkdown = () =>
   defineMarkdown({
     nodes: {
-      table: (state, node, _parent, _index, serializer) => {
-        const rows: string[][] = [];
+      table: (state, node) => {
+        let width = 1;
         node.forEach((row) => {
-          const cells: string[] = [];
-          row.forEach((cell) => {
-            cells.push(cellText(state, serializer, cell));
-            for (let i = 1; i < (cell.attrs.colspan ?? 1); i++) cells.push("");
-          });
-          rows.push(cells);
+          let cells = 0;
+          row.forEach((cell) => void (cells += cell.attrs.colspan ?? 1));
+          width = Math.max(width, cells);
         });
-        const width = Math.max(1, ...rows.map((r) => r.length));
-        const line = (cells: readonly string[]) => `| ${Array.from({ length: width }, (_, i) => cells[i] ?? "").join(" | ")} |`;
-        rows.forEach((cells, i) => {
+        node.forEach((row, _, i) => {
           if (i) state.ensureNewLine();
-          state.write(line(cells));
+          writeRow(state, row, width);
           if (i === 0) {
             state.ensureNewLine();
-            state.write(line(Array(width).fill("---")));
+            state.write(`|${" --- |".repeat(width)}`);
           }
         });
         state.closeBlock(node);
       },
     },
+    escape: /\|/g,
     tokens: {
       table: { block: "table" },
       thead: { ignore: true },
