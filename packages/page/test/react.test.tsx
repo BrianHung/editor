@@ -35,10 +35,10 @@ test("a cover repositioned from the keyboard is saved in one undoable step, and 
     </PageHeaderLabels.Provider>,
   );
   await act(async () => {});
-  expect(document.querySelector("[data-page-header]")!.hasAttribute("data-cover")).toBe(false);
+  expect(document.querySelector("[data-slot=page-header]")!.hasAttribute("data-cover")).toBe(false);
   await act(async () => void header.set({ cover: "/cover.jpg", icon: "🌱" }));
-  expect(document.querySelector("[data-page-header]")!.hasAttribute("data-cover")).toBe(true);
-  expect(document.querySelector("[data-page-icon]")!.textContent).toBe("🌱");
+  expect(document.querySelector("[data-slot=page-header]")!.hasAttribute("data-cover")).toBe(true);
+  expect(document.querySelector("[data-slot=page-icon]")!.textContent).toBe("🌱");
 
   await act(async () => header.reposition());
   const slider = screen.getByRole("slider", { name: "Position" });

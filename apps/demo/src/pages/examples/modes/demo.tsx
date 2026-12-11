@@ -71,7 +71,7 @@ export function ModesDemo() {
         mode={mode}
         label="Page in modes"
         toolbar={<BubbleToolbar onLink={openLink} actions={<CommentButton />} />}
-        defaultContent='<h2>Launch plan</h2><p>Switch modes above. Viewing reads, selects and copies; commenting adds a comment to selected text; suggesting keeps your edits as suggestions; editing changes the page.</p><div data-checklist="" data-checked="false"><div data-checklist-text="">Write the announcement</div></div><p>Read the <a href="https://prosemirror.net">ProseMirror guide</a> first.</p><p></p>'
+        defaultContent='<h2>Launch plan</h2><p>Switch modes above. Viewing reads, selects and copies; commenting adds a comment to selected text; suggesting keeps your edits as suggestions; editing changes the page.</p><div data-node="checklist_item" data-checked="false"><div data-slot="checklist-text">Write the announcement</div></div><p>Read the <a href="https://prosemirror.net">ProseMirror guide</a> first.</p><p></p>'
       >
         <Status mode={mode} />
       </PageEditor>

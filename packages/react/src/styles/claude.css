@@ -164,7 +164,7 @@
 }
 
 /* A list or a to-do after another is the next item, 0.25em on, as a flat list's are. */
-.style-claude [data-slot="editor-content"] > :is(ul, ol, [data-checklist]) + :is(ul, ol, [data-checklist]) {
+.style-claude [data-slot="editor-content"] > :is(ul, ol, [data-node="checklist_item"]) + :is(ul, ol, [data-node="checklist_item"]) {
   margin-block-start: var(--editor-list-item-gap);
 }
 
@@ -180,10 +180,10 @@
  * A chip's selected fill reaches 2px past its text: a skill takes no room of its own, an artifact
  * stands 2px apart from the words around it.
  */
-.style-claude [data-slot="editor-content"] [data-mention] {
+.style-claude [data-slot="editor-content"] [data-node="mention"] {
   margin: 0 -2px;
 }
-.style-claude [data-slot="editor-content"] [data-mention][data-kind="page"] {
+.style-claude [data-slot="editor-content"] [data-node="mention"][data-kind="page"] {
   margin: 0;
 }
 
@@ -202,7 +202,7 @@
 /* To-dos, measured in Claude's replies: the browser's 13px box, 0.625em past the text's edge and 0.5em
  * before the text, which is 2em in (a bullet's is 2.5em); checked, in Claude's blue with a white check,
  * the text struck through and muted. */
-.style-claude [data-slot="editor-content"] [data-checklist] {
+.style-claude [data-slot="editor-content"] [data-node="checklist_item"] {
   gap: 0.5em;
   padding-inline-start: 0.625em;
 }
@@ -215,7 +215,7 @@
   inset-inline-start: 0.625em;
 }
 
-.style-claude [data-slot="editor-content"] [data-checklist-box] {
+.style-claude [data-slot="editor-content"] [data-slot="checklist-box"] {
   box-sizing: border-box;
   width: 13px;
   height: 13px;

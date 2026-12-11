@@ -65,7 +65,7 @@ describe("pasting Markdown", () => {
   });
 
   test("on a page, the title the parse adds isn't pasted", () => {
-    const { view, select } = editor("<h1 data-page-title>Title</h1><p></p>", page());
+    const { view, select } = editor("<h1 data-node='title'>Title</h1><p></p>", page());
     select(view.state.doc.firstChild!.nodeSize + 1);
     paste(view, "## Sub\n\ntext");
     expect(view.state.doc.content.content.map((n) => n.type.name)).toEqual(["title", "heading", "paragraph"]);
@@ -85,7 +85,7 @@ describe("copying as Markdown", () => {
   };
 
   test("the selected blocks, as Markdown", () => {
-    const { view } = editor("<h2>Plan</h2><ul><li><p><strong>One</strong></p></li><li><p>Two</p></li></ul><div data-math-block>x^2</div>");
+    const { view } = editor("<h2>Plan</h2><ul><li><p><strong>One</strong></p></li><li><p>Two</p></li></ul><div data-node='math_block'>x^2</div>");
     view.dispatch(view.state.tr.setSelection(new AllSelection(view.state.doc)));
     expect(copied(view)).toBe("## Plan\n\n- **One**\n- Two\n\n$$\nx^2\n$$");
   });

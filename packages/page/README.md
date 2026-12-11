@@ -42,7 +42,7 @@ The editor's element gets `data-font` and `data-small-text`, which `content.css`
 
 ## Title
 
-`definePageTitle()` makes the `doc` hold `title block+`: a title as the first node, text without marks, written `<h1 data-page-title>`. An empty title shows its placeholder (default "Untitled") as `data-placeholder`. The title has no block handle, and blocks don't move above it. Give HTML its title as the first element; HTML without one puts its first line of text in the title. `pageTitleOf(state)` reads it as text, for a tab or a breadcrumb, or null without a title node.
+`definePageTitle()` makes the `doc` hold `title block+`: a title as the first node, text without marks, written `<h1 data-node="title">`. An empty title shows its placeholder (default "Untitled") as `data-placeholder`. The title has no block handle, and blocks don't move above it. Give HTML its title as the first element; HTML without one puts its first line of text in the title. `pageTitleOf(state)` reads it as text, for a tab or a breadcrumb, or null without a title node.
 
 ```ts
 const extension = union(defineBasicExtension(), definePageAttrs(), definePageTitle({ placeholder: "New page" }));
@@ -76,14 +76,14 @@ function Header() {
 
 | Part                 | What it is                                                                                                            |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `PageHeader.Root`    | Takes `usePageHeader()` as `value`. `data-page-header`, with `data-cover`, `data-icon`, `data-full-width` and `data-repositioning` as they apply.          |
+| `PageHeader.Root`    | Takes `usePageHeader()` as `value`. `data-slot="page-header"`, with `data-cover`, `data-icon`, `data-full-width` and `data-repositioning` as they apply.          |
 | `PageHeader.Cover`   | The cover image at `coverPosition`. While repositioning it is a vertical slider: drag, or ↑ and ↓, then Enter or Escape. |
 | `PageHeader.Icon`    | The icon, an emoji or an image, hidden from assistive technology: put it in a button that says what it does.          |
 | `usePageHeader()`    | The header's state: the settings, `set`, and `reposition`, `savePosition` and `cancelReposition` for the cover.        |
 | `usePageAttrs()`     | The settings and `set`, anywhere in `Editor.Root`: for a settings menu.                                               |
 | `PageHeaderLabels`   | The cover slider's name and value text, for another language: a context, `defaultPageHeaderLabels` in English.       |
 
-Saving a new position is one undoable step, however long the drag. The parts are unstyled but for what they need to work: `content.css` gives the cover (`[data-page-cover]`) and an image icon `object-fit: cover`.
+Saving a new position is one undoable step, however long the drag. The parts are unstyled but for what they need to work: `content.css` gives the cover (`[data-slot=page-cover]`) and an image icon `object-fit: cover`.
 
 ## Layout
 

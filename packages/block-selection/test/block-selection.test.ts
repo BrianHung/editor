@@ -12,7 +12,7 @@ afterEach(() => current?.destroy());
 
 const texts = (sel: Selection) => (isBlockSelection(sel) ? sel.blocks.map((b) => b.node.textContent) : null);
 const blocks = (view: ReturnType<typeof setup>["view"]) => view.state.doc.content.content.map((b) => b.textContent);
-const status = () => document.querySelector("[data-block-selection-status]")?.textContent;
+const status = () => document.querySelector("[data-slot=block-selection-announcer]")?.textContent;
 
 test("from the keyboard: Escape selects the block, Shift-arrows grow and shrink it, arrows move it, Enter edits, ⌘A twice selects all", () => {
   const { view, press, select } = page("<p>one</p><p>two</p><p>three</p><p>four</p>");
@@ -103,7 +103,7 @@ test("a margin drag starts a box in an editor inside a dialog", () => {
   const doc = view.dom.ownerDocument;
   page.dispatchEvent(new MouseEvent("mousedown", { button: 0, clientX: 0, clientY: 0, bubbles: true, cancelable: true }));
   doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 0, clientY: 10, bubbles: true }));
-  expect(doc.querySelector("[data-block-selection-band]")).not.toBeNull();
+  expect(doc.querySelector("[data-slot=block-selection-band]")).not.toBeNull();
   doc.dispatchEvent(new MouseEvent("mouseup", { clientX: 0, clientY: 10, bubbles: true }));
 });
 

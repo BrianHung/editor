@@ -48,7 +48,7 @@ function details(doc: Document) {
     const li = doc.createElement("li");
     li.append(first, ...el.childNodes);
     const list = doc.createElement("ul");
-    list.setAttribute("data-toggle-list", "");
+    list.setAttribute("data-node", "toggle_list");
     list.append(li);
     el.replaceWith(list);
   }

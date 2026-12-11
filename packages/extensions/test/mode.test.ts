@@ -58,11 +58,11 @@ describe.each(["view", "comment"] as const)("the %s mode", (mode) => {
   test("a to-do's box doesn't tick; a toggle still folds, as folding is the reader's own", () => {
     const { view, doc, select } = page(
       mode,
-      '<div data-checklist=""><div data-checklist-text="">Buy</div></div><ul data-toggle-list=""><li><p>Summary</p><p>Body</p></li></ul>',
+      '<div data-node="checklist_item"><div data-slot="checklist-text">Buy</div></div><ul data-node="toggle_list"><li><p>Summary</p><p>Body</p></li></ul>',
     );
     // jsdom has no layout: ProseMirror asks for the element at the press when no handler takes it.
     document.elementFromPoint ??= () => null;
-    const box = view.dom.querySelector("[data-checklist-box]");
+    const box = view.dom.querySelector("[data-slot=checklist-box]");
     expect(box).not.toBeNull();
     box?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
     select(2);

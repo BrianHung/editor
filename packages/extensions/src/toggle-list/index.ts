@@ -30,8 +30,8 @@ export function defineToggleList({ trigger = ">", labels }: ToggleListOptions = 
         content: "list_item+",
         group: "block",
         // Ahead of the bulleted list's `ul`.
-        parseDOM: [{ tag: "ul[data-toggle-list]", priority: 60 }],
-        toDOM: () => ["ul", { "data-toggle-list": "" }, 0],
+        parseDOM: [{ tag: "ul[data-node=toggle_list]", priority: 60 }],
+        toDOM: () => ["ul", { "data-node": "toggle_list" }, 0],
       },
     }),
     defineFolding(labels),

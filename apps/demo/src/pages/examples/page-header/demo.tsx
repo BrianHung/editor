@@ -12,7 +12,7 @@ export function PageHeaderDemo() {
         extension={extension}
         header={<PageHeader />}
         className="w-full pb-10"
-        defaultContent="<h1 data-page-title>Field notes</h1><p>Point at the title for Add icon and Add cover. The ⋯ menu sets the typeface and the text's size.</p><p></p>"
+        defaultContent="<h1 data-node='title'>Field notes</h1><p>Point at the title for Add icon and Add cover. The ⋯ menu sets the typeface and the text's size.</p><p></p>"
       >
         <PageSettingsMenu className="absolute top-2 right-2 z-10" />
       </PageEditor>

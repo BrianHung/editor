@@ -120,12 +120,12 @@ export const LinearMention = forwardRef<HTMLSpanElement, NodeViewComponentProps>
   if (kind !== "issue") return <MentionView {...props} ref={ref} />;
   const { nodeProps: _, children: __, ...rest } = props;
   return (
-    <span {...rest} ref={ref} contentEditable={false} data-mention="" data-kind={kind} data-id={id} data-status={status ?? undefined}>
-      <span data-mention-icon="" aria-hidden>
+    <span {...rest} ref={ref} contentEditable={false} data-node="mention" data-kind={kind} data-id={id} data-status={status ?? undefined}>
+      <span data-slot="mention-icon" aria-hidden>
         <StatusIcon status={status as Status} />
       </span>
-      {identifier && <span data-mention-identifier="">{identifier} </span>}
-      <span data-mention-label="">{label}</span>
+      {identifier && <span data-slot="mention-identifier">{identifier} </span>}
+      <span data-slot="mention-label">{label}</span>
     </span>
   );
 });

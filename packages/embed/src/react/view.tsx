@@ -79,7 +79,7 @@ function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrame
  * the embed isn't selected (or a block is being dragged), a shield over the frame takes the
  * pointer, so a click selects the block and a drop lands in the editor.
  *
- * Unstyled. `[data-media][data-embed]` has the `MediaBlock.Root` attributes and `data-url`,
+ * Unstyled. `[data-slot=media-block][data-node=embed]` has the `MediaBlock.Root` attributes and `data-url`,
  * `data-provider`, `data-unsupported` and `data-loading`, and `--editor-media-aspect` (its stored
  * `aspectRatio`, else its provider's) or `--editor-media-height`.
  * Inside are `[data-slot=media-frame]`, `[data-slot=media-shield]`,
@@ -103,7 +103,6 @@ export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nod
     <MediaBlock.Root
       {...props}
       ref={ref}
-      kind="data-embed"
       source="url"
       fill
       minWidth={MIN_EMBED_WIDTH}
@@ -126,7 +125,7 @@ export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nod
 /**
  * A bookmark, on `MediaBlock`'s parts: its link as a card with the page's title, description, icon
  * and picture, as `fetchBookmark` found them, or the link alone. Pressing the card selects the
- * block; a click opens the page in a new tab. Unstyled: `[data-media][data-bookmark]` has
+ * block; a click opens the page in a new tab. Unstyled: `[data-slot=media-block][data-node=bookmark]` has
  * `data-selected`, `data-loading` (while `fetchBookmark` looks it up) and `data-caption="hidden"`;
  * with no title it shows its host. The card is
  * `a[data-slot=bookmark-card]` with `[data-slot=bookmark-title]`, `-description`, `-url`, `-icon`
@@ -136,7 +135,7 @@ export const BookmarkView = forwardRef<HTMLElement, Props>(function BookmarkView
   const { url, title } = bookmarkAttrsOf(nodeProps.node);
   const loading = useEditorState((state) => title === null && !!url && isBookmarkPending(state, url));
   return (
-    <MediaBlock.Root {...props} ref={ref} kind="data-bookmark" source="url" fill data-loading={loading ? "" : undefined}>
+    <MediaBlock.Root {...props} ref={ref} source="url" fill data-loading={loading ? "" : undefined}>
       <MediaBlock.Frame>
         <Card />
       </MediaBlock.Frame>

@@ -113,7 +113,7 @@ function targetAt(state: EditorState, pos: number): LinkPreviewTarget | null {
  * the view; null for anything else.
  */
 export function previewTargetAt(view: EditorView, element: Element): LinkPreviewTarget | null {
-  const found = element.closest("a[href], [data-mention]");
+  const found = element.closest("a[href], [data-node=mention]");
   if (!found || !view.dom.contains(found) || found === view.dom) return null;
   let pos: number;
   try {
@@ -122,7 +122,7 @@ export function previewTargetAt(view: EditorView, element: Element): LinkPreview
     return null;
   }
   // A mention's position is before it; inside a node view's wrapper, it may read as just after.
-  if (found.hasAttribute("data-mention") && view.state.doc.nodeAt(pos)?.type.name !== "mention") pos -= 1;
+  if (found.getAttribute("data-node") === "mention" && view.state.doc.nodeAt(pos)?.type.name !== "mention") pos -= 1;
   return pos < 0 ? null : targetAt(view.state, pos);
 }
 

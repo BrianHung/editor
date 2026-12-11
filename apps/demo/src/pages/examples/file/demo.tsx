@@ -35,8 +35,8 @@ const extension = union(defineBasicExtension(), defineImage(), defineImageViews(
 
 const content = `
   <p>Drop or paste a file here, or type <code>/file</code>. Click a file to download it.</p>
-  <div data-file data-size="13264" data-mime-type="application/pdf"><a href="https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf">dummy.pdf</a></div>
-  <div data-file></div>
+  <div data-node="file" data-size="13264" data-mime-type="application/pdf"><a href="https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf">dummy.pdf</a></div>
+  <div data-node="file"></div>
   <p></p>
 `;
 

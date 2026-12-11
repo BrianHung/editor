@@ -63,7 +63,7 @@ describe("typing dollar signs", () => {
 
 describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
   // a, the equation (its source "x" at 3), b
-  const content = "<p>a<span data-math-inline>x</span>b</p>";
+  const content = "<p>a<span data-node='math_inline'>x</span>b</p>";
 
   test("an arrow key opens an inline equation from either side, and leaves it on either side", () => {
     const { press, select, view } = page(content, edit);
@@ -128,7 +128,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
 
   test("two people editing one equation's source merge", () => {
     const extension = union(defineBasicExtension(), defineMath({ edit }));
-    const { peers, sync } = collabPeers("<p>a<span data-math-inline>x</span>b</p>", { ann: extension, bo: extension });
+    const { peers, sync } = collabPeers("<p>a<span data-node='math_inline'>x</span>b</p>", { ann: extension, bo: extension });
     const [ann, bo] = peers as [(typeof peers)[0], (typeof peers)[0]];
     for (const [peer, latex] of [
       [ann, "x+1"],
@@ -152,7 +152,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
 });
 
 test("plain text on the clipboard has each whole equation in dollar signs, and part of one as just its source", () => {
-  const { view } = page("<p>a <span data-math-inline>x^2</span> b</p><div data-math-block>\\int f</div>");
+  const { view } = page("<p>a <span data-node='math_inline'>x^2</span> b</p><div data-node='math_block'>\\int f</div>");
   const { doc } = view.state;
   expect(mathClipboardText(doc.slice(0, doc.content.size))).toBe("a $x^2$ b\n\n$$\n\\int f\n$$");
   expect(mathClipboardText(doc.slice(4, 6))).toBe("x^");

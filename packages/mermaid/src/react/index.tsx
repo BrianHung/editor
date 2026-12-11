@@ -23,7 +23,7 @@ function themeFor(element: Element | null): string {
  * time a diagram draws, and the diagram redraws once typing pauses; while it can't be drawn, the
  * error shows in its place.
  *
- * Unstyled: `[data-mermaid]` holds `[data-mermaid-diagram]` (the SVG) or `[data-mermaid-error]`, and
+ * Unstyled: `[data-slot=mermaid]` holds `[data-slot=mermaid-diagram]` (the SVG) or `[data-slot=mermaid-error]`, and
  * `data-mode` is `"preview"` or `"split"`.
  */
 export function MermaidPreview({ load, theme, delay = 300, label = "Diagram" }: MermaidPreviewProps) {
@@ -56,12 +56,12 @@ export function MermaidPreview({ load, theme, delay = 300, label = "Diagram" }: 
 
   if (!shown) return null;
   return (
-    <div ref={ref} data-mermaid="" data-mode={mode} aria-busy={result === null || undefined}>
+    <div ref={ref} data-slot="mermaid" data-mode={mode} aria-busy={result === null || undefined}>
       {result?.svg !== undefined ? (
         // biome-ignore lint/security/noDangerouslySetInnerHtml: Mermaid's own SVG, drawn at its strict security level.
-        <div data-mermaid-diagram="" role="img" aria-label={label} dangerouslySetInnerHTML={{ __html: result.svg }} />
+        <div data-slot="mermaid-diagram" role="img" aria-label={label} dangerouslySetInnerHTML={{ __html: result.svg }} />
       ) : result?.error !== undefined ? (
-        <p data-mermaid-error="">{result.error}</p>
+        <p data-slot="mermaid-error">{result.error}</p>
       ) : null}
     </div>
   );

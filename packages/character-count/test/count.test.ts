@@ -12,7 +12,7 @@ afterEach(() => current?.destroy());
 test("counts characters as people do and words across blocks; a mention counts as it reads", () => {
   const { view } = (current = setup(
     union(defineBasicExtension(), defineMentions()),
-    `<p>Hi <span data-mention data-kind="person" data-id="1">Ada</span> 👋🏽</p><p>naïve café</p><p>日本語のテキスト</p>`,
+    `<p>Hi <span data-node="mention" data-kind="person" data-id="1">Ada</span> 👋🏽</p><p>naïve café</p><p>日本語のテキスト</p>`,
   ));
   const { doc } = view.state;
   // "Hi @Ada 👋🏽" is 9, "naïve café" 10, the Japanese 8; blocks add nothing between them.

@@ -12,7 +12,7 @@ test("a table wider than the text column reaches past it and scrolls sideways, i
   await text.locator(":scope > p").last().click();
   await page.keyboard.type("/table");
   await page.keyboard.press("Enter");
-  const area = text.locator("[data-table]").last();
+  const area = text.locator("[data-node=table]").last();
   const table = area.locator("table");
   await expect(table.locator("tr")).toHaveCount(3);
 
@@ -76,16 +76,16 @@ test("the header adds a cover and an icon over the title, the page menu sets the
 }) => {
   const scene = await notion(page);
   const text = scene.getByLabel("Page text");
-  const header = scene.locator("[data-page-header]");
+  const header = scene.locator("[data-slot=page-header]");
   const title = scene.getByRole("heading", { name: "Launch plan", level: 1 });
   const paragraph = text.locator(":scope > p").first();
 
   // The buttons show while the pointer is on the title.
   await title.hover();
   await header.getByRole("button", { name: "Add cover" }).click();
-  await expect(header.locator("img[data-page-cover]")).toBeVisible();
+  await expect(header.locator("img[data-slot=page-cover]")).toBeVisible();
   // The icon sits over the cover's lower edge.
-  const cover = (await header.locator("img[data-page-cover]").boundingBox())!;
+  const cover = (await header.locator("img[data-slot=page-cover]").boundingBox())!;
   const icon = header.getByRole("button", { name: "Change icon" });
   const box = (await icon.boundingBox())!;
   expect(box.y).toBeLessThan(cover.y + cover.height);
@@ -93,10 +93,10 @@ test("the header adds a cover and an icon over the title, the page menu sets the
 
   await icon.click();
   await page.getByRole("dialog", { name: "Icon" }).getByRole("button", { name: "Remove" }).click();
-  await expect(header.locator("[data-page-icon]")).toHaveCount(0);
+  await expect(header.locator("[data-slot=page-icon]")).toHaveCount(0);
   await title.hover();
   await header.getByRole("button", { name: "Add icon" }).click();
-  await expect(header.locator("[data-page-icon]")).toHaveCount(1);
+  await expect(header.locator("[data-slot=page-icon]")).toHaveCount(1);
 
   await scene.getByRole("button", { name: "Page settings" }).click();
   await page.getByRole("menuitemradio", { name: "Serif" }).click();
@@ -116,11 +116,11 @@ test("the header adds a cover and an icon over the title, the page menu sets the
   await undo();
   await expect(text).not.toHaveAttribute("data-font");
   await undo();
-  await expect(header.locator("[data-page-icon]")).toHaveCount(0);
+  await expect(header.locator("[data-slot=page-icon]")).toHaveCount(0);
   await undo();
-  await expect(header.locator("[data-page-icon]")).toHaveText("🚀");
+  await expect(header.locator("[data-slot=page-icon]")).toHaveText("🚀");
   await undo();
-  await expect(header.locator("[data-page-cover]")).toHaveCount(0);
+  await expect(header.locator("[data-slot=page-cover]")).toHaveCount(0);
   await expect(title).toHaveText("Launch plan");
 });
 

@@ -9,7 +9,7 @@ let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string) => (current = setup(union(defineBasicExtension(), defineColumns()), content));
 afterEach(() => current?.destroy());
 
-const row = (...columns: string[]) => `<div data-column-list>${columns.map((c) => `<div data-column>${c}</div>`).join("")}</div>`;
+const row = (...columns: string[]) => `<div data-node="column_list">${columns.map((c) => `<div data-node="column">${c}</div>`).join("")}</div>`;
 /** The position of the block whose text is `text`. */
 const at = (view: ReturnType<typeof setup>["view"], text: string) => {
   let found = -1;

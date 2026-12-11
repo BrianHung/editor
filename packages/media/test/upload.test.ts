@@ -176,7 +176,7 @@ test("a failed upload keeps its block, still marked, with Retry on its uploader'
 
 test("replacing a block's file is one undo step that gives back the old file, name and address together", async () => {
   const { upload, calls } = controlled();
-  const { view, run } = page(upload, '<div data-file><a href="https://cdn.example/old.pdf" download="old.pdf">old.pdf</a></div><p>hi</p>');
+  const { view, run } = page(upload, '<div data-node="file"><a href="https://cdn.example/old.pdf" download="old.pdf">old.pdf</a></div><p>hi</p>');
   view.dispatch(closeHistory(view.state.tr));
   const done = replaceMedia(view, pdf(), 0);
   await vi.waitFor(() => expect(calls).toHaveLength(1));
@@ -189,7 +189,7 @@ test("replacing a block's file is one undo step that gives back the old file, na
 
 test("a replacement that fails gives the block back what it had", async () => {
   const { upload, calls } = controlled();
-  const { view } = page(upload, '<div data-file><a href="https://cdn.example/old.pdf" download="old.pdf">old.pdf</a></div><p>hi</p>');
+  const { view } = page(upload, '<div data-node="file"><a href="https://cdn.example/old.pdf" download="old.pdf">old.pdf</a></div><p>hi</p>');
   const done = replaceMedia(view, pdf(), 0);
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ name: "report.pdf", upload: expect.any(String) });
   await vi.waitFor(() => expect(calls).toHaveLength(1));

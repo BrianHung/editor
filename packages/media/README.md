@@ -48,10 +48,10 @@ Add only the kinds you need. A file goes to the first kind that takes it: an ima
 
 | Node | Attributes | HTML |
 |---|---|---|
-| `image` | `src`, `alt`, `title`, and the shared ones below | `<figure data-image><img><figcaption>…</figcaption></figure>` |
-| `image_inline` | `src`, `alt`, `title` | `<img data-image-inline>`, as tall as the text |
-| `video` | `src`, `poster`, `title`, and the shared ones below | `<figure data-video><video controls preload="metadata"></video><figcaption>…</figcaption></figure>`; a bare `<video>` reads in too |
-| `file` | `src`, `name`, `size` in bytes, `mimeType`, `upload` | `<div data-file data-size data-mime-type><a href download>name</a></div>` |
+| `image` | `src`, `alt`, `title`, and the shared ones below | `<figure data-node="image"><img><figcaption>…</figcaption></figure>` |
+| `image_inline` | `src`, `alt`, `title` | `<img data-node="image_inline">`, as tall as the text |
+| `video` | `src`, `poster`, `title`, and the shared ones below | `<figure data-node="video"><video controls preload="metadata"></video><figcaption>…</figcaption></figure>`; a bare `<video>` reads in too |
+| `file` | `src`, `name`, `size` in bytes, `mimeType`, `upload` | `<div data-node="file" data-size data-mime-type><a href download>name</a></div>` |
 
 `image` and `video` have a caption, their inline content. `src` is empty while a block waits for its source. `alt` is `null` until someone writes it, and `""` for a decorative image. Only `http:`, `https:`, `blob:` and `data:` sources of the right kind are kept; an image may also have a relative address.
 
@@ -211,7 +211,7 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 
 The views are built from the headless parts in `MediaBlock`: `Root`, `Frame`, `Resize`, `Shield`, `Placeholder`, `Status` and `Caption`, over `useMediaBlock()`, which reads the block the part is in. They have no style of their own. The root has these attributes:
 
-- `data-media`, and the kind's attribute (`data-image`).
+- `data-slot="media-block"`, and the kind's attribute (`data-node="image"`).
 - `data-align`, and `data-layout` past the text column.
 - `data-selected`, `data-caption="hidden"` and `data-resizing`.
 - `data-status`: `empty`, `uploading`, `failed`, `stale` or `ready`. `data-empty` is set when the status is `empty`.

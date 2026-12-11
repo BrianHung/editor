@@ -176,6 +176,23 @@ the app's to keep. They render no classes, and no part takes `nodeProps`.
   it.
 - State a style depends on is a `data-*` attribute: `data-highlighted`, `data-mode="edit"`,
   `data-dragging`.
+
+### `data-*` attributes
+
+One convention, in parts, node views, `toDOM` and CSS alike, so a style selects anything the same way:
+
+- **An element that draws a node** has `data-node="<node name>"`, the ProseMirror name: a callout is
+  `<aside data-node="callout">`, a column row `[data-node="column_list"]`, a to-do
+  `[data-node="checklist_item"]`. Its `toDOM`, its node view and its `parseDOM` rule all use it.
+- **A part, inside a node or beside it**, has `data-slot="<feature>-<part>"`: `checklist-box`,
+  `mention-icon`, `callout-body`, `toggle-button`, `page-cover`, `media-block` (the figure every media
+  node view draws, beside its `data-node`), `collaborator-caret`.
+- **Everything else on `data-*` is a state or a value**: `data-selected`, `data-empty`,
+  `data-checked="true"`, `data-kind="person"`, `data-status="uploading"`. A decoration that marks a
+  range of text (`data-comment`, `data-inactive-selection`) is a state of that text.
+
+`npm run check` fails on a bare flag (`data-x=""`) in the packages or the registry that isn't a known
+state (`scripts/check-data-attrs.mjs`): a new element is named with `data-node` or `data-slot`.
 - Words a part shows have English defaults that an app replaces with a `<Feature>Labels` context:
   an interface and a context of the same name, plus `default<Feature>Labels`:
   `<MediaLabels.Provider value={{ ...defaultMediaLabels, caption: "Légende" }}>`.

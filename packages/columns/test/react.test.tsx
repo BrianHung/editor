@@ -25,7 +25,7 @@ const pointer = (el: Element, type: string) =>
 test("a resize stores its widths on release, even after an edit above the row", async () => {
   const place = document.body.appendChild(document.createElement("div"));
   const root = createRoot(place);
-  const content = "<p>x</p><div data-column-list><div data-column><p>A</p></div><div data-column><p>B</p></div></div>";
+  const content = "<p>x</p><div data-node='column_list'><div data-node='column'><p>A</p></div><div data-node='column'><p>B</p></div></div>";
   await act(async () =>
     root.render(
       <Editor.Root extension={union(defineBasicExtension(), defineColumns())} defaultContent={content}>
@@ -36,7 +36,7 @@ test("a resize stores its widths on release, even after an edit above the row", 
   );
   // Unlaid out, every box is at 0: the pointer at 0 is in the gap.
   await act(async () => {
-    view.dom.querySelector("[data-column]")!.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 0 }));
+    view.dom.querySelector("[data-node=column]")!.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 0 }));
     await new Promise(requestAnimationFrame);
   });
   const handle = place.querySelector("[data-slot=column-resize]")!;

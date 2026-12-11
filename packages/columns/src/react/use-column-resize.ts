@@ -14,12 +14,14 @@ export interface ColumnGap {
 
 function columnsOf(view: EditorView, pos: number): HTMLElement[] {
   const dom = view.nodeDOM(pos);
-  return dom instanceof HTMLElement ? [...dom.children].filter((el) => el instanceof HTMLElement).filter((el) => el.hasAttribute("data-column")) : [];
+  return dom instanceof HTMLElement
+    ? [...dom.children].filter((el) => el instanceof HTMLElement).filter((el) => el.getAttribute("data-node") === "column")
+    : [];
 }
 
 /** The gap under a point, if the point is between two columns. */
 function gapAt(view: EditorView, target: EventTarget | null, x: number): ColumnGap | null {
-  const row = target instanceof Element ? target.closest("[data-column-list]") : null;
+  const row = target instanceof Element ? target.closest("[data-node=column_list]") : null;
   if (!row || !view.dom.contains(row)) return null;
   let pos: number;
   try {

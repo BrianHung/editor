@@ -13,7 +13,7 @@ const section = (text: string) => `<p>${text}</p>`.repeat(3);
 
 const content = `
   <p>On this page</p>
-  <nav data-table-of-contents></nav>
+  <nav data-node="table_of_contents"></nav>
   <h1>Launch plan</h1>
   ${section("Click a heading above to go to it, or point at the lines on the right for the outline.")}
   <h2>Goals</h2>

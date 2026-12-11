@@ -16,9 +16,9 @@ const ada: Collaborator = { id: "ada", name: "Ada", color: "#2383e2" };
 const grace: Collaborator = { id: "grace", name: "Grace", color: "#d44c47" };
 
 const carets = (dom: HTMLElement) =>
-  [...dom.querySelectorAll<HTMLElement>("[data-collaborator-caret]")].map((caret) => ({
+  [...dom.querySelectorAll<HTMLElement>("[data-slot=collaborator-caret]")].map((caret) => ({
     id: caret.dataset.collaborator,
-    name: caret.querySelector("[data-collaborator-label]")?.textContent,
+    name: caret.querySelector("[data-slot=collaborator-label]")?.textContent,
     color: caret.style.getPropertyValue("--editor-collab-color"),
     hidden: caret.getAttribute("aria-hidden"),
     idle: caret.hasAttribute("data-idle"),
@@ -43,7 +43,7 @@ test("a caret with a name and color for each person, and their selection highlig
   const selections = [...view.dom.querySelectorAll<HTMLElement>("[data-collaborator-selection]")];
   expect(selections.map((s) => [s.dataset.collaborator, s.textContent])).toEqual([["ada", "Hello"]]);
   expect(selections[0]!.style.getPropertyValue("--editor-collab-color")).toBe("#2383e2");
-  expect(view.posAtDOM(view.dom.querySelector("[data-collaborator-caret][data-collaborator=grace]")!, 0)).toBe(7);
+  expect(view.posAtDOM(view.dom.querySelector("[data-slot=collaborator-caret][data-collaborator=grace]")!, 0)).toBe(7);
 
   // Someone without a position is here, with no caret.
   run(setCollaborators([ada]));
@@ -59,7 +59,7 @@ test("cursors move with an edit made before them", () => {
   type("Oh, ");
   expect(collaboratorsOf(view.state)).toEqual([{ ...ada, anchor: 11, head: 16 }]);
   expect(view.dom.querySelector("[data-collaborator-selection]")?.textContent).toBe("world");
-  expect(view.posAtDOM(view.dom.querySelector("[data-collaborator-caret]")!, 0)).toBe(16);
+  expect(view.posAtDOM(view.dom.querySelector("[data-slot=collaborator-caret]")!, 0)).toBe(16);
 });
 
 test("a name hides after its person stops moving, and shows again when they move", () => {

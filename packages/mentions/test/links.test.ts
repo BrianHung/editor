@@ -123,7 +123,7 @@ test("a mention of a page: its attributes, and its host while it waits", () => {
 test("a document saved before a title came looks it up when it opens", async () => {
   const { view } = (current = setup(
     union(defineBasicExtension(), defineMentions({ resolveLink: () => ({ title: "Docs" }) })),
-    `<p>See<span data-mention data-id="${URL}" data-kind="link" data-url="${URL}"></span></p>`,
+    `<p>See<span data-node="mention" data-id="${URL}" data-kind="link" data-url="${URL}"></span></p>`,
   ));
   await new Promise((done) => setTimeout(done));
   expect(mention(view)?.label).toBe("Docs");

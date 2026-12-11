@@ -231,19 +231,19 @@
 .style-slack [data-slot="message-text"] a {
   color: var(--editor-link);
 }
-.style-slack [data-slot="message-text"] [data-mention] {
+.style-slack [data-slot="message-text"] [data-node="mention"] {
   border-radius: 3px;
   padding: 0 2px;
   background: var(--editor-mention-background);
   color: var(--editor-mention-foreground);
 }
-.style-slack [data-slot="message-text"] [data-mention][data-kind="broadcast"] {
+.style-slack [data-slot="message-text"] [data-node="mention"][data-kind="broadcast"] {
   background: var(--editor-broadcast-background);
   color: var(--editor-broadcast-foreground);
 }
 
 /* To-dos: Slack's messages have none, so a to-do's text lines up with a bullet's, the box 8px before it. */
-.style-slack [data-slot="editor-content"] [data-checklist] {
+.style-slack [data-slot="editor-content"] [data-node="checklist_item"] {
   gap: 8px;
   padding-inline-start: calc(var(--editor-list-indent) - 1em - 8px);
 }

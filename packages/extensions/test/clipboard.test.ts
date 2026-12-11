@@ -280,7 +280,7 @@ describe("GitHub and web pages", () => {
 
   test("<details> is a toggle list", () => {
     expect(normalizePastedHTML("<details><summary>More</summary><p>Hidden</p></details>")).toBe(
-      '<ul data-toggle-list=""><li><p>More</p><p>Hidden</p></li></ul>',
+      '<ul data-node="toggle_list"><li><p>More</p><p>Hidden</p></li></ul>',
     );
   });
 });
@@ -322,8 +322,8 @@ describe("copied out", () => {
     '<p>Some <strong>bold</strong> and <span data-color="red">red</span> words.</p>',
     "<ul><li><p>One</p><ul><li><p>Nested</p></li></ul></li><li><p>Two</p></li></ul>",
     '<ol start="3"><li><p>Three</p></li><li><p>Four</p></li></ol>',
-    '<div data-checklist data-checked="true"><div data-checklist-text>Done</div></div>',
-    '<div data-checklist data-checked="false"><div data-checklist-text>Open</div></div>',
+    '<div data-node="checklist_item" data-checked="true"><div data-slot="checklist-text">Done</div></div>',
+    '<div data-node="checklist_item" data-checked="false"><div data-slot="checklist-text">Open</div></div>',
     '<pre data-language="typescript"><code>const a = 1;</code></pre>',
     "<blockquote><p>Quoted</p></blockquote>",
     "<table><tr><th>Name</th><th>Role</th></tr><tr><td>Ada</td><td>Engineer</td></tr></table>",
@@ -333,7 +333,7 @@ describe("copied out", () => {
     const ed = editor(content);
     const { dom } = copyAll(ed);
     const html = dom.innerHTML;
-    expect(html).toContain('<ul data-checklist-list=""><li><input type="checkbox" checked=""> Done</li><li><input type="checkbox"> Open</li></ul>');
+    expect(html).toContain('<ul data-slot="checklist-list"><li><input type="checkbox" checked=""> Done</li><li><input type="checkbox"> Open</li></ul>');
     expect(html).toContain('<pre data-language="typescript"><code class="language-typescript">const a = 1;</code></pre>');
     expect(html).toMatch(/<table border="1" style="border-collapse: collapse;">/);
     expect(html).toContain("<th");

@@ -8,21 +8,19 @@ import { MediaBlockContext, type MediaBlockOptions, type MediaResizeSide, useMed
 
 type RootProps = Omit<NodeViewComponentProps, "nodeProps"> &
   MediaBlockOptions & {
-    /** A `data-*` attribute that names the type, for styles: `"data-image"`. */
-    kind: string;
     "data-placeholder"?: string;
   };
 
 /**
  * A media block's `<figure>`, for a node view: give it the view's props but `nodeProps`, and its ref. Unstyled; it has
- * `data-media`, the `kind` attribute, `data-align` (and `data-layout` past the text column),
+ * `data-slot="media-block"`, `data-node` with its node's name (`image`), `data-align` (and `data-layout` past the text column),
  * `data-selected`, `data-status` (`empty`, `uploading`, `failed`, `stale`, `ready`), `data-empty`,
  * `data-caption="hidden"` (no caption and the cursor elsewhere), `data-resizing`, and `data-fill`
  * for one as wide as the column by default. `--editor-media-width`, `--editor-media-height` and
  * `--editor-media-aspect` hold its size.
  */
 export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
-  { children, kind, source, fill, minWidth, minHeight, "data-placeholder": _placeholder, ...props },
+  { children, source, fill, minWidth, minHeight, "data-placeholder": _placeholder, ...props },
   ref,
 ) {
   const block = useMediaBlockState({ source, fill, minWidth, minHeight });
@@ -37,8 +35,8 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
       <figure
         {...props}
         ref={ref}
-        {...{ [kind]: "" }}
-        data-media=""
+        data-slot="media-block"
+        data-node={block.node.type.name}
         data-align={block.align}
         data-layout={layout ?? undefined}
         data-fill={fill ? "" : undefined}

@@ -157,7 +157,7 @@ export const tableOfContentsAttrsOf = (node: Node): TableOfContentsAttrs => ({ c
 
 /**
  * A block that lists the document's headings: an atom, so it holds nothing of its own and is drawn
- * from the headings as they are. In HTML it is an empty `<nav data-table-of-contents>`; its view
+ * from the headings as they are. In HTML it is an empty `<nav data-node="table_of_contents">`; its view
  * (`defineTableOfContentsViews` from `@editor-components/toc/react`) fills it in.
  */
 export const tableOfContents: NodeSpec = {
@@ -166,11 +166,11 @@ export const tableOfContents: NodeSpec = {
   selectable: true,
   draggable: true,
   attrs: { color: { default: null, validate: "string|null" } },
-  parseDOM: [{ tag: "nav[data-table-of-contents]", getAttrs: (dom) => ({ color: dom.getAttribute("data-color") }) }],
+  parseDOM: [{ tag: "nav[data-node=table_of_contents]", getAttrs: (dom) => ({ color: dom.getAttribute("data-color") }) }],
   toDOM: (node) => {
     const { color } = tableOfContentsAttrsOf(node);
     const css = color ? resolveColor(color, "color") : undefined;
-    return ["nav", { "data-table-of-contents": "", ...(color ? { "data-color": color } : {}), ...(css ? { style: `color: ${css}` } : {}) }];
+    return ["nav", { "data-node": "table_of_contents", ...(color ? { "data-color": color } : {}), ...(css ? { style: `color: ${css}` } : {}) }];
   },
 };
 

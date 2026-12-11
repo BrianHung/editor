@@ -20,9 +20,9 @@ const fetchBookmark: FetchBookmark = async (url) => pages[url] ?? null;
 const extension = union(defineBasicExtension(), defineEmbed({ fetchBookmark }), defineEmbedViews());
 
 const content = `
-  <figure data-embed data-url="https://www.youtube.com/watch?v=aqz-KE-bpKQ"><figcaption>Big Buck Bunny, from the Blender Foundation.</figcaption></figure>
+  <figure data-node="embed" data-url="https://www.youtube.com/watch?v=aqz-KE-bpKQ"><figcaption>Big Buck Bunny, from the Blender Foundation.</figcaption></figure>
   <p>Paste a YouTube, Figma or Google Maps link on an empty line, or type <code>/embed</code>.</p>
-  <figure data-bookmark><a href="https://prosemirror.net/"></a></figure>
+  <figure data-node="bookmark"><a href="https://prosemirror.net/"></a></figure>
   <p></p>
 `;
 

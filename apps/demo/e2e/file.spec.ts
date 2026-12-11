@@ -29,10 +29,10 @@ test("a pasted file becomes a file block that shows its upload, then downloads b
     ["notes.txt", "text/plain", "Hello from a file."],
     ["dot.png", "image/png", "\x89PNG"],
   ]);
-  const file = editor.locator("[data-file]", { hasText: "notes.txt" });
+  const file = editor.locator("[data-node=file]", { hasText: "notes.txt" });
   // At once, before its upload is done: its name, and how far it has got.
   await expect(file.getByRole("progressbar")).toBeVisible();
-  await expect(editor.locator("[data-image], [data-status=uploading] img")).toHaveCount(1);
+  await expect(editor.locator("[data-node=image], [data-status=uploading] img")).toHaveCount(1);
   const link = file.getByRole("link", { name: /notes\.txt/ });
   await expect(link).toContainText("18 B");
   const download = page.waitForEvent("download");
@@ -44,7 +44,7 @@ test("a dropped file that fails to upload says so, and Retry uploads it", async 
   await page.goto("/examples/file/");
   const editor = page.getByLabel("File demo");
   await drop(editor.locator("p").first(), [["fail-once.pdf", "application/pdf", "%PDF-1.4"]]);
-  const file = editor.locator("[data-file]", { hasText: "fail-once.pdf" });
+  const file = editor.locator("[data-node=file]", { hasText: "fail-once.pdf" });
   await expect(file.getByRole("alert")).toHaveText("Upload failed");
   await file.getByRole("button", { name: "Retry" }).click();
   await expect(file.getByRole("link", { name: /fail-once\.pdf/ })).toBeVisible();

@@ -105,7 +105,7 @@ test("an image another peer is uploading keeps its box and says it is uploading,
   const { container } = await mount("<p></p>");
   await hear([{ id: "u1", status: "uploading" }]);
   remoteUpload({ upload: "u1", uploadName: "photo.png", aspectRatio: 1.5, width: 300 });
-  const figure = container.querySelector<HTMLElement>("figure[data-image]")!;
+  const figure = container.querySelector<HTMLElement>("figure[data-node=image]")!;
   expect(figure.dataset.status).toBe("uploading");
   expect(figure.getAttribute("aria-busy")).toBe("true");
   expect(figure.style.getPropertyValue("--editor-media-aspect")).toBe("1.5");
@@ -118,7 +118,7 @@ test("an image whose upload failed on another peer says so, with Remove rather t
   const { container } = await mount("<p></p>");
   await hear([{ id: "u1", status: "failed" }]);
   remoteUpload({ upload: "u1", uploadName: "photo.png" });
-  const figure = container.querySelector<HTMLElement>("figure[data-image]")!;
+  const figure = container.querySelector<HTMLElement>("figure[data-node=image]")!;
   expect(figure.dataset.status).toBe("failed");
   expect(figure.querySelector("[role=alert]")?.textContent).toBe("Upload failed");
   expect(figure.querySelector("[data-slot=media-retry]")).toBeNull();
@@ -130,7 +130,7 @@ test("an image whose uploader went away says it didn't finish, with Remove", asy
   const { container } = await mount("<p></p>");
   await hear([{ id: "u1", status: "uploading" }]);
   remoteUpload({ upload: "u1", uploadName: "photo.png" });
-  const figure = container.querySelector<HTMLElement>("figure[data-image]")!;
+  const figure = container.querySelector<HTMLElement>("figure[data-node=image]")!;
   expect(figure.dataset.status).toBe("uploading");
   await hear([]);
   expect(figure.dataset.status).toBe("stale");

@@ -298,7 +298,7 @@ function announcer(view: EditorView, say: (count: number) => string) {
   const doc = view.dom.ownerDocument;
   const region = doc.createElement("div");
   region.setAttribute("role", "status");
-  region.setAttribute("data-block-selection-status", "");
+  region.setAttribute("data-slot", "block-selection-announcer");
   region.style.cssText = "position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
   doc.body.append(region);
   let count = 0;
@@ -447,7 +447,7 @@ function marquee(view: EditorView, margin: number) {
     if (!band) {
       if (Math.hypot(e.clientX - (start.x - scrollLeft()), e.clientY - (start.y - scrollTop())) < 4) return;
       band = doc.createElement("div");
-      band.setAttribute("data-block-selection-band", "");
+      band.setAttribute("data-slot", "block-selection-band");
       band.style.cssText =
         "position:fixed;pointer-events:none;z-index:40;background:var(--editor-block-selection-band,rgb(35 131 226 / 0.1));border-radius:var(--editor-block-selection-band-radius,0)";
       (view.dom.parentElement ?? doc.body).append(band);

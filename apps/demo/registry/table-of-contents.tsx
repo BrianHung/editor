@@ -24,7 +24,7 @@ export const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(f
       style={style}
       aria-label={toc.labels.label}
       contentEditable={false}
-      data-table-of-contents=""
+      data-node="table_of_contents"
       data-empty={toc.headings.length ? undefined : ""}
       className={cn(
         "my-1 rounded-[4px] py-1 text-(length:--editor-toc-font-size) leading-[1.3]",

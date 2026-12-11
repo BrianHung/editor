@@ -29,7 +29,7 @@ test("@ lists days, and a picked one is a date mention shown relative to today",
   // In the page's locale (en-US): next week's Friday, by its weekday and day.
   await expect(menu.getByRole("option")).toHaveText([/^Friday, Dec 18/]);
   await page.keyboard.press("Enter");
-  const mention = editor.locator('[data-mention][data-kind="date"]');
+  const mention = editor.locator('[data-node=mention][data-kind="date"]');
   await expect(mention).toHaveText("@Dec 18");
   await expect(mention.locator("time")).toHaveAttribute("datetime", "2026-12-18");
   await page.keyboard.type("or @tom");
@@ -43,7 +43,7 @@ test("/date puts today in and opens the picker on it; a day picked moves it, and
   await page.keyboard.type("Ship on /date");
   await expect(page.getByRole("listbox", { name: "Blocks" }).getByRole("option", { name: /^Date/ })).toBeVisible();
   await page.keyboard.press("Enter");
-  const mention = editor.locator('[data-mention][data-kind="date"]');
+  const mention = editor.locator('[data-node=mention][data-kind="date"]');
   await expect(mention).toHaveText("@Today");
   await expect(picker(page)).toBeVisible();
   await expect(picker(page).locator('[data-slot="date-picker-value"]')).toHaveText("December 9, 2026");
@@ -68,7 +68,7 @@ test("a click opens a date's picker, the keys move between days, Enter picks and
   const { editor } = await open(page);
   await page.keyboard.type("@tomorrow");
   await page.keyboard.press("Enter");
-  const mention = editor.locator('[data-mention][data-kind="date"]');
+  const mention = editor.locator('[data-node=mention][data-kind="date"]');
   await expect(mention).toHaveText("@Tomorrow");
   await mention.click();
   await expect(picker(page)).toBeVisible();
@@ -89,7 +89,7 @@ test("Alt+↓ beside a date opens its picker; the chip says it has one and wheth
   const { editor } = await open(page);
   await page.keyboard.type("@tomorrow");
   await page.keyboard.press("Enter");
-  const mention = editor.locator('[data-mention][data-kind="date"]');
+  const mention = editor.locator('[data-node=mention][data-kind="date"]');
   await expect(mention).toHaveAttribute("aria-haspopup", "dialog");
   await expect(mention).toHaveAttribute("aria-expanded", "false");
   // The cursor is after its space: step back beside it.
@@ -125,7 +125,7 @@ test.describe("ranges, times and time zones", () => {
     const editor = await openAt(page, MORNING);
     await page.keyboard.type("Ship /date");
     await page.keyboard.press("Enter");
-    const mention = editor.locator('[data-mention][data-kind="date"]');
+    const mention = editor.locator('[data-node=mention][data-kind="date"]');
     await expect(picker(page).getByRole("button", { name: /December 9/ })).toBeFocused();
 
     const end = picker(page).getByRole("switch", { name: "End date" });
@@ -165,7 +165,7 @@ test.describe("ranges, times and time zones", () => {
     const editor = await openAt(page, MORNING);
     await page.keyboard.type("Call /date");
     await page.keyboard.press("Enter");
-    const mention = editor.locator('[data-mention][data-kind="date"]');
+    const mention = editor.locator('[data-node=mention][data-kind="date"]');
     await picker(page).getByRole("switch", { name: "Include time" }).click();
     await picker(page).getByLabel("Time", { exact: true }).fill("15:00");
     await expect(mention).toHaveText("@Today 3:00 PM");

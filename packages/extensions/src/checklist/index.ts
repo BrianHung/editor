@@ -25,10 +25,10 @@ const pressToTick = () =>
       handleDOMEvents: {
         mousedown(view, event) {
           if (!view.editable || event.button !== 0 || !(event.target instanceof Element)) return false;
-          const box = event.target.closest("[data-checklist-box]");
+          const box = event.target.closest("[data-slot=checklist-box]");
           if (!box || !view.dom.contains(box)) return false;
           // The to-do's text is its content, so a position in it resolves to the to-do.
-          const text = box.parentElement?.querySelector("[data-checklist-text]");
+          const text = box.parentElement?.querySelector("[data-slot=checklist-text]");
           if (!text) return false;
           const $pos = view.state.doc.resolve(view.posAtDOM(text, 0));
           const node = $pos.parent;
@@ -73,7 +73,11 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
         group: "block",
         defining: true,
         parseDOM: [
-          { tag: "div[data-checklist]", contentElement: "[data-checklist-text]", getAttrs: (dom) => ({ checked: dom.dataset.checked === "true" }) },
+          {
+            tag: "div[data-node=checklist_item]",
+            contentElement: "[data-slot=checklist-text]",
+            getAttrs: (dom) => ({ checked: dom.dataset.checked === "true" }),
+          },
           // A to-do list item from elsewhere: GitHub's, Markdown's, Notion's or Google Docs'. Its list
           // is only a wrapper (see `defineList`), so the to-do stands on its own.
           { tag: "li", priority: 60, getAttrs: (dom) => isTaskItem(dom) && { checked: isTaskChecked(dom) }, contentElement: taskText },
@@ -82,11 +86,11 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
         ],
         toDOM: (node) => [
           "div",
-          { "data-checklist": "", "data-checked": String(!!node.attrs.checked) },
+          { "data-node": "checklist_item", "data-checked": String(!!node.attrs.checked) },
           [
             "span",
             {
-              "data-checklist-box": "",
+              "data-slot": "checklist-box",
               contenteditable: "false",
               role: "checkbox",
               "aria-checked": String(!!node.attrs.checked),
@@ -96,7 +100,7 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
               "aria-keyshortcuts": "Meta+Enter Control+Enter",
             },
           ],
-          ["div", { "data-checklist-text": "" }, 0],
+          ["div", { "data-slot": "checklist-text" }, 0],
         ],
       },
     }),

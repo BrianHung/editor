@@ -27,7 +27,7 @@ test("/embed takes a link and embeds it; its handle drags it, and drags it again
   // Clear of the sticky header.
   await editor.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 120));
   const blocks = editor.locator(":scope > *");
-  const embeds = editor.locator("[data-embed]");
+  const embeds = editor.locator("[data-node=embed]");
   await expect(embeds).toHaveCount(1);
 
   await editor.locator(":scope > p").last().click();
@@ -41,7 +41,7 @@ test("/embed takes a link and embeds it; its handle drags it, and drags it again
   await expect(added).toHaveAttribute("data-provider", "youtube");
   await expect(added.locator("iframe")).toHaveAttribute("sandbox", /allow-scripts/);
 
-  const order = () => blocks.evaluateAll((els) => els.map((el) => (el.matches("[data-embed]") ? el.getAttribute("data-url") : el.tagName)));
+  const order = () => blocks.evaluateAll((els) => els.map((el) => (el.matches("[data-node=embed]") ? el.getAttribute("data-url") : el.tagName)));
 
   // Over the first block's top, so the new embed lands first.
   await dragBlock(page, added, blocks.first(), () => 4);
@@ -80,7 +80,7 @@ test.describe("dark", () => {
     });
     // Not to the page's load, which waits for the frame's.
     await page.goto("/examples/embed/", { waitUntil: "domcontentloaded" });
-    const embed = page.getByLabel("Embed demo").locator("[data-embed]").first();
+    const embed = page.getByLabel("Embed demo").locator("[data-node=embed]").first();
     const frame = embed.locator("iframe");
     await frame.scrollIntoViewIfNeeded();
     await expect(frame.contentFrame().locator("img")).toBeAttached();
@@ -93,7 +93,7 @@ test.describe("dark", () => {
 
   test("a bookmark nobody is looking up shows its host as its title, in the text's color", async ({ page }) => {
     await page.goto("/examples/embed/");
-    const bookmark = page.getByLabel("Embed demo").locator("[data-bookmark]");
+    const bookmark = page.getByLabel("Embed demo").locator("[data-node=bookmark]");
     await expect(bookmark).not.toHaveAttribute("data-loading");
     const title = bookmark.locator('[data-slot="bookmark-title"]');
     await expect(title).toHaveText("prosemirror.net");

@@ -26,7 +26,7 @@ test("a mention is one character: the cursor steps over it, Backspace takes it w
   await page.keyboard.type("hi @gra");
   await page.keyboard.press("Enter");
   await page.keyboard.type("x");
-  const mention = text.locator("p").last().locator("[data-mention]");
+  const mention = text.locator("p").last().locator("[data-node=mention]");
   await expect(mention).toHaveText("@Grace Hopper");
   await expect(mention).toHaveAttribute("contenteditable", "false");
 

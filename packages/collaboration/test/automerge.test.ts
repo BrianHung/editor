@@ -55,7 +55,7 @@ test("another person's Automerge cursors are drawn where they point, and this ed
   const [who] = collaboratorsOf(view.state) ?? [];
   expect(who).toMatchObject({ id: "peer-ada", name: "Ada", color: "#2383e2" });
   expect(view.state.doc.textBetween(who!.anchor!, who!.head!)).toBe("world");
-  expect(view.dom.querySelector("[data-collaborator-label]")?.textContent).toBe("Ada");
+  expect(view.dom.querySelector("[data-slot=collaborator-label]")?.textContent).toBe("Ada");
   expect(sent[0]).toEqual(["user", { name: "Me", color: "#000000" }]);
 
   // Selecting "Hello" here, with focus, sends it as cursors that read back as text indexes 0 to 5.

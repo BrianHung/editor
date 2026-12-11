@@ -5,7 +5,7 @@ test("the handle follows the hovered block and centres on its first line; its me
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   const options = page.getByRole("button", { name: "Block options" });
-  const blocks = text.locator(":scope > :not([data-page-title])");
+  const blocks = text.locator(":scope > :not([data-node=title])");
 
   // The paragraph, "This week", the to-dos and "Launch". Near the bottom of the first to-do is the
   // item nested in it, so the pointer stays on its first line.
@@ -43,7 +43,7 @@ test("a block dropped just above the first block or below the last goes first or
   await page.setViewportSize({ width: 1280, height: 1600 });
   await page.goto("/");
   const editor = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
-  const blocks = editor.locator(":scope > :not([data-page-title])");
+  const blocks = editor.locator(":scope > :not([data-node=title])");
   const handle = page.getByRole("button", { name: "Block options" });
   const texts = () => blocks.evaluateAll((els) => els.map((el) => el.textContent ?? ""));
   const drag = async (index: number, to: (first: DOMRect, last: DOMRect) => number) => {
@@ -76,7 +76,7 @@ test("a block dropped just above the first block or below the last goes first or
 test("a block dragged by its handle shows a line between blocks where it will land, gone on the drop", async ({ page }) => {
   await page.goto("/");
   const editor = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
-  const blocks = editor.locator(":scope > :not([data-page-title])");
+  const blocks = editor.locator(":scope > :not([data-node=title])");
   const handle = page.getByRole("button", { name: "Block options" });
   const line = page.locator('[data-slot="editor-drop-indicator"]');
   const moved = (await blocks.nth(0).textContent())!;

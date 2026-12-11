@@ -10,7 +10,7 @@ test("resting on a page mention loads a small read-only copy of the page under i
   const text = page.getByLabel("Link preview demo");
   // The card is in Base UI's portal; the page's own copy of the demo's code is not.
   const card = page.locator("[data-base-ui-portal]");
-  const mention = text.locator("[data-mention][data-id=roadmap]");
+  const mention = text.locator("[data-node=mention][data-id=roadmap]");
   await mention.hover();
   await expect(card.getByText("What ships this quarter")).toBeVisible();
   const under = (await mention.boundingBox())!;
@@ -73,8 +73,8 @@ test("the card is never visible without its content: it loads while the pointer 
     page.evaluate(() => (window as unknown as { frames_: { text: string; pulse: boolean; width: number; height: number }[] }).frames_.splice(0));
 
   // Passing over a mention without resting shows nothing.
-  const roadmap = text.locator("[data-mention][data-id=roadmap]");
-  const ada = text.locator("[data-mention][data-id=ada]");
+  const roadmap = text.locator("[data-node=mention][data-id=roadmap]");
+  const ada = text.locator("[data-node=mention][data-id=ada]");
   await roadmap.hover();
   await page.waitForTimeout(150);
   await page.mouse.move(0, 0);
@@ -110,7 +110,7 @@ test("the card is never visible without its content: it loads while the pointer 
   const opened = page.evaluate(
     () =>
       new Promise<number>((resolve) => {
-        const mention = document.querySelector("[aria-label='Link preview demo'] [data-mention][data-id=roadmap]")!;
+        const mention = document.querySelector("[aria-label='Link preview demo'] [data-node=mention][data-id=roadmap]")!;
         mention.addEventListener(
           "pointerover",
           () => {

@@ -210,7 +210,7 @@ function IconPicker({ trigger }: { trigger: ReactNode }) {
 function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
   if (!page.cover) return null;
   return (
-    <div data-layout="full" data-slot="page-cover" className="group/cover relative h-(--editor-page-cover-height) overflow-hidden">
+    <div data-layout="full" data-slot="page-header-cover" className="group/cover relative h-(--editor-page-cover-height) overflow-hidden">
       <Header.Cover
         className="block size-full select-none outline-none data-repositioning:cursor-move"
         data-repositioning={page.repositioning ? "" : undefined}
@@ -294,7 +294,7 @@ function HeaderBody({ page, covers }: { page: UsePageHeader; covers: PageCover[]
     >
       {icon && (
         <div
-          data-slot="page-icon"
+          data-slot="page-header-icon"
           className={cn("relative z-[1]", page.cover && "-mt-[var(--editor-page-icon-overlap,calc(var(--editor-page-icon-size)*0.54))]")}
         >
           {page.editable ? (
@@ -319,7 +319,7 @@ function HeaderBody({ page, covers }: { page: UsePageHeader; covers: PageCover[]
       <div
         data-slot="page-header-actions"
         className={cn(
-          "flex h-7 opacity-0 transition-opacity duration-100 focus-within:opacity-100 group-hover/page-header:opacity-100 group-[:has(+*>[data-page-title]:hover)]/page-header:opacity-100",
+          "flex h-7 opacity-0 transition-opacity duration-100 focus-within:opacity-100 group-hover/page-header:opacity-100 group-[:has(+*>[data-node=title]:hover)]/page-header:opacity-100",
           icon ? "mt-2" : page.cover ? "mt-4" : "",
           "mb-1",
         )}

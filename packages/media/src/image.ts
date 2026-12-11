@@ -77,14 +77,14 @@ const INLINE = new Set(["A", "SPAN", "B", "STRONG", "I", "EM", "U", "S", "SMALL"
 
 /** An `<img>` with no text around it in its block: a picture on its own line, not one in a sentence. */
 function standsAlone(img: HTMLElement): boolean {
-  if (img.hasAttribute("data-image-inline")) return false;
+  if (img.getAttribute("data-node") === "image_inline") return false;
   let block: HTMLElement | null = img.parentElement;
   while (block && block.nodeName !== "BODY" && INLINE.has(block.nodeName)) block = block.parentElement;
   return !block?.textContent?.trim();
 }
 
 /**
- * An image on its own line, with an optional caption: `<figure data-image><img><figcaption>…</figcaption></figure>`.
+ * An image on its own line, with an optional caption: `<figure data-node="image"><img><figcaption>…</figcaption></figure>`.
  * The caption is the node's inline content, so it takes marks, links and mentions like any line.
  * `src` is empty while the block waits for an image. An `<img>` alone in its paragraph reads as one too.
  */
@@ -143,13 +143,13 @@ export const imageNode: NodeSpec = {
       ...(title ? { title } : {}),
       ...htmlSize(width, aspectRatio),
     };
-    return ["figure", { "data-image": "", ...mediaFigureAttrs(attrs) }, ["img", img], ["figcaption", 0]];
+    return ["figure", { "data-node": "image", ...mediaFigureAttrs(attrs) }, ["img", img], ["figcaption", 0]];
   },
 };
 
 /**
  * An image in a line of text, as tall as the text: an atom with `src`, `alt` and `title`. In HTML it
- * is an `<img data-image-inline>`; any `<img>` among words reads back as one.
+ * is an `<img data-node="image_inline">`; any `<img>` among words reads back as one.
  */
 export const imageInlineNode: NodeSpec = {
   group: "inline",
@@ -167,7 +167,7 @@ export const imageInlineNode: NodeSpec = {
     const { src, alt, title } = node.attrs;
     return [
       "img",
-      { "data-image-inline": "", ...(isSafeMediaSrc(src, "image") ? { src } : {}), ...(alt === null ? {} : { alt }), ...(title ? { title } : {}) },
+      { "data-node": "image_inline", ...(isSafeMediaSrc(src, "image") ? { src } : {}), ...(alt === null ? {} : { alt }), ...(title ? { title } : {}) },
     ];
   },
   leafText: (node) => node.attrs.alt ?? "",

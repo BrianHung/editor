@@ -265,7 +265,7 @@ describe("keys", () => {
   });
 
   test("Backspace at a nested toggle's start makes it text, its body following it", () => {
-    const { press, select, doc } = page("<ul data-toggle-list><li><p>a</p><ul data-toggle-list><li><p>b</p><p>c</p></li></ul></li></ul>");
+    const { press, select, doc } = page("<ul data-node='toggle_list'><li><p>a</p><ul data-node='toggle_list'><li><p>b</p><p>c</p></li></ul></li></ul>");
     select(8);
     press("Backspace");
     expect(doc()).toBe('doc(toggle_list(list_item(paragraph("a"), paragraph("b"), paragraph("c"))))');
@@ -274,7 +274,7 @@ describe("keys", () => {
   test("Backspace at a callout's start undoes it, leaving all its lines", () => {
     const { press, select, doc } = (current = setup(
       union(defineBasicExtension(), defineCallout()),
-      "<aside data-callout><div data-callout-body><p>a</p><p>b</p></div></aside>",
+      "<aside data-node='callout'><div data-slot='callout-body'><p>a</p><p>b</p></div></aside>",
     ));
     select(2);
     press("Backspace");
@@ -426,8 +426,8 @@ describe("hardening", () => {
   test("toggle lists: each arrow says whether its toggle is open, and ⌘Enter in a summary folds it", () => {
     const { view, type, press } = page();
     type("> summary");
-    const li = () => view.dom.querySelector("ul[data-toggle-list] > li")!;
-    const arrow = () => li().querySelector("[data-toggle-button]")!;
+    const li = () => view.dom.querySelector("ul[data-node=toggle_list] > li")!;
+    const arrow = () => li().querySelector("[data-slot=toggle-button]")!;
     expect(arrow().getAttribute("aria-expanded")).toBe("true");
     expect(press("Mod-Enter")).toBe(true);
     expect(arrow().getAttribute("aria-expanded")).toBe("false");
@@ -441,13 +441,13 @@ describe("hardening", () => {
     type("## ");
     type("> Plan");
     expect(doc()).toBe('doc(toggle_heading(heading("Plan")))');
-    expect(view.dom.querySelector("[data-toggle-placeholder]")).not.toBeNull();
+    expect(view.dom.querySelector("[data-slot=toggle-placeholder]")).not.toBeNull();
     press("Enter");
     type("step");
     expect(doc()).toBe('doc(toggle_heading(heading("Plan"), paragraph("step")))');
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 6)));
     press("Mod-Enter");
-    expect(view.dom.querySelector("[data-toggle-button]")!.getAttribute("aria-expanded")).toBe("false");
+    expect(view.dom.querySelector("[data-slot=toggle-button]")!.getAttribute("aria-expanded")).toBe("false");
     press("Enter");
     type("after");
     expect(doc()).toBe('doc(toggle_heading(heading("Plan"), paragraph("step")), paragraph("after"))');
@@ -545,7 +545,7 @@ describe("parsing", () => {
   test("HTML from elsewhere comes in as these blocks", () => {
     const state = createState(defineBasicExtension(), {
       content:
-        '<h2>Plan</h2><ul><li><p>a</p></li></ul><ol start="3"><li><p>b</p></li></ol><div data-checklist data-checked="true"><span data-checklist-box></span><div data-checklist-text>done</div></div><pre data-language="ts"><code>x</code></pre><hr><p><b style="font-weight:normal">plain</b> <a href="https://e.com">link</a></p>',
+        '<h2>Plan</h2><ul><li><p>a</p></li></ul><ol start="3"><li><p>b</p></li></ol><div data-node="checklist_item" data-checked="true"><span data-slot="checklist-box"></span><div data-slot="checklist-text">done</div></div><pre data-language="ts"><code>x</code></pre><hr><p><b style="font-weight:normal">plain</b> <a href="https://e.com">link</a></p>',
     });
     expect(state.doc.toString()).toBe(
       'doc(heading("Plan"), bullet_list(list_item(paragraph("a"))), ordered_list(list_item(paragraph("b"))), checklist_item("done"), code_block("x"), horizontal_rule, paragraph("plain ", link("link")))',

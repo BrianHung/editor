@@ -15,7 +15,7 @@ function demo(page: Page, binding: string) {
 }
 
 /** The caret another person has in an editor, by their name. */
-const caretOf = (editor: Locator, name: string) => editor.locator("[data-collaborator-caret]").filter({ hasText: name });
+const caretOf = (editor: Locator, name: string) => editor.locator("[data-slot=collaborator-caret]").filter({ hasText: name });
 
 for (const binding of ["Yjs", "Loro", "Automerge"]) {
   test(`${binding}: another person's caret and name show where they type, and their selection in their color`, async ({ page }) => {
@@ -32,7 +32,7 @@ for (const binding of ["Yjs", "Loro", "Automerge"]) {
     await expect(caret).toBeVisible();
     await expect(caret).toHaveAttribute("aria-hidden", "true");
     await expect(caret).toHaveCSS("border-inline-start-color", GRACE);
-    const label = caret.locator("[data-collaborator-label]");
+    const label = caret.locator("[data-slot=collaborator-label]");
     await expect(label).toHaveText("Grace");
     await expect(label).toHaveCSS("opacity", "1");
     await expect(label).toHaveCSS("background-color", GRACE);
@@ -53,7 +53,7 @@ for (const binding of ["Yjs", "Loro", "Automerge"]) {
     // Typing shows it again, though typing at a caret leaves the binding's cursor where it was.
     await grace.pressSequentially("Yo ", { delay: 30 });
     await expect(caretOf(ada, "Grace")).not.toHaveAttribute("data-idle");
-    await expect(caretOf(ada, "Grace").locator("[data-collaborator-label]")).toHaveCSS("opacity", "1");
+    await expect(caretOf(ada, "Grace").locator("[data-slot=collaborator-label]")).toHaveCSS("opacity", "1");
 
     // Grace selects a word: it is tinted in her color in Ada's editor.
     await grace.press("Shift+ArrowLeft");

@@ -19,7 +19,7 @@ export function useMermaidDiagram(): UseMermaidDiagram {
     shown: mode === "preview" || mode === "split",
     diagram: () => {
       const dom = view?.nodeDOM(getPos());
-      return dom instanceof Element ? dom.querySelector<SVGSVGElement>("[data-mermaid-diagram] > svg") : null;
+      return dom instanceof Element ? dom.querySelector<SVGSVGElement>("[data-slot=mermaid-diagram] > svg") : null;
     },
   };
 }

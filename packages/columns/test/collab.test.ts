@@ -5,7 +5,7 @@ import { expect, test } from "vitest";
 import { defineColumns } from "../src";
 
 const extension = union(defineBasicExtension(), defineColumns());
-const row = (...columns: string[]) => `<div data-column-list>${columns.map((c) => `<div data-column>${c}</div>`).join("")}</div>`;
+const row = (...columns: string[]) => `<div data-node="column_list">${columns.map((c) => `<div data-node="column">${c}</div>`).join("")}</div>`;
 
 test("two peers who each delete a column leave one: neither unwraps the row as the other's edit arrives, and the next edit made here unwraps it once", () => {
   const {

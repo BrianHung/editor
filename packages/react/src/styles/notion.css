@@ -453,13 +453,13 @@
 }
 
 /* A toggle heading's heading has its room above outside it, so the arrow inside stays on its line. */
-.style-notion [data-slot="editor-content"] [data-toggle-heading] {
+.style-notion [data-slot="editor-content"] [data-node="toggle_heading"] {
   --editor-h1-margin-start: var(--notion-h1-space);
   --editor-h2-margin-start: var(--notion-h2-space);
   --editor-h3-margin-start: var(--notion-h3-space);
 }
 
-.style-notion [data-slot="editor-content"] [data-toggle-placeholder] {
+.style-notion [data-slot="editor-content"] [data-slot="toggle-placeholder"] {
   padding-inline: 8px 2px;
 }
 
@@ -480,7 +480,7 @@
  * column, 6px narrower each side), its text 38px in (32px), 4px under the top of the line, and rows
  * 30px apart (the box in a marker's box, by the tokens above). The page's title text is 8px in (2px).
  * Done, the text fades rather than greys. */
-.style-notion [data-slot="editor-content"] [data-checked="true"] [data-checklist-text],
+.style-notion [data-slot="editor-content"] [data-checked="true"] [data-slot="checklist-text"],
 .style-notion [data-slot="editor-content"] .prosemirror-flat-list[data-list-checked] > .list-content > :first-child {
   color: inherit;
   opacity: 0.7;
@@ -488,12 +488,12 @@
 }
 
 /* A page mention: its icon, then its title in the text's color, weight 500, underlined. */
-.style-notion [data-slot="editor-content"] [data-mention][data-kind="page"] {
+.style-notion [data-slot="editor-content"] [data-node="mention"][data-kind="page"] {
   color: var(--editor-foreground);
   --editor-mention-icon-size: 1.2em;
   --editor-mention-icon-gap: 0.15em;
 }
-.style-notion [data-slot="editor-content"] [data-mention][data-kind="page"] [data-mention-label] {
+.style-notion [data-slot="editor-content"] [data-node="mention"][data-kind="page"] [data-slot="mention-label"] {
   text-decoration: underline;
   text-decoration-color: light-dark(rgb(55 53 47 / 0.25), rgb(55 55 55));
   text-decoration-thickness: 0.8px;
@@ -501,7 +501,7 @@
 }
 
 /* A date mention, measured on a scratch page: "@Tomorrow" in the muted mention color at weight 400, its @ at 60%. */
-.style-notion [data-slot="editor-content"] [data-mention][data-kind="date"] {
+.style-notion [data-slot="editor-content"] [data-node="mention"][data-kind="date"] {
   font-weight: 400;
 }
 
@@ -517,17 +517,17 @@
  * a cover, 8px under an icon, and 4px above the title (the tokens are with the page's, above).
  */
 /* The icon lines up with the title's text, and the buttons' labels 9px in from their edge before it. */
-.style-notion [data-page-header] [data-slot="page-icon"] {
+.style-notion [data-slot="page-header"] [data-slot="page-header-icon"] {
   margin-inline-start: 2px;
 }
-.style-notion [data-page-header] [data-slot="page-header-actions"] {
+.style-notion [data-slot="page-header"] [data-slot="page-header-actions"] {
   margin-inline-start: -7px;
 }
 /* Add icon and Add cover, measured in Notion: #a19e99 (#7d7a75 in dark), on a faint fill while hovered. */
-.style-notion [data-page-header] [data-slot="page-header-actions"] button {
+.style-notion [data-slot="page-header"] [data-slot="page-header-actions"] button {
   color: light-dark(#a19e99, #7d7a75);
 }
-.style-notion [data-page-header] [data-slot="page-header-actions"] button:is(:hover, [data-popup-open]) {
+.style-notion [data-slot="page-header"] [data-slot="page-header-actions"] button:is(:hover, [data-popup-open]) {
   background: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
 }
 
@@ -538,7 +538,7 @@
  * last, so a table wider than the text reaches toward the page's right edge, and past it scrolls
  * under a thin grey bar (measured in dark). It is 8px from the blocks around it, as a paragraph is.
  */
-.style-notion [data-slot="editor-content"] :is([data-table], :has(> [data-table])) {
+.style-notion [data-slot="editor-content"] :is([data-node="table"], :has(> [data-node="table"])) {
   --editor-table-breakout-start: full-start;
   --editor-table-breakout-end: full-end;
   --editor-table-breakout-inset-start: calc(var(--editor-page-inset) + 8px);

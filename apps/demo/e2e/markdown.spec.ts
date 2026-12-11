@@ -25,7 +25,7 @@ test("Markdown in and out: the page reads as Markdown as it changes, pasted Mark
     data.setData("text/plain", "- [ ] Pasted to-do\n\n> Quoted");
     document.activeElement?.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
   });
-  await expect(text.locator("[data-checklist]", { hasText: "Pasted to-do" })).toBeVisible();
+  await expect(text.locator("[data-node=checklist_item]", { hasText: "Pasted to-do" })).toBeVisible();
   await expect(markdown).toContainText("- [ ] Pasted to-do");
   await expect(markdown).toContainText("> Quoted");
 

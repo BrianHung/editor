@@ -38,7 +38,7 @@ const page = (content?: string, backspace?: "delete" | "text") =>
 
 test("mentions of any kind round-trip through HTML with their attributes, and read as their kind's prefix, identifier and label", () => {
   const html =
-    '<p>ask <span data-mention="" data-kind="person" data-id="u1">@<span data-mention-label="">Ada</span></span> about <span data-mention="" data-kind="issue" data-id="i1" data-icon="🐛" data-identifier="ENG-123" data-status="done" data-url="/i/1">ENG-123 <span data-mention-label="">Menus open</span></span> in <span data-mention="" data-kind="channel" data-id="c1">#<span data-mention-label="">general</span></span></p>';
+    '<p>ask <span data-node="mention" data-kind="person" data-id="u1">@<span data-slot="mention-label">Ada</span></span> about <span data-node="mention" data-kind="issue" data-id="i1" data-icon="🐛" data-identifier="ENG-123" data-status="done" data-url="/i/1">ENG-123 <span data-slot="mention-label">Menus open</span></span> in <span data-node="mention" data-kind="channel" data-id="c1">#<span data-slot="mention-label">general</span></span></p>';
   const { view } = page(html);
   const out = document.createElement("div");
   out.append(DOMSerializer.fromSchema(view.state.schema).serializeFragment(view.state.doc.content));
@@ -77,7 +77,7 @@ test("[[Title]] becomes a page mention when the title resolves", () => {
 });
 
 test('Backspace after a mention deletes it whole, or with backspace: "text" turns it back into its text less a letter', () => {
-  const content = '<p>hi <span data-mention data-kind="person" data-id="u1">@Ada Lovelace</span></p>';
+  const content = '<p>hi <span data-node="mention" data-kind="person" data-id="u1">@Ada Lovelace</span></p>';
   const whole = page(content);
   whole.select(whole.view.state.doc.content.size - 1);
   expect(whole.press("Backspace")).toBe(true);

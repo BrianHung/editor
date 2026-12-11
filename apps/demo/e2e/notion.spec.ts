@@ -34,10 +34,10 @@ test("`## ` then `> ` makes a toggle heading: its arrow is centered on the headi
   const text = await atEnd(page);
   await page.keyboard.type("## ");
   await page.keyboard.type("> Plan");
-  const toggle = text.locator("[data-toggle-heading]");
+  const toggle = text.locator("[data-node=toggle_heading]");
   const heading = toggle.locator("h2");
   const arrow = toggle.getByRole("button", { name: "Contents" });
-  await expect(toggle.locator("[data-toggle-placeholder]")).toBeVisible();
+  await expect(toggle.locator("[data-slot=toggle-placeholder]")).toBeVisible();
   const h = (await heading.boundingBox())!;
   const a = (await arrow.boundingBox())!;
   expect(a.width).toBe(24);
@@ -63,7 +63,7 @@ test("`@` lists people under the line; a mention is one unit the caret steps ove
   expect((await positioned(menu)).y).toBeGreaterThanOrEqual(line.y + line.height - 1);
   await page.keyboard.press("Enter");
   const line2 = text.locator("p").last();
-  const mention = line2.locator("[data-mention]");
+  const mention = line2.locator("[data-node=mention]");
   await expect(mention).toHaveText("@Ada Lovelace");
   await expect(mention).toHaveAttribute("contenteditable", "false");
   await page.keyboard.press("Backspace");
@@ -96,7 +96,7 @@ test("the `/` menu has Notion's toggle list, toggle headings and callout", async
   await expect(menu.getByRole("option")).toHaveText([/Callout/]);
   await page.keyboard.press("Enter");
   await page.keyboard.type("Heads up");
-  await expect(text.locator("[data-callout]")).toHaveText(/Heads up/);
+  await expect(text.locator("[data-node=callout]")).toHaveText(/Heads up/);
   await page.keyboard.press("Enter");
   await page.keyboard.press("Enter");
   await page.keyboard.type("/toggle");
@@ -182,7 +182,7 @@ test.describe("motion", () => {
   test("the handle fades out before it moves to the next block, then shows there at once; its menu grows from its middle", async ({ page }) => {
     const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
     // The title has no handle: the blocks are after it.
-    const blocks = text.locator(":scope > :not([data-page-title])");
+    const blocks = text.locator(":scope > :not([data-node=title])");
     const handle = page.locator("[data-slot=block-handle]");
     await blocks.nth(0).hover();
     await expect(handle).toHaveCSS("opacity", "1");
@@ -234,7 +234,7 @@ test("Enter at the end of a toggle heading's title starts the first block inside
   const text = await atEnd(page);
   await page.keyboard.type("## ");
   await page.keyboard.type("> Plan");
-  const toggle = text.locator("[data-toggle-heading]");
+  const toggle = text.locator("[data-node=toggle_heading]");
   await page.keyboard.press("Enter");
   await page.keyboard.type("inside");
   await expect(toggle.locator("p")).toHaveText("inside");
@@ -254,8 +254,8 @@ test("a click below the last block starts a text block after it: after a toggle 
   await page.keyboard.type("> Plan");
   await page.keyboard.press("Enter");
   await page.keyboard.type("inside");
-  const toggle = text.locator("[data-toggle-heading]");
-  await expect(text.locator(":scope > *").last()).toHaveAttribute("data-toggle-heading", "");
+  const toggle = text.locator("[data-node=toggle_heading]");
+  await expect(text.locator(":scope > *").last()).toHaveAttribute("data-node", "toggle_heading");
   await clickBelow(page, toggle);
   await page.keyboard.type("after the toggle");
   await expect(text.locator(":scope > p").last()).toHaveText("after the toggle");

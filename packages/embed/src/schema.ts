@@ -75,7 +75,7 @@ export const htmlSandbox = (sandbox: readonly string[]): string => sandbox.filte
 const htmlFrame = (url: string) => resolveEmbed(url, builtinProviders);
 
 /**
- * A page from another site in a frame, with an optional caption: `<figure data-embed><iframe>
+ * A page from another site in a frame, with an optional caption: `<figure data-node="embed"><iframe>
  * <figcaption>…</figcaption></figure>`. The caption is the node's inline content. A bare `https:`
  * `<iframe>` reads as one too; the editor keeps its frame only when a provider takes its address.
  */
@@ -95,7 +95,7 @@ export const embed: NodeSpec = {
   },
   parseDOM: [
     {
-      tag: "figure[data-embed]",
+      tag: "figure[data-node=embed]",
       getAttrs: (dom) => {
         const frame = dom.querySelector("iframe");
         return {
@@ -121,7 +121,7 @@ export const embed: NodeSpec = {
     const { url, width, height } = attrs;
     // Only what a built-in provider makes of the link is framed; a custom provider's frame needs its view.
     const resolved = htmlFrame(url);
-    const figure: Record<string, string> = { "data-embed": "", "data-url": url, ...mediaFigureAttrs(attrs) };
+    const figure: Record<string, string> = { "data-node": "embed", "data-url": url, ...mediaFigureAttrs(attrs) };
     if (resolved) figure["data-provider"] = resolved.provider.name;
     if (width) figure["data-width"] = String(width);
     if (height) figure["data-height"] = String(height);
@@ -142,7 +142,7 @@ export const embed: NodeSpec = {
 };
 
 /**
- * A link as a card, with an optional caption: `<figure data-bookmark><a href>…</a><figcaption>`.
+ * A link as a card, with an optional caption: `<figure data-node="bookmark"><a href>…</a><figcaption>`.
  * The card's title, description, picture and icon come from your `fetchBookmark`; until they do,
  * or without one, it shows the link.
  */
@@ -163,7 +163,7 @@ export const bookmark: NodeSpec = {
   },
   parseDOM: [
     {
-      tag: "figure[data-bookmark]",
+      tag: "figure[data-node=bookmark]",
       getAttrs: (dom) => {
         const link = dom.querySelector("a[href]");
         const url = parseEmbedURL(link?.getAttribute("href") ?? dom.getAttribute("data-url") ?? "")?.href;
@@ -187,6 +187,6 @@ export const bookmark: NodeSpec = {
     if (description) card.push(["span", { "data-slot": "bookmark-description" }, description]);
     if (icon && isSafeEmbedSrc(icon)) card.push(["img", { "data-slot": "bookmark-icon", src: icon, alt: "" }]);
     if (image && isSafeEmbedSrc(image)) card.push(["img", { "data-slot": "bookmark-image", src: image, alt: "" }]);
-    return ["figure", { "data-bookmark": "", "data-url": url }, ["a", { href, rel: "noopener noreferrer", target: "_blank" }, ...card], ["figcaption", 0]];
+    return ["figure", { "data-node": "bookmark", "data-url": url }, ["a", { href, rel: "noopener noreferrer", target: "_blank" }, ...card], ["figcaption", 0]];
   },
 };

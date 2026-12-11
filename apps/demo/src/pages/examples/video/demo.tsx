@@ -15,8 +15,8 @@ const extension = union(defineBasicExtension(), defineVideo(), defineVideoViews(
 
 const content = `
   <p>Click the video to select it, then play it. Drag its sides to resize it, or type <code>/video</code> for another.</p>
-  <figure data-video><video src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" width="420"></video><figcaption>A flower opening, from MDN's examples</figcaption></figure>
-  <figure data-video><video></video></figure>
+  <figure data-node="video"><video src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" width="420"></video><figcaption>A flower opening, from MDN's examples</figcaption></figure>
+  <figure data-node="video"><video></video></figure>
   <p></p>
 `;
 

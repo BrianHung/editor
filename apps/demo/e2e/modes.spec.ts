@@ -16,8 +16,8 @@ test("modes: viewing and commenting leave the page as it is, commenting adds com
   await paragraph.click();
   await page.keyboard.type("typed");
   for (const key of ["Enter", "Backspace", "Tab", "/"]) await page.keyboard.press(key);
-  await page.locator("[data-checklist-box]").click();
-  await expect(text.locator("[data-checklist]")).toHaveAttribute("data-checked", "false");
+  await page.locator("[data-slot=checklist-box]").click();
+  await expect(text.locator("[data-node=checklist_item]")).toHaveAttribute("data-checked", "false");
   await paragraph.hover();
   await expect(page.locator("[data-slot=block-handle]")).toHaveCount(0);
   await paragraph.dblclick();

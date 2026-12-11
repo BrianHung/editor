@@ -11,7 +11,7 @@ import type { MarkdownItPlugin, NodeSerializer } from "./rules";
  *   containers read: `:::callout{icon="💡"}`, the body, then `:::`. A container holding another
  *   has a longer fence (`::::columns`).
  * - Inline content is the HTML element the node already writes: `<u>`, `<sub>`, a mention's
- *   `<span data-mention>`. GitHub and other renderers show it as HTML.
+ *   `<span data-node="mention">`. GitHub and other renderers show it as HTML.
  */
 
 let utils: ReturnType<typeof MarkdownIt>["utils"] | undefined;
@@ -43,7 +43,7 @@ export function parseAttrs(text: string): Record<string, string> {
   return out;
 }
 
-/** An HTML start tag: `htmlTag("span", { "data-mention": true, "data-id": "u1" })` is `<span data-mention data-id="u1">`. */
+/** An HTML start tag: `htmlTag("span", { "data-node": "mention", "data-id": "u1" })` is `<span data-node="mention" data-id="u1">`. */
 export function htmlTag(tag: string, attrs: Readonly<Record<string, AttrValue>> = {}): string {
   let out = `<${tag}`;
   for (const [name, value] of Object.entries(attrs)) {

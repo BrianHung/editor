@@ -189,7 +189,7 @@ export const ChatGPTMention = forwardRef<HTMLSpanElement, NodeViewComponentProps
   const Icon = TOOLS.find((t) => t.id === id)?.icon;
   const { nodeProps: _, children: __, ...rest } = props;
   return (
-    <span {...rest} ref={ref} contentEditable={false} data-mention="" data-kind={kind} data-id={id}>
+    <span {...rest} ref={ref} contentEditable={false} data-node="mention" data-kind={kind} data-id={id}>
       {Icon && (
         <span aria-hidden className="mr-[3px] inline-flex size-4 align-[-2px]">
           <Icon size={16} />

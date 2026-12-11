@@ -5,7 +5,7 @@ import { useTableOfContents } from "./use-table-of-contents";
 
 /**
  * A table of contents: a `<nav>` of links, one to each heading, indented by its depth, or a line
- * saying how to make one. Unstyled: `[data-table-of-contents]` has `data-empty` and the block's
+ * saying how to make one. Unstyled: `[data-node=table_of_contents]` has `data-empty` and the block's
  * `data-color`, with the color as its `style`; inside are `[data-slot=toc-list]`, `[data-slot=toc-link]` with `data-level` and
  * `--editor-toc-depth`, and `[data-slot=toc-empty]`.
  */
@@ -20,7 +20,7 @@ export const TableOfContentsView = forwardRef<HTMLElement, NodeViewComponentProp
       ref={ref}
       aria-label={toc.labels.label}
       contentEditable={false}
-      data-table-of-contents=""
+      data-node="table_of_contents"
       data-color={toc.color ?? undefined}
       style={toc.color ? { ...props.style, color: resolveColor(toc.color, "color") } : props.style}
       data-empty={toc.headings.length ? undefined : ""}

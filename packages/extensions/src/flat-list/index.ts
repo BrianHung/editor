@@ -78,7 +78,7 @@ const markers = (node: Node, labels: ChecklistLabels): DOMOutputSpec[] =>
         [
           "span",
           {
-            "data-checklist-box": "",
+            "data-slot": "checklist-box",
             role: "checkbox",
             "aria-checked": String(!!node.attrs.checked),
             "aria-label": labels.checkbox,
@@ -96,11 +96,11 @@ const markers = (node: Node, labels: ChecklistLabels): DOMOutputSpec[] =>
  */
 const parseRules: TagParseRule[] = [
   {
-    tag: "div[data-checklist]",
-    contentElement: "[data-checklist-text]",
+    tag: "div[data-node=checklist_item]",
+    contentElement: "[data-slot=checklist-text]",
     getAttrs: (dom): ListAttributes => ({ kind: "task", checked: dom.getAttribute("data-checked") === "true" }),
   },
-  { tag: "ul[data-toggle-list] > li", priority: 60, getAttrs: (): ListAttributes => ({ kind: "toggle" }) },
+  { tag: "ul[data-node=toggle_list] > li", priority: 60, getAttrs: (): ListAttributes => ({ kind: "toggle" }) },
   { tag: "li", priority: 60, getAttrs: (dom): ListAttributes | false => isTaskItem(dom) && { kind: "task", checked: isTaskChecked(dom) } },
   // Google Docs draws a to-do's box as an image.
   { tag: "img[aria-roledescription=checkbox]", priority: 70, ignore: true },

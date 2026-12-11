@@ -42,20 +42,20 @@ async function mount(content: string, edit: MathEditMode = "popover") {
   await act(async () => void (await loadKatex()));
 }
 
-const inline = () => document.querySelector("[data-math-inline]")!;
+const inline = () => document.querySelector("[data-node=math_inline]")!;
 const part = (el: Element, slot: string) => el.querySelector(`[data-slot="math-${slot}"]`) as HTMLElement;
 const input = () => screen.getByRole("textbox", { name: "Equation (LaTeX)" }) as HTMLTextAreaElement;
 const run = (command: (s: typeof view.state, d: typeof view.dispatch) => boolean) => act(async () => void command(view.state, view.dispatch));
 
 test("equations show their source until KaTeX loads, then render with MathML for screen readers; empty and invalid ones say so", async () => {
   const loading = mount(
-    "<p>a <span data-math-inline>x^2</span> <span data-math-inline></span> <span data-math-inline>\\frac{</span></p><div data-math-block></div><div data-math-block>\\frac{</div>",
+    "<p>a <span data-node='math_inline'>x^2</span> <span data-node='math_inline'></span> <span data-node='math_inline'>\\frac{</span></p><div data-node='math_block'></div><div data-node='math_block'>\\frac{</div>",
   );
   // KaTeX is imported with the first equation, not with the package.
   expect(inline().hasAttribute("data-loading")).toBe(true);
   expect(part(inline(), "render").textContent).toBe("x^2");
   await loading;
-  const [ok, empty, invalid] = [...document.querySelectorAll("[data-math-inline]")] as [Element, Element, Element];
+  const [ok, empty, invalid] = [...document.querySelectorAll("[data-node=math_inline]")] as [Element, Element, Element];
   expect(ok.hasAttribute("data-loading")).toBe(false);
   // Closed, the equation is one uneditable unit; its rendering has no editability of its own.
   expect(ok.getAttribute("contenteditable")).toBe("false");
@@ -68,14 +68,14 @@ test("equations show their source until KaTeX loads, then render with MathML for
   expect(part(empty, "render").textContent).toBe("New equation");
   expect(invalid.hasAttribute("data-invalid")).toBe(true);
   expect(part(invalid, "render").textContent).toBe("Invalid equation");
-  const [emptyBlock, invalidBlock] = [...document.querySelectorAll("[data-math-block]")] as [Element, Element];
+  const [emptyBlock, invalidBlock] = [...document.querySelectorAll("[data-node=math_block]")] as [Element, Element];
   expect(part(emptyBlock, "render").textContent).toBe("Add a TeX equation");
   expect(part(invalidBlock, "render").textContent).toMatch(/^KaTeX parse error/);
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
 test("in a popover, typing edits the source and previews it; invalid TeX says so; Enter closes with the cursor after", async () => {
-  await mount("<p>a <span data-math-inline>x</span>b</p>");
+  await mount("<p>a <span data-node='math_inline'>x</span>b</p>");
   await run(openMath(3));
   expect(inline().getAttribute("data-editing")).toBe("popover");
   expect(input().value).toBe("x");
@@ -93,7 +93,7 @@ test("in a popover, typing edits the source and previews it; invalid TeX says so
 });
 
 test("another person's edit shows in the open field without moving its cursor", async () => {
-  await mount("<p><span data-math-inline>ab</span></p>");
+  await mount("<p><span data-node='math_inline'>ab</span></p>");
   await run(openMath(1, "end"));
   input().setSelectionRange(1, 1);
   // Another peer types before it, in the same equation.
@@ -103,7 +103,7 @@ test("another person's edit shows in the open field without moving its cursor", 
 });
 
 test("in place, the open equation shows its source where it was, and a block its preview under it", async () => {
-  await mount("<p>a <span data-math-inline>x</span></p><div data-math-block>y^2</div>", "in-place");
+  await mount("<p>a <span data-node='math_inline'>x</span></p><div data-node='math_block'>y^2</div>", "in-place");
   await run(openMath(3, "end"));
   expect(inline().getAttribute("data-editing")).toBe("in-place");
   expect(part(inline(), "source").hidden).toBe(false);
@@ -111,7 +111,7 @@ test("in place, the open equation shows its source where it was, and a block its
   expect(screen.queryByRole("dialog")).toBeNull();
   await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 9))));
   expect(mathEditingOf(view.state)).toMatchObject({ block: true, latex: "y^2" });
-  const block = document.querySelector("[data-math-block]")!;
+  const block = document.querySelector("[data-node=math_block]")!;
   expect(part(block, "source").hidden).toBe(false);
   expect(part(block, "render").hidden).toBe(false);
   expect(part(inline(), "source").hidden).toBe(true);

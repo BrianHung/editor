@@ -182,8 +182,8 @@ const ClaudeMention = forwardRef<HTMLSpanElement, NodeViewComponentProps>(functi
   const artifact = kind === "page" ? artifactOf(id) : null;
   const Icon = kind === "page" ? (artifact?.Icon ?? SFDocument) : null;
   return (
-    <span {...props} ref={ref} contentEditable={false} data-mention="" data-kind={kind} data-id={id} data-selected={selected ? "" : undefined}>
-      {kind === "skill" && <span data-mention-prefix="">/</span>}
+    <span {...props} ref={ref} contentEditable={false} data-node="mention" data-kind={kind} data-id={id} data-selected={selected ? "" : undefined}>
+      {kind === "skill" && <span data-slot="mention-prefix">/</span>}
       {Icon && (
         <span aria-hidden className="mx-0.5 inline-flex size-4 translate-y-[3px] align-baseline">
           <Icon size={16} />

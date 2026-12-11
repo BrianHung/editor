@@ -140,7 +140,7 @@ describe("flat list keys", () => {
 describe("flat lists in and out", () => {
   test("HTML from other editors: nested lists, checkbox items and toggles", () => {
     const { view } = page(
-      '<ul><li><p>a</p><ol><li><p>b</p></li></ol></li></ul><ul data-checklist-list><li><input type="checkbox" checked><p>done</p></li></ul><ul data-toggle-list><li><p>t</p></li></ul>',
+      '<ul><li><p>a</p><ol><li><p>b</p></li></ol></li></ul><ul data-slot="checklist-list"><li><input type="checkbox" checked><p>done</p></li></ul><ul data-node="toggle_list"><li><p>t</p></li></ul>',
     );
     expect(outline(view.state.doc)).toBe('bullet("a" ordered("b")) task[x]("done") toggle("t")');
   });

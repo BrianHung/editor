@@ -218,7 +218,7 @@ export interface TableOptions {
  * the table (`exitTable`). The keys and cell selection run at high priority, so Tab in a cell moves
  * between cells before a list or code block's Tab sees it.
  *
- * Each table is drawn in a scroll area, `<div data-table>`, its columns `--editor-table-column-width`
+ * Each table is drawn in a scroll area, `<div data-node="table">`, its columns `--editor-table-column-width`
  * wide until one is dragged by its right border (kept in its cells' `colwidth`). A header row stays
  * at the top while a long table scrolls under it.
  */

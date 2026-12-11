@@ -219,14 +219,14 @@
   padding-inline-start: var(--editor-list-indent);
 }
 
-.style-linear [data-slot="editor-content"] > [data-checklist] + [data-checklist] {
+.style-linear [data-slot="editor-content"] > [data-node="checklist_item"] + [data-node="checklist_item"] {
   margin-block-start: 6px;
 }
 
 /* Spacing, measured in Linear: 16px between blocks of text; a list 6px under the text it follows;
  * 22px around a quote, a code block or a rule; headings 48, 32 and 24px under what's before them,
  * and 16, 16 and 6px over what follows (16px over a block after a third-level heading). */
-.style-linear [data-slot="editor-content"] > p + :is(ul, ol, [data-checklist], .prosemirror-flat-list) {
+.style-linear [data-slot="editor-content"] > p + :is(ul, ol, [data-node="checklist_item"], .prosemirror-flat-list) {
   margin-block-start: 6px;
 }
 
@@ -329,11 +329,11 @@
   font-weight: 600;
 }
 
-.style-linear [data-slot="editor-content"] :where([data-checklist]) {
+.style-linear [data-slot="editor-content"] :where([data-node="checklist_item"]) {
   gap: 10px;
 }
 
-.style-linear [data-slot="editor-content"] :where([data-checklist-box]) {
+.style-linear [data-slot="editor-content"] :where([data-slot="checklist-box"]) {
   box-sizing: border-box;
   margin-block-start: 5px;
   width: 14px;
@@ -352,7 +352,7 @@
 
 .style-linear
   [data-slot="editor-content"]
-  :where([data-checked="true"] [data-checklist-box], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-checklist-box])::after {
+  :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
   mask:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M3.47 5.708 1.884 4.122a.576.576 0 0 0-.815.815l1.996 1.994a.576.576 0 0 0 .815 0L8.931 1.883a.576.576 0 0 0-.815-.814z'/%3E%3C/svg%3E")
     1px 2px / 10px 9px no-repeat;
@@ -360,7 +360,7 @@
 
 .style-linear
   [data-slot="editor-content"]
-  :where([data-checked="true"] [data-checklist-text], .prosemirror-flat-list[data-list-checked] > .list-content > :first-child) {
+  :where([data-checked="true"] [data-slot="checklist-text"], .prosemirror-flat-list[data-list-checked] > .list-content > :first-child) {
   color: inherit;
   text-decoration: none;
   opacity: 0.65;
@@ -368,12 +368,12 @@
 
 /* Bullets, measured in Linear: centred in a 7.5px box 3.75px past the text's edge, with the text 24px
  * in, as a to-do's is past its 14px box. Numbers are the browser's, right-aligned against the text. */
-.style-linear [data-slot="editor-content"] ul:not([data-toggle-list]) > li {
+.style-linear [data-slot="editor-content"] ul:not([data-node="toggle_list"]) > li {
   position: relative;
   list-style: none;
 }
 
-.style-linear [data-slot="editor-content"] ul:not([data-toggle-list]) > li::before,
+.style-linear [data-slot="editor-content"] ul:not([data-node="toggle_list"]) > li::before,
 .style-linear [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker::before {
   content: counter(linear-list, var(--editor-list-bullet-1));
   position: absolute;
@@ -393,12 +393,12 @@
   inset-inline-start: 3.75px;
 }
 
-.style-linear [data-slot="editor-content"] ul ul:not([data-toggle-list]) > li::before,
+.style-linear [data-slot="editor-content"] ul ul:not([data-node="toggle_list"]) > li::before,
 .style-linear [data-slot="editor-content"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker::before {
   content: counter(linear-list, var(--editor-list-bullet-2));
 }
 
-.style-linear [data-slot="editor-content"] ul ul ul:not([data-toggle-list]) > li::before,
+.style-linear [data-slot="editor-content"] ul ul ul:not([data-node="toggle_list"]) > li::before,
 .style-linear
   [data-slot="editor-content"]
   [data-list-kind="bullet"]
@@ -408,7 +408,7 @@
   content: counter(linear-list, var(--editor-list-bullet-3));
 }
 
-.style-linear [data-slot="editor-content"] ul ul ul ul:not([data-toggle-list]) > li::before,
+.style-linear [data-slot="editor-content"] ul ul ul ul:not([data-node="toggle_list"]) > li::before,
 .style-linear
   [data-slot="editor-content"]
   [data-list-kind="bullet"]
@@ -532,7 +532,7 @@
 }
 
 /* An issue mention: a grey pill of its status, its identifier (muted) and its title. */
-.style-linear [data-slot="editor-content"] [data-mention][data-kind="issue"] {
+.style-linear [data-slot="editor-content"] [data-node="mention"][data-kind="issue"] {
   --editor-mention-icon-size: 15px;
   --editor-mention-icon-gap: 4px;
   --editor-mention-identifier-color: light-dark(lch(40 1 282), lch(62 1.2 272));
@@ -542,7 +542,7 @@
   color: light-dark(lch(20 1 282), lch(90 1.2 272));
   font-weight: 450;
 }
-.style-linear [data-slot="editor-content"] [data-mention][data-kind="issue"] [data-mention-icon] svg {
+.style-linear [data-slot="editor-content"] [data-node="mention"][data-kind="issue"] [data-slot="mention-icon"] svg {
   width: 15px;
   height: 15px;
 }

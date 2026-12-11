@@ -5,7 +5,7 @@ test("blocks selected from the keyboard or a box in the margin move together by 
   await page.setViewportSize({ width: 1280, height: 1400 });
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
-  const blocks = text.locator(":scope > :not([data-page-title])");
+  const blocks = text.locator(":scope > :not([data-node=title])");
   const selected = text.locator("[data-block-selected]");
   const texts = () => blocks.evaluateAll((els) => els.map((el) => el.textContent ?? ""));
   // A paragraph, "This week", two to-dos, "Launch", …
@@ -54,7 +54,7 @@ test("a box held near the bottom of the page scrolls it, taking in the blocks it
   const scroller = text.locator("xpath=ancestor::div[contains(@class, 'overflow-y-auto')][1]");
   await scroller.evaluate((el) => el.scrollTo({ top: 0 }));
   await scene.evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
-  const first = (await text.locator(":scope > :not([data-page-title])").first().boundingBox())!;
+  const first = (await text.locator(":scope > :not([data-node=title])").first().boundingBox())!;
   const view = (await scroller.boundingBox())!;
   await page.mouse.move(first.x + first.width + 12, first.y + 4);
   await page.mouse.down();
@@ -63,5 +63,5 @@ test("a box held near the bottom of the page scrolls it, taking in the blocks it
   await page.mouse.up();
   const selected = text.locator("[data-block-selected]");
   expect(await selected.count()).toBeGreaterThan(10);
-  await expect(selected.first()).toHaveText((await text.locator(":scope > :not([data-page-title])").first().textContent())!);
+  await expect(selected.first()).toHaveText((await text.locator(":scope > :not([data-node=title])").first().textContent())!);
 });

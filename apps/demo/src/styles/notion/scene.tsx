@@ -32,7 +32,7 @@ const SIDEBAR_TEXT = ld("#5f5e59", "#9b9b9b");
 const DIVIDER = ld("#f0efed", "rgb(255 255 255 / 0.055)");
 const FONT = "ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', Helvetica, 'Apple Color Emoji', Arial, sans-serif";
 
-const CONTENT = `<p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><h3>This week</h3><ul><li><input type="checkbox" checked><p>Write the one-pager</p><ul><li><p>Goals and non-goals</p></li></ul></li><li><input type="checkbox"><p>Ship the gallery</p></li></ul><h3>Launch</h3><p>Launch when the error rate stays under <span data-math-inline>0.1\\%</span> for a day.</p><p></p>`;
+const CONTENT = `<p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><h3>This week</h3><ul><li><input type="checkbox" checked><p>Write the one-pager</p><ul><li><p>Goals and non-goals</p></li></ul></li><li><input type="checkbox"><p>Ship the gallery</p></li></ul><h3>Launch</h3><p>Launch when the error rate stays under <span data-node="math_inline">0.1\\%</span> for a day.</p><p></p>`;
 
 /**
  * A quote is one block: Enter at the end of its last line starts a text block after it, and Shift+Enter
@@ -131,7 +131,7 @@ export function NotionScene() {
   const [crumbSlot, setCrumbSlot] = useState<HTMLSpanElement | null>(null);
   // The page's title is its first node, and its icon a setting on the document.
   const content = useMemo(() => {
-    const doc = parseContent(resolve(page).schema, `<h1 data-page-title>Launch plan</h1>${CONTENT}`).toJSON();
+    const doc = parseContent(resolve(page).schema, `<h1 data-node="title">Launch plan</h1>${CONTENT}`).toJSON();
     return { ...doc, attrs: { ...doc.attrs, icon: "🚀" } };
   }, []);
   return (

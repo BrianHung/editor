@@ -54,7 +54,7 @@ test("ChatGPT's `@` offers tools and apps as wide as the box: a tool becomes a p
 
   await page.keyboard.type("ab @spre");
   await page.keyboard.press("Tab");
-  const chip = box.locator("[data-mention][data-kind=app]");
+  const chip = box.locator("[data-node=mention][data-kind=app]");
   await expect(chip).toHaveText("Spreadsheets");
   await expect(chip).toHaveAttribute("contenteditable", "false");
   // The caret steps over the chip, and one Backspace deletes it whole.

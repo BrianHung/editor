@@ -55,7 +55,7 @@ const videoAttrs = (video: Element) => ({
 });
 
 /**
- * A video on its own line, with an optional caption: `<figure data-video><video controls>
+ * A video on its own line, with an optional caption: `<figure data-node="video"><video controls>
  * <figcaption>…</figcaption></figure>`. The caption is the node's inline content. `src` is empty
  * while the block waits for a video. A bare `<video>` reads as one too.
  */
@@ -77,7 +77,7 @@ export const videoNode: NodeSpec = {
   },
   parseDOM: [
     {
-      tag: "figure[data-video]",
+      tag: "figure[data-node=video]",
       getAttrs: (dom) => {
         const video = dom.querySelector("video");
         return { ...(video ? videoAttrs(video) : { src: "" }), ...parseMediaFigure(dom) };
@@ -97,7 +97,7 @@ export const videoNode: NodeSpec = {
     if (poster && isSafeMediaSrc(poster, "image")) video.poster = poster;
     if (title) video.title = title;
     Object.assign(video, htmlSize(width, aspectRatio));
-    return ["figure", { "data-video": "", ...mediaFigureAttrs(attrs) }, ["video", video], ["figcaption", 0]];
+    return ["figure", { "data-node": "video", ...mediaFigureAttrs(attrs) }, ["video", video], ["figcaption", 0]];
   },
 };
 

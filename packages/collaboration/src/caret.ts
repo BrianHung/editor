@@ -15,8 +15,8 @@ export interface CollaboratorIdentity {
  * `aria-hidden`, so a screen reader neither reads the name as part of the text nor announces moves.
  *
  * ```html
- * <span data-collaborator-caret data-collaborator="ada" style="--editor-collab-color: #2383e2" aria-hidden="true">
- *   <span data-collaborator-label>Ada</span>
+ * <span data-slot="collaborator-caret" data-collaborator="ada" style="--editor-collab-color: #2383e2" aria-hidden="true">
+ *   <span data-slot="collaborator-label">Ada</span>
  * </span>
  * ```
  *
@@ -25,13 +25,13 @@ export interface CollaboratorIdentity {
  */
 export function createCaret({ id, name, color }: CollaboratorIdentity, { idle = false }: { idle?: boolean } = {}): HTMLElement {
   const caret = document.createElement("span");
-  caret.setAttribute("data-collaborator-caret", "");
+  caret.setAttribute("data-slot", "collaborator-caret");
   caret.setAttribute("data-collaborator", id);
   caret.setAttribute("aria-hidden", "true");
   caret.style.setProperty("--editor-collab-color", color);
   if (idle) caret.setAttribute("data-idle", "");
   const label = document.createElement("span");
-  label.setAttribute("data-collaborator-label", "");
+  label.setAttribute("data-slot", "collaborator-label");
   label.textContent = name;
   // Word joiners keep the caret on the line of the text beside it.
   caret.append("⁠", label, "⁠");
@@ -103,7 +103,7 @@ export class Activity {
 
   #mark(id: string, idle: boolean) {
     if (!this.#root) return;
-    for (const caret of this.#root.querySelectorAll("[data-collaborator-caret]")) {
+    for (const caret of this.#root.querySelectorAll("[data-slot=collaborator-caret]")) {
       if (caret.getAttribute("data-collaborator") === id) caret.toggleAttribute("data-idle", idle);
     }
   }

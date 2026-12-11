@@ -10,18 +10,18 @@ import { type ColorResolver, colorSerializer, type Palette } from "../color";
  */
 function portable(root: DocumentFragment | HTMLElement) {
   const doc = root.ownerDocument ?? document;
-  for (const todo of [...root.querySelectorAll("div[data-checklist]")]) {
+  for (const todo of [...root.querySelectorAll("div[data-node=checklist_item]")]) {
     const previous = todo.previousElementSibling;
-    const list = previous?.matches("ul[data-checklist-list]") ? previous : doc.createElement("ul");
+    const list = previous?.matches("ul[data-slot=checklist-list]") ? previous : doc.createElement("ul");
     if (list !== previous) {
-      list.setAttribute("data-checklist-list", "");
+      list.setAttribute("data-slot", "checklist-list");
       todo.before(list);
     }
     const li = doc.createElement("li");
     const box = doc.createElement("input");
     box.type = "checkbox";
     if (todo.getAttribute("data-checked") === "true") box.setAttribute("checked", "");
-    li.append(box, " ", ...(todo.querySelector("[data-checklist-text]")?.childNodes ?? []));
+    li.append(box, " ", ...(todo.querySelector("[data-slot=checklist-text]")?.childNodes ?? []));
     list.append(li);
     todo.remove();
   }

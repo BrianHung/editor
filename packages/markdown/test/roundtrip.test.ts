@@ -197,7 +197,7 @@ describe("media, embeds and mentions", () => {
         ),
       ),
     );
-    expect(md).toContain('<span data-mention data-id="u1" data-kind="person" data-label="Ada">@Ada</span>');
+    expect(md).toContain('<span data-node="mention" data-id="u1" data-kind="person" data-label="Ada">@Ada</span>');
   });
 
   test("a date mention keeps its day", () => {

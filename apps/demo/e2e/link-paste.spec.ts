@@ -41,7 +41,7 @@ test("in a line of text, Mention makes a chip with the page's host, then its tit
   await expect(editor).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(menu).toBeHidden();
-  const mention = editor.locator('[data-mention][data-kind="link"]');
+  const mention = editor.locator('[data-node=mention][data-kind="link"]');
   await expect(mention).toHaveText("prosemirror.net");
   await expect(mention).toHaveAttribute("data-loading", "");
   await page.clock.runFor(1000);
@@ -58,7 +58,7 @@ test("a page that can't be looked up shows its address", async ({ page }) => {
   await inText();
   await paste(editor, "https://example.com/missing");
   await menu.getByRole("option", { name: "Mention" }).click();
-  const mention = editor.locator('[data-mention][data-kind="link"]');
+  const mention = editor.locator('[data-node=mention][data-kind="link"]');
   await expect(mention).toHaveText("example.com");
   await page.clock.runFor(1000);
   await expect(mention).toHaveText("https://example.com/missing");
@@ -74,10 +74,10 @@ test("on an empty line the menu offers Bookmark, and Embed for a link a provider
   await page.keyboard.press("ArrowDown");
   await expect(options(menu).nth(2)).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Enter");
-  await expect(editor.locator("[data-bookmark]")).toHaveCount(1);
+  await expect(editor.locator("[data-node=bookmark]")).toHaveCount(1);
 
   await page.keyboard.press("ControlOrMeta+z");
-  await expect(editor.locator("[data-bookmark]")).toHaveCount(0);
+  await expect(editor.locator("[data-node=bookmark]")).toHaveCount(0);
   await expect(editor.locator('a[href="https://prosemirror.net/"]')).toHaveCount(1);
 });
 
@@ -87,7 +87,7 @@ test("Embed turns a video's link into its player", async ({ page }) => {
   await paste(editor, "https://www.youtube.com/watch?v=aqz-KE-bpKQ");
   await expect(options(menu)).toHaveText(["Mention", "URL", "Bookmark", "Embed"]);
   await menu.getByRole("option", { name: "Embed" }).click();
-  await expect(editor.locator("[data-embed]")).toHaveCount(1);
+  await expect(editor.locator("[data-node=embed]")).toHaveCount(1);
 });
 
 test("URL, Escape and typing on each keep the link", async ({ page }) => {
@@ -114,7 +114,7 @@ test("URL, Escape and typing on each keep the link", async ({ page }) => {
   await page.keyboard.type(" ok");
   await expect(menu).toBeHidden();
   await expect(links).toHaveCount(3);
-  await expect(editor.locator("[data-mention]")).toHaveCount(0);
+  await expect(editor.locator("[data-node=mention]")).toHaveCount(0);
 });
 
 test("pasted over selected text, a link links the text, with no menu", async ({ page }) => {
@@ -143,6 +143,6 @@ test.describe("phone", () => {
     expect(box.x + box.width).toBeLessThanOrEqual(375);
     expect(box.y).toBeGreaterThanOrEqual(link!.y + link!.height - 1);
     await menu.getByRole("option", { name: "Mention" }).tap();
-    await expect(editor.locator('[data-mention][data-kind="link"]')).toHaveText("www.youtube.com");
+    await expect(editor.locator('[data-node=mention][data-kind="link"]')).toHaveText("www.youtube.com");
   });
 });

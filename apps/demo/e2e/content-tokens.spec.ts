@@ -8,14 +8,14 @@ import { expect, type Page, test } from "@playwright/test";
 const BLOCKS = `
   <h2>Heading</h2>
   <p>Text with <a href="#">a link</a></p>
-  <div data-checklist data-checked="false"><span data-checklist-box></span><div data-checklist-text><p>To do</p></div></div>
-  <div data-checklist data-checked="true"><span data-checklist-box></span><div data-checklist-text><p>Done</p></div></div>
-  <ul data-toggle-list><li><p><span data-toggle-button aria-expanded="true"></span>Toggle</p></li></ul>
+  <div data-node="checklist_item" data-checked="false"><span data-slot="checklist-box"></span><div data-slot="checklist-text"><p>To do</p></div></div>
+  <div data-node="checklist_item" data-checked="true"><span data-slot="checklist-box"></span><div data-slot="checklist-text"><p>Done</p></div></div>
+  <ul data-node="toggle_list"><li><p><span data-slot="toggle-button" aria-expanded="true"></span>Toggle</p></li></ul>
   <pre><code>${"long line ".repeat(40)}</code></pre>
   <hr>
   <p>Inline <code>code</code></p>
   <blockquote><p>Quote</p></blockquote>
-  <aside data-callout><span data-callout-icon>💡</span><div data-callout-body><p>Callout</p></div></aside>
+  <aside data-node="callout"><span data-slot="callout-icon">💡</span><div data-slot="callout-body"><p>Callout</p></div></aside>
   <ul><li><p>Item</p></li></ul>
 `;
 
@@ -41,17 +41,17 @@ const measure = (page: Page) =>
     const $ = (selector: string) => root.querySelector(selector)!;
     const style = (selector: string, pseudo?: string) => getComputedStyle($(selector), pseudo);
     const rect = (selector: string) => $(selector).getBoundingClientRect();
-    const box = style("[data-checklist-box]");
-    const check = style('[data-checked="true"] [data-checklist-box]', "::after");
+    const box = style("[data-slot=checklist-box]");
+    const check = style('[data-checked="true"] [data-slot=checklist-box]', "::after");
     const code = $("pre code") as HTMLElement;
     // From the top of the summary's line: (24px - the 20px button) / 2, then the offset.
-    const line = rect("[data-toggle-button]").top - rect("[data-toggle-list] p").top;
+    const line = rect("[data-slot=toggle-button]").top - rect("[data-node=toggle_list] p").top;
     return {
       box: `${box.width} ${box.borderTopWidth} ${box.borderTopColor} ${box.borderTopLeftRadius}`,
-      gap: style("[data-checklist]").columnGap,
+      gap: style("[data-node=checklist_item]").columnGap,
       check: `${check.display} ${check.maskSize.split(" ")[0]}`,
       glyph: check.maskImage.includes("M12.7") ? "tick" : check.maskImage,
-      text: `${style("p").padding} ${style("h2").padding} ${style("[data-checklist]").padding}`,
+      text: `${style("p").padding} ${style("h2").padding} ${style("[data-node=checklist_item]").padding}`,
       heading: style("h2").letterSpacing,
       toggle: line,
       wraps: code.scrollWidth <= (code.parentElement as HTMLElement).clientWidth,
@@ -61,7 +61,7 @@ const measure = (page: Page) =>
       code: `${style("p code").padding} ${style("p code").borderRadius}`,
       pre: `${style("pre").padding} ${style("pre").tabSize}`,
       quote: style("blockquote").padding,
-      callout: `${style("[data-callout]").padding} ${style("[data-callout]").columnGap} ${style("[data-callout-body]").padding}`,
+      callout: `${style("[data-node=callout]").padding} ${style("[data-node=callout]").columnGap} ${style("[data-slot=callout-body]").padding}`,
       item: style("li > p").padding,
     };
   });
@@ -213,9 +213,9 @@ const BOXES = `
   <p>Text</p>
   <pre><code>code</code></pre>
   <blockquote><p>Quote</p></blockquote>
-  <aside data-callout><span data-callout-icon>💡</span><div data-callout-body><p>Callout</p></div></aside>
+  <aside data-node="callout"><span data-slot="callout-icon">💡</span><div data-slot="callout-body"><p>Callout</p></div></aside>
   <hr>
-  <figure data-media data-image data-fill><div data-slot="media-frame"><img alt="" style="height: 20px"></div></figure>
+  <figure data-slot="media-block" data-node="image" data-fill><div data-slot="media-frame"><img alt="" style="height: 20px"></div></figure>
   <div><div class="tableWrapper"><table><tbody><tr><td>Cell</td></tr></tbody></table></div></div>
 `;
 
@@ -273,9 +273,9 @@ const ends = (page: Page) =>
     };
     return {
       paragraph: end(":scope > p"),
-      bullet: end(":scope > ul:not([data-toggle-list]) > li > p"),
-      toggle: end("[data-toggle-list] > li > p"),
-      todo: end("[data-checklist-text]"),
+      bullet: end(":scope > ul:not([data-node=toggle_list]) > li > p"),
+      toggle: end("[data-node=toggle_list] > li > p"),
+      todo: end("[data-slot=checklist-text]"),
       flat: end(".list-content > p"),
     };
   });
@@ -283,8 +283,8 @@ const ends = (page: Page) =>
 const LISTS = `
   <p>Text</p>
   <ul><li><p>Item</p></li></ul>
-  <ul data-toggle-list><li><p><span data-toggle-button aria-expanded="true"></span>Toggle</p></li></ul>
-  <div data-checklist data-checked="false"><span data-checklist-box></span><div data-checklist-text><p>To do</p></div></div>
+  <ul data-node="toggle_list"><li><p><span data-slot="toggle-button" aria-expanded="true"></span>Toggle</p></li></ul>
+  <div data-node="checklist_item" data-checked="false"><span data-slot="checklist-box"></span><div data-slot="checklist-text"><p>To do</p></div></div>
   <div class="prosemirror-flat-list" data-list-kind="bullet"><div class="list-marker"></div><div class="list-content"><p>Flat</p></div></div>
 `;
 
@@ -412,13 +412,13 @@ const markers = (page: Page) =>
     const bullet = root.querySelector(":scope > ul > li")!;
     const number = root.querySelector(":scope > ol > li")!;
     const flat = root.querySelector('.prosemirror-flat-list[data-list-kind="bullet"] > .list-marker')!;
-    const box = root.querySelector("[data-checklist] > [data-checklist-box]")!;
+    const box = root.querySelector("[data-node=checklist_item] > [data-slot=checklist-box]")!;
     return {
       bullet: `${before(bullet).content} ${before(bullet).width} ${before(bullet).fontSize} ${getComputedStyle(bullet).listStyleType}`,
       number: before(number).content,
       flat: `${x(flat)} ${flat.getBoundingClientRect().width} ${before(flat).content}`,
-      text: [":scope > ul > li > p", ":scope > ol > li > p", ".list-content > p", "[data-checklist-text]"].map((s) => x(root.querySelector(s)!)),
-      todo: `${x(box)} ${Math.round((box.getBoundingClientRect().top - root.querySelector("[data-checklist]")!.getBoundingClientRect().top) * 10) / 10}`,
+      text: [":scope > ul > li > p", ":scope > ol > li > p", ".list-content > p", "[data-slot=checklist-text]"].map((s) => x(root.querySelector(s)!)),
+      todo: `${x(box)} ${Math.round((box.getBoundingClientRect().top - root.querySelector("[data-node=checklist_item]")!.getBoundingClientRect().top) * 10) / 10}`,
     };
   });
 
@@ -426,7 +426,7 @@ const MARKERS = `
   <ul><li><p>Bullet</p></li></ul>
   <ol><li><p>Number</p></li></ol>
   <div class="prosemirror-flat-list" data-list-kind="bullet"><div class="list-marker"></div><div class="list-content"><p>Flat</p></div></div>
-  <div data-checklist data-checked="false"><span data-checklist-box></span><div data-checklist-text><p>To do</p></div></div>
+  <div data-node="checklist_item" data-checked="false"><span data-slot="checklist-box"></span><div data-slot="checklist-text"><p>To do</p></div></div>
 `;
 
 test("--editor-list-markers: boxed draws each marker, and a to-do's box, centered in a --editor-list-marker-width box; unset, the browser's markers", async ({
@@ -467,9 +467,9 @@ test("--editor-list-markers: boxed draws each marker, and a to-do's box, centere
 test("--editor-toggle-heading-indent sets a toggle heading's blocks in from its heading's text", async ({ page }) => {
   const root = await blocks(page);
   await root.evaluate((el) => {
-    el.innerHTML = '<div data-toggle-heading><h2><span data-toggle-button aria-expanded="true"></span>Plan</h2><p>Inside</p></div>';
+    el.innerHTML = '<div data-node="toggle_heading"><h2><span data-slot="toggle-button" aria-expanded="true"></span>Plan</h2><p>Inside</p></div>';
   });
-  const inside = root.locator("[data-toggle-heading] > p");
+  const inside = root.locator("[data-node=toggle_heading] > p");
   await expect(inside).toHaveCSS("margin-left", "0px");
   await root.evaluate((el) => el.style.setProperty("--editor-toggle-heading-indent", "6px"));
   await expect(inside).toHaveCSS("margin-left", "6px");

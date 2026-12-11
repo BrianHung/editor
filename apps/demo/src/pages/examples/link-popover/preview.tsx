@@ -9,7 +9,7 @@ import { PagePreview } from "@/components/ui/page-preview";
 const extension = union(defineBasicExtension(), defineMentions(), defineMentionViews());
 
 const content = `
-  <p>Rest the pointer on <span data-mention data-kind="page" data-id="roadmap" data-icon="🗺️">Roadmap</span>, on <span data-mention data-kind="person" data-id="ada">Ada Lovelace</span>, or on <a href="https://prosemirror.net">this link</a>.</p>
+  <p>Rest the pointer on <span data-node="mention" data-kind="page" data-id="roadmap" data-icon="🗺️">Roadmap</span>, on <span data-node="mention" data-kind="person" data-id="ada">Ada Lovelace</span>, or on <a href="https://prosemirror.net">this link</a>.</p>
 `;
 
 // Your app looks these up: a page from its store, a person from the directory.

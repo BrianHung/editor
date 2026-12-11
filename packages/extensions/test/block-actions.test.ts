@@ -231,7 +231,7 @@ describe("adding a block beside another, as a block's + does", () => {
   });
 
   test("beside a to-do, an unticked to-do; beside a flat list's item, an item of its kind; elsewhere a paragraph", () => {
-    const { view } = page('<div data-checklist="" data-checked="true"><div data-checklist-text="">done</div></div><h2>title</h2>');
+    const { view } = page('<div data-node="checklist_item" data-checked="true"><div data-slot="checklist-text">done</div></div><h2>title</h2>');
     expect(add(view, 0)).toBe(true);
     expect(view.state.doc.child(1).type.name).toBe("checklist_item");
     expect(view.state.doc.child(1).attrs.checked).toBe(false);

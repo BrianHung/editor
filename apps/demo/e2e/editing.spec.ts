@@ -43,7 +43,7 @@ test("to-dos continue on Enter, end on an empty one, and tick on a click", async
   const todos = text.locator('[data-list-kind="task"]');
   await expect(todos).toHaveCount(4);
   await expect(text.locator("p").last()).toHaveText("after");
-  const box = todos.nth(3).locator("[data-checklist-box]");
+  const box = todos.nth(3).locator("[data-slot=checklist-box]");
   await box.click();
   await expect(todos.nth(3)).toHaveAttribute("data-list-checked");
   // The text keeps its focus, and every press counts, however quick.
@@ -200,7 +200,7 @@ test("Turn into from a bulleted item: the toolbar says Bulleted list, Heading 1 
   await expect(page.getByRole("menuitemradio", { name: "Text", exact: true })).toHaveAttribute("aria-checked", "false");
   await page.getByRole("menuitemradio", { name: "Heading 1", exact: true }).click();
 
-  await expect(text.locator(":scope > h1:not([data-page-title])")).toHaveText("milk");
+  await expect(text.locator(":scope > h1:not([data-node=title])")).toHaveText("milk");
   await expect(text.locator("[data-list-kind]").filter({ hasText: /^milk$/ })).toHaveCount(0);
   await expect(text.locator("[data-list-kind]").filter({ hasText: /^(before|after)$/ })).toHaveCount(2);
 
@@ -240,7 +240,7 @@ test("the message box is the same editor with fewer extensions: Enter sends, Shi
 test("`/` opens the block menu at the cursor; typing filters, the arrows and Enter pick, and a screen reader hears each", async ({ page }) => {
   const text = await atEnd(page);
   // Said by the editor's own live region (one per editor), on the page before the menu opens.
-  const regions = page.locator("[data-autocomplete-status]");
+  const regions = page.locator("[data-slot=autocomplete-announcer]");
   await expect(regions.first()).toHaveAttribute("role", "status");
   const said = regions.filter({ hasText: /./ });
   await page.keyboard.type("/");

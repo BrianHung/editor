@@ -151,7 +151,7 @@ const mention = defineNodes({
     inline: true,
     atom: true,
     attrs: { id: {}, kind: { default: "person" }, label: { default: "" } },
-    toDOM: (node) => ["span", { "data-mention": "", "data-id": node.attrs.id }, ["span", { "data-mention-label": "" }, node.attrs.label]],
+    toDOM: (node) => ["span", { "data-node": "mention", "data-id": node.attrs.id }, ["span", { "data-slot": "mention-label" }, node.attrs.label]],
   },
 });
 
@@ -186,7 +186,7 @@ test("a preview is read from the document: the link or mention an element draws,
   );
   await act(async () => {});
   expect(previewTargetAt(view, view.dom.querySelector("a strong, strong a")!)).toEqual({ kind: "link", href: "https://a.com", text: "here", from: 5, to: 9 });
-  expect(previewTargetAt(view, view.dom.querySelector("[data-mention-label]")!)).toMatchObject({ kind: "mention", id: "ada", pos: 10 });
+  expect(previewTargetAt(view, view.dom.querySelector("[data-slot=mention-label]")!)).toMatchObject({ kind: "mention", id: "ada", pos: 10 });
   expect(previewTargetAt(view, view.dom.querySelector("p")!)).toBe(null);
   // Without a link popover, the cursor in a link is a target; with one, the popover shows it.
   await cursor(6);

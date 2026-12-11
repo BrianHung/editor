@@ -38,15 +38,15 @@ test("Slack: Backspace after a mention turns it back into text and opens the men
   const { box } = await slackBox(page);
   await page.keyboard.type("@gra");
   await page.keyboard.press("Enter");
-  await expect(box.locator("[data-mention]")).toHaveText("@Grace Hopper");
+  await expect(box.locator("[data-node=mention]")).toHaveText("@Grace Hopper");
   await page.keyboard.press("Backspace");
   await page.keyboard.press("Backspace");
-  await expect(box.locator("[data-mention]")).toHaveCount(0);
+  await expect(box.locator("[data-node=mention]")).toHaveCount(0);
   await expect(box).toHaveText("@Grace Hoppe");
   const menu = page.getByRole("listbox", { name: "People" });
   await expect(menu.getByRole("option")).toHaveText([/Grace Hopper/]);
   await page.keyboard.press("Enter");
-  await expect(box.locator("[data-mention]")).toHaveText("@Grace Hopper");
+  await expect(box.locator("[data-node=mention]")).toHaveText("@Grace Hopper");
 });
 
 test("Slack: # mentions a channel; / at the start offers shortcuts", async ({ page }) => {
@@ -54,7 +54,7 @@ test("Slack: # mentions a channel; / at the start offers shortcuts", async ({ pa
   await page.keyboard.type("see #gen");
   await expect(page.getByRole("listbox", { name: "Channels" }).getByRole("option")).toHaveText([/general/]);
   await page.keyboard.press("Enter");
-  await expect(box.locator('[data-mention][data-kind="channel"]')).toHaveText("#general");
+  await expect(box.locator('[data-node=mention][data-kind="channel"]')).toHaveText("#general");
 
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.press("Backspace");
@@ -100,11 +100,11 @@ test("Slack: @ loads the members (with presence) and the notify-everyone mention
   await page.keyboard.type("her");
   await expect(menu.getByRole("option").first()).toContainText("@here");
   await page.keyboard.press("Enter");
-  await expect(box.locator('[data-mention][data-kind="broadcast"]')).toHaveText("@here");
+  await expect(box.locator('[data-node=mention][data-kind="broadcast"]')).toHaveText("@here");
   await page.keyboard.press("Escape");
   await page.keyboard.press("Enter");
   const sent = slack.locator('[data-slot="message-text"]').last();
-  await expect(sent.locator('[data-mention][data-kind="broadcast"]')).toHaveText("@here");
+  await expect(sent.locator('[data-node=mention][data-kind="broadcast"]')).toHaveText("@here");
 });
 
 test("Slack: buttons have Slack's tooltips, and the send button's menu schedules", async ({ page }) => {

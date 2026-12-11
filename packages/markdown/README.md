@@ -48,7 +48,7 @@ A rule for a node the schema doesn't have is skipped, so `defineExtensionsMarkdo
 `toMarkdown(doc)` writes GitHub's Markdown where it has the syntax. Where it has none, there are two fallbacks:
 
 - A block is a container, the generic directive syntax that remark-directive and markdown-it's containers read: `:::callout{icon="💡" color="gray"}`, its blocks, then `:::`. A container holding another has a longer fence, so they nest.
-- Inline content is the HTML the node already writes: `<u>`, `<sub>`, `<span data-color="red">`, a mention's `<span data-mention>`. GitHub shows it as HTML.
+- Inline content is the HTML the node already writes: `<u>`, `<sub>`, `<span data-color="red">`, a mention's `<span data-node="mention">`. GitHub shows it as HTML.
 
 `fromMarkdown(text, schema)` reads GitHub's Markdown (tables, task lists, strikethrough, alerts, bare links), inline HTML, containers and front matter. What no rule reads is kept as text, not refused: a block of HTML becomes a code block in `html` (a paragraph if there are no code blocks), and inline HTML no rule knows, such as `<kbd>`, stays as its text. HTML comments are dropped. Front matter goes to the rules that read it and is dropped otherwise.
 
@@ -72,7 +72,7 @@ Lossless means `fromMarkdown(toMarkdown(doc))` gives `doc` back.
 | embed, bookmark | `:::embed{url width height align}`, `:::bookmark{url title description image icon}`, each with its caption | An embed's aspect ratio |
 | columns | `::::columns` holding `:::column{width}` | Nothing |
 | table of contents | `:::toc{color}` and `:::` | Nothing |
-| mention | `<span data-mention data-id data-kind data-label …>@Ada</span>` | Nothing |
+| mention | `<span data-node="mention" data-id data-kind data-label …>@Ada</span>` | Nothing |
 | page title and settings | Front matter: `title`, and each setting that isn't its default | Nothing. Without a `title`, a first `# heading` becomes the title |
 | hard break | A backslash at the end of the line; `<br>` and two trailing spaces read as one | Nothing |
 | bold, italic, strike, code, link | `**`, `*`, `~~`, backticks, `[text](href "title")` | Nothing |

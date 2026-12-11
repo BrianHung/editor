@@ -45,11 +45,11 @@ export const mathInline: NodeSpec = {
   atom: true,
   selectable: true,
   parseDOM: [
-    { tag: "span[data-math-inline]", preserveWhitespace: "full" },
+    { tag: "span[data-node=math_inline]", preserveWhitespace: "full" },
     rendered("span.katex"),
     rendered("span.mwe-math-element", (dom) => !isDisplayed(dom)),
   ],
-  toDOM: () => ["span", { "data-math-inline": "" }, 0],
+  toDOM: () => ["span", { "data-node": "math_inline" }, 0],
 };
 
 /** Math on its own line, displayed and centered; otherwise as `mathInline`. Its source can span lines. */
@@ -63,9 +63,9 @@ export const mathBlock: NodeSpec = {
   defining: true,
   // Above the inline rules: KaTeX's displayed math is a .katex inside a .katex-display.
   parseDOM: [
-    { tag: "div[data-math-block]", preserveWhitespace: "full" },
+    { tag: "div[data-node=math_block]", preserveWhitespace: "full" },
     rendered("span.katex-display", undefined, 60),
     rendered("span.mwe-math-element", isDisplayed, 60),
   ],
-  toDOM: () => ["div", { "data-math-block": "" }, 0],
+  toDOM: () => ["div", { "data-node": "math_block" }, 0],
 };

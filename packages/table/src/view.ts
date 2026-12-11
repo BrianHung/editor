@@ -60,7 +60,7 @@ function scrollParent(el: Element): Element | null {
 }
 
 /**
- * A table in its scroll area: `<div data-table>` around the `<table>`, which a page's layout lets
+ * A table in its scroll area: `<div data-node="table">` around the `<table>`, which a page's layout lets
  * reach past the text column, scrolling sideways when the table is wider than the page.
  *
  * With `sticky`, a header row stays at the top of the box the page scrolls in (or of the window, when
@@ -81,7 +81,7 @@ export class TableView implements NodeView {
     private readonly sticky = false,
   ) {
     this.dom = document.createElement("div");
-    this.dom.setAttribute("data-table", "");
+    this.dom.setAttribute("data-node", "table");
     this.table = this.dom.appendChild(document.createElement("table"));
     this.colgroup = this.table.appendChild(document.createElement("colgroup"));
     writeColumns(node, this.colgroup, this.table);

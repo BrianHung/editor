@@ -151,7 +151,7 @@ test("@ opens days, people and pages in the default page editor, and a pick is a
   await expect(menu.getByRole("group", { name: "People" }).getByRole("option")).toHaveText([/Ada Lovelace/, /Grace Hopper/]);
   await page.keyboard.type("road");
   await page.keyboard.press("Enter");
-  await expect(text.locator("[data-mention][data-kind=page]")).toHaveText("🗺️Roadmap");
+  await expect(text.locator("[data-node=mention][data-kind=page]")).toHaveText("🗺️Roadmap");
 });
 
 test("the toolbar has Comment, Equation and Clear formatting, and the block menu Copy link and Comment, as Notion's do", async ({ page }) => {
@@ -166,7 +166,7 @@ test("the toolbar has Comment, Equation and Clear formatting, and the block menu
   await expect(page.locator("[data-slot=comment-on]")).toHaveText("Comment on “blocks”");
   await selectWord(page);
   await toolbar.getByRole("button", { name: "Equation" }).click();
-  await expect(line.locator("[data-math-inline]")).toHaveCount(1);
+  await expect(line.locator("[data-node=math_inline]")).toHaveCount(1);
 
   // The block menu, from the handle.
   const heading = text.locator(":scope > h2");

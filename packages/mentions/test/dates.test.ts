@@ -257,7 +257,7 @@ describe("date mentions", () => {
   });
 
   test("the picker opens only on a date mention", () => {
-    const { view, run, select } = page('<p><span data-mention data-kind="person" data-id="u1">@Ada</span> due</p>');
+    const { view, run, select } = page('<p><span data-node="mention" data-kind="person" data-id="u1">@Ada</span> due</p>');
     expect(view.state.doc.nodeAt(1)?.type.name).toBe("mention");
     expect(openDatePicker(1)(view.state)).toBe(false);
     expect(openDatePicker(3)(view.state)).toBe(false);

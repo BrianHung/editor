@@ -53,10 +53,10 @@ export function cleanNotionHTML(doc: Document) {
     if (!end) continue;
     const icon = (start.textContent ?? "").slice("<aside>".length).trim();
     const aside = doc.createElement("aside");
-    aside.setAttribute("data-callout", "");
+    aside.setAttribute("data-node", "callout");
     if (icon && [...icon].length <= 2) aside.setAttribute("data-icon", icon);
     const content = doc.createElement("div");
-    content.setAttribute("data-callout-body", "");
+    content.setAttribute("data-slot", "callout-body");
     content.append(...body);
     aside.append(content);
     start.replaceWith(aside);
@@ -133,7 +133,7 @@ export function notionBlocksToHTML(json: string, doc: Document, { lists = "neste
     value.map(([text, annotations = []]) => {
       let node: Node = doc.createTextNode(text);
       for (const [kind, arg] of annotations) {
-        if (kind === "e" && typeof arg === "string") node = el("span", { "data-math-inline": "", "data-latex": arg }, arg);
+        if (kind === "e" && typeof arg === "string") node = el("span", { "data-node": "math_inline", "data-latex": arg }, arg);
         else if (kind === "d" && arg && typeof arg === "object") node = doc.createTextNode(String(("start_date" in arg && arg.start_date) || text));
         // A mention of a person or a page is a placeholder character; its name isn't on the clipboard.
         else if (kind === "u" || kind === "p") node = doc.createTextNode("");
@@ -174,20 +174,23 @@ export function notionBlocksToHTML(json: string, doc: Document, { lists = "neste
           const attrs: Record<string, string> = checked ? { "data-list-kind": "task", "data-list-checked": "" } : { "data-list-kind": "task" };
           return [el("ul", {}, el("li", attrs, el("p", {}, ...words(b)), ...children(b)))];
         }
-        return [el("div", { "data-checklist": "", "data-checked": String(checked) }, el("div", { "data-checklist-text": "" }, ...words(b))), ...children(b)];
+        return [
+          el("div", { "data-node": "checklist_item", "data-checked": String(checked) }, el("div", { "data-slot": "checklist-text" }, ...words(b))),
+          ...children(b),
+        ];
       }
       case "quote":
         return [el("blockquote", {}, el("p", {}, ...words(b)), ...children(b))];
       case "callout": {
         const icon = b.format?.page_icon;
-        const attrs: Record<string, string> = { "data-callout": "" };
+        const attrs: Record<string, string> = { "data-node": "callout" };
         if (typeof icon === "string" && !/^(https?:|\/)/.test(icon)) attrs["data-icon"] = icon;
         const color = /^([a-z]+)(_background)?$/.exec(String(b.format?.block_color ?? ""))?.[1];
         if (color && color !== "default") attrs["data-color"] = color;
         // Notion keeps a callout's words in blocks under it, and its own title empty.
         const text = title(b);
         const body = children(b);
-        return [el("aside", attrs, el("div", { "data-callout-body": "" }, ...(text.length || !body.length ? [el("p", {}, ...text)] : []), ...body))];
+        return [el("aside", attrs, el("div", { "data-slot": "callout-body" }, ...(text.length || !body.length ? [el("p", {}, ...text)] : []), ...body))];
       }
       case "code": {
         const lang = language(plainText(b, "language"));
@@ -198,7 +201,7 @@ export function notionBlocksToHTML(json: string, doc: Document, { lists = "neste
         return [el("hr")];
       case "equation": {
         const latex = plainText(b, "title");
-        return [el("div", { "data-math-block": "", "data-latex": latex }, latex)];
+        return [el("div", { "data-node": "math_block", "data-latex": latex }, latex)];
       }
       case "image": {
         const src = plainText(b, "source");
@@ -273,7 +276,7 @@ export function notionBlocksToHTML(json: string, doc: Document, { lists = "neste
         continue;
       }
       if (!list || listKind !== kind) {
-        list = kind === "toggle" ? el("ul", { "data-toggle-list": "" }) : el(kind);
+        list = kind === "toggle" ? el("ul", { "data-node": "toggle_list" }) : el(kind);
         listKind = kind;
         out.push(list);
       }

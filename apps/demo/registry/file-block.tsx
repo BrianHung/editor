@@ -131,7 +131,7 @@ export const FileBlock = forwardRef<HTMLElement, NodeViewComponentProps>(functio
   const frame = useRef<HTMLDivElement>(null);
   const anchor = useCallback(() => frame.current, []);
   return (
-    <MediaBlock.Root {...props} ref={ref} kind="data-file" fill>
+    <MediaBlock.Root {...props} ref={ref} fill>
       <MediaBlock.Frame ref={frame}>
         <FileRow>
           <FileMenu anchor={anchor} />

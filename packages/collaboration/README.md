@@ -118,8 +118,8 @@ Every `define*` takes `idleAfter`: how long, in ms, a name stays after its perso
 Each caret and selection sets `--editor-collab-color` to its person's color. To style them yourself, select the attributes:
 
 ```html
-<span data-collaborator-caret data-collaborator="ada" aria-hidden="true">
-  <span data-collaborator-label>Ada</span>
+<span data-slot="collaborator-caret" data-collaborator="ada" aria-hidden="true">
+  <span data-slot="collaborator-label">Ada</span>
 </span>
 <span data-collaborator-selection data-collaborator="ada">selected text</span>
 ```

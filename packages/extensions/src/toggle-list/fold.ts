@@ -100,7 +100,7 @@ export const defaultToggleLabels: ToggleLabels = { toggle: "Contents" };
 function arrow(folded: boolean, labels: ToggleLabels) {
   return (view: EditorView, getPos: () => number | undefined) => {
     const button = document.createElement("span");
-    button.dataset.toggleButton = "";
+    button.dataset.slot = "toggle-button";
     button.contentEditable = "false";
     button.setAttribute("role", "button");
     button.setAttribute("aria-label", labels.toggle);
@@ -125,7 +125,7 @@ function arrow(folded: boolean, labels: ToggleLabels) {
 /** The line in an open toggle with nothing inside: pressed, it starts the first block there. */
 function emptyLine(view: EditorView, getPos: () => number | undefined) {
   const line = document.createElement("div");
-  line.dataset.togglePlaceholder = "";
+  line.dataset.slot = "toggle-placeholder";
   line.contentEditable = "false";
   line.setAttribute("aria-hidden", "true");
   line.addEventListener("mousedown", (event) => {

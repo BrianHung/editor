@@ -98,10 +98,10 @@ function tablePos(view: EditorView, table: HTMLTableElement): number {
   return -1;
 }
 
-/** The part of a table its scroll area (`[data-table]`, the table view's) shows, across. */
+/** The part of a table its scroll area (`[data-node=table]`, the table view's) shows, across. */
 function visibleRect(table: HTMLTableElement): DOMRect {
   const rect = table.getBoundingClientRect();
-  const area = table.closest("[data-table]");
+  const area = table.closest("[data-node=table]");
   if (!area) return rect;
   const clip = area.getBoundingClientRect();
   const left = Math.max(rect.left, clip.left);

@@ -96,10 +96,10 @@ test("Linear's @ menu finds issues by identifier, each with its status, identifi
   await expect(issues.first()).toHaveText("ENG-123Menus open at the caret");
   await expect(issues.first().locator("svg")).toBeVisible();
   await page.keyboard.press("Enter");
-  const mention = page.getByRole("region", { name: "Linear" }).getByLabel("Issue description").locator("[data-mention][data-kind=issue]");
+  const mention = page.getByRole("region", { name: "Linear" }).getByLabel("Issue description").locator("[data-node=mention][data-kind=issue]");
   // Linear's pill: the status, the identifier, the title.
   await expect(mention).toHaveText("ENG-123 Menus open at the caret");
-  await expect(mention.locator("[data-mention-icon] svg")).toBeVisible();
+  await expect(mention.locator("[data-slot=mention-icon] svg")).toBeVisible();
   await expect(mention).toHaveAttribute("data-status", "progress");
 });
 
@@ -126,8 +126,8 @@ test("Mentions: one @ menu lists people, pages and issues under headings; each p
   await page.keyboard.press("Enter");
   await page.keyboard.type("on @road");
   await page.keyboard.press("Enter");
-  await expect(text.locator("[data-mention]")).toHaveText(["ENG-123 Menus open at the caret", "🗺️Roadmap"]);
-  expect(await text.locator("[data-mention]").evaluateAll((els) => els.map((el) => el.getAttribute("data-kind")))).toEqual(["issue", "page"]);
+  await expect(text.locator("[data-node=mention]")).toHaveText(["ENG-123 Menus open at the caret", "🗺️Roadmap"]);
+  expect(await text.locator("[data-node=mention]").evaluateAll((els) => els.map((el) => el.getAttribute("data-kind")))).toEqual(["issue", "page"]);
 });
 
 test("Gallery: the Slash menu card shows its menu open on load", async ({ page }) => {

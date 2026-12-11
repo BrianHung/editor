@@ -238,7 +238,7 @@ test("Linear: Enter with no results keeps the text and sends nothing", async ({ 
   await page.keyboard.type("/zzzz");
   // Shown beside the list, which holds only options, and said by the editor's live region.
   await expect(page.getByText("No results found")).toBeVisible();
-  await expect(page.locator("[data-autocomplete-status]", { hasText: "Blocks, no results" })).toHaveCount(1);
+  await expect(page.locator("[data-slot=autocomplete-announcer]", { hasText: "Blocks, no results" })).toHaveCount(1);
   await expect(page.getByRole("listbox", { name: "Blocks" }).getByRole("option")).toHaveCount(0);
   await page.keyboard.press("Enter");
   await expect(box).toHaveText("/zzzz");
@@ -250,10 +250,10 @@ test("Linear: a mention is one atom, and one Backspace deletes it", async ({ pag
   await page.keyboard.type("hi @gra");
   await expect(page.getByRole("listbox", { name: "People" })).toContainText("Users");
   await page.keyboard.press("Enter");
-  await expect(box.locator("[data-mention]")).toHaveText("@Grace Hopper");
+  await expect(box.locator("[data-node=mention]")).toHaveText("@Grace Hopper");
   await page.keyboard.press("Backspace");
   await page.keyboard.press("Backspace");
-  await expect(box.locator("[data-mention]")).toHaveCount(0);
+  await expect(box.locator("[data-node=mention]")).toHaveCount(0);
   await expect(box).toHaveText("hi ");
 });
 

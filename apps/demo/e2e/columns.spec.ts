@@ -23,15 +23,15 @@ test("a block dropped past another's right edge goes beside it, and again beside
   // Past the right edge of the line below: a line down its side, then the two side by side.
   const target = (await below.boundingBox())!;
   await drag(page, line, { x: target.x + target.width + 16, y: target.y + target.height / 2 });
-  const row = text.locator(":scope > [data-column-list]").nth(1);
-  await expect(row.locator(":scope > [data-column]")).toHaveText(["Or type / and choose 3 columns.", "Drag this line to the right of the one below."]);
+  const row = text.locator(":scope > [data-node=column_list]").nth(1);
+  await expect(row.locator(":scope > [data-node=column]")).toHaveText(["Or type / and choose 3 columns.", "Drag this line to the right of the one below."]);
 
   // Again, into the first row's gap: a third column there, and the row it left gives way.
-  const first = text.locator(":scope > [data-column-list]").first().locator(":scope > [data-column]").first();
+  const first = text.locator(":scope > [data-node=column_list]").first().locator(":scope > [data-node=column]").first();
   const column = (await first.boundingBox())!;
   await drag(page, row.getByText("Drag this line"), { x: column.x + column.width + 12, y: column.y + 24 });
-  await expect(text.locator(":scope > [data-column-list]")).toHaveCount(1);
-  await expect(text.locator(":scope > [data-column-list] > [data-column]")).toHaveCount(3);
-  await expect(text.locator(":scope > [data-column-list] > [data-column]").nth(1)).toHaveText("Drag this line to the right of the one below.");
+  await expect(text.locator(":scope > [data-node=column_list]")).toHaveCount(1);
+  await expect(text.locator(":scope > [data-node=column_list] > [data-node=column]")).toHaveCount(3);
+  await expect(text.locator(":scope > [data-node=column_list] > [data-node=column]").nth(1)).toHaveText("Drag this line to the right of the one below.");
   await expect(text.locator(":scope > p")).toHaveText(["Or type / and choose 3 columns."]);
 });

@@ -31,15 +31,15 @@ export function listLayout(editor: Locator) {
       range.selectNodeContents(el);
       return range.getClientRects()[0]!;
     };
-    const items = [...root.querySelectorAll("li > p:first-of-type, .list-content > p:first-child, [data-checklist-text]")].map((p) => {
+    const items = [...root.querySelectorAll("li > p:first-of-type, .list-content > p:first-child, [data-slot=checklist-text]")].map((p) => {
       const line = firstLine(p);
       return { text: p.textContent, x: r(line.x - edge.x), y: r(line.y - edge.y) };
     });
-    const todos = [...root.querySelectorAll("[data-checklist-box]")].map((box) => {
+    const todos = [...root.querySelectorAll("[data-slot=checklist-box]")].map((box) => {
       const b = box.getBoundingClientRect();
       const s = getComputedStyle(box);
-      const item = box.closest("[data-checklist], .prosemirror-flat-list")!;
-      const text = item.querySelector("[data-checklist-text], .list-content > p")!;
+      const item = box.closest("[data-node=checklist_item], .prosemirror-flat-list")!;
+      const text = item.querySelector("[data-slot=checklist-text], .list-content > p")!;
       const t = getComputedStyle(text);
       return {
         x: r(b.x - edge.x),

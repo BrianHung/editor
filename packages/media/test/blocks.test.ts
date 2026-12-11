@@ -15,9 +15,9 @@ test("images, videos and files read in from HTML with their shape, write out as 
     '<figure data-align="start" data-aspect-ratio="1.7778"><img src="/a.png" alt="A chart" width="320"><figcaption>Sales <strong>up</strong></figcaption></figure>' +
     '<p><img src="/b.png" alt="" width="400" height="300"></p>' +
     '<p>An <img src="/c.png" alt="icon"> in a line</p>' +
-    '<figure data-video><video src="https://cdn.example/a.mp4" poster="data:image/png;base64,iVBORw0KGgo="></video><figcaption>Launch</figcaption></figure>' +
-    '<video><source src="https://cdn.example/b.webm"></video><video src="javascript:alert(1)"></video><figure data-video><video src="javascript:alert(1)"></video></figure>' +
-    '<div data-file data-size="4"><a href="https://cdn.example/r.pdf" download="r.pdf">r.pdf</a></div>';
+    '<figure data-node="video"><video src="https://cdn.example/a.mp4" poster="data:image/png;base64,iVBORw0KGgo="></video><figcaption>Launch</figcaption></figure>' +
+    '<video><source src="https://cdn.example/b.webm"></video><video src="javascript:alert(1)"></video><figure data-node="video"><video src="javascript:alert(1)"></video></figure>' +
+    '<div data-node="file" data-size="4"><a href="https://cdn.example/r.pdf" download="r.pdf">r.pdf</a></div>';
   const { view, doc } = page(html);
   expect(doc()).toBe('doc(image("Sales ", strong("up")), image, paragraph("An ", image_inline, " in a line"), video("Launch"), video, video, file)');
   const [figure, lone, line, video, bare, unsafe, file] = view.state.doc.children;
@@ -40,7 +40,7 @@ test("images, videos and files read in from HTML with their shape, write out as 
 
   // Its height from its shape, so a page keeps the box before the picture loads.
   expect(getHTML(view.state.doc)).toContain(
-    '<figure data-image="" data-align="start" data-aspect-ratio="1.7778"><img src="/a.png" alt="A chart" width="320" height="180">',
+    '<figure data-node="image" data-align="start" data-aspect-ratio="1.7778"><img src="/a.png" alt="A chart" width="320" height="180">',
   );
   // Out and back in, and through JSON, nothing changes.
   const again = page(getHTML(view.state.doc));

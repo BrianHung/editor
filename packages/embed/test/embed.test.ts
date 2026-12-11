@@ -68,7 +68,8 @@ test("only https links embed; script, data, http and credentials never do", () =
 
 test("an embed stores only its link and box; its frame is what a provider makes of the link, never a stored address", () => {
   const { view } = page(
-    "<p>a</p>" + '<figure data-embed data-url="https://youtu.be/dQw4w9WgXcQ" data-provider="youtube"><iframe src="https://evil.example/x"></iframe></figure>',
+    "<p>a</p>" +
+      '<figure data-node="embed" data-url="https://youtu.be/dQw4w9WgXcQ" data-provider="youtube"><iframe src="https://evil.example/x"></iframe></figure>',
   );
   pasteHTML(view, '<iframe src="https://evil.example/x"></iframe><iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe>');
   const embeds = view.state.doc.children.filter((n) => n.type.name === "embed");
@@ -160,7 +161,7 @@ test("a bookmark is pending only while fetchBookmark looks it up; one it found n
   expect(asked).toEqual([url]);
 
   // A bookmark found in content nobody here put in, and an editor with no fetchBookmark, aren't loading.
-  const other = page('<figure data-bookmark><a href="https://prosemirror.net/"></a></figure>');
+  const other = page('<figure data-node="bookmark"><a href="https://prosemirror.net/"></a></figure>');
   expect(isBookmarkPending(other.view.state, "https://prosemirror.net/")).toBe(false);
 });
 

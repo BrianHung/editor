@@ -38,7 +38,7 @@ function useHeader(part: string): UsePageHeader {
 /**
  * The page's header, above its title: the cover, the icon, and buttons that add them, from
  * `usePageHeader()`. Put it inside `Editor.Root`, just before `Editor.Content`, so it shares the
- * page's grid (`data-page-header`).
+ * page's grid (`data-slot="page-header"`).
  *
  * `data-cover` and `data-icon` while the page has them, `data-repositioning` while the cover is
  * being dragged, and `data-full-width` as the page has it.
@@ -47,7 +47,7 @@ export function Root({ value, children, ...props }: PageHeaderRootProps) {
   return (
     <HeaderContext.Provider value={value}>
       <div
-        data-page-header=""
+        data-slot="page-header"
         data-cover={value.cover ? "" : undefined}
         data-icon={value.icon ? "" : undefined}
         data-full-width={value.fullWidth ? "" : undefined}
@@ -67,7 +67,7 @@ export type PageCoverProps = Omit<ComponentPropsWithoutRef<"img">, "src">;
 const KEY_STEP = 5;
 
 /**
- * The cover image (`data-page-cover`), `object-position`ed to the page's `coverPosition`; nothing without a cover. While
+ * The cover image (`data-slot="page-cover"`), `object-position`ed to the page's `coverPosition`; nothing without a cover. While
  * repositioning it is a vertical slider: drag it, or press ↑ and ↓, then Enter keeps the position
  * and Escape puts it back.
  */
@@ -109,7 +109,7 @@ export function Cover({ style, alt = "", ...props }: PageCoverProps) {
       src={header.cover}
       alt={alt}
       draggable={false}
-      data-page-cover=""
+      data-slot="page-cover"
       {...props}
       {...slider}
       style={{ objectPosition: `center ${header.position}%`, ...style }}
@@ -128,7 +128,7 @@ function hiddenHeight(ref: RefObject<HTMLImageElement | null>): number {
 export type PageIconProps = ComponentPropsWithoutRef<"span">;
 
 /**
- * The page's icon, an emoji or an image (`data-image`); nothing without one. It is drawn for the
+ * The page's icon, an emoji or an image (`data-node="image"`); nothing without one. It is drawn for the
  * eye (`aria-hidden`): put it in a button that names what it does, such as "Change icon".
  */
 export function Icon({ children, ...props }: PageIconProps) {
@@ -136,7 +136,7 @@ export function Icon({ children, ...props }: PageIconProps) {
   if (!icon) return null;
   const image = isImageIcon(icon);
   return (
-    <span aria-hidden data-page-icon="" data-image={image ? "" : undefined} {...props}>
+    <span aria-hidden data-slot="page-icon" data-image={image ? "" : undefined} {...props}>
       {image ? <img src={icon} alt="" draggable={false} /> : icon}
       {children}
     </span>

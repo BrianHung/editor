@@ -58,7 +58,7 @@ These act on a table by its position, as a table's controls do:
 
 ## Width and scrolling
 
-Each table is drawn in a scroll area, `<div data-table>`, which scrolls sideways when the table is wider than it. Columns are `--editor-table-column-width` wide until one is dragged by its right border, with prosemirror-tables' column resizing; the width is kept in its cells' `colwidth`. `defineTable({ resizable: false })` turns dragging off, and `minColumnWidth` (default 32) is the narrowest a dragged column gets.
+Each table is drawn in a scroll area, `<div data-node="table">`, which scrolls sideways when the table is wider than it. Columns are `--editor-table-column-width` wide until one is dragged by its right border, with prosemirror-tables' column resizing; the width is kept in its cells' `colwidth`. `defineTable({ resizable: false })` turns dragging off, and `minColumnWidth` (default 32) is the narrowest a dragged column gets.
 
 `@editor-components/react/content.css` styles tables with these tokens:
 
@@ -75,10 +75,10 @@ Each table is drawn in a scroll area, `<div data-table>`, which scrolls sideways
 | `--editor-table-breakout-start`, `-end` | `content-start`, `content-end` | On a page, the grid lines the scroll area spans. |
 | `--editor-table-breakout-inset-start`, `-end` | `0px` | The scroll area's padding at each end. |
 
-To let tables reach the page's edges with the first column still under the text, give the scroll area the page's full width and pad it by the page's inset, on `[data-table]` and the block around it:
+To let tables reach the page's edges with the first column still under the text, give the scroll area the page's full width and pad it by the page's inset, on `[data-node=table]` and the block around it:
 
 ```css
-.my-page :is([data-table], :has(> [data-table])) {
+.my-page :is([data-node=table], :has(> [data-node=table])) {
   --editor-table-breakout-start: full-start;
   --editor-table-breakout-end: full-end;
   --editor-table-breakout-inset-start: var(--editor-page-inset);

@@ -41,8 +41,8 @@ test("another peer sees the file's name while it uploads, then the file", async 
   await adaPastes(page, "report.pdf", "application/pdf");
 
   // Ada has its progress; Grace has that it is uploading, and which file.
-  await expect(ada.locator("[data-file][data-status=uploading] [data-slot=file-progress]")).toBeVisible();
-  const theirs = grace.locator("[data-file]");
+  await expect(ada.locator("[data-node=file][data-status=uploading] [data-slot=file-progress]")).toBeVisible();
+  const theirs = grace.locator("[data-node=file]");
   await expect(theirs).toHaveAttribute("data-status", "uploading");
   await expect(theirs.locator("[data-slot=file-name]")).toHaveText("report.pdf");
 
@@ -54,7 +54,7 @@ test("another peer sees the file's name while it uploads, then the file", async 
 test("when the uploader drops off mid-upload, the other sees it didn't finish; when she's back, the file", async ({ page }) => {
   const { ada, grace, adaOnline } = pair(page);
   await adaPastes(page, "photo.png", "image/png");
-  const theirs = grace.locator("figure[data-image]");
+  const theirs = grace.locator("figure[data-node=image]");
   await expect(theirs).toHaveAttribute("data-status", "uploading");
   await expect(theirs.locator("[data-slot=media-upload-name]")).toHaveText("photo.png");
 
@@ -69,7 +69,7 @@ test("when the uploader drops off mid-upload, the other sees it didn't finish; w
 
   // Offline, Ada's own upload went on and finished; back online, Grace gets the file.
   await page.clock.runFor(4_000);
-  await expect(ada.locator("figure[data-image]")).toHaveAttribute("data-status", "ready");
+  await expect(ada.locator("figure[data-node=image]")).toHaveAttribute("data-status", "ready");
   await adaOnline.click();
   await expect(theirs).toHaveAttribute("data-status", "ready");
 });
@@ -77,12 +77,12 @@ test("when the uploader drops off mid-upload, the other sees it didn't finish; w
 test("a peer that goes offline mid-upload never calls it unfinished, and has the file when it's back", async ({ page }) => {
   const { ada, grace, graceOnline } = pair(page);
   await adaPastes(page, "photo.png", "image/png");
-  const theirs = grace.locator("figure[data-image]");
+  const theirs = grace.locator("figure[data-node=image]");
   await expect(theirs).toHaveAttribute("data-status", "uploading");
 
   await graceOnline.click();
   await page.clock.runFor(5 * 60_000);
-  await expect(ada.locator("figure[data-image]")).toHaveAttribute("data-status", "ready");
+  await expect(ada.locator("figure[data-node=image]")).toHaveAttribute("data-status", "ready");
   await expect(theirs).toHaveAttribute("data-status", "uploading");
 
   await graceOnline.click();
@@ -92,9 +92,9 @@ test("a peer that goes offline mid-upload never calls it unfinished, and has the
 test("Remove takes away an upload that didn't finish", async ({ page }) => {
   const { grace, adaOnline } = pair(page);
   await adaPastes(page, "photo.png", "image/png");
-  const theirs = grace.locator("figure[data-image]");
+  const theirs = grace.locator("figure[data-node=image]");
   await expect(theirs).toHaveAttribute("data-status", "uploading");
   await adaOnline.click();
   await theirs.getByRole("button", { name: "Remove" }).click();
-  await expect(grace.locator("figure[data-image]")).toHaveCount(0);
+  await expect(grace.locator("figure[data-node=image]")).toHaveCount(0);
 });

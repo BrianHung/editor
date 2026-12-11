@@ -55,7 +55,7 @@ test("a title is the page's first node: every page has one, and blocks don't mov
   const titled = union(defineBasicExtension(), definePageAttrs(), definePageTitle());
   const state = createState(titled);
   expect(state.doc.toJSON().content).toEqual([{ type: "title" }, { type: "paragraph" }]);
-  const parsed = createState(titled, { content: "<h1 data-page-title>Notes</h1><p>One</p>" });
+  const parsed = createState(titled, { content: "<h1 data-node='title'>Notes</h1><p>One</p>" });
   expect(parsed.doc.firstChild?.textContent).toBe("Notes");
   expect(pageTitleOf(parsed)).toBe("Notes");
   expect(pageTitleOf(createState(defineBasicExtension()))).toBe(null);
@@ -65,7 +65,7 @@ test("a title is the page's first node: every page has one, and blocks don't mov
 
 test("Backspace at the start of the first block never selects or erases the title", () => {
   const titled = union(defineBasicExtension(), definePageTitle());
-  const view = new EditorView(document.createElement("div"), { state: createState(titled, { content: "<h1 data-page-title>Title</h1><p>a<br>b</p>" }) });
+  const view = new EditorView(document.createElement("div"), { state: createState(titled, { content: "<h1 data-node='title'>Title</h1><p>a<br>b</p>" }) });
   const backspace = () => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "Backspace" })));
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, view.state.doc.firstChild!.nodeSize + 1)));
   backspace();

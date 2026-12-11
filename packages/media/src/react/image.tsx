@@ -27,13 +27,13 @@ function Picture() {
 /**
  * An image, on `MediaBlock`'s parts: the picture with a handle on each side to resize it, its
  * caption below, the upload's status, and a button that opens the picker of an image waiting for
- * one. Unstyled; `[data-media][data-image]` has the `MediaBlock.Root` attributes, and inside are
+ * one. Unstyled; `[data-slot=media-block][data-node=image]` has the `MediaBlock.Root` attributes, and inside are
  * `[data-slot=media-frame]`, `[data-slot=media-resize][data-side]`, `[data-slot=media-status]`,
  * `[data-slot=media-placeholder]` and the `figcaption`.
  */
 export const ImageView = forwardRef<HTMLElement, NodeViewComponentProps>(function ImageView({ nodeProps: _, children, ...props }, ref) {
   return (
-    <Root {...props} ref={ref} kind="data-image" minWidth={MIN_IMAGE_WIDTH}>
+    <Root {...props} ref={ref} minWidth={MIN_IMAGE_WIDTH}>
       <Frame>
         <Picture />
       </Frame>

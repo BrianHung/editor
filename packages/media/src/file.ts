@@ -44,7 +44,7 @@ export const fileAttrsOf = (node: Node): FileAttrs => ({
 
 /**
  * A file on its own line: an atom with `src`, `name`, `size` and `mimeType`. In HTML it is
- * `<div data-file><a href download>name</a></div>`, with `data-size` and `data-mime-type` on the
+ * `<div data-node="file"><a href download>name</a></div>`, with `data-size` and `data-mime-type` on the
  * `div`. `src` is empty while the block waits for a file.
  */
 export const fileNode: NodeSpec = {
@@ -61,7 +61,7 @@ export const fileNode: NodeSpec = {
   },
   parseDOM: [
     {
-      tag: "div[data-file]",
+      tag: "div[data-node=file]",
       getAttrs: (dom) => {
         const link = dom.querySelector("a[href]");
         const href = link?.getAttribute("href") ?? "";
@@ -77,7 +77,7 @@ export const fileNode: NodeSpec = {
   ],
   toDOM: (node): DOMOutputSpec => {
     const { src, name, size, mimeType } = fileAttrsOf(node);
-    const attrs: Record<string, string> = { "data-file": "" };
+    const attrs: Record<string, string> = { "data-node": "file" };
     if (size !== null) attrs["data-size"] = String(size);
     if (mimeType) attrs["data-mime-type"] = mimeType;
     return ["div", attrs, ["a", { ...(isSafeMediaSrc(src) ? { href: src } : {}), download: name }, name || src]];
@@ -98,7 +98,7 @@ const linkAttrs = (url: string): Partial<FileAttrs> | null =>
  * shows the upload's progress and, if it fails, Retry. Files go through `upload`, else the app's
  * `defineMediaUpload`, else become `data:` URLs. A link given to its picker becomes the file's address.
  *
- * The node renders as a plain `<div data-file>` with a link. For the icon, the size, the upload's
+ * The node renders as a plain `<div data-node="file">` with a link. For the icon, the size, the upload's
  * progress and the picker's button, add `defineFileViews()` from `@editor-components/media/react`.
  */
 export function defineFile({ upload, accept = () => true }: MediaFileOptions = {}) {

@@ -93,7 +93,7 @@ export interface MentionSpecOptions {
 
 /**
  * A mention: an inline atom with `id`, `kind`, `label`, and optionally `icon`, `identifier`,
- * `status`, `url` and a date's `date`, `end`, `timeZone` and `format`. In HTML it is `<span data-mention data-kind data-id>@<span data-mention-label>label</span></span>`, with
+ * `status`, `url` and a date's `date`, `end`, `timeZone` and `format`. In HTML it is `<span data-node="mention" data-kind data-id>@<span data-slot="mention-label">label</span></span>`, with
  * `data-icon`, `data-identifier`, `data-status`, `data-url`, `data-date`, `data-end`, `data-time-zone` and `data-format` when set; as plain text, `@label`.
  * The `@` is its kind's prefix.
  */
@@ -112,7 +112,7 @@ export function mentionSpec({ kinds = defaultMentionKinds, selectable = true }: 
     },
     parseDOM: [
       {
-        tag: "span[data-mention]",
+        tag: "span[data-node=mention]",
         getAttrs: (dom) => {
           const id = dom.getAttribute("data-id");
           if (id === null) return false;
@@ -125,13 +125,13 @@ export function mentionSpec({ kinds = defaultMentionKinds, selectable = true }: 
       },
     ],
     toDOM: (node) => {
-      const attrs: Record<string, string> = { "data-mention": "", "data-kind": node.attrs.kind, "data-id": node.attrs.id };
+      const attrs: Record<string, string> = { "data-node": "mention", "data-kind": node.attrs.kind, "data-id": node.attrs.id };
       for (const name of OPTIONAL) if (node.attrs[name] != null) attrs[dataAttr(name)] = node.attrs[name];
-      // The label in its own `[data-mention-label]`, as `MentionView` draws it, for a hover card to read without the prefix.
+      // The label in its own `[data-slot=mention-label]`, as `MentionView` draws it, for a hover card to read without the prefix.
       const mention = mentionAttrsOf(node);
       const label = mentionLabel(mention);
       const before = text(mention).slice(0, -label.length || undefined);
-      const labelled = ["span", { "data-mention-label": "" }, label];
+      const labelled = ["span", { "data-slot": "mention-label" }, label];
       return before ? ["span", attrs, before, labelled] : ["span", attrs, labelled];
     },
     leafText: (node) => text(mentionAttrsOf(node)),

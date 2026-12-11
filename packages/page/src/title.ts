@@ -10,7 +10,7 @@ export interface PageTitleOptions {
 
 /**
  * A title as the page's first node: the `doc` holds `title block+`, so every page has one, and it
- * is text without marks, written `<h1 data-page-title>`. Enter in it starts the text below; it has no
+ * is text without marks, written `<h1 data-node="title">`. Enter in it starts the text below; it has no
  * handle and blocks don't move above it. While it is empty it shows `placeholder` as
  * `data-placeholder`.
  */
@@ -25,8 +25,8 @@ export function definePageTitle({ placeholder = "Untitled" }: PageTitleOptions =
         defining: true,
         // Never node-selected: Backspace below it would select it and the next one erase it.
         selectable: false,
-        parseDOM: [{ tag: "h1[data-page-title]", priority: 60 }],
-        toDOM: () => ["h1", { "data-page-title": "" }, 0],
+        parseDOM: [{ tag: "h1[data-node=title]", priority: 60 }],
+        toDOM: () => ["h1", { "data-node": "title" }, 0],
       },
     }),
     withPriority(deleteBackward.handler(backspaceIntoTitle), Priority.high),

@@ -33,7 +33,7 @@ export type CalloutOptions = Partial<CalloutAttrs>;
 
 /**
  * Callouts: blocks in a tinted box with an emoji, and `toggleCallout()`. The colour is a name your
- * theme styles (`[data-color=yellow]`). The icon (`[data-callout-icon]`) is decoration, hidden from
+ * theme styles (`[data-color=yellow]`). The icon (`[data-slot=callout-icon]`) is decoration, hidden from
  * screen readers; to let people change it, draw it as a button in a node view. Backspace at the
  * start of its first line undoes the callout, leaving its blocks.
  */
@@ -47,16 +47,16 @@ export function defineCallout({ icon = "💡", color = "gray" }: CalloutOptions 
         defining: true,
         parseDOM: [
           {
-            tag: "aside[data-callout]",
-            contentElement: "[data-callout-body]",
+            tag: "aside[data-node=callout]",
+            contentElement: "[data-slot=callout-body]",
             getAttrs: (dom) => ({ icon: dom.dataset.icon || icon, color: dom.dataset.color || color }),
           },
         ],
         toDOM: (node) => [
           "aside",
-          { "data-callout": "", "data-icon": node.attrs.icon, "data-color": node.attrs.color },
-          ["span", { "data-callout-icon": "", contenteditable: "false", "aria-hidden": "true" }, node.attrs.icon],
-          ["div", { "data-callout-body": "" }, 0],
+          { "data-node": "callout", "data-icon": node.attrs.icon, "data-color": node.attrs.color },
+          ["span", { "data-slot": "callout-icon", contenteditable: "false", "aria-hidden": "true" }, node.attrs.icon],
+          ["div", { "data-slot": "callout-body" }, 0],
         ],
       },
     }),

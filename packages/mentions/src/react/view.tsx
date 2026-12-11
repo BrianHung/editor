@@ -26,17 +26,17 @@ const isPicture = (icon: string) => /^(https?:|data:|\/|\.)/.test(icon);
 function RelativeDate({ value }: { value: Required<DateValue> }) {
   const today = useToday();
   const locale = useEditorState(mentionLocaleOf);
-  if (!today) return <span data-mention-label="">{dateLabel(value)}</span>;
+  if (!today) return <span data-slot="mention-label">{dateLabel(value)}</span>;
   const { start, end } = formatDateRange(value, { today, locale });
   if (value.end === null || end === null) {
     return (
-      <time data-mention-label="" dateTime={value.date}>
+      <time data-slot="mention-label" dateTime={value.date}>
         {start}
       </time>
     );
   }
   return (
-    <span data-mention-label="">
+    <span data-slot="mention-label">
       <time dateTime={value.date}>{start}</time>
       {" → "}
       <time dateTime={value.end}>{end}</time>
@@ -46,11 +46,11 @@ function RelativeDate({ value }: { value: Required<DateValue> }) {
 
 /**
  * A mention, reading as its plain text (`@Ada Lovelace`, `ENG-123 Menus open at the caret`).
- * Unstyled: `[data-mention]`, with `data-kind`, `data-id`, `data-status` when set,
+ * Unstyled: `[data-node=mention]`, with `data-kind`, `data-id`, `data-status` when set,
  * `data-selected` while it is the selected node, and `data-loading` while a mention of a web page
  * (`kind: "link"`) waits for its title, showing its address's host. Inside it, its prefix (`@`) is
- * `[data-mention-prefix]`, its icon `[data-mention-icon]` (an emoji, or an `<img>` for a URL), its
- * identifier `[data-mention-identifier]` and its label `[data-mention-label]`. A date mention's label
+ * `[data-slot=mention-prefix]`, its icon `[data-slot=mention-icon]` (an emoji, or an `<img>` for a URL), its
+ * identifier `[data-slot=mention-identifier]` and its label `[data-slot=mention-label]`. A date mention's label
  * is a `<time>` with the day relative to today ("Today", "Tomorrow 3:00 PM", "Dec 12"), a range two
  * with an arrow between, in its format and the locale
  * `defineMentions({ locale })` was given, which changes as the day does; the mention is a button that
@@ -74,7 +74,7 @@ export const MentionView = forwardRef<HTMLSpanElement, NodeViewComponentProps>(f
       {...props}
       ref={ref}
       contentEditable={false}
-      data-mention=""
+      data-node="mention"
       data-kind={kind}
       data-id={id}
       data-status={status ?? undefined}
@@ -83,13 +83,13 @@ export const MentionView = forwardRef<HTMLSpanElement, NodeViewComponentProps>(f
       {...(date && { role: "button", "aria-haspopup": "dialog", "aria-expanded": expanded })}
     >
       {icon && (
-        <span data-mention-icon="" aria-hidden>
+        <span data-slot="mention-icon" aria-hidden>
           {isPicture(icon) ? <img src={icon} alt="" /> : icon}
         </span>
       )}
-      {prefix && <span data-mention-prefix="">{prefix}</span>}
-      {identifier && <span data-mention-identifier="">{identifier} </span>}
-      {date ? <RelativeDate value={date} /> : <span data-mention-label="">{loading ? linkHost(url) : label}</span>}
+      {prefix && <span data-slot="mention-prefix">{prefix}</span>}
+      {identifier && <span data-slot="mention-identifier">{identifier} </span>}
+      {date ? <RelativeDate value={date} /> : <span data-slot="mention-label">{loading ? linkHost(url) : label}</span>}
     </span>
   );
 });

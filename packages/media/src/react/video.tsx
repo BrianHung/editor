@@ -40,11 +40,11 @@ function Player() {
  * A video, on `MediaBlock`'s parts: the browser's player with a handle on each side to resize it,
  * its caption below, the upload's status, and a button that opens the picker of a video waiting for
  * one. Until the block is selected, a shield over the player takes the pointer, so a click selects
- * the block and the next one plays. Unstyled; `[data-media][data-video]` has the `MediaBlock.Root` attributes.
+ * the block and the next one plays. Unstyled; `[data-slot=media-block][data-node=video]` has the `MediaBlock.Root` attributes.
  */
 export const VideoView = forwardRef<HTMLElement, NodeViewComponentProps>(function VideoView({ nodeProps: _, children, ...props }, ref) {
   return (
-    <Root {...props} ref={ref} kind="data-video" minWidth={MIN_VIDEO_WIDTH}>
+    <Root {...props} ref={ref} minWidth={MIN_VIDEO_WIDTH}>
       <Frame>
         <Player />
       </Frame>

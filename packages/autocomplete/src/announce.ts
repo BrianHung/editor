@@ -51,7 +51,7 @@ export class Announcer {
   constructor(doc: Document) {
     this.region = doc.createElement("div");
     this.region.setAttribute("role", "status");
-    this.region.setAttribute("data-autocomplete-status", "");
+    this.region.setAttribute("data-slot", "autocomplete-announcer");
     this.region.style.cssText = "position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
     doc.body.append(this.region);
   }

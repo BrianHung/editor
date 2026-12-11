@@ -23,7 +23,7 @@ test("Claude: / lists commands and skills; a skill goes in as one chip, which Ba
   await page.keyboard.type("pd");
   await expect(list.getByRole("option")).toHaveText([/^pdf/]);
   await page.keyboard.press("Enter");
-  const chip = box.locator("[data-mention][data-kind='skill']");
+  const chip = box.locator("[data-node=mention][data-kind='skill']");
   await expect(chip).toHaveText("/pdf");
   await expect(chip).toHaveAttribute("contenteditable", "false");
   await page.keyboard.press("Backspace"); // the space after it
@@ -58,7 +58,7 @@ test("Claude: @ refers to an artifact, listed under its heading over the caret, 
   await page.keyboard.press("ArrowDown");
   await expect(list.getByRole("option", { name: "Winter mood board" })).toHaveAttribute("data-highlighted", "true");
   await page.keyboard.press("Enter");
-  await expect(box.locator("[data-mention][data-kind='page']")).toHaveText("Winter mood board");
+  await expect(box.locator("[data-node=mention][data-kind='page']")).toHaveText("Winter mood board");
   await page.keyboard.type("x");
   await page.keyboard.press("Escape");
   await expect(list).toBeHidden();

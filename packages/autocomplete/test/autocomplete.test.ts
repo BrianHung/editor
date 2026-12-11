@@ -242,7 +242,7 @@ test("a list that takes its own keys gets ↑ ↓ and Enter from the editor's DO
 
 test("while a named list is open the text points into it and stays a textbox, and the editor's live region says the count, then the option the highlight rests on", async () => {
   const { view, type, press, run } = editor(slash);
-  const region = document.querySelector("[data-autocomplete-status]");
+  const region = document.querySelector("[data-slot=autocomplete-announcer]");
   // On the page before any list opens, so a screen reader is listening when one does.
   expect(region?.getAttribute("role")).toBe("status");
   type("/h");
@@ -290,7 +290,7 @@ test("an announcement in other words is given the list it is about", async () =>
       }),
     ),
   ));
-  const said = () => document.querySelector("[data-autocomplete-status]")?.textContent;
+  const said = () => document.querySelector("[data-slot=autocomplete-announcer]")?.textContent;
   type("/h");
   await settle();
   vi.useFakeTimers();
