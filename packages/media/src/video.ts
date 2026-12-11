@@ -1,4 +1,5 @@
-import { defineBlockWidth, defineNodes, union } from "@editor-components/core";
+import { blockTypes, defineBlockWidth, defineNodes, union } from "@editor-components/core";
+import { insertMedia } from "./commands";
 import type { DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
 import { defineMediaBlock, isFileURL, isSafeMediaSrc, type MediaFileOptions } from "./blocks";
 import { measureVideo } from "./measure";
@@ -124,6 +125,16 @@ export function defineVideo({ upload, accept = (file) => file.type.startsWith("v
       link: (url) => (isVideoURL(url) ? { src: url.trim() } : null),
       claimLinks: true,
       fileURL: isVideoURL,
+    }),
+    blockTypes.of({
+      id: "video",
+      title: "Video",
+      description: "Upload, or embed from YouTube or Vimeo.",
+      group: "media",
+      keywords: ["movie", "film", "clip", "mp4", "player"],
+      icon: "videoEmbed",
+      node: "video",
+      insert: insertMedia("video"),
     }),
   );
 }

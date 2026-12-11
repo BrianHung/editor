@@ -70,7 +70,7 @@ import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 import { LinkPopover, type LinkSuggestion } from "@/components/ui/link-popover";
 import { MentionMenu, type MentionSection } from "@/components/ui/mention-menu";
 import { MathEditor } from "@/components/ui/math-editor";
-import { type SlashItem, SlashMenu } from "@/components/ui/slash-menu";
+import { SlashMenu } from "@/components/ui/slash-menu";
 import { defineTableOfContentsBlock } from "@/components/ui/table-of-contents";
 import { TableControls } from "@/components/ui/table-controls";
 import { VideoControls } from "@/components/ui/video-controls";
@@ -291,10 +291,8 @@ export interface PageEditorProps {
   label?: string;
   /** The toolbar over selected text, instead of `BubbleToolbar`'s default row: a `<BubbleToolbar>` of your own buttons. */
   toolbar?: ReactNode;
-  /** Your own `/` menu, instead of the basic blocks: `<SlashMenu items={…} />`; `null` for none, when another part opens one. */
+  /** Your own `/` menu, instead of one of the page's block types: `<SlashMenu filter={…} />`; `null` for none, when another part opens one. */
   slashMenu?: ReactNode;
-  /** The `/` menu's blocks, for the default menu; `basicBlocks` when unset. */
-  slashItems?: SlashItem[];
   /** Your own `@` menu, instead of the default one; `null` for none, when another part opens one. */
   mentionMenu?: ReactNode;
   /**
@@ -335,7 +333,6 @@ export function PageEditor({
   label = "Page text",
   toolbar,
   slashMenu,
-  slashItems,
   mentionMenu,
   mentions,
   onComment,
@@ -350,7 +347,7 @@ export function PageEditor({
     <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange} mode={mode}>
       {header}
       <Editor.Content className={cn(findHighlights, className)} aria-label={label} />
-      {slashMenu === undefined ? <SlashMenu items={slashItems} /> : slashMenu}
+      {slashMenu === undefined ? <SlashMenu /> : slashMenu}
       {/* Days first, then the people and pages given, as Notion's @ offers. */}
       {mentionMenu === undefined ? <MentionMenu sections={mentions} dates /> : mentionMenu}
       <BlockHandle palette={palette} onComment={onComment && commentOnBlock(onComment)} {...blockMenu} />

@@ -1,11 +1,11 @@
-import { defineInputRule, defineKeymap, defineNodes, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
+import { blockTypes, defineInputRule, defineKeymap, defineNodes, deleteBackward, enter, indent, outdent, turnInto, union } from "@editor-components/core";
 import { chainCommands, joinTextblockBackward } from "prosemirror-commands";
 import { InputRule, wrappingInputRule } from "prosemirror-inputrules";
 import { type Attrs, NodeRange, type NodeType } from "prosemirror-model";
 import { splitListItem as pmSplitListItem, sinkListItem } from "prosemirror-schema-list";
 import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
-import { forListItem, liftItem, toggleList } from "../utils/list";
+import { forListItem, isItemOf, liftItem, toggleList } from "../utils/list";
 import { isTaskList } from "../utils/task";
 import { nodeType } from "../utils/schema";
 
@@ -166,5 +166,31 @@ export function defineList() {
         (m, node) => node.childCount + node.attrs.order === Number(m[1]),
       ),
     ]),
+    blockTypes.of({
+      id: "bulleted-list",
+      title: "Bulleted list",
+      description: "Create a simple bulleted list.",
+      group: "list",
+      keywords: ["ul", "unordered"],
+      icon: "bulletList",
+      markdown: "-",
+      keys: "Mod-Shift-8",
+      node: "bullet_list",
+      turnInto: turnInto(toggleBulletList(), { into: "bullet_list", children: true }),
+      isActive: (state) => isItemOf(state, "bullet_list"),
+    }),
+    blockTypes.of({
+      id: "numbered-list",
+      title: "Numbered list",
+      description: "Create a list with numbering.",
+      group: "list",
+      keywords: ["ol", "ordered"],
+      icon: "orderedList",
+      markdown: "1.",
+      keys: "Mod-Shift-7",
+      node: "ordered_list",
+      turnInto: turnInto(toggleOrderedList(), { into: "ordered_list", children: true }),
+      isActive: (state) => isItemOf(state, "ordered_list"),
+    }),
   );
 }

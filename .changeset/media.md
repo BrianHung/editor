@@ -5,3 +5,5 @@
 First release. Images, videos and files, and the layer every media block shares, embeds included: a block selected whole, with a caption, width and alignment, a picker and uploads into a reserved box. Whether an upload is still going is presence, not history (`defineUploadPresence`): every peer shows it, and one its uploader abandoned shows as stale with Remove. React parts and hooks (`MediaBlock`, `useMediaBlock`, `useMediaToolbar`, `useMediaPicker`) in `/react`; Markdown rules in `/markdown`.
 
 Breaking: removed `fileNameOf`, `fileAttrsFrom`, `pastedURL`, `MEDIA_ALIGNS` and the `uploadPresence` facet (use `defineUploadPresence`) from the root, and `downloadFile`, `MIN_MEDIA_WIDTH` and `MIN_MEDIA_HEIGHT` from `/react`; they were internals.
+
+`defineImage()`, `defineVideo()` and `defineFile()` add the `"image"`, `"video"` and `"file"` block types to core's `blockTypes`, for `/` menus.

@@ -11,7 +11,7 @@ import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { createContext, type ReactElement, type ReactNode, useContext } from "react";
-import { BLOCKS, type Choice, currentChoice, LISTS } from "@/components/ui/block-types";
+import { type BlockChoice, type BlockLooks, currentChoice, LIST_TYPES, useBlockChoices } from "@/components/ui/block-types";
 import { ColorMenu } from "@/components/ui/color-menu";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger, useMenuFocus } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
@@ -82,8 +82,6 @@ export function FormattingToolbar({ className, children, marks, palette }: { cla
   );
 }
 
-const offered = (state: EditorState, choices: Choice[]) => choices.filter((c) => state.schema.nodes[c.node]);
-
 /** What marks a menu as part of the bubble toolbar, so focus moving into it doesn't close the toolbar. */
 const BubblePart = createContext<object>({});
 
@@ -91,14 +89,16 @@ const BubblePart = createContext<object>({});
 export const useBubblePart = () => useContext(BubblePart);
 
 /**
- * A toolbar button that opens a Base UI menu of blocks ("Turn into", lists). Picking one runs its
- * command and puts focus back in the text, and so does Escape, as in Notion: the next Escape then
+ * A toolbar button that opens a Base UI menu of the editor's block types (`useBlockChoices`): every
+ * one "Turn into" can make, or those of `ids` (the lists). Picking one runs its `turnInto` and puts
+ * focus back in the text, and so does Escape, as in Notion: the next Escape then
  * closes a toolbar over the selection and selects the block. With `escapeTo="button"`, Escape in a
  * menu the keys opened goes back to its button instead (`useMenuFocus`), as in a toolbar that stays.
  */
 export function BlockMenu({
   label,
-  choices,
+  ids,
+  looks,
   trigger,
   className = toolbarButton,
   contentClassName,
@@ -110,8 +110,11 @@ export function BlockMenu({
   tooltip = true,
 }: {
   label: string;
-  choices: Choice[];
-  trigger: (current: Choice | undefined) => ReactNode;
+  /** The block types it offers, by id, in this order; by default every one "Turn into" can make. */
+  ids?: readonly string[];
+  /** How it says some of them, by id: a style's own words, keys or icons. */
+  looks?: BlockLooks;
+  trigger: (current: BlockChoice | undefined) => ReactNode;
   /** Classes for the button; a toolbar button's by default. */
   className?: string;
   contentClassName?: string;
@@ -133,10 +136,7 @@ export function BlockMenu({
 }) {
   const partProps = useContext(BubblePart);
   const view = useEditorView();
-  const items = useEditorState(
-    (state) => offered(state, choices),
-    (a, b) => a.length === b.length && a.every((c, i) => c === b[i]),
-  );
+  const items = useBlockChoices({ ids, looks });
   // A block that wraps text (a list, a quote) says more than the paragraph inside it.
   const current = useEditorState((state) => currentChoice(state, items));
   const focus = useMenuFocus({ escapeTo });
@@ -152,11 +152,11 @@ export function BlockMenu({
       {tooltip ? <Hint title={label}>{button}</Hint> : button}
       <EditorMenuContent {...partProps} aria-label={label} side={side} sideOffset={sideOffset} className={contentClassName} finalFocus={focus.finalFocus}>
         <EditorMenuRadioGroup
-          value={current?.label ?? null}
+          value={current?.type.id ?? null}
           onValueChange={(value: string) => {
-            const choice = items.find((c) => c.label === value);
-            if (!view || !choice) return;
-            choice.command(view.state, view.dispatch, view);
+            const command = commandOf(items.find((c) => c.type.id === value));
+            if (!view || !command) return;
+            command(view.state, view.dispatch, view);
           }}
         >
           <ChoiceItems items={items} />
@@ -166,22 +166,31 @@ export function BlockMenu({
   );
 }
 
-/** The labels of the choices whose commands can run now, by a dry run of each. */
-export const useRunnable = (choices: Choice[], run: (state: EditorState, command: Command) => boolean = (state, command) => command(state)) =>
+/** What picking a block type in a menu runs: its `turnInto`, or for one that only goes in, its `insert`. */
+export const commandOf = (choice: BlockChoice | undefined): Command | undefined => choice && (choice.type.turnInto ?? choice.type.insert);
+
+/** The ids of the choices whose commands can run now, by a dry run of each. */
+export const useRunnable = (choices: BlockChoice[], run: (state: EditorState, command: Command) => boolean = (state, command) => command(state)) =>
   useEditorState(
-    (state) => choices.filter((c) => run(state, c.command)).map((c) => c.label),
-    (a, b) => a.length === b.length && a.every((label, i) => label === b[i]),
+    (state) =>
+      choices
+        .filter((c) => {
+          const command = commandOf(c);
+          return !!command && run(state, command);
+        })
+        .map((c) => c.type.id),
+    (a, b) => a.length === b.length && a.every((id, i) => id === b[i]),
   );
 
 /** A menu's choices, each enabled only while its command can run. Mounted only while the menu is open. */
-function ChoiceItems({ items }: { items: Choice[] }) {
+function ChoiceItems({ items }: { items: BlockChoice[] }) {
   const runnable = useRunnable(items);
   return items.map((choice) => (
     <EditorMenuRadioItem
-      key={choice.label}
-      value={choice.label}
+      key={choice.type.id}
+      value={choice.type.id}
       closeOnClick
-      disabled={!runnable.includes(choice.label)}
+      disabled={!runnable.includes(choice.type.id)}
       icon={choice.icon && <choice.icon className="size-4" />}
       shortcut={choice.shortcut}
       aria-label={choice.content ? choice.label : undefined}
@@ -325,11 +334,7 @@ function DefaultButtons({ marks, onLink, onComment, actions, palette }: Pick<Bub
   const partProps = useContext(BubblePart);
   return (
     <>
-      <BlockMenu
-        label="Turn into"
-        choices={BLOCKS}
-        trigger={(current) => <span className="px-0.5 text-(length:--editor-menu-font-size)">{current?.label ?? "Aa"}</span>}
-      />
+      <BlockMenu label="Turn into" trigger={(current) => <span className="px-0.5 text-(length:--editor-menu-font-size)">{current?.label ?? "Aa"}</span>} />
       <Toolbar.Separator className={toolbarSeparator} />
       <Toolbar.Group aria-label="Text style" className="flex items-center gap-(--editor-toolbar-gap)">
         <MarkButtons marks={marks} />
@@ -344,7 +349,7 @@ function DefaultButtons({ marks, onLink, onComment, actions, palette }: Pick<Bub
         <CodeBlockButton />
         <BlockMenu
           label="List"
-          choices={LISTS}
+          ids={LIST_TYPES}
           trigger={(current) => (current?.icon ? <current.icon className={icon} /> : <EditorIcons.bulletList className={icon} />)}
         />
       </Toolbar.Group>

@@ -3,13 +3,12 @@ import * as React from "react";
 import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
 import { openCompletion } from "@editor-components/autocomplete";
 import { defineComposer, newLineOnEnter, newLineOnShiftEnter, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
-import { type Extension, union } from "@editor-components/core";
+import { type BlockType, blockTypes, type Extension, union } from "@editor-components/core";
 import { toggleCode } from "@editor-components/extensions/code";
 import { CommentComposer } from "@/components/comment-composer";
 import { defineMessage } from "@/components/message-composer";
-import { EditorIcons } from "@/components/ui/editor-icons";
 import { type Mentionable, MentionMenu, personMention } from "@/components/ui/mention-menu";
-import { type SlashItem, SlashMenu } from "@/components/ui/slash-menu";
+import { SlashMenu } from "@/components/ui/slash-menu";
 import { StylePortal } from "@/styles/kit";
 import { people } from "@/styles/people";
 
@@ -23,17 +22,27 @@ const mentionable: Mentionable[] = [
  * Notion's `/` in a comment: what a comment holds, not a page's blocks (it takes none, so the block
  * list would be empty). A mention, an emoji, inline code.
  */
-const notionCommentCommands: SlashItem[] = [
-  { label: "Mention a person or page", group: "Insert", icon: EditorIcons.at, keywords: "@ people user page", command: openCompletion({ trigger: "@" }) },
-  { label: "Emoji", group: "Insert", icon: EditorIcons.emoji, keywords: "smiley", command: openCompletion({ trigger: ":" }) },
-  { label: "Inline code", group: "Style", icon: EditorIcons.code, shortcut: "Mod-e", keywords: "code", command: toggleCode() },
+const notionCommentCommands: BlockType[] = [
+  {
+    id: "mention",
+    title: "Mention a person or page",
+    group: "Insert",
+    icon: "at",
+    keywords: ["@", "people", "user", "page"],
+    insert: openCompletion({ trigger: "@" }),
+  },
+  { id: "emoji", title: "Emoji", group: "Insert", icon: "emoji", keywords: ["smiley"], insert: openCompletion({ trigger: ":" }) },
+  { id: "inline-code", title: "Inline code", group: "Style", icon: "code", keys: "Mod-e", keywords: ["code"], insert: toggleCode() },
 ];
+/** The `/` menu offers only these: a comment's text is a paragraph, so "Text" would turn nothing into anything. */
+const commentCommand = (type: BlockType) => notionCommentCommands.includes(type);
 
 /** Linear's issue comment: ⌘Enter sends, and Enter (or Shift+Enter) starts a line; lists, quotes and code. */
 const linearComment = () => union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage());
 
 /** Notion's comment: Enter sends, Shift+Enter starts a line; text, mentions and inline marks, no blocks. */
-const notionComment = () => union(defineComposer(), sendOnEnter(), newLineOnShiftEnter(), defineMessage({ blocks: [] }));
+const notionComment = () =>
+  union(defineComposer(), sendOnEnter(), newLineOnShiftEnter(), defineMessage({ blocks: [] }), ...notionCommentCommands.map((type) => blockTypes.of(type)));
 
 interface Comment {
   id: number;
@@ -88,7 +97,7 @@ function Thread({ styleId, keys, placeholder }: { styleId: "linear" | "notion"; 
           }
         >
           <MentionMenu entities={mentionable} />
-          {styleId === "notion" && <SlashMenu items={notionCommentCommands} />}
+          {styleId === "notion" && <SlashMenu filter={commentCommand} />}
         </CommentComposer>
       </StylePortal>
     </div>

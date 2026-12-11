@@ -12,4 +12,6 @@ Breaking: core is reshaped since `1.0.0-alpha.0` around facets, named commands a
 - `createState(extension, { schema })` takes a schema you give, so a CRDT binding's document and node types are the editor's own.
 - `defineInputRule` binds Backspace to undo the last input rule once, however many extensions add rules.
 - `defineFilePasteHandler` and `defineFileDropHandler` give pasted and dropped files to handlers in priority order, and `formatFileSize(bytes)` gives a size as people read it (`24 KB`); `isSafeURL`; `defineBlockWidth`.
+- Block types: the `blockTypes` facet, which each block extension adds its kinds of block to (`id`, `title`, `group`, `keywords`, `icon`, `markdown`, `keys`, `node`, `insert`, `turnInto`, `isActive`), so a `/` menu, "Turn into" and a toolbar's block menu offer what the editor has; `blockTypesOf(state)` reads them and `blockTypeOf(state, types?)` is the kind the selection is in.
+- `turnInto(command, { into, children })`, which makes a block command work from any block, is here (it was `@editor-components/extensions/turn-into`).
 - Needs prosemirror-view `^1.44.3` and prosemirror-model `^1.25.13`.

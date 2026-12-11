@@ -1,6 +1,6 @@
-import { definePlugin, union } from "@editor-components/core";
+import { blockTypes, definePlugin, union } from "@editor-components/core";
 import { mentionLocale } from "./locale";
-import { datePickerPlugin } from "./picker";
+import { datePickerPlugin, insertDateMention } from "./picker";
 
 export {
   type DateFormat,
@@ -52,5 +52,18 @@ export interface DateMentionsOptions {
  * to today and `useDatePicker()` builds the picker.
  */
 export function defineDateMentions({ locale }: DateMentionsOptions = {}) {
-  return union(definePlugin(datePickerPlugin()), locale === undefined ? union() : mentionLocale.of(locale));
+  return union(
+    definePlugin(datePickerPlugin()),
+    locale === undefined ? union() : mentionLocale.of(locale),
+    blockTypes.of({
+      id: "date",
+      title: "Date",
+      description: "Insert today's date, then pick another.",
+      group: "inline",
+      keywords: ["today", "calendar", "day", "mention", "reminder"],
+      icon: "date",
+      node: "mention",
+      insert: insertDateMention({ open: true }),
+    }),
+  );
 }

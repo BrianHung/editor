@@ -29,8 +29,8 @@ import {
   useMenuFilter,
   useMenuFocus,
 } from "@/components/ui/editor-menu";
-import { BLOCKS, type Choice, currentChoice } from "@/components/ui/block-types";
-import { useRunnable } from "@/components/ui/formatting-toolbar";
+import { type BlockChoice, currentChoice, useBlockChoices } from "@/components/ui/block-types";
+import { commandOf, useRunnable } from "@/components/ui/formatting-toolbar";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
@@ -417,8 +417,9 @@ interface BlockMenuItemsProps extends BlockMenuOptions {
   /** What was typed in the search field (`useMenuFilter`'s `query`). */
   query: string;
   run: (command: Command) => void;
-  kinds: Choice[];
-  current: { kind: string | null; text: string | null; background: string | null };
+  kinds: BlockChoice[];
+  /** The block type it is, by id, and how the menu says it; its colors. */
+  current: { kind: string | null; label: string | null; text: string | null; background: string | null };
   /** Props for each submenu's popup, so the pointer moving onto one keeps the handle. */
   submenuProps?: object;
   /** Where an action wants focus once the menu closes (a new caption), for the menu's `finalFocus`. */
@@ -469,9 +470,9 @@ export function BlockMenuItems({
   const turnInto = (
     <EditorMenuRadioGroup
       value={current.kind}
-      onValueChange={(label: string) => {
-        const choice = kinds.find((c) => c.label === label);
-        if (choice) run(onBlock(block, choice.command, { text: true }));
+      onValueChange={(id: string) => {
+        const command = commandOf(kinds.find((c) => c.type.id === id));
+        if (command) run(onBlock(block, command, { text: true }));
       }}
     >
       <KindItems block={block} kinds={kinds} />
@@ -549,9 +550,9 @@ export function BlockMenuItems({
     <>
       <MenuSearch placeholder="Search actions…" />
       <Menu.List aria-label="Block" className={blockMenuList}>
-        {!searching && current.kind && (
+        {!searching && current.label && (
           <div data-slot="block-menu-label" className={sectionLabel}>
-            {current.kind}
+            {current.label}
           </div>
         )}
         {kindItems}
@@ -662,14 +663,14 @@ function LanguageSubmenu({
 }
 
 /** "Turn into"'s items, each enabled only while its command can run on the block. */
-function KindItems({ block, kinds }: { block: BlockRange; kinds: Choice[] }) {
+function KindItems({ block, kinds }: { block: BlockRange; kinds: BlockChoice[] }) {
   const runnable = useRunnable(kinds, (state, command) => onBlock(block, command, { text: true })(state));
   return kinds.map((choice) => (
     <EditorMenuRadioItem
-      key={choice.label}
-      value={choice.label}
+      key={choice.type.id}
+      value={choice.type.id}
       closeOnClick
-      disabled={!runnable.includes(choice.label)}
+      disabled={!runnable.includes(choice.type.id)}
       icon={choice.icon && <choice.icon className="size-4" />}
     >
       {choice.label}
@@ -679,12 +680,12 @@ function KindItems({ block, kinds }: { block: BlockRange; kinds: Choice[] }) {
 
 /** The kinds a block can be turned into, and which it is, for a menu on `block`. */
 function useBlockKinds(block: BlockRange | null, open: boolean) {
-  const schema = useEditorState((state) => state.schema);
-  const kinds = useMemo(() => BLOCKS.filter((c) => schema.nodes[c.node]), [schema]);
+  const kinds = useBlockChoices();
   const current = useEditorState((state) => {
-    if (!block || !open) return { kind: null, text: null, background: null };
+    if (!block || !open) return { kind: null, label: null, text: null, background: null };
     const whole = withBlockSelected(state, block);
-    return { kind: currentChoice(whole, kinds)?.label ?? null, text: colorOf(whole), background: backgroundOf(whole) };
+    const choice = currentChoice(whole, kinds);
+    return { kind: choice?.type.id ?? null, label: choice?.label ?? null, text: colorOf(whole), background: backgroundOf(whole) };
   }, shallowEqual);
   return { kinds, current };
 }

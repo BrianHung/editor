@@ -1,4 +1,5 @@
 import {
+  blockTypes,
   defineBlockWidth,
   defineInputRule,
   defineKeymap,
@@ -7,8 +8,10 @@ import {
   deleteBackward,
   enter,
   indent,
+  isActive,
   outdent,
   Priority,
+  turnInto,
   union,
   withPriority,
 } from "@editor-components/core";
@@ -92,5 +95,18 @@ export function defineCodeBlock({ defaultLanguage = "", leaveOnBlankLines = fals
     }),
     // Before the editor's own paste handling, so VS Code's text doesn't come in as paragraphs.
     withPriority(definePlugin(vscodePastePlugin()), Priority.high),
+    blockTypes.of({
+      id: "code",
+      title: "Code",
+      description: "Capture a code snippet.",
+      group: "block",
+      keywords: ["codeblock", "pre"],
+      icon: "codeBlock",
+      markdown: "```",
+      keys: "Mod-Alt-c",
+      node: "code_block",
+      turnInto: turnInto(setCodeBlock()),
+      isActive: (state) => isActive(state, "code_block"),
+    }),
   );
 }

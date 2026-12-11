@@ -1,4 +1,4 @@
-import { defineInputRule, defineNodes, insertNode, union } from "@editor-components/core";
+import { blockTypes, defineInputRule, defineNodes, insertNode, union } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
 
@@ -19,5 +19,16 @@ export function defineHorizontalRule() {
           return state.tr.delete(start, end).insert($start.before(), hr.create());
         }),
     ),
+    blockTypes.of({
+      id: "divider",
+      title: "Divider",
+      description: "Visually divide blocks.",
+      group: "block",
+      keywords: ["hr", "rule", "line"],
+      icon: "divider",
+      markdown: "---",
+      node: "horizontal_rule",
+      insert: insertHorizontalRule(),
+    }),
   );
 }

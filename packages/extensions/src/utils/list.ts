@@ -3,6 +3,12 @@ import { chainCommands } from "prosemirror-commands";
 import { liftListItem, wrapInList } from "prosemirror-schema-list";
 import type { Command, EditorState } from "prosemirror-state";
 
+/** Whether the selection starts in the line of an item of `list`: a block further down an item is its child. */
+export const isItemOf = (state: EditorState, list: string) => {
+  const { $from } = state.selection;
+  return $from.depth >= 2 && $from.index(-1) === 0 && $from.node(-2).type.name === list;
+};
+
 /** A prosemirror-schema-list command for the schema's `list_item`, or false when it has none. */
 export const forListItem =
   (make: typeof liftListItem): Command =>

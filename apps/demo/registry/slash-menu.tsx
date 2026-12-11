@@ -1,217 +1,71 @@
 "use client";
 
-import { insertHorizontalRule } from "@editor-components/extensions/horizontal-rule";
 import { type CompletionResult, type CompletionSource, completionSources, type Option } from "@editor-components/autocomplete";
-import { useExtension } from "@editor-components/react";
-import { insertEmbed } from "@editor-components/embed";
-import { insertColumns } from "@editor-components/columns";
-import { insertMedia } from "@editor-components/media";
-import { insertMathBlock, insertMathInline } from "@editor-components/math";
-import { insertDateMention } from "@editor-components/mentions/dates";
-import { insertTable } from "@editor-components/table";
-import { insertTableOfContents } from "@editor-components/toc";
+import { type BlockType, blockTypesOf } from "@editor-components/core";
+import { BlockTypeLabels, useExtension } from "@editor-components/react";
 import type { Command } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ReactNode, useMemo } from "react";
-import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
+import { type ReactNode, useContext, useMemo } from "react";
 import { AutocompleteMenu, type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-menu";
-import { BLOCKS } from "@/components/ui/block-types";
-
-export interface SlashItem {
-  label: string;
-  /** The heading it is listed under: "Headings", "Lists". Groups show in the order their first item comes. */
-  group: string;
-  description?: string;
-  /** The keys that do the same, as ProseMirror writes them (`Mod-Alt-1`); shown as ⌘⌥1 where a style shows shortcuts. */
-  shortcut?: string;
-  /** What typed at a line's start makes it (`##`, `-`, `[]`), shown at the row's end as Notion does, to teach it. */
-  markdown?: string;
-  /** An icon from `EditorIcons`, or any component that takes a `className`. */
-  icon: EditorIcon;
-  /** Other words it is found by. */
-  keywords?: string;
-  /** What it does: any ProseMirror command. A block's goes through `turnInto`, so it works from a list item or quote too. */
-  command: Command;
-  /** The node it makes; the item shows only when the editor's schema has it. */
-  node?: string;
-}
+import { blockIcon, inOrder } from "@/components/ui/block-types";
 
 /**
- * A kind of block from `BLOCKS`, as / menu items: its command, icon and node, with how the menu lists
- * it. One item for each block of the label (a list's nested and flat kinds), the schema's showing.
+ * The `/` menu's order, as Notion's: text, headings and toggle headings, lists, to-dos and toggle
+ * lists, quote, code, callout, divider, equations, a date, a table, an image, a video, a file, an
+ * embed, columns and a table of contents. Block types the editor has that it doesn't name come last.
  */
-export const blockItems = (label: string, item: Pick<SlashItem, "group" | "shortcut" | "markdown" | "description" | "keywords">): SlashItem[] => {
-  const blocks = BLOCKS.filter((c) => c.label === label);
-  if (!blocks.length) throw new Error(`"${label}" isn't a block in BLOCKS.`);
-  return blocks.map(({ icon, command, node }) => {
-    if (!icon) throw new Error(`"${label}" has no icon in BLOCKS.`);
-    return { label, icon, command, node, ...item };
-  });
-};
-
-/**
- * The basic blocks, as Notion's `/` menu has them: text, headings and toggle headings, lists, to-dos and
- * toggle lists, quote, code, callout, divider, equations, a date, a table, an image, a video, a file, an
- * embed, columns and a table of contents. Each block Markdown makes shows that Markdown, for a page
- * whose quotes are typed `" ` (the default) and toggle lists `> `.
- */
-export const basicBlocks: SlashItem[] = [
-  ...blockItems("Text", { group: "Headings", shortcut: "Mod-Alt-0", description: "Just start writing with plain text.", keywords: "paragraph" }),
-  ...blockItems("Heading 1", { group: "Headings", shortcut: "Mod-Alt-1", markdown: "#", description: "Big section heading.", keywords: "h1 title" }),
-  ...blockItems("Heading 2", { group: "Headings", shortcut: "Mod-Alt-2", markdown: "##", description: "Medium section heading.", keywords: "h2 subtitle" }),
-  ...blockItems("Heading 3", { group: "Headings", shortcut: "Mod-Alt-3", markdown: "###", description: "Small section heading.", keywords: "h3" }),
-  ...blockItems("Heading 4", { group: "Headings", shortcut: "Mod-Alt-4", markdown: "####", description: "The smallest section heading.", keywords: "h4" }),
-  ...blockItems("Toggle heading 1", {
-    group: "Headings",
-    markdown: "# >",
-    description: "Hide content inside a large heading.",
-    keywords: "h1 collapse expand fold",
-  }),
-  ...blockItems("Toggle heading 2", {
-    group: "Headings",
-    markdown: "## >",
-    description: "Hide content inside a medium heading.",
-    keywords: "h2 collapse expand fold",
-  }),
-  ...blockItems("Toggle heading 3", {
-    group: "Headings",
-    markdown: "### >",
-    description: "Hide content inside a small heading.",
-    keywords: "h3 collapse expand fold",
-  }),
-  ...blockItems("Bulleted list", {
-    group: "Lists",
-    shortcut: "Mod-Shift-8",
-    markdown: "-",
-    description: "Create a simple bulleted list.",
-    keywords: "ul unordered",
-  }),
-  ...blockItems("Numbered list", {
-    group: "Lists",
-    shortcut: "Mod-Shift-7",
-    markdown: "1.",
-    description: "Create a list with numbering.",
-    keywords: "ol ordered",
-  }),
-  ...blockItems("To-do list", { group: "Lists", markdown: "[]", description: "Track tasks with a to-do list.", keywords: "todo checkbox task" }),
-  ...blockItems("Toggle list", { group: "Lists", markdown: ">", description: "Toggles can hide and show content inside.", keywords: "collapse expand fold" }),
-  ...blockItems("Quote", { group: "Blocks", shortcut: "Mod-Shift-9", markdown: '"', description: "Capture a quote.", keywords: "blockquote" }),
-  ...blockItems("Code", { group: "Blocks", shortcut: "Mod-Alt-c", markdown: "```", description: "Capture a code snippet.", keywords: "codeblock pre" }),
-  ...blockItems("Callout", { group: "Blocks", description: "Make writing stand out.", keywords: "note aside" }),
-  {
-    label: "Divider",
-    group: "Blocks",
-    markdown: "---",
-    description: "Visually divide blocks.",
-    icon: EditorIcons.divider,
-    keywords: "hr rule line",
-    command: insertHorizontalRule(),
-    node: "horizontal_rule",
-  },
-  {
-    label: "Block equation",
-    group: "Math",
-    markdown: "$$",
-    description: "Display a standalone equation.",
-    icon: EditorIcons.mathBlock,
-    keywords: "math tex latex katex",
-    command: insertMathBlock(),
-    node: "math_block",
-  },
-  {
-    label: "Inline equation",
-    group: "Math",
-    shortcut: "Mod-Alt-e",
-    description: "Insert an equation in a line.",
-    icon: EditorIcons.mathInline,
-    keywords: "math tex latex katex",
-    command: insertMathInline(),
-    node: "math_inline",
-  },
-  {
-    label: "Date",
-    group: "Inline",
-    description: "Insert today's date, then pick another.",
-    icon: EditorIcons.date,
-    keywords: "today calendar day mention reminder",
-    command: insertDateMention({ open: true }),
-    node: "mention",
-  },
-  {
-    label: "Table",
-    group: "Blocks",
-    description: "Add a simple table.",
-    icon: EditorIcons.table,
-    keywords: "grid",
-    command: insertTable({ rows: 3, columns: 3 }),
-    node: "table",
-  },
-  {
-    label: "Image",
-    group: "Media",
-    description: "Upload or embed with a link.",
-    icon: EditorIcons.image,
-    keywords: "picture photo img figure",
-    command: insertMedia("image"),
-    node: "image",
-  },
-  {
-    label: "Video",
-    group: "Media",
-    description: "Upload, or embed from YouTube or Vimeo.",
-    icon: EditorIcons.videoEmbed,
-    keywords: "movie film clip mp4 player",
-    command: insertMedia("video"),
-    node: "video",
-  },
-  {
-    label: "File",
-    group: "Media",
-    description: "Upload or embed with a link.",
-    icon: EditorIcons.file,
-    keywords: "attachment upload pdf document download",
-    command: insertMedia("file"),
-    node: "file",
-  },
-  {
-    label: "Embed",
-    group: "Media",
-    description: "Embed a page from a link.",
-    icon: EditorIcons.embed,
-    keywords: "iframe video youtube vimeo loom figma codepen maps spotify tweet x",
-    command: insertEmbed(),
-    node: "embed",
-  },
-  ...[2, 3, 4, 5].map(
-    (count): SlashItem => ({
-      label: `${count} columns`,
-      group: "Layout",
-      description: `Create ${count} columns of blocks.`,
-      icon: count === 2 ? EditorIcons.columns2 : EditorIcons.columns3,
-      keywords: "columns layout side",
-      command: insertColumns(count),
-      node: "column_list",
-    }),
-  ),
-  {
-    label: "Table of contents",
-    group: "Blocks",
-    description: "Show an outline of your page.",
-    icon: EditorIcons.tableOfContents,
-    keywords: "toc outline",
-    command: insertTableOfContents(),
-    node: "table_of_contents",
-  },
+export const SLASH_ORDER = [
+  "text",
+  "heading-1",
+  "heading-2",
+  "heading-3",
+  "heading-4",
+  "toggle-heading-1",
+  "toggle-heading-2",
+  "toggle-heading-3",
+  "bulleted-list",
+  "numbered-list",
+  "to-do-list",
+  "toggle-list",
+  "quote",
+  "code",
+  "callout",
+  "divider",
+  "math-block",
+  "math-inline",
+  "date",
+  "table",
+  "image",
+  "video",
+  "file",
+  "embed",
+  "columns-2",
+  "columns-3",
+  "columns-4",
+  "columns-5",
+  "table-of-contents",
 ];
+
+/** The heading each group is listed under. Groups show in the order their first block comes. */
+export const SLASH_GROUPS: Readonly<Record<string, string>> = {
+  text: "Headings",
+  list: "Lists",
+  block: "Blocks",
+  math: "Math",
+  inline: "Inline",
+  media: "Media",
+  layout: "Layout",
+};
 
 const SYMBOLS: Record<string, string> = { Mod: "⌘", Alt: "⌥", Shift: "⇧", Ctrl: "⌃" };
 
 /** `Mod-Alt-1` as the keys a Mac shows, one by one: ⌘ ⌥ 1. */
 export const keysOf = (shortcut: string) => shortcut.split(/-(?!$)/).map((key) => SYMBOLS[key] ?? key.toUpperCase());
 
-/** A block as a completion: the node it makes, so it's offered only where the schema has one. */
+/** A block type as a completion. */
 export interface BlockCompletion extends MenuCompletion {
-  node?: string;
+  /** Its block type's id. */
+  id: string;
   /** What the description, under or after the label, says. */
   description?: string;
   /** The Markdown that makes the block, at the row's end. */
@@ -224,27 +78,35 @@ export const runBlock = (command: Command) => (view: EditorView, _: unknown, fro
   command(view.state, view.dispatch, view);
 };
 
-/** A block as a row of the `/` list, under its group; `completion` overrides any of it (the icon's size, a section of its own). */
-export function blockCompletion(item: SlashItem, completion: Partial<BlockCompletion> = {}): BlockCompletion {
+/** A block type as a row of the `/` list, under its group: it runs `insert`, or `turnInto`. `completion` overrides any of it (the icon's size, a section of its own). */
+export function blockCompletion(type: BlockType, completion: Partial<BlockCompletion> = {}): BlockCompletion {
+  const Icon = blockIcon(type);
+  const command = type.insert ?? type.turnInto;
   return {
-    label: item.label,
-    keywords: item.keywords?.split(" "),
-    section: item.group,
-    icon: <item.icon className="size-(--editor-menu-icon-glyph-size)" />,
-    shortcut: item.shortcut && keysOf(item.shortcut),
-    description: item.description,
-    markdown: item.markdown,
-    node: item.node,
-    apply: runBlock(item.command),
+    id: type.id,
+    label: type.title,
+    keywords: type.keywords && [...type.keywords],
+    section: SLASH_GROUPS[type.group] ?? type.group,
+    icon: Icon && <Icon className="size-(--editor-menu-icon-glyph-size)" />,
+    shortcut: type.keys && keysOf(type.keys),
+    description: type.description,
+    markdown: type.markdown,
+    apply: command ? runBlock(command) : () => {},
     ...completion,
   };
 }
 
 export interface SlashCompletionsOptions {
-  /** Each block as a row; `blockCompletion` by default. */
-  toCompletion?: (item: SlashItem) => BlockCompletion;
-  /** Rows before the blocks while nothing is typed after `/`: a Suggested section. */
-  suggested?: BlockCompletion[];
+  /** Which block types it offers; every one the editor has by default. */
+  filter?: (type: BlockType) => boolean;
+  /** Their order, by id: `SLASH_ORDER` by default. */
+  order?: readonly string[];
+  /** Words for some block types, by id (`BlockTypeLabels`). */
+  labels?: BlockTypeLabels;
+  /** Each block type as a row; `blockCompletion` by default. */
+  toCompletion?: (type: BlockType) => BlockCompletion;
+  /** Rows before the blocks while nothing is typed after `/`, from the block types offered: a Suggested section. */
+  suggested?: (types: readonly BlockType[]) => BlockCompletion[];
   /** Keep the list up when nothing matches, for the menu's `empty`: always, or for this many characters past the last match. */
   keepEmpty?: boolean | number;
   /** End the list with an option that closes it, for the menu's `closeOption` row. */
@@ -254,25 +116,45 @@ export interface SlashCompletionsOptions {
 }
 
 /**
- * The `/` completions: the blocks the editor's schema has, so a message box without tables never
- * offers "Table". Picking one removes the `/query` and runs its command.
+ * The `/` completions: the block types the editor's extensions add (`blockTypesOf`), so a message
+ * box without tables never offers "Table". Picking one removes the `/query` and runs its command.
  */
-export function slashCompletions(
-  items: SlashItem[],
-  { toCompletion = (item) => blockCompletion(item), suggested = [], keepEmpty, closeOption, placeholder }: SlashCompletionsOptions = {},
-): CompletionSource<BlockCompletion> {
-  const blocks = items.map(toCompletion);
+export function slashCompletions({
+  filter = () => true,
+  order = SLASH_ORDER,
+  labels = {},
+  toCompletion = (type) => blockCompletion(type),
+  suggested,
+  keepEmpty,
+  closeOption,
+  placeholder,
+}: SlashCompletionsOptions = {}): CompletionSource<BlockCompletion> {
+  // The rows for each editor's block types, made once.
+  const rows = new WeakMap<readonly BlockType[], { blocks: BlockCompletion[]; suggested: BlockCompletion[] }>();
+  const rowsFor = (all: readonly BlockType[]) => {
+    let made = rows.get(all);
+    if (!made) {
+      const types = inOrder(all, order)
+        .filter(filter)
+        .map((type) => {
+          const words = labels[type.id];
+          return words ? { ...type, title: words.title ?? type.title, description: words.description ?? type.description } : type;
+        });
+      made = { blocks: types.map(toCompletion), suggested: suggested?.(types) ?? [] };
+      rows.set(all, made);
+    }
+    return made;
+  };
   return (ctx) => {
     const at = ctx.trigger("/");
     if (!at) return null;
-    const nodes = ctx.state.schema.nodes;
-    const offered = (at.query ? blocks : [...suggested, ...blocks]).filter((b) => !b.node || b.node in nodes);
+    const { blocks, suggested: first } = rowsFor(blockTypesOf(ctx.state));
     return {
       from: at.from,
       queryFrom: at.queryFrom,
-      options: offered,
+      options: at.query ? blocks : [...first, ...blocks],
       // Asked again when the query starts or empties, for the suggested rows to come and go.
-      validFor: suggested.length ? (query: string) => !query === !at.query : /^\S*$/,
+      validFor: first.length ? (query: string) => !query === !at.query : /^\S*$/,
       keepEmpty,
       closeOption,
       placeholder,
@@ -326,21 +208,24 @@ function BlockRow({ option }: { option: Option<BlockCompletion> }) {
 }
 
 /**
- * The `/` menu of blocks, on `AutocompleteMenu`: it adds `slashCompletions(items)` to the editor
- * while it is mounted. Styled by the --editor-menu-* tokens.
+ * The `/` menu of the editor's block types, on `AutocompleteMenu`: it adds `slashCompletions()` to
+ * the editor while it is mounted, in the words of the nearest `BlockTypeLabels`. Styled by the
+ * --editor-menu-* tokens.
  */
 export function SlashMenu({
-  items = basicBlocks,
+  filter,
   empty = "No results",
   className,
 }: {
-  items?: SlashItem[];
+  /** Which block types it offers; every one the editor has by default. Keep it the same between renders. */
+  filter?: (type: BlockType) => boolean;
   /** What shows when nothing matches, for two characters past the last match; Enter then closes the menu and keeps the text. */
   empty?: ReactNode;
   className?: string;
 }) {
+  const labels = useContext(BlockTypeLabels);
   // With nothing matching, "No results" stays for two more characters, then the menu closes and the text stays, as in Notion.
-  useExtension(useMemo(() => completionSources.of(slashCompletions(items, { keepEmpty: 2 })), [items]));
+  useExtension(useMemo(() => completionSources.of(slashCompletions({ filter, labels, keepEmpty: 2 })), [filter, labels]));
   return (
     <AutocompleteMenu<BlockCompletion> aria-label="Blocks" trigger="/" menu="blocks" empty={empty} className={className}>
       {(option) => <BlockRow option={option} />}

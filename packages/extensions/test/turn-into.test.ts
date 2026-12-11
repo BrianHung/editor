@@ -6,7 +6,7 @@ import { undo } from "../src/history";
 import { toggleBulletList, toggleOrderedList } from "../src/list";
 import { setParagraph } from "../src/paragraph";
 import { setToggleHeading } from "../src/toggle-heading";
-import { turnInto } from "../src/turn-into";
+import { turnInto } from "@editor-components/core";
 import { defineBasicExtension } from "../src/basic";
 
 let current: ReturnType<typeof setup> | undefined;

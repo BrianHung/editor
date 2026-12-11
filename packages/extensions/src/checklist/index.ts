@@ -1,4 +1,4 @@
-import { defineInputRule, defineKeymap, defineNodes, definePlugin, enter, setBlockType, union } from "@editor-components/core";
+import { blockTypes, defineInputRule, defineKeymap, defineNodes, definePlugin, enter, isActive, setBlockType, turnInto, union } from "@editor-components/core";
 import { splitBlockAs } from "prosemirror-commands";
 import { type Command, Plugin } from "prosemirror-state";
 import { textblockRule } from "../utils/rules";
@@ -108,5 +108,17 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
     defineKeymap({ "Mod-Enter": toggleChecked() }),
     defineInputRule(({ schema }) => textblockRule(/^\[( |x)?\]\s$/, nodeType(schema, "checklist_item"), (m) => ({ checked: m[1] === "x" }))),
     definePlugin(pressToTick()),
+    blockTypes.of({
+      id: "to-do-list",
+      title: "To-do list",
+      description: "Track tasks with a to-do list.",
+      group: "list",
+      keywords: ["todo", "checkbox", "task"],
+      icon: "todoList",
+      markdown: "[]",
+      node: "checklist_item",
+      turnInto: turnInto(setChecklist()),
+      isActive: (state) => isActive(state, "checklist_item"),
+    }),
   );
 }

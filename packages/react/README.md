@@ -41,11 +41,13 @@ For a view you own (a composer's or a field's, mounted by your own code), `<Edit
 
 `defineNodeComponents({ image: ImageView })` draws node types with React components, through react-prosemirror (`defineMarkComponents` marks). A component passes its `ref` to its outer element and `nodeProps.contentDOMRef` to the element holding `children`; a part inside it (a caption, a toolbar) reads the same `nodeProps` with `useNodeProps()` rather than taking them as a prop.
 
+`useBlockTypes()` returns the kinds of block the editor offers (core's `blockTypesOf`: what each extension adds), for a `/` menu, a block's "Turn into" or a toolbar's block menu. Their words come from the nearest `BlockTypeLabels`, by id, so an app says them in its own language without touching the extensions: `<BlockTypeLabels.Provider value={{ "heading-1": { title: "Titre 1" } }}>`.
+
 ## Entry points
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCompartment`, `useExtension`, `useKeymap`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `PortalContainerProvider`, `usePortalContainer`, `ModeLabels`, `defaultModeLabels`, `shallowEqual` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCompartment`, `useExtension`, `useKeymap`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `PortalContainerProvider`, `usePortalContainer`, `ModeLabels`, `defaultModeLabels`, `useBlockTypes`, `BlockTypeLabels`, `defaultBlockTypeLabels`, `shallowEqual` |
 | `/tokens.css` | Design tokens (`--editor-*`), light and dark |
 | `/content.css` | Typography for the document, at zero specificity |
 | `/theme.css` | Tailwind v4 utilities for the tokens |
@@ -140,7 +142,7 @@ Override tokens with `stylex.createTheme(tokens, { ... })`. The file ships as `d
 
 ## Registry
 
-Styled components are in a shadcn registry on the docs site, not in this package: `npx shadcn@latest add https://editor-components.brianhung.me/r/page-editor.json`. Each item names the package versions it was built for. The editors are `page-editor` and `message-composer`, with `comment-composer` composed from its parts. The menus are `slash-menu`, `mention-menu`, `emoji-menu`, `emoji-picker`, `color-menu` (with the colors it offers in `color-palette`), `code-language-menu` and `autocomplete-menu`, with `editor-menu` and `editor-tooltip` beneath them. The controls are `formatting-toolbar`, `block-handle`, `link-popover`, `find-bar`, `math-editor`, `media-controls` (with `image-controls`, `video-controls`, `file-block` and `embed-controls` on it), `table-controls`, `column-controls` and `diagram-viewer`. The cards are `link-preview` and `page-preview`, the outlines `table-of-contents` and `page-outline`, `editor-icons` has the icons, and `block-types` the kinds of block the toolbar, the block menu and the slash menu offer. The floating ones are built on [Base UI](https://base-ui.com); the toolbar's keyboard handling is React Aria's.
+Styled components are in a shadcn registry on the docs site, not in this package: `npx shadcn@latest add https://editor-components.brianhung.me/r/page-editor.json`. Each item names the package versions it was built for. The editors are `page-editor` and `message-composer`, with `comment-composer` composed from its parts. The menus are `slash-menu`, `mention-menu`, `emoji-menu`, `emoji-picker`, `color-menu` (with the colors it offers in `color-palette`), `code-language-menu` and `autocomplete-menu`, with `editor-menu` and `editor-tooltip` beneath them. The controls are `formatting-toolbar`, `block-handle`, `link-popover`, `find-bar`, `math-editor`, `media-controls` (with `image-controls`, `video-controls`, `file-block` and `embed-controls` on it), `table-controls`, `column-controls` and `diagram-viewer`. The cards are `link-preview` and `page-preview`, the outlines `table-of-contents` and `page-outline`, `editor-icons` has the icons, and `block-types` how the editor's block types look in the toolbar, the block menu and the slash menu (their icons and order); the block types themselves come from the extensions. The floating ones are built on [Base UI](https://base-ui.com); the toolbar's keyboard handling is React Aria's.
 
 ## License
 

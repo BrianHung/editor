@@ -1,4 +1,4 @@
-import { defineInputRule, defineNodes, deleteBackward, union } from "@editor-components/core";
+import { blockTypes, defineInputRule, defineNodes, deleteBackward, turnInto, union } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 import { NodeRange } from "prosemirror-model";
 import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
@@ -123,6 +123,20 @@ export function defineToggleHeading({ labels }: ToggleHeadingOptions = {}) {
           const tr = state.tr.delete(start, end);
           return wrapInToggleHeading(tr, start, $start.parent.attrs.level) ? tr : null;
         }),
+    ),
+    ...[1, 2, 3].map((level) =>
+      blockTypes.of({
+        id: `toggle-heading-${level}`,
+        title: `Toggle heading ${level}`,
+        description: `Hide content inside a ${["large", "medium", "small"][level - 1]} heading.`,
+        group: "text",
+        keywords: [`h${level}`, "collapse", "expand", "fold"],
+        icon: `toggleHeading${level}`,
+        markdown: `${"#".repeat(level)} >`,
+        node: "toggle_heading",
+        turnInto: turnInto(setToggleHeading({ level }), { into: "toggle_heading", children: true }),
+        isActive: (state) => isToggleHeading(state, level),
+      }),
     ),
   );
 }

@@ -1,4 +1,5 @@
-import { defineBlockWidth, defineNodes, union } from "@editor-components/core";
+import { blockTypes, defineBlockWidth, defineNodes, union } from "@editor-components/core";
+import { insertMedia } from "./commands";
 import type { DOMOutputSpec, Node, NodeSpec, TagParseRule } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
 import { defineMediaBlock, isFileURL, isSafeMediaSrc, type MediaFileOptions } from "./blocks";
@@ -195,6 +196,16 @@ export function defineImage({ upload, accept = (file) => file.type.startsWith("i
       measure: measureImage,
       link: (url) => (isImageSrc(url) ? { src: url.trim() } : null),
       fileURL: isImageURL,
+    }),
+    blockTypes.of({
+      id: "image",
+      title: "Image",
+      description: "Upload or embed with a link.",
+      group: "media",
+      keywords: ["picture", "photo", "img", "figure"],
+      icon: "image",
+      node: "image",
+      insert: insertMedia("image"),
     }),
   );
 }

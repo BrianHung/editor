@@ -75,5 +75,7 @@ export {
   type FilePasteOptions,
   formatFileSize,
 } from "./files";
+export { type BlockType, blockTypeOf, blockTypes, blockTypesOf } from "./block-types";
+export { type TurnIntoOptions, turnInto } from "./turn-into";
 export { isSafeURL, type SafeURLOptions } from "./url";
 export { type BlockWidth, type BlockWidthOptions, blockWidthOf, defineBlockWidth, setBlockWidth } from "./width";

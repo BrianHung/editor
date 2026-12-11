@@ -1,14 +1,10 @@
 import { Priority, defineKeymap, withPriority } from "@editor-components/core";
 import { setCodeBlock } from "@editor-components/code-block";
 import { toggleBlockquote } from "@editor-components/extensions/blockquote";
-import { toggleCallout } from "@editor-components/extensions/callout";
 import { setChecklist } from "@editor-components/extensions/checklist";
-import { setHeading } from "@editor-components/extensions/heading";
 import { insertHorizontalRule } from "@editor-components/extensions/horizontal-rule";
-import { toggleBulletList, toggleOrderedList } from "@editor-components/extensions/list";
-import { insertMathBlock } from "@editor-components/math";
+import { toggleOrderedList } from "@editor-components/extensions/list";
 import { useExtension } from "@editor-components/react";
-import { insertTable } from "@editor-components/table";
 import { SFChecklist } from "sf-symbols-lib/monochrome/SFChecklist";
 import { SFCurlybraces } from "sf-symbols-lib/monochrome/SFCurlybraces";
 import { SFFunction } from "sf-symbols-lib/monochrome/SFFunction";
@@ -18,10 +14,10 @@ import { SFListNumber } from "sf-symbols-lib/monochrome/SFListNumber";
 import { SFMinus } from "sf-symbols-lib/monochrome/SFMinus";
 import { SFQuoteOpening } from "sf-symbols-lib/monochrome/SFQuoteOpening";
 import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
-import { LISTS as LIST_BLOCKS, restyle, TEXT_BLOCKS } from "@/components/ui/block-types";
+import { type BlockLooks, LIST_TYPES } from "@/components/ui/block-types";
+import type { EditorIcon } from "@/components/ui/editor-icons";
 import { BlockMenu, BubbleToolbar, CodeBlockButton, LinkButton, MarkButtons, QuoteButton } from "@/components/ui/formatting-toolbar";
 import { openLink } from "@/components/page-editor";
-import type { SlashItem } from "@/components/ui/slash-menu";
 
 /** A heading's glyph, H with its level below: type, not an icon. */
 function HeadingGlyph({ level, className }: { level: number; className?: string }) {
@@ -35,53 +31,30 @@ const H1 = ({ className }: { className?: string }) => <HeadingGlyph level={1} cl
 const H2 = ({ className }: { className?: string }) => <HeadingGlyph level={2} className={className} />;
 const H3 = ({ className }: { className?: string }) => <HeadingGlyph level={3} className={className} />;
 
-/** The `/` menu's blocks, in Linear's order and words, with Linear's keys. */
-export const LINEAR_BLOCKS: SlashItem[] = [
-  { label: "Heading 1", group: "Headings", shortcut: "Mod-Alt-1", icon: H1, keywords: "h1 title", command: setHeading({ level: 1 }), node: "heading" },
-  { label: "Heading 2", group: "Headings", shortcut: "Mod-Alt-2", icon: H2, keywords: "h2", command: setHeading({ level: 2 }), node: "heading" },
-  { label: "Heading 3", group: "Headings", shortcut: "Mod-Alt-3", icon: H3, keywords: "h3", command: setHeading({ level: 3 }), node: "heading" },
-  {
-    label: "Bulleted list",
-    group: "Lists",
-    shortcut: "Mod-Shift-8",
-    icon: SFListBullet,
-    keywords: "ul unordered",
-    command: toggleBulletList(),
-    node: "bullet_list",
-  },
-  {
-    label: "Numbered list",
-    group: "Lists",
-    shortcut: "Mod-Shift-9",
-    icon: SFListNumber,
-    keywords: "ol ordered",
-    command: toggleOrderedList(),
-    node: "ordered_list",
-  },
-  {
-    label: "Checklist",
-    group: "Lists",
-    shortcut: "Mod-Shift-7",
-    icon: SFChecklist,
-    keywords: "todo task checkbox",
-    command: setChecklist(),
-    node: "checklist_item",
-  },
-  { label: "Blockquote", group: "Blocks", shortcut: "Alt-Shift-.", icon: SFQuoteOpening, keywords: "quote", command: toggleBlockquote(), node: "blockquote" },
-  { label: "Callout", group: "Blocks", icon: SFLightbulb, keywords: "note", command: toggleCallout(), node: "callout" },
-  { label: "Code block", group: "Blocks", shortcut: "Mod-Shift-\\", icon: SFCurlybraces, keywords: "pre", command: setCodeBlock(), node: "code_block" },
-  { label: "Table", group: "Blocks", icon: SFTablecells, keywords: "grid", command: insertTable({ rows: 3, columns: 3 }), node: "table" },
-  {
-    label: "Divider",
-    group: "Blocks",
-    shortcut: "Mod-Shift--",
-    icon: SFMinus,
-    keywords: "hr rule line",
-    command: insertHorizontalRule(),
-    node: "horizontal_rule",
-  },
-  { label: "LaTeX math block", group: "Blocks", icon: SFFunction, keywords: "equation tex katex", command: insertMathBlock(), node: "math_block" },
-];
+/** How Linear's `/` menu says a block type: its words, icon, keys and group. */
+export interface LinearBlock {
+  label: string;
+  icon: EditorIcon;
+  keys?: string;
+  keywords: string[];
+  group: "Headings" | "Lists" | "Blocks";
+}
+
+/** The `/` menu's block types, in Linear's order and words, with Linear's keys. */
+export const LINEAR_BLOCKS: Readonly<Record<string, LinearBlock>> = {
+  "heading-1": { label: "Heading 1", group: "Headings", keys: "Mod-Alt-1", icon: H1, keywords: ["h1", "title"] },
+  "heading-2": { label: "Heading 2", group: "Headings", keys: "Mod-Alt-2", icon: H2, keywords: ["h2"] },
+  "heading-3": { label: "Heading 3", group: "Headings", keys: "Mod-Alt-3", icon: H3, keywords: ["h3"] },
+  "bulleted-list": { label: "Bulleted list", group: "Lists", keys: "Mod-Shift-8", icon: SFListBullet, keywords: ["ul", "unordered"] },
+  "numbered-list": { label: "Numbered list", group: "Lists", keys: "Mod-Shift-9", icon: SFListNumber, keywords: ["ol", "ordered"] },
+  "to-do-list": { label: "Checklist", group: "Lists", keys: "Mod-Shift-7", icon: SFChecklist, keywords: ["todo", "task", "checkbox"] },
+  quote: { label: "Blockquote", group: "Blocks", keys: "Alt-Shift-.", icon: SFQuoteOpening, keywords: ["quote"] },
+  callout: { label: "Callout", group: "Blocks", icon: SFLightbulb, keywords: ["note"] },
+  code: { label: "Code block", group: "Blocks", keys: "Mod-Shift-\\", icon: SFCurlybraces, keywords: ["pre"] },
+  table: { label: "Table", group: "Blocks", icon: SFTablecells, keywords: ["grid"] },
+  divider: { label: "Divider", group: "Blocks", keys: "Mod-Shift--", icon: SFMinus, keywords: ["hr", "rule", "line"] },
+  "math-block": { label: "LaTeX math block", group: "Blocks", icon: SFFunction, keywords: ["equation", "tex", "katex"] },
+};
 
 const linearKeys = withPriority(
   defineKeymap({
@@ -101,23 +74,27 @@ export function LinearKeys() {
 }
 
 /** Text and headings 1 to 3, Linear's, in its words and keys, with no icons. */
-const TEXT = restyle(TEXT_BLOCKS.slice(0, 4), [
-  { label: "Regular text", shortcut: "⌘⌥0", icon: undefined },
-  ...[1, 2, 3].map((level) => ({
-    content: <span className={`font-semibold leading-5 ${["", "text-[15px]", "text-[14px]", "text-[13px]"][level]}`}>{`Heading ${level}`}</span>,
-    shortcut: `⌘⌥${level}`,
-    icon: undefined,
-  })),
-]);
+const TEXT = ["text", "heading-1", "heading-2", "heading-3"];
+const TEXT_LOOKS: BlockLooks = {
+  text: { label: "Regular text", shortcut: "⌘⌥0", icon: undefined },
+  ...Object.fromEntries(
+    [1, 2, 3].map((level) => [
+      `heading-${level}`,
+      {
+        content: <span className={`font-semibold leading-5 ${["", "text-[15px]", "text-[14px]", "text-[13px]"][level]}`}>{`Heading ${level}`}</span>,
+        shortcut: `⌘⌥${level}`,
+        icon: undefined,
+      },
+    ]),
+  ),
+};
 
 /** Lists in Linear's words, with its icons. */
-const LINEAR_LISTS = [
-  { label: "List", icon: SFListBullet },
-  { label: "Numbered list", icon: SFListNumber },
-  { label: "Checklist", icon: SFChecklist },
-];
-// The same words for nested lists' three and flat lists'.
-const LISTS = restyle(LIST_BLOCKS, [...LINEAR_LISTS, ...LINEAR_LISTS]);
+const LIST_LOOKS: BlockLooks = {
+  "bulleted-list": { label: "List", icon: SFListBullet },
+  "numbered-list": { label: "Numbered list", icon: SFListNumber },
+  "to-do-list": { label: "Checklist", icon: SFChecklist },
+};
 
 /** Linear's dropdowns are smaller than its `/` menu: 200px wide, 28px rows, radius 8. */
 const DROPDOWN =
@@ -130,7 +107,7 @@ const DROPDOWN =
 export function LinearToolbar() {
   return (
     <BubbleToolbar placement="above">
-      <BlockMenu label="Text style" choices={TEXT} contentClassName={DROPDOWN} trigger={() => <span className="px-0.5 text-[13px]">Aa</span>} />
+      <BlockMenu label="Text style" ids={TEXT} looks={TEXT_LOOKS} contentClassName={DROPDOWN} trigger={() => <span className="px-0.5 text-[13px]">Aa</span>} />
       <MarkButtons marks={["strong", "em", "strike", "underline"]} />
       <LinkButton onLink={openLink} />
       <QuoteButton title="Blockquote ⌥⇧." />
@@ -138,7 +115,8 @@ export function LinearToolbar() {
       <CodeBlockButton title="Code block ⌘⇧\" />
       <BlockMenu
         label="List"
-        choices={LISTS}
+        ids={LIST_TYPES}
+        looks={LIST_LOOKS}
         contentClassName={DROPDOWN}
         trigger={(current) => (current?.icon ? <current.icon className="size-4" /> : <SFListBullet className="size-4" />)}
       />

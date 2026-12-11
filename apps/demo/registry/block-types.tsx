@@ -1,134 +1,92 @@
 "use client";
 
-import { setCodeBlock } from "@editor-components/code-block";
-import { isActive } from "@editor-components/core";
-import { toggleBlockquote } from "@editor-components/extensions/blockquote";
-import { toggleCallout } from "@editor-components/extensions/callout";
-import { setChecklist } from "@editor-components/extensions/checklist";
-import { type ListKind, listKindOf, toggleList } from "@editor-components/extensions/flat-list";
-import { setHeading } from "@editor-components/extensions/heading";
-import { toggleBulletList, toggleOrderedList } from "@editor-components/extensions/list";
-import { setParagraph } from "@editor-components/extensions/paragraph";
-import { isToggleHeading, setToggleHeading } from "@editor-components/extensions/toggle-heading";
-import { toggleToggleList } from "@editor-components/extensions/toggle-list";
-import { turnInto } from "@editor-components/extensions/turn-into";
-import type { Command, EditorState } from "prosemirror-state";
-import type { ReactNode } from "react";
+import { type BlockType, blockTypeOf } from "@editor-components/core";
+import { useBlockTypes } from "@editor-components/react";
+import type { EditorState } from "prosemirror-state";
+import { type ReactNode, useMemo } from "react";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 
 /*
- * The kinds of block text can be, each with its command and how to tell the selection is one: what
- * the toolbar's block menu, a block's "Turn into" and the / menu offer.
+ * The kinds of block the editor offers come from its extensions (`blockTypes` in
+ * @editor-components/core): each adds its own, with its words, keys and commands. This file is how
+ * they look: the icon for each, and the order and rows of the toolbar's block menu and a block's
+ * "Turn into".
  */
 
-export interface Choice {
+const ICONS: Readonly<Record<string, EditorIcon>> = EditorIcons;
+
+/** The icon a block type names, from `EditorIcons`. */
+export const blockIcon = (type: BlockType): EditorIcon | undefined => (type.icon ? ICONS[type.icon] : undefined);
+
+/** A block type as a menu's row: its type, and how the row says it. */
+export interface BlockChoice {
+  type: BlockType;
   label: string;
   /** Shown instead of the label: the label in its heading's size. */
   content?: ReactNode;
   /** The keys that do the same, as shown: ⌘⌥1. */
   shortcut?: string;
   icon?: EditorIcon;
-  /** The node it makes; offered only when the schema has it. */
-  node: string;
-  attrs?: Record<string, unknown>;
-  /** Whether the selection is this kind of block, when `node` and `attrs` can't tell; it wins over the others then. */
-  active?: (state: EditorState) => boolean;
-  command: Command;
 }
 
-/**
- * Choices in a style's own words: each override, by position, replaces what it names (a label, a
- * shortcut, an icon) or adds a field of the style's own, and the commands stay these.
- */
-export const restyle = <C extends object, X extends object>(choices: readonly C[], overrides: readonly X[]): (Omit<C, keyof X> & X)[] =>
-  choices.map((choice, i): Omit<C, keyof X> & X => ({ ...choice, ...(overrides[i] as X) }));
+/** How a style says some block types, by id: each replaces what it names (a label, a shortcut, an icon). */
+export type BlockLooks = Readonly<Record<string, Partial<Omit<BlockChoice, "type">>>>;
 
-/** Whether a choice describes the selection. */
-export const isChoiceActive = (state: EditorState, c: Choice) => (c.active ? c.active(state) : isActive(state, c.node, c.attrs));
+/** "Turn into"'s order: text, headings, lists, code, quote, callout, toggle headings. Others the editor has come after. */
+export const TURN_INTO_ORDER = [
+  "text",
+  "heading-1",
+  "heading-2",
+  "heading-3",
+  "heading-4",
+  "bulleted-list",
+  "numbered-list",
+  "to-do-list",
+  "toggle-list",
+  "code",
+  "quote",
+  "callout",
+  "toggle-heading-1",
+  "toggle-heading-2",
+  "toggle-heading-3",
+];
 
-/** The choice that says the most about the selection: its own test, then a block that wraps text (a list, a quote), then the rest. */
-export const currentChoice = <C extends Choice>(state: EditorState, choices: C[]) => {
-  const on = choices.filter((c) => isChoiceActive(state, c));
-  return on.find((c) => c.active) ?? on.find((c) => c.node !== "paragraph") ?? on[0];
+/** The toolbar's list menu: the lists, not toggle lists. */
+export const LIST_TYPES = ["bulleted-list", "numbered-list", "to-do-list"];
+
+/** `types` in `order` by id, those it doesn't name after, as they came. */
+export const inOrder = (types: readonly BlockType[], order: readonly string[]): BlockType[] => {
+  const rank = (type: BlockType) => {
+    const at = order.indexOf(type.id);
+    return at < 0 ? order.length : at;
+  };
+  return [...types].sort((a, b) => rank(a) - rank(b));
 };
 
-/*
- * Each choice's command goes through `turnInto`, so it works from any block: a list item, quote,
- * callout or toggle heading leaves its wrapper and becomes the kind picked, in one undoable step.
- * A choice that wraps (a list, a quote) takes the block's children in with it.
- */
-const wraps = (node: string, command: Command) => turnInto(command, { into: node, children: true });
+export interface BlockChoicesOptions {
+  /** Only the types of these ids, in this order. By default every type that "Turn into" can make, in `TURN_INTO_ORDER`. */
+  ids?: readonly string[];
+  looks?: BlockLooks;
+}
 
-/** "Turn into" choices for toggle headings of levels 1 to 3. */
-export const TOGGLE_HEADINGS: Choice[] = [1, 2, 3].map((level) => ({
-  label: `Toggle heading ${level}`,
-  icon: [EditorIcons.toggleHeading1, EditorIcons.toggleHeading2, EditorIcons.toggleHeading3][level - 1],
-  node: "toggle_heading",
-  active: (state: EditorState) => isToggleHeading(state, level),
-  command: wraps("toggle_heading", setToggleHeading({ level })),
-}));
+/** The block types the editor has, as rows: each its title and icon, or what `looks` says for it. */
+export function blockChoices(types: readonly BlockType[], { ids, looks = {} }: BlockChoicesOptions = {}): BlockChoice[] {
+  const offered = ids ? inOrder(types, ids).filter((type) => ids.includes(type.id)) : inOrder(types, TURN_INTO_ORDER).filter((type) => type.turnInto);
+  return offered.map((type) => ({ type, label: type.title, icon: blockIcon(type), ...looks[type.id] }));
+}
 
-/** Text and headings of levels 1 to 4, as Notion offers. */
-export const TEXT_BLOCKS: Choice[] = [
-  { label: "Text", icon: EditorIcons.text, node: "paragraph", command: turnInto(setParagraph()) },
-  ...[1, 2, 3, 4].map((level) => ({
-    label: `Heading ${level}`,
-    icon: [EditorIcons.heading1, EditorIcons.heading2, EditorIcons.heading3, EditorIcons.heading4][level - 1],
-    node: "heading",
-    attrs: { level },
-    command: turnInto(setHeading({ level })),
-  })),
-];
+/** `blockChoices` for the editor's block types, kept while they stay the same. */
+export function useBlockChoices(options: BlockChoicesOptions = {}): BlockChoice[] {
+  const types = useBlockTypes();
+  const { ids, looks } = options;
+  return useMemo(() => blockChoices(types, { ids, looks }), [types, ids, looks]);
+}
 
-/** Whether the selection starts in the title of an item of this list: a block further down an item is its child. */
-const itemOf = (list: string) => (state: EditorState) => {
-  const { $from } = state.selection;
-  return $from.depth >= 2 && $from.index(-1) === 0 && $from.node(-2).type.name === list;
+/** The choice the selection is in (`blockTypeOf`): a list says more than the paragraph in it. */
+export const currentChoice = <C extends BlockChoice>(state: EditorState, choices: readonly C[]): C | undefined => {
+  const type = blockTypeOf(
+    state,
+    choices.map((c) => c.type),
+  );
+  return choices.find((c) => c.type === type);
 };
-
-/** A flat list's kind of item, for a schema with flat lists: the selection starts in an item of the kind. */
-const flat = (label: string, icon: EditorIcon, kind: ListKind): Choice => ({
-  label,
-  icon,
-  node: "list",
-  active: (state) => listKindOf(state) === kind,
-  command: wraps("list", toggleList({ kind })),
-});
-
-/** Bulleted, numbered and to-do lists: nested lists' three, then flat lists' (a schema has one or the other). */
-export const LISTS: Choice[] = [
-  {
-    label: "Bulleted list",
-    icon: EditorIcons.bulletList,
-    node: "bullet_list",
-    active: itemOf("bullet_list"),
-    command: wraps("bullet_list", toggleBulletList()),
-  },
-  {
-    label: "Numbered list",
-    icon: EditorIcons.orderedList,
-    node: "ordered_list",
-    active: itemOf("ordered_list"),
-    command: wraps("ordered_list", toggleOrderedList()),
-  },
-  { label: "To-do list", icon: EditorIcons.todoList, node: "checklist_item", command: turnInto(setChecklist()) },
-  flat("Bulleted list", EditorIcons.bulletList, "bullet"),
-  flat("Numbered list", EditorIcons.orderedList, "ordered"),
-  flat("To-do list", EditorIcons.todoList, "task"),
-];
-
-/** A toggle list, for "Turn into", in either kind of list; the toolbar's list menu leaves it out. */
-export const TOGGLE_LISTS: Choice[] = [
-  { label: "Toggle list", icon: EditorIcons.toggleList, node: "toggle_list", active: itemOf("toggle_list"), command: wraps("toggle_list", toggleToggleList()) },
-  flat("Toggle list", EditorIcons.toggleList, "toggle"),
-];
-
-/** Code, quote and callout. */
-export const OTHER_BLOCKS: Choice[] = [
-  { label: "Code", icon: EditorIcons.codeBlock, node: "code_block", command: turnInto(setCodeBlock()) },
-  { label: "Quote", icon: EditorIcons.quote, node: "blockquote", command: wraps("blockquote", toggleBlockquote()) },
-  { label: "Callout", icon: EditorIcons.callout, node: "callout", command: wraps("callout", toggleCallout()) },
-];
-
-/** What "Turn into" offers, in this order, where the schema has it: text, headings, lists, code, quote, callout, toggle headings. */
-export const BLOCKS: Choice[] = [...TEXT_BLOCKS, ...LISTS, ...TOGGLE_LISTS, ...OTHER_BLOCKS, ...TOGGLE_HEADINGS];

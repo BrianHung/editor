@@ -56,6 +56,36 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 
 On a page (`@editor-components/page`), a block can sit wider than the text column. The width is in core because code blocks, rows of columns, embeds and media each declare it without depending on one another, and the React package's `content.css` reads the one attribute they share. `defineBlockWidth({ type, widths })` lets top-level blocks of a type do so: it adds a `layout` attribute, `null` (in the column), `"wide"` or `"full"`, written and read as `data-layout`, and puts `data-layout` on the block's element whatever draws it (a node view too). `setBlockWidth(width, pos)` sets it, and `blockWidthOf(node)` reads it. Each package declares its own blocks; `@editor-components/react/content.css` places them on the page's grid.
 
+## Block types
+
+The kinds of block an editor offers are a facet, `blockTypes`, that each extension adds its own to: `defineHeading()` adds a heading of each level it offers, `defineTable()` a table, `defineColumns()` two to five columns. A `/` menu, a block's "Turn into" and a toolbar's block menu all read `blockTypesOf(state)`, so adding an extension adds its blocks to every menu, and removing one takes them out.
+
+```ts
+import { blockTypeOf, blockTypes, blockTypesOf } from "@editor-components/core";
+
+blockTypesOf(state).map((type) => type.id); // ["text", "heading-1", …, "bulleted-list", "quote", "table"]
+blockTypeOf(state)?.id;                      // "bulleted-list": the kind the selection is in
+
+// A block of your own, offered by every menu.
+blockTypes.of({ id: "chart", title: "Chart", group: "media", icon: "chart", node: "chart", insert: insertChart() });
+```
+
+| Field | What it is |
+|---|---|
+| `id` | The kind, the same whichever extension makes it: a nested list's bulleted list and a flat list's are both `"bulleted-list"`. Labels, icons and an order key on it. |
+| `title`, `description` | Its name and a line on it, in English. A React app replaces them with `BlockTypeLabels` (`@editor-components/react`). |
+| `group` | Its kind, for a menu's sections: `"text"`, `"list"`, `"block"`, `"media"`, `"math"`, `"inline"`, `"layout"`. |
+| `keywords`, `markdown`, `keys` | Other words it is found by, what typed at a line's start makes it (`"##"`), and the keys that make it (`"Mod-Alt-2"`). |
+| `icon` | The icon's name in the app's own set (`"heading2"`). Packages draw no icons; the registry's `block-types` maps names to `editor-icons`. |
+| `node` | The node it makes. |
+| `insert` | What `/` runs to insert one. Without it, `/` runs `turnInto`. |
+| `turnInto` | What "Turn into" runs: the selected blocks become this kind, from any block. Without it, "Turn into" doesn't offer it. |
+| `isActive(state)` | Whether the selection is in one. |
+
+`blockTypeOf(state, types?)` is the kind the selection is in: the list whose item's line it is (not the paragraph in it), a toggle heading's heading as the toggle heading, a heading in a quote as the heading, and a paragraph in a quote as the quote.
+
+`turnInto(command, { into?, children? })` makes a block command work from any block, as each block type's `turnInto` does. A block whose text is a list item's or toggle heading's first line leaves it, with its children following it one level out and the items around it staying in their list; a block in a quote or callout leaves it alone. Then `command` makes it the new kind, all in one undo step. With `children`, a command that wraps (a list, a quote, a toggle heading) takes the children in too; `into` names the wrapper it makes, so a block already in one stays and the command can toggle it. `turnInto(setHeading({ level: 1 }))` makes a bulleted item a top-level heading, and `turnInto(toggleOrderedList(), { into: "ordered_list", children: true })` makes it a numbered item that keeps its nested items. A dry run, `command(state)`, says whether it can run, for a menu's enabled state.
+
 ## Effects
 
 A plugin's state changes by what a transaction carries to it. An effect is a typed value for that, as CodeMirror's `StateEffect` is, in place of a `setMeta` shape that each side has to agree on:

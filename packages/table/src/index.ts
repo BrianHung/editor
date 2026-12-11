@@ -1,4 +1,5 @@
 import {
+  blockTypes,
   defineKeymap,
   defineNodes,
   defineNodeViews,
@@ -250,5 +251,15 @@ export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeade
       ),
       Priority.high,
     ),
+    blockTypes.of({
+      id: "table",
+      title: "Table",
+      description: "Add a simple table.",
+      group: "block",
+      keywords: ["grid"],
+      icon: "table",
+      node: "table",
+      insert: insertTable({ rows: 3, columns: 3 }),
+    }),
   );
 }

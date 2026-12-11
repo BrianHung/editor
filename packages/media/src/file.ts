@@ -1,4 +1,5 @@
-import { defineNodes, Priority, union, withPriority } from "@editor-components/core";
+import { blockTypes, defineNodes, Priority, union, withPriority } from "@editor-components/core";
+import { insertMedia } from "./commands";
 import type { DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
 import { defineMediaBlock, isSafeMediaSrc, type MediaFileOptions } from "./blocks";
 import { optionalNumberAttr, optionalTextAttr, textAttr, uploadAttrs } from "./schema";
@@ -106,5 +107,15 @@ export function defineFile({ upload, accept = () => true }: MediaFileOptions = {
     defineNodes({ file: fileNode }),
     // After the other media blocks, so a file goes to the one made for it first.
     withPriority(defineMediaBlock({ name: "file", upload, accept, fileAttrs: fileAttrsFrom, link: linkAttrs }), Priority.lowest),
+    blockTypes.of({
+      id: "file",
+      title: "File",
+      description: "Upload or embed with a link.",
+      group: "media",
+      keywords: ["attachment", "upload", "pdf", "document", "download"],
+      icon: "file",
+      node: "file",
+      insert: insertMedia("file"),
+    }),
   );
 }

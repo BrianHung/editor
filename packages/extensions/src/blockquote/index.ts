@@ -1,4 +1,4 @@
-import { defineInputRule, defineKeymap, defineNodes, toggleWrap, union } from "@editor-components/core";
+import { blockTypes, defineInputRule, defineKeymap, defineNodes, isActive, toggleWrap, turnInto, union } from "@editor-components/core";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
 
@@ -25,5 +25,18 @@ export function defineBlockquote({ trigger = ">" }: BlockquoteOptions = {}) {
     }),
     defineKeymap({ "Mod-Shift-9": toggleBlockquote() }),
     defineInputRule(({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, nodeType(schema, "blockquote"))),
+    blockTypes.of({
+      id: "quote",
+      title: "Quote",
+      description: "Capture a quote.",
+      group: "block",
+      keywords: ["blockquote"],
+      icon: "quote",
+      markdown: trigger,
+      keys: "Mod-Shift-9",
+      node: "blockquote",
+      turnInto: turnInto(toggleBlockquote(), { into: "blockquote", children: true }),
+      isActive: (state) => isActive(state, "blockquote"),
+    }),
   );
 }

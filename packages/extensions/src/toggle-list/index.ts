@@ -1,6 +1,6 @@
-import { defineInputRule, defineNodes, union } from "@editor-components/core";
+import { blockTypes, defineInputRule, defineNodes, turnInto, union } from "@editor-components/core";
 import { wrappingInputRule } from "prosemirror-inputrules";
-import { toggleList } from "../utils/list";
+import { isItemOf, toggleList } from "../utils/list";
 import { defineFolding, type ToggleLabels } from "./fold";
 import { nodeType } from "../utils/schema";
 
@@ -36,5 +36,17 @@ export function defineToggleList({ trigger = ">", labels }: ToggleListOptions = 
     }),
     defineFolding(labels),
     trigger ? defineInputRule(({ schema }) => wrappingInputRule(/^>\s$/, nodeType(schema, "toggle_list"))) : union(),
+    blockTypes.of({
+      id: "toggle-list",
+      title: "Toggle list",
+      description: "Toggles can hide and show content inside.",
+      group: "list",
+      keywords: ["collapse", "expand", "fold"],
+      icon: "toggleList",
+      markdown: trigger ?? undefined,
+      node: "toggle_list",
+      turnInto: turnInto(toggleToggleList(), { into: "toggle_list", children: true }),
+      isActive: (state) => isItemOf(state, "toggle_list"),
+    }),
   );
 }

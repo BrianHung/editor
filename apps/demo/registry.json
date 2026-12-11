@@ -21,8 +21,8 @@
       "name": "block-types",
       "type": "registry:ui",
       "title": "Block Types",
-      "description": "The kinds of block text can be (text, headings, lists, to-dos, toggles, code, quote, callout), each with its icon, its command through turnInto and how to tell the selection is one: what the formatting toolbar, a block's Turn into and the / menu offer.",
-      "dependencies": ["@editor-components/code-block", "@editor-components/core", "@editor-components/extensions", "prosemirror-state"],
+      "description": "How the editor's block types look (blockTypes from @editor-components/core, which each extension adds to): the icon each names, and the order and rows of the toolbar's block menu and a block's Turn into, with looks keyed by id for a style's own words, keys and icons.",
+      "dependencies": ["@editor-components/core", "@editor-components/react", "prosemirror-state"],
       "registryDependencies": ["https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
         {
@@ -81,27 +81,9 @@
       "name": "slash-menu",
       "type": "registry:ui",
       "title": "Slash Menu",
-      "description": "A / menu of blocks, on Autocomplete Menu: slashCompletions and blockCompletion for a list of your own.",
-      "dependencies": [
-        "@editor-components/autocomplete",
-        "@editor-components/embed",
-        "@editor-components/extensions",
-        "@editor-components/media",
-        "@editor-components/math",
-        "@editor-components/react",
-        "@editor-components/table",
-        "prosemirror-state",
-        "prosemirror-view",
-        "sf-symbols-lib",
-        "@editor-components/columns",
-        "@editor-components/toc",
-        "@editor-components/mentions"
-      ],
-      "registryDependencies": [
-        "https://editor-components.brianhung.me/r/autocomplete-menu.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json",
-        "https://editor-components.brianhung.me/r/block-types.json"
-      ],
+      "description": "A / menu of the editor's block types, on Autocomplete Menu: whatever its extensions add, in their sections. slashCompletions and blockCompletion for a menu of your own.",
+      "dependencies": ["@editor-components/autocomplete", "@editor-components/core", "@editor-components/react", "prosemirror-state", "prosemirror-view"],
+      "registryDependencies": ["https://editor-components.brianhung.me/r/autocomplete-menu.json", "https://editor-components.brianhung.me/r/block-types.json"],
       "files": [
         {
           "path": "registry/slash-menu.tsx",

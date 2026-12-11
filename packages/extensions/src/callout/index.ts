@@ -1,4 +1,4 @@
-import { defineNodes, deleteBackward, toggleWrap, union } from "@editor-components/core";
+import { blockTypes, defineNodes, deleteBackward, isActive, toggleWrap, turnInto, union } from "@editor-components/core";
 import { NodeRange } from "prosemirror-model";
 import { type Command, TextSelection } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
@@ -61,5 +61,16 @@ export function defineCallout({ icon = "💡", color = "gray" }: CalloutOptions 
       },
     }),
     deleteBackward.handler(unwrapAtStart),
+    blockTypes.of({
+      id: "callout",
+      title: "Callout",
+      description: "Make writing stand out.",
+      group: "block",
+      keywords: ["note", "aside"],
+      icon: "callout",
+      node: "callout",
+      turnInto: turnInto(toggleCallout(), { into: "callout", children: true }),
+      isActive: (state) => isActive(state, "callout"),
+    }),
   );
 }

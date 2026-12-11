@@ -13,17 +13,31 @@ import {
   mentionCompletions,
   searchMentions,
 } from "@/components/ui/mention-menu";
-import { blockCompletion, slashCompletions } from "@/components/ui/slash-menu";
+import { blockCompletion, keysOf, slashCompletions } from "@/components/ui/slash-menu";
 import { Avatar } from "../kit";
 import { people } from "../people";
 import { LINEAR_BLOCKS } from "./blocks";
 
 // Linear's groups have no headings, only a line between them; the rank keeps their order.
 const GROUPS = ["Headings", "Lists", "Blocks"];
+const ORDER = Object.keys(LINEAR_BLOCKS);
 
 // Linear keeps the menu up with "No results found" rather than closing it.
-const slashSource = slashCompletions(LINEAR_BLOCKS, {
-  toCompletion: (item) => blockCompletion(item, { section: { name: item.group, rank: GROUPS.indexOf(item.group) }, icon: <item.icon className="size-4" /> }),
+const slashSource = slashCompletions({
+  filter: (type) => type.id in LINEAR_BLOCKS,
+  order: ORDER,
+  toCompletion: (type) => {
+    const look = LINEAR_BLOCKS[type.id];
+    return blockCompletion(type, {
+      label: look?.label,
+      keywords: look?.keywords,
+      shortcut: look?.keys && keysOf(look.keys),
+      description: undefined,
+      markdown: undefined,
+      section: { name: look?.group ?? "Blocks", rank: GROUPS.indexOf(look?.group ?? "Blocks") },
+      icon: look && <look.icon className="size-4" />,
+    });
+  },
   keepEmpty: true,
 });
 

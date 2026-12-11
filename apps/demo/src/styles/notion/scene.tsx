@@ -15,7 +15,6 @@ import { definePage, PageEditor } from "@/components/page-editor";
 import { PageHeader } from "@/components/ui/page-header";
 import type { LinkSuggestion } from "@/components/ui/link-popover";
 import { PageOutline } from "@/components/ui/page-outline";
-import { basicBlocks } from "@/components/ui/slash-menu";
 import { ld, SceneFrame } from "../kit";
 import { palette } from "./palette";
 import { people } from "../people";
@@ -61,54 +60,6 @@ const page = union(
     palette,
   }),
 );
-
-const COLUMNS = ["2 columns", "3 columns", "4 columns", "5 columns"];
-const GROUP: Record<string, string> = {
-  Image: "Media",
-  Video: "Media",
-  Code: "Media",
-  File: "Media",
-  Embed: "Media",
-  "Table of contents": "Advanced blocks",
-  "Block equation": "Advanced blocks",
-  ...Object.fromEntries(COLUMNS.map((label) => [label, "Advanced blocks"])),
-  "Inline equation": "Inline",
-  Date: "Inline",
-};
-// Notion's own order: text and headings, the lists, then the boxes.
-const ORDER = [
-  "Text",
-  "Heading 1",
-  "Heading 2",
-  "Heading 3",
-  "Heading 4",
-  "Bulleted list",
-  "Numbered list",
-  "To-do list",
-  "Toggle list",
-  "Toggle heading 1",
-  "Toggle heading 2",
-  "Toggle heading 3",
-  "Callout",
-  "Quote",
-  "Table",
-  "Divider",
-  "Image",
-  "Video",
-  "Code",
-  "File",
-  "Embed",
-  "Table of contents",
-  "Block equation",
-  ...COLUMNS,
-  "Inline equation",
-  "Date",
-];
-
-/** Notion's `/` menu: its blocks in its order and groups. */
-const blocks = basicBlocks
-  .map((item) => ({ ...item, group: GROUP[item.label] ?? "Basic blocks" }))
-  .sort((a, b) => ORDER.indexOf(a.label) - ORDER.indexOf(b.label));
 
 const PAGES = [
   { icon: "🚀", title: "Launch plan", active: true },
@@ -159,7 +110,7 @@ export function NotionScene() {
             linkSuggestions={RECENTS}
             mediaBreakout={false}
           >
-            <NotionMenus blocks={blocks} people={people} />
+            <NotionMenus people={people} />
             <Outline container={column} />
             <NotionPageMenu container={menuSlot} />
             <PageCrumb container={crumbSlot} />

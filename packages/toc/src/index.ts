@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, defineFacet, defineNodes, definePlugin, effectOf, facetValue, union } from "@editor-components/core";
+import { addEffects, blockTypes, defineEffect, defineFacet, defineNodes, definePlugin, effectOf, facetValue, union } from "@editor-components/core";
 import { resolveColor } from "@editor-components/extensions/color";
 import type { Node, NodeSpec, NodeType } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection } from "prosemirror-state";
@@ -226,5 +226,15 @@ export function defineTableOfContents() {
     defineNodes({ table_of_contents: tableOfContents }),
     headingsFacet.derive((state) => listHeadings(state.doc)),
     definePlugin(targetPlugin),
+    blockTypes.of({
+      id: "table-of-contents",
+      title: "Table of contents",
+      description: "Show an outline of your page.",
+      group: "block",
+      keywords: ["toc", "outline"],
+      icon: "tableOfContents",
+      node: "table_of_contents",
+      insert: insertTableOfContents(),
+    }),
   );
 }

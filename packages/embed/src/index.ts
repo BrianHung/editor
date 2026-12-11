@@ -1,7 +1,7 @@
-import { defineBlockWidth, defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
+import { blockTypes, defineBlockWidth, defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
 import { pasteLinkChoices } from "@editor-components/extensions/link";
 import { defineMediaBlock } from "@editor-components/media";
-import { frameAttrs, pasteAs, resolveIn } from "./commands";
+import { frameAttrs, insertEmbed, pasteAs, resolveIn } from "./commands";
 import { type EmbedPaste, embedPlugins, type FetchBookmark, pasteEmbedLink } from "./plugin";
 import { type EmbedProvider, embedProviders, genericProvider } from "./providers";
 import { bookmark, embed, serializeEmbedsWith } from "./schema";
@@ -100,5 +100,15 @@ export function defineEmbed({ providers: given = [], generic = false, paste = "m
       definePlugin(() => embedPlugins({ fetchBookmark })),
       Priority.high,
     ),
+    blockTypes.of({
+      id: "embed",
+      title: "Embed",
+      description: "Embed a page from a link.",
+      group: "media",
+      keywords: ["iframe", "video", "youtube", "vimeo", "loom", "figma", "codepen", "maps", "spotify", "tweet", "x"],
+      icon: "embed",
+      node: "embed",
+      insert: insertEmbed(),
+    }),
   );
 }

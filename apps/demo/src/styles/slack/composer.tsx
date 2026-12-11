@@ -8,12 +8,11 @@ import { defineHorizontalRule, insertHorizontalRule } from "@editor-components/e
 import { toggleBulletList, toggleOrderedList } from "@editor-components/extensions/list";
 import { openLinkEditor } from "@editor-components/link-popover";
 import { defaultMentionKinds, mentionBeforeToText } from "@editor-components/mentions";
-import { Editor, shallowEqual, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
+import { Editor, shallowEqual, useBlockTypes, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import { type ReactElement, useEffect, useMemo, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
-import { restyle, TEXT_BLOCKS } from "@/components/ui/block-types";
 import { FormattingToolbar, markTypes, toolbarButton } from "@/components/ui/formatting-toolbar";
 import { defineMessage, MessageComposer, useComposer } from "@/components/message-composer";
 import { MenuAnchor } from "@/components/ui/autocomplete-menu";
@@ -134,12 +133,8 @@ function NewLineHint() {
 }
 
 /** The marks in Slack's order, with its keys spelled as its tooltips spell them. */
-const MARKS = restyle(markTypes(["strong", "em", "underline", "strike"]), [
-  { keys: ["⌘", "B"] },
-  { keys: ["⌘", "I"] },
-  { keys: ["⌘", "U"] },
-  { keys: ["⌘", "Shift", "X"] },
-]);
+const SLACK_KEYS: Record<string, string[]> = { strong: ["⌘", "B"], em: ["⌘", "I"], underline: ["⌘", "U"], strike: ["⌘", "Shift", "X"] };
+const MARKS = markTypes(["strong", "em", "underline", "strike"]).map((m) => ({ ...m, keys: SLACK_KEYS[m.mark] ?? [m.keys] }));
 
 /** A toolbar button and its tooltip: name and keys. */
 function TipButton({ tip, children }: { tip: Tip; children: ReactElement }) {
@@ -218,13 +213,13 @@ function Formatting() {
   );
 }
 
-/** Text and headings in Slack's words, each with its glyph. */
-const TEXT_STYLES = restyle(TEXT_BLOCKS, [
-  { value: "p", label: "Paragraph", glyph: <EditorIcons.paragraph className="size-[16px]" /> },
-  { value: "h1", label: "Big heading", glyph: <Heading level={1} /> },
-  { value: "h2", label: "Medium heading", glyph: <Heading level={2} /> },
-  { value: "h3", label: "Small heading", glyph: <Heading level={3} /> },
-]);
+/** Text and headings, by block type, in Slack's words, each with its glyph. */
+const TEXT_STYLES = [
+  { id: "text", value: "p", label: "Paragraph", glyph: <EditorIcons.paragraph className="size-[16px]" /> },
+  { id: "heading-1", value: "h1", label: "Big heading", glyph: <Heading level={1} /> },
+  { id: "heading-2", value: "h2", label: "Medium heading", glyph: <Heading level={2} /> },
+  { id: "heading-3", value: "h3", label: "Small heading", glyph: <Heading level={3} /> },
+];
 
 function Heading({ level }: { level: number }) {
   return (
@@ -244,6 +239,7 @@ const MENU_POPUP = "font-editor rounded-[4px] bg-editor-menu-background py-3 tex
 function TextStyleMenu() {
   const view = useEditorView();
   const container = usePortalContainer();
+  const types = useBlockTypes();
   const current = useEditorState((state) => {
     const { $from } = state.selection;
     return $from.parent.type.name === "heading" ? `h${$from.parent.attrs.level}` : "p";
@@ -262,8 +258,9 @@ function TextStyleMenu() {
             <Menu.RadioGroup
               value={current}
               onValueChange={(value: string) => {
-                const style = TEXT_STYLES.find((s) => s.value === value);
-                if (view && style) style.command(view.state, view.dispatch, view);
+                const id = TEXT_STYLES.find((s) => s.value === value)?.id;
+                const command = types.find((t) => t.id === id)?.turnInto;
+                if (view && command) command(view.state, view.dispatch, view);
               }}
             >
               {TEXT_STYLES.map((style) => (

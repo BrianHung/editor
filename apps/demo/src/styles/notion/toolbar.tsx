@@ -11,7 +11,6 @@ import { colorName, type PickedColor, rememberColor, useRecentColors, useSelecti
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuRadioGroup, EditorMenuTrigger, useMenuFocus } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
-import { BLOCKS } from "@/components/ui/block-types";
 import { BlockMenu, BubbleToolbar, useBubblePart } from "@/components/ui/formatting-toolbar";
 import { openLink } from "@/components/page-editor";
 import { palette } from "./palette";
@@ -246,7 +245,6 @@ export function NotionToolbar() {
     <BubbleToolbar className="w-[192px] flex-col items-stretch gap-0">
       <BlockMenu
         label="Turn into"
-        choices={BLOCKS}
         side="right"
         sideOffset={0}
         tooltip={false}
@@ -258,7 +256,7 @@ export function NotionToolbar() {
             <span className={glyph}>
               <EditorIcons.text className="size-[18px]" />
             </span>
-            <span className="min-w-0 flex-1 truncate text-left">{current?.node === "paragraph" || !current ? "Normal Text" : current.label}</span>
+            <span className="min-w-0 flex-1 truncate text-left">{current?.type.id === "text" || !current ? "Normal Text" : current.label}</span>
           </>
         )}
       />

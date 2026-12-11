@@ -1,4 +1,17 @@
-import { defineInputRule, defineKeymap, defineNodes, definePlugin, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
+import {
+  type BlockType,
+  blockTypes,
+  defineInputRule,
+  defineKeymap,
+  defineNodes,
+  definePlugin,
+  deleteBackward,
+  enter,
+  indent,
+  outdent,
+  turnInto,
+  union,
+} from "@editor-components/core";
 import { joinTextblockBackward } from "prosemirror-commands";
 import type { DOMOutputSpec, Node, TagParseRule } from "prosemirror-model";
 import {
@@ -166,5 +179,56 @@ export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions 
       listInputRule(/^\s?\[([ xX]?)\]\s$/, ({ match }) => ({ kind: "task", checked: match[1] === "x" || match[1] === "X" })),
       ...(toggleTrigger ? [listInputRule(/^\s?>\s$/, { kind: "toggle" })] : []),
     ]),
+    blockTypes.of(
+      kindType("bullet", {
+        id: "bulleted-list",
+        title: "Bulleted list",
+        description: "Create a simple bulleted list.",
+        keywords: ["ul", "unordered"],
+        icon: "bulletList",
+        markdown: "-",
+        keys: "Mod-Shift-8",
+      }),
+    ),
+    blockTypes.of(
+      kindType("ordered", {
+        id: "numbered-list",
+        title: "Numbered list",
+        description: "Create a list with numbering.",
+        keywords: ["ol", "ordered"],
+        icon: "orderedList",
+        markdown: "1.",
+        keys: "Mod-Shift-7",
+      }),
+    ),
+    blockTypes.of(
+      kindType("task", {
+        id: "to-do-list",
+        title: "To-do list",
+        description: "Track tasks with a to-do list.",
+        keywords: ["todo", "checkbox", "task"],
+        icon: "todoList",
+        markdown: "[]",
+      }),
+    ),
+    blockTypes.of(
+      kindType("toggle", {
+        id: "toggle-list",
+        title: "Toggle list",
+        description: "Toggles can hide and show content inside.",
+        keywords: ["collapse", "expand", "fold"],
+        icon: "toggleList",
+        markdown: toggleTrigger ?? undefined,
+      }),
+    ),
   );
 }
+
+/** A kind of item as a block type, with what makes and finds it. */
+const kindType = (kind: ListKind, type: Omit<BlockType, "group" | "node" | "turnInto" | "isActive">): BlockType => ({
+  ...type,
+  group: "list",
+  node: "list",
+  turnInto: turnInto(toggleList({ kind }), { into: "list", children: true }),
+  isActive: (state) => listKindOf(state) === kind,
+});

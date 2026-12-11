@@ -3,6 +3,7 @@ import type { Extension } from "@editor-components/core";
 import { useExtension } from "@editor-components/react";
 import type { ReactNode } from "react";
 import { AutocompleteMenu, type MenuCompletion, MenuSkeleton } from "@/components/ui/autocomplete-menu";
+import { blockIcon } from "@/components/ui/block-types";
 import {
   applyMention,
   dateCompletions,
@@ -12,7 +13,8 @@ import {
   peopleCompletions,
   personMention,
 } from "@/components/ui/mention-menu";
-import { type BlockCompletion, blockCompletion, type SlashItem, slashCompletions } from "@/components/ui/slash-menu";
+import type { BlockType } from "@editor-components/core";
+import { type BlockCompletion, blockCompletion, slashCompletions } from "@/components/ui/slash-menu";
 
 type Block = BlockCompletion;
 
@@ -148,15 +150,61 @@ const SECTIONS: Record<string, { name: string; rank: number }> = {
   Inline: { name: "Inline", rank: 4 },
 };
 
-const SUGGESTED: Record<string, string | undefined> = { "To-do list": undefined, "Heading 2": undefined, Callout: undefined, "Block equation": "New" };
+/** The Suggested section, by block type, each with its badge. */
+const SUGGESTED: Record<string, string | undefined> = { "to-do-list": undefined, "heading-2": undefined, callout: undefined, "math-block": "New" };
 
-function toBlock(item: SlashItem, section: string, badge?: string): Block {
-  const [sample, caption] = SAMPLES[item.label] ?? [null, item.description ?? item.label];
-  return blockCompletion(item, {
+const COLUMNS = ["columns-2", "columns-3", "columns-4", "columns-5"];
+/** Notion's sections, by block type; the rest are basic blocks. */
+const GROUP: Record<string, string> = {
+  image: "Media",
+  video: "Media",
+  code: "Media",
+  file: "Media",
+  embed: "Media",
+  "table-of-contents": "Advanced blocks",
+  "math-block": "Advanced blocks",
+  ...Object.fromEntries(COLUMNS.map((id) => [id, "Advanced blocks"])),
+  "math-inline": "Inline",
+  date: "Inline",
+};
+// Notion's own order: text and headings, the lists, then the boxes.
+const ORDER = [
+  "text",
+  "heading-1",
+  "heading-2",
+  "heading-3",
+  "heading-4",
+  "bulleted-list",
+  "numbered-list",
+  "to-do-list",
+  "toggle-list",
+  "toggle-heading-1",
+  "toggle-heading-2",
+  "toggle-heading-3",
+  "callout",
+  "quote",
+  "table",
+  "divider",
+  "image",
+  "video",
+  "code",
+  "file",
+  "embed",
+  "table-of-contents",
+  "math-block",
+  ...COLUMNS,
+  "math-inline",
+  "date",
+];
+
+function toBlock(type: BlockType, section: string, badge?: string): Block {
+  const [sample, caption] = SAMPLES[type.title] ?? [null, type.description ?? type.title];
+  const Icon = blockIcon(type);
+  return blockCompletion(type, {
     section: SECTIONS[section],
-    icon: <item.icon className="size-5" />,
+    icon: Icon && <Icon className="size-5" />,
     // Notion shows the Markdown that makes a block where other menus show keys.
-    shortcut: item.markdown,
+    shortcut: type.markdown,
     badge,
     preview: sample && <Preview caption={caption}>{sample}</Preview>,
   });
@@ -166,19 +214,15 @@ function toBlock(item: SlashItem, section: string, badge?: string): Block {
  * Notion's `/` list: Suggested while the query is empty, then the blocks in their sections, and
  * "Close menu" last. With nothing matching, "Close menu" stays alone for three more characters.
  */
-function slashSource(items: SlashItem[]): CompletionSource<Block> {
-  // Every item of each label: one per list model, and the page offers those its schema has.
-  const suggested = Object.entries(SUGGESTED).flatMap(([label, badge]) =>
-    items.filter((i) => i.label === label).map((item) => toBlock(item, "Suggested", badge)),
-  );
-  return slashCompletions(items, {
-    toCompletion: (item) => toBlock(item, item.group),
-    suggested,
-    placeholder: "Type to search",
-    keepEmpty: 3,
-    closeOption: true,
-  });
-}
+const slashSource: CompletionSource<Block> = slashCompletions({
+  order: ORDER,
+  toCompletion: (type) => toBlock(type, GROUP[type.id] ?? "Basic blocks"),
+  // Every type of each id: one per list model, and the page offers those it has.
+  suggested: (types) => Object.entries(SUGGESTED).flatMap(([id, badge]) => types.filter((t) => t.id === id).map((type) => toBlock(type, "Suggested", badge))),
+  placeholder: "Type to search",
+  keepEmpty: 3,
+  closeOption: true,
+});
 
 interface Page {
   id: string;
@@ -286,11 +330,11 @@ const newPageSource: CompletionSource<MenuCompletion> = (ctx) => {
 };
 
 /**
- * Notion's `/` and `@` menus over one autocomplete: blocks with their Markdown and a preview, and
- * dates, people, pages from a slow search, and new pages.
+ * Notion's `/` and `@` menus over one autocomplete: the page's block types with their Markdown and a
+ * preview, and dates, people, pages from a slow search, and new pages.
  */
-export function NotionMenus({ blocks, people }: { blocks: SlashItem[]; people: Person[] }) {
-  useExtension(useMenus(blocks, people));
+export function NotionMenus({ people }: { people: Person[] }) {
+  useExtension(useMenus(people));
   return (
     <>
       <AutocompleteMenu<Block> aria-label="Blocks" trigger="/" menu="blocks" closeOption={{ label: "Close menu", hint: "esc" }} />
@@ -299,14 +343,14 @@ export function NotionMenus({ blocks, people }: { blocks: SlashItem[]; people: P
   );
 }
 
-const cache = new WeakMap<SlashItem[], Extension>();
+const cache = new WeakMap<Person[], Extension>();
 
-/** One autocomplete for both lists, made once for the scene's blocks. */
-function useMenus(blocks: SlashItem[], people: Person[]) {
-  let extension = cache.get(blocks);
+/** One autocomplete for both lists, made once for the scene's people. */
+function useMenus(people: Person[]) {
+  let extension = cache.get(people);
   if (!extension) {
-    extension = defineAutocomplete({ sources: [slashSource(blocks), dateSource, peopleSource(people), pageSource, newPageSource] });
-    cache.set(blocks, extension);
+    extension = defineAutocomplete({ sources: [slashSource, dateSource, peopleSource(people), pageSource, newPageSource] });
+    cache.set(people, extension);
   }
   return extension;
 }

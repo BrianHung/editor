@@ -1,5 +1,6 @@
 import {
   Priority,
+  blockTypes,
   defineCommand,
   defineInputRule,
   defineKeymap,
@@ -11,7 +12,7 @@ import {
   union,
   withPriority,
 } from "@editor-components/core";
-import { insertMathInline } from "./commands";
+import { insertMathBlock, insertMathInline } from "./commands";
 import {
   type MathEditMode,
   mathArrow,
@@ -98,5 +99,27 @@ export function defineMath({ edit = "popover" }: MathOptions = {}) {
       ),
       Priority.high,
     ),
+    blockTypes.of({
+      id: "math-block",
+      title: "Block equation",
+      description: "Display a standalone equation.",
+      group: "math",
+      keywords: ["math", "tex", "latex", "katex"],
+      icon: "mathBlock",
+      markdown: "$$",
+      node: "math_block",
+      insert: insertMathBlock(),
+    }),
+    blockTypes.of({
+      id: "math-inline",
+      title: "Inline equation",
+      description: "Insert an equation in a line.",
+      group: "math",
+      keywords: ["math", "tex", "latex", "katex"],
+      icon: "mathInline",
+      keys: "Mod-Alt-e",
+      node: "math_inline",
+      insert: insertMathInline(),
+    }),
   );
 }
