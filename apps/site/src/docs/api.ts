@@ -21,7 +21,7 @@ export const math: string[][] = [
   ["`$x^2$` or `$$x^2$$`, closed in a line", "Inline equation"],
   ["`$$` and a space, or Enter, on an empty line", "Block equation, open for editing"],
   ["Backspace right after either", "The text back, as typed"],
-  ["⌘⌥E", "The selected text as an inline equation (`makeInlineMath`, which `makeInlineMath.bind(keys)` moves)"],
+  ["⌘⌥E", "The selected text as an inline equation (`makeInlineMath`, which `makeInlineMath.bind(keys)` moves). Not with `{ inline: false }`"],
   ["Click, Enter on a selected equation, or an arrow key onto an inline one", "Opens it, the cursor at the end it came in from"],
 ];
 
@@ -868,7 +868,7 @@ export const blockSelectionKeys: string[][] = [
   ["↑, ↓", "Selects the block above or below"],
   ["Shift-click", "Selects up to the clicked block"],
   ["⌘A, twice", "Selects every block, once the block's text is all selected"],
-  ["Drag from the margin", "Selects the blocks the box crosses"],
+  ["Drag from the margin, or the editor's padding", "Selects the blocks the box crosses"],
   ["Return", "Puts the cursor at the end of the last block"],
   ["Delete, Backspace", "Deletes the blocks"],
   ["Typing", "Does nothing, as in Notion; with `defineBlockSelection({ typingReplaces: true })`, replaces the blocks with what you type"],
@@ -912,7 +912,7 @@ export const packageStyleSheets: string[][] = [
   ["`@editor-components/mentions/styles.css`", "Mentions"],
   ["`@editor-components/columns/styles.css`", "Rows of columns"],
   ["`@editor-components/page/styles.css`", "A page's grid, header, typeface and title"],
-  ["`@editor-components/toc/styles.css`", "A table of contents, and the heading it scrolls to"],
+  ["`@editor-components/toc/styles.css`", "The table of contents block, by the `--editor-toc-*` tokens, and the heading it scrolls to"],
   ["`@editor-components/mermaid/styles.css`", "A Mermaid diagram under its code block"],
   ["`@editor-components/message/styles.css`", "A message's text and the caret while it streams"],
   ["`@editor-components/autocomplete/styles.css`", "The `/`, `@` or `:` being typed while its menu is open"],
@@ -991,8 +991,18 @@ export const tocFunctions: [string, string][] = [
   ["isHeading(type)", "Whether a node type is a heading: `heading`, or a node with a `level` in the `heading` group."],
 ];
 
+export const tocTokens: string[][] = [
+  ["`--editor-toc-font-size`", "`0.875em`", "The links' size"],
+  ["`--editor-toc-foreground`", "`--editor-muted`", "Their color, unless the block has one (`setTableOfContentsColor`)"],
+  ["`--editor-toc-indent`", "`1.5rem`", "How far in each level of depth goes"],
+  ["`--editor-toc-underline`", "A faint line", "The line under each link's words"],
+  ["`--editor-toc-hover`", "`--editor-menu-highlight`", "A link's background under the pointer"],
+  ["`--editor-toc-target-background`", "A faint blue", "The selected block, and the heading a link scrolled to"],
+  ["`--editor-heading-scroll-margin`", "`4rem`", "How far below the top a heading lands"],
+];
+
 export const tocReact: [string, string][] = [
-  ["defineTableOfContentsViews({ component? })", "Draws the block with React: `TableOfContentsView`, or your own."],
+  ["defineTableOfContentsViews({ component? })", "Draws the block with React: `TableOfContentsView`, which `styles.css` draws, or your own."],
   ["useTableOfContents(options?)", "Inside the block's view: its headings, color and labels, and `getLinkProps(heading)` for each link."],
   ["useHeadings()", "The headings, redrawn only when one changes."],
   ["useActiveHeading({ headings, line? })", "The heading being read: the last above a line a third of the way down. Watched with an IntersectionObserver."],

@@ -54,7 +54,7 @@ Adds `components/ui/table-of-contents.tsx` and `components/ui/page-outline.tsx`,
 
 <PackageManagers install="-E @editor-components/toc@alpha" />
 
-The package alone is the block, the headings and the commands, with no React. `@editor-components/toc/react` adds an unstyled view of the block and the `useTableOfContents`, `useHeadings` and `useActiveHeading` hooks.
+The package alone is the block, the headings and the commands, with no React. `@editor-components/toc/react` adds a view of the block, `TableOfContentsView`, and the `useTableOfContents`, `useHeadings` and `useActiveHeading` hooks. `@editor-components/toc/styles.css` draws the view, so it needs no CSS of yours (see [The package's own block](#the-packages-own-block)).
 
 </TabPanel>
 
@@ -93,6 +93,26 @@ Clicking a heading in the block or the outline puts the cursor at its start and 
 A heading is any node with a `level` attribute that is in the `heading` group or has "heading" in its name. A heading that holds blocks is listed by the words of its first block.
 
 ## Examples
+
+### The package's own block
+
+Without the registry's component, `defineTableOfContentsViews()` draws the block with the package's `TableOfContentsView`, and `@editor-components/toc/styles.css` (or `content.css`) styles it as the registry's is styled: each link on a line of its own, cut short with an ellipsis and shaded on hover, its words underlined and indented by depth. Copy no CSS from the registry; set the tokens.
+
+```tsx
+import { defineTableOfContentsViews } from "@editor-components/toc/react";
+
+const extension = union(defineBasicExtension(), defineBlockIds(), defineTableOfContents(), defineTableOfContentsViews());
+```
+
+```css
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/base.css";
+@import "@editor-components/toc/styles.css";
+```
+
+<AttrTable head={["Token", "Default", "What"]} rows={api.tocTokens} />
+
+The view is `[data-node=table_of_contents]`, with `data-empty`; inside are `[data-slot=toc-link]` with `data-level` and `--editor-toc-depth`, its words in `[data-slot=toc-link-text]`, and `[data-slot=toc-empty]`. Every rule is in the `editor-components.toc` layer, so CSS of your own wins.
 
 ### Your own block
 
