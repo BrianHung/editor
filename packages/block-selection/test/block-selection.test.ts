@@ -213,6 +213,29 @@ test("Android's typing and deleting through the DOM over selected blocks: a key 
   expect(blocks(view)).toEqual(["one"]);
 });
 
+test("Android's Backspace over selected blocks deletes them: its keydown (229 for every key) leaves the selection to beforeinput", () => {
+  const { view, press, select } = page("<p>one</p><p>two</p><p>three</p>");
+  select(6);
+  press("Escape");
+  press("Shift-ArrowDown");
+  const key = (keyCode: number, key: string) => view.dom.dispatchEvent(new KeyboardEvent("keydown", { key, keyCode, bubbles: true, cancelable: true }));
+  // As Gboard sends Backspace: keydown 229 with no key it names, then the deletion through beforeinput.
+  key(229, "Unidentified");
+  expect(isBlockSelection(view.state.selection)).toBe(true);
+  const deletion = new InputEvent("beforeinput", { inputType: "deleteContentBackward", bubbles: true, cancelable: true });
+  view.dom.dispatchEvent(deletion);
+  expect(deletion.defaultPrevented).toBe(true);
+  expect(blocks(view)).toEqual(["one"]);
+  // And a letter: keydown 229, then beforeinput insertText, refused.
+  select(2);
+  press("Escape");
+  key(229, "Unidentified");
+  const letter = new InputEvent("beforeinput", { inputType: "insertText", data: "x", bubbles: true, cancelable: true });
+  view.dom.dispatchEvent(letter);
+  expect(letter.defaultPrevented).toBe(true);
+  expect(blocks(view)).toEqual(["one"]);
+});
+
 test("a margin drag finds the blocks at the box's edges from a point, measuring only those, not every block", () => {
   const n = 200;
   const content = Array.from({ length: n }, (_, i) => `<p>b${i}</p>`).join("");

@@ -1,7 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { positioned } from "./position";
 
-test("blocks selected from the keyboard or a box in the margin move together by the handle, and delete together", async ({ page }) => {
+test("blocks selected from the keyboard or a box in the margin move together by the handle, and delete together", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "The handle drags with HTML5 drag and drop, which this test drives in Chromium only.");
   await page.setViewportSize({ width: 1280, height: 1400 });
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
@@ -66,7 +67,22 @@ test("a box held near the bottom of the page scrolls it, taking in the blocks it
   await expect(selected.first()).toHaveText((await text.locator(":scope > :not([data-node=title])").first().textContent())!);
 });
 
-test("an IME composition over selected blocks goes after them, and their text stays", async ({ page }) => {
+/** The Notion page's text, with its second and third blocks selected as blocks; their texts. */
+async function selectTwo(page: Page) {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  const blocks = text.locator(":scope > :not([data-node=title])");
+  const texts = () => blocks.evaluateAll((els) => els.map((el) => el.textContent ?? ""));
+  const [, , first, second] = await texts();
+  await text.getByText(first!).click();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect(text.locator("[data-block-selected]")).toHaveText([first!, second!]);
+  return { text, texts, first: first!, second: second! };
+}
+
+test("an IME composition over selected blocks goes after them, and their text stays", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "The IME is driven through Chrome's DevTools protocol.");
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   const blocks = text.locator(":scope > :not([data-node=title])");
@@ -81,6 +97,34 @@ test("an IME composition over selected blocks goes after them, and their text st
   await cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", windowsVirtualKeyCode: 229, nativeVirtualKeyCode: 229, key: "Process" });
   await cdp.send("Input.imeSetComposition", { text: "か", selectionStart: 1, selectionEnd: 1 });
   await expect.poll(async () => (await texts()).slice(2, 4)).toEqual([first, `${second}か`]);
+});
+
+test("Safari's order, a composition starting before its keydown: the text goes after the selected blocks, theirs stays", async ({ page }) => {
+  const { text, texts, first, second } = await selectTwo(page);
+  // WebKit starts the composition first, then sends the IME's key; the text it composes goes in at the
+  // DOM selection as the composition found it.
+  await text.evaluate((el) => {
+    el.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true, data: "" }));
+    el.dispatchEvent(new KeyboardEvent("keydown", { key: "Process", keyCode: 229, bubbles: true, cancelable: true }));
+    document.execCommand("insertText", false, "か");
+    el.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "か" }));
+  });
+  await expect.poll(async () => (await texts()).slice(2, 4)).toEqual([first, `${second}か`]);
+  await expect(text.locator("[data-block-selected]")).toHaveCount(0);
+});
+
+test("Android's Backspace over selected blocks deletes them: keydown 229 for every key, then the deletion as beforeinput", async ({ page }) => {
+  const { text, texts, first, second } = await selectTwo(page);
+  const before = await texts();
+  // As Gboard sends it: a keydown that names no key, then what the key does.
+  const prevented = await text.evaluate((el) => {
+    el.dispatchEvent(new KeyboardEvent("keydown", { key: "Unidentified", keyCode: 229, bubbles: true, cancelable: true }));
+    const deletion = new InputEvent("beforeinput", { inputType: "deleteContentBackward", bubbles: true, cancelable: true });
+    el.dispatchEvent(deletion);
+    return deletion.defaultPrevented;
+  });
+  expect(prevented).toBe(true);
+  await expect.poll(texts).toEqual(before.filter((t) => t !== first && t !== second));
 });
 
 test("in a padded editor, a box dragged in the padding selects the blocks beside it, and one above them selects none", async ({ page }) => {

@@ -7,3 +7,5 @@ First release. Blocks selected as blocks, to delete, move, copy or turn into som
 Breaking: `BlockSelection` throws a `RangeError` for positions that don't bound a run of sibling blocks (from `create`, `fromJSON` or its constructor) rather than making a selection that selects nothing whole.
 
 Breaking: `selectBlocks`, `selectBlockAtCursor`, `extendBlockSelection`, `moveBlockSelection`, `selectAllBlocks`, `editBlockSelection` and `deleteBlockSelection` are no longer exported; the keys run them (Escape, Shift+↑↓, ↑↓, ⌘A, Enter, Delete), and `isBlockSelection` narrows a selection to read its `blocks`.
+
+An IME over selected blocks acts only on a real composition start: a desktop IME's keydown (229 with the key `Process`), or `compositionstart`, which Safari sends first. Android's keyboards send keydown 229 for every key, so that keydown no longer moves the cursor, and Backspace there deletes the selected blocks through `beforeinput`. Both input events are heard in the capture phase, ahead of react-prosemirror's own handlers, which under `Editor.Root` deleted the selection when a composition started and took every `beforeinput` first.

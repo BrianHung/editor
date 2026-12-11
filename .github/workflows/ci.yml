@@ -52,7 +52,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Install Playwright's browsers
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium webkit
         working-directory: apps/demo
       - name: End-to-end tests
         run: npm run test:e2e

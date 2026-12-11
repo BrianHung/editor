@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "npm run build:registry && vite build",
     "preview": "vite preview",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright install chromium webkit && playwright test",
     "typecheck": "tsc --noEmit",
     "build:registry": "node scripts/build-registry.mjs",
     "deploy": "npm run build && npx wrangler deploy"

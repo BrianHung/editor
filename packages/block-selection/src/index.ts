@@ -14,7 +14,7 @@ import { Plugin, type SelectionBookmark } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { announcer, defaultAnnounce } from "./announce";
 import { deleteBlockSelection, editBlockSelection, extendBlockSelection, moveBlockSelection, selectAllBlocks, selectBlockAtCursor } from "./commands";
-import { cursorForInput } from "./input";
+import { cursorForInput, guardInput } from "./input";
 import { key, marquee, setBefore, shiftClick } from "./marquee";
 import { isBlockSelection } from "./selection";
 
@@ -79,33 +79,12 @@ export function defineBlockSelection({ marquee: box = true, margin = 120, typing
               selection.blocks.map(({ node, pos }) => Decoration.node(pos, pos + node.nodeSize, { "data-block-selected": "" })),
             );
           },
-          handleDOMEvents: {
-            mousedown: shiftClick,
-            // Before a composition starts on the hidden text (its keydown, on most platforms, already did this).
-            compositionstart(view) {
-              cursorForInput(view, typingReplaces);
-              return false;
-            },
-            // Android types and deletes through the DOM, its keydown telling nothing: a key typed does
-            // nothing, as below, or replaces the blocks; a deletion deletes them.
-            beforeinput(view, event) {
-              if (!isBlockSelection(view.state.selection) || event.isComposing) return false;
-              if (event.inputType.startsWith("delete") && event.inputType !== "deleteByCut" && event.inputType !== "deleteByDrag") {
-                event.preventDefault();
-                return deleteBlockSelection(view.state, view.dispatch);
-              }
-              if (!event.inputType.startsWith("insert")) return false;
-              if (!typingReplaces) {
-                event.preventDefault();
-                return true;
-              }
-              cursorForInput(view, true);
-              return false;
-            },
-          },
-          // An IME's keydown comes before its composition: the cursor goes where the text can go.
+          handleDOMEvents: { mousedown: shiftClick },
+          // A desktop IME's keydown, which comes before its composition: the cursor goes where the text
+          // can go. Only that one: Android's keyboards send keyCode 229 for every key, Backspace too,
+          // with the key "Unidentified", and what that key does is for `beforeinput` to say.
           handleKeyDown(view, event) {
-            if (event.isComposing || event.keyCode === 229) cursorForInput(view, typingReplaces);
+            if (event.keyCode === 229 && event.key === "Process") cursorForInput(view, typingReplaces);
             return false;
           },
           // A key typed over selected blocks is handled by doing nothing, so it can't erase them.
@@ -114,11 +93,13 @@ export function defineBlockSelection({ marquee: box = true, margin = 120, typing
         view(view) {
           const drag = box ? marquee(view, margin) : null;
           const status = announce ? announcer(view, announce) : null;
+          const input = guardInput(view, typingReplaces);
           return {
             update: (view) => status?.update(view),
             destroy() {
               drag?.destroy();
               status?.destroy();
+              input();
             },
           };
         },

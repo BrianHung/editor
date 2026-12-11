@@ -12,7 +12,11 @@ export default defineConfig({
   // Menus and toolbars fade in where a style says; geometry is measured at rest, so motion is
   // reduced unless a test of the motion asks for it (`reducedMotion: "no-preference"`).
   use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure", reducedMotion: "reduce" },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // WebKit runs the specs whose input differs in Safari: a composition there starts before its keydown.
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "webkit", use: { ...devices["Desktop Safari"] }, testMatch: ["block-selection.spec.ts"] },
+  ],
   // A server already on the port is only reused when asked (E2E_REUSE=1, for a dev server you
   // started); otherwise a port another app holds fails at once instead of testing that app.
   webServer: { command: `npx vite --port ${port} --strictPort`, port, reuseExistingServer: process.env.E2E_REUSE === "1" },
