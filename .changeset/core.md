@@ -34,3 +34,6 @@ Breaking: `rebaseTransaction` and `logTransactions` are in `@editor-components/c
 A plugin is made once per schema and shared by every editor from the extension, as before; `resolve` now says so, and what changes per editor belongs in plugin state or the plugin's `view()`.
 - Breaking: core exports only the editor's state, its extensions and commands over them. What a few packages share moved to `@editor-components/extensions` subpaths: `blockTypes`, `blockTypesOf`, `blockTypeOf`, `BlockType`, `turnInto` and `TurnIntoOptions` to `/block-types`; `defineBlockWidth`, `setBlockWidth`, `blockWidthOf`, `BlockWidth` and `BlockWidthOptions` to `/block-width`; `defineFilePasteHandler`, `defineFileDropHandler`, `FileHandler`, `FilePasteOptions`, `FileDropOptions` and `formatFileSize` to `/files`; `isSafeURL` and `SafeURLOptions` to `/link`; `scrollerOf` to `/scroller`. `randomId` is gone: each package that needs an id makes its own.
 - `extendWith(tr, next, state)` adds a transaction made from `tr`'s document to `tr`, as `sequence` does for each command.
+
+- Breaking: `setCursor` and `mapEffects` are no longer exported. `sequence` and `extendWith` map effects for you.
+- `isActive(state, type, attrs?)` takes a `NodeType` or `MarkType` as well as a name, as the commands do.

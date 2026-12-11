@@ -34,7 +34,7 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 |---|---|
 | `defineFacet`, `facetValue` | Extension points, and their values in a state. |
 | `defineCompartment` | A part of the configuration that can change while the editor runs. |
-| `defineEffect`, `addEffects`, `effectsIn`, `effectOf`, `effectsOf`, `hasEffect`, `mapEffects` | Typed values a transaction carries to a plugin's state, which move with the document when they hold positions. See [Effects](#effects). |
+| `defineEffect`, `addEffects`, `effectsIn`, `effectOf`, `effectsOf`, `hasEffect` | Typed values a transaction carries to a plugin's state, which move with the document when they hold positions. See [Effects](#effects). |
 | `transactionListeners`, `onEffect`, `addTransactionListener` | Listeners told of each dispatch a view applies, and of each effect of a kind: events. See [Events](#events). |
 | `defineMode`, `setMode`, `modeOf`, `isEditable` | Edit, suggest, comment or view. See [Modes](#modes). |
 | `dispatchTransaction` | A plain view's `dispatchTransaction`: through the dispatch filters, applied, and recorded for the listeners. |
@@ -42,12 +42,12 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `logTransactions`, `rebaseTransaction` (from `@editor-components/core/binding`) | For a view whose state is kept outside it: recording what it applied for the listeners, and a transaction made from a document the editor has moved past, as one on the newest state, its steps, selection and effects mapped over what was applied since, as prosemirror-collab's `rebaseSteps` does. `Editor.Root` uses both; a plain `EditorView` with core's `dispatchTransaction` needs neither. |
 | `defineCommand`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent`, `keysOf` | Commands that extensions add handlers to, with `command.handler(fn)` (or `command.keyHandler(fn)`, for its keys alone), rebound with `command.bind(keys)`; `keysOf` reads the keys one is bound to. |
 | `createState`, `resolve`, `parseContent` | A state, or a schema and plugins, from an extension; content from a node, JSON or HTML. |
-| `toggleMark`, `setBlockType`, `wrapIn` | prosemirror-commands' own, with its arguments, taking a type's name as well as the type. |
+| `toggleMark`, `setBlockType`, `wrapIn` | prosemirror-commands' own, for a mark or node type, or its name. |
 | `toggleBlockType`, `toggleWrap`, `insertNode` | Commands by type name. Each returns a ProseMirror `Command`. |
-| `setCursor`, `insertParagraph`, `setContent` | Commands that move the cursor, start a paragraph between blocks, or replace the document. |
+| `insertParagraph`, `setContent` | Commands that start a paragraph between blocks, or replace the document. |
 | `clearFormatting` | Takes the styles off the selection (bold, colors, code), keeping what marks a range rather than a style (`inclusive: false`: links, suggestions). |
 | `sequence` | Several commands as one transaction and one undo step. |
-| `isActive`, `isInside` | Read a state or a view. |
+| `isActive`, `isInside` | Whether a mark or node type, or its name, is active in a state or a view. |
 | `getHTML`, `getText` | A document as HTML or text. `getHTML(doc, { serializer })` writes it with a `DOMSerializer` of your own. |
 | `leafText(leaf)` | A leaf's text, for `textBetween`: its `leafText`, a newline for the schema's line break, else nothing. What `getText` reads leaves as. |
 | `changedRanges` | The ranges a group of transactions wrote, for an `appendTransaction` that normalizes only those; `changedRanges(transactions, include)` counts only the transactions `include` passes. A step that replaces the whole document (y-prosemirror's, for each change another peer makes) counts only where the document differs. |
@@ -76,7 +76,7 @@ view.dispatch(addEffects(view.state.tr, setOpen.of(true)));
 
 `effectOf(tr, kind)` is the last value of a kind, `effectsOf(tr, kind)` all of them in order, and `hasEffect(tr, kind)` says whether there is one (for an effect with no value, `defineEffect<null>()`). A state that several kinds change reads `effectsIn(tr)`, every effect in order, as CodeMirror's `StateField.update` reads `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(add)) …`, so `sequence(add(a), add(b))` keeps both.
 
-Positions in an effect are in the document its transaction makes. An effect that holds one has a `map`, as CodeMirror's `StateEffect.define({ map })`, so it moves when its transaction applies after other changes: `sequence` maps each command's effects through the steps of the commands after it, and `Editor.Root` maps those of a transaction it rebases. Return `undefined` when what it points at is gone, which drops the effect; an effect without `map` is carried as it is. `mapEffects(effects, mapping)` does it for a list.
+Positions in an effect are in the document its transaction makes. An effect that holds one has a `map`, as CodeMirror's `StateEffect.define({ map })`, so it moves when its transaction applies after other changes: `sequence` maps each command's effects through the steps of the commands after it, and `Editor.Root` maps those of a transaction it rebases. Return `undefined` when what it points at is gone, which drops the effect; an effect without `map` is carried as it is.
 
 ```ts
 const openMenu = defineEffect<number>({

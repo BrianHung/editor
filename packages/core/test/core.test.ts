@@ -33,7 +33,6 @@ import {
   definePlugin,
   getText,
   isActive,
-  mapEffects,
   resolve,
   sequence,
   setBlockType,
@@ -41,6 +40,7 @@ import {
   union,
   withPriority,
 } from "../src";
+import { mapEffects } from "../src/effect";
 import { rebaseTransaction } from "../src/binding";
 
 const doc = () => defineNodes({ doc: { content: "block+" } });

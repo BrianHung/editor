@@ -98,6 +98,7 @@ describe("helpers: sequence, isActive, content in and out", () => {
     const view = make();
     expect(sequence(toggleMark("strong"), toggleMark("em"))(view.state, view.dispatch)).toBe(true);
     expect(isActive(view, "strong") && isActive(view, "em")).toBe(true);
+    expect(isActive(view, view.state.schema.marks.strong!)).toBe(true);
     undo(view.state, view.dispatch);
     expect(getHTML(view.state.doc)).toBe("<p>hello world</p>");
     expect(sequence(toggleMark("strong"), () => false, toggleMark("em"))(view.state, view.dispatch)).toBe(false);
@@ -177,6 +178,7 @@ describe("helpers: sequence, isActive, content in and out", () => {
     expect(isActive(view, "heading", { level: 2 })).toBe(true);
     expect(isActive(view.state, "heading", { level: 1 })).toBe(false);
     expect(isActive(view, "blockquote")).toBe(true);
+    expect(isActive(view, view.state.schema.nodes.heading!, { level: 2 })).toBe(true);
     expect(isActive(view, "nope")).toBe(false);
     setContent("<p>a</p><hr><p>b</p>")(view.state, view.dispatch);
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 3)));

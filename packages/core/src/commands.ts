@@ -1,53 +1,53 @@
 import { baseKeymap, setBlockType as pmSetBlockType, toggleMark as pmToggleMark, wrapIn as pmWrapIn } from "prosemirror-commands";
-import type { Attrs, Fragment, MarkType, Node, NodeType, Schema } from "prosemirror-model";
+import { type Attrs, type Fragment, MarkType, type Node, NodeType, type Schema } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
 import { defineKeymap } from "./builtins";
 import { type Extension, Priority, union, withPriority } from "./extension";
 import { defineFacet, type Facet, facetValue } from "./facet";
 
-/*
- * Commands by type name, so an extension can say "toggle bold" without holding the schema: the
- * name is looked up in whatever schema the editor ended up with, and a command for a type the
- * editor doesn't have simply doesn't apply.
- */
+// Commands over node and mark types. Each also takes a type's name, looked up in the state's
+// schema, and doesn't apply where the schema has no such type.
 
-/** A state, or anything holding one: an `EditorView`. Read helpers take either. */
+/** A state, or a view holding one. */
 export type StateLike = EditorState | { readonly state: EditorState };
 const stateOf = (from: StateLike): EditorState => ("state" in from ? from.state : from);
 
-const nodeType = (schema: Schema, type: string | NodeType) => (typeof type === "string" ? schema.nodes[type] : type);
-const markType = (schema: Schema, type: string | MarkType) => (typeof type === "string" ? schema.marks[type] : type);
-/** Whether `attrs` has every attribute in `want` (any, when there is no `want`). */
+const nodeType = (schema: Schema, type: NodeType | string): NodeType | undefined => (typeof type === "string" ? schema.nodes[type] : type);
+const markType = (schema: Schema, type: MarkType | string): MarkType | undefined => (typeof type === "string" ? schema.marks[type] : type);
+/** Whether `attrs` has every attribute in `want`. */
 const hasAttrs = (attrs: Attrs, want?: Attrs | null) => !want || Object.entries(want).every(([k, v]) => attrs[k] === v);
 
-/*
- * `toggleMark`, `setBlockType` and `wrapIn` are prosemirror-commands' own, with its arguments,
- * taking a type's name as well as the type.
- */
-
-/** prosemirror-commands' `toggleMark`, by name too: toggle a mark on the selection, or the stored marks at the cursor. */
+/** prosemirror-commands' `toggleMark`, for a mark type or its name. */
 export const toggleMark =
-  (type: string | MarkType, attrs?: Attrs | null, options?: Parameters<typeof pmToggleMark>[2]): Command =>
+  (type: MarkType | string, attrs?: Attrs | null, options?: Parameters<typeof pmToggleMark>[2]): Command =>
   (state, dispatch) => {
     const mark = markType(state.schema, type);
     return !!mark && pmToggleMark(mark, attrs, options)(state, dispatch);
   };
 
-/** prosemirror-commands' `setBlockType`, by name too: make the selected textblocks this type. */
+/** prosemirror-commands' `setBlockType`, for a node type or its name. */
 export const setBlockType =
-  (type: string | NodeType, attrs?: Attrs | null): Command =>
+  (type: NodeType | string, attrs?: Attrs | null): Command =>
   (state, dispatch) => {
     const node = nodeType(state.schema, type);
     return !!node && pmSetBlockType(node, attrs)(state, dispatch);
   };
 
-/** The plain block: `paragraph`, or else the schema's first textblock that isn't code. */
+/** prosemirror-commands' `wrapIn`, for a node type or its name. */
+export const wrapIn =
+  (type: NodeType | string, attrs?: Attrs | null): Command =>
+  (state, dispatch) => {
+    const node = nodeType(state.schema, type);
+    return !!node && pmWrapIn(node, attrs)(state, dispatch);
+  };
+
+/** The schema's plain block: `paragraph`, or its first textblock that isn't code. */
 const plainBlock = (schema: Schema) => schema.nodes.paragraph ?? Object.values(schema.nodes).find((type) => type.isTextblock && !type.spec.code);
 
-/** Make the selected textblocks this type, or plain paragraphs again when they already are. */
+/** A command that makes the selected textblocks `type`, or plain blocks when they already are. */
 export const toggleBlockType =
-  (type: string | NodeType, attrs?: Attrs | null): Command =>
+  (type: NodeType | string, attrs?: Attrs | null): Command =>
   (state, dispatch) => {
     const node = nodeType(state.schema, type);
     if (!node) return false;
@@ -56,20 +56,9 @@ export const toggleBlockType =
     return pmSetBlockType(node, attrs)(state, dispatch);
   };
 
-/** prosemirror-commands' `wrapIn`, by name too: wrap the selected blocks in this type (a quote). */
-export const wrapIn =
-  (type: string | NodeType, attrs?: Attrs | null): Command =>
-  (state, dispatch) => {
-    const node = nodeType(state.schema, type);
-    return !!node && pmWrapIn(node, attrs)(state, dispatch);
-  };
-
-/**
- * Wrap the selection in this type, or lift it out when it is already inside one: out of the nearest
- * one, with whatever it holds (a list in a quote stays a list).
- */
+/** A command that wraps the selection in `type`, or lifts it out of the nearest one it is in. */
 export const toggleWrap =
-  (type: string | NodeType, attrs?: Attrs | null): Command =>
+  (type: NodeType | string, attrs?: Attrs | null): Command =>
   (state, dispatch) => {
     const node = nodeType(state.schema, type);
     if (!node) return false;
@@ -82,9 +71,9 @@ export const toggleWrap =
     return true;
   };
 
-/** Insert a node at the selection, and select it when it has no content of its own. */
+/** A command that replaces the selection with a node, selecting it when it is an atom. */
 export const insertNode =
-  (type: string | NodeType | Node, attrs?: Attrs | null): Command =>
+  (type: Node | NodeType | string, attrs?: Attrs | null): Command =>
   (state, dispatch) => {
     const node = typeof type === "object" && "nodeSize" in type ? type : nodeType(state.schema, type)?.createAndFill(attrs);
     if (!node) return false;
@@ -99,16 +88,13 @@ export const insertNode =
 
 /** Options for `insertParagraph`. */
 export interface InsertParagraphOptions {
-  /** The textblock to insert. By default the plain block: `paragraph`, or else the schema's first textblock that isn't code. */
-  type?: string | NodeType;
-  /** What it holds. Empty by default. */
+  /** The textblock to insert. Defaults to the schema's plain block. */
+  type?: NodeType | string;
+  /** Its content. Defaults to none. */
   content?: Fragment;
 }
 
-/**
- * Insert a paragraph between blocks at `pos` and put the cursor at its start: the line below a
- * selected image, or after a table that ends the page. Fails where one can't go.
- */
+/** A command that inserts a textblock between blocks at `pos` and puts the cursor in it. */
 export const insertParagraph =
   (pos: number, { type, content }: InsertParagraphOptions = {}): Command =>
   (state, dispatch) => {
@@ -124,9 +110,8 @@ export const insertParagraph =
   };
 
 /**
- * Take the formatting off the selection, as a toolbar's Clear formatting does: every mark that typing
- * carries on (bold, a color, code), and none that marks a range rather than a style, which ProseMirror
- * spells `inclusive: false` (a link, a suggestion). Doesn't apply to an empty selection.
+ * A command that removes every inclusive mark from the selection. Marks with `inclusive: false`,
+ * like links, stay.
  */
 export const clearFormatting: Command = (state, dispatch) => {
   const { from, to, empty } = state.selection;
@@ -141,33 +126,16 @@ export const clearFormatting: Command = (state, dispatch) => {
   return true;
 };
 
-/** Put the cursor at a position. */
-export const setCursor =
-  (pos: number): Command =>
-  (state, dispatch) => {
-    dispatch?.(state.tr.setSelection(TextSelection.near(state.doc.resolve(Math.max(0, Math.min(pos, state.doc.content.size))))));
-    return true;
-  };
-
-/**
- * Whether a mark is anywhere in the selection, or stored at the cursor: what `toggleMark` takes off
- * when it runs.
- */
-function isMarkActive(source: StateLike, type: string | MarkType, attrs?: Attrs): boolean {
-  const state = stateOf(source);
-  const mark = markType(state.schema, type);
-  if (!mark) return false;
+/** Whether `mark` is in the selection, or stored at the cursor. */
+function isMarkActive(state: EditorState, mark: MarkType, attrs?: Attrs): boolean {
   const { from, to, empty, $from } = state.selection;
   const matches = (marks: readonly { type: MarkType; attrs: Attrs }[]) => marks.some((m) => m.type === mark && hasAttrs(m.attrs, attrs));
   if (empty) return matches(state.storedMarks ?? $from.marks());
   return state.doc.rangeHasMark(from, to, mark) && (!attrs || matches(state.doc.resolve(from + 1).marks()));
 }
 
-/** Whether every selected textblock is this type (with these attrs). */
-function isBlockActive(source: StateLike, type: string | NodeType, attrs?: Attrs): boolean {
-  const state = stateOf(source);
-  const node = nodeType(state.schema, type);
-  if (!node) return false;
+/** Whether every selected textblock is `node`, with `attrs`. */
+function isBlockActive(state: EditorState, node: NodeType, attrs?: Attrs): boolean {
   let all = true;
   let any = false;
   state.doc.nodesBetween(state.selection.from, state.selection.to, (n) => {
@@ -186,22 +154,22 @@ const around = (state: EditorState, test: (node: Node) => boolean) => {
   return false;
 };
 
-/** Whether the selection is inside a node of this type (a quote, a list). */
-export function isInside(source: StateLike, type: string | NodeType): boolean {
+/** Whether the selection is inside a node of `type`. */
+export function isInside(source: StateLike, type: NodeType | string): boolean {
   const state = stateOf(source);
   const node = nodeType(state.schema, type);
   return !!node && around(state, (n) => n.type === node);
 }
 
 /**
- * Whether a mark or node is active, by name, in a view or a state: `isActive(view, "strong")`,
- * `isActive(view, "heading", { level: 2 })`, `isActive(state, "bullet_list")`. A mark is in the
- * selection; a textblock is every selected block; any other node is selected or holds the selection.
+ * Whether a mark or node type is active: a mark in the selection, every selected textblock of a
+ * textblock type, or a selected or enclosing node of any other.
  */
-export function isActive(source: StateLike, name: string, attrs?: Attrs): boolean {
+export function isActive(source: StateLike, type: NodeType | MarkType | string, attrs?: Attrs): boolean {
   const state = stateOf(source);
-  if (state.schema.marks[name]) return isMarkActive(state, name, attrs);
-  const node = state.schema.nodes[name];
+  const mark = typeof type === "string" ? state.schema.marks[type] : type instanceof MarkType ? type : undefined;
+  if (mark) return isMarkActive(state, mark, attrs);
+  const node = typeof type === "string" ? state.schema.nodes[type] : type instanceof NodeType ? type : undefined;
   if (!node) return false;
   if (node.isTextblock) return isBlockActive(state, node, attrs);
   const matches = (n: Node) => n.type === node && hasAttrs(n.attrs, attrs);
