@@ -6,7 +6,7 @@ import { type WidgetViewComponentProps, widget } from "@handlewithcare/react-pro
 import type { Node, Schema } from "prosemirror-model";
 import { type EditorState, Selection } from "prosemirror-state";
 import { DecorationSet } from "prosemirror-view";
-import { type ClipboardEvent, type ComponentProps, type ComponentPropsWithoutRef, forwardRef, useMemo, useRef, useState } from "react";
+import { type ClipboardEvent, type ComponentProps, type ComponentPropsWithoutRef, forwardRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { MessageContext, useMessage } from "./use-message";
 
 /** Props for `Message.Root`: what it shows, `content` or `markdown`, and how. */
@@ -59,8 +59,8 @@ type Read = { text: string; stream: MarkdownStream | null; doc: Node };
 
 /**
  * The document `markdown` reads as, from what was read before: a stream goes on while the text
- * grows from where it was; anything else is read afresh. Each render can call it again with the same
- * text and gets the same document, so a render React throws away costs nothing.
+ * grows from where it was; anything else is read afresh. Called again with the same text, it gives
+ * the same read.
  */
 function readMarkdown(read: Read | null, markdown: Markdown, text: string, streaming: boolean): Read {
   if (read?.text === text && (streaming ? read.stream : !read.stream)) return read;
@@ -69,6 +69,23 @@ function readMarkdown(read: Read | null, markdown: Markdown, text: string, strea
   const stream = goesOn && read.stream ? read.stream : streamMarkdown(markdown);
   if (text.length > stream.text.length) stream.push(text.slice(stream.text.length));
   return streaming ? { text, stream, doc: stream.doc } : { text, stream: null, doc: stream.done() };
+}
+
+const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/**
+ * `markdown` read, the first time as the component is made and after that in a layout effect, where
+ * the stream is pushed: rendering writes nothing, and the new document is drawn before paint.
+ */
+function useMarkdown(md: Markdown | null, markdown: string | undefined, streaming: boolean): Read | null {
+  const [read, setRead] = useState(() => (md && markdown !== undefined ? readMarkdown(null, md, markdown, streaming) : null));
+  const last = useRef(read);
+  useLayout(() => {
+    if (!md || markdown === undefined) return;
+    last.current = readMarkdown(last.current, md, markdown, streaming);
+    setRead(last.current);
+  }, [md, markdown, streaming]);
+  return read;
 }
 
 /** The caret while a message streams: an empty element after the last character, drawn by its styles. */
@@ -96,14 +113,10 @@ const caretAtEnd = (state: EditorState) =>
  */
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ extension, content, markdown, streaming = false, children, ...props }, ref) {
   const [{ schema, markdown: md }] = useState(() => madeFor(extension));
-  const read = useRef<Read | null>(null);
+  if (markdown !== undefined && !md) throw new Error("Message.Root: `markdown` needs Markdown rules in the extension (each package's define*Markdown()).");
+  const read = useMarkdown(md, markdown, streaming);
   const fromContent = useMemo(() => (content === undefined ? null : parseContent(schema, content)), [schema, content]);
-  let doc = fromContent;
-  if (markdown !== undefined) {
-    if (!md) throw new Error("Message.Root: `markdown` needs Markdown rules in the extension (each package's define*Markdown()).");
-    read.current = readMarkdown(read.current, md, markdown, streaming);
-    doc = read.current.doc;
-  }
+  const doc = markdown === undefined ? fromContent : read?.doc;
   if (!doc) throw new Error("Message.Root: give it the message, as `content` or `markdown`.");
   const value = useMemo(() => ({ doc, streaming, markdown: md }), [doc, streaming, md]);
   return (

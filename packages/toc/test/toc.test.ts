@@ -98,7 +98,7 @@ test("kept as edits come, the outline is the one read from scratch: new, gone, j
   }
 });
 
-test("typing in a long document reads only what it touched, within a budget per key", () => {
+test("typing in a long document reads only the blocks it touched", () => {
   const blocks: string[] = [];
   for (let i = 0; i < 4000; i++) blocks.push(i % 8 === 0 ? `<h${(i % 3) + 1}>Section ${i}</h${(i % 3) + 1}>` : `<p>Paragraph ${i} of the long page.</p>`);
   let state = createState(extension, { content: blocks.join("") });
@@ -107,15 +107,20 @@ test("typing in a long document reads only what it touched, within a budget per 
   const before = headingsOf(state);
   expect(before).toHaveLength(500);
   const keys = 200;
-  const start = performance.now();
-  for (let i = 1; i <= keys; i++) state = state.apply(state.tr.insertText("x", 13 + i));
-  const perKey = (performance.now() - start) / keys;
-  console.log(`toc: ${before.length} headings, ${perKey.toFixed(3)} ms a key`);
+  // Nodes walked in each new document, counted on that document alone; reading it all is 4,000 a key.
+  let read = 0;
+  for (let i = 1; i <= keys; i++) {
+    const tr = state.tr.insertText("x", 13 + i);
+    const walk = tr.doc.nodesBetween.bind(tr.doc);
+    tr.doc.nodesBetween = (from, to, f, start) => walk(from, to, (...args) => (read++, f(...args)), start);
+    state = state.apply(tr);
+  }
   // Typing above all but one heading: the same list, every position after it moved.
   expect(headingsOf(state)).toBe(before);
   expect(outline(state)).toEqual(fromScratch(state));
-  // Generous: reading the whole document per key is several times this.
-  expect(perKey).toBeLessThan(2);
+  // The paragraph typed in and its text, for each reader of the change: a handful, not the page.
+  expect(read).toBeGreaterThan(0);
+  expect(read / keys).toBeLessThan(10);
 });
 
 test("`heading`, or a node in the heading group with a level, is a heading, including one that holds blocks", () => {

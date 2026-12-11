@@ -7,3 +7,5 @@ First release. A message shown, not edited: `Message.Root` takes a ProseMirror d
 Copying inside one block keeps its line breaks: `copyOf` reads a `<br>` as a newline, where it dropped it. Without Markdown, blocks are their text a blank line apart, leaves as core's `leafText`: a divider or image is nothing, where it was a line.
 
 Breaking: `copyOf(range, root, schema, markdown?)` writes Markdown across blocks only with the `Markdown` it is given (`markdownOf(state)`), and the blocks' text otherwise. `useMessage().markdown` is the extension's Markdown, or null without rules: `markdown.serialize(doc)` copies a message whole. The root entry no longer loads markdown-it.
+
+`Message.Root` writes nothing while it renders: streamed Markdown is read on in a layout effect, before paint.

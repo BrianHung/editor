@@ -259,13 +259,19 @@ test("streaming 5,000 tokens: React redraws only the block being written", () =>
     </Message.Root>
   );
   const { container, rerender } = render(shown(""));
-  const start = performance.now();
-  for (let at = 4; at <= reply.length; at += 4) act(() => rerender(shown(reply.slice(0, at))));
-  const perToken = (performance.now() - start) / 5000;
+  const half = reply.length / 2;
+  let written: Element[] = [];
+  for (let at = 4; at <= reply.length; at += 4) {
+    act(() => rerender(shown(reply.slice(0, at))));
+    // The blocks finished by halfway, all but the one being written.
+    if (at === half) written = [...content(container).children].slice(0, -1);
+  }
+  expect(written.length).toBeGreaterThan(150);
+  // Each is still the element it was drawn as: nothing redrew it as the rest came.
+  const kept = [...content(container).children].slice(0, written.length);
+  expect(kept.filter((block, i) => block !== written[i])).toEqual([]);
   act(() => rerender(shown(reply, false)));
-  console.log(`Message: 5000 tokens, ${perToken.toFixed(2)} ms a token (jsdom), ${content(container).childElementCount} blocks`);
   expect(content(container).childElementCount).toBeGreaterThan(300);
-  expect(perToken).toBeLessThan(10);
 }, 60_000);
 
 /** The message as its extension's Markdown writes it, for a test to read. */
