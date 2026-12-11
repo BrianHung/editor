@@ -121,6 +121,10 @@ test.describe("attachment tray", () => {
   });
 
   test("from the start of the text, ← goes into the tray; Backspace removes the file there; → goes back", async ({ page }) => {
+    // At a quarter of the CPU, while the files upload: an arrow's move must reach the editor even
+    // when something else redraws it before the browser says the selection changed.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     const { text, tray } = await trayExample(page);
     await text.click();
     await transfer(text, "paste", [
@@ -128,6 +132,10 @@ test.describe("attachment tray", () => {
       { name: "b.txt", type: "text/plain" },
     ]);
     await expect(tray.getByRole("listitem")).toHaveCount(2);
+    // A quarter in, and still going. By then the click is more than 200ms past: ProseMirror takes a
+    // caret at the text's start that soon after focus for the browser resetting it, and puts it back.
+    const progress = tray.getByRole("progressbar", { name: "Uploading a.txt" });
+    await expect.poll(async () => Number(await progress.getAttribute("value"))).toBeGreaterThanOrEqual(0.25);
     await page.keyboard.type("hi");
     await page.keyboard.press("ArrowLeft");
     await page.keyboard.press("ArrowLeft");
