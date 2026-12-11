@@ -3,6 +3,9 @@ import { afterEach, expect, test } from "vitest";
 import { defineBasicExtension } from "../src/basic";
 
 let current: ReturnType<typeof setup> | undefined;
+// jsdom's ranges have no rects; scrolling the cursor into view after a key asks for them.
+Range.prototype.getClientRects = () => document.createElement("div").getClientRects();
+Range.prototype.getBoundingClientRect = () => new DOMRect();
 afterEach(() => current?.destroy());
 
 /**
