@@ -256,7 +256,21 @@ export function locate(state: EditorState): Built | null {
   return built;
 }
 
-/** A facet's value in a state, as CodeMirror's `state.facet(f)`: `facetValue(state, completionSources)`. */
+/**
+ * Values worked out for a state still being made, so every plugin asking while it is made reads
+ * the derived inputs once. Its plugins' states are set in order, so a value is of the states set
+ * when it was first asked for, as one plugin reading another's state in `init` or `apply` gets.
+ */
+const making = new WeakMap<EditorState, Map<AnyFacet, unknown>>();
+
+/**
+ * A facet's value in a state, as CodeMirror's `state.facet(f)`: `facetValue(state, completionSources)`.
+ *
+ * A derived input is read again when something it read changed: the states, facets and parts of
+ * the document it read through the state it was given. What it reads otherwise (a closure, a
+ * module's variable, another state) isn't tracked, so changing it changes nothing until something
+ * tracked changes too.
+ */
 export function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O {
   const f: AnyFacet = facet;
   const built = locate(state);
@@ -266,8 +280,12 @@ export function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O {
   if (!inputs) return facet.default;
   if (reading) reading.facets = true;
   const value = built.plugin.getState(state);
-  // A state still being made (another plugin's `init` or `apply` asking) has no value yet: work it out.
-  return outputOf(facet, value ? value.outputs.get(f) : f.combine(readSlot(f, inputs, state, null, null, null).values));
+  if (value) return outputOf(facet, value.outputs.get(f));
+  // A state still being made (another plugin's `init` or `apply` asking) has no value yet: work it out, once.
+  let made = making.get(state);
+  if (!made) making.set(state, (made = new Map()));
+  if (!made.has(f)) made.set(f, f.combine(readSlot(f, inputs, state, null, null, null).values));
+  return outputOf(facet, made.get(f));
 }
 
 /**

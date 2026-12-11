@@ -107,6 +107,30 @@ describe("derive", () => {
     expect(reads).toBe(start + 1);
     expect(facetValue(state, count)).toBe(1);
   });
+  test("plugins asking while a state is made read its derived inputs once between them, besides the facet's own read", () => {
+    let reads = 0;
+    const size = defineFacet<number, number>({ combine: (inputs) => inputs[0] ?? 0 });
+    const asking = () =>
+      definePlugin(
+        new Plugin({
+          state: { init: (_, state) => facetValue(state, size), apply: (_tr, _v, _old, state) => facetValue(state, size) },
+        }),
+      );
+    let state = createState(
+      union(
+        asking(),
+        asking(),
+        asking(),
+        base,
+        size.derive((s) => (reads++, s.doc.content.size)),
+      ),
+    );
+    expect(reads).toBe(2);
+    reads = 0;
+    state = state.apply(state.tr.insertText("x", 1));
+    expect(reads).toBe(2);
+    expect(facetValue(state, size)).toBe(state.doc.content.size);
+  });
 });
 
 describe("static facets", () => {
