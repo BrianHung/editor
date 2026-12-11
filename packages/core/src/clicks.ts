@@ -13,7 +13,7 @@ export const clickCount = new Plugin({
   },
 });
 
-/** The view's record of the last press, from its internal `input.lastClick`. */
+/** The view's record of the last press, from its internal `input.lastClick`. Reported upstream: pending. */
 function lastClick(view: EditorView): { time: number } {
   return (view as unknown as { input: { lastClick: { time: number } } }).input.lastClick;
 }

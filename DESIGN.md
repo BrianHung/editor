@@ -330,6 +330,19 @@ is in one helper, so an upgrade that changes it breaks in one place:
   `selectionToDOM` picks the side. The fix belongs upstream, as a side for a cursor selection
   (prosemirror-view's `domFromPos` already takes one).
 
+### Reported upstream
+
+Each workaround below says so where it is, and goes when its library fixes it:
+
+- prosemirror-view: a press with `detail` 1 should start the click count again (`core`'s
+  `clickCount`, above). Reported upstream: pending.
+- prosemirror-view: a side for a cursor selection (`math`'s in-place editing, above). Reported
+  upstream: pending.
+- prosemirror-tables: `addColumn` maps its positions through every step of the transaction, where
+  `removeColumn` maps only through its own (`mapStart`), so two in one transaction throw or land
+  out of place. `table`'s `resizeTable` adds each column in a transaction of its own and copies its
+  steps. Reported upstream: pending.
+
 ## The docs
 
 The docs site, [editor-components.brianhung.me](https://editor-components.brianhung.me), is built

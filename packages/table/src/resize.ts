@@ -64,7 +64,7 @@ export function resizedBy(doc: Node, tablePos: number, { row = 0, column = 0 }: 
  * A transaction of `state`'s that adds lines at the end of the table at `tablePos`, or removes them,
  * by as many as `resizedBy` says. Columns go in first, against the table as the transaction found
  * it: prosemirror-tables' `addColumn` maps its positions through all of a transaction's steps, so
- * each lands after the one before.
+ * each lands after the one before. Reported upstream: pending (DESIGN.md).
  */
 export function resizeTransaction(state: EditorState, tablePos: number, by: { row: number; column: number }): Transaction {
   const tr = state.tr;

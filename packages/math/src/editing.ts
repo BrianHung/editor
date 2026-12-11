@@ -342,6 +342,7 @@ export const mathEditingPlugin = (edit: MathEditMode) =>
     // out of an inline equation is put where it belongs, so typing lands on the right side. The
     // view draws a cursor leaning into the node before it, with no public way to pick the side,
     // so this writes the DOM selection after the view has drawn it (DESIGN.md, internals).
+    // Reported upstream: pending.
     view: () => ({
       update(view, prev) {
         const { selection } = view.state;
