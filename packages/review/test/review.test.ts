@@ -177,6 +177,29 @@ test("an edit diffs again only the blocks it wrote, and the changes are those a 
   expect(drawn()).toEqual(incremental);
 });
 
+test("edits beside removed and added blocks: the base's lead past them and the widening to a removed neighbour match a fresh diff", () => {
+  const base = "<p>a</p><p>a long block, removed</p><p>b</p><p>c</p><p>d</p><p>another removed one</p><p>e</p>";
+  const { view } = (current = setup(extension, "<p>a</p><p>b</p><p>new</p><p>c</p><p>d</p><p>e</p>"));
+  current.run(showReview(base));
+  const at = (state: EditorState, index: number) => {
+    let pos = 0;
+    for (let i = 0; i < index; i++) pos += state.doc.child(i).nodeSize;
+    return pos;
+  };
+  const edits: ((state: EditorState) => Transaction)[] = [
+    (s) => s.tr.insertText("!", at(s, 1) + 1), // into "b", right after the removed "gone"
+    (s) => s.tr.insertText("?", at(s, 3) + 2), // into "c", after the added "new"
+    (s) => s.tr.delete(at(s, 2), at(s, 3)), // the added block taken away again
+    (s) => s.tr.insertText("~", at(s, 3) + 1), // into "d", just before the removed "also gone"
+    (s) => s.tr.insert(at(s, 1), s.schema.nodes.paragraph!.create(null, s.schema.text("a long block, removed"))), // the removed block typed back
+    (s) => s.tr.insertText("$", s.doc.content.size - 1), // into "e", after both
+  ];
+  for (const edit of edits) {
+    view.dispatch(edit(view.state));
+    expect(reviewed(view.state)).toEqual(fresh(view.state));
+  }
+});
+
 test("a binding that replaces the whole document (y-prosemirror) keeps the review: only what changed is diffed, and the rest maps", () => {
   const base = "<p>one</p><p>two</p><p>three</p>";
   const { view, run } = (current = setup(extension, "<p>one!</p><p>two</p><p>three</p>"));
