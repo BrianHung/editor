@@ -122,10 +122,15 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   });
   const dispatchTransaction = useCallback(
     (dispatched: Transaction) => {
-      // What the extensions dispatch instead (an edit recorded as a suggestion), then the state's own
-      // filter, which refuses what the mode doesn't allow.
       const prev = latest.current;
+      // Made from a document the editor has moved past (a key pressed again before React drew the
+      // last one, a plugin view dispatching from the view's older state): its steps and positions are
+      // of text that is no longer there, so it is dropped rather than applied to the wrong text.
+      if (dispatched.before !== prev.doc && !dispatched.before.eq(prev.doc)) return;
+      // What the extensions dispatch instead (an edit recorded as a suggestion), or nothing when one
+      // drops it; then the state's own filter, which refuses what the mode doesn't allow.
       const tr = filterDispatch(prev, dispatched);
+      if (!tr) return;
       // A transaction made from the view's state, which can be older than the newest (a plugin view
       // dispatching before a render reached it), carries that state's selection. One that leaves the
       // selection alone keeps the newest instead, so a caret the arrows just moved doesn't go back.

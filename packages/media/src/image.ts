@@ -184,7 +184,7 @@ export const imageInlineNode: NodeSpec = {
  * The nodes render as plain `<figure>` and `<img>`. For resizing, the upload and the caption's
  * placeholder, add `defineImageViews()` from `@editor-components/media/react`.
  */
-export function defineImage({ upload, accept = (file) => file.type.startsWith("image/") }: MediaFileOptions = {}) {
+export function defineImage({ upload, accept = (file) => file.type.startsWith("image/"), naturalWidth }: MediaFileOptions = {}) {
   return union(
     defineNodes({ image: imageNode, image_inline: imageInlineNode }),
     // On a page, past the text column: `layout` `wide` or `full`, as tables and code blocks have.
@@ -193,6 +193,7 @@ export function defineImage({ upload, accept = (file) => file.type.startsWith("i
       name: "image",
       upload,
       accept,
+      naturalWidth,
       measure: measureImage,
       link: (url) => (isImageSrc(url) ? { src: url.trim() } : null),
       fileURL: isImageURL,

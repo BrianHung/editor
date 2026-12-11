@@ -45,10 +45,17 @@ export interface MediaBlockSpec {
   fileAttrs?: (file: File) => Record<string, unknown>;
   /**
    * How big a source is, loaded off the page: a file as it starts uploading, a link as it goes in.
-   * The block stores the shape it gives as `aspectRatio` (and its width, when it has none), so it
-   * keeps its box before it loads. Only the peer that put the source in measures it.
+   * The block stores the shape it gives as `aspectRatio` (and its width, when it has none, unless
+   * `naturalWidth`), so it keeps its box before it loads. Only the peer that put the source in
+   * measures it.
    */
   measure?: (src: string) => Promise<MediaSize | null>;
+  /**
+   * Leave a block's `width` unset as its file goes in, so it shows at the file's own width, no wider
+   * than its column, until someone resizes it. Off by default: the width the file measured at is
+   * stored, so the block keeps that size wherever the document is shown.
+   */
+  naturalWidth?: boolean;
   /** The attributes for a link given in its picker, or null when it doesn't take the link. */
   link?: (url: string, state: EditorState) => Record<string, unknown> | null;
   /**
@@ -70,7 +77,7 @@ export interface MediaBlockSpec {
 }
 
 /** The options `defineImage`, `defineVideo` and `defineFile` take for their files: `defineImage({ upload })`. */
-export type MediaFileOptions = Pick<MediaBlockSpec, "upload" | "accept">;
+export type MediaFileOptions = Pick<MediaBlockSpec, "upload" | "accept" | "naturalWidth">;
 
 /**
  * Whether `text` is a lone link to a file of this kind: an `http(s)` URL ending in one of

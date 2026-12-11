@@ -71,7 +71,7 @@ const loom: EmbedProvider = {
 defineEmbed({ providers: [loom] });
 ```
 
-The registry has a recipe for each common site, to copy in and edit, each saying why every permission it asks for is needed: `embed-provider-youtube`, `-vimeo`, `-loom`, `-figma`, `-codepen`, `-google-maps`, `-spotify` and `-x`, and `embed-providers` with all eight in one list. A recipe is your code once copied: change what it matches, or leave a site out.
+The registry has a recipe for each common site, to copy in and edit, each saying why every permission it asks for is needed: `embed-provider-youtube`, `-vimeo`, `-loom`, `-figma`, `-codepen`, `-google-maps`, `-spotify` and `-x`, and `embed-providers` with all eight in one list. A recipe is your code once copied: change what it matches, or leave a site out. Each is plain TypeScript whose only import is `EmbedProvider`'s type, and `embed-providers` imports the eight from beside it, so they work copied into any folder of any app, with shadcn or without. The package ships no providers, on any entry: which sites your pages frame, and with what permissions, is your app's policy, and a site that changes its links is a change to your copy, not a release to wait for.
 
 ```bash
 npx shadcn add https://editor-components.brianhung.me/r/embed-provider-youtube.json

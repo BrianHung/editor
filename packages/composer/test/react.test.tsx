@@ -1,4 +1,4 @@
-import { createState, type EditorMode, union } from "@editor-components/core";
+import { createState, type EditorMode, type Extension, union } from "@editor-components/core";
 import { defineDoc } from "@editor-components/extensions/doc";
 import { defineHistory } from "@editor-components/extensions/history";
 import { defineParagraph } from "@editor-components/extensions/paragraph";
@@ -11,7 +11,7 @@ import { Profiler, useLayoutEffect, useRef, useState } from "react";
 import { Selection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
-import { addAttachments, defineComposer, type Message } from "../src";
+import { addAttachments, continueListOnSend, defineComposer, type Message, sendMessage } from "../src";
 import { Composer, ComposerLabels, defaultComposerLabels, useComposer } from "../src/react";
 
 // jsdom measures no text; ProseMirror asks when it scrolls the selection into view.
@@ -44,13 +44,15 @@ const state = () => JSON.parse(screen.getByLabelText("state").textContent ?? "{}
 interface BoxProps extends Partial<Composer.RootProps> {
   /** The tray: on with `upload` too. */
   attachments?: boolean;
+  /** More of the editor's extension: a handler, a key behaviour. */
+  more?: Extension;
   defaultContent?: string;
   mode?: EditorMode;
 }
 
 /** A box in an `Editor.Root` of its own, as an app's common case. */
-function Box({ children, attachments, defaultContent, mode, ...props }: BoxProps) {
-  const [made] = useState(() => union(defineComposer({ attachments: attachments ?? !!props.upload }), extension));
+function Box({ children, attachments, defaultContent, mode, more, ...props }: BoxProps) {
+  const [made] = useState(() => union(defineComposer({ attachments: attachments ?? !!props.upload }), extension, more ?? union()));
   return (
     <Editor.Root extension={made} defaultContent={defaultContent} mode={mode}>
       <Parts placeholder="Message" {...props}>
@@ -127,6 +129,96 @@ test("Send sends and empties the box; a promise holds it pending, send off, unti
   await settle();
   expect(root()?.dataset.pending).toBeUndefined();
   expect(state().canSend).toBe(true);
+});
+
+test("Send runs sendMessage, as the key does: a handler that holds a message back holds it from the button too", async () => {
+  const onSend = vi.fn();
+  // A length limit, as an app adds one: over it, the send key and the button both keep the text.
+  const overLimit = vi.fn((state: import("prosemirror-state").EditorState, dispatch?: unknown) => !!dispatch && state.doc.textContent.length > 5);
+  render(<Box onSend={onSend} more={sendMessage.handler(overLimit)} />);
+  type("far too long");
+  fireEvent.click(screen.getByRole("button", { name: "Send" }));
+  await settle();
+  expect(overLimit).toHaveBeenCalled();
+  expect(onSend).not.toHaveBeenCalled();
+  expect(view.state.doc.textContent).toBe("far too long");
+  act(() => view.dispatch(view.state.tr.delete(4, view.state.doc.content.size)));
+  fireEvent.click(screen.getByRole("button", { name: "Send" }));
+  await settle();
+  expect(onSend.mock.calls[0]?.[0].text).toBe("far");
+});
+
+/** A send button of the app's own, which notes what `send()` said. */
+function SendNow({ said }: { said: boolean[] }) {
+  const composer = useComposer();
+  return (
+    <button type="button" onClick={() => said.push(composer.send())}>
+      Now
+    </button>
+  );
+}
+
+test("useComposer().send() says whether the message went", async () => {
+  const sent: boolean[] = [];
+  render(
+    <Box>
+      <SendNow said={sent} />
+    </Box>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Now" }));
+  type("hi");
+  fireEvent.click(screen.getByRole("button", { name: "Now" }));
+  await settle();
+  expect(sent).toEqual([false, true]);
+});
+
+test("in a list with continueListOnSend, Enter starts an item and the Send button sends", async () => {
+  const onSend = vi.fn();
+  render(<Box onSend={onSend} more={continueListOnSend()} defaultContent="<ul><li><p>one</p></li></ul>" />);
+  act(() => view.dispatch(view.state.tr.setSelection(Selection.atEnd(view.state.doc))));
+  fireEvent.keyDown(view.dom, { key: "Enter" });
+  await settle();
+  expect(onSend).not.toHaveBeenCalled();
+  expect(view.state.doc.child(0).childCount).toBe(2);
+  type("two");
+  fireEvent.click(screen.getByRole("button", { name: "Send" }));
+  await settle();
+  expect(onSend.mock.calls[0]?.[0].text).toBe("one\ntwo");
+});
+
+test("autoFocus puts the caret at the end, or the start, and the focus on the text", async () => {
+  render(<Box autoFocus defaultContent="<p>typo</p>" />);
+  await commit();
+  expect(document.activeElement).toBe(view.dom);
+  expect(view.state.selection.from).toBe(Selection.atEnd(view.state.doc).from);
+  cleanup();
+  render(<Box autoFocus="start" defaultContent="<p>typo</p>" />);
+  await commit();
+  expect(document.activeElement).toBe(view.dom);
+  expect(view.state.selection.from).toBe(Selection.atStart(view.state.doc).from);
+});
+
+test("autoFocus tries again on later frames while the text can't take focus yet (a popover still opening)", async () => {
+  const focus = HTMLElement.prototype.focus;
+  let refused = 0;
+  // The first three tries find the text not yet focusable, as in a popover laid out hidden first.
+  const spy = vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
+    if (this.dataset.slot === "editor-content" && refused < 3) {
+      refused++;
+      return;
+    }
+    focus.call(this, options);
+  });
+  try {
+    render(<Box autoFocus />);
+    await commit();
+    expect(document.activeElement).not.toBe(view.dom);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+    expect(refused).toBe(3);
+    expect(document.activeElement).toBe(view.dom);
+  } finally {
+    spy.mockRestore();
+  }
 });
 
 test("editing: it starts with the message, Save keeps it, and Cancel or Escape leave", async () => {

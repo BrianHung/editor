@@ -45,7 +45,9 @@ export function OwnedViewDemo() {
   const [view, setView] = React.useState<EditorView | null>(null);
   const [sent, setSent] = React.useState<string[]>([]);
   const dispatch = React.useCallback((tr: Transaction) => {
-    latest.current = latest.current.apply(filterDispatch(latest.current, tr));
+    const next = filterDispatch(latest.current, tr);
+    if (!next) return;
+    latest.current = latest.current.apply(next);
     setState(latest.current);
   }, []);
   return (

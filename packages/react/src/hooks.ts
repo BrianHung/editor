@@ -98,6 +98,32 @@ export function useCommand(): (command: Command) => boolean {
 }
 
 /**
+ * Run `command` on the view once React has committed, and again whenever a new one is given, without
+ * taking focus: what an effect would run, for state that follows a prop (a placeholder, the people
+ * `@` offers). Pass a stable command (memoized, or made outside the component), or null for none:
+ *
+ * ```tsx
+ * useCommandEffect(useMemo(() => setPeople(people), [people]));
+ * ```
+ *
+ * A dispatch from a layout effect would flush React in the middle of its commit, so it runs just
+ * after, on a view that is still mounted. For a command from an event handler, use `useCommand`.
+ */
+export function useCommandEffect(command: Command | null | undefined): void {
+  const { view } = useEditorContext("useCommandEffect");
+  useIsomorphicLayoutEffect(() => {
+    if (!view || !command) return;
+    let live = true;
+    queueMicrotask(() => {
+      if (live && !view.isDestroyed) command(view.state, view.dispatch, view);
+    });
+    return () => {
+      live = false;
+    };
+  }, [view, command]);
+}
+
+/**
  * Add an extension for as long as the component is mounted: a menu brings its own keys and
  * plugins, and takes them away when it goes. Its nodes and marks are not read (a state's schema
  * never changes). Pass a stable extension (made outside the component, or memoized); a new one

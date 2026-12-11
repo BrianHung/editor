@@ -4,11 +4,11 @@ import {
   codeLanguageOf,
   closeCodeLanguageMenu,
   deleteCodeBlock,
+  languageLabel,
   openCodeLanguageMenu,
   setCodeCaption,
   toggleCodeWrap,
 } from "@editor-components/code-block";
-import { languageLabel } from "#internal";
 import { useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";

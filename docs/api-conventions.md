@@ -18,7 +18,7 @@ packages already do.
   feature doesn't bring in the others.
 - An internal helper that nothing outside its package uses isn't exported.
 - **`#internal`** is how a package's own `/react` or `/markdown` entry reaches a helper of its root
-  entry that isn't API (code-block's `normalizeLanguage`, page's `DEFAULT_PAGE_ATTRS`). The package
+  entry that isn't API (code-block's `codeCaptionFocusOf`, page's `DEFAULT_PAGE_ATTRS`). The package
   lists the helpers in `src/internal.ts` and maps it in package.json's
   [`imports`](https://nodejs.org/api/packages.html#subpath-imports), beside `exports`:
 
@@ -32,7 +32,7 @@ packages already do.
   }
   ```
 
-  The entry imports it as `import { normalizeLanguage } from "#internal"`. Node and every bundler
+  The entry imports it as `import { codeCaptionFocusOf } from "#internal"`. Node and every bundler
   resolve `#` imports only inside the package that declares them, so no app can import it, and
   `count:exports` doesn't count it. tsup builds `src/internal.ts` in the same build as the root
   entry, with `splitting`, so what both use (a plugin key) is one shared chunk, and the other entries
@@ -100,7 +100,9 @@ acceptCompletion(index);
 - **Named commands** are the exception. Core's `enter`, `deleteBackward`, `deleteForward`, `indent`
   and `outdent`, and those made with `defineCommand({ name, keys, fallback })`, are plain `Command`s that other
   extensions extend with `command.handler(fn)`. Keys bind to the named command, so a key, a button
-  and a mobile return key run the same handlers.
+  and a mobile return key run the same handlers. What a key means besides the command (Enter in a
+  list starts an item where it would send) is `command.keyHandler(fn)`, which only its keys run: a
+  button that runs the command (Send) never does.
 - A command ProseMirror's own packages export keeps its name only with their signature: core's
   `toggleMark(type, attrs?, options?)`, `setBlockType` and `wrapIn` are prosemirror-commands' own.
   Used as they ship them, they are theirs, plain `Command`s: `undo` and `redo` from prosemirror-history,
@@ -128,7 +130,7 @@ A key a higher keymap handles never reaches a lower one.
   picks rather than sends: it is above the send.
 - A **key behaviour** is a small extension that binds one named command, named
   `<command>On<Key>()` for what it does: `sendOnModEnter()`, `newLineOnEnter()`,
-  `editLastOnArrowUp()`, or for the handler it adds (`continueListOnSend()`). It is not a `define*`,
+  `editLastOnArrowUp()`, or for the key handler it adds (`continueListOnSend()`). It is not a `define*`,
   because it adds no feature, only says which key runs one. Compose them with `union`, one per
   command, and override one with a bind above it:
   `union(sendOnModEnter(), withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high))`.
@@ -202,6 +204,9 @@ useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
   `useTableOfContents(options?)`.
 - A hook reads the editor through `useEditorState(select, equal?)` with a selector, so a component
   re-renders only when what it selected changes.
+- A command that follows a prop runs from `useCommandEffect(command)`, after React commits and
+  without taking focus, never from a layout effect, whose dispatch would flush React mid-commit.
+  `useCommand()` is for event handlers: it gives the text its focus back, as a button does.
 - A hook adds keys with `useExtension(extension)` only for what it draws: Tab moving focus into the
   link popover lives while the popover's hook does. State and keys that work without it are the
   root extension's.

@@ -35,8 +35,8 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `defineEffect`, `addEffects`, `effectOf`, `effectsOf`, `hasEffect` | Typed values a transaction carries to a plugin's state. See [Effects](#effects). |
 | `transactionListeners`, `onEffect`, `addTransactionListener` | Listeners told of each transaction a view applies, and of each effect of a kind: events. See [Events](#events). |
 | `defineMode`, `setMode`, `modeOf`, `isEditable` | Edit, suggest, comment or view. See [Modes](#modes). |
-| `filterDispatch` | The transaction a view dispatches in place of another, through `facets.dispatchFilters`. |
-| `defineCommand`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent`, `keysOf` | Commands that extensions add handlers to, with `command.handler(fn)`, rebound with `command.bind(keys)`; `keysOf` reads the keys one is bound to. |
+| `filterDispatch` | The transaction a view dispatches in place of another, through `facets.dispatchFilters`, or `null` when a filter drops it. See [Dispatch filters](#dispatch-filters). |
+| `defineCommand`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent`, `keysOf` | Commands that extensions add handlers to, with `command.handler(fn)` (or `command.keyHandler(fn)`, for its keys alone), rebound with `command.bind(keys)`; `keysOf` reads the keys one is bound to. |
 | `createState`, `resolve`, `parseContent` | A state, or a schema and plugins, from an extension; content from a node, JSON or HTML. |
 | `toggleMark`, `setBlockType`, `wrapIn` | prosemirror-commands' own, with its arguments, taking a type's name as well as the type. |
 | `toggleBlockType`, `toggleWrap`, `insertNode` | Commands by type name. Each returns a ProseMirror `Command`. |
@@ -67,6 +67,9 @@ import { blockTypeOf, blockTypes, blockTypesOf } from "@editor-components/core";
 blockTypesOf(state).map((type) => type.id); // ["text", "heading-1", …, "bulleted-list", "quote", "table"]
 blockTypeOf(state)?.id;                      // "bulleted-list": the kind the selection is in
 
+// Which node each makes: an app that names blocks its own way maps from the schema, not the ids.
+blockTypesOf(state).map(({ node, attrs }) => [node, attrs]); // [["paragraph"], ["heading", { level: 1 }], …, ["bullet_list"]]
+
 // A block of your own, offered by every menu.
 blockTypes.of({ id: "chart", title: "Chart", group: "media", icon: "chart", node: "chart", insert: insertChart() });
 ```
@@ -78,10 +81,12 @@ blockTypes.of({ id: "chart", title: "Chart", group: "media", icon: "chart", node
 | `group` | Its kind, for a menu's sections: `"text"`, `"list"`, `"block"`, `"media"`, `"math"`, `"inline"`, `"layout"`. |
 | `keywords`, `markdown`, `keys` | Other words it is found by, what typed at a line's start makes it (`"##"`), and the keys that make it (`"Mod-Alt-2"`). |
 | `icon` | The icon's name in the app's own set (`"heading2"`). Packages draw no icons; the registry's `block-types` maps names to `editor-icons`. |
-| `node` | The node it makes. |
+| `node`, `attrs` | The node it makes, by its schema name, and the attributes that tell it from others of that node: `heading` with `{ level: 1 }`, a flat list's `list` with `{ kind: "task" }`. Every type the packages add has a `node`; an entry of yours that only runs a command (opens the `@` menu) may leave it out. |
 | `insert` | What `/` runs to insert one. Without it, `/` runs `turnInto`. |
 | `turnInto` | What "Turn into" runs: the selected blocks become this kind, from any block. Without it, "Turn into" doesn't offer it. |
 | `isActive(state)` | Whether the selection is in one. |
+
+`blockTypesOf` always has Text (`id: "text"`, node `paragraph`), first, when the schema has a `paragraph` that no extension gave a type, as a CRDT binding's schema does without `defineParagraph`: "Turn into" can always go back to plain text. `defineParagraph` adds its own, with its key, in its place.
 
 `blockTypeOf(state, types?)` is the kind the selection is in: the list whose item's line it is (not the paragraph in it), a toggle heading's heading as the toggle heading, a heading in a quote as the heading, and a paragraph in a quote as the quote.
 
@@ -122,7 +127,38 @@ const extension = union(
 view.dispatch(addEffects(view.state.tr, cancelled.of(null)));
 ```
 
-`transactionListeners` is CodeMirror's `updateListener`: each listener hears every transaction the view applies, appended ones too, once each, in order, after the view has drawn it, and never one a command was only asked about. A view shown several states at once (React draws only the newest of those dispatched in one task) still tells of each. `addTransactionListener(view, fn)` adds one to a running view and returns its removal; `useEffectListener` in `@editor-components/react` is built on it.
+`transactionListeners` is CodeMirror's `updateListener`: each listener hears every transaction the view applies, appended ones too, once each, in order, after the view has drawn it, and never one a command was only asked about. A view shown several states at once (React draws only the newest of those dispatched in one task) still tells of each.
+
+Something that lives outside the view, such as a controller that drives the editor from a toolbar elsewhere on the page, listens through the extension it gives the editor, not through a view: the listener is part of every view made from it, so there is nothing to attach again when the editor remounts.
+
+```ts
+const listeners = new Set<(tr: Transaction) => void>();
+const controller = {
+  extension: transactionListeners.of(({ tr }) => listeners.forEach((listener) => listener(tr))),
+  onEffect: <T>(type: EffectType<T>, fn: (value: T) => void) => {
+    const hear = (tr: Transaction) => effectsOf(tr, type).forEach(fn);
+    listeners.add(hear);
+    return () => listeners.delete(hear);
+  },
+};
+<Editor.Root extension={union(extension, controller.extension)} />;
+```
+
+`addTransactionListener(view, fn)` adds one to a running view and returns its removal, for something that comes and goes while one view runs: `useEffectListener` in `@editor-components/react` is built on it.
+
+## Dispatch filters
+
+`facets.dispatchFilters` is what a view dispatches in place of a transaction, highest priority first: a filter returns the transaction, another in its place (the suggest mode records an edit as a suggestion), or `null` to drop it, and the filters after never see a dropped one. `filterDispatch(state, tr)` runs them; `Editor.Root` does on every dispatch, and a plain view does in its `dispatchTransaction`:
+
+```ts
+const view = new EditorView(place, {
+  state,
+  dispatchTransaction(tr) {
+    const next = filterDispatch(view.state, tr);
+    if (next) view.updateState(view.state.apply(next));
+  },
+});
+```
 
 ## Facets
 
@@ -204,6 +240,8 @@ const listKeys = withPriority(enter.handler(continueList()), Priority.high);
 ```
 
 Move a command to other keys with `command.bind(keys)` in place of its defaults (the highest `bind` wins), or take it off its keys with `command.bind([])`. Every package's own shortcut is a named command, so this is how any of them is rebound: `union(defineLinkPopover(), editLink.bind(["Mod-Shift-k"]))`. `keysOf(state, command)` reads the keys a command is bound to, for a hint or `aria-keyshortcuts` that names the key the host chose.
+
+A key can mean more than the command it runs: in a message box Enter sends, but in a list it starts the next item. `command.keyHandler(fn)` is a handler for the command's keys alone: a key bound to the command asks it before the command's handlers, and the command run another way (a Send button) never does. So a handler that holds a message back (`sendMessage.handler(overLimit)`) holds it from the key and the button, and `sendMessage.keyHandler(continueList())` leaves the button sending.
 
 `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent` are built in, bound to Enter, Backspace, Delete, Tab and Shift+Tab. The first three fall back to ProseMirror's base keymap commands. A plugin's `handleKeyDown` and a keymap at a priority above low still run before any handler, so an open menu takes Enter first.
 

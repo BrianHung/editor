@@ -176,3 +176,15 @@ test("the toolbar has Comment, Equation and Clear formatting, and the block menu
   await page.getByRole("menuitem", { name: /Comment/ }).click();
   await expect(page.locator("[data-slot=comment-on]")).toHaveText("Comment on “Launch plan”");
 });
+
+test("`:` and a few letters offer emoji, as Notion's page does: Enter puts one in", async ({ page }) => {
+  const text = textOf(page);
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.press("End");
+  await page.keyboard.type(" :smi");
+  const menu = page.getByRole("listbox", { name: "Emoji" });
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(menu).toHaveCount(0);
+  await expect(text.locator(":scope > p").last()).not.toContainText(":smi");
+});

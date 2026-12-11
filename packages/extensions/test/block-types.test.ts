@@ -30,12 +30,19 @@ describe("blockTypes", () => {
   test("a flat list's kinds have the same ids as nested lists'", () => {
     const { view } = page("<p>x</p>", "x", { lists: "flat" });
     const lists = blockTypesOf(view.state).filter((type) => type.group === "list");
-    expect(lists.map((type) => [type.id, type.node])).toEqual([
-      ["bulleted-list", "list"],
-      ["numbered-list", "list"],
-      ["to-do-list", "list"],
-      ["toggle-list", "list"],
+    expect(lists.map((type) => [type.id, type.node, type.attrs])).toEqual([
+      ["bulleted-list", "list", { kind: "bullet" }],
+      ["numbered-list", "list", { kind: "ordered" }],
+      ["to-do-list", "list", { kind: "task" }],
+      ["toggle-list", "list", { kind: "toggle" }],
     ]);
+  });
+
+  test("every kind names the node it makes, and the attributes that tell it from others of that node", () => {
+    const { view } = page("<p>x</p>");
+    const types = blockTypesOf(view.state);
+    for (const type of types) expect(type.node && view.state.schema.nodes[type.node]).toBeTruthy();
+    expect(types.filter((type) => type.node === "heading").map((type) => type.attrs)).toEqual([{ level: 1 }, { level: 2 }, { level: 3 }, { level: 4 }]);
   });
 
   test("turnInto makes the block that kind, from any block", () => {

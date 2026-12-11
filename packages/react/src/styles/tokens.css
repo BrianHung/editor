@@ -300,7 +300,7 @@
     --editor-page-cover-height: 30vh;
     --editor-page-icon-size: 78px;
     --editor-page-header-padding: 80px;
-    /* Tables, from @editor-components/table: as wide as the text (each column at least its width), and
+    /* Tables (base.css draws prosemirror-tables' nodes; @editor-components/table adds the rest): as wide as the text (each column at least its width), and
        on a page, in the text column; a style lets them reach the page's edges with the breakout lines and insets */
     --editor-table-width: 100%;
     --editor-table-column-width: 100px;

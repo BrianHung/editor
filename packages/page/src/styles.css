@@ -39,7 +39,7 @@
    * (`data-slot="page-header"`, from @editor-components/page/react), just before the editor, is laid out on
    * the same lines.
    */
-  :where([data-slot="editor-content"][data-page], [data-slot="page-header"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page], [data-slot="page-header"]) {
     /* How far the text column is from the page's edge: a full-width block pads by it to line up with the text. */
     --editor-page-inset: max(var(--editor-page-gutter), (100% - var(--editor-page-content-width)) / 2);
     display: grid;
@@ -51,22 +51,22 @@
       [wide-end] minmax(var(--editor-page-gutter), 1fr) [full-end];
     align-content: start;
   }
-  :where([data-slot="editor-content"][data-page][data-full-width], [data-slot="page-header"][data-full-width]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-full-width], [data-slot="page-header"][data-full-width]) {
     --editor-page-content-width: 100%;
   }
-  :where([data-slot="editor-content"][data-page], [data-slot="page-header"]) > :where(*) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page], [data-slot="page-header"]) > :where(*) {
     grid-column: content;
     min-width: 0;
   }
   /* A grid's blocks keep their children's margins inside them, where a page laid out in a column let the
      two meet: a list's first item adds no gap to the list's own, so a list starts where a flat one does. */
-  :where([data-slot="editor-content"][data-page]) > :where(ul, ol) > :where(li:first-child) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page]) > :where(ul, ol) > :where(li:first-child) {
     margin-block-start: 0;
   }
-  :where([data-slot="editor-content"][data-page], [data-slot="page-header"]) > :where([data-layout="wide"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page], [data-slot="page-header"]) > :where([data-layout="wide"]) {
     grid-column: wide;
   }
-  :where([data-slot="editor-content"][data-page], [data-slot="page-header"]) > :where([data-layout="full"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page], [data-slot="page-header"]) > :where([data-layout="full"]) {
     grid-column: full;
   }
   /* The header's cover fills its band, cut to its `coverPosition`; an image icon fills its box. */
@@ -84,16 +84,16 @@
    * small text (`data-small-text`), from the --editor-page-font-* tokens. The title
    * (`definePageTitle`, `[data-node="title"]`) is --editor-page-title-size, whatever the text's size.
    */
-  :where([data-slot="editor-content"][data-page][data-font="serif"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="serif"]) {
     --editor-font: var(--editor-page-font-serif);
   }
-  :where([data-slot="editor-content"][data-page][data-font="mono"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="mono"]) {
     --editor-font: var(--editor-page-font-mono, var(--editor-font-mono));
   }
-  :where([data-slot="editor-content"][data-page][data-small-text]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-small-text]) {
     --editor-font-size: var(--editor-page-small-font-size);
   }
-  :where([data-slot="editor-content"]) > :where([data-node="title"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="title"]) {
     padding-block-start: 0;
     font-size: var(--editor-page-title-size);
     font-weight: var(--editor-page-title-weight);

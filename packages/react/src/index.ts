@@ -3,6 +3,7 @@ export {
   shallowEqual,
   type UseKeymapOptions,
   useCommand,
+  useCommandEffect,
   useCompartment,
   useEditable,
   useEditorState,

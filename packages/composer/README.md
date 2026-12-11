@@ -80,19 +80,27 @@ Under `Editor.Provider`, the box serves a view the app made and keeps, such as a
 
 | Part | Renders | Props and state |
 |---|---|---|
-| `Composer.Root` | `div` | Inside an editor with `defineComposer()`. `onSend(message)` (a promise makes the send pending), `placeholder`, `editing` and `onCancel`, `onEditLast` (↑ in an empty box, with `editLastOnArrowUp()`), `upload` (the tray's), `onFiles(files)` (files the app keeps itself), `menuAnchor`, `autoFocus`; all live. Has `data-empty`, `data-multiline`, `data-focused`, `data-disabled` (the editor's mode can't edit), `data-editing`, `data-pending`, `data-attachments` and `data-menu-anchor`, so a layout is CSS on its children. |
-| `Composer.Content` | the editable | Named by the placeholder unless given `aria-label`. |
+| `Composer.Root` | `div` | Inside an editor with `defineComposer()`. `onSend(message)` (a promise makes the send pending), `placeholder`, `editing` and `onCancel`, `onEditLast` (↑ in an empty box, with `editLastOnArrowUp()`), `upload` (the tray's), `onFiles(files)` (files the app keeps itself), `menuAnchor`, and `autoFocus` (read once: `true` or `"end"` puts the caret after the text, as an edit goes on from what was sent, `"start"` before it; it tries again on each frame for half a second while the text can't take focus yet, as in a popover that is opening); the rest live. Has `data-empty`, `data-multiline`, `data-focused`, `data-disabled` (the editor's mode can't edit), `data-editing`, `data-pending`, `data-attachments` and `data-menu-anchor`, so a layout is CSS on its children. |
+| `Composer.Content` | the editable | Named by the placeholder unless given `aria-label`. `Editor.Content`'s props, `unstyled` too, for text a style of yours draws whole. |
 | `Composer.Header`, `.Footer`, `.Start`, `.End` | `div` | Boxes to lay out in; optional. |
-| `Composer.Send` | `button` | Named Send, or Save while editing; disabled while empty, pending, uploading or disabled. Keeps focus in the text. |
+| `Composer.Send` | `button` | Named Send, or Save while editing; disabled while empty, pending, uploading or disabled. Runs `sendMessage`, as the send key does, so its handlers apply. Keeps focus in the text. |
 | `Composer.Cancel` | `button` | Rendered only while editing; runs `onCancel`. |
 | `Composer.Attachments` | `div role="list"` | The tray, drawn while it has files. Children: a function of each attachment; a `Composer.Attachment` by default. |
 | `Composer.Attachment` | `div role="listitem"` | One file, named by it, with `data-status` (`uploading`, `failed`, `done`) and `data-image`. Inside: `AttachmentPreview`, `AttachmentName`, `AttachmentSize`, `AttachmentProgress` (a `<progress>`, from `useAttachmentProgress()`), `AttachmentError` (an alert), `AttachmentRetry` and `AttachmentRemove` (named "Remove" and the file). `useAttachment()` reads it. |
 
-`useComposer()`, anywhere in the editor, gives `isEmpty`, `isMultiline`, `isPending`, `isEditing`, `isFocused`, `isDisabled`, `canSend`, `menuAnchor`, `attachments`, and `send()`, `cancel()`, `clear()`, `focus()`, `setContent(content)`, `addFiles(files)`, `removeAttachment(id)` and `retry(id)`. `ComposerLabels` names the buttons and the tray in another language.
+`useComposer()`, anywhere in the editor, gives `isEmpty`, `isMultiline`, `isPending`, `isEditing`, `isFocused`, `isDisabled`, `canSend`, `menuAnchor`, `attachments`, and `send()` (`sendMessage`, as the key and `Composer.Send` run it; it returns whether the message went), `cancel()`, `clear()`, `focus()`, `setContent(content)`, `addFiles(files)`, `removeAttachment(id)` and `retry(id)`. `ComposerLabels` names the buttons and the tray in another language.
 
 ### Keys
 
 Every key runs a named command, bound at high priority: `sendMessage` (`send()`; while an IME composes, Enter is the IME's and never sends), `newLine` (what Enter is in a page: the next list item, a line in code, a new paragraph), `cancelEdit` (`onCancel`, while editing), `editLastMessage` (`onEditLast`, in an empty box) and `focusAttachments` (← or ↑ from the start of the text, into the tray, by the event `trayFocusRequested`, which `Composer.Attachments` hears; a tray of your own listens with `useEffectListener`). With no options, Enter and ⌘Enter send, Shift+Enter starts a line, and Escape cancels an edit.
+
+The Send button runs `sendMessage` too, so every send goes through one command. A rule about sending is a handler on it, which holds a message back from the key and the button alike; what a key means besides sending is a key handler (`sendMessage.keyHandler`), which the button never runs:
+
+```ts
+// Over 4,000 characters, nothing sends: claim the command, and say why.
+const overLimit: Command = (state, dispatch) => !!dispatch && state.doc.textContent.length > 4000 && (warn("Too long"), true);
+union(defineComposer(), sendMessage.handler(overLimit), defineMessage());
+```
 
 Which key runs which command is a key behaviour: a plain extension that binds one command, to `union` into the editor's extension, beside `defineComposer()`. Pick one per command.
 
@@ -104,7 +112,7 @@ Which key runs which command is a key behaviour: a plain extension that binds on
 | `newLineOnEnter()` | Enter starts a line, and Shift+Enter too. |
 | `cancelOnEscape()` | Escape leaves an edit (`onCancel`). The default. |
 | `editLastOnArrowUp()` | ↑ in an empty box edits your last message (`onEditLast`); with text, it moves the caret. |
-| `continueListOnSend()` | In a list, the send and new-line keys start the next item, and on an empty one leave the list. |
+| `continueListOnSend()` | In a list, the send and new-line keys start the next item, and on an empty one leave the list. The Send button still sends: it is a key handler. |
 
 The familiar boxes, from these parts:
 
@@ -149,6 +157,8 @@ The box knows no menu and no trigger: which menus there are, and what opens them
 ### Attachments
 
 Files are the box's state, not its text: they never become nodes, and undo doesn't touch them. With `defineComposer({ attachments: true })`, files pasted or dropped go to the tray, ahead of a media block's file handlers, and `addFiles` adds a picker's. Each uploads as it goes in, through the same `MediaUpload` an app gives `defineMediaUpload`: report `onProgress`, stop when `signal` aborts (the file was removed), resolve with `{ src }`. Send waits until every file is in; `onSend`'s message has `attachments`, and a send that fails brings them back with the text. ← or ↑ at the start of the text goes into the tray; there the arrows, Home and End move, Backspace or Delete removes a file, and → past the last, or Escape, goes back.
+
+The placeholder is the text's `aria-placeholder` and, by default, `data-placeholder` on its empty block, which `base.css` draws. A box that draws its own (from `[data-slot=composer][data-empty]`, say) leaves the second out with `defineComposer({ placeholderDecoration: false })`.
 
 Without React: `defineComposer({ attachments: true })`, `connectComposer(view, { onSend, upload })` for what the box calls (`Composer.Root` does this from its props), `configureComposer({ editing, placeholder })`, `addAttachments(files)`, `removeAttachment(id)`, `retryAttachment(id)` and `attachmentsOf(state)`. How far each upload has got is not in the editor's state, so a tick never redraws the editor: `uploadProgressOf(state)` is a store to subscribe to (`get(id)`, `subscribe(listener)`).
 

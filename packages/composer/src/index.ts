@@ -88,6 +88,12 @@ export interface ComposerOptions {
    * `addAttachments(files)` adds them. The message can be sent with no text once each has uploaded.
    */
   attachments?: boolean;
+  /**
+   * Mark the empty box's block with the placeholder, as `data-placeholder`, for CSS to draw. On by
+   * default; off, the placeholder is only the text's `aria-placeholder` (and `Composer.Content`'s
+   * name), for a box that draws its own (`[data-slot=composer][data-empty]`).
+   */
+  placeholderDecoration?: boolean;
 }
 
 /**
@@ -137,7 +143,10 @@ export interface ComposerConfig {
    * the app to close the box; Escape cancels.
    */
   editing?: boolean;
-  /** Shown while the box is empty, as `data-placeholder`, and its `aria-placeholder`; null shows none. */
+  /**
+   * Shown while the box is empty: its `aria-placeholder`, and `data-placeholder` on its block unless
+   * `defineComposer({ placeholderDecoration: false })`; null shows none.
+   */
   placeholder?: string | null;
 }
 
@@ -507,7 +516,12 @@ function composerPlugin(attachments: boolean) {
  * and Escape first.
  */
 
-/** Send the message (`send()`). With nothing to send, the key still does nothing else, as in every chat box; while an IME composes, it is the IME's. */
+/**
+ * Send the message (`send()`). With nothing to send, the key still does nothing else, as in every chat
+ * box; while an IME composes, it is the IME's. The Send button (`Composer.Send`, `useComposer().send()`)
+ * runs it too, so a handler that holds a message back (`sendMessage.handler(overLimit)`) holds it back
+ * from every send; a handler for the keys alone is a `keyHandler` (`continueListOnSend()`).
+ */
 export const sendMessage = defineCommand({
   name: "sendMessage",
   keys: ["Enter", "Mod-Enter"],
@@ -565,10 +579,11 @@ export const editLastOnArrowUp = (): Extension => editLastMessage.bind(["ArrowUp
 
 /**
  * In a list, the keys that send and start a line both start the next item, and on an empty item
- * leave the whole list; out of a list, they send and start a line as ever.
+ * leave the whole list; out of a list, they send and start a line as ever. The Send button still
+ * sends: it is the send key's only (`sendMessage.keyHandler`).
  */
 export const continueListOnSend = (): Extension =>
-  union(sendMessage.handler(continueList({ leave: "list" })), newLine.handler(continueList({ leave: "list" })));
+  union(sendMessage.keyHandler(continueList({ leave: "list" })), newLine.handler(continueList({ leave: "list" })));
 
 /** Files pasted or dropped in the box: the app's `onFiles`, else the tray, else on to the editor. */
 function takeFiles(files: File[], view: EditorView): boolean {
@@ -587,7 +602,7 @@ function takeFiles(files: File[], view: EditorView): boolean {
  * `connectComposer`). Read `composerOf`, `isEmpty`, `isPending` and `attachmentsOf`; run `send()`,
  * `addAttachments(files)`, `removeAttachment(id)` and `retryAttachment(id)`.
  */
-export function defineComposer({ attachments = false }: ComposerOptions = {}): Extension {
+export function defineComposer({ attachments = false, placeholderDecoration = true }: ComposerOptions = {}): Extension {
   return union(
     definePlugin(composerPlugin(attachments)),
     // `cancelEdit` and `editLastMessage` are events: the handler connected to the view now hears each, once.
@@ -598,7 +613,7 @@ export function defineComposer({ attachments = false }: ComposerOptions = {}): E
     newLine.keymap,
     cancelEdit.keymap,
     attachments ? focusAttachments.keymap : union(),
-    definePlaceholder({ text: (_, state) => key.getState(state)?.placeholder ?? null, strategy: "doc" }),
+    definePlaceholder({ text: (_, state) => key.getState(state)?.placeholder ?? null, strategy: "doc", decoration: placeholderDecoration }),
     // Before a media block's handlers: in a message box, files are the message's, not its text's.
     withPriority(
       union(

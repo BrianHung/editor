@@ -27,16 +27,16 @@
 
 @layer editor-components.toc {
   /* A heading lands this far below the top when scrolled to (`scrollToHeading`), and is marked until the next edit or selection. */
-  :where([data-slot="editor-content"]) :where(h1, h2, h3, h4, h5, h6, [data-toc-target]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1, h2, h3, h4, h5, h6, [data-toc-target]) {
     scroll-margin-top: var(--editor-heading-scroll-margin);
   }
-  :where([data-slot="editor-content"]) :where([data-toc-target]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-toc-target]) {
     border-radius: 4px;
     background: var(--editor-toc-target-background);
   }
 
   /* A table of contents (@editor-components/toc): its links are drawn by its view, not as the text's. */
-  :where([data-slot="editor-content"]) :where([data-node="table_of_contents"]) :where(a) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where(a) {
     color: inherit;
     opacity: 1;
     text-decoration: none;

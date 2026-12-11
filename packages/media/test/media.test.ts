@@ -4,7 +4,18 @@ import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
-import { defineMediaBlock, insertMedia, type MediaSize, type MediaUpload, mediaAttrs, mediaPickerOf, mediaUploadAt, replaceMedia, setMediaLink } from "../src";
+import {
+  defineMediaBlock,
+  insertMedia,
+  type MediaSize,
+  type MediaUpload,
+  mediaAttrs,
+  mediaPickerOf,
+  mediaUploadAt,
+  replaceMedia,
+  setMediaLink,
+  uploadMedia,
+} from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
@@ -68,6 +79,32 @@ test("a source given without its shape is measured, and keeps its box: its shape
   run(setMediaLink("https://cdn.example/b.mp3", { width: 200 }, 0));
   await vi.waitFor(() => expect(view.state.doc.firstChild!.attrs).toMatchObject({ aspectRatio: 1.7778, width: 200 }));
   expect(measure).toHaveBeenCalledTimes(2);
+});
+
+test("naturalWidth: a measured source, linked or uploaded, keeps its shape and no width, so it shows at its own size", async () => {
+  const measure = vi.fn(async () => ({ width: 640, height: 360 }));
+  const { view, run, select } = (current = setup(
+    union(
+      defineBasicExtension(),
+      audio,
+      defineMediaBlock({
+        name: "audio",
+        accept: (f) => f.type.startsWith("audio/"),
+        link: (src) => ({ src }),
+        upload: async () => ({ src: "https://cdn.example/up.mp3" }),
+        measure,
+        naturalWidth: true,
+      }),
+    ),
+    "<p></p>",
+  ));
+  select(1);
+  run(insertMedia("audio"));
+  run(setMediaLink("https://cdn.example/a.mp3"));
+  await vi.waitFor(() => expect(view.state.doc.firstChild!.attrs).toMatchObject({ aspectRatio: 1.7778, width: null }));
+  view.dispatch(view.state.tr.delete(0, view.state.doc.content.size));
+  expect(await uploadMedia(view, [new File(["mp3"], "a.mp3", { type: "audio/mpeg" })], { pos: 0 })).toBe(true);
+  await vi.waitFor(() => expect(view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/up.mp3", aspectRatio: 1.7778, width: null }));
 });
 
 test("a link pasted on an empty line becomes a file's block before a block that takes links has it; off an empty line the text has it", () => {

@@ -531,6 +531,12 @@ describe("placeholder", () => {
     expect(view.dom.querySelector("[data-placeholder]")).toBe(null);
     expect(view.dom.hasAttribute("aria-placeholder")).toBe(false);
   });
+
+  test("decoration: false leaves only the aria-placeholder, for an app that draws its own", () => {
+    const { view } = (current = setup(union(defineBasicExtension(), definePlaceholder({ text: "Write…", decoration: false }))));
+    expect(view.dom.getAttribute("aria-placeholder")).toBe("Write…");
+    expect(view.dom.querySelector("[data-placeholder]")).toBe(null);
+  });
 });
 
 describe("parsing", () => {

@@ -117,11 +117,11 @@ const SETTLE_GRACE = 5_000;
 
 const newId = () => (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
 
-/** The attributes a size gives a block: its shape, and its width when it has none of its own. */
-export function sizeAttrs(node: Node, { width, height }: MediaSize): Record<string, unknown> {
+/** The attributes a size gives a block: its shape, and its width when it has none of its own and its spec doesn't keep the natural width. */
+export function sizeAttrs(node: Node, { width, height }: MediaSize, spec?: MediaBlockSpec): Record<string, unknown> {
   if (!("aspectRatio" in node.attrs) || !(width > 0) || !(height > 0)) return {};
   const attrs: Record<string, unknown> = { aspectRatio: Math.round((width / height) * 10000) / 10000 };
-  if ("width" in node.attrs && node.attrs.width === null) attrs.width = Math.round(width);
+  if (!spec?.naturalWidth && "width" in node.attrs && node.attrs.width === null) attrs.width = Math.round(width);
   return attrs;
 }
 
@@ -256,8 +256,8 @@ class Uploads {
       }
     };
     // A block the upload put in takes its shape at once, for every peer; one that was there, with its source.
-    each(shapes, (upload, node, _spec, size) => {
-      const attrs = sizeAttrs(node, size);
+    each(shapes, (upload, node, spec, size) => {
+      const attrs = sizeAttrs(node, size, spec);
       if (upload.before || !Object.keys(attrs).length) return;
       setAttrs(tr, upload.pos, attrs);
       effects.push(uploadSettled.of({ id: upload.id, attrs }));
@@ -277,7 +277,7 @@ class Uploads {
       if (upload.before) {
         replaced.push({
           pos: upload.pos,
-          attrs: { aspectRatio: null, ...spec.fileAttrs?.(upload.file), ...(size ? sizeAttrs(node, size) : {}), [source]: src },
+          attrs: { aspectRatio: null, ...spec.fileAttrs?.(upload.file), ...(size ? sizeAttrs(node, size, spec) : {}), [source]: src },
         });
         effects.push(uploadDone.of({ id: upload.id }));
       } else {

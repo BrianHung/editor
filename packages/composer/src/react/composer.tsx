@@ -1,8 +1,8 @@
 import { getText } from "@editor-components/core";
 import { attachmentsOf, type ComposerHandlers, composerOf, configureComposer, connectComposer, isEmpty, isPending } from "@editor-components/composer";
-import { Editor, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { Editor, useCommandEffect, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
-import { type Command, Selection } from "prosemirror-state";
+import { Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, type ComponentPropsWithoutRef, forwardRef, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { ComposerLabels } from "./labels";
@@ -29,13 +29,18 @@ import { ComposerContext, useComposer } from "./use-composer";
 export type MenuAnchor = "caret" | "box" | Element | VirtualAnchor;
 
 /** Props for `Composer.Root`: what the box calls, and how it shows. Every one is live. */
-export interface RootProps extends ComponentPropsWithoutRef<"div">, ComposerHandlers {
+export interface RootProps extends Omit<ComponentPropsWithoutRef<"div">, "autoFocus">, ComposerHandlers {
   /** Editing a message already sent: send saves, `Composer.Cancel` shows, and Escape cancels. */
   editing?: boolean;
   /** Shown while the box is empty, and the text's name (`Composer.Content`) unless it has an `aria-label`. */
   placeholder?: string;
-  /** Focus the text as the box mounts, the caret at its end. */
-  autoFocus?: boolean;
+  /**
+   * Focus the text as the box mounts: the caret at its end (`true` or `"end"`, for an edit that goes
+   * on from what was sent), or at its start (`"start"`). Read once. It tries again on each frame,
+   * for a moment, while the box can't take focus yet (laid out hidden first, in a popover that is
+   * opening).
+   */
+  autoFocus?: boolean | "start" | "end";
   /**
    * What the box's menus open against, given to them by `useComposer().menuAnchor`: `"caret"` (the
    * default), `"box"`, or an element or anchor of yours. On the box as `data-menu-anchor`.
@@ -43,17 +48,34 @@ export interface RootProps extends ComponentPropsWithoutRef<"div">, ComposerHand
   menuAnchor?: MenuAnchor;
 }
 
+/** How many frames `autoFocus` tries for: half a second, the time a popover takes to open. */
+const FOCUS_FRAMES = 30;
+
 /**
- * Runs `command` on the view once React has committed: a dispatch from a layout effect would flush in
- * the middle of the commit, and a view the app owns may not be React's at all.
+ * The caret at the start or end of the text, and the focus on it as soon as the text can take it:
+ * now, or on a later frame while it is still hidden or being placed. Returns the stop.
  */
-function useDispatchAfterCommit(view: EditorView | null, command: Command | null) {
-  useLayoutEffect(() => {
-    if (!view || !command) return;
-    queueMicrotask(() => {
-      if (!view.isDestroyed) command(view.state, view.dispatch, view);
-    });
-  }, [view, command]);
+function focusWhenShown(view: EditorView, at: "start" | "end"): () => void {
+  let frames = 0;
+  let id = 0;
+  let live = true;
+  const attempt = () => {
+    if (!live || view.isDestroyed || view.hasFocus()) return;
+    view.focus();
+    if (!view.hasFocus() && ++frames < FOCUS_FRAMES && typeof requestAnimationFrame !== "undefined") id = requestAnimationFrame(attempt);
+  };
+  // Just after React's commit, which a dispatch (focusing dispatches too) would flush in the middle
+  // of, and before any key: keys typed right after what opened the box (↑ to edit) land in it.
+  queueMicrotask(() => {
+    if (!live || view.isDestroyed) return;
+    const { state } = view;
+    view.dispatch(state.tr.setSelection(at === "start" ? Selection.atStart(state.doc) : Selection.atEnd(state.doc)));
+    attempt();
+  });
+  return () => {
+    live = false;
+    if (id) cancelAnimationFrame(id);
+  };
 }
 
 /**
@@ -134,13 +156,10 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
     () => (view ? connectComposer(view, { onSend, onCancel, onEditLast, onFiles, upload }) : undefined),
     [view, onSend, onCancel, onEditLast, onFiles, upload],
   );
-  useDispatchAfterCommit(
-    view,
-    useMemo(() => configureComposer({ editing, placeholder: placeholder ?? null }), [editing, placeholder]),
-  );
+  useCommandEffect(useMemo(() => configureComposer({ editing, placeholder: placeholder ?? null }), [editing, placeholder]));
   // Read once, as the box mounts.
   const [focusOnMount] = useState(autoFocus);
-  useDispatchAfterCommit(view, focusOnMount ? focusAtEnd : null);
+  useEffect(() => (view && focusOnMount ? focusWhenShown(view, focusOnMount === "start" ? "start" : "end") : undefined), [view, focusOnMount]);
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const boxRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -189,13 +208,6 @@ export function Content(props: ContentProps) {
   return <Editor.Content aria-label={placeholder} {...props} />;
 }
 
-/** The caret at the end of the text, and the focus on it. */
-const focusAtEnd: Command = (state, dispatch, view) => {
-  dispatch?.(state.tr.setSelection(Selection.atEnd(state.doc)));
-  view?.focus();
-  return true;
-};
-
 /** Above the text: a formatting toolbar, files attached, the message being replied to. */
 export const Header = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function Header(props, ref) {
   return <div data-slot="composer-header" {...props} ref={ref} />;
@@ -217,7 +229,8 @@ export const End = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(f
 });
 
 /**
- * Sends the message, or saves the edit: named Send, or Save while editing (`ComposerLabels`).
+ * Sends the message, or saves the edit: named Send, or Save while editing (`ComposerLabels`). It runs
+ * `sendMessage`, as the send key does, so the command's handlers (a length limit) apply to it too.
  * Disabled while there is nothing to send or a send is pending (`data-pending`). Pressing it leaves
  * focus in the text.
  */

@@ -9,7 +9,10 @@ export function setup(extension: Extension, content?: string) {
   const view: EditorView = new EditorView(place, {
     state: createState(extension, { content }),
     // As Editor.Root dispatches: through the extensions' dispatch filters.
-    dispatchTransaction: (tr) => view.updateState(view.state.apply(filterDispatch(view.state, tr))),
+    dispatchTransaction: (tr) => {
+      const next = filterDispatch(view.state, tr);
+      if (next) view.updateState(view.state.apply(next));
+    },
   });
   const doc = () => view.state.doc.toString();
   /** Run a command on the view, as a button would. */

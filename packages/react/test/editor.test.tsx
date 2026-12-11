@@ -6,6 +6,7 @@ import {
   defineFacet,
   defineKeymap,
   type EditorMode,
+  facets,
   facetValue,
   isActive,
   Priority,
@@ -18,7 +19,7 @@ import { defineDoc } from "@editor-components/extensions/doc";
 import { defineParagraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
-import { StrictMode, startTransition, useState } from "react";
+import { StrictMode, startTransition, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
@@ -32,6 +33,7 @@ import {
   Editor,
   type NodeViewComponentProps,
   useCommand,
+  useCommandEffect,
   useCompartment,
   useEditorState,
   useEditorView,
@@ -385,6 +387,96 @@ test("a transaction made from the view's older state keeps the newest selection:
     view.dispatch(older.tr.setSelection(TextSelection.create(older.doc, 3)));
   });
   expect(view.state.selection.from).toBe(3);
+});
+
+test("a change made from a document the editor has moved past is dropped, not applied to the wrong text", async () => {
+  const changes: string[] = [];
+  render(<App onDocChange={(t) => changes.push(t)} />);
+  await act(async () => {});
+  await act(async () => {
+    // Enter pressed twice before React drew the first: both made from the same older state.
+    const older = view.state;
+    view.dispatch(older.tr.insertText("A", 1));
+    view.dispatch(older.tr.insertText("B", 1));
+  });
+  expect(view.state.doc.textContent).toBe("Ahello world");
+  expect(changes).toEqual(["Ahello world"]);
+});
+
+test("a dispatch filter that returns null drops the transaction: nothing changes, nothing is reported", async () => {
+  const states: EditorState[] = [];
+  const dropping = union(
+    extension,
+    facets.dispatchFilters.of((tr) => (tr.getMeta("drop") ? null : tr)),
+  );
+  render(
+    <Editor.Root extension={dropping} defaultContent="<p>hi</p>" onStateChange={(state) => states.push(state)}>
+      <Probe />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  await act(async () => {
+    view.dispatch(view.state.tr.insertText("x", 1).setMeta("drop", true));
+  });
+  expect(view.state.doc.textContent).toBe("hi");
+  expect(states).toEqual([]);
+  await act(async () => {
+    view.dispatch(view.state.tr.insertText("x", 1));
+  });
+  expect(view.state.doc.textContent).toBe("xhi");
+});
+
+const labelled = defineEffect<string>();
+
+/** Labels the editor with `text`, after each commit that changes it, and notes each label heard. */
+function Labelled({ text, heard }: { text: string; heard: string[] }) {
+  useCommandEffect(
+    useMemo(
+      () => (state: EditorState, dispatch?: (tr: import("prosemirror-state").Transaction) => void) => {
+        dispatch?.(addEffects(state.tr, labelled.of(text)));
+        return true;
+      },
+      [text],
+    ),
+  );
+  useEffectListener(labelled, (value) => heard.push(value));
+  return null;
+}
+
+test("useCommandEffect runs a command after React commits, again for a new one, and leaves focus where it is", async () => {
+  const heard: string[] = [];
+  const outside = document.createElement("input");
+  document.body.append(outside);
+  outside.focus();
+  const { rerender } = render(
+    <Editor.Root extension={extension}>
+      <Labelled text="one" heard={heard} />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  rerender(
+    <Editor.Root extension={extension}>
+      <Labelled text="two" heard={heard} />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  expect(heard).toEqual(["one", "two"]);
+  expect(document.activeElement).toBe(outside);
+  outside.remove();
+});
+
+test("Content's unstyled marks the text for the library's stylesheets to leave alone", async () => {
+  render(
+    <Editor.Root extension={extension}>
+      <Editor.Content unstyled />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  const content = document.querySelector("[data-slot=editor-content]");
+  expect(content?.getAttribute("data-unstyled")).toBe("true");
 });
 
 /** A rule drawn by React that reads its own node from the editor's state by its position. */

@@ -27,10 +27,10 @@
 
 @layer editor-components.comments {
   /* Commented text, from @editor-components/comments, and the comment that is open. */
-  :where([data-slot="editor-content"]) :where([data-comment]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-comment]) {
     background: var(--editor-comment-background);
   }
-  :where([data-slot="editor-content"]) :where([data-comment][data-active]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-comment][data-active]) {
     background: var(--editor-comment-active-background);
   }
 }

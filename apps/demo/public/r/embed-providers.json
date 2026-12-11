@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "embed-providers",
   "title": "Embed Providers",
-  "description": "Every embed provider recipe in one list (YouTube, Vimeo, Loom, Figma, CodePen, Google Maps, Spotify, X), for defineEmbed({ providers }). The package names no site; leave out the ones you don't want.",
+  "description": "Every embed provider recipe in one list (YouTube, Vimeo, Loom, Figma, CodePen, Google Maps, Spotify, X), for defineEmbed({ providers }), imported from beside it: plain TypeScript to copy into any folder. The package names no site; leave out the ones you don't want.",
   "dependencies": [
     "@editor-components/embed@1.0.0-alpha.0"
   ],
@@ -19,7 +19,7 @@
   "files": [
     {
       "path": "registry/embed-providers.ts",
-      "content": "import type { EmbedProvider } from \"@editor-components/embed\";\nimport { codepen } from \"@/components/ui/embed-provider-codepen\";\nimport { figma } from \"@/components/ui/embed-provider-figma\";\nimport { googleMaps } from \"@/components/ui/embed-provider-google-maps\";\nimport { loom } from \"@/components/ui/embed-provider-loom\";\nimport { spotify } from \"@/components/ui/embed-provider-spotify\";\nimport { vimeo } from \"@/components/ui/embed-provider-vimeo\";\nimport { x } from \"@/components/ui/embed-provider-x\";\nimport { youtube } from \"@/components/ui/embed-provider-youtube\";\n\n/**\n * Every provider recipe, in the order they're tried: `defineEmbed({ providers })`. Leave out the\n * sites you don't want, or add your own.\n */\nexport const providers: readonly EmbedProvider[] = [youtube, vimeo, loom, figma, codepen, googleMaps, spotify, x];\n",
+      "content": "import type { EmbedProvider } from \"@editor-components/embed\";\nimport { codepen } from \"./embed-provider-codepen\";\nimport { figma } from \"./embed-provider-figma\";\nimport { googleMaps } from \"./embed-provider-google-maps\";\nimport { loom } from \"./embed-provider-loom\";\nimport { spotify } from \"./embed-provider-spotify\";\nimport { vimeo } from \"./embed-provider-vimeo\";\nimport { x } from \"./embed-provider-x\";\nimport { youtube } from \"./embed-provider-youtube\";\n\n/**\n * Every provider recipe, in the order they're tried: `defineEmbed({ providers })`. Leave out the\n * sites you don't want, or add your own. The recipes are plain TypeScript with no import but\n * `EmbedProvider`'s type, beside this file: copy the folder anywhere, shadcn app or not.\n */\nexport const providers: readonly EmbedProvider[] = [youtube, vimeo, loom, figma, codepen, googleMaps, spotify, x];\n",
       "type": "registry:ui"
     }
   ],

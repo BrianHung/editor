@@ -68,12 +68,23 @@ function emptyDoc(schema: Schema): Node {
 
 /**
  * The transaction a view should dispatch for `tr`: `tr` through every `facets.dispatchFilters`
- * input, highest priority first. Call it in a plain view's `dispatchTransaction`
- * (`view.updateState(view.state.apply(filterDispatch(view.state, tr)))`); `Editor.Root` does.
+ * input, highest priority first, or `null` when one drops it. Call it in a plain view's
+ * `dispatchTransaction`; `Editor.Root` does:
+ *
+ * ```ts
+ * dispatchTransaction(tr) {
+ *   const next = filterDispatch(view.state, tr);
+ *   if (next) view.updateState(view.state.apply(next));
+ * }
+ * ```
  */
-export function filterDispatch(state: EditorState, tr: Transaction): Transaction {
-  for (const filter of facetValue(state, facets.dispatchFilters)) tr = filter(tr, state);
-  return tr;
+export function filterDispatch(state: EditorState, tr: Transaction): Transaction | null {
+  let next: Transaction | null = tr;
+  for (const filter of facetValue(state, facets.dispatchFilters)) {
+    next = filter(next, state);
+    if (!next) return null;
+  }
+  return next;
 }
 
 /**

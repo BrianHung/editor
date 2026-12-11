@@ -27,39 +27,39 @@
 
 @layer editor-components.math {
   /* Equations, from @editor-components/math's views */
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"], [data-node="math_block"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]) {
     cursor: pointer;
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"], [data-node="math_block"]) :where([data-slot="math-render"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]) :where([data-slot="math-render"]) {
     white-space: normal;
   }
   /* The source, edited in place: TeX in the code font, a block's on its own lines over its preview. */
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"], [data-node="math_block"]) :where([data-slot="math-source"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]) :where([data-slot="math-source"]) {
     cursor: text;
     font-family: var(--editor-font-mono);
     font-size: 0.875em;
     white-space: pre-wrap;
   }
   /* An empty source still has room for the cursor. */
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"]) :where([data-slot="math-source"]:empty:not([hidden])) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"]) :where([data-slot="math-source"]:empty:not([hidden])) {
     display: inline-block;
     min-width: 1ch;
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_block"]) :where([data-slot="math-source"]:not([hidden])) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]) :where([data-slot="math-source"]:not([hidden])) {
     display: block;
     padding: 0.25rem 0;
     text-align: start;
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_block"][data-editing="in-place"]) :where([data-slot="math-render"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-editing="in-place"]) :where([data-slot="math-render"]) {
     margin-top: 0.25rem;
     border-top: 1px solid var(--editor-math-placeholder-background);
     padding-top: 0.25rem;
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"]) {
     border-radius: var(--editor-math-inline-radius);
     padding-inline: 0.25em;
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_block"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]) {
     margin-block: 0.5rem;
     border-radius: var(--editor-math-block-radius);
     padding: 0.25rem 0.5rem;
@@ -67,26 +67,31 @@
     text-align: center;
   }
   /* Its source, while KaTeX loads. */
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"], [data-node="math_block"]):where([data-loading]) :where([data-slot="math-render"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="math_inline"], [data-node="math_block"]):where([data-loading])
+    :where([data-slot="math-render"]) {
     font-family: var(--editor-font-mono);
     font-size: 0.875em;
   }
   @media (hover: hover) and (pointer: fine) {
-    :where([data-slot="editor-content"]) :where([data-node="math_inline"], [data-node="math_block"]):hover {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]):hover {
       background: var(--editor-math-hover-background, var(--editor-code-background));
     }
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"], [data-node="math_block"]):where([data-editing], .ProseMirror-selectednode) {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="math_inline"], [data-node="math_block"]):where([data-editing], .ProseMirror-selectednode) {
     background: var(--editor-math-selected-background);
   }
   /* Nothing to render: a chip in the line, a box for a block, each with an icon. */
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid]) {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid]) {
     display: inline-flex;
     align-items: center;
     background: var(--editor-math-placeholder-background);
     color: var(--editor-math-placeholder-foreground);
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid])::before {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid])::before {
     content: "";
     width: 1.1em;
     height: 1.1em;
@@ -96,7 +101,7 @@
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h3.28a1 1 0 0 1 .948.684l2.298 7.934a.5.5 0 0 0 .96-.044L13.82 4.771A1 1 0 0 1 14.792 4H21'/%3E%3C/svg%3E")
       center / contain no-repeat;
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"])) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"])) {
     display: flex;
     align-items: center;
     padding: 0.75rem 2.25rem 0.75rem 0.75rem;
@@ -105,7 +110,7 @@
     font-size: 0.875rem;
     text-align: start;
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"]))::before {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"]))::before {
     content: "";
     flex: none;
     width: 25px;
@@ -116,11 +121,11 @@
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2'/%3E%3C/svg%3E")
       center / contain no-repeat;
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"], [data-node="math_block"]):where([data-invalid]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]):where([data-invalid]) {
     background: var(--editor-math-invalid-background);
     color: var(--editor-math-invalid-foreground);
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_block"][data-invalid]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-invalid]) {
     text-align: start;
     overflow-wrap: anywhere;
   }

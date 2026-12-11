@@ -27,7 +27,7 @@
 
 @layer editor-components.block-selection {
   /* Blocks selected as blocks (`defineBlockSelection`): a tint over each, under its text, whatever its own background. */
-  :where([data-slot="editor-content"]) :where([data-block-selected]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-block-selected]) {
     border-radius: var(--editor-block-selection-radius);
     box-shadow: inset 0 0 0 100vmax var(--editor-block-selection);
   }

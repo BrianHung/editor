@@ -313,11 +313,13 @@ export const facets = {
   }),
   /**
    * What a view dispatches in place of a transaction, applied in priority order: the one place a
-   * transaction can be replaced rather than refused (ProseMirror's `filterTransaction` only refuses).
-   * Recording an edit as a suggestion is one. `filterDispatch(state, tr)` applies them; `Editor.Root`
-   * does on every dispatch, and a plain view calls it in its `dispatchTransaction`.
+   * transaction can be replaced, or dropped, before it applies. Recording an edit as a suggestion
+   * replaces one; returning `null` drops it, and the filters after never see it. Unlike ProseMirror's
+   * `filterTransaction`, a filter here runs once per dispatch, not on appended transactions.
+   * `filterDispatch(state, tr)` applies them; `Editor.Root` does on every dispatch, and a plain view
+   * calls it in its `dispatchTransaction`.
    */
-  dispatchFilters: defineFacet<(tr: Transaction, state: EditorState) => Transaction>({ static: true, name: "dispatchFilters" }),
+  dispatchFilters: defineFacet<(tr: Transaction, state: EditorState) => Transaction | null>({ static: true, name: "dispatchFilters" }),
   /** ProseMirror plugins, highest priority first. */
   plugins: defineFacet<PluginSource>({ static: true, name: "plugins" }),
   /**

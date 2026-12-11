@@ -222,6 +222,15 @@ export interface NamedCommand extends Command {
   readonly handlers: Facet<Command>;
   /** An extension that adds a handler. Several in one priority run in the order given. */
   handler(handler: Command): Extension<never, never>;
+  /** The key handlers, highest priority first. */
+  readonly keyHandlers: Facet<Command>;
+  /**
+   * An extension that adds a handler for the command's keys only: pressed, a key bound to the command
+   * asks these first, then the command; run any other way (a button), the command skips them. For
+   * what a key means besides the command, as Enter in a list starts an item where it would send:
+   * `sendMessage.keyHandler(continueList())`, while the Send button still sends.
+   */
+  keyHandler(handler: Command): Extension<never, never>;
   /**
    * Its keys bound to it, at its key priority (low by default). Any handler adds it; add it alone to
    * bind the keys with only the fallback.
@@ -269,20 +278,27 @@ export function defineCommand({ name, keys = [], priority = Priority.low, fallba
   const bound = defineFacet<readonly string[], readonly string[]>({ static: true, name: `${name} keys`, combine: (inputs) => inputs[0] ?? keys });
   // Whether its keys are bound at all: its keymap is in the editor.
   const keyed = defineFacet<true, boolean>({ static: true, name: `${name} keyed`, combine: (inputs) => inputs.length > 0 });
-  // The keys run the command itself, which reads the handlers from the state at the key press.
+  // A key runs the key handlers, then the command itself; both read their handlers from the state at the key press.
+  const pressed: Command = (state, dispatch, view) => {
+    for (const handler of facetValue(state, keyHandlers)) if (handler(state, dispatch, view)) return true;
+    return command(state, dispatch, view);
+  };
   const keymap = union(
     withPriority(
-      defineKeymap((ctx) => Object.fromEntries(ctx.facet(bound).map((key) => [key, command]))),
+      defineKeymap((ctx) => Object.fromEntries(ctx.facet(bound).map((key) => [key, pressed]))),
       priority,
     ),
     keyed.of(true),
   );
   boundKeys.set(command, (state) => (facetValue(state, keyed) ? facetValue(state, bound) : []));
   const handlers = defineFacet<Command>({ name: `${name} handlers`, enables: keys.length ? keymap : undefined });
+  const keyHandlers = defineFacet<Command>({ name: `${name} key handlers`, enables: keys.length ? keymap : undefined });
   Object.defineProperty(command, "name", { value: name });
   return Object.assign(command, {
     handlers,
     handler: (handler: Command) => handlers.of(handler),
+    keyHandlers,
+    keyHandler: (handler: Command) => keyHandlers.of(handler),
     keymap,
     bind: (to: readonly string[]) => union(bound.of(to), keymap),
   });

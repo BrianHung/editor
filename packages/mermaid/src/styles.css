@@ -26,22 +26,22 @@
   editor-components.styles;
 
 @layer editor-components.mermaid {
-  :where([data-slot="editor-content"]) :where([data-slot="mermaid"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mermaid"]) {
     display: flex;
     justify-content: center;
     min-height: 2rem;
     padding-block-start: 1rem;
     overflow-x: auto;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="mermaid"][data-mode="preview"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mermaid"][data-mode="preview"]) {
     padding-block-start: 0;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="mermaid-diagram"] > svg) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mermaid-diagram"] > svg) {
     display: block;
     max-width: 100%;
     height: auto;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="mermaid-error"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mermaid-error"]) {
     margin: 0;
     color: var(--editor-error);
     font-size: 0.875em;

@@ -185,7 +185,7 @@
 
   /* Lists, measured in Claude: each level 2.5em in, items 0.25em apart; bullets a disc, a circle,
    * then a square from there on; numbers 1., a., then i. from there on. */
-  .style-claude [data-slot="editor-content"] {
+  .style-claude [data-slot="editor-content"]:where(:not([data-unstyled])) {
     --editor-list-indent: 2.5em;
     --editor-list-item-gap: 0.25em;
     --editor-list-bullet-4: square;
@@ -197,7 +197,10 @@
   }
 
   /* A list or a to-do after another is the next item, 0.25em on, as a flat list's are. */
-  .style-claude [data-slot="editor-content"] > :is(ul, ol, [data-node="checklist_item"]) + :is(ul, ol, [data-node="checklist_item"]) {
+  .style-claude
+    [data-slot="editor-content"]:where(:not([data-unstyled]))
+    > :is(ul, ol, [data-node="checklist_item"])
+    + :is(ul, ol, [data-node="checklist_item"]) {
     margin-block-start: var(--editor-list-item-gap);
   }
 
@@ -213,10 +216,10 @@
    * A chip's selected fill reaches 2px past its text: a skill takes no room of its own, an artifact
    * stands 2px apart from the words around it.
    */
-  .style-claude [data-slot="editor-content"] [data-node="mention"] {
+  .style-claude [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"] {
     margin: 0 -2px;
   }
-  .style-claude [data-slot="editor-content"] [data-node="mention"][data-kind="page"] {
+  .style-claude [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="page"] {
     margin: 0;
   }
 
@@ -227,7 +230,7 @@
   }
 
   /* "Type to filter", after a lone `/` */
-  .style-claude [data-slot="editor-content"] .autocomplete-placeholder {
+  .style-claude [data-slot="editor-content"]:where(:not([data-unstyled])) .autocomplete-placeholder {
     color: var(--editor-placeholder);
     pointer-events: none;
   }
@@ -235,20 +238,20 @@
   /* To-dos, measured in Claude's replies: the browser's 13px box, 0.625em past the text's edge and 0.5em
    * before the text, which is 2em in (a bullet's is 2.5em); checked, in Claude's blue with a white check,
    * the text struck through and muted. */
-  .style-claude [data-slot="editor-content"] [data-node="checklist_item"] {
+  .style-claude [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="checklist_item"] {
     gap: 0.5em;
     padding-inline-start: 0.625em;
   }
 
-  .style-claude [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="task"] {
+  .style-claude [data-slot="editor-content"]:where(:not([data-unstyled])) .prosemirror-flat-list[data-list-kind="task"] {
     padding-inline-start: 2em;
   }
 
-  .style-claude [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="task"] > .list-marker {
+  .style-claude [data-slot="editor-content"]:where(:not([data-unstyled])) .prosemirror-flat-list[data-list-kind="task"] > .list-marker {
     inset-inline-start: 0.625em;
   }
 
-  .style-claude [data-slot="editor-content"] [data-slot="checklist-box"] {
+  .style-claude [data-slot="editor-content"]:where(:not([data-unstyled])) [data-slot="checklist-box"] {
     box-sizing: border-box;
     width: 13px;
     height: 13px;

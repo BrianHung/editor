@@ -28,12 +28,12 @@
 @layer editor-components.review {
   /* Suggested edits, from @editor-components/review's defineSuggestions: inserted text underlined in
      one color, deleted text struck through in another, and a whole block the same. */
-  :where([data-slot="editor-content"]) :where(ins[data-id]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ins[data-id]) {
     color: var(--editor-suggestion-inserted);
     background: var(--editor-suggestion-inserted-background);
     text-decoration: underline;
   }
-  :where([data-slot="editor-content"]) :where(del[data-id]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(del[data-id]) {
     color: var(--editor-suggestion-deleted);
     text-decoration: line-through;
   }

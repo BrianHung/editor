@@ -218,6 +218,17 @@ export function lintStylesheet(text, { layer, part = false }) {
     if (!name) problems.push(`has \`${(node.prelude ?? node.property).slice(0, 60)}\` outside a layer`);
     else if (!allowed.includes(name)) problems.push(`puts rules in ${name}, not ${allowed.join(" or ")}`);
   }
+  // Every selector on the editor's text leaves out an `unstyled` one (`data-unstyled`), so an app can
+  // opt a text out of every stylesheet at once.
+  const unscoped = (list) => {
+    for (const node of list) {
+      if (node.type !== "block") continue;
+      if (!node.prelude.startsWith("@") && /\[data-slot="editor-content"\](?!:not\(\[data-unstyled\]\)|:where\(:not\(\[data-unstyled\]\)\))/.test(node.prelude))
+        problems.push(`selects the text without leaving out [data-unstyled]: \`${node.prelude.replace(/\s+/g, " ").slice(0, 80)}\``);
+      unscoped(node.nodes);
+    }
+  };
+  unscoped(nodes);
   if (part) {
     const walk = (list, selector) => {
       for (const node of list) {

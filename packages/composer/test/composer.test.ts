@@ -462,6 +462,26 @@ test("configureComposer sets the edit mode and the placeholder, live, and neithe
   expect(composerOf(view.state)?.editing).toBe(true);
 });
 
+test("placeholderDecoration: false keeps the placeholder as the text's aria-placeholder only, for a box that draws its own", () => {
+  current = setup(union(defineComposer({ placeholderDecoration: false }), defineBasicExtension()));
+  const { view, run } = current;
+  run(configureComposer({ placeholder: "Message #general" }));
+  expect(view.dom.getAttribute("aria-placeholder")).toBe("Message #general");
+  expect(view.dom.querySelector("[data-placeholder]")).toBeNull();
+});
+
+test("continueListOnSend is the keys' only: sendMessage run another way (a button) sends from a list", async () => {
+  const onSend = sender();
+  const { view, type, press, run } = box({ onSend }, continueListOnSend());
+  type("- one");
+  press("Enter");
+  expect(view.state.doc.child(0).childCount).toBe(2);
+  type("two");
+  run(sendMessage);
+  await settle();
+  expect(texts(onSend)).toEqual(["one\ntwo"]);
+});
+
 test("cancelEdit runs onCancel only while editing", async () => {
   const onCancel = vi.fn();
   const { view, run } = box({ onCancel });

@@ -1,5 +1,12 @@
-import { CODE_LANGUAGES, type CodeLanguage, closeCodeLanguageMenu, codeLanguageMenuOf, codeLanguageOf, setCodeLanguage } from "@editor-components/code-block";
-import { languageLabel } from "#internal";
+import {
+  CODE_LANGUAGES,
+  type CodeLanguage,
+  closeCodeLanguageMenu,
+  codeLanguageMenuOf,
+  codeLanguageOf,
+  languageLabel,
+  setCodeLanguage,
+} from "@editor-components/code-block";
 import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
 

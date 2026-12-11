@@ -225,10 +225,11 @@ export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions 
 }
 
 /** A kind of item as a block type, with what makes and finds it. */
-const kindType = (kind: ListKind, type: Omit<BlockType, "group" | "node" | "turnInto" | "isActive">): BlockType => ({
+const kindType = (kind: ListKind, type: Omit<BlockType, "group" | "node" | "attrs" | "turnInto" | "isActive">): BlockType => ({
   ...type,
   group: "list",
   node: "list",
+  attrs: { kind },
   turnInto: turnInto(toggleList({ kind }), { into: "list", children: true }),
   isActive: (state) => listKindOf(state) === kind,
 });

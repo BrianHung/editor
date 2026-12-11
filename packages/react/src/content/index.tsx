@@ -3,8 +3,16 @@ import { ProseMirrorDoc, useIsEditorStatic } from "@handlewithcare/react-prosemi
 import { type ComponentProps, createContext, useContext } from "react";
 import { useMode } from "../hooks";
 
-/** Props for `Editor.Content`: `ProseMirrorDoc`'s. */
-export type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & { as?: ComponentProps<typeof ProseMirrorDoc>["as"] };
+/** Props for `Editor.Content`: `ProseMirrorDoc`'s, and `unstyled`. */
+export type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
+  as?: ComponentProps<typeof ProseMirrorDoc>["as"];
+  /**
+   * Take none of the library's CSS (base.css, content.css, a package's styles.css, a look), though the
+   * page imports it for other editors: for text that a style of yours draws whole, as a message box
+   * styled like the app's messages. Renders `data-unstyled`, which every library rule leaves out.
+   */
+  unstyled?: boolean;
+};
 
 /** What the text says, to assistive technology, about each mode (its `aria-description`); empty says nothing. */
 export type ModeLabels = Record<EditorMode, string>;
@@ -24,10 +32,21 @@ export const ModeLabels = createContext<ModeLabels>(defaultModeLabels);
  * `aria-activedescendant` at an option while focus stays here. Outside the `"edit"` mode it has
  * `aria-readonly` (in `"comment"` and `"view"`), `data-mode`, and the mode's label as its
  * `aria-description`. Style it with `[data-slot=editor-content]`; it has no classes of its own.
- * Under `Editor.Static` it is the text and no more: no role, as any page's.
+ * Under `Editor.Static` it is the text and no more: no role, as any page's. With `unstyled`, the
+ * library's stylesheets leave it alone.
  */
-export function Content(props: ContentProps) {
+export function Content({ unstyled, ...props }: ContentProps) {
   const description = useContext(ModeLabels)[useMode()] || undefined;
-  if (useIsEditorStatic()) return <ProseMirrorDoc data-slot="editor-content" {...props} />;
-  return <ProseMirrorDoc role="textbox" aria-multiline="true" aria-description={description} data-slot="editor-content" {...props} />;
+  const unstyledAttr = unstyled || undefined;
+  if (useIsEditorStatic()) return <ProseMirrorDoc data-slot="editor-content" data-unstyled={unstyledAttr} {...props} />;
+  return (
+    <ProseMirrorDoc
+      role="textbox"
+      aria-multiline="true"
+      aria-description={description}
+      data-slot="editor-content"
+      data-unstyled={unstyledAttr}
+      {...props}
+    />
+  );
 }

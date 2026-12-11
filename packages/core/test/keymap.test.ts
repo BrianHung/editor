@@ -90,4 +90,18 @@ describe("keymaps", () => {
     const low = defineCommand({ name: "send", keys: ["Enter"], fallback: named("send") });
     expect(keys(union(defineKeymap({ Enter: named("split") }), low.keymap))("Enter")).toBe("split");
   });
+
+  test("a key handler runs for the command's keys only: pressed, before its handlers; run another way, never", () => {
+    const send = defineCommand({ name: "send", keys: ["Enter"], fallback: named("send") });
+    const press = keys(union(send.keyHandler(named("continueList")), send.handler(named("guard", false))));
+    expect(press("Enter")).toBe("continueList");
+    // Run as a button runs it, the key handler isn't asked: the command's handlers and fallback are.
+    ran = null;
+    const mounted = view;
+    expect(mounted && send(mounted.state, mounted.dispatch, mounted)).toBe(true);
+    expect(ran).toBe("send");
+    view?.destroy();
+    // A key handler that doesn't apply passes the key on to the command.
+    expect(keys(send.keyHandler(named("continueList", false)))("Enter")).toBe("send");
+  });
 });

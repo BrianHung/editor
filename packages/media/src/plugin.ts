@@ -154,7 +154,7 @@ function applySize(view: EditorView, src: string, size: { width: number; height:
   view.state.doc.descendants((node, pos) => {
     const spec = mediaSpec(view.state, node.type.name);
     if (spec && node.attrs[spec.source ?? "src"] === src && node.attrs.aspectRatio === null)
-      for (const [name, value] of Object.entries(sizeAttrs(node, size))) tr.setNodeAttribute(pos, name, value);
+      for (const [name, value] of Object.entries(sizeAttrs(node, size, spec))) tr.setNodeAttribute(pos, name, value);
     return node.isBlock && !node.isTextblock;
   });
   if (tr.docChanged) view.dispatch(allowDocChange(tr).setMeta("addToHistory", false));

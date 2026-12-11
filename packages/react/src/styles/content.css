@@ -26,7 +26,7 @@
   editor-components.styles;
 
 @layer editor-components.base {
-  :where([data-slot="editor-content"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) {
     min-height: 1lh;
     outline: none;
     white-space: pre-wrap;
@@ -40,13 +40,13 @@
     color: var(--editor-foreground);
   }
 
-  :where([data-slot="editor-content"]) :where(*) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(*) {
     margin: 0;
   }
-  :where([data-slot="editor-content"]) > :where(* + *) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(* + *) {
     margin-block-start: var(--editor-block-gap);
   }
-  :where([data-slot="editor-content"]) :where(li) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) {
     margin-block-start: var(--editor-list-item-gap, var(--editor-block-gap));
   }
   /*
@@ -57,140 +57,145 @@
    * area pads itself to the page. Boxes and tables are told by their elements, so a block from another
    * package is drawn by what it is too: a table is one, or the element around one, or around that.
    */
-  :where([data-slot="editor-content"]) > :where(:not(pre, blockquote, hr, aside, figure, table, :has(> table), :has(> :only-child > table))) {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(:not(pre, blockquote, hr, aside, figure, table, :has(> table), :has(> :only-child > table))) {
     padding-inline: var(--editor-block-padding-inline);
   }
-  :where([data-slot="editor-content"]) > :where(pre, blockquote, hr, aside, figure) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre, blockquote, hr, aside, figure) {
     margin-inline: var(--editor-box-margin-inline, var(--editor-block-padding-inline));
   }
   /* A list's lines run to the column's end, as Notion's do: its inset is only the room before its markers. */
-  :where([data-slot="editor-content"]) > :where(ul, ol, [data-node="checklist_item"], .prosemirror-flat-list) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"], .prosemirror-flat-list) {
     padding-inline-end: 0;
   }
   /* Line blocks at the top level pad their text above and below; a heading by its level above it. */
-  :where([data-slot="editor-content"]) > :where(p, h1, h2, h3, h4, h5, h6) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(p, h1, h2, h3, h4, h5, h6) {
     padding-block: var(--editor-block-padding-block);
   }
-  :where([data-slot="editor-content"]) > :where(h1) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h1) {
     padding-block-start: var(--editor-h1-padding-start, var(--editor-block-padding-block));
   }
-  :where([data-slot="editor-content"]) > :where(h2) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h2) {
     padding-block-start: var(--editor-h2-padding-start, var(--editor-block-padding-block));
   }
-  :where([data-slot="editor-content"]) > :where(h3) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h3) {
     padding-block-start: var(--editor-h3-padding-start, var(--editor-block-padding-block));
   }
-  :where([data-slot="editor-content"]) > :where(h4) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h4) {
     padding-block-start: var(--editor-h4-padding-start, var(--editor-block-padding-block));
   }
-  :where([data-slot="editor-content"]) > :where(h5) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h5) {
     padding-block-start: var(--editor-h5-padding-start, var(--editor-block-padding-block));
   }
-  :where([data-slot="editor-content"]) > :where(h6) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h6) {
     padding-block-start: var(--editor-h6-padding-start, var(--editor-block-padding-block));
   }
 
   /* A box of text at the top level (code, a quote, a callout) is as far from the blocks around it as their
      text is, past the gap between blocks. */
-  :where([data-slot="editor-content"]) > :where(pre, blockquote, aside) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre, blockquote, aside) {
     margin-block: calc(var(--editor-block-gap) + var(--editor-block-padding-block)) var(--editor-block-padding-block);
   }
 
-  :where([data-slot="editor-content"]) :where(h1, h2, h3, h4, h5, h6) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1, h2, h3, h4, h5, h6) {
     font-weight: var(--editor-heading-weight);
     line-height: var(--editor-heading-line-height);
     /* Unset, a heading has its parent's spacing, the text's however that was set: a class of yours too. */
     letter-spacing: var(--editor-heading-letter-spacing, inherit);
   }
-  :where([data-slot="editor-content"]) :where(h1) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1) {
     font-size: var(--editor-h1-size);
     margin-block-start: var(--editor-h1-margin-start);
   }
-  :where([data-slot="editor-content"]) :where(h2) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2) {
     font-size: var(--editor-h2-size);
     margin-block-start: var(--editor-h2-margin-start);
   }
-  :where([data-slot="editor-content"]) :where(h3) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3) {
     font-size: var(--editor-h3-size);
     margin-block-start: var(--editor-h3-margin-start);
   }
-  :where([data-slot="editor-content"]) :where(h4) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h4) {
     font-size: var(--editor-h4-size);
     margin-block-start: var(--editor-h4-margin-start);
   }
-  :where([data-slot="editor-content"]) :where(h5) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5) {
     font-size: var(--editor-h5-size);
     margin-block-start: var(--editor-h5-margin-start);
   }
-  :where([data-slot="editor-content"]) :where(h6) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
     font-size: var(--editor-h6-size);
     margin-block-start: var(--editor-h6-margin-start);
   }
-  :where([data-slot="editor-content"]) > :where(:first-child) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(:first-child) {
     margin-block-start: 0;
   }
 
   /* Nested lists: each level's marker by the lists of its kind it is in. */
-  :where([data-slot="editor-content"]) :where(ul, ol) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul, ol) {
     padding-inline-start: var(--editor-list-indent);
   }
-  :where([data-slot="editor-content"]) :where(ul) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) {
     list-style-type: var(--editor-list-bullet-1);
   }
-  :where([data-slot="editor-content"]) :where(ul ul) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul) {
     list-style-type: var(--editor-list-bullet-2);
   }
-  :where([data-slot="editor-content"]) :where(ul ul ul) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul) {
     list-style-type: var(--editor-list-bullet-3);
   }
-  :where([data-slot="editor-content"]) :where(ul ul ul ul) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul) {
     list-style-type: var(--editor-list-bullet-4, var(--editor-list-bullet-1));
   }
-  :where([data-slot="editor-content"]) :where(ul ul ul ul ul) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul) {
     list-style-type: var(--editor-list-bullet-5, var(--editor-list-bullet-2));
   }
-  :where([data-slot="editor-content"]) :where(ul ul ul ul ul ul) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul ul) {
     list-style-type: var(--editor-list-bullet-6, var(--editor-list-bullet-3));
   }
-  :where([data-slot="editor-content"]) :where(ol) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) {
     list-style-type: var(--editor-list-number-1);
   }
-  :where([data-slot="editor-content"]) :where(ol ol) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol) {
     list-style-type: var(--editor-list-number-2);
   }
-  :where([data-slot="editor-content"]) :where(ol ol ol) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol) {
     list-style-type: var(--editor-list-number-3);
   }
-  :where([data-slot="editor-content"]) :where(ol ol ol ol) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol) {
     list-style-type: var(--editor-list-number-4, var(--editor-list-number-1));
   }
-  :where([data-slot="editor-content"]) :where(ol ol ol ol ol) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol) {
     list-style-type: var(--editor-list-number-5, var(--editor-list-number-2));
   }
-  :where([data-slot="editor-content"]) :where(ol ol ol ol ol ol) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol ol) {
     list-style-type: var(--editor-list-number-6, var(--editor-list-number-3));
   }
-  :where([data-slot="editor-content"]) :where(ol > li)::marker {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::marker {
     font-variant-numeric: var(--editor-list-number-variant);
   }
-  :where([data-slot="editor-content"]) :where(li > p) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(li > p) {
     margin: 0;
   }
   /* A run of lists, of any kind, and to-dos at the top level reads as one list: --editor-list-run-padding
      more at its ends. A flat list's run is its items. */
-  :where([data-slot="editor-content"]) > :where(ul, ol):where(:not(:is(ul, ol, [data-node="checklist_item"]) + *)) > :where(li:first-child) {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(ul, ol):where(:not(:is(ul, ol, [data-node="checklist_item"]) + *))
+    > :where(li:first-child) {
     padding-block-start: var(--editor-list-run-padding);
   }
-  :where([data-slot="editor-content"]) > :where(ul, ol):where(:not(:has(+ :is(ul, ol, [data-node="checklist_item"])))) > :where(li:last-child) {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(ul, ol):where(:not(:has(+ :is(ul, ol, [data-node="checklist_item"]))))
+    > :where(li:last-child) {
     padding-block-end: var(--editor-list-run-padding);
   }
 
-  :where([data-slot="editor-content"]) :where(blockquote) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(blockquote) {
     border-inline-start: 3px solid currentColor;
     padding: var(--editor-quote-padding);
   }
 
-  :where([data-slot="editor-content"]) :where(code) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
     border-radius: var(--editor-code-inline-radius);
     background: var(--editor-code-background);
     color: var(--editor-code-foreground);
@@ -199,7 +204,7 @@
     font-size: 0.85em;
     line-height: var(--editor-code-inline-line-height, inherit);
   }
-  :where([data-slot="editor-content"]) :where(pre) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
     border-radius: var(--editor-code-block-radius, var(--editor-radius));
     background: var(--editor-code-block-background, var(--editor-code-background));
     padding: var(--editor-code-block-padding-block) var(--editor-code-block-padding-inline);
@@ -211,7 +216,7 @@
        width and scrolls, or wraps, inside it. */
     contain: inline-size;
   }
-  :where([data-slot="editor-content"]) :where(pre code) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
     background: none;
     color: inherit;
     padding: 0;
@@ -219,10 +224,10 @@
     line-height: inherit;
   }
   /* Long lines scroll sideways unless the block wraps them (`data-wrap`). */
-  :where([data-slot="editor-content"]) :where(pre:not([data-wrap])) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:not([data-wrap])) {
     overflow-x: auto;
   }
-  :where([data-slot="editor-content"]) :where(pre:not([data-wrap]) > code) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:not([data-wrap]) > code) {
     display: block;
     /* As wide as its longest line when lines don't break (pre), else as the block: a word may break
        anywhere, so a name longer than the block wraps rather than widening the code past it. */
@@ -233,13 +238,13 @@
   }
 
   /* A divider; at the top level, a box (above). */
-  :where([data-slot="editor-content"]) :where(hr) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
     margin-block: var(--editor-divider-margin-block);
     border: 0;
     border-block-start: 1px solid var(--editor-divider, var(--editor-border));
   }
 
-  :where([data-slot="editor-content"]) :where(a) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
     color: var(--editor-link);
     opacity: var(--editor-link-opacity);
     text-decoration: underline;
@@ -257,11 +262,11 @@
    * unlayered ::selection of yours, which wins over this layer. Put a page-wide one in a layer (such
    * as Tailwind's `base`) to let the token show in the editor.
    */
-  :where([data-slot="editor-content"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) {
     container-name: editor-content;
   }
   @container editor-content not style(--editor-selection-background: initial) {
-    [data-slot="editor-content"] ::selection {
+    [data-slot="editor-content"]:where(:not([data-unstyled])) ::selection {
       background: var(--editor-selection-background);
     }
   }
@@ -271,7 +276,7 @@
   .ProseMirror-hideselection *::selection {
     background: transparent;
   }
-  :where([data-slot="editor-content"].ProseMirror-hideselection) {
+  :where([data-slot="editor-content"]:not([data-unstyled]).ProseMirror-hideselection) {
     caret-color: transparent;
   }
 
@@ -285,90 +290,132 @@
    * their line's top. Unset, each list keeps the browser's markers, as above.
    */
   @container style(--editor-list-markers: boxed) {
-    :where([data-slot="editor-content"]) :where(ul, ol) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul, ol) {
       padding-inline-start: 0;
       list-style: none;
     }
-    :where([data-slot="editor-content"]) > :where(ul, ol),
-    :where([data-slot="editor-content"]) :where(li) > :where(ul, ol) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) > :where(ul, ol) {
       padding-inline-start: var(--editor-block-padding-inline);
     }
-    :where([data-slot="editor-content"]) :where(ul, ol) > :where(li) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul, ol) > :where(li) {
       position: relative;
       padding-inline-start: calc(var(--editor-list-indent) - var(--editor-block-padding-inline));
     }
-    :where([data-slot="editor-content"]) :where(ul, ol) > :where(li)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul, ol) > :where(li)::before {
       display: block;
       width: var(--editor-list-marker-width);
       text-align: center;
     }
-    :where([data-slot="editor-content"]) :where(ul, ol) > :where(li)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul, ol) > :where(li)::before {
       position: absolute;
       inset-inline-start: 0;
       margin-block-start: var(--editor-list-item-padding-block);
     }
-    :where([data-slot="editor-content"]) :where(ul:not([data-node="toggle_list"]) > li)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before {
       font: var(--editor-list-bullet-font, inherit);
     }
-    :where([data-slot="editor-content"]) :where(ul:not([data-node="toggle_list"]) > li)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before {
       margin-block-start: calc(var(--editor-list-item-padding-block) + var(--editor-list-bullet-offset-y, 0px));
     }
-    :where([data-slot="editor-content"]) :where(ol > li)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::before {
       font-variant-numeric: var(--editor-list-number-variant);
     }
 
     /* Each level's marker, as the browser's are above. */
-    :where([data-slot="editor-content"]) :where(ul:not([data-node="toggle_list"]) > li)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before {
       content: counter(list-item, var(--editor-list-bullet-1));
     }
-    :where([data-slot="editor-content"]) :where(ul ul:not([data-node="toggle_list"]) > li)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul:not([data-node="toggle_list"]) > li)::before {
       content: counter(list-item, var(--editor-list-bullet-2));
     }
-    :where([data-slot="editor-content"]) :where(ul ul ul:not([data-node="toggle_list"]) > li)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul:not([data-node="toggle_list"]) > li)::before {
       content: counter(list-item, var(--editor-list-bullet-3));
     }
-    :where([data-slot="editor-content"]) :where(ul ul ul ul:not([data-node="toggle_list"]) > li)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul:not([data-node="toggle_list"]) > li)::before {
       content: counter(list-item, var(--editor-list-bullet-4, var(--editor-list-bullet-1)));
     }
-    :where([data-slot="editor-content"]) :where(ul ul ul ul ul:not([data-node="toggle_list"]) > li)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul:not([data-node="toggle_list"]) > li)::before {
       content: counter(list-item, var(--editor-list-bullet-5, var(--editor-list-bullet-2)));
     }
-    :where([data-slot="editor-content"]) :where(ul ul ul ul ul ul:not([data-node="toggle_list"]) > li)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul ul:not([data-node="toggle_list"]) > li)::before {
       content: counter(list-item, var(--editor-list-bullet-6, var(--editor-list-bullet-3)));
     }
-    :where([data-slot="editor-content"]) :where(ol > li)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::before {
       content: counter(list-item, var(--editor-list-number-1)) ".";
     }
-    :where([data-slot="editor-content"]) :where(ol ol > li)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol > li)::before {
       content: counter(list-item, var(--editor-list-number-2)) ".";
     }
-    :where([data-slot="editor-content"]) :where(ol ol ol > li)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol > li)::before {
       content: counter(list-item, var(--editor-list-number-3)) ".";
     }
-    :where([data-slot="editor-content"]) :where(ol ol ol ol > li)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol > li)::before {
       content: counter(list-item, var(--editor-list-number-4, var(--editor-list-number-1))) ".";
     }
-    :where([data-slot="editor-content"]) :where(ol ol ol ol ol > li)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol > li)::before {
       content: counter(list-item, var(--editor-list-number-5, var(--editor-list-number-2))) ".";
     }
-    :where([data-slot="editor-content"]) :where(ol ol ol ol ol ol > li)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol ol > li)::before {
       content: counter(list-item, var(--editor-list-number-6, var(--editor-list-number-3))) ".";
     }
+  }
+
+  /*
+   * Tables, as prosemirror-tables' schema has them (`table`, `table_row`, `table_cell`, `table_header`),
+   * with or without @editor-components/table, which adds the scroll area and the sticky header row:
+   * as wide as --editor-table-width, each column --editor-table-column-width until dragged, and
+   * prosemirror-tables' column resize handle.
+   */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(table) {
+    width: var(--editor-table-width);
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(col) {
+    width: var(--editor-table-column-width);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(td, th) {
+    position: relative;
+    border: 1px solid var(--editor-border);
+    padding: var(--editor-table-cell-padding);
+    vertical-align: top;
+    text-align: start;
+  }
+  /* Header cells (prosemirror-tables' table_header): the header row and the header column. */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
+    background: var(--editor-table-header-background);
+    color: var(--editor-table-header-foreground);
+    font-weight: var(--editor-table-header-font-weight);
+  }
+  /* A column's border while the pointer is on it, to drag it wider or narrower (prosemirror-tables' handle). */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
+    position: absolute;
+    top: -1px;
+    bottom: -1px;
+    right: calc(var(--editor-table-resize-width) / -2 - 0.5px);
+    z-index: 1;
+    width: var(--editor-table-resize-width);
+    background: var(--editor-table-resize-color, var(--editor-accent));
+    pointer-events: none;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]).resize-cursor) {
+    cursor: col-resize;
   }
 }
 
 @layer editor-components.toc {
   /* A heading lands this far below the top when scrolled to (`scrollToHeading`), and is marked until the next edit or selection. */
-  :where([data-slot="editor-content"]) :where(h1, h2, h3, h4, h5, h6, [data-toc-target]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1, h2, h3, h4, h5, h6, [data-toc-target]) {
     scroll-margin-top: var(--editor-heading-scroll-margin);
   }
-  :where([data-slot="editor-content"]) :where([data-toc-target]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-toc-target]) {
     border-radius: 4px;
     background: var(--editor-toc-target-background);
   }
 
   /* A table of contents (@editor-components/toc): its links are drawn by its view, not as the text's. */
-  :where([data-slot="editor-content"]) :where([data-node="table_of_contents"]) :where(a) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where(a) {
     color: inherit;
     opacity: 1;
     text-decoration: none;
@@ -377,7 +424,7 @@
 
 @layer editor-components.block-selection {
   /* Blocks selected as blocks (`defineBlockSelection`): a tint over each, under its text, whatever its own background. */
-  :where([data-slot="editor-content"]) :where([data-block-selected]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-block-selected]) {
     border-radius: var(--editor-block-selection-radius);
     box-shadow: inset 0 0 0 100vmax var(--editor-block-selection);
   }
@@ -387,26 +434,26 @@
   /* The `/`, `@` or `:` being typed while its menu is open, and the hint after a lone one: one chip,
      reaching past the text by its padding. Padding on inline text doesn't move the line, and the
      negative margins keep the text where it was. */
-  :where([data-slot="editor-content"]) :where([data-autocomplete-query], .autocomplete-placeholder) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query], .autocomplete-placeholder) {
     margin-inline: calc(-1 * var(--editor-autocomplete-query-padding));
     padding: var(--editor-autocomplete-query-padding);
     border-radius: var(--editor-autocomplete-query-radius);
     background: var(--editor-autocomplete-query-background);
     box-decoration-break: clone;
   }
-  :where([data-slot="editor-content"]) :where([data-autocomplete-query]:has(+ .autocomplete-placeholder)) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query]:has(+ .autocomplete-placeholder)) {
     margin-inline-end: 0;
     padding-inline-end: 0;
     border-start-end-radius: 0;
     border-end-end-radius: 0;
   }
-  :where([data-slot="editor-content"]) :where([data-autocomplete-query] + .autocomplete-placeholder) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query] + .autocomplete-placeholder) {
     margin-inline-start: 0;
     padding-inline-start: 0;
     border-start-start-radius: 0;
     border-end-start-radius: 0;
   }
-  :where([data-slot="editor-content"]) :where(.autocomplete-placeholder) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.autocomplete-placeholder) {
     color: var(--editor-autocomplete-placeholder-color, inherit);
     pointer-events: none;
   }
@@ -419,14 +466,14 @@
    * bullet in the style of its level, a number counting a run of numbered items from the first one's.
    * A to-do is drawn as a to-do block: its box at the start, its text a box and a gap after it.
    */
-  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) {
     position: relative;
     padding-inline-start: var(--editor-list-indent);
   }
-  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list + .prosemirror-flat-list, .list-content > .prosemirror-flat-list) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list + .prosemirror-flat-list, .list-content > .prosemirror-flat-list) {
     margin-block-start: var(--editor-list-item-gap, var(--editor-block-gap));
   }
-  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list) > :where(.list-marker) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) > :where(.list-marker) {
     position: absolute;
     inset-inline-start: 0;
     display: flex;
@@ -434,47 +481,51 @@
     width: var(--editor-list-indent);
     user-select: none;
   }
-  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="task"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
     padding-inline-start: calc(var(--editor-checklist-size) + var(--editor-checklist-gap));
   }
-  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="task"]) > :where(.list-marker) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) > :where(.list-marker) {
     justify-content: flex-start;
     width: auto;
   }
-  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list:not([data-list-kind])) > :where(.list-marker),
-  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="toggle"]) > :where(.list-marker) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list:not([data-list-kind])) > :where(.list-marker),
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="toggle"]) > :where(.list-marker) {
     display: none;
   }
-  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"])) > :where(.list-marker) {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]))
+    > :where(.list-marker) {
     display: list-item;
     inset-inline-start: var(--editor-list-indent);
     width: 0;
     list-style-position: outside;
   }
-  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
     list-style-type: var(--editor-list-bullet-1);
   }
-  :where([data-slot="editor-content"]) :where([data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
+    > :where(.list-marker) {
     list-style-type: var(--editor-list-bullet-2);
   }
-  :where([data-slot="editor-content"])
+  :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
     > :where(.list-marker) {
     list-style-type: var(--editor-list-bullet-3);
   }
-  :where([data-slot="editor-content"])
+  :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
     > :where(.list-marker) {
     list-style-type: var(--editor-list-bullet-4, var(--editor-list-bullet-1));
   }
-  :where([data-slot="editor-content"])
+  :where([data-slot="editor-content"]:not([data-unstyled]))
     :where(
       [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]
     )
     > :where(.list-marker) {
     list-style-type: var(--editor-list-bullet-5, var(--editor-list-bullet-2));
   }
-  :where([data-slot="editor-content"])
+  :where([data-slot="editor-content"]:not([data-unstyled]))
     :where(
       [data-list-kind="bullet"]
         [data-list-kind="bullet"]
@@ -486,17 +537,17 @@
     > :where(.list-marker) {
     list-style-type: var(--editor-list-bullet-6, var(--editor-list-bullet-3));
   }
-  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="ordered"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) {
     counter-increment: editor-list;
   }
-  :where([data-slot="editor-content"])
+  :where([data-slot="editor-content"]:not([data-unstyled]))
     :where(
       .prosemirror-flat-list[data-list-kind="ordered"]:first-child,
       :not(.prosemirror-flat-list[data-list-kind="ordered"]) + .prosemirror-flat-list[data-list-kind="ordered"]
     ) {
     counter-reset: editor-list;
   }
-  :where([data-slot="editor-content"])
+  :where([data-slot="editor-content"]:not([data-unstyled]))
     :where(
       :is(
         .prosemirror-flat-list[data-list-kind="ordered"]:first-child,
@@ -506,27 +557,29 @@
     counter-set: editor-list var(--prosemirror-flat-list-order);
   }
   /* Each item's blocks count their own lists. */
-  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-content) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-content) {
     contain: style;
   }
-  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::marker {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::marker {
     content: counter(editor-list, var(--editor-list-number-1)) ". ";
     font-variant-numeric: var(--editor-list-number-variant);
   }
-  :where([data-slot="editor-content"]) :where([data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::marker {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
+    > :where(.list-marker)::marker {
     content: counter(editor-list, var(--editor-list-number-2)) ". ";
   }
-  :where([data-slot="editor-content"])
+  :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
     > :where(.list-marker)::marker {
     content: counter(editor-list, var(--editor-list-number-3)) ". ";
   }
-  :where([data-slot="editor-content"])
+  :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
     > :where(.list-marker)::marker {
     content: counter(editor-list, var(--editor-list-number-4, var(--editor-list-number-1))) ". ";
   }
-  :where([data-slot="editor-content"])
+  :where([data-slot="editor-content"]:not([data-unstyled]))
     :where(
       [data-list-kind="ordered"]
         [data-list-kind="ordered"]
@@ -537,7 +590,7 @@
     > :where(.list-marker)::marker {
     content: counter(editor-list, var(--editor-list-number-5, var(--editor-list-number-2))) ". ";
   }
-  :where([data-slot="editor-content"])
+  :where([data-slot="editor-content"]:not([data-unstyled]))
     :where(
       [data-list-kind="ordered"]
         [data-list-kind="ordered"]
@@ -550,59 +603,62 @@
     content: counter(editor-list, var(--editor-list-number-6, var(--editor-list-number-3))) ". ";
   }
   /* A to-do's box and its ticked text, as a to-do block's; a toggle's arrow, as a toggle list's. */
-  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-checked]) > :where(.list-content) > :where(:first-child) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked]) > :where(.list-content) > :where(:first-child) {
     color: var(--editor-muted);
     text-decoration: line-through;
   }
-  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="toggle"]) > :where(.list-content) > :where(:first-child) {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(.prosemirror-flat-list[data-list-kind="toggle"])
+    > :where(.list-content)
+    > :where(:first-child) {
     position: relative;
   }
-  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-folded]) > :where(.list-content) > :where(:not(:first-child)) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-folded]) > :where(.list-content) > :where(:not(:first-child)) {
     display: none;
   }
   /* A list item's lines, and a flat item's marker, pad above and below. */
-  :where([data-slot="editor-content"]) :where(li, .prosemirror-flat-list > .list-content) > :where(p, h1, h2, h3, h4, h5, h6),
-  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list) > :where(.list-marker) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(li, .prosemirror-flat-list > .list-content) > :where(p, h1, h2, h3, h4, h5, h6),
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) > :where(.list-marker) {
     padding-block: var(--editor-list-item-padding-block);
   }
-  :where([data-slot="editor-content"]) > :where([data-node="checklist_item"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
     padding-block: var(--editor-checklist-padding-block, var(--editor-block-padding-block));
   }
-  :where([data-slot="editor-content"])
+  :where([data-slot="editor-content"]:not([data-unstyled]))
     > :where([data-node="checklist_item"]:first-child, :not(ul, ol, [data-node="checklist_item"]) + [data-node="checklist_item"]) {
     padding-block-start: calc(var(--editor-checklist-padding-block, var(--editor-block-padding-block)) + var(--editor-list-run-padding));
   }
-  :where([data-slot="editor-content"]) > :where([data-node="checklist_item"]:not(:has(+ :is(ul, ol, [data-node="checklist_item"])))) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]:not(:has(+ :is(ul, ol, [data-node="checklist_item"])))) {
     padding-block-end: calc(var(--editor-checklist-padding-block, var(--editor-block-padding-block)) + var(--editor-list-run-padding));
   }
-  :where([data-slot="editor-content"]) > :where(.prosemirror-flat-list:not(.prosemirror-flat-list + *)) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not(.prosemirror-flat-list + *)) {
     padding-block-start: var(--editor-list-run-padding);
   }
-  :where([data-slot="editor-content"]) > :where(.prosemirror-flat-list:not(:has(+ .prosemirror-flat-list))) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(.prosemirror-flat-list:not(:has(+ .prosemirror-flat-list))) {
     padding-block-end: var(--editor-list-run-padding);
   }
-  :where([data-slot="editor-content"]) :where([data-node="toggle_list"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_list"]) {
     list-style: none;
   }
   /* A toggle heading's blocks sit under its text, as a toggle list item's do; its heading pads below
      its text as a line block does. */
-  :where([data-slot="editor-content"]) :where([data-node="toggle_heading"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) {
     padding-inline-start: var(--editor-toggle-indent);
   }
-  :where([data-slot="editor-content"]) :where([data-node="toggle_heading"]) > :where(:not(:first-child)) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(:not(:first-child)) {
     margin-inline-start: var(--editor-toggle-heading-indent);
   }
-  :where([data-slot="editor-content"]) :where([data-node="toggle_heading"]) > :where(h1, h2, h3, h4, h5, h6) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1, h2, h3, h4, h5, h6) {
     padding-block-end: var(--editor-block-padding-block);
   }
-  :where([data-slot="editor-content"]) > :where([data-node="toggle_heading"]:first-child) > :where(:first-child) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="toggle_heading"]:first-child) > :where(:first-child) {
     margin-block-start: 0;
   }
   /* The arrow sits just before the summary's text, centered on its first line. */
-  :where([data-slot="editor-content"]) :where([data-node="toggle_list"] > li, [data-node="toggle_heading"]) > :where(:first-child) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_list"] > li, [data-node="toggle_heading"]) > :where(:first-child) {
     position: relative;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="toggle-button"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]) {
     position: absolute;
     inset-inline-end: calc(100% + var(--editor-toggle-gap));
     top: calc((1lh - var(--editor-toggle-size)) / 2 + var(--editor-toggle-offset-y));
@@ -618,16 +674,16 @@
     transition: background var(--editor-toggle-hover-duration) ease-in;
   }
   /* In a list, on its summary's line, past the line's padding. */
-  :where([data-slot="editor-content"])
+  :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-node="toggle_list"] > li, .prosemirror-flat-list > .list-content)
     > :where(:first-child)
     :where([data-slot="toggle-button"]) {
     top: calc((1lh - var(--editor-toggle-size)) / 2 + var(--editor-toggle-offset-y) + var(--editor-list-item-padding-block));
   }
-  :where([data-slot="editor-content"]) :where([data-slot="toggle-button"]:hover) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]:hover) {
     background: var(--editor-toggle-hover-background);
   }
-  :where([data-slot="editor-content"]) :where([data-slot="toggle-button"])::before {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"])::before {
     content: "";
     width: var(--editor-toggle-icon-size);
     height: var(--editor-toggle-icon-size);
@@ -638,32 +694,32 @@
     rotate: 90deg;
     transition: rotate var(--editor-toggle-duration) var(--editor-toggle-easing);
   }
-  :where([data-slot="editor-content"]) :where([data-slot="toggle-button"][aria-expanded="false"])::before {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"][aria-expanded="false"])::before {
     rotate: 0deg;
   }
-  :where([data-slot="editor-content"]) :where([data-folded]:not(.prosemirror-flat-list) > :not(:first-child)) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-folded]:not(.prosemirror-flat-list) > :not(:first-child)) {
     display: none;
   }
   /* A widget may come wrapped in an inline span; the line is a block of its own. */
-  :where([data-slot="editor-content"]) :where(span:has(> [data-slot="toggle-placeholder"])) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(span:has(> [data-slot="toggle-placeholder"])) {
     display: contents;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="toggle-placeholder"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]) {
     padding-block: var(--editor-toggle-placeholder-padding);
     color: var(--editor-placeholder, var(--editor-muted));
     cursor: pointer;
     user-select: none;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="toggle-placeholder"])::before {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"])::before {
     content: var(--editor-toggle-placeholder, "Empty toggle. Click or drop blocks inside.");
   }
   @media (prefers-reduced-motion: reduce) {
-    :where([data-slot="editor-content"]) :where([data-slot="toggle-button"])::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"])::before {
       transition: none;
     }
   }
   /* Selected text while focus is elsewhere (`defineInactiveSelection`) */
-  :where([data-slot="editor-content"]) :where([data-inactive-selection]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-inactive-selection]) {
     background: var(--editor-inactive-selection);
   }
 
@@ -672,15 +728,15 @@
    * between blocks that hold no text, such as after a table or code block at the end. Hidden unless
    * the text is focused.
    */
-  :where([data-slot="editor-content"]) :where(.ProseMirror-gapcursor) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.ProseMirror-gapcursor) {
     display: none;
     pointer-events: none;
     position: absolute;
   }
-  :where([data-slot="editor-content"].ProseMirror-focused) :where(.ProseMirror-gapcursor) {
+  :where([data-slot="editor-content"]:not([data-unstyled]).ProseMirror-focused) :where(.ProseMirror-gapcursor) {
     display: block;
   }
-  :where([data-slot="editor-content"]) :where(.ProseMirror-gapcursor)::after {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.ProseMirror-gapcursor)::after {
     content: "";
     display: block;
     position: absolute;
@@ -718,7 +774,7 @@
   }
 
   /* Focus mode (`defineFocusMode`): every block but the one being written in fades. */
-  :where([data-slot="editor-content"][data-focus-mode]) > :where(:not([data-focused])) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-focus-mode]) > :where(:not([data-focused])) {
     opacity: var(--editor-focus-mode-opacity);
     transition: opacity 150ms ease;
   }
@@ -747,19 +803,19 @@
   }
 
   /* Text colors and backgrounds (`defineColor`) draw from their own inline style; a background's box, and sub- and superscript */
-  :where([data-slot="editor-content"]) :where(mark) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(mark) {
     color: inherit;
     border-radius: var(--editor-highlight-radius);
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
-  :where([data-slot="editor-content"]) :where(sub, sup) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(sub, sup) {
     font-size: 0.75em;
     line-height: 0;
   }
 
   /* The empty block's hint, from definePlaceholder */
-  :where([data-slot="editor-content"]) :where([data-placeholder])::before {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-placeholder])::before {
     content: attr(data-placeholder);
     float: left;
     height: 0;
@@ -768,12 +824,12 @@
   }
 
   /* To-dos, from defineChecklist */
-  :where([data-slot="editor-content"]) :where([data-node="checklist_item"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
     display: flex;
     align-items: flex-start;
     gap: var(--editor-checklist-gap);
   }
-  :where([data-slot="editor-content"]) :where([data-slot="checklist-box"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
     position: relative;
     flex: none;
     margin-block-start: calc((1lh - var(--editor-checklist-size)) / 2 + var(--editor-checklist-offset-y));
@@ -783,12 +839,12 @@
     border-radius: var(--editor-checklist-radius);
     cursor: pointer;
   }
-  :where([data-slot="editor-content"])
+  :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
     border-color: var(--editor-checklist-checked-background, var(--editor-accent));
     background: var(--editor-checklist-checked-background, var(--editor-accent));
   }
-  :where([data-slot="editor-content"])
+  :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
     content: "";
     display: var(--editor-checklist-check-display);
@@ -802,69 +858,73 @@
       )
       center / var(--editor-checklist-check-size) no-repeat;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="checklist-text"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-text"]) {
     flex: 1;
     min-width: 0;
   }
-  :where([data-slot="editor-content"]) :where([data-checked="true"] [data-slot="checklist-text"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-text"]) {
     color: var(--editor-muted);
     text-decoration: line-through;
   }
   @container style(--editor-list-markers: boxed) {
-    :where([data-slot="editor-content"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]))
       > :where(.list-marker)::before {
       display: block;
       width: var(--editor-list-marker-width);
       text-align: center;
     }
-    :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
       font: var(--editor-list-bullet-font, inherit);
     }
-    :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
       margin-block-start: var(--editor-list-bullet-offset-y, 0px);
     }
-    :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
       font-variant-numeric: var(--editor-list-number-variant);
     }
 
     /* A flat list's marker is the box, and its ::before the bullet or number in it. */
-    :where([data-slot="editor-content"]) :where(.prosemirror-flat-list) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) {
       padding-inline-start: var(--editor-list-indent);
     }
-    :where([data-slot="editor-content"]) :where(.prosemirror-flat-list) > :where(.list-marker) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) > :where(.list-marker) {
       inset-inline-start: var(--editor-block-padding-inline);
       justify-content: center;
       width: var(--editor-list-marker-width);
     }
-    :where([data-slot="editor-content"]) :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"])) > :where(.list-marker) {
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]))
+      > :where(.list-marker) {
       display: block;
       list-style: none;
     }
-    :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
       content: counter(list-item, var(--editor-list-bullet-1));
     }
-    :where([data-slot="editor-content"]) :where([data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
+      > :where(.list-marker)::before {
       content: counter(list-item, var(--editor-list-bullet-2));
     }
-    :where([data-slot="editor-content"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
       > :where(.list-marker)::before {
       content: counter(list-item, var(--editor-list-bullet-3));
     }
-    :where([data-slot="editor-content"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
       > :where(.list-marker)::before {
       content: counter(list-item, var(--editor-list-bullet-4, var(--editor-list-bullet-1)));
     }
-    :where([data-slot="editor-content"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(
         [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]
       )
       > :where(.list-marker)::before {
       content: counter(list-item, var(--editor-list-bullet-5, var(--editor-list-bullet-2)));
     }
-    :where([data-slot="editor-content"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(
         [data-list-kind="bullet"]
           [data-list-kind="bullet"]
@@ -876,23 +936,25 @@
       > :where(.list-marker)::before {
       content: counter(list-item, var(--editor-list-bullet-6, var(--editor-list-bullet-3)));
     }
-    :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
       content: counter(editor-list, var(--editor-list-number-1)) ".";
     }
-    :where([data-slot="editor-content"]) :where([data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+      :where([data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
+      > :where(.list-marker)::before {
       content: counter(editor-list, var(--editor-list-number-2)) ".";
     }
-    :where([data-slot="editor-content"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
       > :where(.list-marker)::before {
       content: counter(editor-list, var(--editor-list-number-3)) ".";
     }
-    :where([data-slot="editor-content"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
       :where([data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
       > :where(.list-marker)::before {
       content: counter(editor-list, var(--editor-list-number-4, var(--editor-list-number-1))) ".";
     }
-    :where([data-slot="editor-content"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(
         [data-list-kind="ordered"]
           [data-list-kind="ordered"]
@@ -903,7 +965,7 @@
       > :where(.list-marker)::before {
       content: counter(editor-list, var(--editor-list-number-5, var(--editor-list-number-2))) ".";
     }
-    :where([data-slot="editor-content"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
       :where(
         [data-list-kind="ordered"]
           [data-list-kind="ordered"]
@@ -917,10 +979,10 @@
     }
 
     /* A to-do block's box sits in a marker's box, its text where an item's is. */
-    :where([data-slot="editor-content"]) :where([data-node="checklist_item"]) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
       gap: 0;
     }
-    :where([data-slot="editor-content"]) :where([data-node="checklist_item"] > [data-slot="checklist-box"]) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"] > [data-slot="checklist-box"]) {
       margin-inline: calc((var(--editor-list-marker-width) - var(--editor-checklist-size)) / 2)
         calc(var(--editor-list-indent) - var(--editor-block-padding-inline) - (var(--editor-list-marker-width) + var(--editor-checklist-size)) / 2);
     }
@@ -928,7 +990,7 @@
 
   /* Callouts, from defineCallout: the icon at the top, its glyph centered in its box, then the text in
      the rest of the row. */
-  :where([data-slot="editor-content"]) :where([data-node="callout"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="callout"]) {
     display: flex;
     gap: var(--editor-callout-gap);
     border: var(--editor-callout-border, none);
@@ -936,7 +998,7 @@
     background: var(--editor-callout-background, var(--editor-code-background));
     padding: var(--editor-callout-padding);
   }
-  :where([data-slot="editor-content"]) :where([data-slot="callout-icon"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-icon"]) {
     display: flex;
     flex: none;
     align-self: flex-start;
@@ -947,7 +1009,7 @@
     margin-block-start: var(--editor-callout-icon-offset-y);
     font-size: var(--editor-callout-icon-font-size, inherit);
   }
-  :where([data-slot="editor-content"]) :where([data-slot="callout-body"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="callout-body"]) {
     flex: 1;
     min-width: 0;
     padding: var(--editor-callout-body-padding);
@@ -957,17 +1019,17 @@
 @layer editor-components.code-block {
   /* A code block's line numbers (`data-line-numbers`): a gutter before the code, one number a line,
      shown where a style sets --editor-code-line-numbers-display, and hidden while lines wrap. */
-  :where([data-slot="editor-content"]) :where(pre[data-line-numbers]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
   }
-  :where([data-slot="editor-content"]) :where(pre[data-line-numbers] > code) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers] > code) {
     grid-area: 1 / 2;
   }
-  :where([data-slot="editor-content"]) :where(pre[data-line-numbers] > [data-slot="code-preview"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers] > [data-slot="code-preview"]) {
     grid-column: 1 / -1;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="code-gutter"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-gutter"]) {
     display: var(--editor-code-line-numbers-display);
     grid-area: 1 / 1;
     box-sizing: content-box;
@@ -979,22 +1041,22 @@
     user-select: none;
     -webkit-user-select: none;
   }
-  :where([data-slot="editor-content"]) :where(pre[data-wrap] > [data-slot="code-gutter"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-wrap] > [data-slot="code-gutter"]) {
     display: none;
   }
   /* A code block's caption: a field under the block, in the text's font, lined up with its box. */
-  :where([data-slot="editor-content"]) :where([data-slot="code-caption"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-caption"]) {
     padding: var(--editor-code-caption-padding);
     user-select: none;
     -webkit-user-select: none;
   }
-  :where([data-slot="editor-content"]) > :where(pre:has(+ [data-slot="code-caption"])) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre:has(+ [data-slot="code-caption"])) {
     margin-block-end: 0;
   }
-  :where([data-slot="editor-content"]) > :where([data-slot="code-caption"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-slot="code-caption"]) {
     margin-inline: var(--editor-box-margin-inline, var(--editor-block-padding-inline));
   }
-  :where([data-slot="editor-content"]) :where([data-slot="code-caption"] textarea) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-caption"] textarea) {
     display: block;
     width: 100%;
     margin: 0;
@@ -1009,13 +1071,13 @@
     resize: none;
     outline: none;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="code-caption"] textarea::placeholder) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-caption"] textarea::placeholder) {
     color: var(--editor-placeholder, var(--editor-muted));
   }
 
   /* What a code block draws under its code (`defineCodeBlockViews({ Preview })`): a Mermaid diagram, in
      the text's font, staying in view as long lines scroll. Showing only the diagram hides the code. */
-  :where([data-slot="editor-content"]) :where([data-slot="code-preview"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-preview"]) {
     position: sticky;
     inset-inline-start: 0;
     font-family: var(--editor-font);
@@ -1023,10 +1085,10 @@
     user-select: none;
     -webkit-user-select: none;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="code-preview"]:empty) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-preview"]:empty) {
     display: none;
   }
-  :where([data-slot="editor-content"]) :where(pre:has(> [data-slot="code-preview"] > [data-mode="preview"]) > code) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:has(> [data-slot="code-preview"] > [data-mode="preview"]) > code) {
     display: none;
   }
 
@@ -1035,11 +1097,11 @@
      hovered or focused, and always reachable by Tab. The block leaves room for it above the first
      line. Unset, with fallbacks: --editor-code-header-foreground (to --editor-muted) and
      --editor-code-header-radius (4px). */
-  :where([data-slot="editor-content"]) :where(pre:has(> [data-slot="code-header"])) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:has(> [data-slot="code-header"])) {
     position: relative;
     padding-block-start: calc(var(--editor-code-block-padding-block) + var(--editor-code-header-space, var(--editor-code-header-height)));
   }
-  :where([data-slot="editor-content"]) :where([data-slot="code-header"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) {
     position: absolute;
     inset: var(--editor-code-header-inset);
     display: flex;
@@ -1054,11 +1116,11 @@
     user-select: none;
     -webkit-user-select: none;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="code-actions"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) {
     display: flex;
     margin-inline-start: auto;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
     pointer-events: auto;
     display: inline-flex;
     align-items: center;
@@ -1075,34 +1137,37 @@
     transition: opacity 120ms cubic-bezier(0.23, 1, 0.32, 1);
     touch-action: manipulation;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="code-actions"]) :where(button) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button) {
     width: var(--editor-code-header-height);
     padding: 0;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button[aria-pressed="true"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button[aria-pressed="true"]) {
     color: var(--editor-code-header-active-foreground, var(--editor-foreground));
   }
-  :where([data-slot="editor-content"]) :where(pre:hover, pre:focus-within, pre[data-menu-open]) > :where([data-slot="code-header"]) :where(button),
-  :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button:focus-visible, [data-copied]) {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(pre:hover, pre:focus-within, pre[data-menu-open])
+    > :where([data-slot="code-header"])
+    :where(button),
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:focus-visible, [data-copied]) {
     opacity: 1;
   }
   @media (hover: none) {
-    :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
       opacity: 1;
     }
   }
   @media (hover: hover) and (pointer: fine) {
-    :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button:hover) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover) {
       background: var(--editor-code-header-hover);
       color: var(--editor-code-header-active-foreground, var(--editor-foreground));
     }
   }
   /* Delete, after a 1px rule, where a style shows it (--editor-code-delete-display). */
-  :where([data-slot="editor-content"]) :where([data-slot="code-delete"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-delete"]) {
     display: var(--editor-code-delete-display);
     align-items: center;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="code-delete"])::before {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-delete"])::before {
     content: "";
     width: 1px;
     height: 1rem;
@@ -1110,29 +1175,29 @@
     background: var(--editor-code-separator, var(--editor-border));
   }
   @media (prefers-reduced-motion: reduce) {
-    :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
       transition: none;
     }
   }
 }
 
 @layer editor-components.mermaid {
-  :where([data-slot="editor-content"]) :where([data-slot="mermaid"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mermaid"]) {
     display: flex;
     justify-content: center;
     min-height: 2rem;
     padding-block-start: 1rem;
     overflow-x: auto;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="mermaid"][data-mode="preview"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mermaid"][data-mode="preview"]) {
     padding-block-start: 0;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="mermaid-diagram"] > svg) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mermaid-diagram"] > svg) {
     display: block;
     max-width: 100%;
     height: auto;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="mermaid-error"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mermaid-error"]) {
     margin: 0;
     color: var(--editor-error);
     font-size: 0.875em;
@@ -1146,21 +1211,21 @@
    * above it. The name fades once they stop moving (data-idle) and shows on hover; the caret takes the
    * pointer only in a narrow band around its line.
    */
-  :where([data-slot="editor-content"]) :where([data-slot="collaborator-caret"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="collaborator-caret"]) {
     position: relative;
     margin-inline: calc(var(--editor-collab-caret-width) / -2);
     border-inline-start: var(--editor-collab-caret-width) solid var(--editor-collab-color);
     word-break: normal;
     pointer-events: none;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="collaborator-caret"])::before {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="collaborator-caret"])::before {
     content: "";
     position: absolute;
     inset-block: 0;
     inset-inline: -4px;
     pointer-events: auto;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="collaborator-label"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="collaborator-label"]) {
     position: absolute;
     inset-block-end: 100%;
     inset-inline-start: calc(var(--editor-collab-caret-width) * -1);
@@ -1177,21 +1242,23 @@
     user-select: none;
     transition: var(--editor-collab-label-transition);
   }
-  :where([data-slot="editor-content"]) :where([data-slot="collaborator-caret"][data-idle]:not(:hover)) :where([data-slot="collaborator-label"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="collaborator-caret"][data-idle]:not(:hover))
+    :where([data-slot="collaborator-label"]) {
     opacity: 0;
   }
   @media (prefers-reduced-motion: reduce) {
-    :where([data-slot="editor-content"]) :where([data-slot="collaborator-label"]) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="collaborator-label"]) {
       transition: none;
     }
   }
-  :where([data-slot="editor-content"]) :where([data-collaborator-selection]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-collaborator-selection]) {
     background: color-mix(in srgb, var(--editor-collab-color) var(--editor-collab-selection-mix), transparent);
   }
 }
 
 @layer editor-components.mentions {
-  :where([data-slot="editor-content"]) :where([data-node="mention"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]) {
     border-radius: var(--editor-mention-radius);
     padding: var(--editor-mention-padding);
     background: var(--editor-mention-background);
@@ -1201,10 +1268,10 @@
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="mention-prefix"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-prefix"]) {
     opacity: var(--editor-mention-prefix-opacity);
   }
-  :where([data-slot="editor-content"]) :where([data-slot="mention-icon"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-icon"]) {
     display: inline-block;
     width: var(--editor-mention-icon-size);
     margin-right: var(--editor-mention-icon-gap);
@@ -1212,22 +1279,22 @@
     text-align: center;
     vertical-align: -0.125em;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="mention-icon"] img) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-icon"] img) {
     width: var(--editor-mention-icon-size);
     height: var(--editor-mention-icon-size);
     border-radius: var(--editor-avatar-radius);
     object-fit: cover;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="mention-identifier"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-identifier"]) {
     color: var(--editor-mention-identifier-color, var(--editor-muted));
   }
-  :where([data-slot="editor-content"]) :where([data-node="mention"]):where([data-selected], .ProseMirror-selectednode) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]):where([data-selected], .ProseMirror-selectednode) {
     background: var(--editor-mention-selected-background);
   }
-  :where([data-slot="editor-content"]) :where([data-node="mention"][data-loading]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-loading]) {
     color: var(--editor-muted);
   }
-  :where([data-slot="editor-content"]) :where([data-node="mention"][data-kind="link"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="link"]) {
     cursor: pointer;
   }
 }
@@ -1246,7 +1313,7 @@
    * (`data-slot="page-header"`, from @editor-components/page/react), just before the editor, is laid out on
    * the same lines.
    */
-  :where([data-slot="editor-content"][data-page], [data-slot="page-header"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page], [data-slot="page-header"]) {
     /* How far the text column is from the page's edge: a full-width block pads by it to line up with the text. */
     --editor-page-inset: max(var(--editor-page-gutter), (100% - var(--editor-page-content-width)) / 2);
     display: grid;
@@ -1258,22 +1325,22 @@
       [wide-end] minmax(var(--editor-page-gutter), 1fr) [full-end];
     align-content: start;
   }
-  :where([data-slot="editor-content"][data-page][data-full-width], [data-slot="page-header"][data-full-width]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-full-width], [data-slot="page-header"][data-full-width]) {
     --editor-page-content-width: 100%;
   }
-  :where([data-slot="editor-content"][data-page], [data-slot="page-header"]) > :where(*) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page], [data-slot="page-header"]) > :where(*) {
     grid-column: content;
     min-width: 0;
   }
   /* A grid's blocks keep their children's margins inside them, where a page laid out in a column let the
      two meet: a list's first item adds no gap to the list's own, so a list starts where a flat one does. */
-  :where([data-slot="editor-content"][data-page]) > :where(ul, ol) > :where(li:first-child) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page]) > :where(ul, ol) > :where(li:first-child) {
     margin-block-start: 0;
   }
-  :where([data-slot="editor-content"][data-page], [data-slot="page-header"]) > :where([data-layout="wide"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page], [data-slot="page-header"]) > :where([data-layout="wide"]) {
     grid-column: wide;
   }
-  :where([data-slot="editor-content"][data-page], [data-slot="page-header"]) > :where([data-layout="full"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page], [data-slot="page-header"]) > :where([data-layout="full"]) {
     grid-column: full;
   }
   /* The header's cover fills its band, cut to its `coverPosition`; an image icon fills its box. */
@@ -1291,16 +1358,16 @@
    * small text (`data-small-text`), from the --editor-page-font-* tokens. The title
    * (`definePageTitle`, `[data-node="title"]`) is --editor-page-title-size, whatever the text's size.
    */
-  :where([data-slot="editor-content"][data-page][data-font="serif"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="serif"]) {
     --editor-font: var(--editor-page-font-serif);
   }
-  :where([data-slot="editor-content"][data-page][data-font="mono"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="mono"]) {
     --editor-font: var(--editor-page-font-mono, var(--editor-font-mono));
   }
-  :where([data-slot="editor-content"][data-page][data-small-text]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-small-text]) {
     --editor-font-size: var(--editor-page-small-font-size);
   }
-  :where([data-slot="editor-content"]) > :where([data-node="title"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="title"]) {
     padding-block-start: 0;
     font-size: var(--editor-page-title-size);
     font-weight: var(--editor-page-title-weight);
@@ -1317,115 +1384,80 @@
    * lets tables reach the page's edges sets the lines to full-start and full-end and the insets to
    * the page's (`var(--editor-page-inset)`), on `[data-node="table"]` and its block, where the page's inset is known.
    */
-  :where([data-slot="editor-content"]) :where([data-node="table"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table"]) {
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-color: var(--editor-table-scrollbar-color);
   }
   /* A table's block is as far from the blocks around it as their text is. */
-  :where([data-slot="editor-content"]) > :where([data-node="table"], :has(> [data-node="table"])) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="table"], :has(> [data-node="table"])) {
     padding-block: var(--editor-block-padding-block);
   }
   /* The table's block (the scroll area, or the element a React editor wraps a node view in) spans the lines; the area pads. */
-  :where([data-slot="editor-content"][data-page]) > :where([data-node="table"], :has(> [data-node="table"])) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page]) > :where([data-node="table"], :has(> [data-node="table"])) {
     grid-column: var(--editor-table-breakout-start) / var(--editor-table-breakout-end);
   }
-  :where([data-slot="editor-content"][data-page]) > :where(*) > :where([data-node="table"]),
-  :where([data-slot="editor-content"][data-page]) > :where([data-node="table"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page]) > :where(*) > :where([data-node="table"]),
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page]) > :where([data-node="table"]) {
     padding-inline: var(--editor-table-breakout-inset-start) var(--editor-table-breakout-inset-end);
-  }
-  :where([data-slot="editor-content"]) :where(table) {
-    width: var(--editor-table-width);
-    border-collapse: collapse;
-    table-layout: fixed;
-  }
-  :where([data-slot="editor-content"]) :where(col) {
-    width: var(--editor-table-column-width);
-  }
-  :where([data-slot="editor-content"]) :where(td, th) {
-    position: relative;
-    border: 1px solid var(--editor-border);
-    padding: var(--editor-table-cell-padding);
-    vertical-align: top;
-    text-align: start;
   }
   /*
    * A resize being previewed (previewTableResize, while a "+" bar is dragged): the rows and cells it adds
    * are widgets, which a React editor wraps in an element of its own, so the wrapper lets them be the
    * table's own rows and cells.
    */
-  :where([data-slot="editor-content"]) :where(tbody, tr) > :where(:not(tr, td, th):has(> [data-table-preview])) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(tbody, tr) > :where(:not(tr, td, th):has(> [data-table-preview])) {
     display: contents;
-  }
-  /* Header cells (prosemirror-tables' table_header): the header row and the header column. */
-  :where([data-slot="editor-content"]) :where(th) {
-    background: var(--editor-table-header-background);
-    color: var(--editor-table-header-foreground);
-    font-weight: var(--editor-table-header-font-weight);
   }
   /*
    * A header row stays in view while a long table scrolls under it: the table's view moves it down by
    * --editor-table-header-offset (the scroll area clips sideways, so position: sticky can't), with
    * data-stuck on the table while it does.
    */
-  :where([data-slot="editor-content"]) :where(table) > :where(tbody) > :where(tr:first-child) > :where(th) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(table) > :where(tbody) > :where(tr:first-child) > :where(th) {
     z-index: 2;
     transform: translateY(var(--editor-table-header-offset, 0px));
   }
-  :where([data-slot="editor-content"]) :where(table[data-stuck]) > :where(tbody) > :where(tr:first-child) > :where(th) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(table[data-stuck]) > :where(tbody) > :where(tr:first-child) > :where(th) {
     box-shadow: var(--editor-table-header-stuck-shadow, 0 1px 0 var(--editor-border));
-  }
-  /* A column's border while the pointer is on it, to drag it wider or narrower (prosemirror-tables' handle). */
-  :where([data-slot="editor-content"]) :where(.column-resize-handle) {
-    position: absolute;
-    top: -1px;
-    bottom: -1px;
-    right: calc(var(--editor-table-resize-width) / -2 - 0.5px);
-    z-index: 1;
-    width: var(--editor-table-resize-width);
-    background: var(--editor-table-resize-color, var(--editor-accent));
-    pointer-events: none;
-  }
-  :where([data-slot="editor-content"].resize-cursor) {
-    cursor: col-resize;
   }
 }
 
 @layer editor-components.math {
   /* Equations, from @editor-components/math's views */
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"], [data-node="math_block"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]) {
     cursor: pointer;
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"], [data-node="math_block"]) :where([data-slot="math-render"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]) :where([data-slot="math-render"]) {
     white-space: normal;
   }
   /* The source, edited in place: TeX in the code font, a block's on its own lines over its preview. */
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"], [data-node="math_block"]) :where([data-slot="math-source"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]) :where([data-slot="math-source"]) {
     cursor: text;
     font-family: var(--editor-font-mono);
     font-size: 0.875em;
     white-space: pre-wrap;
   }
   /* An empty source still has room for the cursor. */
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"]) :where([data-slot="math-source"]:empty:not([hidden])) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"]) :where([data-slot="math-source"]:empty:not([hidden])) {
     display: inline-block;
     min-width: 1ch;
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_block"]) :where([data-slot="math-source"]:not([hidden])) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]) :where([data-slot="math-source"]:not([hidden])) {
     display: block;
     padding: 0.25rem 0;
     text-align: start;
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_block"][data-editing="in-place"]) :where([data-slot="math-render"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-editing="in-place"]) :where([data-slot="math-render"]) {
     margin-top: 0.25rem;
     border-top: 1px solid var(--editor-math-placeholder-background);
     padding-top: 0.25rem;
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"]) {
     border-radius: var(--editor-math-inline-radius);
     padding-inline: 0.25em;
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_block"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"]) {
     margin-block: 0.5rem;
     border-radius: var(--editor-math-block-radius);
     padding: 0.25rem 0.5rem;
@@ -1433,26 +1465,31 @@
     text-align: center;
   }
   /* Its source, while KaTeX loads. */
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"], [data-node="math_block"]):where([data-loading]) :where([data-slot="math-render"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="math_inline"], [data-node="math_block"]):where([data-loading])
+    :where([data-slot="math-render"]) {
     font-family: var(--editor-font-mono);
     font-size: 0.875em;
   }
   @media (hover: hover) and (pointer: fine) {
-    :where([data-slot="editor-content"]) :where([data-node="math_inline"], [data-node="math_block"]):hover {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]):hover {
       background: var(--editor-math-hover-background, var(--editor-code-background));
     }
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"], [data-node="math_block"]):where([data-editing], .ProseMirror-selectednode) {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="math_inline"], [data-node="math_block"]):where([data-editing], .ProseMirror-selectednode) {
     background: var(--editor-math-selected-background);
   }
   /* Nothing to render: a chip in the line, a box for a block, each with an icon. */
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid]) {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid]) {
     display: inline-flex;
     align-items: center;
     background: var(--editor-math-placeholder-background);
     color: var(--editor-math-placeholder-foreground);
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid])::before {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="math_inline"]:not([data-editing="in-place"])):where([data-empty], [data-invalid])::before {
     content: "";
     width: 1.1em;
     height: 1.1em;
@@ -1462,7 +1499,7 @@
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h3.28a1 1 0 0 1 .948.684l2.298 7.934a.5.5 0 0 0 .96-.044L13.82 4.771A1 1 0 0 1 14.792 4H21'/%3E%3C/svg%3E")
       center / contain no-repeat;
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"])) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"])) {
     display: flex;
     align-items: center;
     padding: 0.75rem 2.25rem 0.75rem 0.75rem;
@@ -1471,7 +1508,7 @@
     font-size: 0.875rem;
     text-align: start;
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"]))::before {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-empty]:not([data-editing="in-place"]))::before {
     content: "";
     flex: none;
     width: 25px;
@@ -1482,11 +1519,11 @@
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2'/%3E%3C/svg%3E")
       center / contain no-repeat;
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_inline"], [data-node="math_block"]):where([data-invalid]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_inline"], [data-node="math_block"]):where([data-invalid]) {
     background: var(--editor-math-invalid-background);
     color: var(--editor-math-invalid-foreground);
   }
-  :where([data-slot="editor-content"]) :where([data-node="math_block"][data-invalid]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="math_block"][data-invalid]) {
     text-align: start;
     overflow-wrap: anywhere;
   }
@@ -1494,7 +1531,7 @@
 
 @layer editor-components.media {
   /* Media blocks (images, videos, embeds, bookmarks), from @editor-components/media's parts */
-  :where([data-slot="editor-content"]) :where([data-slot="media-block"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"]) {
     display: grid;
     /* One column as wide as the block, so the caption under it is too. */
     grid-template-columns: minmax(0, var(--editor-media-width, max-content));
@@ -1502,27 +1539,27 @@
     margin-block: 0.25rem;
   }
   /* A player or a page is as wide as the column until it is given a width. */
-  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-fill]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"][data-fill]) {
     grid-template-columns: minmax(0, var(--editor-media-width, 100%));
   }
   /* Narrower than its column: centered (`data-align="center"`, as above), or at its start or end
      (logical sides, mirrored right to left). */
-  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-align="start"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"][data-align="start"]) {
     justify-content: start;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-align="end"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"][data-align="end"]) {
     justify-content: end;
   }
   /* Past the text column on a page (`layout`), or empty: as wide as the space it has. `width: 100%` fills the column through --editor-media-width. */
-  :where([data-slot="editor-content"]) :where([data-slot="media-block"]):where([data-layout], [data-empty]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"]):where([data-layout], [data-empty]) {
     grid-template-columns: 100%;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-frame"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-frame"]) {
     position: relative;
     min-width: 0;
     cursor: default;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-frame"]) > :where(img, video) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-frame"]) > :where(img, video) {
     display: block;
     width: 100%;
     height: auto;
@@ -1531,18 +1568,20 @@
     border-radius: var(--editor-media-radius);
   }
   /* Without the views, as the HTML has it. */
-  :where([data-slot="editor-content"]) :where([data-node="image"] > img, [data-node="video"] > video) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="image"] > img, [data-node="video"] > video) {
     display: block;
     max-width: 100%;
     margin-inline: auto;
     border-radius: var(--editor-media-radius);
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-frame"]) > :where(video) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-frame"]) > :where(video) {
     background: var(--editor-media-background);
     object-fit: contain;
   }
   /* Selected whole: a tint over it, reaching a little past its edges. */
-  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-selected]:not([data-empty])) :where([data-slot="media-frame"])::after {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="media-block"][data-selected]:not([data-empty]))
+    :where([data-slot="media-frame"])::after {
     content: "";
     position: absolute;
     z-index: 2;
@@ -1551,13 +1590,13 @@
     background: var(--editor-media-selected-overlay);
     pointer-events: none;
   }
-  :where([data-slot="editor-content"]) [data-slot="media-block"][data-selected] ::selection,
-  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-selected] [data-inactive-selection]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) [data-slot="media-block"][data-selected] ::selection,
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"][data-selected] [data-inactive-selection]) {
     /* Selected whole, the block shows it; its caption's text isn't highlighted too. */
     background: transparent;
   }
   /* A caption: muted, as wide as the block, and gone while it is empty and the cursor is elsewhere. */
-  :where([data-slot="editor-content"]) :where([data-slot="media-block"] figcaption) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"] figcaption) {
     width: 0;
     min-width: 100%;
     padding: 6px 0 6px 2px;
@@ -1565,18 +1604,18 @@
     font-size: var(--editor-media-caption-size);
     line-height: 1.4;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-caption="hidden"] figcaption) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"][data-caption="hidden"] figcaption) {
     display: none;
   }
   /* Over a player or a page until the block is selected, so a click selects it and a drop lands in the text. */
-  :where([data-slot="editor-content"]) :where([data-slot="media-shield"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-shield"]) {
     position: absolute;
     z-index: 1;
     inset: 0;
     cursor: default;
   }
   /* The handles: a zone along each side, with a pill that shows while the pointer is on the block. */
-  :where([data-slot="editor-content"]) :where([data-slot="media-resize"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"]) {
     position: absolute;
     z-index: 3;
     display: flex;
@@ -1584,24 +1623,24 @@
     justify-content: center;
     touch-action: none;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-resize"]):where([data-side="left"], [data-side="right"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"]):where([data-side="left"], [data-side="right"]) {
     inset-block: 0;
     width: 15px;
     cursor: col-resize;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-resize"][data-side="left"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"][data-side="left"]) {
     left: 0;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-resize"][data-side="right"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"][data-side="right"]) {
     right: 0;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-resize"][data-side="bottom"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"][data-side="bottom"]) {
     inset-inline: 0;
     bottom: 0;
     height: 15px;
     cursor: row-resize;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-resize"])::after {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"])::after {
     content: "";
     width: 6px;
     height: 48px;
@@ -1612,42 +1651,46 @@
     opacity: 0;
     transition: opacity 0.2s ease-in-out;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-resize"][data-side="bottom"])::after {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"][data-side="bottom"])::after {
     width: 48px;
     max-width: 50%;
     height: 6px;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-block"]:where([data-selected], [data-resizing]) [data-slot="media-resize"])::after,
-  :where([data-slot="editor-content"]) :where([data-slot="media-resize"]:focus-visible)::after {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="media-block"]:where([data-selected], [data-resizing]) [data-slot="media-resize"])::after,
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"]:focus-visible)::after {
     opacity: 1;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-resize"]:focus-visible) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"]:focus-visible) {
     outline: none;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-resize"]:focus-visible)::after {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-resize"]:focus-visible)::after {
     outline: 2px solid var(--editor-accent);
     outline-offset: 2px;
   }
   @media (hover: hover) and (pointer: fine) {
-    :where([data-slot="editor-content"]) :where([data-slot="media-frame"]:hover [data-slot="media-resize"])::after {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-frame"]:hover [data-slot="media-resize"])::after {
       opacity: 1;
     }
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-resizing]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"][data-resizing]) {
     user-select: none;
   }
   /* Uploading: the file itself, dimmed, here; where another peer uploads it, or did and left (stale), a box of its shape. */
-  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-status="uploading"]) :where([data-slot="media-frame"]) > :where(img, video) {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="media-block"][data-status="uploading"])
+    :where([data-slot="media-frame"])
+    > :where(img, video) {
     opacity: 0.5;
   }
   /* With nothing to show yet: its width, else the column's. */
-  :where([data-slot="editor-content"])
+  :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-slot="media-block"]:not([data-node="file"]):where([data-status="uploading"], [data-status="failed"], [data-status="stale"])):not(
       :has([data-slot="media-frame"] > :is(img, video))
     ) {
     grid-template-columns: minmax(0, var(--editor-media-width, 100%));
   }
-  :where([data-slot="editor-content"])
+  :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-slot="media-block"]:not([data-node="file"]):where([data-status="uploading"], [data-status="failed"], [data-status="stale"]))
     :where([data-slot="media-frame"]):not(:has(> img, > video)) {
     display: grid;
@@ -1658,20 +1701,20 @@
     background: var(--editor-media-placeholder-background);
   }
   /* How far it has got, over the file; when it failed, why, and Retry. */
-  :where([data-slot="editor-content"]) :where([data-slot="media-status"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) {
     display: flex;
     align-items: center;
     gap: 6px;
     color: var(--editor-media-placeholder-foreground);
     font-size: 0.875rem;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-frame"]:has(> img, > video)) > :where([data-slot="media-status"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-frame"]:has(> img, > video)) > :where([data-slot="media-status"]) {
     position: absolute;
     inset-inline: 0;
     inset-block-end: 8px;
     justify-content: center;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-status"]) progress {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress {
     width: 96px;
     height: 4px;
     overflow: hidden;
@@ -1681,26 +1724,26 @@
     background: var(--editor-file-progress-track);
     color: var(--editor-file-progress-fill, var(--editor-accent));
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-status"]) progress::-webkit-progress-bar {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress::-webkit-progress-bar {
     background: transparent;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-status"]) progress::-webkit-progress-value {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress::-webkit-progress-value {
     background: var(--editor-file-progress-fill, var(--editor-accent));
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-status"]) progress::-moz-progress-bar {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) progress::-moz-progress-bar {
     background: var(--editor-file-progress-fill, var(--editor-accent));
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-upload-name"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-upload-name"]) {
     min-width: 0;
     overflow: hidden;
     color: var(--editor-foreground);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-status"]:is([data-state="failed"], [data-state="stale"])) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]:is([data-state="failed"], [data-state="stale"])) {
     color: var(--editor-file-error-foreground);
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-retry"], [data-slot="media-remove"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"], [data-slot="media-remove"]) {
     padding: 0 4px;
     border: 0;
     border-radius: var(--editor-file-radius);
@@ -1710,11 +1753,11 @@
     text-decoration: underline;
     cursor: pointer;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-retry"], [data-slot="media-remove"]):focus-visible {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-retry"], [data-slot="media-remove"]):focus-visible {
     outline: 2px solid var(--editor-accent);
   }
   /* No source yet: a wide button, with the kind's icon, that opens the picker. */
-  :where([data-slot="editor-content"]) :where([data-slot="media-placeholder"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]) {
     display: flex;
     align-items: center;
     width: 100%;
@@ -1729,14 +1772,14 @@
     text-align: start;
     cursor: pointer;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]) {
     background: var(--editor-media-placeholder-hover-background);
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-placeholder"]):focus-visible {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"]):focus-visible {
     outline: 2px solid var(--editor-accent);
     outline-offset: 2px;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-placeholder"])::before {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-placeholder"])::before {
     content: "";
     flex: none;
     width: 25px;
@@ -1747,31 +1790,31 @@
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2' ry='2'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21'/%3E%3C/svg%3E")
       center / contain no-repeat;
   }
-  :where([data-slot="editor-content"]) :where([data-node="video"] [data-slot="media-placeholder"])::before {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="video"] [data-slot="media-placeholder"])::before {
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2'/%3E%3Cpath d='m10 8.5 5 3.5-5 3.5z'/%3E%3C/svg%3E");
   }
   /* Files: a row with the file's icon, name and size, that downloads it on click. */
-  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-node="file"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"][data-node="file"]) {
     margin-block: 1px;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-node="file"]:not([data-empty])) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"][data-node="file"]:not([data-empty])) {
     padding: var(--editor-file-padding);
   }
-  :where([data-slot="editor-content"]) :where([data-node="file"] [data-slot="media-placeholder"])::before {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"] [data-slot="media-placeholder"])::before {
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M12 12v6'/%3E%3Cpath d='m15 15-3-3-3 3'/%3E%3C/svg%3E");
   }
-  :where([data-slot="editor-content"]) :where([data-node="file"]) :where([data-slot="media-frame"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"]) :where([data-slot="media-frame"]) {
     display: flex;
     align-items: center;
     border-radius: var(--editor-file-radius);
     transition: background-color 20ms ease-in;
   }
   @media (hover: hover) and (pointer: fine) {
-    :where([data-slot="editor-content"]) :where([data-node="file"]:not([data-empty])) :where([data-slot="media-frame"]):hover {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"]:not([data-empty])) :where([data-slot="media-frame"]):hover {
       background: var(--editor-file-hover-background);
     }
   }
-  :where([data-slot="editor-content"]) :where([data-slot="file-link"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-link"]) {
     display: flex;
     flex: 1;
     align-items: center;
@@ -1783,7 +1826,7 @@
     text-decoration: none;
     cursor: pointer;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="file-link"])::before {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-link"])::before {
     content: "";
     flex: none;
     width: var(--editor-file-icon-size);
@@ -1793,13 +1836,13 @@
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M12 12v6'/%3E%3Cpath d='m15 15-3-3-3 3'/%3E%3C/svg%3E")
       center / 80% no-repeat;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="file-name"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-name"]) {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: pre;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="file-size"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-size"]) {
     flex: none;
     margin-inline-start: 3px;
     color: var(--editor-file-size-foreground);
@@ -1808,13 +1851,13 @@
     white-space: pre;
   }
   /* Uploading: the name, dimmed, and how far it has got. */
-  :where([data-slot="editor-content"]) :where([data-node="file"][data-status="uploading"]) :where([data-slot="file-link"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"][data-status="uploading"]) :where([data-slot="file-link"]) {
     cursor: default;
   }
-  :where([data-slot="editor-content"]) :where([data-node="file"][data-status="uploading"]) :where([data-slot="file-name"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="file"][data-status="uploading"]) :where([data-slot="file-name"]) {
     opacity: 0.6;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="file-progress"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"]) {
     flex: none;
     width: 64px;
     height: 4px;
@@ -1826,23 +1869,23 @@
     background: var(--editor-file-progress-track);
     color: var(--editor-file-progress-fill, var(--editor-accent));
   }
-  :where([data-slot="editor-content"]) :where([data-slot="file-progress"])::-webkit-progress-bar {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-webkit-progress-bar {
     background: transparent;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="file-progress"])::-webkit-progress-value {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-webkit-progress-value {
     background: var(--editor-file-progress-fill, var(--editor-accent));
   }
-  :where([data-slot="editor-content"]) :where([data-slot="file-progress"])::-moz-progress-bar {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-progress"])::-moz-progress-bar {
     background: var(--editor-file-progress-fill, var(--editor-accent));
   }
   /* Failed or unfinished: says so, with Retry or Remove. */
-  :where([data-slot="editor-content"]) :where([data-slot="file-error"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-error"]) {
     flex: none;
     margin-inline-start: 6px;
     color: var(--editor-file-error-foreground);
     font-size: var(--editor-file-size-font-size);
   }
-  :where([data-slot="editor-content"]) :where([data-slot="file-retry"], [data-slot="file-remove"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-retry"], [data-slot="file-remove"]) {
     flex: none;
     margin-inline-start: 4px;
     padding: 0 4px;
@@ -1855,40 +1898,42 @@
     text-decoration: underline;
     cursor: pointer;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="file-retry"], [data-slot="file-remove"]):focus-visible {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-retry"], [data-slot="file-remove"]):focus-visible {
     outline: 2px solid var(--editor-accent);
   }
   /* In a line: as tall as the text. */
-  :where([data-slot="editor-content"]) :where(img[data-node="image_inline"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(img[data-node="image_inline"]) {
     display: inline;
     height: 1.2em;
     width: auto;
     vertical-align: -0.2em;
     border-radius: 2px;
   }
-  :where([data-slot="editor-content"]) :where(img[data-node="image_inline"].ProseMirror-selectednode) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(img[data-node="image_inline"].ProseMirror-selectednode) {
     outline: 2px solid var(--editor-accent);
   }
 }
 
 @layer editor-components.embed {
-  :where([data-slot="editor-content"]) :where([data-node="embed"] [data-slot="media-placeholder"])::before {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="embed"] [data-slot="media-placeholder"])::before {
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E");
   }
 
   /* Embeds: a frame of the provider's height, or its shape. */
-  :where([data-slot="editor-content"]) :where([data-node="embed"]) :where([data-slot="media-frame"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="embed"]) :where([data-slot="media-frame"]) {
     height: var(--editor-media-height, auto);
     aspect-ratio: var(--editor-media-aspect, auto);
     border-radius: var(--editor-media-radius);
     background: var(--editor-embed-background, var(--editor-media-background));
   }
-  :where([data-slot="editor-content"]) :where([data-node="embed"][data-empty], [data-node="embed"][data-unsupported]) :where([data-slot="media-frame"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="embed"][data-empty], [data-node="embed"][data-unsupported])
+    :where([data-slot="media-frame"]) {
     height: auto;
     aspect-ratio: auto;
     background: none;
   }
-  :where([data-slot="editor-content"]) :where([data-node="embed"]) :where(iframe) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="embed"]) :where(iframe) {
     display: block;
     width: 100%;
     height: 100%;
@@ -1900,11 +1945,13 @@
      the frame stays clear over its background. A provider's page paints its own player or card, so it
      stays light; any other page (the generic provider's) does only while it loads, then takes the
      editor's scheme, so a page with no background of its own keeps the white under its dark text. */
-  :where([data-slot="editor-content"]) :where([data-node="embed"]:not([data-provider="iframe"]), [data-node="embed"][data-loading]) :where(iframe) {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-node="embed"]:not([data-provider="iframe"]), [data-node="embed"][data-loading])
+    :where(iframe) {
     color-scheme: light;
   }
   /* Loading: a spinner in the middle of the frame until it has loaded. */
-  :where([data-slot="editor-content"]) :where([data-node="embed"][data-loading]) :where([data-slot="media-frame"])::before {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="embed"][data-loading]) :where([data-slot="media-frame"])::before {
     content: "";
     position: absolute;
     inset: 50% auto auto 50%;
@@ -1922,12 +1969,12 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    :where([data-slot="editor-content"]) :where([data-node="embed"][data-loading]) :where([data-slot="media-frame"])::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="embed"][data-loading]) :where([data-slot="media-frame"])::before {
       animation-duration: 2.4s;
     }
   }
   /* A link no provider takes: the link, muted. */
-  :where([data-slot="editor-content"]) :where([data-slot="embed-unsupported"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="embed-unsupported"]) {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -1939,12 +1986,12 @@
     color: var(--editor-media-placeholder-foreground);
     font-size: 0.875rem;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="embed-unsupported"]) :where(a) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="embed-unsupported"]) :where(a) {
     color: var(--editor-foreground);
     overflow-wrap: anywhere;
   }
   /* A bookmark's card: the page's words on the left, its picture on the right. */
-  :where([data-slot="editor-content"]) :where([data-slot="bookmark-card"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-card"]) {
     display: flex;
     min-height: 6.75rem;
     overflow: hidden;
@@ -1955,11 +2002,11 @@
     user-select: none;
   }
   @media (hover: hover) and (pointer: fine) {
-    :where([data-slot="editor-content"]) :where([data-slot="bookmark-card"]):hover {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-card"]):hover {
       background: var(--editor-bookmark-hover-background);
     }
   }
-  :where([data-slot="editor-content"]) :where([data-slot="bookmark-text"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-text"]) {
     display: flex;
     flex: 4 1 180px;
     flex-direction: column;
@@ -1967,7 +2014,7 @@
     min-width: 0;
     padding: 0.75rem 0.875rem 0.875rem;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="bookmark-title"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-title"]) {
     overflow: hidden;
     font-size: 0.875rem;
     line-height: 1.25rem;
@@ -1975,10 +2022,10 @@
     text-overflow: ellipsis;
   }
   /* While fetchBookmark looks it up, the host stands in for its title, muted. */
-  :where([data-slot="editor-content"]) :where([data-node="bookmark"][data-loading]) :where([data-slot="bookmark-title"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="bookmark"][data-loading]) :where([data-slot="bookmark-title"]) {
     color: var(--editor-bookmark-loading-foreground, var(--editor-muted));
   }
-  :where([data-slot="editor-content"]) :where([data-slot="bookmark-description"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-description"]) {
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
@@ -1987,7 +2034,7 @@
     font-size: 0.75rem;
     line-height: 1rem;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="bookmark-url"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-url"]) {
     display: flex;
     align-items: center;
     gap: 0.375rem;
@@ -1997,17 +2044,17 @@
     line-height: 1rem;
     white-space: nowrap;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="bookmark-url"]) > :where(span) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-url"]) > :where(span) {
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="bookmark-icon"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-icon"]) {
     flex: none;
     width: 1rem;
     height: 1rem;
     margin: 0;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="bookmark-image"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="bookmark-image"]) {
     flex: 1 1 180px;
     max-width: 250px;
     min-height: 100%;
@@ -2018,37 +2065,37 @@
 
 @layer editor-components.columns {
   /* Columns, from @editor-components/columns: shares of the row in --editor-column-width, the gaps between. */
-  :where([data-slot="editor-content"]) :where([data-node="column_list"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column_list"]) {
     display: flex;
     gap: var(--editor-column-gap);
   }
-  :where([data-slot="editor-content"]) :where([data-node="column"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"]) {
     flex: var(--editor-column-width, 1) 1 0;
     min-width: 0;
     padding-block: var(--editor-column-padding-block);
   }
-  :where([data-slot="editor-content"]) :where([data-node="column"]) > :where(* + *) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"]) > :where(* + *) {
     margin-block-start: var(--editor-block-gap);
   }
   /* Narrow, the columns stand one under another. */
   @media (max-width: 40rem) {
-    :where([data-slot="editor-content"]) :where([data-node="column_list"]) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column_list"]) {
       flex-direction: column;
       gap: 0;
     }
-    :where([data-slot="editor-content"]) :where([data-node="column"]) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"]) {
       flex: none;
       padding-block: 0;
     }
-    :where([data-slot="editor-content"]) :where([data-node="column"] + [data-node="column"]) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"] + [data-node="column"]) {
       margin-block-start: var(--editor-block-gap);
     }
   }
   /* Where a dragged block will go beside another: a line down that side. */
-  :where([data-slot="editor-content"]) :where([data-column-drop]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-column-drop]) {
     position: relative;
   }
-  :where([data-slot="editor-content"]) :where([data-column-drop])::after {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-column-drop])::after {
     content: "";
     position: absolute;
     inset-block: 0;
@@ -2056,27 +2103,27 @@
     background: var(--editor-column-drop-color, var(--editor-accent));
     pointer-events: none;
   }
-  :where([data-slot="editor-content"]) :where([data-column-drop="left"])::after {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-column-drop="left"])::after {
     inset-inline-start: calc(-2 * var(--editor-column-drop-width));
   }
-  :where([data-slot="editor-content"]) :where([data-column-drop="right"])::after {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-column-drop="right"])::after {
     inset-inline-end: calc(-2 * var(--editor-column-drop-width));
   }
   /* Beside a column, in the middle of the gap. */
-  :where([data-slot="editor-content"]) :where([data-node="column"][data-column-drop="left"])::after {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"][data-column-drop="left"])::after {
     inset-inline-start: calc((var(--editor-column-gap) + var(--editor-column-drop-width)) / -2);
   }
-  :where([data-slot="editor-content"]) :where([data-node="column"][data-column-drop="right"])::after {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"][data-column-drop="right"])::after {
     inset-inline-end: calc((var(--editor-column-gap) + var(--editor-column-drop-width)) / -2);
   }
 }
 
 @layer editor-components.comments {
   /* Commented text, from @editor-components/comments, and the comment that is open. */
-  :where([data-slot="editor-content"]) :where([data-comment]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-comment]) {
     background: var(--editor-comment-background);
   }
-  :where([data-slot="editor-content"]) :where([data-comment][data-active]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-comment][data-active]) {
     background: var(--editor-comment-active-background);
   }
 }
@@ -2084,12 +2131,12 @@
 @layer editor-components.review {
   /* Suggested edits, from @editor-components/review's defineSuggestions: inserted text underlined in
      one color, deleted text struck through in another, and a whole block the same. */
-  :where([data-slot="editor-content"]) :where(ins[data-id]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ins[data-id]) {
     color: var(--editor-suggestion-inserted);
     background: var(--editor-suggestion-inserted-background);
     text-decoration: underline;
   }
-  :where([data-slot="editor-content"]) :where(del[data-id]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(del[data-id]) {
     color: var(--editor-suggestion-deleted);
     text-decoration: line-through;
   }

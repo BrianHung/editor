@@ -29,26 +29,26 @@
   /* The `/`, `@` or `:` being typed while its menu is open, and the hint after a lone one: one chip,
      reaching past the text by its padding. Padding on inline text doesn't move the line, and the
      negative margins keep the text where it was. */
-  :where([data-slot="editor-content"]) :where([data-autocomplete-query], .autocomplete-placeholder) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query], .autocomplete-placeholder) {
     margin-inline: calc(-1 * var(--editor-autocomplete-query-padding));
     padding: var(--editor-autocomplete-query-padding);
     border-radius: var(--editor-autocomplete-query-radius);
     background: var(--editor-autocomplete-query-background);
     box-decoration-break: clone;
   }
-  :where([data-slot="editor-content"]) :where([data-autocomplete-query]:has(+ .autocomplete-placeholder)) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query]:has(+ .autocomplete-placeholder)) {
     margin-inline-end: 0;
     padding-inline-end: 0;
     border-start-end-radius: 0;
     border-end-end-radius: 0;
   }
-  :where([data-slot="editor-content"]) :where([data-autocomplete-query] + .autocomplete-placeholder) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query] + .autocomplete-placeholder) {
     margin-inline-start: 0;
     padding-inline-start: 0;
     border-start-start-radius: 0;
     border-end-start-radius: 0;
   }
-  :where([data-slot="editor-content"]) :where(.autocomplete-placeholder) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.autocomplete-placeholder) {
     color: var(--editor-autocomplete-placeholder-color, inherit);
     pointer-events: none;
   }

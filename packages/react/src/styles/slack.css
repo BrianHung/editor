@@ -173,19 +173,19 @@
     line-height: inherit;
     margin-block: 0 4px;
   }
-  .style-slack [data-slot="message-composer"] [data-slot="editor-content"] > :is(h2, h3):not(:first-child) {
+  .style-slack [data-slot="message-composer"] [data-slot="editor-content"]:where(:not([data-unstyled])) > :is(h2, h3):not(:first-child) {
     margin-block-start: 15px;
   }
   .style-slack [data-slot="message-composer"] h3 {
     font-weight: 700;
   }
-  .style-slack :is([data-slot="editor-content"], [data-slot="message-text"]) blockquote {
+  .style-slack :is([data-slot="editor-content"]:where(:not([data-unstyled])), [data-slot="message-text"]) blockquote {
     position: relative;
     margin-block: 4px;
     border: 0;
     padding-inline-start: 16px;
   }
-  .style-slack :is([data-slot="editor-content"], [data-slot="message-text"]) blockquote::before {
+  .style-slack :is([data-slot="editor-content"]:where(:not([data-unstyled])), [data-slot="message-text"]) blockquote::before {
     content: "";
     position: absolute;
     inset-block: 0;
@@ -194,25 +194,25 @@
     border-radius: 8px;
     background: light-dark(#dddddd, #b9babd);
   }
-  .style-slack :is([data-slot="editor-content"], [data-slot="message-text"]) hr {
+  .style-slack :is([data-slot="editor-content"]:where(:not([data-unstyled])), [data-slot="message-text"]) hr {
     margin-block: 8px;
     border-block-start-color: light-dark(rgb(94 93 96 / 0.45), rgb(121 124 129 / 0.5));
   }
-  .style-slack :is([data-slot="editor-content"], [data-slot="message-text"]) :is(pre, code) {
+  .style-slack :is([data-slot="editor-content"]:where(:not([data-unstyled])), [data-slot="message-text"]) :is(pre, code) {
     border: 1px solid light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13));
     font-size: 12px;
   }
-  .style-slack :is([data-slot="editor-content"], [data-slot="message-text"]) pre {
+  .style-slack :is([data-slot="editor-content"]:where(:not([data-unstyled])), [data-slot="message-text"]) pre {
     margin-block: 4px;
     border-radius: 4px;
     padding: 8px;
     line-height: 18px;
   }
-  .style-slack :is([data-slot="editor-content"], [data-slot="message-text"]) code {
+  .style-slack :is([data-slot="editor-content"]:where(:not([data-unstyled])), [data-slot="message-text"]) code {
     border-radius: 3px;
     padding: 2px 3px 1px;
   }
-  .style-slack :is([data-slot="editor-content"], [data-slot="message-text"]) pre code {
+  .style-slack :is([data-slot="editor-content"]:where(:not([data-unstyled])), [data-slot="message-text"]) pre code {
     border: 0;
     padding: 0;
   }
@@ -266,16 +266,16 @@
   }
 
   /* To-dos: Slack's messages have none, so a to-do's text lines up with a bullet's, the box 8px before it. */
-  .style-slack [data-slot="editor-content"] [data-node="checklist_item"] {
+  .style-slack [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="checklist_item"] {
     gap: 8px;
     padding-inline-start: calc(var(--editor-list-indent) - 1em - 8px);
   }
 
-  .style-slack [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="task"] {
+  .style-slack [data-slot="editor-content"]:where(:not([data-unstyled])) .prosemirror-flat-list[data-list-kind="task"] {
     padding-inline-start: var(--editor-list-indent);
   }
 
-  .style-slack [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="task"] > .list-marker {
+  .style-slack [data-slot="editor-content"]:where(:not([data-unstyled])) .prosemirror-flat-list[data-list-kind="task"] > .list-marker {
     inset-inline-start: calc(var(--editor-list-indent) - 1em - 8px);
   }
 }

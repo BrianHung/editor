@@ -11,6 +11,8 @@ import {
   codeLanguageMenuOf,
   defineCodeBlock,
   deleteCodeBlock,
+  languageLabel,
+  normalizeLanguage,
   openCodeLanguageMenu,
   setCodeLanguage,
   toggleCodeCaption,
@@ -100,4 +102,13 @@ test("⌘⌥M in code that has a caption moves focus to it", () => {
   expect(toggleCodeCaption()(view.state, view.dispatch)).toBe(true);
   expect(view.state.doc.firstChild!.attrs.caption).toBe("Setup");
   expect(codeCaptionFocusOf(view.state)).toBe(0);
+});
+
+test("languageLabel and normalizeLanguage are the package's own, for a header of yours", () => {
+  expect(normalizeLanguage(" TS ")).toBe("typescript");
+  expect(normalizeLanguage("text")).toBe("");
+  expect(normalizeLanguage(null)).toBe("");
+  expect(languageLabel("typescript")).toBe("TypeScript");
+  // One not in the list is called by its id.
+  expect(languageLabel("zig-ish")).toBe("zig-ish");
 });

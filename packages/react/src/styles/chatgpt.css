@@ -165,20 +165,20 @@
     --editor-composer-radius: 28px;
   }
 
-  .style-chatgpt [data-slot="editor-content"] :where(a) {
+  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) :where(a) {
     font-weight: 500;
     text-decoration: none;
   }
 
-  .style-chatgpt [data-slot="editor-content"] :where(a):hover {
+  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) :where(a):hover {
     text-decoration: underline;
   }
 
-  .style-chatgpt [data-slot="editor-content"] strong {
+  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) strong {
     font-weight: 600;
   }
 
-  .style-chatgpt [data-slot="editor-content"] :not(pre) > code {
+  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) :not(pre) > code {
     border-radius: 4px;
     padding: 2px 4px;
     font-size: 14px;
@@ -195,25 +195,25 @@
 
   /* To-dos, measured in ChatGPT's replies: the browser's own 13px box, 0.25em past the text's edge and
    * 8px before the text; checked, in the browser's blue with its check, the text left as it is. */
-  .style-chatgpt [data-slot="editor-content"] {
+  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) {
     --editor-checklist-checked-background: light-dark(#0075ff, #99c8ff);
     --editor-checklist-check: light-dark(#fff, #3b3b3b);
   }
 
-  .style-chatgpt [data-slot="editor-content"] [data-node="checklist_item"] {
+  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="checklist_item"] {
     gap: 8px;
     padding-inline-start: 0.25em;
   }
 
-  .style-chatgpt [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="task"] {
+  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) .prosemirror-flat-list[data-list-kind="task"] {
     padding-inline-start: calc(0.25em + 21px);
   }
 
-  .style-chatgpt [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="task"] > .list-marker {
+  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) .prosemirror-flat-list[data-list-kind="task"] > .list-marker {
     inset-inline-start: 0.25em;
   }
 
-  .style-chatgpt [data-slot="editor-content"] [data-slot="checklist-box"] {
+  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) [data-slot="checklist-box"] {
     box-sizing: border-box;
     width: 13px;
     height: 13px;
@@ -223,7 +223,7 @@
   }
 
   .style-chatgpt
-    [data-slot="editor-content"]
+    [data-slot="editor-content"]:where(:not([data-unstyled]))
     :is([data-checked="true"] [data-slot="checklist-text"], .prosemirror-flat-list[data-list-checked] > .list-content > :first-child) {
     color: inherit;
     text-decoration: none;

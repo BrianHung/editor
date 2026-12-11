@@ -31,7 +31,8 @@ export function collabPeers(content: string | Record<string, unknown>, extension
         { content },
       ),
       edit(make) {
-        peer.state = peer.state.apply(filterDispatch(peer.state, make(peer.state)));
+        const tr = filterDispatch(peer.state, make(peer.state));
+        if (tr) peer.state = peer.state.apply(tr);
       },
     };
     return peer;

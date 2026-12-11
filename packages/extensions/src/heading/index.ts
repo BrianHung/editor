@@ -47,6 +47,7 @@ export function defineHeading(options: HeadingOptions = {}) {
         markdown: "#".repeat(level),
         keys: `Mod-Alt-${level}`,
         node: "heading",
+        attrs: { level },
         turnInto: turnInto(setHeading({ level })),
         isActive: (state) => isActive(state, "heading", { level }),
       }),

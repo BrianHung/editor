@@ -60,7 +60,7 @@ These act on a table by its position, as a table's controls do:
 
 Each table is drawn in a scroll area, `<div data-node="table">`, which scrolls sideways when the table is wider than it. Columns are `--editor-table-column-width` wide until one is dragged by its right border, with prosemirror-tables' column resizing; the width is kept in its cells' `colwidth`. `defineTable({ resizable: false })` turns dragging off, and `minColumnWidth` (default 32) is the narrowest a dragged column gets.
 
-`@editor-components/table/styles.css` styles tables with these tokens:
+The cells, their borders, header cells and the column resize handle are prosemirror-tables' own, so `@editor-components/react/base.css` draws them, and a table made with prosemirror-tables directly is drawn without this package. `@editor-components/table/styles.css` adds what this package's behaviour draws: the scroll area, a page's breakout, the sticky header row and a resize being previewed. Both read these tokens:
 
 | Token | Default | What it is |
 |---|---|---|

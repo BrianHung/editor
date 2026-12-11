@@ -7,3 +7,4 @@ First release. Images, videos and files, and the layer every media block shares,
 Breaking: removed `fileNameOf`, `fileAttrsFrom`, `pastedURL`, `MEDIA_ALIGNS` and the `uploadPresence` facet (use `defineUploadPresence`) from the root, and `downloadFile`, `MIN_MEDIA_WIDTH` and `MIN_MEDIA_HEIGHT` from `/react`; they were internals.
 
 `defineImage()`, `defineVideo()` and `defineFile()` add the `"image"`, `"video"` and `"file"` block types to core's `blockTypes`, for `/` menus.
+A block spec's `naturalWidth` (`defineImage({ naturalWidth: true })`, `defineVideo`) leaves `width` unset as a file or link goes in, so the block shows at its file's own width, no wider than its column; by default the measured width is stored.

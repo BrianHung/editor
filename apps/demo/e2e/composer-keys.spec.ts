@@ -175,6 +175,32 @@ test("Slack: ↑ in the empty box edits your last message; Escape cancels, Enter
   await expect(slack.locator("[data-slot=message-text]").getByText("A message to fix, fixed")).toBeVisible();
 });
 
+test("Slack: in a list Enter starts an item, and the Send button sends: the list key is the key's alone", async ({ page }) => {
+  const { box, shown } = await gallery(page, "Slack", "Message #general");
+  await page.keyboard.type("- one");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("two");
+  await expect(box.locator("li")).toHaveText(["one", "two"]);
+  const composer = box.locator("xpath=ancestor::*[@data-slot='message-composer'][1]");
+  await composer.getByRole("button", { name: "Send now" }).click();
+  await expect(shown("two")).toBeVisible();
+  await expect(box.locator("li")).toHaveCount(0);
+});
+
+test("Slack: editing a message puts the caret at its end, so typing goes on from what was sent", async ({ page }) => {
+  const { box } = await gallery(page, "Slack", "Message #general");
+  const slack = page.getByRole("region", { name: "Slack" }).first();
+  await page.keyboard.type("Ship it");
+  await page.keyboard.press("Enter");
+  await expect(slack.locator("[data-slot=message-text]").getByText("Ship it")).toBeVisible();
+  await box.click();
+  await page.keyboard.press("ArrowUp");
+  const editor = slack.locator("[data-slot=message-composer][data-editing]");
+  await expect(editor.getByRole("textbox")).toBeFocused();
+  await page.keyboard.type(" today");
+  await expect(editor.getByRole("textbox")).toHaveText("Ship it today");
+});
+
 test("Notion comment: / lists what a comment holds, not a page's blocks; a mention from it opens @", async ({ page }) => {
   const { box } = await comments(page, 1, "Add a comment…");
   await page.keyboard.type("/");

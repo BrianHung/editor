@@ -66,7 +66,7 @@ Every captioned media block has:
 | `upload` | An id, or `null` | The upload filling the block in, from when the block goes in until its source does; it stays after a failure, for the uploader's Retry. |
 | `uploadName` | A file name, or `null` | The file uploading, so other peers can say which. |
 
-`aspectRatio` comes from the file as its upload starts, or from the source when a link goes in, measured off the page by the peer that put it in. A block with no width also takes the natural width then. HTML with `width` and `height` gives it too.
+`aspectRatio` comes from the file as its upload starts, or from the source when a link goes in, measured off the page by the peer that put it in. A block with no width also takes the natural width then, as its `width`, unless its spec has `naturalWidth`, which leaves `width` `null`. HTML with `width` and `height` gives it too.
 
 ## Uploads
 
@@ -169,6 +169,7 @@ A `MediaBlockSpec` says how a node takes its source:
 | `name` | The node's name |
 | `source` | The attribute that holds its source. Default `src`; an empty one makes the block wait, with its picker open |
 | `accept`, `upload` | Which files it takes, and where they upload. `defineImage`, `defineVideo` and `defineFile` take these as their options (`MediaFileOptions`) |
+| `naturalWidth` | Leave a block's `width` unset as its file or link goes in, so it shows at the file's own width (never wider than the column) until someone resizes it; its `aspectRatio` is still stored. Off by default, when the measured width is stored. `defineImage({ naturalWidth: true })` and `defineVideo` take it too |
 | `fileAttrs(file)` | The attributes a block takes from its file as it goes in: a file's name, size and type |
 | `measure(src)` | The size of a source, `{ width, height }` or `null`, which the block stores as `aspectRatio` |
 | `link(url, state)` | The attributes a link gives this block, or `null` if it doesn't take the link |

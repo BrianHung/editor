@@ -1,6 +1,8 @@
+import type { Attrs } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
+import { isActive, setBlockType } from "./commands";
 import { defineFacet, type Facet, facetValue } from "./facet";
-import { titled } from "./turn-into";
+import { titled, turnInto } from "./turn-into";
 
 /**
  * A kind of block an editor offers: what the `/` menu inserts, a block's "Turn into" makes, and a
@@ -13,7 +15,8 @@ export interface BlockType {
   /**
    * What kind of block it is, the same whichever extension makes it (a nested list's bulleted list
    * and a flat list's are both `"bulleted-list"`), so labels, icons and an order key on it:
-   * `"text"`, `"heading-1"`, `"to-do-list"`, `"table"`.
+   * `"text"`, `"heading-1"`, `"to-do-list"`, `"table"`. It names the kind, not a node: the node
+   * it makes is `node` and `attrs`.
    */
   id: string;
   /** Its name, in English: `"Heading 1"`. */
@@ -30,8 +33,15 @@ export interface BlockType {
   markdown?: string;
   /** The keys that make it, as ProseMirror writes them: `"Mod-Alt-1"`. */
   keys?: string;
-  /** The node it makes: `"heading"`, `"bullet_list"`. */
+  /**
+   * The node it makes, by its schema name: `"heading"`, `"bullet_list"`, `"list"` for a flat list's
+   * every kind. With `attrs`, it says which block this is in the document, for an app that maps
+   * block types to its own. Every type the packages add has one; an entry of yours that only runs a
+   * command (opens the `@` menu) may leave it out.
+   */
   node?: string;
+  /** The attributes that tell this kind from others of the same node: `{ level: 1 }`, a flat list's `{ kind: "task" }`. */
+  attrs?: Attrs;
   /** Inserts one at the selection: what `/` runs. Without it, `/` runs `turnInto`. */
   insert?: Command;
   /** Makes the selected blocks this kind, from any block (`turnInto`): what "Turn into" runs. Without it, "Turn into" doesn't offer it. */
@@ -43,8 +53,38 @@ export interface BlockType {
 /** The kinds of block an editor offers, from its extensions, highest priority first. */
 export const blockTypes: Facet<BlockType> = defineFacet<BlockType>({ static: true, name: "blockTypes" });
 
-/** The kinds of block the editor of `state` offers. */
-export const blockTypesOf = (state: EditorState): readonly BlockType[] => facetValue(state, blockTypes);
+/**
+ * Text, the plain paragraph: what `blockTypesOf` reports for a schema with a `paragraph` node that no
+ * extension gave a block type (one a CRDT binding brings), so "Turn into" can always go back to it.
+ * `defineParagraph` adds its own, with its key.
+ */
+const paragraphType: BlockType = {
+  id: "text",
+  title: "Text",
+  description: "Just start writing with plain text.",
+  group: "text",
+  keywords: ["paragraph"],
+  icon: "text",
+  node: "paragraph",
+  turnInto: turnInto(setBlockType("paragraph")),
+  isActive: (state) => isActive(state, "paragraph"),
+};
+
+/** Each list of block types with text first, as `blockTypesOf` gives it: the same list for the same input. */
+const withText = new WeakMap<readonly BlockType[], readonly BlockType[]>();
+
+/**
+ * The kinds of block the editor of `state` offers: its extensions' (`blockTypes`), and Text first
+ * whenever the schema has a `paragraph` and no extension gave it a type. The same list for the
+ * same configuration, so a selector that reads it re-renders only when it changes.
+ */
+export function blockTypesOf(state: EditorState): readonly BlockType[] {
+  const types = facetValue(state, blockTypes);
+  if (!state.schema.nodes.paragraph || types.some((type) => type.node === "paragraph")) return types;
+  let list = withText.get(types);
+  if (!list) withText.set(types, (list = [paragraphType, ...types]));
+  return list;
+}
 
 /**
  * The kind of block the selection is in, of `types` (by default every kind the editor offers): the

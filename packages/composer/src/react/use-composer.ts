@@ -10,6 +10,7 @@ import {
   removeAttachment,
   retryAttachment,
   send,
+  sendMessage,
 } from "@editor-components/composer";
 import { useCommand, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { Command } from "prosemirror-state";
@@ -57,7 +58,10 @@ export interface UseComposer {
   removeAttachment(id: string): boolean;
   /** Upload again a file whose upload failed. */
   retry(id: string): boolean;
-  /** Send the message, or save the edit, as the send key does. Returns whether it went. */
+  /**
+   * Send the message, or save the edit, as the send key does: it runs `sendMessage`, so the command's
+   * handlers (a length limit) apply. Returns whether it went.
+   */
   send(): boolean;
   /** Leave the edit without saving, as Escape does (`cancelEdit`). */
   cancel(): boolean;
@@ -107,7 +111,13 @@ export function useComposer(): UseComposer {
       addFiles: (files: Iterable<File>) => run(addAttachments(files)),
       removeAttachment: (id: string) => run(removeAttachment(id)),
       retry: (id: string) => run(retryAttachment(id)),
-      send: () => run(send()),
+      send: () => {
+        // Nothing to send: the send key's command still claims its key, so ask `send()` first.
+        if (!view || !send()(view.state)) return false;
+        run(sendMessage);
+        // A message that went is pending until its `onSend` settles, which is never before now.
+        return isPending(view.state);
+      },
       cancel: () => run(cancelEdit),
       clear: () => {
         run(clearAll);

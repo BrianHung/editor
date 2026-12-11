@@ -37,7 +37,7 @@ export {
   setCodeBlock,
   setCodeLanguage,
 } from "./commands";
-export { CODE_LANGUAGES, type CodeLanguage } from "./languages";
+export { CODE_LANGUAGES, type CodeLanguage, languageLabel, normalizeLanguage } from "./languages";
 export { closeCodeLanguageMenu, codeLanguageMenuOf, openCodeLanguageMenu } from "./menu";
 export { setCodeCaption, setCodeWrap, toggleCodeCaption, toggleCodeWrap } from "./options";
 

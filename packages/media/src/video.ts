@@ -112,7 +112,7 @@ export const videoNode: NodeSpec = {
  * The node renders as a plain `<figure>` with a `<video controls>`. For resizing, the upload, the
  * caption's placeholder and the picker's button, add `defineVideoViews()` from `@editor-components/media/react`.
  */
-export function defineVideo({ upload, accept = (file) => file.type.startsWith("video/") }: MediaFileOptions = {}) {
+export function defineVideo({ upload, accept = (file) => file.type.startsWith("video/"), naturalWidth }: MediaFileOptions = {}) {
   return union(
     defineNodes({ video: videoNode }),
     // On a page, past the text column: `layout` `wide` or `full`, as tables and code blocks have.
@@ -121,6 +121,7 @@ export function defineVideo({ upload, accept = (file) => file.type.startsWith("v
       name: "video",
       upload,
       accept,
+      naturalWidth,
       measure: measureVideo,
       link: (url) => (isVideoURL(url) ? { src: url.trim() } : null),
       claimLinks: true,

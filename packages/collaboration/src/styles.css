@@ -31,21 +31,21 @@
    * above it. The name fades once they stop moving (data-idle) and shows on hover; the caret takes the
    * pointer only in a narrow band around its line.
    */
-  :where([data-slot="editor-content"]) :where([data-slot="collaborator-caret"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="collaborator-caret"]) {
     position: relative;
     margin-inline: calc(var(--editor-collab-caret-width) / -2);
     border-inline-start: var(--editor-collab-caret-width) solid var(--editor-collab-color);
     word-break: normal;
     pointer-events: none;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="collaborator-caret"])::before {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="collaborator-caret"])::before {
     content: "";
     position: absolute;
     inset-block: 0;
     inset-inline: -4px;
     pointer-events: auto;
   }
-  :where([data-slot="editor-content"]) :where([data-slot="collaborator-label"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="collaborator-label"]) {
     position: absolute;
     inset-block-end: 100%;
     inset-inline-start: calc(var(--editor-collab-caret-width) * -1);
@@ -62,15 +62,17 @@
     user-select: none;
     transition: var(--editor-collab-label-transition);
   }
-  :where([data-slot="editor-content"]) :where([data-slot="collaborator-caret"][data-idle]:not(:hover)) :where([data-slot="collaborator-label"]) {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where([data-slot="collaborator-caret"][data-idle]:not(:hover))
+    :where([data-slot="collaborator-label"]) {
     opacity: 0;
   }
   @media (prefers-reduced-motion: reduce) {
-    :where([data-slot="editor-content"]) :where([data-slot="collaborator-label"]) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="collaborator-label"]) {
       transition: none;
     }
   }
-  :where([data-slot="editor-content"]) :where([data-collaborator-selection]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-collaborator-selection]) {
     background: color-mix(in srgb, var(--editor-collab-color) var(--editor-collab-selection-mix), transparent);
   }
 }

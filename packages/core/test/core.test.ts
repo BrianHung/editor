@@ -20,6 +20,10 @@ import {
   isSafeURL,
   remote,
   remoteTransactions,
+  blockTypes,
+  blockTypesOf,
+  facets,
+  filterDispatch,
   defineFileDropHandler,
   defineFilePasteHandler,
   defineInputRule,
@@ -385,4 +389,53 @@ test("formatFileSize gives a size as people read it", () => {
   expect([0, 8, 1024, 2560, 25_088, 3 * 1024 ** 2, 1.5 * 1024 ** 3].map(formatFileSize)).toEqual(["0 B", "8 B", "1 KB", "2.5 KB", "25 KB", "3 MB", "1.5 GB"]);
   expect(formatFileSize(null)).toBe("");
   expect(formatFileSize(-1)).toBe("");
+});
+
+test("a dispatch filter replaces a transaction, or drops it by returning null, and the filters after never see a dropped one", () => {
+  const later: string[] = [];
+  const state = createState(
+    union(
+      basics(),
+      withPriority(
+        facets.dispatchFilters.of((tr) => (tr.getMeta("drop") ? null : tr)),
+        Priority.high,
+      ),
+      facets.dispatchFilters.of((tr) => {
+        later.push(tr.getMeta("name"));
+        return tr.setMeta("seen", true);
+      }),
+    ),
+    { content: "<p>hi</p>" },
+  );
+  expect(filterDispatch(state, state.tr.setMeta("drop", true).setMeta("name", "dropped"))).toBeNull();
+  expect(filterDispatch(state, state.tr.setMeta("name", "kept"))?.getMeta("seen")).toBe(true);
+  expect(later).toEqual(["kept"]);
+});
+
+describe("blockTypesOf", () => {
+  test("reports Text for a schema with a paragraph that no extension gave a block type, first, and the same list each time", () => {
+    const state = createState(union(basics(), blockTypes.of({ id: "heading-1", title: "Heading 1", group: "text", node: "heading", attrs: { level: 1 } })));
+    const types = blockTypesOf(state);
+    expect(types.map((type) => [type.id, type.node, type.attrs])).toEqual([
+      ["text", "paragraph", undefined],
+      ["heading-1", "heading", { level: 1 }],
+    ]);
+    expect(blockTypesOf(state)).toBe(types);
+    const text = types[0];
+    expect(text?.isActive?.(state)).toBe(true);
+  });
+
+  test("an extension's own paragraph type stands, and a schema without a paragraph gets none", () => {
+    const own = { id: "text", title: "Body", group: "text", node: "paragraph", keys: "Mod-Alt-0" };
+    expect(blockTypesOf(createState(union(basics(), blockTypes.of(own))))).toEqual([own]);
+    const noParagraph = union(defineNodes({ doc: { content: "heading+" } }), text(), heading());
+    expect(blockTypesOf(createState(noParagraph))).toEqual([]);
+  });
+
+  test("Text turns a heading back into a paragraph", () => {
+    const view = mount(basics(), "<h1>x</h1>");
+    const text = blockTypesOf(view.state).find((type) => type.id === "text");
+    expect(text?.turnInto?.(view.state, view.dispatch, view)).toBe(true);
+    expect(view.state.doc.toString()).toBe('doc(paragraph("x"))');
+  });
 });
