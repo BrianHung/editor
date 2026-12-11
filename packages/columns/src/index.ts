@@ -1,10 +1,11 @@
-import { Priority, defineKeymap, deleteBackward, defineNodes, definePlugin, union, withPriority } from "@editor-components/core";
+import { Priority, defineKeymap, deleteBackward, defineNodes, defineNodeViews, definePlugin, union, withPriority } from "@editor-components/core";
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { defineBlockWidth } from "@editor-components/extensions/block-width";
 import { insertColumns } from "./commands";
 import { columnBackspace, columnKeys } from "./keymap";
 import { columnsPlugin } from "./plugin";
 import { column, columnList } from "./schema";
+import { ColumnView } from "./view";
 
 export {
   type ColumnSide,
@@ -31,6 +32,8 @@ export type { ColumnDrop } from "./drop";
 export function defineColumns() {
   return union(
     defineNodes({ column_list: columnList, column }),
+    // A resize draws its widths on the column's style, which the view leaves alone.
+    defineNodeViews({ column: (node, view) => new ColumnView(node, view) }),
     defineBlockWidth({ type: "column_list" }),
     // Above the base keys, so arrows and Backspace at a column's edge come here first.
     withPriority(union(definePlugin(columnsPlugin()), defineKeymap(columnKeys), deleteBackward.handler(columnBackspace)), Priority.high),

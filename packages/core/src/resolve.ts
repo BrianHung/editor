@@ -203,6 +203,8 @@ export function resolve<E extends Extension>(
     if (!made.rules || !sameItems(made.rules.from, rules)) made.rules = { from: rules, plugin: inputRules({ rules }) };
     plugins.splice(rulesAt, 0, made.rules.plugin);
   }
+  // A framework's component for a node draws it in place of the node's view.
+  for (const name of Object.keys(nodeComponents)) delete views[name];
   const names = Object.keys(views);
   if (names.length) {
     let v = made.views;

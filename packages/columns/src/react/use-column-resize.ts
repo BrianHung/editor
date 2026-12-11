@@ -1,6 +1,7 @@
 import { columnWidthsOf, MIN_COLUMN_WIDTH, setColumnWidths } from "@editor-components/columns";
-import { useEditable, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { useEditable, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
+import { columnComponents } from "./column";
 import { type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 /** The gap between two columns of a row: after column `index` of the row at `pos`. */
@@ -78,8 +79,10 @@ function showWidth(column: HTMLElement | undefined, width: string) {
  * the gap, and stored as one change when it ends. `resizing` is true meanwhile.
  *
  * The handle is for a pointer; it is hidden from screen readers, as columns' widths are layout.
+ * While mounted it draws columns with a view that leaves the widths it draws alone.
  */
 export function useColumnResize(): UseColumnResize {
+  useExtension(columnComponents);
   const view = useEditorView();
   const editable = useEditable();
   const [gap, setGap] = useState<ColumnGap | null>(null);
@@ -137,8 +140,8 @@ export function useColumnResize(): UseColumnResize {
       resizingRef.current = true;
       setResizing(true);
       // Drawn in the DOM as the pointer moves, as prosemirror-tables' column resizing does; the
-      // column's view leaves its style to us. The row is found again each time, as another peer's
-      // edit can move it.
+      // column's view (`ColumnView`, or `columnComponents` here) ignores changes to its style. The
+      // row is found again each time, as another peer's edit can move it.
       const move = (e: PointerEvent) => {
         const pos = rowPos(view, row);
         if (pos < 0) return;

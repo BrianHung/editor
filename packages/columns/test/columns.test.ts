@@ -97,3 +97,17 @@ test("Backspace at a column's start joins it to the column before, which then gi
   expect(doc()).toBe('doc(paragraph("A"), paragraph("A2B"), paragraph("After"))');
   expect(view.state.selection.from).toBe(at(view, "A2B") + 3);
 });
+
+test("a plain view keeps the width a resize draws on a column, until its own width changes", async () => {
+  const { view } = page(row("<p>A</p>", "<p>B</p>"));
+  const column = view.dom.querySelector<HTMLElement>("[data-node=column]")!;
+  column.style.setProperty("--editor-column-width", "0.3");
+  // The view's DOM observer runs on the mutation, after a microtask.
+  await new Promise((resolve) => setTimeout(resolve));
+  expect(view.dom.querySelector("[data-node=column]")).toBe(column);
+  expect(column.style.getPropertyValue("--editor-column-width")).toBe("0.3");
+  setColumnWidths([0.6, 0.4], at(view, "A") - 2)(view.state, view.dispatch);
+  expect(view.dom.querySelector("[data-node=column]")).toBe(column);
+  expect(column.getAttribute("data-width")).toBe("0.6");
+  expect(column.style.getPropertyValue("--editor-column-width")).toBe("0.6");
+});

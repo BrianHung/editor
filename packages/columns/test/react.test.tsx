@@ -66,6 +66,8 @@ async function handleAt(place: HTMLElement, x: number) {
 test("a resize draws its widths in the DOM as it moves, and stores them as one change when it ends", async () => {
   const { place, unmount } = await mount();
   const [a, b] = layOut();
+  // The resize's own column view draws the columns as the row's children, with nothing around them.
+  expect([...a.parentElement!.children]).toEqual([a, b]);
   const handle = await handleAt(place, 200);
   const transactions: Transaction[] = [];
   const dispatch = view.dispatch.bind(view);

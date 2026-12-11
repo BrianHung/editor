@@ -61,6 +61,7 @@
     "@editor-components/extensions": "^1.0.0-alpha.0",
     "@editor-components/markdown": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
+    "@handlewithcare/react-prosemirror": "^3.4.1",
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",
     "prosemirror-transform": "^1.12.8",
@@ -73,6 +74,9 @@
       "optional": true
     },
     "@editor-components/react": {
+      "optional": true
+    },
+    "@handlewithcare/react-prosemirror": {
       "optional": true
     },
     "react": {
@@ -89,6 +93,7 @@
     "@editor-components/markdown": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
     "@editor-components/test-utils": "*",
+    "@handlewithcare/react-prosemirror": "^3.4.1",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "jsdom": "^26.1.0",
