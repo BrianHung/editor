@@ -40,13 +40,6 @@ export function Content({ unstyled, ...props }: ContentProps) {
   const unstyledAttr = unstyled || undefined;
   if (useIsEditorStatic()) return <ProseMirrorDoc data-slot="editor-content" data-unstyled={unstyledAttr} {...props} />;
   return (
-    <ProseMirrorDoc
-      role="textbox"
-      aria-multiline="true"
-      aria-description={description}
-      data-slot="editor-content"
-      data-unstyled={unstyledAttr}
-      {...props}
-    />
+    <ProseMirrorDoc role="textbox" aria-multiline="true" aria-description={description} data-slot="editor-content" data-unstyled={unstyledAttr} {...props} />
   );
 }

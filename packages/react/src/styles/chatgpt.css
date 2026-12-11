@@ -186,7 +186,7 @@
 
   /* A message's code in a line, as ChatGPT's replies draw it: rounder and wider than the page's, and a
    * shade over the page in dark mode. */
-  .style-chatgpt [data-slot="message"] [data-slot="editor-content"] :not(pre) > code {
+  .style-chatgpt [data-slot="message"] [data-slot="editor-content"]:where(:not([data-unstyled])) :not(pre) > code {
     border-radius: 6px;
     padding: 1px 6px;
     background: light-dark(#ececec, rgb(246 246 246 / 0.12));
