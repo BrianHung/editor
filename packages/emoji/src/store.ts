@@ -15,9 +15,9 @@ interface Slot {
 
 const key = new PluginKey<Slot>("emoji");
 /** A store supplied since the editor was made. */
-const supply = defineEffect<EmojiStore>();
+const supply = defineEffect<EmojiStore>({ set: true });
 /** How the `:` list offers emoji from now on. */
-const configured = defineEffect<EmojiCompletionsOptions>();
+const configured = defineEffect<EmojiCompletionsOptions>({ set: true });
 
 const noOptions: EmojiCompletionsOptions = {};
 

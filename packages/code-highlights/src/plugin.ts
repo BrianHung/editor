@@ -1,4 +1,4 @@
-import { addEffects, changedMapping, changedRanges, defineEffect, effectOf } from "@editor-components/core";
+import { effectsOf, addEffects, changedMapping, changedRanges, defineEffect, effectOf } from "@editor-components/core";
 import type { LiveTokenizer, ThemedToken } from "@pierre/highlights";
 import type { Node } from "prosemirror-model";
 import { Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -45,7 +45,7 @@ interface RootSpec {
 
 const key = new PluginKey<HighlightState>("code-highlights");
 /** Pierre has loaded: highlight every block with it. */
-const loadedEffect = defineEffect<Highlights>();
+const loadedEffect = defineEffect<Highlights>({ set: true });
 /** A language's tokens came before Pierre: paint its blocks. */
 const paintEffect = defineEffect<{ language: string; tokens: Tokens }>();
 
@@ -263,7 +263,7 @@ export function codeHighlightsPlugin({ highlights, loadLanguage, options: given 
 
   function apply(tr: Transaction, value: HighlightState): HighlightState {
     const loaded = effectOf(tr, loadedEffect);
-    const painted = effectOf(tr, paintEffect);
+    const painted = effectsOf(tr, paintEffect).at(-1);
     if (!tr.docChanged && !loaded && !painted) return value;
     // Through `changedMapping`, so a binding's whole-document replace keeps what it didn't change.
     const redraw: Redraw = { decorations: value.decorations.map(changedMapping(tr), tr.doc), remove: [], add: [] };

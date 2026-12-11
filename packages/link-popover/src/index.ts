@@ -1,4 +1,14 @@
-import { addEffects, changedMapping, defineCommand, defineEffect, definePlugin, effectOf, isRemoteTransaction, Priority, union } from "@editor-components/core";
+import {
+  effectsOf,
+  addEffects,
+  changedMapping,
+  defineCommand,
+  defineEffect,
+  definePlugin,
+  isRemoteTransaction,
+  Priority,
+  union,
+} from "@editor-components/core";
 import { linkAt, setLink } from "@editor-components/extensions/link";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -71,7 +81,7 @@ function linkPopoverPlugin() {
           // In another link, or none: the next one shows.
           dismissed = link && link.from < Math.max(range.to, range.from + 1) && link.to > range.from ? range : null;
         }
-        const change = effectOf(tr, updatePopover);
+        const change = effectsOf(tr, updatePopover).at(-1);
         return change ? { editing, dismissed, ...change } : editing === value.editing && dismissed === value.dismissed ? value : { editing, dismissed };
       },
     },

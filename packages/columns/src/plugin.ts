@@ -12,7 +12,7 @@ interface ColumnsState {
   stale: boolean;
 }
 
-const setDrop = defineEffect<ColumnDrop | null>();
+const setDrop = defineEffect<ColumnDrop | null>({ set: true });
 /** On the transaction that repaired every row. */
 const repaired = defineEffect<null>();
 

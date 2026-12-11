@@ -158,7 +158,7 @@ const targetKey = new PluginKey<Target | null>("tableOfContents");
 /** The attribute the heading last gone to has, until the next edit or selection. */
 const TARGET_ATTR = "data-toc-target";
 
-const setTarget = defineEffect<Target>();
+const setTarget = defineEffect<Target>({ set: true });
 
 const reducedMotion = (el: Element) => !!el.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 

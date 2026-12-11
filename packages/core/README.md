@@ -65,7 +65,7 @@ A plugin's state changes by what a transaction carries to it. An effect is a typ
 ```ts
 import { addEffects, defineEffect, effectOf } from "@editor-components/core";
 
-const setOpen = defineEffect<boolean>();
+const setOpen = defineEffect<boolean>({ set: true });
 
 const menu = new Plugin<boolean>({
   state: { init: () => false, apply: (tr, open) => effectOf(tr, setOpen) ?? open },
@@ -74,7 +74,7 @@ const menu = new Plugin<boolean>({
 view.dispatch(addEffects(view.state.tr, setOpen.of(true)));
 ```
 
-`effectOf(tr, kind)` is the last value of a kind, `effectsOf(tr, kind)` all of them in order, and `hasEffect(tr, kind)` says whether there is one (for an effect with no value, `defineEffect<null>()`). A state that several kinds change reads `effectsIn(tr)`, every effect in order, as CodeMirror's `StateField.update` reads `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(add)) …`, so `sequence(add(a), add(b))` keeps both.
+`effectOf(tr, kind)` is the last value of a kind declared `{ set: true }`, whose each effect sets the whole value (the types refuse it for any other kind), `effectsOf(tr, kind)` all of them in order, and `hasEffect(tr, kind)` says whether there is one (for an effect with no value, `defineEffect<null>()`). A state that several kinds change reads `effectsIn(tr)`, every effect in order, as CodeMirror's `StateField.update` reads `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(add)) …`, so `sequence(add(a), add(b))` keeps both.
 
 Positions in an effect are in the document its transaction makes. An effect that holds one has a `map`, as CodeMirror's `StateEffect.define({ map })`, so it moves when its transaction applies after other changes: `sequence` maps each command's effects through the steps of the commands after it, and `Editor.Root` maps those of a transaction it rebases. Return `undefined` when what it points at is gone, which drops the effect; an effect without `map` is carried as it is.
 

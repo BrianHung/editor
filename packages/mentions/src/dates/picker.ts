@@ -12,6 +12,7 @@ export interface DatePicker extends Required<DateValue> {
 
 /** Opens the picker on the date mention at a position, or with `null` closes it. */
 const setOpen = defineEffect<number | null>({
+  set: true,
   map: (pos, mapping) => {
     if (pos === null) return null;
     const moved = mapping.mapResult(pos, 1);

@@ -43,8 +43,8 @@ export const sendRules = defineFacet<SendRule>({ name: "sendRules" });
 export const trayFocusRequested = defineEffect<null>();
 /** What the app shows the box as. */
 export const configured = defineEffect<ComposerConfig>();
-/** Files into the tray. */
-export const attached = defineEffect<readonly Attachment[]>();
+/** Files into the tray, each with its new id. The files go to the view; the state keeps what describes them. */
+export const attached = defineEffect<readonly { id: string; file: File }[]>();
 /** A file out of it. */
 export const detached = defineEffect<string>();
 /** An upload's news: how far it has got, that it is in, that it failed, or that it starts again. */

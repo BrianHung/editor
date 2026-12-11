@@ -1,5 +1,6 @@
 import {
   type Attachment as AttachmentValue,
+  attachmentFilesOf,
   attachmentsOf,
   removeAttachment,
   retryAttachment,
@@ -129,6 +130,8 @@ export interface UseAttachment {
   name: string;
   /** Its size as people read it: `24.5 KB`. */
   size: string;
+  /** An object URL of an image, for its thumbnail; null for other files, and until the file is in. */
+  preview: string | null;
   /** Take it out of the tray. */
   remove(): void;
   /** Upload it again, after a failed upload. */
@@ -140,11 +143,14 @@ export function useAttachment(): UseAttachment {
   const attachment = useContext(AttachmentContext);
   if (!attachment) throw new Error("useAttachment: call it inside a Composer.Attachment.");
   const view = useEditorView();
+  const files = view && attachmentFilesOf(view);
+  const preview = useSyncExternalStore(files?.subscribe ?? noSubscribe, () => files?.get(attachment.id)?.preview ?? null);
   return useMemo(
     () => ({
       attachment,
-      name: attachment.file.name,
-      size: formatFileSize(attachment.file.size),
+      name: attachment.name,
+      size: formatFileSize(attachment.size),
+      preview,
       remove: () => {
         if (!view) return;
         removeAttachment(attachment.id)(view.state, view.dispatch);
@@ -154,7 +160,7 @@ export function useAttachment(): UseAttachment {
         if (view) retryAttachment(attachment.id)(view.state, view.dispatch);
       },
     }),
-    [attachment, view],
+    [attachment, view, preview],
   );
 }
 
@@ -178,12 +184,12 @@ export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(function A
       <div
         role="listitem"
         tabIndex={-1}
-        aria-label={attachment.file.name}
+        aria-label={attachment.name}
         aria-busy={attachment.status === "uploading" || undefined}
         data-slot="composer-attachment"
         data-id={attachment.id}
         data-status={attachment.status}
-        data-image={attachment.preview ? "" : undefined}
+        data-image={attachment.type.startsWith("image/") ? "" : undefined}
         {...props}
         ref={ref}
       >
@@ -208,9 +214,9 @@ export const AttachmentPreview = forwardRef<HTMLImageElement, ComponentPropsWith
   { children, ...props },
   ref,
 ) {
-  const { attachment } = useAttachment();
-  if (!attachment.preview) return children ?? null;
-  return <img alt="" data-slot="composer-attachment-preview" src={attachment.preview} draggable={false} {...props} ref={ref} />;
+  const { preview } = useAttachment();
+  if (!preview) return children ?? null;
+  return <img alt="" data-slot="composer-attachment-preview" src={preview} draggable={false} {...props} ref={ref} />;
 });
 
 /** The file's name. */

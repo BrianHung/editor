@@ -9,3 +9,7 @@ Breaking: `autoFocus` is `Composer.Content`'s, not `Composer.Root`'s: the text i
 Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `send` is now `Command` values, so write `send(state, dispatch)` and bind `send` in a keymap, not `send()`.
 
 Breaking: `send` is no longer exported: `sendMessage` is the one command that sends, as the key and the Send button do, and `canSend(state)` says whether the message can go now (what `send(state)` answered).
+
+Breaking: an `Attachment` in the tray's state is plain data, `{ id, name, size, type, status, src }`: the `File` and an image's object URL are the view's, read with `attachmentFilesOf(view).get(id)` (a store to subscribe to, as `uploadProgressOf` is). `onSend`'s `Message.attachments` are `SentAttachment`s, which carry `file` and `preview` as before. `useAttachment()` gives `preview`.
+
+The tray reads every effect of a transaction in order, so `sequence(addAttachments(a), addAttachments(b))` keeps both.

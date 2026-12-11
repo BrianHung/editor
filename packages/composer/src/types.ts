@@ -6,14 +6,16 @@ import type { Node } from "prosemirror-model";
 
 /**
  * A file going out with the message: in the box's tray, not in its text. It is the box's state, so
- * it is never an edit, and other peers of a shared draft don't see it.
+ * it is never an edit, and other peers of a shared draft don't see it. The state holds only what
+ * describes the file; the `File` and its preview are the view's (`attachmentFilesOf`).
  */
 export interface Attachment {
   /** Its own for as long as it is in the tray: a key, and what `removeAttachment` and `retryAttachment` take. */
   id: string;
-  file: File;
-  /** An object URL of an image, for its thumbnail; null for other files. The app's once sent. */
-  preview: string | null;
+  /** The file's name, size in bytes and MIME type. */
+  name: string;
+  size: number;
+  type: string;
   /**
    * `uploading` while the upload runs, `failed` when it rejected, `done` once in (at once, with no
    * `upload`). How far an upload has got is not here: it changes too often to be state
@@ -22,6 +24,26 @@ export interface Attachment {
   status: "uploading" | "failed" | "done";
   /** Where the upload put the file; null with no `upload`, for the app to send the file itself. */
   src: string | null;
+}
+
+/** An attachment's file, as the view holds it. */
+export interface AttachmentFile {
+  file: File;
+  /** An object URL of an image, for its thumbnail; null for other files. The app's once sent. */
+  preview: string | null;
+}
+
+/** A file that went out with a message: what the tray said of it, and the file. */
+export interface SentAttachment extends Attachment, AttachmentFile {}
+
+/**
+ * The tray's files, by attachment id: beside the view, never in its state, as a `File` and an object
+ * URL are not data. Subscribe to it to draw a thumbnail as its file arrives.
+ */
+export interface AttachmentFiles {
+  get(id: string): AttachmentFile | null;
+  /** Calls `listener` whenever a file comes or goes; returns the unsubscribe. */
+  subscribe(listener: () => void): () => void;
 }
 
 /**
@@ -42,7 +64,7 @@ export interface Message {
   /** The document, for showing the message with its marks and mentions. */
   doc: Node;
   /** The files in the tray, each uploaded. */
-  attachments: readonly Attachment[];
+  attachments: readonly SentAttachment[];
 }
 
 /** Options for `defineComposer`: what the box can do. What it calls is `connectComposer`'s. */

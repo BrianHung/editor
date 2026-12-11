@@ -1,4 +1,4 @@
-import { union } from "@editor-components/core";
+import { sequence, union } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
 import { afterEach, describe, expect, test } from "vitest";
@@ -134,6 +134,23 @@ describe("flat list keys", () => {
     run(toggleFold(0));
     expect(isFolded(view.state, 0)).toBe(true);
     expect(view.state.doc.eq(before)).toBe(true);
+  });
+
+  test("folds in one transaction apply in order: two of one toggle leave it open, one each folds both", () => {
+    const { press, type, view, run } = page("<p></p>");
+    type("> one");
+    press("Enter");
+    type("inside");
+    press("Enter");
+    press("Shift-Tab");
+    type("> two");
+    press("Enter");
+    type("inside");
+    const second = view.state.doc.firstChild?.nodeSize ?? 0;
+    expect(run(sequence(toggleFold(0), toggleFold(0)))).toBe(true);
+    expect(isFolded(view.state, 0)).toBe(false);
+    expect(run(sequence(toggleFold(0), toggleFold(second)))).toBe(true);
+    expect([isFolded(view.state, 0), isFolded(view.state, second)]).toEqual([true, true]);
   });
 });
 

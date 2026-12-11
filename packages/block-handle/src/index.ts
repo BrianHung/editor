@@ -4,7 +4,7 @@ import {
   defineCommand,
   defineEffect,
   definePlugin,
-  effectOf,
+  effectsOf,
   isRemoteTransaction,
   Priority,
   transactionListeners,
@@ -302,7 +302,7 @@ export function defineBlockHandle() {
     state: {
       init: () => ({ menu: null, dragging: false }),
       apply(tr, value) {
-        const change = effectOf(tr, setHandle);
+        const change = effectsOf(tr, setHandle).at(-1);
         return change ? { ...value, ...change } : value;
       },
     },

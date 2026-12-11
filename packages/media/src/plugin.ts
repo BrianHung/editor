@@ -101,10 +101,10 @@ function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaStat
     }
     if (next.length !== uploads.length || next.some((u, i) => u !== uploads[i])) uploads = next;
   }
-  const added = effectOf(tr, addUploads);
+  const added = effectsOf(tr, addUploads).at(-1);
   if (added) uploads = [...uploads, ...added];
   for (const { id, progress } of effectsOf(tr, uploadProgress)) update(id, { progress });
-  const retried = effectOf(tr, uploadRetried);
+  const retried = effectsOf(tr, uploadRetried).at(-1);
   if (retried !== undefined) update(retried, { failed: false, progress: null });
 
   // A block whose upload stopped here comes back (redo, here or by another peer's undo): its upload

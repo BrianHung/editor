@@ -390,8 +390,8 @@ test("getText reads a leaf as its leafText, a line break as a newline, and any o
 });
 
 test("effects: typed values a transaction carries, read back by their kind, in order", () => {
-  const open = defineEffect<number>();
-  const close = defineEffect<null>();
+  const open = defineEffect<number>({ set: true });
+  const close = defineEffect<null>({ set: true });
   const state = createState(basics());
   const tr = addEffects(state.tr, open.of(1), close.of(null));
   addEffects(tr, open.of(2));
@@ -400,6 +400,10 @@ test("effects: typed values a transaction carries, read back by their kind, in o
   expect(effectOf(tr, close)).toBeNull();
   expect(hasEffect(tr, close)).toBe(true);
   expect(hasEffect(state.tr, close)).toBe(false);
+  // Only a kind that sets one value is read last-wins; one that adds is read in order.
+  const add = defineEffect<number>();
+  // @ts-expect-error: `effectOf` takes only a kind declared `set`.
+  effectOf(tr, add);
   expect(effectsOf(state.tr, open)).toEqual([]);
 });
 

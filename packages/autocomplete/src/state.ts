@@ -1,4 +1,4 @@
-import { changedMapping, defineEffect, effectOf, effectsOf, hasEffect } from "@editor-components/core";
+import { changedMapping, defineEffect, effectsIn } from "@editor-components/core";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import { AttrStep, ReplaceStep, type StepMap } from "prosemirror-transform";
 import type { AutocompleteOptions } from "./config";
@@ -152,9 +152,15 @@ export function valid(result: CompletionResult, state: EditorState, pos: number)
   if (!validFor) return false;
   const from = result.queryFrom ?? result.from;
   const query = state.doc.textBetween(from, pos, "\n", "￼");
-  return typeof validFor === "function"
-    ? validFor(query, from, pos, state)
-    : new RegExp(validFor.source.startsWith("^") ? validFor.source : `^(?:${validFor.source})$`, validFor.flags).test(query);
+  return typeof validFor === "function" ? validFor(query, from, pos, state) : anchored(validFor).test(query);
+}
+
+/** `expr` with a `^` at its start and a `$` at its end, each added where it is missing, as CodeMirror's `ensureAnchor`. */
+function anchored(expr: RegExp): RegExp {
+  const { source } = expr;
+  const start = !source.startsWith("^");
+  const end = !source.endsWith("$");
+  return start || end ? new RegExp(`${start ? "^" : ""}(?:${source})${end ? "$" : ""}`, expr.flags) : expr;
 }
 
 /** Whether the cursor is still in the result's query: not back before it, over the trigger. */
@@ -285,6 +291,26 @@ export function reopen(list: Open | null, was: Open | null, outer: readonly Open
   return { open, outer: stack };
 }
 
+/** The sources' states with `answers` taken in, each mapped to this document; stale answers are dropped. */
+function takeAnswers(active: readonly Active[], answers: readonly Answer[], state: EditorState, dismissed: number | null): readonly Active[] {
+  let next: Active[] | null = null;
+  for (const answer of answers) {
+    const a = (next ?? active)[answer.source];
+    if (!a || a.state !== PENDING || a.request !== answer.request) continue;
+    // The changes made since the source was asked.
+    const since = a.maps.slice(answer.at);
+    let result = answer.result;
+    if (result && since.length) result = mapResult(result, { map: (pos, assoc) => since.reduce((p, map) => map.map(p, assoc), pos) });
+    if (result && dismissed !== null && result.from === dismissed) result = null;
+    const pos = cursor(state);
+    next ??= [...active];
+    if (!result || pos === null || !stillIn(result, pos)) next[answer.source] = inactive;
+    else if (since.length && !valid(result, state, pos)) next[answer.source] = pending(a.explicit, result);
+    else next[answer.source] = { state: RESULT, explicit: a.explicit, result, request: null, maps: [] };
+  }
+  return next ?? active;
+}
+
 /** The plugin state of a new editor: every source asked nothing, and no list. */
 export const initAutocomplete = (state: EditorState, read: (state: EditorState) => Required<AutocompleteOptions>): PluginState => ({
   active: read(state).sources.map(() => inactive),
@@ -310,56 +336,42 @@ export function applyAutocomplete(
   const { sources, activateOnTyping } = read(state);
   // Another set of sources (the editor was reconfigured): start each one afresh.
   if (value.active.length !== sources.length) value = { ...value, active: sources.map(() => inactive), open: null };
-  let active = value.active.map((a) => updateActive(a, kind, tr, state, activateOnTyping));
+  let active: readonly Active[] = value.active.map((a) => updateActive(a, kind, tr, state, activateOnTyping));
   let dismissed = value.dismissed === null || kind === "other" ? null : changedMapping(tr).map(value.dismissed, -1);
   // The cursor back at the range's start (the trigger deleted) or before it has left the word.
   if (dismissed !== null && (cursor(state) ?? -1) <= dismissed) dismissed = null;
   // A held key is for the text it was pressed on: an edit, a move or a closed list lets it go.
   let held = kind === "none" || kind === "mapped" ? value.held : null;
-  const hold = effectOf(tr, holdEffect);
-  if (hold !== undefined) held = hold;
-  const named = effectOf(tr, listEffect);
-  const list = named === undefined ? value.list : named;
-  if (hasEffect(tr, startEffect)) {
-    active = active.map(() => pending(true));
-    dismissed = null;
+  let list = value.list;
+  for (const effect of effectsIn(tr)) {
+    if (effect.is(startEffect)) {
+      active = active.map(() => pending(true));
+      dismissed = null;
+    } else if (effect.is(closeEffect)) {
+      if (effect.value) dismissed = value.open?.from ?? null;
+      active = active.map(() => inactive);
+      held = null;
+    } else if (effect.is(holdEffect)) held = effect.value;
+    else if (effect.is(listEffect)) list = effect.value;
+    else if (effect.is(answerEffect)) active = takeAnswers(active, effect.value, state, dismissed);
   }
-  const close = effectOf(tr, closeEffect);
-  if (close !== undefined) {
-    if (close) dismissed = value.open?.from ?? null;
-    active = active.map(() => inactive);
-    held = null;
-  }
-  const highlighted = effectOf(tr, highlightEffect) ?? null;
-  for (const answers of effectsOf(tr, answerEffect))
-    for (const answer of answers) {
-      const a = active[answer.source];
-      if (!a || a.state !== PENDING || a.request !== answer.request) continue;
-      // The changes made since the source was asked.
-      const since = a.maps.slice(answer.at);
-      let result = answer.result;
-      if (result && since.length) result = mapResult(result, { map: (pos, assoc) => since.reduce((p, map) => map.map(p, assoc), pos) });
-      if (result && dismissed !== null && result.from === dismissed) result = null;
-      const pos = cursor(state);
-      active = [...active];
-      if (!result || pos === null || !stillIn(result, pos)) active[answer.source] = inactive;
-      else if (since.length && !valid(result, state, pos)) active[answer.source] = pending(a.explicit, result);
-      else active[answer.source] = { state: RESULT, explicit: a.explicit, result, request: null, maps: [] };
-    }
   const changed = active.some((a, i) => a !== value.active[i]);
   let { open, outer } = value;
   if (changed || (open && tr.docChanged)) ({ open, outer } = reopen(buildOpen(active, state, outer[0] ?? open), open, outer));
-  if (open && highlighted !== null && highlighted >= 0 && highlighted < open.options.length + (open.closeOption ? 1 : 0)) open = { ...open, highlighted };
-  const submenu = effectOf(tr, submenuEffect);
-  if (open && submenu != null) {
-    const sub = submenuOf(open, submenu);
-    if (sub) {
-      outer = [...outer, { ...open, highlighted: submenu }];
-      open = sub;
+  for (const effect of effectsIn(tr)) {
+    if (!open) break;
+    if (effect.is(highlightEffect)) {
+      if (effect.value >= 0 && effect.value < open.options.length + (open.closeOption ? 1 : 0)) open = { ...open, highlighted: effect.value };
+    } else if (effect.is(submenuEffect)) {
+      const sub = effect.value === null ? null : submenuOf(open, effect.value);
+      if (sub && effect.value !== null) {
+        outer = [...outer, { ...open, highlighted: effect.value }];
+        open = sub;
+      } else if (effect.value === null && outer.length) {
+        open = outer[outer.length - 1] ?? null;
+        outer = outer.slice(0, -1);
+      }
     }
-  } else if (open && submenu === null && outer.length) {
-    open = outer[outer.length - 1] ?? null;
-    outer = outer.slice(0, -1);
   }
   if (!changed && open === value.open && outer === value.outer && dismissed === value.dismissed && held === value.held && list === value.list) return value;
   return { ...value, active, open, outer, dismissed, held, list };

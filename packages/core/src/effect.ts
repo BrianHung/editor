@@ -10,6 +10,11 @@ export interface EffectType<T> {
   of(value: T): Effect<T>;
 }
 
+/** A kind of effect that sets one value, the last of a transaction's winning: `defineEffect({ set: true })`, read with `effectOf`. */
+export interface SetEffectType<T> extends EffectType<T> {
+  readonly set: true;
+}
+
 /** One effect: a value of an `EffectType`, carried by a transaction. */
 export interface Effect<T> {
   readonly type: EffectType<T>;
@@ -27,6 +32,8 @@ export interface EffectSpec<T> {
    * `StateEffect.define({ map })`. Without it, the value is carried as it is.
    */
   map?: (value: T, mapping: Mappable) => T | undefined;
+  /** Each effect sets the whole value, so a transaction's last is all that counts (`effectOf`). */
+  set?: boolean;
 }
 
 class StateEffect<T> implements Effect<T> {
@@ -49,7 +56,11 @@ class StateEffect<T> implements Effect<T> {
 }
 
 class EffectKind<T> implements EffectType<T> {
-  constructor(readonly spec: EffectSpec<T>) {}
+  readonly set: boolean;
+
+  constructor(readonly spec: EffectSpec<T>) {
+    this.set = !!spec.set;
+  }
 
   of(value: T): Effect<T> {
     return new StateEffect(this, value);
@@ -57,6 +68,8 @@ class EffectKind<T> implements EffectType<T> {
 }
 
 /** Define an effect type: `const setDismissed = defineEffect<number | null>()`. */
+export function defineEffect<T>(spec: EffectSpec<T> & { set: true }): SetEffectType<T>;
+export function defineEffect<T>(spec?: EffectSpec<T>): EffectType<T>;
 export function defineEffect<T>(spec: EffectSpec<T> = {}): EffectType<T> {
   return new EffectKind(spec);
 }
@@ -94,8 +107,12 @@ export function effectsOf<T>(tr: Transaction, type: EffectType<T>): T[] {
   return values;
 }
 
-/** The value of the last effect of `type` a transaction carries, or undefined when it carries none. */
-export function effectOf<T>(tr: Transaction, type: EffectType<T>): T | undefined {
+/**
+ * The value of the last effect of `type` a transaction carries, or undefined when it carries none:
+ * only for a kind declared `set`, as an effect that adds to or changes part of a value is read in
+ * order with `effectsIn`.
+ */
+export function effectOf<T>(tr: Transaction, type: SetEffectType<T>): T | undefined {
   let value: T | undefined;
   for (const effect of effectsIn(tr)) if (isEffect(effect, type)) value = effect.value;
   return value;

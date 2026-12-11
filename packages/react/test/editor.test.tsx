@@ -419,8 +419,8 @@ test("two transactions made before React drew the first both land, in order: the
 });
 
 test("a stale change keeps its own selection and effects, mapped, and ProseMirror's meta; one whose text went meanwhile is left out", async () => {
-  const typed = defineEffect<string>();
-  const marked = defineEffect<number>({ map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
+  const typed = defineEffect<string>({ set: true });
+  const marked = defineEffect<number>({ set: true, map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
   const seen: unknown[] = [];
   render(
     <Editor.Root

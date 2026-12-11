@@ -46,7 +46,7 @@ interface PluginState {
 }
 
 const key = new PluginKey<PluginState>("find");
-const setFind = defineEffect<PluginState>();
+const setFind = defineEffect<PluginState>({ set: true });
 
 const initial: PluginState = { open: false, query: "", options: { caseSensitive: false, wholeWord: false, regex: false }, error: null, replacement: "" };
 

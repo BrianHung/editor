@@ -34,7 +34,7 @@ export interface PasteLinkChoice {
 }
 
 const key = new PluginKey<PastedLink | null>("pasted-link");
-const pasted = defineEffect<PastedLink>();
+const pasted = defineEffect<PastedLink>({ set: true });
 
 /** Whether the text is one web address and nothing else. */
 const isLoneURL = (text: string) => /^https?:\/\/\S+$/i.test(text) && isSafeURL(text);

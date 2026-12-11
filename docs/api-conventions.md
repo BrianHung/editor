@@ -183,13 +183,15 @@ and are named for what they return:
 | `<thing>At(state, pos)` | The same, at a position | `blockIdAt`, `commentsAt`, `previewTargetAt` |
 
 A plugin's state changes through effects: `defineEffect<T>()` makes one, a command adds it with
-`addEffects(tr, effect.of(value))`, and the plugin reads it with `effectOf(tr, effect)`. Never through
+`addEffects(tr, effect.of(value))`, and the plugin reads it in its `apply`. Never through
 `tr.setMeta`, whose key and value nothing types.
 
 A transaction can carry several effects of one kind (`sequence(addComment(a), addComment(b))`), so
 a plugin whose state an effect changes reads them all, in order, as CodeMirror's `StateField.update`
-loops over `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(addEffect)) …`. `effectOf` (the
-last) is for an effect that sets one value, where the last one set wins.
+loops over `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(addEffect)) …`. Only a kind
+declared to set one whole value, `defineEffect<T>({ set: true })`, may be read last-wins with
+`effectOf(tr, effect)`; the types refuse `effectOf` on any other, so an effect that adds or changes
+part of a value can't lose one of two.
 
 A plugin given as an object is shared by every editor made from the extension, and a factory's
 plugin is the editor's own, so neither keeps what changes per editor in a module's variables. What a state needs is plugin state; what a view

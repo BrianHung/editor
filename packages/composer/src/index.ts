@@ -7,9 +7,10 @@ import { handlersOf } from "./handlers";
 import { cancelEdit, focusAttachments, newLine, sendMessage } from "./keys";
 import { cancelled, editingLast, key, refused } from "./state";
 import type { ComposerOptions } from "./types";
-import { composerPlugin } from "./view";
+import { composerListener, composerPlugin } from "./view";
 
 export { addAttachments, canSend, configureComposer, removeAttachment, retryAttachment } from "./commands";
+export { attachmentFilesOf } from "./files";
 export { connectComposer } from "./handlers";
 export {
   cancelEdit,
@@ -27,7 +28,19 @@ export {
 } from "./keys";
 export { uploadProgressOf } from "./progress";
 export { attachmentsOf, composerOf, isEmpty, isPending, refuseSend, sendRefusalOf, trayFocusRequested } from "./state";
-export type { Attachment, ComposerConfig, ComposerHandlers, ComposerOptions, ComposerState, Message, SendRule, UploadProgress } from "./types";
+export type {
+  Attachment,
+  AttachmentFile,
+  AttachmentFiles,
+  ComposerConfig,
+  ComposerHandlers,
+  ComposerOptions,
+  ComposerState,
+  Message,
+  SendRule,
+  SentAttachment,
+  UploadProgress,
+} from "./types";
 
 /** Files pasted or dropped in the box: the app's `onFiles`, else the tray, else on to the editor. */
 function takeFiles(files: File[], view: EditorView): boolean {
@@ -49,6 +62,7 @@ function takeFiles(files: File[], view: EditorView): boolean {
 export function defineComposer({ attachments = false, placeholderDecoration = true }: ComposerOptions = {}): Extension {
   return union(
     definePlugin(composerPlugin(attachments)),
+    composerListener,
     // `cancelEdit`, `editLastMessage` and a refused send are events: the handler connected to the view now hears each, once.
     onEffect(cancelled, (_, { view }) => handlersOf(view).onCancel?.()),
     onEffect(editingLast, (_, { view }) => handlersOf(view).onEditLast?.()),

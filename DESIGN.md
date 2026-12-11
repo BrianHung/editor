@@ -168,7 +168,8 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
 - **Reading state.** A plugin's state, or a value worked out from a state, is `<thing>Of(state)`
   (`findOf`, `modeOf`); a yes or no is `is<Thing>(state)` (`isEditable`); at a position,
   `<thing>At(state, pos)` (`blockIdAt`). A plugin changes its state through effects (`defineEffect`),
-  every one of a transaction's read in order (`effectsIn(tr)`); never through `tr.setMeta`.
+  every one of a transaction's read in order (`effectsIn(tr)`), and last-wins (`effectOf`) only for a
+  kind declared `{ set: true }`; never through `tr.setMeta`.
 - **Dry runs.** A command with no `dispatch` only answers, from the state it is given, building no
   state of its own, as prosemirror-commands' do; a test runs every exported command so.
 - **Per-editor state.** A plugin factory (`definePlugin(() => …)`) runs once per editor, and

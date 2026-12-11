@@ -5,7 +5,7 @@ import {
   defineEffect,
   defineKeymap,
   definePlugin,
-  effectOf,
+  effectsOf,
   insertParagraph,
   Priority,
   union,
@@ -210,8 +210,8 @@ const foldPlugin = (labels: ToggleLabels) =>
     state: {
       init: (_, state) => ({ folded: new Set(), decorations: decorateAll(state.doc, new Set(), labels) }),
       apply(tr, prev) {
-        const flip = effectOf(tr, flipFold);
-        if (!tr.docChanged && !tr.selectionSet && flip === undefined) return prev;
+        const flips = effectsOf(tr, flipFold);
+        if (!tr.docChanged && !tr.selectionSet && !flips.length) return prev;
         let folded: ReadonlySet<number> = prev.folded;
         let refold = false;
         if (tr.docChanged && folded.size) {
@@ -220,13 +220,14 @@ const foldPlugin = (labels: ToggleLabels) =>
           refold = kept.size !== folded.size;
           folded = kept;
         }
-        if (flip !== undefined) {
+        // Each flip in turn: two of one toggle leave it as it was.
+        for (const flip of flips) {
           const out = new Set(folded);
           if (!out.delete(flip)) out.add(flip);
           folded = out;
           refold = true;
         }
-        if (tr.selectionSet && flip === undefined) {
+        if (tr.selectionSet && !flips.length) {
           const shown = reveal(tr, folded);
           refold ||= shown !== folded;
           folded = shown;

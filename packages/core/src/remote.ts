@@ -5,7 +5,7 @@ import { defineFacet, facetValue } from "./facet";
 // Another peer's edits, told apart from this editor's own.
 
 /** The effect that marks a transaction as another peer's edit. */
-export const remote = defineEffect<boolean>();
+export const remote = defineEffect<boolean>({ set: true });
 
 /** Tests that tell a collaboration binding's own transactions apart, by the binding's plugin key. */
 export const remoteTransactions = defineFacet<(tr: Transaction) => boolean>({ static: true, name: "remoteTransactions" });

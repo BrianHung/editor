@@ -1,4 +1,4 @@
-import { addEffects, defineMode, keysOf, remote, setMode, union } from "@editor-components/core";
+import { addEffects, defineMode, keysOf, remote, sequence, setMode, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { type EditorState, Plugin } from "prosemirror-state";
@@ -7,15 +7,19 @@ import {
   acceptCompletion,
   acceptCompletionAt,
   autocompleteOf,
+  closeCompletion,
   type Completion,
   type CompletionContext,
   completionKeys,
   type CompletionSource,
   completionSources,
   defineAutocomplete,
+  openCompletion,
   openCompletionWith,
   setCompletionList,
 } from "../src";
+import { openCompletionSubmenu } from "../src/commands";
+import { valid } from "../src/state";
 
 let current: ReturnType<typeof setup> | undefined;
 const editor = (...sources: CompletionSource[]) => (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources }))));
@@ -508,4 +512,33 @@ test("Enter on a waiting list with an option to pick picks it now, also when the
   expect(press("Enter")).toBe(true);
   expect(applied).toEqual(["Grace"]);
   expect(text(view)).toBe("Grace");
+});
+
+test("a transaction's effects apply in its order: closing then opening opens, two submenus nest", async () => {
+  const inner: Completion = { label: "Inner", submenu: [{ label: "Deepest" }] };
+  const source: CompletionSource = (ctx) => {
+    const t = ctx.trigger("/");
+    return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Outer", submenu: [inner] }] };
+  };
+  const { view, type, run } = (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [source] }))));
+  type("/");
+  await settle();
+  expect(run(sequence(closeCompletion, openCompletion))).toBe(true);
+  expect(status(view.state)).toBe("pending");
+  await settle();
+  expect(run(sequence(openCompletionSubmenu(0), openCompletionSubmenu(0)))).toBe(true);
+  expect(labels(view.state)).toEqual(["Deepest"]);
+  expect(autocompleteOf(view.state)?.path).toEqual([0, 0]);
+  expect(run(sequence(openCompletion, closeCompletion))).toBe(true);
+  expect(status(view.state)).toBeNull();
+});
+
+test("validFor is anchored at each end it leaves open, as CodeMirror's ensureAnchor", () => {
+  const { view } = editor();
+  const state = view.state.apply(view.state.tr.insertText("ab c", 1));
+  const result = { from: 1, options: [] };
+  expect(valid({ ...result, validFor: /^\w*/ }, state, 5)).toBe(false);
+  expect(valid({ ...result, validFor: /\w*$/ }, state, 5)).toBe(false);
+  expect(valid({ ...result, validFor: /^\w*$/ }, state, 3)).toBe(true);
+  expect(valid({ ...result, validFor: /[\w ]*/ }, state, 5)).toBe(true);
 });

@@ -3,7 +3,7 @@ import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-s
 import { Decoration, DecorationSet } from "prosemirror-view";
 
 const key = new PluginKey<boolean>("focus-mode");
-const setOn = defineEffect<boolean>();
+const setOn = defineEffect<boolean>({ set: true });
 
 /** Whether focus mode is on. */
 export const isFocusMode = (state: EditorState): boolean => !!key.getState(state);

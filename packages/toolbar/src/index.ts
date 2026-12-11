@@ -11,7 +11,7 @@ export interface BubbleMenuState {
 }
 
 const key = new PluginKey<BubbleMenuState>("bubble-menu");
-const setState = defineEffect<BubbleMenuState>();
+const setState = defineEffect<BubbleMenuState>({ set: true });
 
 /**
  * The toolbar over the selection was asked to take focus (`focusToolbar`, Alt+F10): an event, not

@@ -1,5 +1,5 @@
 import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
-import { addTransactionListener, defineKeymap, effectsOf, type Extension, Priority, union, withPriority } from "@editor-components/core";
+import { addTransactionListener, defineKeymap, effectsOf, type Extension, Priority, sequence, union, withPriority } from "@editor-components/core";
 import { logTransactions } from "@editor-components/core/binding";
 import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
@@ -7,6 +7,7 @@ import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import type { MediaUpload } from "@editor-components/media";
 import {
   addAttachments,
+  attachmentFilesOf,
   attachmentsOf,
   type ComposerHandlers,
   cancelEdit,
@@ -188,7 +189,7 @@ function uploads() {
 }
 
 const file = (name: string, type = "text/plain") => new File(["hello"], name, { type });
-const statuses = (state: Parameters<typeof attachmentsOf>[0]) => attachmentsOf(state).map((a) => `${a.file.name} ${a.status}`);
+const statuses = (state: Parameters<typeof attachmentsOf>[0]) => attachmentsOf(state).map((a) => `${a.name} ${a.status}`);
 
 test("files go in the tray, not the text, and upload as they go: progress, then where they went", async () => {
   const { upload, calls } = uploads();
@@ -197,9 +198,12 @@ test("files go in the tray, not the text, and upload as they go: progress, then 
   expect(run(addAttachments([file("a.txt"), file("b.png", "image/png")]))).toBe(true);
   expect(view.state.doc.textContent).toBe("");
   expect(statuses(view.state)).toEqual(["a.txt uploading", "b.png uploading"]);
-  expect(attachmentsOf(view.state)[1]?.preview).toBe("blob:b.png");
-  // An image has a preview to show; another file doesn't.
-  expect(attachmentsOf(view.state)[0]?.preview).toBeNull();
+  // The state holds what describes each file; the file and an image's preview are the view's.
+  const [a, b] = attachmentsOf(view.state);
+  expect(b).toMatchObject({ name: "b.png", type: "image/png", size: 5 });
+  expect(Object.values(b ?? {}).some((v) => v instanceof File)).toBe(false);
+  expect(attachmentFilesOf(view).get(b?.id ?? "")?.preview).toBe("blob:b.png");
+  expect(attachmentFilesOf(view).get(a?.id ?? "")).toMatchObject({ preview: null, file: { name: "a.txt" } });
   expect(isEmpty(view.state)).toBe(false);
   await settle();
   expect(calls.map((c) => c.file.name)).toEqual(["a.txt", "b.png"]);
@@ -236,6 +240,9 @@ test("send waits for every upload, then carries the files and empties the tray",
   expect(message?.text).toBe("");
   expect(message?.attachments.map((a) => [a.file.name, a.src])).toEqual([["notes.txt", "https://files/notes"]]);
   expect(attachmentsOf(view.state)).toEqual([]);
+  // Sent, the file leaves the view: it is the app's now.
+  await settle();
+  expect(attachmentFilesOf(view).get(message?.attachments[0]?.id ?? "")).toBeNull();
   expect(isEmpty(view.state)).toBe(true);
 });
 
@@ -598,4 +605,15 @@ test("files pasted or dropped go to onFiles when the app keeps them, else to the
   paste([file("b.txt")]);
   // With no upload, a file is ready as it goes in.
   expect(statuses(view.state)).toEqual(["b.txt done"]);
+});
+
+test("a transaction's tray effects apply in order: two attaches add both, attaching then removing leaves none", async () => {
+  const { view, run } = box({ attachments: true });
+  expect(run(sequence(addAttachments([file("a.txt")]), addAttachments([file("b.txt")])))).toBe(true);
+  // With no upload, each is ready as it goes in.
+  expect(statuses(view.state)).toEqual(["a.txt done", "b.txt done"]);
+  const [a, b] = attachmentsOf(view.state);
+  expect(run(sequence(removeAttachment(a?.id ?? ""), removeAttachment(b?.id ?? "")))).toBe(true);
+  expect(attachmentsOf(view.state)).toEqual([]);
+  expect(attachmentFilesOf(view).get(a?.id ?? "")).toBeNull();
 });

@@ -7,6 +7,7 @@ const key = new PluginKey<number | null>("code-language-menu");
 
 /** Open the language menu of the code block at a position, or close it (null). */
 const setMenu = defineEffect<number | null>({
+  set: true,
   map: (pos, mapping) => {
     if (pos === null) return null;
     const moved = mapping.mapResult(pos, 1);

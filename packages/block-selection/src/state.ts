@@ -5,4 +5,4 @@ import { PluginKey, type SelectionBookmark } from "prosemirror-state";
 export const key = new PluginKey<SelectionBookmark | null>("block-selection");
 
 /** Remember the selection from before a marquee drag (a bookmark), or forget it (null). */
-export const setBefore = defineEffect<SelectionBookmark | null>({ map: (bookmark, mapping) => bookmark?.map(mapping) ?? null });
+export const setBefore = defineEffect<SelectionBookmark | null>({ set: true, map: (bookmark, mapping) => bookmark?.map(mapping) ?? null });

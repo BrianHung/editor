@@ -19,7 +19,7 @@ import {
   ui,
   uploaded,
 } from "./state";
-import type { Attachment, ComposerConfig } from "./types";
+import type { ComposerConfig } from "./types";
 
 /** 12 random hex characters, from `getRandomValues`, which works on plain-http pages too. */
 const randomId = (): string => Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -96,18 +96,7 @@ export const addAttachments =
     const value = key.getState(state);
     const list = [...files];
     if (!value?.attachments || !list.length || !isEditable(state)) return false;
-    if (dispatch) {
-      const added = list.map(
-        (file): Attachment => ({
-          id: randomId(),
-          file,
-          preview: file.type.startsWith("image/") ? URL.createObjectURL(file) : null,
-          status: "uploading",
-          src: null,
-        }),
-      );
-      dispatch(ui(addEffects(state.tr, attached.of(added))));
-    }
+    dispatch?.(ui(addEffects(state.tr, attached.of(list.map((file) => ({ id: randomId(), file }))))));
     return true;
   };
 

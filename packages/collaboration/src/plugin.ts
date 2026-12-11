@@ -33,7 +33,7 @@ const key = new PluginKey<PluginState>("collaboration-cursors");
 const NONE: readonly Collaborator[] = [];
 
 /** Replaces who is here, with positions in the document of the transaction it is on. */
-const replaceCollaborators = defineEffect<readonly Collaborator[]>();
+const replaceCollaborators = defineEffect<readonly Collaborator[]>({ set: true });
 
 const hasCursor = (c: Collaborator): c is Collaborator & { anchor: number; head: number } => c.anchor != null && c.head != null;
 

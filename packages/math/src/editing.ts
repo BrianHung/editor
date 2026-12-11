@@ -51,6 +51,7 @@ interface PluginState {
 
 /** Opens an equation in a popover, or with `null` closes it. */
 const setOpen = defineEffect<Omit<Open, "opened"> | null>({
+  set: true,
   map: (open, mapping) => {
     if (!open) return null;
     const moved = mapping.mapResult(open.pos, 1);
