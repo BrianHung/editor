@@ -163,19 +163,19 @@ describe("flat lists in and out", () => {
 
   test("Markdown round-trips each kind and its nesting", () => {
     const { view } = (current = setup(union(defineBasicExtension({ lists: "flat" }), defineExtensionsMarkdown())));
-    const markdown = "- a\n  1. b\n  2. c\n  - d\n- [x] done\n  - under\n- [ ] todo\n\n1. next\n";
+    const markdown = "- a\n  1. b\n  2. c\n\n  - d\n- [x] done\n  - under\n- [ ] todo\n\n1. next\n";
     const format = markdownOf(view.state);
     const doc = format.parse(markdown);
     expect(outline(doc)).toBe('bullet("a" ordered("b") ordered("c") bullet("d")) task[x]("done" bullet("under")) task("todo") ordered("next")');
     expect(format.serialize(doc)).toBe(markdown);
   });
 
-  test("copied out, items are plain lists with checkboxes, and paste back the same", () => {
+  test("copied out, items are plain lists with checkboxes, their text the words, and paste back the same", () => {
     const { view } = page('<ul><li data-list-kind="task" data-list-checked><p>done</p><ul><li><p>under</p></li></ul></li></ul><ol><li><p>one</p></li></ol>');
     const { dom, text } = view.serializeForClipboard(view.state.doc.slice(0, view.state.doc.content.size));
     expect(dom.innerHTML).toContain('<li><input type="checkbox" checked=""><p>done</p><ul><li><p>under</p></li></ul></li>');
     expect(dom.innerHTML).toContain("<ol><li>");
-    expect(text).toBe("- [x] done\n  - under\n1. one");
+    expect(text).toBe("done\n\nunder\n\none");
     const into = setup(defineBasicExtension({ lists: "flat" }), dom.innerHTML);
     expect(outline(into.view.state.doc)).toBe(outline(view.state.doc));
     into.destroy();

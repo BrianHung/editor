@@ -214,6 +214,15 @@ test("copy: a line break inside one block is a newline in the text, as getText r
   expect(copy(root, first, 0, second, 6).get("text/plain")).toBe("first\nsecond");
 });
 
+test("copy: without Markdown, blocks are their text a blank line apart, a divider nothing", () => {
+  const { container } = show({ extension, markdown: "One\n\n---\n\nTwo" });
+  const root = content(container);
+  const range = document.createRange();
+  range.setStart(textIn(root.querySelector("p")), 0);
+  range.setEnd(textIn(root.querySelector("p:last-child")), 3);
+  expect(copyOf(range, root, docSchema())?.text).toBe("One\n\nTwo");
+});
+
 test("copy: a selection that leaves the message is the page's to copy", () => {
   const { container } = show({ extension, markdown: "One\n\nTwo" });
   const root = content(container);

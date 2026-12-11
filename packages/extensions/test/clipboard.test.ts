@@ -345,32 +345,26 @@ describe("copied out", () => {
     expect(html).not.toContain("contenteditable");
   });
 
-  test("as plain text with list markers, to-do boxes, quotes and tab-separated rows", () => {
+  test("as plain text, the words: blocks a blank line apart (Markdown is defineMarkdownCopy's)", () => {
     const ed = editor(content);
-    expect(copyAll(ed).text).toBe(
-      [
-        "Plan",
-        "",
-        "Some bold and red words.",
-        "",
-        "- One",
-        "  - Nested",
-        "- Two",
-        "",
-        "3. Three",
-        "4. Four",
-        "",
-        "- [x] Done",
-        "- [ ] Open",
-        "",
-        "const a = 1;",
-        "",
-        "> Quoted",
-        "",
-        "Name\tRole",
-        "Ada\tEngineer",
-      ].join("\n"),
-    );
+    const words = [
+      "Plan",
+      "Some bold and red words.",
+      "One",
+      "Nested",
+      "Two",
+      "Three",
+      "Four",
+      "Done",
+      "Open",
+      "const a = 1;",
+      "Quoted",
+      "Name",
+      "Role",
+      "Ada",
+      "Engineer",
+    ];
+    expect(copyAll(ed).text).toBe(words.join("\n\n"));
   });
 
   test("part of one block is its words alone", () => {

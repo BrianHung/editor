@@ -8,6 +8,7 @@ import { defineFacet, facets, facetValue } from "./facet";
 import { htmlDocument } from "./html";
 import { logTransactions } from "./listen";
 import { resolve } from "./resolve";
+import { leafText } from "./text";
 
 /*
  * Thin helpers over ProseMirror's EditorState and EditorView: there is no editor object of ours.
@@ -235,11 +236,9 @@ export function getHTML(doc: Node, { serializer = DOMSerializer.fromSchema(doc.t
   return el.innerHTML;
 }
 
-/** A document's text, blocks separated by `separator` (a blank line), line breaks as newlines. */
+/** A document's text, blocks `separator` apart (a blank line), leaves as their `leafText`. */
 export function getText(doc: Node, separator = "\n\n"): string {
-  // A leaf with its own `leafText` (a mention, an equation) reads as that, a line break
-  // (`linebreakReplacement`) as a newline, and any other (an image, a divider) as nothing.
-  return doc.textBetween(0, doc.content.size, separator, (leaf) => leaf.type.spec.leafText?.(leaf) ?? (leaf.type.spec.linebreakReplacement ? "\n" : ""));
+  return doc.textBetween(0, doc.content.size, separator, leafText);
 }
 
 /**

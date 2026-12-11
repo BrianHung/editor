@@ -27,8 +27,7 @@ export interface ClipboardOptions {
  *   gone, and Notion's blocks (read from its own clipboard data when it is there) as to-dos, toggles,
  *   callouts, colors, code with its language and tables. `<details>` is a toggle list.
  * - Copied, HTML has to-dos as checkbox lists, code with a `language-*` class and tables with borders,
- *   and plain text has list markers and tables as tab-separated rows, unless another extension writes
- *   plain text (Markdown's `defineMarkdownCopy`).
+ *   and plain text is the words, unless another extension writes it (Markdown's `defineMarkdownCopy`).
  *
  * Pasted colors are kept as `defineColor({ paste })` says; by default they are dropped.
  */

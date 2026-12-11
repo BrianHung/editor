@@ -21,7 +21,7 @@ function onlyTextblock(content: Fragment): Node | null {
 function asText(content: Fragment): Fragment {
   const nodes: Node[] = [];
   content.forEach((node) => {
-    const text = node.isInline && node.isLeaf && !node.isText ? node.type.spec.leafText?.(node) : undefined;
+    const text = node.isInline && node.isLeaf && !node.isText ? leafText(node) : "";
     if (text && !text.includes("\n")) nodes.push(node.type.schema.text(text, node.marks));
     else nodes.push(node.isLeaf ? node : node.copy(asText(node.content)));
   });
