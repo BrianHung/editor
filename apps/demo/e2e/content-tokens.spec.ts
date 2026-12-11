@@ -350,17 +350,57 @@ test("the text's letter-spacing is --editor-letter-spacing's, and its surroundin
   await expect(root.locator("h2")).toHaveCSS("letter-spacing", "-0.1px");
 });
 
+/** The pixels at the middle of a swatch, selected or not. */
+async function highlight(page: Page, swatch: string, selected = true) {
+  await page.evaluate(
+    ([swatch, selected]) => {
+      const selection = getSelection()!;
+      selection.removeAllRanges();
+      if (selected) selection.selectAllChildren(document.querySelector(swatch)!);
+    },
+    [swatch, selected] as const,
+  );
+  const box = (await page.locator(swatch).boundingBox())!;
+  return page.screenshot({ clip: { x: box.x + box.width / 2 - 4, y: box.y + box.height / 2 - 4, width: 8, height: 8 } });
+}
+
 test("--editor-selection-background colors selected text in the editor alone; unset, the page's own selection shows", async ({ page }) => {
   const root = await blocks(page);
-  const selection = () =>
-    page.evaluate(() => {
-      const editor = document.querySelector("[data-test-blocks] p")!;
-      return [getComputedStyle(editor, "::selection").backgroundColor, getComputedStyle(document.body, "::selection").backgroundColor];
-    });
-  const [inEditor, onPage] = await selection();
-  expect(inEditor).toBe(onPage);
+  // A run of spaces in the editor and one like it outside, drawn only by their highlight.
+  const inEditor = "[data-test-swatch]";
+  const onPage = "[data-test-page-swatch]";
+  await page.evaluate(() => {
+    const swatch = (name: string) => `<p><span ${name} style="font: 32px/48px monospace; white-space: pre; color: transparent">        </span></p>`;
+    document.querySelector("[data-test-blocks]")!.insertAdjacentHTML("afterbegin", swatch("data-test-swatch"));
+    document.body.insertAdjacentHTML("afterbegin", swatch("data-test-page-swatch"));
+  });
+
+  // In a page with no ::selection of its own, the editor's selected text has the browser's highlight, as the page's does.
+  await page.evaluate(() => {
+    const strip = (rules: CSSRuleList, remove: (i: number) => void) => {
+      for (let i = rules.length - 1; i >= 0; i--) {
+        const rule = rules[i];
+        if (rule instanceof CSSStyleRule && rule.selectorText.endsWith("::selection") && !rule.selectorText.includes("editor-content")) remove(i);
+        else if (rule instanceof CSSGroupingRule) strip(rule.cssRules, (j) => rule.deleteRule(j));
+      }
+    };
+    for (const sheet of document.styleSheets) strip(sheet.cssRules, (i) => sheet.deleteRule(i));
+  });
+  const browser = await highlight(page, onPage);
+  expect(browser).not.toEqual(await highlight(page, onPage, false));
+  expect(await highlight(page, inEditor)).toEqual(browser);
+
+  // A page's own ::selection shows in the editor too.
+  await page.addStyleTag({ content: "::selection { background: rgb(255, 200, 0) }" });
+  const colors = () =>
+    page.evaluate((swatches) => swatches.map((s) => getComputedStyle(document.querySelector(s)!, "::selection").backgroundColor), [inEditor, onPage]);
+  expect(await colors()).toEqual(["rgb(255, 200, 0)", "rgb(255, 200, 0)"]);
+  expect(await highlight(page, inEditor)).toEqual(await highlight(page, onPage));
+
+  // Set, the token colors the editor's selected text alone.
   await root.evaluate((el) => el.style.setProperty("--editor-selection-background", "rgb(35, 131, 226)"));
-  expect(await selection()).toEqual(["rgb(35, 131, 226)", onPage]);
+  expect(await colors()).toEqual(["rgb(35, 131, 226)", "rgb(255, 200, 0)"]);
+  expect(await highlight(page, inEditor)).not.toEqual(await highlight(page, onPage));
 });
 
 /** Where a list's markers and text are, and how they are drawn. */

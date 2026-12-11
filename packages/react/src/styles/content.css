@@ -743,10 +743,20 @@
   background: color-mix(in srgb, var(--editor-collab-color) var(--editor-collab-selection-mix), transparent);
 }
 
-/* Selected text in --editor-selection-background, above a page's own ::selection. Unset, the
-   declaration is invalid, so the highlight inherits the page's, as it does outside the editor. */
-[data-slot="editor-content"] ::selection {
-  background: var(--editor-selection-background);
+/*
+ * Selected text in --editor-selection-background, above a page's own ::selection. Unset, the rule is
+ * off, so the page's highlight shows, or the browser's: a background whose var() is unset is invalid,
+ * and an invalid one is transparent, not the page's. The query asks the editor by name, since
+ * Chromium keeps a selection's highlight from before the token was set when it asks the nearest
+ * element instead; a container-name of your own on the editor turns the rule off.
+ */
+:where([data-slot="editor-content"]) {
+  container-name: editor-content;
+}
+@container editor-content not style(--editor-selection-background: initial) {
+  [data-slot="editor-content"] ::selection {
+    background: var(--editor-selection-background);
+  }
 }
 
 /* While blocks are selected the browser's selection is hidden; above an app's own ::selection. */

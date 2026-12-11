@@ -317,7 +317,7 @@
   /* A text background's corners (`defineColor`). Its colors are the app's palette: --editor-color-<name> and --editor-background-<name> */
   --editor-highlight-radius: 3px;
   /* Selected text while focus is in a popover or menu. Unset, with a fallback: selected text while the
-     editor has focus, --editor-selection-background (the page's own ::selection) */
+     editor has focus, --editor-selection-background (the page's own ::selection, or the browser's) */
   --editor-inactive-selection: light-dark(rgb(35 131 226 / 0.18), rgb(35 131 226 / 0.35));
   /* Blocks selected as blocks (`defineBlockSelection`), and the box dragged from the margin to select them */
   --editor-block-selection: rgb(35 131 226 / 0.14);
