@@ -1,5 +1,6 @@
 import {
   addEffects,
+  changedMapping,
   defineEffect,
   defineKeymap,
   definePlugin,
@@ -438,7 +439,7 @@ export function defineBlockSelection({ marquee: box = true, margin = 120, typing
           init: () => null,
           apply: (tr, before) => {
             const set = effectOf(tr, setBefore);
-            return set !== undefined ? set : before && tr.docChanged ? before.map(tr.mapping) : before;
+            return set !== undefined ? set : before && tr.docChanged ? before.map(changedMapping(tr)) : before;
           },
         },
         props: {

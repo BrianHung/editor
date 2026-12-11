@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, definePlugin, effectOf, type Extension, hasEffect } from "@editor-components/core";
+import { addEffects, changedMapping, changedRanges, defineEffect, definePlugin, effectOf, type Extension, hasEffect } from "@editor-components/core";
 import type * as Pierre from "@pierre/highlights";
 import type {
   CodeToTokensBaseOptions,
@@ -340,30 +340,26 @@ function codeHighlightsPlugin({ highlights, loadLanguage, options: given }: Code
     return out;
   }
 
-  /** The ranges `tr` replaced, in its final document. */
-  function touchedRanges(tr: Transaction): [number, number][] {
-    const ranges: [number, number][] = [];
-    tr.mapping.maps.forEach((map, i) => {
-      const rest = tr.mapping.slice(i + 1);
-      map.forEach((_oldFrom, _oldTo, from, to) => {
-        ranges.push([rest.map(from, -1), rest.map(to, 1)]);
-      });
-    });
-    return ranges;
-  }
-
   function apply(tr: Transaction, value: HighlightState, state: EditorState): HighlightState {
     const loaded = hasEffect(tr, loadedEffect);
     const painted = effectOf(tr, paintEffect) ?? null;
     if (!tr.docChanged && !loaded && painted === null) return value;
-    const decorations = value.decorations.map(tr.mapping, tr.doc);
+    // Through `changedMapping`, so a binding's whole-document replace keeps what it didn't change.
+    const mapping = changedMapping(tr);
+    const decorations = value.decorations.map(mapping, tr.doc);
     const mapped = new Map<number, Block>();
     for (const [pos, block] of value.blocks) {
-      const result = tr.mapping.mapResult(pos, 1);
+      const result = mapping.mapResult(pos, 1);
       if (!result.deleted) mapped.set(result.pos, block);
     }
     if (!pierre) return paint(state.doc, decorations, mapped, painted, value.edited);
-    return update(state.doc, decorations, mapped, loaded, touchedRanges(tr));
+    return update(
+      state.doc,
+      decorations,
+      mapped,
+      loaded,
+      changedRanges([tr]).map(({ from, to }): [number, number] => [from, to]),
+    );
   }
 
   return new Plugin<HighlightState>({

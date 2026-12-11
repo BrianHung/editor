@@ -1,5 +1,6 @@
 import {
   addEffects,
+  changedMapping,
   defineEffect,
   defineFacet,
   definePlugin,
@@ -52,8 +53,9 @@ const pastedLinks = new Plugin<PastedLink | null>({
       if (set) return set;
       if (!link || !(tr.docChanged || tr.selectionSet)) return link;
       if (!isRemoteTransaction(tr, state)) return null;
-      const from = tr.mapping.mapResult(link.from, 1);
-      const to = tr.mapping.mapResult(link.to, -1);
+      const mapping = changedMapping(tr);
+      const from = mapping.mapResult(link.from, 1);
+      const to = mapping.mapResult(link.to, -1);
       return from.deletedAcross || to.deletedAcross || to.pos - from.pos !== link.to - link.from ? null : { ...link, from: from.pos, to: to.pos };
     },
   },

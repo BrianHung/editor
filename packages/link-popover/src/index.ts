@@ -1,4 +1,4 @@
-import { addEffects, defineCommand, defineEffect, definePlugin, effectOf, isRemoteTransaction, Priority, union } from "@editor-components/core";
+import { addEffects, changedMapping, defineCommand, defineEffect, definePlugin, effectOf, isRemoteTransaction, Priority, union } from "@editor-components/core";
 import { linkAt, setLink } from "@editor-components/extensions/link";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -65,7 +65,8 @@ function linkPopoverPlugin() {
         // Another peer's edit maps what is open; a click, a key or an edit here closes the editor.
         if (editing && !isRemoteTransaction(tr, state) && (tr.selectionSet || tr.docChanged)) editing = false;
         if (dismissed) {
-          const range = { from: tr.mapping.map(dismissed.from, 1), to: tr.mapping.map(dismissed.to, -1) };
+          const mapping = changedMapping(tr);
+          const range = { from: mapping.map(dismissed.from, 1), to: mapping.map(dismissed.to, -1) };
           const link = linkAt(state);
           // In another link, or none: the next one shows.
           dismissed = link && link.from < Math.max(range.to, range.from + 1) && link.to > range.from ? range : null;

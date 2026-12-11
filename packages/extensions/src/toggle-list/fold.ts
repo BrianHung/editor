@@ -1,4 +1,16 @@
-import { addEffects, defineEffect, defineKeymap, definePlugin, effectOf, insertParagraph, Priority, union, withPriority } from "@editor-components/core";
+import {
+  addEffects,
+  changedMapping,
+  changedRanges,
+  defineEffect,
+  defineKeymap,
+  definePlugin,
+  effectOf,
+  insertParagraph,
+  Priority,
+  union,
+  withPriority,
+} from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -160,19 +172,16 @@ function decorationsBetween(doc: Node, from: number, to: number, folded: Readonl
  * touched, so typing in a long page doesn't walk all of it.
  */
 function redecorate(tr: Transaction, set: DecorationSet, folded: ReadonlySet<number>, labels: ToggleLabels): DecorationSet {
-  const { doc, mapping } = tr;
-  let mapped = set.map(mapping, doc);
-  mapping.maps.forEach((map, i) => {
-    const after = mapping.slice(i + 1);
-    map.forEach((_oldFrom, _oldTo, newFrom, newTo) => {
-      const $from = doc.resolve(after.map(newFrom, -1));
-      const $to = doc.resolve(after.map(newTo, 1));
-      const from = $from.depth ? $from.before(1) : $from.pos;
-      const to = $to.depth ? $to.after(1) : $to.pos;
-      mapped = mapped.remove(mapped.find(from, to, () => true).filter((d) => d.from >= from && d.to <= to));
-      mapped = mapped.add(doc, decorationsBetween(doc, from, to, folded, labels));
-    });
-  });
+  const { doc } = tr;
+  let mapped = set.map(changedMapping(tr), doc);
+  for (const range of changedRanges([tr])) {
+    const $from = doc.resolve(range.from);
+    const $to = doc.resolve(range.to);
+    const from = $from.depth ? $from.before(1) : $from.pos;
+    const to = $to.depth ? $to.after(1) : $to.pos;
+    mapped = mapped.remove(mapped.find(from, to, () => true).filter((d) => d.from >= from && d.to <= to));
+    mapped = mapped.add(doc, decorationsBetween(doc, from, to, folded, labels));
+  }
   return mapped;
 }
 
@@ -201,7 +210,8 @@ const foldPlugin = (labels: ToggleLabels) =>
         let folded: ReadonlySet<number> = prev.folded;
         let refold = false;
         if (tr.docChanged && folded.size) {
-          const kept = new Set([...folded].map((p) => tr.mapping.map(p)).filter((p) => isToggleAt(tr.doc, p)));
+          const mapping = changedMapping(tr);
+          const kept = new Set([...folded].map((p) => mapping.map(p)).filter((p) => isToggleAt(tr.doc, p)));
           refold = kept.size !== folded.size;
           folded = kept;
         }

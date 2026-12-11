@@ -11,6 +11,8 @@ import { linkAt, normalizeHref, removeLink, setLink } from "../src/link";
 import { continueList, toggleOrderedList } from "../src/list";
 import { definePlaceholder } from "../src/placeholder";
 import { setToggleHeading } from "../src/toggle-heading";
+import { isFolded, toggleFold } from "../src/toggle-list";
+import { EditorView } from "prosemirror-view";
 import { defineTrailingNode } from "../src/trailing-node";
 import { defineTypography } from "../src/typography";
 import { defineBasicExtension } from "../src/basic";
@@ -571,4 +573,24 @@ describe("focus mode", () => {
     expect(focused()).toEqual([]);
     s.destroy();
   });
+});
+
+test("a binding that replaces the whole document on a remote keystroke (y-prosemirror) keeps the toggles folded here", () => {
+  const { peers, sync } = collabPeers(
+    "<p>intro</p><ul data-node='toggle_list'><li><p>summary</p><p>body</p></li></ul>",
+    { ada: defineBasicExtension(), bo: defineBasicExtension() },
+    { wholeDocument: true },
+  );
+  const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
+  const view = new EditorView(document.createElement("div"), { state: bo.state });
+  // Bo folds the toggle; folding is his own, not the document's.
+  toggleFold(8)(bo.state, (tr) => bo.edit(() => tr));
+  ada.edit((s) => s.tr.insertText("x", 1));
+  sync();
+  view.updateState(bo.state);
+  expect(bo.state.doc.firstChild?.textContent).toBe("xintro");
+  expect(isFolded(bo.state, 9)).toBe(true);
+  expect(view.dom.querySelector("ul[data-node=toggle_list] > li")?.hasAttribute("data-folded")).toBe(true);
+  expect(view.dom.querySelectorAll("[data-slot=toggle-button]")).toHaveLength(1);
+  view.destroy();
 });

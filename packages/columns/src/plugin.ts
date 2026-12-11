@@ -1,4 +1,4 @@
-import { addEffects, changedRanges, defineEffect, effectOf, hasEffect, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, changedMapping, changedRanges, defineEffect, effectOf, hasEffect, isRemoteTransaction } from "@editor-components/core";
 import { type Node, Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { ReplaceAroundStep } from "prosemirror-transform";
@@ -255,7 +255,7 @@ export function columnsPlugin() {
         if (tr.docChanged) {
           drop = null;
           if (preview) {
-            const mapped = tr.mapping.mapResult(preview.pos, 1);
+            const mapped = changedMapping(tr).mapResult(preview.pos, 1);
             preview = mapped.deleted ? null : { ...preview, pos: mapped.pos };
           }
           // Another peer's edit isn't repaired here as it arrives (its writer repairs its own), but

@@ -105,6 +105,42 @@ test("with two peers, an edit moves the anchors on both, and only the peer that 
   for (const v of views) v.destroy();
 });
 
+test("a binding that replaces the whole document on each remote change (y-prosemirror) keeps every anchor on its text", () => {
+  const { peers, sync } = collabPeers(
+    "<p>hello world</p><p>second line</p>",
+    { ada: union(defineBasicExtension(), defineComments()), bob: union(defineBasicExtension(), defineComments()) },
+    { wholeDocument: true },
+  );
+  const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
+  for (const peer of peers)
+    setComments([
+      { id: "a", from: 7, to: 12 },
+      { id: "b", from: 14, to: 20 },
+    ])(peer.state, (tr) => peer.edit(() => tr));
+  // A keystroke before both, one between them, and one inside the second.
+  ada.edit((state) => state.tr.insertText("oh ", 1));
+  sync();
+  expect(bob.state.doc.textContent).toBe("oh hello worldsecond line");
+  expect(ranges(bob.state)).toEqual([
+    { id: "a", from: 10, to: 15, orphaned: false },
+    { id: "b", from: 17, to: 23, orphaned: false },
+  ]);
+  // Each keystroke on its own, as the binding sends them.
+  ada.edit((state) => state.tr.insertText("!", 15));
+  sync();
+  ada.edit((state) => state.tr.insertText("-", 20));
+  sync();
+  expect(ranges(bob.state)).toEqual([
+    { id: "a", from: 10, to: 15, orphaned: false },
+    { id: "b", from: 18, to: 25, orphaned: false },
+  ]);
+  expect(ranges(bob.state)).toEqual(ranges(ada.state));
+  // Its text gone on the other peer, it is orphaned here too.
+  ada.edit((state) => state.tr.delete(10, 15));
+  sync();
+  expect(ranges(bob.state)[0]).toMatchObject({ id: "a", orphaned: true });
+});
+
 test("each change made here is reported once, when the view is shown several at once, and another peer's never", () => {
   const reports = { ada: vi.fn(), bob: vi.fn() };
   const { peers, sync } = collabPeers("<p>hello world</p>", {

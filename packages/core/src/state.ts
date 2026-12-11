@@ -179,7 +179,9 @@ const narrowed = new WeakMap<Transaction, { steps: number; mapping: Mapping }>()
  * each change another peer makes) replaces it whole, so its own map says everything changed and
  * maps every position to an end of the document. This one moves a position before the change not
  * at all and one after it by what the change added or removed, as a step of that change would:
- * what a plugin maps its decorations or positions through to keep them across such a change.
+ * what a plugin maps its decorations or positions through to keep them across such a change. Two
+ * changes far apart in one replace count as one, from the first to the last, as a binding that
+ * batches keystrokes sends them.
  */
 export function changedMapping(tr: Transaction): Mapping {
   const known = narrowed.get(tr);

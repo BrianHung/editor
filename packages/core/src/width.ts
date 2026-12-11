@@ -4,7 +4,7 @@ import { Decoration, DecorationSet } from "prosemirror-view";
 import { defineNodeAttr, definePlugin } from "./builtins";
 import { type Extension, union } from "./extension";
 import { defineFacet, type Facet } from "./facet";
-import { changedRanges } from "./state";
+import { changedMapping, changedRanges } from "./state";
 
 /**
  * How wide a block sits on a page, past its text column: `"wide"`, a little wider than the text, or
@@ -46,10 +46,11 @@ const widthTypes: Facet<WidthInput> = defineFacet<WidthInput>({
       key,
       state: {
         init: (_, state) => decorate(state.doc),
-        // Mapped, and the top-level blocks the edit wrote decorated again.
+        // Mapped (through `changedMapping`, so a whole-document replace keeps the rest), and the
+        // top-level blocks the edit wrote decorated again.
         apply(tr, set) {
           if (!tr.docChanged) return set;
-          set = set.map(tr.mapping, tr.doc);
+          set = set.map(changedMapping(tr), tr.doc);
           for (const { from, to } of changedRanges([tr])) {
             const add: Decoration[] = [];
             let start = from;

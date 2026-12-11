@@ -1,4 +1,4 @@
-import { addEffects, defineCommand, defineEffect, definePlugin, effectOf, isRemoteTransaction, Priority, union } from "@editor-components/core";
+import { addEffects, changedMapping, defineCommand, defineEffect, definePlugin, effectOf, isRemoteTransaction, Priority, union } from "@editor-components/core";
 import { type BlockRange, blockRangeOf, blockRangeAt } from "@editor-components/extensions/block-actions";
 import { type Command, type EditorState, Plugin, PluginKey, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -245,7 +245,7 @@ export function defineBlockHandle() {
         let { hovered } = value;
         if (hovered !== null && tr.docChanged) {
           if (isRemoteTransaction(tr, state)) {
-            const mapped = tr.mapping.mapResult(hovered, 1);
+            const mapped = changedMapping(tr).mapResult(hovered, 1);
             hovered = mapped.deletedAfter ? null : mapped.pos;
           } else if (!value.dragging) hovered = null;
         }

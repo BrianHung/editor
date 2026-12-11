@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, type Effect, effectOf, effectsOf, hasEffect, isEditable } from "@editor-components/core";
+import { addEffects, changedMapping, defineEffect, type Effect, effectOf, effectsOf, hasEffect, isEditable } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { AttrStep, ReplaceStep, type StepMap } from "prosemirror-transform";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -138,8 +138,9 @@ function changeKind(tr: Transaction, before: EditorState): "typing" | "backspace
     if (step.slice.size === 0 && empty && step.to === from && tr.selection.head === step.from) return "backspace";
   }
   // Untouched by the edit: not at an insertion point, not deleted, and still where the edit put it.
-  const left = tr.mapping.mapResult(head, -1);
-  const right = tr.mapping.mapResult(head, 1);
+  const mapping = changedMapping(tr);
+  const left = mapping.mapResult(head, -1);
+  const right = mapping.mapResult(head, 1);
   return empty && !left.deleted && left.pos === right.pos && tr.selection.head === left.pos ? "mapped" : "other";
 }
 
@@ -170,8 +171,10 @@ function stillIn(result: CompletionResult, pos: number): boolean {
 function updateActive(a: Active, kind: ReturnType<typeof changeKind>, tr: Transaction, state: EditorState, typing: boolean): Active {
   if (kind === "other") return inactive;
   let next = a;
-  if (tr.docChanged && (a.result || a.request))
-    next = { ...a, result: a.result && mapResult(a.result, tr.mapping), maps: a.request ? [...a.maps, ...tr.mapping.maps] : a.maps };
+  if (tr.docChanged && (a.result || a.request)) {
+    const mapping = changedMapping(tr);
+    next = { ...a, result: a.result && mapResult(a.result, mapping), maps: a.request ? [...a.maps, ...mapping.maps] : a.maps };
+  }
   if (kind === "typing" && next.state === INACTIVE && typing) return pending(false);
   if (kind !== "none" && next.state !== INACTIVE && next.result) {
     const pos = cursor(state);
@@ -329,7 +332,7 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
         // Another set of sources (the editor was reconfigured): start each one afresh.
         if (value.active.length !== sources.length) value = { ...value, active: sources.map(() => inactive), open: null };
         let active = value.active.map((a) => updateActive(a, kind, tr, state, activateOnTyping));
-        let dismissed = value.dismissed === null || kind === "other" ? null : tr.mapping.map(value.dismissed, -1);
+        let dismissed = value.dismissed === null || kind === "other" ? null : changedMapping(tr).map(value.dismissed, -1);
         // The cursor back at the range's start (the trigger deleted) or before it has left the word.
         if (dismissed !== null && (cursor(state) ?? -1) <= dismissed) dismissed = null;
         // A held key is for the text it was pressed on: an edit, a move or a closed list lets it go.

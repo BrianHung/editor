@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, effectOf } from "@editor-components/core";
+import { addEffects, changedMapping, defineEffect, effectOf } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { targetCodeBlock } from "./schema";
 
@@ -21,7 +21,7 @@ export const languageMenuPlugin = () =>
         const set = effectOf(tr, setMenu);
         if (set !== undefined) return set;
         if (open === null) return null;
-        const mapped = tr.mapping.mapResult(open);
+        const mapped = changedMapping(tr).mapResult(open);
         return mapped.deleted || !state.doc.nodeAt(mapped.pos)?.type.spec.code ? null : mapped.pos;
       },
     },

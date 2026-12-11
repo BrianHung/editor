@@ -1,6 +1,6 @@
-import { addEffects, createState, definePlugin, type Extension, filterDispatch, remote, union } from "@editor-components/core";
+import { addEffects, changedMapping, createState, definePlugin, type Extension, filterDispatch, remote, union } from "@editor-components/core";
 import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirror-collab";
-import type { EditorState, Transaction } from "prosemirror-state";
+import { EditorState, type Transaction } from "prosemirror-state";
 import { Step } from "prosemirror-transform";
 
 /** One person's copy of a shared document. */
@@ -11,43 +11,95 @@ export interface Peer {
   edit(make: (state: EditorState) => Transaction): void;
 }
 
+/** Options for `collabPeers`. */
+export interface CollabPeersOptions {
+  /**
+   * Deliver each remote change as one step that replaces the whole document with what it is now, as
+   * y-prosemirror does, rather than as the steps that made it (prosemirror-collab). The selection is
+   * kept where it was in the text, as y-prosemirror keeps it through relative positions.
+   */
+  wholeDocument?: boolean;
+}
+
 /**
  * Peers editing one document through prosemirror-collab, the way a collaboration binding runs them:
  * each edits its own state, and `sync()` sends what each wrote to a central authority and hands it
  * to the others as remote transactions (`receiveTransaction`, with the `remote` effect), rebasing whatever they hadn't sent.
  * Edits made between two syncs are concurrent. Every peer starts from the same `content`.
+ *
+ * With `wholeDocument`, each peer's state never sees a remote step: a copy of it beside it runs
+ * prosemirror-collab, and the state gets each change the copy takes in as one whole-document replace.
  */
-export function collabPeers(content: string | Record<string, unknown>, extensions: Record<string, Extension>) {
+export function collabPeers(
+  content: string | Record<string, unknown>,
+  extensions: Record<string, Extension>,
+  { wholeDocument = false }: CollabPeersOptions = {},
+) {
   // Steps travel as JSON, as over a network: each peer has its own schema.
   const log: { step: Record<string, unknown>; client: string }[] = [];
-  const peers: Peer[] = Object.entries(extensions).map(([name, extension]) => {
-    const peer: Peer = {
+  const peers = Object.entries(extensions).map(([name, extension]) => {
+    const state = createState(
+      wholeDocument
+        ? extension
+        : union(
+            extension,
+            definePlugin(() => collab({ clientID: name })),
+          ),
+      { content },
+    );
+    // What runs prosemirror-collab: the state itself, or the copy beside it.
+    let shadow = wholeDocument ? EditorState.create({ schema: state.schema, doc: state.doc, plugins: [collab({ clientID: name })] }) : null;
+    /** The copy takes every step the state takes, so its unsent steps are the state's. */
+    const follow = (transactions: readonly Transaction[]) => {
+      if (!shadow) return;
+      const tr = shadow.tr;
+      for (const t of transactions) for (const step of t.steps) tr.step(step);
+      if (tr.docChanged) shadow = shadow.apply(tr);
+    };
+    const peer: Peer & { collabState: EditorState } = {
       name,
-      state: createState(
-        union(
-          extension,
-          definePlugin(() => collab({ clientID: name })),
-        ),
-        { content },
-      ),
-      edit(make) {
+      state,
+      edit(make: (state: EditorState) => Transaction) {
         const tr = filterDispatch(peer.state, make(peer.state));
-        if (tr) peer.state = peer.state.apply(tr);
+        if (!tr) return;
+        const applied = peer.state.applyTransaction(tr);
+        peer.state = applied.state;
+        follow(applied.transactions);
+      },
+      get collabState() {
+        return shadow ?? peer.state;
+      },
+      set collabState(next: EditorState) {
+        if (!shadow) {
+          peer.state = next;
+          return;
+        }
+        shadow = next;
+        if (next.doc.eq(peer.state.doc)) return;
+        // One step from 0 to the end, as y-prosemirror writes another peer's change.
+        const before = peer.state;
+        const tr = addEffects(before.tr.replaceWith(0, before.doc.content.size, next.doc.content), remote.of(true)).setMeta("addToHistory", false);
+        tr.setSelection(before.selection.map(tr.doc, changedMapping(tr)));
+        const applied = before.applyTransaction(tr);
+        peer.state = applied.state;
+        // What plugins append to it is this peer's own, to send.
+        follow(applied.transactions.slice(1));
       },
     };
     return peer;
   });
 
-  const receive = (peer: Peer) => {
-    const version = getVersion(peer.state);
+  const receive = (peer: (typeof peers)[number]) => {
+    const state = peer.collabState;
+    const version = getVersion(state);
     if (version === log.length) return;
     const missed = log.slice(version);
-    const steps = missed.map((m) => Step.fromJSON(peer.state.schema, m.step));
+    const steps = missed.map((m) => Step.fromJSON(state.schema, m.step));
     // prosemirror-collab marks its own with a key it doesn't export: mark it as a binding does.
-    peer.state = peer.state.apply(
+    peer.collabState = state.apply(
       addEffects(
         receiveTransaction(
-          peer.state,
+          state,
           steps,
           missed.map((m) => m.client),
         ),
@@ -60,7 +112,7 @@ export function collabPeers(content: string | Record<string, unknown>, extension
   const sync = () => {
     for (const peer of peers) {
       receive(peer);
-      const sendable = sendableSteps(peer.state);
+      const sendable = sendableSteps(peer.collabState);
       if (sendable) for (const step of sendable.steps) log.push({ step: step.toJSON(), client: String(sendable.clientID) });
     }
     for (const peer of peers) receive(peer);

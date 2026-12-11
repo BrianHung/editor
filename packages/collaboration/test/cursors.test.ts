@@ -1,4 +1,4 @@
-import { union } from "@editor-components/core";
+import { addEffects, remote, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -60,6 +60,25 @@ test("cursors move with an edit made before them", () => {
   expect(collaboratorsOf(view.state)).toEqual([{ ...ada, anchor: 11, head: 16 }]);
   expect(view.dom.querySelector("[data-collaborator-selection]")?.textContent).toBe("world");
   expect(view.posAtDOM(view.dom.querySelector("[data-slot=collaborator-caret]")!, 0)).toBe(16);
+});
+
+test("a binding that replaces the whole document on a remote keystroke (y-prosemirror) moves cursors only where it changed", () => {
+  const { view, run } = editor("<p>Hello world</p><p>again</p>");
+  run(
+    setCollaborators([
+      { ...ada, anchor: 7, head: 12 },
+      { ...grace, anchor: 16, head: 16 },
+    ]),
+  );
+  // Another peer typed "Oh, " at the start; the binding writes the whole document it now has.
+  const after = view.state.apply(view.state.tr.insertText("Oh, ", 1)).doc;
+  view.dispatch(addEffects(view.state.tr.replaceWith(0, view.state.doc.content.size, after.content), remote.of(true)));
+  expect(collaboratorsOf(view.state)).toEqual([
+    { ...ada, anchor: 11, head: 16 },
+    { ...grace, anchor: 20, head: 20 },
+  ]);
+  expect(view.dom.querySelector("[data-collaborator-selection]")?.textContent).toBe("world");
+  expect([...view.dom.querySelectorAll("[data-slot=collaborator-caret]")].map((caret) => view.posAtDOM(caret, 0))).toEqual([16, 20]);
 });
 
 test("a name hides after its person stops moving, and shows again when they move", () => {

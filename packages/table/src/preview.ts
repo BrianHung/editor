@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, defineFacet, effectOf, facetValue, hasEffect } from "@editor-components/core";
+import { addEffects, changedMapping, defineEffect, defineFacet, effectOf, facetValue, hasEffect } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { TableMap } from "prosemirror-tables";
@@ -161,7 +161,7 @@ export const previewPlugin = new Plugin<TableResizePreview | null>({
     apply(tr, value) {
       if (hasEffect(tr, setPreview)) return effectOf(tr, setPreview) ?? null;
       if (!value || !tr.docChanged) return value;
-      const pos = tr.mapping.mapResult(value.pos, 1);
+      const pos = changedMapping(tr).mapResult(value.pos, 1);
       if (pos.deleted) return null;
       const next = { ...value, pos: pos.pos };
       // The table changed under the preview (another peer typed in it): what it shows is worked out again.

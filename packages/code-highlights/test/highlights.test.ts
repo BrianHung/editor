@@ -89,3 +89,20 @@ test("replacing code with text that is partly the same keeps every line colored"
   const same = state.apply(state.tr.replaceWith(blockStart, blockStart + block.content.size, state.schema.text(before)));
   expect(tokens(same)).toEqual(tokens(state));
 });
+
+test("a binding that replaces the whole document on a remote keystroke (y-prosemirror) keeps the highlighting it didn't touch", () => {
+  const before = stateWith("const a = 1;\nlet b = 2;", "typescript");
+  // Another peer typed in the paragraph before the code; the binding writes the whole document it now has.
+  const typed = before.apply(before.tr.insertText("!", 3)).doc;
+  const after = before.apply(before.tr.replaceWith(0, before.doc.content.size, typed.content));
+  expect(tokens(after)).toEqual(
+    tokens(stateWith("const a = 1;\nlet b = 2;", "typescript")).map(([from, to, style]) => [(from as number) + 1, (to as number) + 1, style]),
+  );
+  // Mapped, not drawn again: the same decorations, one position on.
+  const kept = new Set(decorationsOf(before).map((d) => d.type));
+  expect(
+    decorationsOf(after)
+      .filter((d) => "data-code-token" in d.type.attrs)
+      .every((d) => kept.has(d.type)),
+  ).toBe(true);
+});

@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, effectOf, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, changedMapping, defineEffect, effectOf, isRemoteTransaction } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -226,7 +226,7 @@ function mentionsOf(doc: Node, date: string): number[] {
 function follow(pos: number, tr: Transaction): number | null {
   // Text typed just before it moves it on (1); a new day for it replaces it, which keeps its start (-1).
   for (const assoc of [1, -1]) {
-    const mapped = tr.mapping.map(pos, assoc);
+    const mapped = changedMapping(tr).map(pos, assoc);
     if (isDateMention(tr.doc.nodeAt(mapped))) return mapped;
   }
   const diffed = mapByDiff(pos, tr);

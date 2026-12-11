@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, effectOf, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, changedMapping, defineEffect, effectOf, isRemoteTransaction } from "@editor-components/core";
 import type { Fragment, Node as PMNode, Slice } from "prosemirror-model";
 import { isHistoryTransaction } from "prosemirror-history";
 import { undoInputRule } from "prosemirror-inputrules";
@@ -316,7 +316,7 @@ export const mathEditingPlugin = (edit: MathEditMode) =>
         const set = effectOf(tr, setOpen);
         if (set !== undefined) return set === value.open ? value : { ...value, open: set };
         if (!value.open) return value;
-        const mapped = tr.mapping.mapResult(value.open.pos);
+        const mapped = changedMapping(tr).mapResult(value.open.pos);
         // Open only while it is the selected node: a click or a key that moves the selection
         // elsewhere (another equation, the text) closes it, as does the equation going.
         const { selection } = state;
@@ -356,7 +356,7 @@ export const mathEditingPlugin = (edit: MathEditMode) =>
       if (!was) return null;
       let pos = was.pos;
       for (const tr of transactions) {
-        const mapped = tr.mapping.mapResult(pos);
+        const mapped = changedMapping(tr).mapResult(pos);
         if (mapped.deleted) return null;
         pos = mapped.pos;
       }

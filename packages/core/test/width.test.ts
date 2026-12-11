@@ -72,3 +72,22 @@ test("an edit decorates again only the blocks it wrote; the others' decorations 
       .map((d) => d.from),
   ).toEqual([0, last]);
 });
+
+test("a binding that replaces the whole document on a remote keystroke (y-prosemirror) keeps every block's width", () => {
+  let state = createState(union(nodes, defineBlockWidth({ type: "box" })), {
+    content: '<section data-layout="wide"><p>a</p></section><p>b</p><section data-layout="full"><p>c</p></section>',
+  });
+  const decorations = (s: typeof state) => s.plugins.map((p) => p.props.decorations?.call(p, s)).find((d) => d) as DecorationSet;
+  // The other peer typed in the paragraph between the boxes; the binding writes the document it now has.
+  const after = state.apply(state.tr.insertText("x", 6)).doc;
+  state = state.apply(state.tr.replaceWith(0, state.doc.content.size, after.content));
+  const last = state.doc.child(0).nodeSize + state.doc.child(1).nodeSize;
+  expect(
+    decorations(state)
+      .find()
+      .map((d) => [d.from, d.to]),
+  ).toEqual([
+    [0, state.doc.child(0).nodeSize],
+    [last, last + state.doc.child(2).nodeSize],
+  ]);
+});

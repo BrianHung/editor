@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, type Effect, effectOf, hasEffect, isRemoteTransaction, transactionListeners } from "@editor-components/core";
+import { addEffects, changedMapping, defineEffect, type Effect, effectOf, hasEffect, isRemoteTransaction, transactionListeners } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { isHistoryTransaction } from "prosemirror-history";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -94,23 +94,25 @@ function decorate(doc: Node, comments: readonly Comment[], active: string | null
 }
 
 /**
- * Map each anchor through a change: text typed at either edge stays outside it. A comment whose
+ * Map each anchor through a change (`changedMapping`, so a binding that replaces the whole document,
+ * as y-prosemirror does, moves it as an edit would): text typed at either edge stays outside it. A comment whose
  * text is deleted is orphaned at the point where the text was, and remembers its place in it; an
  * undo or redo that puts that text back puts the comment back on it (`restored`).
  */
 function mapComments(tr: Transaction, comments: readonly Comment[], lost: ReadonlyMap<string, Lost>) {
   const history = isHistoryTransaction(tr);
-  const inverse = tr.mapping.invert();
+  const mapping = changedMapping(tr);
+  const inverse = mapping.invert();
   const nextLost = new Map(lost);
   let changed = false;
   let restored = false;
   const next = comments.map((c) => {
-    let from = tr.mapping.map(c.from, 1);
-    let to = Math.max(from, tr.mapping.map(c.to, -1));
+    let from = mapping.map(c.from, 1);
+    let to = Math.max(from, mapping.map(c.to, -1));
     const place = lost.get(c.id);
     if (c.orphaned && place && history) {
-      const start = tr.mapping.map(c.from, -1);
-      if (tr.mapping.map(c.from, 1) - start >= place.offset + place.length) {
+      const start = mapping.map(c.from, -1);
+      if (mapping.map(c.from, 1) - start >= place.offset + place.length) {
         from = start + place.offset;
         to = from + place.length;
       }
@@ -167,11 +169,12 @@ export function commentsPlugin(): Plugin<PluginState> {
         } else if (activated !== undefined) active = activated;
         if (active && !comments.some((c) => c.id === active)) active = null;
         if (comments === prev.comments && active === prev.active) {
-          return tr.docChanged ? { ...prev, lost, decorations: prev.decorations.map(tr.mapping, tr.doc) } : prev;
+          return tr.docChanged ? { ...prev, lost, decorations: prev.decorations.map(changedMapping(tr), tr.doc) } : prev;
         }
         // An edit only moves the decorations with the text, unless it put an orphaned comment back.
         const told = set !== undefined || add !== undefined || removed !== undefined || activated !== undefined;
-        const decorations = !told && tr.docChanged && !mapped.restored ? prev.decorations.map(tr.mapping, tr.doc) : decorate(state.doc, comments, active);
+        const decorations =
+          !told && tr.docChanged && !mapped.restored ? prev.decorations.map(changedMapping(tr), tr.doc) : decorate(state.doc, comments, active);
         return { comments, active, decorations, lost };
       },
     },

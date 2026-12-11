@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, definePlugin, effectOf, type Extension } from "@editor-components/core";
+import { addEffects, changedMapping, defineEffect, definePlugin, effectOf, type Extension } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -91,9 +91,11 @@ export function collaborationPlugin(activity: Activity, initial: readonly Collab
           return { collaborators, moved: movedBetween(prev.collaborators, collaborators), decorations: decorate(tr.doc, collaborators, activity) };
         }
         if (!tr.docChanged) return prev.moved.length ? { ...prev, moved: [] } : prev;
-        // Another edit moves the cursors with the text, as their own editors move them.
-        const collaborators = prev.collaborators.map((c) => (hasCursor(c) ? { ...c, anchor: tr.mapping.map(c.anchor), head: tr.mapping.map(c.head) } : c));
-        return { collaborators, moved: [], decorations: prev.decorations.map(tr.mapping, tr.doc) };
+        // Another edit moves the cursors with the text, as their own editors move them; a binding's
+        // whole-document replace only where it changed something.
+        const mapping = changedMapping(tr);
+        const collaborators = prev.collaborators.map((c) => (hasCursor(c) ? { ...c, anchor: mapping.map(c.anchor), head: mapping.map(c.head) } : c));
+        return { collaborators, moved: [], decorations: prev.decorations.map(mapping, tr.doc) };
       },
     },
     props: {
