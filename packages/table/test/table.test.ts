@@ -3,7 +3,7 @@ import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { closeHistory } from "prosemirror-history";
 import { Plugin, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { defineTable, exitTable, insertTable, moveTableLine, resizeTable, actOnTableLine, toggleTableHeader } from "../src";
 
 let view: EditorView | undefined;
@@ -195,4 +195,29 @@ test("→ at the end of a table that ends the page makes a paragraph after it; e
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
   expect(exitTable()(view.state, view.dispatch)).toBe(true);
   expect(view.state.selection.$head.parent.textContent).toBe("after");
+});
+
+test("a sticky header taken away and given back before a frame is drawn still follows scrolling", async () => {
+  const place = document.body.appendChild(document.createElement("div"));
+  view = new EditorView(place, {
+    state: createState(union(defineBasicExtension(), defineTable()), { content: "<table><tr><th>a</th></tr><tr><td>b</td></tr></table>" }),
+  });
+  const v = view;
+  // The page scrolled 50px past the table's top: its header row is kept in view, moved down by as much.
+  const rects = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    return DOMRect.fromRect(this.tagName === "TABLE" ? { y: -50, height: 200 } : { y: 0, height: 20 });
+  });
+  const table = () => v.dom.querySelector("table")!;
+  const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+  await frame();
+  expect(table().getAttribute("style")).toContain("--editor-table-header-offset: 50px");
+  // Off and on again in one task, with a measure already asked for.
+  window.dispatchEvent(new Event("scroll"));
+  toggleTableHeader(0, "row")(v.state, v.dispatch);
+  expect(table().hasAttribute("data-stuck")).toBe(false);
+  toggleTableHeader(0, "row")(v.state, v.dispatch);
+  await frame();
+  expect(table().hasAttribute("data-stuck")).toBe(true);
+  rects.mockRestore();
+  place.remove();
 });

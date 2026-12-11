@@ -110,9 +110,18 @@ export class TableView implements NodeView {
       win?.addEventListener("resize", this.schedule, { passive: true });
       this.schedule();
     } else {
-      this.destroy();
+      this.stopWatching();
       this.place(0);
     }
+  }
+
+  /** Stop following scrolling, and drop a measure already asked for, so the next watch asks again. */
+  private stopWatching() {
+    const win = this.dom.ownerDocument.defaultView;
+    win?.removeEventListener("scroll", this.schedule, { capture: true });
+    win?.removeEventListener("resize", this.schedule);
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
   }
 
   private schedule = () => {
@@ -152,9 +161,6 @@ export class TableView implements NodeView {
   }
 
   destroy() {
-    const win = this.dom.ownerDocument.defaultView;
-    win?.removeEventListener("scroll", this.schedule, { capture: true });
-    win?.removeEventListener("resize", this.schedule);
-    cancelAnimationFrame(this.frame);
+    this.stopWatching();
   }
 }
