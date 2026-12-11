@@ -59,3 +59,18 @@ test("the toolbar opens 16px below and right of where the selection ends, not ov
   expect(Math.abs(box.x - (end.right + 16))).toBeLessThan(3);
   expect(Math.abs(box.y - (end.bottom + 16))).toBeLessThan(3);
 });
+
+test("a toolbar row whose menu opens beside it opens on hover, as a submenu does", async ({ page }) => {
+  await page.goto("/gallery/#notion");
+  const text = page.getByLabel("Notion page editor", { exact: true });
+  await text.locator(":scope > p").first().dblclick({ position: { x: 8, y: 8 } }); // "Type"
+  const turnInto = page.locator("[data-slot=bubble-menu]").getByRole("button", { name: /^Turn into/ });
+  await turnInto.hover();
+  const heading = page.getByRole("menuitemradio", { name: "Heading 2", exact: true });
+  await expect(heading).toBeVisible();
+  // Beside the row, not under it.
+  const row = await positioned(turnInto);
+  expect((await positioned(heading)).x).toBeGreaterThan(row.x + row.width - 1);
+  await heading.click();
+  await expect(text.locator("h2")).toHaveText(/^Type/);
+});

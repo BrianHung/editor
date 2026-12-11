@@ -104,7 +104,7 @@ export function BlockMenu({
   escapeTo = "text",
   side = "bottom",
   sideOffset = 6,
-  openOnHover = false,
+  openOnHover = side === "right",
   chevron = <EditorIcons.chevronDown aria-hidden className="size-3 opacity-60" />,
   tooltip = true,
 }: {
@@ -119,7 +119,11 @@ export function BlockMenu({
   /** Which side of the button the menu opens on, and how far from it. */
   side?: "bottom" | "right";
   sideOffset?: number;
-  /** Open while the pointer rests on the button, as a submenu does. */
+  /**
+   * Open while the pointer rests on the button, after Base UI's submenu delay, as a submenu does;
+   * pressing still opens it, for touch and the keys. Default true for a row whose menu opens beside it
+   * (`side="right"`), as Notion's Turn into does, and false for a button whose menu drops below.
+   */
   openOnHover?: boolean;
   /** After the trigger's content; `null` for none. */
   chevron?: ReactNode;

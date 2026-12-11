@@ -254,7 +254,6 @@ export function NotionToolbar() {
       <BlockMenu
         label="Turn into"
         choices={BLOCKS}
-        openOnHover
         side="right"
         sideOffset={0}
        
