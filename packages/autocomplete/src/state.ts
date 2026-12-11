@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, type Effect, effectOf, effectsOf, hasEffect } from "@editor-components/core";
+import { addEffects, defineEffect, type Effect, effectOf, effectsOf, hasEffect, isEditable } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { AttrStep, ReplaceStep, type StepMap } from "prosemirror-transform";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -612,12 +612,37 @@ function release(view: EditorView) {
 /** A transaction that changes only the list, kept out of history. */
 const ui = <T>(state: EditorState, effect: Effect<T>) => addEffects(state.tr, effect).setMeta("addToHistory", false);
 
-/** Open the list where the cursor is, asking every source: ⌃Space. */
-export const openCompletion = (): Command => (state, dispatch) => {
-  if (!key.getState(state)) return false;
-  dispatch?.(ui(state, startEffect.of(null)));
-  return true;
-};
+/** Options for `openCompletion`. */
+export interface OpenCompletionOptions {
+  /**
+   * Text to type first, as a button that opens a menu does: `"/"`, `"@"`, `"+"`. It goes in at the
+   * cursor, after a space where the cursor follows a word, as one undo step, and the sources answer
+   * it as they answer typing it, so which menu opens is theirs to say.
+   */
+  trigger?: string;
+}
+
+/**
+ * Open the list where the cursor is, asking every source: ⌃Space. With a `trigger`, type it first:
+ * `openCompletion({ trigger: "/" })` opens the `/` menu from a button. Applies with
+ * `defineAutocomplete`, and with a trigger, where the editor can edit.
+ */
+export const openCompletion =
+  ({ trigger }: OpenCompletionOptions = {}): Command =>
+  (state, dispatch) => {
+    if (!key.getState(state)) return false;
+    if (!trigger) {
+      dispatch?.(ui(state, startEffect.of(null)));
+      return true;
+    }
+    if (!isEditable(state)) return false;
+    if (dispatch) {
+      const before = state.selection.$from.nodeBefore?.text?.slice(-1);
+      const text = before && !/\s/.test(before) ? ` ${trigger}` : trigger;
+      dispatch(addEffects(state.tr.insertText(text), startEffect.of(null)).scrollIntoView());
+    }
+    return true;
+  };
 
 /** Close the list, and keep it closed while you go on typing the same word: Escape. */
 export const closeCompletion = (): Command => (state, dispatch) => {

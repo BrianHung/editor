@@ -74,3 +74,20 @@ export const defineFilePasteHandler = (handler: FileHandler<FilePasteOptions>): 
  * took them; the drop's default is then prevented. Handlers run highest priority first, until one does.
  */
 export const defineFileDropHandler = (handler: FileHandler<FileDropOptions>): Extension<never, never> => fileDropHandlers.of(handler);
+
+/**
+ * A size in bytes as people read it: `8 B`, `24.5 KB`, `3 MB`. Powers of 1024, one decimal under
+ * ten units and none above.
+ */
+export function formatFileSize(bytes: number | null | undefined): string {
+  if (bytes == null || !Number.isFinite(bytes) || bytes < 0) return "";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  const shown = unit === 0 || value >= 10 ? Math.round(value) : Math.round(value * 10) / 10;
+  return `${shown} ${units[unit]}`;
+}

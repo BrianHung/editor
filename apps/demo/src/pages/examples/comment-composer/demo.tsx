@@ -1,7 +1,8 @@
 import type { Node } from "prosemirror-model";
 import * as React from "react";
 import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
-import { defineComposer, newLineOnEnter, newLineOnShiftEnter, openEmojiMenu, openMentionMenu, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { openCompletion } from "@editor-components/autocomplete";
+import { defineComposer, newLineOnEnter, newLineOnShiftEnter, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { type Extension, union } from "@editor-components/core";
 import { toggleCode } from "@editor-components/extensions";
 import { CommentComposer } from "@/components/comment-composer";
@@ -23,8 +24,8 @@ const mentionable: Mentionable[] = [
  * list would be empty). A mention, an emoji, inline code.
  */
 const notionCommentCommands: SlashItem[] = [
-  { label: "Mention a person or page", group: "Insert", icon: EditorIcons.at, keywords: "@ people user page", command: openMentionMenu() },
-  { label: "Emoji", group: "Insert", icon: EditorIcons.emoji, keywords: "smiley", command: openEmojiMenu() },
+  { label: "Mention a person or page", group: "Insert", icon: EditorIcons.at, keywords: "@ people user page", command: openCompletion({ trigger: "@" }) },
+  { label: "Emoji", group: "Insert", icon: EditorIcons.emoji, keywords: "smiley", command: openCompletion({ trigger: ":" }) },
   { label: "Inline code", group: "Style", icon: EditorIcons.code, shortcut: "Mod-e", keywords: "code", command: toggleCode() },
 ];
 

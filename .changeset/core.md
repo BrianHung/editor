@@ -11,5 +11,5 @@ Breaking: core is reshaped since `1.0.0-alpha.0` around facets, named commands a
 - Collaboration helpers: `isRemoteTransaction`, `remote`, `remoteTransactions`, `changedRanges`, and `changedMapping(tr)`, which narrows a step that replaces the whole document (as y-prosemirror makes) to where it differs.
 - `createState(extension, { schema })` takes a schema you give, so a CRDT binding's document and node types are the editor's own.
 - `defineInputRule` binds Backspace to undo the last input rule once, however many extensions add rules.
-- `defineFilePasteHandler` and `defineFileDropHandler` give pasted and dropped files to handlers in priority order; `isSafeURL`; `defineBlockWidth`.
+- `defineFilePasteHandler` and `defineFileDropHandler` give pasted and dropped files to handlers in priority order, and `formatFileSize(bytes)` gives a size as people read it (`24 KB`); `isSafeURL`; `defineBlockWidth`.
 - Needs prosemirror-view `^1.44.3` and prosemirror-model `^1.25.13`.

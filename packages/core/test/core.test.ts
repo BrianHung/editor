@@ -7,6 +7,7 @@ import {
   Priority,
   type Content,
   addEffects,
+  formatFileSize,
   defineEffect,
   effectOf,
   effectsOf,
@@ -378,4 +379,10 @@ describe("file handlers", () => {
     expect(prevented).toBe(true);
     view.destroy();
   });
+});
+
+test("formatFileSize gives a size as people read it", () => {
+  expect([0, 8, 1024, 2560, 25_088, 3 * 1024 ** 2, 1.5 * 1024 ** 3].map(formatFileSize)).toEqual(["0 B", "8 B", "1 KB", "2.5 KB", "25 KB", "3 MB", "1.5 GB"]);
+  expect(formatFileSize(null)).toBe("");
+  expect(formatFileSize(-1)).toBe("");
 });

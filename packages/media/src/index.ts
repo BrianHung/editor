@@ -31,7 +31,7 @@ export {
   setMediaLink,
   toggleMediaCaption,
 } from "./commands";
-export { defineFile, type FileAttrs, fileAttrsFrom, fileAttrsOf, fileNameOf, fileNode, formatFileSize } from "./file";
+export { defineFile, type FileAttrs, fileAttrsFrom, fileAttrsOf, fileNameOf, fileNode } from "./file";
 export { defineImage, type ImageAttrs, imageAttrsOf, imageInlineNode, imageNode, insertImageInline } from "./image";
 export { pastedURL, pasteURL } from "./paste";
 export {

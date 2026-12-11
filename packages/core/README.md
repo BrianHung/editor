@@ -168,7 +168,7 @@ const attachments = union(
 );
 ```
 
-A paste with no files, and a drag that moves content inside the editor, never reach them. `@editor-components/media` takes its files this way.
+A paste with no files, and a drag that moves content inside the editor, never reach them. `@editor-components/media` takes its files this way. `formatFileSize(bytes)` gives a file's size as people read it: `8 B`, `2.5 KB`, `3 MB`.
 
 ## Collaboration
 

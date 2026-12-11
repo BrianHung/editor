@@ -1,4 +1,5 @@
-import { type FileAttrs, fileAttrsOf, formatFileSize, isSafeMediaSrc, openMediaPicker, setMediaAttrs } from "@editor-components/media";
+import { formatFileSize } from "@editor-components/core";
+import { type FileAttrs, fileAttrsOf, isSafeMediaSrc, openMediaPicker, setMediaAttrs } from "@editor-components/media";
 import { useEditorView } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { useCallback } from "react";

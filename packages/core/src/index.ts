@@ -74,6 +74,7 @@ export {
   type FilePasteOptions,
   fileDropHandlers,
   filePasteHandlers,
+  formatFileSize,
 } from "./files";
 export { isSafeURL, type SafeURLOptions } from "./url";
 export { type BlockWidth, type BlockWidthOptions, blockWidthOf, defineBlockWidth, setBlockWidth } from "./width";

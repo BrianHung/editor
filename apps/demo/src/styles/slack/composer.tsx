@@ -1,14 +1,6 @@
 import { Menu } from "@base-ui/react/menu";
 import { defineAutocomplete, openCompletion } from "@editor-components/autocomplete";
-import {
-  continueListOnSend,
-  defineComposer,
-  editLastOnArrowUp,
-  newLineOnShiftEnter,
-  openMentionMenu,
-  openSlashMenu,
-  sendOnEnter,
-} from "@editor-components/composer";
+import { continueListOnSend, defineComposer, editLastOnArrowUp, newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
 import { defineKeymap, isActive, Priority, union, withPriority } from "@editor-components/core";
 import {
   defineHeading,
@@ -340,7 +332,13 @@ function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatti
         </span>
       </WithTip>
       <WithTip tip={{ label: "Mention someone" }}>
-        <button type="button" aria-label="Mention someone" className={ICON} onMouseDown={(e) => e.preventDefault()} onClick={() => run(openMentionMenu())}>
+        <button
+          type="button"
+          aria-label="Mention someone"
+          className={ICON}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => run(openCompletion({ trigger: "@" }))}
+        >
           <EditorIcons.at className="size-[18px]" />
         </button>
       </WithTip>
@@ -365,7 +363,7 @@ function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatti
           disabled={!empty}
           className={`${ICON} @max-[400px]:hidden`}
           onMouseDown={(e) => e.preventDefault()}
-          onClick={() => run(openSlashMenu())}
+          onClick={() => run(openCompletion({ trigger: "/" }))}
         >
           <EditorIcons.shortcuts className="size-[18px]" />
         </button>

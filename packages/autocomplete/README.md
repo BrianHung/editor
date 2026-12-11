@@ -80,7 +80,7 @@ A list that moves its own highlight, such as a grid of emoji with ←→ as well
 
 | Command | Does |
 |---|---|
-| `openCompletion()` | Asks every source where the cursor is (⌃Space). |
+| `openCompletion({ trigger? })` | Asks every source where the cursor is (⌃Space). With a `trigger`, types it first, after a space past a word, as one undo step: `openCompletion({ trigger: "/" })` opens the `/` menu from a button, as typing `/` would. |
 | `closeCompletion()` | Closes the list for the rest of the word (Escape). |
 | `acceptCompletion(index?)` | Picks the highlighted option, or the one at `index`. A completion whose `apply` is a function needs the view. |
 | `moveCompletionHighlight(dir, by?)` | Moves the highlight down (`1`) or up (`-1`), by an option or a `"page"`. |

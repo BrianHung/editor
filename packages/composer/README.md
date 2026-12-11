@@ -5,15 +5,18 @@ A message box for an `@editor-components/react` editor: the key that sends, a pe
 ## Installation
 
 ```bash
-npm i @editor-components/composer @editor-components/react @editor-components/core
+npm i @editor-components/composer @editor-components/core @editor-components/extensions @editor-components/react
 ```
+
+`@editor-components/react` is for the parts in `/react`; `@editor-components/media` is optional, for the `MediaUpload` type an `upload` has. Menus (`/`, `@`, `:`) come from `@editor-components/autocomplete` and the packages that add sources to it, when you want them.
 
 ## Usage
 
 The composer is a behaviour and parts, in any editor. `defineComposer()` goes in the editor's extension, beside the text's nodes and marks: it brings the keys that send, a pending send, an edit mode, a placeholder and the tray. `Composer.Root` is a part inside an `Editor.Root`, or inside an `Editor.Provider` for a view you own: it gives the box what it calls (`onSend`, `upload`, …) and lays it out. `Composer.Content` is the editable text. Anything else, the app's own dropdowns, a model select, buttons, goes anywhere in the editor and reads and drives the box through `useComposer()`, or `useEditorState`, `useCommand` and `useEditorView` from `@editor-components/react`. There is no model picker part: a model control is the app's, placed where it likes.
 
 ```tsx
-import { defineComposer, openSlashMenu } from "@editor-components/composer";
+import { openCompletion } from "@editor-components/autocomplete";
+import { defineComposer } from "@editor-components/composer";
 import { Composer, useComposer } from "@editor-components/composer/react";
 import { union } from "@editor-components/core";
 import { Editor, useCommand } from "@editor-components/react";
@@ -24,7 +27,7 @@ const message = union(defineComposer({ attachments: true }), messageSchema);
 /** The app's own button: opens the `/` menu, as typing `/` would. */
 function SlashButton() {
   const run = useCommand();
-  return <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => run(openSlashMenu())}>/</button>;
+  return <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => run(openCompletion({ trigger: "/" }))}>/</button>;
 }
 
 /** The app's own model select, reading the box. */
@@ -139,7 +142,7 @@ Who gets a key is priority: a menu's keys are `highest`, so an open `@` menu's E
 
 ### Menus
 
-Menus that complete `@`, `/` and `:` bind Enter and Escape at a higher priority, so an open menu takes Enter before the composer sends. `openSlashMenu()`, `openMentionMenu()` and `openEmojiMenu()` type the trigger and open its menu, for a button.
+The box knows no menu and no trigger: which menus there are, and what opens them (`/`, `@`, `:`, `#`, or `+`), are the editor's completion sources (`@editor-components/autocomplete`'s `completionSources`, or `defineAutocomplete({ sources })`). An open menu binds Enter and Escape at a higher priority, so it takes Enter before the composer sends. A button opens one as typing its trigger would, with `openCompletion({ trigger: "/" })`.
 
 `menuAnchor` says what they open against: `"caret"` (the default), `"box"` (the whole box, at its edge, as Slack's and Claude's open above it), or an element or virtual anchor of the app's. A menu reads it from `useComposer().menuAnchor` and hands it to Base UI's positioner: `anchor={menuAnchor ?? useAutocomplete().anchor}`.
 
@@ -157,7 +160,7 @@ No part checks the viewport. Put the controls in `Start` and `End`, and move the
 
 | Import | Contents |
 |---|---|
-| `@editor-components/composer` | `defineComposer`, `connectComposer`, `configureComposer`, `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`, `focusAttachments`, `sendOnEnter`, `sendOnModEnter`, `newLineOnShiftEnter`, `newLineOnEnter`, `cancelOnEscape`, `editLastOnArrowUp`, `continueListOnSend`, `composerOf`, `isEmpty`, `isPending`, `attachmentsOf`, `uploadProgressOf`, `send`, `addAttachments`, `removeAttachment`, `retryAttachment`, `openMenu`, `openSlashMenu`, `openMentionMenu`, `openEmojiMenu` |
+| `@editor-components/composer` | `defineComposer`, `connectComposer`, `configureComposer`, `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`, `focusAttachments`, `sendOnEnter`, `sendOnModEnter`, `newLineOnShiftEnter`, `newLineOnEnter`, `cancelOnEscape`, `editLastOnArrowUp`, `continueListOnSend`, `composerOf`, `isEmpty`, `isPending`, `attachmentsOf`, `uploadProgressOf`, `send`, `addAttachments`, `removeAttachment`, `retryAttachment` |
 | `@editor-components/composer/react` | `Composer.*`, `useComposer`, `useAttachment`, `useAttachmentProgress`, `ComposerLabels` |
 
 ## License

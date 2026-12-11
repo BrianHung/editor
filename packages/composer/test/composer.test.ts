@@ -1,4 +1,4 @@
-import { autocompleteOf, type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
+import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
 import { defineKeymap, type Extension, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { setup } from "@editor-components/test-utils";
@@ -18,7 +18,6 @@ import {
   editLastMessage,
   editLastOnArrowUp,
   focusAttachments,
-  openSlashMenu,
   isEmpty,
   isPending,
   type Message,
@@ -294,19 +293,6 @@ test("a menu takes Enter first: it picks, and nothing is sent", async () => {
   press("Enter");
   await settle();
   expect(texts(onSend)).toEqual(["hi Ada"]);
-});
-
-test("openSlashMenu types the trigger, after a space past a word, and opens its list", async () => {
-  const slash: CompletionSource = (ctx) => {
-    const at = ctx.trigger("/");
-    return at && { from: at.from, queryFrom: at.queryFrom, options: [{ label: "Code" }] };
-  };
-  const { view, type, run } = box({}, defineAutocomplete({ sources: [slash] }));
-  type("see");
-  run(openSlashMenu());
-  await settle();
-  expect(view.state.doc.textContent).toBe("see /");
-  expect(autocompleteOf(view.state)?.options.map((o) => o.completion.label)).toEqual(["Code"]);
 });
 
 test("sendOnEnter: Enter and ⌘Enter send, as with no behaviour", async () => {

@@ -6,7 +6,7 @@ import {
   retryAttachment,
   uploadProgressOf,
 } from "@editor-components/composer";
-import { formatFileSize } from "@editor-components/media";
+import { formatFileSize } from "@editor-components/core";
 import { useEditorState, useEditorView } from "@editor-components/react";
 import { Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";

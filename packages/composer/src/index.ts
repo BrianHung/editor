@@ -1,4 +1,3 @@
-import { openCompletion } from "@editor-components/autocomplete";
 import {
   addEffects,
   defineCommand,
@@ -334,31 +333,6 @@ export const retryAttachment =
     dispatch?.(ui(addEffects(state.tr, uploaded.of({ id, status: "uploading" }))));
     return true;
   };
-
-/**
- * Open a menu as typing its trigger would: `/`, `@`, `:`. The trigger goes in at the cursor, after a
- * space where the cursor follows a word, and the list opens on it. For a button of yours, beside the
- * text: `useCommand()(openMenu("/"))`.
- */
-export const openMenu =
-  (trigger: string): Command =>
-  (state, dispatch, view) => {
-    if (!isEditable(state)) return false;
-    if (dispatch) {
-      const before = state.selection.$from.nodeBefore?.text?.slice(-1);
-      dispatch(state.tr.insertText(before && !/\s/.test(before) ? ` ${trigger}` : trigger).scrollIntoView());
-      // Typed text opens a list as it goes in; text a command puts in asks for it.
-      if (view) openCompletion()(view.state, view.dispatch);
-    }
-    return true;
-  };
-
-/** The `/` menu, at the cursor. */
-export const openSlashMenu = (): Command => openMenu("/");
-/** The `@` menu, at the cursor. */
-export const openMentionMenu = (): Command => openMenu("@");
-/** The `:` emoji menu, at the cursor. */
-export const openEmojiMenu = (): Command => openMenu(":");
 
 /** The caret at the very start of the text, with files in the tray: an arrow back from there goes into it. */
 const intoTray: Command = (state, dispatch) => {

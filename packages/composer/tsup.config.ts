@@ -7,7 +7,7 @@ export default defineConfig([
     format: ["esm"],
     dts: true,
     sourcemap: true,
-    external: ["react", "@editor-components/composer", "@editor-components/react", "@handlewithcare/react-prosemirror"],
+    external: ["react", "@editor-components/composer", "@editor-components/react"],
     // Hooks and parts for React, which are client components.
     banner: { js: '"use client";' },
   },

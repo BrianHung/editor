@@ -11,6 +11,7 @@ import {
   type CompletionSource,
   completionSources,
   defineAutocomplete,
+  openCompletion,
   setCompletionList,
 } from "../src";
 
@@ -415,4 +416,30 @@ test("with submenuKeys, â†’ opens an option's submenu in the list's place and â†
   press("Enter");
   expect(text(view)).toBe("high");
   expect(status(view.state)).toBeNull();
+});
+
+test("openCompletion({ trigger }) types the trigger, after a space past a word, and opens the list its sources answer", async () => {
+  const people: CompletionSource = (ctx) => {
+    const t = ctx.trigger("@");
+    return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Ada" }] };
+  };
+  const { view, type, run, press } = editor(slash, people);
+  type("see");
+  expect(run(openCompletion({ trigger: "/" }))).toBe(true);
+  await settle();
+  expect(text(view)).toBe("see /");
+  expect(labels(view.state)).toEqual(["Notetaker", "Heading 1", "Heading 2", "Bulleted list"]);
+  press("Escape");
+  // Another trigger is another source's: which menu opens is the sources' to say, not the button's.
+  type(" ");
+  run(openCompletion({ trigger: "@" }));
+  await settle();
+  expect(text(view)).toBe("see / @");
+  expect(labels(view.state)).toEqual(["Ada"]);
+  // Only where the editor can edit.
+  current?.destroy();
+  current = undefined;
+  const ro = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }), defineMode("view")));
+  expect(openCompletion({ trigger: "/" })(ro.view.state)).toBe(false);
+  ro.destroy();
 });

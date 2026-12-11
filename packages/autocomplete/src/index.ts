@@ -18,6 +18,7 @@ export {
   highlightCompletion,
   moveCompletionHighlight,
   openCompletion,
+  type OpenCompletionOptions,
   openCompletionSubmenu,
   setCompletionList,
 } from "./state";
