@@ -1,9 +1,14 @@
 import { blockHandleOf, blockHoverOf, closeBlockMenu, dragBlock, hideBlockHandle, openBlockMenu } from "@editor-components/block-handle";
-import { type BlockRange, blockRangeOf, blockRangeAt } from "@editor-components/extensions/block-actions";
-import { NodeSelection, TextSelection } from "prosemirror-state";
-import type { EditorView } from "prosemirror-view";
-import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { sequence } from "@editor-components/core";
+import { type BlockRange, blockRangeAt, blockRangeOf } from "@editor-components/extensions/block-actions";
 import { shallowEqual, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
+
+// By node type, as `instanceof` can't tell a node of another window (an editor in an iframe).
+const isNode = (target: EventTarget | null): target is Node => !!target && "nodeType" in target;
+const isElement = (node: Node | null): node is Element => node?.nodeType === 1;
 
 /**
  * The screen box of the block at `pos`'s first line, so a handle centred on it lines up with the
@@ -16,7 +21,7 @@ function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
     getBoundingClientRect: () => {
       if (view.isDestroyed) return new DOMRect();
       const block = view.nodeDOM(pos);
-      if (!(block instanceof HTMLElement)) return new DOMRect();
+      if (!isElement(block)) return new DOMRect();
       const outer = block.getBoundingClientRect();
       let at = pos;
       let node = view.state.doc.nodeAt(pos);
@@ -26,7 +31,7 @@ function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
         node = node.firstChild;
       }
       const dom = view.nodeDOM(at);
-      const first = dom instanceof HTMLElement ? dom : block;
+      const first = isElement(dom) ? dom : block;
       const rect = first.getBoundingClientRect();
       const style = first.ownerDocument.defaultView?.getComputedStyle(first);
       if (!style) return outer;
@@ -37,6 +42,30 @@ function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
     contextElement: view.dom,
   };
 }
+
+/** Blocks selected whole (a block selection, a selected node): the handle of any of them is for all of them. */
+const wholeOf = (state: EditorState) => (state.selection instanceof TextSelection ? null : blockRangeOf(state));
+const sameRange = (a: BlockRange | null, b: BlockRange | null) => a?.from === b?.from && a?.to === b?.to && a?.parent === b?.parent;
+
+/** The handle's blocks at `pos`: the block there, or all the blocks selected whole (`whole`) when it is one of them. */
+function blockFor(state: EditorState, pos: number, whole = wholeOf(state)): BlockRange | null {
+  const one = blockRangeAt(state, pos);
+  return one && whole && whole.from <= one.from && one.to <= whole.to ? whole : one;
+}
+
+/** Select `block` as a node, so the menu's actions and a drag act on it; blocks already selected whole stay so. */
+const selectBlock =
+  (block: BlockRange): Command =>
+  (state, dispatch) => {
+    if (sameRange(block, wholeOf(state))) return true;
+    const node = state.doc.nodeAt(block.from);
+    if (!node || !NodeSelection.isSelectable(node)) return false;
+    dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, block.from)));
+    return true;
+  };
+
+/** Whether `target` is the handle or a popup it opened (`popupProps`, `partProps`). */
+const isPart = (target: EventTarget | null) => isNode(target) && isElement(target) && !!target.closest("[data-block-handle-part]");
 
 const noStore = () => () => {};
 const nothing = () => null;
@@ -50,21 +79,23 @@ export interface UseBlockHandle {
   /** The block's first line, a new object for each block, so a positioner re-anchors when it changes. */
   anchor: VirtualAnchor | null;
   menuOpen: boolean;
-  /** Open or close the menu: Base UI's `onOpenChange`. */
+  /**
+   * Open or close the menu: Base UI's `onOpenChange`. Opening selects the handle's blocks too, as
+   * the menu acts on the selection, in one transaction.
+   */
   setMenuOpen: (open: boolean) => void;
-  /** The menu was opened from the keyboard (the `key` option): put focus back in the text when it closes. */
+  /** The menu was opened from the keyboard (`showBlockMenu`): put focus back in the text when it closes. */
   openedFromKeyboard: boolean;
-  /** Select the handle's blocks, as the menu acts on the selection. Returns whether it could. */
+  /** Select the handle's blocks, as the menu and a drag act on the selection. Returns whether it could. */
   select: () => boolean;
   dragging: boolean;
   /** Spread on the handle's popup: its `data-slot`, and what keeps the handle while the pointer is on it. */
-  popupProps: { "data-slot": "block-handle"; onPointerEnter: () => void; onPointerLeave: () => void };
+  popupProps: { "data-slot": "block-handle"; "data-block-handle-part": ""; onPointerLeave: (e: ReactMouseEvent) => void };
   /** Spread on every popup the handle opens in its own portal (its menu, a submenu), so moving onto them keeps the handle. */
-  partProps: { onPointerEnter: () => void; onPointerLeave: () => void };
+  partProps: { "data-block-handle-part": ""; onPointerLeave: (e: ReactMouseEvent) => void };
   /** Spread on the button that drags. */
   dragProps: {
     draggable: true;
-    onMouseDown: (e: ReactMouseEvent<HTMLElement>) => void;
     onDragStart: (e: DragEvent<HTMLElement>) => void;
   };
 }
@@ -76,12 +107,14 @@ export interface UseBlockHandle {
  * The handle shows for the block under the pointer and hides while you type; another peer's edit
  * moves it with its block. Put it in a popover of your own, open while `open` and anchored to
  * `anchor` (to the block's left), spread `popupProps` on it and `partProps` on every popup it
- * opens, so moving onto them doesn't count as leaving. Spread `dragProps` on the button that drags. Dragging
- * moves the block where it's dropped; `defineDropIndicator` (in `defineBasicExtension`) shows where.
+ * opens: the pointer leaving the text, the handle or a popup for another of them keeps the handle,
+ * and leaving for anywhere else, with no button down, hides it. Spread `dragProps` on the button
+ * that drags. Dragging moves the block where it's dropped; `defineDropIndicator` (in
+ * `defineBasicExtension`) shows where.
  *
- * Its menu acts on the selection: opening it from the handle selects the block (`select()`), and
- * ⌘/ opens it from the text for the block with the cursor, so a keyboard reaches every action the
- * handle has. `menuOpen` and `setMenuOpen` are Base UI's `open` and `onOpenChange`.
+ * Its menu acts on the selection: opening it from the handle (`setMenuOpen(true)`) selects the
+ * block, and ⌘/ opens it from the text for the block with the cursor, so a keyboard reaches every
+ * action the handle has. `menuOpen` and `setMenuOpen` are Base UI's `open` and `onOpenChange`.
  * `openedFromKeyboard` says to put focus back in the text when it closes.
  */
 export function useBlockHandle(): UseBlockHandle {
@@ -96,120 +129,52 @@ export function useBlockHandle(): UseBlockHandle {
     return value;
   }, shallowEqual);
   const menuOpen = menu !== null;
-  const doc = useEditorState((state) => state.doc);
   // While the menu is open it acts on the selection, so the handle stays on the selection's block.
-  const selected = useEditorState((state) => (menuOpen ? (blockRangeOf(state)?.from ?? null) : null));
-  // Blocks selected whole (a block selection, a selected node): the handle of any of them is for all of them.
-  const whole = useEditorState(
-    (state) => (state.selection instanceof TextSelection ? null : blockRangeOf(state)),
-    (a, b) => a?.from === b?.from && a?.to === b?.to && a?.parent === b?.parent,
-  );
-
-  const pos = menuOpen ? selected : hovered;
-  // The block where it is in this document.
-  const block: BlockRange | null = useMemo(() => {
-    if (pos === null || !view || pos > doc.content.size) return null;
-    const one = blockRangeAt(view.state, pos);
-    return one && whole && whole.from <= one.from && one.to <= whole.to ? whole : one;
-  }, [pos, view, doc, whole]);
+  const pos = useEditorState((state) => (menuOpen ? (blockRangeOf(state)?.from ?? null) : hovered));
+  // The handle's blocks are found again when the document's size or the selected blocks change, not
+  // on every keystroke: typing hides the handle anyway.
+  const size = useEditorState((state) => state.doc.content.size);
+  const whole = useEditorState(wholeOf, sameRange);
+  const block = useMemo(() => (view && pos !== null && pos <= size ? blockFor(view.state, pos, whole) : null), [view, pos, size, whole]);
 
   const setMenuOpen = useCallback(
     (open: boolean) => {
-      if (view) (open ? openBlockMenu : closeBlockMenu)(view.state, view.dispatch);
+      if (!view) return;
+      const command = !open ? closeBlockMenu : block ? sequence(selectBlock(block), openBlockMenu) : openBlockMenu;
+      command(view.state, view.dispatch);
     },
-    [view],
+    [view, block],
   );
 
-  /** Select the block as a node, so the menu's actions and a drag act on it. */
-  const select = useCallback(() => {
-    if (!view || block === null) return false;
-    // Blocks already selected whole stay selected, so the menu and a drag act on all of them.
-    if (block === whole) return true;
-    const node = view.state.doc.nodeAt(block.from);
-    if (!node || !NodeSelection.isSelectable(node)) return false;
-    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, block.from)));
-    return true;
-  }, [view, block, whole]);
-
-  // While the handle is pressed it stays on its block: the pointer leaves it before a drag begins,
-  // and a handle that followed it away would take the drag's source with it.
-  const pressed = useRef(false);
-  /** The window the press is in, listened to for its release. */
-  const pressedIn = useRef<Window | null>(null);
-  const release = useCallback(() => {
-    pressed.current = false;
-    pressedIn.current?.removeEventListener("mouseup", release, true);
-    pressedIn.current = null;
-  }, []);
-  const onMouseDown = useCallback(
-    (e: ReactMouseEvent<HTMLElement>) => {
-      if (e.button !== 0) return;
-      pressed.current = true;
-      pressedIn.current = e.currentTarget.ownerDocument.defaultView;
-      pressedIn.current?.addEventListener("mouseup", release, true);
-    },
-    [release],
-  );
-  useEffect(() => release, [release]);
+  const select = useCallback(() => !!view && !!block && selectBlock(block)(view.state, view.dispatch), [view, block]);
 
   const onDragStart = useCallback(
     (e: DragEvent<HTMLElement>) => {
-      release();
-      if (!view || !block || !select()) return e.preventDefault();
-      dragBlock(view, e.dataTransfer, block);
+      if (!view || !block || !selectBlock(block)(view.state, view.dispatch)) return e.preventDefault();
+      dragBlock(view, e.dataTransfer, blockFor(view.state, block.from) ?? block);
     },
-    [view, block, select, release],
+    [view, block],
   );
 
-  // Leaving the text for the handle or its menu, or the other way, leaves one and enters the next in
-  // the same task, so leaving waits a moment for the entering that follows it.
-  const onPart = useRef(false);
-  const inText = useRef(false);
-  const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const latest = useRef({ menuOpen });
-  useLayoutEffect(() => {
-    latest.current = { menuOpen };
-  });
-  const leave = useCallback(() => {
-    clearTimeout(leaving.current);
-    leaving.current = setTimeout(() => {
-      if (!view || view.isDestroyed || onPart.current || inText.current || pressed.current || latest.current.menuOpen) return;
-      hideBlockHandle(view.state, view.dispatch, view);
-    });
-  }, [view]);
+  // Leaving the text, the handle or a popup of it for another of them keeps the handle; leaving for
+  // anywhere else hides it, unless a button is down (a press on the handle may be starting a drag)
+  // or the menu is open (it acts on the selection, not on the pointer).
+  const leave = useCallback(
+    (e: { relatedTarget: EventTarget | null; buttons: number }) => {
+      const to = e.relatedTarget;
+      if (!view || view.isDestroyed || e.buttons || isPart(to) || (isNode(to) && view.dom.contains(to))) return;
+      if (!blockHandleOf(view.state)?.menu) hideBlockHandle(view.state, view.dispatch);
+    },
+    [view],
+  );
   useEffect(() => {
     const dom = view?.dom;
     if (!dom) return;
-    const enter = () => {
-      inText.current = true;
-      // A part that unmounted under the pointer (a menu closing) never said it was left.
-      onPart.current = false;
-    };
-    const exit = () => {
-      inText.current = false;
-      leave();
-    };
-    dom.addEventListener("mouseenter", enter);
-    dom.addEventListener("mouseleave", exit);
-    return () => {
-      dom.removeEventListener("mouseenter", enter);
-      dom.removeEventListener("mouseleave", exit);
-      clearTimeout(leaving.current);
-    };
+    dom.addEventListener("mouseleave", leave);
+    return () => dom.removeEventListener("mouseleave", leave);
   }, [view, leave]);
-  const partProps = useMemo(
-    () => ({
-      onPointerEnter: () => {
-        onPart.current = true;
-      },
-      onPointerLeave: () => {
-        onPart.current = false;
-        leave();
-      },
-    }),
-    [leave],
-  );
 
+  const partProps = useMemo(() => ({ "data-block-handle-part": "" as const, onPointerLeave: leave }), [leave]);
   return {
     open: !!view && editable && block !== null && !dragging,
     block,
@@ -221,6 +186,6 @@ export function useBlockHandle(): UseBlockHandle {
     dragging,
     popupProps: useMemo(() => ({ "data-slot": "block-handle" as const, ...partProps }), [partProps]),
     partProps,
-    dragProps: { draggable: true as const, onMouseDown, onDragStart },
+    dragProps: { draggable: true as const, onDragStart },
   };
 }

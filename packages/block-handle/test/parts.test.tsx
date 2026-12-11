@@ -10,6 +10,9 @@ import { defineBlockHandle } from "../src";
 import { BlockHandle, BlockHandleLabels, defaultBlockHandleLabels, type UseBlockHandle, useBlockHandle } from "../src/react";
 
 afterEach(cleanup);
+// jsdom lays out no text: the view, scrolling to a cursor in text, measures a range.
+Range.prototype.getClientRects = () => document.createElement("div").getClientRects();
+Range.prototype.getBoundingClientRect = () => new DOMRect();
 
 const extension = union(defineBasicExtension(), defineBlockHandle());
 let view: EditorView;

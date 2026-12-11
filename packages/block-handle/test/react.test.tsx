@@ -32,8 +32,6 @@ async function mount(ext = extension) {
   await act(async () => {});
 }
 
-const tick = () => new Promise((resolve) => setTimeout(resolve));
-
 test("⌘/ opens the block's menu from the text for the block with the cursor; select() selects it as a node, as the menu and a drag act on it", async () => {
   await mount();
   expect(handle.open).toBe(false);
@@ -80,18 +78,16 @@ test("the handle follows its block through another peer's edit, stays while the 
     view.dispatch(addEffects(view.state.tr.insert(0, view.state.schema.nodes.paragraph!.create(null, view.state.schema.text("zero"))), remote.of(true)));
   });
   expect(view.state.doc.nodeAt(handle.block!.from)?.textContent).toBe("three");
-  // Off the text and onto the handle keeps it; off the handle to elsewhere hides it.
-  await act(async () => {
-    view.dom.dispatchEvent(new MouseEvent("mouseleave"));
-    handle.partProps.onPointerEnter();
-    await tick();
-  });
+  // Off the text and onto the handle keeps it, as does a press leaving the handle; off the handle to elsewhere hides it.
+  const part = document.body.appendChild(document.createElement("div"));
+  part.setAttribute("data-block-handle-part", "");
+  await act(async () => void view.dom.dispatchEvent(new MouseEvent("mouseleave", { relatedTarget: part })));
   expect(handle.open).toBe(true);
-  await act(async () => {
-    handle.partProps.onPointerLeave();
-    await tick();
-  });
+  await act(async () => handle.partProps.onPointerLeave({ relatedTarget: document.body, buttons: 1 } as never));
+  expect(handle.open).toBe(true);
+  await act(async () => handle.partProps.onPointerLeave({ relatedTarget: document.body, buttons: 0 } as never));
   expect(handle.open).toBe(false);
+  part.remove();
   await act(async () => {
     view.dom.dispatchEvent(new MouseEvent("mousemove", { clientX: 1, clientY: 1 }));
     await new Promise((resolve) => requestAnimationFrame(resolve));

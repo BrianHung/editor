@@ -176,9 +176,8 @@ function HandleMenu({ children }: { children?: ReactNode }) {
             // The handle is also what drags, so a press opens nothing: the click that ends it does.
             if (open && details.event.type === "mousedown") return;
             focus.onOpenChange(open, details);
-            // From the handle the block is selected, as a drag selects it.
-            if (open && !handle.openedFromKeyboard) handle.select();
-            handle.setMenuOpen(open);
+            // From the handle the block is selected as the menu opens, as a drag selects it.
+            if (!(open && handle.openedFromKeyboard)) handle.setMenuOpen(open);
           }}
         >
           <BlockMenuProvider value={state}>{children}</BlockMenuProvider>

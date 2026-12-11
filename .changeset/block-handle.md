@@ -9,3 +9,9 @@ Breaking: commands that take no arguments are the command itself, as prosemirror
 Breaking: the block under the pointer is no longer editor state, so a pointer crossing blocks makes no transaction (no plugin's `apply`, no decorations, no `useEditorState` selector run). `blockHandleOf(state).hovered` is gone; `blockHoverOf(view)` is a store of it (`get`, `subscribe`), mapped through another peer's edit and cleared when you type. `hideBlockHandle` needs the view as its third argument. `useBlockHandle()` returns the same shape.
 
 Breaking: `openBlockMenu` is a `Command` value, for the handle; from the keyboard it is the named command `showBlockMenu` (⌘/). `OpenBlockMenuOptions` is gone.
+
+The handle's state reads every effect of a transaction in order, so a menu opened and closed in one `sequence` ends closed, and dragging and the menu change together. Opening the menu from the handle selects its blocks in the same transaction, and `BlockHandle.Add` adds the block and types its `insertText` as one change. The hovered block is found again when the document's size changes, not on every keystroke.
+
+Breaking: `hideBlockHandle` is a plain command that hides the handle through an effect, needing no view; it applies wherever `defineBlockHandle` is. `blockHoverOf(view)` returns a read-only `BlockHover` (`get`, `subscribe`), which only the handle writes; `BlockHover` is an interface, no longer a class.
+
+Breaking: `useBlockHandle()`'s `setMenuOpen(true)` selects the handle's blocks too, so call it alone, not after `select()`. `popupProps` and `partProps` are `data-block-handle-part` and `onPointerLeave` (no `onPointerEnter`): leaving the text, the handle or a popup for another of them keeps the handle, with no timer. `dragProps` has no `onMouseDown`: a button held down keeps the handle on its block by itself.

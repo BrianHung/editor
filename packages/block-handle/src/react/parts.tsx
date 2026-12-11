@@ -1,5 +1,7 @@
 import { addBlock } from "@editor-components/extensions/block-actions";
+import { sequence } from "@editor-components/core";
 import { useEditorView } from "@editor-components/react";
+import type { Command } from "prosemirror-state";
 import { type ComponentPropsWithRef, cloneElement, createContext, type ReactElement, type ReactNode, useContext, useRef } from "react";
 import { BlockHandleLabels } from "./labels";
 import type { UseBlockHandle } from "./use-block-handle";
@@ -27,6 +29,14 @@ type ButtonProps = ComponentPropsWithRef<"button">;
 function Button({ render, ...props }: ButtonProps & { render?: ReactElement<ButtonProps> }) {
   return render ? cloneElement(render, props) : <button type="button" {...props} />;
 }
+
+/** Type `text` at the cursor, as a person would. */
+const typeText =
+  (text: string): Command =>
+  (state, dispatch) => {
+    dispatch?.(state.tr.insertText(text));
+    return true;
+  };
 
 /** Props for `BlockHandle.Add`. */
 export interface AddProps extends ButtonProps {
@@ -64,8 +74,8 @@ export function Add({ insertText, onMouseDown, onClick, ...props }: AddProps) {
         onClick?.(e);
         const { block } = handle;
         if (!view || !block) return;
-        if (!addBlock(block.from, { above: e.altKey })(view.state, view.dispatch)) return;
-        if (insertText) view.dispatch(view.state.tr.insertText(insertText));
+        const add = addBlock(block.from, { above: e.altKey });
+        if (!(insertText ? sequence(add, typeText(insertText)) : add)(view.state, view.dispatch)) return;
         view.focus();
       }}
     />
@@ -101,7 +111,6 @@ export function Drag({ onMouseDown, onDragStart, onClick, ...props }: DragProps)
       draggable
       onMouseDown={(e) => {
         openAtPress.current = handle.menuOpen;
-        handle.dragProps.onMouseDown(e);
         onMouseDown?.(e);
       }}
       onDragStart={(e) => {
@@ -112,7 +121,6 @@ export function Drag({ onMouseDown, onDragStart, onClick, ...props }: DragProps)
         onClick?.(e);
         // A pointer's click (a key's has no detail, and the menu handles it); a drag ends in none.
         if (e.detail === 0 || openAtPress.current) return;
-        handle.select();
         handle.setMenuOpen(true);
       }}
     />
