@@ -340,7 +340,7 @@ Each workaround below says so where it is, and goes when its library fixes it:
   upstream: pending.
 - prosemirror-tables: `addColumn` maps its positions through every step of the transaction, where
   `removeColumn` maps only through its own (`mapStart`), so two in one transaction throw or land
-  out of place. `table`'s `resizeTable` adds each column in a transaction of its own and copies its
+  out of place. `table`'s `resizeIn` adds each column in a transaction of its own and copies its
   steps. Reported upstream: pending.
 
 ## The docs
