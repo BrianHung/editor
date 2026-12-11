@@ -1,0 +1,130 @@
+import { getText, union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { pasteLinkAs, pasteLinkChoicesOf } from "@editor-components/extensions/link";
+import { setup } from "@editor-components/test-utils";
+import { Slice } from "prosemirror-model";
+import type { EditorView } from "prosemirror-view";
+import { afterEach, expect, test } from "vitest";
+import { defineMentions, type LinkMetadata, linkHost, linkMention, mentionAttrsOf, type ResolveLink } from "../src";
+
+let current: ReturnType<typeof setup> | undefined;
+afterEach(() => current?.destroy());
+
+/** A `resolveLink` that answers when the test says, and counts what it was asked. */
+function resolver() {
+  const asked: string[] = [];
+  const answers = new Map<string, (meta: LinkMetadata | null) => void>();
+  const failures = new Map<string, (error: Error) => void>();
+  const resolveLink: ResolveLink = (url) =>
+    new Promise((resolve, reject) => {
+      asked.push(url);
+      answers.set(url, resolve);
+      failures.set(url, reject);
+    });
+  const settle = async () => {
+    await new Promise((done) => setTimeout(done));
+  };
+  return {
+    asked,
+    resolveLink,
+    answer: (url: string, meta: LinkMetadata | null) => answers.get(url)?.(meta),
+    fail: (url: string) => failures.get(url)?.(new Error("offline")),
+    settle,
+  };
+}
+
+function paste(view: EditorView, text: string) {
+  const event = Object.assign(new Event("paste"), { clipboardData: { getData: (type: string) => (type === "text/plain" ? text : "") } });
+  // jsdom has no ClipboardEvent: the event has the one property handlers read.
+  if (!view.someProp("handlePaste", (f) => f(view, event as unknown as ClipboardEvent, Slice.empty))) view.dispatch(view.state.tr.insertText(text));
+}
+
+const URL = "https://prosemirror.net/docs/";
+const page = (resolveLink: ResolveLink) => (current = setup(union(defineBasicExtension(), defineMentions({ resolveLink })), "<p>See</p>"));
+const mention = (view: EditorView) => {
+  const node = view.state.doc.firstChild?.child(1);
+  return node ? mentionAttrsOf(node) : null;
+};
+
+test("with resolveLink, the paste menu offers Mention: a chip waiting for the page's title, then with its title and icon", async () => {
+  const { asked, resolveLink, answer, settle } = resolver();
+  const { view, select, run, doc, press } = page(resolveLink);
+  select(4);
+  paste(view, URL);
+  expect(pasteLinkChoicesOf(view.state)).toEqual(["mention", "link"]);
+  run(pasteLinkAs("mention"));
+  expect(mention(view)).toMatchObject({ id: URL, kind: "link", label: "", url: URL });
+  // The cursor is after it; until the title comes it reads as its address.
+  expect(view.state.selection.from).toBe(5);
+  expect(getText(view.state.doc)).toBe(`See${URL}`);
+  expect(asked).toEqual([URL]);
+
+  answer(URL, { title: "  ProseMirror Reference  ", icon: "https://prosemirror.net/favicon.ico" });
+  await settle();
+  expect(mention(view)).toMatchObject({ label: "ProseMirror Reference", icon: "https://prosemirror.net/favicon.ico" });
+  expect(getText(view.state.doc)).toBe("SeeProseMirror Reference");
+  // Undo takes the mention back, not its title.
+  press("Mod-z");
+  expect(doc()).toBe(`doc(paragraph("See", link("${URL}")))`);
+  // Redo puts it back, and it gets the title it was given, without asking again.
+  press("Mod-y");
+  await settle();
+  expect(mention(view)?.label).toBe("ProseMirror Reference");
+  expect(asked).toEqual([URL]);
+});
+
+test("a failed lookup, or one without a title, shows the address; only https icons are kept", async () => {
+  const { resolveLink, fail, answer, settle } = resolver();
+  const { view, select, run } = page(resolveLink);
+  const mentionOf = (url: string) => {
+    select(view.state.doc.firstChild?.content.size ?? 0);
+    paste(view, url);
+    run(pasteLinkAs("mention"));
+  };
+  mentionOf(URL);
+  fail(URL);
+  mentionOf("https://example.com/untitled");
+  answer("https://example.com/untitled", { title: " " });
+  mentionOf("http://example.com/a");
+  answer("http://example.com/a", { title: "Example", icon: "http://example.com/favicon.ico" });
+  await settle();
+  const mentions: unknown[] = [];
+  view.state.doc.descendants((node) => {
+    if (node.type.name === "mention") mentions.push({ label: node.attrs.label, icon: node.attrs.icon });
+  });
+  expect(mentions).toEqual([
+    { label: URL, icon: null },
+    { label: "https://example.com/untitled", icon: null },
+    { label: "Example", icon: null },
+  ]);
+});
+
+test("resolveLink may answer at once; without it, nothing offers a mention", async () => {
+  const { view, select, run } = page(() => ({ title: "Docs" }));
+  select(4);
+  paste(view, URL);
+  run(pasteLinkAs("mention"));
+  await new Promise((done) => setTimeout(done));
+  expect(mention(view)?.label).toBe("Docs");
+
+  current = setup(union(defineBasicExtension(), defineMentions()), "<p>See</p>");
+  current.select(4);
+  paste(current.view, URL);
+  expect(pasteLinkChoicesOf(current.view.state)).toEqual([]);
+});
+
+test("a mention of a page: its attributes, and its host while it waits", () => {
+  expect(linkMention(URL)).toEqual({ id: URL, kind: "link", label: "", url: URL });
+  expect(linkMention("javascript:alert(1)")).toBeNull();
+  expect(linkHost(URL)).toBe("prosemirror.net");
+  expect(linkHost("not a url")).toBe("not a url");
+});
+
+test("a document saved before a title came looks it up when it opens", async () => {
+  const { view } = (current = setup(
+    union(defineBasicExtension(), defineMentions({ resolveLink: () => ({ title: "Docs" }) })),
+    `<p>See<span data-mention data-id="${URL}" data-kind="link" data-url="${URL}"></span></p>`,
+  ));
+  await new Promise((done) => setTimeout(done));
+  expect(mention(view)?.label).toBe("Docs");
+});

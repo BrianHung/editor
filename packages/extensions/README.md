@@ -107,6 +107,29 @@ Only http, https, mailto, tel and relative links are kept, in pasted HTML and in
 
 A web address typed and followed by a space, `https://…`, `http://…` or `www.…`, becomes a link without the punctuation after it; Backspace right after takes it back. `defineLink({ autolink: false })` turns this off.
 
+#### Pasting a link
+
+Pasted over selected text, a web address links the text. Pasted over no selection it goes in as a link, and, as in Notion, a menu under it offers what else it can be: a mention of its page, the link as it is, a bookmark or an embed. Each of those is a choice another extension adds to the `pasteLinkChoices` facet, so the menu offers only what the editor has: `defineMentions({ resolveLink })` adds Mention, and `defineEmbed()` adds Bookmark, and Embed where a provider takes the link, both only for a link alone on its line. With no choice added, a pasted link is plain text.
+
+```ts
+import { pasteLinkAs, pasteLinkChoices, pasteLinkChoicesOf, pastedLinkOf } from "@editor-components/extensions/link";
+
+// A choice of your own: `command` says whether it applies (without dispatch) and makes it.
+const quote = pasteLinkChoices.of({
+  kind: "quote",
+  command: (link) => (state, dispatch) => {
+    dispatch?.(state.tr.insertText(`“${link.url}”`, link.from, link.to));
+    return true;
+  },
+});
+
+pastedLinkOf(state); // { from, to, url } until anything else changes the text or the selection
+pasteLinkChoicesOf(state); // ["mention", "link", "bookmark", "quote"]: what applies, then "link"
+pasteLinkAs("mention")(state, dispatch); // one undo step: undo gives the link back
+```
+
+`"link"` keeps the link as it is, as Escape and typing on do. The registry's `paste-menu` is the menu, in Notion's order (Mention, URL, Bookmark, Embed), on Autocomplete Menu: the arrows move, Enter picks, and the text keeps focus. Another peer's edit before the link moves it; one through it ends the choice.
+
 ### Blocks
 
 A block, to the block actions, is what a person sees as one: a list item rather than its first paragraph, and a quote rather than its only paragraph. `blockRangeOf(state)` returns the blocks the selection is in, `{ from, to, parent, startIndex, endIndex }`, and `blockRangeAt(state, pos)` the block starting at `pos`. `moveBlock(-1 | 1)`, `duplicateBlock()` and `deleteBlock()` act on them and keep the selection with them, `selectBlock(pos)` selects one as a node, and `addBlock(pos, { above })` adds an empty block beside one, as a handle's + does: another item beside a list item, to-do or flat list item, of its kind and unticked, and a paragraph beside anything else. Each is one undo step. `@editor-components/block-handle/react`'s `useBlockHandle()` builds a drag handle and block menu on these.

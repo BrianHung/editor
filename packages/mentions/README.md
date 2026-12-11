@@ -45,12 +45,29 @@ Show the `@` list with `useAutocomplete()` from `@editor-components/autocomplete
 | `@` and a pick from the list | A mention of that person, followed by a space |
 | `[[Title]]` | A mention of the page `resolvePage` finds; the text stays when it finds none |
 | Backspace after a mention | Deletes it whole. With `backspace: "select"`, selects it first; with `backspace: "text"`, turns it back into its text less the last character |
+| A web address pasted over no selection, then Mention (with `resolveLink`) | A mention of the page: its site's icon and its title |
+
+## Links
+
+A mention of a web page is a `mention` with `kind: "link"`, its address in `attrs.url` (and as its id), and the page's title as its label. Notion's paste menu makes one, and so does `defineMentions({ resolveLink })`: it adds "Mention" to the menu under a pasted link (`pasteLinkChoices` from `@editor-components/extensions/link`; the registry's `paste-menu` shows it).
+
+```ts
+defineMentions({
+  // Your server reading the page's <title> and icon; the editor never fetches anything itself.
+  resolveLink: async (url, signal) => {
+    const res = await fetch(`/api/unfurl?url=${encodeURIComponent(url)}`, { signal });
+    return res.ok ? res.json() : null; // { title, icon? }
+  },
+});
+```
+
+`resolveLink(url, signal)` may answer at once or with a promise. Until it does, the mention has no label and shows the address's host (`prosemirror.net`, with `data-loading`); when it fails, or answers null or no title, it shows the address. Only `https:` icons are kept. The title goes in outside the undo history, so undo takes the mention back to the link. Each address is asked once per editor; only the peer that made the mention asks, and a document opened with mentions still waiting asks for them. Where the text can't be edited, a click on one opens the page in a new tab. `linkMention(url)` gives a mention's attributes, for `insertMention`.
 
 ## The node
 
-`mention`, with `attrs.id`, `attrs.kind` (`"person"` by default, or any string: `"group"`, `"page"`, `"issue"`, `"project"`, `"channel"`, `"date"`, a kind of your own) and `attrs.label`. Optionally, `attrs.icon` (an emoji or a picture's URL), `attrs.identifier` (an issue's `ENG-123`), `attrs.status`, `attrs.url`, and a date's `attrs.date`, `attrs.end`, `attrs.timeZone` and `attrs.format`.
+`mention`, with `attrs.id`, `attrs.kind` (`"person"` by default, or any string: `"group"`, `"page"`, `"issue"`, `"project"`, `"channel"`, `"date"`, `"link"`, a kind of your own) and `attrs.label`. Optionally, `attrs.icon` (an emoji or a picture's URL), `attrs.identifier` (an issue's `ENG-123`), `attrs.status`, `attrs.url`, and a date's `attrs.date`, `attrs.end`, `attrs.timeZone` and `attrs.format`.
 
-In HTML it is `<span data-mention data-kind="person" data-id="u1">@<span data-mention-label>Ada</span></span>`, with `data-icon`, `data-identifier`, `data-status`, `data-url`, `data-date`, `data-end`, `data-time-zone` and `data-format` when set, and it reads back from the same. As plain text, such as `getText` or copied text, a mention reads as its kind's prefix, its identifier and its label: `@Ada`, `#general`, `ENG-123 Menus open at the caret`, a page's title. People, groups and dates take `@`, channels `#`, and other kinds nothing. Change the prefixes, or add kinds, with `defineMentions({ kinds: { ...defaultMentionKinds, ticket: { prefix: "!" } } })`; `mentionText(attrs, kinds)` gives the text.
+In HTML it is `<span data-mention data-kind="person" data-id="u1">@<span data-mention-label>Ada</span></span>`, with `data-icon`, `data-identifier`, `data-status`, `data-url`, `data-date`, `data-end`, `data-time-zone` and `data-format` when set, and it reads back from the same. As plain text, such as `getText` or copied text, a mention reads as its kind's prefix, its identifier and its label (or its `url` without one): `@Ada`, `#general`, `ENG-123 Menus open at the caret`, a page's title. People, groups and dates take `@`, channels `#`, and other kinds nothing. Change the prefixes, or add kinds, with `defineMentions({ kinds: { ...defaultMentionKinds, ticket: { prefix: "!" } } })`; `mentionText(attrs, kinds)` gives the text.
 
 ## Dates
 
@@ -103,7 +120,7 @@ For an editor not built with `@editor-components/core`, `mentionSpec({ kinds, se
 
 ## React
 
-`defineMentionViews()` draws each mention with `MentionView`: a `[data-mention]` span that reads as its plain text, `@Ada`, with `data-kind`, `data-id`, `data-status` when set, and `data-selected` while it is the selected node. Inside it, the prefix is `[data-mention-prefix]`, the icon `[data-mention-icon]` (an emoji, or an `<img>` for a URL), the identifier `[data-mention-identifier]` and the label `[data-mention-label]`. It has no classes; style it by those attributes, or with the `--editor-mention-*` tokens in `@editor-components/react`'s `content.css`.
+`defineMentionViews()` draws each mention with `MentionView`: a `[data-mention]` span that reads as its plain text, `@Ada`, with `data-kind`, `data-id`, `data-status` when set, `data-selected` while it is the selected node, and `data-loading` while a mention of a web page waits for its title. Inside it, the prefix is `[data-mention-prefix]`, the icon `[data-mention-icon]` (an emoji, or an `<img>` for a URL), the identifier `[data-mention-identifier]` and the label `[data-mention-label]`. It has no classes; style it by those attributes, or with the `--editor-mention-*` tokens in `@editor-components/react`'s `content.css`.
 
 ## Markdown
 

@@ -1,4 +1,14 @@
-import { type DateValue, dateLabel, datePickerOf, dateValueOf, formatDateRange, mentionLocaleOf } from "@editor-components/mentions";
+import {
+  type DateValue,
+  dateLabel,
+  datePickerOf,
+  dateValueOf,
+  formatDateRange,
+  linkHost,
+  mentionAttrsOf,
+  mentionLabel,
+  mentionLocaleOf,
+} from "@editor-components/mentions";
 import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";
 import { useIsNodeSelected } from "@handlewithcare/react-prosemirror";
 import { forwardRef } from "react";
@@ -36,8 +46,9 @@ function RelativeDate({ value }: { value: Required<DateValue> }) {
 
 /**
  * A mention, reading as its plain text (`@Ada Lovelace`, `ENG-123 Menus open at the caret`).
- * Unstyled: `[data-mention]`, with `data-kind`, `data-id`, `data-status` when set, and
- * `data-selected` while it is the selected node. Inside it, its prefix (`@`) is
+ * Unstyled: `[data-mention]`, with `data-kind`, `data-id`, `data-status` when set,
+ * `data-selected` while it is the selected node, and `data-loading` while a mention of a web page
+ * (`kind: "link"`) waits for its title, showing its address's host. Inside it, its prefix (`@`) is
  * `[data-mention-prefix]`, its icon `[data-mention-icon]` (an emoji, or an `<img>` for a URL), its
  * identifier `[data-mention-identifier]` and its label `[data-mention-label]`. A date mention's label
  * is a `<time>` with the day relative to today ("Today", "Tomorrow 3:00 PM", "Dec 12"), a range two
@@ -48,12 +59,15 @@ function RelativeDate({ value }: { value: Required<DateValue> }) {
 export const MentionView = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function MentionView({ nodeProps, children: _, ...props }, ref) {
   const selected = useIsNodeSelected();
   const { node, getPos } = nodeProps;
-  const { id, kind, label, icon, identifier, status } = node.attrs;
+  const { id, kind, label, icon, identifier, status, url } = node.attrs;
+  // A mention of a web page waits for its title: its host meanwhile.
+  const loading = kind === "link" && !label && typeof url === "string";
   const date = kind === "date" ? dateValueOf(node) : null;
   // A date opens a picker: say so, and whether it is open, to assistive technology.
   const expanded = useEditorState((state) => !!date && datePickerOf(state)?.pos === getPos());
   const text: string = node.type.spec.leafText?.(node) ?? label;
-  const rest = identifier ? `${identifier} ${label}` : label;
+  const shown = mentionLabel(mentionAttrsOf(node));
+  const rest = identifier ? `${identifier} ${shown}` : shown;
   const prefix = text.endsWith(rest) ? text.slice(0, text.length - rest.length) : "";
   return (
     <span
@@ -65,6 +79,7 @@ export const MentionView = forwardRef<HTMLSpanElement, NodeViewComponentProps>(f
       data-id={id}
       data-status={status ?? undefined}
       data-selected={selected ? "" : undefined}
+      data-loading={loading ? "" : undefined}
       {...(date && { role: "button", "aria-haspopup": "dialog", "aria-expanded": expanded })}
     >
       {icon && (
@@ -74,7 +89,7 @@ export const MentionView = forwardRef<HTMLSpanElement, NodeViewComponentProps>(f
       )}
       {prefix && <span data-mention-prefix="">{prefix}</span>}
       {identifier && <span data-mention-identifier="">{identifier} </span>}
-      {date ? <RelativeDate value={date} /> : <span data-mention-label="">{label}</span>}
+      {date ? <RelativeDate value={date} /> : <span data-mention-label="">{loading ? linkHost(url) : label}</span>}
     </span>
   );
 });

@@ -27,8 +27,8 @@ export const mentionAttrsOf = (node: Node): MentionAttrs => {
  */
 export interface MentionAttrs {
   id: string;
-  /** `"person"` (the default), `"group"`, `"page"`, `"issue"`, `"project"`, `"channel"`, `"date"`, or a kind of your own. */
-  kind?: "person" | "group" | "page" | "issue" | "project" | "channel" | "date" | (string & {});
+  /** `"person"` (the default), `"group"`, `"page"`, `"issue"`, `"project"`, `"channel"`, `"date"`, `"link"` (a web page), or a kind of your own. */
+  kind?: "person" | "group" | "page" | "issue" | "project" | "channel" | "date" | "link" | (string & {});
   label: string;
   /** An emoji, or a picture's URL, shown before the label. */
   icon?: string | null;
@@ -62,6 +62,7 @@ export const defaultMentionKinds: Record<string, MentionKind> = {
   page: { prefix: "" },
   issue: { prefix: "" },
   project: { prefix: "" },
+  link: { prefix: "" },
 };
 
 /** The optional attributes, each written to HTML as `data-<name>` when set, `timeZone` as `data-time-zone`. */
@@ -70,13 +71,16 @@ const OPTIONAL = ["icon", "identifier", "status", "url", "date", "end", "timeZon
 /** The `data-*` attribute an optional attribute is written as: `timeZone` is `data-time-zone`. */
 const dataAttr = (name: string): string => `data-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 
+/** The words a mention shows: its label, or its `url` while it has none (a page's title not yet known). */
+export const mentionLabel = (attrs: MentionAttrs): string => attrs.label || attrs.url || "";
+
 /**
- * A mention's plain text: its kind's prefix, its identifier if it has one, and its label
- * (`@Ada`, `#general`, `ENG-123 Menus open at the caret`).
+ * A mention's plain text: its kind's prefix, its identifier if it has one, and its label, or its
+ * `url` without one (`@Ada`, `#general`, `ENG-123 Menus open at the caret`).
  */
 export function mentionText(attrs: MentionAttrs, kinds: Record<string, MentionKind> = defaultMentionKinds): string {
   const prefix = kinds[attrs.kind ?? "person"]?.prefix ?? "";
-  return `${prefix}${attrs.identifier ? `${attrs.identifier} ` : ""}${attrs.label}`;
+  return `${prefix}${attrs.identifier ? `${attrs.identifier} ` : ""}${mentionLabel(attrs)}`;
 }
 
 /** Options for `mentionSpec`. */
@@ -125,7 +129,7 @@ export function mentionSpec({ kinds = defaultMentionKinds, selectable = true }: 
       for (const name of OPTIONAL) if (node.attrs[name] != null) attrs[dataAttr(name)] = node.attrs[name];
       // The label in its own `[data-mention-label]`, as `MentionView` draws it, for a hover card to read without the prefix.
       const mention = mentionAttrsOf(node);
-      const { label } = mention;
+      const label = mentionLabel(mention);
       const before = text(mention).slice(0, -label.length || undefined);
       const labelled = ["span", { "data-mention-label": "" }, label];
       return before ? ["span", attrs, before, labelled] : ["span", attrs, labelled];

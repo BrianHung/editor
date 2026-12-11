@@ -372,17 +372,30 @@
       "name": "embed-controls",
       "type": "registry:ui",
       "title": "Embed Controls",
-      "description": "Embeds and bookmarks: the link picker of an empty embed, the toolbar of one (alignment, caption, the original, convert, replace, delete), and the Paste as menu for a link pasted on an empty line. On Media Controls and Autocomplete Menu. Needs defineEmbed and defineEmbedViews.",
-      "dependencies": ["@editor-components/autocomplete", "@editor-components/embed", "@editor-components/react"],
+      "description": "Embeds and bookmarks: the link picker of an empty embed and the toolbar of one (alignment, caption, the original, convert, replace, delete). On Media Controls. Paste Menu offers a pasted link as one. Needs defineEmbed and defineEmbedViews.",
+      "dependencies": ["@editor-components/embed"],
+      "registryDependencies": ["https://editor-components.brianhung.me/r/media-controls.json", "https://editor-components.brianhung.me/r/editor-icons.json"],
+      "files": [
+        {
+          "path": "registry/embed-controls.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "paste-menu",
+      "type": "registry:ui",
+      "title": "Paste Menu",
+      "description": "The menu under a web address pasted over no selection, as Notion's: Mention, URL, Bookmark and Embed, as the editor's extensions offer them (defineMentions with resolveLink, defineEmbed). The arrows move, Enter picks, Escape or typing keeps the link. On Autocomplete Menu.",
+      "dependencies": ["@editor-components/autocomplete", "@editor-components/extensions", "@editor-components/react"],
       "registryDependencies": [
-        "https://editor-components.brianhung.me/r/media-controls.json",
         "https://editor-components.brianhung.me/r/autocomplete-menu.json",
         "https://editor-components.brianhung.me/r/editor-icons.json",
         "utils"
       ],
       "files": [
         {
-          "path": "registry/embed-controls.tsx",
+          "path": "registry/paste-menu.tsx",
           "type": "registry:ui"
         }
       ]
@@ -564,6 +577,7 @@
         "https://editor-components.brianhung.me/r/link-popover.json",
         "https://editor-components.brianhung.me/r/math-editor.json",
         "https://editor-components.brianhung.me/r/date-picker.json",
+        "https://editor-components.brianhung.me/r/paste-menu.json",
         "https://editor-components.brianhung.me/r/slash-menu.json",
         "https://editor-components.brianhung.me/r/table-controls.json",
         "https://editor-components.brianhung.me/r/column-controls.json",

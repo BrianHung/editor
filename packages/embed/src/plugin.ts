@@ -1,4 +1,5 @@
-import { addEffects, changedRanges, defineEffect, effectOf, facetValue, isRemoteTransaction } from "@editor-components/core";
+import { changedRanges, facetValue, isRemoteTransaction } from "@editor-components/core";
+import type { PastedLink } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -14,31 +15,12 @@ export type BookmarkMetadata = Partial<Pick<BookmarkAttrs, "title" | "descriptio
  */
 export type FetchBookmark = (url: string, signal: AbortSignal) => Promise<BookmarkMetadata | null>;
 
-/** What a supported link pasted on an empty line becomes. */
+/** What a supported link pasted on an empty line becomes: see `EmbedOptions.paste`. */
 export type EmbedPaste = "menu" | "embed" | "link";
 
 /** The block types whose caption is their content: embeds and bookmarks. */
 const CAPTIONED = new Set(["embed", "bookmark"]);
 export const isCaptioned = (node: Node | null | undefined): boolean => !!node && CAPTIONED.has(node.type.name);
-
-// ── A link just pasted on an empty line, for a menu to offer it as an embed or a bookmark ──
-
-/** A link pasted on a line of its own, still as it was pasted. */
-export interface PastedLink {
-  from: number;
-  to: number;
-  url: string;
-}
-
-const pastedKey = new PluginKey<PastedLink | null>("embed-pasted");
-/** A link just pasted as a link, which a menu offers to turn into an embed or a bookmark. */
-const pastedEffect = defineEffect<PastedLink>();
-
-/**
- * The link just pasted on an empty line, until anything else changes: what a "Paste as" menu
- * offers to turn into an embed or a bookmark (`pasteAs`).
- */
-export const pastedLinkOf = (state: EditorState): PastedLink | null => pastedKey.getState(state) ?? null;
 
 /** Whether the text is one `https:` link and nothing else. */
 const lonePastedURL = (text: string) => (/^https:\/\/\S+$/i.test(text) ? parseEmbedURL(text) : null);
@@ -54,23 +36,16 @@ function insertLink(state: EditorState, href: string): Transaction {
 
 /**
  * What embeds do with a link pasted alone on an empty line, as media's `pasteURL` asks them (after
- * image and video files): with `"menu"` it goes in as a link that `pastedLinkOf` offers to turn into an
- * embed or a bookmark; with `"embed"` one a provider (other than the generic one) takes is embedded,
- * and undo gives the link back; with `"link"` it is left to the text.
+ * image and video files): with `"embed"` one a provider (other than the generic one) takes is
+ * embedded, and undo gives the link back. Otherwise it is left to the text, where the paste menu
+ * (`pasteLinkChoices`) offers to make it a bookmark or an embed.
  */
-export function pasteEmbedLink(
-  paste: EmbedPaste,
-  toEmbed: (state: EditorState, link: PastedLink) => Transaction | null,
-): (view: EditorView, url: string) => boolean {
+export function pasteEmbedLink(toEmbed: (state: EditorState, link: PastedLink) => Transaction | null): (view: EditorView, url: string) => boolean {
   return (view, text) => {
-    const url = paste === "link" ? null : lonePastedURL(text);
+    const url = lonePastedURL(text);
     if (!url) return false;
     const from = view.state.selection.from;
     const link: PastedLink = { from, to: from + text.length, url: url.href };
-    if (paste === "menu") {
-      view.dispatch(addEffects(insertLink(view.state, text), pastedEffect.of(link)));
-      return true;
-    }
     const providers = facetValue(view.state, embedProviders).filter((p) => p.name !== genericProvider.name);
     if (!resolveEmbed(url.href, providers)) return false;
     // The link goes in first, so undo gives it back as text.
@@ -100,21 +75,9 @@ function nodesIn(doc: Node, ranges: { from: number; to: number }[], name: string
 type Lookups = readonly { serial: number; url: string }[];
 const bookmarkLookups = new PluginKey<Lookups>("embed-bookmarks");
 
-/** Embeds and bookmarks: links pasted on empty lines, and bookmark cards filled in by `fetchBookmark`. */
+/** Bookmark cards filled in by `fetchBookmark`. */
 export function embedPlugins({ fetchBookmark }: { fetchBookmark: FetchBookmark | undefined }): Plugin[] {
-  const pasted = new Plugin<PastedLink | null>({
-    key: pastedKey,
-    state: {
-      init: () => null,
-      apply(tr, link) {
-        const pasted = effectOf(tr, pastedEffect);
-        if (pasted) return pasted;
-        // Typing, a click or another paste: it is just a link now.
-        return link && (tr.docChanged || tr.selectionSet) ? null : link;
-      },
-    },
-  });
-  return fetchBookmark ? [pasted, bookmarkPlugin(fetchBookmark)] : [pasted];
+  return fetchBookmark ? [bookmarkPlugin(fetchBookmark)] : [];
 }
 
 /**

@@ -54,7 +54,22 @@ export { defineHorizontalRule, insertHorizontalRule } from "./horizontal-rule";
 export { defineImeSpan } from "./ime-span";
 export { defineInactiveSelection } from "./inactive-selection";
 export { defineItalic, toggleItalic } from "./italic";
-export { defineLink, type LinkOptions, type LinkRange, linkAt, normalizeHref, removeLink, type SetLinkOptions, setLink } from "./link";
+export {
+  defineLink,
+  type LinkOptions,
+  type LinkRange,
+  linkAt,
+  normalizeHref,
+  type PasteLinkChoice,
+  type PastedLink,
+  pasteLinkAs,
+  pasteLinkChoices,
+  pasteLinkChoicesOf,
+  pastedLinkOf,
+  removeLink,
+  type SetLinkOptions,
+  setLink,
+} from "./link";
 export {
   defineFlatList,
   type FlatListOptions,

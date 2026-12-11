@@ -1,22 +1,12 @@
 import { getHTML, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { pasteLinkAs, pasteLinkChoicesOf, pastedLinkOf } from "@editor-components/extensions/link";
 import { DOMParser, Slice } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { defineVideo, insertMedia, setMediaLink } from "@editor-components/media";
-import {
-  builtinProviders,
-  defineEmbed,
-  type EmbedOptions,
-  embedFrameAttrs,
-  parseEmbedURL,
-  pasteAs,
-  pasteChoicesOf,
-  pastedLinkOf,
-  resolveEmbed,
-  setEmbedAttrs,
-} from "../src";
+import { builtinProviders, defineEmbed, type EmbedOptions, embedFrameAttrs, parseEmbedURL, resolveEmbed, setEmbedAttrs } from "../src";
 import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -79,17 +69,31 @@ test("an embed stores only its link and box; its frame is what a provider makes 
   expect(html).toContain('<iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"');
 });
 
-test("a link pasted on an empty line stays a link and is offered as an embed; undo gives the link back", () => {
+test("a link pasted on an empty line stays a link and the paste menu offers a bookmark and an embed; undo gives the link back", () => {
   const { view, doc, press } = page("<p></p>");
   pasteText(view, "https://youtu.be/dQw4w9WgXcQ");
   expect(doc()).toBe('doc(paragraph(link("https://youtu.be/dQw4w9WgXcQ")))');
   expect(pastedLinkOf(view.state)?.url).toBe("https://youtu.be/dQw4w9WgXcQ");
-  expect(pasteChoicesOf(view.state).map((c) => c.kind)).toEqual(["embed", "bookmark", "link"]);
-  pasteAs("embed")(view.state, view.dispatch);
+  expect(pasteLinkChoicesOf(view.state)).toEqual(["bookmark", "embed", "link"]);
+  pasteLinkAs("embed")(view.state, view.dispatch);
   expect(doc()).toMatch(/^doc\(embed/);
   expect(view.state.selection).toBeInstanceOf(NodeSelection);
   press("Mod-z");
   expect(doc()).toBe('doc(paragraph(link("https://youtu.be/dQw4w9WgXcQ")))');
+});
+
+test("a link no provider takes is offered as a bookmark, and one pasted in a line of text as neither", () => {
+  const { view, doc } = page("<p></p>");
+  pasteText(view, "https://example.com/page");
+  expect(pasteLinkChoicesOf(view.state)).toEqual(["bookmark", "link"]);
+  pasteLinkAs("bookmark")(view.state, view.dispatch);
+  expect(doc()).toMatch(/^doc\(bookmark/);
+  const text = page("<p>See</p>");
+  text.select(4);
+  pasteText(text.view, "https://youtu.be/dQw4w9WgXcQ");
+  expect(text.doc()).toBe('doc(paragraph("See", link("https://youtu.be/dQw4w9WgXcQ")))');
+  // Only a link could be made of it here, so there is nothing to offer.
+  expect(pasteLinkChoicesOf(text.view.state)).toEqual([]);
 });
 
 test("with paste: embed a supported link embeds at once, and any other link stays text", () => {

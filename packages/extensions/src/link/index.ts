@@ -5,6 +5,8 @@ import { type Command, type EditorState, Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { markType } from "../utils/schema";
 
+export { type PasteLinkChoice, type PastedLink, pasteLinkAs, pasteLinkChoices, pasteLinkChoicesOf, pastedLinkOf } from "./paste";
+
 const URL_PATTERN = /^(https?:\/\/|mailto:)[^\s]+$/i;
 
 /**
@@ -192,6 +194,8 @@ export interface LinkOptions {
  * it, and a web address typed and followed by a space becomes one. Where the text can't be edited,
  * a click on a link opens it in a new tab. Only web, mail, phone and relative links are kept
  * (`isSafeURL` from core). Editing a link in a popover, with ⌘K, is `@editor-components/link-popover`.
+ * A web address pasted over no selection can become a mention, a bookmark or an embed: see
+ * `pasteLinkChoices`.
  */
 export function defineLink({ autolink = true }: LinkOptions = {}) {
   return union(

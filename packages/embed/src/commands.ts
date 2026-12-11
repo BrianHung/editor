@@ -2,8 +2,9 @@ import { facetValue } from "@editor-components/core";
 import { insertMedia, placeMedia, setMediaAttrs } from "@editor-components/media";
 import { closeHistory } from "prosemirror-history";
 import type { NodeType } from "prosemirror-model";
-import { type Command, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
-import { isCaptioned, type PastedLink, pastedLinkOf } from "./plugin";
+import { type Command, type EditorState, NodeSelection, type Transaction } from "prosemirror-state";
+import type { PastedLink } from "@editor-components/extensions/link";
+import { isCaptioned } from "./plugin";
 import { embedProviders, genericProvider, parseEmbedURL, type ResolvedEmbed, resolveEmbed } from "./providers";
 import type { BookmarkAttrs, EmbedAttrs } from "./schema";
 
@@ -54,48 +55,29 @@ function convert(state: EditorState, pos: number, type: NodeType, attrs: Record<
   return placeMedia(closeHistory(state.tr), pos, pos + node.nodeSize, type.create(attrs, content)).scrollIntoView();
 }
 
-/** What a pasted link can become. */
-export type PasteAs = "embed" | "bookmark" | "link";
+/** What a pasted link can become here. */
+export type PasteAs = "embed" | "bookmark";
 
 /**
- * Turn the link just pasted on an empty line (`pastedLinkOf`) into an embed or a bookmark, or keep
- * it as a link. Each is a step of its own, so undo gives the link back. Fails for an embed when no
- * provider takes the link, or when there is no pasted link.
+ * Turn a link just pasted alone on its line (the paste menu's `PastedLink`) into an embed or a
+ * bookmark, in place of the line, keeping its caption empty. Fails when the link isn't the whole
+ * line, and for an embed when no provider but the generic one takes it: the paste menu offers only
+ * what applies. `pasteLinkAs` from `@editor-components/extensions/link` runs it as an undo step of its own.
  */
 export const pasteAs =
-  (kind: PasteAs, link?: PastedLink): Command =>
+  (kind: PasteAs, link: PastedLink): Command =>
   (state, dispatch) => {
-    const pasted = link ?? pastedLinkOf(state);
-    if (!pasted) return false;
-    const $line = state.doc.resolve(pasted.from);
-    if ($line.depth === 0 || !$line.parent.isTextblock) return false;
-    const pos = $line.before();
-    if (kind === "link") {
-      // Already a link: only the menu closes, with the cursor after it.
-      dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, pasted.to)));
-      return true;
-    }
+    const $line = state.doc.resolve(link.from);
+    const line = $line.parent;
+    if ($line.depth === 0 || !line.isTextblock || link.from !== $line.start() || link.to !== $line.end()) return false;
     const type = state.schema.nodes[kind];
-    if (!type) return false;
-    const resolved = kind === "embed" ? resolveIn(state, pasted.url) : null;
-    if (kind === "embed" && !resolved) return false;
-    if (!$line.node(-1).canReplaceWith($line.index(-1), $line.index(-1) + 1, type)) return false;
-    dispatch?.(convert(state, pos, type, resolved ? frameAttrs(resolved) : { url: pasted.url }));
+    const resolved = kind === "embed" ? resolveIn(state, link.url) : null;
+    if (!type || (kind === "embed" && (!resolved || resolved.provider.name === genericProvider.name))) return false;
+    const url = parseEmbedURL(link.url)?.href;
+    if (!url || !$line.node(-1).canReplaceWith($line.index(-1), $line.index(-1) + 1, type)) return false;
+    dispatch?.(convert(state, $line.before(), type, resolved ? frameAttrs(resolved) : { url }));
     return true;
   };
-
-/** The paste-as menu's choices for the pasted link: an embed only when a provider (other than the generic one) takes it. */
-export function pasteChoicesOf(state: EditorState): { kind: PasteAs; provider: ResolvedEmbed["provider"] | null }[] {
-  const pasted = pastedLinkOf(state);
-  if (!pasted) return [];
-  const resolved = resolveIn(state, pasted.url);
-  const choices: { kind: PasteAs; provider: ResolvedEmbed["provider"] | null }[] = [];
-  if (resolved && resolved.provider.name !== genericProvider.name && state.schema.nodes.embed) choices.push({ kind: "embed", provider: resolved.provider });
-  if (state.schema.nodes.bookmark) choices.push({ kind: "bookmark", provider: null });
-  choices.push({ kind: "link", provider: null });
-  // A link that is only a link has nothing to offer.
-  return choices.length > 1 ? choices : [];
-}
 
 /** Turn the embed or bookmark at `pos` into the other kind, keeping its link and caption. */
 export const convertEmbed =

@@ -459,21 +459,39 @@
       "name": "embed-controls",
       "type": "registry:ui",
       "title": "Embed Controls",
-      "description": "Embeds and bookmarks: the link picker of an empty embed, the toolbar of one (alignment, caption, the original, convert, replace, delete), and the Paste as menu for a link pasted on an empty line. On Media Controls and Autocomplete Menu. Needs defineEmbed and defineEmbedViews.",
+      "description": "Embeds and bookmarks: the link picker of an empty embed and the toolbar of one (alignment, caption, the original, convert, replace, delete). On Media Controls. Paste Menu offers a pasted link as one. Needs defineEmbed and defineEmbedViews.",
       "dependencies": [
-        "@editor-components/autocomplete@1.0.0-alpha.0",
-        "@editor-components/embed@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@editor-components/embed@1.0.0-alpha.0"
       ],
       "registryDependencies": [
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/media-controls.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json"
+      ],
+      "files": [
+        {
+          "path": "registry/embed-controls.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "paste-menu",
+      "type": "registry:ui",
+      "title": "Paste Menu",
+      "description": "The menu under a web address pasted over no selection, as Notion's: Mention, URL, Bookmark and Embed, as the editor's extensions offer them (defineMentions with resolveLink, defineEmbed). The arrows move, Enter picks, Escape or typing keeps the link. On Autocomplete Menu.",
+      "dependencies": [
+        "@editor-components/autocomplete@1.0.0-alpha.0",
+        "@editor-components/extensions@1.0.0-alpha.0",
+        "@editor-components/react@1.0.0-alpha.0"
+      ],
+      "registryDependencies": [
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/autocomplete-menu.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/editor-icons.json",
         "utils"
       ],
       "files": [
         {
-          "path": "registry/embed-controls.tsx",
+          "path": "registry/paste-menu.tsx",
           "type": "registry:ui"
         }
       ]
@@ -698,6 +716,7 @@
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/link-popover.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/math-editor.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/date-picker.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/paste-menu.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/slash-menu.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/table-controls.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/column-controls.json",

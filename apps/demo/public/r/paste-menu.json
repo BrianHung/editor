@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "paste-menu",
+  "title": "Paste Menu",
+  "description": "The menu under a web address pasted over no selection, as Notion's: Mention, URL, Bookmark and Embed, as the editor's extensions offer them (defineMentions with resolveLink, defineEmbed). The arrows move, Enter picks, Escape or typing keeps the link. On Autocomplete Menu.",
+  "dependencies": [
+    "@editor-components/autocomplete@1.0.0-alpha.0",
+    "@editor-components/extensions@1.0.0-alpha.0",
+    "@editor-components/react@1.0.0-alpha.0"
+  ],
+  "registryDependencies": [
+    "https://editor-components.brianhung.me/r/autocomplete-menu.json",
+    "https://editor-components.brianhung.me/r/editor-icons.json",
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/paste-menu.tsx",
+      "content": "\"use client\";\n\nimport { type CompletionSource, completionSources, openCompletion } from \"@editor-components/autocomplete\";\nimport { pasteLinkAs, pasteLinkChoicesOf, pastedLinkOf } from \"@editor-components/extensions/link\";\nimport { shallowEqual, useEditorState, useEditorView, useExtension } from \"@editor-components/react\";\nimport { type ReactNode, useEffect, useMemo } from \"react\";\nimport { AutocompleteMenu, type MenuCompletion } from \"@/components/ui/autocomplete-menu\";\nimport { EditorIcons } from \"@/components/ui/editor-icons\";\nimport { cn } from \"@/lib/utils\";\n\n/** How each choice reads, in Notion's order: what extensions offer and keeping the link. */\nconst CHOICES: Record<string, { label: string; icon: ReactNode }> = {\n  mention: { label: \"Mention\", icon: <EditorIcons.at className=\"size-3.5\" /> },\n  link: { label: \"URL\", icon: <EditorIcons.link className=\"size-3.5\" /> },\n  bookmark: { label: \"Bookmark\", icon: <EditorIcons.bookmark className=\"size-3.5\" /> },\n  embed: { label: \"Embed\", icon: <EditorIcons.videoEmbed className=\"size-3.5\" /> },\n};\nconst ORDER = Object.keys(CHOICES);\nconst rank = (kind: string) => (ORDER.includes(kind) ? ORDER.indexOf(kind) : ORDER.length);\n\n/** The pasted link's choices, as a list the autocomplete menu shows under it. */\nconst pasteSource: CompletionSource<MenuCompletion> = (ctx) => {\n  const kinds = pasteLinkChoicesOf(ctx.state);\n  const link = kinds.length ? pastedLinkOf(ctx.state) : null;\n  if (!link) return null;\n  return {\n    from: link.from,\n    to: link.to,\n    filter: false,\n    options: [...kinds]\n      .sort((a, b) => rank(a) - rank(b))\n      .map((kind) => ({\n        label: CHOICES[kind]?.label ?? kind,\n        section: \"Paste as\",\n        icon: CHOICES[kind]?.icon,\n        apply: (view) => {\n          pasteLinkAs(kind, link)(view.state, view.dispatch);\n          view.focus();\n        },\n      })),\n  };\n};\n\n/**\n * The menu under a web address just pasted over no selection, as Notion's: Mention (with\n * `defineMentions({ resolveLink })`), URL to keep the link, and, for a link alone on its line,\n * Bookmark and Embed (with `defineEmbed()`, Embed when a provider takes it). The arrows move, Enter\n * picks, and Escape or typing on keeps the link. On Autocomplete Menu, a listbox the text keeps\n * focus over; `pasteLinkChoices` from `@editor-components/extensions/link` is what it offers.\n */\nexport function PasteMenu({ className }: { className?: string }) {\n  const view = useEditorView();\n  const link = useEditorState(pastedLinkOf, shallowEqual);\n  useExtension(useMemo(() => completionSources.of(pasteSource), []));\n  // A paste opens the list, as a key asking for it would.\n  useEffect(() => {\n    if (link && view && pasteLinkChoicesOf(view.state).length) openCompletion()(view.state, view.dispatch, view);\n  }, [link, view]);\n  return <AutocompleteMenu<MenuCompletion> aria-label=\"Paste as\" trigger=\"http\" menu=\"paste\" className={cn(\"w-50\", className)} />;\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

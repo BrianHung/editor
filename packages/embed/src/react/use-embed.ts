@@ -1,4 +1,4 @@
-import { convertEmbed, genericProvider, type PastedLink, pastedLinkOf, resolveIn } from "@editor-components/embed";
+import { convertEmbed, genericProvider, resolveIn } from "@editor-components/embed";
 import { type UseMediaPicker, type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "@editor-components/media/react";
 import { shallowEqual, useCommand, useEditorState } from "@editor-components/react";
 import { useCallback } from "react";
@@ -49,9 +49,4 @@ export function useEmbedToolbar(): UseEmbedToolbar {
     sized: kind === "embed" && toolbar.width !== null && toolbar.width !== "100%" && !toolbar.layout,
     convert: useCallback(() => pos !== null && kind && run(convertEmbed(kind === "embed" ? "bookmark" : "embed", pos)), [run, pos, kind]),
   };
-}
-
-/** The link just pasted on an empty line, for a "Paste as" menu (`pasteChoicesOf`, `pasteAs`). */
-export function usePastedLink(): PastedLink | null {
-  return useEditorState(pastedLinkOf, shallowEqual);
 }

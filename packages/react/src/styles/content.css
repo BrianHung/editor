@@ -891,6 +891,12 @@
 :where([data-slot="editor-content"]) :where([data-mention]):where([data-selected], .ProseMirror-selectednode) {
   background: var(--editor-mention-selected-background);
 }
+:where([data-slot="editor-content"]) :where([data-mention][data-loading]) {
+  color: var(--editor-muted);
+}
+:where([data-slot="editor-content"]) :where([data-mention][data-kind="link"]) {
+  cursor: pointer;
+}
 
 /* The empty block's hint, from definePlaceholder */
 :where([data-slot="editor-content"]) :where([data-placeholder])::before {

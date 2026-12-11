@@ -59,6 +59,7 @@ import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { FindBar, findHighlights } from "@/components/ui/find-bar";
 import { defineFileBlock, FilePicker } from "@/components/ui/file-block";
 import { ImageControls } from "@/components/ui/image-controls";
+import { PasteMenu } from "@/components/ui/paste-menu";
 import { cn } from "@/lib/utils";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 import { LinkPopover, type LinkSuggestion } from "@/components/ui/link-popover";
@@ -163,7 +164,7 @@ function CodeHeader() {
 
 /**
  * A page's extensions: copy and paste with other apps, a page's layout and settings (full width, cover, icon, font), a title with `title`, every block, blocks selected as blocks, highlighted code with a language menu and Mermaid diagrams, Markdown pasted in and copied out, arrows as you type, tables, equations, callouts,
- * images, videos, files, embeds (a pasted link offers one), columns, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder;
+ * images, videos, files, embeds (a pasted link offers one, or a mention of its page with `mentions.resolveLink`), columns, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder;
  * ⌘⇧H applies the color picked last. The `/`, `@` and `:` menus add their own completions.
  */
 export function definePage({
@@ -348,6 +349,7 @@ export function PageEditor({
       <ImageControls breakout={mediaBreakout} />
       <VideoControls breakout={mediaBreakout} />
       <EmbedControls breakout={mediaBreakout} />
+      <PasteMenu />
       <FilePicker />
       <ColumnControls />
       <CodeLanguageMenu />
