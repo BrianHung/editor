@@ -302,10 +302,10 @@ export const attachmentHooks: string[][] = [
 ];
 
 export const composerCommands: string[][] = [
-  ["`openCompletion({ trigger })`", "From `@editor-components/autocomplete`: types a trigger (`/`, `@`, `:`) and opens the menu its sources answer, as typing it would."],
+  ["`openCompletionWith(trigger)`", "From `@editor-components/autocomplete`: types a trigger (`/`, `@`, `:`) and opens the menu its sources answer, as typing it would. `openCompletion` opens the editor's first trigger."],
   ["`sendMessage`", "The named command every send runs: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `refuseSend(rule)`; what a key means besides sending, `sendMessage.keyHandler(fn)`."],
   ["`refuseSend(rule)`", "Holds a message back: `rule(state)` gives the reason it can't go, or null. It only answers, so it can be asked any number of times; `onRefused` hears a refused send. `sendRefusalOf(state)` reads the reason."],
-  ["`send`", "Sends now, past `sendMessage`'s handlers but not a `refuseSend` rule, for a command of your own."],
+  ["`canSend(state)`", "Whether the box would send now: something to send, nothing pending, and no `refuseSend` rule holding it back. `sendMessage` is the one command that sends."],
   ["`connectComposer(view, handlers)`", "Gives a view `onSend`, `onRefused`, `onCancel`, `onEditLast`, `onFiles` and `upload`, without React; returns the disconnect."],
   ["`configureComposer({ editing, placeholder })`", "Sets the edit mode and the placeholder, without React."],
   ["`addAttachments(files)`, `removeAttachment(id)`, `retryAttachment(id)`", "The tray, without React."],
@@ -679,7 +679,7 @@ export const mathCommands: [string, string][] = [
   ["insertMathInline, insertMathBlock", "Inserts an equation and opens it."],
   ["openMath(pos, select?)", "Opens the equation at a position, the cursor at its TeX's start or end, or all of it selected."],
   ["setMathSource(latex)", "Changes the open equation's TeX, only the characters that differ."],
-  ["closeMath(exit?)", "Closes it, the cursor before or after it, or the equation selected."],
+  ["closeMath, closeMathTo(exit)", "Closes it as Escape does (after an inline equation, a block selected), or with the cursor `\"before\"` or `\"after\"` it, or the equation `\"select\"`ed."],
   ["mathEditingOf(state)", "The open equation: its position, TeX and edit mode."],
 ];
 
@@ -720,7 +720,7 @@ export const embedProviderFields: PropRow[] = [
 ];
 
 export const embedCommands: [string, string][] = [
-  ["insertEmbed(url?)", "Inserts an embed; without a link, it opens its picker."],
+  ["insertEmbed(url)", "Inserts an embed of a link. `insertMedia(\"embed\")` inserts an empty one with its picker open, as `/embed` does."],
   ["insertBookmark(url)", "Inserts a bookmark card."],
   ["setEmbedAttrs(attrs, pos?)", "Changes an embed's width, height or alignment (`start`, `center`, `end`), or a bookmark's card; never its link."],
   ["pasteAs(kind)", "Turns the link just pasted into an embed or a bookmark, or keeps it."],
@@ -731,9 +731,9 @@ export const embedCommands: [string, string][] = [
 export const mediaCommands: [string, string][] = [
   ["setMediaLink(url, attrs?, pos?)", "Gives a block a link from its picker; a link another kind claims (a YouTube link to a video) turns it into that kind."],
   ["setMediaAttrs(attrs, pos?), setMediaAlign(align, pos?)", "Changes a block's width (pixels, or `\"100%\"` to fill the column), alignment (`start`, `center`, `end`) or other attributes; it stays selected. `setBlockWidth(pos, \"wide\" | \"full\" | null)` from core sets its `layout` past the text column."],
-  ["openMediaPicker(pos?), closeMediaPicker", "Opens a block's picker, selecting it; closes it."],
-  ["editMediaCaption(pos?), toggleMediaCaption", "Goes to the caption; ⌘⌥M, to it and back."],
-  ["removeMedia(pos?)", "Removes a block. Without `pos`, the selected one."],
+  ["openMediaPicker, openMediaPickerAt(pos), closeMediaPicker", "Opens the selected block's picker, or the one at `pos`, selecting it; closes it."],
+  ["editMediaCaption, editMediaCaptionAt(pos), toggleMediaCaption", "Goes to the selected block's caption, or that of the block at `pos`; ⌘⌥M, to it and back."],
+  ["removeMedia, removeMediaAt(pos)", "Removes the selected block, or the one at `pos`."],
   ["uploadMedia(view, files, options?), replaceMedia(view, file, pos?)", "Uploads files as the blocks that take them, each in at once, or as a block's new source in one undo step."],
   ["retryMediaUpload(view, pos?)", "Uploads a failed block's file again."],
   ["mediaUploadAt(state, pos)", "A block's upload: `uploading` or `failed`, whether this peer runs it, and here its preview and progress."],
@@ -814,8 +814,8 @@ export const columnsKeys: string[][] = [
 ];
 
 export const columnsCommands: [string, string][] = [
-  ["insertColumns(count?)", "Inserts a row of `count` empty columns (2 by default), with the cursor in the first."],
-  ["wrapInColumns(count?)", "Puts the selected blocks in the first of `count` columns. Not inside columns."],
+  ["insertColumns(count)", "Inserts a row of `count` empty columns, with the cursor in the first."],
+  ["wrapInColumns(count)", "Puts the selected blocks in the first of `count` columns. Not inside columns."],
   ["placeBeside({ from, to, target, side })", "Moves the blocks from `from` to `to` beside the block or column at `target`, on its `left` or `right`."],
   ["setColumnWidths(widths, listPos)", "Sets the shares of the row at `listPos`'s columns, scaled to sum to 1."],
 ];
@@ -839,12 +839,12 @@ export const codeKeys: string[][] = [
 ];
 
 export const codeCommands: [string, string][] = [
-  ["setCodeBlock({ language }?), setCodeLanguage(language, pos?)", "Makes the block code, or sets a block's language: the one at `pos`, or the cursor's."],
+  ["setCodeBlock, setCodeLanguage(language, pos?)", "Makes the block code, or sets a block's language: the one at `pos`, or the cursor's."],
   ["indentCode, outdentCode, newlineKeepingIndent", "Tab, Shift+Tab and Enter inside a block."],
   ["codeBlockToParagraph", "Turns the block back into paragraphs."],
-  ["deleteCodeBlock(pos?)", "Deletes a block, the cursor going to the one that takes its place."],
-  ["openCodeLanguageMenu(pos?), closeCodeLanguageMenu", "Opens a block's language menu, or closes it."],
-  ["setCodeCaption(caption, pos?), toggleCodeCaption(pos?)", "Sets a block's caption (`\"\"` for an empty one, `null` to take it away), or does what ⌘⌥M does. A caption is a node: a `code_figure` holds the `code_block` and its `code_caption`, written as `<figure>` with a `<figcaption>`, so its words undo and sync as text. `codeCaptionOf(doc, pos)` reads it."],
+  ["deleteCodeBlock, deleteCodeBlockAt(pos)", "Deletes the cursor's block, or the one at `pos`, the cursor going to the one that takes its place."],
+  ["openCodeLanguageMenu, openCodeLanguageMenuAt(pos), closeCodeLanguageMenu", "Opens the cursor's block's language menu, or that of the block at `pos`, or closes it."],
+  ["setCodeCaption(caption, pos?), toggleCodeCaption, toggleCodeCaptionAt(pos)", "Sets a block's caption (`\"\"` for an empty one, `null` to take it away), or does what ⌘⌥M does. `defineCodeBlock({ captions: false })` leaves captions out, for a schema without their nodes. A caption is a node: a `code_figure` holds the `code_block` and its `code_caption`, written as `<figure>` with a `<figcaption>`, so its words undo and sync as text. `codeCaptionOf(doc, pos)` reads it."],
   ["CODE_LANGUAGES", "The languages a menu offers, each `{ id, label }`. A language is stored in lower case with its alias resolved (`ts` is `typescript`)."],
   ["normalizeLanguage(text), languageLabel(id)", "For a header of your own, without React: what to store for a typed or pasted language (`\" TS \"` is `\"typescript\"`), and its name (`\"TypeScript\"`)."],
   [
@@ -886,7 +886,7 @@ export const findKeys: string[][] = [
 ];
 
 export const findCommands: [string, string][] = [
-  ["openFind(query?)", "Opens find; a find bar's field takes focus."],
+  ["openFind, openFindWith(query)", "Opens find, or find for `query`; a find bar's field takes focus."],
   ["setFindQuery(query, options?)", "Looks for `query`, with `{ caseSensitive, wholeWord, regex }`."],
   ["findNext, findPrev", "prosemirror-search's commands: select the next or previous match, wrapping around."],
   ["replaceMatch(text), replaceAllMatches(text)", "Replaces the selected match and selects the next, or replaces every match in one undo step."],
@@ -983,12 +983,12 @@ export const toggleTokens: [string, string][] = [
 
 export const tocFunctions: [string, string][] = [
   ["defineTableOfContents()", "The `table_of_contents` block, the headings as a facet, and the mark on the heading last scrolled to."],
-  ["headingsOf(state)", "The headings: `[{ id, level, text, pos }]`. The same array until a heading changes or moves."],
+  ["headingsOf(state), headingPos(state, heading)", "The headings, `[{ id, level, text }]`, kept as the document changes: an edit that adds, removes or changes none, typing above one included, gives the same array. `headingPos` is where one is now."],
   [
-    "scrollToHeading(idOrPos, { behavior? })",
-    "Puts the cursor at a heading's start and scrolls it to the top, marked with `data-toc-target` until the next edit or selection.",
+    "scrollToHeading(headingOrId, { behavior? })",
+    "Puts the cursor at a heading's start, and the view scrolls it to the top, marked with `data-toc-target` until the next edit or selection. Focus the view first.",
   ],
-  ["insertTableOfContents(attrs?)", "Puts a table of contents in place of the empty line, or after the block."],
+  ["insertTableOfContents", "Puts a table of contents in place of the empty line, or after the block."],
   ["setTableOfContentsColor(color, pos?)", "Gives a table of contents, or the selected one, a text color: a palette's name or a CSS color, or `null` for the default."],
   ["isHeading(type)", "Whether a node type is a heading: `heading`, or a node with a `level` in the `heading` group."],
 ];
@@ -1000,12 +1000,12 @@ export const tocTokens: string[][] = [
   ["`--editor-toc-underline`", "A faint line", "The line under each link's words"],
   ["`--editor-toc-hover`", "`--editor-menu-highlight`", "A link's background under the pointer"],
   ["`--editor-toc-target-background`", "A faint blue", "The selected block, and the heading a link scrolled to"],
-  ["`--editor-heading-scroll-margin`", "`4rem`", "How far below the top a heading lands"],
+  ["`--editor-heading-scroll-margin`", "`4rem`", "How far below the top the heading gone to lands"],
 ];
 
 export const tocReact: [string, string][] = [
-  ["defineTableOfContentsViews({ component? })", "Draws the block with React: `TableOfContentsView`, which `styles.css` draws, or your own."],
-  ["useTableOfContents(options?)", "Inside the block's view: its headings, color and labels, and `getLinkProps(heading)` for each link."],
+  ["defineTableOfContentsViews({ component?, filter? })", "Draws the block with React: `TableOfContentsView`, which `styles.css` draws, listing the headings `filter` keeps, or your own."],
+  ["useTableOfContents({ filter?, behavior? })", "Inside the block's view: its headings (those `filter` keeps), color and labels, and `getLinkProps(heading)` for each link."],
   ["useHeadings()", "The headings, redrawn only when one changes."],
   ["useActiveHeading({ headings, line? })", "The heading being read: the last above a line a third of the way down. Watched with an IntersectionObserver."],
 ];
@@ -1107,9 +1107,9 @@ export const markdownNodes: string[][] = [
 ];
 
 export const markdownFunctions: [string, string][] = [
-  ["toMarkdown(doc)", "The document as Markdown, with front matter when a rule writes it."],
-  ["fromMarkdown(text, schema)", "A document of `schema` read from Markdown. Throws when the schema has no Markdown rules."],
-  ["streamMarkdown(schema)", "Reads Markdown as it arrives: `push(chunk)` gives the document so far, reading only the blocks still being written, and `done()` the document as `fromMarkdown` reads it."],
+  ["markdownOf(state)", "The editor's `Markdown`, built from its rules as prosemirror-markdown builds a serializer and parser: `serialize(doc)` writes it, with front matter when a rule writes it, and `parse(text)` reads it. Throws when the editor has no Markdown rules."],
+  ["new Markdown(schema, rules)", "The same, built without an editor. Its `serializer` and `parser` are prosemirror-markdown's own."],
+  ["streamMarkdown(markdown)", "Reads Markdown as it arrives: `push(chunk)` gives the document so far, reading only the blocks still being written, and `done()` the document as `markdown.parse` reads it."],
   ["defineMarkdownPaste({ test? })", "Pasted plain text that `test` takes for Markdown (`looksLikeMarkdown` by default) becomes blocks."],
   ["defineMarkdownCopy()", "The clipboard's plain text is what was copied, as Markdown."],
   ["defineMarkdown(rule)", "Adds a rule for nodes and marks. The first rule for a name wins."],

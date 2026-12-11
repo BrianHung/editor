@@ -84,7 +84,7 @@ const extension = union(defineBasicExtension(), defineBlockIds(), defineTableOfC
 </Editor.Root>
 ```
 
-`defineBlockIds()` gives each heading a stable id. The block is `table_of_contents`, with no content of its own: it is drawn from the document's headings, so it is always current. Type `/` and choose Table of contents, or run `insertTableOfContents()`.
+`defineBlockIds()` gives each heading a stable id. The block is `table_of_contents`, with no content of its own: it is drawn from the document's headings, so it is always current. Type `/` and choose Table of contents, or run `insertTableOfContents`.
 
 Clicking a heading in the block or the outline puts the cursor at its start and scrolls it into view, `--editor-heading-scroll-margin` below the top of the box it scrolls in. Until the next edit or selection, the heading has `data-toc-target`.
 
@@ -116,7 +116,7 @@ The view is `[data-node=table_of_contents]`, with `data-empty`; inside are `[dat
 
 ### Your own block
 
-`useTableOfContents()` reads the block its view draws, and gives the headings, the block's color and `getLinkProps(heading)` for each link: its `href`, its depth as `--editor-toc-depth`, and a click that scrolls to it.
+`useTableOfContents()` reads the block its view draws, and gives the headings, the block's color and `getLinkProps(heading)` for each link: its `href`, its depth as `--editor-toc-depth`, and a click that scrolls to it. `useTableOfContents({ filter })` lists only the headings a filter keeps, and `defineTableOfContentsViews({ filter })` does the same for the package's own view: `(heading) => heading.level > 1` leaves out a page's title. The headings are kept as the document changes, mapped through each edit, with only what it touched read again, so typing anywhere keeps the same list until a heading changes. A heading holds no position; `headingPos(state, heading)` is where it is now.
 
 ```tsx
 import { defineTableOfContentsViews, useTableOfContents } from "@editor-components/toc/react";
@@ -125,8 +125,8 @@ const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeP
   const toc = useTableOfContents();
   return (
     <nav {...props} ref={ref} aria-label="Table of contents" contentEditable={false}>
-      {toc.headings.map((heading) => (
-        <a key={heading.pos} {...toc.getLinkProps(heading)}>
+      {toc.headings.map((heading, i) => (
+        <a key={heading.id ?? i} {...toc.getLinkProps(heading)}>
           {heading.text}
         </a>
       ))}

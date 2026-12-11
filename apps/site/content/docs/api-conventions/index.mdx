@@ -30,7 +30,7 @@ React node views come from `define<Feature>Views()` in the `/react` entry, plura
 
 ## Commands
 
-Commands follow ProseMirror's own packages: a command with no arguments is a `Command` value, as `joinBackward` and `undo` are, and one with arguments is a creator that returns one. A command whose arguments are all optional is a creator called with none: `closeMath()`, `toggleCodeWrap()`.
+Commands follow ProseMirror's own packages: a command with no arguments is a `Command` value, as `joinBackward` and `undo` are, and one with arguments is a creator that returns one. A creator's caller always gives it something: a command whose arguments would all be optional is the value, acting on the selection or with its defaults, and the configured form is a creator of its own with the argument required. `…At(pos)` names one for an explicit target (`toggleCodeWrap` and `toggleCodeWrapAt(pos)`), and `…With` or `…To` one for a configured form (`openFind` and `openFindWith(query)`, `closeMath` and `closeMathTo(exit)`). A setter may keep an optional trailing position: `setCodeLanguage(language, pos?)`. `scripts/check-commands.mjs` holds every package to it.
 
 ```ts
 toggleBold(view.state, view.dispatch);
@@ -105,4 +105,4 @@ Nothing in the packages positions itself, dismisses itself or traps focus. A hoo
 
 ## Options and names
 
-Options are objects, never positional booleans: `continueList({ leave: "list" })`. An option, an extension or a key behaviour is named for what it does, never for the product it imitates: `sendOnModEnter()`, not a Linear preset. Node and mark names are ProseMirror's own where one exists, such as `paragraph`, `strong` and `code_block`, so documents stay portable.
+Options are objects, never positional booleans: `insertTable({ rows: 3, columns: 3, headerRow: true })`. An option, an extension or a key behaviour is named for what it does, never for the product it imitates: `sendOnModEnter()`, not a Linear preset. Node and mark names are ProseMirror's own where one exists, such as `paragraph`, `strong` and `code_block`, so documents stay portable.

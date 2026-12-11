@@ -92,6 +92,8 @@ const extension = union(
 
 `defineCodeBlockViews({ lineNumbers: true })` adds a gutter of line numbers before the code, which `PageEditor` turns on. It shows where a style sets `--editor-code-line-numbers-display: block`, and hides while lines wrap; `--editor-code-line-number-foreground` and `--editor-code-gutter-gap` set its color and the room after it.
 
+A block can have a caption under it, ⌘⌥M. For a schema without the `code_figure` and `code_caption` nodes, `defineCodeBlock({ captions: false })` leaves them out with their keys, and `defineCodeBlockMarkdown({ captions: false })` reads a fence's caption as the code alone.
+
 <AttrTable head={["Keys", "Action"]} rows={api.codeKeys} />
 
 Code copied from VS Code pastes as a block in its language. HTML from GitHub, GitLab and other highlighters keeps its language. In HTML, a block is `<pre data-language="typescript">`.

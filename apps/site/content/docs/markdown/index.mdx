@@ -23,7 +23,7 @@ Each package has its Markdown rules in a `/markdown` entry. Add the rules for th
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
-import { defineMarkdownCopy, defineMarkdownPaste, fromMarkdown, toMarkdown } from "@editor-components/markdown";
+import { defineMarkdownCopy, defineMarkdownPaste, markdownOf } from "@editor-components/markdown";
 import { defineTable } from "@editor-components/table";
 import { defineTableMarkdown } from "@editor-components/table/markdown";
 
@@ -36,11 +36,12 @@ const extension = union(
   defineMarkdownCopy(),
 );
 
-const markdown = toMarkdown(view.state.doc);
-const doc = fromMarkdown("# Plan\n\n- [ ] Ship", view.state.schema);
+const markdown = markdownOf(view.state);
+const text = markdown.serialize(view.state.doc);
+const doc = markdown.parse("# Plan\n\n- [ ] Ship");
 ```
 
-A rule for a node the schema doesn't have is skipped.
+`markdownOf(state)` is the editor's `Markdown`: a prosemirror-markdown `MarkdownSerializer` and `MarkdownParser` (its `serializer` and `parser`), built from the rules its extension has, as prosemirror-markdown builds them from node and mark specs, and made once per configuration. Nothing is kept against the schema, so two editors on one schema with different rules each write their own. `new Markdown(schema, rules)` builds one without an editor. A rule for a node the schema doesn't have is skipped.
 
 <AttrTable head={["Entry", "Rules for"]} rows={api.markdownEntries} />
 
@@ -48,20 +49,20 @@ A rule for a node the schema doesn't have is skipped.
 
 ## Syntax
 
-`toMarkdown` writes GitHub's Markdown where it has the syntax. A block it has none for is a container, `:::name{attrs}`, its blocks, then `:::`; a container holding another has a longer fence. Inline content it has none for is the HTML the node writes, such as `<u>` or `<span data-color="red">`. The page's title and settings are front matter.
+`serialize` writes GitHub's Markdown where it has the syntax. A block it has none for is a container, `:::name{attrs}`, its blocks, then `:::`; a container holding another has a longer fence. Inline content it has none for is the HTML the node writes, such as `<u>` or `<span data-color="red">`. The page's title and settings are front matter.
 
-`fromMarkdown` reads GitHub's Markdown, including tables, task lists, alerts and bare links, plus inline HTML, containers and front matter. What no rule reads is kept as text.
+`parse` reads GitHub's Markdown, including tables, task lists, alerts and bare links, plus inline HTML, containers and front matter. What no rule reads is kept as text.
 
 <AttrTable head={["Node or mark", "Markdown", "Lost"]} rows={api.markdownNodes} />
 
 ## Streaming
 
-An AI reply comes as Markdown a few characters at a time. `streamMarkdown(schema)` reads it as it arrives: `push(chunk)` gives the document so far, reading only the blocks still being written, so the finished blocks stay the same nodes. The block being written reads as it will once finished: an open `**` or link is closed, and a line that is only `-` or `#` waits for its text. `done()` gives the document exactly as `fromMarkdown` reads the whole text.
+An AI reply comes as Markdown a few characters at a time. `streamMarkdown(markdown)` reads it as it arrives: `push(chunk)` gives the document so far, reading only the blocks still being written, so the finished blocks stay the same nodes. The block being written reads as it will once finished: an open `**` or link is closed, and a line that is only `-` or `#` waits for its text. `done()` gives the document exactly as `markdown.parse` reads the whole text. Into a page, whose title comes first, each document so far is a valid page.
 
 ```ts
 import { streamMarkdown } from "@editor-components/markdown";
 
-const stream = streamMarkdown(schema);
+const stream = streamMarkdown(markdownOf(view.state));
 for await (const chunk of reply) show(stream.push(chunk));
 show(stream.done());
 ```

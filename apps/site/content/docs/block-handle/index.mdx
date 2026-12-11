@@ -150,7 +150,7 @@ Input the keys don't see can't erase selected blocks: an IME composition starts 
 
 A box dragged from the margin is measured against the editor's text inside its padding, so in a page with room around its text, a box in that room selects the blocks beside it, and a box only above or below them selects none.
 
-`BlockSelection` is a ProseMirror `Selection`, exported as prosemirror-state exports `NodeSelection`. `BlockSelection.create(doc, anchor, head?)` selects from the block starting at `anchor` to the sibling starting at `head`, and throws a `RangeError` for positions that don't start sibling blocks. Its JSON, `{ type: "block", anchor, head }`, reads back through `Selection.fromJSON`.
+`BlockSelection` is a ProseMirror `Selection`, exported as prosemirror-state exports `NodeSelection`. `BlockSelection.create(doc, anchor, head?)` selects from the block starting at `anchor` to the sibling starting at `head`, and throws a `RangeError` for positions that don't start sibling blocks, as `NodeSelection.create` does. Positions that may be anywhere (a peer's, a saved one) go through `BlockSelection.between($anchor, $head)`, as `TextSelection.between` takes them: it selects the blocks the two are in, siblings in their nearest shared parent that holds blocks, keeping the direction, and is null only when nothing lies between. Its JSON, `{ type: "block", anchor, head }`, reads back through `Selection.fromJSON`.
 
 ```ts
 import { BlockSelection, isBlockSelection } from "@editor-components/block-selection";

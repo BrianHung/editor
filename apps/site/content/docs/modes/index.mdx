@@ -47,10 +47,10 @@ In comment and view the text is not editable (`contenteditable="false"`) but kee
 Comments come from `@editor-components/comments`: anchors that map through every edit, kept in plugin state, so adding one never changes the document. In the comment mode the registry's `BubbleToolbar` shows only its `actions`, where the Comment button goes:
 
 ```tsx
-<BubbleToolbar actions={<Toolbar.Button command={addComment(newId())}>Comment</Toolbar.Button>} />
+<BubbleToolbar actions={<Toolbar.Button keepsDocument command={addComment(newId())}>Comment</Toolbar.Button>} />
 ```
 
-A `Toolbar.Button` asks whether its command would get through the mode, so formatting is disabled there and Comment isn't. Replies and resolving are the app's: a thread is stored under the comment's id, and resolving removes its anchor (`removeComment`).
+A `Toolbar.Button` is disabled in a mode that can't edit, so formatting is; Comment says `keepsDocument`, since adding a comment leaves the document alone, and stays enabled. Replies and resolving are the app's: a thread is stored under the comment's id, and resolving removes its anchor (`removeComment`).
 
 ## Suggesting
 

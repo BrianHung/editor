@@ -96,7 +96,7 @@ A link pasted on an empty line goes in as a link (an image's or video's address 
 
 Embeds and bookmarks are media blocks, as images and videos are (`@editor-components/media`): the same keys, captions, toolbar and picker. A video file's link given to an embed's picker becomes a [Video](/docs/video/) when the editor has one.
 
-The nodes are `embed` and `bookmark`. An embed stores only its link and its box: `url`, `width`, `align`, `aspectRatio` (its provider's shape as it goes in), `height` and `layout`; its frame, provider and sandbox come from the link each time it is drawn, by the editor's providers, in the editor and in its HTML. In HTML they are `<figure data-node="embed" data-url="…"><iframe …></iframe><figcaption>…</figcaption></figure>` and `<figure data-node="bookmark"><a href="…">…</a><figcaption>…</figcaption></figure>`.
+The nodes are `embed` and `bookmark`. An embed stores only its link and its box: `url`, `width`, `align`, `aspectRatio` (its provider's shape as it goes in), `height` and `layout`; its frame, provider and sandbox come from the link each time it is drawn, by the editor's providers. In HTML they are `<figure data-node="embed" data-url="…"><figcaption>…</figcaption></figure>`, the schema's own `toDOM` writing no frame, since a node alone can't know which providers an editor has; saved HTML with frames comes from `embedSerializer` (below), and `<figure data-node="bookmark"><a href="…">…</a><figcaption>…</figcaption></figure>`.
 
 ### Providers
 
@@ -142,7 +142,7 @@ defineEmbed({ providers: [loom] });
 
 These hold for every provider, whoever wrote it. Only `https:` links reach a provider; `http:`, `javascript:`, `data:` and links with credentials never do, and a `src` a provider returns that isn't `https:` is refused, so the link doesn't embed. Every frame is `sandbox`ed with only its provider's allowances, never `allow-top-navigation`, `allow-modals` or `allow-downloads` whatever it asks for, and `allow` grants each feature to the frame's own origin only. Frames load lazily and send `referrerpolicy="strict-origin-when-cross-origin"`. A frame on the page's own origin never gets `allow-same-origin`.
 
-The frame is always what a provider makes of the link now, so an iframe pasted from elsewhere keeps no address of its own. Saved HTML frames what the editor's providers make of each link, with their sandbox minus `allow-same-origin` (the page showing it may share the frame's origin); a link no provider takes is saved as its link.
+The frame is always what a provider makes of the link now, so an iframe pasted from elsewhere keeps no address of its own. Saved HTML frames what the editor's providers make of each link from a serializer built with them, as prosemirror-model builds a `DOMSerializer`: `getHTML(doc, { serializer: embedSerializer(state.schema, facetValue(state, embedProviders)) })`. Each frame has its provider's sandbox minus `allow-same-origin` (the page showing it may share the frame's origin); a link no provider takes is saved as its link. Two editors on one schema each frame with their own providers.
 
 ### Bookmarks
 

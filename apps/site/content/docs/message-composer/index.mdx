@@ -110,20 +110,20 @@ function ModelSelect({ value, onChange }: { value: string; onChange: (model: str
 
 ### A control of your own
 
-A select that reads the text through `useEditorState`, and a button that opens the `/` menu with autocomplete's `openCompletion({ trigger: "/" })`, as typing `/` would. The box knows no menu and no trigger of its own: the menus, and the characters that open them, are the editor's completion sources.
+A select that reads the text through `useEditorState`, and a button that opens the `/` menu with autocomplete's `openCompletionWith("/")`, as typing `/` would. The box knows no menu and no trigger of its own: the menus, and the characters that open them, are the editor's completion sources.
 
 <ComponentPreview code={demo}>
   <CustomControlsDemo />
 </ComponentPreview>
 
 ```tsx
-import { openCompletion } from "@editor-components/autocomplete";
+import { openCompletionWith } from "@editor-components/autocomplete";
 import { useCommand } from "@editor-components/react";
 
 function SlashButton() {
   const run = useCommand();
   return (
-    <button type="button" aria-label="Commands" onMouseDown={(e) => e.preventDefault()} onClick={() => run(openCompletion({ trigger: "/" }))}>
+    <button type="button" aria-label="Commands" onMouseDown={(e) => e.preventDefault()} onClick={() => run(openCompletionWith("/"))}>
       /
     </button>
   );
