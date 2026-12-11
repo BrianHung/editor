@@ -104,12 +104,14 @@ export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOption
     if (!dom) return;
     const down = () => setDragging(true);
     const up = () => setDragging(false);
+    // The release can land anywhere in the editor's own document, which may be a frame's.
+    const doc = dom.ownerDocument;
     dom.addEventListener("pointerdown", down);
     const ends = ["pointerup", "pointercancel", "dragend"] as const;
-    for (const type of ends) document.addEventListener(type, up);
+    for (const type of ends) doc.addEventListener(type, up);
     return () => {
       dom.removeEventListener("pointerdown", down);
-      for (const type of ends) document.removeEventListener(type, up);
+      for (const type of ends) doc.removeEventListener(type, up);
     };
   }, [view]);
 

@@ -1,7 +1,7 @@
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { TextSelection } from "prosemirror-state";
+import { AllSelection, type Command, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
@@ -142,6 +142,16 @@ test("dismissBubbleMenu puts the menu away for the selection as it is, until the
 });
 
 let undoable = false;
+/** How often `select` was asked, and run with a dispatch. */
+const calls = { asked: 0, dispatched: 0 };
+const select: Command = (state, dispatch) => {
+  calls.asked++;
+  if (dispatch) {
+    calls.dispatched++;
+    dispatch(state.tr.setSelection(new AllSelection(state.doc)));
+  }
+  return true;
+};
 function Flippable({ editable = true }: { editable?: boolean }) {
   return (
     <Editor.Root extension={extension} defaultContent="<p>hi</p>" mode={editable ? "edit" : "view"}>
@@ -150,12 +160,8 @@ function Flippable({ editable = true }: { editable?: boolean }) {
       <Toolbar.Root aria-label="Edit">
         <Toolbar.Button command={() => undoable}>Undo</Toolbar.Button>
         <Toolbar.Mark mark="strong">Bold</Toolbar.Mark>
-        <Toolbar.Button
-          command={() => {
-            throw new Error("asked");
-          }}
-        >
-          Broken
+        <Toolbar.Button command={select} keepsDocument>
+          Select all
         </Toolbar.Button>
       </Toolbar.Root>
     </Editor.Root>
@@ -167,7 +173,6 @@ test("a button whose command doesn't apply, or in an editor that can't be edited
   const { rerender } = render(<Flippable />);
   await act(async () => {});
   const undo = screen.getByRole("button", { name: "Undo" });
-  expect(screen.getByRole("button", { name: "Broken" }).getAttribute("aria-disabled")).toBe("true");
   expect(undo.getAttribute("aria-disabled")).toBe("true");
   undo.focus();
   fireEvent.keyDown(undo, { key: "ArrowRight" });
@@ -179,4 +184,12 @@ test("a button whose command doesn't apply, or in an editor that can't be edited
   expect(undo.hasAttribute("aria-disabled")).toBe(false);
   await act(async () => void rerender(<Flippable editable={false} />));
   expect(screen.getByRole("button", { name: "Bold" }).getAttribute("aria-disabled")).toBe("true");
+  // A command that leaves the document alone applies where it can't be edited, and checking it only asks.
+  const selectAll = screen.getByRole("button", { name: "Select all" });
+  expect(selectAll.hasAttribute("aria-disabled")).toBe(false);
+  expect(calls.asked).toBeGreaterThan(0);
+  expect(calls.dispatched).toBe(0);
+  await act(async () => void fireEvent.click(selectAll));
+  expect(calls.dispatched).toBe(1);
+  expect(view.state.selection instanceof AllSelection).toBe(true);
 });

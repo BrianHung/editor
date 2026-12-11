@@ -34,7 +34,7 @@ export function App() {
 }
 ```
 
-`Toolbar.Root`, `.Group`, `.Button`, `.Mark`, `.Block` and `.Separator` follow React Aria's toolbar pattern: the arrow keys move between buttons, and Tab leaves. `Toolbar.Button` takes any ProseMirror `command`. A pressed button has `aria-pressed` and `data-active`. A button whose command doesn't apply, or would change the document in a mode that can't (`"comment"`, `"view"`), is `aria-disabled` and stays reachable; a Comment button stays enabled there. The parts render no styles.
+`Toolbar.Root`, `.Group`, `.Button`, `.Mark`, `.Block` and `.Separator` follow React Aria's toolbar pattern: the arrow keys move between buttons, and Tab leaves. `Toolbar.Button` takes any ProseMirror `command`. A pressed button has `aria-pressed` and `data-active`. A button is checked by asking its command without `dispatch`, as prosemirror-menu's `enable` does. One whose command doesn't apply, or any in a mode that can't edit (`"comment"`, `"view"`) unless it is `keepsDocument` (its command leaves the document alone: a Comment button), is `aria-disabled` and stays reachable. The parts render no styles.
 
 ## Over the selection
 

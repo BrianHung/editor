@@ -1,10 +1,13 @@
-import { addEffects, defineCommand, defineEffect, definePlugin, effectOf, keysOf, Priority, union } from "@editor-components/core";
-import { type Command, type EditorState, Plugin, PluginKey, type Selection } from "prosemirror-state";
+import { addEffects, changedMapping, defineCommand, defineEffect, definePlugin, effectOf, keysOf, Priority, union } from "@editor-components/core";
+import { type Command, type EditorState, Plugin, PluginKey, type SelectionBookmark } from "prosemirror-state";
 
 /** What `bubbleMenuOf` reads. */
 export interface BubbleMenuState {
-  /** The selection the toolbar was put away for (`dismissBubbleMenu`), until the selection changes. */
-  dismissed: Selection | null;
+  /**
+   * The selection the toolbar was put away for (`dismissBubbleMenu`), until the selection changes:
+   * a bookmark, mapped through every edit, another peer's too, so it stays the same text.
+   */
+  dismissed: SelectionBookmark | null;
 }
 
 const key = new PluginKey<BubbleMenuState>("bubble-menu");
@@ -37,7 +40,7 @@ const focusBubbleMenu: Command = (state, dispatch) => {
 export const dismissBubbleMenu: Command = (state, dispatch) => {
   const value = key.getState(state);
   if (!value || state.selection.empty) return false;
-  dispatch?.(addEffects(state.tr, setState.of({ ...value, dismissed: state.selection })).setMeta("addToHistory", false));
+  dispatch?.(addEffects(state.tr, setState.of({ ...value, dismissed: state.selection.getBookmark() })).setMeta("addToHistory", false));
   return true;
 };
 
@@ -76,8 +79,15 @@ export function defineBubbleMenu() {
         state: {
           init: () => ({ dismissed: null }),
           apply: (tr, value) => {
-            const next = effectOf(tr, setState) ?? value;
-            return next.dismissed && !tr.selection.eq(next.dismissed) ? { ...next, dismissed: null } : next;
+            const set = effectOf(tr, setState);
+            if (set) return set;
+            if (!value.dismissed) return value;
+            const dismissed = tr.docChanged ? value.dismissed.map(changedMapping(tr)) : value.dismissed;
+            return dismissed.resolve(tr.doc).eq(tr.selection)
+              ? dismissed === value.dismissed
+                ? value
+                : { ...value, dismissed }
+              : { ...value, dismissed: null };
           },
         },
         props: { attributes: shortcuts },

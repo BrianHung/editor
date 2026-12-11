@@ -1,7 +1,7 @@
-import { isActive, isAllowedIn, isEditable, toggleBlockType, toggleMark } from "@editor-components/core";
+import { isActive, isEditable, toggleBlockType, toggleMark } from "@editor-components/core";
 import type { Attrs } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
-import { type ComponentPropsWithoutRef, type ForwardedRef, type KeyboardEvent, forwardRef } from "react";
+import { type ComponentPropsWithoutRef, type ForwardedRef, type KeyboardEvent, forwardRef, useCallback, useMemo } from "react";
 import { mergeProps, useObjectRef, useSeparator, useToolbar } from "react-aria";
 import { useEditorState, useEditorView } from "@editor-components/react";
 
@@ -52,36 +52,26 @@ export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
   command: Command;
   /** Whether it shows as on (`aria-pressed`, `data-active`). Leave unset for a plain button. */
   active?: boolean;
-}
-
-/**
- * Whether `command` applies in `state`, and, in a mode that can't edit (`"comment"`, `"view"`),
- * whether what it would do is allowed there: a comment is, formatting isn't. A command that throws
- * counts as not applying.
- */
-function applies(command: Command, state: EditorState): boolean {
-  try {
-    if (isEditable(state)) return command(state);
-    let allowed = false;
-    const ran = command(state, (tr) => {
-      allowed = isAllowedIn(state, tr);
-    });
-    return ran && allowed;
-  } catch {
-    return false;
-  }
+  /**
+   * The command leaves the document as it is (it comments, folds or selects), so it applies in a mode
+   * that can't edit (`"comment"`, `"view"`) too. Otherwise such a mode disables it. Default false.
+   */
+  keepsDocument?: boolean;
 }
 
 /**
  * Runs a command on the view. Pressing it never takes focus or the selection from the text, so
- * the command acts on what is selected. When the command doesn't apply, or would change the
- * document in a mode that can't (`"comment"`, `"view"`), it is `aria-disabled`, not `disabled`, so
+ * the command acts on what is selected. When the command doesn't apply, or the mode can't edit
+ * (`"comment"`, `"view"`) and it isn't `keepsDocument`, it is `aria-disabled`, not `disabled`, so
  * the arrow keys still reach it, as WAI-ARIA's toolbar pattern recommends.
  */
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ command, active, disabled: off, onMouseDown, onClick, ...props }, ref) {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  { command, active, keepsDocument = false, disabled: off, onMouseDown, onClick, ...props },
+  ref,
+) {
   const view = useEditorView();
-  // Asked on every change.
-  const runs = useEditorState((state) => applies(command, state));
+  // Asked, without dispatch, on every change, as prosemirror-menu's `enable` is.
+  const runs = useEditorState(useCallback((state: EditorState) => (keepsDocument || isEditable(state)) && command(state), [command, keepsDocument]));
   const disabled = off ?? !runs;
   return (
     <button
@@ -116,8 +106,9 @@ export interface MarkProps extends Omit<ButtonProps, "command" | "active"> {
 
 /** Toggles a mark, pressed while it is on the selection. */
 export const Mark = forwardRef<HTMLButtonElement, MarkProps>(function Mark({ mark, attrs, ...props }, ref) {
-  const active = useEditorState((state) => isActive(state, mark, attrs));
-  return <Button {...props} ref={ref} data-mark={mark} command={toggleMark(mark, attrs)} active={active} />;
+  const active = useEditorState(useCallback((state: EditorState) => isActive(state, mark, attrs), [mark, attrs]));
+  const command = useMemo(() => toggleMark(mark, attrs), [mark, attrs]);
+  return <Button {...props} ref={ref} data-mark={mark} command={command} active={active} />;
 });
 
 /** Props for `Toolbar.Block`. */
@@ -129,8 +120,9 @@ export interface BlockProps extends Omit<ButtonProps, "command" | "active"> {
 
 /** Turns the selected blocks into a type, pressed while they are that type. */
 export const Block = forwardRef<HTMLButtonElement, BlockProps>(function Block({ node, attrs, ...props }, ref) {
-  const active = useEditorState((state) => isActive(state, node, attrs));
-  return <Button {...props} ref={ref} data-block={node} command={toggleBlockType(node, attrs)} active={active} />;
+  const active = useEditorState(useCallback((state: EditorState) => isActive(state, node, attrs), [node, attrs]));
+  const command = useMemo(() => toggleBlockType(node, attrs), [node, attrs]);
+  return <Button {...props} ref={ref} data-block={node} command={command} active={active} />;
 });
 
 /** A line between groups of buttons: React Aria's `useSeparator`, across the toolbar's direction. */
