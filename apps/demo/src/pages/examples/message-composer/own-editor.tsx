@@ -60,7 +60,7 @@ export function OwnedViewDemo() {
           >
             <Composer.Content className="min-h-12 px-(--editor-composer-text-inset) [--editor-block-gap:0]" />
             <Composer.Footer className="flex justify-end">
-              <Composer.Send className="rounded-md bg-primary px-3 py-1 text-primary-foreground text-sm disabled:opacity-50" />
+              <Composer.Send className="rounded-md bg-primary px-3 py-1 text-primary-foreground text-sm disabled:opacity-50">Send</Composer.Send>
             </Composer.Footer>
           </Composer.Root>
         </Editor.Provider>
