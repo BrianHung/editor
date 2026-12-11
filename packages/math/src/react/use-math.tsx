@@ -57,7 +57,10 @@ export function useMath({ nodeProps, children, ...props }: MathViewProps, block:
     render: (
       <Tag
         data-slot="math-render"
-        contentEditable={false}
+        // Closed, it inherits the equation's. Its own \`false\` would be an uneditable part inside the
+        // equation that prosemirror-view steps the browser's cursor past, into the equation, when ⌘→
+        // starts just before it, where the cursor then stays.
+        contentEditable={inPlace ? false : undefined}
         hidden={inPlace && !block}
         {...(html === undefined ? { children: content } : { dangerouslySetInnerHTML: { __html: html } })}
       />

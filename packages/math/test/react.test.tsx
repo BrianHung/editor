@@ -57,7 +57,9 @@ test("equations show their source until KaTeX loads, then render with MathML for
   await loading;
   const [ok, empty, invalid] = [...document.querySelectorAll("[data-math-inline]")] as [Element, Element, Element];
   expect(ok.hasAttribute("data-loading")).toBe(false);
-  expect(part(ok, "render").getAttribute("contenteditable")).toBe("false");
+  // Closed, the equation is one uneditable unit; its rendering has no editability of its own.
+  expect(ok.getAttribute("contenteditable")).toBe("false");
+  expect(part(ok, "render").hasAttribute("contenteditable")).toBe(false);
   expect(part(ok, "render").querySelector(".katex-mathml math annotation")?.textContent).toBe("x^2");
   // The source is the node's text, hidden while the equation is closed.
   expect(part(ok, "source").hidden).toBe(true);

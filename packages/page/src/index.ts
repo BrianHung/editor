@@ -1,5 +1,6 @@
 import { defineNodeAttr, definePlugin, union } from "@editor-components/core";
 import { type Command, type EditorState, Plugin } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 
 export { definePageTitle, type PageTitleOptions, pageTitleOf } from "./title";
 
@@ -111,5 +112,44 @@ export function definePageAttrs() {
   return union(
     ...PAGE_ATTR_NAMES.map((attr) => defineNodeAttr({ type: "doc", attr, default: DEFAULT_PAGE_ATTRS[attr], validate: VALIDATE[attr] })),
     definePlugin(new Plugin({ props: { attributes: pageDOMAttrs, scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } })),
+    definePlugin(pressKeepsPageStill()),
   );
 }
+
+/** The views where a mouse button is down and the pointer hasn't moved since, and where it went down. */
+const pressed = new WeakMap<EditorView, { x: number; y: number }>();
+
+/**
+ * A press holds the page still until the pointer drags. ProseMirror sets the selection as the button
+ * goes down and scrolls it into view, so with the page's margins a click on a line near the bottom
+ * would scroll the page under the pointer, and the release would land on another block. Dragging
+ * scrolls as before, so a selection dragged past an edge still brings the page with it.
+ */
+const pressKeepsPageStill = () =>
+  new Plugin({
+    view(view) {
+      const win = view.dom.ownerDocument.defaultView;
+      const down = (e: MouseEvent) => {
+        if (e.button === 0 && e.target instanceof Node && view.dom.contains(e.target)) pressed.set(view, { x: e.clientX, y: e.clientY });
+      };
+      // ProseMirror's own distance for a press that moved.
+      const move = (e: MouseEvent) => {
+        const at = pressed.get(view);
+        if (at && Math.max(Math.abs(e.clientX - at.x), Math.abs(e.clientY - at.y)) > 8) pressed.delete(view);
+      };
+      const up = () => pressed.delete(view);
+      const listeners: [string, (e: MouseEvent) => void][] = [
+        ["mousedown", down],
+        ["mousemove", move],
+        ["mouseup", up],
+      ];
+      for (const [type, listener] of listeners) win?.addEventListener(type, listener as EventListener, true);
+      return {
+        destroy() {
+          for (const [type, listener] of listeners) win?.removeEventListener(type, listener as EventListener, true);
+          pressed.delete(view);
+        },
+      };
+    },
+    props: { handleScrollToSelection: (view) => pressed.has(view) },
+  });
