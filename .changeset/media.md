@@ -16,3 +16,7 @@ Breaking: commands that take no arguments are the command itself, as prosemirror
 Breaking: a command whose only argument was the block is the command for the selected block, with an `…At(pos)` creator for another: `removeMedia` and `removeMediaAt(pos)`, `editMediaCaption` and `editMediaCaptionAt(pos)`, `openMediaPicker` and `openMediaPickerAt(pos)`.
 
 Breaking: a media block's `measure(src, document)` gets the editor's document to load the source in, and `measureImage` and `measureVideo` take it too; uploads draw their progress by the editor's window's frames, and a file downloads from the editor's document, so an editor in an iframe works as one in the page.
+
+The upload state reads every effect of a transaction in order, so an upload retried and then failed in one transaction has failed. `useDragging`'s per-window store is made when a block subscribes, not while it renders. `insertImageInline` asks the parent whether an image can replace the selection (`canReplaceWith`), not whether one could start it.
+
+Breaking: the root entry exports what an app or a media block of its own needs, 48 runtime exports down to 38 (68 to 58 across the entries). `isMedia`, `mediaSourceOf`, `mediaWidthCSS`, `spansWidth` and `mediaUploadAt` are the `/react` entry's own plumbing (`#internal`); `useMediaBlock()` gives a block's upload. `isFileURL` and the node specs `imageNode`, `imageInlineNode`, `videoNode` and `fileNode` are no longer exported: `defineImage`, `defineVideo` and `defineFile` add them.

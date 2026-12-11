@@ -136,7 +136,7 @@ Without `defineUploadPresence`, the editor takes itself as the only one writing:
 | A file replaces a block's source (`replaceMedia(view, file, pos?)`) | The new source and the file's attributes are one undo step |
 | The editor is in the comment or view mode | Nothing uploads |
 
-`mediaUploadAt(state, pos)` gives a block's upload: `status` (`uploading`, `failed` or `stale`), whether it is `local`, the file's `name`, and on this peer its `preview` and `progress`. It is `null` when none is under way.
+`useMediaBlock()` gives a block's upload: `status` (`uploading`, `failed` or `stale`), whether it is `local`, the file's `name`, and on this peer its `preview` and `progress`. It is `null` when none is under way.
 
 Files pasted and dropped come in through `defineFilePasteHandler` and `defineFileDropHandler` (`@editor-components/extensions/files`), at high priority. A handler of your own above them sees the files first.
 
@@ -179,7 +179,7 @@ A `MediaBlockSpec` says how a node takes its source:
 | `fileURL(url)` | Whether a pasted link is the address of a file this kind shows, so it becomes the block |
 | `pasteLink(view, url)` | Puts in what a pasted link becomes (an embed), or returns `false` to pass it on |
 
-`mediaAttrs` adds `width`, `align` and `aspectRatio`, and `uploadAttrs` adds `upload` and `uploadName`. `parseMediaFigure(element)` and `mediaFigureAttrs(attrs)` read and write them on a `<figure>`. `spansWidth(attrs)` says whether a block fills its column or reaches past it, and so has no width of its own to drag.
+`mediaAttrs` adds `width`, `align` and `aspectRatio`, and `uploadAttrs` adds `upload` and `uploadName`. `parseMediaFigure(element)` and `mediaFigureAttrs(attrs)` read and write them on a `<figure>`.
 
 ### Pasted links
 
@@ -189,7 +189,7 @@ A link pasted alone on an empty line goes, in order:
 2. To the first kind whose `pasteLink` takes it: it becomes an embed, or a link a menu offers to turn into one.
 3. To the text, as a link pasted anywhere else does.
 
-`pasteURL(view, url)` runs these steps. `isFileURL(text, kind, extensions)` says whether a link names a file of a kind, and `isSafeMediaSrc(src, kind?)` whether a block may load it.
+`pasteURL(view, url)` runs these steps, and `isSafeMediaSrc(src, kind?)` says whether a block may load an address.
 
 ## Commands
 

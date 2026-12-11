@@ -218,8 +218,8 @@ export const insertImageInline =
   (attrs: { src: string; alt?: string | null; title?: string | null }): Command =>
   (state, dispatch) => {
     const type = state.schema.nodes.image_inline;
-    const { $from } = state.selection;
-    if (!type || !$from.parent.inlineContent || !$from.parent.type.contentMatch.matchType(type)) return false;
+    const { $from, $to } = state.selection;
+    if (!type || !$from.sameParent($to) || !$from.parent.inlineContent || !$from.parent.canReplaceWith($from.index(), $to.index(), type)) return false;
     dispatch?.(state.tr.replaceSelectionWith(type.create(attrs)).scrollIntoView());
     return true;
   };

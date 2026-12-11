@@ -1,4 +1,4 @@
-import { mediaWidthCSS } from "@editor-components/media";
+import { mediaWidthCSS } from "#internal";
 import { blockWidthOf } from "@editor-components/extensions/block-width";
 import { type NodeViewComponentProps, useNodeProps } from "@editor-components/react";
 import { type ComponentPropsWithoutRef, forwardRef, type MouseEvent as ReactMouseEvent, type ReactNode, useContext } from "react";

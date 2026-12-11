@@ -3,8 +3,7 @@ import {
   allowDocChange,
   changedMapping,
   changedRanges,
-  effectOf,
-  effectsOf,
+  effectsIn,
   facetValue,
   isRemoteTransaction,
   transactionListeners,
@@ -82,15 +81,31 @@ function withEntry<V>(map: ReadonlyMap<string, V>, key: string, value: V, limit:
 
 function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaState {
   let { uploads, stopped, finished, picker, peers } = prev;
-  const update = (id: string, change: Partial<Upload>) => (uploads = uploads.map((u) => (u.id === id ? { ...u, ...change } : u)));
-  // Before the blocks are looked for: the same step takes the id off a block whose upload ended.
-  for (const id of effectsOf(tr, uploadFailed)) update(id, { failed: true, progress: null });
-  for (const done of effectsOf(tr, uploadDone)) {
-    uploads = uploads.filter((u) => u.id !== done.id);
-    if (done.settle) finished = withEntry(finished, done.id, { ...finished.get(done.id), ...done.settle }, FINISHED_LIMIT);
+  // The uploads this transaction starts, already at their place in its document.
+  let added: Upload[] = [];
+  let picked: number | null | undefined;
+  const update = (id: string, change: Partial<Upload>) => {
+    const one = (u: Upload) => (u.id === id ? { ...u, ...change } : u);
+    uploads = uploads.map(one);
+    added = added.map(one);
+  };
+  for (const effect of effectsIn(tr)) {
+    if (effect.is(addUploads)) added = [...added, ...effect.value];
+    else if (effect.is(uploadProgress)) update(effect.value.id, { progress: effect.value.progress });
+    else if (effect.is(uploadFailed)) update(effect.value, { failed: true, progress: null });
+    else if (effect.is(uploadRetried)) update(effect.value, { failed: false, progress: null });
+    else if (effect.is(uploadDone)) {
+      const { id, settle } = effect.value;
+      uploads = uploads.filter((u) => u.id !== id);
+      added = added.filter((u) => u.id !== id);
+      if (settle) finished = withEntry(finished, id, { ...finished.get(id), ...settle }, FINISHED_LIMIT);
+    } else if (effect.is(uploadSettled))
+      finished = withEntry(finished, effect.value.id, { ...finished.get(effect.value.id), ...effect.value.attrs }, FINISHED_LIMIT);
+    else if (effect.is(peerUploads)) peers = effect.value;
+    else if (effect.is(pickerEffect)) picked = effect.value;
   }
-  for (const { id, attrs } of effectsOf(tr, uploadSettled)) finished = withEntry(finished, id, { ...finished.get(id), ...attrs }, FINISHED_LIMIT);
 
+  // After the effects: the same step takes the id off a block whose upload ended.
   if (tr.docChanged && uploads.length) {
     const next: Upload[] = [];
     for (const upload of uploads) {
@@ -101,11 +116,7 @@ function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaStat
     }
     if (next.length !== uploads.length || next.some((u, i) => u !== uploads[i])) uploads = next;
   }
-  const added = effectsOf(tr, addUploads).at(-1);
-  if (added) uploads = [...uploads, ...added];
-  for (const { id, progress } of effectsOf(tr, uploadProgress)) update(id, { progress });
-  const retried = effectsOf(tr, uploadRetried).at(-1);
-  if (retried !== undefined) update(retried, { failed: false, progress: null });
+  if (added.length) uploads = [...uploads, ...added];
 
   // A block whose upload stopped here comes back (redo, here or by another peer's undo): its upload
   // is this peer's again, and starts over unless it had failed. Only this peer has the file, so
@@ -121,10 +132,6 @@ function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaStat
       stopped = next;
     });
 
-  const heard = effectOf(tr, peerUploads);
-  if (heard) peers = heard;
-
-  const picked = effectOf(tr, pickerEffect);
   if (picked !== undefined) picker = picked;
   else if (picker !== null) {
     const mapped = changedMapping(tr).mapResult(picker);

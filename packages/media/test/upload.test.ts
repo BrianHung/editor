@@ -6,13 +6,14 @@ import { Slice } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import { mediaUploadAt } from "../src/placeholder";
+import { uploadFailed, uploadRetried } from "../src/state";
 import {
   defineFile,
   defineImage,
   defineUploadPresence,
   defineVideo,
   type MediaUpload,
-  mediaUploadAt,
   type MediaUploadOptions,
   removeMediaAt,
   replaceMedia,
@@ -500,4 +501,36 @@ test("an upload goes on when the editor's plugins change (a compartment reconfig
   view.destroy();
   await Promise.resolve();
   expect(calls[1]!.signal.aborted).toBe(true);
+});
+
+test("each of a transaction's effects is read, in order: an upload failed then retried in one transaction is uploading, retried then failed has failed", async () => {
+  const { upload, calls } = controlled();
+  const { view, select } = page(upload);
+  select(1);
+  const first = uploadMedia(view, [pdf()]);
+  calls[0]!.fail();
+  await first;
+  const id = view.state.doc.firstChild!.attrs.upload as string;
+  view.dispatch(addEffects(view.state.tr, uploadFailed.of(id), uploadRetried.of(id)));
+  expect(mediaUploadAt(view.state, 0)?.status).toBe("uploading");
+  view.dispatch(addEffects(view.state.tr, uploadRetried.of(id), uploadFailed.of(id)));
+  expect(mediaUploadAt(view.state, 0)?.status).toBe("failed");
+});
+
+test("two editors from one extension each keep their own uploads", async () => {
+  const { upload, calls } = controlled();
+  const extension = kinds(upload);
+  const a = setup(extension, "<p></p>");
+  const b = setup(extension, "<p></p>");
+  a.select(1);
+  b.select(1);
+  void uploadMedia(a.view, [png()]);
+  expect(calls.length).toBe(1);
+  expect(mediaUploadAt(a.view.state, 0)?.status).toBe("uploading");
+  expect(b.view.state.doc.firstChild!.type.name).toBe("paragraph");
+  calls[0]!.finish("https://cdn.example/chart.png");
+  await vi.waitFor(() => expect(a.view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/chart.png", upload: null }));
+  expect(mediaUploadAt(b.view.state, 0)).toBeNull();
+  a.view.destroy();
+  b.view.destroy();
 });

@@ -1,5 +1,5 @@
 import { useEditorView } from "@editor-components/react";
-import { useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 /** Whether something (a block, a file) is being dragged over one window's page, shared by every block in it. */
 class Dragging {
@@ -37,17 +37,21 @@ class Dragging {
   };
 }
 
+/** Each window's store, made by the first block in it to subscribe. */
 const byWindow = new WeakMap<Window, Dragging>();
-const nothing = () => () => {};
+
+function subscribe(win: Window, listener: () => void) {
+  let store = byWindow.get(win);
+  if (!store) byWindow.set(win, (store = new Dragging(win)));
+  return store.subscribe(listener);
+}
 
 /** Whether something is being dragged over the editor's page: frames give up the pointer meanwhile, so a block can be dropped over one. */
 export function useDragging(): boolean {
   const win = useEditorView()?.dom.ownerDocument.defaultView ?? null;
-  let store = win ? byWindow.get(win) : undefined;
-  if (win && !store) byWindow.set(win, (store = new Dragging(win)));
   return useSyncExternalStore(
-    store?.subscribe ?? nothing,
-    () => store?.dragging ?? false,
+    useCallback((listener: () => void) => (win ? subscribe(win, listener) : () => {}), [win]),
+    () => (win && byWindow.get(win)?.dragging) ?? false,
     () => false,
   );
 }

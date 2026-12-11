@@ -2,11 +2,9 @@ import {
   acceptsMediaLink,
   closeMediaPicker,
   editMediaCaptionAt,
-  isMedia,
   type MediaAlign,
   mediaAttrsOf,
   mediaPickerOf,
-  mediaSourceOf,
   type MediaWidth,
   openMediaPickerAt,
   removeMediaAt,
@@ -14,8 +12,8 @@ import {
   selectedMediaOf,
   setMediaAttrs,
   setMediaLink,
-  spansWidth,
 } from "@editor-components/media";
+import { isMedia, mediaSourceOf, spansWidth } from "#internal";
 import { type BlockWidth, blockWidthOf, setBlockWidth } from "@editor-components/extensions/block-width";
 import { elementAnchor, shallowEqual, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";

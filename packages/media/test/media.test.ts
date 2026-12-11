@@ -4,18 +4,8 @@ import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
-import {
-  defineMediaBlock,
-  insertMedia,
-  type MediaSize,
-  type MediaUpload,
-  mediaAttrs,
-  mediaPickerOf,
-  mediaUploadAt,
-  replaceMedia,
-  setMediaLink,
-  uploadMedia,
-} from "../src";
+import { defineMediaBlock, insertMedia, type MediaSize, type MediaUpload, mediaAttrs, mediaPickerOf, replaceMedia, setMediaLink, uploadMedia } from "../src";
+import { mediaUploadAt } from "../src/placeholder";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
