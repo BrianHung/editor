@@ -51,7 +51,7 @@ export function MathEditor({ className }: { className?: string }) {
                 <EditorIcons.enter aria-hidden className="size-3.5" />
               </Parts.Done>
             </div>
-            <Parts.Error className="px-2.5 py-2 text-destructive/80 text-xs leading-[1.5] before:content-['Invalid_equation:_']" />
+            <Parts.ErrorMessage className="px-2.5 py-2 text-destructive/80 text-xs leading-[1.5] before:content-['Invalid_equation:_']" />
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>

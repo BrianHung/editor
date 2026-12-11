@@ -18,7 +18,7 @@ KaTeX comes with it, and is imported with the first equation drawn, in a chunk o
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineMath } from "@editor-components/math";
 import { defineMathViews, MathEditor, useMathEditor } from "@editor-components/math/react";
 import { Popover } from "@base-ui/react/popover";
@@ -35,7 +35,7 @@ function EquationPopover() {
         <Popover.Positioner anchor={anchor} side="bottom" align="start" sideOffset={8}>
           <Popover.Popup aria-label="Equation" initialFocus={false} finalFocus={false}>
             <MathEditor.Input />
-            <MathEditor.Error />
+            <MathEditor.ErrorMessage />
             <MathEditor.Done />
           </Popover.Popup>
         </Popover.Positioner>
@@ -94,7 +94,7 @@ Commands: `insertMathInline`, `insertMathBlock`, `openMath(pos, select?)`, `clos
 
 `@editor-components/math` has no React. The open equation has a node decoration with `data-editing` set to its mode, so any node view can show it.
 
-The `/react` entry adds the KaTeX views, the popover's parts (`MathEditor.Input`, `.Error`, `.Done`) and `useMathEditor()`, with `open` and an `anchor` for the popover you put them in. Base UI's is above; the registry's `math-editor` is the same, styled. The views are `[data-node=math_inline]` and `[data-node=math_block]` with `data-empty`, `data-editing` and `data-invalid`, and `data-loading` while KaTeX loads, when they show their source. Inside, `[data-slot=math-render]` is the rendered equation, with KaTeX's MathML for screen readers, and `[data-slot=math-source]` the source, shown only while edited in place. With nothing to render an equation holds a `[data-slot=math-placeholder]` ("New equation", "Add a TeX equation", "Invalid equation", or for a block KaTeX's message). For other words, wrap the editor in `<MathLabels.Provider value={…}>`.
+The `/react` entry adds the KaTeX views, the popover's parts (`MathEditor.Input`, `.ErrorMessage`, `.Done`) and `useMathEditor()`, with `open` and an `anchor` for the popover you put them in. Base UI's is above; the registry's `math-editor` is the same, styled. The views are `[data-node=math_inline]` and `[data-node=math_block]` with `data-empty`, `data-editing` and `data-invalid`, and `data-loading` while KaTeX loads, when they show their source. Inside, `[data-slot=math-render]` is the rendered equation, with KaTeX's MathML for screen readers, and `[data-slot=math-source]` the source, shown only while edited in place. With nothing to render an equation holds a `[data-slot=math-placeholder]` ("New equation", "Add a TeX equation", "Invalid equation", or for a block KaTeX's message). For other words, wrap the editor in `<MathLabels.Provider value={…}>`.
 
 ## Markdown
 

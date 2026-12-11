@@ -4,6 +4,7 @@ import { isHistoryTransaction } from "prosemirror-history";
 import { undoInputRule } from "prosemirror-inputrules";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
+import { sharedEnds } from "./text";
 
 /**
  * Where an equation's TeX is edited: `"popover"` in a field anchored to the equation (the `/react`
@@ -155,10 +156,7 @@ export const setMathSource =
     if (!open || !isMath(node)) return false;
     const old = node.textContent;
     if (old === latex) return true;
-    let start = 0;
-    while (start < old.length && start < latex.length && old[start] === latex[start]) start++;
-    let end = 0;
-    while (end < old.length - start && end < latex.length - start && old[old.length - 1 - end] === latex[latex.length - 1 - end]) end++;
+    const { start, end } = sharedEnds(old, latex);
     const from = open.pos + 1 + start;
     const inserted = latex.slice(start, latex.length - end);
     const tr = state.tr;

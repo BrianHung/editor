@@ -1,6 +1,7 @@
 import { useEditorState, useEditorView } from "@editor-components/react";
-import { type ComponentPropsWithoutRef, type KeyboardEvent, useEffect, useLayoutEffect, useRef } from "react";
 import { mathEditingOf } from "@editor-components/math";
+import { type ComponentPropsWithoutRef, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { sharedEnds } from "#internal";
 import { useMathEditor } from "./use-math-editor";
 
 /** The TeX source of the equation you'd write a block with: a placeholder for block equations. */
@@ -31,28 +32,26 @@ function Field({ onKeyDown, placeholder, ...props }: ComponentPropsWithoutRef<"t
   const select = useEditorState((state) => mathEditingOf(state)?.select ?? "all");
   const { latex, block, error, setLatex, close } = useMathEditor();
   const ref = useRef<HTMLTextAreaElement>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: where the cursor lands is read once, as the field opens.
+  // Where the cursor lands is read once: the field is made anew for each opening.
+  const [landing] = useState(select);
   useEffect(() => {
     const input = ref.current;
     if (!input) return;
     input.focus({ preventScroll: true });
-    if (select === "all") input.select();
-    else input.setSelectionRange(select === "start" ? 0 : input.value.length, select === "start" ? 0 : input.value.length);
-  }, []);
-  // The field is uncontrolled: the source comes from the document, and a change there (another
-  // person's, an undo) keeps the cursor on the same characters rather than jumping to the end.
+    if (landing === "all") input.select();
+    else input.setSelectionRange(landing === "start" ? 0 : input.value.length, landing === "start" ? 0 : input.value.length);
+  }, [landing]);
+  // Uncontrolled: the source comes from the document, and a change there (another person's, an
+  // undo) keeps the cursor on the same characters.
   useLayoutEffect(() => {
     const input = ref.current;
     if (!input || input.value === latex) return;
     const old = input.value;
-    let start = 0;
-    while (start < old.length && start < latex.length && old[start] === latex[start]) start++;
-    let end = 0;
-    while (end < old.length - start && end < latex.length - start && old[old.length - 1 - end] === latex[latex.length - 1 - end]) end++;
+    const { start, end } = sharedEnds(old, latex);
     const map = (offset: number) => (offset <= start ? offset : offset >= old.length - end ? offset + latex.length - old.length : latex.length - end);
     const [from, to] = [map(input.selectionStart), map(input.selectionEnd)];
     input.value = latex;
-    if (document.activeElement === input) input.setSelectionRange(from, to);
+    if (input.ownerDocument.activeElement === input) input.setSelectionRange(from, to);
   }, [latex]);
   const keyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     onKeyDown?.(e);
@@ -65,7 +64,8 @@ function Field({ onKeyDown, placeholder, ...props }: ComponentPropsWithoutRef<"t
       e.preventDefault();
       close();
     } else if (editorKeys(e) || (e.key === "Backspace" && plain && !input.value)) {
-      // The editor's own keys: its history, and Backspace on the selected equation.
+      // The editor's own keys, run by its key handlers as if pressed there: its history may be
+      // another's (y-prosemirror's), and Backspace takes out the selected equation.
       e.preventDefault();
       if (view) {
         view.someProp("handleKeyDown", (f) => f(view, e.nativeEvent));
@@ -130,7 +130,7 @@ export function Done({ children = "Done", onClick, ...props }: ComponentPropsWit
 }
 
 /** KaTeX's message when the source doesn't parse; renders nothing when it does. */
-function ErrorMessage(props: ComponentPropsWithoutRef<"p">) {
+export function ErrorMessage(props: ComponentPropsWithoutRef<"p">) {
   const { error } = useMathEditor();
   if (!error) return null;
   return (
@@ -139,5 +139,3 @@ function ErrorMessage(props: ComponentPropsWithoutRef<"p">) {
     </p>
   );
 }
-
-export { ErrorMessage as Error };

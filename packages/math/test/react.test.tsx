@@ -1,5 +1,5 @@
 import { addEffects, remote, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
@@ -25,7 +25,7 @@ function Popover() {
   return (
     <div role="dialog" aria-label={block ? "Block equation" : "Inline equation"}>
       <MathEditor.Input />
-      <MathEditor.Error />
+      <MathEditor.ErrorMessage />
       <MathEditor.Done />
     </div>
   );
