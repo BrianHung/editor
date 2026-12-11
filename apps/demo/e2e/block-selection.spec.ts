@@ -110,9 +110,11 @@ test("in a padded editor, a box dragged in the padding selects the blocks beside
   // before it, so that is the cursor in the text.
   await blocks.nth(1).click();
   await expect(selected).toHaveCount(0);
-  await page.mouse.move(editor.x + 20, editor.y + 4);
+  // The click can scroll the page: measure the editor where it is now.
+  const now = (await text.boundingBox())!;
+  await page.mouse.move(now.x + 20, now.y + 4);
   await page.mouse.down();
-  await page.mouse.move(editor.x + 60, editor.y + 40, { steps: 8 });
+  await page.mouse.move(now.x + 60, now.y + 40, { steps: 8 });
   await expect(page.locator("[data-slot=block-selection-band]")).toBeVisible();
   await expect(selected).toHaveCount(0);
   await page.mouse.up();
