@@ -1,4 +1,4 @@
-import { defineNodeAttr } from "@editor-components/core";
+import { defineNodeAttr, randomId } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
 
@@ -11,8 +11,8 @@ const MODES: readonly CodePreview[] = ["code", "preview", "split"];
 
 const isMode = (value: unknown): value is CodePreview => MODES.some((mode) => mode === value);
 
-/** Whether `node` is a code block in Mermaid. */
-const isMermaid = (node: Node | null | undefined): node is Node => !!node?.type.spec.code && node.attrs.language === "mermaid";
+/** Whether `node` is a code block in Mermaid: a `code_block`, the node `defineMermaid` gives a `preview`. */
+const isMermaid = (node: Node | null | undefined): node is Node => node?.type.name === "code_block" && node.attrs.language === "mermaid";
 
 /** How a code block shows, or null when it draws no diagram (it isn't in Mermaid). */
 export function codePreviewOf(node: Node | null | undefined): CodePreview | null {
@@ -68,7 +68,6 @@ export interface MermaidApi {
   render(id: string, text: string): Promise<{ svg: string }>;
 }
 
-let count = 0;
 // One render at a time: Mermaid's configuration is global, and each render sets the theme.
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -79,16 +78,17 @@ let queue: Promise<unknown> = Promise.resolve();
 export function renderMermaid(code: string, { load = () => import("mermaid"), theme = "default" }: RenderMermaidOptions = {}): Promise<MermaidResult> {
   const run = async (): Promise<MermaidResult> => {
     if (!code.trim()) return { error: "Empty diagram" };
+    const id = `editor-mermaid-${randomId()}`;
     try {
       const { default: mermaid } = await load();
       mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme });
-      const { svg } = await mermaid.render(`editor-mermaid-${++count}`, code);
+      const { svg } = await mermaid.render(id, code);
       return { svg };
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error) };
     } finally {
-      // Mermaid leaves the element it measured in when a diagram fails.
-      document.getElementById(`deditor-mermaid-${count}`)?.remove();
+      // Mermaid leaves the element it measured in, `d` and the id, when a diagram fails.
+      document.getElementById(`d${id}`)?.remove();
     }
   };
   const result = queue.then(run, run);

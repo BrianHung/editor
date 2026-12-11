@@ -3,7 +3,7 @@ import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
-import { closeMathTo, defineMath, insertMathInline, mathEditingOf, type MathEditMode, openMath, setMathSource } from "../src";
+import { closeMath, closeMathTo, defineMath, insertMathInline, mathEditingOf, type MathEditMode, openMath, setMathSource } from "../src";
 import { mathClipboardText } from "../src/editing";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -204,4 +204,19 @@ describe("block equations only", () => {
     const { doc } = blocksOnly("<p>a <span data-node='math_inline'>x</span> b</p><div data-node='math_block'>y</div>");
     expect(doc()).toBe('doc(paragraph("a x b"), math_block("y"))');
   });
+});
+
+test("each opening in a popover is counted per editor, so a field knows the same equation opened again", () => {
+  const { view, run } = page('<p>a <span data-node="math_inline">x</span> b</p>');
+  const pos = 3;
+  run(openMath(pos));
+  expect(mathEditingOf(view.state)?.opened).toBe(1);
+  run(closeMath);
+  run(openMath(pos));
+  expect(mathEditingOf(view.state)?.opened).toBe(2);
+  // Another editor counts its own, from the start.
+  const other = setup(union(defineBasicExtension(), defineMath()), '<p><span data-node="math_inline">y</span></p>');
+  other.run(openMath(1));
+  expect(mathEditingOf(other.view.state)?.opened).toBe(1);
+  other.destroy();
 });

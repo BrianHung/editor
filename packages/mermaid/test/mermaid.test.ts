@@ -1,4 +1,4 @@
-import { union } from "@editor-components/core";
+import { defineNodes, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { getHTML } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
@@ -33,6 +33,44 @@ describe("a Mermaid code block", () => {
     expect(await renderMermaid("  ")).toEqual({ error: "Empty diagram" });
     const failing = { default: { initialize() {}, render: () => Promise.reject(new Error("Parse error on line 1")) } };
     expect(await renderMermaid("graph ???", { load: async () => failing })).toEqual({ error: "Parse error on line 1" });
+  });
+
+  test("each diagram renders under an id of its own, and the element a failed one leaves behind is removed, after an empty one too", async () => {
+    const ids: string[] = [];
+    const failing = {
+      default: {
+        initialize() {},
+        render(id: string) {
+          ids.push(id);
+          // As Mermaid does: it measures in an element `d` + id, and leaves it when the diagram fails.
+          const left = document.createElement("div");
+          left.id = `d${id}`;
+          document.body.append(left);
+          return Promise.reject(new Error("Parse error"));
+        },
+      },
+    };
+    await renderMermaid("graph A", { load: async () => failing });
+    await renderMermaid("");
+    await renderMermaid("graph B", { load: async () => failing });
+    expect(new Set(ids).size).toBe(2);
+    for (const id of ids) expect(document.getElementById(`d${id}`)).toBeNull();
+  });
+
+  test("only a code_block, the node that has a preview, takes one", () => {
+    const snippet = defineNodes({
+      snippet: {
+        content: "text*",
+        group: "block",
+        code: true,
+        attrs: { language: { default: "mermaid" } },
+        parseDOM: [{ tag: "samp" }],
+        toDOM: () => ["samp", 0],
+      },
+    });
+    current = setup(union(defineBasicExtension(), defineMermaid(), snippet), "<samp>graph TD</samp>");
+    expect(codePreviewOf(current.view.state.doc.child(0))).toBeNull();
+    expect(current.run(setCodePreview("code", 0))).toBe(false);
   });
 
   test("an expanded diagram zooms by halves from 50% to 400%, and saves as its SVG at its own size", async () => {

@@ -40,16 +40,16 @@ interface Open {
   opened: number;
 }
 
-let openings = 0;
-
 interface PluginState {
   edit: MathEditMode;
   /** In a popover: the open equation, open only while it is the selected node. In place, the selection says. */
   open: Open | null;
+  /** How many times an equation has opened in this editor: the next opening's `opened`. */
+  openings: number;
 }
 
 /** Opens an equation in a popover, or with `null` closes it. */
-const setOpen = defineEffect<Open | null>({
+const setOpen = defineEffect<Omit<Open, "opened"> | null>({
   map: (open, mapping) => {
     if (!open) return null;
     const moved = mapping.mapResult(open.pos, 1);
@@ -99,7 +99,7 @@ export const mathEditModeOf = (state: EditorState): MathEditMode => key.getState
 export function enterMathIn(tr: Transaction, pos: number, select: MathSelect, edit: MathEditMode): Transaction {
   const node = tr.doc.nodeAt(pos);
   if (!isMath(node)) throw new RangeError(`No equation at ${pos}.`);
-  if (edit === "popover") return addEffects(tr.setSelection(NodeSelection.create(tr.doc, pos)), setOpen.of({ pos, select, opened: ++openings }));
+  if (edit === "popover") return addEffects(tr.setSelection(NodeSelection.create(tr.doc, pos)), setOpen.of({ pos, select }));
   const from = pos + 1;
   const to = pos + node.nodeSize - 1;
   return tr.setSelection(TextSelection.create(tr.doc, select === "start" ? from : to, select === "all" ? from : undefined));
@@ -319,11 +319,12 @@ export const mathEditingPlugin = (edit: MathEditMode) =>
       },
     },
     state: {
-      init: () => ({ edit, open: null }),
+      init: () => ({ edit, open: null, openings: 0 }),
       apply(tr, value, _old, state) {
         if (value.edit === "in-place") return value;
         const set = effectOf(tr, setOpen);
-        if (set !== undefined) return set === value.open ? value : { ...value, open: set };
+        if (set === null) return value.open ? { ...value, open: null } : value;
+        if (set) return { ...value, open: { ...set, opened: value.openings + 1 }, openings: value.openings + 1 };
         if (!value.open) return value;
         const mapped = changedMapping(tr).mapResult(value.open.pos);
         // Open only while it is the selected node: a click or a key that moves the selection
