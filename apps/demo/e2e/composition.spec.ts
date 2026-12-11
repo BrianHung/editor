@@ -21,13 +21,12 @@ test("the slash menu's parts work in the app's own popover: its heading, the row
   expect(box.x).toBeGreaterThan(query.x + query.width);
   // Focus stays in the text, and the keys pick.
   await expect(text).toBeFocused();
-  await page.keyboard.type("heading 1");
-  await expect(blocks.getByRole("option", { selected: true })).toContainText("Heading 1");
+  await page.keyboard.type("numb");
+  await expect(blocks.getByRole("option")).toHaveText([/Numbered list/]);
   await page.keyboard.press("Enter");
   await expect(picker).toBeHidden();
-  await expect(text.locator("h1")).toHaveCount(1);
+  await expect(text.locator("ol")).toHaveCount(1);
   // Nothing matching keeps it open with the app's words.
-  await page.keyboard.press("Enter");
   await page.keyboard.type("/zzz");
   await expect(picker.getByText("Nothing matches")).toBeVisible();
   await page.keyboard.press("Escape");
