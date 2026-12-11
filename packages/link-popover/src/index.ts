@@ -32,7 +32,7 @@ export const isLinkEditorOpen = (state: EditorState): boolean => key.getState(st
  * Open the link editor (⌘K) for the link around the cursor, or for the selected text. Does nothing
  * with only a cursor outside a link, or where links can't go (code).
  */
-export const openLinkEditor = (): Command => (state, dispatch) => {
+export const openLinkEditor: Command = (state, dispatch) => {
   // Whether a link can be set here, by a dry run of setting one.
   if (!key.getState(state) || !setLink("#")(state)) return false;
   dispatch?.(ui(state, { editing: true, dismissed: null }));
@@ -40,14 +40,14 @@ export const openLinkEditor = (): Command => (state, dispatch) => {
 };
 
 /** Close the link editor without changing anything; the link at the cursor shows again in view mode. */
-export const closeLinkEditor = (): Command => (state, dispatch) => {
+export const closeLinkEditor: Command = (state, dispatch) => {
   if (!isLinkEditorOpen(state)) return false;
   dispatch?.(ui(state, { editing: false }));
   return true;
 };
 
 /** Close the popover for the link at the cursor, editing or not, until the cursor is in another link. */
-export const closeLinkPopover = (): Command => (state, dispatch) => {
+export const closeLinkPopover: Command = (state, dispatch) => {
   const value = key.getState(state);
   if (!value) return false;
   const link = linkAt(state);
@@ -79,10 +79,10 @@ function linkPopoverPlugin() {
 }
 
 /**
- * Open the link editor for the link at the cursor or the selected text (`openLinkEditor()`): ⌘K.
+ * Open the link editor for the link at the cursor or the selected text (`openLinkEditor`): ⌘K.
  * Move it with `editLink.bind(keys)`, or take it off with `editLink.bind([])`.
  */
-export const editLink = defineCommand({ name: "editLink", keys: ["Mod-k"], priority: Priority.default, fallback: openLinkEditor() });
+export const editLink = defineCommand({ name: "editLink", keys: ["Mod-k"], priority: Priority.default, fallback: openLinkEditor });
 
 /**
  * The link popover's state: whether the link editor is open (`isLinkEditorOpen`), and whether the

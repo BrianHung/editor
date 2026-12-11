@@ -68,7 +68,7 @@ const CodeCaption = forwardRef<HTMLDivElement, CaptionProps>(function CodeCaptio
     el?.setSelectionRange(el.value.length, el.value.length);
     // After React's commit: a dispatch now would flush a render inside this one.
     queueMicrotask(() => {
-      if (!view.isDestroyed) clearCodeCaptionFocus()(view.state, view.dispatch);
+      if (!view.isDestroyed) clearCodeCaptionFocus(view.state, view.dispatch);
     });
   }, [block?.focus, view]);
 

@@ -73,7 +73,7 @@ export function useFind(): UseFind {
       replace: (replacement: string) => void run(replaceMatch(replacement)),
       replaceAll: (replacement: string) => void run(replaceAllMatches(replacement)),
       close: ({ focus = true }: CloseOptions = {}) => {
-        if (run(closeFind()) && focus) view?.focus();
+        if (run(closeFind) && focus) view?.focus();
       },
       inputRef,
     }),

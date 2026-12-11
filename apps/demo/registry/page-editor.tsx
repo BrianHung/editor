@@ -274,7 +274,7 @@ const commentOnBlock = (onComment: (view: EditorView) => void) => (block: BlockR
 };
 
 /** The link popover's field, for the selection: a toolbar's Link button. */
-export const openLink = (view: EditorView) => openLinkEditor()(view.state, view.dispatch, view);
+export const openLink = (view: EditorView) => openLinkEditor(view.state, view.dispatch, view);
 
 /** Props for `PageEditor.Root`. */
 export interface PageEditorRootProps {

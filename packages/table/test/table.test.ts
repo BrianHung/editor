@@ -193,7 +193,7 @@ test("→ at the end of a table that ends the page makes a paragraph after it; e
   type("after");
   expect(doc()).toBe('doc(table(table_row(table_cell("a"), table_cell("b"))), paragraph("after"))');
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
-  expect(exitTable()(view.state, view.dispatch)).toBe(true);
+  expect(exitTable(view.state, view.dispatch)).toBe(true);
   expect(view.state.selection.$head.parent.textContent).toBe("after");
 });
 

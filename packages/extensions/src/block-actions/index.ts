@@ -127,7 +127,7 @@ function moveOut(state: EditorState, range: BlockRange, dir: -1 | 1, dispatch?: 
 }
 
 /** Copy the selected blocks below themselves and select the copy, as ⌘D does. */
-export const duplicateBlock = (): Command => (state, dispatch) => {
+export const duplicateBlock: Command = (state, dispatch) => {
   const range = blockRangeOf(state);
   if (!range) return false;
   const slice = state.doc.slice(range.from, range.to);
@@ -140,7 +140,7 @@ export const duplicateBlock = (): Command => (state, dispatch) => {
 };
 
 /** Delete the selected blocks, putting the cursor in the block that takes their place. */
-export const deleteBlock = (): Command => (state, dispatch) => {
+export const deleteBlock: Command = (state, dispatch) => {
   const range = blockRangeOf(state);
   if (!range) return false;
   if (dispatch) {
@@ -233,6 +233,6 @@ export function defineBlockActions({
   const keys: Record<string, Command> = {};
   for (const key of moveUp) keys[key] = moveBlock(-1);
   for (const key of moveDown) keys[key] = moveBlock(1);
-  for (const key of duplicate) keys[key] = duplicateBlock();
+  for (const key of duplicate) keys[key] = duplicateBlock;
   return defineKeymap(keys);
 }

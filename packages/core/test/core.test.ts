@@ -151,6 +151,14 @@ test("changedRanges: what a group of transactions wrote, in the last one's docum
   ]);
 });
 
+test("changedRanges: a mark added to or taken from text writes that text, though it moves nothing", () => {
+  const state = createState(basics(), { content: "<p>hello</p><p>world</p>" });
+  const bold = state.schema.marks.bold!.create();
+  const added = state.tr.addMark(8, 11, bold);
+  expect(changedRanges([added])).toEqual([{ from: 8, to: 11 }]);
+  expect(changedRanges([state.apply(added).tr.removeMark(9, 10, bold)])).toEqual([{ from: 9, to: 10 }]);
+});
+
 test("changedRanges and changedMapping: a step that replaces the whole document, as y-prosemirror's do, counts only where it differs", () => {
   const state = createState(basics(), { content: "<p>one</p><p>two</p><p>three</p>" });
   const local = state.tr.insertText("!", 4); // "one!", before the rewrite

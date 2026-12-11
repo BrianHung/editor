@@ -239,7 +239,7 @@ describe("date mentions", () => {
     run(setMentionDate(4, "2026-12-18"));
     expect(view.state.doc.nodeAt(4)?.attrs).toMatchObject({ id: "2026-12-18", date: "2026-12-18", label: "December 18, 2026" });
     expect(datePickerOf(view.state)).toMatchObject({ pos: 4, date: "2026-12-18" });
-    run(closeDatePicker());
+    run(closeDatePicker);
     expect(datePickerOf(view.state)).toBeNull();
   });
 
@@ -304,7 +304,7 @@ describe("date mentions", () => {
       select(5);
       expect(press("Alt-ArrowDown")).toBe(true);
       expect(datePickerOf(view.state)?.pos).toBe(4);
-      run(closeDatePicker());
+      run(closeDatePicker);
       select(2);
       expect(press("Alt-ArrowDown")).toBe(false);
     }

@@ -83,7 +83,7 @@ Matches stay within a block.
 - `findNext` and `findPrev`, prosemirror-search's own commands, select the next and previous match.
 - `replaceMatch(text)` replaces the selected match and selects the next.
 - `replaceAllMatches(text)` replaces every match in one change, which a single undo reverts.
-- `closeFind()` closes find.
+- `closeFind` closes find.
 
 A replacement can refer to the match with `$&`, to groups of a regular expression with `$1`, and to a dollar sign with `$$`.
 

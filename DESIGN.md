@@ -12,7 +12,7 @@ CSS tokens for the style, and components you copy into your project and own.
      `definePlugin(dropCursor())`, or another editor's whole `schema.spec`.
    - The state and the view are ProseMirror's own, and there is no editor object of ours wrapping
      them. Helpers are functions of a state or a view (`isActive(view, "heading")`), and commands are
-     ProseMirror `Command`s, so `toggleBold()(view.state, view.dispatch)` and anything from
+     ProseMirror `Command`s, so `toggleBold(view.state, view.dispatch)` and anything from
      prosemirror-commands mix freely.
    - No wrapper classes, no command chains, and no document model of our own. Node and mark names
      are ProseMirror's (`paragraph`, `strong`, `code_block`), so documents, `prosemirror-markdown` and
@@ -112,7 +112,7 @@ is a few lines over ProseMirror.
 | From | Adopted | As |
 |---|---|---|
 | ProseKit | Extensions as values, `union`, priorities, extensions added at runtime | `defineX()`, `union`, `withPriority`, `useExtension` |
-| Tiptap | `editor.chain().focus().toggleBold().run()`: one transaction and one undo step | `sequence(toggleBold(), setLink(url))`: a command of commands, each run on the real state the one before left, with no stand-in state; if one fails none apply |
+| Tiptap | `editor.chain().focus().toggleBold().run()`: one transaction and one undo step | `sequence(toggleBold, setLink(url))`: a command of commands, each run on the real state the one before left, with no stand-in state; if one fails none apply |
 | Tiptap | `editor.isActive("heading", { level: 2 })` | `isActive(view, "heading", { level: 2 })`, a function of a view or a state |
 | Tiptap, ProseKit | Content in and out | `createState({ content })`, `setContent` (an undoable command), `getHTML(doc)`, `getText(doc)` |
 | Tiptap | `useEditorState` with a selector, re-rendering only when the selection's value changes | `useEditorState(select, equal?)` over `useSyncExternalStore` |
@@ -130,7 +130,7 @@ We leave:
   registry and a chain proxy are a second way to call what is already a function. We had an
   `Editor` object with typed `commands` and `chain()` for one alpha, and took it out.
 - **Tiptap's `can()`.** A ProseMirror command without `dispatch` already answers that:
-  `toggleBold()(view.state)`.
+  `toggleBold(view.state)`.
 - **BlockNote's block JSON and styled UI.** Documents leave ProseMirror's format, and the UI is
   hard to restyle.
 - **Lexical's own engine and `editor.update(() => …)`.** We are ProseMirror by choice.
@@ -172,7 +172,7 @@ The layers, from the bottom up. The [README](README.md) lists every package.
 
 | Package | What | Runs in |
 |---|---|---|
-| `@editor-components/core` | `union`, facets, priority, `resolve`, `createState`, command creators and helpers over a state or view | any JS, ProseMirror only |
+| `@editor-components/core` | `union`, facets, priority, `resolve`, `createState`, commands and helpers over a state or view | any JS, ProseMirror only |
 | `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/list`, `/link`), and `defineBasicExtension()` in `/basic`, the one entry that needs `code-block` | any JS |
 | `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, anchors for popovers (`VirtualAnchor`), and `tokens.css`, `base.css`, `content.css` (every package's styles), `theme.css`, `shadcn.css` | React |
 | Feature packages | One package per feature that needs its own dependencies or UI: `code-block`, `table`, `math`, `media`, `autocomplete`, `toolbar`, `link-popover`, `block-handle` and more. Each has a root entry in plain TypeScript and, where it draws UI, a `/react` entry and a `styles.css` | any JS, React for `/react` |

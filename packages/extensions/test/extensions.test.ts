@@ -338,13 +338,13 @@ describe("links", () => {
   test("removeLink takes off the whole link at the cursor, or every link in the selection", () => {
     const { run, select, press, doc } = page('<p><a href="https://a.com">one</a> <a href="https://b.com">two</a></p>');
     select(2);
-    expect(run(removeLink())).toBe(true);
+    expect(run(removeLink)).toBe(true);
     expect(doc()).toBe('doc(paragraph("one ", link("two")))');
     press("Mod-z");
     select(1, 8);
-    expect(run(removeLink())).toBe(true);
+    expect(run(removeLink)).toBe(true);
     expect(doc()).toBe('doc(paragraph("one two"))');
-    expect(run(removeLink())).toBe(false);
+    expect(run(removeLink)).toBe(false);
   });
 
   test("a web address typed and followed by a space becomes a link, without the punctuation after it; Backspace takes it back", () => {
@@ -508,14 +508,14 @@ describe("lists and quotes", () => {
   test("the numbered-list command turns a bulleted list into one", () => {
     const { run, select, doc } = page("<ul><li><p>a</p></li></ul>");
     select(3);
-    expect(run(toggleOrderedList())).toBe(true);
+    expect(run(toggleOrderedList)).toBe(true);
     expect(doc()).toBe('doc(ordered_list(list_item(paragraph("a"))))');
   });
 
   test("toggling the quote off in a list inside a quote removes the quote, not the list", () => {
     const { run, select, doc } = page("<blockquote><ul><li><p>a</p></li></ul></blockquote>");
     select(4);
-    run(toggleBlockquote());
+    run(toggleBlockquote);
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"))))');
   });
 });
@@ -564,7 +564,7 @@ describe("focus mode", () => {
     const focused = () => [...s.view.dom.querySelectorAll("[data-focused]")].map((el) => el.textContent);
     s.select(7);
     expect(focused()).toEqual([]);
-    s.run(toggleFocusMode());
+    s.run(toggleFocusMode);
     expect(s.view.dom.hasAttribute("data-focus-mode")).toBe(true);
     expect(focused()).toEqual(["two"]);
     s.select(2);

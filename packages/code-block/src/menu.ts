@@ -38,7 +38,7 @@ export const openCodeLanguageMenu =
   };
 
 /** Close the language menu. */
-export const closeCodeLanguageMenu = (): Command => (state, dispatch) => {
+export const closeCodeLanguageMenu: Command = (state, dispatch) => {
   if (codeLanguageMenuOf(state) === null) return false;
   dispatch?.(addEffects(state.tr, setMenu.of(null)).setMeta("addToHistory", false));
   return true;

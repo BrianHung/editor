@@ -1,5 +1,7 @@
 import {
   asSuggestion,
+  changedMapping,
+  changedRanges,
   defineFacet,
   defineMarks,
   definePlugin,
@@ -24,8 +26,8 @@ import {
   transformToSuggestionTransaction,
 } from "@handlewithcare/prosemirror-suggest-changes";
 import { isHistoryTransaction } from "prosemirror-history";
-import type { Mark } from "prosemirror-model";
-import type { Command, EditorState, Transaction } from "prosemirror-state";
+import type { Node } from "prosemirror-model";
+import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 
 const KINDS = ["insertion", "deletion", "modification"] as const;
 
@@ -92,6 +94,7 @@ export function defineSuggestions({ generateId }: SuggestionsOptions = {}): Exte
     defineMarks({ insertion, deletion, modification }),
     facets.blockMarks.of(KINDS),
     definePlugin(suggestChanges()),
+    definePlugin(suggestionsPlugin()),
     facets.dispatchFilters.of(suggest),
     generateId ? suggestionIds.of(generateId) : union(),
   );
@@ -113,51 +116,106 @@ export const proposeEdit =
     return command(state, dispatch && ((tr) => dispatch(tr.docChanged ? asProposal(tr, state) : tr)), view);
   };
 
-/** The suggestions in the document, in document order. */
-export function suggestionsIn(state: EditorState): Suggestion[] {
-  const found = new Map<string, Suggestion>();
-  const note = (marks: readonly Mark[], from: number, to: number) => {
-    for (const mark of marks) {
+/**
+ * A node carrying a suggestion's mark: its range, and the id as the mark stores it (a number for
+ * ids made by default elsewhere, else the string).
+ */
+interface Piece {
+  id: string;
+  stored: string | number;
+  kind: SuggestionKind;
+  from: number;
+  to: number;
+}
+
+/** The suggestions in a document: each node carrying a suggestion's mark, and the suggestions they make up. */
+interface Found {
+  pieces: readonly Piece[];
+  suggestions: readonly Suggestion[];
+}
+
+/** The pieces of the nodes in `from`–`to` of `doc`, and of those around it. */
+function piecesIn(doc: Node, from: number, to: number): Piece[] {
+  const out: Piece[] = [];
+  doc.nodesBetween(from, to, (node, pos) => {
+    for (const mark of node.marks) {
       const kind = mark.type.name;
-      if (!isSuggestionKind(kind)) continue;
-      const id = String(mark.attrs.id);
-      const seen = found.get(id);
-      if (seen) {
-        seen.from = Math.min(seen.from, from);
-        seen.to = Math.max(seen.to, to);
-      } else found.set(id, { id, kind, from, to });
+      if (isSuggestionKind(kind)) out.push({ id: String(mark.attrs.id), stored: mark.attrs.id, kind, from: pos, to: pos + node.nodeSize });
     }
-  };
-  state.doc.descendants((node, pos) => {
-    note(node.marks, pos, pos + node.nodeSize);
   });
+  return out;
+}
+
+/** The suggestions the pieces make up, each covering all its pieces end to end, in document order. */
+function suggestionsOf(pieces: readonly Piece[]): Suggestion[] {
+  const found = new Map<string, Suggestion>();
+  for (const { id, kind, from, to } of pieces) {
+    const seen = found.get(id);
+    if (seen) {
+      seen.from = Math.min(seen.from, from);
+      seen.to = Math.max(seen.to, to);
+    } else found.set(id, { id, kind, from, to });
+  }
   return [...found.values()].sort((a, b) => a.from - b.from);
 }
 
-/** The suggestion's id as its marks store it: a number for ids made by default elsewhere, else the string. */
-const idIn = (state: EditorState, id: string): string | number => {
-  let stored: string | number = id;
-  state.doc.descendants((node) => {
-    for (const mark of node.marks) if (isSuggestionKind(mark.type.name) && String(mark.attrs.id) === id) stored = mark.attrs.id;
-    return stored === id;
-  });
-  return stored;
-};
+const found = (pieces: Piece[]): Found => ({ pieces: pieces.sort((a, b) => a.from - b.from), suggestions: suggestionsOf(pieces) });
 
-/** Make a suggestion: its insertion stays, its deletion goes, its modification stays. One undoable step. */
-export const applyOne =
+/**
+ * The suggestions after an edit: the pieces outside the top-level blocks it wrote are mapped, and
+ * those blocks looked at again, so typing costs the blocks it touched, not the document.
+ */
+function refind(prev: Found, tr: Transaction): Found {
+  const { doc } = tr;
+  const blocks = changedRanges([tr]).map(({ from, to }) => {
+    const $from = doc.resolve(from);
+    const $to = doc.resolve(to);
+    return { from: $from.posAtIndex($from.index(0), 0), to: $to.posAtIndex($to.indexAfter(0), 0) };
+  });
+  if (!blocks.length) return prev;
+  const mapping = changedMapping(tr);
+  const inBlocks = (p: { from: number; to: number }) => blocks.some((b) => p.from < b.to && p.to > b.from);
+  const pieces = prev.pieces.map((p) => ({ ...p, from: mapping.map(p.from, 1), to: mapping.map(p.to, -1) })).filter((p) => p.from < p.to && !inBlocks(p));
+  for (const block of blocks) if (block.from < block.to) pieces.push(...piecesIn(doc, block.from, block.to));
+  // Blocks that overlap find the same nodes twice.
+  const unique = new Map(pieces.map((p) => [`${p.from}:${p.to}:${p.kind}:${p.id}`, p]));
+  return found([...unique.values()]);
+}
+
+const key = new PluginKey<Found>("suggestions");
+
+/** Keeps the suggestions in the document, found again only where an edit wrote. */
+const suggestionsPlugin = () =>
+  new Plugin<Found>({
+    key,
+    state: {
+      init: (_, { doc }) => found(piecesIn(doc, 0, doc.content.size)),
+      apply: (tr, prev) => (tr.docChanged ? refind(prev, tr) : prev),
+    },
+  });
+
+/** The suggestions in the document, in document order. */
+export function suggestionsIn(state: EditorState): readonly Suggestion[] {
+  return key.getState(state)?.suggestions ?? [];
+}
+
+/** The suggestion's id as its marks store it: a number for ids made by default elsewhere, else the string. */
+const idIn = (state: EditorState, id: string): string | number => key.getState(state)?.pieces.find((p) => p.id === id)?.stored ?? id;
+
+/** Accept a suggestion: its insertion stays, its deletion goes, its modification stays. One undoable step. */
+export const acceptSuggestion =
   (id: string): Command =>
   (state, dispatch, view) =>
     applySuggestion(idIn(state, id))(state, dispatch, view);
 
-/** Drop a suggestion: its insertion goes, its deletion stays, its modification is undone. */
-export const revertOne =
+/** Reject a suggestion: its insertion goes, its deletion stays, its modification is undone. */
+export const rejectSuggestion =
   (id: string): Command =>
   (state, dispatch, view) =>
     revertSuggestion(idIn(state, id))(state, dispatch, view);
 
-/** Make every suggestion. */
-export const applyAll: Command = (state, dispatch) => suggestionsIn(state).length > 0 && applySuggestions(state, dispatch);
+/** Accept every suggestion. */
+export const acceptSuggestions: Command = (state, dispatch) => suggestionsIn(state).length > 0 && applySuggestions(state, dispatch);
 
-/** Drop every suggestion. */
-export const revertAll: Command = (state, dispatch) => suggestionsIn(state).length > 0 && revertSuggestions(state, dispatch);
+/** Reject every suggestion. */
+export const rejectSuggestions: Command = (state, dispatch) => suggestionsIn(state).length > 0 && revertSuggestions(state, dispatch);

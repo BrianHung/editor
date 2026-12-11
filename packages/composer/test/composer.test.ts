@@ -116,7 +116,7 @@ test("a send whose promise is unsettled is pending: nothing else sends until it 
   expect(isPending(view.state)).toBe(true);
   // The box is free to type in, but the next message waits.
   type("second");
-  expect(send()(view.state)).toBe(false);
+  expect(send(view.state)).toBe(false);
   press("Enter");
   await settle();
   expect(onSend).toHaveBeenCalledTimes(1);
@@ -224,7 +224,7 @@ test("send waits for every upload, then carries the files and empties the tray",
   run(addAttachments([file("notes.txt")]));
   await settle();
   // A file alone is a message, but not until it is in.
-  expect(send()(view.state)).toBe(false);
+  expect(send(view.state)).toBe(false);
   press("Enter");
   expect(onSend).not.toHaveBeenCalled();
   calls[0]?.land("https://files/notes");
@@ -268,7 +268,7 @@ test("removing a file stops its upload; a failed one uploads again on retry", as
   calls[1]?.fail();
   await settle();
   expect(statuses(view.state)).toEqual(["b.txt failed"]);
-  expect(send()(view.state)).toBe(false);
+  expect(send(view.state)).toBe(false);
   expect(run(retryAttachment(b?.id ?? ""))).toBe(true);
   await settle();
   expect(calls.length).toBe(3);
@@ -503,7 +503,7 @@ test("refuseSend holds a message back from every send: a dry run only answers, a
   // The first rule that gives a reason wins.
   expect(sendRefusalOf(view.state)).toBe("Too long");
   // Asked without dispatch, as a Send button asks, nothing sends and nothing is said.
-  expect(send()(view.state)).toBe(false);
+  expect(send(view.state)).toBe(false);
   expect(sendMessage(view.state, undefined, view)).toBe(true);
   await settle();
   expect(onRefused).not.toHaveBeenCalled();

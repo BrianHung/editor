@@ -62,7 +62,7 @@ export const openDatePicker =
   };
 
 /** Close the date picker. */
-export const closeDatePicker = (): Command => (state, dispatch) => {
+export const closeDatePicker: Command = (state, dispatch) => {
   if (key.getState(state) == null) return false;
   dispatch?.(addEffects(state.tr, setOpen.of(null)));
   return true;

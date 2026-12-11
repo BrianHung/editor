@@ -1,4 +1,5 @@
 import { blockTypes, defineInputRule, defineKeymap, defineNodes, isActive, toggleWrap, turnInto, union } from "@editor-components/core";
+import type { Command } from "prosemirror-state";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
 
@@ -9,9 +10,9 @@ export interface BlockquoteOptions {
 }
 
 /** Wrap the selection in a quote, or lift it out of one. */
-export const toggleBlockquote = () => toggleWrap("blockquote");
+export const toggleBlockquote: Command = toggleWrap("blockquote");
 
-/** A quote: `> ` as you type (or `" `), ⌘⇧9, and `toggleBlockquote()`. */
+/** A quote: `> ` as you type (or `" `), ⌘⇧9, and `toggleBlockquote`. */
 export function defineBlockquote({ trigger = ">" }: BlockquoteOptions = {}) {
   return union(
     defineNodes({
@@ -23,7 +24,7 @@ export function defineBlockquote({ trigger = ">" }: BlockquoteOptions = {}) {
         toDOM: () => ["blockquote", 0],
       },
     }),
-    defineKeymap({ "Mod-Shift-9": toggleBlockquote() }),
+    defineKeymap({ "Mod-Shift-9": toggleBlockquote }),
     defineInputRule(({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, nodeType(schema, "blockquote"))),
     blockTypes.of({
       id: "quote",
@@ -35,7 +36,7 @@ export function defineBlockquote({ trigger = ">" }: BlockquoteOptions = {}) {
       markdown: trigger,
       keys: "Mod-Shift-9",
       node: "blockquote",
-      turnInto: turnInto(toggleBlockquote(), { into: "blockquote", children: true }),
+      turnInto: turnInto(toggleBlockquote, { into: "blockquote", children: true }),
       isActive: (state) => isActive(state, "blockquote"),
     }),
   );

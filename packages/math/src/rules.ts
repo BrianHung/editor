@@ -70,7 +70,7 @@ function blockFromLine(state: EditorState) {
 export const blockMathRule = () => new InputRule(/^\$\$\s$/, (state) => blockFromLine(state), { inCode: false, inCodeMark: false });
 
 /** Enter on a line of just `$$` makes it a block equation, open for editing. */
-export const blockMathOnEnter = (): Command => (state, dispatch) => {
+export const blockMathOnEnter: Command = (state, dispatch) => {
   const tr = blockFromLine(state);
   if (!tr) return false;
   dispatch?.(tr.scrollIntoView());

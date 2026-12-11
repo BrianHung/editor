@@ -225,7 +225,7 @@ function EquationButton() {
   if (!has) return null;
   return (
     <Hint label="Mark as equation" keys="⌘⌥E">
-      <Toolbar.Button aria-label="Equation" className={button} command={insertMathInline()}>
+      <Toolbar.Button aria-label="Equation" className={button} command={insertMathInline}>
         <span className={glyph}>
           <EditorIcons.mathInline className="size-[19px]" />
         </span>
@@ -267,7 +267,7 @@ export function NotionToolbar() {
         <MarkButton mark="em" />
         <MarkButton mark="underline" />
         <Hint label="Clear format">
-          <Toolbar.Button aria-label="Clear format" className={`${button} w-7`} command={clearFormatting()}>
+          <Toolbar.Button aria-label="Clear format" className={`${button} w-7`} command={clearFormatting}>
             <span className={glyph}>
               <EditorIcons.clearFormatting className="size-[19px]" />
             </span>

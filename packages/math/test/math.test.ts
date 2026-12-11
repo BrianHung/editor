@@ -113,7 +113,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
   test("an inline equation closed empty goes; Backspace after one selects it, then deletes it", () => {
     const { run, press, doc, view, select } = page("<p>a</p>", edit);
     select(2);
-    run(insertMathInline());
+    run(insertMathInline);
     expect(mathEditingOf(view.state)).toMatchObject({ pos: 2, latex: "" });
     press("Escape");
     expect(doc()).toBe('doc(paragraph("a"))');

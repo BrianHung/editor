@@ -214,7 +214,7 @@ export const replaceMatch = (replacement: string): Command => withReplacement(re
 export const replaceAllMatches = (replacement: string): Command => withReplacement(replaceAll, replacement);
 
 /** Close find (Escape), leaving the current match selected. The query is kept for next time. */
-export const closeFind = (): Command => (state, dispatch) => {
+export const closeFind: Command = (state, dispatch) => {
   const find = key.getState(state);
   if (!find?.open) return false;
   dispatch?.(update(state, find, { open: false }));

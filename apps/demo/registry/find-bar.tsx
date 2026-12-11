@@ -90,7 +90,7 @@ export function FindBar({ replace = true, className }: { replace?: boolean; clas
     if (!view || from === undefined) return;
     queueMicrotask(() => {
       const { selection } = view.state;
-      if (!view.isDestroyed && selection.from === from && selection.to === to) dismissBubbleMenu()(view.state, view.dispatch);
+      if (!view.isDestroyed && selection.from === from && selection.to === to) dismissBubbleMenu(view.state, view.dispatch);
     });
   }, [from, to, view]);
   // While it's open, what scrolls the text keeps the bar's height as scroll padding, so a match is

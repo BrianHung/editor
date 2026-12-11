@@ -47,20 +47,18 @@ export type ListKind = "bullet" | "ordered" | "task" | "toggle";
 export const toggleList = ({ kind }: { kind: ListKind }): Command => createToggleListCommand({ kind });
 // Strict, as a page of blocks has it: an item is never more than one level under the line above.
 /** Nest the selected items one level deeper, under the item before them (Tab). */
-export const indentList = (): Command => createIndentListCommand({ strict: true });
+export const indentList: Command = createIndentListCommand({ strict: true });
+const dedent = createDedentListCommand({ strict: true });
 /**
  * Move the selected items one level out (Shift+Tab). An item at the top stays where it is: it leaves
  * its list by Backspace, or by Enter when empty.
  */
-export const outdentList = (): Command => {
-  const dedent = createDedentListCommand({ strict: true });
-  return (state, dispatch, view) => {
-    const { $from } = state.selection;
-    let depth = $from.depth;
-    while (depth > 0 && !isListNode($from.node(depth))) depth--;
-    if (depth === 1 && $from.index(depth) === 0) return true;
-    return dedent(state, dispatch, view);
-  };
+export const outdentList: Command = (state, dispatch, view) => {
+  const { $from } = state.selection;
+  let depth = $from.depth;
+  while (depth > 0 && !isListNode($from.node(depth))) depth--;
+  if (depth === 1 && $from.index(depth) === 0) return true;
+  return dedent(state, dispatch, view);
 };
 
 /** The kind of item whose first line holds the selection's start, or null outside a list. */
@@ -167,9 +165,9 @@ export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions 
     enter.handler(createSplitListCommand({ strict: true })),
     deleteBackward.handler(joinListUp),
     deleteBackward.handler(joinAfterList),
-    indent.handler(indentList()),
-    outdent.handler(outdentList()),
-    defineKeymap({ "Mod-Shift-8": toggleList({ kind: "bullet" }), "Mod-Shift-7": toggleList({ kind: "ordered" }), "Mod-Enter": toggleChecked() }),
+    indent.handler(indentList),
+    outdent.handler(outdentList),
+    defineKeymap({ "Mod-Shift-8": toggleList({ kind: "bullet" }), "Mod-Shift-7": toggleList({ kind: "ordered" }), "Mod-Enter": toggleChecked }),
     defineInputRule(() => [
       listInputRule(/^\s?[-+*]\s$/, { kind: "bullet" }),
       listInputRule(/^\s?(\d{1,9})\.\s$/, ({ match }) => {

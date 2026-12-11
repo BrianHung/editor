@@ -317,7 +317,7 @@ export const refuseSend = (rule: SendRule): Extension<never, never> => sendRules
  * save lands). Applies when there is something to send, every file has uploaded, nothing is pending,
  * the editor can edit, and no `refuseSend` rule holds it back.
  */
-export const send = (): Command => (state, dispatch) => {
+export const send: Command = (state, dispatch) => {
   const value = key.getState(state);
   if (!value || !ready(state) || sendRefusalOf(state) !== null) return false;
   if (dispatch) {
@@ -329,7 +329,7 @@ export const send = (): Command => (state, dispatch) => {
 };
 
 /** Refuse the send: `onRefused` hears why. Applies when a rule holds back a message that would otherwise go. */
-const refuse = (): Command => (state, dispatch) => {
+const refuse: Command = (state, dispatch) => {
   const reason = sendRefusalOf(state);
   if (reason === null) return false;
   dispatch?.(ui(addEffects(state.tr, refused.of(reason))));
@@ -337,14 +337,14 @@ const refuse = (): Command => (state, dispatch) => {
 };
 
 /** Leave the edit without saving: `onCancel`. Applies only while editing. */
-const cancel = (): Command => (state, dispatch) => {
+const cancel: Command = (state, dispatch) => {
   if (!key.getState(state)?.editing) return false;
   dispatch?.(ui(addEffects(state.tr, cancelled.of(null))));
   return true;
 };
 
 /** Open your last message to edit: `onEditLast`. Applies in an empty box, not itself editing, whose app has an `onEditLast`. */
-const editLast = (): Command => (state, dispatch, view) => {
+const editLast: Command = (state, dispatch, view) => {
   const value = key.getState(state);
   if (!value || !handlersOf(view).onEditLast || value.editing || value.pending || !isEmpty(state)) return false;
   dispatch?.(ui(addEffects(state.tr, editingLast.of(null))));
@@ -571,7 +571,7 @@ function composerPlugin(attachments: boolean) {
  */
 
 /**
- * Send the message (`send()`), or, when a `refuseSend` rule holds it back, tell `onRefused` why. With
+ * Send the message (`send`), or, when a `refuseSend` rule holds it back, tell `onRefused` why. With
  * nothing to send, the key still does nothing else, as in every chat box; while an IME composes, it
  * is the IME's. The Send button (`Composer.Send`, `useComposer().send()`) runs it too, so a handler on
  * it applies to every send; a handler for the keys alone is a `keyHandler` (`continueListOnSend()`).
@@ -582,20 +582,20 @@ export const sendMessage = defineCommand({
   name: "sendMessage",
   keys: ["Enter", "Mod-Enter"],
   priority: Priority.high,
-  fallback: (state, dispatch, view) => !view?.composing && (send()(state, dispatch) || refuse()(state, dispatch) || !!key.getState(state)),
+  fallback: (state, dispatch, view) => !view?.composing && (send(state, dispatch) || refuse(state, dispatch) || !!key.getState(state)),
 });
 
 /** A new line: what Enter is in a page (`enter`), the next list item, a line in code, else a new paragraph. */
 export const newLine = defineCommand({ name: "newLine", keys: ["Shift-Enter"], priority: Priority.high, fallback: enter });
 
 /** Leave the edit without saving (`onCancel`). Applies only while editing. */
-export const cancelEdit = defineCommand({ name: "cancelEdit", keys: ["Escape"], priority: Priority.high, fallback: cancel() });
+export const cancelEdit = defineCommand({ name: "cancelEdit", keys: ["Escape"], priority: Priority.high, fallback: cancel });
 
 /**
  * Open your last message to edit (`onEditLast`), from an empty box whose app has an `onEditLast`.
  * Bound only by `editLastOnArrowUp()`.
  */
-export const editLastMessage = defineCommand({ name: "editLastMessage", keys: ["ArrowUp"], priority: Priority.high, fallback: editLast() });
+export const editLastMessage = defineCommand({ name: "editLastMessage", keys: ["ArrowUp"], priority: Priority.high, fallback: editLast });
 
 /**
  * Move focus from the start of the text into the tray, to its last file (`Composer.Attachments`
@@ -655,7 +655,7 @@ function takeFiles(files: File[], view: EditorView): boolean {
  * send while `onSend`'s promise settles, an edit mode and a placeholder (`configureComposer`), a tray
  * of files that upload as they go in (`attachments`), and files pasted or dropped going to `onFiles`,
  * else to the tray. What it calls is the app's, connected to the view (`Composer.Root`, or
- * `connectComposer`). Read `composerOf`, `isEmpty`, `isPending` and `attachmentsOf`; run `send()`,
+ * `connectComposer`). Read `composerOf`, `isEmpty`, `isPending` and `attachmentsOf`; run `send`,
  * `addAttachments(files)`, `removeAttachment(id)` and `retryAttachment(id)`.
  */
 export function defineComposer({ attachments = false, placeholderDecoration = true }: ComposerOptions = {}): Extension {

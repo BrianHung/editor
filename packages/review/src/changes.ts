@@ -1,7 +1,7 @@
 import { sequence } from "@editor-components/core";
 import { type Command, type EditorState, Selection, TextSelection } from "prosemirror-state";
-import { keepDiff, keepDiffs, revertDiff, revertDiffs, reviewOf, withCurrent } from "./review";
-import { applyAll, applyOne, revertAll, revertOne, suggestionsIn } from "./suggest";
+import { acceptDiff, acceptDiffs, rejectDiff, rejectDiffs, reviewOf, withCurrent } from "./review";
+import { acceptSuggestion, acceptSuggestions, rejectSuggestion, rejectSuggestions, suggestionsIn } from "./suggest";
 
 /**
  * A change to review, from either source: a suggestion recorded as it was made
@@ -24,13 +24,20 @@ export interface Change {
 const SUGGESTED = { insertion: "insert", deletion: "delete", modification: "format" } as const;
 const DIFFED = { inserted: "insert", deleted: "delete", changed: "replace" } as const;
 
+/** Each state's changes, worked out once however many readers ask. */
+const known = new WeakMap<EditorState, readonly Change[]>();
+
 /** The changes in the document, from both sources, in document order. */
-export function changesOf(state: EditorState): Change[] {
+export function changesOf(state: EditorState): readonly Change[] {
+  const cached = known.get(state);
+  if (cached) return cached;
   const suggested = suggestionsIn(state).map(({ id, kind, from, to }): Change => ({ id, kind: SUGGESTED[kind], from, to, source: "suggestion" }));
   const diffed = (reviewOf(state)?.changes ?? []).map(
     ({ id, kind, after }): Change => ({ id, kind: DIFFED[kind], from: after.from, to: after.to, source: "diff" }),
   );
-  return [...suggested, ...diffed].sort((a, b) => a.from - b.from);
+  const changes = [...suggested, ...diffed].sort((a, b) => a.from - b.from);
+  known.set(state, changes);
+  return changes;
 }
 
 /** The change last moved to with `selectChange`, or the one the cursor is in: a suggestion around it, then a reviewed block. */
@@ -55,32 +62,35 @@ function both(suggestions: Command, diffs: Command): Command {
 const find = (state: EditorState, id: string) => changesOf(state).find((c) => c.id === id);
 
 /**
- * Accept a change, or `"all"` of them: a suggestion is made (its insertion stays, its deletion
- * goes), and a reviewed block's change is taken into the base, so it no longer shows. One undoable
- * step. Accepting edits the document, so it works in the `"edit"` mode, not in `"suggest"`.
+ * Accept a change: a suggestion is made (its insertion stays, its deletion goes), and a reviewed
+ * block's change is taken into the base, so it no longer shows. One undoable step. Accepting edits
+ * the document, so it works in the `"edit"` mode, not in `"suggest"`.
  */
-export function acceptChange(id: string | "all"): Command {
-  if (id === "all") return both(applyAll, keepDiffs);
-  return (state, dispatch, view) => {
+export const acceptChange =
+  (id: string): Command =>
+  (state, dispatch, view) => {
     const change = find(state, id);
     if (!change) return false;
-    return (change.source === "suggestion" ? applyOne(id) : keepDiff(id))(state, dispatch, view);
+    return (change.source === "suggestion" ? acceptSuggestion(id) : acceptDiff(id))(state, dispatch, view);
   };
-}
 
 /**
- * Reject a change, or `"all"` of them: a suggestion is dropped (its insertion goes, its deletion
- * stays, its format is undone), and a reviewed block goes back to how it was in the base. One
- * undoable step.
+ * Reject a change: a suggestion is dropped (its insertion goes, its deletion stays, its format is
+ * undone), and a reviewed block goes back to how it was in the base. One undoable step.
  */
-export function rejectChange(id: string | "all"): Command {
-  if (id === "all") return both(revertAll, revertDiffs);
-  return (state, dispatch, view) => {
+export const rejectChange =
+  (id: string): Command =>
+  (state, dispatch, view) => {
     const change = find(state, id);
     if (!change) return false;
-    return (change.source === "suggestion" ? revertOne(id) : revertDiff(id))(state, dispatch, view);
+    return (change.source === "suggestion" ? rejectSuggestion(id) : rejectDiff(id))(state, dispatch, view);
   };
-}
+
+/** Accept every change, suggestions and reviewed blocks alike, as one undoable step. */
+export const acceptAllChanges: Command = both(acceptSuggestions, acceptDiffs);
+
+/** Reject every change, suggestions and reviewed blocks alike, as one undoable step. */
+export const rejectAllChanges: Command = both(rejectSuggestions, rejectDiffs);
 
 /**
  * Make a change the current one and move to it, scrolled into view: the change with that id, or

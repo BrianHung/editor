@@ -24,10 +24,10 @@ import { defineText } from "@editor-components/extensions/text";
 
 const extension = union(defineDoc(), defineText(), defineParagraph(), defineList(), defineBold(), defineLink(), defineHistory());
 
-toggleBold()(view.state, view.dispatch);
+toggleBold(view.state, view.dispatch);
 ```
 
-`defineBasicExtension()` (from `@editor-components/extensions/basic`) includes every block and mark in this package except callouts, code blocks from [`@editor-components/code-block`](../code-block/README.md), the block keys and actions, the gap cursor, the drop indicator and a click below the last block. Callouts, alignment, a trailing paragraph, placeholders, focus mode, typography and Markdown paste are opt-in. Each extension is imported from its own entry point, `@editor-components/extensions/bold`, `/list`, `/link`; the package has no root entry, so importing one feature never loads the others. Commands are creators that return a ProseMirror `Command`: `toggleBold()`, `setHeading({ level: 2 })`. Tables are in [`@editor-components/table`](../table/README.md).
+`defineBasicExtension()` (from `@editor-components/extensions/basic`) includes every block and mark in this package except callouts, code blocks from [`@editor-components/code-block`](../code-block/README.md), the block keys and actions, the gap cursor, the drop indicator and a click below the last block. Callouts, alignment, a trailing paragraph, placeholders, focus mode, typography and Markdown paste are opt-in. Each extension is imported from its own entry point, `@editor-components/extensions/bold`, `/list`, `/link`; the package has no root entry, so importing one feature never loads the others. Commands are creators that return a ProseMirror `Command`: `toggleBold`, `setHeading({ level: 2 })`. Tables are in [`@editor-components/table`](../table/README.md).
 
 Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists and toggle lists hold `list_item` nodes of `paragraph`s, so use toggle lists with `defineParagraph()` and `defineList()`. A to-do is a `checklist_item` block of its own. `defineBasicExtension({ lists: "flat" })` uses flat lists instead: one `list` node per item, of any kind, holding any blocks ([prosemirror-flat-list](https://github.com/ocavue/prosemirror-flat-list)).
 
@@ -35,10 +35,10 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 |---|---|
 | `defineHeading` | Levels 1–6, each with its own size; `#`–`####` then space (up to `levels`, 4 by default as in Notion, at most 6); ⌘⌥1–⌘⌥4 |
 | `defineParagraph` | The default block; ⌘⌥0 |
-| `defineList` | `-`, `*`, `1.` then space; ⌘⇧8, ⌘⇧7; Tab and Shift+Tab nest (`indentListItem()`, `outdentListItem()`) |
+| `defineList` | `-`, `*`, `1.` then space; ⌘⇧8, ⌘⇧7; Tab and Shift+Tab nest (`indentListItem`, `outdentListItem`) |
 | `defineChecklist` | `[]` then space; ⌘Enter or a click on the box ticks, in an editable editor |
 | `defineToggleList` | `>` then space; ⌘Enter folds |
-| `defineFlatList` | In place of the three above: `-`, `1.`, `[]` and `>` then space make an item of that kind; Tab and Shift+Tab nest (`indentList()`, `outdentList()`, which does nothing at the top level); ⌘⇧8, ⌘⇧7; ⌘Enter ticks a to-do or folds a toggle; `toggleList({ kind })` and `listKindOf(state)` |
+| `defineFlatList` | In place of the three above: `-`, `1.`, `[]` and `>` then space make an item of that kind; Tab and Shift+Tab nest (`indentList`, `outdentList`, which does nothing at the top level); ⌘⇧8, ⌘⇧7; ⌘Enter ticks a to-do or folds a toggle; `toggleList({ kind })` and `listKindOf(state)` |
 | `defineToggleHeading` | `>` then space at the start of a heading; ⌘Enter folds; Backspace at its start makes it a plain heading |
 | `defineBlockquote` | `>` then space, or `"` with `trigger: '"'`; ⌘⇧9 |
 | `defineCallout` | Blocks in a tinted box with an emoji; `toggleCallout()` |
@@ -61,8 +61,8 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `defineTextAlign` | Left, center, right and justified; ⌘⇧L, ⌘⇧E, ⌘⇧R, ⌘⇧J. Opt-in |
 | `defineTrailingNode` | An empty paragraph after a last block that isn't one. Opt-in |
 | `definePlaceholder` | Text on an empty block, as `data-placeholder`, and the editor's `aria-placeholder` while the document is empty; `decoration: false` keeps only the `aria-placeholder`, for an app that draws its own. Opt-in |
-| `defineFocusMode` | Every block but the one with the cursor fades; `setFocusMode(on)` and `toggleFocusMode()`. Opt-in |
-| `defineInvisibleCharacters` | Spaces as ·, line breaks as ¬ and each paragraph's end as ¶, as decorations only; `setInvisibleCharacters(visible)`, `toggleInvisibleCharacters()`, `isInvisibleCharacters(state)`. Opt-in. See [Invisible characters](#invisible-characters) |
+| `defineFocusMode` | Every block but the one with the cursor fades; `setFocusMode(on)` and `toggleFocusMode`. Opt-in |
+| `defineInvisibleCharacters` | Spaces as ·, line breaks as ¬ and each paragraph's end as ¶, as decorations only; `setInvisibleCharacters(visible)`, `toggleInvisibleCharacters`, `isInvisibleCharacters(state)`. Opt-in. See [Invisible characters](#invisible-characters) |
 | `defineTypography` | Smart quotes and apostrophes, `--` —, `...` …, `->` →, `<-` ←, `>=` ≥, `<=` ≤, `!=` ≠, `+/-` ±, `(c)` ©, `(r)` ®, `(tm)` ™, `1/2` ½, `1/4` ¼, `3/4` ¾; each group off with an option; `<<` «, `2x3` 2×3 and `^2` ² on with theirs. Opt-in. See [Typography](#typography) |
 
 Pasting Markdown, and Markdown in and out, are [`@editor-components/markdown`](../markdown/README.md). Each feature's Markdown rule is in `@editor-components/extensions/markdown`: `defineExtensionsMarkdown()` adds all of them.
@@ -99,13 +99,13 @@ Three more, which Notion doesn't have, are off unless their option is `true`:
 
 A space each is an element, so a long document (past about 10,000 positions, a few screens of text) is drawn only on screen and as much again either side, at least 2,000 positions. The editor measures what is on screen (`posAtCoords` at the top and bottom of the window) once a frame after a scroll, a resize or an edit, and draws more only when what is on screen isn't drawn yet. An editor with no layout to measure, as in a test's DOM, draws the whole document. On a document of 100,000 words, this takes making the state from 226 ms to what it costs without them, a keystroke from 0.48 to 0.05 ms, and another peer's keystroke through y-prosemirror from 181 to 0.2 ms.
 
-They show from the start unless `visible: false`. `setInvisibleCharacters(visible)` and `toggleInvisibleCharacters()` show and hide them, and `isInvisibleCharacters(state)` says whether they show.
+They show from the start unless `visible: false`. `setInvisibleCharacters(visible)` and `toggleInvisibleCharacters` show and hide them, and `isInvisibleCharacters(state)` says whether they show.
 
 ### Links
 
-`continueList({ leave? })` is the list's Enter: it starts the next item, or moves an empty one out a level (`leave: "list"`: out of every list). `indentListItem()` and `outdentListItem()` are its Tab and Shift+Tab.
+`continueList({ leave? })` is the list's Enter: it starts the next item, or moves an empty one out a level (`leave: "list"`: out of every list). `indentListItem` and `outdentListItem` are its Tab and Shift+Tab.
 
-`linkAt(state, range?)` returns `{ from, to, href }` for the link around the cursor or selection, or around `range`, or null. `setLink(href, { title? })` links the selected text, or points the whole link around the cursor somewhere else, keeping its title unless given one. `removeLink()` takes off the whole link around the cursor, or every link in the selection. Each is one undo step.
+`linkAt(state, range?)` returns `{ from, to, href }` for the link around the cursor or selection, or around `range`, or null. `setLink(href, { title? })` links the selected text, or points the whole link around the cursor somewhere else, keeping its title unless given one. `removeLink` takes off the whole link around the cursor, or every link in the selection. Each is one undo step.
 
 Editing a link in a popover, with ⌘K, is [`@editor-components/link-popover`](../link-popover/README.md).
 
@@ -138,13 +138,13 @@ pasteLinkAs("mention")(state, dispatch); // one undo step: undo gives the link b
 
 ### Blocks
 
-A block, to the block actions, is what a person sees as one: a list item rather than its first paragraph, and a quote rather than its only paragraph. `blockRangeOf(state)` returns the blocks the selection is in, `{ from, to, parent, startIndex, endIndex }`, and `blockRangeAt(state, pos)` the block starting at `pos`. `moveBlock(-1 | 1)`, `duplicateBlock()` and `deleteBlock()` act on them and keep the selection with them, `selectBlock(pos)` selects one as a node, and `addBlock(pos, { above })` adds an empty block beside one, as a handle's + does: another item beside a list item, to-do or flat list item, of its kind and unticked, and a paragraph beside anything else. Each is one undo step. `@editor-components/block-handle/react`'s `useBlockHandle()` builds a drag handle and block menu on these.
+A block, to the block actions, is what a person sees as one: a list item rather than its first paragraph, and a quote rather than its only paragraph. `blockRangeOf(state)` returns the blocks the selection is in, `{ from, to, parent, startIndex, endIndex }`, and `blockRangeAt(state, pos)` the block starting at `pos`. `moveBlock(-1 | 1)`, `duplicateBlock` and `deleteBlock` act on them and keep the selection with them, `selectBlock(pos)` selects one as a node, and `addBlock(pos, { above })` adds an empty block beside one, as a handle's + does: another item beside a list item, to-do or flat list item, of its kind and unticked, and a paragraph beside anything else. Each is one undo step. `@editor-components/block-handle/react`'s `useBlockHandle()` builds a drag handle and block menu on these.
 
 Each block extension adds its kinds of block to core's `blockTypes` facet, with the words, keys, Markdown and commands a `/` menu, "Turn into" and a toolbar's block menu need: `defineParagraph` adds `"text"`, `defineHeading` `"heading-1"` and the other levels it offers, `defineList` and `defineFlatList` `"bulleted-list"` and `"numbered-list"`, `defineChecklist` `"to-do-list"`, `defineToggleList` `"toggle-list"`, `defineToggleHeading` `"toggle-heading-1"` to `"toggle-heading-3"`, `defineBlockquote` `"quote"`, `defineCallout` `"callout"` and `defineHorizontalRule` `"divider"`. Each one's `turnInto` is made with core's `turnInto`, so it works from any block.
 
 ### Toggles
 
-A toggle list's items and toggle headings fold away the blocks under their first line. The arrow before the first line is a button named "Contents"; pass `labels: { toggle }` to `defineToggleList` or `defineToggleHeading` to name it in another language. A to-do's box is named "Done", and `defineChecklist({ labels: { checkbox } })` renames it. Whether a toggle is folded belongs to the reader, not the document: it is kept in the editor's state, so folding never edits the content. `toggleFold(pos)` and `isFolded(state, pos)` work on both. `setToggleHeading({ level })` makes the block at the cursor a toggle heading; a heading brings its section, the blocks up to the next heading of its level or higher. `unsetToggleHeading()` makes it a plain heading, followed by what was inside, and `isToggleHeading(state, level?)` reports whether the cursor is in one. Selecting text in a folded toggle unfolds it.
+A toggle list's items and toggle headings fold away the blocks under their first line. The arrow before the first line is a button named "Contents"; pass `labels: { toggle }` to `defineToggleList` or `defineToggleHeading` to name it in another language. A to-do's box is named "Done", and `defineChecklist({ labels: { checkbox } })` renames it. Whether a toggle is folded belongs to the reader, not the document: it is kept in the editor's state, so folding never edits the content. `toggleFold(pos)` and `isFolded(state, pos)` work on both. `setToggleHeading({ level })` makes the block at the cursor a toggle heading; a heading brings its section, the blocks up to the next heading of its level or higher. `unsetToggleHeading` makes it a plain heading, followed by what was inside, and `isToggleHeading(state, level?)` reports whether the cursor is in one. Selecting text in a folded toggle unfolds it.
 
 ### Colors
 

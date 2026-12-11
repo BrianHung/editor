@@ -1,7 +1,17 @@
 import { rangeAnchor, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useMemo } from "react";
-import { acceptChange, type Change, changesOf, currentChangeOf, rejectChange, reviewBaseOf, selectChange } from "@editor-components/review";
+import {
+  acceptAllChanges,
+  acceptChange,
+  type Change,
+  changesOf,
+  currentChangeOf,
+  rejectAllChanges,
+  rejectChange,
+  reviewBaseOf,
+  selectChange,
+} from "@editor-components/review";
 
 /** A change, with where it is on screen. */
 export interface ReviewItem extends Change {
@@ -66,7 +76,7 @@ export function useReview(): UseReview {
     select: useCallback((id: string) => void run(selectChange(id)), [run]),
     accept: useCallback((id: string) => void run(acceptChange(id)), [run]),
     reject: useCallback((id: string) => void run(rejectChange(id)), [run]),
-    acceptAll: useCallback(() => void run(acceptChange("all")), [run]),
-    rejectAll: useCallback(() => void run(rejectChange("all")), [run]),
+    acceptAll: useCallback(() => void run(acceptAllChanges), [run]),
+    rejectAll: useCallback(() => void run(rejectAllChanges), [run]),
   };
 }

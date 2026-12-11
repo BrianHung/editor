@@ -61,7 +61,7 @@ export function useDatePicker(): UseDatePicker {
 
   const close = useCallback(
     (focusText = true) => {
-      if (!view || !closeDatePicker()(view.state, view.dispatch)) return;
+      if (!view || !closeDatePicker(view.state, view.dispatch)) return;
       if (focusText) view.focus();
     },
     [view],

@@ -128,7 +128,7 @@ export const insertParagraph =
  * carries on (bold, a color, code), and none that marks a range rather than a style, which ProseMirror
  * spells `inclusive: false` (a link, a suggestion). Doesn't apply to an empty selection.
  */
-export const clearFormatting = (): Command => (state, dispatch) => {
+export const clearFormatting: Command = (state, dispatch) => {
   const { from, to, empty } = state.selection;
   if (empty) return false;
   const styles = Object.values(state.schema.marks).filter((type) => type.spec.inclusive !== false);

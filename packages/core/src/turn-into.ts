@@ -95,7 +95,7 @@ function liftSpans(tr: Transaction, spans: Span[]): number[] | null {
  * items around it stay in their list. A dry run (`command(state)`) says whether it can run.
  *
  * `turnInto(setHeading({ level: 1 }))` makes a bulleted item a top-level heading;
- * `turnInto(toggleOrderedList(), { into: "ordered_list", children: true })` makes it a numbered item
+ * `turnInto(toggleOrderedList, { into: "ordered_list", children: true })` makes it a numbered item
  * with its nested items still under it.
  */
 export const turnInto =

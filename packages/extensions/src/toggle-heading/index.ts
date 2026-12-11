@@ -73,7 +73,7 @@ export const setToggleHeading =
   };
 
 /** Make the toggle heading at the cursor a plain heading again: what was inside follows it. */
-export const unsetToggleHeading = (): Command => (state, dispatch) => {
+export const unsetToggleHeading: Command = (state, dispatch) => {
   const at = toggleHeadingAt(state);
   if (!at) return false;
   const { $from } = state.selection;
@@ -87,7 +87,7 @@ export const unsetToggleHeading = (): Command => (state, dispatch) => {
 const backspaceToHeading: Command = (state, dispatch) => {
   const { $from, empty } = state.selection;
   if (!empty || $from.parentOffset !== 0) return false;
-  return unsetToggleHeading()(state, dispatch);
+  return unsetToggleHeading(state, dispatch);
 };
 
 /** Options for `defineToggleHeading`. */

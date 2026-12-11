@@ -27,11 +27,11 @@ test("clearFormatting takes the styles off the selection and keeps its links; it
   });
   const select = (from: number, to: number) => view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, from, to)));
   select(1, 1);
-  expect(clearFormatting()(view.state)).toBe(false);
+  expect(clearFormatting(view.state)).toBe(false);
   select(1, view.state.doc.content.size - 1);
-  expect(clearFormatting()(view.state, view.dispatch)).toBe(true);
+  expect(clearFormatting(view.state, view.dispatch)).toBe(true);
   expect(getHTML(view.state.doc)).toBe('<p>bold both <a href="/x">link</a> plain</p>');
   // Nothing left to clear.
-  expect(clearFormatting()(view.state)).toBe(false);
+  expect(clearFormatting(view.state)).toBe(false);
   view.destroy();
 });

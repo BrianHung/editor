@@ -111,13 +111,13 @@ export function useLinkPopover(): UseLinkPopover {
 
   // Focus leaving both the text and the popover leaves the editor too.
   useEffect(() => {
-    if (!focused && s.editing && view) closeLinkEditor()(view.state, view.dispatch);
+    if (!focused && s.editing && view) closeLinkEditor(view.state, view.dispatch);
   }, [focused, s.editing, view]);
 
   const close = useCallback(
     (focusText = true) => {
       if (!view) return;
-      closeLinkPopover()(view.state, view.dispatch);
+      closeLinkPopover(view.state, view.dispatch);
       if (focusText) view.focus();
     },
     [view],
@@ -126,7 +126,7 @@ export function useLinkPopover(): UseLinkPopover {
   const remove = useCallback(() => {
     if (!view) return;
     // Taking the link off closes the editor; with no link there, close it all the same.
-    if (!removeLink()(view.state, view.dispatch)) closeLinkEditor()(view.state, view.dispatch);
+    if (!removeLink(view.state, view.dispatch)) closeLinkEditor(view.state, view.dispatch);
     view.focus();
   }, [view]);
 
@@ -144,7 +144,7 @@ export function useLinkPopover(): UseLinkPopover {
         setInvalid(true);
         return false;
       }
-      if (!setLink(href)(view.state, view.dispatch)) closeLinkEditor()(view.state, view.dispatch);
+      if (!setLink(href)(view.state, view.dispatch)) closeLinkEditor(view.state, view.dispatch);
       view.focus();
       return true;
     },
@@ -152,7 +152,7 @@ export function useLinkPopover(): UseLinkPopover {
   );
 
   const edit = useCallback(() => {
-    if (view) openLinkEditor()(view.state, view.dispatch);
+    if (view) openLinkEditor(view.state, view.dispatch);
   }, [view]);
 
   // Tab, while the popover shows a link, moves focus into it rather than indenting. A key on the

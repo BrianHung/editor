@@ -17,3 +17,5 @@ Breaking: core is reshaped since `1.0.0-alpha.0` around facets, named commands a
 - `turnInto(command, { into, children })`, which makes a block command work from any block, is here (it was `@editor-components/extensions/turn-into`).
 - Needs prosemirror-view `^1.44.3` and prosemirror-model `^1.25.13`.
 - Breaking: `sequence` runs each command on a real state, made with `state.apply` from what the ones before it dispatched, rather than on a stand-in that shared one transaction, and carries each one's selection, stored marks, effects and meta into the one transaction it dispatches. Asked without `dispatch`, it asks each command, without one, of the state as it is, so nothing runs in a dry run (it ran every command's `dispatch` branch before). A command in a sequence that wrote to `state.tr` without dispatching now writes nothing: dispatch it.
+
+Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `clearFormatting` is now `Command` values, so write `clearFormatting(state, dispatch)` and bind `clearFormatting` in a keymap, not `clearFormatting()`.

@@ -32,7 +32,7 @@ const mentionBefore = (state: EditorState) => {
 };
 
 /** Backspace just after a mention selects it, so the next Backspace deletes it. */
-export const selectMentionBefore = (): Command => (state, dispatch) => {
+export const selectMentionBefore: Command = (state, dispatch) => {
   const before = mentionBefore(state);
   if (!before) return false;
   const { selection } = state;
@@ -41,7 +41,7 @@ export const selectMentionBefore = (): Command => (state, dispatch) => {
 };
 
 /** Backspace just after a mention deletes it whole, in one press. */
-export const deleteMentionBefore = (): Command => (state, dispatch) => {
+export const deleteMentionBefore: Command = (state, dispatch) => {
   const before = mentionBefore(state);
   if (!before) return false;
   const { selection } = state;
@@ -54,7 +54,7 @@ export const deleteMentionBefore = (): Command => (state, dispatch) => {
  * (`@Ada Lovelac`). Follow it with autocomplete's `openCompletion()` to open the list on that text,
  * so the next pick replaces it.
  */
-export const mentionBeforeToText = (): Command => (state, dispatch) => {
+export const mentionBeforeToText: Command = (state, dispatch) => {
   const before = mentionBefore(state);
   if (!before) return false;
   const { selection } = state;

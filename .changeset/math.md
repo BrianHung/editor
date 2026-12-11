@@ -7,3 +7,5 @@ First release. Inline and block equations in TeX, rendered with KaTeX. An equati
 Breaking: removed `mathClipboardText`; copying an equation as plain text is built in.
 
 `defineMath()` adds the `"math-block"` and `"math-inline"` block types to core's `blockTypes`, for `/` menus.
+
+Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `insertMathBlock`, `insertMathInline` are now `Command` values, so write `insertMathBlock(state, dispatch)` and bind `insertMathBlock` in a keymap, not `insertMathBlock()`.

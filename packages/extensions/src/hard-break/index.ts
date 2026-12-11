@@ -10,7 +10,7 @@ const hardBreak: Command = (state, dispatch) => {
 };
 
 /** A line break inside the block (Shift+Enter). */
-export const insertHardBreak = () => hardBreak;
+export const insertHardBreak: Command = hardBreak;
 
 /** A line break inside a block: Shift+Enter (and ⌘Enter, out of a code block first). */
 export function defineHardBreak() {

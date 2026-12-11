@@ -526,15 +526,15 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
             return (
               acceptCompletion()(view.state, view.dispatch, view) ||
               (open.pending && hold(view, event.key)) ||
-              (!open.options.length && closeCompletion()(view.state, view.dispatch, view))
+              (!open.options.length && closeCompletion(view.state, view.dispatch, view))
             );
           case "ArrowRight":
             return !owned && plain && read(view.state).submenuKeys && openCompletionSubmenu()(view.state, view.dispatch, view);
           case "ArrowLeft":
-            return !owned && plain && read(view.state).submenuKeys && closeCompletionSubmenu()(view.state, view.dispatch, view);
+            return !owned && plain && read(view.state).submenuKeys && closeCompletionSubmenu(view.state, view.dispatch, view);
           case "Escape":
             return (
-              (read(view.state).submenuKeys && closeCompletionSubmenu()(view.state, view.dispatch, view)) || closeCompletion()(view.state, view.dispatch, view)
+              (read(view.state).submenuKeys && closeCompletionSubmenu(view.state, view.dispatch, view)) || closeCompletion(view.state, view.dispatch, view)
             );
         }
         return false;
@@ -608,7 +608,7 @@ function release(view: EditorView) {
   if (!held || value.active.some((a) => a.state === PENDING)) return;
   view.dispatch(addEffects(view.state.tr, holdEffect.of(null)));
   if (value.open?.options.length) acceptCompletion()(view.state, view.dispatch, view);
-  else if (value.open) closeCompletion()(view.state, view.dispatch, view);
+  else if (value.open) closeCompletion(view.state, view.dispatch, view);
   else view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: held })));
 }
 
@@ -648,7 +648,7 @@ export const openCompletion =
   };
 
 /** Close the list, and keep it closed while you go on typing the same word: Escape. */
-export const closeCompletion = (): Command => (state, dispatch) => {
+export const closeCompletion: Command = (state, dispatch) => {
   if (!key.getState(state)?.open) return false;
   dispatch?.(ui(state, closeEffect.of(true)));
   return true;
@@ -692,7 +692,7 @@ export function acceptCompletion(index?: number): Command {
     const open = value?.open;
     if (!value || !open) return false;
     const at = index ?? open.highlighted;
-    if (open.closeOption && at === open.options.length) return closeCompletion()(state, dispatch, view);
+    if (open.closeOption && at === open.options.length) return closeCompletion(state, dispatch, view);
     const option = open.options[at];
     const result = option && value.active[option.source]?.result;
     if (!option || !result) return false;
@@ -728,7 +728,7 @@ export function openCompletionSubmenu(index?: number): Command {
 }
 
 /** Go back from a submenu to the list it opened from, its option highlighted: ← and Escape with `submenuKeys`. */
-export const closeCompletionSubmenu = (): Command => (state, dispatch) => {
+export const closeCompletionSubmenu: Command = (state, dispatch) => {
   if (!key.getState(state)?.outer.length) return false;
   dispatch?.(ui(state, submenuEffect.of(null)));
   return true;

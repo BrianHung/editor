@@ -82,17 +82,22 @@ defineCodeBlock();
 ## Commands
 
 A command is a ProseMirror `Command`, so it works with `prosemirror-commands` and with
-`view.dispatch`. Every exported command is a **command creator**: a function that takes the
-command's arguments and returns the `Command`.
+`view.dispatch`. The shape is prosemirror-commands' own, and CodeMirror's: **a command that takes
+no arguments is the command itself**, a value, as `joinBackward`, `undo` and `selectAll` are; **one
+that takes arguments is a command creator**, a function of its arguments that returns the `Command`,
+as `setBlockType(type, attrs)` is.
 
 ```ts
-toggleBold()(view.state, view.dispatch);
+toggleBold(view.state, view.dispatch);
 setHeading({ level: 2 })(state, dispatch);
-indentCode();
-acceptCompletion(index);
+defineKeymap({ "Mod-b": toggleBold, "Mod-Alt-2": setHeading({ level: 2 }) });
+acceptChange(id);
 ```
 
-- Call it even when it takes no arguments: `toggleBold()`, not `toggleBold`.
+- A command with only optional arguments is a creator, called with none: `closeMath()`,
+  `toggleCodeWrap()`. One with none at all is never wrapped in a function: `toggleBold`, not
+  `toggleBold()`. `npm run check` fails on an exported creator that takes no arguments
+  (`scripts/check-commands.mjs`).
 - Called without `dispatch`, a command only answers whether it applies, and changes nothing. That is
   how a toolbar disables a button.
 - Commands of several steps compose with `sequence(a, b)`: each runs on the real state the one
@@ -100,17 +105,22 @@ acceptCompletion(index);
   Asked without `dispatch`, each is asked of the state as it is, and none runs. A step that only
   applies after another (a heading made a paragraph, then wrapped in a list) is one transform
   instead, so its dry run is right.
-- **Named commands** are the exception. Core's `enter`, `deleteBackward`, `deleteForward`, `indent`
-  and `outdent`, and those made with `defineCommand({ name, keys, fallback })`, are plain `Command`s that other
-  extensions extend with `command.handler(fn)`. Keys bind to the named command, so a key, a button
-  and a mobile return key run the same handlers. What a key means besides the command (Enter in a
+- **Named commands** follow the same rule: core's `enter`, `deleteBackward`, `deleteForward`,
+  `indent` and `outdent`, and those made with `defineCommand({ name, keys, fallback })`
+  (`toggleHighlight`, `editLink`, `sendMessage`), are values, with methods besides. Other extensions
+  extend one with `command.handler(fn)`. Keys bind to the named command, so a key, a button and a
+  mobile return key run the same handlers. What a key means besides the command (Enter in a
   list starts an item where it would send) is `command.keyHandler(fn)`, which only its keys run: a
   button that runs the command (Send) never does.
 - A command ProseMirror's own packages export keeps its name only with their signature: core's
   `toggleMark(type, attrs?, options?)`, `setBlockType` and `wrapIn` are prosemirror-commands' own.
-  Used as they ship them, they are theirs, plain `Command`s: `undo` and `redo` from prosemirror-history,
-  `findNext` and `findPrev` from prosemirror-search. A command of ours that does something else has a
-  name of its own.
+  Used as they ship them, they are theirs: `undo` and `redo` from prosemirror-history, `findNext` and
+  `findPrev` from prosemirror-search. A command of ours that does something else has a name of its own.
+- **One verb pair per meaning.** What takes a proposed change in is `accept`, and what drops it is
+  `reject`, wherever the change came from: `acceptChange(id)`, `rejectChange(id)`,
+  `acceptAllChanges`, `rejectAllChanges`. Opening and closing something the editor shows is
+  `open`/`close` (`openFind`, `closeFind`); showing and hiding a layer over the text is `show`/`hide`
+  (`showReview`, `hideReview`).
 
 ## Keys
 

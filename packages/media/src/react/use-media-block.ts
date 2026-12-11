@@ -172,7 +172,7 @@ export function useMediaBlockState({
   const setPickerOpen = useCallback(
     (open: boolean) => {
       if (!view || open === (mediaPickerOf(view.state) === getPos())) return;
-      (open ? openMediaPicker(getPos()) : closeMediaPicker())(view.state, view.dispatch);
+      (open ? openMediaPicker(getPos()) : closeMediaPicker)(view.state, view.dispatch);
     },
     [view, getPos],
   );

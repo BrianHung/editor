@@ -2,9 +2,12 @@ import { createState, defineNodeAttr, parseContent, union } from "@editor-compon
 import { undo } from "@editor-components/extensions/history";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
-import { Decoration } from "prosemirror-view";
+import type { Node } from "prosemirror-model";
+import type { EditorState, Transaction } from "prosemirror-state";
+import { Decoration, type DecorationSet } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import {
+  acceptAllChanges,
   acceptChange,
   changesOf,
   currentChangeOf,
@@ -12,7 +15,9 @@ import {
   defineSuggestions,
   diffBlocks,
   proposeEdit,
+  rejectAllChanges,
   rejectChange,
+  reviewBaseOf,
   selectChange,
   showReview,
 } from "../src";
@@ -76,7 +81,7 @@ test("rejecting puts the old block back in one undoable step; accepting takes th
   expect(ids()).toEqual(["changed:0:0", "deleted:1"]);
   expect(current.doc()).toBe('doc(paragraph("Hello brave world"), paragraph("Added"))');
 
-  run(rejectChange("all"));
+  run(rejectAllChanges);
   expect(current.doc()).toBe('doc(paragraph("Hello world"), paragraph("Removed"), paragraph("Added"))');
   expect(ids()).toEqual([]);
 });
@@ -131,7 +136,83 @@ test("one model: suggestions and a review's changes are listed, stepped through 
   expect(currentChangeOf(view.state)?.id).toBe("s1");
   run(selectChange(1));
   expect(currentChangeOf(view.state)?.id).toBe("changed:1:1");
-  run(acceptChange("all"));
+  run(acceptAllChanges);
   expect(changesOf(view.state)).toEqual([]);
   expect(view.state.doc.textContent).toBe("One?Two!");
+});
+
+/** The review's changes, as `diffBlocks` gives them: what a diff made fresh would say. */
+const reviewed = (state: EditorState) =>
+  changesOf(state)
+    .filter((c) => c.source === "diff")
+    .map((c) => `${c.id} ${c.from}-${c.to}`);
+const fresh = (state: EditorState) => diffBlocks(reviewBaseOf(state)!, state.doc).map((c) => `${c.id} ${c.after.from}-${c.after.to}`);
+
+/** The same document, every node a new object, as a binding that rebuilds it (y-prosemirror) gives it. */
+const rebuilt = (node: Node) => node.type.schema.nodeFromJSON(node.toJSON());
+
+test("an edit diffs again only the blocks it wrote, and the changes are those a fresh diff finds", () => {
+  const base = "<p>one</p><p>two</p><p>three</p><p>four</p><p>five</p><p>six</p>";
+  const { view, run } = (current = setup(extension, "<p>one</p><p>two!</p><p>three</p><p>four</p><p>five?</p><p>six</p>"));
+  run(showReview(base));
+  const check = () => expect(reviewed(view.state)).toEqual(fresh(view.state));
+  check();
+  const edits: ((state: EditorState) => Transaction)[] = [
+    (s) => s.tr.insertText("x", 2), // into an unchanged block
+    (s) => s.tr.split(9), // a block split in two
+    (s) => s.tr.delete(s.doc.child(0).nodeSize, s.doc.child(0).nodeSize + s.doc.child(1).nodeSize), // a block removed
+    (s) => s.tr.join(s.doc.child(0).nodeSize), // two blocks joined
+    (s) => s.tr.insertText("y", s.doc.content.size - 1), // at the end
+    (s) => s.tr.addMark(1, 3, s.schema.marks.strong!.create()), // a mark only
+    (s) => s.tr.insert(0, s.schema.nodes.paragraph!.create(null, s.schema.text("zero"))), // a block before every change
+  ];
+  for (const edit of edits) {
+    view.dispatch(edit(view.state));
+    check();
+  }
+  // Drawn as a review shown fresh draws it.
+  const drawn = () => Array.from(view.dom.querySelectorAll("[data-review],[data-review-text]"), (el) => el.outerHTML);
+  const incremental = drawn();
+  run(showReview(base));
+  expect(drawn()).toEqual(incremental);
+});
+
+test("a binding that replaces the whole document (y-prosemirror) keeps the review: only what changed is diffed, and the rest maps", () => {
+  const base = "<p>one</p><p>two</p><p>three</p>";
+  const { view, run } = (current = setup(extension, "<p>one!</p><p>two</p><p>three</p>"));
+  run(showReview(base));
+  const decorations = () => (view.someProp("decorations", (f) => f.call(view, view.state)) as DecorationSet | undefined)?.find() ?? [];
+  const before = decorations().map((d) => d.from);
+  // Another peer types at the end of "three"; the whole document comes in rebuilt.
+  const next = view.state.apply(view.state.tr.insertText("?", view.state.doc.content.size - 1)).doc;
+  view.dispatch(view.state.tr.replaceWith(0, view.state.doc.content.size, rebuilt(next).content));
+  expect(reviewed(view.state)).toEqual(fresh(view.state));
+  expect(reviewed(view.state)).toEqual(["changed:0:0 0-6", "changed:2:2 11-19"]);
+  // The first block's decorations stayed where they were, rather than collapsing to the document's ends.
+  expect(
+    decorations()
+      .filter((d) => d.from < 6)
+      .map((d) => d.from),
+  ).toEqual(before.filter((from) => from < 6));
+});
+
+test("typing in a long reviewed document costs the blocks typed in, not the document", () => {
+  const blocks = (n: number, edit = -1) =>
+    Array.from({ length: n }, (_, i) => `<p>Block ${i} of a long document${i % 50 === edit ? " edited" : ""}</p>`).join("");
+  const reviewing = union(extension, defineSuggestions());
+  let state = createState(reviewing, { content: blocks(10000, 7) });
+  showReview(blocks(10000))(state, (tr) => (state = state.apply(tr)));
+  expect(changesOf(state)).toHaveLength(200);
+  const at = state.doc.child(0).nodeSize - 1;
+  const start = performance.now();
+  for (let i = 0; i < 50; i++) {
+    state = state.apply(state.tr.insertText("x", at + i));
+    // What useReview reads for each state.
+    changesOf(state);
+    currentChangeOf(state);
+  }
+  const perKey = (performance.now() - start) / 50;
+  expect(changesOf(state)).toHaveLength(201);
+  // Diffing and walking the whole document took about 14 ms a key on a laptop, and this about 0.3 ms; the budget leaves room for a slow machine.
+  expect(perKey).toBeLessThan(5);
 });

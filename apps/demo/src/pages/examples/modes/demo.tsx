@@ -1,7 +1,7 @@
 import { addComment, commentsOf, defineComments } from "@editor-components/comments";
 import { type EditorMode, union } from "@editor-components/core";
 import { useCommand, useEditorState } from "@editor-components/react";
-import { acceptChange, changesOf, defineSuggestions, rejectChange } from "@editor-components/review";
+import { acceptAllChanges, changesOf, defineSuggestions, rejectAllChanges } from "@editor-components/review";
 import { Toolbar } from "@editor-components/toolbar/react";
 import { useId, useState } from "react";
 import { BubbleToolbar, toolbarButton } from "@/components/ui/formatting-toolbar";
@@ -43,10 +43,10 @@ function Status({ mode }: { mode: EditorMode }) {
       </span>
       {mode === "edit" && suggestions > 0 && (
         <>
-          <button type="button" className="rounded-md border px-2 py-0.5 text-foreground" onClick={() => run(acceptChange("all"))}>
+          <button type="button" className="rounded-md border px-2 py-0.5 text-foreground" onClick={() => run(acceptAllChanges)}>
             Accept all
           </button>
-          <button type="button" className="rounded-md border px-2 py-0.5 text-foreground" onClick={() => run(rejectChange("all"))}>
+          <button type="button" className="rounded-md border px-2 py-0.5 text-foreground" onClick={() => run(rejectAllChanges)}>
             Reject all
           </button>
         </>

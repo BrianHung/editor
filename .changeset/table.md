@@ -7,3 +7,5 @@ First release. Tables on prosemirror-tables, with controls for React: `useTableC
 Breaking: removed `defineTablePreviewViews` from `/react`; `useTableControls()` adds the preview views itself.
 
 `defineTable()` adds the `"table"` block type to core's `blockTypes`, so a `/` menu offers a 3×3 table wherever the extension is.
+
+Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `exitTable` is now `Command` values, so write `exitTable(state, dispatch)` and bind `exitTable` in a keymap, not `exitTable()`.

@@ -3,7 +3,7 @@ import { undo } from "@editor-components/extensions/history";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { acceptChange, changesOf, defineSuggestions, proposeEdit, rejectChange } from "../src";
+import { acceptAllChanges, acceptChange, changesOf, defineSuggestions, proposeEdit, rejectAllChanges, rejectChange } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => {
@@ -65,13 +65,13 @@ test("accept all and reject all", () => {
   select(6);
   type("!");
   view.updateState(setMode(view.state, "edit"));
-  run(rejectChange("all"));
+  run(rejectAllChanges);
   expect(view.state.doc.textContent).toBe("Hello");
   view.updateState(setMode(view.state, "suggest"));
   select(6);
   type("?");
   view.updateState(setMode(view.state, "edit"));
-  run(acceptChange("all"));
+  run(acceptAllChanges);
   expect(view.state.doc.textContent).toBe("Hello?");
   expect(changesOf(view.state)).toEqual([]);
 });
@@ -80,7 +80,7 @@ test("in the suggest mode, accepting is refused; undo takes a suggestion back", 
   const { view, type, select, run } = suggesting("<p>Hello</p>");
   select(6);
   type("!");
-  expect(run(acceptChange("all"))).toBe(true);
+  expect(run(acceptAllChanges)).toBe(true);
   expect(kinds(view.state)).toEqual(["insert"]);
   undo(view.state, view.dispatch);
   expect(view.state.doc.textContent).toBe("Hello");
@@ -101,7 +101,7 @@ test("a suggestion reaches the other peer as it is, and another peer's edit reac
   // Ada accepts it, and Bo's copy has it made too.
   ada.edit((s) => {
     let accepted = s.tr;
-    acceptChange("all")(s, (tr) => (accepted = tr));
+    acceptAllChanges(s, (tr) => (accepted = tr));
     return accepted;
   });
   sync();
@@ -127,7 +127,7 @@ test("proposeEdit records a command's edit as a suggestion in the edit mode, for
   // An edit made directly stays an edit.
   run(typeBang);
   expect(changesOf(view.state)).toHaveLength(1);
-  run(rejectChange("all"));
+  run(rejectAllChanges);
   expect(view.state.doc.textContent).toBe("Hello!");
   expect(changesOf(view.state)).toEqual([]);
 });

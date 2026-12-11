@@ -54,10 +54,10 @@ export interface MathOptions {
 }
 
 /**
- * The selected text as an inline equation, or a new empty one (`insertMathInline()`): ⌘⌥E. Move it
+ * The selected text as an inline equation, or a new empty one (`insertMathInline`): ⌘⌥E. Move it
  * with `makeInlineMath.bind(keys)`, or take it off with `makeInlineMath.bind([])`.
  */
-export const makeInlineMath = defineCommand({ name: "makeInlineMath", keys: ["Mod-Alt-e"], priority: Priority.high, fallback: insertMathInline() });
+export const makeInlineMath = defineCommand({ name: "makeInlineMath", keys: ["Mod-Alt-e"], priority: Priority.high, fallback: insertMathInline });
 
 /**
  * Math, as nodes whose text is their TeX source: `math_inline` in a line and `math_block` on its
@@ -74,23 +74,23 @@ export function defineMath({ edit = "popover" }: MathOptions = {}) {
   return union(
     defineNodes({ math_inline: mathInline, math_block: mathBlock }),
     defineInputRule(({ schema }) => [...inlineMathRules(schema), blockMathRule()]),
-    withPriority(deleteBackward.handler(undoMathRule()), Priority.highest),
+    withPriority(deleteBackward.handler(undoMathRule), Priority.highest),
     // Below the history's Backspace, which takes a conversion back first.
     deleteBackward.handler(mathDelete(false)),
     deleteForward.handler(mathDelete(true)),
     // Plain text on the clipboard, unless another extension (Markdown) writes it.
     withPriority(definePlugin(mathClipboardPlugin()), Priority.low),
     // Above the base handlers, so Enter on a selected equation opens it rather than replacing it.
-    withPriority(enter.handler(mathEnter()), Priority.high),
-    withPriority(enter.handler(blockMathOnEnter()), Priority.high),
+    withPriority(enter.handler(mathEnter), Priority.high),
+    withPriority(enter.handler(blockMathOnEnter), Priority.high),
     makeInlineMath.keymap,
     withPriority(
       union(
         definePlugin(mathEditingPlugin(edit)),
         defineKeymap({
-          "Shift-Enter": mathNewline(),
-          Escape: mathEscape(),
-          "Mod-a": mathSelectAll(),
+          "Shift-Enter": mathNewline,
+          Escape: mathEscape,
+          "Mod-a": mathSelectAll,
           ArrowLeft: mathArrow("left"),
           ArrowRight: mathArrow("right"),
           ArrowUp: mathArrow("up"),
@@ -108,7 +108,7 @@ export function defineMath({ edit = "popover" }: MathOptions = {}) {
       icon: "mathBlock",
       markdown: "$$",
       node: "math_block",
-      insert: insertMathBlock(),
+      insert: insertMathBlock,
     }),
     blockTypes.of({
       id: "math-inline",
@@ -119,7 +119,7 @@ export function defineMath({ edit = "popover" }: MathOptions = {}) {
       icon: "mathInline",
       keys: "Mod-Alt-e",
       node: "math_inline",
-      insert: insertMathInline(),
+      insert: insertMathInline,
     }),
   );
 }

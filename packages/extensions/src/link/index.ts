@@ -106,7 +106,7 @@ export const setLink =
   };
 
 /** Take off the link around the cursor or selection, all of it, or every link in the selection. */
-export const removeLink = (): Command => (state, dispatch) => {
+export const removeLink: Command = (state, dispatch) => {
   const type = state.schema.marks.link;
   if (!type) return false;
   const range = linkAt(state) ?? state.selection;
@@ -190,7 +190,7 @@ export interface LinkOptions {
 }
 
 /**
- * Links: `setLink(href)`, `removeLink()` and `linkAt(state)`. A URL pasted over selected text links
+ * Links: `setLink(href)`, `removeLink` and `linkAt(state)`. A URL pasted over selected text links
  * it, and a web address typed and followed by a space becomes one. Where the text can't be edited,
  * a click on a link opens it in a new tab. Only web, mail, phone and relative links are kept
  * (`isSafeURL` from core). Editing a link in a popover, with ⌘K, is `@editor-components/link-popover`.

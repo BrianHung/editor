@@ -373,7 +373,7 @@ export function QuoteButton({ title = "Quote ⌘⇧9" }: { title?: string }) {
   if (!has) return null;
   return (
     <Hint title={title}>
-      <Toolbar.Button aria-label="Quote" className={toolbarButton} active={quoted} command={toggleBlockquote()}>
+      <Toolbar.Button aria-label="Quote" className={toolbarButton} active={quoted} command={toggleBlockquote}>
         <EditorIcons.quote className={icon} />
       </Toolbar.Button>
     </Hint>
@@ -397,7 +397,7 @@ export function CodeBlockButton({ title = "Code block ⌘⌥C" }: { title?: stri
 export function ClearFormattingButton({ title = "Clear formatting" }: { title?: string }) {
   return (
     <Hint title={title}>
-      <Toolbar.Button aria-label="Clear formatting" className={toolbarButton} command={clearFormatting()}>
+      <Toolbar.Button aria-label="Clear formatting" className={toolbarButton} command={clearFormatting}>
         <EditorIcons.clearFormatting className={icon} />
       </Toolbar.Button>
     </Hint>
@@ -410,7 +410,7 @@ export function EquationButton({ title = "Equation ⌘⌥E" }: { title?: string 
   if (!has) return null;
   return (
     <Hint title={title}>
-      <Toolbar.Button aria-label="Equation" className={toolbarButton} command={insertMathInline()}>
+      <Toolbar.Button aria-label="Equation" className={toolbarButton} command={insertMathInline}>
         <EditorIcons.mathInline className={icon} />
       </Toolbar.Button>
     </Hint>

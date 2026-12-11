@@ -32,7 +32,7 @@ const notionCommentCommands: BlockType[] = [
     insert: openCompletion({ trigger: "@" }),
   },
   { id: "emoji", title: "Emoji", group: "Insert", icon: "emoji", keywords: ["smiley"], insert: openCompletion({ trigger: ":" }) },
-  { id: "inline-code", title: "Inline code", group: "Style", icon: "code", keys: "Mod-e", keywords: ["code"], insert: toggleCode() },
+  { id: "inline-code", title: "Inline code", group: "Style", icon: "code", keys: "Mod-e", keywords: ["code"], insert: toggleCode },
 ];
 /** The `/` menu offers only these: a comment's text is a paragraph, so "Text" would turn nothing into anything. */
 const commentCommand = (type: BlockType) => notionCommentCommands.includes(type);

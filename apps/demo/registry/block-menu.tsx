@@ -404,7 +404,7 @@ function Items({ block, children, lastEdited, onComment, onSuggestEdits, linkTo 
             Copy link to block
           </EditorMenuItem>
         )}
-        <EditorMenuItem icon={<EditorIcons.copy className="size-4" />} shortcut="⌘D" onClick={() => run(onBlock(block, duplicateBlock()))}>
+        <EditorMenuItem icon={<EditorIcons.copy className="size-4" />} shortcut="⌘D" onClick={() => run(onBlock(block, duplicateBlock))}>
           Duplicate
         </EditorMenuItem>
         <EditorMenuItem
@@ -423,7 +423,7 @@ function Items({ block, children, lastEdited, onComment, onSuggestEdits, linkTo 
         >
           Move down
         </EditorMenuItem>
-        <EditorMenuItem icon={<EditorIcons.trash className="size-4" />} shortcut="Del" onClick={() => run(onBlock(block, deleteBlock()))}>
+        <EditorMenuItem icon={<EditorIcons.trash className="size-4" />} shortcut="Del" onClick={() => run(onBlock(block, deleteBlock))}>
           Delete
         </EditorMenuItem>
         {(onComment || onSuggestEdits) && !searching && <EditorMenuSeparator />}

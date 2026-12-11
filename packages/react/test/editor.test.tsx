@@ -53,7 +53,7 @@ function BoldButton() {
   const on = useEditorState((state) => isActive(state, "strong"));
   const run = useCommand();
   return (
-    <button type="button" aria-pressed={on} onClick={() => run(toggleBold())}>
+    <button type="button" aria-pressed={on} onClick={() => run(toggleBold)}>
       Bold
     </button>
   );
@@ -232,7 +232,7 @@ test("a part re-renders only when what it reads changes, not on every keystroke"
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 3)));
   });
   await act(async () => {
-    toggleBold()(view.state, view.dispatch);
+    toggleBold(view.state, view.dispatch);
   });
   expect(renders).toBe(before + 1);
 });

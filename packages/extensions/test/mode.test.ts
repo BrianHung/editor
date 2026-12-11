@@ -67,7 +67,7 @@ describe.each(["view", "comment"] as const)("the %s mode", (mode) => {
     expect(box).not.toBeNull();
     box?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
     select(2);
-    current!.run(toggleChecked());
+    current!.run(toggleChecked);
     expect(doc()).not.toContain("checked=true");
     // The toggle is the list's item.
     const toggle = view.state.doc.child(0).nodeSize + 1;

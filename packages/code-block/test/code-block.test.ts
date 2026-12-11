@@ -78,7 +78,7 @@ test("commands act on the code block at a position or the selection's, and say n
   expect(run(setCodeLanguage("PY"))).toBe(true);
   expect(run(openCodeLanguageMenu())).toBe(true);
   expect(codeLanguageMenuOf(view.state)).toBe(3);
-  run(closeCodeLanguageMenu());
+  run(closeCodeLanguageMenu);
   expect(codeLanguageMenuOf(view.state)).toBe(null);
   expect(view.state.doc.child(1).attrs.language).toBe("python");
   for (const command of [setCodeLanguage("ts", 0), deleteCodeBlock(0), toggleCodeWrap(99), openCodeLanguageMenu(99)]) expect(run(command)).toBe(false);

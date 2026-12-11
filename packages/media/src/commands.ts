@@ -130,7 +130,7 @@ export const editMediaCaption =
  * ⌘⌥M: from a selected media block to the end of its caption; from the caption back to the block.
  * An empty caption hides again once the cursor leaves it.
  */
-export const toggleMediaCaption = (): Command => (state, dispatch) => {
+export const toggleMediaCaption: Command = (state, dispatch) => {
   const found = selectedMediaOf(state);
   if (!found) return false;
   if (!found.inCaption) return editMediaCaption(found.pos)(state, dispatch);
@@ -149,7 +149,7 @@ export const openMediaPicker =
   };
 
 /** Close the media picker. Fails when none is open, so Escape goes on to others. */
-export const closeMediaPicker = (): Command => (state, dispatch) => {
+export const closeMediaPicker: Command = (state, dispatch) => {
   if (mediaPickerOf(state) === null) return false;
   dispatch?.(setMediaPicker(state.tr, null));
   return true;

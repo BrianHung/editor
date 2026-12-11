@@ -107,9 +107,9 @@ const convertingInputRule = (regexp: RegExp, type: NodeType, getAttrs?: (match: 
   });
 
 /** Wrap the selection in a bulleted list, lift it out of one, or turn the list it is in into one. */
-export const toggleBulletList = () => toggleList("bullet_list");
+export const toggleBulletList: Command = toggleList("bullet_list");
 /** Wrap the selection in a numbered list, lift it out of one, or turn the list it is in into one. */
-export const toggleOrderedList = () => toggleList("ordered_list");
+export const toggleOrderedList: Command = toggleList("ordered_list");
 /** Options for `continueList`. */
 export interface ContinueListOptions {
   /** Where an empty item goes: out one level (the default, as Enter does), or out of the whole list. */
@@ -122,9 +122,9 @@ export interface ContinueListOptions {
  */
 export const continueList = ({ leave = "level" }: ContinueListOptions = {}) => (leave === "list" ? splitLeaving : split);
 /** Nest the list item at the selection one level deeper (Tab). */
-export const indentListItem = () => sink;
+export const indentListItem: Command = sink;
 /** Move the list item at the selection one level out, or out of its list (Shift+Tab). */
-export const outdentListItem = () => liftItem;
+export const outdentListItem: Command = liftItem;
 
 /**
  * Bulleted and numbered lists: `- `, `* ` or `1. ` as you type (in an item of the other kind, turning
@@ -154,7 +154,7 @@ export function defineList() {
     deleteBackward.handler(joinAfterList),
     indent.handler(sink),
     outdent.handler(liftItem),
-    defineKeymap({ "Mod-Shift-8": toggleBulletList(), "Mod-Shift-7": toggleOrderedList() }),
+    defineKeymap({ "Mod-Shift-8": toggleBulletList, "Mod-Shift-7": toggleOrderedList }),
     defineInputRule(({ schema }) => [
       convertingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),
       convertingInputRule(/^(\d+)\.\s$/, nodeType(schema, "ordered_list"), (m) => ({ order: Number(m[1]) })),
@@ -176,7 +176,7 @@ export function defineList() {
       markdown: "-",
       keys: "Mod-Shift-8",
       node: "bullet_list",
-      turnInto: turnInto(toggleBulletList(), { into: "bullet_list", children: true }),
+      turnInto: turnInto(toggleBulletList, { into: "bullet_list", children: true }),
       isActive: (state) => isItemOf(state, "bullet_list"),
     }),
     blockTypes.of({
@@ -189,7 +189,7 @@ export function defineList() {
       markdown: "1.",
       keys: "Mod-Shift-7",
       node: "ordered_list",
-      turnInto: turnInto(toggleOrderedList(), { into: "ordered_list", children: true }),
+      turnInto: turnInto(toggleOrderedList, { into: "ordered_list", children: true }),
       isActive: (state) => isItemOf(state, "ordered_list"),
     }),
   );

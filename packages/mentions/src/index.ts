@@ -56,7 +56,7 @@ export function defineMentions({ kinds = defaultMentionKinds, resolvePage, resol
   return union(
     defineNodes({ mention: mentionSpec({ kinds, selectable }) }),
     ...(resolvePage ? [defineInputRule(({ schema }) => pageLinkRule(schema, resolvePage))] : []),
-    withPriority(deleteBackward.handler(press()), Priority.high),
+    withPriority(deleteBackward.handler(press), Priority.high),
     definePlugin(openLinkMentions()),
     ...(resolveLink ? [pasteLinkChoices.of(linkMentionChoice), definePlugin(() => linkMentionsPlugin(resolveLink))] : []),
   );

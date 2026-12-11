@@ -18,7 +18,7 @@ export const setFocusMode =
   };
 
 /** Turn focus mode on when it is off, and off when it is on. */
-export const toggleFocusMode = (): Command => (state, dispatch) => setFocusMode(!isFocusMode(state))(state, dispatch);
+export const toggleFocusMode: Command = (state, dispatch) => setFocusMode(!isFocusMode(state))(state, dispatch);
 
 /** Options for `defineFocusMode`. */
 export interface FocusModeOptions {
@@ -29,7 +29,7 @@ export interface FocusModeOptions {
 /**
  * Focus mode: every block but the one you're writing in fades. While it's on the editor has
  * `data-focus-mode` and that block `data-focused`, which `@editor-components/extensions/styles.css` uses with
- * `--editor-focus-mode-opacity`. Turn it on and off with `setFocusMode(on)` or `toggleFocusMode()`.
+ * `--editor-focus-mode-opacity`. Turn it on and off with `setFocusMode(on)` or `toggleFocusMode`.
  */
 export function defineFocusMode({ enabled = false }: FocusModeOptions = {}) {
   return definePlugin(

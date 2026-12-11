@@ -27,7 +27,7 @@ describe("typography", () => {
     expect(typed(`He said--"no"`)).toBe("He said—“no”");
     const { type, run, view } = page();
     type("a");
-    run(insertHardBreak());
+    run(insertHardBreak);
     type(`"b"`);
     expect(view.state.doc.textContent).toBe("a“b”");
   });

@@ -101,7 +101,7 @@ export function useAutocomplete<C extends Completion = Completion>(): UseAutocom
     },
     [view],
   );
-  const close = useCallback(() => void (view && closeCompletion()(view.state, view.dispatch, view)), [view]);
+  const close = useCallback(() => void (view && closeCompletion(view.state, view.dispatch, view)), [view]);
   const highlighted = list?.highlighted ?? -1;
   return {
     open: !!list,

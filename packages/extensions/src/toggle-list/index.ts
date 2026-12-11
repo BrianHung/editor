@@ -1,4 +1,5 @@
 import { blockTypes, defineInputRule, defineNodes, turnInto, union } from "@editor-components/core";
+import type { Command } from "prosemirror-state";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { isItemOf, toggleList } from "../utils/list";
 import { defineFolding, type ToggleLabels } from "./fold";
@@ -7,7 +8,7 @@ import { nodeType } from "../utils/schema";
 export { defaultToggleLabels, isFolded, type ToggleLabels, toggleFold } from "./fold";
 
 /** Wrap the selection in a toggle list, or lift it out of one. */
-export const toggleToggleList = () => toggleList("toggle_list");
+export const toggleToggleList: Command = toggleList("toggle_list");
 
 /** Options for `defineToggleList`. */
 export interface ToggleListOptions {
@@ -45,7 +46,7 @@ export function defineToggleList({ trigger = ">", labels }: ToggleListOptions = 
       icon: "toggleList",
       markdown: trigger ?? undefined,
       node: "toggle_list",
-      turnInto: turnInto(toggleToggleList(), { into: "toggle_list", children: true }),
+      turnInto: turnInto(toggleToggleList, { into: "toggle_list", children: true }),
       isActive: (state) => isItemOf(state, "toggle_list"),
     }),
   );

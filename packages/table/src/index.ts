@@ -159,7 +159,7 @@ function tableEnd(state: Parameters<Command>[0]) {
  * Leave the table the cursor is in for the block after it, or, when nothing follows it, a new
  * paragraph after it.
  */
-export const exitTable = (): Command => (state, dispatch) => {
+export const exitTable: Command = (state, dispatch) => {
   const at = tableEnd(state);
   if (!at) return false;
   const $after = state.doc.resolve(at.after);
@@ -198,7 +198,7 @@ const arrowOut =
     const at = tableEnd(state);
     if (!at || !(key === "down" ? at.lastRow : at.atEnd)) return false;
     if (key === "down" && view && !view.endOfTextblock("down")) return false;
-    return exitTable()(state, dispatch);
+    return exitTable(state, dispatch);
   };
 
 /** Options for `defineTable`. */

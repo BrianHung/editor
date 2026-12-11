@@ -98,7 +98,7 @@ export function useComposer(): UseComposer {
   const pending = useEditorState(isPending);
   const editing = useEditorState((state) => !!composerOf(state)?.editing);
   const editable = useEditable();
-  const canSend = useEditorState((state) => send()(state));
+  const canSend = useEditorState((state) => send(state));
   const refusal = useEditorState(sendRefusalOf);
   const attachments = useEditorState(attachmentsOf);
   return useMemo(
@@ -120,7 +120,7 @@ export function useComposer(): UseComposer {
       send: () => {
         // Nothing to send: the send key's command still claims its key, so ask first. A refused
         // message goes on to the command, which tells `onRefused`.
-        if (!view || (!send()(view.state) && sendRefusalOf(view.state) === null)) return false;
+        if (!view || (!send(view.state) && sendRefusalOf(view.state) === null)) return false;
         run(sendMessage);
         // A message that went is pending until its `onSend` settles, which is never before now.
         return isPending(view.state);

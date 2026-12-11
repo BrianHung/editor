@@ -9,3 +9,5 @@ Breaking: `codeCaptionFocusOf` and `clearCodeCaptionFocus` are no longer exporte
 `defineCodeBlock()` adds the `"code"` block type to core's `blockTypes`, so `/` menus, "Turn into" and toolbars offer code blocks wherever the extension is.
 
 `useCodeBlock().copy` copies the block's own text, so Copy works in a block drawn without a view (`Editor.Static`).
+
+Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `closeCodeLanguageMenu`, `codeBlockToParagraph`, `indentCode`, `leaveAfterBlankLines`, `newlineKeepingIndent`, `outdentCode` are now `Command` values, so write `closeCodeLanguageMenu(state, dispatch)` and bind `closeCodeLanguageMenu` in a keymap, not `closeCodeLanguageMenu()`.

@@ -44,7 +44,7 @@ const pressToTick = () =>
 
 export { toggleChecked };
 /** Make the selected textblocks to-dos. */
-export const setChecklist = () => setBlockType("checklist_item");
+export const setChecklist: Command = setBlockType("checklist_item");
 
 /** Words a to-do's box has, for people who can't see it. */
 export interface ChecklistLabels {
@@ -105,7 +105,7 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
       },
     }),
     enter.handler(continueTodo),
-    defineKeymap({ "Mod-Enter": toggleChecked() }),
+    defineKeymap({ "Mod-Enter": toggleChecked }),
     defineInputRule(({ schema }) => textblockRule(/^\[( |x)?\]\s$/, nodeType(schema, "checklist_item"), (m) => ({ checked: m[1] === "x" }))),
     definePlugin(pressToTick()),
     blockTypes.of({
@@ -117,7 +117,7 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
       icon: "todoList",
       markdown: "[]",
       node: "checklist_item",
-      turnInto: turnInto(setChecklist()),
+      turnInto: turnInto(setChecklist),
       isActive: (state) => isActive(state, "checklist_item"),
     }),
   );

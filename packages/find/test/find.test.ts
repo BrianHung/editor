@@ -83,7 +83,7 @@ test("matches follow edits, and replacing selects the next", () => {
   run(replaceMatch("cod"));
   expect(view.state.doc.textContent).toBe("fish red codblue fishold fi-sh");
   expect(found(view.state).current).toBe("fish");
-  run(closeFind());
+  run(closeFind);
 });
 
 test("another peer's edit moves the matches with the text, and the current match stays current", () => {

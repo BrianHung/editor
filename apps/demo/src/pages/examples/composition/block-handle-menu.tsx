@@ -23,11 +23,11 @@ function ShortMenu() {
       <EditorMenuItem icon={<EditorIcons.text className="size-4" />} onClick={() => run(onBlock(block, setBlockType("paragraph"), { text: true }))}>
         Make plain text
       </EditorMenuItem>
-      <EditorMenuItem icon={<EditorIcons.copy className="size-4" />} onClick={() => run(onBlock(block, duplicateBlock()))}>
+      <EditorMenuItem icon={<EditorIcons.copy className="size-4" />} onClick={() => run(onBlock(block, duplicateBlock))}>
         Duplicate
       </EditorMenuItem>
       <EditorMenuSeparator />
-      <EditorMenuItem icon={<EditorIcons.trash className="size-4" />} onClick={() => run(onBlock(block, deleteBlock()))}>
+      <EditorMenuItem icon={<EditorIcons.trash className="size-4" />} onClick={() => run(onBlock(block, deleteBlock))}>
         Delete
       </EditorMenuItem>
     </Menu.List>

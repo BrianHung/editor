@@ -37,7 +37,7 @@ import { defineUnderline } from "../underline";
 export interface BasicExtensionOptions {
   /**
    * What typing makes a quote: `" ` (the default, with `> ` making a toggle list), or `> `, as
-   * Markdown has it (toggle lists are then made with `toggleToggleList()` only).
+   * Markdown has it (toggle lists are then made with `toggleToggleList` only).
    */
   quoteTrigger?: '"' | ">";
   /** Options for `defineCodeBlock`: its default language, and whether blank lines at its end leave it. */

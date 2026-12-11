@@ -40,7 +40,7 @@ const selectBlockThenAll: Command = (state, dispatch) => {
  * last item, into a toggle, a toggle heading, a quote or a callout. False where the block above
  * holds no blocks (a paragraph, a heading), and in a list item, a table cell or code, whose Tab is their own.
  */
-export const nestInBlockAbove = (): Command => (state, dispatch) => {
+export const nestInBlockAbove: Command = (state, dispatch) => {
   const { $from, $to } = state.selection;
   const block = $from.parent;
   if (!block.isTextblock || block.type.spec.code || !$from.sameParent($to) || $from.depth < 1) return false;
@@ -76,7 +76,7 @@ export interface BlockKeysOptions {
 export function defineBlockKeys({ keepFirstHeading = false, tabNests = false }: BlockKeysOptions = {}) {
   return union(
     deleteBackward.handler(backspaceToParagraph(keepFirstHeading)),
-    tabNests ? withPriority(indent.handler(nestInBlockAbove()), Priority.low) : union(),
+    tabNests ? withPriority(indent.handler(nestInBlockAbove), Priority.low) : union(),
     defineKeymap({ "Mod-a": selectBlockThenAll }),
     withPriority(union(indent.handler(keepFocus), outdent.handler(keepFocus)), Priority.lowest),
   );

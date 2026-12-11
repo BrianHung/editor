@@ -113,7 +113,7 @@ describe("duplicating and deleting blocks", () => {
   test("deleteBlock removes the block and keeps a cursor", () => {
     const { view, run, select } = page("<p>one</p><p>two</p>");
     select(7);
-    run(deleteBlock());
+    run(deleteBlock);
     expect(blocks(view)).toEqual(["one"]);
     expect(view.state.selection.empty).toBe(true);
   });

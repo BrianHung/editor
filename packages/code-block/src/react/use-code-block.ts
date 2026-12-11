@@ -72,7 +72,7 @@ export function useCodeBlockState(): UseCodeBlock {
     (open: boolean) => {
       // A read-only editor shows the language but doesn't change it.
       if (!editable || !view || open === (codeLanguageMenuOf(view.state) === getPos())) return;
-      (open ? openCodeLanguageMenu(getPos()) : closeCodeLanguageMenu())(view.state, view.dispatch);
+      (open ? openCodeLanguageMenu(getPos()) : closeCodeLanguageMenu)(view.state, view.dispatch);
     },
     [view, editable, getPos],
   );

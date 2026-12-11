@@ -135,7 +135,7 @@ test("dismissBubbleMenu puts the menu away for the selection as it is, until the
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
   });
   expect(bubble()).not.toBe(null);
-  await act(async () => void dismissBubbleMenu()(view.state, view.dispatch));
+  await act(async () => void dismissBubbleMenu(view.state, view.dispatch));
   expect(bubble()).toBe(null);
   await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 3))));
   expect(bubble()).not.toBe(null);

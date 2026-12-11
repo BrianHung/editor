@@ -29,7 +29,7 @@ export function selectedBlocksOf(state: EditorState): BlockRange | null {
 }
 
 /** Select the blocks the selection is in, as Escape does: a list item rather than its paragraph. */
-const selectBlockAtCursor = (): Command => (state, dispatch) => {
+const selectBlockAtCursor: Command = (state, dispatch) => {
   if (isBlockSelection(state.selection)) return false;
   const range = blockRangeOf(state);
   if (!range) return false;
@@ -104,7 +104,7 @@ const moveBlockSelection =
  * Select every block on the page, the second ⌘A: once the block's text is all selected (or the block
  * is empty), or while blocks are.
  */
-const selectAllBlocks = (): Command => (state, dispatch) => {
+const selectAllBlocks: Command = (state, dispatch) => {
   const { selection, doc } = state;
   const { $from, $to } = selection;
   const wholeText =
@@ -116,7 +116,7 @@ const selectAllBlocks = (): Command => (state, dispatch) => {
 };
 
 /** Put the cursor at the end of the block the selection grew to, as Enter does. */
-const editBlockSelection = (): Command => (state, dispatch) => {
+const editBlockSelection: Command = (state, dispatch) => {
   const { selection } = state;
   if (!isBlockSelection(selection)) return false;
   const end = selection.headBlock + (state.doc.nodeAt(selection.headBlock)?.nodeSize ?? 0);
@@ -125,7 +125,7 @@ const editBlockSelection = (): Command => (state, dispatch) => {
 };
 
 /** Delete the selected blocks, putting the cursor in the block that takes their place. */
-const deleteBlockSelection = (): Command => (state, dispatch) => isBlockSelection(state.selection) && deleteBlock()(state, dispatch);
+const deleteBlockSelection: Command = (state, dispatch) => isBlockSelection(state.selection) && deleteBlock(state, dispatch);
 
 /**
  * Run `command` on the selected blocks and keep them selected after, for an action that selects
@@ -526,11 +526,11 @@ export function defineBlockSelection({ marquee: box = true, margin = 120, typing
       Priority.high,
     ),
     withPriority(
-      union(enter.handler(editBlockSelection()), deleteBackward.handler(deleteBlockSelection()), deleteForward.handler(deleteBlockSelection())),
+      union(enter.handler(editBlockSelection), deleteBackward.handler(deleteBlockSelection), deleteForward.handler(deleteBlockSelection)),
       Priority.high,
     ),
-    defineKeymap({ "Mod-a": selectAllBlocks() }),
+    defineKeymap({ "Mod-a": selectAllBlocks }),
     // Last, so an open menu, find or an equation takes Escape first.
-    withPriority(defineKeymap({ Escape: selectBlockAtCursor() }), Priority.low),
+    withPriority(defineKeymap({ Escape: selectBlockAtCursor }), Priority.low),
   );
 }

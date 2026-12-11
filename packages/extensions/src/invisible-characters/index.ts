@@ -49,7 +49,7 @@ export const setInvisibleCharacters =
   };
 
 /** Show invisible characters when they are hidden, and hide them when they show. */
-export const toggleInvisibleCharacters = (): Command => (state, dispatch) => setInvisibleCharacters(!isInvisibleCharacters(state))(state, dispatch);
+export const toggleInvisibleCharacters: Command = (state, dispatch) => setInvisibleCharacters(!isInvisibleCharacters(state))(state, dispatch);
 
 /** Options for `defineInvisibleCharacters`. */
 export interface InvisibleCharactersOptions {
@@ -192,7 +192,7 @@ function followScreen(view: EditorView) {
  * document never changes. Each is a `[data-slot="editor-invisible-character"]` with a `data-kind`
  * of `space`, `break` or `paragraph`, which `@editor-components/extensions/styles.css` draws in
  * `--editor-invisible-characters-color`. Show and hide them with `setInvisibleCharacters(visible)` or
- * `toggleInvisibleCharacters()`.
+ * `toggleInvisibleCharacters`.
  *
  * A space each is an element, so a long document (past about 10,000 positions, a few screens) is
  * drawn only on screen and a screen either side, following scrolls; a transaction maps the rest and

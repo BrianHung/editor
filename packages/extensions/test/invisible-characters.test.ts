@@ -29,7 +29,7 @@ describe("invisible characters", () => {
     const { view, run, select } = page("<p>a b c</p><p></p>");
     expect(kinds(view)).toEqual(["space", "space", "paragraph", "paragraph"]);
     select(4);
-    run(insertHardBreak());
+    run(insertHardBreak);
     expect(kinds(view)).toEqual(["space", "break", "space", "paragraph", "paragraph"]);
     expect(view.state.doc.textContent).toBe("a b c");
     expect(view.dom.querySelector('[data-kind="space"]')?.textContent).toBe(" ");
@@ -71,7 +71,7 @@ describe("invisible characters", () => {
     const { view, run } = page("<p>a b</p>", { visible: false });
     expect(isInvisibleCharacters(view.state)).toBe(false);
     expect(kinds(view)).toEqual([]);
-    run(toggleInvisibleCharacters());
+    run(toggleInvisibleCharacters);
     expect(isInvisibleCharacters(view.state)).toBe(true);
     expect(kinds(view)).toEqual(["space", "paragraph"]);
     run(setInvisibleCharacters(false));
@@ -146,7 +146,7 @@ describe("invisible characters", () => {
 
   test("the commands don't apply without the extension", () => {
     const { view } = (current = setup(defineBasicExtension(), "<p>a</p>"));
-    expect(toggleInvisibleCharacters()(view.state)).toBe(false);
+    expect(toggleInvisibleCharacters(view.state)).toBe(false);
     expect(isInvisibleCharacters(view.state)).toBe(false);
   });
 });

@@ -24,6 +24,6 @@ export { findNext, findPrev } from "prosemirror-search";
 export function defineFind() {
   return union(
     definePlugin(() => [findPlugin(), search()]),
-    defineKeymap({ "Mod-f": openFind(), "Mod-g": findNext, "Shift-Mod-g": findPrev, Escape: closeFind() }),
+    defineKeymap({ "Mod-f": openFind(), "Mod-g": findNext, "Shift-Mod-g": findPrev, Escape: closeFind }),
   );
 }

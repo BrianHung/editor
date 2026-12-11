@@ -48,7 +48,7 @@ export function slackMessage() {
     withPriority(
       defineKeymap({
         Backspace: (state, dispatch, view) => {
-          if (!mentionBeforeToText()(state, dispatch)) return false;
+          if (!mentionBeforeToText(state, dispatch)) return false;
           if (view) openCompletion()(view.state, view.dispatch, view);
           return true;
         },
@@ -177,25 +177,25 @@ function Formatting() {
           onClick={(e) => {
             // The link popover takes focus; the toolbar mustn't give it back to the text.
             e.preventDefault();
-            if (view) openLinkEditor()(view.state, view.dispatch, view);
+            if (view) openLinkEditor(view.state, view.dispatch, view);
           }}
         >
           <EditorIcons.link className="size-[18px]" />
         </Toolbar.Button>
       </WithTip>
       <TipButton tip={{ label: "Ordered list", keys: ["⌘", "Shift", "7"] }}>
-        <Toolbar.Button aria-label="Ordered list" className={toolbarButton} active={lists.ordered} command={toggleOrderedList()}>
+        <Toolbar.Button aria-label="Ordered list" className={toolbarButton} active={lists.ordered} command={toggleOrderedList}>
           <EditorIcons.orderedList className="size-[18px]" />
         </Toolbar.Button>
       </TipButton>
       <TipButton tip={{ label: "Bulleted list", keys: ["⌘", "Shift", "8"] }}>
-        <Toolbar.Button aria-label="Bulleted list" className={toolbarButton} active={lists.bullet} command={toggleBulletList()}>
+        <Toolbar.Button aria-label="Bulleted list" className={toolbarButton} active={lists.bullet} command={toggleBulletList}>
           <EditorIcons.bulletList className="size-[18px]" />
         </Toolbar.Button>
       </TipButton>
       <Toolbar.Separator className={`${DIVIDER_LINE} mx-0.5 !mt-[5px]`} />
       <TipButton tip={{ label: "Blockquote", keys: ["⌘", "Shift", "9"] }}>
-        <Toolbar.Button aria-label="Blockquote" className={toolbarButton} active={quoted} command={toggleBlockquote()}>
+        <Toolbar.Button aria-label="Blockquote" className={toolbarButton} active={quoted} command={toggleBlockquote}>
           <EditorIcons.quote className="size-[18px]" />
         </Toolbar.Button>
       </TipButton>
@@ -210,7 +210,7 @@ function Formatting() {
         </Toolbar.Block>
       </TipButton>
       <TipButton tip={{ label: "Divider" }}>
-        <Toolbar.Button aria-label="Divider" className={toolbarButton} command={insertHorizontalRule()}>
+        <Toolbar.Button aria-label="Divider" className={toolbarButton} command={insertHorizontalRule}>
           <EditorIcons.horizontalRule className="size-[18px]" />
         </Toolbar.Button>
       </TipButton>

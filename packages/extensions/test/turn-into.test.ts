@@ -68,7 +68,7 @@ describe("turnInto", () => {
 
   test("a bulleted item becomes a numbered one, keeping its children", () => {
     const { run, doc } = page(list, "b");
-    run(turnInto(toggleOrderedList(), { into: "ordered_list", children: true }));
+    run(turnInto(toggleOrderedList, { into: "ordered_list", children: true }));
     expect(doc()).toBe(
       'doc(bullet_list(list_item(paragraph("a"))), ordered_list(list_item(paragraph("b"), bullet_list(list_item(paragraph("b1"))))), bullet_list(list_item(paragraph("c"))))',
     );
@@ -76,9 +76,9 @@ describe("turnInto", () => {
 
   test("a quote becomes text or a heading, leaving the quote", () => {
     const { run, doc } = page("<blockquote><p>q</p></blockquote>", "q");
-    run(turnInto(setParagraph()));
+    run(turnInto(setParagraph));
     expect(doc()).toBe('doc(paragraph("q"))');
-    run(turnInto(toggleBlockquote(), { into: "blockquote", children: true }));
+    run(turnInto(toggleBlockquote, { into: "blockquote", children: true }));
     run(turnInto(setHeading({ level: 1 })));
     expect(doc()).toBe('doc(heading("q"))');
   });
@@ -93,7 +93,7 @@ describe("turnInto", () => {
 
   test("a heading becomes a bulleted item", () => {
     const { run, doc } = page("<h1>h</h1>", "h");
-    run(turnInto(toggleBulletList(), { into: "bullet_list", children: true }));
+    run(turnInto(toggleBulletList, { into: "bullet_list", children: true }));
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("h"))))');
   });
 

@@ -1,11 +1,12 @@
 import { defineInputRule, defineKeymap, defineMarks, toggleMark, union } from "@editor-components/core";
+import type { Command } from "prosemirror-state";
 import { markRule } from "../utils/rules";
 import { markType } from "../utils/schema";
 
 /** Toggle bold on the selection. */
-export const toggleBold = () => toggleMark("strong");
+export const toggleBold: Command = toggleMark("strong");
 
-/** Bold (`strong`): ⌘B, `**text**` as you type, and `toggleBold()`. */
+/** Bold (`strong`): ⌘B, `**text**` as you type, and `toggleBold`. */
 export function defineBold() {
   return union(
     defineMarks({
@@ -20,7 +21,7 @@ export function defineBold() {
         toDOM: () => ["strong", 0],
       },
     }),
-    defineKeymap({ "Mod-b": toggleBold() }),
+    defineKeymap({ "Mod-b": toggleBold }),
     defineInputRule(({ schema }) => markRule(/\*\*([^*\s](?:[^*]*[^*\s])?)\*\*$/, markType(schema, "strong"))),
   );
 }

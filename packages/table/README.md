@@ -52,7 +52,7 @@ These act on a table by its position, as a table's controls do:
 | `resizeTable(tablePos, { row, column })` | Adds lines at the end, or removes empty ones from it, as one undo step |
 | `previewTableResize(tablePos, { row, column } \| null)` | Shows what `resizeTable` would do, in this editor only, without changing the document; `null` stops |
 | `toggleTableHeader(tablePos, axis)` | Turns the header row or column on or off |
-| `exitTable()` | Leaves the table the cursor is in |
+| `exitTable` | Leaves the table the cursor is in |
 
 `tableResizePreviewOf(state)` reads the preview: the table's position and the lines it adds (negative: removes), counting only the empty lines that can go. The rows and cells it adds are widgets with `data-table-preview`; the ones it removes stay in the document, hidden.
 

@@ -82,7 +82,7 @@ export function useEditable(): boolean {
 
 /**
  * Run a command on the view, then give the text its focus back, as a button does:
- * `const run = useCommand(); <button onClick={() => run(toggleBold())}>`. Returns whether it applied.
+ * `const run = useCommand(); <button onClick={() => run(toggleBold)}>`. Returns whether it applied.
  */
 export function useCommand(): (command: Command) => boolean {
   const { view } = useEditorContext("useCommand");

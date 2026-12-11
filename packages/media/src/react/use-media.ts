@@ -252,7 +252,7 @@ export function useMediaPicker({ types }: UseMediaOptions = {}): UseMediaPicker 
   const close = useCallback(
     (focusText = true) => {
       if (!view) return;
-      closeMediaPicker()(view.state, view.dispatch);
+      closeMediaPicker(view.state, view.dispatch);
       if (focusText) view.focus();
     },
     [view],

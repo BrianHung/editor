@@ -45,14 +45,14 @@ export const openBlockMenu =
 export const showBlockMenu = defineCommand({ name: "showBlockMenu", keys: ["Mod-/"], priority: Priority.high, fallback: openBlockMenu({ from: "keyboard" }) });
 
 /** Close the block's menu. */
-export const closeBlockMenu = (): Command => (state, dispatch) => {
+export const closeBlockMenu: Command = (state, dispatch) => {
   if (!key.getState(state)?.menu) return false;
   dispatch?.(update(state, { menu: null }));
   return true;
 };
 
 /** Hide the handle until the pointer moves over a block again. */
-export const hideBlockHandle = (): Command => (state, dispatch) => {
+export const hideBlockHandle: Command = (state, dispatch) => {
   if (key.getState(state)?.hovered == null) return false;
   dispatch?.(update(state, { hovered: null }));
   return true;

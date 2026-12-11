@@ -59,7 +59,7 @@ function codeRule(pattern: RegExp, type: NodeType, attrsOf: () => Attrs) {
 export interface CodeBlockOptions {
   /** The language a new block starts in, when ``` names none: a language, or a function read each time (the last one picked, say). */
   defaultLanguage?: string | (() => string);
-  /** Enter on a second blank line at the block's end leaves it (`leaveAfterBlankLines()`). Default false: Enter is always a new line. */
+  /** Enter on a second blank line at the block's end leaves it (`leaveAfterBlankLines`). Default false: Enter is always a new line. */
   leaveOnBlankLines?: boolean;
 }
 
@@ -77,11 +77,11 @@ export function defineCodeBlock({ defaultLanguage = "", leaveOnBlankLines = fals
   return union(
     defineNodes({ code_block: codeBlock }),
     defineBlockWidth({ type: "code_block" }),
-    indent.handler(indentCode()),
-    outdent.handler(outdentCode()),
-    leaveOnBlankLines ? enter.handler(leaveAfterBlankLines()) : union(),
-    enter.handler(newlineKeepingIndent()),
-    deleteBackward.handler(codeBlockToParagraph()),
+    indent.handler(indentCode),
+    outdent.handler(outdentCode),
+    leaveOnBlankLines ? enter.handler(leaveAfterBlankLines) : union(),
+    enter.handler(newlineKeepingIndent),
+    deleteBackward.handler(codeBlockToParagraph),
     defineKeymap({
       "Mod-Enter": exitCode,
       "Mod-Alt-c": setCodeBlock(),

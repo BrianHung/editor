@@ -1,0 +1,320 @@
+/**
+ * Tracks the table under the pointer in the nearest `<Editor.Root>`. Touch doesn't hover, so they
+ * show only for a mouse or pen; typing hides them until the pointer moves again.
+ */
+export function useTableControls(): UseTableControls {
+  const view = useEditorView();
+  // What a drag previews, drawn as React draws the table.
+  useExtension(previewViews);
+  const [hovered, setHoveredState] = useState<HoveredTable | null>(null);
+  const setHovered = useCallback((next: HoveredTable | null) => setHoveredState((prev) => (same(prev, next) ? prev : next)), []);
+  const [menu, setMenu] = useState<OpenTableMenu | null>(null);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+  // While a menu is open its grip stays put (the menu hangs from it). A ref, so a measure right
+  // after an action already sees the menu closed.
+  const menuOpen = useRef(false);
+  const menuTable = useRef<HTMLTableElement | null>(null);
+  // The table the controls are on, so a change measures it alone rather than looking through every table.
+  const hoveredTable = useRef<HTMLTableElement | null>(null);
+
+  const drag = useRef<Drag | null>(null);
+  // A drag just ended, so the click its release makes isn't one.
+  const justDragged = useRef(false);
+  const [dragging, setDragging] = useState<readonly TableAxis[] | null>(null);
+  const move = useRef<Move | null>(null);
+  const [moving, setMoving] = useState<TableMove | null>(null);
+  // The document only while a table is hovered or dragged, so typing elsewhere renders nothing.
+  const doc = useEditorState((state) => (hovered || dragging ? state.doc : null));
+
+  /**
+   * Measure the table under the pointer. While dragging, the controls stay on the dragged table
+   * however far the pointer goes; with `known`, the table they are on is measured, unless it has
+   * moved from under the pointer.
+   */
+  const measure = useCallback(
+    (known: boolean) => {
+      // A grip being dragged stays on its line, wherever the pointer takes it.
+      if (move.current) return;
+      const p = pointer.current;
+      if (!view || !p) return setHovered(null);
+      let table = drag.current?.table ?? (known ? hoveredTable.current : null);
+      if (table && !drag.current && (!view.dom.contains(table) || !reaches(table, p.x, p.y))) table = null;
+      table ??= tableAt(view, p.x, p.y);
+      hoveredTable.current = table;
+      setHovered(table ? measureTable(view, table, p.x, p.y) : null);
+    },
+    [view, setHovered],
+  );
+
+  useEffect(() => {
+    if (!view) return;
+    const update = () => {
+      if (!menuOpen.current) measure(false);
+    };
+    const move = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      pointer.current = { x: e.clientX, y: e.clientY };
+      update();
+    };
+    const key = () => {
+      if (drag.current) return;
+      pointer.current = null;
+      if (!menuOpen.current) measure(false);
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("scroll", update, { capture: true, passive: true });
+    view.dom.addEventListener("keydown", key);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("scroll", update, { capture: true });
+      view.dom.removeEventListener("keydown", key);
+    };
+  }, [view, measure]);
+
+  // After a change the table may have grown or moved: measure it again under the pointer.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `doc` is what moves the tables.
+  useLayoutEffect(() => {
+    if (pointer.current && !menuOpen.current) measure(true);
+  }, [doc, measure]);
+
+  const closeMenu = useCallback(
+    (focusText: boolean) => {
+      if (!menuOpen.current) return;
+      menuOpen.current = false;
+      setMenu(null);
+      if (focusText) view?.focus();
+    },
+    [view],
+  );
+  const setMenuOpen = useCallback(
+    (open: boolean, details: TableMenuChange = {}) => {
+      if (!open) return closeMenu(details.reason !== "outside-press" && details.reason !== "focus-out");
+      const { axis = "row", trigger } = details;
+      if (!view?.editable || !hovered || !trigger) return;
+      const at = axis === "row" ? hovered.row : hovered.column;
+      const line = { axis, index: at.index };
+      if (!selectTableLine(hovered.pos, line)(view.state, view.dispatch)) return;
+      menuOpen.current = true;
+      menuTable.current = tableElement(view, hovered.pos);
+      setMenu({ pos: hovered.pos, line, anchor: elementAnchor(() => trigger) });
+    },
+    [view, hovered, closeMenu],
+  );
+  const can = useCallback(
+    (action: TableLineAction) => {
+      const pos = view && menu && menuTable.current ? tablePos(view, menuTable.current) : -1;
+      return pos >= 0 && !!view && !!menu && actOnTableLine(pos, menu.line, action)(view.state);
+    },
+    [view, menu],
+  );
+  const act = useCallback(
+    (action: TableLineAction) => {
+      if (!view || !menu) return;
+      closeMenu(false);
+      const pos = menuTable.current ? tablePos(view, menuTable.current) : -1;
+      if (pos >= 0) actOnTableLine(pos, menu.line, action)(view.state, view.dispatch);
+      view.focus();
+    },
+    [view, menu, closeMenu],
+  );
+  const toggleHeader = useCallback(
+    (axis: TableAxis) => {
+      const pos = view && menuTable.current ? tablePos(view, menuTable.current) : (hovered?.pos ?? -1);
+      if (view?.editable && pos >= 0) toggleTableHeader(pos, axis)(view.state, view.dispatch);
+    },
+    [view, hovered],
+  );
+  const append = useCallback(
+    (axis: TableAxis) => {
+      if (view?.editable && hovered) appendTableLine(hovered.pos, axis)(view.state, view.dispatch);
+    },
+    [view, hovered],
+  );
+
+  /**
+   * Show the drag's table with `target` lines added per axis (negative: removed): a preview in this
+   * editor alone, which changes nothing in the document, so other peers see nothing until the drag ends.
+   */
+  const preview = useCallback(
+    (d: Drag, target: Lines | null) => {
+      if (!view || view.isDestroyed) return;
+      const pos = tablePos(view, d.table);
+      if (pos >= 0) previewTableResize(pos, target)(view.state, view.dispatch);
+    },
+    [view],
+  );
+
+  /** End the drag: make what it previewed, as one transaction and one undo step, or with `commit` false drop it. */
+  const finish = useCallback(
+    (commit: boolean) => {
+      const d = drag.current;
+      if (!d) return;
+      drag.current = null;
+      setDragging(null);
+      if (!d.moved) return;
+      justDragged.current = true;
+      if (!view || view.isDestroyed) return;
+      const at = dragged(view, d);
+      // Making the change ends the preview in the same transaction; with nothing to make, it just ends.
+      if (!(commit && at && resizeTable(at.pos, at.added)(view.state, view.dispatch))) preview(d, null);
+    },
+    [view, preview],
+  );
+
+  const getDragProps = useCallback(
+    (axes: readonly TableAxis[]): TableDragProps => ({
+      onPointerDown: (e) => {
+        justDragged.current = false;
+        // Touch scrolls the page instead (and a tap is still a click); only a mouse or pen drags.
+        if (e.button !== 0 || e.pointerType === "touch" || drag.current || !view?.editable || !hovered) return;
+        const table = view.state.doc.nodeAt(hovered.pos);
+        if (table?.type.spec.tableRole !== "table") return;
+        const element = tableElement(view, hovered.pos);
+        if (!element) return;
+        const rows = rowsOf(element);
+        const rowHeight = rows[rows.length - 1]?.getBoundingClientRect().height;
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        drag.current = {
+          pointerId: e.pointerId,
+          x: e.clientX,
+          y: e.clientY,
+          table: element,
+          axes,
+          step: { row: rowHeight || ROW_STEP, column: COLUMN_STEP },
+          moved: false,
+        };
+      },
+      onPointerMove: (e) => {
+        const d = drag.current;
+        if (!d || e.pointerId !== d.pointerId) return;
+        const dx = e.clientX - d.x;
+        const dy = e.clientY - d.y;
+        if (!d.moved) {
+          if (Math.hypot(dx, dy) < DRAG_SLOP) return;
+          d.moved = true;
+          setDragging(d.axes);
+        }
+        const target = { row: 0, column: 0 };
+        for (const axis of d.axes) target[axis] = dragLineCount(axis === "row" ? dy : dx, d.step[axis]);
+        preview(d, target);
+      },
+      onPointerUp: (e) => {
+        if (drag.current?.pointerId === e.pointerId) finish(true);
+      },
+      onPointerCancel: (e) => {
+        if (drag.current?.pointerId === e.pointerId) finish(false);
+      },
+      // After a release the drag is already over; lost any other way (the part went away), it's undone.
+      onLostPointerCapture: (e) => {
+        if (drag.current?.pointerId === e.pointerId) finish(false);
+      },
+      onClickCapture: (e) => {
+        if (!justDragged.current) return;
+        justDragged.current = false;
+        e.preventDefault();
+        e.stopPropagation();
+      },
+    }),
+    [view, hovered, preview, finish],
+  );
+
+  /** End a grip's drag: move its line where it was dropped, or with `commit` false leave it. */
+  const finishMove = useCallback(
+    (commit: boolean) => {
+      const m = move.current;
+      if (!m) return;
+      move.current = null;
+      setMoving(null);
+      if (!m.moved) return;
+      justDragged.current = true;
+      if (!view || view.isDestroyed) return;
+      const pos = tablePos(view, m.table);
+      if (commit && pos >= 0) moveTableLine(pos, { axis: m.axis, index: m.from }, m.to)(view.state, view.dispatch);
+      view.focus();
+    },
+    [view],
+  );
+
+  const getMoveProps = useCallback(
+    (axis: TableAxis): TableDragProps => ({
+      onPointerDown: (e) => {
+        justDragged.current = false;
+        if (e.button !== 0 || e.pointerType === "touch" || move.current || !view?.editable || !hovered) return;
+        const table = tableElement(view, hovered.pos);
+        if (!table) return;
+        const from = hovered[axis].index;
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        move.current = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, table, axis, from, to: from, moved: false };
+      },
+      onPointerMove: (e) => {
+        const m = move.current;
+        if (!m || e.pointerId !== m.pointerId || !view) return;
+        if (!m.moved && Math.hypot(e.clientX - m.x, e.clientY - m.y) < DRAG_SLOP) return;
+        m.moved = true;
+        const pos = tablePos(view, m.table);
+        const target = moveTarget(m.table, axis, m.from, e.clientX, e.clientY);
+        // Where it can't go (before a header row), it stays where it is.
+        const fits = target && pos >= 0 && (target.to === m.from || moveTableLine(pos, { axis, index: m.from }, target.to)(view.state));
+        const next = fits ? target : moveTarget(m.table, axis, m.from, m.x, m.y);
+        if (!next) return;
+        m.to = next.to;
+        setMoving((prev) => (prev?.to === next.to ? prev : next));
+      },
+      onPointerUp: (e) => {
+        if (move.current?.pointerId === e.pointerId) finishMove(true);
+      },
+      onPointerCancel: (e) => {
+        if (move.current?.pointerId === e.pointerId) finishMove(false);
+      },
+      onLostPointerCapture: (e) => {
+        if (move.current?.pointerId === e.pointerId) finishMove(false);
+      },
+      onClickCapture: (e) => {
+        if (!justDragged.current) return;
+        justDragged.current = false;
+        e.preventDefault();
+        e.stopPropagation();
+      },
+    }),
+    [view, hovered, finishMove],
+  );
+
+  // Escape drops a grip's move, as it does a "+" bar's drag.
+  useEffect(() => {
+    if (!moving) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      finishMove(false);
+    };
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  }, [moving, finishMove]);
+
+  // Escape drops the preview; unmounting mid-drag does too.
+  useEffect(() => {
+    if (!dragging) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      finish(false);
+    };
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  }, [dragging, finish]);
+  const drop = () => {
+    finish(false);
+    finishMove(false);
+  };
+  const dropRef = useRef(drop);
+  dropRef.current = drop;
+  useEffect(() => () => dropRef.current(), []);
+
+  const pos = view && menu && menuTable.current ? tablePos(view, menuTable.current) : (hovered?.pos ?? -1);
+  const table = view && doc && pos >= 0 ? doc.nodeAt(pos) : null;
+  const header = useMemo(() => (table?.type.spec.tableRole === "table" ? headersOf(table) : null), [table]);
+
+  return { hovered, header, menu, menuOpen: menu !== null, setMenuOpen, can, act, toggleHeader, append, dragging, getDragProps, moving, getMoveProps };
+}

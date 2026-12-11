@@ -19,7 +19,7 @@ export function mediaKeys(test: (node: Node) => boolean): { keys: Record<string,
     return selection instanceof NodeSelection && test(selection.node) && insertParagraph(selection.to)(state, dispatch);
   };
   return {
-    keys: { ...arrows, Escape: closeMediaPicker(), "Mod-Alt-m": toggleMediaCaption() },
+    keys: { ...arrows, Escape: closeMediaPicker, "Mod-Alt-m": toggleMediaCaption },
     // Enter and Backspace go through core's `enter` and `deleteBackward`, as handlers.
     enter: (state, dispatch, view) => Enter(state, dispatch, view) || enterOnBlock(state, dispatch),
     backspace: Backspace,

@@ -2,4 +2,10 @@
 "@editor-components/review": minor
 ---
 
-First release. Changes to review, with one model for both kinds: suggestions recorded as they are made (`defineSuggestions()`, in the suggest mode, on prosemirror-suggest-changes), and the changes between two documents, shown in place block by block (`defineReview()`, `showReview(before)`). `changesOf(state)` lists both as `Change`s (`{ id, kind, from, to, source }`); `acceptChange(id | "all")`, `rejectChange(id | "all")` and `selectChange(target)` work on either, and `currentChangeOf(state)` is the one moved to. `proposeEdit(command)` records a command's edit as a suggestion in any mode, for an agent or an inline prompt. `useReview()` in `/react` steps through them.
+First release. Changes to review, with one model for both kinds: suggestions recorded as they are made (`defineSuggestions()`, in the suggest mode, on prosemirror-suggest-changes), and the changes between two documents, shown in place block by block (`defineReview()`, `showReview(before)`). `changesOf(state)` lists both as `Change`s (`{ id, kind, from, to, source }`); `acceptChange(id)`, `rejectChange(id)`, `acceptAllChanges`, `rejectAllChanges` and `selectChange(target)` work on either, and `currentChangeOf(state)` is the one moved to. `proposeEdit(command)` records a command's edit as a suggestion in any mode, for an agent or an inline prompt. `useReview()` in `/react` steps through them.
+
+Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `hideReview` is now `Command` values, so write `hideReview(state, dispatch)` and bind `hideReview` in a keymap, not `hideReview()`.
+
+Breaking: one verb pair, accept and reject, for every change: `acceptChange("all")` and `rejectChange("all")` are `acceptAllChanges` and `rejectAllChanges`, commands of their own, and `acceptChange(id)` and `rejectChange(id)` take an id only.
+
+An edit while a review is shown diffs again only the top-level blocks it wrote, mapping the rest through `changedMapping`, so a whole-document replace (y-prosemirror) keeps the review's decorations; suggestions are kept in a plugin field and found again only where an edit wrote; and `changesOf(state)` is worked out once per state, so `useReview` no longer walks the document twice per state.

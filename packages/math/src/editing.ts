@@ -216,7 +216,7 @@ export const mathArrow =
   };
 
 /** Enter: on a selected equation, open it; in an equation's source, leave it. */
-export const mathEnter = (): Command => (state, dispatch, view) => {
+export const mathEnter: Command = (state, dispatch, view) => {
   const { selection } = state;
   if (selection instanceof NodeSelection && isMath(selection.node))
     return (!view || view.editable) && openMath(selection.from, mathEditModeOf(state) === "in-place" ? "end" : "all")(state, dispatch);
@@ -224,7 +224,7 @@ export const mathEnter = (): Command => (state, dispatch, view) => {
 };
 
 /** Shift-Enter in a block equation's source: a new line. In an inline one, leave it. */
-export const mathNewline = (): Command => (state, dispatch) => {
+export const mathNewline: Command = (state, dispatch) => {
   const { $from, $to } = state.selection;
   if (!$from.sameParent($to) || !isMath($from.parent)) return false;
   if ($from.parent.isInline) return closeMath()(state, dispatch);
@@ -233,7 +233,7 @@ export const mathNewline = (): Command => (state, dispatch) => {
 };
 
 /** ⌘A in an equation's source selects the source first, as in a code block. */
-export const mathSelectAll = (): Command => (state, dispatch) => {
+export const mathSelectAll: Command = (state, dispatch) => {
   const { $from, $to } = state.selection;
   if (!$from.sameParent($to) || !isMath($from.parent)) return false;
   const from = $from.start();
@@ -244,7 +244,7 @@ export const mathSelectAll = (): Command => (state, dispatch) => {
 };
 
 /** Escape in an equation's source, or with one open: close it. */
-export const mathEscape = (): Command => (state, dispatch) => closeMath()(state, dispatch);
+export const mathEscape: Command = (state, dispatch) => closeMath()(state, dispatch);
 
 /**
  * Backspace (`forward` for Delete) by an equation: right after (before) an inline one it selects it,
@@ -273,7 +273,7 @@ export const mathDelete =
  * popover): put the text back, as the history's Backspace does, with the cursor after it rather
  * than the restored line selected.
  */
-export const undoMathRule = (): Command => (state, dispatch) => {
+export const undoMathRule: Command = (state, dispatch) => {
   const { selection } = state;
   if (!(selection instanceof NodeSelection) || !isMath(selection.node)) return false;
   return undoInputRule(state, dispatch && ((tr) => dispatch(tr.setSelection(Selection.near(tr.doc.resolve(tr.mapping.map(selection.to)), -1)))));

@@ -58,7 +58,7 @@ export function useCodeLanguageMenu({ languages = CODE_LANGUAGES, onPick }: UseC
   const close = useCallback(
     (focusText = true) => {
       if (!view) return;
-      closeCodeLanguageMenu()(view.state, view.dispatch);
+      closeCodeLanguageMenu(view.state, view.dispatch);
       if (focusText) view.focus();
     },
     [view],
@@ -67,7 +67,7 @@ export function useCodeLanguageMenu({ languages = CODE_LANGUAGES, onPick }: UseC
     (id: string) => {
       if (!view || pos === null) return;
       setCodeLanguage(id, pos)(view.state, view.dispatch);
-      closeCodeLanguageMenu()(view.state, view.dispatch);
+      closeCodeLanguageMenu(view.state, view.dispatch);
       onPick?.(id);
       view.focus();
     },

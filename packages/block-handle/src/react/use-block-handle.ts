@@ -108,7 +108,7 @@ export function useBlockHandle(): UseBlockHandle {
 
   const setMenuOpen = useCallback(
     (open: boolean) => {
-      if (view) (open ? openBlockMenu() : closeBlockMenu())(view.state, view.dispatch);
+      if (view) (open ? openBlockMenu() : closeBlockMenu)(view.state, view.dispatch);
     },
     [view],
   );
@@ -163,7 +163,7 @@ export function useBlockHandle(): UseBlockHandle {
     clearTimeout(leaving.current);
     leaving.current = setTimeout(() => {
       if (!view || view.isDestroyed || onPart.current || inText.current || pressed.current || latest.current.menuOpen) return;
-      hideBlockHandle()(view.state, view.dispatch);
+      hideBlockHandle(view.state, view.dispatch);
     });
   }, [view]);
   useEffect(() => {

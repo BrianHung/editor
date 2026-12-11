@@ -45,8 +45,8 @@ Commands are creators that return a ProseMirror `Command`. Those that act on a b
 | `setCodeWrap(wrap, pos?)`, `toggleCodeWrap(pos?)` | Long lines wrap or scroll |
 | `setCodeCaption(caption, pos?)`, `toggleCodeCaption(pos?)` | Sets the caption, `""` to start one or `null` for none |
 | `deleteCodeBlock(pos?)` | Deletes the block, the cursor going to the block in its place |
-| `openCodeLanguageMenu(pos?)`, `closeCodeLanguageMenu()` | Opens or closes the language menu; `codeLanguageMenuOf(state)` is the open block's position |
-| `indentCode()`, `outdentCode()`, `newlineKeepingIndent()`, `leaveAfterBlankLines()`, `codeBlockToParagraph()` | What the keys above do |
+| `openCodeLanguageMenu(pos?)`, `closeCodeLanguageMenu` | Opens or closes the language menu; `codeLanguageMenuOf(state)` is the open block's position |
+| `indentCode`, `outdentCode`, `newlineKeepingIndent`, `leaveAfterBlankLines`, `codeBlockToParagraph` | What the keys above do |
 
 `CODE_LANGUAGES` (each a `CodeLanguage`, `{ id, label }`) lists the languages a menu offers. A language is stored in lower case with its alias resolved (`TS` is `typescript`), and a header shows its label (`useCodeBlock().label`). A header of your own, without React, uses the same two: `normalizeLanguage(text)` stores what someone typed or pasted (`" TS "` is `"typescript"`, `"text"` is `""`), and `languageLabel(id)` names it (`"TypeScript"`, or the id itself for a language not in the list). The node is `code_block` (its spec, `codeBlock`, is exported for a schema of your own), with `attrs.language`, `attrs.wrap` (`data-wrap` in HTML) and `attrs.caption` (null for none; `data-caption`). The caption field groups its keys into undo steps as the text does, by history's `newGroupDelay`.
 

@@ -45,7 +45,7 @@ export const captionFocusPlugin = () =>
   });
 
 /** Clear the caption waiting for focus: its view has it. */
-export const clearCodeCaptionFocus = (): Command => (state, dispatch) => {
+export const clearCodeCaptionFocus: Command = (state, dispatch) => {
   if (codeCaptionFocusOf(state) === null) return false;
   dispatch?.(addEffects(state.tr, setCaptionFocus.of(null)).setMeta("addToHistory", false));
   return true;

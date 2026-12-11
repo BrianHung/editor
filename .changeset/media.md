@@ -10,3 +10,5 @@ Breaking: removed `fileNameOf`, `fileAttrsFrom`, `pastedURL`, `MEDIA_ALIGNS` and
 A block spec's `naturalWidth` (`defineImage({ naturalWidth: true })`, `defineVideo`) leaves `width` unset as a file or link goes in, so the block shows at its file's own width, no wider than its column; by default the measured width is stored.
 
 The media keys (the arrows, Escape, ⌘⌥M) are a keymap in core's keymap facet at `Priority.high`, so an app can unbind or rebind them from a higher one.
+
+Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `closeMediaPicker`, `toggleMediaCaption` are now `Command` values, so write `closeMediaPicker(state, dispatch)` and bind `closeMediaPicker` in a keymap, not `closeMediaPicker()`.

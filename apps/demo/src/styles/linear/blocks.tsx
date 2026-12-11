@@ -58,11 +58,11 @@ export const LINEAR_BLOCKS: Readonly<Record<string, LinearBlock>> = {
 
 const linearKeys = withPriority(
   defineKeymap({
-    "Mod-Shift-9": toggleOrderedList(),
-    "Mod-Shift-7": setChecklist(),
-    "Alt-Shift-.": toggleBlockquote(),
+    "Mod-Shift-9": toggleOrderedList,
+    "Mod-Shift-7": setChecklist,
+    "Alt-Shift-.": toggleBlockquote,
     "Mod-Shift-\\": setCodeBlock(),
-    "Mod-Shift--": insertHorizontalRule(),
+    "Mod-Shift--": insertHorizontalRule,
   }),
   Priority.high,
 );

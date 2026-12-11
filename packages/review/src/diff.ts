@@ -38,14 +38,6 @@ const blockId = (node: Node): string | null => {
   return typeof id === "string" || typeof id === "number" ? String(id) : null;
 };
 
-const children = (node: Node): Node[] => {
-  const out: Node[] = [];
-  node.forEach((child) => {
-    out.push(child);
-  });
-  return out;
-};
-
 /** Past this many insertions and deletions, two runs are taken as replaced outright rather than diffed. */
 const MAX_EDITS = 1000;
 
@@ -190,57 +182,60 @@ function alike(x: Node, y: Node): boolean {
   return words(y).some((word) => seen.has(word));
 }
 
+/** A block's change, with the indices its id was made from when the blocks have no `id` attribute. */
+export interface IndexedChange extends ReviewChange {
+  /** The block's index in `before` and in `after`, when its id was made from them; null when made from the block's `id`. */
+  readonly index: readonly [number, number] | null;
+}
+
+/** The top-level children of `before` and `after` to compare: `[from, to)` indices in each, and where the first starts. */
+export interface BlockRegion {
+  a: readonly [number, number];
+  b: readonly [number, number];
+  /** The position of `before`'s child `a[0]`, and of `after`'s child `b[0]`. */
+  aPos: number;
+  bPos: number;
+}
+
+/** A change's id, made from its block's `id`, or else from its indices. */
+export const changeId = (kind: ReviewChange["kind"], id: string | null, [i, j]: readonly [number, number]) =>
+  `${kind}:${id ?? (kind === "changed" ? `${i}:${j}` : kind === "deleted" ? `${i}` : `${j}`)}`;
+
 /**
- * The changes from `before` to `after`, block by block (the documents' top-level children), in
- * document order.
- *
- * Blocks with an `id` attribute are matched by it: a block with the same id whose content or
- * attributes differ is `changed`. Blocks without one (a divider `block-ids` skips, say) are matched
- * by a sequence diff over their content, and a removed and an added one in the same place are
- * paired as `changed` when they are of one type and share a word (or one is empty). A block moved
- * elsewhere shows as deleted and inserted.
- * Changed textblocks carry the text added and removed in `text`.
+ * The changes between a region of `before`'s blocks and a region of `after`'s, which the caller
+ * knows to correspond: everything before them is the same, and so is everything after.
  */
-export function diffBlocks(before: Node, after: Node): ReviewChange[] {
-  const a = children(before);
-  const b = children(after);
+export function diffRegion(before: Node, after: Node, { a: [a0, a1], b: [b0, b1], aPos, bPos }: BlockRegion): IndexedChange[] {
+  const a: Node[] = [];
+  for (let k = a0; k < a1; k++) a.push(before.child(k));
+  const b: Node[] = [];
+  for (let k = b0; k < b1; k++) b.push(after.child(k));
   // By id where both blocks have one; by content where neither does; never one with the other.
   const kept = align(a, b, (x, y) => {
     const id = blockId(x);
     return id !== null || blockId(y) !== null ? id === blockId(y) : equal(x, y);
   });
 
-  const out: ReviewChange[] = [];
+  const out: IndexedChange[] = [];
   let i = 0;
   let j = 0;
-  let beforePos = 0;
-  let afterPos = 0;
-  const name = (kind: ReviewChange["kind"], node: Node, index: string) => `${kind}:${blockId(node) ?? index}`;
+  let beforePos = aPos;
+  let afterPos = bPos;
+  const push = (kind: ReviewChange["kind"], node: Node, change: Omit<ReviewChange, "id" | "kind">) => {
+    const id = blockId(node);
+    const index: [number, number] = [a0 + i, b0 + j];
+    out.push({ id: changeId(kind, id, index), kind, ...change, index: id === null ? index : null });
+  };
 
   const changed = (x: Node, y: Node) => {
-    const beforeRange = { from: beforePos, to: beforePos + x.nodeSize };
-    const afterRange = { from: afterPos, to: afterPos + y.nodeSize };
-    const text = x.isTextblock && y.isTextblock ? diffText(x, beforePos + 1, y, afterPos + 1) : [];
-    out.push({ id: name("changed", y, `${i}:${j}`), kind: "changed", before: beforeRange, after: afterRange, text });
+    const before = { from: beforePos, to: beforePos + x.nodeSize };
+    const after = { from: afterPos, to: afterPos + y.nodeSize };
+    push("changed", y, { before, after, text: x.isTextblock && y.isTextblock ? diffText(x, beforePos + 1, y, afterPos + 1) : [] });
   };
-  const deleted = (x: Node) => {
-    out.push({
-      id: name("deleted", x, `${i}`),
-      kind: "deleted",
-      before: { from: beforePos, to: beforePos + x.nodeSize },
-      after: { from: afterPos, to: afterPos },
-      text: [],
-    });
-  };
-  const inserted = (y: Node) => {
-    out.push({
-      id: name("inserted", y, `${j}`),
-      kind: "inserted",
-      before: { from: beforePos, to: beforePos },
-      after: { from: afterPos, to: afterPos + y.nodeSize },
-      text: [],
-    });
-  };
+  const deleted = (x: Node) =>
+    push("deleted", x, { before: { from: beforePos, to: beforePos + x.nodeSize }, after: { from: afterPos, to: afterPos }, text: [] });
+  const inserted = (y: Node) =>
+    push("inserted", y, { before: { from: beforePos, to: beforePos }, after: { from: afterPos, to: afterPos + y.nodeSize }, text: [] });
 
   const end: [number, number] = [a.length, b.length];
   for (const [ki, kj] of [...kept, end]) {
@@ -277,4 +272,19 @@ export function diffBlocks(before: Node, after: Node): ReviewChange[] {
     j = kj + 1;
   }
   return out;
+}
+
+/**
+ * The changes from `before` to `after`, block by block (the documents' top-level children), in
+ * document order.
+ *
+ * Blocks with an `id` attribute are matched by it: a block with the same id whose content or
+ * attributes differ is `changed`. Blocks without one (a divider `block-ids` skips, say) are matched
+ * by a sequence diff over their content, and a removed and an added one in the same place are
+ * paired as `changed` when they are of one type and share a word (or one is empty). A block moved
+ * elsewhere shows as deleted and inserted.
+ * Changed textblocks carry the text added and removed in `text`.
+ */
+export function diffBlocks(before: Node, after: Node): ReviewChange[] {
+  return diffRegion(before, after, { a: [0, before.childCount], b: [0, after.childCount], aPos: 0, bPos: 0 }).map(({ index: _, ...change }) => change);
 }

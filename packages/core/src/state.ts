@@ -1,6 +1,6 @@
 import { DOMParser, DOMSerializer, type Node, type Schema } from "prosemirror-model";
 import { type Command, EditorState, Selection, type Transaction } from "prosemirror-state";
-import { AttrStep, Mapping, ReplaceStep, StepMap } from "prosemirror-transform";
+import { AddMarkStep, AddNodeMarkStep, AttrStep, Mapping, RemoveMarkStep, RemoveNodeMarkStep, ReplaceStep, StepMap } from "prosemirror-transform";
 import { defineEffect, effectOf, effectsIn, setEffects } from "./effect";
 import type { Extension } from "./extension";
 import { defineFacet, facets, facetValue } from "./facet";
@@ -109,7 +109,7 @@ export function extendWith(tr: Transaction, next: Transaction): Transaction {
 /**
  * Commands as one: each runs on the state the ones before it left, what they dispatch goes out as
  * one transaction, so undo takes them back together, and if one doesn't apply, none do.
- * `sequence(toggleBold(), setLink(url))(view.state, view.dispatch)`.
+ * `sequence(toggleBold, setLink(url))(view.state, view.dispatch)`.
  *
  * Each command is given a real state, made with `state.apply` from what the ones before it
  * dispatched, and dispatches as it would alone. Asked without `dispatch` (can it run?), each
@@ -217,8 +217,9 @@ export function changedMapping(tr: Transaction): Mapping {
 
 /**
  * The ranges of the last transaction's document that a group of transactions wrote: what an
- * `appendTransaction` looks at to normalize only what changed. A node whose attributes changed
- * (`setNodeAttribute`, which moves nothing) is written whole. A step that replaces the whole
+ * `appendTransaction` looks at to normalize only what changed. A node whose attributes or marks
+ * changed (`setNodeAttribute`, `addNodeMark`, which move nothing) is written whole, and so is the
+ * text a mark was added to or taken from. A step that replaces the whole
  * document writes only where it differs (`changedMapping`). With `include`, only the transactions
  * it passes count as writing; the rest still move the ranges.
  */
@@ -230,10 +231,11 @@ export function changedRanges(transactions: readonly Transaction[], include?: (t
       const step = tr.steps[i];
       ranges = ranges.map(({ from, to }) => ({ from: map.map(from, -1), to: map.map(to, 1) }));
       if (!writes) return;
-      if (step instanceof AttrStep) {
+      if (step instanceof AttrStep || step instanceof AddNodeMarkStep || step instanceof RemoveNodeMarkStep) {
         const node = (tr.docs[i + 1] ?? tr.doc).nodeAt(step.pos);
         if (node) ranges.push({ from: step.pos, to: step.pos + node.nodeSize });
-      } else
+      } else if (step instanceof AddMarkStep || step instanceof RemoveMarkStep) ranges.push({ from: step.from, to: step.to });
+      else
         map.forEach((_oldFrom, _oldTo, from, to) => {
           ranges.push({ from, to });
         });

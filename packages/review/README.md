@@ -64,11 +64,11 @@ Changes come from two sources, and the package has one model for both:
 - **A review**, the current document compared block by block with an earlier one (`showReview(before)`). `source: "diff"`.
 
 ```ts
-import { acceptChange, changesOf, proposeEdit, rejectChange, selectChange } from "@editor-components/review";
+import { acceptAllChanges, acceptChange, changesOf, proposeEdit, rejectAllChanges, rejectChange, selectChange } from "@editor-components/review";
 
 changesOf(state);           // [{ id, kind: "insert", from, to, source: "suggestion" }, …]
-acceptChange(id);           // or acceptChange("all")
-rejectChange("all");
+acceptChange(id);
+rejectAllChanges;           // a command: rejectAllChanges(state, dispatch)
 selectChange(1);            // the next change; -1 the previous, or an id
 proposeEdit(setHeading({ level: 2 })); // an agent's edit, as a suggestion, in any mode
 ```
@@ -77,8 +77,8 @@ proposeEdit(setHeading({ level: 2 })); // an agent's edit, as a suggestion, in a
 |---|---|
 | `changesOf(state)` | Every change, `{ id, kind, from, to, source }`, in document order. `kind` is `"insert"`, `"delete"`, `"replace"` (a reviewed block whose content changed) or `"format"` (a suggested mark or attribute). `from` and `to` are in the current document; a deleted block is a point where it was. |
 | `currentChangeOf(state)` | The change last moved to, or the one the cursor is in. |
-| `acceptChange(id \| "all")` | A suggestion is made (its insertion stays, its deletion goes). A reviewed block's change is taken into the base, so it no longer shows; the document doesn't change. One undoable step. |
-| `rejectChange(id \| "all")` | A suggestion is dropped (its insertion goes, its deletion stays, its format is undone). A reviewed block goes back to how it was in the base. One undoable step. |
+| `acceptChange(id)`, `acceptAllChanges` | A suggestion is made (its insertion stays, its deletion goes). A reviewed block's change is taken into the base, so it no longer shows; the document doesn't change. One undoable step. |
+| `rejectChange(id)`, `rejectAllChanges` | A suggestion is dropped (its insertion goes, its deletion stays, its format is undone). A reviewed block goes back to how it was in the base. One undoable step. |
 | `selectChange(target)` | Makes a change current and moves to it, scrolled into view: the change with that id, or the next (`1`) or previous (`-1`), wrapping around. A suggestion's content is selected; for a reviewed block, the cursor goes to its start. |
 | `proposeEdit(command)` | Runs `command` with its edit recorded as a suggestion, in any mode: an agent's or an inline prompt's edit, for someone to accept. Needs `defineSuggestions`. |
 
@@ -86,7 +86,7 @@ Accepting and rejecting suggestions are edits, so they work in the `"edit"` mode
 
 ## The review
 
-`defineReview()` adds a plugin that keeps a base document and shows the current document against it, updating as you edit. `showReview(before)` starts it, with the base as a node, its JSON or HTML; `hideReview()` stops it, and `reviewBaseOf(state)` returns the base, or null.
+`defineReview()` adds a plugin that keeps a base document and shows the current document against it, updating as you edit. `showReview(before)` starts it, with the base as a node, its JSON or HTML; `hideReview` stops it, and `reviewBaseOf(state)` returns the base, or null.
 
 | Shown | As |
 |---|---|
@@ -96,6 +96,8 @@ Accepting and rejecting suggestions are edits, so they work in the `"edit"` mode
 | Deleted words | A widget, `data-review-text="deleted"`, not editable |
 
 Each block and deleted-block widget carries `data-review-id` with its change's id. Another peer's edit shows as a change against the base, and doesn't change which change is current.
+
+An edit diffs again only the top-level blocks it wrote (`changedRanges`), widened to the changes beside them; the changes before it stay as they are and those after it move. Typing in a reviewed document of 10,000 blocks costs a fraction of a millisecond a key, and a binding that replaces the whole document (y-prosemirror) is narrowed to what it changed, through `changedMapping`, rather than diffed whole. Suggestions are found the same way, and `changesOf` is worked out once per state however many hooks read it.
 
 ## React
 

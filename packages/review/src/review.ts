@@ -1,15 +1,26 @@
-import { addEffects, type Content, defineEffect, definePlugin, effectOf, type Extension, isRemoteTransaction, parseContent } from "@editor-components/core";
+import {
+  addEffects,
+  type Content,
+  changedMapping,
+  changedRanges,
+  defineEffect,
+  definePlugin,
+  effectOf,
+  type Extension,
+  isRemoteTransaction,
+  parseContent,
+} from "@editor-components/core";
 import { DOMSerializer, type Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
-import { diffBlocks, type ReviewChange, type ReviewRange } from "./diff";
+import { changeId, diffRegion, type IndexedChange, type ReviewChange, type ReviewRange } from "./diff";
 
 /** A review in progress: the document it compares against, and what changed since. */
 export interface Review {
   /** The document as it was: the side a rejected change goes back to. */
   base: Node;
   /** The changes from `base` to the current document, in document order. */
-  changes: readonly ReviewChange[];
+  changes: readonly IndexedChange[];
   /** The change last moved to with `selectChange`, or the one the cursor is in. */
   current: string | null;
 }
@@ -28,17 +39,95 @@ export function reviewOf(state: EditorState): Review | null {
 
 const contains = (change: ReviewChange, pos: number) => pos >= change.after.from && pos <= change.after.to;
 
-function next(prev: Review | null, tr: Transaction, state: EditorState): Review | null {
+/** Every change from `base` to `doc`. */
+const diffAll = (base: Node, doc: Node) => diffRegion(base, doc, { a: [0, base.childCount], b: [0, doc.childCount], aPos: 0, bPos: 0 });
+
+/** The changes after an edit, and which of the old ones it touched (by id): those to draw again. */
+interface Rediffed {
+  changes: readonly IndexedChange[];
+  stale: ReadonlySet<string>;
+}
+
+/**
+ * The changes after an edit, diffing again only the top-level blocks it wrote, widened to the
+ * changes it touched: the blocks before them are the same, and the ones after only moved. Where
+ * the edit is is `changedRanges`, so a binding that replaces the whole document (y-prosemirror) is
+ * narrowed to what it changed rather than diffed whole.
+ */
+function rediff(prev: Review, tr: Transaction): Rediffed {
+  const ranges = changedRanges([tr]);
+  const { doc, before } = tr;
+  if (!ranges.length) return { changes: prev.changes, stale: new Set() };
+  const delta = doc.content.size - before.content.size;
+  // The blocks around the edit, in the new document; their start is where it is in the old one too.
+  const $from = doc.resolve(Math.min(...ranges.map((r) => r.from)));
+  const $to = doc.resolve(Math.max(...ranges.map((r) => r.to)));
+  let start = $from.posAtIndex($from.index(0), 0);
+  let end = $to.posAtIndex($to.indexAfter(0), 0) - delta;
+  // Widened, in the old document, to every change it touches: a deleted block beside it may pair with a block it added.
+  const touches = (c: ReviewChange) => c.after.from <= end && c.after.to >= start;
+  for (let widened = true; widened; ) {
+    widened = false;
+    for (const c of prev.changes) {
+      if (!touches(c) || (c.after.from >= start && c.after.to <= end)) continue;
+      start = Math.min(start, c.after.from);
+      end = Math.max(end, c.after.to);
+      widened = true;
+    }
+  }
+  const head: IndexedChange[] = [];
+  const tail: IndexedChange[] = [];
+  const stale = new Set<string>();
+  // How far the base is ahead of the old document, at `start` and at `end`.
+  let shiftStart = 0;
+  let shiftEnd = 0;
+  for (const c of prev.changes) {
+    const shift = c.before.to - c.before.from - (c.after.to - c.after.from);
+    if (touches(c)) {
+      stale.add(c.id);
+      shiftEnd += shift;
+    } else if (c.after.to < start) {
+      head.push(c);
+      shiftStart += shift;
+      shiftEnd += shift;
+    } else tail.push(c);
+  }
+  const { base } = prev;
+  const $baseStart = base.resolve(start + shiftStart);
+  const $baseEnd = base.resolve(end + shiftEnd);
+  const $start = doc.resolve(start);
+  const $end = doc.resolve(end + delta);
+  const region = diffRegion(base, doc, {
+    a: [$baseStart.index(0), $baseEnd.index(0)],
+    b: [$start.index(0), $end.index(0)],
+    aPos: start + shiftStart,
+    bPos: start,
+  });
+  // The changes after the edit only moved; one named by its index moves on by the blocks the edit added or took away.
+  const added = doc.childCount - before.childCount;
+  const moved = tail.map((c): IndexedChange => {
+    const index = c.index && ([c.index[0], c.index[1] + added] as const);
+    const id = index ? changeId(c.kind, null, index) : c.id;
+    if (id !== c.id) stale.add(c.id);
+    const after = { from: c.after.from + delta, to: c.after.to + delta };
+    const text = c.text.map((t) => ({ ...t, after: { from: t.after.from + delta, to: t.after.to + delta } }));
+    return { ...c, id, index, after, text };
+  });
+  return { changes: [...head, ...region, ...moved], stale };
+}
+
+function next(prev: Review | null, tr: Transaction, state: EditorState): { review: Review | null; stale: ReadonlySet<string> | null } {
   const base = effectOf(tr, setBase);
-  if (base !== undefined) return base ? { base, changes: diffBlocks(base, tr.doc), current: null } : null;
-  if (!prev) return null;
-  const changes = tr.docChanged ? diffBlocks(prev.base, tr.doc) : prev.changes;
+  if (base !== undefined) return { review: base ? { base, changes: diffAll(base, tr.doc), current: null } : null, stale: null };
+  if (!prev) return { review: null, stale: null };
+  const { changes, stale } = tr.docChanged ? rediff(prev, tr) : { changes: prev.changes, stale: new Set<string>() };
   const chosen = effectOf(tr, setCurrent);
   let current = chosen === undefined ? prev.current : chosen;
   // The cursor moved here into a change makes it current; another peer's edit only maps the cursor.
   if (chosen === undefined && tr.selectionSet && !isRemoteTransaction(tr, state)) current = changes.find((c) => contains(c, tr.selection.head))?.id ?? null;
   if (current && !changes.some((c) => c.id === current)) current = null;
-  return changes === prev.changes && current === prev.current ? prev : { base: prev.base, changes, current };
+  const review = changes === prev.changes && current === prev.current ? prev : { base: prev.base, changes, current };
+  return { review, stale };
 }
 
 /** Removed blocks and words, drawn from the base document with its schema, and not editable. */
@@ -100,48 +189,24 @@ interface Shown {
 }
 
 /**
- * The decorations after an edit: mapped, with those of the changes it made or altered drawn again. A
- * change is the same when it has the same id, kind and base range, sits where the edit mapped it, and
- * is the same block node; then its decorations map as they are.
+ * The decorations after an edit: mapped (through `changedMapping`, so a whole-document replace keeps
+ * them), with those of the changes the edit touched or renamed drawn again.
  */
-function redecorate(prev: Shown, review: Review, tr: Transaction): DecorationSet {
-  const set = prev.decorations.map(tr.mapping, tr.doc);
-  const before = tr.before;
-  const old = new Map(prev.review.changes.map((change) => [change.id, change]));
-  const stale: Decoration[] = [];
-  const add: Decoration[] = [];
-  const kept = new Set<string>();
-  for (const change of review.changes) {
-    const was = old.get(change.id);
-    const from = was && tr.mapping.map(was.after.from, -1);
-    const to = was && tr.mapping.map(was.after.to, 1);
-    if (
-      was &&
-      was.kind === change.kind &&
-      was.before.from === change.before.from &&
-      was.before.to === change.before.to &&
-      from === change.after.from &&
-      to === change.after.to &&
-      (change.kind === "deleted" || before.nodeAt(was.after.from) === tr.doc.nodeAt(change.after.from))
-    )
-      kept.add(change.id);
-    else add.push(...decorate(review, change));
-  }
-  for (const change of prev.review.changes) {
-    if (kept.has(change.id)) continue;
-    const from = tr.mapping.map(change.after.from, -1);
-    const to = tr.mapping.map(change.after.to, 1);
-    stale.push(...set.find(from, to, (spec) => spec.change === change.id));
-  }
-  return set.remove(stale).add(tr.doc, add);
+function redecorate(prev: Shown, review: Review, stale: ReadonlySet<string>, tr: Transaction): DecorationSet {
+  const set = prev.decorations.map(changedMapping(tr), tr.doc);
+  if (!stale.size && review.changes === prev.review.changes) return set;
+  const remove = set.find(undefined, undefined, (spec) => stale.has(spec.change));
+  const kept = new Set(prev.review.changes.filter((c) => !stale.has(c.id)).map((c) => c.id));
+  const add = review.changes.filter((c) => !kept.has(c.id)).flatMap((change) => decorate(review, change));
+  return set.remove(remove).add(tr.doc, add);
 }
 
 function apply(tr: Transaction, prev: Shown | null, state: EditorState): Shown | null {
-  const review = next(prev?.review ?? null, tr, state);
+  const { review, stale } = next(prev?.review ?? null, tr, state);
   if (!review) return null;
-  if (review === prev?.review) return prev;
-  if (!prev || review.base !== prev.review.base) return { review, decorations: decorateAll(tr.doc, review) };
-  return { review, decorations: review.changes === prev.review.changes && !tr.docChanged ? prev.decorations : redecorate(prev, review, tr) };
+  if (review === prev?.review) return tr.docChanged ? { review, decorations: prev.decorations.map(changedMapping(tr), tr.doc) } : prev;
+  if (!prev || !stale || review.base !== prev.review.base) return { review, decorations: decorateAll(tr.doc, review) };
+  return { review, decorations: redecorate(prev, review, stale, tr) };
 }
 
 /**
@@ -172,13 +237,11 @@ export function showReview(before: Content): Command {
 }
 
 /** Stop showing the review. The document stays as it is. */
-export function hideReview(): Command {
-  return (state, dispatch) => {
-    if (!reviewOf(state)) return false;
-    dispatch?.(addEffects(state.tr, setBase.of(null)));
-    return true;
-  };
-}
+export const hideReview: Command = (state, dispatch) => {
+  if (!reviewOf(state)) return false;
+  dispatch?.(addEffects(state.tr, setBase.of(null)));
+  return true;
+};
 
 /** The base a review compares against, or null when none is shown. */
 export const reviewBaseOf = (state: EditorState): Node | null => reviewOf(state)?.base ?? null;
@@ -192,8 +255,8 @@ const find = (state: EditorState, id: string) => {
   return review && change ? { review, change } : null;
 };
 
-/** Undo a block's change: put it, or its text, back as it was in the base. One undoable step. */
-export function revertDiff(id: string): Command {
+/** Reject a block's change: put it, or its text, back as it was in the base. One undoable step. */
+export function rejectDiff(id: string): Command {
   return (state, dispatch) => {
     const found = find(state, id);
     if (!found) return false;
@@ -203,8 +266,8 @@ export function revertDiff(id: string): Command {
   };
 }
 
-/** Keep a block's change: take it into the base, so it no longer shows. The document doesn't change. */
-export function keepDiff(id: string): Command {
+/** Accept a block's change: take it into the base, so it no longer shows. The document doesn't change. */
+export function acceptDiff(id: string): Command {
   return (state, dispatch) => {
     const found = find(state, id);
     if (!found) return false;
@@ -215,8 +278,8 @@ export function keepDiff(id: string): Command {
   };
 }
 
-/** Undo every block's change, as one undoable step. */
-export const revertDiffs: Command = (state, dispatch) => {
+/** Reject every block's change, as one undoable step. */
+export const rejectDiffs: Command = (state, dispatch) => {
   const review = reviewOf(state);
   if (!review?.changes.length) return false;
   if (dispatch) {
@@ -230,8 +293,8 @@ export const revertDiffs: Command = (state, dispatch) => {
   return true;
 };
 
-/** Keep every block's change: the current document becomes the base. */
-export const keepDiffs: Command = (state, dispatch) => {
+/** Accept every block's change: the current document becomes the base. */
+export const acceptDiffs: Command = (state, dispatch) => {
   const review = reviewOf(state);
   if (!review?.changes.length) return false;
   dispatch?.(addEffects(state.tr, setBase.of(state.doc)));
