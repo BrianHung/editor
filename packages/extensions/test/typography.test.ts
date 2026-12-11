@@ -87,6 +87,60 @@ describe("typography", () => {
     expect(typed(text, { symbols: false, fractions: false })).toBe("“a” ‘b’ — … → ≥ ± (c) 1/2 ");
   });
 
+  test("guillemets, multiplication and superscripts are off unless asked for", () => {
+    const text = "<<a>> 2x3 m^2 ";
+    expect(typed(text)).toBe(text);
+    expect(typed(text, { guillemets: true, multiplication: true, superscripts: true })).toBe("«a» 2×3 m² ");
+  });
+
+  test("<< and >> make guillemets", () => {
+    expect(typed("<<Bonjour>> et <<salut>>", { guillemets: true })).toBe("«Bonjour» et «salut»");
+  });
+
+  test("x is × only between two numbers, never in a word or a hex number", () => {
+    const on = { multiplication: true };
+    expect(typed("2x3, 4 x 4, 1.5x2 and 1920x1080 ", on)).toBe("2×3, 4 × 4, 1.5×2 and 1920×1080 ");
+    expect(typed("2x3x4", on)).toBe("2×3×4");
+    expect(typed("a2x3 v1x2 0x1F mix2 2xa 2 x3 2x 3", on)).toBe("a2x3 v1x2 0x1F mix2 2xa 2 x3 2x 3");
+    // Han, kana and Hangul are written without spaces: a number after one is a word of its own.
+    expect(typed("尺寸2x3米", on)).toBe("尺寸2×3米");
+    // Full-width digits, as an IME gives them, are left alone.
+    expect(typed("２x３", on)).toBe("２x３");
+  });
+
+  test("^2 and ^3 are ² and ³", () => {
+    expect(typed("m^2 and cm^3", { superscripts: true })).toBe("m² and cm³");
+  });
+
+  test("≠, ≤ and ≥ from !=, <= and >=, in the math group", () => {
+    expect(typed("a != b, c <= d, e >= f")).toBe("a ≠ b, c ≤ d, e ≥ f");
+    expect(typed("a != b", { math: false })).toBe("a != b");
+  });
+
+  test("Backspace takes back a guillemet, a × and a ²", () => {
+    const { type, press, view } = page({ guillemets: true, multiplication: true, superscripts: true });
+    type("<<");
+    press("Backspace");
+    expect(view.state.doc.textContent).toBe("<<");
+    type(" 2x3");
+    expect(view.state.doc.textContent).toBe("<< 2×3");
+    press("Backspace");
+    expect(view.state.doc.textContent).toBe("<< 2x3");
+    type(" m^2");
+    press("Backspace");
+    expect(view.state.doc.textContent).toBe("<< 2x3 m^2");
+  });
+
+  test("none of them while an IME composes; they run on what it gave once it ends", async () => {
+    const { type, view } = page({ guillemets: true, multiplication: true, superscripts: true });
+    view.dom.dispatchEvent(new CompositionEvent("compositionstart", { data: "" }));
+    type("2x3");
+    expect(view.state.doc.textContent).toBe("2x3");
+    view.dom.dispatchEvent(new CompositionEvent("compositionend", { data: "" }));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(view.state.doc.textContent).toBe("2×3");
+  });
+
   test("Backspace right after a conversion takes it back", () => {
     const { type, press, view } = page();
     type("don'");
@@ -123,6 +177,10 @@ describe("typography", () => {
     select(2);
     type(`"x"...(c)`);
     expect(doc()).toBe(`doc(paragraph(code("a\\"x\\"...(c)b")))`);
+    const extras = page({ guillemets: true, multiplication: true, superscripts: true }, "<p><code>ab</code></p>");
+    extras.select(2);
+    extras.type("<<2x3^2");
+    expect(extras.doc()).toBe(`doc(paragraph(code("a<<2x3^2b")))`);
     const code = page();
     code.type("```");
     code.type(`it's "x"...`);

@@ -57,7 +57,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `definePlaceholder` | Text on an empty block, as `data-placeholder`, and the editor's `aria-placeholder` while the document is empty. Opt-in |
 | `defineFocusMode` | Every block but the one with the cursor fades; `setFocusMode(on)` and `toggleFocusMode()`. Opt-in |
 | `defineInvisibleCharacters` | Spaces as ·, line breaks as ¬ and each paragraph's end as ¶, as decorations only; `setInvisibleCharacters(visible)`, `toggleInvisibleCharacters()`, `isInvisibleCharacters(state)`. Opt-in. See [Invisible characters](#invisible-characters) |
-| `defineTypography` | Smart quotes and apostrophes, `--` —, `...` …, `->` →, `<-` ←, `>=` ≥, `<=` ≤, `!=` ≠, `+/-` ±, `(c)` ©, `(r)` ®, `(tm)` ™, `1/2` ½, `1/4` ¼, `3/4` ¾; each group off with an option. Opt-in. See [Typography](#typography) |
+| `defineTypography` | Smart quotes and apostrophes, `--` —, `...` …, `->` →, `<-` ←, `>=` ≥, `<=` ≤, `!=` ≠, `+/-` ±, `(c)` ©, `(r)` ®, `(tm)` ™, `1/2` ½, `1/4` ¼, `3/4` ¾; each group off with an option; `<<` «, `2x3` 2×3 and `^2` ² on with theirs. Opt-in. See [Typography](#typography) |
 
 Pasting Markdown, and Markdown in and out, are [`@editor-components/markdown`](../markdown/README.md). Each feature's Markdown rule is in `@editor-components/extensions/markdown`: `defineExtensionsMarkdown()` adds all of them.
 
@@ -65,7 +65,7 @@ Pasting Markdown, and Markdown in and out, are [`@editor-components/markdown`](.
 
 ### Typography
 
-`defineTypography(options?)` replaces what you type with its typographic character, as Tiptap's Typography does, through prosemirror-inputrules (its own `smartQuotes` and `ellipsis`). Never in a code block or inline code. Backspace right after a replacement takes it back, as it does any input rule's (core's `defineInputRule` binds it once), with or without `defineHistory`. Each group is on unless its option is `false`:
+`defineTypography(options?)` replaces what you type with its typographic character, as Tiptap's Typography does, through prosemirror-inputrules (its own `smartQuotes` and `ellipsis`). Never in a code block or inline code. Backspace right after a replacement takes it back, as it does any input rule's (core's `defineInputRule` binds it once), with or without `defineHistory`. None runs while an IME composes; each runs on what the IME gave once it ends, and only on ASCII signs and digits, so full-width ones typed in Chinese or Japanese stay. The groups Notion has are on unless their option is `false`:
 
 | Option | Typed | Becomes |
 |---|---|---|
@@ -77,7 +77,15 @@ Pasting Markdown, and Markdown in and out, are [`@editor-components/markdown`](.
 | `symbols` | `(c)` `(r)` `(tm)` | © ® ™, in either case |
 | `fractions` | `1/2` `1/4` `3/4` | ½ ¼ ¾, as a word of their own once a space follows, so 1/2/2026 stays |
 
-`defineTypography({ quotes: false, symbols: false })` keeps straight quotes and `(c)`. Notion, measured on a scratch page, replaces quotes, `--` (at once, on the second dash), `...`, the arrows, ≥, ≤ and ≠, but not ±, ©, ®, ™ or fractions, and its Backspace deletes the replacement rather than taking it back.
+Three more, which Notion doesn't have, are off unless their option is `true`:
+
+| Option | Typed | Becomes |
+|---|---|---|
+| `guillemets` | `<<` `>>` | « » |
+| `multiplication` | `2x3` `4 x 4` | 2×3 4 × 4, as the second number's first digit is typed, with a space on both sides of the `x` or neither. Never in a word (`a2x3`, `v1x2`) or a hex number (`0x1F`); after Han, kana or Hangul, which have no spaces, a number is a word of its own (`尺寸2×3`) |
+| `superscripts` | `^2` `^3` | ² ³ |
+
+`defineTypography({ quotes: false, symbols: false })` keeps straight quotes and `(c)`; `defineTypography({ guillemets: true, multiplication: true, superscripts: true })` adds the rest of Tiptap's. Notion, measured on a scratch page, replaces quotes, `--` (at once, on the second dash), `...`, the arrows, ≥, ≤ and ≠, but not ±, ©, ®, ™ or fractions, and its Backspace deletes the replacement rather than taking it back.
 
 ### Invisible characters
 
