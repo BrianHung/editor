@@ -5,7 +5,7 @@ The changes between two documents, shown in place block by block, and edits sugg
 ## Installation
 
 ```bash
-npm i @editor-components/review
+npm i -E @editor-components/review@alpha
 ```
 
 ## Usage

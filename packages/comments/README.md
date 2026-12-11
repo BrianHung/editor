@@ -5,7 +5,7 @@ Comment anchors for `@editor-components/core`: ranges of text that follow every 
 ## Installation
 
 ```bash
-npm i @editor-components/comments
+npm i -E @editor-components/comments@alpha
 ```
 
 ## Usage

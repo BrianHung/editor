@@ -7,7 +7,7 @@ Each code block keeps a live tokenizer. An edit is sent to it as an edit, the to
 ## Installation
 
 ```bash
-npm i @editor-components/code-highlights @pierre/highlights
+npm i -E @editor-components/code-highlights@alpha @pierre/highlights
 ```
 
 ## Usage

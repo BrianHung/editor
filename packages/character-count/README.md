@@ -5,7 +5,7 @@ Characters and words for `@editor-components/core`, for the whole document or th
 ## Installation
 
 ```bash
-npm i @editor-components/character-count
+npm i -E @editor-components/character-count@alpha
 ```
 
 ## Counting

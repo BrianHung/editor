@@ -5,7 +5,7 @@ A handle beside the block under the pointer, for an `@editor-components/react` e
 ## Installation
 
 ```bash
-npm i @editor-components/block-handle @editor-components/react @editor-components/core @editor-components/extensions
+npm i -E @editor-components/block-handle@alpha @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha
 ```
 
 ## Usage

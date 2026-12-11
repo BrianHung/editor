@@ -5,7 +5,7 @@ Nodes, marks, keys and input rules for `@editor-components/core`, one extension 
 ## Installation
 
 ```bash
-npm i @editor-components/extensions @editor-components/core
+npm i -E @editor-components/extensions@alpha @editor-components/core@alpha
 ```
 
 `defineBasicExtension()`, in `@editor-components/extensions/basic`, also needs `@editor-components/code-block`.

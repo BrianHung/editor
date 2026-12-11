@@ -5,7 +5,7 @@ Markdown in and out for `@editor-components/core`: `toMarkdown(doc)` and `fromMa
 ## Installation
 
 ```bash
-npm i @editor-components/markdown prosemirror-markdown
+npm i -E @editor-components/markdown@alpha prosemirror-markdown
 ```
 
 ## Usage

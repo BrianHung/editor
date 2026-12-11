@@ -5,7 +5,7 @@ Inline mentions for `@editor-components/core`: people, pages, issues, channels, 
 ## Installation
 
 ```bash
-npm i @editor-components/mentions
+npm i -E @editor-components/mentions@alpha
 ```
 
 ## Usage

@@ -5,7 +5,7 @@ Tables for `@editor-components/core`, on [prosemirror-tables](https://github.com
 ## Installation
 
 ```bash
-npm i @editor-components/table
+npm i -E @editor-components/table@alpha
 ```
 
 The `/react` entry also needs `react-aria`, a peer, so an app that already uses React Aria keeps one copy.

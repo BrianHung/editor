@@ -287,7 +287,8 @@
         "@editor-components/react@1.0.0-alpha.0",
         "@editor-components/toolbar@1.0.0-alpha.0",
         "prosemirror-state",
-        "prosemirror-view"
+        "prosemirror-view",
+        "react-aria"
       ],
       "registryDependencies": [
         "utils",
@@ -376,7 +377,8 @@
         "@base-ui/react",
         "@editor-components/media@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
-        "@editor-components/toolbar@1.0.0-alpha.0"
+        "@editor-components/toolbar@1.0.0-alpha.0",
+        "react-aria"
       ],
       "registryDependencies": [
         "utils",
@@ -652,7 +654,10 @@
         "@base-ui/react",
         "@editor-components/find@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0",
-        "@editor-components/toolbar@1.0.0-alpha.0"
+        "@editor-components/toolbar@1.0.0-alpha.0",
+        "react-aria",
+        "react-stately",
+        "@react-aria/live-announcer"
       ],
       "registryDependencies": [
         "utils",
@@ -696,7 +701,8 @@
       "dependencies": [
         "@base-ui/react",
         "@editor-components/react@1.0.0-alpha.0",
-        "@editor-components/table@1.0.0-alpha.0"
+        "@editor-components/table@1.0.0-alpha.0",
+        "react-aria"
       ],
       "registryDependencies": [
         "https://editor-components.brianhung.me/r/editor-menu.json",
@@ -718,7 +724,8 @@
       "dependencies": [
         "@base-ui/react",
         "@editor-components/link-popover@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@editor-components/react@1.0.0-alpha.0",
+        "react-aria"
       ],
       "registryDependencies": [
         "utils"
@@ -758,7 +765,8 @@
       "dependencies": [
         "@base-ui/react",
         "@editor-components/link-popover@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@editor-components/react@1.0.0-alpha.0",
+        "react-aria"
       ],
       "registryDependencies": [
         "utils",
@@ -801,7 +809,8 @@
       "dependencies": [
         "@base-ui/react",
         "@editor-components/page@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@editor-components/react@1.0.0-alpha.0",
+        "react-aria"
       ],
       "registryDependencies": [
         "utils",

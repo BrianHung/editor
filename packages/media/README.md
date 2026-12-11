@@ -5,7 +5,7 @@ Images, videos and files for `@editor-components/core`, and the layer every medi
 ## Installation
 
 ```bash
-npm i @editor-components/media
+npm i -E @editor-components/media@alpha
 ```
 
 ## Usage

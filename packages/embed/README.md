@@ -5,7 +5,7 @@ Embedded pages and link cards for `@editor-components/core`: an `embed` node tha
 ## Installation
 
 ```bash
-npm i @editor-components/embed
+npm i -E @editor-components/embed@alpha
 ```
 
 ## Usage

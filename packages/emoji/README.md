@@ -7,7 +7,7 @@ The data, search, and picker come from [emoji-components](https://emoji.brianhun
 ## Installation
 
 ```bash
-npm i @editor-components/emoji
+npm i -E @editor-components/emoji@alpha
 ```
 
 The data comes from `@emoji-components/core`. For the `:` menu, also install `@editor-components/autocomplete`; for the React picker, `emoji-components`. The emoji-components packages are prereleases, pinned to `1.0.0-alpha.4`.

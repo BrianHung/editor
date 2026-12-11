@@ -11,7 +11,8 @@
     "@editor-components/react@1.0.0-alpha.0",
     "@editor-components/toolbar@1.0.0-alpha.0",
     "prosemirror-state",
-    "prosemirror-view"
+    "prosemirror-view",
+    "react-aria"
   ],
   "registryDependencies": [
     "utils",

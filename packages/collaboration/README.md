@@ -7,7 +7,7 @@ The core takes people with positions in this document. Adapters for Yjs, Loro an
 ## Installation
 
 ```bash
-npm i @editor-components/collaboration
+npm i -E @editor-components/collaboration@alpha
 ```
 
 Each adapter's libraries are optional peer dependencies: install the ones for your binding.

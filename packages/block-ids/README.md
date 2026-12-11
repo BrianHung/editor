@@ -5,7 +5,7 @@ Stable ids on blocks. Each id is kept in the node's own `id` attribute, so it tr
 ## Installation
 
 ```bash
-npm i @editor-components/block-ids
+npm i -E @editor-components/block-ids@alpha
 ```
 
 ## Usage

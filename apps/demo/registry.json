@@ -238,7 +238,8 @@
         "@editor-components/react",
         "@editor-components/toolbar",
         "prosemirror-state",
-        "prosemirror-view"
+        "prosemirror-view",
+        "react-aria"
       ],
       "registryDependencies": [
         "utils",
@@ -302,7 +303,7 @@
       "type": "registry:ui",
       "title": "Media Controls",
       "description": "The parts image, video and embed controls are made of: a toolbar in a media block's top corner (alignment, caption, the original, replace, delete), and a picker under an empty block with tabs, a link field and an upload button. On Base UI.",
-      "dependencies": ["@base-ui/react", "@editor-components/media", "@editor-components/react", "@editor-components/toolbar"],
+      "dependencies": ["@base-ui/react", "@editor-components/media", "@editor-components/react", "@editor-components/toolbar", "react-aria"],
       "registryDependencies": [
         "utils",
         "https://editor-components.brianhung.me/r/editor-menu.json",
@@ -532,7 +533,15 @@
       "type": "registry:ui",
       "title": "Find Bar",
       "description": "Find and replace in a Base UI popover at the editor's top right, with options for case, whole words and regular expressions. Needs defineFind.",
-      "dependencies": ["@base-ui/react", "@editor-components/find", "@editor-components/react", "@editor-components/toolbar"],
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/find",
+        "@editor-components/react",
+        "@editor-components/toolbar",
+        "react-aria",
+        "react-stately",
+        "@react-aria/live-announcer"
+      ],
       "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
         {
@@ -565,7 +574,7 @@
       "type": "registry:ui",
       "title": "Table Controls",
       "description": "Grips on the hovered table's row and column, each with a menu of the table's header row and header column switches and what to do to the line, and + bars that add a line on click or several on a drag. Needs defineTable.",
-      "dependencies": ["@base-ui/react", "@editor-components/react", "@editor-components/table"],
+      "dependencies": ["@base-ui/react", "@editor-components/react", "@editor-components/table", "react-aria"],
       "registryDependencies": [
         "https://editor-components.brianhung.me/r/editor-menu.json",
         "https://editor-components.brianhung.me/r/editor-tooltip.json",
@@ -583,7 +592,7 @@
       "type": "registry:ui",
       "title": "Link Preview",
       "description": "A card under the link or mention the pointer rests on, or the selection is on, in a Base UI preview card. You say what it holds, from the link's address or the mention's id; it can load.",
-      "dependencies": ["@base-ui/react", "@editor-components/link-popover", "@editor-components/react"],
+      "dependencies": ["@base-ui/react", "@editor-components/link-popover", "@editor-components/react", "react-aria"],
       "registryDependencies": ["utils"],
       "files": [
         {
@@ -611,7 +620,7 @@
       "type": "registry:ui",
       "title": "Link Popover",
       "description": "The link at the cursor in a Base UI popover: open, copy, edit or remove it; ⌘K edits. Needs defineLink; adds defineLinkPopover.",
-      "dependencies": ["@base-ui/react", "@editor-components/link-popover", "@editor-components/react"],
+      "dependencies": ["@base-ui/react", "@editor-components/link-popover", "@editor-components/react", "react-aria"],
       "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
         {
@@ -643,7 +652,7 @@
       "type": "registry:ui",
       "title": "Page Header",
       "description": "A page's header above its title: a cover across the page (Change cover, Reposition), an icon over its edge, and Add icon and Add cover on hover; and the page's appearance settings (typeface, small text, full width) for a menu. On Base UI.",
-      "dependencies": ["@base-ui/react", "@editor-components/page", "@editor-components/react"],
+      "dependencies": ["@base-ui/react", "@editor-components/page", "@editor-components/react", "react-aria"],
       "registryDependencies": [
         "utils",
         "https://editor-components.brianhung.me/r/editor-icons.json",

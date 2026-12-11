@@ -7,7 +7,8 @@
     "@base-ui/react",
     "@editor-components/media@1.0.0-alpha.0",
     "@editor-components/react@1.0.0-alpha.0",
-    "@editor-components/toolbar@1.0.0-alpha.0"
+    "@editor-components/toolbar@1.0.0-alpha.0",
+    "react-aria"
   ],
   "registryDependencies": [
     "utils",

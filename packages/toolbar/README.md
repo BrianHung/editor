@@ -5,7 +5,7 @@ Toolbars for an `@editor-components/react` editor: headless parts whose buttons 
 ## Installation
 
 ```bash
-npm i @editor-components/toolbar @editor-components/react @editor-components/core react-aria
+npm i -E @editor-components/toolbar@alpha @editor-components/react@alpha @editor-components/core@alpha react-aria
 ```
 
 `react-aria` is a peer, so an app that already uses React Aria keeps one copy.

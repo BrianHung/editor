@@ -5,7 +5,7 @@ Links' interface for an `@editor-components/react` editor: a popover to open, co
 ## Installation
 
 ```bash
-npm i @editor-components/link-popover @editor-components/react @editor-components/core @editor-components/extensions react-aria
+npm i -E @editor-components/link-popover@alpha @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha react-aria
 ```
 
 `react-aria` is a peer, so an app that already uses React Aria keeps one copy.

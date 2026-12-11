@@ -7,7 +7,10 @@
     "@base-ui/react",
     "@editor-components/find@1.0.0-alpha.0",
     "@editor-components/react@1.0.0-alpha.0",
-    "@editor-components/toolbar@1.0.0-alpha.0"
+    "@editor-components/toolbar@1.0.0-alpha.0",
+    "react-aria",
+    "react-stately",
+    "@react-aria/live-announcer"
   ],
   "registryDependencies": [
     "utils",
