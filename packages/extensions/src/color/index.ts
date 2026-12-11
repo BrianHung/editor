@@ -1,5 +1,5 @@
 import { defineCommand, defineMarks, defineNodeAttr, Priority, union } from "@editor-components/core";
-import { DOMSerializer, type Mark, type MarkType, type Node, type NodeType, type Schema } from "prosemirror-model";
+import { type DOMOutputSpec, DOMSerializer, type Mark, type MarkType, type NodeType, type Schema } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
 
 /**
@@ -41,9 +41,6 @@ export interface ColorAttrs {
 
 const KINDS: readonly ColorKind[] = ["color", "background"];
 const CSS_PROPERTY: Record<ColorKind, string> = { color: "color", background: "background-color" };
-
-/** The resolver `colorSerializer` writes with, while it writes; serializing is synchronous. */
-let writing: ColorResolver | null = null;
 
 /** `data-color`, `data-background` and the resolved `style` for an element. */
 function colorDOMAttrs(attrs: Partial<ColorAttrs>, resolve: ColorResolver): Record<string, string> {
@@ -292,7 +289,7 @@ export function defineColor({ resolve = resolveColor, paste = dropPastedColor, b
       attr: kind,
       default: null,
       validate: "string|null",
-      toDOM: (value) => (typeof value === "string" ? colorDOMAttrs({ [kind]: value }, writing ?? resolve) : null),
+      toDOM: (value) => (typeof value === "string" ? colorDOMAttrs({ [kind]: value }, resolve) : null),
       parseDOM: (dom) => attrOf(dom, `data-${kind}`),
     });
   return union(
@@ -322,7 +319,7 @@ export function defineColor({ resolve = resolveColor, paste = dropPastedColor, b
             },
           },
         ],
-        toDOM: (mark) => [mark.attrs.background ? "mark" : "span", colorDOMAttrs(mark.attrs, writing ?? resolve), 0],
+        toDOM: (mark) => [mark.attrs.background ? "mark" : "span", colorDOMAttrs(mark.attrs, resolve), 0],
       },
     }),
     nodeTypes.size ? union(blockAttr("color"), blockAttr("background")) : union(),
@@ -382,21 +379,39 @@ const paletteResolver =
 export function colorSerializer(schema: Schema, colors: ColorResolver | { palette: Palette; scheme: "light" | "dark" }): DOMSerializer {
   const resolve = typeof colors === "function" ? colors : paletteResolver(colors.palette, colors.scheme);
   const base = DOMSerializer.fromSchema(schema);
-  const during = <T>(run: () => T): T => {
-    const previous = writing;
-    writing = resolve;
-    try {
-      return run();
-    } finally {
-      writing = previous;
-    }
-  };
-  return new (class extends DOMSerializer {
-    override serializeFragment(...args: Parameters<DOMSerializer["serializeFragment"]>) {
-      return during(() => super.serializeFragment(...args));
-    }
-    override serializeNode(node: Node, options?: { document?: Document }) {
-      return during(() => super.serializeNode(node, options));
-    }
-  })(base.nodes, base.marks);
+  const nodes = { ...base.nodes };
+  // A block's colors are written by its own toDOM with the editor's resolver: it writes the block
+  // without them, and they are added with this one.
+  for (const [name, type] of Object.entries(schema.nodes)) {
+    const write = base.nodes[name];
+    const attrs = type.spec.attrs;
+    if (!write || !attrs || !KINDS.every((kind) => kind in attrs)) continue;
+    nodes[name] = (node) => {
+      if (!node.attrs.color && !node.attrs.background) return write(node);
+      const plain = node.type.create({ ...node.attrs, color: null, background: null }, node.content, node.marks);
+      return withAttrs(write(plain), colorDOMAttrs(node.attrs, resolve));
+    };
+  }
+  const marks = { ...base.marks };
+  if (schema.marks.color) marks.color = (mark) => [mark.attrs.background ? "mark" : "span", colorDOMAttrs(mark.attrs, resolve), 0];
+  return new DOMSerializer(nodes, marks);
+}
+
+/** A DOMOutputSpec array's attributes object, second in it: not a child spec or a DOM node. */
+const isAttrs = (value: unknown): value is Record<string, string> =>
+  typeof value === "object" && value !== null && !Array.isArray(value) && !("nodeType" in value);
+
+/** `spec` with `attrs` on its outer element, a style after the one it has. */
+function withAttrs(spec: DOMOutputSpec, attrs: Record<string, string>): DOMOutputSpec {
+  const join = (key: string, before: string | null | undefined, value: string) => (key === "style" && before ? `${before}; ${value}` : value);
+  if (Array.isArray(spec)) {
+    const [tag, second, ...rest] = spec;
+    const own = isAttrs(second) ? second : null;
+    const merged: Record<string, string> = { ...own };
+    for (const [key, value] of Object.entries(attrs)) merged[key] = join(key, merged[key], value);
+    return own ? [tag, merged, ...rest] : [tag, merged, ...(second === undefined ? [] : [second]), ...rest];
+  }
+  const dom = typeof spec === "object" && spec !== null && "dom" in spec ? spec.dom : spec;
+  if (dom instanceof HTMLElement) for (const [key, value] of Object.entries(attrs)) dom.setAttribute(key, join(key, dom.getAttribute(key), value));
+  return spec;
 }

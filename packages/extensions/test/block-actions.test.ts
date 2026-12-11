@@ -168,6 +168,22 @@ describe("colors", () => {
     expect([style.textAlign, style.backgroundColor]).toEqual(["center", "var(--editor-background-gray)"]);
   });
 
+  test("a palette's HTML writes blocks' colors with its values, beside their other styles, and a mark inside one too", () => {
+    const palette = { gray: { color: "#787774", background: { light: "#f1f1ef", dark: "#2f2f2f" } } };
+    current = setup(union(defineDoc(), defineText(), defineParagraph(), defineTextAlign(), defineColor({ blocks: ["paragraph"] })), "<p>x</p><p>y</p>");
+    current.run(setTextAlign("center"));
+    current.run(setBlockColor({ background: "gray" }));
+    current.select(4, 5);
+    current.run(setColor("gray"));
+    const { doc, schema } = current.view.state;
+    const html = getHTML(doc, { serializer: colorSerializer(schema, { palette, scheme: "dark" }) });
+    expect(html).toBe(
+      '<p style="text-align: center; background-color: rgb(47, 47, 47);" data-background="gray">x</p><p><span data-color="gray" style="color: rgb(120, 119, 116);">y</span></p>',
+    );
+    // The editor's own HTML is as it was.
+    expect(getHTML(doc)).toContain("var(--editor-background-gray)");
+  });
+
   test("subscript and superscript replace each other", () => {
     const { view, select, press } = page("<p>x2</p>");
     select(2, 3);
