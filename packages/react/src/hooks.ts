@@ -1,7 +1,17 @@
-import { type Compartment, type EditorMode, type Extension, isEditable, modeOf } from "@editor-components/core";
+import {
+  type Compartment,
+  defineKeymap,
+  type EditorMode,
+  type Extension,
+  isEditable,
+  type KeyBindings,
+  modeOf,
+  Priority,
+  withPriority,
+} from "@editor-components/core";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { useCallback, useRef, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
 import { useEditorContext } from "./context";
 import { useIsomorphicLayoutEffect } from "./layout-effect";
 
@@ -90,6 +100,42 @@ export function useExtension(extension: Extension | null | undefined): void {
   const { addExtension } = useEditorContext("useExtension");
   // Before paint, so the editor has it before the first key can reach it.
   useIsomorphicLayoutEffect(() => (extension ? addExtension(extension) : undefined), [addExtension, extension]);
+}
+
+/** Options for `useKeymap`. */
+export interface UseKeymapOptions {
+  /** Where its keys sit among the editor's: default, so above a named command's (low) and below a menu's (highest). */
+  priority?: Priority;
+}
+
+/**
+ * Keys bound while the component is mounted: `useKeymap({ "Mod-m": () => (setOpen(true), true) })`,
+ * for a control of your own (a model picker on ⌘M). Sugar for `useExtension(withPriority(defineKeymap(keys), priority))`:
+ * each key runs the command of the latest render, so `keys` can be a new object every time; the
+ * keymap is made again only when its keys' names, or the priority, change. `null` unbinds a key below.
+ */
+export function useKeymap(keys: KeyBindings, { priority = Priority.default }: UseKeymapOptions = {}): void {
+  const latest = useRef(keys);
+  latest.current = keys;
+  const names = Object.keys(keys).join("\n");
+  const extension = useMemo(
+    () =>
+      withPriority(
+        defineKeymap(
+          Object.fromEntries(
+            names
+              .split("\n")
+              .filter(Boolean)
+              .map((key): [string, Command | null] =>
+                latest.current[key] === null ? [key, null] : [key, (state, dispatch, view) => latest.current[key]?.(state, dispatch, view) ?? false],
+              ),
+          ),
+        ),
+        priority,
+      ),
+    [names, priority],
+  );
+  useExtension(extension);
 }
 
 /**

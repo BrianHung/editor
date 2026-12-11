@@ -1,4 +1,17 @@
-import { addEffects, defineCompartment, defineFacet, defineKeymap, type EditorMode, facetValue, isActive, remote, union } from "@editor-components/core";
+import {
+  addEffects,
+  defineCommand,
+  defineCompartment,
+  defineFacet,
+  defineKeymap,
+  type EditorMode,
+  facetValue,
+  isActive,
+  Priority,
+  remote,
+  union,
+  withPriority,
+} from "@editor-components/core";
 import { defineDoc, defineParagraph, defineText, toggleBold } from "@editor-components/extensions";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { StrictMode, startTransition, useState } from "react";
@@ -19,6 +32,7 @@ import {
   useEditorState,
   useEditorView,
   useExtension,
+  useKeymap,
   useMode,
 } from "../src";
 
@@ -133,6 +147,54 @@ test("useExtension adds an extension while a component is mounted, and takes it 
     view.dispatch(view.state.tr.insertText("!", 3));
   });
   expect(document.querySelector("[data-slot=editor-content]")!.textContent).toBe("hi!");
+});
+
+/** A control of the app's own with a shortcut while it is mounted: the latest `label` is what runs. */
+function Shortcut({ label, ran, priority }: { label: string; ran: string[]; priority?: Priority }) {
+  useKeymap({ Enter: () => (ran.push(label), true), "Mod-m": () => (ran.push(`${label} ⌘M`), true) }, { priority });
+  return null;
+}
+
+/** A preset's send, on Enter at its command's priority (low), and a menu's Enter at the highest, open or not. */
+const keymapRan: string[] = [];
+const sendCommand = defineCommand({ name: "send", keys: ["Enter"], fallback: () => (keymapRan.push("send"), true) });
+const menuOpen = { current: false };
+const menuKeys = withPriority(defineKeymap({ Enter: () => menuOpen.current && (keymapRan.push("menu"), true) }), Priority.highest);
+const keymapExtension = union(defineDoc(), defineParagraph(), defineText(), sendCommand.keymap, menuKeys);
+
+function KeymapHost({ shortcut, label = "picker" }: { shortcut: boolean; label?: string }) {
+  return (
+    <Editor.Root extension={keymapExtension}>
+      <Probe />
+      <Editor.Content />
+      {shortcut && <Shortcut label={label} ran={keymapRan} />}
+    </Editor.Root>
+  );
+}
+
+test("useKeymap binds keys while mounted, runs the latest commands, and sits between a preset's command and a menu", async () => {
+  const ran = keymapRan;
+  const press = (key: string, ctrlKey = false) => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key, ctrlKey })));
+  const { rerender } = render(<KeymapHost shortcut={false} />);
+  await act(async () => {});
+  press("Enter");
+  expect(ran).toEqual(["send"]);
+  rerender(<KeymapHost shortcut={true} />);
+  await act(async () => {});
+  press("Enter");
+  press("m", true);
+  // A new label is a new command, not a new keymap: the latest runs.
+  rerender(<KeymapHost shortcut={true} label="model" />);
+  await act(async () => {});
+  press("m", true);
+  menuOpen.current = true;
+  press("Enter");
+  menuOpen.current = false;
+  rerender(<KeymapHost shortcut={false} />);
+  await act(async () => {});
+  press("Enter");
+  expect(press("m", true)).toBeFalsy();
+  expect(ran).toEqual(["send", "picker", "picker ⌘M", "model ⌘M", "menu", "send"]);
 });
 
 let renders = 0;

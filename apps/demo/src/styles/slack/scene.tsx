@@ -8,7 +8,8 @@ import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { cn } from "@/lib/utils";
 import { ld, SceneFrame } from "../kit";
 import { people } from "../people";
-import { SlackComposer } from "./composer";
+import { MessageComposer } from "@/components/message-composer";
+import { SlackComposer, slackMessage } from "./composer";
 
 type Message = { id: number; author: string; color: string; time: string; text: string; doc?: Node };
 
@@ -31,6 +32,12 @@ const CHANNELS = ["announcements", "design", "general", "random"];
 
 export function SlackScene() {
   const [messages, setMessages] = useState(INITIAL);
+  // The message open to edit: ↑ in the empty box opens your last, as in Slack.
+  const [editing, setEditing] = useState<number | null>(null);
+  const save = (id: number, text: string, doc: Node) => {
+    setMessages((ms) => ms.map((m) => (m.id === id ? { ...m, text, doc } : m)));
+    setEditing(null);
+  };
   const list = useRef<HTMLDivElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: scrolls to the newest message
   useEffect(() => {
@@ -66,7 +73,7 @@ export function SlackScene() {
                     {m.time.replace(/ [AP]M$/, "")}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <MessageText text={m.text} doc={m.doc} />
+                    {editing === m.id ? <EditBox message={m} onSave={save} onCancel={() => setEditing(null)} /> : <MessageText text={m.text} doc={m.doc} />}
                   </div>
                 </div>
               ) : (
@@ -85,7 +92,7 @@ export function SlackScene() {
                         {m.time}
                       </span>
                     </div>
-                    <MessageText text={m.text} doc={m.doc} />
+                    {editing === m.id ? <EditBox message={m} onSave={save} onCancel={() => setEditing(null)} /> : <MessageText text={m.text} doc={m.doc} />}
                   </div>
                 </div>
               );
@@ -96,6 +103,7 @@ export function SlackScene() {
         <div className="shrink-0 px-5 pb-1">
           <SlackComposer
             onSend={({ text, doc }) => setMessages((m) => [...m, { id: Date.now(), author: "Ada Lovelace", color: "#e8912d", time: "now", text, doc }])}
+            onEditLast={() => setEditing([...messages].reverse().find((m) => m.author === ME)?.id ?? null)}
           />
         </div>
       </div>
@@ -126,6 +134,37 @@ function Tabs() {
         <SFPlus size={14} />
       </span>
     </div>
+  );
+}
+
+/** You, in the demo: the messages ↑ edits. */
+const ME = "Ada Lovelace";
+
+/** A plain message as a document, to edit. */
+const plain = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: text ? [{ type: "text", text }] : [] }] });
+
+/** Your message, open to edit in place: Slack's keys, with Cancel and Save; Escape cancels, Enter saves. */
+function EditBox({ message, onSave, onCancel }: { message: Message; onSave: (id: number, text: string, doc: Node) => void; onCancel: () => void }) {
+  const [extension] = useState(slackMessage);
+  return (
+    <MessageComposer
+      editing
+      autoFocus
+      extension={extension}
+      defaultContent={message.doc ?? plain(message.text)}
+      onSend={({ text, doc }) => onSave(message.id, text, doc)}
+      onCancel={onCancel}
+      className="mt-1"
+    >
+      <MessageComposer.Content className="min-h-[38.5px] py-2" />
+      <MessageComposer.Footer className="px-1.5 py-1.5">
+        <MessageComposer.Start />
+        <MessageComposer.End className="gap-2">
+          <MessageComposer.Cancel />
+          <MessageComposer.Send />
+        </MessageComposer.End>
+      </MessageComposer.Footer>
+    </MessageComposer>
   );
 }
 

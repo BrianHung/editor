@@ -1,5 +1,16 @@
 export * as Editor from "./index.parts";
-export { shallowEqual, useCommand, useCompartment, useEditable, useEditorState, useMode, useEditorView, useExtension } from "./hooks";
+export {
+  shallowEqual,
+  type UseKeymapOptions,
+  useCommand,
+  useCompartment,
+  useEditable,
+  useEditorState,
+  useEditorView,
+  useExtension,
+  useKeymap,
+  useMode,
+} from "./hooks";
 export {
   defineMarkComponents,
   defineNodeComponents,

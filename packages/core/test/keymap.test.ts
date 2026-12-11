@@ -1,0 +1,82 @@
+import type { Command } from "prosemirror-state";
+import { EditorView } from "prosemirror-view";
+import { afterEach, describe, expect, test } from "vitest";
+import { createState, defineCommand, defineKeymap, defineNodes, type Extension, Priority, union, withPriority } from "../src";
+
+const base = defineNodes({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
+
+let view: EditorView | undefined;
+afterEach(() => view?.destroy());
+
+/** What each key press ran: the name of the first binding that took it, or null when none did. */
+function keys(extension: Extension) {
+  view = new EditorView(document.createElement("div"), { state: createState(union(base, extension)) });
+  const mounted = view;
+  return (combo: string) => {
+    const parts = combo.split("-");
+    const key = parts.pop() ?? combo;
+    const event = new KeyboardEvent("keydown", { key, ctrlKey: parts.includes("Mod"), shiftKey: parts.includes("Shift"), cancelable: true });
+    ran = null;
+    mounted.someProp("handleKeyDown", (f) => f(mounted, event));
+    return ran;
+  };
+}
+
+let ran: string | null = null;
+const named =
+  (name: string, applies = true): Command =>
+  () => {
+    if (applies) ran = name;
+    return applies;
+  };
+
+describe("keymaps", () => {
+  test("a key a higher keymap binds to null reaches no lower keymap, in any modifier order", () => {
+    const press = keys(
+      union(
+        defineKeymap({ Tab: named("indent"), "Mod-Shift-x": named("strike"), Enter: named("split") }),
+        withPriority(defineKeymap({ Tab: null, "Shift-Mod-x": null }), Priority.high),
+      ),
+    );
+    expect(press("Tab")).toBeNull();
+    expect(press("Mod-Shift-x")).toBeNull();
+    expect(press("Enter")).toBe("split");
+  });
+
+  test("null unbinds only below it: a keymap above still has the key", () => {
+    const press = keys(
+      union(
+        withPriority(defineKeymap({ Tab: named("menu") }), Priority.highest),
+        withPriority(defineKeymap({ Tab: null }), Priority.high),
+        defineKeymap({ Tab: named("indent") }),
+      ),
+    );
+    expect(press("Tab")).toBe("menu");
+  });
+
+  test("a named command moves to other keys with bind, and bind([]) unbinds it", () => {
+    const send = defineCommand({ name: "send", keys: ["Enter"], fallback: named("send") });
+    const newLine = defineCommand({ name: "newLine", keys: ["Enter"], fallback: named("newLine") });
+    // Enter sends; bound at a higher priority than the new line, it wins.
+    expect(keys(union(withPriority(send.keymap, Priority.default), newLine.keymap))("Enter")).toBe("send");
+    view?.destroy();
+    // Rebound to ⌘Enter, Enter is the new line's again.
+    const linear = keys(union(send.bind(["Mod-Enter"]), newLine.bind(["Enter", "Shift-Enter"])));
+    expect(linear("Mod-Enter")).toBe("send");
+    expect(linear("Enter")).toBe("newLine");
+    expect(linear("Shift-Enter")).toBe("newLine");
+    view?.destroy();
+    // The highest bind wins, and [] unbinds.
+    const off = keys(union(send.bind(["Mod-Enter"]), withPriority(send.bind([]), Priority.high)));
+    expect(off("Mod-Enter")).toBeNull();
+    expect(off("Enter")).toBeNull();
+  });
+
+  test("a command's key priority: one bound high beats a default keymap, one bound low doesn't", () => {
+    const high = defineCommand({ name: "send", keys: ["Enter"], priority: Priority.high, fallback: named("send") });
+    expect(keys(union(defineKeymap({ Enter: named("split") }), high.keymap))("Enter")).toBe("send");
+    view?.destroy();
+    const low = defineCommand({ name: "send", keys: ["Enter"], fallback: named("send") });
+    expect(keys(union(defineKeymap({ Enter: named("split") }), low.keymap))("Enter")).toBe("split");
+  });
+});

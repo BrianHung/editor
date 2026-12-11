@@ -1,12 +1,11 @@
 import { Menu } from "@base-ui/react/menu";
 import { defineAutocomplete, openCompletion } from "@editor-components/autocomplete";
-import { openMentionMenu, openSlashMenu } from "@editor-components/composer";
-import { defineKeymap, enter, isActive, Priority, union, withPriority } from "@editor-components/core";
+import { composerPresets, openMentionMenu, openSlashMenu } from "@editor-components/composer";
+import { defineKeymap, isActive, Priority, union, withPriority } from "@editor-components/core";
 import {
   defineHeading,
   defineHorizontalRule,
   insertHorizontalRule,
-  continueList,
   toggleBlockquote,
   toggleBulletList,
   toggleOrderedList,
@@ -35,10 +34,37 @@ const upload = demoUpload();
 const DIVIDER_LINE = "h-5 w-px flex-none bg-editor-toolbar-border";
 
 /**
+ * Slack's message: its keys (Enter sends, but in a list starts the next item; ↑ edits your last
+ * message), `@` and `#` lists that load the members and channels, `/` for its shortcuts, headings
+ * and rules. Made once for each box.
+ */
+export function slackMessage() {
+  return union(
+    ...composerPresets.slack,
+    // `@` and `#` are lists that load: the members and channels, as a server would answer; `/` is Slack's shortcuts.
+    defineAutocomplete({ sources: [slackSource] }),
+    // Backspace after a mention turns it back into its text, less a letter, and opens the list on it.
+    withPriority(
+      defineKeymap({
+        Backspace: (state, dispatch, view) => {
+          if (!mentionBeforeToText()(state, dispatch)) return false;
+          if (view) openCompletion()(view.state, view.dispatch, view);
+          return true;
+        },
+      }),
+      Priority.high,
+    ),
+    defineMessage({ mentions: { kinds: { ...defaultMentionKinds, channel: { prefix: "#" }, broadcast: { prefix: "@" } } } }),
+    defineHeading(),
+    defineHorizontalRule(),
+  );
+}
+
+/**
  * Slack's box: the formatting row, the text, then attach, formatting, emoji, @, clips and shortcuts
  * on the left, and drafts, send and schedule on the right. `@` and `#` load the members and channels.
  */
-export function SlackComposer({ placeholder = "Message #general", onSend, children }: StyleComposerProps) {
+export function SlackComposer({ placeholder = "Message #general", onSend, onEditLast, children }: StyleComposerProps) {
   // On a phone the box starts as one line, its formatting a tap on "Aa" away, as Slack's mobile one does.
   const [formatting, setFormatting] = useState(() => typeof matchMedia === "undefined" || !matchMedia("(max-width: 639px)").matches);
   const [text, setText] = useState<HTMLElement | null>(null);
@@ -46,28 +72,7 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
   useEffect(() => {
     loadDirectory();
   }, []);
-  const [extension] = useState(() =>
-    union(
-      // `@` and `#` are lists that load: the members and channels, as a server would answer; `/` is Slack's shortcuts.
-      defineAutocomplete({ sources: [slackSource] }),
-      // Backspace after a mention turns it back into its text, less a letter, and opens the list on it.
-      withPriority(
-        defineKeymap({
-          Backspace: (state, dispatch, view) => {
-            if (!mentionBeforeToText()(state, dispatch)) return false;
-            if (view) openCompletion()(view.state, view.dispatch, view);
-            return true;
-          },
-        }),
-        Priority.high,
-      ),
-      defineMessage({ mentions: { kinds: { ...defaultMentionKinds, channel: { prefix: "#" }, broadcast: { prefix: "@" } } } }),
-      defineHeading(),
-      defineHorizontalRule(),
-      // In a list, Shift+Enter (the box's Enter) starts the next item, and on an empty one, however deep, leaves the whole list.
-      withPriority(enter.handler(continueList({ leave: "list" })), Priority.high),
-    ),
-  );
+  const [extension] = useState(slackMessage);
   // Menus open over the box, their bottom edge just inside the text's top, and along the line at the
   // trigger: their left edge 17px left of its glyph.
   const anchor = useMemo(() => ({ element: text, sideOffset: -3, alignOffset: -17, followChip: true }), [text]);
@@ -79,6 +84,7 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
           <MessageComposer
             placeholder={placeholder}
             onSend={onSend}
+            onEditLast={onEditLast}
             extension={extension}
             upload={upload}
             className="focus-within:shadow-[0_1px_2px_rgb(0_0_0/0.047)]"

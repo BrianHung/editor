@@ -2,6 +2,7 @@
 
 import { defineCodeBlock } from "@editor-components/code-block";
 import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
+import { type ComposerPreset, composerPresets } from "@editor-components/composer";
 import { type Extension, union } from "@editor-components/core";
 import {
   defineBaseKeymap,
@@ -33,24 +34,33 @@ import { cn } from "@/lib/utils";
 
 export { useComposer };
 
+/** A block a message can hold beyond paragraphs: lists, quotes and code blocks. */
+export type MessageBlock = "list" | "quote" | "code";
+
 export interface MessageOptions {
   /** Options for `defineMentions`: more kinds (`channel`), what Backspace after one does. */
   mentions?: MentionsOptions;
+  /**
+   * The blocks it holds, beyond paragraphs: all three by default. A block left out isn't in the
+   * schema, so neither its Markdown shortcut (`- `, `> `, ```` ``` ````) nor its `/` item is there,
+   * and pasted ones come in as paragraphs.
+   */
+  blocks?: readonly MessageBlock[];
 }
 
 /**
  * A message's text: the page's blocks, fewer of them (no headings, tables or to-dos), with mentions
  * and `:shortcode:` emoji. The `@`, `/` and `:` menus add their own completions; the keys that send
- * are the composer's.
+ * are the composer's, and a preset's (`messagePresets`).
  */
-export function defineMessage({ mentions }: MessageOptions = {}) {
+export function defineMessage({ mentions, blocks = ["list", "quote", "code"] }: MessageOptions = {}) {
   return union(
     defineDoc(),
     defineText(),
     defineParagraph(),
-    defineList(),
-    defineBlockquote(),
-    defineCodeBlock(),
+    blocks.includes("list") ? defineList() : union(),
+    blocks.includes("quote") ? defineBlockquote() : union(),
+    blocks.includes("code") ? defineCodeBlock() : union(),
     defineHardBreak(),
     defineBold(),
     defineItalic(),
@@ -68,6 +78,23 @@ export function defineMessage({ mentions }: MessageOptions = {}) {
     defineBaseKeymap(),
   );
 }
+
+/**
+ * Each host's message input as a plain array of extensions: its keys (`composerPresets`) and the
+ * blocks it takes. Spread one into `extension`, and add to it or override a key above it:
+ * `union(...messagePresets.linearComment, withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high))`.
+ * One with mentions of its own composes the same parts: `union(...composerPresets.slack, defineMessage({ mentions }))`.
+ */
+export const messagePresets = {
+  /** ChatGPT and Claude: Enter sends, Shift+Enter is a new line; lists and code, no quotes. */
+  chat: [...composerPresets.chat, defineMessage({ blocks: ["list", "code"] })],
+  /** Slack: Enter sends, but in a list starts the next item; ↑ edits your last message. */
+  slack: [...composerPresets.slack, defineMessage()],
+  /** Linear's issue comments: ⌘Enter sends, Enter is a new line. */
+  linearComment: [...composerPresets.linearComment, defineMessage()],
+  /** Notion's comments: Enter sends, Shift+Enter is a new line; text, mentions and inline marks, no blocks. */
+  notionComment: [...composerPresets.notionComment, defineMessage({ blocks: [] })],
+} satisfies Record<ComposerPreset, readonly Extension[]>;
 
 export interface MessageComposerProps extends Omit<ComponentProps<typeof ComposerPrimitive.Root>, "extension"> {
   /** The text's extensions, in place of `defineMessage()`. Read once. */

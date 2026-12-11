@@ -1,10 +1,10 @@
 import { openCompletion } from "@editor-components/autocomplete";
 import {
   addEffects,
+  defineCommand,
   defineEffect,
   defineFileDropHandler,
   defineFilePasteHandler,
-  defineKeymap,
   definePlugin,
   type Extension,
   effectOf,
@@ -16,6 +16,7 @@ import {
   union,
   withPriority,
 } from "@editor-components/core";
+import { continueList } from "@editor-components/extensions/list";
 import { definePlaceholder } from "@editor-components/extensions/placeholder";
 import type { MediaUpload, MediaUploadProgress } from "@editor-components/media";
 import type { Node } from "prosemirror-model";
@@ -65,7 +66,10 @@ export interface AttachmentOptions {
 
 /** Options for `defineComposer`. */
 export interface ComposerOptions {
-  /** Which key sends. Default `"enter"`; ⌘Enter sends too. */
+  /**
+   * Which key sends: Enter (the default; ⌘Enter sends too), or ⌘Enter alone. Shorthand for
+   * `sendMessage.bind(["Mod-Enter"])`, which a preset's own bind overrides.
+   */
   sendKey?: SendKey;
   /**
    * Called with the message. Return a promise to hold the box pending until it settles: send is off
@@ -79,6 +83,11 @@ export interface ComposerOptions {
   editing?: boolean;
   /** Called by `cancel()`, which Escape runs while editing: leave without saving. */
   onCancel?: () => void;
+  /**
+   * Called by `editLast()`, which ↑ runs in an empty box where a preset binds it (Slack's): open your
+   * last message to edit. Without it, ↑ moves the caret as ever.
+   */
+  onEditLast?: () => void;
   /** Shown while the box is empty, and its `aria-placeholder`. */
   placeholder?: string;
   /** Takes files pasted or dropped in the box: attach them. Return false to leave them to the tray, or the editor. */
@@ -114,6 +123,9 @@ interface PluginState {
   editing: boolean;
   /** How many times `cancel()` ran: the view calls `onCancel` as it goes up. */
   cancels: number;
+  /** Whether there is an `onEditLast`, and how many times `editLast()` ran. */
+  editsLast: boolean;
+  editLasts: number;
 }
 
 const key = new PluginKey<PluginState>("composer");
@@ -124,6 +136,8 @@ const sending = defineEffect<Sent>();
 const settled = defineEffect<Sent | null>();
 /** Leave without saving. */
 const cancelled = defineEffect<null>();
+/** Open the last message sent, to edit. */
+const editingLast = defineEffect<null>();
 /** Files into the tray. */
 const attached = defineEffect<readonly Attachment[]>();
 /** A file out of it. */
@@ -178,6 +192,14 @@ export const send = (): Command => (state, dispatch) => {
 export const cancel = (): Command => (state, dispatch) => {
   if (!key.getState(state)?.editing) return false;
   dispatch?.(ui(addEffects(state.tr, cancelled.of(null))));
+  return true;
+};
+
+/** Open your last message to edit: `onEditLast`. Applies in an empty box, not itself editing, that has one. */
+export const editLast = (): Command => (state, dispatch) => {
+  const value = key.getState(state);
+  if (!value?.editsLast || value.editing || value.pending || !isEmpty(state)) return false;
+  dispatch?.(ui(addEffects(state.tr, editingLast.of(null))));
   return true;
 };
 
@@ -275,6 +297,7 @@ class ComposerView {
     if (!now || !before) return;
     if (now.pending && now.pending !== before.pending) this.deliver(now.pending);
     if (now.cancels !== before.cancels) this.options.onCancel?.();
+    if (now.editLasts !== before.editLasts) this.options.onEditLast?.();
     if (now.attachments !== before.attachments) this.sync(before.attachments ?? none, now.attachments ?? none, now.pending);
   }
 
@@ -371,44 +394,74 @@ function composerPlugin(options: ComposerOptions) {
   return new Plugin<PluginState>({
     key,
     state: {
-      init: () => ({ pending: null, attachments: options.attachments ? none : null, editing: !!options.editing, cancels: 0 }),
+      init: () => ({
+        pending: null,
+        attachments: options.attachments ? none : null,
+        editing: !!options.editing,
+        cancels: 0,
+        editsLast: !!options.onEditLast,
+        editLasts: 0,
+      }),
       apply(tr, value) {
         const sent = effectOf(tr, sending);
         const pending = sent ?? (hasEffect(tr, settled) ? null : value.pending);
         const cancels = value.cancels + (hasEffect(tr, cancelled) ? 1 : 0);
+        const editLasts = value.editLasts + (hasEffect(tr, editingLast) ? 1 : 0);
         const attachments = value.attachments && trayAfter(tr, value.attachments, !!sent && !value.editing);
-        if (pending === value.pending && attachments === value.attachments && cancels === value.cancels) return value;
-        return { ...value, pending, attachments, cancels };
+        if (pending === value.pending && attachments === value.attachments && cancels === value.cancels && editLasts === value.editLasts) return value;
+        return { ...value, pending, attachments, cancels, editLasts };
       },
     },
     view: (view) => new ComposerView(view, options),
   });
 }
 
-/** The key that sends runs `send()`; with nothing to send it still does nothing else, as in every chat box. */
-const sendOrStay: Command = (state, dispatch) => send()(state, dispatch) || !!key.getState(state);
+/*
+ * The box's keys, as named commands: a preset or an app moves one to other keys with `bind`
+ * (`sendMessage.bind(["Mod-Enter"])`), takes it off them with `bind([])`, or claims its key first
+ * with a handler (`sendMessage.handler(continueList())`, Enter in a list). They are bound at high
+ * priority, above the text's own Enter, Escape and arrows, and below a menu's (highest), so an open
+ * `@` menu takes Enter and Escape first.
+ */
+
+/** Send the message (`send()`). With nothing to send, the key still does nothing else, as in every chat box; while an IME composes, it is the IME's. */
+export const sendMessage = defineCommand({
+  name: "sendMessage",
+  keys: ["Enter", "Mod-Enter"],
+  priority: Priority.high,
+  fallback: (state, dispatch, view) => !view?.composing && (send()(state, dispatch) || !!key.getState(state)),
+});
+
+/** A new line: what Enter is in a page (`enter`), the next list item, a line in code, else a new paragraph. */
+export const newLine = defineCommand({ name: "newLine", keys: ["Shift-Enter"], priority: Priority.high, fallback: enter });
+
+/** Leave the edit without saving (`cancel()`), while editing. */
+export const cancelEdit = defineCommand({ name: "cancelEdit", keys: ["Escape"], priority: Priority.high, fallback: cancel() });
+
+/** Open your last message to edit (`editLast()`), from an empty box. Not bound unless a preset adds `editLastMessage.keymap`. */
+export const editLastMessage = defineCommand({ name: "editLastMessage", keys: ["ArrowUp"], priority: Priority.high, fallback: editLast() });
 
 /**
- * A message box's behaviour, for any schema: the key that sends (`sendKey`), a pending send while
- * `onSend`'s promise settles, an edit mode whose Escape cancels, the placeholder, a tray of files
- * that upload as they go in (`attachments`), and files pasted or dropped going to `onFiles`, else to
- * the tray. Menus (`@`, `/`, `:`) take Enter and Escape first: they bind them at a higher priority.
- * Read `composerOf`, `isEmpty`, `isPending` and `attachmentsOf`; run `send()`, `cancel()`,
- * `addAttachments(files)`, `removeAttachment(id)`, `retryAttachment(id)`, and `openSlashMenu()` and
- * the like for a button that opens a menu.
+ * A message box's behaviour, for any schema: its keys (`sendMessage`, `newLine`, `cancelEdit`, and
+ * a preset's), a pending send while `onSend`'s promise settles, an edit mode whose Escape cancels,
+ * the placeholder, a tray of files that upload as they go in (`attachments`), and files pasted or
+ * dropped going to `onFiles`, else to the tray. Read `composerOf`, `isEmpty`, `isPending` and
+ * `attachmentsOf`; run `send()`, `cancel()`, `editLast()`, `addAttachments(files)`,
+ * `removeAttachment(id)`, `retryAttachment(id)`, and `openSlashMenu()` and the like for a button
+ * that opens a menu.
  */
 export function defineComposer(options: ComposerOptions = {}): Extension {
-  const { sendKey = "enter", editing, placeholder, onFiles, attachments } = options;
-  const keys: Record<string, Command> =
-    // Shift+Enter is what Enter is in a page: the next list item, a new line in code, else a new paragraph.
-    sendKey === "enter" ? { Enter: sendOrStay, "Mod-Enter": sendOrStay, "Shift-Enter": enter } : { "Mod-Enter": sendOrStay };
-  if (editing) keys.Escape = cancel();
+  const { sendKey = "enter", placeholder, onFiles, attachments } = options;
   const files =
     (onFiles || attachments) &&
     ((files: File[], view: EditorView) => (!!onFiles && onFiles(files) !== false) || (!!attachments && addAttachments(files)(view.state, view.dispatch)));
   return union(
     definePlugin(composerPlugin(options)),
-    withPriority(defineKeymap(keys), Priority.high),
+    sendMessage.keymap,
+    newLine.keymap,
+    cancelEdit.keymap,
+    // ⌘Enter alone sends, and Enter is the text's: `sendMessage.bind(["Mod-Enter"])` under any preset's bind.
+    sendKey === "mod-enter" ? withPriority(sendMessage.bind(["Mod-Enter"]), Priority.lowest) : union(),
     placeholder ? definePlaceholder({ text: placeholder, strategy: "doc" }) : union(),
     // Before a media block's handlers: in a message box, files are the message's, not its text's.
     files
@@ -422,3 +475,39 @@ export function defineComposer(options: ComposerOptions = {}): Extension {
       : union(),
   );
 }
+
+/*
+ * Each host's keys in a message box, as plain arrays of extensions: spread one into the composer's
+ * extension and add to it, or override a key above it. They bind the composer's named commands, so a
+ * preset says where `sendMessage` and `newLine` sit, not what they do. A menu's Enter and Escape are
+ * bound higher than any of these, so an open menu takes them first; an IME's Enter never sends.
+ *
+ *   [...composerPresets.linearComment, sendMessage.bind(["Mod-Enter", "Alt-Enter"])]  // one more key
+ *   [...composerPresets.chat, newLine.bind([])]                                        // Shift+Enter does nothing
+ */
+
+/** ChatGPT and Claude: Enter sends (⌘Enter too), Shift+Enter is a new line. */
+const chat: readonly Extension[] = [sendMessage.bind(["Enter", "Mod-Enter"]), newLine.bind(["Shift-Enter"])];
+
+/**
+ * Slack: Enter sends and Shift+Enter is a new line, but in a list both start the next item, and on
+ * an empty one leave the whole list; ↑ in an empty box edits your last message (`onEditLast`).
+ */
+const slack: readonly Extension[] = [
+  ...chat,
+  sendMessage.handler(continueList({ leave: "list" })),
+  newLine.handler(continueList({ leave: "list" })),
+  editLastMessage.keymap,
+];
+
+/** Linear's issue comments: ⌘Enter sends, and Enter is the text's (a new line, the next item). */
+const linearComment: readonly Extension[] = [sendMessage.bind(["Mod-Enter"]), newLine.bind(["Shift-Enter"])];
+
+/** Notion's comments: Enter sends, Shift+Enter is a new line. */
+const notionComment: readonly Extension[] = chat;
+
+/** The keys of each host's message box: `union(...composerPresets.slack, defineMessage())`. */
+export const composerPresets = { chat, slack, linearComment, notionComment } as const;
+
+/** A host whose keys `composerPresets` has. */
+export type ComposerPreset = keyof typeof composerPresets;

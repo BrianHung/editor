@@ -1,0 +1,7 @@
+---
+"@editor-components/core": minor
+"@editor-components/react": minor
+"@editor-components/composer": minor
+---
+
+Keys a host can rebind, on core's one keymap model. In core, a key bound to `null` (`defineKeymap({ Tab: null })`) is taken from every keymap below it, whatever the modifier order; `defineKeymap` takes a function of the context; and a named command moves to other keys with `command.bind(keys)` (the highest bind wins, `bind([])` unbinds it) and binds its keys at `defineCommand`'s new `priority`, low by default. In React, `useKeymap(keys, { priority })` binds keys while a component is mounted, each running the latest render's command. The composer's keys are named commands at high priority, under a menu's: `sendMessage` (Enter and ⌘Enter, never while an IME composes), `newLine` (Shift+Enter), `cancelEdit` (Escape) and `editLastMessage` (↑ in an empty box, with the new `onEditLast` option and prop, and `editLast()`). `composerPresets.chat`, `.slack`, `.linearComment` and `.notionComment` are plain arrays of extensions that bind them as each host does; `sendKey` is shorthand for `sendMessage.bind(["Mod-Enter"])`, under a preset's. The registry's `defineMessage` takes `blocks` (lists, quotes, code), and `messagePresets` adds each host's blocks to its keys; `CommentComposer` is Linear's by default, and the demos' Slack, ChatGPT, Claude, Linear and Notion boxes use their presets (Slack's ↑ edits your last message in place).

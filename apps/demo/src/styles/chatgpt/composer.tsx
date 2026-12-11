@@ -3,6 +3,7 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { Slider } from "@base-ui/react/slider";
 import { Tooltip } from "@base-ui/react/tooltip";
+import { composerPresets } from "@editor-components/composer";
 import { Priority, defineKeymap, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds } from "@editor-components/mentions";
 import { defineNodeComponents, useEditorView, usePortalContainer } from "@editor-components/react";
@@ -84,7 +85,9 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
         onEffort: setEffort,
       }),
       withPriority(defineNodeComponents({ mention: ChatGPTMention }), Priority.high),
-      defineMessage({ mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } } }),
+      // ChatGPT's keys and blocks: Enter sends, Shift+Enter is a new line; lists and code, no quotes.
+      ...composerPresets.chat,
+      defineMessage({ mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } }, blocks: ["list", "code"] }),
     );
   });
 

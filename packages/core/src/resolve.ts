@@ -1,7 +1,7 @@
 import { inputRules, type InputRule } from "prosemirror-inputrules";
 import { keymap } from "prosemirror-keymap";
 import { type DOMOutputSpec, type MarkSpec, type Node, type NodeSpec, Schema, type TagParseRule } from "prosemirror-model";
-import { Plugin, type PluginKey } from "prosemirror-state";
+import { type Command, Plugin, type PluginKey } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
 import type { NodeAttrSpec, NodeAttrTarget } from "./builtins";
 import { clickCount } from "./clicks";
@@ -63,7 +63,13 @@ export interface ResolveOptions {
 /** What has been made for one schema, so resolving again hands back the same plugins and they keep their state. */
 interface Made {
   /** What each part made, plugins or input rules. */
-  byPart: { plugins: WeakMap<Part, PartMade<Plugin>>; rules: WeakMap<Part, PartMade<InputRule>> };
+  byPart: {
+    plugins: WeakMap<Part, PartMade<Plugin>>;
+    rules: WeakMap<Part, PartMade<InputRule>>;
+    keymaps: WeakMap<Part, PartMade<Readonly<Record<string, Command | null>>>>;
+  };
+  /** Each keymap's plugin, with the bindings and the keys it kept. */
+  keymaps: WeakMap<Part, { from: Readonly<Record<string, Command | null>>; left: string; plugin: Plugin }>;
   /** The combined input-rules and node-views plugins, with what they were made from. */
   rules?: { from: readonly InputRule[]; plugin: Plugin };
   views?: { from: Readonly<Record<string, NodeViewConstructor>>; plugin: Plugin };
@@ -77,6 +83,28 @@ interface PartMade<T> {
   read: Map<AnyFacet, readonly Part[]>;
 }
 const madeFor = new WeakMap<Schema, Made>();
+
+const MODIFIERS: Record<string, string> = {
+  a: "Alt",
+  alt: "Alt",
+  c: "Ctrl",
+  ctrl: "Ctrl",
+  control: "Ctrl",
+  m: "Meta",
+  cmd: "Meta",
+  meta: "Meta",
+  s: "Shift",
+  shift: "Shift",
+  mod: "Mod",
+};
+
+/** A key's name as prosemirror-keymap reads it, modifiers in one order: `Shift-Mod-Enter` and `Mod-Shift-Enter` are one key. */
+function normalizeKey(name: string): string {
+  const parts = name.split(/-(?!$)/);
+  const key = parts.pop() ?? name;
+  const mods = new Set(parts.map((p) => MODIFIERS[p.toLowerCase()] ?? p));
+  return [...["Alt", "Ctrl", "Meta", "Mod", "Shift"].filter((m) => mods.has(m)), key === "Space" ? " " : key].join("-");
+}
 
 const sameRecord = <T>(a: Readonly<Record<string, T>>, b: Readonly<Record<string, T>>) =>
   sameItems(Object.keys(a), Object.keys(b)) && Object.keys(a).every((k) => a[k] === b[k]);
@@ -105,7 +133,7 @@ export function resolve<E extends Extension>(
   const schema = existing ?? schemaOf(groups);
   if (existing) assertIn(existing, groups);
   let made = madeFor.get(schema);
-  if (!made) madeFor.set(schema, (made = { byPart: { plugins: new WeakMap(), rules: new WeakMap() } }));
+  if (!made) madeFor.set(schema, (made = { byPart: { plugins: new WeakMap(), rules: new WeakMap(), keymaps: new WeakMap() }, keymaps: new WeakMap() }));
   // Static values, for plugins to read as they are made, and for `facetValue` to hand back as they are.
   const statics = new Map<AnyFacet, unknown>();
   for (const [facet, list] of groups) if (!list.some((p) => p.get)) statics.set(facet, facet.combine(list.map((p) => p.value)));
@@ -142,13 +170,26 @@ export function resolve<E extends Extension>(
   const markComponents: Record<string, MarkComponent> = {};
   // The one input-rules plugin goes where the highest rule is, so rules keep their place among plugins.
   let rulesAt = -1;
+  // Keys a keymap bound to `null`, which no lower keymap gets.
+  const unbound = new Set<string>();
   for (const part of parts) {
     if (isInput(part, facets.plugins)) {
       const source = part.value;
       plugins.push(...once(made.byPart.plugins, part, () => [typeof source === "function" ? source(ctx) : source].flat()));
     } else if (isInput(part, facets.keymaps)) {
-      const bindings = part.value;
-      plugins.push(...once(made.byPart.plugins, part, () => [keymap(bindings)]));
+      const source = part.value;
+      const [bindings = NONE] = once(made.byPart.keymaps, part, () => [typeof source === "function" ? source(ctx) : source]);
+      // A higher keymap's `null` takes its key from this one: the same plugin while what it leaves out is.
+      const kept = Object.entries(bindings).filter(([key, command]) => command && !unbound.has(normalizeKey(key)));
+      const left = kept.length === Object.keys(bindings).length ? "" : kept.map(([key]) => key).join(" ");
+      let had = made.keymaps.get(part);
+      if (!had || had.from !== bindings || had.left !== left)
+        made.keymaps.set(
+          part,
+          (had = { from: bindings, left, plugin: keymap(Object.fromEntries(kept.filter((entry): entry is [string, Command] => !!entry[1]))) }),
+        );
+      plugins.push(had.plugin);
+      for (const [key, command] of Object.entries(bindings)) if (command === null) unbound.add(normalizeKey(key));
     } else if (isInput(part, facets.inputRules)) {
       if (rulesAt < 0) rulesAt = plugins.length;
       const source = part.value;

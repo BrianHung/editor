@@ -320,8 +320,14 @@ export const facets = {
   dispatchFilters: defineFacet<(tr: Transaction, state: EditorState) => Transaction>({ static: true, name: "dispatchFilters" }),
   /** ProseMirror plugins, highest priority first. */
   plugins: defineFacet<PluginSource>({ static: true, name: "plugins" }),
-  /** Keymaps, highest priority first: a key one handles never reaches a lower one. */
-  keymaps: defineFacet<Readonly<Record<string, Command>>>({ static: true, name: "keymaps" }),
+  /**
+   * Keymaps, highest priority first: a key one handles never reaches a lower one, and a key one binds
+   * to `null` is left out of every lower one. A function of the context is called as the editor is made.
+   */
+  keymaps: defineFacet<Readonly<Record<string, Command | null>> | ((ctx: ExtensionContext) => Readonly<Record<string, Command | null>>)>({
+    static: true,
+    name: "keymaps",
+  }),
   /** Input rules, gathered into the editor's one input-rules plugin. */
   inputRules: defineFacet<InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[])>({
     static: true,

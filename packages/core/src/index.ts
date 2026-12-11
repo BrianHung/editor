@@ -1,6 +1,7 @@
 export { type Extension, type ExtensionContext, type MarksOf, type NodesOf, type PluginSource, Priority, union, withPriority } from "./extension";
 export {
   defineKeymap,
+  type KeyBindings,
   defineMarks,
   defineNodeAttr,
   defineNodes,

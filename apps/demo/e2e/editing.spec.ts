@@ -209,7 +209,9 @@ test("Turn into from a bulleted item: the toolbar says Bulleted list, Heading 1 
   await expect(text.locator("[data-list-kind]").filter({ hasText: /^milk$/ })).toHaveCount(1);
 });
 
-test("the message box is the same editor with fewer extensions: Enter sends, Shift+Enter starts a line, where `- ` starts a list", async ({ page }) => {
+test("the message box is the same editor with fewer extensions: Enter sends, Shift+Enter starts a line, where `- ` starts a list that Enter continues", async ({
+  page,
+}) => {
   const slack = await openStyle(page, "Slack");
   const box = slack.getByLabel("Message #general");
   await box.click();
@@ -223,9 +225,14 @@ test("the message box is the same editor with fewer extensions: Enter sends, Shi
   await page.keyboard.press("Shift+Enter");
   await page.keyboard.type("- a list");
   await expect(box.locator("li")).toHaveText("a list");
+  // Slack's Enter, in a list, starts the next item; on an empty one it leaves the list. Then it sends.
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await expect(box.locator("li")).toHaveText("a list");
+  await page.keyboard.type("done");
   await page.keyboard.press("Enter");
   const sent = slack.locator('[data-slot="message-text"]').last();
-  await expect(sent).toHaveText("hello\nthere\na list", { useInnerText: true });
+  await expect(sent).toHaveText("hello\nthere\na list\ndone", { useInnerText: true });
   await expect(sent.locator("li")).toHaveText("a list");
   await expect(box).toHaveText("");
 });

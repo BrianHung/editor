@@ -1,7 +1,9 @@
 import type { Node } from "prosemirror-model";
 import * as React from "react";
 import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
+import { union } from "@editor-components/core";
 import { CommentComposer } from "@/components/comment-composer";
+import { messagePresets } from "@/components/message-composer";
 import { type Mentionable, MentionMenu, personMention } from "@/components/ui/mention-menu";
 import { StylePortal } from "@/styles/kit";
 import { people } from "@/styles/people";
@@ -23,7 +25,9 @@ interface Comment {
 const plain = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
 
 /** A thread: its comments, each of which can be edited in place, and a box for the next. */
-function Thread({ styleId, sendKey, placeholder }: { styleId: "linear" | "notion"; sendKey: "enter" | "mod-enter"; placeholder: string }) {
+function Thread({ styleId, preset, placeholder }: { styleId: "linear" | "notion"; preset: "linearComment" | "notionComment"; placeholder: string }) {
+  // One host's keys and blocks: a plain array of extensions, made once for each box.
+  const extension = () => union(...messagePresets[preset]);
   const [comments, setComments] = React.useState<Comment[]>([{ id: 1, text: "Can we ship this on Friday?" }]);
   const [editing, setEditing] = React.useState<number | null>(null);
   return (
@@ -36,7 +40,7 @@ function Thread({ styleId, sendKey, placeholder }: { styleId: "linear" | "notion
               editing
               autoFocus
               defaultContent={c.doc ?? plain(c.text)}
-              sendKey={sendKey}
+              extension={extension()}
               onSend={({ text, doc }) => {
                 setComments((cs) => cs.map((o) => (o.id === c.id ? { ...o, text, doc } : o)));
                 setEditing(null);
@@ -54,7 +58,7 @@ function Thread({ styleId, sendKey, placeholder }: { styleId: "linear" | "notion
         )}
         <CommentComposer
           placeholder={placeholder}
-          sendKey={sendKey}
+          extension={extension()}
           onSend={({ text, doc }) => setComments((cs) => [...cs, { id: Date.now(), text, doc }])}
           actions={
             <button type="button" aria-label="Attach" className="flex size-6 items-center justify-center text-(--editor-muted)">
@@ -71,10 +75,10 @@ function Thread({ styleId, sendKey, placeholder }: { styleId: "linear" | "notion
 
 /** Linear's issue comment: ⌘Enter sends, Enter starts a line. */
 export function LinearCommentDemo() {
-  return <Thread styleId="linear" sendKey="mod-enter" placeholder="Leave a comment…" />;
+  return <Thread styleId="linear" preset="linearComment" placeholder="Leave a comment…" />;
 }
 
 /** Notion's page and block comments: Enter sends, @ mentions a person or a page. */
 export function NotionCommentDemo() {
-  return <Thread styleId="notion" sendKey="enter" placeholder="Add a comment…" />;
+  return <Thread styleId="notion" preset="notionComment" placeholder="Add a comment…" />;
 }

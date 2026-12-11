@@ -50,7 +50,10 @@ export interface RootProps extends ComponentPropsWithoutRef<"div"> {
    * send off); a message that fails comes back into the box, if nothing was typed since.
    */
   onSend?: (message: Message) => unknown;
-  /** Which key sends: `"enter"` (Shift+Enter starts a line) or `"mod-enter"` (Enter does). Default `"enter"`. Read once. */
+  /**
+   * Which key sends: `"enter"` (Shift+Enter starts a line) or `"mod-enter"` (Enter does). Default
+   * `"enter"`. A preset in `extension` (`composerPresets.linearComment`) sets it as well. Read once.
+   */
   sendKey?: SendKey;
   /** Shown while the box is empty, and the text's name. Read once. */
   placeholder?: string;
@@ -60,6 +63,8 @@ export interface RootProps extends ComponentPropsWithoutRef<"div"> {
   editing?: boolean;
   /** Leave the edit without saving: `Composer.Cancel`, and Escape. */
   onCancel?: () => void;
+  /** Open your last message to edit: ↑ in an empty box, where a preset binds it (`composerPresets.slack`). On if given at first. */
+  onEditLast?: () => void;
   /** Files pasted or dropped in the box, for files the app keeps itself. Unset, they go to the tray, or to the editor. */
   onFiles?: (files: File[]) => void;
   /**
@@ -205,13 +210,13 @@ const Box = forwardRef<HTMLDivElement, BoxProps>(function Box(
  * Menus (`@`, `/`, `:`) take Enter and Escape before the box does, and open against `menuAnchor`.
  */
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
-  { extension, onSend, sendKey, placeholder, defaultContent, editing, onCancel, onFiles, attachments, upload, disabled, ...props },
+  { extension, onSend, sendKey, placeholder, defaultContent, editing, onCancel, onEditLast, onFiles, attachments, upload, disabled, ...props },
   ref,
 ) {
   // The extension is made once; its callbacks reach the latest props.
-  const latest = useRef({ onSend, onCancel, onFiles, upload });
+  const latest = useRef({ onSend, onCancel, onEditLast, onFiles, upload });
   useLayoutEffect(() => {
-    latest.current = { onSend, onCancel, onFiles, upload };
+    latest.current = { onSend, onCancel, onEditLast, onFiles, upload };
   });
   const [made] = useState(() =>
     union(
@@ -221,6 +226,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
         placeholder,
         onSend: (message) => latest.current.onSend?.(message),
         onCancel: () => latest.current.onCancel?.(),
+        onEditLast: onEditLast && (() => latest.current.onEditLast?.()),
         onFiles: (files) => {
           const take = latest.current.onFiles;
           if (!take) return false;

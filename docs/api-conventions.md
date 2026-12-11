@@ -76,6 +76,26 @@ acceptCompletion(index);
   `findNext` and `findPrev` from prosemirror-search. A command of ours that does something else has a
   name of its own.
 
+## Keys
+
+Keys are one model: `defineKeymap(keys)` (prosemirror-keymap's bindings, as a facet), at a priority.
+A key a higher keymap handles never reaches a lower one.
+
+- **Bind keys to named commands**, not to functions: a host that sends with ⌘Enter moves `send`'s
+  keys, it doesn't write a second send. `command.bind(keys)` binds a named command to other keys in
+  place of its defaults (the highest `bind` wins), and `command.bind([])` takes it off them.
+- **Unbind a key with `null`**: `withPriority(defineKeymap({ Tab: null }), Priority.high)` takes Tab
+  from every keymap below it, so the browser has it (focus moves on). Modifier order doesn't matter.
+- **Priority decides who gets a key first**: an open menu's keys are bound at `highest`, a message
+  box's named commands at `high`, an extension's own keys at `default`, and a named command's keys
+  by default at `low`, under anything bound to the same key. That is why an open `@` menu's Enter
+  picks rather than sends: it is above the send.
+- A **preset** is a plain array of extensions: the keys (binds, handlers, `null`s) and the narrowing
+  (which blocks and marks) of one host. Spread it and add to it, or override a key above it:
+  `union(...composerPresets.linearComment, withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high))`.
+- A component's own shortcut, while it is mounted, is `useKeymap(keys, { priority })` in React:
+  `useExtension(withPriority(defineKeymap(keys), priority))` whose commands are the latest render's.
+
 ## Reading state
 
 Helpers that read are functions of a state (or a view, or anything with a `state`), never commands,

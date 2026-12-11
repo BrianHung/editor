@@ -35,4 +35,6 @@ export interface StyleComposerProps {
   onSend: (message: Message) => void;
   /** Menus: `<MentionMenu people={…} />` or `<MentionMenu sections={…} />`. */
   children?: ReactNode;
+  /** Open your last message to edit, for a box whose ↑ does (Slack's). */
+  onEditLast?: () => void;
 }

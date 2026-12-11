@@ -60,7 +60,7 @@ import {
   EditorSubmenu,
   EditorSubmenuTrigger,
 } from "@/components/ui/editor-menu";
-import { defineMessage, MessageComposer, useComposer } from "@/components/message-composer";
+import { MessageComposer, messagePresets, useComposer } from "@/components/message-composer";
 import { cn } from "@/lib/utils";
 import { useFilePicker } from "@/lib/file-picker";
 import { demoUpload } from "@/lib/upload";
@@ -198,8 +198,9 @@ const claudeMessage = () =>
     defineAutocomplete({ sources: [completions] }),
     withPriority(defineMentions({ kinds: { ...defaultMentionKinds, skill: { prefix: "/" } }, backspace: "select" }), Priority.high),
     withPriority(defineNodeComponents({ mention: ClaudeMention }), Priority.high),
-    // `/` and `@` are the completion sources above; `:` is text.
-    defineMessage(),
+    // `/` and `@` are the completion sources above; `:` is text. Claude's keys and blocks: Enter
+    // sends, Shift+Enter is a new line; lists and code, no quotes.
+    ...messagePresets.chat,
   );
 
 /** A button's name under it, near-black in both modes, after 300ms; then the key that does the same, dimmed. */

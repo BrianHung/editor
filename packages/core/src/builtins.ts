@@ -68,8 +68,15 @@ export function definePlugin(plugin: Plugin | Plugin[] | ((ctx: ExtensionContext
   return facets.plugins.of(plugin);
 }
 
-/** Keys: `{ "Mod-b": toggleMark("bold") }`. A key handled by a higher extension never reaches a lower one. Shorthand for `facets.keymaps.of`. */
-export function defineKeymap(keys: Record<string, Command>): Extension<never, never> {
+/** Keys and what they run. A key given `null` is unbound: no keymap below this one gets it, and it does what the browser does (Tab moves focus). */
+export type KeyBindings = Readonly<Record<string, Command | null>>;
+
+/**
+ * Keys: `{ "Mod-b": toggleMark("bold") }`. A key handled by a higher extension never reaches a lower
+ * one, and one bound to `null` is taken from every lower one: `withPriority(defineKeymap({ Tab: null }), Priority.high)`.
+ * Give a function of the context for keys that depend on a facet. Shorthand for `facets.keymaps.of`.
+ */
+export function defineKeymap(keys: KeyBindings | ((ctx: ExtensionContext) => KeyBindings)): Extension<never, never> {
   return facets.keymaps.of(keys);
 }
 

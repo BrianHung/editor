@@ -56,7 +56,7 @@ export function Prompt({ send, upload }: { send: (message: Message, model: strin
 
 | Part | Renders | Props and state |
 |---|---|---|
-| `Composer.Root` | `div` | `extension`, `onSend(message)` (a promise makes the send pending), `sendKey` (`"enter"`, the default, or `"mod-enter"`; the other key breaks the line), `placeholder`, `defaultContent`, `editing` and `onCancel`, `attachments` and `upload` (the tray), `onFiles(files)` (files the app keeps itself), `menuAnchor`, `disabled`, `autoFocus`. Has `data-empty`, `data-multiline`, `data-focused`, `data-disabled`, `data-editing`, `data-pending`, `data-attachments` and `data-menu-anchor`, so a layout is CSS on its children. |
+| `Composer.Root` | `div` | `extension`, `onSend(message)` (a promise makes the send pending), `sendKey` (`"enter"`, the default, or `"mod-enter"`; the other key breaks the line), `placeholder`, `defaultContent`, `editing` and `onCancel`, `onEditLast` (↑ in an empty box, with Slack's preset), `attachments` and `upload` (the tray), `onFiles(files)` (files the app keeps itself), `menuAnchor`, `disabled`, `autoFocus`. Has `data-empty`, `data-multiline`, `data-focused`, `data-disabled`, `data-editing`, `data-pending`, `data-attachments` and `data-menu-anchor`, so a layout is CSS on its children. |
 | `Composer.Content` | the editable | Named by the placeholder unless given `aria-label`. |
 | `Composer.Header`, `.Footer`, `.Start`, `.End` | `div` | Boxes to lay out in; optional. |
 | `Composer.Send` | `button` | Named Send, or Save while editing; disabled while empty, pending, uploading or disabled. Keeps focus in the text. |
@@ -65,6 +65,41 @@ export function Prompt({ send, upload }: { send: (message: Message, model: strin
 | `Composer.Attachment` | `div role="listitem"` | One file, named by it, with `data-status` (`uploading`, `failed`, `done`) and `data-image`. Inside: `AttachmentPreview`, `AttachmentName`, `AttachmentSize`, `AttachmentProgress` (a `<progress>`), `AttachmentError` (an alert), `AttachmentRetry` and `AttachmentRemove` (named "Remove" and the file). `useAttachment()` reads it. |
 
 `useComposer()` gives `isEmpty`, `isMultiline`, `isPending`, `isEditing`, `isFocused`, `isDisabled`, `canSend`, `menuAnchor`, `attachments`, and `send()`, `cancel()`, `clear()`, `focus()`, `setContent(content)`, `addFiles(files)`, `removeAttachment(id)` and `retry(id)`. `ComposerLabels` names the buttons and the tray in another language.
+
+### Keys and presets
+
+The box's keys are named commands, bound at high priority: `sendMessage` (Enter and ⌘Enter; while an IME composes, Enter is the IME's), `newLine` (Shift+Enter, then the text's own Enter: the next list item, a line in code), `cancelEdit` (Escape, while editing) and `editLastMessage` (↑ in an empty box; bound only by a preset that adds `editLastMessage.keymap`). A preset is a plain array of extensions that binds them as a host does:
+
+| Preset | Send | New line | In a list | ↑ in an empty box | Escape |
+|---|---|---|---|---|---|
+| `composerPresets.chat` (ChatGPT, Claude) | Enter, ⌘Enter | Shift+Enter | Shift+Enter adds an item | Caret | Closes a menu, else cancels an edit |
+| `composerPresets.slack` | Enter, ⌘Enter | Shift+Enter | Enter or Shift+Enter adds an item; on an empty one leaves the list | Edits your last message | Closes a menu, else cancels an edit |
+| `composerPresets.linearComment` | ⌘Enter | Enter, Shift+Enter | Enter adds an item | Caret | Closes a menu, else cancels an edit |
+| `composerPresets.notionComment` | Enter, ⌘Enter | Shift+Enter | Shift+Enter adds an item | Caret | Closes a menu, else cancels an edit |
+
+Tab indents a list item or a line of code and otherwise moves focus, in each. The registry's `messagePresets` adds the blocks each host takes (`defineMessage({ blocks })`): a block left out of the schema loses its Markdown shortcut and its `/` item with it.
+
+```tsx
+import { composerPresets, newLine, sendMessage } from "@editor-components/composer";
+import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
+import { useKeymap } from "@editor-components/react";
+
+// Linear's keys, with Alt+Enter sending too: rebind the command above the preset.
+union(...composerPresets.linearComment, withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high), defineMessage());
+// Shift+Enter does nothing special: take the command off its keys.
+union(...composerPresets.chat, withPriority(newLine.bind([]), Priority.high), defineMessage());
+// Tab always moves focus: a null key reaches no keymap below it.
+union(...composerPresets.chat, withPriority(defineKeymap({ Tab: null }), Priority.highest), defineMessage());
+
+// An app's model picker on ⌘M, while it is mounted.
+function ModelSelect() {
+  const [open, setOpen] = useState(false);
+  useKeymap({ "Mod-m": () => (setOpen(true), true) });
+  // …
+}
+```
+
+Who gets a key is priority: a menu's keys are `highest`, so an open `@` menu's Enter picks rather than sends; the box's commands are `high`; `useKeymap` is `default` unless given `{ priority }`, so give it `Priority.highest` to take Enter from the box.
 
 ### Menus
 
@@ -86,7 +121,7 @@ No part checks the viewport. Put the controls in `Start` and `End`, and move the
 
 | Import | Contents |
 |---|---|
-| `@editor-components/composer` | `defineComposer`, `composerOf`, `isEmpty`, `isPending`, `attachmentsOf`, `send`, `cancel`, `addAttachments`, `removeAttachment`, `retryAttachment`, `openMenu`, `openSlashMenu`, `openMentionMenu`, `openEmojiMenu` |
+| `@editor-components/composer` | `defineComposer`, `composerPresets`, `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`, `composerOf`, `isEmpty`, `isPending`, `attachmentsOf`, `send`, `cancel`, `editLast`, `addAttachments`, `removeAttachment`, `retryAttachment`, `openMenu`, `openSlashMenu`, `openMentionMenu`, `openEmojiMenu` |
 | `@editor-components/composer/react` | `Composer.*`, `useComposer`, `useAttachment`, `ComposerLabels` |
 
 ## License
