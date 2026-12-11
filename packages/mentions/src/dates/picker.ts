@@ -2,9 +2,8 @@ import { addEffects, defineEffect, effectOf, isRemoteTransaction } from "@editor
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { insertMention } from "./commands";
+import { insertMention, type MentionAttrs } from "@editor-components/mentions";
 import { type DateFormat, type DateValue, dateLabel, dayAndTime, isDateFormat, normalizeDate, toISODate, toISODateTime } from "./dates";
-import type { MentionAttrs } from "./schema";
 
 /** The date mention whose picker is open: where it is, and what it holds. */
 export interface DatePicker extends Required<DateValue> {
@@ -43,7 +42,7 @@ export const dateMention = (value: string | DateValue): MentionAttrs | null => {
   return { id: date.end === null ? date.date : `${date.date}/${date.end}`, kind: "date", label: dateLabel(date), ...date };
 };
 
-/** Whether the editor keeps a date picker's state: it has `defineMentions()`. */
+/** Whether the editor keeps a date picker's state: it has `defineDateMentions()`. */
 export const hasDatePicker = (state: EditorState): boolean => key.getState(state) !== undefined;
 
 /** The date mention whose picker is open, if any. */

@@ -12,17 +12,19 @@ import {
   dateSuggestions,
   dateValueOf,
   dayAndTime,
-  defineMentions,
+  defineDateMentions,
   firstDayOfWeek,
   formatDateRange,
   formatLongDate,
   fromISODate,
+  hasDatePicker,
   insertDateMention,
   setMentionDate,
   toISODate,
-} from "../src";
-import { openDatePicker } from "../src/date-picker";
-import { formatDate, fromISODateTime, normalizeDate, parseDate, toISODateTime } from "../src/dates";
+} from "../src/dates";
+import { formatDate, fromISODateTime, normalizeDate, parseDate, toISODateTime } from "../src/dates/dates";
+import { openDatePicker } from "../src/dates/picker";
+import { defineMentions } from "../src";
 
 // A Wednesday.
 const today = "2026-12-09";
@@ -192,9 +194,18 @@ describe("times, ranges and formats", () => {
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
-const page = (content = "<p>Due</p>") => (current = setup(union(defineBasicExtension(), defineMentions()), content));
+const page = (content = "<p>Due</p>") => (current = setup(union(defineBasicExtension(), defineMentions(), defineDateMentions()), content));
 
 describe("date mentions", () => {
+  test("without defineDateMentions, one still goes in, as written out, and no picker opens", () => {
+    const { view, run, select } = (current = setup(union(defineBasicExtension(), defineMentions()), "<p>Due</p>"));
+    expect(hasDatePicker(view.state)).toBe(false);
+    select(4);
+    run(insertDateMention({ date: "2026-12-25", open: true }));
+    expect(getText(view.state.doc)).toBe("Due@December 25, 2026 ");
+    expect(datePickerOf(view.state)).toBeNull();
+  });
+
   test("keep their day through HTML and read as the day written out", () => {
     const { view, run, select } = page();
     select(4);
@@ -286,7 +297,7 @@ describe("date mentions", () => {
   test("Alt+ArrowDown beside a date opens its picker, mentions selectable or not", () => {
     for (const selectable of [true, false]) {
       current?.destroy();
-      const { view, run, select, press } = (current = setup(union(defineBasicExtension(), defineMentions({ selectable })), "<p>Due</p>"));
+      const { view, run, select, press } = (current = setup(union(defineBasicExtension(), defineMentions({ selectable }), defineDateMentions()), "<p>Due</p>"));
       select(4);
       run(insertDateMention({ date: "2026-12-09" }));
       // The cursor is after it, past its space.

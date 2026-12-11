@@ -26,9 +26,9 @@
       "linter": { "rules": { "style": { "noNonNullAssertion": "off" } } }
     },
     {
-      // A React or Markdown entry is built on its own: a relative import of the root entry's modules bundles a second copy of them,
+      // A React or Markdown entry (or mentions' /dates) is built on its own: a relative import of the root entry's modules bundles a second copy of them,
       // with a second plugin key. Import the root entry by its name, and a helper that isn't API from `#internal`.
-      "includes": ["packages/*/src/react/**", "packages/*/src/markdown/**"],
+      "includes": ["packages/*/src/react/**", "packages/*/src/markdown/**", "packages/mentions/src/dates/**"],
       "linter": {
         "rules": {
           "style": {

@@ -7,7 +7,7 @@ import { insertEmbed } from "@editor-components/embed";
 import { insertColumns } from "@editor-components/columns";
 import { insertMedia } from "@editor-components/media";
 import { insertMathBlock, insertMathInline } from "@editor-components/math";
-import { insertDateMention } from "@editor-components/mentions";
+import { insertDateMention } from "@editor-components/mentions/dates";
 import { insertTable } from "@editor-components/table";
 import { insertTableOfContents } from "@editor-components/toc";
 import type { Command } from "prosemirror-state";

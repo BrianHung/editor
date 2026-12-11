@@ -62,7 +62,7 @@ Every package is documented at [editor-components.brianhung.me](https://editor-c
 | [`@editor-components/markdown`](packages/markdown/README.md) | Markdown in and out, with each package's rules, and Markdown on the clipboard |
 | [`@editor-components/math`](packages/math/README.md) | Inline and block equations, rendered with KaTeX |
 | [`@editor-components/media`](packages/media/README.md) | Images, videos and files, with captions, resizing, uploads and a reserved box; the layer embeds share |
-| [`@editor-components/mentions`](packages/mentions/README.md) | Inline mentions of people and pages |
+| [`@editor-components/mentions`](packages/mentions/README.md) | Inline mentions of people, pages and dates (`/dates`) |
 | [`@editor-components/mermaid`](packages/mermaid/README.md) | Mermaid diagrams drawn from code blocks |
 | [`@editor-components/page`](packages/page/README.md) | A page layout, title and header, with the page's settings on the `doc` node |
 | [`@editor-components/review`](packages/review/README.md) | The changes between two documents, block by block, with accept and reject |

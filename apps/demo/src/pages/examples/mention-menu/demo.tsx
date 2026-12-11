@@ -2,14 +2,16 @@ import { union } from "@editor-components/core";
 import { definePlaceholder } from "@editor-components/extensions/placeholder";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineMentions } from "@editor-components/mentions";
-import { defineMentionViews } from "@editor-components/mentions/react";
+import { defineDateMentions } from "@editor-components/mentions/dates";
+import { defineDateMentionViews } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { type MentionSection, MentionMenu } from "@/components/ui/mention-menu";
 
 const extension = union(
   defineBasicExtension(),
   defineMentions(),
-  defineMentionViews(),
+  defineDateMentions(),
+  defineDateMentionViews(),
   definePlaceholder({ text: "Type '@' to mention a person, page, issue or day" }),
 );
 

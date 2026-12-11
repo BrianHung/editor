@@ -33,7 +33,8 @@ import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
 import { type CodePreview, codePreviewOf, defineMermaid, setCodePreview } from "@editor-components/mermaid";
 import { MermaidPreview } from "@editor-components/mermaid/react";
-import { defineMentionViews } from "@editor-components/mentions/react";
+import { defineDateMentions } from "@editor-components/mentions/dates";
+import { defineDateMentionViews } from "@editor-components/mentions/react";
 import { defineFind } from "@editor-components/find";
 import { defineFile, defineImage, defineVideo, type MediaFileOptions } from "@editor-components/media";
 import { defineImageViews, defineVideoViews } from "@editor-components/media/react";
@@ -245,7 +246,9 @@ export function definePage({
     defineColumns(),
     defineEmoji(),
     defineMentions(mentions),
-    defineMentionViews(),
+    // Dates: the @ list's days, /date, and the picker a date mention opens.
+    defineDateMentions(),
+    defineDateMentionViews(),
     // Each block's id, for links to it; at least each heading's, for the table of contents' links.
     defineBlockIds(blockIds ? {} : { types: isHeading }),
     defineTableOfContents(),

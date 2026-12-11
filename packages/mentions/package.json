@@ -1,7 +1,7 @@
 {
   "name": "@editor-components/mentions",
   "version": "1.0.0-alpha.0",
-  "description": "Mentions for @editor-components/core: inline chips for people and pages, with an id and a label.",
+  "description": "Mentions for @editor-components/core: inline chips for people, pages and dates, with an id and a label.",
   "keywords": [
     "prosemirror",
     "editor",
@@ -32,6 +32,11 @@
       "@editor-components/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./dates": {
+      "@editor-components/source": "./src/dates/index.ts",
+      "types": "./dist/dates/index.d.ts",
+      "default": "./dist/dates/index.js"
     },
     "./react": {
       "@editor-components/source": "./src/react/index.ts",

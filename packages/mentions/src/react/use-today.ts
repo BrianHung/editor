@@ -1,4 +1,4 @@
-import { toISODate } from "@editor-components/mentions";
+import { toISODate } from "@editor-components/mentions/dates";
 import { useSyncExternalStore } from "react";
 
 /**

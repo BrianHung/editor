@@ -1,6 +1,6 @@
 import { defineAutocomplete } from "@editor-components/autocomplete";
 import { Priority, withPriority } from "@editor-components/core";
-import { MentionView } from "@editor-components/mentions/react";
+import { DateMentionView } from "@editor-components/mentions/react";
 import { defineNodeComponents, type NodeViewComponentProps, useExtension } from "@editor-components/react";
 import { forwardRef } from "react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
@@ -117,7 +117,7 @@ const linearCompletions = defineAutocomplete({ sources: [slashSource, userSource
  */
 export const LinearMention = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function LinearMention(props, ref) {
   const { kind, id, identifier, label, status } = props.nodeProps.node.attrs;
-  if (kind !== "issue") return <MentionView {...props} ref={ref} />;
+  if (kind !== "issue") return <DateMentionView {...props} ref={ref} />;
   const { nodeProps: _, children: __, ...rest } = props;
   return (
     <span {...rest} ref={ref} contentEditable={false} data-node="mention" data-kind={kind} data-id={id} data-status={status ?? undefined}>

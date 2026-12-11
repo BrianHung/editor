@@ -13,7 +13,7 @@ import {
   fromISODate,
   isDateFormat,
   toISODate,
-} from "@editor-components/mentions";
+} from "@editor-components/mentions/dates";
 import { type UseDatePicker, useDatePicker } from "@editor-components/mentions/react";
 import { useEditorState, usePortalContainer } from "@editor-components/react";
 import { type ReactNode, useId, useMemo } from "react";
@@ -157,8 +157,8 @@ function SelectRow({
  * picks, Tab goes through the rest, and Escape gives focus back to the text. A day picked for a date
  * with neither an end nor a time closes it; otherwise it stays open while you change the rest.
  * Reminders are left out: they need a host to send them. Its words and weeks are
- * `defineMentions({ locale })`'s, its look the --editor-menu-* tokens. Needs `defineMentions()` and
- * `defineMentionViews()`.
+ * `defineDateMentions({ locale })`'s, its look the --editor-menu-* tokens. Needs `defineMentions()`,
+ * `defineDateMentions()` and `defineDateMentionViews()`.
  */
 export function DatePicker({ className }: { className?: string }) {
   const { open, value, locale, setDate, change, close, anchor, popupProps, partProps } = useDatePicker();

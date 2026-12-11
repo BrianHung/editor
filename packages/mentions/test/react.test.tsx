@@ -7,7 +7,8 @@ import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { defineMentions } from "../src";
-import { defineMentionViews, useDatePicker } from "../src/react";
+import { defineDateMentions } from "../src/dates";
+import { defineDateMentionViews, defineMentionViews, useDatePicker } from "../src/react";
 import { useToday } from "../src/react/use-today";
 
 afterEach(cleanup);
@@ -48,7 +49,7 @@ test("a date mention shows its day relative to today, in the locale, and changes
   try {
     render(
       <Editor.Root
-        extension={union(defineBasicExtension(), defineMentions({ locale: "en-US" }), defineMentionViews())}
+        extension={union(defineBasicExtension(), defineMentions(), defineDateMentions({ locale: "en-US" }), defineDateMentionViews())}
         defaultContent='<p><span data-node="mention" data-kind="date" data-id="2026-12-10" data-date="2026-12-10">@December 10, 2026</span> <span data-node="mention" data-kind="date" data-id="2026-12-25" data-date="2026-12-25">@December 25, 2026</span></p>'
       >
         <Editor.Content />
@@ -72,6 +73,22 @@ test("a date mention shows its day relative to today, in the locale, and changes
   }
 });
 
+test("without date mentions, MentionView shows a date as written out, and it opens nothing", async () => {
+  render(
+    <Editor.Root
+      extension={union(defineBasicExtension(), defineMentions(), defineMentionViews())}
+      defaultContent='<p><span data-node="mention" data-kind="date" data-id="2026-12-25" data-date="2026-12-25">@December 25, 2026</span></p>'
+    >
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  const chip = document.querySelector("[data-node=mention]")!;
+  expect(chip.textContent).toBe("@December 25, 2026");
+  expect(chip.querySelector("time")).toBeNull();
+  expect(chip.hasAttribute("role")).toBe(false);
+});
+
 function Picker() {
   useDatePicker();
   return null;
@@ -81,7 +98,7 @@ function Today() {
   return <>{useToday() ?? "unknown"}</>;
 }
 
-test("useDatePicker needs defineMentions", () => {
+test("useDatePicker needs defineDateMentions", () => {
   const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
   expect(() =>
     render(
@@ -89,7 +106,7 @@ test("useDatePicker needs defineMentions", () => {
         <Picker />
       </Editor.Root>,
     ),
-  ).toThrow("useDatePicker needs defineMentions()");
+  ).toThrow("useDatePicker needs defineDateMentions()");
   quiet.mockRestore();
 });
 

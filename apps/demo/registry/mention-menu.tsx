@@ -2,7 +2,8 @@
 
 import { type CompletionContext, type CompletionSection, type CompletionSource, completionSources, type Option } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
-import { type MentionAttrs, dateMention, dateSuggestions, formatLongDate, insertMention, mentionLocaleOf } from "@editor-components/mentions";
+import { type MentionAttrs, insertMention } from "@editor-components/mentions";
+import { dateMention, dateSuggestions, formatLongDate, mentionLocaleOf } from "@editor-components/mentions/dates";
 import { useExtension } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useMemo } from "react";
@@ -164,7 +165,7 @@ export interface DateCompletionsOptions {
 /**
  * The `@` completions for days: Today and Tomorrow while nothing is typed, then the days the query
  * starts or names (`tom`, `next fri`, `dec 25`), each a date mention when picked. Written in the
- * locale `defineMentions({ locale })` gives.
+ * locale `defineDateMentions({ locale })` gives.
  */
 export function dateCompletions({
   section = { name: MENTION_SECTIONS.date ?? "Date", rank: -1 },
