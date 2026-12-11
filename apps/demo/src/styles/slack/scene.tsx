@@ -1,3 +1,4 @@
+import { Editor } from "@editor-components/react";
 import { DOMSerializer, type Node } from "prosemirror-model";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SFBubbleLeft } from "sf-symbols-lib/monochrome/SFBubbleLeft";
@@ -147,24 +148,18 @@ const plain = (text: string) => ({ type: "doc", content: [{ type: "paragraph", c
 function EditBox({ message, onSave, onCancel }: { message: Message; onSave: (id: number, text: string, doc: Node) => void; onCancel: () => void }) {
   const [extension] = useState(slackMessage);
   return (
-    <MessageComposer
-      editing
-      autoFocus
-      extension={extension}
-      defaultContent={message.doc ?? plain(message.text)}
-      onSend={({ text, doc }) => onSave(message.id, text, doc)}
-      onCancel={onCancel}
-      className="mt-1"
-    >
-      <MessageComposer.Content className="min-h-[38.5px] py-2" />
-      <MessageComposer.Footer className="px-1.5 py-1.5">
-        <MessageComposer.Start />
-        <MessageComposer.End className="gap-2">
-          <MessageComposer.Cancel />
-          <MessageComposer.Send />
-        </MessageComposer.End>
-      </MessageComposer.Footer>
-    </MessageComposer>
+    <Editor.Root extension={extension} defaultContent={message.doc ?? plain(message.text)}>
+      <MessageComposer editing autoFocus onSend={({ text, doc }) => onSave(message.id, text, doc)} onCancel={onCancel} className="mt-1">
+        <MessageComposer.Content className="min-h-[38.5px] py-2" />
+        <MessageComposer.Footer className="px-1.5 py-1.5">
+          <MessageComposer.Start />
+          <MessageComposer.End className="gap-2">
+            <MessageComposer.Cancel />
+            <MessageComposer.Send />
+          </MessageComposer.End>
+        </MessageComposer.Footer>
+      </MessageComposer>
+    </Editor.Root>
   );
 }
 

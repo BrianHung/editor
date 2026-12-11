@@ -41,6 +41,16 @@ async function comments(page: Page, thread: number, label: string) {
   return { box, shown: (text: string) => sent(region, text) };
 }
 
+/** A box on the message-composer examples page: one in a view the app owns, one in the app's own schema. */
+async function example(page: Page, label: string) {
+  await page.goto("/examples/message-composer/");
+  const box = page.getByRole("textbox", { name: label });
+  await box.scrollIntoViewIfNeeded();
+  await box.click();
+  const region = box.locator("xpath=ancestor::*[@data-slot='composer' or @data-slot='message-composer'][1]/..");
+  return { box, shown: (text: string) => sent(region, text) };
+}
+
 const hosts: Host[] = [
   { name: "Slack", open: (page) => gallery(page, "Slack", "Message #general"), send: "Enter", newLine: "Shift+Enter", enterInList: true, lists: true },
   { name: "ChatGPT", open: (page) => gallery(page, "ChatGPT", "Ask ChatGPT"), send: "Enter", newLine: "Shift+Enter", enterInList: false, lists: true },
@@ -54,6 +64,16 @@ const hosts: Host[] = [
   },
   { name: "Linear comment", open: (page) => comments(page, 0, "Leave a comment…"), send: MOD_ENTER, newLine: "Enter", enterInList: true, lists: true },
   { name: "Notion comment", open: (page) => comments(page, 1, "Add a comment…"), send: "Enter", newLine: "Shift+Enter", enterInList: false, lists: false },
+  // The same parts on a view the app owns, through Editor.Provider, and in a schema the app made.
+  { name: "Owned view", open: (page) => example(page, "Describe the issue"), send: MOD_ENTER, newLine: "Enter", enterInList: true, lists: true },
+  {
+    name: "Own schema",
+    open: (page) => example(page, "Message in the app's schema"),
+    send: "Enter",
+    newLine: "Shift+Enter",
+    enterInList: false,
+    lists: true,
+  },
 ];
 
 for (const host of hosts)

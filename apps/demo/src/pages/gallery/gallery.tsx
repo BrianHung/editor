@@ -1,3 +1,5 @@
+import { defineComposer } from "@editor-components/composer";
+import { union } from "@editor-components/core";
 import { Editor, useEditorState, useEditorView } from "@editor-components/react";
 import { TextSelection, type Transaction } from "prosemirror-state";
 import * as React from "react";
@@ -6,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormattingToolbar } from "@/components/ui/formatting-toolbar";
 import { MentionMenu } from "@/components/ui/mention-menu";
-import { MessageComposer } from "@/components/message-composer";
+import { defineMessage, MessageComposer } from "@/components/message-composer";
 import { MenuBoundary } from "@/components/ui/autocomplete-menu";
 import { definePage, PageEditor } from "@/components/page-editor";
 import { registrySource, STYLES, type Style, type StyleComposerProps, type StyleId, styleById, styleSource } from "@/styles";
@@ -263,16 +265,19 @@ export function GalleryPage() {
 
 /** The message box of a style that has none of its own: the text, and send under it. */
 function PlainComposer({ children, ...props }: StyleComposerProps) {
+  const [message] = React.useState(() => union(defineComposer(), defineMessage()));
   return (
-    <MessageComposer {...props}>
-      <MessageComposer.Content />
-      <MessageComposer.Footer>
-        <MessageComposer.Start />
-        <MessageComposer.End>
-          <MessageComposer.Send />
-        </MessageComposer.End>
-      </MessageComposer.Footer>
-      {children}
-    </MessageComposer>
+    <Editor.Root extension={message}>
+      <MessageComposer {...props}>
+        <MessageComposer.Content />
+        <MessageComposer.Footer>
+          <MessageComposer.Start />
+          <MessageComposer.End>
+            <MessageComposer.Send />
+          </MessageComposer.End>
+        </MessageComposer.Footer>
+        {children}
+      </MessageComposer>
+    </Editor.Root>
   );
 }

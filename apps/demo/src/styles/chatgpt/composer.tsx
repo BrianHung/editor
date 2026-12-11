@@ -3,10 +3,10 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { Slider } from "@base-ui/react/slider";
 import { Tooltip } from "@base-ui/react/tooltip";
-import { newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
+import { defineComposer, newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
 import { Priority, defineKeymap, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds } from "@editor-components/mentions";
-import { defineNodeComponents, useEditorView, usePortalContainer } from "@editor-components/react";
+import { defineNodeComponents, Editor, useEditorView, usePortalContainer } from "@editor-components/react";
 import type { Command as PMCommand } from "prosemirror-state";
 import { type ReactElement, useEffect, useRef, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
@@ -86,6 +86,7 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
       }),
       withPriority(defineNodeComponents({ mention: ChatGPTMention }), Priority.high),
       // ChatGPT's keys and blocks: Enter sends, Shift+Enter is a new line; lists and code, no quotes.
+      defineComposer({ attachments: true }),
       sendOnEnter(),
       newLineOnShiftEnter(),
       defineMessage({ mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } }, blocks: ["list", "code"] }),
@@ -101,46 +102,47 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
   return (
     <Tooltip.Provider>
       <div ref={setBox} className="@container w-full">
-        <MessageComposer
-          extension={extension}
-          placeholder={placeholder}
-          onSend={onSend}
-          emoji={false}
-          menuSide={menuSide}
-          upload={upload}
-          className="flex-row flex-wrap items-center border-0"
-        >
-          {/* Files above the row, as ChatGPT's: a row of their own. */}
-          <MessageComposer.Attachments className="order-first mx-[10px] mt-[7px] mb-1 basis-full" />
-          <MessageComposer.Start className="contents">
-            <PlusMenu anchor={box} side={menuSide} finalFocus={backToText} onTool={setTool} effort={effort} onEffortChange={setEffort} />
-            {tool && <ToolPill tool={tool} onRemove={() => setTool(null)} />}
-          </MessageComposer.Start>
-          <MessageComposer.Content className={`mx-1 min-w-0 py-[5px] ${twoRows}`} />
-          <MessageComposer.End className="contents">
-            <ModelPicker effort={effort} onEffortChange={setEffort} side={menuSide} finalFocus={backToText} />
-            <Hint label="Dictate" keys="⌃⇧D">
-              <button type="button" aria-label="Dictate" onMouseDown={(e) => e.preventDefault()} className={ICON}>
-                <SFMicrophone size={18} />
-              </button>
-            </Hint>
-            <MessageComposer.Send
-              className={SEND}
-              idle={
-                // While the box is empty, voice, unless a tool is on: then a send that's off.
-                tool ? undefined : (
-                  <button type="button" aria-label="Start Voice" onMouseDown={(e) => e.preventDefault()} className={SEND}>
-                    <SFWaveform size={15} />
-                  </button>
-                )
-              }
-            >
-              <SFArrowUp size={18} />
-            </MessageComposer.Send>
-          </MessageComposer.End>
-          <ChatGPTMenus anchor={box} side={menuSide} />
-          {children}
-        </MessageComposer>
+        <Editor.Root extension={extension}>
+          <MessageComposer
+            placeholder={placeholder}
+            onSend={onSend}
+            emoji={false}
+            menuSide={menuSide}
+            upload={upload}
+            className="flex-row flex-wrap items-center border-0"
+          >
+            {/* Files above the row, as ChatGPT's: a row of their own. */}
+            <MessageComposer.Attachments className="order-first mx-[10px] mt-[7px] mb-1 basis-full" />
+            <MessageComposer.Start className="contents">
+              <PlusMenu anchor={box} side={menuSide} finalFocus={backToText} onTool={setTool} effort={effort} onEffortChange={setEffort} />
+              {tool && <ToolPill tool={tool} onRemove={() => setTool(null)} />}
+            </MessageComposer.Start>
+            <MessageComposer.Content className={`mx-1 min-w-0 py-[5px] ${twoRows}`} />
+            <MessageComposer.End className="contents">
+              <ModelPicker effort={effort} onEffortChange={setEffort} side={menuSide} finalFocus={backToText} />
+              <Hint label="Dictate" keys="⌃⇧D">
+                <button type="button" aria-label="Dictate" onMouseDown={(e) => e.preventDefault()} className={ICON}>
+                  <SFMicrophone size={18} />
+                </button>
+              </Hint>
+              <MessageComposer.Send
+                className={SEND}
+                idle={
+                  // While the box is empty, voice, unless a tool is on: then a send that's off.
+                  tool ? undefined : (
+                    <button type="button" aria-label="Start Voice" onMouseDown={(e) => e.preventDefault()} className={SEND}>
+                      <SFWaveform size={15} />
+                    </button>
+                  )
+                }
+              >
+                <SFArrowUp size={18} />
+              </MessageComposer.Send>
+            </MessageComposer.End>
+            <ChatGPTMenus anchor={box} side={menuSide} />
+            {children}
+          </MessageComposer>
+        </Editor.Root>
       </div>
     </Tooltip.Provider>
   );

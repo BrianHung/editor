@@ -2,7 +2,7 @@
 
 import { defineCodeBlock } from "@editor-components/code-block";
 import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
-import { type Extension, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import {
   defineBaseKeymap,
   defineBlockquote,
@@ -49,9 +49,9 @@ export interface MessageOptions {
 
 /**
  * A message's text: the page's blocks, fewer of them (no headings, tables or to-dos), with mentions
- * and `:shortcode:` emoji. The `@`, `/` and `:` menus add their own completions. The keys that send
- * are the composer's: Enter sends and Shift+Enter starts a line, unless a key behaviour beside it
- * moves them: `union(sendOnModEnter(), newLineOnEnter(), defineMessage())`.
+ * and `:shortcode:` emoji. The `@`, `/` and `:` menus add their own completions. Put it beside
+ * `defineComposer()`, whose keys send: Enter sends and Shift+Enter starts a line, unless a key
+ * behaviour beside it moves them: `union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage())`.
  */
 export function defineMessage({ mentions, blocks = ["list", "quote", "code"] }: MessageOptions = {}) {
   return union(
@@ -79,22 +79,16 @@ export function defineMessage({ mentions, blocks = ["list", "quote", "code"] }: 
   );
 }
 
-export interface MessageComposerProps extends Omit<ComponentProps<typeof ComposerPrimitive.Root>, "extension"> {
-  /** The text's extensions and key behaviours, in place of `defineMessage()`. Read once. */
-  extension?: Extension;
+export interface MessageComposerProps extends ComponentProps<typeof ComposerPrimitive.Root> {
   /** Which side menus open on: above the box (`top`), for one at the bottom of its window, or below the line (`bottom`). */
   menuSide?: "top" | "bottom";
-  /**
-   * What the `/`, `@` and `:` menus open against: `"caret"` (the default), at the query, clear of the
-   * box; `"box"`, at the box's edge, as Slack's and Claude's do; or an element or anchor of yours.
-   */
-  menuAnchor?: ComponentProps<typeof ComposerPrimitive.Root>["menuAnchor"];
   /** Whether `:` offers emoji. Default true. */
   emoji?: boolean;
 }
 
 /**
- * A message box: it owns the editor (`defineMessage()` and the key that sends) and draws the box,
+ * A message box, inside an editor whose extension has `defineComposer()` and `defineMessage()`:
+ * `<Editor.Root extension={message}>`, or `<Editor.Provider>` for a view you own. It draws the box,
  * a border that darkens as the text takes focus, by the --editor-composer-* tokens. What goes in it
  * is yours: `MessageComposer.Content` for the text, `MessageComposer.Send`, and any control of your
  * own, which reaches the editor through `useComposer`, `useEditorState` and `useCommand`. Its state
@@ -102,14 +96,12 @@ export interface MessageComposerProps extends Omit<ComponentProps<typeof Compose
  * layout to select. The link popover and the `:` emoji menu are built in, and every menu inside opens
  * against `menuAnchor`.
  */
-function Root({ extension, className, menuSide = "top", emoji = true, children, ...props }: MessageComposerProps) {
-  const [made] = useState(() => extension ?? defineMessage());
+function Root({ className, menuSide = "top", emoji = true, children, ...props }: MessageComposerProps) {
   // Menus above the text open above the whole box, not over its top edge.
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   return (
     <ComposerPrimitive.Root
       ref={setBox}
-      extension={made}
       data-slot="message-composer"
       className={cn(
         "group/composer flex flex-col gap-(--editor-composer-gap) rounded-editor-composer border-(length:--editor-composer-border-width) border-editor-composer-border bg-editor-composer-background p-(--editor-composer-padding) shadow-editor-composer transition-[border-color,box-shadow] duration-(--editor-composer-duration) ease-(--editor-composer-easing) focus-within:border-editor-composer-focus-border focus-within:shadow-editor-composer-focus motion-reduce:transition-none",
@@ -267,7 +259,8 @@ function Cancel({ className, ...props }: ComponentProps<typeof ComposerPrimitive
 }
 
 /**
- * The box and its parts: `<MessageComposer onSend={send}><MessageComposer.Content /><MessageComposer.Send /></MessageComposer>`.
- * With `upload` (or `attachments`), files pasted or dropped go to `MessageComposer.Attachments`.
+ * The box and its parts, in an editor of yours:
+ * `<Editor.Root extension={union(defineComposer(), defineMessage())}><MessageComposer onSend={send}><MessageComposer.Content /><MessageComposer.Send /></MessageComposer></Editor.Root>`.
+ * With `defineComposer({ attachments: true })`, files pasted or dropped go to `MessageComposer.Attachments`, through `upload`.
  */
 export const MessageComposer = Object.assign(Root, { Content, Header, Footer, Start, End, Send, Cancel, Attachments, Attachment });

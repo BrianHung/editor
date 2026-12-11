@@ -44,6 +44,7 @@
     "@editor-components/table": "^1.0.0-alpha.0",
     "@editor-components/toc": "^1.0.0-alpha.0",
     "@editor-components/toolbar": "^1.0.0-alpha.0",
+    "@handlewithcare/react-prosemirror": "^3.4.1",
     "@pierre/highlights": "^0.6.0",
     "@tailwindcss/vite": "^4.3.5",
     "class-variance-authority": "^0.7.1",

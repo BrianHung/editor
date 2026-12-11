@@ -3,22 +3,22 @@ import {
   type Attachment,
   addAttachments,
   attachmentsOf,
-  cancel,
+  cancelEdit,
+  composerOf,
   isEmpty,
   isPending,
   removeAttachment,
   retryAttachment,
   send,
 } from "@editor-components/composer";
-import { useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { useCommand, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { Command } from "prosemirror-state";
 import { createContext, useContext, useMemo } from "react";
 
-/** What `Composer.Root` knows that the editor's state doesn't: its props, and what it measured. */
+/** What `Composer.Root` knows that the editor's state doesn't yet, or at all: its `editing`, and what it measured. */
 export interface ComposerContextValue {
-  placeholder?: string;
   editing: boolean;
-  disabled: boolean;
+  placeholder?: string;
   multiline: boolean;
   focused: boolean;
   /** `menuAnchor`, resolved: null for the caret. */
@@ -31,22 +31,23 @@ export const ComposerContext = createContext<ComposerContextValue | null>(null);
 export interface UseComposer {
   /** Nothing to send: no text, and no files attached. */
   isEmpty: boolean;
-  /** The text runs past one line, and has since the box was last emptied. */
+  /** The text runs past one line, and has since the box was last emptied. False outside a `Composer.Root`, which measures it. */
   isMultiline: boolean;
   /** A message was sent and its `onSend` hasn't settled. */
   isPending: boolean;
   /** Editing a message already sent. */
   isEditing: boolean;
-  /** The text has focus. */
+  /** The text has focus. False outside a `Composer.Root`, which watches it. */
   isFocused: boolean;
+  /** The editor's mode can't edit (`"comment"` or `"view"`): nothing can be typed or sent. */
   isDisabled: boolean;
   /**
    * What the box's menus open against, for Base UI's `anchor`: the box, or the app's element, as
-   * `Composer.Root`'s `menuAnchor` says; null for the caret, where a menu opens at its own anchor
-   * (`anchor={menuAnchor ?? useAutocomplete().anchor}`).
+   * `Composer.Root`'s `menuAnchor` says; null for the caret, and outside a `Composer.Root`, where a
+   * menu opens at its own anchor (`anchor={menuAnchor ?? useAutocomplete().anchor}`).
    */
   menuAnchor: Element | VirtualAnchor | null;
-  /** Whether `send()` would send: something to send, nothing pending, not disabled. */
+  /** Whether `send()` would send: something to send, every file uploaded, nothing pending, not disabled. */
   canSend: boolean;
   /** The files in the tray, each with its upload's status and progress. */
   attachments: readonly Attachment[];
@@ -58,7 +59,7 @@ export interface UseComposer {
   retry(id: string): boolean;
   /** Send the message, or save the edit, as the send key does. Returns whether it went. */
   send(): boolean;
-  /** Leave the edit without saving, as Escape does. */
+  /** Leave the edit without saving, as Escape does (`cancelEdit`). */
   cancel(): boolean;
   /** Empty the box. */
   clear(): void;
@@ -73,32 +74,41 @@ const clearAll: Command = (state, dispatch) => {
   return true;
 };
 
-/** The box's state and what it can do, for a part of your own inside `Composer.Root`: a send button that turns into a voice button while empty. */
+/**
+ * The box's state and what it can do, for a part of your own anywhere in an editor with
+ * `defineComposer()`: a send button that turns into a voice button while empty, inside the box or
+ * outside it. What `Composer.Root` measures (`isMultiline`, `isFocused`, `menuAnchor`) is its own,
+ * and false or null outside one.
+ */
 export function useComposer(): UseComposer {
   const context = useContext(ComposerContext);
-  if (!context) throw new Error("useComposer: call it inside a Composer.Root.");
   const view = useEditorView();
   const run = useCommand();
+  const defined = useEditorState((state) => !!composerOf(state));
+  if (!defined) throw new Error("useComposer: put defineComposer() in the editor's extension.");
   const empty = useEditorState(isEmpty);
   const pending = useEditorState(isPending);
+  const editing = useEditorState((state) => !!composerOf(state)?.editing);
+  const editable = useEditable();
   const canSend = useEditorState((state) => send()(state));
   const attachments = useEditorState(attachmentsOf);
   return useMemo(
     () => ({
       isEmpty: empty,
-      isMultiline: context.multiline,
+      isMultiline: context?.multiline ?? false,
       isPending: pending,
-      isEditing: context.editing,
-      isFocused: context.focused,
-      isDisabled: context.disabled,
-      menuAnchor: context.menuAnchor,
+      // The Root's prop, which the state follows once it has committed.
+      isEditing: context?.editing ?? editing,
+      isFocused: context?.focused ?? false,
+      isDisabled: !editable,
+      menuAnchor: context?.menuAnchor ?? null,
       canSend,
       attachments,
       addFiles: (files: Iterable<File>) => run(addAttachments(files)),
       removeAttachment: (id: string) => run(removeAttachment(id)),
       retry: (id: string) => run(retryAttachment(id)),
       send: () => run(send()),
-      cancel: () => run(cancel()),
+      cancel: () => run(cancelEdit),
       clear: () => {
         run(clearAll);
       },
@@ -107,6 +117,6 @@ export function useComposer(): UseComposer {
         run(setContent(content));
       },
     }),
-    [context, empty, pending, canSend, attachments, run, view],
+    [context, empty, pending, editing, editable, canSend, attachments, run, view],
   );
 }

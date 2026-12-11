@@ -1,6 +1,14 @@
 import { Menu } from "@base-ui/react/menu";
 import { defineAutocomplete, openCompletion } from "@editor-components/autocomplete";
-import { continueListOnSend, editLastOnArrowUp, newLineOnShiftEnter, openMentionMenu, openSlashMenu, sendOnEnter } from "@editor-components/composer";
+import {
+  continueListOnSend,
+  defineComposer,
+  editLastOnArrowUp,
+  newLineOnShiftEnter,
+  openMentionMenu,
+  openSlashMenu,
+  sendOnEnter,
+} from "@editor-components/composer";
 import { defineKeymap, isActive, Priority, union, withPriority } from "@editor-components/core";
 import {
   defineHeading,
@@ -12,7 +20,7 @@ import {
 } from "@editor-components/extensions";
 import { openLinkEditor } from "@editor-components/link-popover";
 import { defaultMentionKinds, mentionBeforeToText } from "@editor-components/mentions";
-import { shallowEqual, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
+import { Editor, shallowEqual, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import { type ReactElement, useEffect, useMemo, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
@@ -42,6 +50,7 @@ export function slackMessage() {
   return union(
     // Slack's keys: Enter sends and Shift+Enter starts a line, but in a list both start the next
     // item, and on an empty one leave the list; ↑ in an empty box edits your last message.
+    defineComposer({ attachments: true }),
     sendOnEnter(),
     newLineOnShiftEnter(),
     continueListOnSend(),
@@ -86,32 +95,33 @@ export function SlackComposer({ placeholder = "Message #general", onSend, onEdit
       <Tips>
         {/* The hint under the box shows while it has focus; the room under the box is its. */}
         <div className="group/slack-input @container relative pb-5">
-          <MessageComposer
-            placeholder={placeholder}
-            onSend={onSend}
-            onEditLast={onEditLast}
-            extension={extension}
-            upload={upload}
-            className="focus-within:shadow-[0_1px_2px_rgb(0_0_0/0.047)]"
-          >
-            {formatting && <Formatting />}
-            <MessageComposer.Content ref={setText} className="min-h-[38.5px] py-2" />
-            {/* Files pasted, dropped or attached sit under the text, as Slack's do. */}
-            <MessageComposer.Attachments className="mx-2" />
-            <MessageComposer.Footer className="px-1.5 py-1.5">
-              <MessageComposer.Start>
-                <Actions formatting={formatting} onFormatting={() => setFormatting((on) => !on)} />
-              </MessageComposer.Start>
-              <MessageComposer.End>
-                <ManageDrafts />
-                <SendNow />
-                <ScheduleButton />
-              </MessageComposer.End>
-            </MessageComposer.Footer>
-            <SlackMenus />
-            <NewLineHint />
-            {children}
-          </MessageComposer>
+          <Editor.Root extension={extension}>
+            <MessageComposer
+              placeholder={placeholder}
+              onSend={onSend}
+              onEditLast={onEditLast}
+              upload={upload}
+              className="focus-within:shadow-[0_1px_2px_rgb(0_0_0/0.047)]"
+            >
+              {formatting && <Formatting />}
+              <MessageComposer.Content ref={setText} className="min-h-[38.5px] py-2" />
+              {/* Files pasted, dropped or attached sit under the text, as Slack's do. */}
+              <MessageComposer.Attachments className="mx-2" />
+              <MessageComposer.Footer className="px-1.5 py-1.5">
+                <MessageComposer.Start>
+                  <Actions formatting={formatting} onFormatting={() => setFormatting((on) => !on)} />
+                </MessageComposer.Start>
+                <MessageComposer.End>
+                  <ManageDrafts />
+                  <SendNow />
+                  <ScheduleButton />
+                </MessageComposer.End>
+              </MessageComposer.Footer>
+              <SlackMenus />
+              <NewLineHint />
+              {children}
+            </MessageComposer>
+          </Editor.Root>
         </div>
       </Tips>
     </MenuAnchor.Provider>

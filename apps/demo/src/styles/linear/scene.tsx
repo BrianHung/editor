@@ -1,4 +1,4 @@
-import { newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { defineComposer, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { type ReactNode, useState } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
@@ -27,7 +27,7 @@ const page = union(
 const PLACEHOLDER = "Leave a comment…";
 
 // Linear's comment keys: ⌘Enter sends, Enter (and Shift+Enter) starts a line.
-const commentExtension = union(linearMentions, sendOnModEnter(), newLineOnEnter(), defineMessage());
+const commentExtension = union(defineComposer(), linearMentions, sendOnModEnter(), newLineOnEnter(), defineMessage());
 
 const C = {
   panel: ld("lch(97.94 0.5 282)", "lch(5.52 0.4 272)"),

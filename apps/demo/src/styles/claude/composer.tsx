@@ -2,10 +2,10 @@ import { Popover } from "@base-ui/react/popover";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { type Completion, type CompletionSource, defineAutocomplete, type Option } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
-import { newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
+import { defineComposer, newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
 import { Priority, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds, defineMentions, insertMention } from "@editor-components/mentions";
-import { defineNodeComponents, type NodeViewComponentProps, useEditorState, usePortalContainer } from "@editor-components/react";
+import { defineNodeComponents, Editor, type NodeViewComponentProps, useEditorState, usePortalContainer } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import {
@@ -201,6 +201,7 @@ const claudeMessage = () =>
     withPriority(defineNodeComponents({ mention: ClaudeMention }), Priority.high),
     // `/` and `@` are the completion sources above; `:` is text. Claude's keys and blocks: Enter
     // sends, Shift+Enter is a new line; lists and code, no quotes.
+    defineComposer({ attachments: true }),
     sendOnEnter(),
     newLineOnShiftEnter(),
     defineMessage({ blocks: ["list", "code"] }),
@@ -615,58 +616,53 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
   const [extension] = useState(claudeMessage);
   if (docked)
     return (
-      <MessageComposer
-        placeholder={placeholder}
-        onSend={onSend}
-        extension={extension}
-        emoji={false}
-        menuAnchor="box"
-        upload={upload}
-        className="w-full flex-row items-end border-0 data-attachments:flex-wrap [--editor-composer-gap:0px] [--editor-send-disabled-background:transparent] [--editor-send-disabled-display:inline-flex]"
-      >
-        {/* Files above the line, on a row of their own while there are any. */}
-        <MessageComposer.Attachments className="order-first mx-1.5 mb-1 basis-full" />
-        <MessageComposer.Content className="px-1.5 py-[3.5px]" />
-        <MessageComposer.Send className="ml-2">
-          <DockedSendIcon />
-        </MessageComposer.Send>
+      <Editor.Root extension={extension}>
+        <MessageComposer
+          placeholder={placeholder}
+          onSend={onSend}
+          emoji={false}
+          menuAnchor="box"
+          upload={upload}
+          className="w-full flex-row items-end border-0 data-attachments:flex-wrap [--editor-composer-gap:0px] [--editor-send-disabled-background:transparent] [--editor-send-disabled-display:inline-flex]"
+        >
+          {/* Files above the line, on a row of their own while there are any. */}
+          <MessageComposer.Attachments className="order-first mx-1.5 mb-1 basis-full" />
+          <MessageComposer.Content className="px-1.5 py-[3.5px]" />
+          <MessageComposer.Send className="ml-2">
+            <DockedSendIcon />
+          </MessageComposer.Send>
+          <ClaudeCompletions />
+          {children}
+        </MessageComposer>
+      </Editor.Root>
+    );
+  return (
+    <Editor.Root extension={extension}>
+      <MessageComposer placeholder={placeholder} onSend={onSend} emoji={false} menuAnchor="box" upload={upload} className="min-h-[103px] w-full border-0">
+        <MessageComposer.Attachments className="mx-1" />
+        <MessageComposer.Content className="pt-[3.3px]" />
+        <MessageComposer.Footer>
+          <MessageComposer.Start className="gap-2" style={{ color: TEXT }}>
+            <UploadingAddMenu />
+            {/* On a phone, Dictate goes to the + menu, and the model comes into the row from under the box. */}
+            <span className="ml-auto flex items-center gap-2 @max-[400px]/claude-box:hidden">
+              <Dictate />
+              <Microphone />
+            </span>
+          </MessageComposer.Start>
+          <MessageComposer.End className="gap-1" style={{ color: TEXT }}>
+            <span className="hidden @max-[400px]/claude-box:contents">
+              <ModelMenu />
+            </span>
+            <MessageComposer.Send idle={<Voice />}>
+              <SFArrowUp size={14} />
+            </MessageComposer.Send>
+          </MessageComposer.End>
+        </MessageComposer.Footer>
         <ClaudeCompletions />
         {children}
       </MessageComposer>
-    );
-  return (
-    <MessageComposer
-      placeholder={placeholder}
-      onSend={onSend}
-      extension={extension}
-      emoji={false}
-      menuAnchor="box"
-      upload={upload}
-      className="min-h-[103px] w-full border-0"
-    >
-      <MessageComposer.Attachments className="mx-1" />
-      <MessageComposer.Content className="pt-[3.3px]" />
-      <MessageComposer.Footer>
-        <MessageComposer.Start className="gap-2" style={{ color: TEXT }}>
-          <UploadingAddMenu />
-          {/* On a phone, Dictate goes to the + menu, and the model comes into the row from under the box. */}
-          <span className="ml-auto flex items-center gap-2 @max-[400px]/claude-box:hidden">
-            <Dictate />
-            <Microphone />
-          </span>
-        </MessageComposer.Start>
-        <MessageComposer.End className="gap-1" style={{ color: TEXT }}>
-          <span className="hidden @max-[400px]/claude-box:contents">
-            <ModelMenu />
-          </span>
-          <MessageComposer.Send idle={<Voice />}>
-            <SFArrowUp size={14} />
-          </MessageComposer.Send>
-        </MessageComposer.End>
-      </MessageComposer.Footer>
-      <ClaudeCompletions />
-      {children}
-    </MessageComposer>
+    </Editor.Root>
   );
 }
 

@@ -12,3 +12,4 @@ Breaking: the React package is reshaped since `1.0.0-alpha.0`.
 - Styles measured against Notion, Linear, Slack, Claude and ChatGPT: `@editor-components/react/styles/<name>.css`, each under its `.style-<name>` class.
 - `@editor-components/react/tokens.stylex`: the tokens as StyleX variables, built to `dist/tokens.stylex.js` for the app's StyleX compiler.
 - The shadcn registry is served from the docs site (`https://editor-components.brianhung.me/r/<item>.json`) and no longer ships in this package.
+- Registry: `message-composer`'s `MessageComposer` is a part inside an editor whose extension has `defineComposer()` and `defineMessage()` (`Editor.Root`, or `Editor.Provider` for a view you own), not an editor of its own; it takes no `extension` or `defaultContent`. `comment-composer`'s `CommentComposer` is an editor and the box, and takes `extension` and `defaultContent`.

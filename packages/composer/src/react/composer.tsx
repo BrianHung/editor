@@ -1,23 +1,10 @@
-import { type Content as ContentValue, type Extension, getText, union } from "@editor-components/core";
-import { attachmentsOf, defineComposer, isEmpty, isPending, type Message } from "@editor-components/composer";
-import type { MediaUpload } from "@editor-components/media";
-import { Editor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
-import { useEditorEffect } from "@handlewithcare/react-prosemirror";
+import { getText } from "@editor-components/core";
+import { attachmentsOf, type ComposerHandlers, composerOf, configureComposer, connectComposer, isEmpty, isPending } from "@editor-components/composer";
+import { Editor, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
-import { Selection } from "prosemirror-state";
+import { type Command, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import {
-  type ComponentProps,
-  type ComponentPropsWithoutRef,
-  forwardRef,
-  useCallback,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type ComponentProps, type ComponentPropsWithoutRef, forwardRef, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { ComposerLabels } from "./labels";
 
 export {
@@ -41,43 +28,12 @@ import { ComposerContext, useComposer } from "./use-composer";
  */
 export type MenuAnchor = "caret" | "box" | Element | VirtualAnchor;
 
-/** Props for `Composer.Root`. */
-export interface RootProps extends ComponentPropsWithoutRef<"div"> {
-  /**
-   * The text's nodes, marks and menus, and its key behaviours: `union(sendOnModEnter(),
-   * newLineOnEnter(), defineMessage())`. Without one, Enter sends and Shift+Enter starts a line. Read once.
-   */
-  extension: Extension;
-  /**
-   * Gets the message. Return a promise to hold the box pending until it settles (`data-pending`,
-   * send off); a message that fails comes back into the box, if nothing was typed since.
-   */
-  onSend?: (message: Message) => unknown;
-  /** Shown while the box is empty, and the text's name. Read once. */
-  placeholder?: string;
-  /** What the box starts with: a message being edited. Read once. */
-  defaultContent?: ContentValue;
-  /** Editing a message already sent: send saves, `Composer.Cancel` shows, and Escape cancels. Read once. */
+/** Props for `Composer.Root`: what the box calls, and how it shows. Every one is live. */
+export interface RootProps extends ComponentPropsWithoutRef<"div">, ComposerHandlers {
+  /** Editing a message already sent: send saves, `Composer.Cancel` shows, and Escape cancels. */
   editing?: boolean;
-  /** Leave the edit without saving: `Composer.Cancel`, and Escape. */
-  onCancel?: () => void;
-  /** Open your last message to edit: ↑ in an empty box, with `editLastOnArrowUp()` in `extension`. On if given at first. */
-  onEditLast?: () => void;
-  /** Files pasted or dropped in the box, for files the app keeps itself. Unset, they go to the tray, or to the editor. */
-  onFiles?: (files: File[]) => void;
-  /**
-   * A tray of files that go with the message (`Composer.Attachments`): files pasted or dropped go to
-   * it, and `useComposer().addFiles` adds them. `onSend` gets them, uploaded. On with `upload`. Read once.
-   */
-  attachments?: boolean;
-  /**
-   * Uploads each file put in the tray: call `onProgress`, stop when `signal` aborts, and give back
-   * where it went (`{ src }`), as `defineMediaUpload`'s upload does. Without it, files are ready as
-   * they go in, for `onSend` to upload.
-   */
-  upload?: MediaUpload;
-  /** Nothing can be typed or sent. */
-  disabled?: boolean;
+  /** Shown while the box is empty, and the text's name (`Composer.Content`) unless it has an `aria-label`. */
+  placeholder?: string;
   /** Focus the text as the box mounts, the caret at its end. */
   autoFocus?: boolean;
   /**
@@ -85,6 +41,19 @@ export interface RootProps extends ComponentPropsWithoutRef<"div"> {
    * default), `"box"`, or an element or anchor of yours. On the box as `data-menu-anchor`.
    */
   menuAnchor?: MenuAnchor;
+}
+
+/**
+ * Runs `command` on the view once React has committed: a dispatch from a layout effect would flush in
+ * the middle of the commit, and a view the app owns may not be React's at all.
+ */
+function useDispatchAfterCommit(view: EditorView | null, command: Command | null) {
+  useLayoutEffect(() => {
+    if (!view || !command) return;
+    queueMicrotask(() => {
+      if (!view.isDestroyed) command(view.state, view.dispatch, view);
+    });
+  }, [view, command]);
 }
 
 /**
@@ -143,14 +112,35 @@ function useTextFocus(view: EditorView | null): boolean {
   return focused;
 }
 
-type BoxProps = ComponentPropsWithoutRef<"div"> & Pick<RootProps, "placeholder" | "editing" | "disabled" | "autoFocus" | "menuAnchor">;
-
-/** The box's element, inside the editor: its state as `data-*` attributes, for a layout to select. */
-const Box = forwardRef<HTMLDivElement, BoxProps>(function Box(
-  { placeholder, editing = false, disabled = false, autoFocus, menuAnchor = "caret", ...props },
+/**
+ * A message box's layout, inside any editor with `defineComposer()`: an `Editor.Root`, or an
+ * `Editor.Provider` for a view you own. It gives the box what it calls (`onSend`, `onCancel`,
+ * `onEditLast`, `onFiles`, `upload`), whether it is `editing`, and its `placeholder`, and its state is on it for a
+ * layout to select: `data-empty`, `data-multiline` (the text runs past a line, until the box is
+ * emptied), `data-focused` (the text has focus), `data-disabled` (the editor's mode can't edit),
+ * `data-editing`, `data-pending`, `data-attachments` (how many files are in the tray), and
+ * `data-menu-anchor`. Menus (`@`, `/`, `:`) take Enter and Escape before the box does, and open
+ * against `menuAnchor`.
+ */
+export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
+  { onSend, onCancel, onEditLast, onFiles, upload, editing = false, placeholder, autoFocus, menuAnchor = "caret", ...props },
   ref,
 ) {
   const view = useEditorView();
+  const defined = useEditorState((state) => !!composerOf(state));
+  if (!defined) throw new Error("Composer.Root: put defineComposer() in the editor's extension.");
+  // What the box calls, connected again as any of it changes: no handler is ever a stale one.
+  useLayoutEffect(
+    () => (view ? connectComposer(view, { onSend, onCancel, onEditLast, onFiles, upload }) : undefined),
+    [view, onSend, onCancel, onEditLast, onFiles, upload],
+  );
+  useDispatchAfterCommit(
+    view,
+    useMemo(() => configureComposer({ editing, placeholder: placeholder ?? null }), [editing, placeholder]),
+  );
+  // Read once, as the box mounts.
+  const [focusOnMount] = useState(autoFocus);
+  useDispatchAfterCommit(view, focusOnMount ? focusAtEnd : null);
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const boxRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -165,22 +155,9 @@ const Box = forwardRef<HTMLDivElement, BoxProps>(function Box(
   const focused = useTextFocus(view);
   const empty = useEditorState(isEmpty);
   const pending = useEditorState(isPending);
+  const disabled = !useEditable();
   const files = useEditorState((state) => attachmentsOf(state).length);
-  // Read once, as the view mounts. The dispatches here are in react-prosemirror's editor effects,
-  // which let a dispatch wait for React rather than flush in the middle of its commit.
-  const [focusOnMount] = useState(autoFocus);
-  useEditorEffect(
-    (mounted) => {
-      if (!focusOnMount) return;
-      mounted.dispatch(mounted.state.tr.setSelection(Selection.atEnd(mounted.state.doc)));
-      mounted.focus();
-    },
-    [focusOnMount],
-  );
-  const context = useMemo(
-    () => ({ placeholder, editing, disabled, multiline, focused, menuAnchor: anchor }),
-    [placeholder, editing, disabled, multiline, focused, anchor],
-  );
+  const context = useMemo(() => ({ editing, placeholder, multiline, focused, menuAnchor: anchor }), [editing, placeholder, multiline, focused, anchor]);
   return (
     <ComposerContext.Provider value={context}>
       <div
@@ -200,58 +177,24 @@ const Box = forwardRef<HTMLDivElement, BoxProps>(function Box(
   );
 });
 
-/**
- * A message box: an editor whose key sends (Enter, unless a key behaviour in `extension` moves it),
- * with the parts inside laid out by you. Its state is on it for a layout to select: `data-empty`,
- * `data-multiline` (the text runs past a line, until the box is emptied), `data-focused` (the text
- * has focus), `data-disabled`, `data-editing`, `data-pending`, `data-attachments` (how many files are
- * in the tray), and `data-menu-anchor`.
- * Menus (`@`, `/`, `:`) take Enter and Escape before the box does, and open against `menuAnchor`.
- */
-export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
-  { extension, onSend, placeholder, defaultContent, editing, onCancel, onEditLast, onFiles, attachments, upload, disabled, ...props },
-  ref,
-) {
-  // The extension is made once; its callbacks reach the latest props.
-  const latest = useRef({ onSend, onCancel, onEditLast, onFiles, upload });
-  useLayoutEffect(() => {
-    latest.current = { onSend, onCancel, onEditLast, onFiles, upload };
-  });
-  const [made] = useState(() =>
-    union(
-      defineComposer({
-        editing,
-        placeholder,
-        onSend: (message) => latest.current.onSend?.(message),
-        onCancel: () => latest.current.onCancel?.(),
-        onEditLast: onEditLast && (() => latest.current.onEditLast?.()),
-        onFiles: (files) => {
-          const take = latest.current.onFiles;
-          if (!take) return false;
-          take(files);
-          return true;
-        },
-        // Whether there is an upload is read once, as the rest; which one, each time.
-        attachments: (attachments ?? !!upload) ? { upload: upload && ((file, options) => (latest.current.upload ?? upload)(file, options)) } : undefined,
-      }),
-      extension,
-    ),
-  );
-  return (
-    <Editor.Root extension={made} defaultContent={defaultContent} mode={disabled ? "view" : "edit"}>
-      <Box ref={ref} placeholder={placeholder} editing={editing} disabled={disabled} {...props} />
-    </Editor.Root>
-  );
-});
-
 /** Props for `Composer.Content`: `Editor.Content`'s. */
 export type ContentProps = ComponentProps<typeof Editor.Content>;
 
-/** The text: `Editor.Content`, named by the placeholder unless it has an `aria-label` of its own. */
+/**
+ * The text: `Editor.Content`, named by the box's placeholder unless it has an `aria-label` of its
+ * own. For a view you own and draw yourself, leave it out.
+ */
 export function Content(props: ContentProps) {
   const { placeholder } = useContext(ComposerContext) ?? {};
   return <Editor.Content aria-label={placeholder} {...props} />;
 }
+
+/** The caret at the end of the text, and the focus on it. */
+const focusAtEnd: Command = (state, dispatch, view) => {
+  dispatch?.(state.tr.setSelection(Selection.atEnd(state.doc)));
+  view?.focus();
+  return true;
+};
 
 /** Above the text: a formatting toolbar, files attached, the message being replied to. */
 export const Header = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function Header(props, ref) {

@@ -1,12 +1,17 @@
 "use client";
 
-import { newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { defineComposer, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { ComposerLabels } from "@editor-components/composer/react";
-import { union } from "@editor-components/core";
+import { type Content, type Extension, union } from "@editor-components/core";
+import { Editor } from "@editor-components/react";
 import { type ReactNode, useContext, useState } from "react";
 import { defineMessage, MessageComposer, type MessageComposerProps, useComposer } from "@/components/message-composer";
 
 export interface CommentComposerProps extends MessageComposerProps {
+  /** The editor's extension, in place of `union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage())`. Read once. */
+  extension?: Extension;
+  /** What it starts with: the comment being edited. Read once. */
+  defaultContent?: Content;
   /** Files attached, above the text. */
   attached?: ReactNode;
   /** Before send: attach, emoji. */
@@ -27,26 +32,29 @@ function CommentSend() {
 }
 
 /**
- * A comment box for an issue or a page, composed from `MessageComposer`'s parts: the text, then its
- * actions, Cancel and send at the end. ⌘Enter sends and Enter starts a line (pass
- * `extension={defineMessage()}` for Enter to send), menus open below the line, and with `editing` it
- * starts with the comment, has Cancel and Save, and Escape cancels.
+ * A comment box for an issue or a page: an editor of its own, and `MessageComposer`'s parts in it,
+ * the text, then its actions, Cancel and send at the end. ⌘Enter sends and Enter starts a line (pass
+ * `extension={union(defineComposer(), defineMessage())}` for Enter to send), menus open below the
+ * line, and with `editing` and `defaultContent` it starts with the comment, has Cancel and Save, and
+ * Escape cancels.
  */
-export function CommentComposer({ extension, menuSide = "bottom", attached, actions, children, ...props }: CommentComposerProps) {
-  const [made] = useState(() => extension ?? union(sendOnModEnter(), newLineOnEnter(), defineMessage()));
+export function CommentComposer({ extension, defaultContent, menuSide = "bottom", attached, actions, children, ...props }: CommentComposerProps) {
+  const [made] = useState(() => extension ?? union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage()));
   return (
-    <MessageComposer extension={made} menuSide={menuSide} {...props}>
-      {attached && <MessageComposer.Header>{attached}</MessageComposer.Header>}
-      <MessageComposer.Content />
-      <MessageComposer.Footer>
-        <MessageComposer.Start />
-        <MessageComposer.End className="gap-1">
-          {actions}
-          <MessageComposer.Cancel />
-          <CommentSend />
-        </MessageComposer.End>
-      </MessageComposer.Footer>
-      {children}
-    </MessageComposer>
+    <Editor.Root extension={made} defaultContent={defaultContent}>
+      <MessageComposer menuSide={menuSide} {...props}>
+        {attached && <MessageComposer.Header>{attached}</MessageComposer.Header>}
+        <MessageComposer.Content />
+        <MessageComposer.Footer>
+          <MessageComposer.Start />
+          <MessageComposer.End className="gap-1">
+            {actions}
+            <MessageComposer.Cancel />
+            <CommentSend />
+          </MessageComposer.End>
+        </MessageComposer.Footer>
+        {children}
+      </MessageComposer>
+    </Editor.Root>
   );
 }

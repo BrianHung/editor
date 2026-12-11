@@ -224,3 +224,35 @@ test("Slack, ChatGPT and Claude: a pasted file goes to the box's tray, and leave
     await expect(tray).toHaveCount(0);
   }
 });
+
+test.describe("in an editor of the app's", () => {
+  test("a view the app owns: the box's parts serve it through Editor.Provider, its placeholder, state and Send", async ({ page }) => {
+    await page.goto("/examples/message-composer/");
+    const text = page.getByRole("textbox", { name: "Describe the issue" });
+    const box = text.locator("xpath=ancestor::*[@data-slot='composer'][1]");
+    await text.scrollIntoViewIfNeeded();
+    await expect(text).toHaveAttribute("aria-placeholder", "Describe the issue");
+    await expect(text.locator("[data-placeholder]")).toHaveAttribute("data-placeholder", "Describe the issue");
+    await expect(box).toHaveAttribute("data-empty", "true");
+    const send = box.getByRole("button", { name: "Send" });
+    await expect(send).toBeDisabled();
+    await text.click();
+    await page.keyboard.type("Steps to reproduce");
+    await expect(box).not.toHaveAttribute("data-empty");
+    await expect(box).toHaveAttribute("data-focused", "true");
+    await send.click();
+    await expect(page.getByTestId("sent").filter({ hasText: "Steps to reproduce" })).toBeVisible();
+    await expect(text).toHaveText("");
+    await expect(box).toHaveAttribute("data-empty", "true");
+  });
+
+  test("a schema of the app's: the message goes out in it", async ({ page }) => {
+    await page.goto("/examples/message-composer/");
+    const text = page.getByRole("textbox", { name: "Message in the app's schema" });
+    await text.scrollIntoViewIfNeeded();
+    await text.click();
+    await page.keyboard.type("Hello");
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("sent").filter({ hasText: "Hello (in the app's schema)" })).toBeVisible();
+  });
+});

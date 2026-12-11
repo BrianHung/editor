@@ -1,11 +1,17 @@
+import { createState, type EditorMode, union } from "@editor-components/core";
+import { defineDoc } from "@editor-components/extensions/doc";
+import { defineHistory } from "@editor-components/extensions/history";
+import { defineParagraph } from "@editor-components/extensions/paragraph";
+import { defineText } from "@editor-components/extensions/text";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
-import { useEditorState, useEditorView } from "@editor-components/react";
+import { Editor, useEditorState, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { Profiler } from "react";
+import { Schema } from "prosemirror-model";
+import { Profiler, useLayoutEffect, useRef, useState } from "react";
 import { Selection } from "prosemirror-state";
-import type { EditorView } from "prosemirror-view";
+import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
-import type { Message } from "../src";
+import { addAttachments, defineComposer, type Message } from "../src";
 import { Composer, ComposerLabels, defaultComposerLabels, useComposer } from "../src/react";
 
 // jsdom measures no text; ProseMirror asks when it scrolls the selection into view.
@@ -35,9 +41,29 @@ function State() {
 
 const state = () => JSON.parse(screen.getByLabelText("state").textContent ?? "{}");
 
-function Box({ children, ...props }: Partial<Composer.RootProps>) {
+interface BoxProps extends Partial<Composer.RootProps> {
+  /** The tray: on with `upload` too. */
+  attachments?: boolean;
+  defaultContent?: string;
+  mode?: EditorMode;
+}
+
+/** A box in an `Editor.Root` of its own, as an app's common case. */
+function Box({ children, attachments, defaultContent, mode, ...props }: BoxProps) {
+  const [made] = useState(() => union(defineComposer({ attachments: attachments ?? !!props.upload }), extension));
   return (
-    <Composer.Root extension={extension} placeholder="Message" {...props}>
+    <Editor.Root extension={made} defaultContent={defaultContent} mode={mode}>
+      <Parts placeholder="Message" {...props}>
+        {children}
+      </Parts>
+    </Editor.Root>
+  );
+}
+
+/** The box's parts, under any editor with `defineComposer()`. */
+function Parts({ children, ...props }: Partial<Composer.RootProps>) {
+  return (
+    <Composer.Root {...props}>
       {children}
       <Probe />
       <Composer.Attachments />
@@ -55,12 +81,16 @@ function Box({ children, ...props }: Partial<Composer.RootProps>) {
   );
 }
 
+/** Let the box's props reach its state, which they do once React has committed. */
+const commit = () => act(async () => {});
+
 const root = () => document.querySelector<HTMLElement>("[data-slot=composer]");
 const type = (text: string) => act(() => view.dispatch(view.state.tr.insertText(text)));
 const settle = () => act(() => new Promise((resolve) => setTimeout(resolve)));
 
 test("the box's state is on it: empty, multiline once the text has two lines, and until it is emptied", async () => {
   render(<Box />);
+  await commit();
   expect(screen.getByRole("textbox", { name: "Message" })).toBeTruthy();
   expect(root()?.dataset.empty).toBe("true");
   expect(state()).toEqual({ isEmpty: true, isMultiline: false, isPending: false, canSend: false });
@@ -103,6 +133,7 @@ test("editing: it starts with the message, Save keeps it, and Cancel or Escape l
   const onSend = vi.fn();
   const onCancel = vi.fn();
   render(<Box editing defaultContent="<p>typo</p>" onSend={onSend} onCancel={onCancel} />);
+  await commit();
   expect(root()?.dataset.editing).toBe("true");
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   await settle();
@@ -185,17 +216,19 @@ test("an upload's progress redraws its bar, not the editor: no transaction, no c
   let content = 0;
   let bar = 0;
   render(
-    <Composer.Root extension={extension} placeholder="Message" upload={upload}>
-      <Probe />
-      <EditorRenders />
-      <Profiler id="tray" onRender={() => bar++}>
-        <Composer.Attachments />
-      </Profiler>
-      <Profiler id="content" onRender={() => content++}>
-        <Composer.Content />
-      </Profiler>
-      <Picker files={[file("notes.txt")]} />
-    </Composer.Root>,
+    <Editor.Root extension={union(defineComposer({ attachments: true }), extension)}>
+      <Composer.Root placeholder="Message" upload={upload}>
+        <Probe />
+        <EditorRenders />
+        <Profiler id="tray" onRender={() => bar++}>
+          <Composer.Attachments />
+        </Profiler>
+        <Profiler id="content" onRender={() => content++}>
+          <Composer.Content />
+        </Profiler>
+        <Picker files={[file("notes.txt")]} />
+      </Composer.Root>
+    </Editor.Root>,
   );
   fireEvent.click(screen.getByRole("button", { name: "Attach" }));
   await settle();
@@ -243,6 +276,7 @@ test("from the start of the text, ← goes into the tray; Backspace removes the 
   expect(document.activeElement).toBe(view.dom);
   act(() => view.dispatch(view.state.tr.setSelection(Selection.atStart(view.state.doc))));
   fireEvent.keyDown(view.dom, { key: "ArrowLeft" });
+  await settle();
   const items = () => screen.queryAllByRole("listitem");
   expect(document.activeElement).toBe(items()[2]);
   fireEvent.keyDown(document.activeElement ?? document.body, { key: "ArrowLeft" });
@@ -259,13 +293,166 @@ test("from the start of the text, ← goes into the tray; Backspace removes the 
   expect(view.state.selection.from).toBe(Selection.atStart(view.state.doc).from);
 });
 
-test("disabled, nothing sends", () => {
-  render(<Box disabled defaultContent="<p>hi</p>" />);
+test("in an editor whose mode can't edit, the box is disabled and nothing sends", () => {
+  render(<Box mode="view" defaultContent="<p>hi</p>" />);
   expect(root()?.dataset.disabled).toBe("true");
   expect(state().canSend).toBe(false);
 });
 
-test("useComposer throws outside a Composer.Root", () => {
+test("Composer.Root and useComposer need defineComposer in the editor", () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
-  expect(() => render(<State />)).toThrow(/Composer\.Root/);
+  expect(() =>
+    render(
+      <Editor.Root extension={extension}>
+        <State />
+      </Editor.Root>,
+    ),
+  ).toThrow(/defineComposer/);
+  expect(() =>
+    render(
+      <Editor.Root extension={extension}>
+        <Composer.Root />
+      </Editor.Root>,
+    ),
+  ).toThrow(/defineComposer/);
+});
+
+/** A send button of the page's own, outside the box. */
+function Outside() {
+  const { canSend, send } = useComposer();
+  return (
+    <button type="button" disabled={!canSend} onClick={send}>
+      Post
+    </button>
+  );
+}
+
+test("useComposer works anywhere in the editor, outside the box: a send button of the page's own", async () => {
+  const onSend = vi.fn();
+  render(
+    <Editor.Root extension={union(defineComposer(), extension)}>
+      <Probe />
+      <Outside />
+      <Parts onSend={onSend} />
+    </Editor.Root>,
+  );
+  type("from outside");
+  fireEvent.click(screen.getByRole("button", { name: "Post" }));
+  await settle();
+  expect(onSend.mock.calls[0]?.[0].text).toBe("from outside");
+});
+
+test("the props are live: a new onSend, placeholder or editing reaches the box without a new editor", async () => {
+  const first = vi.fn();
+  const second = vi.fn();
+  const { rerender } = render(<Box onSend={first} placeholder="Message" />);
+  await commit();
+  const mounted = view;
+  rerender(<Box onSend={second} placeholder="Reply" editing />);
+  await commit();
+  expect(view).toBe(mounted);
+  expect(screen.getByRole("textbox", { name: "Reply" })).toBeTruthy();
+  expect(view.dom.querySelector("[data-placeholder]")?.getAttribute("data-placeholder")).toBe("Reply");
+  expect(root()?.dataset.editing).toBe("true");
+  type("hi");
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await settle();
+  expect(first).not.toHaveBeenCalled();
+  expect(second.mock.calls[0]?.[0].text).toBe("hi");
+});
+
+test("a schema of the app's own: the box takes any schema with the message's nodes, through Editor.Root's schema", async () => {
+  const onSend = vi.fn();
+  // A schema made apart from the extension, as a CRDT binding's is: it has more than the box needs.
+  const schema = new Schema({
+    nodes: {
+      doc: { content: "block+" },
+      paragraph: { group: "block", content: "inline*", toDOM: () => ["p", 0], parseDOM: [{ tag: "p" }] },
+      heading: { group: "block", content: "inline*", attrs: { level: { default: 1 } }, toDOM: (n) => [`h${n.attrs.level}`, 0] },
+      text: { group: "inline" },
+    },
+    marks: {},
+  });
+  render(
+    <Editor.Root extension={union(defineComposer(), defineDoc(), defineText(), defineParagraph(), defineHistory())} schema={schema}>
+      <Probe />
+      <Parts onSend={onSend} />
+    </Editor.Root>,
+  );
+  await commit();
+  expect(view.state.schema).toBe(schema);
+  type("in my schema");
+  fireEvent.keyDown(view.dom, { key: "Enter" });
+  await settle();
+  expect(onSend.mock.calls[0]?.[0].doc.type.schema).toBe(schema);
+  expect(onSend.mock.calls[0]?.[0].text).toBe("in my schema");
+});
+
+/** A view the app makes and owns, its state in React: the box's parts serve it through Editor.Provider. */
+function OwnedBox({ onSend, editing }: { onSend: (message: Message) => void; editing?: boolean }) {
+  const [initial] = useState(() => createState(union(defineComposer({ attachments: true }), extension), { content: "<p></p>" }));
+  const [current, setCurrent] = useState(initial);
+  const [owned, setOwned] = useState<EditorView | null>(null);
+  const mount = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const made: EditorView = new EditorView(mount.current, {
+      state: initial,
+      dispatchTransaction: (tr) => {
+        made.updateState(made.state.apply(tr));
+        setCurrent(made.state);
+      },
+    });
+    view = made;
+    setOwned(made);
+    return () => made.destroy();
+  }, [initial]);
+  return (
+    <Editor.Provider view={owned} state={current}>
+      <Composer.Root onSend={onSend} editing={editing} placeholder="Describe the issue">
+        <Composer.Attachments />
+        <div ref={mount} />
+        <Composer.Footer>
+          <Composer.Start>
+            <State />
+          </Composer.Start>
+          <Composer.End>
+            <Composer.Cancel />
+            <Composer.Send />
+          </Composer.End>
+        </Composer.Footer>
+      </Composer.Root>
+    </Editor.Provider>
+  );
+}
+
+test("under Editor.Provider, the box serves a view the app owns: its placeholder, keys, Send, editing and tray", async () => {
+  const onSend = vi.fn();
+  const { rerender } = render(<OwnedBox onSend={onSend} />);
+  await commit();
+  expect(view.dom.getAttribute("aria-placeholder")).toBe("Describe the issue");
+  expect(root()?.dataset.empty).toBe("true");
+  type("a bug");
+  expect(state().canSend).toBe(true);
+  fireEvent.keyDown(view.dom, { key: "Enter" });
+  await settle();
+  expect(onSend.mock.calls[0]?.[0].text).toBe("a bug");
+  expect(view.state.doc.textContent).toBe("");
+  // Editing, live: Save keeps the text, and the tray takes a picker's files.
+  rerender(<OwnedBox onSend={onSend} editing />);
+  await commit();
+  type("fixed");
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await settle();
+  expect(onSend.mock.calls[1]?.[0].text).toBe("fixed");
+  expect(view.state.doc.textContent).toBe("fixed");
+  act(() => {
+    addAttachments([file("log.txt")])(view.state, view.dispatch);
+  });
+  await settle();
+  expect(screen.getByRole("listitem").getAttribute("aria-label")).toBe("log.txt");
+  // ← from the start of the text goes into the tray: no extension added under the Provider.
+  act(() => view.dispatch(view.state.tr.setSelection(Selection.atStart(view.state.doc))));
+  fireEvent.keyDown(view.dom, { key: "ArrowLeft" });
+  await settle();
+  expect(document.activeElement).toBe(screen.getByRole("listitem"));
 });

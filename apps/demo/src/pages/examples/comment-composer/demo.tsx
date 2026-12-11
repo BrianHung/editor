@@ -1,7 +1,7 @@
 import type { Node } from "prosemirror-model";
 import * as React from "react";
 import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
-import { newLineOnEnter, newLineOnShiftEnter, openEmojiMenu, openMentionMenu, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { defineComposer, newLineOnEnter, newLineOnShiftEnter, openEmojiMenu, openMentionMenu, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { type Extension, union } from "@editor-components/core";
 import { toggleCode } from "@editor-components/extensions";
 import { CommentComposer } from "@/components/comment-composer";
@@ -29,10 +29,10 @@ const notionCommentCommands: SlashItem[] = [
 ];
 
 /** Linear's issue comment: ⌘Enter sends, and Enter (or Shift+Enter) starts a line; lists, quotes and code. */
-const linearComment = () => union(sendOnModEnter(), newLineOnEnter(), defineMessage());
+const linearComment = () => union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage());
 
 /** Notion's comment: Enter sends, Shift+Enter starts a line; text, mentions and inline marks, no blocks. */
-const notionComment = () => union(sendOnEnter(), newLineOnShiftEnter(), defineMessage({ blocks: [] }));
+const notionComment = () => union(defineComposer(), sendOnEnter(), newLineOnShiftEnter(), defineMessage({ blocks: [] }));
 
 interface Comment {
   id: number;

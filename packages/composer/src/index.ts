@@ -20,7 +20,7 @@ import { continueList } from "@editor-components/extensions/list";
 import { definePlaceholder } from "@editor-components/extensions/placeholder";
 import type { MediaUpload, MediaUploadProgress } from "@editor-components/media";
 import type { Node } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import { type Command, type EditorState, Plugin, PluginKey, Selection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
 /**
@@ -81,44 +81,41 @@ export interface Message {
   attachments: readonly Attachment[];
 }
 
-/** Options for the tray: `ComposerOptions.attachments`. */
-export interface AttachmentOptions {
+/** Options for `defineComposer`: what the box can do. What it calls is `connectComposer`'s. */
+export interface ComposerOptions {
   /**
-   * Uploads each file as it is attached, as `defineMediaUpload`'s does a media block's: it calls
-   * `onProgress`, stops when `signal` aborts (the file was removed, or the box closed), and gives back
-   * where the file went. Without it, a file is ready as soon as it is attached.
+   * A tray of files that go with the message: files pasted or dropped go to it, and
+   * `addAttachments(files)` adds them. The message can be sent with no text once each has uploaded.
    */
-  upload?: MediaUpload;
+  attachments?: boolean;
 }
 
-/** Options for `defineComposer`. */
-export interface ComposerOptions {
+/**
+ * What the box calls, given by the app that shows it: `Composer.Root`'s props in React, or
+ * `connectComposer(view, handlers)` without. Each is read when it is needed, so a handler can change
+ * while the box runs.
+ */
+export interface ComposerHandlers {
   /**
    * Called with the message. Return a promise to hold the box pending until it settles: send is off
    * while it is. A message that fails comes back into the box, if nothing has been typed since.
    */
   onSend?: (message: Message) => unknown;
-  /**
-   * Editing a message already sent: sending saves it, and the text stays while the save lands, for
-   * the app to close the box; Escape cancels.
-   */
-  editing?: boolean;
-  /** Called by `cancel()`, which Escape runs while editing: leave without saving. */
+  /** Called by `cancelEdit`, which Escape runs while editing: leave without saving. */
   onCancel?: () => void;
   /**
-   * Called by `editLast()`, which ↑ runs in an empty box with `editLastOnArrowUp()`: open your last
-   * message to edit. Without it, ↑ moves the caret as ever.
+   * Called by `editLastMessage`, which ↑ runs in an empty box with `editLastOnArrowUp()`: open your
+   * last message to edit. Without it, ↑ moves the caret as ever.
    */
   onEditLast?: () => void;
-  /** Shown while the box is empty, and its `aria-placeholder`. */
-  placeholder?: string;
-  /** Takes files pasted or dropped in the box: attach them. Return false to leave them to the tray, or the editor. */
-  onFiles?: (files: File[]) => boolean | undefined;
+  /** Takes the files pasted or dropped in the box, for an app that keeps files itself. Without it, they go to the tray, or to the editor. */
+  onFiles?: (files: File[]) => void;
   /**
-   * A tray of files that go with the message: files pasted or dropped go to it, and
-   * `addAttachments(files)` adds them. The message can be sent with no text once each has uploaded.
+   * Uploads each file put in the tray, as `defineMediaUpload`'s does a media block's: it calls
+   * `onProgress`, stops when `signal` aborts (the file was removed, or the box closed), and gives back
+   * where the file went. Without it, a file is ready as soon as it is attached.
    */
-  attachments?: AttachmentOptions;
+  upload?: MediaUpload;
 }
 
 /** What `composerOf` reads. */
@@ -127,8 +124,26 @@ export interface ComposerState {
   pending: boolean;
   /** The files in the tray, in the order they were added. */
   attachments: readonly Attachment[];
-  /** Editing a message already sent (`ComposerOptions.editing`). */
+  /** Editing a message already sent (`configureComposer({ editing })`). */
   editing: boolean;
+  /** Shown while the box is empty (`configureComposer({ placeholder })`). */
+  placeholder: string | null;
+  /**
+   * How many times the tray was asked to take focus (`focusAttachments`, ← or ↑ from the start of the
+   * text); a change asks once more. `Composer.Attachments` focuses its last file.
+   */
+  trayFocusRequests: number;
+}
+
+/** What `configureComposer` sets: what the app shows the box as, which can change while it runs. */
+export interface ComposerConfig {
+  /**
+   * Editing a message already sent: sending saves it, and the text stays while the save lands, for
+   * the app to close the box; Escape cancels.
+   */
+  editing?: boolean;
+  /** Shown while the box is empty, as `data-placeholder`, and its `aria-placeholder`; null shows none. */
+  placeholder?: string | null;
 }
 
 /** A message on its way out. */
@@ -143,11 +158,11 @@ interface PluginState {
   /** The tray, or null with no `attachments` option. */
   attachments: readonly Attachment[] | null;
   editing: boolean;
-  /** How many times `cancel()` ran: the view calls `onCancel` as it goes up. */
+  placeholder: string | null;
+  /** How many times `cancelEdit` and `editLastMessage` ran: the view calls their handlers as these go up. */
   cancels: number;
-  /** Whether there is an `onEditLast`, and how many times `editLast()` ran. */
-  editsLast: boolean;
   editLasts: number;
+  trayFocusRequests: number;
   /** How far the uploads have got: the same store for the editor's life, written outside transactions. */
   progress: ProgressStore;
 }
@@ -162,6 +177,10 @@ const settled = defineEffect<Sent | null>();
 const cancelled = defineEffect<null>();
 /** Open the last message sent, to edit. */
 const editingLast = defineEffect<null>();
+/** Focus into the tray. */
+const trayFocus = defineEffect<null>();
+/** What the app shows the box as. */
+const configured = defineEffect<ComposerConfig>();
 /** Files into the tray. */
 const attached = defineEffect<readonly Attachment[]>();
 /** A file out of it. */
@@ -174,10 +193,32 @@ const ui = (tr: Transaction) => tr.setMeta("addToHistory", false);
 
 const none: readonly Attachment[] = [];
 
+/*
+ * What the box calls lives with its view, not in its state: the app connects it as it shows the box
+ * (`Composer.Root`), and a handler read when it is needed is never a stale one.
+ */
+const hosts = new WeakMap<EditorView, ComposerHandlers>();
+const noHandlers: ComposerHandlers = {};
+const handlersOf = (view: EditorView | undefined): ComposerHandlers => (view && hosts.get(view)) || noHandlers;
+
+/**
+ * Give the box in `view` what it calls: `onSend`, `onCancel`, `onEditLast`, `onFiles` and `upload`.
+ * `Composer.Root` does this from its props; call it yourself for a box without React. Each handler is
+ * read when it is needed, so a getter keeps one live. Returns the disconnect.
+ */
+export function connectComposer(view: EditorView, handlers: ComposerHandlers): () => void {
+  hosts.set(view, handlers);
+  return () => {
+    if (hosts.get(view) === handlers) hosts.delete(view);
+  };
+}
+
 /** The composer's state, or null in an editor without `defineComposer`. */
 export function composerOf(state: EditorState): ComposerState | null {
   const value = key.getState(state);
-  return value ? { pending: !!value.pending, attachments: value.attachments ?? none, editing: value.editing } : null;
+  if (!value) return null;
+  const { pending, attachments, editing, placeholder, trayFocusRequests } = value;
+  return { pending: !!pending, attachments: attachments ?? none, editing, placeholder, trayFocusRequests };
 }
 
 const noProgress: UploadProgress = { get: () => null, subscribe: () => () => {} };
@@ -200,6 +241,22 @@ export function isEmpty(state: EditorState): boolean {
 export const isPending = (state: EditorState): boolean => !!key.getState(state)?.pending;
 
 /**
+ * Set what the app shows the box as: whether it edits a message already sent, and its placeholder.
+ * Not an edit. `Composer.Root` (`editing`) and `Composer.Content` (`placeholder`) set them from their props.
+ */
+export const configureComposer =
+  (config: ComposerConfig): Command =>
+  (state, dispatch) => {
+    const value = key.getState(state);
+    if (!value) return false;
+    const editing = config.editing ?? value.editing;
+    const placeholder = config.placeholder === undefined ? value.placeholder : config.placeholder;
+    if (editing === value.editing && placeholder === value.placeholder) return false;
+    dispatch?.(ui(addEffects(state.tr, configured.of({ editing, placeholder }))));
+    return true;
+  };
+
+/**
  * Send the message: `onSend` gets it, and the box and its tray empty (or, editing, keep it until the
  * save lands). Applies when there is something to send, every file has uploaded, nothing is pending,
  * and the editor can edit.
@@ -218,16 +275,16 @@ export const send = (): Command => (state, dispatch) => {
 };
 
 /** Leave the edit without saving: `onCancel`. Applies only while editing. */
-export const cancel = (): Command => (state, dispatch) => {
+const cancel = (): Command => (state, dispatch) => {
   if (!key.getState(state)?.editing) return false;
   dispatch?.(ui(addEffects(state.tr, cancelled.of(null))));
   return true;
 };
 
-/** Open your last message to edit: `onEditLast`. Applies in an empty box, not itself editing, that has one. */
-export const editLast = (): Command => (state, dispatch) => {
+/** Open your last message to edit: `onEditLast`. Applies in an empty box, not itself editing, whose app has an `onEditLast`. */
+const editLast = (): Command => (state, dispatch, view) => {
   const value = key.getState(state);
-  if (!value?.editsLast || value.editing || value.pending || !isEmpty(state)) return false;
+  if (!value || !handlersOf(view).onEditLast || value.editing || value.pending || !isEmpty(state)) return false;
   dispatch?.(ui(addEffects(state.tr, editingLast.of(null))));
   return true;
 };
@@ -236,7 +293,7 @@ let lastId = 0;
 const newId = () => `attachment-${++lastId}`;
 
 /**
- * Put files in the tray, after those there: each uploads as it goes in, through the tray's `upload`.
+ * Put files in the tray, after those there: each uploads as it goes in, through the app's `upload`.
  * Not an edit. Applies with `defineComposer`'s `attachments`, in a box that can edit.
  */
 export const addAttachments =
@@ -303,20 +360,30 @@ export const openMentionMenu = (): Command => openMenu("@");
 /** The `:` emoji menu, at the cursor. */
 export const openEmojiMenu = (): Command => openMenu(":");
 
+/** The caret at the very start of the text, with files in the tray: an arrow back from there goes into it. */
+const intoTray: Command = (state, dispatch) => {
+  const { selection, doc } = state;
+  if (!attachmentsOf(state).length || !selection.empty || selection.from !== Selection.atStart(doc).from) return false;
+  dispatch?.(ui(addEffects(state.tr, trayFocus.of(null))));
+  return true;
+};
+
 /**
- * Calls `onSend` for each message that goes out, and `onCancel`, after the transaction that asked
- * is applied: commands stay free of side effects, and a dry run (no `dispatch`) calls nothing. Runs
- * the tray's uploads: one for each file that is `uploading`, stopped when the file leaves.
+ * Calls `onSend` for each message that goes out, and `onCancel` and `onEditLast`, after the
+ * transaction that asked is applied: commands stay free of side effects, and a dry run (no
+ * `dispatch`) calls nothing. Runs the tray's uploads: one for each file that is `uploading`, stopped
+ * when the file leaves. Every handler is the one connected to the view at the time.
  */
 class ComposerView {
   /** Each upload running, by its file's id. */
   private readonly running = new Map<string, AbortController>();
 
-  constructor(
-    private readonly view: EditorView,
-    private readonly options: ComposerOptions,
-  ) {
+  constructor(private readonly view: EditorView) {
     this.sync(none, key.getState(view.state)?.attachments ?? none);
+  }
+
+  private get handlers() {
+    return handlersOf(this.view);
   }
 
   update(view: EditorView, prev: EditorState) {
@@ -324,8 +391,8 @@ class ComposerView {
     const before = key.getState(prev);
     if (!now || !before) return;
     if (now.pending && now.pending !== before.pending) this.deliver(now.pending);
-    if (now.cancels !== before.cancels) this.options.onCancel?.();
-    if (now.editLasts !== before.editLasts) this.options.onEditLast?.();
+    if (now.cancels !== before.cancels) this.handlers.onCancel?.();
+    if (now.editLasts !== before.editLasts) this.handlers.onEditLast?.();
     if (now.attachments !== before.attachments) this.sync(before.attachments ?? none, now.attachments ?? none, now.pending);
   }
 
@@ -359,7 +426,7 @@ class ComposerView {
 
   private upload(attachment: Attachment) {
     const { id } = attachment;
-    const upload = this.options.attachments?.upload;
+    const { upload } = this.handlers;
     const report = (news: Omit<Parameters<typeof uploaded.of>[0], "id">) => {
       const { view } = this;
       if (view.isDestroyed || !attachmentsOf(view.state).some((a) => a.id === id)) return;
@@ -414,7 +481,7 @@ class ComposerView {
       view.dispatch(tr);
     };
     Promise.resolve()
-      .then(() => this.options.onSend?.(message))
+      .then(() => this.handlers.onSend?.(message))
       .then(
         () => settle(false),
         () => settle(true),
@@ -436,17 +503,18 @@ function trayAfter(tr: Transaction, tray: readonly Attachment[], sent: boolean):
   return next;
 }
 
-function composerPlugin(options: ComposerOptions) {
+function composerPlugin(attachments: boolean) {
   return new Plugin<PluginState>({
     key,
     state: {
       init: () => ({
         pending: null,
-        attachments: options.attachments ? none : null,
-        editing: !!options.editing,
+        attachments: attachments ? none : null,
+        editing: false,
+        placeholder: null,
         cancels: 0,
-        editsLast: !!options.onEditLast,
         editLasts: 0,
+        trayFocusRequests: 0,
         progress: new ProgressStore(),
       }),
       apply(tr, value) {
@@ -454,12 +522,25 @@ function composerPlugin(options: ComposerOptions) {
         const pending = sent ?? (hasEffect(tr, settled) ? null : value.pending);
         const cancels = value.cancels + (hasEffect(tr, cancelled) ? 1 : 0);
         const editLasts = value.editLasts + (hasEffect(tr, editingLast) ? 1 : 0);
-        const attachments = value.attachments && trayAfter(tr, value.attachments, !!sent && !value.editing);
-        if (pending === value.pending && attachments === value.attachments && cancels === value.cancels && editLasts === value.editLasts) return value;
-        return { ...value, pending, attachments, cancels, editLasts };
+        const trayFocusRequests = value.trayFocusRequests + (hasEffect(tr, trayFocus) ? 1 : 0);
+        const config = effectOf(tr, configured);
+        const editing = config?.editing ?? value.editing;
+        const placeholder = config?.placeholder === undefined ? value.placeholder : config.placeholder;
+        const tray = value.attachments && trayAfter(tr, value.attachments, !!sent && !value.editing);
+        if (
+          pending === value.pending &&
+          tray === value.attachments &&
+          cancels === value.cancels &&
+          editLasts === value.editLasts &&
+          trayFocusRequests === value.trayFocusRequests &&
+          editing === value.editing &&
+          placeholder === value.placeholder
+        )
+          return value;
+        return { ...value, pending, attachments: tray, cancels, editLasts, trayFocusRequests, editing, placeholder };
       },
     },
-    view: (view) => new ComposerView(view, options),
+    view: (view) => new ComposerView(view),
   });
 }
 
@@ -483,11 +564,20 @@ export const sendMessage = defineCommand({
 /** A new line: what Enter is in a page (`enter`), the next list item, a line in code, else a new paragraph. */
 export const newLine = defineCommand({ name: "newLine", keys: ["Shift-Enter"], priority: Priority.high, fallback: enter });
 
-/** Leave the edit without saving (`cancel()`), while editing. */
+/** Leave the edit without saving (`onCancel`). Applies only while editing. */
 export const cancelEdit = defineCommand({ name: "cancelEdit", keys: ["Escape"], priority: Priority.high, fallback: cancel() });
 
-/** Open your last message to edit (`editLast()`), from an empty box. Bound only by `editLastOnArrowUp()`. */
+/**
+ * Open your last message to edit (`onEditLast`), from an empty box whose app has an `onEditLast`.
+ * Bound only by `editLastOnArrowUp()`.
+ */
 export const editLastMessage = defineCommand({ name: "editLastMessage", keys: ["ArrowUp"], priority: Priority.high, fallback: editLast() });
+
+/**
+ * Move focus from the start of the text into the tray, to its last file (`Composer.Attachments`
+ * takes it). Bound to ← and ↑ in a box with `attachments`.
+ */
+export const focusAttachments = defineCommand({ name: "focusAttachments", keys: ["ArrowLeft", "ArrowUp"], priority: Priority.high, fallback: intoTray });
 
 /*
  * Key behaviours: which key runs which of the box's commands, each a plain extension to `union` into
@@ -526,36 +616,39 @@ export const editLastOnArrowUp = (): Extension => editLastMessage.bind(["ArrowUp
 export const continueListOnSend = (): Extension =>
   union(sendMessage.handler(continueList({ leave: "list" })), newLine.handler(continueList({ leave: "list" })));
 
+/** Files pasted or dropped in the box: the app's `onFiles`, else the tray, else on to the editor. */
+function takeFiles(files: File[], view: EditorView): boolean {
+  const { onFiles } = handlersOf(view);
+  if (!onFiles) return addAttachments(files)(view.state, view.dispatch);
+  onFiles(files);
+  return true;
+}
+
 /**
- * A message box's behaviour, for any schema: its keys (Enter sends, Shift+Enter starts a line, Escape
- * cancels an edit; a key behaviour such as `sendOnModEnter()` moves one), a pending send while
- * `onSend`'s promise settles, an edit mode, the placeholder, a tray of files that upload as they go in (`attachments`), and files pasted or
- * dropped going to `onFiles`, else to the tray. Read `composerOf`, `isEmpty`, `isPending` and
- * `attachmentsOf`; run `send()`, `cancel()`, `editLast()`, `addAttachments(files)`,
- * `removeAttachment(id)`, `retryAttachment(id)`, and `openSlashMenu()` and the like for a button
- * that opens a menu.
+ * A message box's behaviour, for any schema, in any editor: its keys (Enter sends, Shift+Enter starts
+ * a line, Escape cancels an edit; a key behaviour such as `sendOnModEnter()` moves one), a pending
+ * send while `onSend`'s promise settles, an edit mode and a placeholder (`configureComposer`), a tray
+ * of files that upload as they go in (`attachments`), and files pasted or dropped going to `onFiles`,
+ * else to the tray. What it calls is the app's, connected to the view (`Composer.Root`, or
+ * `connectComposer`). Read `composerOf`, `isEmpty`, `isPending` and `attachmentsOf`; run `send()`,
+ * `addAttachments(files)`, `removeAttachment(id)` and `retryAttachment(id)`.
  */
-export function defineComposer(options: ComposerOptions = {}): Extension {
-  const { placeholder, onFiles, attachments } = options;
-  const files =
-    (onFiles || attachments) &&
-    ((files: File[], view: EditorView) => (!!onFiles && onFiles(files) !== false) || (!!attachments && addAttachments(files)(view.state, view.dispatch)));
+export function defineComposer({ attachments = false }: ComposerOptions = {}): Extension {
   return union(
-    definePlugin(composerPlugin(options)),
+    definePlugin(composerPlugin(attachments)),
     // The defaults' keys, with no bind: a key behaviour anywhere in the editor moves them.
     sendMessage.keymap,
     newLine.keymap,
     cancelEdit.keymap,
-    placeholder ? definePlaceholder({ text: placeholder, strategy: "doc" }) : union(),
+    attachments ? focusAttachments.keymap : union(),
+    definePlaceholder({ text: (_, state) => key.getState(state)?.placeholder ?? null, strategy: "doc" }),
     // Before a media block's handlers: in a message box, files are the message's, not its text's.
-    files
-      ? withPriority(
-          union(
-            defineFilePasteHandler(({ files: pasted, view }) => files(pasted, view)),
-            defineFileDropHandler(({ files: dropped, view }) => files(dropped, view)),
-          ),
-          Priority.high,
-        )
-      : union(),
+    withPriority(
+      union(
+        defineFilePasteHandler(({ files, view }) => takeFiles(files, view)),
+        defineFileDropHandler(({ files, view }) => takeFiles(files, view)),
+      ),
+      Priority.high,
+    ),
   );
 }

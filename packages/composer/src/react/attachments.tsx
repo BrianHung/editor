@@ -1,8 +1,14 @@
-import { type Attachment as AttachmentValue, attachmentsOf, removeAttachment, retryAttachment, uploadProgressOf } from "@editor-components/composer";
-import { defineKeymap, Priority, withPriority } from "@editor-components/core";
+import {
+  type Attachment as AttachmentValue,
+  attachmentsOf,
+  composerOf,
+  removeAttachment,
+  retryAttachment,
+  uploadProgressOf,
+} from "@editor-components/composer";
 import { formatFileSize } from "@editor-components/media";
-import { useEditorState, useEditorView, useExtension } from "@editor-components/react";
-import { type Command, Selection } from "prosemirror-state";
+import { useEditorState, useEditorView } from "@editor-components/react";
+import { Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import {
   type ComponentPropsWithoutRef,
@@ -12,9 +18,9 @@ import {
   type ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
-  useState,
   useSyncExternalStore,
 } from "react";
 import { ComposerLabels } from "./labels";
@@ -27,9 +33,6 @@ function toText(view: EditorView) {
   view.focus();
 }
 
-/** The caret at the very start of the text: an arrow back from there goes into the tray. */
-const atStart = (state: EditorView["state"]) => state.selection.empty && state.selection.from === Selection.atStart(state.doc).from;
-
 /** Props for `Composer.Attachments`. */
 export interface AttachmentsProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
   /** Each file's item; a `Composer.Attachment` with its preview, name, size, progress, error and remove by default. */
@@ -38,7 +41,7 @@ export interface AttachmentsProps extends Omit<ComponentPropsWithoutRef<"div">, 
 
 /**
  * The tray: the files that go with the message, as a list, drawn only while there are any. From the
- * start of the text, ← or ↑ goes into it, to the last file; in it the arrows, Home and End move
+ * start of the text, ← or ↑ goes into it, to the last file (`focusAttachments`); in it the arrows, Home and End move
  * between the files, Backspace or Delete removes one, and → past the last, or Escape, goes back to
  * the text. Each item is a `Composer.Attachment`.
  */
@@ -46,7 +49,6 @@ export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function
   const view = useEditorView();
   const labels = useContext(ComposerLabels);
   const attachments = useEditorState(attachmentsOf);
-  // Read by the keys, which are made once.
   const tray = useRef<HTMLDivElement | null>(null);
   const trayRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -56,16 +58,15 @@ export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function
     },
     [ref],
   );
-  const [keys] = useState(() => {
-    const intoTray: Command = (state, dispatch) => {
-      const last = items(tray.current).at(-1);
-      if (!last || !atStart(state)) return false;
-      if (dispatch) last.focus();
-      return true;
-    };
-    return withPriority(defineKeymap({ ArrowLeft: intoTray, ArrowUp: intoTray }), Priority.high);
-  });
-  useExtension(keys);
+  // ← or ↑ from the start of the text (`focusAttachments`) asks for the last file.
+  const requests = useEditorState((state) => composerOf(state)?.trayFocusRequests ?? 0);
+  const seen = useRef(requests);
+  useEffect(() => {
+    if (requests === seen.current) return;
+    seen.current = requests;
+    // After the commit: focus leaving the text makes the editor dispatch, which can't flush inside one.
+    queueMicrotask(() => items(tray.current).at(-1)?.focus());
+  }, [requests]);
 
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);

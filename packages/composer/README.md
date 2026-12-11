@@ -10,12 +10,16 @@ npm i @editor-components/composer @editor-components/react @editor-components/co
 
 ## Usage
 
-`Composer.Root` is a provider, as react-prosemirror's `ProseMirror` is: it owns the editor, its state and the key that sends. `Composer.Content` is the editable text. Anything else, the app's own dropdowns, a model select, buttons, goes anywhere inside it and reads and drives the box through `useComposer()`, or `useEditorState`, `useCommand` and `useEditorView` from `@editor-components/react`. There is no model picker part: a model control is the app's, placed where it likes.
+The composer is a behaviour and parts, in any editor. `defineComposer()` goes in the editor's extension, beside the text's nodes and marks: it brings the keys that send, a pending send, an edit mode, a placeholder and the tray. `Composer.Root` is a part inside an `Editor.Root`, or inside an `Editor.Provider` for a view you own: it gives the box what it calls (`onSend`, `upload`, …) and lays it out. `Composer.Content` is the editable text. Anything else, the app's own dropdowns, a model select, buttons, goes anywhere in the editor and reads and drives the box through `useComposer()`, or `useEditorState`, `useCommand` and `useEditorView` from `@editor-components/react`. There is no model picker part: a model control is the app's, placed where it likes.
 
 ```tsx
-import { openSlashMenu } from "@editor-components/composer";
+import { defineComposer, openSlashMenu } from "@editor-components/composer";
 import { Composer, useComposer } from "@editor-components/composer/react";
-import { useCommand } from "@editor-components/react";
+import { union } from "@editor-components/core";
+import { Editor, useCommand } from "@editor-components/react";
+
+/** The box's editor: the composer's behaviour, with a tray, and the message's nodes and marks. */
+const message = union(defineComposer({ attachments: true }), messageSchema);
 
 /** The app's own button: opens the `/` menu, as typing `/` would. */
 function SlashButton() {
@@ -37,26 +41,43 @@ function ModelSelect({ value, onChange }: { value: string; onChange: (model: str
 export function Prompt({ send, upload }: { send: (message: Message, model: string) => Promise<void>; upload: MediaUpload }) {
   const [model, setModel] = useState("Fast");
   return (
-    <Composer.Root extension={messageSchema} placeholder="Ask anything" upload={upload} onSend={(message) => send(message, model)}>
-      <Composer.Attachments />
-      <Composer.Content />
-      <Composer.Footer>
-        <Composer.Start>
-          <SlashButton />
-        </Composer.Start>
-        <Composer.End>
-          <ModelSelect value={model} onChange={setModel} />
-          <Composer.Send>Send</Composer.Send>
-        </Composer.End>
-      </Composer.Footer>
-    </Composer.Root>
+    <Editor.Root extension={message}>
+      <Composer.Root placeholder="Ask anything" upload={upload} onSend={(message) => send(message, model)}>
+        <Composer.Attachments />
+        <Composer.Content />
+        <Composer.Footer>
+          <Composer.Start>
+            <SlashButton />
+          </Composer.Start>
+          <Composer.End>
+            <ModelSelect value={model} onChange={setModel} />
+            <Composer.Send>Send</Composer.Send>
+          </Composer.End>
+        </Composer.Footer>
+      </Composer.Root>
+    </Editor.Root>
   );
 }
 ```
 
+Every `Composer.Root` prop is live: a new `onSend`, `placeholder` or `editing` reaches the box without a new editor. What the editor holds is the editor's: its schema (`Editor.Root`'s `schema`, so a box can take a draft shared over a CRDT binding in the binding's own schema, as long as it has the message's nodes), what it starts with (`defaultContent`), and whether it can edit (`mode`: a box in `"view"` is disabled).
+
+### A view you own
+
+Under `Editor.Provider`, the box serves a view the app made and keeps, such as an issue's description that is also a page: put `defineComposer()` in that view's state, and the parts and `useComposer()` work as under `Editor.Root`. The view's own editable is yours to mount, so leave out `Composer.Content`.
+
+```tsx
+<Editor.Provider view={view} state={state}>
+  <Composer.Root placeholder="Add a description" onSend={save}>
+    <div ref={mount} />
+    <Composer.Send>Save</Composer.Send>
+  </Composer.Root>
+</Editor.Provider>
+```
+
 | Part | Renders | Props and state |
 |---|---|---|
-| `Composer.Root` | `div` | `extension`, `onSend(message)` (a promise makes the send pending), `placeholder`, `defaultContent`, `editing` and `onCancel`, `onEditLast` (↑ in an empty box, with `editLastOnArrowUp()`), `attachments` and `upload` (the tray), `onFiles(files)` (files the app keeps itself), `menuAnchor`, `disabled`, `autoFocus`. Has `data-empty`, `data-multiline`, `data-focused`, `data-disabled`, `data-editing`, `data-pending`, `data-attachments` and `data-menu-anchor`, so a layout is CSS on its children. |
+| `Composer.Root` | `div` | Inside an editor with `defineComposer()`. `onSend(message)` (a promise makes the send pending), `placeholder`, `editing` and `onCancel`, `onEditLast` (↑ in an empty box, with `editLastOnArrowUp()`), `upload` (the tray's), `onFiles(files)` (files the app keeps itself), `menuAnchor`, `autoFocus`; all live. Has `data-empty`, `data-multiline`, `data-focused`, `data-disabled` (the editor's mode can't edit), `data-editing`, `data-pending`, `data-attachments` and `data-menu-anchor`, so a layout is CSS on its children. |
 | `Composer.Content` | the editable | Named by the placeholder unless given `aria-label`. |
 | `Composer.Header`, `.Footer`, `.Start`, `.End` | `div` | Boxes to lay out in; optional. |
 | `Composer.Send` | `button` | Named Send, or Save while editing; disabled while empty, pending, uploading or disabled. Keeps focus in the text. |
@@ -64,13 +85,13 @@ export function Prompt({ send, upload }: { send: (message: Message, model: strin
 | `Composer.Attachments` | `div role="list"` | The tray, drawn while it has files. Children: a function of each attachment; a `Composer.Attachment` by default. |
 | `Composer.Attachment` | `div role="listitem"` | One file, named by it, with `data-status` (`uploading`, `failed`, `done`) and `data-image`. Inside: `AttachmentPreview`, `AttachmentName`, `AttachmentSize`, `AttachmentProgress` (a `<progress>`, from `useAttachmentProgress()`), `AttachmentError` (an alert), `AttachmentRetry` and `AttachmentRemove` (named "Remove" and the file). `useAttachment()` reads it. |
 
-`useComposer()` gives `isEmpty`, `isMultiline`, `isPending`, `isEditing`, `isFocused`, `isDisabled`, `canSend`, `menuAnchor`, `attachments`, and `send()`, `cancel()`, `clear()`, `focus()`, `setContent(content)`, `addFiles(files)`, `removeAttachment(id)` and `retry(id)`. `ComposerLabels` names the buttons and the tray in another language.
+`useComposer()`, anywhere in the editor, gives `isEmpty`, `isMultiline`, `isPending`, `isEditing`, `isFocused`, `isDisabled`, `canSend`, `menuAnchor`, `attachments`, and `send()`, `cancel()`, `clear()`, `focus()`, `setContent(content)`, `addFiles(files)`, `removeAttachment(id)` and `retry(id)`. `ComposerLabels` names the buttons and the tray in another language.
 
 ### Keys
 
-Every key runs a named command, bound at high priority: `sendMessage` (`send()`; while an IME composes, Enter is the IME's and never sends), `newLine` (what Enter is in a page: the next list item, a line in code, a new paragraph), `cancelEdit` (`cancel()`, while editing) and `editLastMessage` (`editLast()`, in an empty box). With no options, Enter and ⌘Enter send, Shift+Enter starts a line, and Escape cancels an edit.
+Every key runs a named command, bound at high priority: `sendMessage` (`send()`; while an IME composes, Enter is the IME's and never sends), `newLine` (what Enter is in a page: the next list item, a line in code, a new paragraph), `cancelEdit` (`onCancel`, while editing), `editLastMessage` (`onEditLast`, in an empty box) and `focusAttachments` (← or ↑ from the start of the text, into the tray). With no options, Enter and ⌘Enter send, Shift+Enter starts a line, and Escape cancels an edit.
 
-Which key runs which command is a key behaviour: a plain extension that binds one command, to `union` into the box's `extension`. Pick one per command.
+Which key runs which command is a key behaviour: a plain extension that binds one command, to `union` into the editor's extension, beside `defineComposer()`. Pick one per command.
 
 | Behaviour | Keys |
 |---|---|
@@ -93,18 +114,18 @@ The familiar boxes, from these parts:
 Tab indents a list item or a line of code and otherwise moves focus. Which blocks a message takes is its schema's, not its keys': the registry's `defineMessage({ blocks: ["list", "code"] })` leaves quotes out, and a block left out loses its Markdown shortcut and its `/` item with it.
 
 ```tsx
-import { newLine, newLineOnEnter, sendMessage, sendOnModEnter } from "@editor-components/composer";
+import { defineComposer, newLine, newLineOnEnter, sendMessage, sendOnModEnter } from "@editor-components/composer";
 import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
 import { useKeymap } from "@editor-components/react";
 
 // ⌘Enter sends, Enter starts a line.
-union(sendOnModEnter(), newLineOnEnter(), defineMessage());
+union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage());
 // Alt+Enter sends too: a bind above the behaviour's wins.
-union(sendOnModEnter(), newLineOnEnter(), withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high), defineMessage());
+union(defineComposer(), sendOnModEnter(), newLineOnEnter(), withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high), defineMessage());
 // Shift+Enter does nothing special: take the command off its keys.
-union(withPriority(newLine.bind([]), Priority.high), defineMessage());
+union(defineComposer(), withPriority(newLine.bind([]), Priority.high), defineMessage());
 // Tab always moves focus: a null key reaches no keymap below it.
-union(withPriority(defineKeymap({ Tab: null }), Priority.highest), defineMessage());
+union(defineComposer(), withPriority(defineKeymap({ Tab: null }), Priority.highest), defineMessage());
 
 // An app's model picker on ⌘M, while it is mounted.
 function ModelSelect() {
@@ -124,9 +145,9 @@ Menus that complete `@`, `/` and `:` bind Enter and Escape at a higher priority,
 
 ### Attachments
 
-Files are the box's state, not its text: they never become nodes, and undo doesn't touch them. With `upload` (or `attachments`), files pasted or dropped go to the tray, ahead of a media block's file handlers, and `addFiles` adds a picker's. Each uploads as it goes in, through the same `MediaUpload` an app gives `defineMediaUpload`: report `onProgress`, stop when `signal` aborts (the file was removed), resolve with `{ src }`. Send waits until every file is in; `onSend`'s message has `attachments`, and a send that fails brings them back with the text. ← or ↑ at the start of the text goes into the tray; there the arrows, Home and End move, Backspace or Delete removes a file, and → past the last, or Escape, goes back.
+Files are the box's state, not its text: they never become nodes, and undo doesn't touch them. With `defineComposer({ attachments: true })`, files pasted or dropped go to the tray, ahead of a media block's file handlers, and `addFiles` adds a picker's. Each uploads as it goes in, through the same `MediaUpload` an app gives `defineMediaUpload`: report `onProgress`, stop when `signal` aborts (the file was removed), resolve with `{ src }`. Send waits until every file is in; `onSend`'s message has `attachments`, and a send that fails brings them back with the text. ← or ↑ at the start of the text goes into the tray; there the arrows, Home and End move, Backspace or Delete removes a file, and → past the last, or Escape, goes back.
 
-Without React: `defineComposer({ attachments: { upload } })`, `addAttachments(files)`, `removeAttachment(id)`, `retryAttachment(id)` and `attachmentsOf(state)`. How far each upload has got is not in the editor's state, so a tick never redraws the editor: `uploadProgressOf(state)` is a store to subscribe to (`get(id)`, `subscribe(listener)`).
+Without React: `defineComposer({ attachments: true })`, `connectComposer(view, { onSend, upload })` for what the box calls (`Composer.Root` does this from its props), `configureComposer({ editing, placeholder })`, `addAttachments(files)`, `removeAttachment(id)`, `retryAttachment(id)` and `attachmentsOf(state)`. How far each upload has got is not in the editor's state, so a tick never redraws the editor: `uploadProgressOf(state)` is a store to subscribe to (`get(id)`, `subscribe(listener)`).
 
 ### On a phone
 
@@ -136,7 +157,7 @@ No part checks the viewport. Put the controls in `Start` and `End`, and move the
 
 | Import | Contents |
 |---|---|
-| `@editor-components/composer` | `defineComposer`, `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`, `sendOnEnter`, `sendOnModEnter`, `newLineOnShiftEnter`, `newLineOnEnter`, `cancelOnEscape`, `editLastOnArrowUp`, `continueListOnSend`, `composerOf`, `isEmpty`, `isPending`, `attachmentsOf`, `uploadProgressOf`, `send`, `cancel`, `editLast`, `addAttachments`, `removeAttachment`, `retryAttachment`, `openMenu`, `openSlashMenu`, `openMentionMenu`, `openEmojiMenu` |
+| `@editor-components/composer` | `defineComposer`, `connectComposer`, `configureComposer`, `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`, `focusAttachments`, `sendOnEnter`, `sendOnModEnter`, `newLineOnShiftEnter`, `newLineOnEnter`, `cancelOnEscape`, `editLastOnArrowUp`, `continueListOnSend`, `composerOf`, `isEmpty`, `isPending`, `attachmentsOf`, `uploadProgressOf`, `send`, `addAttachments`, `removeAttachment`, `retryAttachment`, `openMenu`, `openSlashMenu`, `openMentionMenu`, `openEmojiMenu` |
 | `@editor-components/composer/react` | `Composer.*`, `useComposer`, `useAttachment`, `useAttachmentProgress`, `ComposerLabels` |
 
 ## License

@@ -1,13 +1,14 @@
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
-import { openSlashMenu } from "@editor-components/composer";
-import { useCommand, useEditorState } from "@editor-components/react";
+import { defineComposer, openSlashMenu } from "@editor-components/composer";
+import { union } from "@editor-components/core";
+import { Editor, useCommand, useEditorState } from "@editor-components/react";
 import * as React from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
-import { MessageComposer } from "@/components/message-composer";
+import { defineMessage, MessageComposer } from "@/components/message-composer";
 import { useFilePicker } from "@/lib/file-picker";
 import { demoUpload } from "@/lib/upload";
 
@@ -18,6 +19,9 @@ const people = [
 ];
 
 const MODELS = ["Fast", "Balanced", "Thorough"];
+
+/** A message box's editor: the composer's behaviour, with a tray of files or without, and a message's text. */
+const useMessage = (attachments = false) => React.useState(() => union(defineComposer({ attachments }), defineMessage()))[0];
 
 /**
  * The app's own model dropdown, placed in the box like any other child: a Base UI menu of the app's,
@@ -47,13 +51,14 @@ function ModelDropdown({ value, onChange }: { value: string; onChange: (model: s
 }
 
 /**
- * The box is a provider: `MessageComposer` owns the editor and the key that sends, and everything
- * inside is placed by you. Here the tray of files, the text, a button that picks files, one that
+ * The box is a part of an editor: `Editor.Root` holds the text and the key that sends
+ * (`defineComposer()`), and everything inside `MessageComposer` is placed by you. Here the tray of files, the text, a button that picks files, one that
  * opens the `/` menu, the app's own model dropdown, and send.
  */
 export function MessageComposerDemo() {
   const [model, setModel] = React.useState("Balanced");
   const [messages, setMessages] = React.useState<string[]>([]);
+  const message = useMessage(true);
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       {messages.map((text, i) => (
@@ -62,28 +67,30 @@ export function MessageComposerDemo() {
           {text}
         </p>
       ))}
-      <MessageComposer
-        placeholder="Message"
-        upload={upload}
-        onSend={({ text, attachments }) =>
-          setMessages((m) => [...m, [text, ...attachments.map((a) => `📎 ${a.file.name}`), `(${model})`].filter(Boolean).join("\n")])
-        }
-      >
-        <MessageComposer.Attachments />
-        <MessageComposer.Content />
-        <MessageComposer.Footer>
-          <MessageComposer.Start>
-            <AttachButton />
-            <SlashButton />
-          </MessageComposer.Start>
-          <MessageComposer.End className="gap-1">
-            <ModelDropdown value={model} onChange={setModel} />
-            <MessageComposer.Send />
-          </MessageComposer.End>
-        </MessageComposer.Footer>
-        <SlashMenu />
-        <MentionMenu people={people} />
-      </MessageComposer>
+      <Editor.Root extension={message}>
+        <MessageComposer
+          placeholder="Message"
+          upload={upload}
+          onSend={({ text, attachments }) =>
+            setMessages((m) => [...m, [text, ...attachments.map((a) => `📎 ${a.file.name}`), `(${model})`].filter(Boolean).join("\n")])
+          }
+        >
+          <MessageComposer.Attachments />
+          <MessageComposer.Content />
+          <MessageComposer.Footer>
+            <MessageComposer.Start>
+              <AttachButton />
+              <SlashButton />
+            </MessageComposer.Start>
+            <MessageComposer.End className="gap-1">
+              <ModelDropdown value={model} onChange={setModel} />
+              <MessageComposer.Send />
+            </MessageComposer.End>
+          </MessageComposer.Footer>
+          <SlashMenu />
+          <MentionMenu people={people} />
+        </MessageComposer>
+      </Editor.Root>
     </div>
   );
 }
@@ -124,6 +131,7 @@ function SlashButton() {
 export function CustomControlsDemo() {
   const [tone, setTone] = React.useState("Plain");
   const [sent, setSent] = React.useState<string[]>([]);
+  const message = useMessage();
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       {sent.map((text, i) => (
@@ -132,19 +140,21 @@ export function CustomControlsDemo() {
           {text}
         </p>
       ))}
-      <MessageComposer placeholder="Write a reply" onSend={({ text }) => setSent((s) => [...s, `${text} (${tone})`])}>
-        <MessageComposer.Content />
-        <MessageComposer.Footer>
-          <MessageComposer.Start>
-            <SlashButton />
-          </MessageComposer.Start>
-          <MessageComposer.End className="gap-2">
-            <ToneSelect value={tone} onChange={setTone} />
-            <MessageComposer.Send />
-          </MessageComposer.End>
-        </MessageComposer.Footer>
-        <SlashMenu />
-      </MessageComposer>
+      <Editor.Root extension={message}>
+        <MessageComposer placeholder="Write a reply" onSend={({ text }) => setSent((s) => [...s, `${text} (${tone})`])}>
+          <MessageComposer.Content />
+          <MessageComposer.Footer>
+            <MessageComposer.Start>
+              <SlashButton />
+            </MessageComposer.Start>
+            <MessageComposer.End className="gap-2">
+              <ToneSelect value={tone} onChange={setTone} />
+              <MessageComposer.Send />
+            </MessageComposer.End>
+          </MessageComposer.Footer>
+          <SlashMenu />
+        </MessageComposer>
+      </Editor.Root>
     </div>
   );
 }
@@ -163,6 +173,7 @@ type Anchor = (typeof ANCHORS)[number]["value"];
 export function MenuAnchorDemo() {
   const [anchor, setAnchor] = React.useState<Anchor>("caret");
   const [strip, setStrip] = React.useState<HTMLDivElement | null>(null);
+  const message = useMessage();
   return (
     <div className="flex w-full max-w-xl flex-col gap-3 pt-40">
       <div ref={setStrip} data-testid="anchor-element" className="flex items-center justify-between gap-2 self-end rounded-lg border border-dashed px-2 py-1">
@@ -180,17 +191,19 @@ export function MenuAnchorDemo() {
           ))}
         </ToggleGroup>
       </div>
-      <MessageComposer placeholder="Type / or @" menuAnchor={anchor === "element" ? (strip ?? "caret") : anchor}>
-        <MessageComposer.Content />
-        <MessageComposer.Footer>
-          <MessageComposer.Start />
-          <MessageComposer.End>
-            <MessageComposer.Send />
-          </MessageComposer.End>
-        </MessageComposer.Footer>
-        <SlashMenu />
-        <MentionMenu people={people} />
-      </MessageComposer>
+      <Editor.Root extension={message}>
+        <MessageComposer placeholder="Type / or @" menuAnchor={anchor === "element" ? (strip ?? "caret") : anchor}>
+          <MessageComposer.Content />
+          <MessageComposer.Footer>
+            <MessageComposer.Start />
+            <MessageComposer.End>
+              <MessageComposer.Send />
+            </MessageComposer.End>
+          </MessageComposer.Footer>
+          <SlashMenu />
+          <MentionMenu people={people} />
+        </MessageComposer>
+      </Editor.Root>
     </div>
   );
 }
@@ -223,6 +236,7 @@ const upload = demoUpload();
  */
 export function AttachmentsDemo() {
   const [sent, setSent] = React.useState<{ text: string; files: string[] }[]>([]);
+  const message = useMessage(true);
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       {sent.map((message, i) => (
@@ -231,22 +245,24 @@ export function AttachmentsDemo() {
           {[message.text, ...message.files.map((name) => `📎 ${name}`)].filter(Boolean).join("\n")}
         </p>
       ))}
-      <MessageComposer
-        placeholder="Message, or paste a file"
-        upload={upload}
-        onSend={({ text, attachments }) => setSent((s) => [...s, { text, files: attachments.map((a) => a.file.name) }])}
-      >
-        <MessageComposer.Attachments />
-        <MessageComposer.Content />
-        <MessageComposer.Footer>
-          <MessageComposer.Start>
-            <AttachButton />
-          </MessageComposer.Start>
-          <MessageComposer.End>
-            <MessageComposer.Send />
-          </MessageComposer.End>
-        </MessageComposer.Footer>
-      </MessageComposer>
+      <Editor.Root extension={message}>
+        <MessageComposer
+          placeholder="Message, or paste a file"
+          upload={upload}
+          onSend={({ text, attachments }) => setSent((s) => [...s, { text, files: attachments.map((a) => a.file.name) }])}
+        >
+          <MessageComposer.Attachments />
+          <MessageComposer.Content />
+          <MessageComposer.Footer>
+            <MessageComposer.Start>
+              <AttachButton />
+            </MessageComposer.Start>
+            <MessageComposer.End>
+              <MessageComposer.Send />
+            </MessageComposer.End>
+          </MessageComposer.Footer>
+        </MessageComposer>
+      </Editor.Root>
     </div>
   );
 }

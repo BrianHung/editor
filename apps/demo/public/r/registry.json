@@ -771,7 +771,8 @@
       "description": "A comment box for an issue or a page, from MessageComposer's parts: ⌘Enter sends, menus open below the line, and an edit mode with Cancel and Save.",
       "dependencies": [
         "@editor-components/composer@1.0.0-alpha.0",
-        "@editor-components/core@1.0.0-alpha.0"
+        "@editor-components/core@1.0.0-alpha.0",
+        "@editor-components/react@1.0.0-alpha.0"
       ],
       "registryDependencies": [
         "https://editor-components.brianhung.me/r/message-composer.json"
