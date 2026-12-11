@@ -11,7 +11,8 @@
   font-size: var(--editor-font-size);
   line-height: var(--editor-line-height);
   font-weight: var(--editor-font-weight);
-  letter-spacing: var(--editor-letter-spacing);
+  /* Unset (`--editor-letter-spacing: initial`), the text has its surroundings' spacing. */
+  letter-spacing: var(--editor-letter-spacing, inherit);
   color: var(--editor-foreground);
 }
 

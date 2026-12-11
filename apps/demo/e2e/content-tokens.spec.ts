@@ -331,3 +331,17 @@ test("h4 to h6 have room of their own above them, not h3's, each set by its own 
   });
   expect(await headingRoom(page)).toEqual({ h3: "0px 24px", h4: "0px 20px", h5: "0px 18px", h6: "0px 16px" });
 });
+
+test("the text's letter-spacing is --editor-letter-spacing's, and its surroundings' when the token is unset", async ({ page }) => {
+  const root = await blocks(page);
+  // A page whose own text is tracked in: the editor keeps the token's default, normal, until told otherwise.
+  await page.evaluate(() => {
+    document.body.style.letterSpacing = "-0.1px";
+  });
+  await expect(root).toHaveCSS("letter-spacing", "normal");
+  await root.evaluate((el) => el.style.setProperty("--editor-letter-spacing", "0.5px"));
+  await expect(root).toHaveCSS("letter-spacing", "0.5px");
+  await root.evaluate((el) => el.style.setProperty("--editor-letter-spacing", "initial"));
+  await expect(root).toHaveCSS("letter-spacing", "-0.1px");
+  await expect(root.locator("h2")).toHaveCSS("letter-spacing", "-0.1px");
+});

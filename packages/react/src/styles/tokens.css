@@ -104,6 +104,7 @@
   --editor-font-size: 1rem;
   --editor-line-height: 1.5;
   --editor-font-weight: 400;
+  /* The text's spacing between letters: initial unsets it, so the text keeps its surroundings' */
   --editor-letter-spacing: normal;
   --editor-block-gap: 0.125rem;
   /* Around a line block's text (a paragraph, a heading, a to-do) at the top level: above and below it,
