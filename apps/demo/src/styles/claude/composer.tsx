@@ -291,15 +291,21 @@ function ClaudeCompletions() {
   const active = list.highlightedOption?.completion;
   return (
     <>
-      <AutocompleteMenu<Entry | Artifact>
-        aria-label={slash ? "Commands and skills" : "Mention suggestions"}
-        // `/` over the whole box (the box's `menuAnchor`); `@` at its glyph, a pixel above the line rather than clear of the box.
-        anchor={slash ? undefined : list.anchor}
-        sideOffset={slash ? -2 : 1}
-        className={slash ? "w-60" : "w-[min(420px,var(--available-width))]"}
-      >
-        {(option) => <Row option={option} />}
-      </AutocompleteMenu>
+      <AutocompleteMenu.Root>
+        {/* `/` over the whole box (the box's `menuAnchor`); `@` at its glyph, a pixel above the line rather than clear of the box. */}
+        <AutocompleteMenu.Positioner anchor={slash ? undefined : list.anchor} sideOffset={slash ? -2 : 1}>
+          <AutocompleteMenu.Popup className={slash ? "w-60" : "w-[min(420px,var(--available-width))]"}>
+            <AutocompleteMenu.List<Entry | Artifact> aria-label={slash ? "Commands and skills" : "Mention suggestions"}>
+              {(option) => (
+                <AutocompleteMenu.Item>
+                  <Row option={option} />
+                </AutocompleteMenu.Item>
+              )}
+            </AutocompleteMenu.List>
+          </AutocompleteMenu.Popup>
+          <AutocompleteMenu.Preview />
+        </AutocompleteMenu.Positioner>
+      </AutocompleteMenu.Root>
       {slash && <SideNote text={active?.kind === "command" ? active.description : undefined} />}
     </>
   );

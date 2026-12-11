@@ -291,7 +291,7 @@ export interface MentionMenuProps {
 }
 
 /**
- * The `@` menu, on `AutocompleteMenu`: people, pages, issues, channels or anything else, under
+ * The `@` menu, on `AutocompleteMenu`'s parts: people, pages, issues, channels or anything else, under
  * their headings, and with `dates`, days first. It adds a completion source per section to the editor while it is mounted.
  * Picking a row inserts a mention of it when the editor has `defineMentions()`, and otherwise
  * writes `@Label`, linked to it when it has links.
@@ -315,16 +315,27 @@ export function MentionMenu({ people, group, entities, sections, dates, empty, c
     ),
   );
   const onlyPeople = !dates && all.every((s) => s.items?.every((item) => item.kind === "person"));
+  const searching = all.some((s) => s.search);
   return (
-    <AutocompleteMenu<MentionCompletion>
-      aria-label={onlyPeople ? "People" : "Mentions"}
-      trigger="@"
-      menu="people"
-      empty={empty ?? (onlyPeople ? "No one matches" : "No results")}
-      pending={all.some((s) => s.search) ? <MenuSkeleton /> : undefined}
-      className={cn("max-h-[min(var(--available-height),var(--editor-menu-max-height,18rem))]", className)}
-    >
-      {(option) => <MentionRow option={option} />}
-    </AutocompleteMenu>
+    <AutocompleteMenu.Root trigger="@" openWhenEmpty openWhilePending={searching}>
+      <AutocompleteMenu.Positioner>
+        <AutocompleteMenu.Popup menu="people" className={cn("max-h-[min(var(--available-height),var(--editor-menu-max-height,18rem))]", className)}>
+          <AutocompleteMenu.List<MentionCompletion> aria-label={onlyPeople ? "People" : "Mentions"}>
+            {(option) => (
+              <AutocompleteMenu.Item>
+                <MentionRow option={option} />
+              </AutocompleteMenu.Item>
+            )}
+          </AutocompleteMenu.List>
+          <AutocompleteMenu.Empty>{empty ?? (onlyPeople ? "No one matches" : "No results")}</AutocompleteMenu.Empty>
+          {searching && (
+            <AutocompleteMenu.Pending>
+              <MenuSkeleton />
+            </AutocompleteMenu.Pending>
+          )}
+        </AutocompleteMenu.Popup>
+        <AutocompleteMenu.Preview />
+      </AutocompleteMenu.Positioner>
+    </AutocompleteMenu.Root>
   );
 }

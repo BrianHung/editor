@@ -6,11 +6,14 @@ import * as React from "react";
 import { ClientOnly, CodeBlock, CopyButton, type Lang, Tabs } from "@/components/showcase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { FormattingToolbar } from "@/components/ui/formatting-toolbar";
+import { BlockHandle } from "@/components/ui/block-handle";
+import { EmojiMenu } from "@/components/ui/emoji-menu";
+import { BubbleToolbar, FormattingToolbar } from "@/components/ui/formatting-toolbar";
+import { SlashMenu } from "@/components/ui/slash-menu";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { defineMessage, MessageComposer } from "@/components/message-composer";
-import { MenuBoundary } from "@/components/ui/autocomplete-menu";
-import { definePage, PageEditor } from "@/components/page-editor";
+import { MenuPlacement } from "@/components/ui/autocomplete-menu";
+import { definePage, openLink, PageEditor } from "@/components/page-editor";
 import { registrySource, STYLES, type Style, type StyleComposerProps, type StyleId, styleById, styleSource } from "@/styles";
 import { SceneFlush, StylePortal } from "@/styles/kit";
 import { people } from "@/styles/people";
@@ -57,7 +60,7 @@ function GalleryCard({
         style={appStyle ? { color: appStyle.surface.color } : undefined}
       >
         <ClientOnly>
-          <MenuBoundary.Provider value={preview}>{appStyle ? <StylePortal styleId={appStyle.id}>{children}</StylePortal> : children}</MenuBoundary.Provider>
+          <MenuPlacement collisionBoundary={preview}>{appStyle ? <StylePortal styleId={appStyle.id}>{children}</StylePortal> : children}</MenuPlacement>
         </ClientOnly>
       </CardContent>
       <CardFooter className="gap-2 border-t px-3 py-2">
@@ -174,7 +177,15 @@ export function GalleryPage() {
           className="md:row-span-2"
           previewClassName="justify-start pl-14 md:min-h-[520px]"
         >
-          <PageEditor defaultContent={SAMPLES.page} label={`${appStyle.label} page editor`} mentionMenu={<StyleMentions appStyle={appStyle} />} />
+          <PageEditor.Root defaultContent={SAMPLES.page}>
+            <PageEditor.Content aria-label={`${appStyle.label} page editor`} />
+            <SlashMenu />
+            <StyleMentions appStyle={appStyle} />
+            <BlockHandle />
+            <EmojiMenu />
+            <BubbleToolbar onLink={openLink} />
+            <PageEditor.Controls />
+          </PageEditor.Root>
         </GalleryCard>
         <GalleryCard
           title="Lists"

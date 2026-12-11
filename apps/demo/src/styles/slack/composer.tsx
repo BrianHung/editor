@@ -10,12 +10,12 @@ import { openLinkEditor } from "@editor-components/link-popover";
 import { defaultMentionKinds, mentionBeforeToText } from "@editor-components/mentions";
 import { Editor, shallowEqual, useBlockTypes, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
-import { type ReactElement, useEffect, useMemo, useState } from "react";
+import { type ReactElement, useEffect, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 import { FormattingToolbar, markTypes, toolbarButton } from "@/components/ui/formatting-toolbar";
 import { defineMessage, MessageComposer, useComposer } from "@/components/message-composer";
-import { MenuAnchor } from "@/components/ui/autocomplete-menu";
+import { MenuPlacement } from "@/components/ui/autocomplete-menu";
 import { useFilePicker } from "@/lib/file-picker";
 import { demoUpload } from "@/lib/upload";
 import type { StyleComposerProps } from "../style";
@@ -76,9 +76,8 @@ export function SlackComposer({ placeholder = "Message #general", onSend, onEdit
   const [extension] = useState(slackMessage);
   // Menus open over the box, their bottom edge just inside the text's top, and along the line at the
   // trigger: their left edge 17px left of its glyph.
-  const anchor = useMemo(() => ({ element: text, sideOffset: -3, alignOffset: -17, followChip: true }), [text]);
   return (
-    <MenuAnchor.Provider value={anchor}>
+    <MenuPlacement anchor={text} sideOffset={-3} alignOffset={-17} followChip>
       <Tips>
         {/* The hint under the box shows while it has focus; the room under the box is its. */}
         <div className="group/slack-input @container relative pb-5">
@@ -111,7 +110,7 @@ export function SlackComposer({ placeholder = "Message #general", onSend, onEdit
           </Editor.Root>
         </div>
       </Tips>
-    </MenuAnchor.Provider>
+    </MenuPlacement>
   );
 }
 

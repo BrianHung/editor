@@ -253,15 +253,20 @@ export function SlackMenus() {
   const kind = useAutocomplete<SlackOption>().options[0]?.completion.kind;
   const list = LISTS[kind === "channel" || kind === "shortcut" ? kind : "person"];
   return (
-    <AutocompleteMenu<SlackOption>
-      aria-label={list.label}
-      trigger={["@", "#", "/"]}
-      menu={list.menu}
-      className={list.className}
-      itemClassName={kind === "shortcut" ? "h-15 shrink-0 items-start py-2.5 pr-4 pl-2" : undefined}
-    >
-      {(option) => <Row option={option} />}
-    </AutocompleteMenu>
+    <AutocompleteMenu.Root trigger={["@", "#", "/"]}>
+      <AutocompleteMenu.Positioner>
+        <AutocompleteMenu.Popup menu={list.menu} className={list.className}>
+          <AutocompleteMenu.List<SlackOption> aria-label={list.label}>
+            {(option) => (
+              <AutocompleteMenu.Item className={kind === "shortcut" ? "h-15 shrink-0 items-start py-2.5 pr-4 pl-2" : undefined}>
+                <Row option={option} />
+              </AutocompleteMenu.Item>
+            )}
+          </AutocompleteMenu.List>
+        </AutocompleteMenu.Popup>
+        <AutocompleteMenu.Preview />
+      </AutocompleteMenu.Positioner>
+    </AutocompleteMenu.Root>
   );
 }
 

@@ -163,7 +163,7 @@ export function slashCompletions({
 }
 
 /** A block's row: its icon on a tile, its label and description, and its Markdown and keys. */
-function BlockRow({ option }: { option: Option<BlockCompletion> }) {
+export function BlockRow({ option }: { option: Option<BlockCompletion> }) {
   const { icon, description, shortcut, markdown } = option.completion;
   return (
     <>
@@ -208,9 +208,18 @@ function BlockRow({ option }: { option: Option<BlockCompletion> }) {
 }
 
 /**
- * The `/` menu of the editor's block types, on `AutocompleteMenu`: it adds `slashCompletions()` to
- * the editor while it is mounted, in the words of the nearest `BlockTypeLabels`. Styled by the
- * --editor-menu-* tokens.
+ * Adds `slashCompletions()` to the editor while the component that calls it is mounted, in the words
+ * of the nearest `BlockTypeLabels`, for a `/` menu of your own. With nothing matching, the list stays
+ * open for two more characters, then closes and the text stays, as in Notion.
+ */
+export function useSlashCompletions({ filter }: { filter?: (type: BlockType) => boolean } = {}) {
+  const labels = useContext(BlockTypeLabels);
+  useExtension(useMemo(() => completionSources.of(slashCompletions({ filter, labels, keepEmpty: 2 })), [filter, labels]));
+}
+
+/**
+ * The `/` menu of the editor's block types, on `AutocompleteMenu`'s parts: `useSlashCompletions()`,
+ * and "No results" while nothing matches. Styled by the --editor-menu-* tokens.
  */
 export function SlashMenu({
   filter,
@@ -223,12 +232,22 @@ export function SlashMenu({
   empty?: ReactNode;
   className?: string;
 }) {
-  const labels = useContext(BlockTypeLabels);
-  // With nothing matching, "No results" stays for two more characters, then the menu closes and the text stays, as in Notion.
-  useExtension(useMemo(() => completionSources.of(slashCompletions({ filter, labels, keepEmpty: 2 })), [filter, labels]));
+  useSlashCompletions({ filter });
   return (
-    <AutocompleteMenu<BlockCompletion> aria-label="Blocks" trigger="/" menu="blocks" empty={empty} className={className}>
-      {(option) => <BlockRow option={option} />}
-    </AutocompleteMenu>
+    <AutocompleteMenu.Root trigger="/" openWhenEmpty>
+      <AutocompleteMenu.Positioner>
+        <AutocompleteMenu.Popup menu="blocks" className={className}>
+          <AutocompleteMenu.List<BlockCompletion> aria-label="Blocks">
+            {(option) => (
+              <AutocompleteMenu.Item>
+                <BlockRow option={option} />
+              </AutocompleteMenu.Item>
+            )}
+          </AutocompleteMenu.List>
+          <AutocompleteMenu.Empty>{empty}</AutocompleteMenu.Empty>
+        </AutocompleteMenu.Popup>
+        <AutocompleteMenu.Preview />
+      </AutocompleteMenu.Positioner>
+    </AutocompleteMenu.Root>
   );
 }

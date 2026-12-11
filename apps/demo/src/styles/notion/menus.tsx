@@ -337,8 +337,28 @@ export function NotionMenus({ people }: { people: Person[] }) {
   useExtension(useMenus(people));
   return (
     <>
-      <AutocompleteMenu<Block> aria-label="Blocks" trigger="/" menu="blocks" closeOption={{ label: "Close menu", hint: "esc" }} />
-      <AutocompleteMenu aria-label="People" trigger="@" menu="people" pending={<MenuSkeleton />} pendingSection={LINK_TO_PAGE} />
+      <AutocompleteMenu.Root trigger="/">
+        <AutocompleteMenu.Positioner>
+          <AutocompleteMenu.Popup menu="blocks">
+            <AutocompleteMenu.List<Block> aria-label="Blocks" />
+            <AutocompleteMenu.Footer>
+              <AutocompleteMenu.CloseItem hint="esc">Close menu</AutocompleteMenu.CloseItem>
+            </AutocompleteMenu.Footer>
+          </AutocompleteMenu.Popup>
+          <AutocompleteMenu.Preview />
+        </AutocompleteMenu.Positioner>
+      </AutocompleteMenu.Root>
+      <AutocompleteMenu.Root trigger="@" openWhilePending>
+        <AutocompleteMenu.Positioner>
+          <AutocompleteMenu.Popup menu="people">
+            <AutocompleteMenu.List aria-label="People" />
+            <AutocompleteMenu.Pending section={LINK_TO_PAGE}>
+              <MenuSkeleton />
+            </AutocompleteMenu.Pending>
+          </AutocompleteMenu.Popup>
+          <AutocompleteMenu.Preview />
+        </AutocompleteMenu.Positioner>
+      </AutocompleteMenu.Root>
     </>
   );
 }

@@ -8,6 +8,8 @@ import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
+import { BlockHandle } from "@/components/ui/block-handle";
+import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { CommentComposer } from "@/components/comment-composer";
 import { defineMessage } from "@/components/message-composer";
 import { definePage, PageEditor } from "@/components/page-editor";
@@ -78,16 +80,12 @@ export function LinearScene() {
               Menus open at the caret
             </h1>
             <div className={`mt-6 ${BODY}`}>
-              <PageEditor
-                defaultContent={DESCRIPTION}
-                extension={page}
-                label="Issue description"
-                slashMenu={null}
-                mentionMenu={null}
-                toolbar={<LinearToolbar />}
-                palette={palette}
-                mediaBreakout={false}
-              >
+              <PageEditor.Root defaultContent={DESCRIPTION} extension={page}>
+                <PageEditor.Content aria-label="Issue description" />
+                <BlockHandle palette={palette} />
+                <EmojiMenu />
+                <LinearToolbar />
+                <PageEditor.Controls mediaBreakout={false} />
                 <LinearKeys />
                 <LinearMenus />
                 {/* Inside the editor, so a picked emoji goes into the description. */}
@@ -99,7 +97,7 @@ export function LinearScene() {
                     <SFPaperclip size={14} />
                   </span>
                 </div>
-              </PageEditor>
+              </PageEditor.Root>
             </div>
             <div className="mt-[27.7px] -ml-1.5 flex h-6 w-fit items-center gap-1.5 rounded-full pr-3 pl-1.5 font-medium text-[12px]" aria-hidden>
               <SFPlus size={11} /> Add sub-issues

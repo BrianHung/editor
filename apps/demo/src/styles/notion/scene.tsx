@@ -13,6 +13,8 @@ import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { definePage, PageEditor } from "@/components/page-editor";
 import { PageHeader } from "@/components/ui/page-header";
+import { BlockHandle } from "@/components/ui/block-handle";
+import { EmojiMenu } from "@/components/ui/emoji-menu";
 import type { LinkSuggestion } from "@/components/ui/link-popover";
 import { PageOutline } from "@/components/ui/page-outline";
 import { ld, SceneFrame } from "../kit";
@@ -98,23 +100,18 @@ export function NotionScene() {
         {/* The page spans the scroller: its text column is the style's --editor-page-* tokens, and its gutters Notion's 96px (24px on a phone, with less room above the header). */}
         <div className="min-h-0 flex-1 overflow-y-auto [--editor-page-gutter:24px] [--editor-page-header-padding:32px] [--editor-page-icon-padding:32px] [scrollbar-width:thin] @min-[640px]:[--editor-page-gutter:96px] @min-[640px]:[--editor-page-header-padding:80px] @min-[640px]:[--editor-page-icon-padding:96px]">
           {/* The room below the last block is the page's own: a click there starts a block at the end. */}
-          <PageEditor
-            className="pb-24"
-            defaultContent={content}
-            extension={page}
-            header={<PageHeader />}
-            slashMenu={null}
-            mentionMenu={null}
-            toolbar={<NotionToolbar />}
-            palette={palette}
-            linkSuggestions={RECENTS}
-            mediaBreakout={false}
-          >
+          <PageEditor.Root defaultContent={content} extension={page}>
+            <PageHeader />
+            <PageEditor.Content className="pb-24" />
+            <BlockHandle palette={palette} />
+            <EmojiMenu />
+            <NotionToolbar />
+            <PageEditor.Controls linkSuggestions={RECENTS} mediaBreakout={false} />
             <NotionMenus people={people} />
             <Outline container={column} />
             <NotionPageMenu container={menuSlot} />
             <PageCrumb container={crumbSlot} />
-          </PageEditor>
+          </PageEditor.Root>
         </div>
       </div>
     </SceneFrame>

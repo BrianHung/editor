@@ -22,8 +22,8 @@ import { defineUnderline } from "@editor-components/extensions/underline";
 import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
-import { type ComponentProps, type ReactNode, useContext, useMemo, useState } from "react";
-import { MenuAnchor, MenuClearance, MenuSide } from "@/components/ui/autocomplete-menu";
+import { type ComponentProps, type ReactNode, useState } from "react";
+import { MenuPlacement } from "@/components/ui/autocomplete-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { LinkPopover } from "@/components/ui/link-popover";
@@ -107,25 +107,26 @@ function Root({ className, menuSide = "top", emoji = true, children, ...props }:
       )}
       {...props}
     >
-      <MenuSide.Provider value={menuSide}>
-        <MenuClearance.Provider value={menuSide === "top" ? box : null}>
-          <ComposerMenuAnchor>
-            {children}
-            <LinkPopover />
-            {emoji && <EmojiMenu />}
-          </ComposerMenuAnchor>
-        </MenuClearance.Provider>
-      </MenuSide.Provider>
+      <MenuPlacement side={menuSide} clearance={menuSide === "top" ? box : null}>
+        <ComposerMenuAnchor>
+          {children}
+          <LinkPopover />
+          {emoji && <EmojiMenu />}
+        </ComposerMenuAnchor>
+      </MenuPlacement>
     </ComposerPrimitive.Root>
   );
 }
 
-/** Menus inside open against the box's `menuAnchor`; at the caret, against what an outer `MenuAnchor` says. */
+/** Menus inside open against the box's `menuAnchor`; at the caret, where an outer `MenuPlacement` says. */
 function ComposerMenuAnchor({ children }: { children: ReactNode }) {
-  const outer = useContext(MenuAnchor);
   const { menuAnchor } = useComposer();
-  const value = useMemo(() => (menuAnchor ? { element: menuAnchor } : outer), [menuAnchor, outer]);
-  return <MenuAnchor.Provider value={value}>{children}</MenuAnchor.Provider>;
+  if (!menuAnchor) return children;
+  return (
+    <MenuPlacement anchor={menuAnchor} sideOffset={undefined} alignOffset={undefined} followChip={undefined}>
+      {children}
+    </MenuPlacement>
+  );
 }
 
 /** The text, scrolling past --editor-composer-max-height. */

@@ -10,12 +10,13 @@ npm i -E @editor-components/block-handle@alpha @editor-components/react@alpha @e
 
 ## Usage
 
-Add `defineBlockHandle()` beside `defineBlockActions()`, which `defineBasicExtension()` includes, then put the handle in a popover of your own.
+Add `defineBlockHandle()` beside `defineBlockActions()`, which `defineBasicExtension()` includes, then put the handle's parts in a popover of your own.
 
 ```tsx
+import { Menu } from "@base-ui/react/menu";
 import { Popover } from "@base-ui/react/popover";
 import { defineBlockHandle } from "@editor-components/block-handle";
-import { useBlockHandle } from "@editor-components/block-handle/react";
+import { BlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { Editor } from "@editor-components/react";
@@ -25,17 +26,26 @@ const extension = union(defineBasicExtension(), defineBlockHandle());
 function Handle() {
   const handle = useBlockHandle();
   return (
-    <Popover.Root open={handle.open}>
-      <Popover.Portal>
-        <Popover.Positioner anchor={handle.anchor} side="left">
-          <Popover.Popup {...handle.popupProps} initialFocus={false} finalFocus={false}>
-            <button type="button" aria-label="Drag to move" {...handle.dragProps}>
-              ⋮⋮
-            </button>
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+    <BlockHandle.Root value={handle}>
+      <Popover.Root open={handle.open}>
+        <Popover.Portal>
+          <Popover.Positioner anchor={handle.anchor} side="left">
+            <Popover.Popup {...handle.popupProps} initialFocus={false} finalFocus={false}>
+              <BlockHandle.Add>+</BlockHandle.Add>
+              {/* The press may start a drag: Drag opens the menu on the click that ends it. */}
+              <Menu.Root open={handle.menuOpen} onOpenChange={(open, { event }) => !(open && event.type === "mousedown") && handle.setMenuOpen(open)}>
+                <BlockHandle.Drag render={<Menu.Trigger />}>⋮⋮</BlockHandle.Drag>
+                <Menu.Portal>
+                  <Menu.Positioner side="left">
+                    <Menu.Popup {...handle.partProps}>{/* your actions on handle.block */}</Menu.Popup>
+                  </Menu.Positioner>
+                </Menu.Portal>
+              </Menu.Root>
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    </BlockHandle.Root>
   );
 }
 
@@ -49,10 +59,20 @@ export function App() {
 }
 ```
 
+The parts are headless: they render no classes, and position nothing.
+
+| Part | Renders | |
+|---|---|---|
+| `BlockHandle.Root` | nothing | Gives the parts the handle: `value` is `useBlockHandle()`. |
+| `BlockHandle.Add` | `<button>`, `data-slot="block-handle-add"` | Adds an empty block below the handle's (⌥-click, above), another item beside a list item, and puts the cursor in it. `insertText` types text into it as a person would: `"/"` opens a slash menu. |
+| `BlockHandle.Drag` | `<button>`, `data-slot="block-handle-drag"`, `data-dragging` | Drags the block. A click, not the press that may start a drag, selects the block and opens the menu. Give it `render={<Menu.Trigger />}` so the same button opens the menu. |
+
+Both take `render`, as Base UI's parts do: an element to render instead of the `<button>`, with the part's props over its own. Their words are `BlockHandleLabels` ("Add a block below", "Block options"): `<BlockHandleLabels.Provider value={{ ...defaultBlockHandleLabels, add: "Ajouter un bloc" }}>`.
+
 `useBlockHandle()` returns `open`, `block`, `anchor`, `menuOpen`, `setMenuOpen`, `openedFromKeyboard`, `select`, `dragging`, `popupProps`, `partProps` and `dragProps`.
 
 - **Following the pointer.** The handle shows for the block under the pointer and stays while the pointer moves onto it or a popup it opens: spread `popupProps` on the handle and `partProps` on each popup. Typing hides it. Another peer's edit moves it with its block.
-- **Dragging.** Spread `dragProps` on the button that drags. The block moves where it is dropped; `defineDropIndicator` from `@editor-components/extensions` (in `defineBasicExtension`) shows a line where. A drop just above, below or beside the text lands at the nearest end.
+- **Dragging.** `BlockHandle.Drag` drags, or spread `dragProps` on a button of your own. The block moves where it is dropped; `defineDropIndicator` from `@editor-components/extensions` (in `defineBasicExtension`) shows a line where. A drop just above, below or beside the text lands at the nearest end.
 - **The menu.** `menuOpen` and `setMenuOpen` are Base UI's `open` and `onOpenChange`. The menu acts on the selection: call `select()` to select the handle's block before it opens. ⌘/ opens it from the text for the block with the cursor (the named command `showBlockMenu`); move it with `showBlockMenu.bind(["Mod-j"])`, or take it off with `showBlockMenu.bind([])`. `openedFromKeyboard` says to return focus to the text when it closes.
 
 The state is plain ProseMirror: `blockHandleOf(state)`, `openBlockMenu()`, `closeBlockMenu()`, `hideBlockHandle()` and `dragBlock(view, dataTransfer, block)`.
@@ -62,7 +82,7 @@ The state is plain ProseMirror: `blockHandleOf(state)`, `openBlockMenu()`, `clos
 | Import | Contents |
 |---|---|
 | `@editor-components/block-handle` | `defineBlockHandle`, `blockHandleOf`, `openBlockMenu`, `closeBlockMenu`, `hideBlockHandle`, `dragBlock` |
-| `@editor-components/block-handle/react` | `useBlockHandle` |
+| `@editor-components/block-handle/react` | `useBlockHandle`, `BlockHandle` (`Root`, `Add`, `Drag`), `BlockHandleLabels`, `defaultBlockHandleLabels` |
 
 ## License
 

@@ -152,16 +152,19 @@ export function LinearMenus() {
   useExtension(linearCompletions);
   return (
     <>
-      <AutocompleteMenu
-        aria-label="Blocks"
-        trigger="/"
-        menu="blocks"
-        empty={
-          <span className="flex h-[22px] items-center gap-2 text-[13px] text-editor-menu-foreground">
-            No results found <span className="text-editor-menu-muted">Dismiss</span>
-          </span>
-        }
-      />
+      <AutocompleteMenu.Root trigger="/" openWhenEmpty>
+        <AutocompleteMenu.Positioner>
+          <AutocompleteMenu.Popup menu="blocks">
+            <AutocompleteMenu.List aria-label="Blocks" />
+            <AutocompleteMenu.Empty>
+              <span className="flex h-[22px] items-center gap-2 text-[13px] text-editor-menu-foreground">
+                No results found <span className="text-editor-menu-muted">Dismiss</span>
+              </span>
+            </AutocompleteMenu.Empty>
+          </AutocompleteMenu.Popup>
+          <AutocompleteMenu.Preview />
+        </AutocompleteMenu.Positioner>
+      </AutocompleteMenu.Root>
       <AutocompleteMenu<MentionCompletion> aria-label="People" trigger="@" menu="people" className="[--editor-menu-identifier-width:53px]">
         {(option) => <MentionRow option={option} />}
       </AutocompleteMenu>

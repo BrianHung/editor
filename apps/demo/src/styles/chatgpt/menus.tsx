@@ -1,4 +1,4 @@
-import { defineAutocomplete, type Option } from "@editor-components/autocomplete";
+import { defineAutocomplete } from "@editor-components/autocomplete";
 import { useAutocomplete } from "@editor-components/autocomplete/react";
 import { insertMention } from "@editor-components/mentions";
 import { MentionView } from "@editor-components/mentions/react";
@@ -241,23 +241,29 @@ export function ChatGPTMenus({ anchor, side }: { anchor: Element | null; side?: 
   const list = useAutocomplete<ChatGPTCompletion>();
   const commands = !!list.options[0]?.completion.command;
   return (
-    <AutocompleteMenu<ChatGPTCompletion>
-      aria-label={commands ? "Slash commands" : "Tools and apps"}
-      anchor={anchor}
-      side={side}
-      className="max-h-[min(var(--available-height),378px)] w-(--anchor-width) text-[14px] leading-5"
-      end={!commands && !list.query && <SearchHint />}
-    >
-      {(option: Option<ChatGPTCompletion>) => (
-        <Row
-          icon={option.completion.glyph}
-          label={<MenuLabel option={option} />}
-          description={option.completion.detail}
-          more={!!option.completion.submenu}
-          checked={option.completion.checked}
-        />
-      )}
-    </AutocompleteMenu>
+    <AutocompleteMenu.Root>
+      <AutocompleteMenu.Positioner anchor={anchor} side={side}>
+        <AutocompleteMenu.Popup className="max-h-[min(var(--available-height),378px)] w-(--anchor-width) text-[14px] leading-5">
+          <AutocompleteMenu.List<ChatGPTCompletion> aria-label={commands ? "Slash commands" : "Tools and apps"}>
+            <AutocompleteMenu.Collection<ChatGPTCompletion>>
+              {(option) => (
+                <AutocompleteMenu.Item>
+                  <Row
+                    icon={option.completion.glyph}
+                    label={<MenuLabel option={option} />}
+                    description={option.completion.detail}
+                    more={!!option.completion.submenu}
+                    checked={option.completion.checked}
+                  />
+                </AutocompleteMenu.Item>
+              )}
+            </AutocompleteMenu.Collection>
+            {!commands && !list.query && <SearchHint />}
+          </AutocompleteMenu.List>
+        </AutocompleteMenu.Popup>
+        <AutocompleteMenu.Preview />
+      </AutocompleteMenu.Positioner>
+    </AutocompleteMenu.Root>
   );
 }
 

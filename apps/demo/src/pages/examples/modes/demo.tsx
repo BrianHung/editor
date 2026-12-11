@@ -6,6 +6,10 @@ import { Toolbar } from "@editor-components/toolbar/react";
 import { useId, useState } from "react";
 import { BubbleToolbar, toolbarButton } from "@/components/ui/formatting-toolbar";
 import { definePage, openLink, PageEditor } from "@/components/ui/page-editor";
+import { BlockHandle } from "@/components/ui/block-handle";
+import { EmojiMenu } from "@/components/ui/emoji-menu";
+import { MentionMenu } from "@/components/ui/mention-menu";
+import { SlashMenu } from "@/components/ui/slash-menu";
 
 const MODES: { mode: EditorMode; label: string }[] = [
   { mode: "edit", label: "Editing" },
@@ -65,16 +69,20 @@ export function ModesDemo() {
           </label>
         ))}
       </fieldset>
-      <PageEditor
-        className="pl-10"
+      <PageEditor.Root
         extension={extension}
         mode={mode}
-        label="Page in modes"
-        toolbar={<BubbleToolbar onLink={openLink} actions={<CommentButton />} />}
         defaultContent='<h2>Launch plan</h2><p>Switch modes above. Viewing reads, selects and copies; commenting adds a comment to selected text; suggesting keeps your edits as suggestions; editing changes the page.</p><div data-node="checklist_item" data-checked="false"><div data-slot="checklist-text">Write the announcement</div></div><p>Read the <a href="https://prosemirror.net">ProseMirror guide</a> first.</p><p></p>'
       >
+        <PageEditor.Content className="pl-10" aria-label="Page in modes" />
+        <SlashMenu />
+        <MentionMenu dates />
+        <BlockHandle />
+        <EmojiMenu />
+        <BubbleToolbar onLink={openLink} actions={<CommentButton />} />
+        <PageEditor.Controls />
         <Status mode={mode} />
-      </PageEditor>
+      </PageEditor.Root>
     </div>
   );
 }
