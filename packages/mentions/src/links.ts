@@ -1,4 +1,5 @@
-import { changedRanges, definePlugin, type Extension, isRemoteTransaction, isSafeURL, transactionListeners, union } from "@editor-components/core";
+import { changedRanges, definePlugin, type Extension, isRemoteTransaction, transactionListeners, union } from "@editor-components/core";
+import { isSafeURL } from "@editor-components/extensions/link";
 import type { PasteLinkChoice } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
 import { Plugin, TextSelection } from "prosemirror-state";

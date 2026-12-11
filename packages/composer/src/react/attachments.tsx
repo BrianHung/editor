@@ -6,7 +6,7 @@ import {
   trayFocusRequested,
   uploadProgressOf,
 } from "@editor-components/composer";
-import { formatFileSize } from "@editor-components/core";
+import { formatFileSize } from "@editor-components/extensions/files";
 import { useEditorState, useEditorView, useEffectListener } from "@editor-components/react";
 import { Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";

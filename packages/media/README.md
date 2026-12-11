@@ -64,7 +64,7 @@ Every captioned media block has:
 | `align` | `start`, `center` (the default), `end` | Where a block narrower than its column sits in it. Logical sides: on a right-to-left page `start` is the right. Written as `data-align`. |
 | `width` | CSS pixels, a percentage of the column, or `null` | How wide it is. `"100%"` fills the column; `null` is its natural width, never wider than the column. |
 | `aspectRatio` | Width over height, or `null` | Its shape, so it keeps its box before its file loads. Written as `data-aspect-ratio`, and as the `height` of a block with a width in pixels. |
-| `layout` | `null`, `wide`, `full` | How far past the text column it reaches on a page (`defineBlockWidth` from `@editor-components/core`, as for code blocks and tables), written as `data-layout`. |
+| `layout` | `null`, `wide`, `full` | How far past the text column it reaches on a page (`defineBlockWidth` from `@editor-components/extensions/block-width`, as for code blocks and tables), written as `data-layout`. |
 | `upload` | An id, or `null` | The upload filling the block in, from when the block goes in until its source does; it stays after a failure, for the uploader's Retry. |
 | `uploadName` | A file name, or `null` | The file uploading, so other peers can say which. |
 
@@ -138,7 +138,7 @@ Without `defineUploadPresence`, the editor takes itself as the only one writing:
 
 `mediaUploadAt(state, pos)` gives a block's upload: `status` (`uploading`, `failed` or `stale`), whether it is `local`, the file's `name`, and on this peer its `preview` and `progress`. It is `null` when none is under way.
 
-Files pasted and dropped come in through core's `defineFilePasteHandler` and `defineFileDropHandler`, at high priority. A handler of your own above them sees the files first.
+Files pasted and dropped come in through `defineFilePasteHandler` and `defineFileDropHandler` (`@editor-components/extensions/files`), at high priority. A handler of your own above them sees the files first.
 
 ## A media block of your own
 
@@ -198,7 +198,7 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 | Command | Does |
 |---|---|
 | `insertMedia(name, attrs?)` | Puts in a block, selected, in place of an empty line or after the block the selection is in |
-| `setMediaAttrs(attrs, pos?, name?)`, `setMediaAlign(align, pos?)` | Changes its attributes. `setBlockWidth` from `@editor-components/core` sets `layout` |
+| `setMediaAttrs(attrs, pos?, name?)`, `setMediaAlign(align, pos?)` | Changes its attributes. `setBlockWidth` from `@editor-components/extensions/block-width` sets `layout` |
 | `setMediaLink(url, attrs?, pos?)` | Gives the block whose picker is open a link as its source, or turns it into the kind that claims the link |
 | `editMediaCaption`, `editMediaCaptionAt(pos)`, `toggleMediaCaption` | Moves into the caption, or between it and the block |
 | `openMediaPicker`, `openMediaPickerAt(pos)`, `closeMediaPicker` | Opens and closes the picker |

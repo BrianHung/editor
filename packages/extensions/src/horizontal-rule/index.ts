@@ -1,4 +1,5 @@
-import { blockTypes, defineInputRule, defineNodes, insertNode, union } from "@editor-components/core";
+import { defineInputRule, defineNodes, insertNode, union } from "@editor-components/core";
+import { blockTypes } from "../block-types";
 import type { Command } from "prosemirror-state";
 import { InputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";

@@ -16,7 +16,7 @@ import {
   setMediaLink,
   spansWidth,
 } from "@editor-components/media";
-import { type BlockWidth, blockWidthOf, setBlockWidth } from "@editor-components/core";
+import { type BlockWidth, blockWidthOf, setBlockWidth } from "@editor-components/extensions/block-width";
 import { elementAnchor, shallowEqual, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";

@@ -1,4 +1,6 @@
-import { blockTypes, defineBlockWidth, defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
+import { defineNodes, definePlugin, Priority, union, withPriority } from "@editor-components/core";
+import { blockTypes } from "@editor-components/extensions/block-types";
+import { defineBlockWidth } from "@editor-components/extensions/block-width";
 import { pasteLinkChoices } from "@editor-components/extensions/link";
 import { defineMediaBlock, insertMedia } from "@editor-components/media";
 import { frameAttrs, pasteAs, resolveIn } from "./commands";

@@ -1,4 +1,4 @@
-import { Fragment, Slice } from "prosemirror-model";
+import { Fragment } from "prosemirror-model";
 import { InputRule, undoInputRule } from "prosemirror-inputrules";
 import { history, undo } from "prosemirror-history";
 import { type Command, EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
@@ -9,7 +9,6 @@ import {
   Priority,
   type Content,
   addEffects,
-  formatFileSize,
   defineEffect,
   effectOf,
   effectsOf,
@@ -19,15 +18,10 @@ import {
   changedRanges,
   createState,
   isRemoteTransaction,
-  isSafeURL,
   remote,
   remoteTransactions,
-  blockTypes,
-  blockTypesOf,
   facets,
   filterDispatch,
-  defineFileDropHandler,
-  defineFilePasteHandler,
   defineInputRule,
   deleteBackward,
   facetValue,
@@ -389,19 +383,6 @@ test("getText reads a leaf as its leafText, a line break as a newline, and any o
   expect(getText(doc)).toBe("hi @Grace\nok\n\nnext");
 });
 
-test("isSafeURL reads the scheme as a browser does, and lets through only the schemes, data types and relative URLs asked for", () => {
-  for (const bad of ["javascript:alert(1)", "java\tscript:alert(1)", " \u0001javascript:alert(1)", "JAVASCRIPT:x", "data:text/html,x", "vbscript:x", ""])
-    expect(isSafeURL(bad)).toBe(false);
-  for (const good of ["/docs", "#top", "a.png", "https://a.com", "mailto:a@b.co", "tel:123"]) expect(isSafeURL(good)).toBe(true);
-  const picture = { schemes: ["http", "https", "blob"], data: ["image/"] };
-  expect(isSafeURL("data:image/png;base64,AA", picture)).toBe(true);
-  expect(isSafeURL("data:text/html,x", picture)).toBe(false);
-  expect(isSafeURL("mailto:a@b.co", picture)).toBe(false);
-  expect(isSafeURL("blob:https://a.com/1", picture)).toBe(true);
-  expect(isSafeURL("data:application/pdf,x", { data: (type) => type === "application/pdf" })).toBe(true);
-  expect(isSafeURL("/frame", { schemes: ["https"], relative: false })).toBe(false);
-});
-
 test("effects: typed values a transaction carries, read back by their kind, in order", () => {
   const open = defineEffect<number>();
   const close = defineEffect<null>();
@@ -414,66 +395,6 @@ test("effects: typed values a transaction carries, read back by their kind, in o
   expect(hasEffect(tr, close)).toBe(true);
   expect(hasEffect(state.tr, close)).toBe(false);
   expect(effectsOf(state.tr, open)).toEqual([]);
-});
-
-describe("file handlers", () => {
-  const pdf = new File(["%PDF"], "a.pdf", { type: "application/pdf" });
-  const paste = (view: EditorView, files: File[]) =>
-    view.someProp("handlePaste", (f) => f(view, { clipboardData: { files, getData: () => "" } } as unknown as ClipboardEvent, Slice.empty));
-
-  test("files pasted go to the handlers, highest priority first, until one takes them", () => {
-    const seen: string[] = [];
-    const view = mount(
-      union(
-        basics(),
-        defineFilePasteHandler(({ files }) => (seen.push(`default ${files[0]!.name}`), true)),
-        withPriority(
-          defineFilePasteHandler(() => (seen.push("high"), false)),
-          Priority.high,
-        ),
-      ),
-      "<p>hi</p>",
-    );
-    expect(paste(view, [pdf])).toBe(true);
-    expect(seen).toEqual(["high", "default a.pdf"]);
-    // A paste with no files never reaches them.
-    expect(paste(view, [])).toBeFalsy();
-    expect(seen).toHaveLength(2);
-    view.destroy();
-  });
-
-  test("files dropped from outside go to the drop handlers, with where they fell; a move inside the editor doesn't", () => {
-    const seen: number[] = [];
-    const view = mount(
-      union(
-        basics(),
-        defineFileDropHandler(({ pos }) => (seen.push(pos), true)),
-      ),
-      "<p>hi</p>",
-    );
-    view.posAtCoords = () => ({ pos: 2, inside: -1, affinity: 0 });
-    let prevented = false;
-    const drop = (moved: boolean) =>
-      view.someProp("handleDrop", (f) =>
-        f(
-          view,
-          { dataTransfer: { files: [pdf] }, clientX: 0, clientY: 0, preventDefault: () => (prevented = true) } as unknown as DragEvent,
-          Slice.empty,
-          moved,
-        ),
-      );
-    expect(drop(true)).toBeFalsy();
-    expect(drop(false)).toBe(true);
-    expect(seen).toEqual([2]);
-    expect(prevented).toBe(true);
-    view.destroy();
-  });
-});
-
-test("formatFileSize gives a size as people read it", () => {
-  expect([0, 8, 1024, 2560, 25_088, 3 * 1024 ** 2, 1.5 * 1024 ** 3].map(formatFileSize)).toEqual(["0 B", "8 B", "1 KB", "2.5 KB", "25 KB", "3 MB", "1.5 GB"]);
-  expect(formatFileSize(null)).toBe("");
-  expect(formatFileSize(-1)).toBe("");
 });
 
 test("a dispatch filter replaces a transaction, or drops it by returning null, and the filters after never see a dropped one", () => {
@@ -495,32 +416,4 @@ test("a dispatch filter replaces a transaction, or drops it by returning null, a
   expect(filterDispatch(state, state.tr.setMeta("drop", true).setMeta("name", "dropped"))).toBeNull();
   expect(filterDispatch(state, state.tr.setMeta("name", "kept"))?.getMeta("seen")).toBe(true);
   expect(later).toEqual(["kept"]);
-});
-
-describe("blockTypesOf", () => {
-  test("reports Text for a schema with a paragraph that no extension gave a block type, first, and the same list each time", () => {
-    const state = createState(union(basics(), blockTypes.of({ id: "heading-1", title: "Heading 1", group: "text", node: "heading", attrs: { level: 1 } })));
-    const types = blockTypesOf(state);
-    expect(types.map((type) => [type.id, type.node, type.attrs])).toEqual([
-      ["text", "paragraph", undefined],
-      ["heading-1", "heading", { level: 1 }],
-    ]);
-    expect(blockTypesOf(state)).toBe(types);
-    const text = types[0];
-    expect(text?.isActive?.(state)).toBe(true);
-  });
-
-  test("an extension's own paragraph type stands, and a schema without a paragraph gets none", () => {
-    const own = { id: "text", title: "Body", group: "text", node: "paragraph", keys: "Mod-Alt-0" };
-    expect(blockTypesOf(createState(union(basics(), blockTypes.of(own))))).toEqual([own]);
-    const noParagraph = union(defineNodes({ doc: { content: "heading+" } }), text(), heading());
-    expect(blockTypesOf(createState(noParagraph))).toEqual([]);
-  });
-
-  test("Text turns a heading back into a paragraph", () => {
-    const view = mount(basics(), "<h1>x</h1>");
-    const text = blockTypesOf(view.state).find((type) => type.id === "text");
-    expect(text?.turnInto?.(view.state, view.dispatch, view)).toBe(true);
-    expect(view.state.doc.toString()).toBe('doc(paragraph("x"))');
-  });
 });

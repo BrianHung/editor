@@ -2,7 +2,7 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { Find, useFind } from "@editor-components/find/react";
-import { scrollerOf } from "@editor-components/core";
+import { scrollerOf } from "@editor-components/extensions/scroller";
 import { useEditorView, usePortalContainer } from "@editor-components/react";
 import { dismissBubbleMenu } from "@editor-components/toolbar";
 import { useLayoutEffect, useMemo, useState } from "react";

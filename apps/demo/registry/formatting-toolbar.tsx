@@ -1,7 +1,8 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { clearFormatting, isActive, scrollerOf } from "@editor-components/core";
+import { clearFormatting, isActive } from "@editor-components/core";
+import { scrollerOf } from "@editor-components/extensions/scroller";
 import { toggleBlockquote } from "@editor-components/extensions/blockquote";
 import type { Palette } from "@editor-components/extensions/color";
 import { insertMathInline } from "@editor-components/math";

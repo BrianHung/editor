@@ -58,45 +58,6 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 
 `getHTML` and `getText` work anywhere. Parsing HTML (`parseContent`, or `content` given as a string) needs a DOM; on a server, pass documents as JSON. In React, `Editor.Root` waits for the browser to parse HTML content.
 
-## Block widths
-
-On a page (`@editor-components/page`), a block can sit wider than the text column. The width is in core because code blocks, rows of columns, embeds and media each declare it without depending on one another, and `@editor-components/page/styles.css` reads the one attribute they share. `defineBlockWidth({ type, widths })` lets top-level blocks of a type do so: it adds a `layout` attribute, `null` (in the column), `"wide"` or `"full"`, written and read as `data-layout`, and puts `data-layout` on the block's element whatever draws it (a node view too). `setBlockWidth(width, pos)` sets it, and `blockWidthOf(node)` reads it. Each package declares its own blocks; `@editor-components/page/styles.css` places them on the page's grid.
-
-## Block types
-
-The kinds of block an editor offers are a facet, `blockTypes`, that each extension adds its own to: `defineHeading()` adds a heading of each level it offers, `defineTable()` a table, `defineColumns()` two to five columns. A `/` menu, a block's "Turn into" and a toolbar's block menu all read `blockTypesOf(state)`, so adding an extension adds its blocks to every menu, and removing one takes them out.
-
-```ts
-import { blockTypeOf, blockTypes, blockTypesOf } from "@editor-components/core";
-
-blockTypesOf(state).map((type) => type.id); // ["text", "heading-1", …, "bulleted-list", "quote", "table"]
-blockTypeOf(state)?.id;                      // "bulleted-list": the kind the selection is in
-
-// Which node each makes: an app that names blocks its own way maps from the schema, not the ids.
-blockTypesOf(state).map(({ node, attrs }) => [node, attrs]); // [["paragraph"], ["heading", { level: 1 }], …, ["bullet_list"]]
-
-// A block of your own, offered by every menu.
-blockTypes.of({ id: "chart", title: "Chart", group: "media", icon: "chart", node: "chart", insert: insertChart() });
-```
-
-| Field | What it is |
-|---|---|
-| `id` | The kind, the same whichever extension makes it: a nested list's bulleted list and a flat list's are both `"bulleted-list"`. Labels, icons and an order key on it. |
-| `title`, `description` | Its name and a line on it, in English. A React app replaces them with `BlockTypeLabels` (`@editor-components/react`). |
-| `group` | Its kind, for a menu's sections: `"text"`, `"list"`, `"block"`, `"media"`, `"math"`, `"inline"`, `"layout"`. |
-| `keywords`, `markdown`, `keys` | Other words it is found by, what typed at a line's start makes it (`"##"`), and the keys that make it (`"Mod-Alt-2"`). |
-| `icon` | The icon's name in the app's own set (`"heading2"`). Packages draw no icons; the registry's `block-types` maps names to `editor-icons`. |
-| `node`, `attrs` | The node it makes, by its schema name, and the attributes that tell it from others of that node: `heading` with `{ level: 1 }`, a flat list's `list` with `{ kind: "task" }`. Every type the packages add has a `node`; an entry of yours that only runs a command (opens the `@` menu) may leave it out. |
-| `insert` | What `/` runs to insert one. Without it, `/` runs `turnInto`. |
-| `turnInto` | What "Turn into" runs: the selected blocks become this kind, from any block. Without it, "Turn into" doesn't offer it. |
-| `isActive(state)` | Whether the selection is in one. |
-
-`blockTypesOf` always has Text (`id: "text"`, node `paragraph`), first, when the schema has a `paragraph` that no extension gave a type, as a CRDT binding's schema does without `defineParagraph`: "Turn into" can always go back to plain text. `defineParagraph` adds its own, with its key, in its place.
-
-`blockTypeOf(state, types?)` is the kind the selection is in: the list whose item's line it is (not the paragraph in it), a toggle heading's heading as the toggle heading, a heading in a quote as the heading, and a paragraph in a quote as the quote.
-
-`turnInto(command, { into?, children? })` makes a block command work from any block, as each block type's `turnInto` does. A block whose text is a list item's or toggle heading's first line leaves it, with its children following it one level out and the items around it staying in their list; a block in a quote or callout leaves it alone. Then `command` makes it the new kind, all in one undo step. With `children`, a command that wraps (a list, a quote, a toggle heading) takes the children in too; `into` names the wrapper it makes, so a block already in one stays and the command can toggle it. `turnInto(setHeading({ level: 1 }))` makes a bulleted item a top-level heading, and `turnInto(toggleOrderedList, { into: "ordered_list", children: true })` makes it a numbered item that keeps its nested items. A dry run, `command(state)`, says whether it can run, for a menu's enabled state.
-
 ## Effects
 
 A plugin's state changes by what a transaction carries to it. An effect is a typed value for that, as CodeMirror's `StateEffect` is, in place of a `setMeta` shape that each side has to agree on:
@@ -259,23 +220,6 @@ Move a command to other keys with `command.bind(keys)` in place of its defaults 
 A key can mean more than the command it runs: in a message box Enter sends, but in a list it starts the next item. `command.keyHandler(fn)` is a handler for the command's keys alone: a key bound to the command asks it before the command's handlers, and the command run another way (a Send button) never does. So a handler on `sendMessage` applies to the key and the button, and `sendMessage.keyHandler(continueList)` leaves the button sending. A handler is a command: called without `dispatch` (a button asking whether to enable itself) it only answers, and has no effects, so something to say when a command is refused belongs where it is dispatched, as composer's `refuseSend` and `onRefused` do.
 
 `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent` are built in, bound to Enter, Backspace, Delete, Tab and Shift+Tab. The first three fall back to ProseMirror's base keymap commands. A plugin's `handleKeyDown` and a keymap at a priority above low still run before any handler, so an open menu takes Enter first.
-
-## Files pasted and dropped
-
-`defineFilePasteHandler(handler)` and `defineFileDropHandler(handler)` give files pasted into the editor, or dropped on it from outside, to `handler`, before ProseMirror's own paste and drop. Handlers run highest priority first until one returns true; a drop one took has its default prevented. A drop's handler also gets `pos`, the position under the pointer:
-
-```ts
-import { defineFileDropHandler, defineFilePasteHandler, union } from "@editor-components/core";
-
-const attachments = union(
-  defineFilePasteHandler(({ view, files }) => attach(view, files, view.state.selection.from)),
-  defineFileDropHandler(({ view, files, pos }) => attach(view, files, pos)),
-);
-```
-
-A paste with no files, and a drag that moves content inside the editor, never reach them. `@editor-components/media` takes its files this way. `formatFileSize(bytes)` gives a file's size as people read it: `8 B`, `2.5 KB`, `3 MB`.
-
-Two small helpers the packages share: `randomId()`, 12 random hex characters (block ids, suggestions and uploads use it), and `scrollerOf(element, scrolling?)`, the nearest element above that scrolls up and down, or null for the page; with `scrolling`, only one with more to show than fits.
 
 ## Collaboration
 

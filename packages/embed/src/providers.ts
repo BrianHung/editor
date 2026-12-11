@@ -1,4 +1,5 @@
-import { defineFacet, isSafeURL } from "@editor-components/core";
+import { defineFacet } from "@editor-components/core";
+import { isSafeURL } from "@editor-components/extensions/link";
 
 /** What a provider makes of a link it knows: the address to frame, and how big the frame starts. */
 export interface EmbedMatch {

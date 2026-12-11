@@ -1,4 +1,5 @@
-import { blockTypes, defineInputRule, defineKeymap, defineNodes, isActive, toggleWrap, turnInto, union } from "@editor-components/core";
+import { defineInputRule, defineKeymap, defineNodes, isActive, toggleWrap, union } from "@editor-components/core";
+import { blockTypes, turnInto } from "../block-types";
 import type { Command } from "prosemirror-state";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";

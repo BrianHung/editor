@@ -1,5 +1,4 @@
 import {
-  blockTypes,
   defineKeymap,
   defineNodes,
   defineNodeViews,
@@ -11,6 +10,7 @@ import {
   union,
   withPriority,
 } from "@editor-components/core";
+import { blockTypes } from "@editor-components/extensions/block-types";
 import { type Command, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { addRowAfter, columnResizing, goToNextCell, isInTable, nextCell, tableEditing, tableNodes } from "prosemirror-tables";
 import type { EditorView } from "prosemirror-view";

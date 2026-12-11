@@ -1,4 +1,5 @@
-import { blockTypes, definePlugin, union } from "@editor-components/core";
+import { definePlugin, union } from "@editor-components/core";
+import { blockTypes } from "@editor-components/extensions/block-types";
 import { mentionLocale } from "./locale";
 import { datePickerPlugin, insertToday } from "./picker";
 

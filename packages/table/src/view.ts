@@ -1,4 +1,4 @@
-import { scrollerOf } from "@editor-components/core";
+import { scrollerOf } from "@editor-components/extensions/scroller";
 import type { Node } from "prosemirror-model";
 import type { Decoration, NodeView, ViewMutationRecord } from "prosemirror-view";
 import type { TablePreviewSpec } from "./preview";

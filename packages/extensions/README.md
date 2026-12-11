@@ -109,7 +109,7 @@ They show from the start unless `visible: false`. `setInvisibleCharacters(visibl
 
 Editing a link in a popover, with ⌘K, is [`@editor-components/link-popover`](../link-popover/README.md).
 
-Only http, https, mailto, tel and relative links are kept, in pasted HTML and in commands (`isSafeURL` from `@editor-components/core`). `normalizeHref(text)` turns what someone typed into an href: it adds `https://` to bare domains and `mailto:` to email addresses, keeps relative links, and returns null for anything else.
+Only http, https, mailto, tel and relative links are kept, in pasted HTML and in commands (`isSafeURL(url, options?)`, from `/link`). `normalizeHref(text)` turns what someone typed into an href: it adds `https://` to bare domains and `mailto:` to email addresses, keeps relative links, and returns null for anything else.
 
 A web address typed and followed by a space, `https://…`, `http://…` or `www.…`, becomes a link without the punctuation after it; Backspace right after takes it back. `defineLink({ autolink: false })` turns this off.
 
@@ -140,7 +140,7 @@ pasteLinkAs("mention")(state, dispatch); // one undo step: undo gives the link b
 
 A block, to the block actions, is what a person sees as one: a list item rather than its first paragraph, and a quote rather than its only paragraph. `blockRangeOf(state)` returns the blocks the selection is in, `{ from, to, parent, startIndex, endIndex }`, and `blockRangeAt(state, pos)` the block starting at `pos`. `moveBlock(-1 | 1)`, `duplicateBlock` and `deleteBlock` act on them and keep the selection with them, `selectBlock(pos)` selects one as a node, and `addBlock(pos, { above })` adds an empty block beside one, as a handle's + does: another item beside a list item, to-do or flat list item, of its kind and unticked, and a paragraph beside anything else. Each is one undo step. `@editor-components/block-handle/react`'s `useBlockHandle()` builds a drag handle and block menu on these.
 
-Each block extension adds its kinds of block to core's `blockTypes` facet, with the words, keys, Markdown and commands a `/` menu, "Turn into" and a toolbar's block menu need: `defineParagraph` adds `"text"`, `defineHeading` `"heading-1"` and the other levels it offers, `defineList` and `defineFlatList` `"bulleted-list"` and `"numbered-list"`, `defineChecklist` `"to-do-list"`, `defineToggleList` `"toggle-list"`, `defineToggleHeading` `"toggle-heading-1"` to `"toggle-heading-3"`, `defineBlockquote` `"quote"`, `defineCallout` `"callout"` and `defineHorizontalRule` `"divider"`. Each one's `turnInto` is made with core's `turnInto`, so it works from any block.
+Each block extension adds its kinds of block to the `blockTypes` facet (below), with the words, keys, Markdown and commands a `/` menu, "Turn into" and a toolbar's block menu need: `defineParagraph` adds `"text"`, `defineHeading` `"heading-1"` and the other levels it offers, `defineList` and `defineFlatList` `"bulleted-list"` and `"numbered-list"`, `defineChecklist` `"to-do-list"`, `defineToggleList` `"toggle-list"`, `defineToggleHeading` `"toggle-heading-1"` to `"toggle-heading-3"`, `defineBlockquote` `"quote"`, `defineCallout` `"callout"` and `defineHorizontalRule` `"divider"`. Each one's `turnInto` is made with `turnInto`, so it works from any block.
 
 ### Toggles
 
@@ -173,6 +173,65 @@ The variables use `light-dark()`, so the `color-scheme` where the text is drawn 
 For HTML read outside the editor, write the values out for one scheme: `getHTML(doc, { serializer: colorSerializer(doc.type.schema, { palette, scheme: "light" }) })`.
 
 A pasted `<mark>` is a yellow background.
+
+### Block types
+
+The kinds of block an editor offers are a facet, `blockTypes`, that each extension adds its own to: `defineHeading()` adds a heading of each level it offers, `defineTable()` a table, `defineColumns()` two to five columns. A `/` menu, a block's "Turn into" and a toolbar's block menu all read `blockTypesOf(state)`, so adding an extension adds its blocks to every menu, and removing one takes them out.
+
+```ts
+import { blockTypeOf, blockTypes, blockTypesOf } from "@editor-components/extensions/block-types";
+
+blockTypesOf(state).map((type) => type.id); // ["text", "heading-1", …, "bulleted-list", "quote", "table"]
+blockTypeOf(state)?.id;                      // "bulleted-list": the kind the selection is in
+
+// Which node each makes: an app that names blocks its own way maps from the schema, not the ids.
+blockTypesOf(state).map(({ node, attrs }) => [node, attrs]); // [["paragraph"], ["heading", { level: 1 }], …, ["bullet_list"]]
+
+// A block of your own, offered by every menu.
+blockTypes.of({ id: "chart", title: "Chart", group: "media", icon: "chart", node: "chart", insert: insertChart() });
+```
+
+| Field | What it is |
+|---|---|
+| `id` | The kind, the same whichever extension makes it: a nested list's bulleted list and a flat list's are both `"bulleted-list"`. Labels, icons and an order key on it. |
+| `title`, `description` | Its name and a line on it, in English. The registry's `block-types` replaces them with `BlockTypeLabels`. |
+| `group` | Its kind, for a menu's sections: `"text"`, `"list"`, `"block"`, `"media"`, `"math"`, `"inline"`, `"layout"`. |
+| `keywords`, `markdown`, `keys` | Other words it is found by, what typed at a line's start makes it (`"##"`), and the keys that make it (`"Mod-Alt-2"`). |
+| `icon` | The icon's name in the app's own set (`"heading2"`). Packages draw no icons; the registry's `block-types` maps names to `editor-icons`. |
+| `node`, `attrs` | The node it makes, by its schema name, and the attributes that tell it from others of that node: `heading` with `{ level: 1 }`, a flat list's `list` with `{ kind: "task" }`. Every type the packages add has a `node`; an entry of yours that only runs a command (opens the `@` menu) may leave it out. |
+| `insert` | What `/` runs to insert one. Without it, `/` runs `turnInto`. |
+| `turnInto` | What "Turn into" runs: the selected blocks become this kind, from any block. Without it, "Turn into" doesn't offer it. |
+| `isActive(state)` | Whether the selection is in one. |
+
+`blockTypesOf` always has Text (`id: "text"`, node `paragraph`), first, when the schema has a `paragraph` that no extension gave a type, as a CRDT binding's schema does without `defineParagraph`: "Turn into" can always go back to plain text. `defineParagraph` adds its own, with its key, in its place.
+
+`blockTypeOf(state, types?)` is the kind the selection is in: the list whose item's line it is (not the paragraph in it), a toggle heading's heading as the toggle heading, a heading in a quote as the heading, and a paragraph in a quote as the quote.
+
+`turnInto(command, { into?, children? })` makes a block command work from any block, as each block type's `turnInto` does. A block whose text is a list item's or toggle heading's first line leaves it, with its children following it one level out and the items around it staying in their list; a block in a quote or callout leaves it alone. Then `command` makes it the new kind, all in one undo step. With `children`, a command that wraps (a list, a quote, a toggle heading) takes the children in too; `into` names the wrapper it makes, so a block already in one stays and the command can toggle it. `turnInto(setHeading({ level: 1 }))` makes a bulleted item a top-level heading, and `turnInto(toggleOrderedList, { into: "ordered_list", children: true })` makes it a numbered item that keeps its nested items. A dry run, `command(state)`, says whether it can run, for a menu's enabled state.
+
+### Block widths
+
+On a page (`@editor-components/page`), a block can sit wider than the text column. `@editor-components/extensions/block-width` is where code blocks, rows of columns, embeds and media each declare it, and `@editor-components/page/styles.css` reads the one attribute they share. `defineBlockWidth({ type, widths })` lets top-level blocks of a type do so: it adds a `layout` attribute, `null` (in the column), `"wide"` or `"full"`, written and read as `data-layout`, and puts `data-layout` on the block's element whatever draws it (a node view too). `setBlockWidth(width, pos)` sets it, and `blockWidthOf(node)` reads it. Each package declares its own blocks; `@editor-components/page/styles.css` places them on the page's grid.
+
+### Files pasted and dropped
+
+`defineFilePasteHandler(handler)` and `defineFileDropHandler(handler)` give files pasted into the editor, or dropped on it from outside, to `handler`, before ProseMirror's own paste and drop. Handlers run highest priority first until one returns true; a drop one took has its default prevented. A drop's handler also gets `pos`, the position under the pointer:
+
+```ts
+import { union } from "@editor-components/core";
+import { defineFileDropHandler, defineFilePasteHandler } from "@editor-components/extensions/files";
+
+const attachments = union(
+  defineFilePasteHandler(({ view, files }) => attach(view, files, view.state.selection.from)),
+  defineFileDropHandler(({ view, files, pos }) => attach(view, files, pos)),
+);
+```
+
+A paste with no files, and a drag that moves content inside the editor, never reach them. `@editor-components/media` takes its files this way. `formatFileSize(bytes)` gives a file's size as people read it: `8 B`, `2.5 KB`, `3 MB`.
+
+### Scrolling
+
+`scrollerOf(element, scrolling?)`, from `@editor-components/extensions/scroller`, is the nearest element above that scrolls vertically, or null for the page; with `scrolling`, only one whose content overflows it.
 
 ## License
 

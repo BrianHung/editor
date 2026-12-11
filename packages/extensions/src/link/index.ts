@@ -1,10 +1,12 @@
-import { defineInputRule, defineMarks, definePlugin, isSafeURL, union } from "@editor-components/core";
+import { defineInputRule, defineMarks, definePlugin, union } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 import type { MarkType, Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { markType } from "../utils/schema";
+import { isSafeURL } from "./url";
 
+export { isSafeURL, type SafeURLOptions } from "./url";
 export { type PasteLinkChoice, type PastedLink, pasteLinkAs, pasteLinkChoices, pasteLinkChoicesOf, pastedLinkOf } from "./paste";
 
 const URL_PATTERN = /^(https?:\/\/|mailto:)[^\s]+$/i;
@@ -12,7 +14,7 @@ const URL_PATTERN = /^(https?:\/\/|mailto:)[^\s]+$/i;
 /**
  * What someone typed into a link field, as an href to keep, or null when it isn't one. Bare domains
  * get `https://` (`example.com/a` is `https://example.com/a`), an email address gets `mailto:`,
- * relative links (`/docs`, `#top`, `./a`) stay as they are, and anything core's `isSafeURL` refuses
+ * relative links (`/docs`, `#top`, `./a`) stay as they are, and anything `isSafeURL` refuses
  * (`javascript:`) is null.
  */
 export function normalizeHref(input: string): string | null {
@@ -88,7 +90,7 @@ export interface SetLinkOptions {
 /**
  * Link the selected text, or point the link around the cursor or selection somewhere else, all of
  * it from its first character to its last, as one undo step. Refuses
- * hrefs core's `isSafeURL` refuses (pass typed text through `normalizeHref` first), a bare cursor outside
+ * hrefs `isSafeURL` refuses (pass typed text through `normalizeHref` first), a bare cursor outside
  * a link, and text that can't carry a link (code).
  */
 export const setLink =
@@ -193,7 +195,7 @@ export interface LinkOptions {
  * Links: `setLink(href)`, `removeLink` and `linkAt(state)`. A URL pasted over selected text links
  * it, and a web address typed and followed by a space becomes one. Where the text can't be edited,
  * a click on a link opens it in a new tab. Only web, mail, phone and relative links are kept
- * (`isSafeURL` from core). Editing a link in a popover, with ⌘K, is `@editor-components/link-popover`.
+ * (`isSafeURL`). Editing a link in a popover, with ⌘K, is `@editor-components/link-popover`.
  * A web address pasted over no selection can become a mention, a bookmark or an embed: see
  * `pasteLinkChoices`.
  */

@@ -1,19 +1,18 @@
 import {
   deleteBackward,
   defineFacet,
-  defineFileDropHandler,
-  defineFilePasteHandler,
   defineKeymap,
   definePlugin,
   enter,
   type Extension,
   type Facet,
   facetValue,
-  isSafeURL,
   Priority,
   union,
   withPriority,
 } from "@editor-components/core";
+import { defineFileDropHandler, defineFilePasteHandler } from "@editor-components/extensions/files";
+import { isSafeURL } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";

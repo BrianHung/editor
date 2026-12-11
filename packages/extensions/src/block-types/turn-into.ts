@@ -1,4 +1,4 @@
-import { extendWith } from "./transaction";
+import { extendWith } from "@editor-components/core";
 import { type Node, NodeRange } from "prosemirror-model";
 import { type Command, type Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";

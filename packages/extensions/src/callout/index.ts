@@ -1,4 +1,5 @@
-import { blockTypes, defineNodes, deleteBackward, isActive, toggleWrap, turnInto, union } from "@editor-components/core";
+import { defineNodes, deleteBackward, isActive, toggleWrap, union } from "@editor-components/core";
+import { blockTypes, turnInto } from "../block-types";
 import { NodeRange } from "prosemirror-model";
 import { type Command, TextSelection } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";

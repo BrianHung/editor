@@ -25,4 +25,3 @@ export { elementAnchor, lineAnchor, rangeAnchor, rectOf, type VirtualAnchor } fr
 export { type UseCopy, useCopy } from "./copy";
 export { PortalContainerProvider, type PortalContainerProviderProps, usePortalContainer } from "./portal";
 export { defaultModeLabels, ModeLabels } from "./content";
-export { BlockTypeLabels, defaultBlockTypeLabels, useBlockTypes } from "./block-types";

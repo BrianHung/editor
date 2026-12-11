@@ -1,13 +1,13 @@
 "use client";
 
 import { type CompletionResult, type CompletionSource, completionSources, type Option } from "@editor-components/autocomplete";
-import { type BlockType, blockTypesOf } from "@editor-components/core";
-import { BlockTypeLabels, useExtension } from "@editor-components/react";
+import { type BlockType, blockTypesOf } from "@editor-components/extensions/block-types";
+import { useExtension } from "@editor-components/react";
 import type { Command } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useContext, useMemo } from "react";
 import { AutocompleteMenu, type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-menu";
-import { blockIcon, inOrder } from "@/components/ui/block-types";
+import { BlockTypeLabels, blockIcon, inOrder } from "@/components/ui/block-types";
 
 /**
  * The `/` menu's order, as Notion's: text, headings and toggle headings, lists, to-dos and toggle

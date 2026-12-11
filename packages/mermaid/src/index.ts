@@ -1,6 +1,9 @@
-import { defineNodeAttr, randomId } from "@editor-components/core";
+import { defineNodeAttr } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
+
+/** Renders so far, for each diagram's element id. */
+let renders = 0;
 
 export { type DiagramImageOptions, diagramSize, downloadDiagram } from "./image";
 
@@ -78,7 +81,7 @@ let queue: Promise<unknown> = Promise.resolve();
 export function renderMermaid(code: string, { load = () => import("mermaid"), theme = "default" }: RenderMermaidOptions = {}): Promise<MermaidResult> {
   const run = async (): Promise<MermaidResult> => {
     if (!code.trim()) return { error: "Empty diagram" };
-    const id = `editor-mermaid-${randomId()}`;
+    const id = `editor-mermaid-${++renders}`;
     try {
       const { default: mermaid } = await load();
       mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme });

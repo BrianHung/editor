@@ -1,17 +1,37 @@
 "use client";
 
-import { type BlockType, blockTypeOf } from "@editor-components/core";
-import { useBlockTypes } from "@editor-components/react";
+import { type BlockType, blockTypeOf, blockTypesOf } from "@editor-components/extensions/block-types";
+import { useEditorState } from "@editor-components/react";
 import type { EditorState } from "prosemirror-state";
-import { type ReactNode, useMemo } from "react";
+import { createContext, type ReactNode, useContext, useMemo } from "react";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 
 /*
  * The kinds of block the editor offers come from its extensions (`blockTypes` in
- * @editor-components/core): each adds its own, with its words, keys and commands. This file is how
+ * @editor-components/extensions/block-types): each adds its own, with its words, keys and commands. This file is how
  * they look: the icon for each, and the order and rows of the toolbar's block menu and a block's
  * "Turn into".
  */
+
+/** Words for block types, by id, in place of each type's own English: `{ "heading-1": { title: "Titre 1" } }`. */
+export type BlockTypeLabels = Readonly<Record<string, { title?: string; description?: string }>>;
+
+/** Other words for block types: wrap the editor in `<BlockTypeLabels.Provider value={…}>`. */
+export const BlockTypeLabels = createContext<BlockTypeLabels>({});
+
+/** The block types the editor offers (`blockTypesOf`), in the words of the nearest `BlockTypeLabels`. */
+export function useBlockTypes(): readonly BlockType[] {
+  const types = useEditorState(blockTypesOf);
+  const labels = useContext(BlockTypeLabels);
+  return useMemo(
+    () =>
+      types.map((type) => {
+        const words = labels[type.id];
+        return words ? { ...type, title: words.title ?? type.title, description: words.description ?? type.description } : type;
+      }),
+    [types, labels],
+  );
+}
 
 const ICONS: Readonly<Record<string, EditorIcon>> = EditorIcons;
 

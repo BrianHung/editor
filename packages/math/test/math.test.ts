@@ -1,4 +1,5 @@
-import { blockTypesOf, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
+import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection } from "prosemirror-state";

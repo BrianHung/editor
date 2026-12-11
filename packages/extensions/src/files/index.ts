@@ -1,8 +1,6 @@
 import { Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { definePlugin } from "./builtins";
-import type { Extension } from "./extension";
-import { defineFacet, type Facet, facetValue } from "./facet";
+import { defineFacet, definePlugin, type Extension, type Facet, facetValue } from "@editor-components/core";
 
 /** What a `defineFilePasteHandler` handler is given: the files pasted, and the paste. */
 export interface FilePasteOptions {

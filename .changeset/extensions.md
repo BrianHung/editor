@@ -26,3 +26,4 @@ Breaking: a command creator always takes an argument. `continueList` is a `Comma
 Breaking: copied plain text no longer has list markers, quotes or tab-separated table rows of its own: add `defineMarkdownCopy()` from `@editor-components/markdown` for Markdown on the clipboard.
 
 Asked without `dispatch`, leaving an empty list item (`continueOrLeaveList`) only answers, building no state; leaving is one `lift`. The drop indicator keeps its line and prosemirror-drop-indicator's plugin per editor, so a drop lands where its own editor shows it. Glyphs, toggle buttons and other DOM are made in the editor's own document.
+- `/block-types` (`blockTypes`, `blockTypesOf`, `blockTypeOf`, `turnInto`), `/block-width` (`defineBlockWidth`, `setBlockWidth`, `blockWidthOf`), `/files` (`defineFilePasteHandler`, `defineFileDropHandler`, `formatFileSize`) and `/scroller` (`scrollerOf`) hold what core used to; `/link` exports `isSafeURL`.

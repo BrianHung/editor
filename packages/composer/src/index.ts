@@ -1,4 +1,5 @@
-import { defineFileDropHandler, defineFilePasteHandler, definePlugin, type Extension, onEffect, Priority, union, withPriority } from "@editor-components/core";
+import { definePlugin, type Extension, onEffect, Priority, union, withPriority } from "@editor-components/core";
+import { defineFileDropHandler, defineFilePasteHandler } from "@editor-components/extensions/files";
 import { definePlaceholder } from "@editor-components/extensions/placeholder";
 import type { EditorView } from "prosemirror-view";
 import { addAttachments } from "./commands";

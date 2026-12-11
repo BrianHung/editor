@@ -1,4 +1,4 @@
-import { formatFileSize } from "@editor-components/core";
+import { formatFileSize } from "@editor-components/extensions/files";
 import { type FileAttrs, fileAttrsOf, isSafeMediaSrc, openMediaPickerAt, setMediaAttrs } from "@editor-components/media";
 import { useEditorView } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";

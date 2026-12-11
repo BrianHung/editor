@@ -1,4 +1,5 @@
-import { createState, getHTML, isActive, isSafeURL, parseContent, union } from "@editor-components/core";
+import { createState, getHTML, isActive, parseContent, union } from "@editor-components/core";
+import { isSafeURL } from "@editor-components/extensions/link";
 import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
 import { type EditorState, TextSelection } from "prosemirror-state";

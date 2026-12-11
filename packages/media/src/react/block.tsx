@@ -1,5 +1,5 @@
 import { mediaWidthCSS } from "@editor-components/media";
-import { blockWidthOf } from "@editor-components/core";
+import { blockWidthOf } from "@editor-components/extensions/block-width";
 import { type NodeViewComponentProps, useNodeProps } from "@editor-components/react";
 import { type ComponentPropsWithoutRef, forwardRef, type MouseEvent as ReactMouseEvent, type ReactNode, useContext } from "react";
 import { MediaLabels } from "./labels";

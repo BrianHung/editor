@@ -1,5 +1,6 @@
 import type { Command } from "prosemirror-state";
-import { blockTypes, defineInputRule, defineKeymap, defineNodes, isActive, setBlockType, toggleBlockType, turnInto, union } from "@editor-components/core";
+import { defineInputRule, defineKeymap, defineNodes, isActive, setBlockType, toggleBlockType, union } from "@editor-components/core";
+import { blockTypes, turnInto } from "../block-types";
 import { textblockRule } from "../utils/rules";
 import { nodeType } from "../utils/schema";
 

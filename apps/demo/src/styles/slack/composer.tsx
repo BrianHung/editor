@@ -8,9 +8,10 @@ import { defineHorizontalRule, insertHorizontalRule } from "@editor-components/e
 import { toggleBulletList, toggleOrderedList } from "@editor-components/extensions/list";
 import { openLinkEditor } from "@editor-components/link-popover";
 import { defaultMentionKinds, mentionBeforeToText } from "@editor-components/mentions";
-import { Editor, shallowEqual, useBlockTypes, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
+import { Editor, shallowEqual, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import { type ReactElement, useEffect, useState } from "react";
+import { useBlockTypes } from "@/components/ui/block-types";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 import { FormattingToolbar, markTypes, toolbarButton } from "@/components/ui/formatting-toolbar";

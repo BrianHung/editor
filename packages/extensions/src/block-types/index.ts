@@ -1,8 +1,9 @@
 import type { Attrs } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
-import { isActive, setBlockType } from "./commands";
-import { defineFacet, type Facet, facetValue } from "./facet";
+import { defineFacet, type Facet, facetValue, isActive, setBlockType } from "@editor-components/core";
 import { titled, turnInto } from "./turn-into";
+
+export { type TurnIntoOptions, turnInto } from "./turn-into";
 
 /**
  * A kind of block an editor offers: what the `/` menu inserts, a block's "Turn into" makes, and a

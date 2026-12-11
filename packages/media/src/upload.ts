@@ -1,4 +1,4 @@
-import { addEffects, facetValue, isEditable, randomId } from "@editor-components/core";
+import { addEffects, facetValue, isEditable } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import { insertPoint } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
@@ -6,6 +6,9 @@ import { type MediaBlockSpec, type MediaSize, mediaBlocks, mediaSpec } from "./b
 import { addUploads, mediaKey, type Upload, uploadAt, uploadDone, uploadRetried } from "./state";
 import { type MediaUploadProgress, uploaderOf } from "./uploader";
 import { bookkeeping, marker, setAttrs, uploadsOf } from "./uploads";
+
+/** 12 random hex characters, from `getRandomValues`, which works on plain-http pages too. */
+const randomId = (): string => Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
 /* Uploading files into media blocks: new blocks for dropped and pasted files, a block's source, a retry. */
 

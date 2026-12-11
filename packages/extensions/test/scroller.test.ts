@@ -1,13 +1,7 @@
 import { afterEach, expect, test } from "vitest";
-import { randomId, scrollerOf } from "../src";
+import { scrollerOf } from "@editor-components/extensions/scroller";
 
 afterEach(() => void document.body.replaceChildren());
-
-test("randomId is 12 hex characters, a new one each time", () => {
-  const ids = new Set(Array.from({ length: 100 }, randomId));
-  expect(ids.size).toBe(100);
-  for (const id of ids) expect(id).toMatch(/^[0-9a-f]{12}$/);
-});
 
 test("scrollerOf finds the nearest box that scrolls up and down; with scrolling, only one with more to show", () => {
   document.body.innerHTML = '<div id="outer" style="overflow-y: auto"><div id="inner" style="overflow-y: hidden"><p id="text">x</p></div></div>';

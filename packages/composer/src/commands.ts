@@ -1,4 +1,4 @@
-import { addEffects, isEditable, randomId } from "@editor-components/core";
+import { addEffects, isEditable } from "@editor-components/core";
 import { type Command, type EditorState, Selection } from "prosemirror-state";
 import { handlersOf } from "./handlers";
 import {
@@ -20,6 +20,9 @@ import {
   uploaded,
 } from "./state";
 import type { Attachment, ComposerConfig } from "./types";
+
+/** 12 random hex characters, from `getRandomValues`, which works on plain-http pages too. */
+const randomId = (): string => Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
 /**
  * Set what the app shows the box as: whether it edits a message already sent, and its placeholder.

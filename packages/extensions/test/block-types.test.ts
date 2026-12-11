@@ -1,7 +1,27 @@
-import { blockTypeOf, blockTypesOf } from "@editor-components/core";
+import { type Content, createState, defineNodes, type Extension, union } from "@editor-components/core";
+import { blockTypeOf, blockTypes, blockTypesOf } from "@editor-components/extensions/block-types";
+import { EditorView } from "prosemirror-view";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";
 import { defineBasicExtension } from "@editor-components/basic";
+
+const doc = () => defineNodes({ doc: { content: "block+" } });
+const text = () => defineNodes({ text: { group: "inline" } });
+const paragraph = () => defineNodes({ paragraph: { content: "inline*", group: "block", parseDOM: [{ tag: "p" }], toDOM: () => ["p", 0] } });
+const heading = () =>
+  defineNodes({
+    heading: {
+      attrs: { level: { default: 1 } },
+      content: "inline*",
+      group: "block",
+      parseDOM: [1, 2, 3].map((level) => ({ tag: `h${level}`, attrs: { level } })),
+      toDOM: (node) => [`h${node.attrs.level}`, 0],
+    },
+  });
+const basics = () => union(doc(), text(), paragraph(), heading());
+
+/** A plain ProseMirror view of the extension's state. */
+const mount = (extension: Extension, content?: Content) => new EditorView(document.createElement("div"), { state: createState(extension, { content }) });
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
@@ -74,5 +94,33 @@ describe("blockTypeOf", () => {
   test("a paragraph in a quote is the quote; a heading in one stays a heading", () => {
     expect(kind("<blockquote><p>x</p></blockquote>")).toBe("quote");
     expect(kind("<blockquote><h3>x</h3></blockquote>")).toBe("heading-3");
+  });
+});
+
+describe("blockTypesOf", () => {
+  test("reports Text for a schema with a paragraph that no extension gave a block type, first, and the same list each time", () => {
+    const state = createState(union(basics(), blockTypes.of({ id: "heading-1", title: "Heading 1", group: "text", node: "heading", attrs: { level: 1 } })));
+    const types = blockTypesOf(state);
+    expect(types.map((type) => [type.id, type.node, type.attrs])).toEqual([
+      ["text", "paragraph", undefined],
+      ["heading-1", "heading", { level: 1 }],
+    ]);
+    expect(blockTypesOf(state)).toBe(types);
+    const text = types[0];
+    expect(text?.isActive?.(state)).toBe(true);
+  });
+
+  test("an extension's own paragraph type stands, and a schema without a paragraph gets none", () => {
+    const own = { id: "text", title: "Body", group: "text", node: "paragraph", keys: "Mod-Alt-0" };
+    expect(blockTypesOf(createState(union(basics(), blockTypes.of(own))))).toEqual([own]);
+    const noParagraph = union(defineNodes({ doc: { content: "heading+" } }), text(), heading());
+    expect(blockTypesOf(createState(noParagraph))).toEqual([]);
+  });
+
+  test("Text turns a heading back into a paragraph", () => {
+    const view = mount(basics(), "<h1>x</h1>");
+    const text = blockTypesOf(view.state).find((type) => type.id === "text");
+    expect(text?.turnInto?.(view.state, view.dispatch, view)).toBe(true);
+    expect(view.state.doc.toString()).toBe('doc(paragraph("x"))');
   });
 });

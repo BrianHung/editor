@@ -1,6 +1,5 @@
 import {
   Priority,
-  blockTypes,
   defineCommand,
   defineInputRule,
   defineKeymap,
@@ -12,6 +11,7 @@ import {
   union,
   withPriority,
 } from "@editor-components/core";
+import { blockTypes } from "@editor-components/extensions/block-types";
 import { insertMathBlock, insertMathInline } from "./commands";
 import {
   closeMath,

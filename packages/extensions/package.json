@@ -42,6 +42,16 @@
       "types": "./dist/block-keys/index.d.ts",
       "default": "./dist/block-keys/index.js"
     },
+    "./block-types": {
+      "@editor-components/source": "./src/block-types/index.ts",
+      "types": "./dist/block-types/index.d.ts",
+      "default": "./dist/block-types/index.js"
+    },
+    "./block-width": {
+      "@editor-components/source": "./src/block-width/index.ts",
+      "types": "./dist/block-width/index.d.ts",
+      "default": "./dist/block-width/index.js"
+    },
     "./blockquote": {
       "@editor-components/source": "./src/blockquote/index.ts",
       "types": "./dist/blockquote/index.d.ts",
@@ -62,15 +72,15 @@
       "types": "./dist/checklist/index.d.ts",
       "default": "./dist/checklist/index.js"
     },
-    "./clipboard": {
-      "@editor-components/source": "./src/clipboard/index.ts",
-      "types": "./dist/clipboard/index.d.ts",
-      "default": "./dist/clipboard/index.js"
-    },
     "./click-below": {
       "@editor-components/source": "./src/click-below/index.ts",
       "types": "./dist/click-below/index.d.ts",
       "default": "./dist/click-below/index.js"
+    },
+    "./clipboard": {
+      "@editor-components/source": "./src/clipboard/index.ts",
+      "types": "./dist/clipboard/index.d.ts",
+      "default": "./dist/clipboard/index.js"
     },
     "./code": {
       "@editor-components/source": "./src/code/index.ts",
@@ -91,6 +101,11 @@
       "@editor-components/source": "./src/drop-indicator/index.ts",
       "types": "./dist/drop-indicator/index.d.ts",
       "default": "./dist/drop-indicator/index.js"
+    },
+    "./files": {
+      "@editor-components/source": "./src/files/index.ts",
+      "types": "./dist/files/index.d.ts",
+      "default": "./dist/files/index.js"
     },
     "./flat-list": {
       "@editor-components/source": "./src/flat-list/index.ts",
@@ -162,8 +177,6 @@
       "types": "./dist/markdown/index.d.ts",
       "default": "./dist/markdown/index.js"
     },
-    "./styles.css": "./src/styles.css",
-    "./package.json": "./package.json",
     "./paragraph": {
       "@editor-components/source": "./src/paragraph/index.ts",
       "types": "./dist/paragraph/index.d.ts",
@@ -173,6 +186,11 @@
       "@editor-components/source": "./src/placeholder/index.ts",
       "types": "./dist/placeholder/index.d.ts",
       "default": "./dist/placeholder/index.js"
+    },
+    "./scroller": {
+      "@editor-components/source": "./src/scroller/index.ts",
+      "types": "./dist/scroller/index.d.ts",
+      "default": "./dist/scroller/index.js"
     },
     "./selection-sync": {
       "@editor-components/source": "./src/selection-sync/index.ts",
@@ -228,7 +246,9 @@
       "@editor-components/source": "./src/underline/index.ts",
       "types": "./dist/underline/index.d.ts",
       "default": "./dist/underline/index.js"
-    }
+    },
+    "./styles.css": "./src/styles.css",
+    "./package.json": "./package.json"
   },
   "scripts": {
     "build": "rm -rf dist && tsup",

@@ -1,4 +1,5 @@
-import { addEffects, defineEffect, effectOf, scrollerOf } from "@editor-components/core";
+import { addEffects, defineEffect, effectOf } from "@editor-components/core";
+import { scrollerOf } from "@editor-components/extensions/scroller";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import { getMatchHighlights, getSearchState, replaceAll, replaceNext, SearchQuery, setSearchState } from "prosemirror-search";
 import type { DecorationSet } from "prosemirror-view";

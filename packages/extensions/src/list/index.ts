@@ -1,4 +1,5 @@
-import { blockTypes, defineInputRule, defineKeymap, defineNodes, deleteBackward, enter, indent, outdent, turnInto, union } from "@editor-components/core";
+import { defineInputRule, defineKeymap, defineNodes, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
+import { blockTypes, turnInto } from "../block-types";
 import { chainCommands, joinTextblockBackward } from "prosemirror-commands";
 import { InputRule, wrappingInputRule } from "prosemirror-inputrules";
 import { type Attrs, Fragment, NodeRange, type NodeType } from "prosemirror-model";

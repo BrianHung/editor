@@ -29,7 +29,7 @@ export {
 export { type Content, getHTML, type GetHTMLOptions, getText, parseContent } from "./content";
 export { type CreateStateOptions, createState, setContent } from "./state";
 export { dispatchTransaction, filterDispatch } from "./dispatch";
-export { sequence } from "./transaction";
+export { extendWith, sequence } from "./transaction";
 export { changedMapping, changedRanges } from "./changes";
 export { isRemoteTransaction, remote, remoteTransactions } from "./remote";
 export { type Components, resolve, type ResolveOptions, type Resolved } from "./resolve";
@@ -57,17 +57,4 @@ export {
   toggleWrap,
   wrapIn,
 } from "./commands";
-export {
-  defineFileDropHandler,
-  defineFilePasteHandler,
-  type FileDropOptions,
-  type FileHandler,
-  type FilePasteOptions,
-  formatFileSize,
-} from "./files";
-export { type BlockType, blockTypeOf, blockTypes, blockTypesOf } from "./block-types";
-export { type TurnIntoOptions, turnInto } from "./turn-into";
-export { randomId, scrollerOf } from "./dom";
 export { leafText } from "./text";
-export { isSafeURL, type SafeURLOptions } from "./url";
-export { type BlockWidth, type BlockWidthOptions, blockWidthOf, defineBlockWidth, setBlockWidth } from "./width";

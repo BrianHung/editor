@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { Decoration, type DecorationSet, EditorView } from "prosemirror-view";
 import { expect, test, vi } from "vitest";
-import { createState, defineBlockWidth, defineNodes, defineNodeViews, getHTML, setBlockWidth, union } from "../src";
+import { createState, defineNodes, defineNodeViews, getHTML, union } from "@editor-components/core";
+import { defineBlockWidth, setBlockWidth } from "@editor-components/extensions/block-width";
 
 const nodes = defineNodes({
   doc: { content: "block+" },

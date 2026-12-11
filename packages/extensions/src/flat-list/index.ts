@@ -1,17 +1,5 @@
-import {
-  type BlockType,
-  blockTypes,
-  defineInputRule,
-  defineKeymap,
-  defineNodes,
-  definePlugin,
-  deleteBackward,
-  enter,
-  indent,
-  outdent,
-  turnInto,
-  union,
-} from "@editor-components/core";
+import { defineInputRule, defineKeymap, defineNodes, definePlugin, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
+import { type BlockType, blockTypes, turnInto } from "../block-types";
 import { joinTextblockBackward } from "prosemirror-commands";
 import type { DOMOutputSpec, Node, TagParseRule } from "prosemirror-model";
 import {

@@ -93,7 +93,7 @@ The editor's element gets `data-page`, and `data-full-width` while `fullWidth` i
 [full-start] gutter [wide-start] … [content-start] text [content-end] … [wide-end] gutter [full-end]
 ```
 
-Every block sits in the text column (`content`). A block with `data-layout="wide"` or `data-layout="full"` spans to those lines: a code block, a row of columns, an image, a video or an embed given a width with `setBlockWidth` from `@editor-components/core`. A table's scroll area spans the lines its style gives it (`--editor-table-breakout-*`).
+Every block sits in the text column (`content`). A block with `data-layout="wide"` or `data-layout="full"` spans to those lines: a code block, a row of columns, an image, a video or an embed given a width with `setBlockWidth` from `@editor-components/extensions/block-width`. A table's scroll area spans the lines its style gives it (`--editor-table-breakout-*`).
 
 The tracks are tokens:
 

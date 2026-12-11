@@ -1,4 +1,5 @@
-import { blockTypes, defineNodes, Priority, union, withPriority } from "@editor-components/core";
+import { defineNodes, Priority, union, withPriority } from "@editor-components/core";
+import { blockTypes } from "@editor-components/extensions/block-types";
 import { insertMedia } from "./commands";
 import type { DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
 import { defineMediaBlock, isSafeMediaSrc, type MediaFileOptions } from "./blocks";

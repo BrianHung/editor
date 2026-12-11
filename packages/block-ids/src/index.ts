@@ -8,11 +8,13 @@ import {
   type Extension,
   hasEffect,
   isRemoteTransaction,
-  randomId,
   union,
 } from "@editor-components/core";
 import type { Node, NodeType } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+
+/** 12 random hex characters, from `getRandomValues`, which works on plain-http pages too. */
+const randomId = (): string => Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
 /** Which blocks get ids, and how ids are made. */
 export interface BlockIdsOptions {

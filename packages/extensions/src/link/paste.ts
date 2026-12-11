@@ -8,12 +8,12 @@ import {
   facetValue,
   isEditable,
   isRemoteTransaction,
-  isSafeURL,
   Priority,
   withPriority,
 } from "@editor-components/core";
 import { closeHistory } from "prosemirror-history";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
+import { isSafeURL } from "./url";
 
 /** A link just pasted as a link, still as it went in: where its text is, and where it goes. */
 export interface PastedLink {

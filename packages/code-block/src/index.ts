@@ -1,6 +1,4 @@
 import {
-  blockTypes,
-  defineBlockWidth,
   defineInputRule,
   defineKeymap,
   defineNodes,
@@ -11,10 +9,11 @@ import {
   isActive,
   outdent,
   Priority,
-  turnInto,
   union,
   withPriority,
 } from "@editor-components/core";
+import { blockTypes, turnInto } from "@editor-components/extensions/block-types";
+import { defineBlockWidth } from "@editor-components/extensions/block-width";
 import { exitCode } from "prosemirror-commands";
 import { InputRule } from "prosemirror-inputrules";
 import type { Attrs, NodeType } from "prosemirror-model";

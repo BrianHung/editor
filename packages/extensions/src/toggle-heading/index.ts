@@ -1,4 +1,5 @@
-import { blockTypes, defineInputRule, defineNodes, deleteBackward, turnInto, union } from "@editor-components/core";
+import { defineInputRule, defineNodes, deleteBackward, union } from "@editor-components/core";
+import { blockTypes, turnInto } from "../block-types";
 import { InputRule } from "prosemirror-inputrules";
 import { NodeRange } from "prosemirror-model";
 import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";

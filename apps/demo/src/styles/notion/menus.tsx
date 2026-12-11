@@ -13,7 +13,7 @@ import {
   peopleCompletions,
   personMention,
 } from "@/components/ui/mention-menu";
-import type { BlockType } from "@editor-components/core";
+import type { BlockType } from "@editor-components/extensions/block-types";
 import { type BlockCompletion, blockCompletion, slashCompletions } from "@/components/ui/slash-menu";
 
 type Block = BlockCompletion;

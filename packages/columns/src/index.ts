@@ -1,4 +1,6 @@
-import { Priority, blockTypes, defineBlockWidth, defineKeymap, deleteBackward, defineNodes, definePlugin, union, withPriority } from "@editor-components/core";
+import { Priority, defineKeymap, deleteBackward, defineNodes, definePlugin, union, withPriority } from "@editor-components/core";
+import { blockTypes } from "@editor-components/extensions/block-types";
+import { defineBlockWidth } from "@editor-components/extensions/block-width";
 import { insertColumns } from "./commands";
 import { columnBackspace, columnKeys } from "./keymap";
 import { columnsPlugin } from "./plugin";

@@ -1,4 +1,5 @@
-import { Priority, blockTypes, defineKeymap, defineNodes, isActive, setBlockType, turnInto, union, withPriority } from "@editor-components/core";
+import { Priority, defineKeymap, defineNodes, isActive, setBlockType, union, withPriority } from "@editor-components/core";
+import { blockTypes, turnInto } from "../block-types";
 import type { Command } from "prosemirror-state";
 
 /** Make the selected textblocks paragraphs. */
