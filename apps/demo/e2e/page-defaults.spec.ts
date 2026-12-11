@@ -122,3 +122,15 @@ test("the handle's + beside a list item adds another item below it, with the / m
   await expect(page.getByRole("listbox", { name: "Blocks" })).toBeVisible();
   await expect(text).toBeFocused();
 });
+
+test("@ opens days, people and pages in the default page editor, and a pick is a mention", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("@");
+  const menu = page.getByRole("listbox", { name: "Mentions" });
+  await expect(menu.getByRole("group")).toHaveCount(3);
+  await expect(menu.getByRole("group", { name: "Date" })).toBeVisible();
+  await expect(menu.getByRole("group", { name: "People" }).getByRole("option")).toHaveText([/Ada Lovelace/, /Grace Hopper/]);
+  await page.keyboard.type("road");
+  await page.keyboard.press("Enter");
+  await expect(text.locator("[data-mention][data-kind=page]")).toHaveText("🗺️Roadmap");
+});

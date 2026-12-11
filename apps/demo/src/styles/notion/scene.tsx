@@ -153,6 +153,7 @@ export function NotionScene() {
             extension={page}
             header={<PageHeader />}
             slashMenu={null}
+            mentionMenu={null}
             toolbar={<NotionToolbar />}
             palette={palette}
             linkSuggestions={RECENTS}

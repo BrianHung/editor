@@ -60,6 +60,7 @@ import { ImageControls } from "@/components/ui/image-controls";
 import { cn } from "@/lib/utils";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 import { LinkPopover, type LinkSuggestion } from "@/components/ui/link-popover";
+import { MentionMenu, type MentionSection } from "@/components/ui/mention-menu";
 import { MathEditor } from "@/components/ui/math-editor";
 import { type SlashItem, SlashMenu } from "@/components/ui/slash-menu";
 import { defineTableOfContentsBlock } from "@/components/ui/table-of-contents";
@@ -271,6 +272,13 @@ export interface PageEditorProps {
   slashMenu?: ReactNode;
   /** The `/` menu's blocks, for the default menu; `basicBlocks` when unset. */
   slashItems?: SlashItem[];
+  /** Your own `@` menu, instead of the default one; `null` for none, when another part opens one. */
+  mentionMenu?: ReactNode;
+  /**
+   * What the default `@` menu offers after the days: people and pages, each a section listed or
+   * searched for (`MentionSection`), as Notion's offers. Only days when unset.
+   */
+  mentions?: MentionSection[];
   /** What the host adds to each block's menu: its comment, suggestion, last edit and own actions. */
   blockMenu?: BlockMenuOptions;
   /** The colors the toolbar's and the block menu's Color offer. Default `palette` from color-palette. */
@@ -281,12 +289,12 @@ export interface PageEditorProps {
   mediaBreakout?: boolean;
   /** What goes just before the text, inside the editor: a `<PageHeader />`. */
   header?: ReactNode;
-  /** More parts inside the editor: a mention menu, an `EmojiPickerButton`. */
+  /** More parts inside the editor: an `EmojiPickerButton`, a page outline. */
   children?: ReactNode;
 }
 
 /**
- * A page: the text, `/` and `:` menus, a toolbar over the selection, a handle beside each block (⌘/
+ * A page: the text, `/`, `@` and `:` menus, a toolbar after the selection, a handle beside each block (⌘/
  * for its menu), the link at the cursor (⌘K), a date mention's picker, and find and replace (⌘F).
  */
 export function PageEditor({
@@ -299,6 +307,8 @@ export function PageEditor({
   toolbar,
   slashMenu,
   slashItems,
+  mentionMenu,
+  mentions,
   blockMenu,
   palette,
   linkSuggestions,
@@ -311,6 +321,8 @@ export function PageEditor({
       {header}
       <Editor.Content className={cn(findHighlights, className)} aria-label={label} />
       {slashMenu === undefined ? <SlashMenu items={slashItems} /> : slashMenu}
+      {/* Days first, then the people and pages given, as Notion's @ offers. */}
+      {mentionMenu === undefined ? <MentionMenu sections={mentions} dates /> : mentionMenu}
       <BlockHandle palette={palette} {...blockMenu} />
       <EmojiMenu />
       {toolbar ?? <BubbleToolbar onLink={openLink} palette={palette} />}

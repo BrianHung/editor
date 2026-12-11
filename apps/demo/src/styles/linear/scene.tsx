@@ -81,6 +81,7 @@ export function LinearScene() {
                 extension={page}
                 label="Issue description"
                 slashMenu={null}
+                mentionMenu={null}
                 toolbar={<LinearToolbar />}
                 palette={palette}
                 mediaBreakout={false}

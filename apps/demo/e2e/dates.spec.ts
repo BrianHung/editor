@@ -22,7 +22,8 @@ test("@ lists days, and a picked one is a date mention shown relative to today",
   const { editor, errors } = await open(page);
   await page.keyboard.type("Due @");
   const menu = page.getByRole("listbox", { name: "Mentions" });
-  await expect(menu.getByRole("option")).toHaveText([/^Today/, /^Tomorrow/]);
+  // Days first, before the page's people and pages.
+  await expect(menu.getByRole("group", { name: "Date" }).getByRole("option")).toHaveText([/^Today/, /^Tomorrow/]);
   await page.keyboard.type("next fri");
   // In the page's locale (en-US): next week's Friday, by its weekday and day.
   await expect(menu.getByRole("option")).toHaveText([/^Friday, Dec 18/]);

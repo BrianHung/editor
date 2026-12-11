@@ -172,9 +172,7 @@ export function GalleryPage() {
           className="md:row-span-2"
           previewClassName="justify-start pl-14 md:min-h-[520px]"
         >
-          <PageEditor defaultContent={SAMPLES.page} label={`${appStyle.label} page editor`}>
-            <StyleMentions appStyle={appStyle} />
-          </PageEditor>
+          <PageEditor defaultContent={SAMPLES.page} label={`${appStyle.label} page editor`} mentionMenu={<StyleMentions appStyle={appStyle} />} />
         </GalleryCard>
         <GalleryCard
           title="Lists"
