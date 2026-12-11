@@ -1,11 +1,12 @@
 <div align="center">
   <h1>Editor Components</h1>
   <p>Unstyled, composable rich-text editor for React, on ProseMirror.</p>
+  <p><a href="https://editor-components.brianhung.me">Documentation</a></p>
 </div>
 
 ## Installation
 
-The packages are in prerelease (`1.0.0-alpha`); the API can change between alphas.
+The packages are in prerelease (`1.0.0-alpha`); the API can change between alphas. They are ES modules only, for Node.js 20 or later and any bundler.
 
 ```bash
 npm i @editor-components/react @editor-components/core @editor-components/extensions @editor-components/code-block
@@ -36,6 +37,8 @@ The state and view are ProseMirror's own, and commands are ProseMirror commands.
 
 ## Packages
 
+Every package is documented at [editor-components.brianhung.me](https://editor-components.brianhung.me) and in its own README.
+
 | Package | Description |
 |---|---|
 | [`@editor-components/react`](packages/react/README.md) | React parts and hooks, and the CSS |
@@ -51,6 +54,7 @@ The state and view are ProseMirror's own, and commands are ProseMirror commands.
 | [`@editor-components/collaboration`](packages/collaboration/README.md) | Other people's cursors, selections and names, from Yjs, Automerge, Loro or positions of your own |
 | [`@editor-components/columns`](packages/columns/README.md) | Blocks side by side, with widths you drag |
 | [`@editor-components/comments`](packages/comments/README.md) | Comment anchors that map through every change; storage is yours |
+| [`@editor-components/composer`](packages/composer/README.md) | A message box from headless parts: the key that sends, a pending send, an edit mode and an attachment tray |
 | [`@editor-components/embed`](packages/embed/README.md) | Videos, designs, maps and more in sandboxed frames, from a pasted link |
 | [`@editor-components/emoji`](packages/emoji/README.md) | `:shortcode:` conversion, completions and a picker |
 | [`@editor-components/find`](packages/find/README.md) | Find and replace, with case, whole-word and regular-expression options |
