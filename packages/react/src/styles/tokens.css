@@ -121,7 +121,7 @@
   --editor-heading-line-height: 1.25;
   /* The room above a heading, outside it; h4 to h6 take h3's. Unset, with fallbacks: a top-level
      heading's room above its text, --editor-h1-padding-start to -h3- (to --editor-block-padding-block),
-     and --editor-heading-letter-spacing (to --editor-letter-spacing) */
+     and --editor-heading-letter-spacing (to the text's, inherited) */
   --editor-h1-margin-start: 1.4em;
   --editor-h2-margin-start: 1.2em;
   --editor-h3-margin-start: 1em;

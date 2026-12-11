@@ -53,7 +53,8 @@
 :where([data-slot="editor-content"]) :where(h1, h2, h3, h4, h5, h6) {
   font-weight: var(--editor-heading-weight);
   line-height: var(--editor-heading-line-height);
-  letter-spacing: var(--editor-heading-letter-spacing, var(--editor-letter-spacing));
+  /* Unset, a heading has its parent's spacing, the text's however that was set: a class of yours too. */
+  letter-spacing: var(--editor-heading-letter-spacing, inherit);
 }
 /* A heading lands this far below the top when scrolled to (`scrollToHeading`), and is marked until the next edit or selection. */
 :where([data-slot="editor-content"]) :where(h1, h2, h3, h4, h5, h6, [data-toc-target]) {

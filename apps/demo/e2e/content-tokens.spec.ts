@@ -159,3 +159,12 @@ test("a long line of code stays in its column where the editor is sized by its c
   });
   expect(widths).toEqual({ editor: 358, pre: 358, scrolls: true });
 });
+
+test("a heading with no letter-spacing of its own has the text's, however the text's was set", async ({ page }) => {
+  const root = await blocks(page);
+  // A class of the host's on the editor, not the token.
+  await root.evaluate((el) => {
+    el.style.letterSpacing = "-0.25px";
+  });
+  await expect(root.locator("h2")).toHaveCSS("letter-spacing", "-0.25px");
+});
