@@ -2,10 +2,9 @@ import { addEffects, remote, union } from "@editor-components/core";
 import { setHeading } from "@editor-components/extensions/heading";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
-import { type Selection, TextSelection } from "prosemirror-state";
+import { EditorState, Selection, TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { defineBlockSelection, isBlockSelection, keepBlockSelection } from "../src";
-import { BlockSelection } from "../src/selection";
+import { BlockSelection, defineBlockSelection, isBlockSelection, keepBlockSelection } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content: string) => (current = setup(union(defineBasicExtension(), defineBlockSelection({ marquee: false })), content));
@@ -40,6 +39,37 @@ test("from the keyboard: Escape selects the block, Shift-arrows grow and shrink 
   expect(view.state.selection).toBeInstanceOf(TextSelection);
   press("Mod-a");
   expect(texts(view.state.selection)).toEqual(["one", "two", "three", "four"]);
+});
+
+test("an app makes one with BlockSelection.create, reads it back from JSON, and it maps past edits around it", () => {
+  const { view } = page("<p>one</p><p>two</p><p>three</p>");
+  const { doc } = view.state;
+  // Up from "three" (at 10) to "two" (at 5): the anchor after "three", the head before "two".
+  const selection = BlockSelection.create(doc, 10, 5);
+  expect(texts(selection)).toEqual(["two", "three"]);
+  expect([selection.anchorBlock, selection.headBlock]).toEqual([10, 5]);
+  expect(selection.toJSON()).toEqual({ type: "block", anchor: 17, head: 5 });
+  expect(Selection.fromJSON(doc, selection.toJSON()).eq(selection)).toBe(true);
+
+  view.dispatch(view.state.tr.setSelection(selection));
+  const state = EditorState.fromJSON({ schema: view.state.schema, plugins: view.state.plugins }, view.state.toJSON());
+  expect(texts(state.selection)).toEqual(["two", "three"]);
+
+  // A block inserted at either edge stays outside; text typed in one keeps it selected.
+  const paragraph = (text: string) => view.state.schema.nodes.paragraph!.create(null, view.state.schema.text(text));
+  view.dispatch(view.state.tr.insert(17, paragraph("after")).insert(5, paragraph("before")).insertText("!", 17));
+  expect(blocks(view)).toEqual(["one", "before", "two!", "three", "after"]);
+  expect(texts(view.state.selection)).toEqual(["two!", "three"]);
+  // Its blocks deleted, it becomes a cursor nearby.
+  view.dispatch(view.state.tr.delete(view.state.selection.from, view.state.selection.to));
+  expect(view.state.selection).toBeInstanceOf(TextSelection);
+});
+
+test("BlockSelection refuses positions that don't bound blocks", () => {
+  const { doc } = page("<p>one</p><p>two</p>").view.state;
+  expect(() => BlockSelection.create(doc, 2)).toThrow(RangeError);
+  expect(() => Selection.fromJSON(doc, { type: "block", anchor: 0, head: 0 })).toThrow(RangeError);
+  expect(() => Selection.fromJSON(doc, { type: "block", anchor: "0" })).toThrow(RangeError);
 });
 
 test("a list item is selected whole, grows among its siblings, then past the list", () => {
