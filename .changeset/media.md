@@ -8,3 +8,5 @@ Breaking: removed `fileNameOf`, `fileAttrsFrom`, `pastedURL`, `MEDIA_ALIGNS` and
 
 `defineImage()`, `defineVideo()` and `defineFile()` add the `"image"`, `"video"` and `"file"` block types to core's `blockTypes`, for `/` menus.
 A block spec's `naturalWidth` (`defineImage({ naturalWidth: true })`, `defineVideo`) leaves `width` unset as a file or link goes in, so the block shows at its file's own width, no wider than its column; by default the measured width is stored.
+
+The media keys (the arrows, Escape, ⌘⌥M) are a keymap in core's keymap facet at `Priority.high`, so an app can unbind or rebind them from a higher one.
