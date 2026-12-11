@@ -490,7 +490,7 @@ function defaultOptions({ pierreLight, pierreDark }: Pick<Highlights, "pierreLig
  * Each token's color, as the `--editor-code-*` variable it reads, and the color it falls back to
  * without one: Pierre Light's and Pierre Dark's, in `light-dark()`. `text` is code no token matched.
  */
-export const codeTokens = {
+const codeTokens = {
   text: "currentColor",
   comment: "#737373",
   keyword: "light-dark(#d32a61, #ff678d)",

@@ -82,7 +82,6 @@ Until the data has loaded, shortcodes stay as text and searches return nothing.
 - `insertEmoji(emoji, range?)` inserts an emoji as text. It replaces `range` if given, otherwise the selection. The emoji takes the marks of the text around it.
 - `searchEmoji(store, query, { limit?, matchBy? })` returns up to `limit` (8 by default) `EmojiMatch` objects, best first, matched as emoji-components' suggestions match. By `"shortcode"` (the default), the shortcodes the query starts, ranked by relevance and by how often each has been picked, then emoji whose names or keywords match. By `"search"`, emoji whose names and keywords match, from the store's search engine, each shown by its first shortcode: `:party` finds 🎉 first, as Notion's and Slack's emoji menus do. A search engine that answers later (a custom `search` returning a promise) gives nothing here. Each match has `emoji` (in the store's skin tone), `unified`, `name`, the `shortcode` that matched, `match`, where in the shortcode the query is (`[0, 3]` for `smi` in `smile`; null for a name or keyword), and the store's `record`.
 - `emojiStoreOf(state)` reads the editor's store, and the command `supplyEmojiStore(store)` gives one to an editor whose `defineEmoji` had none.
-- `emojiShortcodeRule(getStore)` is the input rule on its own, for an editor not built with `@editor-components/core`.
 
 ## React
 

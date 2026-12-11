@@ -1,4 +1,4 @@
-export { type CollaboratorIdentity, createCaret, selectionAttrs } from "./caret";
+export type { CollaboratorIdentity } from "./caret";
 export {
   type CollaborationCursorsOptions,
   type Collaborator,

@@ -186,7 +186,7 @@ A link pasted alone on an empty line goes, in order:
 2. To the first kind whose `pasteLink` takes it: it becomes an embed, or a link a menu offers to turn into one.
 3. To the text, as a link pasted anywhere else does.
 
-`pasteURL(view, url)` runs these steps, and `pastedURL(data)` reads a lone link from a paste. `isFileURL(text, kind, extensions)` says whether a link names a file of a kind, and `isSafeMediaSrc(src, kind?)` whether a block may load it.
+`pasteURL(view, url)` runs these steps. `isFileURL(text, kind, extensions)` says whether a link names a file of a kind, and `isSafeMediaSrc(src, kind?)` whether a block may load it.
 
 ## Commands
 
@@ -203,7 +203,7 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 | `uploadMedia(view, files, { pos, attrs })` | Uploads files as new blocks |
 | `insertImageInline(attrs)` | An image in the line, in place of the selection |
 
-`selectedMediaOf(state, names?)` gives the selected block, `mediaPickerOf(state)` the block whose picker is open, and `acceptsMediaLink(state, url, pos?)` whether it would take a link. `fileAttrsFrom(file)` gives a `File`'s attributes (core's `formatFileSize(bytes)` its size as people read it). `mediaAttrsOf(node)`, `imageAttrsOf`, `videoAttrsOf` and `fileAttrsOf` read a block's attributes, typed.
+`selectedMediaOf(state, names?)` gives the selected block, `mediaPickerOf(state)` the block whose picker is open, and `acceptsMediaLink(state, url, pos?)` whether it would take a link. `mediaAttrsOf(node)`, `imageAttrsOf`, `videoAttrsOf` and `fileAttrsOf` read a block's attributes, typed.
 
 ## React
 

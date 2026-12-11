@@ -96,7 +96,7 @@ Set the variables on the editor or any ancestor. A class restyles one editor, wi
 | `--editor-code-attribute` | Attributes |
 | `--editor-code-tag` | Tags and selectors |
 
-An unset variable falls back to Pierre Light's and Pierre Dark's color, listed in `codeTokens`. `@editor-components/react`'s `tokens.css` sets the same defaults.
+An unset variable falls back to Pierre Light's and Pierre Dark's color. `@editor-components/react`'s `tokens.css` sets the same defaults.
 
 ## Styling
 

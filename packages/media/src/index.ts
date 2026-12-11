@@ -31,11 +31,10 @@ export {
   setMediaLink,
   toggleMediaCaption,
 } from "./commands";
-export { defineFile, type FileAttrs, fileAttrsFrom, fileAttrsOf, fileNameOf, fileNode } from "./file";
+export { defineFile, type FileAttrs, fileAttrsOf, fileNode } from "./file";
 export { defineImage, type ImageAttrs, imageAttrsOf, imageInlineNode, imageNode, insertImageInline } from "./image";
-export { pastedURL, pasteURL } from "./paste";
+export { pasteURL } from "./paste";
 export {
-  MEDIA_ALIGNS,
   type MediaAlign,
   type MediaAttrs,
   type MediaWidth,
@@ -49,7 +48,7 @@ export {
   spansWidth,
   uploadAttrs,
 } from "./schema";
-export { defineUploadPresence, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, uploadPresence } from "./presence";
+export { defineUploadPresence, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus } from "./presence";
 export { mediaPickerOf } from "./state";
 export {
   defineMediaUpload,

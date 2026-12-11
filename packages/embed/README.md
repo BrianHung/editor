@@ -79,7 +79,7 @@ npx shadcn add https://editor-components.brianhung.me/r/embed-provider-youtube.j
 
 `defineEmbed({ generic: true })` also embeds any `https:` page no provider takes, after yours. It is off by default, since most sites refuse to be framed and an arbitrary page is the least trusted content an editor can show.
 
-`resolveEmbed(url, providers)` is what an editor does with a link: the first provider's frame, or `null`. `parseEmbedURL` and `isSafeEmbedSrc` are its checks, and `embedFrameAttrs` the iframe's attributes, for a view of your own.
+`resolveEmbed(url, providers)` is what an editor does with a link: the first provider's frame, or `null`. `parseEmbedURL` is its check, and `embedFrameAttrs` the iframe's attributes, for a view of your own.
 
 ## Security
 

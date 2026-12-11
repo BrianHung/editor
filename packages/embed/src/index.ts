@@ -14,7 +14,6 @@ export {
   embedFrameAttrs,
   embedProviders,
   genericProvider,
-  isSafeEmbedSrc,
   parseEmbedURL,
   type ResolvedEmbed,
   resolveEmbed,

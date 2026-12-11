@@ -3,7 +3,8 @@ import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
-import { closeMath, defineMath, insertMathInline, type MathEditMode, mathClipboardText, mathEditingOf, openMath, setMathSource } from "../src";
+import { closeMath, defineMath, insertMathInline, type MathEditMode, mathEditingOf, openMath, setMathSource } from "../src";
+import { mathClipboardText } from "../src/editing";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string, edit: MathEditMode = "popover") => (current = setup(union(defineBasicExtension(), defineMath({ edit })), content));

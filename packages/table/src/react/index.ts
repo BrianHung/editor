@@ -10,4 +10,3 @@ export {
   type UseTableControls,
   useTableControls,
 } from "./use-table-controls";
-export { defineTablePreviewViews } from "./preview";

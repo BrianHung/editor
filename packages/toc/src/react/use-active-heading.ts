@@ -1,5 +1,5 @@
-import { useEditorView } from "@editor-components/react";
-import { type Heading, scrollParent } from "@editor-components/toc";
+import { scrollerOf, useEditorView } from "@editor-components/react";
+import type { Heading } from "@editor-components/toc";
 import { useEffect, useState } from "react";
 
 /** Options for `useActiveHeading`. */
@@ -36,7 +36,7 @@ export function useActiveHeading({ headings: list, line = 1 / 3 }: UseActiveHead
         }
         setIndex(above.size ? Math.max(...above) : -1);
       },
-      { root: scrollParent(view.dom), rootMargin: `1000000px 0px -${Math.round((1 - line) * 100)}% 0px` },
+      { root: scrollerOf(view.dom), rootMargin: `1000000px 0px -${Math.round((1 - line) * 100)}% 0px` },
     );
     for (const target of targets) if (target) observer.observe(target);
     return () => observer.disconnect();

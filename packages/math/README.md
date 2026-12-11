@@ -82,7 +82,7 @@ While an equation is open:
 
 Backspace right after an inline equation selects it, and a second one deletes it. An inline equation closed empty is removed. TeX that doesn't parse leaves the equation marked invalid (`data-invalid`, and `Error` shows KaTeX's message) rather than throwing.
 
-The nodes are `math_inline` and `math_block`, and their text is the TeX source, so typing, undo and collaboration work on characters: two people editing one equation merge. In HTML they are `<span data-node="math_inline">` and `<div data-node="math_block">` holding the source; pasted KaTeX, MathML and Wikipedia math come in as their TeX. Plain text on the clipboard has each whole equation in dollar signs (`$x^2$`, and `$$` lines around a block), as Markdown reads it (`mathClipboardText(slice)`). The specs, `mathInline` and `mathBlock`, are exported for a schema of your own.
+The nodes are `math_inline` and `math_block`, and their text is the TeX source, so typing, undo and collaboration work on characters: two people editing one equation merge. In HTML they are `<span data-node="math_inline">` and `<div data-node="math_block">` holding the source; pasted KaTeX, MathML and Wikipedia math come in as their TeX. Plain text on the clipboard has each whole equation in dollar signs (`$x^2$`, and `$$` lines around a block), as Markdown reads it. The specs, `mathInline` and `mathBlock`, are exported for a schema of your own.
 
 Commands: `insertMathInline()`, `insertMathBlock()`, `openMath(pos, select?)`, `closeMath(exit?)` and `setMathSource(latex)`, which changes only the characters that differ. `mathEditingOf(state)` is the open equation (its position, source and mode), and `mathEditModeOf(state)` the editor's mode.
 

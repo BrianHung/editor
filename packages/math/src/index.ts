@@ -35,7 +35,6 @@ export {
   type MathEditMode,
   type MathExit,
   type MathSelect,
-  mathClipboardText,
   mathEditingOf,
   mathEditModeOf,
   openMath,

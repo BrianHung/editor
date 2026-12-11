@@ -3,7 +3,8 @@ import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { getHTML } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";
-import { codePreviewOf, defineMermaid, diagramImage, renderMermaid, setCodePreview, zoomDiagram } from "../src";
+import { codePreviewOf, defineMermaid, renderMermaid, setCodePreview, zoomDiagram } from "../src";
+import { diagramImage } from "../src/image";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());

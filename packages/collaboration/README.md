@@ -124,7 +124,7 @@ Each caret and selection sets `--editor-collab-color` to its person's color. To 
 <span data-collaborator-selection data-collaborator="ada">selected text</span>
 ```
 
-The caret has `data-idle` once its person has neither moved nor typed for `idleAfter`; the default styles fade the name then and show it on hover. `createCaret(identity)` and `selectionAttrs(identity)` build the same markup for a plugin of your own.
+The caret has `data-idle` once its person has neither moved nor typed for `idleAfter`; the default styles fade the name then and show it on hover.
 
 ## Accessibility
 

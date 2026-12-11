@@ -5,8 +5,6 @@ import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selec
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { scrollParent } from "./scroll";
 
-export { scrollParent } from "./scroll";
-
 /** A heading in the document, as a table of contents lists it. */
 export interface Heading {
   /** The heading's block id, from `@editor-components/block-ids`; null until it has one. */
@@ -32,7 +30,7 @@ export function isHeading(type: NodeType): boolean {
 const titleOf = (node: Node) => (node.isTextblock ? node.textContent : (node.firstChild?.textContent ?? "")).trim();
 
 /** The headings in a document, in order. Headings with no words are left out. */
-export function listHeadings(doc: Node): readonly Heading[] {
+function listHeadings(doc: Node): readonly Heading[] {
   const out: Heading[] = [];
   doc.descendants((node, pos) => {
     if (isHeading(node.type)) {
