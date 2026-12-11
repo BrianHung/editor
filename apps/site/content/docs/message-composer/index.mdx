@@ -1,12 +1,15 @@
 ---
 title: Message Composer
-description: A message box. Enter sends, Shift+Enter breaks the line, and typing @, / or a colon opens a menu.
+description: A message box from parts. The box owns the editor and the key that sends; the text, the send button and controls of your own go anywhere inside it.
 ---
 
 import * as api from "@/docs/api";
-import { MessageComposerDemo } from "@/pages/examples/message-composer/demo";
+import { CustomControlsDemo, MessageComposerDemo } from "@/pages/examples/message-composer/demo";
 import demo from "@/pages/examples/message-composer/demo.tsx?raw";
 import composer from "@/registry/message-composer.tsx?raw";
+import slack from "@/styles/slack/composer.tsx?raw";
+import chatgpt from "@/styles/chatgpt/composer.tsx?raw";
+import claude from "@/styles/claude/composer.tsx?raw";
 
 <ComponentPreview code={demo}>
   <MessageComposerDemo />
@@ -28,7 +31,7 @@ import composer from "@/registry/message-composer.tsx?raw";
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/react @editor-components/core @editor-components/extensions @editor-components/mentions @editor-components/emoji emoji-components @base-ui/react sf-symbols-lib" />
+<PackageManagers install="@editor-components/composer @editor-components/react @editor-components/core @editor-components/extensions @editor-components/mentions @editor-components/emoji emoji-components @base-ui/react sf-symbols-lib" />
 
 </Step>
 
@@ -38,7 +41,7 @@ import composer from "@/registry/message-composer.tsx?raw";
   <Code title="components/message-composer.tsx" label="message-composer.tsx" code={composer} />
 </CodeTabs>
 
-It uses `editor-icons`; add it the same way.
+It uses `editor-icons`, `autocomplete-menu`, `emoji-menu` and `link-popover`; add them the same way.
 
 </Step>
 
@@ -54,40 +57,132 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 
+`MessageComposer` is the box. It owns the editor, the message schema and the key that sends, the way react-prosemirror's `ProseMirror` owns its state: the text, the send button, your controls and your menus go anywhere inside it.
+
 ```tsx
 import { MessageComposer } from "@/components/message-composer";
 ```
 
 ```tsx
-<MessageComposer placeholder="Message" onSend={(text) => post(text)} />
-```
-
-`onSend` gets the text, with line breaks as `\n`, and the box empties. While a menu is open, Enter picks from it instead.
-
-## Examples
-
-### Mentions
-
-```tsx
-<MessageComposer onSend={post}>
+<MessageComposer placeholder="Message" onSend={({ text }) => post(text)}>
+  <MessageComposer.Content />
+  <MessageComposer.Footer>
+    <MessageComposer.Start>
+      <SlashButton />
+    </MessageComposer.Start>
+    <MessageComposer.End>
+      <MyModelDropdown />
+      <MessageComposer.Send />
+    </MessageComposer.End>
+  </MessageComposer.Footer>
   <MentionMenu people={people} />
 </MessageComposer>
 ```
 
-### Actions
+`onSend` gets the text, with line breaks as `\n`, and the document, and the box empties. Return a promise and the send stays pending until it settles; if it rejects, the text comes back. While a menu is open, Enter picks from it instead of sending.
 
-`actions` sit left of the send button:
+Inside the box, anything reaches the editor through hooks: `useComposer()` for the box, and `useEditorState`, `useCommand` and `useEditorView` from `@editor-components/react` for the editor under it.
+
+## Examples
+
+### A control of your own
+
+A select that reads the text through `useEditorState`, and a button that opens the `/` menu with `openSlashMenu()`, as typing `/` would:
+
+<ComponentPreview code={demo}>
+  <CustomControlsDemo />
+</ComponentPreview>
 
 ```tsx
-<MessageComposer onSend={post} actions={<EmojiPickerButton><Smile /></EmojiPickerButton>} />
+import { openSlashMenu } from "@editor-components/composer";
+import { useCommand } from "@editor-components/react";
+
+function SlashButton() {
+  const run = useCommand();
+  return (
+    <button type="button" aria-label="Commands" onMouseDown={(e) => e.preventDefault()} onClick={() => run(openSlashMenu())}>
+      /
+    </button>
+  );
+}
 ```
 
-### Your own extensions
+`onMouseDown`'s `preventDefault` keeps the caret in the text, so the menu opens where it is.
 
-`defineMessage()` is the page's extensions without headings, tables or to-dos, with `@`, `/` and `:` triggers and an Enter key that sends. Pass `extension` to use your own.
+### ⌘Enter sends
+
+```tsx
+<MessageComposer sendKey="mod-enter" onSend={post}>…</MessageComposer>
+```
+
+Enter then breaks the line. With the default, `"enter"`, Shift+Enter does.
+
+### Edit mode
+
+```tsx
+<MessageComposer editing autoFocus defaultContent={message.doc} onSend={save} onCancel={stopEditing}>
+  <MessageComposer.Content />
+  <MessageComposer.Footer>
+    <MessageComposer.End>
+      <MessageComposer.Cancel />
+      <MessageComposer.Send>Save</MessageComposer.Send>
+    </MessageComposer.End>
+  </MessageComposer.Footer>
+</MessageComposer>
+```
+
+Escape cancels; the send key saves and leaves the text in place.
+
+### Layouts from state
+
+The box has its state as `data-*` attributes and is a Tailwind group named `composer`, so a layout is CSS on the parts. ChatGPT's box is one row until the text wraps, then gives the text a row of its own:
+
+```tsx
+<MessageComposer className="flex-row flex-wrap items-center">
+  <MessageComposer.Start className="contents">…</MessageComposer.Start>
+  <MessageComposer.Content className="min-w-0 flex-1 group-data-multiline/composer:order-first group-data-multiline/composer:basis-full" />
+  <MessageComposer.End className="contents">…</MessageComposer.End>
+</MessageComposer>
+```
+
+### Hosts
+
+The gallery's Slack, ChatGPT and Claude boxes are each a composition of the same parts with the host's own buttons and menus. ChatGPT's model popover with its effort slider, and Claude's model menu with effort in a submenu, are plain Base UI `Popover`, `Slider` and `Menu` placed in the footer: a control of the host's own, not a part.
+
+<CodeTabs collapse={20}>
+  <Code title="styles/slack/composer.tsx" label="Slack" code={slack} />
+  <Code title="styles/chatgpt/composer.tsx" label="ChatGPT" code={chatgpt} />
+  <Code title="styles/claude/composer.tsx" label="Claude" code={claude} />
+</CodeTabs>
+
+For comments on an issue or a page, see [Comment Composer](/docs/comment-composer/).
 
 ## API Reference
 
 ### MessageComposer
 
 <PropsTable rows={api.messageComposerProps} />
+
+### Parts
+
+<AttrTable head={["Part", "What it is"]} rows={api.composerParts} />
+
+Each renders a `div` (`Send` and `Cancel` a `button`) and takes its props and `className`. The headless parts, without styles, are `Composer.*` from `@editor-components/composer/react`.
+
+### State
+
+<AttrTable head={["Attribute", "Set when"]} rows={api.composerAttrs} />
+
+### useComposer
+
+<AttrTable head={["Field", "What it is"]} rows={api.useComposerFields} />
+
+### Commands
+
+From `@editor-components/composer`, for `useCommand()`:
+
+<AttrTable head={["Command", "What it does"]} rows={api.composerCommands} />
+
+### Tokens
+
+`--editor-composer-*` set the box: its radius, border, padding, gap, shadow, focus and maximum height. `--editor-send-*` set the send button, and `--editor-composer-footer-padding` the footer. A host's look sets these, never a check for which host the box is in.

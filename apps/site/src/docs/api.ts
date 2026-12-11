@@ -102,7 +102,8 @@ export const hooks: [string, string][] = [
 export const registry: [string, string][] = [
   ["page-editor", "A page: the text, a `/` menu, a toolbar over the selection, a handle beside each block, tables, equations, code and find."],
   ["page-header", "A page's cover, icon, and Add icon and Add cover above its title, and the typeface, Small text and Full width for a page menu."],
-  ["message-composer", "A message box: Enter sends, Shift+Enter breaks the line, with `@`, `/` and `:` menus."],
+  ["message-composer", "A message box from parts: the text, send and controls of your own anywhere inside. Enter or ⌘Enter sends, with `@`, `/` and `:` menus, an edit mode and a pending send."],
+  ["comment-composer", "A comment box from the message composer's parts, for an issue or a page: ⌘Enter or Enter sends, Cancel and Save while editing."],
   ["slash-menu", "The `/` menu of blocks. Offers only the blocks the editor's schema has."],
   [
     "mention-menu",
@@ -206,21 +207,66 @@ export const definePageOptions: PropRow[] = [
 export const messageComposerProps: PropRow[] = [
   {
     name: "onSend",
-    type: "(text: string, doc?: Node) => void",
-    description: "Called with the text, line breaks as `\\n`, and the document. The box then empties.",
+    type: "(message: { text: string; doc: Node }) => unknown",
+    description: "Called with the text, line breaks as `\\n`, and the document; the box then empties. Return a promise to keep the send pending (`data-pending`, send disabled) until it settles; if it rejects, the text comes back.",
   },
-  { name: "placeholder", type: "string", default: '`"Message"`', description: "Shown while the box is empty." },
-  { name: "extension", type: "Extension", default: "`defineMessage()`", description: "Your own extensions. Read on mount." },
-  { name: "header", type: "ReactNode", description: "Above the text, such as a formatting toolbar." },
-  { name: "actions", type: "ReactNode", description: "Left of the send button, such as an `EmojiPickerButton`." },
-  { name: "sendIcon", type: "ReactNode", description: "The send button's content." },
-  { name: "sendOptions", type: "ReactNode", description: "After the send button, such as a menu of ways to send." },
-  { name: "sendButton", type: "ReactNode", description: "A send button of your own, in place of the default." },
-  { name: "menuSide", type: '"top" | "bottom"', default: '`"top"`', description: "Which side menus open on." },
-  { name: "className", type: "string", description: "Classes for the box." },
-  { name: "contentClassName", type: "string", description: "Classes for the text." },
-  { name: "footerClassName", type: "string", description: "Classes for the row of actions and the send button." },
-  { name: "children", type: "ReactNode", description: "Menus, such as a `MentionMenu`. The `:` emoji menu is built in." },
+  { name: "sendKey", type: '"enter" | "mod-enter"', default: '`"enter"`', description: "The key that sends. The other one (Shift+Enter, or Enter) breaks the line." },
+  { name: "placeholder", type: "string", description: "Shown while the box is empty, and the text's accessible name." },
+  { name: "extension", type: "Extension", default: "`defineMessage()`", description: "The schema and extensions of your own. Read on mount." },
+  { name: "editing", type: "boolean", description: "Edit mode: Send is named Save, `Cancel` shows, and Escape cancels. Send keeps the text." },
+  { name: "onCancel", type: "() => void", description: "Called on Cancel or Escape while editing." },
+  { name: "defaultContent", type: "Content", description: "The text to start with, such as the comment being edited." },
+  { name: "autoFocus", type: "boolean", description: "Puts the caret at the end on mount." },
+  { name: "disabled", type: "boolean", description: "Read-only, and nothing sends." },
+  { name: "onFiles", type: "(files: File[]) => boolean | undefined", description: "Files pasted or dropped on the text. Return false to let the editor handle them." },
+  { name: "attachments", type: "number", description: "How many files are attached, so a box with only files can send." },
+  { name: "menuSide", type: '"top" | "bottom"', default: '`"top"`', description: "Which side the `@`, `/` and `:` menus open on." },
+  { name: "emoji", type: "boolean", default: "`true`", description: "The built-in `:` emoji menu." },
+  { name: "children", type: "ReactNode", description: "The parts, controls of your own and menus, in any arrangement." },
+];
+
+export const composerParts: string[][] = [
+  ["`MessageComposer`", "The box. Owns the editor and the key that sends; every part goes inside it."],
+  ["`MessageComposer.Content`", "The text. Takes `aria-label`, named by the placeholder otherwise."],
+  ["`MessageComposer.Header`", "A row above the text, such as a formatting toolbar or an attachment."],
+  ["`MessageComposer.Footer`", "The row under the text."],
+  ["`MessageComposer.Start`, `.End`", "The footer's two ends: actions, and send."],
+  ["`MessageComposer.Send`", "Sends. Named Send, or Save while editing; disabled while empty, pending or disabled. `idle` is shown in its place while the box is empty, such as a voice button."],
+  ["`MessageComposer.Cancel`", "Shown only while editing; cancels."],
+];
+
+export const composerAttrs: string[][] = [
+  ["`data-empty`", "No text and no attachments."],
+  ["`data-multiline`", "A line break, a second block, or text that has wrapped. It stays until the box is empty, so a layout doesn't flip back and forth as a line is edited."],
+  ["`data-focused`", "The text has focus."],
+  ["`data-disabled`", "`disabled` is set."],
+  ["`data-editing`", "`editing` is set."],
+  ["`data-pending`", "`onSend`'s promise hasn't settled. Also on `Send`."],
+];
+
+export const useComposerFields: string[][] = [
+  ["`isEmpty`, `isMultiline`, `isFocused`, `isDisabled`, `isEditing`, `isPending`", "The state the root's `data-*` attributes show."],
+  ["`canSend`", "Not empty, not pending, not disabled."],
+  ["`send()`", "Sends, as the key does."],
+  ["`cancel()`", "Cancels an edit."],
+  ["`clear()`", "Empties the box."],
+  ["`focus()`", "Puts the caret in the text."],
+  ["`setContent(content)`", "Replaces the text, such as with a draft."],
+];
+
+export const composerCommands: string[][] = [
+  ["`openSlashMenu()`", "Types `/` and opens the `/` menu, as typing it would."],
+  ["`openMentionMenu()`", "Types `@` and opens the `@` menu."],
+  ["`openEmojiMenu()`", "Types `:` and opens the `:` menu."],
+  ["`send()`, `cancel()`", "Commands for a key or a menu of your own."],
+];
+
+export const commentComposerProps: PropRow[] = [
+  { name: "sendKey", type: '"enter" | "mod-enter"', default: '`"mod-enter"`', description: "Linear sends with ⌘Enter; Notion with Enter." },
+  { name: "menuSide", type: '"top" | "bottom"', default: '`"bottom"`', description: "A comment box sits in a page, so menus open under the line." },
+  { name: "actions", type: "ReactNode", description: "Before Cancel and send, such as an attach button." },
+  { name: "attached", type: "ReactNode", description: "Above the text, such as the files attached." },
+  { name: "…", type: "MessageComposerProps", description: "Everything `MessageComposer` takes: `editing`, `onCancel`, `defaultContent`, `autoFocus`." },
 ];
 
 export const slashMenuProps: PropRow[] = [

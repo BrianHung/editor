@@ -5,11 +5,11 @@
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/theme.css";
 @import "@editor-components/react/content.css";
-@import "../../../../vendor/editor/apps/demo/src/styles/notion/style.css";
-@import "../../../../vendor/editor/apps/demo/src/styles/linear/style.css";
-@import "../../../../vendor/editor/apps/demo/src/styles/slack/style.css";
-@import "../../../../vendor/editor/apps/demo/src/styles/claude/style.css";
-@import "../../../../vendor/editor/apps/demo/src/styles/chatgpt/style.css";
+@import "@editor-components/react/styles/notion.css";
+@import "@editor-components/react/styles/linear.css";
+@import "@editor-components/react/styles/slack.css";
+@import "@editor-components/react/styles/claude.css";
+@import "@editor-components/react/styles/chatgpt.css";
 @import "@brianhung/docs-ui/styles.css";
 
 /*

@@ -23,6 +23,7 @@
     "@editor-components/code-highlights": "workspace:*",
     "@editor-components/collaboration": "workspace:*",
     "@editor-components/columns": "workspace:*",
+    "@editor-components/composer": "workspace:*",
     "@editor-components/core": "workspace:*",
     "@editor-components/embed": "workspace:*",
     "@editor-components/emoji": "workspace:*",

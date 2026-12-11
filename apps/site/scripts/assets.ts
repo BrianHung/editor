@@ -31,10 +31,14 @@ const meta: string[] = JSON.parse(read(join(content, "meta.json"))).pages;
 const rules: MarkdownRules = {
   site: SITE,
   tables: api as unknown as MarkdownRules["tables"],
-  // `@/registry/x.tsx` is editor-components' registry and `@/pages/examples/<id>/x.tsx` a component's
-  // demo; anything else is beside the page
+  // `@/registry/x.tsx` is editor-components' registry, `@/pages/examples/<id>/x.tsx` a component's
+  // demo and `@/styles/<host>/x.tsx` a gallery host's code; anything else is beside the page
   resolve: (dir, path) =>
-    path.startsWith("@/registry/") ? join(demo, path.slice(2)) : path.startsWith("@/pages/") ? join(demo, "src", path.slice(2)) : posix.join(dir, path),
+    path.startsWith("@/registry/")
+      ? join(demo, path.slice(2))
+      : path.startsWith("@/pages/") || path.startsWith("@/styles/")
+        ? join(demo, "src", path.slice(2))
+        : posix.join(dir, path),
   blocks: { ComponentLinks: () => docIndex(group("Components")), ComponentGrid: () => docIndex(group("Components")) },
 };
 
