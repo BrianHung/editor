@@ -1,4 +1,4 @@
-import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
+import { autocompleteOf, type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { createState, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
@@ -69,7 +69,7 @@ test("the : completions offer emoji for the query, and Enter inserts the highlig
   await act(async () => void press("ArrowDown"));
   await act(async () => void press("Enter"));
   expect(view.state.doc.textContent).toBe("hi 😃");
-  // The menu gave the editor its store, so the rule converts too.
+  // The completions gave the editor its store, so the rule converts too.
   await act(async () => type(" :tada:"));
   expect(view.state.doc.textContent).toBe("hi 😃 🎉");
 });
@@ -112,8 +112,16 @@ test("arrow keys move through the picker's grid, and picking inserts into the ed
 });
 
 /** A view the app makes and owns, as a composer does, with the hooks given it through `Editor.Provider`. */
-function OwnedView({ children, source = emojiCompletions({ limit: 3 }) }: { children: ReactNode; source?: CompletionSource<EmojiCompletion> }) {
-  const [initial] = useState(() => createState(union(defineBasicExtension(), defineEmoji(), defineAutocomplete({ sources: [source] }))));
+function OwnedView({
+  children,
+  source = emojiCompletions({ limit: 3 }),
+  lazy,
+}: {
+  children: ReactNode;
+  source?: CompletionSource<EmojiCompletion>;
+  lazy?: boolean;
+}) {
+  const [initial] = useState(() => createState(union(defineBasicExtension(), defineEmoji({ lazy }), defineAutocomplete({ sources: [source] }))));
   const [state, setState] = useState(initial);
   const [owned, setOwned] = useState<EditorView | null>(null);
   const mount = useRef<HTMLDivElement>(null);
@@ -271,4 +279,34 @@ test("a grid that takes its own keys: the arrows move its highlight, Enter inser
   await key("Escape");
   expect(menu.open).toBe(false);
   expect(view.state.doc.textContent.endsWith(" :grin")).toBe(true);
+});
+
+/** What a box that draws its `:` menu only while the list is open mounts all the time: the completions, offered as its look says. */
+function Completions({ limit, matchBy }: { limit?: number; matchBy?: "shortcode" | "search" }) {
+  useEmojiCompletions({ limit, matchBy });
+  return null;
+}
+
+test("useEmojiCompletions readies a lazy editor's : list under Editor.Provider as it mounts, and its options follow its props", async () => {
+  const box = (limit: number) => (
+    <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
+      <OwnedView lazy source={emojiCompletions()}>
+        <Completions limit={limit} />
+      </OwnedView>
+    </EmojiProvider>
+  );
+  const { rerender } = render(box(2));
+  await act(async () => {});
+  // No menu is mounted, and no effect of the app's: the first `:xx` opens the list, the state's own source's.
+  await act(async () => type("hi :smi"));
+  await act(async () => {});
+  expect(autocompleteOf(view.state)?.options.map((o) => o.completion.label)).toHaveLength(2);
+  await act(async () => void press("Escape"));
+  rerender(box(4));
+  await act(async () => {});
+  await act(async () => type(" :smi"));
+  await act(async () => {});
+  expect(autocompleteOf(view.state)?.options).toHaveLength(4);
+  // The hook added no source of its own beside the one the view's owner put in.
+  expect(new Set(autocompleteOf(view.state)?.options.map((o) => o.completion.label)).size).toBe(4);
 });

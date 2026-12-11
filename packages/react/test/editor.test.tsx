@@ -19,14 +19,14 @@ import { defineDoc } from "@editor-components/extensions/doc";
 import { defineParagraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
-import { StrictMode, startTransition, useMemo, useState } from "react";
+import { StrictMode, startTransition, useState } from "react";
 import { flushSync } from "react-dom";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import {
   defaultModeLabels,
   defineNodeComponents,
@@ -432,40 +432,64 @@ const labelled = defineEffect<string>();
 /** Labels the editor with `text`, after each commit that changes it, and notes each label heard. */
 function Labelled({ text, heard }: { text: string; heard: string[] }) {
   useCommandEffect(
-    useMemo(
-      () => (state: EditorState, dispatch?: (tr: import("prosemirror-state").Transaction) => void) => {
-        dispatch?.(addEffects(state.tr, labelled.of(text)));
-        return true;
-      },
-      [text],
-    ),
+    (state, dispatch) => {
+      dispatch?.(addEffects(state.tr, labelled.of(text)));
+      return true;
+    },
+    [text],
   );
   useEffectListener(labelled, (value) => heard.push(value));
   return null;
 }
 
-test("useCommandEffect runs a command after React commits, again for a new one, and leaves focus where it is", async () => {
+test("useCommandEffect runs the latest command after React commits, again when its deps change, and leaves focus where it is", async () => {
   const heard: string[] = [];
   const outside = document.createElement("input");
   document.body.append(outside);
   outside.focus();
-  const { rerender } = render(
+  const box = (text: string) => (
     <Editor.Root extension={extension}>
-      <Labelled text="one" heard={heard} />
+      <Labelled text={text} heard={heard} />
       <Editor.Content />
-    </Editor.Root>,
+    </Editor.Root>
   );
+  const { rerender } = render(box("one"));
   await act(async () => {});
-  rerender(
-    <Editor.Root extension={extension}>
-      <Labelled text="two" heard={heard} />
-      <Editor.Content />
-    </Editor.Root>,
-  );
+  // A render with the same deps runs nothing, though its command is a new function.
+  rerender(box("one"));
+  await act(async () => {});
+  rerender(box("two"));
   await act(async () => {});
   expect(heard).toEqual(["one", "two"]);
   expect(document.activeElement).toBe(outside);
   outside.remove();
+});
+
+/** Runs `run` when `on`, nothing otherwise. */
+function Runs({ on, run }: { on: boolean; run: () => boolean }) {
+  useCommandEffect(on ? run : null, [on]);
+  return null;
+}
+
+test("useCommandEffect runs nothing for null, and nothing once the editor is gone", async () => {
+  const run = vi.fn(() => true);
+  const { rerender, unmount } = render(
+    <Editor.Root extension={extension}>
+      <Runs on={false} run={run} />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  expect(run).not.toHaveBeenCalled();
+  rerender(
+    <Editor.Root extension={extension}>
+      <Runs on run={run} />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  unmount();
+  await act(async () => {});
+  expect(run).not.toHaveBeenCalled();
 });
 
 test("Content's unstyled marks the text for the library's stylesheets to leave alone", async () => {

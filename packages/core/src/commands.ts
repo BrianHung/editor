@@ -220,7 +220,11 @@ export interface NamedCommand extends Command {
   readonly name: string;
   /** The handlers, highest priority first. */
   readonly handlers: Facet<Command>;
-  /** An extension that adds a handler. Several in one priority run in the order given. */
+  /**
+   * An extension that adds a handler. Several in one priority run in the order given. A handler is a
+   * command, asked without `dispatch` whenever something wants to know whether the command applies
+   * (a button enabling itself), so it acts only when given `dispatch`.
+   */
   handler(handler: Command): Extension<never, never>;
   /** The key handlers, highest priority first. */
   readonly keyHandlers: Facet<Command>;

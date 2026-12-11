@@ -2,7 +2,7 @@ import { autocompleteOf, defineAutocomplete } from "@editor-components/autocompl
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { defineEmoji, emojiCompletions, searchEmoji } from "../src";
+import { configureEmojiCompletions, defineEmoji, emojiCompletions, searchEmoji } from "../src";
 import { createEmojiStore } from "@emoji-components/core";
 import data from "@emoji-components/data/en/iamcal.json";
 import { emojiStore } from "./data";
@@ -116,6 +116,25 @@ test("`:` completes emoji after two characters, best first; an emoticon offers n
   type(" ok :)");
   await settle();
   expect(autocompleteOf(view.state)).toBeNull();
+});
+
+test("configureEmojiCompletions sets how the : list offers emoji over the source's own options, option by option", async () => {
+  const { type, view, press } = editor();
+  const labels = () => autocompleteOf(view.state)?.options.map((o) => o.completion.label);
+  expect(configureEmojiCompletions({ limit: 2 })(view.state)).toBe(true);
+  configureEmojiCompletions({ limit: 2 })(view.state, view.dispatch);
+  // The same again changes nothing, so it doesn't apply.
+  expect(configureEmojiCompletions({ limit: 2 })(view.state)).toBe(false);
+  type("hi :smi");
+  await settle();
+  expect(labels()).toHaveLength(2);
+  press("Escape");
+  // Left out, an option is the source's own again: three, from `emojiCompletions({ limit: 3 })`.
+  configureEmojiCompletions({ minQuery: 1 })(view.state, view.dispatch);
+  type(" :s");
+  await settle();
+  expect(labels()).toHaveLength(3);
+  expect(view.state.doc.textContent).toBe("hi :smi :s");
 });
 
 test(":smile: becomes 😄 on its closing colon and closes the : list; Backspace right after brings the shortcode back", async () => {

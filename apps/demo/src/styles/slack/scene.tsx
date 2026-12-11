@@ -150,8 +150,8 @@ function EditBox({ message, onSave, onCancel }: { message: Post; onSave: (id: nu
   const [extension] = useState(slackMessage);
   return (
     <Editor.Root extension={extension} defaultContent={message.doc}>
-      <MessageComposer editing autoFocus onSend={({ text, doc }) => onSave(message.id, text, doc)} onCancel={onCancel} className="mt-1">
-        <MessageComposer.Content className="min-h-[38.5px] py-2" />
+      <MessageComposer editing onSend={({ text, doc }) => onSave(message.id, text, doc)} onCancel={onCancel} className="mt-1">
+        <MessageComposer.Content autoFocus className="min-h-[38.5px] py-2" />
         <MessageComposer.Footer className="px-1.5 py-1.5">
           <MessageComposer.Start />
           <MessageComposer.End className="gap-2">

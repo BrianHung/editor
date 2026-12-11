@@ -11,7 +11,7 @@ import { Profiler, useLayoutEffect, useRef, useState } from "react";
 import { Selection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
-import { addAttachments, continueListOnSend, defineComposer, type Message, sendMessage } from "../src";
+import { addAttachments, continueListOnSend, defineComposer, type Message, refuseSend, sendMessage } from "../src";
 import { Composer, ComposerLabels, defaultComposerLabels, useComposer } from "../src/react";
 
 // jsdom measures no text; ProseMirror asks when it scrolls the selection into view.
@@ -48,14 +48,16 @@ interface BoxProps extends Partial<Composer.RootProps> {
   more?: Extension;
   defaultContent?: string;
   mode?: EditorMode;
+  /** `Composer.Content`'s. */
+  autoFocus?: Composer.ContentProps["autoFocus"];
 }
 
 /** A box in an `Editor.Root` of its own, as an app's common case. */
-function Box({ children, attachments, defaultContent, mode, more, ...props }: BoxProps) {
+function Box({ children, attachments, defaultContent, mode, more, autoFocus, ...props }: BoxProps) {
   const [made] = useState(() => union(defineComposer({ attachments: attachments ?? !!props.upload }), extension, more ?? union()));
   return (
     <Editor.Root extension={made} defaultContent={defaultContent} mode={mode}>
-      <Parts placeholder="Message" {...props}>
+      <Parts placeholder="Message" autoFocus={autoFocus} {...props}>
         {children}
       </Parts>
     </Editor.Root>
@@ -63,13 +65,13 @@ function Box({ children, attachments, defaultContent, mode, more, ...props }: Bo
 }
 
 /** The box's parts, under any editor with `defineComposer()`. */
-function Parts({ children, ...props }: Partial<Composer.RootProps>) {
+function Parts({ children, autoFocus, ...props }: Partial<Composer.RootProps> & Pick<Composer.ContentProps, "autoFocus">) {
   return (
     <Composer.Root {...props}>
       {children}
       <Probe />
       <Composer.Attachments />
-      <Composer.Content />
+      <Composer.Content autoFocus={autoFocus} />
       <Composer.Footer>
         <Composer.Start>
           <State />
@@ -129,6 +131,29 @@ test("Send sends and empties the box; a promise holds it pending, send off, unti
   await settle();
   expect(root()?.dataset.pending).toBeUndefined();
   expect(state().canSend).toBe(true);
+});
+
+test("a refused message: Send stays enabled with data-refused, and pressing it calls onRefused, never while the box only asks", async () => {
+  const onSend = vi.fn();
+  const onRefused = vi.fn();
+  const tooLong = refuseSend((state) => (state.doc.textContent.length > 5 ? "Too long" : null));
+  render(<Box onSend={onSend} onRefused={onRefused} more={tooLong} />);
+  await commit();
+  type("far too long");
+  await commit();
+  const button = screen.getByRole("button", { name: "Send" });
+  expect(state().canSend).toBe(false);
+  expect(button.hasAttribute("disabled")).toBe(false);
+  expect(button.dataset.refused).toBe("true");
+  expect(root()?.dataset.refused).toBe("true");
+  // Drawing the box asked whether it can send, many times: nothing was said.
+  expect(onRefused).not.toHaveBeenCalled();
+  fireEvent.click(button);
+  await settle();
+  expect(onRefused).toHaveBeenCalledTimes(1);
+  expect(onRefused).toHaveBeenCalledWith("Too long");
+  expect(onSend).not.toHaveBeenCalled();
+  expect(document.activeElement).toBe(view.dom);
 });
 
 test("Send runs sendMessage, as the key does: a handler that holds a message back holds it from the button too", async () => {
@@ -196,6 +221,32 @@ test("autoFocus puts the caret at the end, or the start, and the focus on the te
   await commit();
   expect(document.activeElement).toBe(view.dom);
   expect(view.state.selection.from).toBe(Selection.atStart(view.state.doc).from);
+});
+
+const replying = union(defineComposer(), extension);
+
+/** A host's part that shows the text only once Reply is pressed, after the box has mounted. */
+function Reply() {
+  const [shown, setShown] = useState(false);
+  return (
+    <Editor.Root extension={replying}>
+      <Composer.Root placeholder="Message">
+        <Probe />
+        <button type="button" onClick={() => setShown(true)}>
+          Reply
+        </button>
+        {shown ? <Composer.Content autoFocus /> : null}
+      </Composer.Root>
+    </Editor.Root>
+  );
+}
+
+test("Content's autoFocus focuses the text when it mounts, after the box: a host's part that shows the text later", async () => {
+  render(<Reply />);
+  await commit();
+  fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+  await commit();
+  expect(document.activeElement).toBe(view.dom);
 });
 
 test("autoFocus tries again on later frames while the text can't take focus yet (a popover still opening)", async () => {

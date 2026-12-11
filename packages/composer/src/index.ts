@@ -2,12 +2,14 @@ import {
   addEffects,
   defineCommand,
   defineEffect,
+  defineFacet,
   defineFileDropHandler,
   defineFilePasteHandler,
   definePlugin,
   type Extension,
   effectOf,
   enter,
+  facetValue,
   getText,
   hasEffect,
   isEditable,
@@ -107,6 +109,12 @@ export interface ComposerHandlers {
    * while it is. A message that fails comes back into the box, if nothing has been typed since.
    */
   onSend?: (message: Message) => unknown;
+  /**
+   * Called with the reason when a send is refused (`refuseSend`): the send key, the Send button or
+   * `send()` was pressed with a message a rule holds back. Say why here (a toast); the rule itself
+   * only answers.
+   */
+  onRefused?: (reason: string) => void;
   /** Called by `cancelEdit`, which Escape runs while editing: leave without saving. */
   onCancel?: () => void;
   /**
@@ -177,6 +185,13 @@ const settled = defineEffect<Sent | null>();
 const cancelled = defineEffect<null>();
 /** Open the last message sent, to edit: an event, which `onEditLast` hears. */
 const editingLast = defineEffect<null>();
+/** A send was refused, for this reason: an event, which `onRefused` hears. */
+const refused = defineEffect<string>();
+
+/** Why the message can't go, or null: a rule `refuseSend` adds. */
+export type SendRule = (state: EditorState) => string | null;
+
+const sendRules = defineFacet<SendRule>({ name: "sendRules" });
 
 /**
  * The tray was asked to take focus (`focusAttachments`, ← or ↑ from the start of the text): an event,
@@ -207,7 +222,7 @@ const noHandlers: ComposerHandlers = {};
 const handlersOf = (view: EditorView | undefined): ComposerHandlers => (view && hosts.get(view)) || noHandlers;
 
 /**
- * Give the box in `view` what it calls: `onSend`, `onCancel`, `onEditLast`, `onFiles` and `upload`.
+ * Give the box in `view` what it calls: `onSend`, `onRefused`, `onCancel`, `onEditLast`, `onFiles` and `upload`.
  * `Composer.Root` does this from its props; call it yourself for a box without React. Each handler is
  * read when it is needed, so a getter keeps one live. Returns the disconnect.
  */
@@ -261,21 +276,58 @@ export const configureComposer =
     return true;
   };
 
+/** Whether a message would go but for the rules: there is something to send, every file is in, nothing is pending, and the editor can edit. */
+function ready(state: EditorState): boolean {
+  const value = key.getState(state);
+  return !!value && !value.pending && !isEmpty(state) && isEditable(state) && (value.attachments ?? none).every((a) => a.status === "done");
+}
+
+/**
+ * Why the message can't go, from the first `refuseSend` rule that says, or null. Null too while
+ * there is nothing to send: a rule is asked only about a message that would otherwise go.
+ */
+export function sendRefusalOf(state: EditorState): string | null {
+  if (!ready(state)) return null;
+  for (const rule of facetValue(state, sendRules)) {
+    const reason = rule(state);
+    if (reason) return reason;
+  }
+  return null;
+}
+
+/**
+ * A rule that holds a message back: `rule(state)` gives the reason it can't go, or null. It is a
+ * question, asked whenever anything wants to know whether the box can send (a Send button drawing
+ * itself disabled), so it has no effects of its own; the box says the reason to `onRefused` once,
+ * when a send is actually refused. Rules are asked in priority order, and the first reason wins.
+ *
+ * ```ts
+ * refuseSend((state) => (state.doc.textContent.length > 4000 ? "Messages are 4,000 characters at most" : null));
+ * ```
+ */
+export const refuseSend = (rule: SendRule): Extension<never, never> => sendRules.of(rule);
+
 /**
  * Send the message: `onSend` gets it, and the box and its tray empty (or, editing, keep it until the
  * save lands). Applies when there is something to send, every file has uploaded, nothing is pending,
- * and the editor can edit.
+ * the editor can edit, and no `refuseSend` rule holds it back.
  */
 export const send = (): Command => (state, dispatch) => {
   const value = key.getState(state);
-  if (!value || value.pending || isEmpty(state) || !isEditable(state)) return false;
-  const attachments = value.attachments ?? none;
-  if (attachments.some((a) => a.status !== "done")) return false;
+  if (!value || !ready(state) || sendRefusalOf(state) !== null) return false;
   if (dispatch) {
-    const tr = addEffects(state.tr, sending.of({ doc: state.doc, attachments }));
+    const tr = addEffects(state.tr, sending.of({ doc: state.doc, attachments: value.attachments ?? none }));
     // Undo brings a sent message back, as it would any deleted text.
     dispatch(value.editing ? ui(tr) : tr.delete(0, state.doc.content.size));
   }
+  return true;
+};
+
+/** Refuse the send: `onRefused` hears why. Applies when a rule holds back a message that would otherwise go. */
+const refuse = (): Command => (state, dispatch) => {
+  const reason = sendRefusalOf(state);
+  if (reason === null) return false;
+  dispatch?.(ui(addEffects(state.tr, refused.of(reason))));
   return true;
 };
 
@@ -517,16 +569,18 @@ function composerPlugin(attachments: boolean) {
  */
 
 /**
- * Send the message (`send()`). With nothing to send, the key still does nothing else, as in every chat
- * box; while an IME composes, it is the IME's. The Send button (`Composer.Send`, `useComposer().send()`)
- * runs it too, so a handler that holds a message back (`sendMessage.handler(overLimit)`) holds it back
- * from every send; a handler for the keys alone is a `keyHandler` (`continueListOnSend()`).
+ * Send the message (`send()`), or, when a `refuseSend` rule holds it back, tell `onRefused` why. With
+ * nothing to send, the key still does nothing else, as in every chat box; while an IME composes, it
+ * is the IME's. The Send button (`Composer.Send`, `useComposer().send()`) runs it too, so a handler on
+ * it applies to every send; a handler for the keys alone is a `keyHandler` (`continueListOnSend()`).
+ * A rule about whether a message may go is `refuseSend`, not a handler: a handler is a command, run
+ * without `dispatch` whenever something asks whether it applies.
  */
 export const sendMessage = defineCommand({
   name: "sendMessage",
   keys: ["Enter", "Mod-Enter"],
   priority: Priority.high,
-  fallback: (state, dispatch, view) => !view?.composing && (send()(state, dispatch) || !!key.getState(state)),
+  fallback: (state, dispatch, view) => !view?.composing && (send()(state, dispatch) || refuse()(state, dispatch) || !!key.getState(state)),
 });
 
 /** A new line: what Enter is in a page (`enter`), the next list item, a line in code, else a new paragraph. */
@@ -605,9 +659,10 @@ function takeFiles(files: File[], view: EditorView): boolean {
 export function defineComposer({ attachments = false, placeholderDecoration = true }: ComposerOptions = {}): Extension {
   return union(
     definePlugin(composerPlugin(attachments)),
-    // `cancelEdit` and `editLastMessage` are events: the handler connected to the view now hears each, once.
+    // `cancelEdit`, `editLastMessage` and a refused send are events: the handler connected to the view now hears each, once.
     onEffect(cancelled, (_, { view }) => handlersOf(view).onCancel?.()),
     onEffect(editingLast, (_, { view }) => handlersOf(view).onEditLast?.()),
+    onEffect(refused, (reason, { view }) => handlersOf(view).onRefused?.(reason)),
     // The defaults' keys, with no bind: a key behaviour anywhere in the editor moves them.
     sendMessage.keymap,
     newLine.keymap,

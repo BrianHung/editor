@@ -1,5 +1,14 @@
 import { getText } from "@editor-components/core";
-import { attachmentsOf, type ComposerHandlers, composerOf, configureComposer, connectComposer, isEmpty, isPending } from "@editor-components/composer";
+import {
+  attachmentsOf,
+  type ComposerHandlers,
+  composerOf,
+  configureComposer,
+  connectComposer,
+  isEmpty,
+  isPending,
+  sendRefusalOf,
+} from "@editor-components/composer";
 import { Editor, useCommandEffect, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
 import { Selection } from "prosemirror-state";
@@ -34,13 +43,6 @@ export interface RootProps extends Omit<ComponentPropsWithoutRef<"div">, "autoFo
   editing?: boolean;
   /** Shown while the box is empty, and the text's name (`Composer.Content`) unless it has an `aria-label`. */
   placeholder?: string;
-  /**
-   * Focus the text as the box mounts: the caret at its end (`true` or `"end"`, for an edit that goes
-   * on from what was sent), or at its start (`"start"`). Read once. It tries again on each frame,
-   * for a moment, while the box can't take focus yet (laid out hidden first, in a popover that is
-   * opening).
-   */
-  autoFocus?: boolean | "start" | "end";
   /**
    * What the box's menus open against, given to them by `useComposer().menuAnchor`: `"caret"` (the
    * default), `"box"`, or an element or anchor of yours. On the box as `data-menu-anchor`.
@@ -140,12 +142,13 @@ function useTextFocus(view: EditorView | null): boolean {
  * `onEditLast`, `onFiles`, `upload`), whether it is `editing`, and its `placeholder`, and its state is on it for a
  * layout to select: `data-empty`, `data-multiline` (the text runs past a line, until the box is
  * emptied), `data-focused` (the text has focus), `data-disabled` (the editor's mode can't edit),
- * `data-editing`, `data-pending`, `data-attachments` (how many files are in the tray), and
+ * `data-editing`, `data-pending`, `data-refused` (a `refuseSend` rule holds the message back),
+ * `data-attachments` (how many files are in the tray), and
  * `data-menu-anchor`. Menus (`@`, `/`, `:`) take Enter and Escape before the box does, and open
  * against `menuAnchor`.
  */
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
-  { onSend, onCancel, onEditLast, onFiles, upload, editing = false, placeholder, autoFocus, menuAnchor = "caret", ...props },
+  { onSend, onRefused, onCancel, onEditLast, onFiles, upload, editing = false, placeholder, menuAnchor = "caret", ...props },
   ref,
 ) {
   const view = useEditorView();
@@ -153,13 +156,10 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   if (!defined) throw new Error("Composer.Root: put defineComposer() in the editor's extension.");
   // What the box calls, connected again as any of it changes: no handler is ever a stale one.
   useLayoutEffect(
-    () => (view ? connectComposer(view, { onSend, onCancel, onEditLast, onFiles, upload }) : undefined),
-    [view, onSend, onCancel, onEditLast, onFiles, upload],
+    () => (view ? connectComposer(view, { onSend, onRefused, onCancel, onEditLast, onFiles, upload }) : undefined),
+    [view, onSend, onRefused, onCancel, onEditLast, onFiles, upload],
   );
-  useCommandEffect(useMemo(() => configureComposer({ editing, placeholder: placeholder ?? null }), [editing, placeholder]));
-  // Read once, as the box mounts.
-  const [focusOnMount] = useState(autoFocus);
-  useEffect(() => (view && focusOnMount ? focusWhenShown(view, focusOnMount === "start" ? "start" : "end") : undefined), [view, focusOnMount]);
+  useCommandEffect(configureComposer({ editing, placeholder: placeholder ?? null }), [editing, placeholder]);
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const boxRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -174,6 +174,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   const focused = useTextFocus(view);
   const empty = useEditorState(isEmpty);
   const pending = useEditorState(isPending);
+  const refused = useEditorState((state) => sendRefusalOf(state) !== null);
   const disabled = !useEditable();
   const files = useEditorState((state) => attachmentsOf(state).length);
   const context = useMemo(() => ({ editing, placeholder, multiline, focused, menuAnchor: anchor }), [editing, placeholder, multiline, focused, anchor]);
@@ -187,6 +188,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
         data-disabled={disabled || undefined}
         data-editing={editing || undefined}
         data-pending={pending || undefined}
+        data-refused={refused || undefined}
         data-attachments={files || undefined}
         data-menu-anchor={typeof menuAnchor === "string" ? menuAnchor : "element"}
         {...props}
@@ -196,15 +198,28 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   );
 });
 
-/** Props for `Composer.Content`: `Editor.Content`'s. */
-export type ContentProps = ComponentProps<typeof Editor.Content>;
+/** Props for `Composer.Content`: `Editor.Content`'s, with `autoFocus` that places the caret. */
+export type ContentProps = Omit<ComponentProps<typeof Editor.Content>, "autoFocus"> & {
+  /**
+   * Focus the text as it mounts, as an input's `autoFocus` does: the caret at its end (`true` or
+   * `"end"`, for an edit that goes on from what was sent), or at its start (`"start"`). Read once. It
+   * tries again on each frame, for a moment, while the text can't take focus yet (laid out hidden
+   * first, in a popover that is opening).
+   */
+  autoFocus?: boolean | "start" | "end";
+};
 
 /**
  * The text: `Editor.Content`, named by the box's placeholder unless it has an `aria-label` of its
- * own. For a view you own and draw yourself, leave it out.
+ * own, and focused as it mounts with `autoFocus`. For a view you own and draw yourself, leave it out,
+ * and focus your view yourself.
  */
-export function Content(props: ContentProps) {
+export function Content({ autoFocus, ...props }: ContentProps) {
   const { placeholder } = useContext(ComposerContext) ?? {};
+  const view = useEditorView();
+  // Read once, as the text mounts.
+  const [focusOnMount] = useState(autoFocus);
+  useEffect(() => (view && focusOnMount ? focusWhenShown(view, focusOnMount === "start" ? "start" : "end") : undefined), [view, focusOnMount]);
   return <Editor.Content aria-label={placeholder} {...props} />;
 }
 
@@ -230,9 +245,10 @@ export const End = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(f
 
 /**
  * Sends the message, or saves the edit: named Send, or Save while editing (`ComposerLabels`). It runs
- * `sendMessage`, as the send key does, so the command's handlers (a length limit) apply to it too.
- * Disabled while there is nothing to send or a send is pending (`data-pending`). Pressing it leaves
- * focus in the text.
+ * `sendMessage`, as the send key does, so the command's handlers apply to it too. Disabled while there
+ * is nothing to send or a send is pending (`data-pending`). A message a `refuseSend` rule holds back
+ * leaves it enabled, with `data-refused`: pressing it refuses the send, and `onRefused` says why.
+ * Pressing it leaves focus in the text.
  */
 export const Send = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(function Send({ disabled, onMouseDown, onClick, ...props }, ref) {
   const composer = useComposer();
@@ -243,9 +259,10 @@ export const Send = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"butt
       data-slot="composer-send"
       aria-label={composer.isEditing ? labels.save : labels.send}
       data-pending={composer.isPending || undefined}
+      data-refused={composer.refusal !== null || undefined}
       {...props}
       ref={ref}
-      disabled={disabled || !composer.canSend}
+      disabled={disabled || (!composer.canSend && composer.refusal === null)}
       onMouseDown={(e) => {
         e.preventDefault();
         onMouseDown?.(e);

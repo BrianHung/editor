@@ -6,7 +6,7 @@ import { emojiStorePlugin, emojiStoreOf } from "./store";
 export { insertEmoji } from "./commands";
 export { type EmojiCompletion, type EmojiCompletionsOptions, emojiCompletions } from "./completions";
 export { type EmojiMatch, type SearchEmojiOptions, searchEmoji } from "./search";
-export { emojiStoreOf, supplyEmojiStore } from "./store";
+export { configureEmojiCompletions, emojiStoreOf, supplyEmojiStore } from "./store";
 
 /** Options for `defineEmoji`. */
 export interface EmojiOptions {

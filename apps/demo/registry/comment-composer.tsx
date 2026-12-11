@@ -1,7 +1,7 @@
 "use client";
 
 import { defineComposer, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
-import { ComposerLabels } from "@editor-components/composer/react";
+import { type Composer, ComposerLabels } from "@editor-components/composer/react";
 import { type Content, type Extension, union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { type ReactNode, useContext, useState } from "react";
@@ -18,6 +18,8 @@ export interface CommentComposerProps extends MessageComposerProps {
   actions?: ReactNode;
   /** Menus: `<MentionMenu sections={…} />` for people and pages. */
   children?: ReactNode;
+  /** Focus the text as it mounts: the caret at the end (`true`), or the start (`"start"`). Read once. */
+  autoFocus?: Composer.ContentProps["autoFocus"];
 }
 
 /** Send, or Save while editing: an arrow in a circle, or the word in a pill. */
@@ -38,13 +40,13 @@ function CommentSend() {
  * line, and with `editing` and `defaultContent` it starts with the comment, has Cancel and Save, and
  * Escape cancels.
  */
-export function CommentComposer({ extension, defaultContent, menuSide = "bottom", attached, actions, children, ...props }: CommentComposerProps) {
+export function CommentComposer({ extension, defaultContent, menuSide = "bottom", attached, actions, autoFocus, children, ...props }: CommentComposerProps) {
   const [made] = useState(() => extension ?? union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage()));
   return (
     <Editor.Root extension={made} defaultContent={defaultContent}>
       <MessageComposer menuSide={menuSide} {...props}>
         {attached && <MessageComposer.Header>{attached}</MessageComposer.Header>}
-        <MessageComposer.Content />
+        <MessageComposer.Content autoFocus={autoFocus} />
         <MessageComposer.Footer>
           <MessageComposer.Start />
           <MessageComposer.End className="gap-1">

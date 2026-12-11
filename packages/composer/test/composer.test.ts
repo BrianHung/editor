@@ -26,8 +26,10 @@ import {
   newLine,
   newLineOnEnter,
   newLineOnShiftEnter,
+  refuseSend,
   send,
   sendMessage,
+  sendRefusalOf,
   sendOnEnter,
   sendOnModEnter,
   trayFocusRequested,
@@ -480,6 +482,39 @@ test("continueListOnSend is the keys' only: sendMessage run another way (a butto
   run(sendMessage);
   await settle();
   expect(texts(onSend)).toEqual(["one\ntwo"]);
+});
+
+test("refuseSend holds a message back from every send: a dry run only answers, and a refused send tells onRefused why, once", async () => {
+  const onSend = sender();
+  const onRefused = vi.fn();
+  const rule = vi.fn((state: import("prosemirror-state").EditorState) => (state.doc.textContent.length > 5 ? "Too long" : null));
+  const { view, type, press, run } = box(
+    { onSend, onRefused },
+    refuseSend(rule),
+    refuseSend((state) => (state.doc.textContent.length > 5 ? "Second" : null)),
+  );
+  // Nothing to send: no rule is asked, and nothing is refused.
+  expect(sendRefusalOf(view.state)).toBeNull();
+  type("far too long");
+  // The first rule that gives a reason wins.
+  expect(sendRefusalOf(view.state)).toBe("Too long");
+  // Asked without dispatch, as a Send button asks, nothing sends and nothing is said.
+  expect(send()(view.state)).toBe(false);
+  expect(sendMessage(view.state, undefined, view)).toBe(true);
+  await settle();
+  expect(onRefused).not.toHaveBeenCalled();
+  press("Enter");
+  run(sendMessage);
+  await settle();
+  expect(onRefused.mock.calls).toEqual([["Too long"], ["Too long"]]);
+  expect(onSend).not.toHaveBeenCalled();
+  expect(view.state.doc.textContent).toBe("far too long");
+  view.dispatch(view.state.tr.delete(4, view.state.doc.content.size));
+  expect(sendRefusalOf(view.state)).toBeNull();
+  press("Enter");
+  await settle();
+  expect(texts(onSend)).toEqual(["far"]);
+  expect(onRefused).toHaveBeenCalledTimes(2);
 });
 
 test("cancelEdit runs onCancel only while editing", async () => {

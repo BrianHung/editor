@@ -11,6 +11,7 @@ import {
   retryAttachment,
   send,
   sendMessage,
+  sendRefusalOf,
 } from "@editor-components/composer";
 import { useCommand, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { Command } from "prosemirror-state";
@@ -48,8 +49,10 @@ export interface UseComposer {
    * menu opens at its own anchor (`anchor={menuAnchor ?? useAutocomplete().anchor}`).
    */
   menuAnchor: Element | VirtualAnchor | null;
-  /** Whether `send()` would send: something to send, every file uploaded, nothing pending, not disabled. */
+  /** Whether `send()` would send: something to send, every file uploaded, nothing pending, not disabled, and no `refuseSend` rule holding it back. */
   canSend: boolean;
+  /** Why the message can't go, from a `refuseSend` rule, or null: for a hint beside the box ("1 character too long"). */
+  refusal: string | null;
   /** The files in the tray, each with its upload's status and progress. */
   attachments: readonly Attachment[];
   /** Put files in the tray, from a picker of yours: they start uploading. Returns whether they went in. */
@@ -60,7 +63,8 @@ export interface UseComposer {
   retry(id: string): boolean;
   /**
    * Send the message, or save the edit, as the send key does: it runs `sendMessage`, so the command's
-   * handlers (a length limit) apply. Returns whether it went.
+   * handlers apply, and a message a `refuseSend` rule holds back is refused, for `onRefused` to say
+   * why. Returns whether it went.
    */
   send(): boolean;
   /** Leave the edit without saving, as Escape does (`cancelEdit`). */
@@ -95,6 +99,7 @@ export function useComposer(): UseComposer {
   const editing = useEditorState((state) => !!composerOf(state)?.editing);
   const editable = useEditable();
   const canSend = useEditorState((state) => send()(state));
+  const refusal = useEditorState(sendRefusalOf);
   const attachments = useEditorState(attachmentsOf);
   return useMemo(
     () => ({
@@ -107,13 +112,15 @@ export function useComposer(): UseComposer {
       isDisabled: !editable,
       menuAnchor: context?.menuAnchor ?? null,
       canSend,
+      refusal,
       attachments,
       addFiles: (files: Iterable<File>) => run(addAttachments(files)),
       removeAttachment: (id: string) => run(removeAttachment(id)),
       retry: (id: string) => run(retryAttachment(id)),
       send: () => {
-        // Nothing to send: the send key's command still claims its key, so ask `send()` first.
-        if (!view || !send()(view.state)) return false;
+        // Nothing to send: the send key's command still claims its key, so ask first. A refused
+        // message goes on to the command, which tells `onRefused`.
+        if (!view || (!send()(view.state) && sendRefusalOf(view.state) === null)) return false;
         run(sendMessage);
         // A message that went is pending until its `onSend` settles, which is never before now.
         return isPending(view.state);
@@ -127,6 +134,6 @@ export function useComposer(): UseComposer {
         run(setContent(content));
       },
     }),
-    [context, empty, pending, editing, editable, canSend, attachments, run, view],
+    [context, empty, pending, editing, editable, canSend, refusal, attachments, run, view],
   );
 }

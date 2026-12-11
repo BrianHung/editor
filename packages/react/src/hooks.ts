@@ -15,7 +15,7 @@ import {
 } from "@editor-components/core";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
+import { type DependencyList, useCallback, useMemo, useRef, useSyncExternalStore } from "react";
 import { useEditorContext } from "./context";
 import { useIsomorphicLayoutEffect } from "./layout-effect";
 
@@ -98,29 +98,34 @@ export function useCommand(): (command: Command) => boolean {
 }
 
 /**
- * Run `command` on the view once React has committed, and again whenever a new one is given, without
- * taking focus: what an effect would run, for state that follows a prop (a placeholder, the people
- * `@` offers). Pass a stable command (memoized, or made outside the component), or null for none:
+ * Run `command` on the view once React has committed, and again whenever `deps` change, without
+ * taking focus: `useEffect` for a command, for state that follows a prop (a placeholder, the people
+ * `@` offers). Each run is the latest render's command, so it can be made inline; null runs nothing.
  *
  * ```tsx
- * useCommandEffect(useMemo(() => setPeople(people), [people]));
+ * useCommandEffect(setPeople(people), [people]);
  * ```
  *
  * A dispatch from a layout effect would flush React in the middle of its commit, so it runs just
- * after, on a view that is still mounted. For a command from an event handler, use `useCommand`.
+ * after, on a view that is still mounted, and before a key can reach it. For a command from an
+ * event handler, use `useCommand`.
  */
-export function useCommandEffect(command: Command | null | undefined): void {
+export function useCommandEffect(command: Command | null | undefined, deps: DependencyList): void {
   const { view } = useEditorContext("useCommandEffect");
+  const latest = useRef(command);
+  latest.current = command;
+  // `deps` stand for the command, which is read from `latest` as it runs.
   useIsomorphicLayoutEffect(() => {
-    if (!view || !command) return;
+    if (!view) return;
     let live = true;
     queueMicrotask(() => {
-      if (live && !view.isDestroyed) command(view.state, view.dispatch, view);
+      const run = latest.current;
+      if (live && run && !view.isDestroyed) run(view.state, view.dispatch, view);
     });
     return () => {
       live = false;
     };
-  }, [view, command]);
+  }, [view, ...deps]);
 }
 
 /**

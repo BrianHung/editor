@@ -2,7 +2,7 @@ import type { Completion, CompletionContext, CompletionResult, CompletionSource 
 import type { EditorView } from "prosemirror-view";
 import { insertEmoji } from "./commands";
 import { type EmojiMatch, findEmoji, type SearchEmojiOptions } from "./search";
-import { emojiStoreOf } from "./store";
+import { configuredCompletionsOf, emojiStoreOf } from "./store";
 
 /** An emoji as `@editor-components/autocomplete` offers it: its shortcode as the label, and the match. */
 export interface EmojiCompletion extends Completion {
@@ -23,6 +23,12 @@ export interface EmojiCompletionsOptions {
   matchBy?: SearchEmojiOptions["matchBy"];
 }
 
+/** Every source `emojiCompletions` made, so `useEmojiCompletions` knows one the editor's owner put in its state. */
+const made = new WeakSet<object>();
+
+/** Whether `emojiCompletions` made `source`. */
+export const isEmojiCompletions = (source: CompletionSource): boolean => made.has(source);
+
 /** What a shortcode can hold; anything else after the colon (`:)`, `:-/`) is an emoticon, and offers nothing. */
 const SHORTCODE_TEXT = /^[\p{L}\p{M}\p{N}_+\-']*$/u;
 
@@ -30,10 +36,16 @@ const SHORTCODE_TEXT = /^[\p{L}\p{M}\p{N}_+\-']*$/u;
  * The `:` completions, for `@editor-components/autocomplete`: emoji whose shortcodes (or, by
  * search, names and keywords) match what follows the colon, best first. Picking one counts it as
  * used and inserts it. Offers nothing for an emoticon (`:)`), so the keys after one reach the
- * editor, and loads the data, then answers, when it hasn't loaded yet.
+ * editor, and loads the data, then answers, when it hasn't loaded yet. `options` are its defaults:
+ * what `configureEmojiCompletions` (`useEmojiCompletions(options)` in React) sets while the editor
+ * runs wins over them, option by option.
  */
-export function emojiCompletions({ limit = 8, minQuery = 2, matchBy }: EmojiCompletionsOptions = {}): CompletionSource<EmojiCompletion> {
-  return (ctx: CompletionContext) => {
+export function emojiCompletions(options: EmojiCompletionsOptions = {}): CompletionSource<EmojiCompletion> {
+  const source = (ctx: CompletionContext) => {
+    const configured = configuredCompletionsOf(ctx.state);
+    const limit = configured.limit ?? options.limit ?? 8;
+    const minQuery = configured.minQuery ?? options.minQuery ?? 2;
+    const matchBy = configured.matchBy ?? options.matchBy;
     const at = ctx.trigger(":");
     if (!at || [...at.query].length < minQuery || !SHORTCODE_TEXT.test(at.query)) return null;
     const store = emojiStoreOf(ctx.state);
@@ -59,4 +71,6 @@ export function emojiCompletions({ limit = 8, minQuery = 2, matchBy }: EmojiComp
     if (store.status() === "ready") return answer();
     return store.load().then(() => (ctx.aborted ? null : answer()));
   };
+  made.add(source);
+  return source;
 }
