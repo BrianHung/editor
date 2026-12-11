@@ -22,6 +22,7 @@
   editor-components.columns,
   editor-components.comments,
   editor-components.review,
+  editor-components.message,
   editor-components.styles;
 
 @layer editor-components.base {
@@ -2091,5 +2092,39 @@
   :where([data-slot="editor-content"]) :where(del[data-id]) {
     color: var(--editor-suggestion-deleted);
     text-decoration: line-through;
+  }
+}
+
+@layer editor-components.message {
+  :where([data-slot="message"]) :where([data-slot="editor-content"]) {
+    font-family: var(--editor-message-font, var(--editor-font));
+    font-size: var(--editor-message-font-size, var(--editor-font-size));
+    line-height: var(--editor-message-line-height, var(--editor-line-height));
+    font-weight: var(--editor-message-font-weight, var(--editor-font-weight));
+  }
+  :where([data-slot="message"]) :where([data-slot="editor-content"]) > :where(* + *) {
+    margin-block-start: var(--editor-message-block-gap, var(--editor-block-gap));
+  }
+
+  /* After the last character while more is coming: a dot that pulses, still where motion is reduced. */
+  :where([data-slot="message-caret"]) {
+    display: inline-block;
+    inline-size: var(--editor-message-caret-size);
+    block-size: var(--editor-message-caret-size);
+    margin-inline-start: var(--editor-message-caret-gap);
+    border-radius: var(--editor-message-caret-radius);
+    background: var(--editor-message-caret-color);
+    vertical-align: baseline;
+    animation: editor-message-caret var(--editor-message-caret-duration) ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-slot="message-caret"]) {
+      animation: none;
+    }
+  }
+  @keyframes editor-message-caret {
+    50% {
+      opacity: 0.25;
+    }
   }
 }

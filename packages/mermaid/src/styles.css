@@ -22,6 +22,7 @@
   editor-components.columns,
   editor-components.comments,
   editor-components.review,
+  editor-components.message,
   editor-components.styles;
 
 @layer editor-components.mermaid {

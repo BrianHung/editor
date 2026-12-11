@@ -38,6 +38,7 @@
     "@editor-components/media": "^1.0.0-alpha.0",
     "@editor-components/mentions": "^1.0.0-alpha.0",
     "@editor-components/mermaid": "^1.0.0-alpha.0",
+    "@editor-components/message": "^1.0.0-alpha.0",
     "@editor-components/page": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
     "@editor-components/review": "^1.0.0-alpha.0",

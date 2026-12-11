@@ -21,6 +21,7 @@
   editor-components.columns,
   editor-components.comments,
   editor-components.review,
+  editor-components.message,
   editor-components.styles;
 
 @layer editor-components.tokens {
@@ -581,6 +582,26 @@
     --editor-attachment-radius: 0.625rem;
     --editor-attachment-background: light-dark(#f5f5f5, #262626);
     --editor-attachment-border: light-dark(#e5e5e5, #2e2e2e);
+
+    /* A message shown, from @editor-components/message. Its text is the editor's; unset, with
+       fallbacks: --editor-message-font (to --editor-font), --editor-message-font-size (to
+       --editor-font-size), --editor-message-line-height (to --editor-line-height),
+       --editor-message-font-weight (to --editor-font-weight) and --editor-message-block-gap (to
+       --editor-block-gap) */
+    /* A message in a bubble (the registry's `variant="bubble"`): one's own, in a conversation */
+    --editor-message-bubble-background: light-dark(#f5f5f5, #262626);
+    --editor-message-bubble-foreground: inherit;
+    --editor-message-bubble-radius: 1.125rem;
+    --editor-message-bubble-padding: 0.5rem 1rem;
+    --editor-message-bubble-max-width: 80%;
+    /* Unset: --editor-message-bubble-font-size and --editor-message-bubble-line-height. A bubble's
+       text is the editor's own, as in the box that wrote it, not a reply's --editor-message-* */
+    /* The caret after the last character while a message streams: a dot that pulses */
+    --editor-message-caret-size: 0.625em;
+    --editor-message-caret-gap: 0.25em;
+    --editor-message-caret-radius: 9999px;
+    --editor-message-caret-color: currentColor;
+    --editor-message-caret-duration: 1.2s;
 
     /* Mentions in the text, from @editor-components/mentions */
     --editor-mention-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.08));

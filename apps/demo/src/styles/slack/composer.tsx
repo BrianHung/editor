@@ -55,11 +55,17 @@ export function slackMessage() {
       }),
       Priority.high,
     ),
+    slackText(),
+  );
+}
+
+/** What a Slack message holds: the message's blocks, `#` channels and `@here`, headings and rules. The box's and a sent message's. */
+export const slackText = () =>
+  union(
     defineMessage({ mentions: { kinds: { ...defaultMentionKinds, channel: { prefix: "#" }, broadcast: { prefix: "@" } } } }),
     defineHeading(),
     defineHorizontalRule(),
   );
-}
 
 /**
  * Slack's box: the formatting row, the text, then attach, formatting, emoji, @, clips and shortcuts

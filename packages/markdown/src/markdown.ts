@@ -11,6 +11,10 @@ interface Compiled {
   serializer: MarkdownSerializer;
   parser: MarkdownParser;
   frontMatter: readonly FrontMatterRule[];
+  /** markdown-it with the rules' plugins: the parser's own tokenizer. */
+  md: ReturnType<typeof MarkdownIt>;
+  /** The parser's token specs over a tokenizer that hands back the tokens it is given: tokens already made into nodes. */
+  fromTokens: (tokens: Token[]) => Node;
 }
 
 const compiled = new WeakMap<readonly MarkdownRule[], Compiled>();
@@ -107,9 +111,34 @@ function compile(schema: Schema, rules: readonly MarkdownRule[]): Compiled {
     marks,
     { escapeExtraCharacters: escapes(rules), strict: false },
   );
-  done = { serializer, parser: new MarkdownParser(schema, md, tokens), frontMatter: rules.flatMap((r) => (r.frontMatter ? [r.frontMatter] : [])) };
+  // A second markdown-it whose parse is the tokens handed to it, so tokens already made (a stream's
+  // blocks, one at a time) become nodes by the same specs.
+  let given: Token[] = [];
+  const replay = MarkdownIt();
+  replay.parse = () => given;
+  const replayed = new MarkdownParser(schema, replay, tokens);
+  const fromTokens = (list: Token[]) => {
+    given = list;
+    try {
+      return replayed.parse("");
+    } finally {
+      given = [];
+    }
+  };
+  done = {
+    serializer,
+    parser: new MarkdownParser(schema, md, tokens),
+    frontMatter: rules.flatMap((r) => (r.frontMatter ? [r.frontMatter] : [])),
+    md,
+    fromTokens,
+  };
   compiled.set(rules, done);
   return done;
+}
+
+/** @internal The markdown-it and token conversion `schema`'s rules make, for `streamMarkdown`. */
+export function compiledFor(schema: Schema): Pick<Compiled, "md" | "fromTokens"> {
+  return compile(schema, rulesOf(schema));
 }
 
 const FRONT_MATTER = /^---[ \t]*\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/;

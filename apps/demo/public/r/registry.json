@@ -954,6 +954,31 @@
       ]
     },
     {
+      "name": "message",
+      "type": "registry:block",
+      "title": "Message",
+      "description": "A message shown, not edited: a document or Markdown, finished or streaming token by token, with the composer's schema and node views (mentions, code blocks with Copy). Plain, or in a bubble. defineMessageView() is defineMessage() with its Markdown and code block views.",
+      "dependencies": [
+        "@editor-components/code-block@1.0.0-alpha.0",
+        "@editor-components/core@1.0.0-alpha.0",
+        "@editor-components/extensions@1.0.0-alpha.0",
+        "@editor-components/markdown@1.0.0-alpha.0",
+        "@editor-components/mentions@1.0.0-alpha.0",
+        "@editor-components/message@1.0.0-alpha.0",
+        "@editor-components/react@1.0.0-alpha.0"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://editor-components.brianhung.me/r/message-composer.json"
+      ],
+      "files": [
+        {
+          "path": "registry/message.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "column-controls",
       "type": "registry:ui",
       "title": "Column Controls",

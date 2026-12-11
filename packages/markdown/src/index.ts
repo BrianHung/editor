@@ -24,3 +24,4 @@ export {
 } from "./syntax";
 export type { MarkdownSerializerState, ParseSpec } from "prosemirror-markdown";
 export type { StateCore, Token } from "markdown-it";
+export { type MarkdownStream, streamMarkdown } from "./stream";

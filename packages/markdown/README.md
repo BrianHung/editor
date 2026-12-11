@@ -82,6 +82,18 @@ Lossless means `fromMarkdown(toMarkdown(doc))` gives `doc` back.
 
 Block ids are left out: a document read from Markdown is new content, and `defineBlockIds` gives its blocks ids.
 
+## Streaming
+
+```ts
+import { streamMarkdown } from "@editor-components/markdown";
+
+const stream = streamMarkdown(schema);
+for await (const chunk of reply) render(stream.push(chunk));
+render(stream.done());
+```
+
+`streamMarkdown(schema)` reads Markdown as it arrives, for an AI reply. `push(chunk)` adds text and gives the document so far. Only the blocks still being written are parsed again, so each push costs about as much as the last block, and the blocks before it are the same nodes as before. The block being written reads as it will once finished: an open `**`, `` ` `` or link is closed, and a line that is only a marker (`-`, `1.`, `#`) waits for its text. `done()` gives the document exactly as `fromMarkdown` reads the whole text, keeping the nodes that read the same. `@editor-components/message` draws it.
+
 ## The clipboard
 
 ```ts

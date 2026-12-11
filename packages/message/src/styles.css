@@ -1,0 +1,62 @@
+/*
+ * @editor-components/message's styles: a message's text, and the caret while it streams, from the
+ * tokens in @editor-components/react/tokens.css. The text is an editor's (`[data-slot=editor-content]`),
+ * drawn by base.css and each package's styles; inside `[data-slot=message]` it takes the message's own
+ * font and spacing where a style sets them. Every rule is in the `editor-components.message` layer,
+ * so any CSS of yours wins. Import it with tokens.css and @editor-components/react/base.css, in any
+ * order (after tailwindcss, with Tailwind).
+ */
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.message,
+  editor-components.styles;
+
+@layer editor-components.message {
+  :where([data-slot="message"]) :where([data-slot="editor-content"]) {
+    font-family: var(--editor-message-font, var(--editor-font));
+    font-size: var(--editor-message-font-size, var(--editor-font-size));
+    line-height: var(--editor-message-line-height, var(--editor-line-height));
+    font-weight: var(--editor-message-font-weight, var(--editor-font-weight));
+  }
+  :where([data-slot="message"]) :where([data-slot="editor-content"]) > :where(* + *) {
+    margin-block-start: var(--editor-message-block-gap, var(--editor-block-gap));
+  }
+
+  /* After the last character while more is coming: a dot that pulses, still where motion is reduced. */
+  :where([data-slot="message-caret"]) {
+    display: inline-block;
+    inline-size: var(--editor-message-caret-size);
+    block-size: var(--editor-message-caret-size);
+    margin-inline-start: var(--editor-message-caret-gap);
+    border-radius: var(--editor-message-caret-radius);
+    background: var(--editor-message-caret-color);
+    vertical-align: baseline;
+    animation: editor-message-caret var(--editor-message-caret-duration) ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-slot="message-caret"]) {
+      animation: none;
+    }
+  }
+  @keyframes editor-message-caret {
+    50% {
+      opacity: 0.25;
+    }
+  }
+}

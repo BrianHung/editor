@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "message",
+  "title": "Message",
+  "description": "A message shown, not edited: a document or Markdown, finished or streaming token by token, with the composer's schema and node views (mentions, code blocks with Copy). Plain, or in a bubble. defineMessageView() is defineMessage() with its Markdown and code block views.",
+  "dependencies": [
+    "@editor-components/code-block@1.0.0-alpha.0",
+    "@editor-components/core@1.0.0-alpha.0",
+    "@editor-components/extensions@1.0.0-alpha.0",
+    "@editor-components/markdown@1.0.0-alpha.0",
+    "@editor-components/mentions@1.0.0-alpha.0",
+    "@editor-components/message@1.0.0-alpha.0",
+    "@editor-components/react@1.0.0-alpha.0"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://editor-components.brianhung.me/r/message-composer.json"
+  ],
+  "files": [
+    {
+      "path": "registry/message.tsx",
+      "content": "\"use client\";\n\nimport { defineCodeBlockMarkdown } from \"@editor-components/code-block/markdown\";\nimport { defineCodeBlockViews } from \"@editor-components/code-block/react\";\nimport { union } from \"@editor-components/core\";\nimport { defineExtensionsMarkdown } from \"@editor-components/extensions/markdown\";\nimport { defineMentionsMarkdown } from \"@editor-components/mentions/markdown\";\nimport { Message as MessagePrimitive } from \"@editor-components/message/react\";\nimport type { ComponentProps } from \"react\";\nimport { defineMessage, type MessageOptions } from \"@/components/message-composer\";\nimport { cn } from \"@/lib/utils\";\n\n/**\n * A message as it is shown: the box's nodes and marks (`defineMessage`, with the same options as the\n * box, so a sent message draws as it was written), their Markdown, for a reply that comes as\n * Markdown, and code blocks drawn with their language and Copy. Make it once, outside the component:\n * every message drawn with it shares its schema.\n */\nexport function defineMessageView(options: MessageOptions = {}) {\n  return union(\n    defineMessage(options),\n    defineCodeBlockViews(),\n    defineExtensionsMarkdown(),\n    defineCodeBlockMarkdown(),\n    defineMentionsMarkdown({ kinds: options.mentions?.kinds }),\n  );\n}\n\nexport interface MessageProps extends ComponentProps<typeof MessagePrimitive.Root> {\n  /**\n   * `plain`, text on the page (a reply, a channel's message), or `bubble`, at the end of its row in a\n   * bubble (your own, in a conversation), by the --editor-message-bubble-* tokens.\n   */\n  variant?: \"plain\" | \"bubble\";\n}\n\n/**\n * A message, finished or streaming: `<Message extension={view} markdown={reply} streaming />`. Its\n * text is `Message.Content` by default; give children to put a name, a time or actions around it.\n * The text reads the --editor-message-* tokens (its font, size, weight, line height and the gap\n * between its blocks, each the editor's own when unset), and a caret follows the last character\n * while it streams.\n */\nfunction Root({ variant = \"plain\", className, children, ...props }: MessageProps) {\n  return (\n    <MessagePrimitive.Root\n      data-variant={variant}\n      className={cn(\n        \"min-w-0\",\n        variant === \"bubble\" &&\n          \"ml-auto w-fit max-w-(--editor-message-bubble-max-width) rounded-editor-message-bubble bg-editor-message-bubble-background p-(--editor-message-bubble-padding) text-editor-message-bubble-foreground\",\n        // A bubble's text is the box's own (the editor's font, weight and gaps), at the bubble's size where a style sets one.\n        variant === \"bubble\" &&\n          \"[--editor-message-block-gap:initial] [--editor-message-font-size:var(--editor-message-bubble-font-size)] [--editor-message-font-weight:initial] [--editor-message-font:initial] [--editor-message-line-height:var(--editor-message-bubble-line-height)]\",\n        className,\n      )}\n      {...props}\n    >\n      {children ?? <Content />}\n    </MessagePrimitive.Root>\n  );\n}\n\n/** The message's text. */\nfunction Content({ className, ...props }: ComponentProps<typeof MessagePrimitive.Content>) {\n  return <MessagePrimitive.Content className={cn(\"break-words\", className as string)} {...props} />;\n}\n\nexport const Message = Object.assign(Root, { Content });\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:block"
+}

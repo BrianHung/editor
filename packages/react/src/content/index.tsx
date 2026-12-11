@@ -1,5 +1,5 @@
 import type { EditorMode } from "@editor-components/core";
-import { ProseMirrorDoc } from "@handlewithcare/react-prosemirror";
+import { ProseMirrorDoc, useIsEditorStatic } from "@handlewithcare/react-prosemirror";
 import { type ComponentProps, createContext, useContext } from "react";
 import { useMode } from "../hooks";
 
@@ -24,8 +24,10 @@ export const ModeLabels = createContext<ModeLabels>(defaultModeLabels);
  * `aria-activedescendant` at an option while focus stays here. Outside the `"edit"` mode it has
  * `aria-readonly` (in `"comment"` and `"view"`), `data-mode`, and the mode's label as its
  * `aria-description`. Style it with `[data-slot=editor-content]`; it has no classes of its own.
+ * Under `Editor.Static` it is the text and no more: no role, as any page's.
  */
 export function Content(props: ContentProps) {
   const description = useContext(ModeLabels)[useMode()] || undefined;
+  if (useIsEditorStatic()) return <ProseMirrorDoc data-slot="editor-content" {...props} />;
   return <ProseMirrorDoc role="textbox" aria-multiline="true" aria-description={description} data-slot="editor-content" {...props} />;
 }

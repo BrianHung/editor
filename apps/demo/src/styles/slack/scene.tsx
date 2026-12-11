@@ -1,6 +1,6 @@
 import { Editor } from "@editor-components/react";
-import { DOMSerializer, type Node } from "prosemirror-model";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { Node } from "prosemirror-model";
+import { useEffect, useRef, useState } from "react";
 import { SFBubbleLeft } from "sf-symbols-lib/monochrome/SFBubbleLeft";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFDocumentBadgePlus } from "sf-symbols-lib/monochrome/SFDocumentBadgePlus";
@@ -9,23 +9,27 @@ import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { cn } from "@/lib/utils";
 import { ld, SceneFrame } from "../kit";
 import { people } from "../people";
+import { Message } from "@/components/message";
 import { MessageComposer } from "@/components/message-composer";
-import { SlackComposer, slackMessage } from "./composer";
+import { SlackComposer, slackMessage, slackText } from "./composer";
 
-type Message = { id: number; author: string; color: string; time: string; text: string; doc?: Node };
+/** A message: its text, and its document, as the box wrote it or as a plain line. */
+type Post = { id: number; author: string; color: string; time: string; text: string; doc: Node | Record<string, unknown> };
 
-const INITIAL: Message[] = [
-  { id: 1, author: "Grace Hopper", color: "#2d9ee0", time: "9:58 AM", text: "standup in 2, who's taking notes?" },
-  { id: 2, author: "Alan Turing", color: "#1264a3", time: "9:59 AM", text: "I can." },
-  { id: 3, author: "Alan Turing", color: "#1264a3", time: "9:59 AM", text: "Agenda's in the canvas." },
-  {
-    id: 4,
-    author: "Ada Lovelace",
-    color: "#e8912d",
-    time: "10:02 AM",
-    text: "Shipping the editor gallery today 🎉 Try ⌘B, a list, or an @mention in the box below.",
-  },
+/** A plain message as a document. */
+const plain = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: text ? [{ type: "text", text }] : [] }] });
+
+const post = (id: number, author: string, color: string, time: string, text: string): Post => ({ id, author, color, time, text, doc: plain(text) });
+
+const INITIAL: Post[] = [
+  post(1, "Grace Hopper", "#2d9ee0", "9:58 AM", "standup in 2, who's taking notes?"),
+  post(2, "Alan Turing", "#1264a3", "9:59 AM", "I can."),
+  post(3, "Alan Turing", "#1264a3", "9:59 AM", "Agenda's in the canvas."),
+  post(4, "Ada Lovelace", "#e8912d", "10:02 AM", "Shipping the editor gallery today 🎉 Try ⌘B, a list, or an @mention in the box below."),
 ];
+
+/** Messages as the box draws them: its marks, lists, quotes, code, mentions, headings and rules. */
+const VIEW = slackText();
 
 const MUTED = ld("#616061", "#ababad");
 const DIVIDER = ld("#dddddd", "#35373b");
@@ -74,7 +78,7 @@ export function SlackScene() {
                     {m.time.replace(/ [AP]M$/, "")}
                   </span>
                   <div className="min-w-0 flex-1">
-                    {editing === m.id ? <EditBox message={m} onSave={save} onCancel={() => setEditing(null)} /> : <MessageText text={m.text} doc={m.doc} />}
+                    {editing === m.id ? <EditBox message={m} onSave={save} onCancel={() => setEditing(null)} /> : <MessageText doc={m.doc} />}
                   </div>
                 </div>
               ) : (
@@ -93,7 +97,7 @@ export function SlackScene() {
                         {m.time}
                       </span>
                     </div>
-                    {editing === m.id ? <EditBox message={m} onSave={save} onCancel={() => setEditing(null)} /> : <MessageText text={m.text} doc={m.doc} />}
+                    {editing === m.id ? <EditBox message={m} onSave={save} onCancel={() => setEditing(null)} /> : <MessageText doc={m.doc} />}
                   </div>
                 </div>
               );
@@ -141,14 +145,11 @@ function Tabs() {
 /** You, in the demo: the messages ↑ edits. */
 const ME = "Ada Lovelace";
 
-/** A plain message as a document, to edit. */
-const plain = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: text ? [{ type: "text", text }] : [] }] });
-
 /** Your message, open to edit in place: Slack's keys, with Cancel and Save; Escape cancels, Enter saves. */
-function EditBox({ message, onSave, onCancel }: { message: Message; onSave: (id: number, text: string, doc: Node) => void; onCancel: () => void }) {
+function EditBox({ message, onSave, onCancel }: { message: Post; onSave: (id: number, text: string, doc: Node) => void; onCancel: () => void }) {
   const [extension] = useState(slackMessage);
   return (
-    <Editor.Root extension={extension} defaultContent={message.doc ?? plain(message.text)}>
+    <Editor.Root extension={extension} defaultContent={message.doc}>
       <MessageComposer editing autoFocus onSend={({ text, doc }) => onSave(message.id, text, doc)} onCancel={onCancel} className="mt-1">
         <MessageComposer.Content className="min-h-[38.5px] py-2" />
         <MessageComposer.Footer className="px-1.5 py-1.5">
@@ -163,22 +164,17 @@ function EditBox({ message, onSave, onCancel }: { message: Message; onSave: (id:
   );
 }
 
-/** A message's text: as typed, or as the box drew it (marks, lists, mentions) for one just sent. */
-function MessageText({ text, doc }: { text: string; doc?: Node }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element || !doc) return;
-    element.replaceChildren(DOMSerializer.fromSchema(doc.type.schema).serializeFragment(doc.content, { document: element.ownerDocument }));
-  }, [doc]);
+/** A message's text, as the box drew it: marks, lists and mentions. */
+function MessageText({ doc }: { doc: Post["doc"] }) {
   return (
-    <div ref={ref} data-slot="message-text" className="whitespace-pre-wrap break-words text-[15px] leading-[22.5px]">
-      {doc ? null : text}
-    </div>
+    <Message extension={VIEW} content={doc}>
+      <div data-slot="message-text" className="whitespace-pre-wrap break-words text-[15px] leading-[22.5px]">
+        <Message.Content />
+      </div>
+    </Message>
   );
 }
 
-/** Measured in Slack's default theme: a sidebar tinted by the workspace's purple, the open channel in its deeper purple. */
 const SIDEBAR = { background: ld("rgb(254 252 255)", "rgb(30 15 33)"), color: ld("rgb(57 6 58 / 0.8)", "rgb(227 206 235 / 0.8)") };
 const SELECTED = { background: ld("#611f69", "#7d3986"), color: ld("#f9edff", "#efe1f5"), fontWeight: 700 };
 

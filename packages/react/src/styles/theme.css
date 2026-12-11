@@ -54,6 +54,9 @@
   --color-editor-send-disabled-background: var(--editor-send-disabled-background);
   --color-editor-send-disabled-foreground: var(--editor-send-disabled-foreground);
   --radius-editor-send: var(--editor-send-radius);
+  --color-editor-message-bubble-background: var(--editor-message-bubble-background);
+  --color-editor-message-bubble-foreground: var(--editor-message-bubble-foreground);
+  --radius-editor-message-bubble: var(--editor-message-bubble-radius);
   --color-editor-mention-background: var(--editor-mention-background);
   --color-editor-mention-foreground: var(--editor-mention-foreground);
   --radius-editor-mention: var(--editor-mention-radius);

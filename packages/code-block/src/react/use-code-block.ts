@@ -76,8 +76,9 @@ export function useCodeBlockState(): UseCodeBlock {
     },
     [view, editable, getPos],
   );
+  // The block's own text, which a view-less one (`Editor.Static`) has as well as an editor's.
+  const text = node.textContent;
   const copy = useCallback(() => {
-    const text = view?.state.doc.nodeAt(getPos())?.textContent ?? "";
     navigator.clipboard?.writeText(text).then(
       () => {
         setCopied(true);
@@ -87,7 +88,7 @@ export function useCodeBlockState(): UseCodeBlock {
       // Refused (no permission, or the page isn't focused): nothing was copied, so nothing shows.
       () => {},
     );
-  }, [view, getPos]);
+  }, [text]);
   const toggleWrap = useCallback(() => {
     if (editable && view) toggleCodeWrap(getPos())(view.state, view.dispatch);
   }, [view, editable, getPos]);

@@ -64,9 +64,12 @@ export function useEditorView(): EditorView | null {
   return useEditorContext("useEditorView").view;
 }
 
-/** The editor's mode (`Editor.Root`'s `mode`): `"edit"`, `"suggest"`, `"comment"` or `"view"`. */
+const viewing = (): EditorMode => "view";
+const never = () => false;
+
+/** The editor's mode (`Editor.Root`'s `mode`): `"edit"`, `"suggest"`, `"comment"` or `"view"`; always `"view"` under `Editor.Static`. */
 export function useMode(): EditorMode {
-  return useEditorState(modeOf);
+  return useEditorState(useEditorContext("useMode").drawnOnly ? viewing : modeOf);
 }
 
 /**
@@ -74,7 +77,7 @@ export function useMode(): EditorMode {
  * and `"view"` modes. A part hides or disables what would edit when it is false.
  */
 export function useEditable(): boolean {
-  return useEditorState(isEditable);
+  return useEditorState(useEditorContext("useEditable").drawnOnly ? never : isEditable);
 }
 
 /**

@@ -35,6 +35,7 @@ export const LAYERS = [
   "columns",
   "comments",
   "review",
+  "message",
   "styles",
 ];
 

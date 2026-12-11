@@ -1,4 +1,8 @@
-import { type ReactNode, useState } from "react";
+import { Priority, union, withPriority } from "@editor-components/core";
+import { defaultMentionKinds } from "@editor-components/mentions";
+import { defineNodeComponents } from "@editor-components/react";
+import type { Node } from "prosemirror-model";
+import { useState } from "react";
 import { SFArrowClockwise } from "sf-symbols-lib/monochrome/SFArrowClockwise";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFClock } from "sf-symbols-lib/monochrome/SFClock";
@@ -11,10 +15,11 @@ import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFSidebarLeft } from "sf-symbols-lib/monochrome/SFSidebarLeft";
 import { SFSpeakerWave2 } from "sf-symbols-lib/monochrome/SFSpeakerWave2";
 import { SFSquareAndArrowUp } from "sf-symbols-lib/monochrome/SFSquareAndArrowUp";
+import { defineMessageView, Message } from "@/components/message";
 import { ld, SceneFrame } from "../kit";
 import type { StyleComposerProps } from "../style";
 import { TEXT, MUTED, BORDER, HOVER, ACCENT, SERIF } from "./colors";
-import { ClaudeComposer, ClaudeTools, ModelChoiceProvider, ModelMenu, PermissionMenu } from "./composer";
+import { ClaudeComposer, ClaudeMention, ClaudeTools, ModelChoiceProvider, ModelMenu, PermissionMenu } from "./composer";
 
 function Spark({ size }: { size: number }) {
   return (
@@ -27,30 +32,35 @@ function Spark({ size }: { size: number }) {
   );
 }
 
-type Message = { id: number; role: "user" | "assistant"; content: ReactNode };
+/** A message: your own as the box's document, or Markdown, as a reply comes. */
+type Turn = { id: number; role: "user" | "assistant"; doc?: Node; markdown?: string };
 
-const CONVERSATION: Message[] = [
-  { id: 1, role: "user", content: "Can you turn my launch notes into a short checklist?" },
+/** Messages as the box writes them: its lists, code and chips; a reply's Markdown, and code blocks with Copy. */
+const VIEW = union(
+  withPriority(defineNodeComponents({ mention: ClaudeMention }), Priority.high),
+  defineMessageView({ mentions: { kinds: { ...defaultMentionKinds, skill: { prefix: "/" } } }, blocks: ["list", "code"] }),
+);
+
+const CONVERSATION: Turn[] = [
+  { id: 1, role: "user", markdown: "Can you turn my launch notes into a short checklist?" },
   {
     id: 2,
     role: "assistant",
-    content: (
-      <>
-        <p>Here's a checklist from your notes, in the order they need to happen:</p>
-        <ol className="list-decimal pl-6 [&>li]:mt-1.5 [&>li]:pl-1">
-          <li>Write the one-pager and share it for review</li>
-          <li>Freeze the gallery on Thursday</li>
-          <li>Ship once the error rate stays under 0.1% for a day</li>
-        </ol>
-        <p>Want me to add owners and dates to each step?</p>
-      </>
-    ),
+    markdown: [
+      "Here's a checklist from your notes, in the order they need to happen:",
+      "",
+      "1. Write the one-pager and share it for review",
+      "2. Freeze the gallery on Thursday",
+      "3. Ship once the error rate stays under 0.1% for a day",
+      "",
+      "Want me to add owners and dates to each step?",
+    ].join("\n"),
   },
 ];
 
 export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
-  const [messages, setMessages] = useState<Message[]>(view === "chat" ? CONVERSATION : []);
-  const send: StyleComposerProps["onSend"] = ({ text }) => setMessages((m) => [...m, { id: Date.now(), role: "user", content: text }]);
+  const [messages, setMessages] = useState<Turn[]>(view === "chat" ? CONVERSATION : []);
+  const send: StyleComposerProps["onSend"] = ({ doc }) => setMessages((m) => [...m, { id: Date.now(), role: "user", doc }]);
   const composer = messages.length ? (
     <div className="flex w-full flex-col gap-2">
       <ClaudeComposer docked placeholder="Reply" onSend={send} />
@@ -94,18 +104,10 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
             <div className="mx-auto flex max-w-[768px] flex-col gap-6 pt-4 pb-6">
               {messages.map((m) =>
                 m.role === "user" ? (
-                  <p
-                    key={m.id}
-                    className="ml-auto max-w-[85%] whitespace-pre-wrap rounded-xl px-4 py-3 text-[15px] leading-[21px]"
-                    style={{ background: ld("hsl(0 0% 4.3% / 0.05)", "hsl(0 0% 100% / 0.05)") }}
-                  >
-                    {m.content}
-                  </p>
+                  <Message key={m.id} variant="bubble" extension={VIEW} content={m.doc} markdown={m.markdown} />
                 ) : (
                   <div key={m.id}>
-                    <div className="flex flex-col gap-[11.25px] text-[15px] leading-[21px]" style={{ fontFamily: SERIF, fontWeight: 400 }}>
-                      {m.content}
-                    </div>
+                    <Message extension={VIEW} markdown={m.markdown ?? ""} />
                     <div className="-ml-1.5 mt-2 flex items-center" style={{ color: MUTED }} aria-hidden>
                       {[SFDocumentOnDocument, SFSpeakerWave2, SFHandThumbsup, SFHandThumbsdown, SFArrowClockwise].map((Icon, i) => (
                         // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of icons

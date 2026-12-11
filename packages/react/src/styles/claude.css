@@ -23,6 +23,7 @@
   editor-components.columns,
   editor-components.comments,
   editor-components.review,
+  editor-components.message,
   editor-components.styles;
 
 @layer editor-components.styles {
@@ -62,6 +63,17 @@
     --editor-foreground: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
     --editor-font-size: 15px;
     --editor-line-height: 21px;
+    /* Messages, as Claude shows them: a reply in its serif (Literata stands in for Anthropic Serif) at
+     * 400, its blocks 11.25px apart; your own in a gray bubble, 12px corners, 12px by 16px in, at most
+     * 85% wide, in the box's sans. */
+    --editor-message-font: Literata, ui-serif, Georgia, "Times New Roman", serif;
+    --editor-message-font-weight: 400;
+    --editor-message-block-gap: 11.25px;
+    --editor-message-bubble-background: light-dark(hsl(0 0% 4.3% / 0.05), hsl(0 0% 100% / 0.05));
+    --editor-message-bubble-foreground: inherit;
+    --editor-message-bubble-radius: 12px;
+    --editor-message-bubble-padding: 12px 16px;
+    --editor-message-bubble-max-width: 85%;
     --editor-muted: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
     --editor-code-caption-foreground: light-dark(#737373, #a3a3a3);
     --editor-mention-identifier-color: light-dark(#737373, #a3a3a3);

@@ -175,7 +175,7 @@ function TintedIcon({ Icon, tint, size = 16, className }: { Icon: Icon; tint?: T
  * A skill (`/morning`) or an artifact in the text: one unit the caret steps over, deleted by two
  * Backspaces (the first selects it). A skill's `/` is dimmed; an artifact has its icon.
  */
-const ClaudeMention = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function ClaudeMention({ nodeProps, children: _, ...props }, ref) {
+export const ClaudeMention = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function ClaudeMention({ nodeProps, children: _, ...props }, ref) {
   const { node, getPos } = nodeProps;
   const { id, kind, label } = node.attrs;
   const selected = useEditorState((state) => state.selection instanceof NodeSelection && state.selection.from === getPos());

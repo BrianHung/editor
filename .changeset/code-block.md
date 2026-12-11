@@ -7,3 +7,5 @@ First release. Code blocks with a language, indenting, soft wrap and a caption, 
 Breaking: `languageLabel`, `normalizeLanguage`, `codeCaptionFocusOf` and `clearCodeCaptionFocus` are no longer exported; `useCodeBlock().label` is the header's label, and commands store a language normalized.
 
 `defineCodeBlock()` adds the `"code"` block type to core's `blockTypes`, so `/` menus, "Turn into" and toolbars offer code blocks wherever the extension is.
+
+`useCodeBlock().copy` copies the block's own text, so Copy works in a block drawn without a view (`Editor.Static`).

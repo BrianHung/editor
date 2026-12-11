@@ -18,6 +18,7 @@
 @import "@editor-components/media/styles.css";
 @import "@editor-components/mentions/styles.css";
 @import "@editor-components/mermaid/styles.css";
+@import "@editor-components/message/styles.css";
 @import "@editor-components/page/styles.css";
 @import "@editor-components/review/styles.css";
 @import "@editor-components/table/styles.css";

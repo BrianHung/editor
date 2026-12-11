@@ -33,6 +33,7 @@ const STATES = new Set(
     "resizing",
     "selected",
     "small-text",
+    "streaming",
     "stuck",
     "submenu",
     "unsupported",

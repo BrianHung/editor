@@ -66,6 +66,7 @@ Every package is documented at [editor-components.brianhung.me](https://editor-c
 | [`@editor-components/media`](packages/media/README.md) | Images, videos and files, with captions, resizing, uploads and a reserved box; the layer embeds share |
 | [`@editor-components/mentions`](packages/mentions/README.md) | Inline mentions of people, pages and dates (`/dates`) |
 | [`@editor-components/mermaid`](packages/mermaid/README.md) | Mermaid diagrams drawn from code blocks |
+| [`@editor-components/message`](packages/message/README.md) | A message shown, finished or streaming Markdown, with the same schema and node views as the composer, and no editor view |
 | [`@editor-components/page`](packages/page/README.md) | A page layout, title and header, with the page's settings on the `doc` node |
 | [`@editor-components/review`](packages/review/README.md) | The changes between two documents, block by block, with accept and reject |
 | [`@editor-components/table`](packages/table/README.md) | Tables, on prosemirror-tables |
