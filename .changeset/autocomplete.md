@@ -7,3 +7,5 @@ First release. Completions from sources that answer now or later, on CodeMirror'
 Breaking: `moveCompletionHighlight`, `openCompletionSubmenu` and `closeCompletionSubmenu` are no longer exported; the open list's keys run them, and `useAutocomplete()` highlights, picks and closes from React.
 
 Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `closeCompletion` is now `Command` values, so write `closeCompletion(state, dispatch)` and bind `closeCompletion` in a keymap, not `closeCompletion()`.
+
+The open list's keys are named commands, `completionKeys` (`start`, `next`, `previous`, `nextPage`, `previousPage`, `pick`, `close`, `openSubmenu`, `closeSubmenu`, `keepCaret`), bound at the highest priority as CodeMirror's `completionKeymap` is, so a host can rebind or unbind any of them (`completionKeys.pick.bind(["Mod-Enter"])`). The plugin reads only Enter or Tab held while a source is answering.

@@ -1,4 +1,4 @@
-import { addEffects, defineMode, remote, setMode, union } from "@editor-components/core";
+import { addEffects, defineMode, keysOf, remote, setMode, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { setup } from "@editor-components/test-utils";
 import { type EditorState, Plugin } from "prosemirror-state";
@@ -9,6 +9,7 @@ import {
   type Completion,
   type CompletionContext,
   type CompletionSource,
+  completionKeys,
   completionSources,
   defineAutocomplete,
   openCompletion,
@@ -442,4 +443,24 @@ test("openCompletion({ trigger }) types the trigger, after a space past a word, 
   const ro = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }), defineMode("view")));
   expect(openCompletion({ trigger: "/" })(ro.view.state)).toBe(false);
   ro.destroy();
+});
+
+test("the list's keys are named commands: one can be rebound or taken off, and its key then goes on past the list", async () => {
+  current = setup(
+    union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }), completionKeys.pick.bind(["Mod-Enter"]), completionKeys.next.bind([])),
+  );
+  const { view, type, press } = current;
+  type("/h");
+  await settle();
+  expect(labels(view.state)).toEqual(["Heading 1", "Heading 2"]);
+  // ↓ is off: the list doesn't take it, and the highlight stays.
+  expect(press("ArrowDown")).toBe(false);
+  expect(highlighted(view.state)).toBe("Heading 1");
+  // Enter and Tab no longer pick; Mod-Enter does, the key the list names for a hint.
+  expect(keysOf(view.state, completionKeys.pick)).toEqual(["Mod-Enter"]);
+  expect(keysOf(view.state, completionKeys.next)).toEqual([]);
+  press("Tab");
+  expect(text(view)).toBe("/h");
+  expect(labels(view.state)).toEqual(["Heading 1", "Heading 2"]);
+  expect(completionKeys.pick(view.state)).toBe(true);
 });

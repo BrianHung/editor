@@ -61,16 +61,16 @@ One query per source is in flight at a time. While it is, the last options stay 
 
 ## Keys
 
-| Key | |
-|---|---|
-| ↑ ↓, Page Up, Page Down | Move the highlight; ↑ and ↓ wrap, through the close option where the list has one |
-| Enter, Tab | Pick the highlighted option; on the close option, or with nothing to pick, close the list |
-| Home, End | Kept by a list with a close option, as a menu keeps them; otherwise they move the caret and close it |
-| Escape | Close, and stay closed for the rest of the word; with `submenuKeys`, in a submenu, go back |
-| → ← | With `submenuKeys`: open the highlighted option's submenu, and go back from one |
-| ⌃Space | Ask the sources where the cursor is |
+| Key | `completionKeys.` | |
+|---|---|---|
+| ↑ ↓, Page Up, Page Down | `next`, `previous`, `nextPage`, `previousPage` | Move the highlight; ↑ and ↓ wrap, through the close option where the list has one |
+| Enter, Tab | `pick` | Pick the highlighted option; on the close option, or with nothing to pick, close the list |
+| Home, End | `keepCaret` | Kept by a list with a close option, as a menu keeps them; otherwise they move the caret and close it |
+| Escape | `close` | Close, and stay closed for the rest of the word; with `submenuKeys`, in a submenu, go back |
+| → ← | `openSubmenu`, `closeSubmenu` | With `submenuKeys`: open the highlighted option's submenu, and go back from one |
+| ⌃Space | `start` | Ask the sources where the cursor is |
 
-While the list is open it takes these keys before any other binding, so Enter picks rather than sending a message or splitting a block.
+The keys are named commands, bound above every other binding, as CodeMirror's `completionKeymap` is: while the list is open Enter picks rather than sending a message or splitting a block. Rebind one with `completionKeys.pick.bind(["Mod-Enter"])`, or take it off with `bind([])`, and its key goes on to the editor; `keysOf(state, completionKeys.pick)` names the key for a hint. Only Enter or Tab held while a source is still answering is read by the plugin itself, since it is pressed again as it was.
 
 A list that moves its own highlight, such as a grid of emoji with ←→ as well as ↑↓, names itself with `setCompletionList(id, { ownKeys: true })` and listens for its keys on the editor's DOM (emoji-components' `keyboardTarget`). While it is named and open, the plugin leaves it ↑ ↓, Page Up, Page Down, Enter and Tab, and still keeps them from every other binding, so Enter neither sends nor splits a block when the grid has nothing highlighted. Escape, ⌃Space and closing stay with the plugin. The list picks with `acceptCompletion(index)` or a command of its own, and sets the text's `aria-controls` and `aria-activedescendant` itself.
 

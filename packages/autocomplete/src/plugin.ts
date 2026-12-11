@@ -2,7 +2,7 @@ import { type EditorState, Plugin } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { completionOptionId } from "./commands";
 import type { AutocompleteOptions } from "./config";
-import { handleCompletionKey } from "./keys";
+import { holdPendingKey } from "./keys";
 import { applyAutocomplete, cursor, initAutocomplete, key, type PluginState } from "./state";
 import { closeOnBlur, completionView } from "./view";
 
@@ -16,7 +16,7 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
     },
     view: (view) => completionView(view, read),
     props: {
-      handleKeyDown: (view, event) => handleCompletionKey(view, event, read),
+      handleKeyDown: holdPendingKey,
       handleDOMEvents: {
         blur: (view) => read(view.state).closeOnBlur && closeOnBlur(view),
       },
