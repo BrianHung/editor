@@ -179,7 +179,7 @@ const buttons = facetValue(view.state, toolbarButtons);
 
 `combine` turns the inputs into one value (by default, the array of them) and `combine([])` is the value when nothing adds to the facet. `enables` names an extension added once to any editor that uses the facet.
 
-`facet.derive(state => value)` adds an input read from each state. Core notes what it reads (the document, the selection, stored marks, a plugin's state through its key, another facet) and reads it again only when one of those changed, so there is no list of dependencies to keep. An output that `compare`s equal keeps the old value.
+`facet.derive(state => value)` adds an input read from each state. Core notes what it reads (the document, the selection, stored marks, a plugin's state through its key, another facet) and reads it again only when one of those changed, so there is no list of dependencies to keep. An output that `compare`s equal keeps the old value. Only reads through the state it is given are noted: a variable or ref its function closes over, or another state, isn't, so a change to that alone doesn't read it again; keep such a value in a plugin's state or a compartment. A plugin that asks for a derived facet while a state is being made (in its own `init` or `apply`, before the facets' field is there) gets it worked out once for that state, not once per ask.
 
 A facet defined with `static: true` takes only `of` inputs. Its value is known while plugins are made, so a plugin function reads it from its context:
 

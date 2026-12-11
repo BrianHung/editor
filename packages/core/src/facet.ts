@@ -31,6 +31,10 @@ export interface Facet<I, O = readonly I[]> {
    * An extension that adds a value read from the state. It is read again only when something it
    * read last time changed: the document, the selection, the stored marks, a plugin's state (through
    * its key's `getState`) or another facet's value. No list of dependencies to keep up to date.
+   *
+   * Only reads through the state it is given are tracked. What `get` reads through a closure (a
+   * variable outside it, a ref, another state) is not, and a change to it alone doesn't read it
+   * again: put such a value in a plugin's state, or in a compartment, and read it from there.
    */
   derive(get: (state: EditorState) => I): Extension<never, never>;
   /** Inputs as one value; `combine([])` is the default. */

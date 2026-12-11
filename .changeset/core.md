@@ -21,3 +21,5 @@ Breaking: core is reshaped since `1.0.0-alpha.0` around facets, named commands a
 Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `clearFormatting` is now `Command` values, so write `clearFormatting(state, dispatch)` and bind `clearFormatting` in a keymap, not `clearFormatting()`.
 
 New `randomId()` and `scrollerOf(element, scrolling?)`, the one copy of each that block ids, suggestions, uploads, the composer, the marquee, tables, the table of contents and popovers share.
+
+`derive`'s docs say what it doesn't track: reads through a closure or another state.
