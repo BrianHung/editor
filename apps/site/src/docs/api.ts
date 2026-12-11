@@ -178,7 +178,6 @@ export const pageEditorProps: PropRow[] = [
   },
   { name: "palette", type: "Palette", default: "`palette` from color-palette", description: "The colors the toolbar's and the block menu's Color offer." },
   { name: "slashMenu", type: "ReactNode", description: "Your own `/` menu; `null` for none." },
-  { name: "slashItems", type: "SlashItem[]", default: "`basicBlocks`", description: "The blocks the default `/` menu offers." },
   { name: "mentionMenu", type: "ReactNode", description: "Your own `@` menu; `null` for none." },
   {
     name: "mentions",
@@ -347,21 +346,24 @@ export const commentComposerProps: PropRow[] = [
 ];
 
 export const slashMenuProps: PropRow[] = [
-  { name: "items", type: "SlashItem[]", default: "`basicBlocks`", description: "The blocks to offer. An item whose `node` the schema lacks is left out." },
+  { name: "filter", type: "(type: BlockType) => boolean", description: "Which of the editor's block types to offer; every one by default. Keep it the same between renders." },
   { name: "empty", type: "ReactNode", default: '`"No results"`', description: "Shown when nothing matches; Enter then closes the menu and keeps the text, as do two more characters, as in Notion." },
   { name: "className", type: "string", description: "Classes for the menu." },
 ];
 
-export const slashItem: PropRow[] = [
-  { name: "label", type: "string", description: "The item's name, and what typing matches first." },
-  { name: "group", type: "string", description: "The heading it is listed under, such as Headings or Lists." },
-  { name: "icon", type: "ComponentType<{ className?: string }>", description: "A Lucide icon, or any component that takes a `className`." },
-  { name: "command", type: "Command", description: "What it does: any ProseMirror command." },
+export const blockType: PropRow[] = [
+  { name: "id", type: "string", description: "The kind, the same whichever extension makes it (`\"heading-1\"`, `\"bulleted-list\"`). Labels, icons and a menu's order key on it." },
+  { name: "title", type: "string", description: "Its name in English, and what typing matches first. `BlockTypeLabels` says it in other words." },
   { name: "description", type: "string", description: "A line under the label." },
-  { name: "shortcut", type: "string", description: "The keys that do the same, as ProseMirror writes them, such as `Mod-Alt-1`." },
+  { name: "group", type: "string", description: "Its kind, for the menu's sections: `text`, `list`, `block`, `media`, `math`, `inline` or `layout`." },
+  { name: "keywords", type: "readonly string[]", description: "Other words it is found by." },
+  { name: "icon", type: "string", description: "The icon's name in your set (`heading1`); `block-types` draws it from `editor-icons`." },
   { name: "markdown", type: "string", description: "The Markdown that makes it as you type, such as `##` or `[]`, shown at the row's end as Notion shows it (`--editor-menu-markdown-display`)." },
-  { name: "keywords", type: "string", description: "Other words it is found by." },
-  { name: "node", type: "string", description: "The node it makes; the item shows only when the schema has it." },
+  { name: "keys", type: "string", description: "The keys that do the same, as ProseMirror writes them, such as `Mod-Alt-1`." },
+  { name: "node", type: "string", description: "The node it makes." },
+  { name: "insert", type: "Command", description: "What `/` runs; without it, `turnInto`." },
+  { name: "turnInto", type: "Command", description: "What Turn into runs, from any block (`turnInto` from core); without it, Turn into doesn't offer it." },
+  { name: "isActive", type: "(state) => boolean", description: "Whether the selection is in one." },
 ];
 
 export const mentionMenuProps: PropRow[] = [
@@ -1002,8 +1004,9 @@ export const modeApi: string[][] = [
   ["`useMode()`, `useEditable()`", "The same, in React."],
   ["`ModeLabels`, `defaultModeLabels`", "Each mode's `aria-description`."],
   ["`defineSuggestions({ generateId? })`", "Records edits in the suggest mode as suggestions."],
-  ["`suggestionsOf(state)`", "The suggestions, `{ id, kind, from, to }`."],
-  ["`acceptSuggestion(id)`, `rejectSuggestion(id)`, `acceptAllSuggestions()`, `rejectAllSuggestions()`, `selectSuggestion(id)`", "Commands on suggestions."],
+  ["`proposeEdit(command)`", "Runs a command with its edit recorded as a suggestion, in any mode: an agent's edit."],
+  ["`changesOf(state)`, `currentChangeOf(state)`", "The changes, suggestions and a review's alike, `{ id, kind, from, to, source }`; the one moved to."],
+  ["`acceptChange(id | \"all\")`, `rejectChange(id | \"all\")`, `selectChange(id | 1 | -1)`", "Commands on changes, from either source."],
 ];
 
 export const stateReaders: string[][] = [

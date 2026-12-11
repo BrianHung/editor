@@ -41,7 +41,7 @@ Called without `dispatch`, a command only answers whether it applies. Several co
 
 Named commands are the exception. Core's `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent`, and those made with `defineCommand({ name, keys, fallback })`, are plain `Command`s that other extensions extend with `command.handler(fn)`.
 
-A command keeps a ProseMirror package's name only with that package's signature. `undo` and `redo` are prosemirror-history's, and `findNext` and `findPrev` are prosemirror-search's. A command of ours that does something else has a name of its own: `continueList`, `replaceMatch`, `acceptAllChanges`, `actOnTableLine`.
+A command keeps a ProseMirror package's name only with that package's signature. `undo` and `redo` are prosemirror-history's, and `findNext` and `findPrev` are prosemirror-search's. A command of ours that does something else has a name of its own: `continueList`, `replaceMatch`, `proposeEdit`, `actOnTableLine`.
 
 ## Keys
 

@@ -57,12 +57,17 @@ A `Toolbar.Button` asks whether its command would get through the mode, so forma
 `defineSuggestions()` from `@editor-components/review` records each edit in the suggest mode as a suggestion, on [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes): inserted content is marked `<ins>`, deleted content stays, marked `<del>`, and a change of format is a modification. The marks are in the document, so every peer sees them. Someone editing accepts or rejects them:
 
 ```ts
-import { acceptSuggestion, defineSuggestions, rejectAllSuggestions, suggestionsOf } from "@editor-components/review";
+import { acceptChange, changesOf, defineSuggestions, proposeEdit, rejectChange } from "@editor-components/review";
 
 const extension = union(definePage(), defineSuggestions());
-suggestionsOf(view.state); // [{ id, kind: "insertion", from, to }, …]
-acceptSuggestion(id)(view.state, view.dispatch);
+changesOf(view.state); // [{ id, kind: "insert", from, to, source: "suggestion" }, …]
+acceptChange(id)(view.state, view.dispatch);
+rejectChange("all")(view.state, view.dispatch);
+// An agent's edit, as a suggestion, whatever the mode.
+proposeEdit(setHeading({ level: 2 }))(view.state, view.dispatch);
 ```
+
+A review of the changes since an earlier version (`defineReview`, `showReview(before)`) lists its changed blocks in `changesOf` too, with `source: "diff"`, so one review bar accepts, rejects and steps through both (`useReview` from `@editor-components/review/react`).
 
 The edit is rewritten before it is applied, in a dispatch filter (`facets.dispatchFilters`): `Editor.Root` runs them on every dispatch, and a plain view calls `filterDispatch(state, tr)` in its `dispatchTransaction`. Without `defineSuggestions`, the suggest mode changes nothing.
 

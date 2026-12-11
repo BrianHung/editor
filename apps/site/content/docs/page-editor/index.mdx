@@ -97,16 +97,16 @@ pageAttrsOf(view.state).fullWidth; // true
 
 ### Your own blocks
 
-`definePage()` is the page's extensions; its options change the placeholder and the menus typing opens. `slashItems` sets what the `/` menu offers:
+`definePage()` is the page's extensions; its options change the placeholder and the menus typing opens. The `/` menu, Turn into and the toolbar offer the block types its extensions add, so a block of your own is one more extension, and `slashMenu` puts a menu that offers fewer in place of the default:
 
 ```tsx
 import { definePage, PageEditor } from "@/components/page-editor";
-import { basicBlocks } from "@/components/ui/slash-menu";
+import { SlashMenu } from "@/components/ui/slash-menu";
 
 const extension = definePage({ placeholder: "Start writing…" });
-const blocks = basicBlocks.filter((item) => item.group !== "Math");
+const noMath = (type: BlockType) => type.group !== "math";
 
-<PageEditor extension={extension} slashItems={blocks} />;
+<PageEditor extension={extension} slashMenu={<SlashMenu filter={noMath} />} />;
 ```
 
 ### Mentions
