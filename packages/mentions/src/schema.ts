@@ -1,4 +1,17 @@
-import type { Node, NodeSpec } from "prosemirror-model";
+import type { Node, NodeSpec, NodeType } from "prosemirror-model";
+import type { EditorState } from "prosemirror-state";
+
+/**
+ * The mention node type, when a mention can take the place of `from`–`to`: both in one textblock
+ * that takes mentions and isn't code. Null otherwise, or in a schema without mentions.
+ */
+export function mentionTypeFor(state: EditorState, from: number, to = from): NodeType | null {
+  const type = state.schema.nodes.mention;
+  const $from = state.doc.resolve(from);
+  const $to = state.doc.resolve(to);
+  if (!type || !$from.sameParent($to) || $from.parent.type.spec.code) return null;
+  return $from.parent.canReplaceWith($from.index(), $to.indexAfter(), type) ? type : null;
+}
 
 /** A mention's attributes, typed. */
 export const mentionAttrsOf = (node: Node): MentionAttrs => {

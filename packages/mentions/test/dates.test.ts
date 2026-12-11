@@ -1,7 +1,8 @@
 import { addEffects, getHTML, getText, remote, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
-import { setup } from "@editor-components/test-utils";
+import { collabPeers, setup } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
+import { type Command, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
 import {
   changeMentionDate,
@@ -302,6 +303,25 @@ describe("date mentions", () => {
       Fragment.from([now.copy(Fragment.from(schema.text("So ")).append(now.content)), later.copy(later.content.append(Fragment.from(schema.text("!"))))]),
     );
     expect(datePickerOf(view.state)).toMatchObject({ pos: 11, date: "2026-12-09" });
+  });
+
+  test("the picker follows its mention through a peer's edits delivered as whole-document replaces, as y-prosemirror does", () => {
+    const extension = union(defineBasicExtension(), defineMentions(), defineDateMentions());
+    const { peers, sync } = collabPeers("<p>Due</p><p>Later</p>", { ada: extension, bob: extension }, { wholeDocument: true });
+    const [ada, bob] = peers;
+    if (!ada || !bob) throw new Error("No peers.");
+    const run = (command: Command) => command(ada.state, (tr) => ada.edit(() => tr));
+    run((state, dispatch) => {
+      dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, 4)));
+      return true;
+    });
+    run(insertDateMention("2026-12-09", { open: true }));
+    sync();
+    // Bob types before the mention and after it, in one sync.
+    bob.edit((state) => state.tr.insertText("Now ", 1).insertText("!", state.doc.content.size - 1 + 4));
+    sync();
+    expect(datePickerOf(ada.state)).toMatchObject({ pos: 8, date: "2026-12-09" });
+    expect(ada.state.doc.nodeAt(8)?.attrs.date).toBe("2026-12-09");
   });
 
   test("Alt+ArrowDown beside a date opens its picker, mentions selectable or not", () => {

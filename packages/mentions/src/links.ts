@@ -1,9 +1,9 @@
-import { changedRanges, isRemoteTransaction, isSafeURL } from "@editor-components/core";
+import { changedRanges, definePlugin, type Extension, isRemoteTransaction, isSafeURL, transactionListeners, union } from "@editor-components/core";
 import type { PasteLinkChoice } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
-import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
+import { Plugin, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type MentionAttrs, mentionAttrsOf } from "./schema";
+import { type MentionAttrs, mentionAttrsOf, mentionTypeFor } from "./schema";
 
 /** What a page says about itself, for a mention of it: its title, and its site's icon. */
 export interface LinkMetadata {
@@ -34,10 +34,9 @@ export const linkMention = (url: string): MentionAttrs | null =>
 export const linkMentionChoice: PasteLinkChoice = {
   kind: "mention",
   command: (link) => (state, dispatch) => {
-    const type = state.schema.nodes.mention;
+    const type = mentionTypeFor(state, link.from, link.to);
     const attrs = linkMention(link.url);
-    const $from = state.doc.resolve(link.from);
-    if (!type || !attrs || !$from.sameParent(state.doc.resolve(link.to)) || !$from.parent.canReplaceWith($from.index(), $from.indexAfter(), type)) return false;
+    if (!type || !attrs) return false;
     if (dispatch) {
       const tr = state.tr.replaceWith(link.from, link.to, type.create(attrs));
       dispatch(tr.setSelection(TextSelection.create(tr.doc, link.from + 1)).scrollIntoView());
@@ -66,10 +65,6 @@ function waiting(doc: Node, ranges: { from: number; to: number }[]): string[] {
   return [...urls];
 }
 
-/** Mentions of pages put in here without a title, to look up; each with a running count. */
-type Lookups = readonly { serial: number; url: string }[];
-const lookupsKey = new PluginKey<Lookups>("link-mentions");
-
 /** An icon kept only as an `https:` address. */
 const iconOf = (icon: unknown) => (typeof icon === "string" && /^https:\/\//i.test(icon.trim()) && isSafeURL(icon.trim()) ? icon.trim() : null);
 
@@ -88,49 +83,55 @@ function fill(view: EditorView, url: string, meta: LinkMetadata | null) {
   if (tr.docChanged) view.dispatch(tr.setMeta("addToHistory", false));
 }
 
+/** What one view asked `resolveLink`, by address, and what aborts its lookups when it goes. */
+interface Lookups {
+  readonly asked: Map<string, Promise<LinkMetadata | null>>;
+  readonly controller: AbortController;
+}
+
 /**
  * Gives mentions of pages put in here their title and icon, asking `resolveLink` once per address
  * (again for one put back by undo, from what it said before), and for those the document opens
  * with. Only the peer that put a mention in looks it up; the others get its title with the edit.
+ * Each transaction is heard of once, as CodeMirror's `updateListener` hears it, so nothing is
+ * counted or dropped however many mentions a paste brings.
  */
-export function linkMentionsPlugin(resolveLink: ResolveLink): Plugin {
-  return new Plugin<Lookups>({
-    key: lookupsKey,
-    state: {
-      init: () => [],
-      apply(tr, lookups, _old, state) {
-        if (!tr.docChanged || isRemoteTransaction(tr, state)) return lookups;
-        let serial = lookups.at(-1)?.serial ?? 0;
-        const add = waiting(tr.doc, changedRanges([tr])).map((url) => ({ serial: ++serial, url }));
-        return add.length ? [...lookups, ...add].slice(-32) : lookups;
-      },
-    },
-    view(view) {
-      const asked = new Map<string, Promise<LinkMetadata | null>>();
-      const controller = new AbortController();
-      let seen = lookupsKey.getState(view.state)?.at(-1)?.serial ?? 0;
-      const look = (url: string) => {
-        let answer = asked.get(url);
-        if (!answer) {
-          answer = (async () => resolveLink(url, controller.signal))().catch(() => null);
-          asked.set(url, answer);
-        }
-        answer.then((meta) => !view.isDestroyed && !controller.signal.aborted && fill(view, url, meta));
-      };
-      // A document saved before a title came: those it opens with.
-      for (const url of waiting(view.state.doc, [{ from: 0, to: view.state.doc.content.size }])) look(url);
-      return {
-        update(view) {
-          for (const { serial, url } of lookupsKey.getState(view.state) ?? []) {
-            if (serial <= seen) continue;
-            seen = serial;
-            look(url);
-          }
-        },
-        destroy: () => controller.abort(),
-      };
-    },
-  });
+export function defineLinkLookups(resolveLink: ResolveLink): Extension {
+  const views = new WeakMap<EditorView, Lookups>();
+  const look = (view: EditorView, url: string) => {
+    const lookups = views.get(view);
+    if (!lookups) return;
+    const { asked, controller } = lookups;
+    let answer = asked.get(url);
+    if (!answer) {
+      answer = (async () => resolveLink(url, controller.signal))().catch(() => null);
+      asked.set(url, answer);
+    }
+    answer.then((meta) => !view.isDestroyed && !controller.signal.aborted && fill(view, url, meta));
+  };
+  return union(
+    definePlugin(
+      () =>
+        new Plugin({
+          view(view) {
+            const lookups: Lookups = { asked: new Map(), controller: new AbortController() };
+            views.set(view, lookups);
+            // A document saved before a title came: those it opens with.
+            for (const url of waiting(view.state.doc, [{ from: 0, to: view.state.doc.content.size }])) look(view, url);
+            return {
+              destroy() {
+                lookups.controller.abort();
+                if (views.get(view) === lookups) views.delete(view);
+              },
+            };
+          },
+        }),
+    ),
+    transactionListeners.of(({ view, tr, startState }) => {
+      if (!tr.docChanged || isRemoteTransaction(tr, startState)) return;
+      for (const url of waiting(tr.doc, changedRanges([tr]))) look(view, url);
+    }),
+  );
 }
 
 /** Where the text can't be edited, a click on a mention of a page opens it in a new tab, as a link does. */

@@ -1,5 +1,5 @@
 import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
-import type { MentionAttrs } from "./schema";
+import { type MentionAttrs, mentionTypeFor } from "./schema";
 
 /**
  * Put a mention in, followed by a space, in place of `range` (a completion's `@ad`) if given, else
@@ -8,12 +8,9 @@ import type { MentionAttrs } from "./schema";
 export const insertMention =
   (attrs: MentionAttrs, range?: { from: number; to: number }): Command =>
   (state, dispatch) => {
-    const type = state.schema.nodes.mention;
-    if (!type) return false;
     const { from, to } = range ?? state.selection;
-    const $from = state.doc.resolve(from);
-    const $to = state.doc.resolve(to);
-    if (!$from.sameParent($to) || $from.parent.type.spec.code || !$from.parent.canReplaceWith($from.index(), $to.indexAfter(), type)) return false;
+    const type = mentionTypeFor(state, from, to);
+    if (!type) return false;
     if (!dispatch) return true;
     const tr = state.tr.replaceWith(from, to, type.create(attrs));
     const after = tr.mapping.map(to);

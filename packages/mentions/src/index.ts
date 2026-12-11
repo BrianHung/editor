@@ -1,7 +1,7 @@
 import { Priority, defineInputRule, defineNodes, definePlugin, deleteBackward, union, withPriority } from "@editor-components/core";
 import { pasteLinkChoices } from "@editor-components/extensions/link";
 import { deleteMentionBefore, mentionBeforeToText, selectMentionBefore } from "./commands";
-import { linkMentionChoice, linkMentionsPlugin, openLinkMentions, type ResolveLink } from "./links";
+import { defineLinkLookups, linkMentionChoice, openLinkMentions, type ResolveLink } from "./links";
 import { pageLinkRule, type ResolvePage } from "./rules";
 import { defaultMentionKinds, type MentionKind, mentionSpec } from "./schema";
 
@@ -55,9 +55,9 @@ export function defineMentions({ kinds = defaultMentionKinds, resolvePage, resol
   const press = { delete: deleteMentionBefore, select: selectMentionBefore, text: mentionBeforeToText }[backspace];
   return union(
     defineNodes({ mention: mentionSpec({ kinds, selectable }) }),
-    ...(resolvePage ? [defineInputRule(({ schema }) => pageLinkRule(schema, resolvePage))] : []),
+    ...(resolvePage ? [defineInputRule(pageLinkRule(resolvePage))] : []),
     withPriority(deleteBackward.handler(press), Priority.high),
     definePlugin(openLinkMentions()),
-    ...(resolveLink ? [pasteLinkChoices.of(linkMentionChoice), definePlugin(() => linkMentionsPlugin(resolveLink))] : []),
+    ...(resolveLink ? [pasteLinkChoices.of(linkMentionChoice), defineLinkLookups(resolveLink)] : []),
   );
 }

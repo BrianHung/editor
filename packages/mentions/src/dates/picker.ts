@@ -200,21 +200,6 @@ function dateMentionAtCursor(state: EditorState): number | null {
   return isDateMention($from.nodeAfter) ? $from.pos : null;
 }
 
-/**
- * Where `pos` in `tr.before` is in `tr.doc`, found from where the two documents differ rather than
- * from the steps. A binding that writes another peer's edit as one step over the whole document
- * (y-prosemirror does) maps every position in it to an end; the documents themselves still agree
- * outside the edit. Null when `pos` is inside what changed.
- */
-function mapByDiff(pos: number, tr: Transaction): number | null {
-  const before = tr.before.content;
-  const after = tr.doc.content;
-  const start = before.findDiffStart(after);
-  if (start === null || pos < start) return pos;
-  const end = before.findDiffEnd(after);
-  return end && pos >= end.a ? pos + end.b - end.a : null;
-}
-
 /** The positions of the date mentions of `date` in `doc`, in order. */
 function mentionsOf(doc: Node, date: string): number[] {
   const found: number[] = [];
@@ -225,9 +210,10 @@ function mentionsOf(doc: Node, date: string): number[] {
 }
 
 /**
- * Where the open mention at `pos` is after `tr`, or null when it went: by the steps' mapping; else
- * by where the documents differ; else, when another peer's edits on both sides of it make it look
- * changed, as the same one of the mentions of its day, if there are as many of them as before.
+ * Where the open mention at `pos` is after `tr`, or null when it went: by the steps' mapping (core's
+ * `changedMapping`, which maps a whole-document replace by where the documents differ); else, when
+ * another peer's edits on both sides of it make it look changed, as the same one of the mentions of
+ * its day, if there are as many of them as before.
  */
 function follow(pos: number, tr: Transaction): number | null {
   // Text typed just before it moves it on (1); a new day for it replaces it, which keeps its start (-1).
@@ -235,8 +221,6 @@ function follow(pos: number, tr: Transaction): number | null {
     const mapped = changedMapping(tr).map(pos, assoc);
     if (isDateMention(tr.doc.nodeAt(mapped))) return mapped;
   }
-  const diffed = mapByDiff(pos, tr);
-  if (diffed !== null && isDateMention(tr.doc.nodeAt(diffed))) return diffed;
   const node = tr.before.nodeAt(pos);
   if (!isDateMention(node)) return null;
   const before = mentionsOf(tr.before, node.attrs.date);

@@ -13,3 +13,5 @@ Breaking: `deleteMentionBefore` and `selectMentionBefore` (use `defineMentions({
 Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `closeDatePicker`, `mentionBeforeToText` are now `Command` values, so write `closeDatePicker(state, dispatch)` and bind `closeDatePicker` in a keymap, not `closeDatePicker()`.
 
 Breaking: `insertDateMention(date, { range?, open? })` takes the date first and needs it (was `insertDateMention({ date?, range?, open? })`), and `insertToday` puts today in with its picker open, as `/date` does.
+
+A paste that brings many mentions of pages looks each one up, however many: lookups are heard of per transaction, as CodeMirror's `updateListener` hears them, rather than queued in plugin state, and the date picker follows its mention through a whole-document replace by core's `changedMapping`.

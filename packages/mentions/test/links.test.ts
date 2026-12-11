@@ -1,8 +1,8 @@
-import { getText, union } from "@editor-components/core";
+import { addEffects, getText, remote, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { pasteLinkAs, pasteLinkChoicesOf } from "@editor-components/extensions/link";
 import { setup } from "@editor-components/test-utils";
-import { Slice } from "prosemirror-model";
+import { Fragment, Slice } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { defineMentions, type LinkMetadata, linkHost, mentionAttrsOf, type ResolveLink } from "../src";
@@ -128,4 +128,27 @@ test("a document saved before a title came looks it up when it opens", async () 
   ));
   await new Promise((done) => setTimeout(done));
   expect(mention(view)?.label).toBe("Docs");
+});
+
+test("a paste of many mentions of pages looks every one up, however many", () => {
+  const { asked, resolveLink } = resolver();
+  const { view } = page(resolveLink);
+  const { mention } = view.state.schema.nodes;
+  const urls = Array.from({ length: 80 }, (_, i) => `https://example.com/${i}`);
+  if (!mention) throw new Error("No mention node.");
+  const chips = urls.map((url) => mention.create(linkMention(url)));
+  view.dispatch(view.state.tr.insert(4, Fragment.from(chips)));
+  expect(asked).toEqual(urls);
+});
+
+test("a mention another peer put in is theirs to look up: this peer gets its title with their edit", () => {
+  const { asked, resolveLink } = resolver();
+  const { view } = page(resolveLink);
+  const { mention } = view.state.schema.nodes;
+  if (!mention) throw new Error("No mention node.");
+  view.dispatch(addEffects(view.state.tr.insert(4, mention.create(linkMention(URL))), remote.of(true)));
+  expect(asked).toEqual([]);
+  // The same mention typed here is looked up.
+  view.dispatch(view.state.tr.insert(1, mention.create(linkMention(URL))));
+  expect(asked).toEqual([URL]);
 });
