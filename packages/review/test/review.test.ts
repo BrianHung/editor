@@ -4,7 +4,18 @@ import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { Decoration } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
-import { acceptChange, defineReview, diffBlocks, rejectAllChanges, rejectChange, reviewOf, selectChange, showReview } from "../src";
+import {
+  acceptChange,
+  changesOf,
+  currentChangeOf,
+  defineReview,
+  defineSuggestions,
+  diffBlocks,
+  proposeEdit,
+  rejectChange,
+  selectChange,
+  showReview,
+} from "../src";
 
 const extension = union(defineBasicExtension(), defineReview());
 const schema = createState(extension).schema;
@@ -53,7 +64,7 @@ test("rejecting puts the old block back in one undoable step; accepting takes th
   current = setup(extension, "<p>Hello brave world</p><p>Added</p>");
   const { run, view } = current;
   run(showReview("<p>Hello world</p><p>Removed</p>"));
-  const ids = () => reviewOf(view.state)!.changes.map((c) => c.id);
+  const ids = () => changesOf(view.state).map((c) => c.id);
   expect(ids()).toEqual(["changed:0:0", "deleted:1", "inserted:1"]);
 
   run(rejectChange("changed:0:0"));
@@ -65,7 +76,7 @@ test("rejecting puts the old block back in one undoable step; accepting takes th
   expect(ids()).toEqual(["changed:0:0", "deleted:1"]);
   expect(current.doc()).toBe('doc(paragraph("Hello brave world"), paragraph("Added"))');
 
-  run(rejectAllChanges());
+  run(rejectChange("all"));
   expect(current.doc()).toBe('doc(paragraph("Hello world"), paragraph("Removed"), paragraph("Added"))');
   expect(ids()).toEqual([]);
 });
@@ -76,13 +87,13 @@ test("selectChange moves by id or direction; another peer's edit keeps the curre
   const run = (command: ReturnType<typeof selectChange>) => command(ada.state, (tr) => ada.edit(() => tr));
   run(showReview("<p>One</p><p>Two</p><p>Three</p>"));
   run(selectChange(-1));
-  expect(reviewOf(ada.state)!.current).toBe("changed:2:2");
+  expect(currentChangeOf(ada.state)?.id).toBe("changed:2:2");
   run(selectChange(1));
-  expect(reviewOf(ada.state)!.current).toBe("changed:1:1");
+  expect(currentChangeOf(ada.state)?.id).toBe("changed:1:1");
   bob.edit((state) => state.tr.insertText("Zero ", 1));
   sync();
-  expect(reviewOf(ada.state)!.current).toBe("changed:1:1");
-  expect(reviewOf(ada.state)!.changes.map((c) => c.id)).toEqual(["changed:0:0", "changed:1:1", "changed:2:2"]);
+  expect(currentChangeOf(ada.state)?.id).toBe("changed:1:1");
+  expect(changesOf(ada.state).map((c) => c.id)).toEqual(["changed:0:0", "changed:1:1", "changed:2:2"]);
 });
 
 test("an edit while a review is open draws again only the change it touched, and the drawing matches one made fresh", () => {
@@ -103,4 +114,24 @@ test("an edit while a review is open draws again only the change it touched, and
   const incremental = drawn();
   showReview("<p>One fish</p><p>Two</p><p>Red fish</p><p>Blue fish</p><h2>Gone</h2>")(view.state, view.dispatch);
   expect(drawn()).toEqual(incremental);
+});
+
+test("one model: suggestions and a review's changes are listed, stepped through and accepted together", () => {
+  current = setup(union(defineBasicExtension(), defineReview(), defineSuggestions({ generateId: () => "s1" })), "<p>One</p><p>Two!</p>");
+  const { run, view } = current;
+  run(showReview("<p>One</p><p>Two</p>"));
+  run(proposeEdit((state, dispatch) => (dispatch?.(state.tr.insertText("?", 4)), true)));
+  // The suggestion is in the first block, so the review shows that block changed too.
+  expect(changesOf(view.state).map((c) => [c.id, c.kind, c.source])).toEqual([
+    ["changed:0:0", "replace", "diff"],
+    ["s1", "insert", "suggestion"],
+    ["changed:1:1", "replace", "diff"],
+  ]);
+  run(selectChange("s1"));
+  expect(currentChangeOf(view.state)?.id).toBe("s1");
+  run(selectChange(1));
+  expect(currentChangeOf(view.state)?.id).toBe("changed:1:1");
+  run(acceptChange("all"));
+  expect(changesOf(view.state)).toEqual([]);
+  expect(view.state.doc.textContent).toBe("One?Two!");
 });

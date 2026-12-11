@@ -3,7 +3,7 @@ import { undo } from "@editor-components/extensions/history";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { acceptAllSuggestions, acceptSuggestion, defineSuggestions, rejectAllSuggestions, rejectSuggestion, suggestionsOf } from "../src";
+import { acceptChange, changesOf, defineSuggestions, proposeEdit, rejectChange } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => {
@@ -14,21 +14,21 @@ afterEach(() => {
 let id = 0;
 const suggesting = (content: string) =>
   (current = setup(union(defineBasicExtension(), defineSuggestions({ generateId: () => `s${++id}` }), defineMode("suggest")), content));
-const kinds = (state: Parameters<typeof suggestionsOf>[0]) => suggestionsOf(state).map((s) => s.kind);
+const kinds = (state: Parameters<typeof changesOf>[0]) => changesOf(state).map((s) => s.kind);
 
 test("typing is an insertion and Backspace a deletion: the text stays, marked, until accepted or rejected", () => {
   const { view, type, press, select } = suggesting("<p>Hello world</p>");
   select(6);
   type(" there");
   expect(view.state.doc.textContent).toBe("Hello there world");
-  expect(kinds(view.state)).toEqual(["insertion"]);
+  expect(kinds(view.state)).toEqual(["insert"]);
   // Backspace over the end of "world" keeps it, struck out.
   select(18);
   press("Backspace");
   // Backspace in text is the browser's own: ProseMirror reads the deleted character from the DOM.
   view.dispatch(view.state.tr.delete(17, 18));
   expect(view.state.doc.textContent).toBe("Hello there world");
-  expect(kinds(view.state)).toEqual(["insertion", "deletion"]);
+  expect(kinds(view.state)).toEqual(["insert", "delete"]);
   expect(view.dom.querySelector("ins")?.textContent).toBe(" there");
   expect(view.dom.querySelector("del")?.textContent).toBe("d");
 });
@@ -39,11 +39,11 @@ test("Enter and Tab are suggested too, not made", () => {
   select(4);
   press("Enter");
   expect(view.state.doc.textContent.replace(/​/g, "")).toBe(before);
-  expect(suggestionsOf(view.state).length).toBeGreaterThan(0);
-  const marked = suggestionsOf(view.state).length;
+  expect(changesOf(view.state).length).toBeGreaterThan(0);
+  const marked = changesOf(view.state).length;
   select(view.state.doc.content.size - 3);
   press("Tab");
-  expect(suggestionsOf(view.state).length).toBeGreaterThanOrEqual(marked);
+  expect(changesOf(view.state).length).toBeGreaterThanOrEqual(marked);
 });
 
 test("an editor accepts one and rejects another; the document is then as if each was made or never was", () => {
@@ -53,11 +53,11 @@ test("an editor accepts one and rejects another; the document is then as if each
   view.dispatch(view.state.tr.delete(17, 18));
   // Accepting and rejecting is for someone editing.
   view.updateState(setMode(view.state, "edit"));
-  const [insertion, deletion] = suggestionsOf(view.state);
-  expect(run(acceptSuggestion(insertion!.id))).toBe(true);
-  expect(run(rejectSuggestion(deletion!.id))).toBe(true);
+  const [insertion, deletion] = changesOf(view.state);
+  expect(run(acceptChange(insertion!.id))).toBe(true);
+  expect(run(rejectChange(deletion!.id))).toBe(true);
   expect(view.state.doc.textContent).toBe("Hello there world");
-  expect(suggestionsOf(view.state)).toEqual([]);
+  expect(changesOf(view.state)).toEqual([]);
 });
 
 test("accept all and reject all", () => {
@@ -65,26 +65,26 @@ test("accept all and reject all", () => {
   select(6);
   type("!");
   view.updateState(setMode(view.state, "edit"));
-  run(rejectAllSuggestions());
+  run(rejectChange("all"));
   expect(view.state.doc.textContent).toBe("Hello");
   view.updateState(setMode(view.state, "suggest"));
   select(6);
   type("?");
   view.updateState(setMode(view.state, "edit"));
-  run(acceptAllSuggestions());
+  run(acceptChange("all"));
   expect(view.state.doc.textContent).toBe("Hello?");
-  expect(suggestionsOf(view.state)).toEqual([]);
+  expect(changesOf(view.state)).toEqual([]);
 });
 
 test("in the suggest mode, accepting is refused; undo takes a suggestion back", () => {
   const { view, type, select, run } = suggesting("<p>Hello</p>");
   select(6);
   type("!");
-  expect(run(acceptAllSuggestions())).toBe(true);
-  expect(kinds(view.state)).toEqual(["insertion"]);
+  expect(run(acceptChange("all"))).toBe(true);
+  expect(kinds(view.state)).toEqual(["insert"]);
   undo(view.state, view.dispatch);
   expect(view.state.doc.textContent).toBe("Hello");
-  expect(suggestionsOf(view.state)).toEqual([]);
+  expect(changesOf(view.state)).toEqual([]);
 });
 
 test("a suggestion reaches the other peer as it is, and another peer's edit reaches the suggester as made", () => {
@@ -97,15 +97,15 @@ test("a suggestion reaches the other peer as it is, and another peer's edit reac
   expect(ada.state.doc.textContent).toBe("Oh, Hello!");
   expect(bo.state.doc.toJSON()).toEqual(ada.state.doc.toJSON());
   // Bo's "!" is a suggestion on both; Ada's words are made.
-  expect(suggestionsOf(ada.state).map((s) => [s.kind, ada.state.doc.textBetween(s.from, s.to)])).toEqual([["insertion", "!"]]);
+  expect(changesOf(ada.state).map((s) => [s.kind, ada.state.doc.textBetween(s.from, s.to)])).toEqual([["insert", "!"]]);
   // Ada accepts it, and Bo's copy has it made too.
   ada.edit((s) => {
     let accepted = s.tr;
-    acceptAllSuggestions()(s, (tr) => (accepted = tr));
+    acceptChange("all")(s, (tr) => (accepted = tr));
     return accepted;
   });
   sync();
-  expect(suggestionsOf(bo.state)).toEqual([]);
+  expect(changesOf(bo.state)).toEqual([]);
   expect(bo.state.doc.textContent).toBe("Oh, Hello!");
 });
 
@@ -113,5 +113,26 @@ test("a change the app makes on its own (allowDocChange) goes in as it is, not a
   const { view } = suggesting("<p>Hello world</p>");
   view.dispatch(allowDocChange(view.state.tr.insertText("!", 12)));
   expect(view.state.doc.textContent).toBe("Hello world!");
-  expect(suggestionsOf(view.state)).toEqual([]);
+  expect(changesOf(view.state)).toEqual([]);
+});
+
+test("proposeEdit records a command's edit as a suggestion in the edit mode, for someone to accept", () => {
+  const { view, run } = (current = setup(union(defineBasicExtension(), defineSuggestions(), defineMode("edit")), "<p>Hello</p>"));
+  const typeBang: Parameters<typeof proposeEdit>[0] = (state, dispatch) => {
+    dispatch?.(state.tr.insertText("!", 6));
+    return true;
+  };
+  expect(run(proposeEdit(typeBang))).toBe(true);
+  expect(changesOf(view.state).map((c) => [c.kind, c.source, view.state.doc.textBetween(c.from, c.to)])).toEqual([["insert", "suggestion", "!"]]);
+  // An edit made directly stays an edit.
+  run(typeBang);
+  expect(changesOf(view.state)).toHaveLength(1);
+  run(rejectChange("all"));
+  expect(view.state.doc.textContent).toBe("Hello!");
+  expect(changesOf(view.state)).toEqual([]);
+});
+
+test("proposeEdit needs defineSuggestions", () => {
+  const { run } = (current = setup(defineBasicExtension(), "<p>Hello</p>"));
+  expect(run(proposeEdit((state, dispatch) => (dispatch?.(state.tr.insertText("!", 6)), true)))).toBe(false);
 });

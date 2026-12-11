@@ -1,7 +1,7 @@
 import { addComment, commentsOf, defineComments } from "@editor-components/comments";
 import { type EditorMode, union } from "@editor-components/core";
 import { useCommand, useEditorState } from "@editor-components/react";
-import { acceptAllSuggestions, defineSuggestions, rejectAllSuggestions, suggestionsOf } from "@editor-components/review";
+import { acceptChange, changesOf, defineSuggestions, rejectChange } from "@editor-components/review";
 import { Toolbar } from "@editor-components/toolbar/react";
 import { useId, useState } from "react";
 import { BubbleToolbar, toolbarButton } from "@/components/ui/formatting-toolbar";
@@ -31,7 +31,7 @@ function CommentButton() {
 function Status({ mode }: { mode: EditorMode }) {
   const run = useCommand();
   const comments = useEditorState((state) => commentsOf(state).comments.filter((c) => !c.orphaned).length);
-  const suggestions = useEditorState((state) => suggestionsOf(state).length);
+  const suggestions = useEditorState((state) => changesOf(state).length);
   return (
     <div className="flex min-h-8 items-center gap-3 text-sm text-muted-foreground" data-slot="modes-status">
       <span>
@@ -39,10 +39,10 @@ function Status({ mode }: { mode: EditorMode }) {
       </span>
       {mode === "edit" && suggestions > 0 && (
         <>
-          <button type="button" className="rounded-md border px-2 py-0.5 text-foreground" onClick={() => run(acceptAllSuggestions())}>
+          <button type="button" className="rounded-md border px-2 py-0.5 text-foreground" onClick={() => run(acceptChange("all"))}>
             Accept all
           </button>
-          <button type="button" className="rounded-md border px-2 py-0.5 text-foreground" onClick={() => run(rejectAllSuggestions())}>
+          <button type="button" className="rounded-md border px-2 py-0.5 text-foreground" onClick={() => run(rejectChange("all"))}>
             Reject all
           </button>
         </>

@@ -136,7 +136,7 @@ and are named for what they return:
 
 | Shape | Returns | Examples |
 |---|---|---|
-| `<thing>Of(state)` | A plugin's state, or a value worked out from the state | `modeOf`, `findOf`, `autocompleteOf`, `suggestionsOf` |
+| `<thing>Of(state)` | A plugin's state, or a value worked out from the state | `modeOf`, `findOf`, `autocompleteOf`, `changesOf`, `blockTypesOf` |
 | `is<Thing>(state)` | Yes or no | `isEditable`, `isActive(view, "heading", { level: 2 })`, `isBlockSelection` |
 | `<thing>At(state, pos)` | The same, at a position | `blockIdAt`, `commentsAt`, `previewTargetAt` |
 

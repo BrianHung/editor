@@ -1,0 +1,115 @@
+import { sequence } from "@editor-components/core";
+import { type Command, type EditorState, Selection, TextSelection } from "prosemirror-state";
+import { keepDiff, keepDiffs, revertDiff, revertDiffs, reviewOf, withCurrent } from "./review";
+import { applyAll, applyOne, revertAll, revertOne, suggestionsIn } from "./suggest";
+
+/**
+ * A change to review, from either source: a suggestion recorded as it was made
+ * (`defineSuggestions`, `proposeEdit`), or a block changed since the document a review compares
+ * against (`defineReview`, `showReview`). Both are accepted, rejected and stepped through the same way.
+ */
+export interface Change {
+  id: string;
+  /**
+   * What it does: puts content in, takes it out, replaces a block's content (a reviewed block that
+   * changed), or changes only marks or attributes (a suggested format).
+   */
+  kind: "insert" | "delete" | "replace" | "format";
+  /** Where it is in the current document; a deleted block is a point where it was. */
+  from: number;
+  to: number;
+  source: "suggestion" | "diff";
+}
+
+const SUGGESTED = { insertion: "insert", deletion: "delete", modification: "format" } as const;
+const DIFFED = { inserted: "insert", deleted: "delete", changed: "replace" } as const;
+
+/** The changes in the document, from both sources, in document order. */
+export function changesOf(state: EditorState): Change[] {
+  const suggested = suggestionsIn(state).map(({ id, kind, from, to }): Change => ({ id, kind: SUGGESTED[kind], from, to, source: "suggestion" }));
+  const diffed = (reviewOf(state)?.changes ?? []).map(
+    ({ id, kind, after }): Change => ({ id, kind: DIFFED[kind], from: after.from, to: after.to, source: "diff" }),
+  );
+  return [...suggested, ...diffed].sort((a, b) => a.from - b.from);
+}
+
+/** The change last moved to with `selectChange`, or the one the cursor is in: a suggestion around it, then a reviewed block. */
+export function currentChangeOf(state: EditorState): Change | null {
+  const changes = changesOf(state);
+  const current = reviewOf(state)?.current;
+  const head = state.selection.head;
+  return (
+    changes.find((c) => c.source === "suggestion" && head >= c.from && head <= c.to) ?? changes.find((c) => c.source === "diff" && c.id === current) ?? null
+  );
+}
+
+/** One command per source, as one step: what applies of the two. */
+function both(suggestions: Command, diffs: Command): Command {
+  return (state, dispatch, view) => {
+    const [first, second] = [suggestions, diffs].filter((command) => command(state));
+    if (!first) return false;
+    return (second ? sequence(first, second) : first)(state, dispatch, view);
+  };
+}
+
+const find = (state: EditorState, id: string) => changesOf(state).find((c) => c.id === id);
+
+/**
+ * Accept a change, or `"all"` of them: a suggestion is made (its insertion stays, its deletion
+ * goes), and a reviewed block's change is taken into the base, so it no longer shows. One undoable
+ * step. Accepting edits the document, so it works in the `"edit"` mode, not in `"suggest"`.
+ */
+export function acceptChange(id: string | "all"): Command {
+  if (id === "all") return both(applyAll, keepDiffs);
+  return (state, dispatch, view) => {
+    const change = find(state, id);
+    if (!change) return false;
+    return (change.source === "suggestion" ? applyOne(id) : keepDiff(id))(state, dispatch, view);
+  };
+}
+
+/**
+ * Reject a change, or `"all"` of them: a suggestion is dropped (its insertion goes, its deletion
+ * stays, its format is undone), and a reviewed block goes back to how it was in the base. One
+ * undoable step.
+ */
+export function rejectChange(id: string | "all"): Command {
+  if (id === "all") return both(revertAll, revertDiffs);
+  return (state, dispatch, view) => {
+    const change = find(state, id);
+    if (!change) return false;
+    return (change.source === "suggestion" ? revertOne(id) : revertDiff(id))(state, dispatch, view);
+  };
+}
+
+/**
+ * Make a change the current one and move to it, scrolled into view: the change with that id, or
+ * the next (`1`) or previous (`-1`) from the current one or the cursor, wrapping around. A
+ * suggestion's content is selected; for a reviewed block, the cursor goes to its start.
+ */
+export function selectChange(target: string | -1 | 1): Command {
+  return (state, dispatch) => {
+    const changes = changesOf(state);
+    let change: Change | undefined;
+    if (typeof target === "string") change = changes.find((c) => c.id === target);
+    else if (changes.length) {
+      const current = currentChangeOf(state);
+      const at = current ? changes.findIndex((c) => c.id === current.id) : -1;
+      const head = state.selection.head;
+      let to = at;
+      if (at < 0) {
+        // From the cursor: the first change after it, or the last before it.
+        to = target > 0 ? changes.findIndex((c) => c.from > head) : changes.map((c) => c.to < head).lastIndexOf(true);
+        if (to < 0) to = target > 0 ? 0 : changes.length - 1;
+      } else to = (at + target + changes.length) % changes.length;
+      change = changes[to];
+    }
+    if (!change) return false;
+    if (dispatch) {
+      const { doc } = state;
+      if (change.source === "diff") dispatch(withCurrent(state.tr.setSelection(Selection.near(doc.resolve(change.from))), change.id).scrollIntoView());
+      else dispatch(state.tr.setSelection(TextSelection.between(doc.resolve(change.from), doc.resolve(change.to))).scrollIntoView());
+    }
+    return true;
+  };
+}

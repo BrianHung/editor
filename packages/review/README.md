@@ -1,6 +1,6 @@
 # @editor-components/review
 
-The changes between two documents, shown in place block by block, and edits suggested as they are made, with accept and reject. For `@editor-components/core`.
+Changes to review, with one model for both kinds: edits suggested as they are made (or proposed from code), and the changes between two documents, shown in place block by block. Accept, reject and step through either. For `@editor-components/core`.
 
 ## Installation
 
@@ -47,7 +47,7 @@ export function Page({ earlier }: { earlier: string }) {
 }
 ```
 
-## Changes
+## Comparing two documents
 
 `diffBlocks(before, after)` compares two documents' top-level blocks and returns a `ReviewChange` for each block that was `inserted`, `deleted` or `changed`, in document order. It runs anywhere, with no view.
 
@@ -56,9 +56,37 @@ export function Page({ earlier }: { earlier: string }) {
 - A block moved to another place is a deletion and an insertion.
 - Each change has an `id` to key UI on, and its `before` and `after` ranges. A changed textblock also lists the text added and removed in `text`, from [prosemirror-changeset](https://github.com/ProseMirror/prosemirror-changeset)'s diff: a word partly replaced is shown replaced whole, while letters only added to or only removed from a word are shown alone.
 
+## Changes
+
+Changes come from two sources, and the package has one model for both:
+
+- **Suggestions**, recorded as they are made: in the `"suggest"` mode, and from code with `proposeEdit(command)`. `source: "suggestion"`.
+- **A review**, the current document compared block by block with an earlier one (`showReview(before)`). `source: "diff"`.
+
+```ts
+import { acceptChange, changesOf, proposeEdit, rejectChange, selectChange } from "@editor-components/review";
+
+changesOf(state);           // [{ id, kind: "insert", from, to, source: "suggestion" }, …]
+acceptChange(id);           // or acceptChange("all")
+rejectChange("all");
+selectChange(1);            // the next change; -1 the previous, or an id
+proposeEdit(setHeading({ level: 2 })); // an agent's edit, as a suggestion, in any mode
+```
+
+| API | Does |
+|---|---|
+| `changesOf(state)` | Every change, `{ id, kind, from, to, source }`, in document order. `kind` is `"insert"`, `"delete"`, `"replace"` (a reviewed block whose content changed) or `"format"` (a suggested mark or attribute). `from` and `to` are in the current document; a deleted block is a point where it was. |
+| `currentChangeOf(state)` | The change last moved to, or the one the cursor is in. |
+| `acceptChange(id \| "all")` | A suggestion is made (its insertion stays, its deletion goes). A reviewed block's change is taken into the base, so it no longer shows; the document doesn't change. One undoable step. |
+| `rejectChange(id \| "all")` | A suggestion is dropped (its insertion goes, its deletion stays, its format is undone). A reviewed block goes back to how it was in the base. One undoable step. |
+| `selectChange(target)` | Makes a change current and moves to it, scrolled into view: the change with that id, or the next (`1`) or previous (`-1`), wrapping around. A suggestion's content is selected; for a reviewed block, the cursor goes to its start. |
+| `proposeEdit(command)` | Runs `command` with its edit recorded as a suggestion, in any mode: an agent's or an inline prompt's edit, for someone to accept. Needs `defineSuggestions`. |
+
+Accepting and rejecting suggestions are edits, so they work in the `"edit"` mode, not in `"suggest"`.
+
 ## The review
 
-`defineReview()` adds a plugin that keeps a base document and shows the current document against it, updating as you edit.
+`defineReview()` adds a plugin that keeps a base document and shows the current document against it, updating as you edit. `showReview(before)` starts it, with the base as a node, its JSON or HTML; `hideReview()` stops it, and `reviewBaseOf(state)` returns the base, or null.
 
 | Shown | As |
 |---|---|
@@ -67,30 +95,19 @@ export function Page({ earlier }: { earlier: string }) {
 | Deleted block | A widget, `data-review="deleted"`, drawn with the schema and not editable |
 | Deleted words | A widget, `data-review-text="deleted"`, not editable |
 
-Each block and deleted-block widget carries `data-review-id` with its change's id.
-
-Commands:
-
-| Command | Does |
-|---|---|
-| `showReview(before)`, `hideReview()` | Start and stop the review. |
-| `rejectChange(id)`, `rejectAllChanges()` | Put the block back as it was in the base. One undoable step. |
-| `acceptChange(id)`, `acceptAllChanges()` | Take the change into the base. The document doesn't change. |
-| `selectChange(target)` | Makes a change current and moves the cursor to it: the change with that id, or the next (`1`) or previous (`-1`), wrapping around. |
-
-`reviewOf(state)` returns the base, the changes and the current change, or null. Another peer's edit shows as a change against the base, and doesn't change which change is current.
+Each block and deleted-block widget carries `data-review-id` with its change's id. Another peer's edit shows as a change against the base, and doesn't change which change is current.
 
 ## React
 
-`useReview()` from `/react` returns the changes, the current one, and the commands above bound to the view: `next`, `previous`, `select`, `accept`, `reject`, `acceptAll` and `rejectAll`. Each change has an `anchor` for a popover or a margin note. It ships no markup or styles.
+`useReview()` from `/react` returns the changes from both sources, the current one, and the commands above bound to the view: `next`, `previous`, `select`, `accept`, `reject`, `acceptAll` and `rejectAll`. `active` says whether a review is shown. Each change has an `anchor` for a popover or a margin note. It ships no markup or styles.
 
 ## Suggestions
 
-Where a review compares two documents afterwards, suggestions are recorded as they are made. `defineSuggestions()` records them in the `"suggest"` mode (`defineMode`, or `Editor.Root`'s `mode`), on [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes):
+`defineSuggestions()` records suggestions in the `"suggest"` mode (`defineMode`, or `Editor.Root`'s `mode`), and makes `proposeEdit` work, on [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes):
 
 ```tsx
 import { union } from "@editor-components/core";
-import { acceptSuggestion, defineSuggestions, rejectSuggestion, suggestionsOf } from "@editor-components/review";
+import { defineSuggestions } from "@editor-components/review";
 
 const extension = union(defineBasicExtension(), defineSuggestions());
 
@@ -104,16 +121,7 @@ const extension = union(defineBasicExtension(), defineSuggestions());
 | A changed mark or attribute (bold, a heading's level) | A `modification` mark |
 | A whole block inserted or deleted (Enter, Backspace that joins) | The same marks on the block, which every node holding blocks allows (`facets.blockMarks`) |
 
-The marks are in the document, so every peer sees the suggestions; typing next to your own suggestion extends it. Each change is rewritten in a dispatch filter (`facets.dispatchFilters`), which `Editor.Root` runs on every dispatch; a plain view calls `filterDispatch(state, tr)` in its `dispatchTransaction`. Another peer's edit, an undo and a redo are not rewritten.
-
-| API | Does |
-|---|---|
-| `suggestionsOf(state)` | The suggestions, `{ id, kind, from, to }`, in document order. |
-| `acceptSuggestion(id)`, `acceptAllSuggestions()` | Make it: an insertion stays, a deletion goes. |
-| `rejectSuggestion(id)`, `rejectAllSuggestions()` | Drop it: an insertion goes, a deletion stays, a modification is undone. |
-| `selectSuggestion(id)` | Select its content. |
-
-Accepting and rejecting are edits, so they work in the `"edit"` mode, not in `"suggest"`. `defineSuggestions({ generateId })` sets how a new suggestion's id is made; by default it is random, so two people suggesting at once never share one. Style them with the `--editor-suggestion-*` tokens.
+The marks are in the document, so every peer sees the suggestions; typing next to your own suggestion extends it. Each change is rewritten in a dispatch filter (`facets.dispatchFilters`), which `Editor.Root` runs on every dispatch; a plain view calls `filterDispatch(state, tr)` in its `dispatchTransaction`. Another peer's edit, an undo and a redo are not rewritten. `defineSuggestions({ generateId })` sets how a new suggestion's id is made; by default it is random, so two people suggesting at once never share one. Style them with the `--editor-suggestion-*` tokens.
 
 ## License
 

@@ -1,6 +1,6 @@
 import { addEffects, type Content, defineEffect, definePlugin, effectOf, type Extension, isRemoteTransaction, parseContent } from "@editor-components/core";
 import { DOMSerializer, type Node } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, PluginKey, Selection, type Transaction } from "prosemirror-state";
+import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { diffBlocks, type ReviewChange, type ReviewRange } from "./diff";
 
@@ -146,7 +146,8 @@ function apply(tr: Transaction, prev: Shown | null, state: EditorState): Shown |
 
 /**
  * Review: the current document shown against an earlier one, block by block. Start one with
- * `showReview(before)`. Inserted and changed blocks get `data-review`, added words
+ * `showReview(before)`; each block's change is a `Change` of `source: "diff"` (`changesOf`), kept or
+ * put back with `acceptChange` and `rejectChange`. Inserted and changed blocks get `data-review`, added words
  * `data-review-text="inserted"`; removed blocks and words are shown in place as widgets that
  * can't be edited. Every node gets `data-review-id` with its change's id. While a review is open, an
  * edit diffs and draws again only the blocks it touched.
@@ -179,14 +180,20 @@ export function hideReview(): Command {
   };
 }
 
+/** The base a review compares against, or null when none is shown. */
+export const reviewBaseOf = (state: EditorState): Node | null => reviewOf(state)?.base ?? null;
+
+/** `tr`, making the review's change of `id` the current one. */
+export const withCurrent = (tr: Transaction, id: string): Transaction => addEffects(tr, setCurrent.of(id));
+
 const find = (state: EditorState, id: string) => {
   const review = reviewOf(state);
   const change = review?.changes.find((c) => c.id === id);
   return review && change ? { review, change } : null;
 };
 
-/** Undo a change: put the block, or the block's text, back as it was in the base. One undoable step. */
-export function rejectChange(id: string): Command {
+/** Undo a block's change: put it, or its text, back as it was in the base. One undoable step. */
+export function revertDiff(id: string): Command {
   return (state, dispatch) => {
     const found = find(state, id);
     if (!found) return false;
@@ -196,8 +203,8 @@ export function rejectChange(id: string): Command {
   };
 }
 
-/** Keep a change: take it into the base, so it no longer shows. The document doesn't change. */
-export function acceptChange(id: string): Command {
+/** Keep a block's change: take it into the base, so it no longer shows. The document doesn't change. */
+export function keepDiff(id: string): Command {
   return (state, dispatch) => {
     const found = find(state, id);
     if (!found) return false;
@@ -208,59 +215,25 @@ export function acceptChange(id: string): Command {
   };
 }
 
-/** Undo every change, as one undoable step. */
-export function rejectAllChanges(): Command {
-  return (state, dispatch) => {
-    const review = reviewOf(state);
-    if (!review?.changes.length) return false;
-    if (dispatch) {
-      const tr = state.tr;
-      // From the end, so the positions of the changes before each are untouched.
-      for (const change of [...review.changes].reverse()) {
-        tr.replace(change.after.from, change.after.to, review.base.slice(change.before.from, change.before.to));
-      }
-      dispatch(tr);
+/** Undo every block's change, as one undoable step. */
+export const revertDiffs: Command = (state, dispatch) => {
+  const review = reviewOf(state);
+  if (!review?.changes.length) return false;
+  if (dispatch) {
+    const tr = state.tr;
+    // From the end, so the positions of the changes before each are untouched.
+    for (const change of [...review.changes].reverse()) {
+      tr.replace(change.after.from, change.after.to, review.base.slice(change.before.from, change.before.to));
     }
-    return true;
-  };
-}
+    dispatch(tr);
+  }
+  return true;
+};
 
-/** Keep every change: the current document becomes the base. */
-export function acceptAllChanges(): Command {
-  return (state, dispatch) => {
-    const review = reviewOf(state);
-    if (!review?.changes.length) return false;
-    dispatch?.(addEffects(state.tr, setBase.of(state.doc)));
-    return true;
-  };
-}
-
-/**
- * Make a change the current one, with the cursor at its start, scrolled into view: the change with
- * that id, or the next (`1`) or previous (`-1`) from the current one or the cursor, wrapping around.
- */
-export function selectChange(target: string | -1 | 1): Command {
-  return (state, dispatch) => {
-    const review = reviewOf(state);
-    const changes = review?.changes ?? [];
-    let change: ReviewChange | undefined;
-    if (typeof target === "string") change = changes.find((c) => c.id === target);
-    else if (changes.length) {
-      const at = changes.findIndex((c) => c.id === review?.current);
-      const head = state.selection.head;
-      let to = at;
-      if (at < 0) {
-        // From the cursor: the first change after it, or the last before it.
-        to = target > 0 ? changes.findIndex((c) => c.after.from > head) : changes.map((c) => c.after.to < head).lastIndexOf(true);
-        if (to < 0) to = target > 0 ? 0 : changes.length - 1;
-      } else to = (at + target + changes.length) % changes.length;
-      change = changes[to];
-    }
-    if (!change) return false;
-    if (dispatch) {
-      const at = Selection.near(state.doc.resolve(change.after.from));
-      dispatch(addEffects(state.tr.setSelection(at), setCurrent.of(change.id)).scrollIntoView());
-    }
-    return true;
-  };
-}
+/** Keep every block's change: the current document becomes the base. */
+export const keepDiffs: Command = (state, dispatch) => {
+  const review = reviewOf(state);
+  if (!review?.changes.length) return false;
+  dispatch?.(addEffects(state.tr, setBase.of(state.doc)));
+  return true;
+};

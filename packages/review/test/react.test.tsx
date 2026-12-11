@@ -32,19 +32,19 @@ test("useReview steps through the changes, wrapping around, and anchors each to 
   await act(async () => {});
   expect(review.active).toBe(false);
   act(() => void showReview("<p>One</p><p>Two</p><p>Three</p>")(view.state, view.dispatch));
-  expect(review.changes.map((c) => c.kind)).toEqual(["changed", "inserted"]);
+  expect(review.changes.map((c) => c.kind)).toEqual(["replace", "insert"]);
 
   act(() => review.next());
-  expect(review.current?.kind).toBe("changed");
+  expect(review.current?.kind).toBe("replace");
   act(() => review.next());
-  expect(review.current?.kind).toBe("inserted");
+  expect(review.current?.kind).toBe("insert");
   act(() => review.next());
-  expect(review.current?.kind).toBe("changed");
+  expect(review.current?.kind).toBe("replace");
   act(() => review.previous());
-  expect(review.current?.kind).toBe("inserted");
+  expect(review.current?.kind).toBe("insert");
 
   const anchor = review.current!.anchor!;
   expect(anchor.contextElement).toBe(view.dom);
   act(() => review.accept(review.current!.id));
-  expect(review.changes.map((c) => c.kind)).toEqual(["changed"]);
+  expect(review.changes.map((c) => c.kind)).toEqual(["replace"]);
 });
