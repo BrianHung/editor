@@ -50,7 +50,7 @@ test("Escape closes it into the code; a click elsewhere closes it where the clic
   await expect(pre).not.toHaveAttribute("data-menu-open", "");
 });
 
-test("the block's ⋯ menu wraps the code and gives it a caption, which takes focus and undoes as one step", async ({ page }) => {
+test("the block's ⋯ menu wraps the code and gives it a caption, a line of text under it that takes the cursor and undoes as text", async ({ page }) => {
   const { text, pre } = await codeBlock(page);
   await page.keyboard.type("x = 1");
   await pre.getByRole("button", { name: "Block actions" }).click();
@@ -58,18 +58,22 @@ test("the block's ⋯ menu wraps the code and gives it a caption, which takes fo
   // The switch leaves the menu open, as a setting does.
   await expect(pre).toHaveAttribute("data-wrap", "");
   await page.getByRole("menuitem", { name: /Caption/ }).click();
-  const caption = text.getByRole("textbox", { name: "Caption" });
-  await expect(caption).toBeFocused();
+  // The caption is a node: a figure holds the code and its figcaption, and the cursor is in it.
+  const caption = text.locator("figure figcaption");
+  await expect(caption).toHaveCount(1);
+  await expect(text).toBeFocused();
   await page.keyboard.type("A note");
+  await expect(caption).toHaveText("A note");
+  // Escape goes back to the code.
   await page.keyboard.press("Escape");
   await page.keyboard.type("!");
   await expect(pre.locator("code")).toHaveText("x = 1!");
-  await expect(caption).toHaveValue("A note");
+  await expect(caption).toHaveText("A note");
 
-  // The caption typed a key at a time is one undo step, as text is: the "!", then the whole caption.
+  // Undo takes the "!" back, then the caption.
   await page.keyboard.press("ControlOrMeta+z");
   await expect(pre.locator("code")).toHaveText("x = 1");
-  await expect(caption).toHaveValue("A note");
+  await expect(caption).toHaveText("A note");
   await page.keyboard.press("ControlOrMeta+z");
-  await expect(caption).toHaveValue("");
+  await expect(text.locator("figcaption", { hasText: "A note" })).toHaveCount(0);
 });

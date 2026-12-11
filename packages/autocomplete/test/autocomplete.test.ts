@@ -464,3 +464,25 @@ test("the list's keys are named commands: one can be rebound or taken off, and i
   expect(labels(view.state)).toEqual(["Heading 1", "Heading 2"]);
   expect(completionKeys.pick(view.state)).toBe(true);
 });
+
+test("Enter on an open list that is waiting with nothing to pick waits for the answer, then picks", async () => {
+  const people = deferred();
+  const { view, type, press } = editor(people.source);
+  type("@");
+  await settle();
+  people.answer(0, []);
+  await settle();
+  type("g");
+  await settle();
+  people.answer(1, []);
+  await settle();
+  type("r");
+  await settle();
+  // Open, asked again, nothing yet to pick.
+  expect(press("Enter")).toBe(true);
+  expect(text(view)).toBe("@gr");
+  expect(view.state.doc.childCount).toBe(1);
+  people.answer(2, ["Grace"]);
+  await settle();
+  expect(text(view)).toBe("Grace");
+});
