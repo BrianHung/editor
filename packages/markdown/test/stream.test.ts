@@ -135,7 +135,10 @@ test("5,000 tokens: each push reads only the blocks still being written, not the
   for (const piece of pieces) {
     tokenize.mockClear();
     stream.push(piece);
-    most = Math.max(most, tokenize.mock.calls.reduce((sum, [text]) => sum + text.length, 0));
+    most = Math.max(
+      most,
+      tokenize.mock.calls.reduce((sum, [text]) => sum + text.length, 0),
+    );
   }
   tokenize.mockRestore();
   stream.done();
