@@ -1,10 +1,14 @@
 import type { Node } from "prosemirror-model";
 import * as React from "react";
 import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
+import { openEmojiMenu, openMentionMenu } from "@editor-components/composer";
 import { union } from "@editor-components/core";
+import { toggleCode } from "@editor-components/extensions";
 import { CommentComposer } from "@/components/comment-composer";
 import { messagePresets } from "@/components/message-composer";
+import { EditorIcons } from "@/components/ui/editor-icons";
 import { type Mentionable, MentionMenu, personMention } from "@/components/ui/mention-menu";
+import { type SlashItem, SlashMenu } from "@/components/ui/slash-menu";
 import { StylePortal } from "@/styles/kit";
 import { people } from "@/styles/people";
 
@@ -12,6 +16,16 @@ const mentionable: Mentionable[] = [
   ...people.slice(0, 3).map(personMention),
   { id: "roadmap", kind: "page", label: "Roadmap", icon: "🗺️" },
   { id: "launch", kind: "page", label: "Launch plan", icon: "🚀" },
+];
+
+/**
+ * Notion's `/` in a comment: what a comment holds, not a page's blocks (its preset has none, so the
+ * block list would be empty). A mention, an emoji, inline code.
+ */
+const notionCommentCommands: SlashItem[] = [
+  { label: "Mention a person or page", group: "Insert", icon: EditorIcons.at, keywords: "@ people user page", command: openMentionMenu() },
+  { label: "Emoji", group: "Insert", icon: EditorIcons.emoji, keywords: "smiley", command: openEmojiMenu() },
+  { label: "Inline code", group: "Style", icon: EditorIcons.code, shortcut: "Mod-e", keywords: "code", command: toggleCode() },
 ];
 
 interface Comment {
@@ -67,6 +81,7 @@ function Thread({ styleId, preset, placeholder }: { styleId: "linear" | "notion"
           }
         >
           <MentionMenu entities={mentionable} />
+          {preset === "notionComment" && <SlashMenu items={notionCommentCommands} />}
         </CommentComposer>
       </StylePortal>
     </div>

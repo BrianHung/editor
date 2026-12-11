@@ -153,3 +153,14 @@ test("Slack: ↑ in the empty box edits your last message; Escape cancels, Enter
   await expect(editor).toHaveCount(0);
   await expect(slack.locator("[data-slot=message-text]").getByText("A message to fix, fixed")).toBeVisible();
 });
+
+test("Notion comment: / lists what a comment holds, not a page's blocks; a mention from it opens @", async ({ page }) => {
+  const { box } = await comments(page, 1, "Add a comment…");
+  await page.keyboard.type("/");
+  const commands = page.getByRole("listbox", { name: "Blocks" });
+  await expect(commands.getByRole("option")).toHaveText([/Mention a person or page/, /Emoji/, /Inline code/]);
+  await page.keyboard.press("Enter");
+  await expect(commands).toHaveCount(0);
+  await expect(box).toHaveText("@");
+  await expect(page.getByRole("listbox", { name: "Mentions" })).toBeVisible();
+});
