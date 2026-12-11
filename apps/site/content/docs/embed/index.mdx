@@ -100,7 +100,7 @@ The nodes are `embed` and `bookmark`. An embed stores only its link and its box:
 
 ### Providers
 
-The package names no site: which links embed is yours to say, as `defineEmbed({ providers })`. A provider is a site: how its links become a frame, and what that frame may do. The first that takes a link wins. Each site below is a recipe in the registry, to copy in and edit like any component, with a comment on why it needs each permission it asks for:
+The package names no site: which links embed is yours to say, as `defineEmbed({ providers })`. A provider is a site: how its links become a frame, and what that frame may do. The first that takes a link wins. Each site below is a recipe in the registry, to copy in and edit like any component, with a comment on why it needs each permission it asks for. A recipe is plain TypeScript that imports only `@editor-components/embed`, and `embed-providers.ts` imports them from beside it, so the folder goes anywhere in any app, shadcn or not. The package itself ships none, on any entry: which sites embed is the app's decision.
 
 <AttrTable head={["Item", "Export", "Links"]} rows={api.embedProviders} />
 

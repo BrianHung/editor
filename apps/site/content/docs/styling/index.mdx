@@ -21,13 +21,23 @@ Import the tokens, the text's styles, and the stylesheet of each package you ins
 @import "@editor-components/table/styles.css";
 ```
 
-`base.css` styles paragraphs, headings, lists, quotes, code, dividers, links and the selection. Each of these packages ships its own `styles.css`, next to its code; packages that draw nothing (`core`, `markdown`, `find`, `toolbar` and others) ship none:
+`base.css` styles paragraphs, headings, lists, quotes, code, dividers, links, tables and the selection. Tables are prosemirror-tables' nodes, so an app that uses prosemirror-tables without `@editor-components/table` has its cells, borders, header cells and resize handle drawn by `base.css` alone. Each of these packages ships its own `styles.css`, next to its code; packages that draw nothing (`core`, `markdown`, `find`, `toolbar` and others) ship none:
 
 <AttrTable head={["Stylesheet", "Styles"]} rows={api.packageStyleSheets} />
 
 `@editor-components/react/content.css` is all of them in one file, for an app that uses most packages, such as one with the page editor.
 
-`tokens.css` defines custom properties on `:where(:root)`, which has no specificity, so any rule of yours that sets a token wins. The other files style the editor only inside `:where([data-slot="editor-content"])`, the element `Editor.Content` renders, also with no specificity.
+`tokens.css` defines custom properties on `:where(:root)`, which has no specificity, so any rule of yours that sets a token wins. The other files style the editor only inside `:where([data-slot="editor-content"]:not([data-unstyled]))`, the element `Editor.Content` renders, also with no specificity.
+
+### Opting out
+
+An editor whose text a style of yours draws whole, such as a message box drawn like the app's messages, takes none of the library's rules with `unstyled`, even on a page that imports `content.css` for its other editors:
+
+```tsx
+<Editor.Content unstyled className="my-message-text" />
+```
+
+It renders `data-unstyled`, which every rule on the text leaves out. Tokens are values, not rules, so a part you draw can still use them, and the parts beside the text (menus, toolbars) keep their styles.
 
 ## Layers and overrides
 

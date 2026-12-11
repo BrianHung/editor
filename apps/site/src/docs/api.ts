@@ -28,7 +28,7 @@ export const math: string[][] = [
 export const entryPoints: string[][] = [
   [
     "`@editor-components/react`",
-    "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `useEffectListener`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `shallowEqual`",
+    "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useCommandEffect`, `useExtension`, `useEffectListener`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `shallowEqual`",
   ],
   ["`@editor-components/toolbar`", "`defineBubbleMenu`, `bubbleMenuOf`, `focusToolbar`, `toolbarFocusRequested`"],
   ["`@editor-components/toolbar/react`", "`Toolbar.*`, `useBubbleMenu`"],
@@ -40,7 +40,7 @@ export const entryPoints: string[][] = [
   ["`@editor-components/mermaid/react`", "`MermaidPreview`, `useMermaidDiagram`"],
   ["`@editor-components/autocomplete/react`", "`Autocomplete.*`, `useAutocomplete`"],
   ["`@editor-components/react/tokens.css`", "Design tokens (`--editor-*`), light and dark"],
-  ["`@editor-components/react/base.css`", "The text: paragraphs, headings, lists, quotes, code, dividers, links and the selection, at zero specificity"],
+  ["`@editor-components/react/base.css`", "The text: paragraphs, headings, lists, quotes, code, dividers, links, tables (prosemirror-tables' nodes) and the selection, at zero specificity"],
   ["`@editor-components/react/content.css`", "`base.css` and every package's `styles.css` in one file"],
   ["`@editor-components/<package>/styles.css`", "What that package draws, in its own layer (see Styling)"],
   ["`@editor-components/react/theme.css`", "Tailwind v4 utilities for the tokens"],
@@ -59,10 +59,11 @@ export const extensionParts: [string, string][] = [
 export const extensionPoints: [string, string][] = [
   ["defineFacet<Input, Output>({ combine, enables })", "An extension point of your own: `facet.of(value)` and `facet.derive(state => value)` add to it."],
   ["facetValue(state, facet)", "A facet's inputs, combined, in a state."],
-  ["defineCommand({ name, keys, fallback })", "A ProseMirror `Command` whose handlers extensions add with `command.handler(fn)`; they run by priority."],
+  ["defineCommand({ name, keys, fallback })", "A ProseMirror `Command` whose handlers extensions add with `command.handler(fn)`; they run by priority. `command.keyHandler(fn)` runs only from its keys, never from a button that runs the command."],
   ["enter, deleteBackward, deleteForward, indent, outdent", "Enter, Backspace, Delete, Tab and Shift+Tab, as named commands."],
   ["transactionListeners", "Listeners told of each transaction a view applies, once, after it is drawn: `transactionListeners.of(({ tr, state, view }) => …)`."],
   ["onEffect(effect, fn)", "A listener for one kind of effect: an event, which no state keeps."],
+  ["facets.dispatchFilters", "What a view dispatches in place of a transaction: the transaction, another, or `null` to drop it. `filterDispatch(state, tr)` runs them."],
 ];
 
 export const helpers: [string, string][] = [
@@ -95,6 +96,7 @@ export const hooks: [string, string][] = [
   ["useEditorState(select, equal?)", "A value derived from the state; re-renders only when it changes."],
   ["useEditorView()", "ProseMirror's `EditorView`, or null before it mounts."],
   ["useCommand()", "Runs a command on the view and returns focus to the text."],
+  ["useCommandEffect(command)", "Runs a command after React commits, and again for each new one, without taking focus: state that follows a prop."],
   ["useMode()", 'The editor\'s mode: `"edit"`, `"suggest"`, `"comment"` or `"view"`.'],
   ["useEditable()", 'Whether the person can change the document (in `"edit"` or `"suggest"`).'],
   ["useExtension(extension)", "Adds plugins and keys while the component is mounted."],
@@ -224,11 +226,19 @@ export const messageComposerProps: PropRow[] = [
     description:
       "Called with the text, line breaks as `\\n`, the document and the files in the tray, each uploaded; the box then empties. Return a promise to keep the send pending (`data-pending`, send disabled) until it settles; if it rejects, the text and its files come back.",
   },
-  { name: "placeholder", type: "string", description: "Shown while the box is empty, and the text's accessible name." },
+  {
+    name: "placeholder",
+    type: "string",
+    description: "Shown while the box is empty, and the text's accessible name. `defineComposer({ placeholderDecoration: false })` keeps only the name, for a box that draws its own.",
+  },
   { name: "editing", type: "boolean", description: "Edit mode: Send is named Save, `Cancel` shows, and Escape cancels. Send keeps the text." },
   { name: "onCancel", type: "() => void", description: "Called on Cancel or Escape while editing." },
   { name: "onEditLast", type: "() => void", description: "Open your last message to edit: ↑ in an empty box, with `editLastOnArrowUp()` in the editor's extension." },
-  { name: "autoFocus", type: "boolean", description: "Puts the caret at the end on mount." },
+  {
+    name: "autoFocus",
+    type: 'boolean | "start" | "end"',
+    description: "Focuses the text on mount: `true` or `\"end\"` with the caret after the text, as an edit goes on, `\"start\"` before it. While the text can't take focus yet (a popover opening), it tries again each frame for half a second.",
+  },
   {
     name: "upload",
     type: "MediaUpload",
@@ -248,11 +258,11 @@ export const messageComposerProps: PropRow[] = [
 
 export const composerParts: string[][] = [
   ["`MessageComposer`", "The box, a part inside an editor whose extension has `defineComposer()`: `Editor.Root`, or `Editor.Provider` for a view you own. Every part and control of yours goes inside it."],
-  ["`MessageComposer.Content`", "The text. Takes `aria-label`, named by the placeholder otherwise."],
+  ["`MessageComposer.Content`", "The text. Takes `aria-label`, named by the placeholder otherwise, and `unstyled`, which leaves the library's stylesheets off it."],
   ["`MessageComposer.Header`", "A row above the text, such as a formatting toolbar."],
   ["`MessageComposer.Footer`", "The row under the text."],
   ["`MessageComposer.Start`, `.End`", "The footer's two ends: actions, and send."],
-  ["`MessageComposer.Send`", "Sends. Named Send, or Save while editing; disabled while empty, pending, uploading or disabled. `idle` is shown in its place while the box is empty, such as a voice button."],
+  ["`MessageComposer.Send`", "Sends, by running `sendMessage` as the key does, so its handlers (a length limit) apply. Named Send, or Save while editing; disabled while empty, pending, uploading or disabled. `idle` is shown in its place while the box is empty, such as a voice button."],
   ["`MessageComposer.Cancel`", "Shown only while editing; cancels."],
   ["`MessageComposer.Attachments`", "The tray, drawn while it has files. Its children are a function of each file; a `MessageComposer.Attachment` by default."],
   ["`MessageComposer.Attachment`", "One file: an image's thumbnail or a file's card, its upload bar, Retry when it failed, and Remove."],
@@ -276,7 +286,7 @@ export const useComposerFields: string[][] = [
   ["`attachments`", "The files in the tray, each with its `status`: `uploading`, `failed` or `done`."],
   ["`addFiles(files)`", "Puts files in the tray, from a picker of yours; they start uploading."],
   ["`removeAttachment(id)`, `retry(id)`", "Takes a file out, stopping its upload; uploads a failed one again."],
-  ["`send()`", "Sends, as the key does."],
+  ["`send()`", "Runs `sendMessage`, as the key and Send do; returns whether the message went."],
   ["`cancel()`", "Cancels an edit."],
   ["`clear()`", "Empties the box."],
   ["`focus()`", "Puts the caret in the text."],
@@ -293,7 +303,8 @@ export const attachmentHooks: string[][] = [
 
 export const composerCommands: string[][] = [
   ["`openCompletion({ trigger })`", "From `@editor-components/autocomplete`: types a trigger (`/`, `@`, `:`) and opens the menu its sources answer, as typing it would."],
-  ["`send()`", "Sends, as the key does, for a menu of your own."],
+  ["`sendMessage`", "The named command every send runs: the key, `MessageComposer.Send` and `useComposer().send()`. A rule about sending is `sendMessage.handler(fn)`; what a key means besides sending, `sendMessage.keyHandler(fn)`."],
+  ["`send()`", "Sends now, past `sendMessage`'s handlers, for a command of your own."],
   ["`connectComposer(view, handlers)`", "Gives a view `onSend`, `onCancel`, `onEditLast`, `onFiles` and `upload`, without React; returns the disconnect."],
   ["`configureComposer({ editing, placeholder })`", "Sets the edit mode and the placeholder, without React."],
   ["`addAttachments(files)`, `removeAttachment(id)`, `retryAttachment(id)`", "The tray, without React."],
@@ -763,6 +774,12 @@ export const imageOptions: PropRow[] = [
     description: "Where a pasted, dropped or chosen file uploads, returning the URL the image keeps, in the shape of `defineMediaUpload`.",
   },
   { name: "accept", type: "(file: File) => boolean", default: "any `image/*`", description: "Which files are images to take." },
+  {
+    name: "naturalWidth",
+    type: "boolean",
+    default: "`false`",
+    description: "Leave `width` unset as a file or link goes in, so the image shows at its own width (never wider than the column) until resized; its shape is still stored. By default the measured width is stored.",
+  },
 ];
 
 export const imageInput: string[][] = [
@@ -823,6 +840,7 @@ export const codeCommands: [string, string][] = [
   ["deleteCodeBlock(pos?)", "Deletes a block, the cursor going to the one that takes its place."],
   ["openCodeLanguageMenu(pos?), closeCodeLanguageMenu()", "Opens a block's language menu, or closes it."],
   ["CODE_LANGUAGES", "The languages a menu offers, each `{ id, label }`. A language is stored in lower case with its alias resolved (`ts` is `typescript`)."],
+  ["normalizeLanguage(text), languageLabel(id)", "For a header of your own, without React: what to store for a typed or pasted language (`\" TS \"` is `\"typescript\"`), and its name (`\"TypeScript\"`)."],
   [
     "setCodePreview(mode, pos?), codePreviewOf(node)",
     'From `@editor-components/mermaid`: shows a diagram\'s code, its diagram or both (`"code"`, `"preview"`, `"split"`).',
@@ -883,7 +901,7 @@ export const packageStyleSheets: string[][] = [
   ["`@editor-components/react/base.css`", "The text: paragraphs, headings, lists, quotes, code, dividers, links, the selection"],
   ["`@editor-components/extensions/styles.css`", "Flat lists, to-dos, toggles, callouts, highlights, the empty block's hint, the gap cursor, the drop indicator, focus mode, invisible characters"],
   ["`@editor-components/code-block/styles.css`", "A code block's header, line numbers, caption and preview"],
-  ["`@editor-components/table/styles.css`", "Tables, header cells, the sticky header row, column resizing"],
+  ["`@editor-components/table/styles.css`", "A table's scroll area, a page's breakout, the sticky header row and a resize being previewed. `base.css` draws the cells, header cells and resize handle, prosemirror-tables' own"],
   ["`@editor-components/media/styles.css`", "Images, videos and files: frame, caption, resize handles, uploads, placeholder"],
   ["`@editor-components/embed/styles.css`", "Embeds and bookmarks (with media's)"],
   ["`@editor-components/math/styles.css`", "Equations (with `katex.css`, KaTeX's own)"],

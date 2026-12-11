@@ -13,7 +13,7 @@ The [message composer](/docs/message-composer/)'s keys run named commands from `
 
 <AttrTable head={["Command", "What it does"]} rows={api.composerNamedCommands} />
 
-Each is a plain ProseMirror `Command`, so `useCommand()(sendMessage)` or a button's `onClick` runs it as the key does.
+Each is a plain ProseMirror `Command`, so `useCommand()(sendMessage)` or a button's `onClick` runs it as the key does; `MessageComposer.Send` runs `sendMessage` too. A handler (`sendMessage.handler(fn)`) runs from the key and the button alike; a key handler (`sendMessage.keyHandler(fn)`, as `continueListOnSend()` adds) only from the key.
 
 ## Defaults
 

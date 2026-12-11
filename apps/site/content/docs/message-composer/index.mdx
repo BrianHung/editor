@@ -217,7 +217,21 @@ function UploadBar() {
 </Editor.Root>
 ```
 
-Escape cancels; the send key saves and leaves the text in place.
+Escape cancels; the send key saves and leaves the text in place. `autoFocus` puts the caret at the end of the text, as an edit goes on from what was sent (`autoFocus="start"` puts it before), and in a popover that is still opening it tries again each frame until the text can take focus.
+
+### Rules about sending
+
+Every send runs the named command `sendMessage`: the key, `MessageComposer.Send` and `useComposer().send()`. So a rule about sending is a handler on it, and it holds a message back from all three:
+
+```tsx
+import { defineComposer, sendMessage } from "@editor-components/composer";
+
+// Over 4,000 characters, nothing sends: the handler claims the command and says why.
+const overLimit: Command = (state, dispatch) => !!dispatch && state.doc.textContent.length > 4000 && (warn("Too long"), true);
+const message = union(defineComposer(), sendMessage.handler(overLimit), defineMessage());
+```
+
+What a key means besides sending is a key handler, `sendMessage.keyHandler(fn)`, which the button never runs: with `continueListOnSend()`, Enter in a list starts the next item, and Send still sends.
 
 ### In an editor of yours
 

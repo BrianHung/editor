@@ -71,6 +71,10 @@ useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
 
 `transactionListeners` is core's one listener facet, as `updateListener` is CodeMirror's: each listener hears every transaction a view applies, once, in order, after the view has drawn it, and never one a command was only asked about. A view shown several states at once (React draws only the newest of those dispatched in one task) still tells of each. `onEffect(effect, fn)` listens for one kind of effect, and `useEffectListener(effect, fn)` is the same in a component, under `Editor.Root` or `Editor.Provider`. An effect stays on the peer that dispatched it: another peer's edit arrives as a transaction of its own, without it.
 
+Code outside the view, such as a controller that drives the editor from elsewhere on the page, listens through the extension it gives the editor (`transactionListeners.of(…)` or `onEffect(…)` in it), not through a view: every view made from the extension has the listener, so nothing is attached again when the editor remounts. `addTransactionListener(view, fn)` is for something that comes and goes while one view runs.
+
+A command that follows a prop runs from `useCommandEffect(command)`, after React commits and without taking focus. `useCommand()` is for event handlers: it gives the text its focus back, as a button does.
+
 ## Hooks and parts
 
 A hook is `use<Feature>(options?)`. Its options type is `Use<Feature>Options`, and the object it returns is typed `Use<Feature>`.
