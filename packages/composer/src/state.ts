@@ -1,7 +1,7 @@
 import { defineEffect, defineFacet, getText, isEditable, type Extension, facetValue } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
-import type { Attachment, ComposerConfig, ComposerState, SendRule, UploadProgress } from "./types";
+import type { Attachment, ComposerConfig, ComposerState, SendRule } from "./types";
 
 /* The box's plugin state, the effects that change it, and what reads it. */
 
