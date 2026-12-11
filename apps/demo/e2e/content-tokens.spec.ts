@@ -168,3 +168,82 @@ test("a heading with no letter-spacing of its own has the text's, however the te
   });
   await expect(root.locator("h2")).toHaveCSS("letter-spacing", "-0.25px");
 });
+
+/** Where each top-level block's edges and its text's are, from the editor's sides: `left right`. */
+const sides = (page: Page) =>
+  page.locator("[data-test-blocks]").evaluate((root) => {
+    const edge = root.getBoundingClientRect();
+    const at = (r: DOMRect) => `${r.left - edge.left} ${edge.right - r.right}`;
+    const box = (selector: string) => at(root.querySelector(selector)!.getBoundingClientRect());
+    const text = (selector: string) => {
+      const el = root.querySelector(selector)!;
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return `${r.left + Number.parseFloat(s.paddingLeft) - edge.left} ${edge.right - r.right + Number.parseFloat(s.paddingRight)}`;
+    };
+    return {
+      text: text(":scope > p"),
+      code: box(":scope > pre"),
+      quote: box(":scope > blockquote"),
+      callout: box(":scope > aside"),
+      divider: box(":scope > hr"),
+      picture: box(":scope > figure"),
+      // Another package's table: its scroll area, in the element a React editor wraps it in.
+      table: box(":scope > div:has(> .tableWrapper)"),
+      tableArea: box(".tableWrapper"),
+    };
+  });
+
+const BOXES = `
+  <p>Text</p>
+  <pre><code>code</code></pre>
+  <blockquote><p>Quote</p></blockquote>
+  <aside data-callout><span data-callout-icon>💡</span><div data-callout-body><p>Callout</p></div></aside>
+  <hr>
+  <figure data-media data-image data-fill><div data-slot="media-frame"><img alt="" style="height: 20px"></div></figure>
+  <div><div class="tableWrapper"><table><tbody><tr><td>Cell</td></tr></tbody></table></div></div>
+`;
+
+async function boxes(page: Page, tokens: Record<string, string>) {
+  await page.goto("/examples/markdown/");
+  await page.evaluate(
+    ([html, tokens]) => {
+      const root = document.createElement("div");
+      root.dataset.slot = "editor-content";
+      root.dataset.testBlocks = "";
+      root.style.cssText = "width: 400px";
+      for (const [name, value] of Object.entries(tokens)) root.style.setProperty(name, value);
+      root.innerHTML = html;
+      document.body.prepend(root);
+    },
+    [BOXES, tokens] as const,
+  );
+}
+
+test("a box stands at the text's sides and a table at the column's, by what they are, whichever package drew them", async ({ page }) => {
+  await boxes(page, { "--editor-block-padding-inline": "2px" });
+  expect(await sides(page)).toEqual({
+    text: "2 2",
+    code: "2 2",
+    quote: "2 2",
+    callout: "2 2",
+    divider: "2 2",
+    picture: "2 2",
+    table: "0 0",
+    tableArea: "0 0",
+  });
+});
+
+test("--editor-box-margin-inline sets boxes apart from the text: 0px spans the column", async ({ page }) => {
+  await boxes(page, { "--editor-block-padding-inline": "2px", "--editor-box-margin-inline": "0px" });
+  expect(await sides(page)).toEqual({
+    text: "2 2",
+    code: "0 0",
+    quote: "0 0",
+    callout: "0 0",
+    divider: "0 0",
+    picture: "0 0",
+    table: "0 0",
+    tableArea: "0 0",
+  });
+});

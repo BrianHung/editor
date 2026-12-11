@@ -24,10 +24,20 @@
 :where([data-slot="editor-content"]) :where(li) {
   margin-block-start: var(--editor-list-item-gap, var(--editor-block-gap));
 }
-/* Top-level blocks keep the text's sides, but a table, whose scroll area pads itself to the page. A
-   block drawn as a box (code, a quote, a callout) pads its own, and keeps these outside it. */
-:where([data-slot="editor-content"]) > :where(:not([data-table], :has(> [data-table]))) {
+/*
+ * Top-level blocks stand --editor-block-padding-inline in from the sides, as Notion's do, each as what
+ * it is: a line of text (a paragraph, a heading, a list) pads its text by it; a box, which draws its
+ * own edges (code, a quote, a callout, a divider, a picture, an embed), keeps
+ * --editor-box-margin-inline outside them, to the text's; and a table takes neither, since its scroll
+ * area pads itself to the page. Boxes and tables are told by their elements, so a block from another
+ * package is drawn by what it is too: a table is one, or the element around one, or around that.
+ */
+:where([data-slot="editor-content"])
+  > :where(:not(pre, blockquote, hr, aside, figure, table, :has(> table), :has(> :only-child > table))) {
   padding-inline: var(--editor-block-padding-inline);
+}
+:where([data-slot="editor-content"]) > :where(pre, blockquote, hr, aside, figure) {
+  margin-inline: var(--editor-box-margin-inline, var(--editor-block-padding-inline));
 }
 /* Line blocks at the top level pad their text above and below; a heading by its level above it. */
 :where([data-slot="editor-content"]) > :where(p, h1, h2, h3, h4, h5, h6) {
@@ -43,11 +53,10 @@
   padding-block-start: var(--editor-h3-padding-start, var(--editor-block-padding-block));
 }
 
-/* A box at the top level (code, a quote, a callout) stands where a line block's text would: as far in
-   from the sides, and as far from the blocks around it as their text is, past the gap between blocks. */
-:where([data-slot="editor-content"]) > :where(pre, blockquote, [data-callout]) {
+/* A box of text at the top level (code, a quote, a callout) is as far from the blocks around it as their
+   text is, past the gap between blocks. */
+:where([data-slot="editor-content"]) > :where(pre, blockquote, aside) {
   margin-block: calc(var(--editor-block-gap) + var(--editor-block-padding-block)) var(--editor-block-padding-block);
-  margin-inline: var(--editor-block-padding-inline);
 }
 
 :where([data-slot="editor-content"]) :where(h1, h2, h3, h4, h5, h6) {
@@ -469,7 +478,7 @@
   margin-block-end: 0;
 }
 :where([data-slot="editor-content"]) > :where([data-slot="code-caption"]) {
-  margin-inline: var(--editor-block-padding-inline);
+  margin-inline: var(--editor-box-margin-inline, var(--editor-block-padding-inline));
 }
 :where([data-slot="editor-content"]) :where([data-slot="code-caption"] textarea) {
   display: block;
@@ -613,14 +622,11 @@
   }
 }
 
-/* A divider; at the top level, as far in as the text. */
+/* A divider; at the top level, a box (above). */
 :where([data-slot="editor-content"]) :where(hr) {
   margin-block: var(--editor-divider-margin-block);
   border: 0;
   border-block-start: 1px solid var(--editor-divider, var(--editor-border));
-}
-:where([data-slot="editor-content"]) > :where(hr) {
-  margin-inline: var(--editor-block-padding-inline);
 }
 
 :where([data-slot="editor-content"]) :where(a) {

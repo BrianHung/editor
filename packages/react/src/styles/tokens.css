@@ -107,8 +107,10 @@
   --editor-letter-spacing: normal;
   --editor-block-gap: 0.125rem;
   /* Around a line block's text (a paragraph, a heading, a to-do) at the top level: above and below it,
-     and at its sides. Every other top-level block but a table takes the sides too, and a box (code, a
-     quote, a callout) keeps both outside it, so its edges line up with the text around it. */
+     and at its sides. A box (code, a quote, a callout, a divider, a picture, an embed) keeps them
+     outside its edges, so they line up with the text around it, and a table takes neither. Unset, with
+     a fallback: --editor-box-margin-inline, a box's room at its sides (to the text's; 0px sets boxes
+     at the column's edges) */
   --editor-block-padding-block: 0px;
   --editor-block-padding-inline: 0px;
   --editor-h1-size: 1.875em;
