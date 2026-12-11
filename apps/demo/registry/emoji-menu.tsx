@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * The `:` menu of emoji, matched by shortcode and keyword, on `AutocompleteMenu`: it adds
- * `emojiCompletions()` to the editor while it is mounted. Needs `defineEmoji()`. It waits for two
+ * the `:` completions to the editor while it is mounted. Needs `defineEmoji()`. It waits for two
  * characters after the colon, and stays closed while nothing matches.
  */
 export function EmojiMenu({ className }: { className?: string }) {

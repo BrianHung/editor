@@ -1,4 +1,5 @@
-import type { Completion, CompletionContext, CompletionResult, CompletionSource } from "@editor-components/autocomplete";
+import { type Completion, type CompletionContext, type CompletionResult, type CompletionSource, completionSources } from "@editor-components/autocomplete";
+import { defineFacet, union } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
 import { insertEmoji } from "./commands";
 import { type EmojiMatch, findEmoji, type SearchEmojiOptions } from "./search";
@@ -9,7 +10,7 @@ export interface EmojiCompletion extends Completion {
   emoji?: EmojiMatch;
 }
 
-/** Options for `emojiCompletions`. */
+/** Options for `defineEmojiCompletions`. */
 export interface EmojiCompletionsOptions {
   /** How many emoji it offers. Defaults to 8. */
   limit?: number;
@@ -23,11 +24,8 @@ export interface EmojiCompletionsOptions {
   matchBy?: SearchEmojiOptions["matchBy"];
 }
 
-/** Every source `emojiCompletions` made, so `useEmojiCompletions` knows one the editor's owner put in its state. */
-const made = new WeakSet<object>();
-
-/** Whether `emojiCompletions` made `source`. */
-export const isEmojiCompletions = (source: CompletionSource): boolean => made.has(source);
+/** Whether the editor has `defineEmojiCompletions`, so `useEmojiCompletions` adds no source of its own. */
+export const definedEmojiCompletions = defineFacet<true, boolean>({ static: true, name: "definedEmojiCompletions", combine: (inputs) => inputs.length > 0 });
 
 /** What a shortcode can hold; anything else after the colon (`:)`, `:-/`) is an emoticon, and offers nothing. */
 const SHORTCODE_TEXT = /^[\p{L}\p{M}\p{N}_+\-']*$/u;
@@ -71,6 +69,14 @@ export function emojiCompletions(options: EmojiCompletionsOptions = {}): Complet
     if (store.status() === "ready") return answer();
     return store.load().then(() => (ctx.aborted ? null : answer()));
   };
-  made.add(source);
   return source;
+}
+
+/**
+ * The `:` completions as an extension, which turns autocomplete on: `emojiCompletions(options)`
+ * as one of its `completionSources`. Put it in the state of a view you own, where `useEmojiCompletions`
+ * then supplies and configures it rather than adding its own.
+ */
+export function defineEmojiCompletions(options: EmojiCompletionsOptions = {}) {
+  return union(completionSources.of(emojiCompletions(options)), definedEmojiCompletions.of(true));
 }

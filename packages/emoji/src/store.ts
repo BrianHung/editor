@@ -1,15 +1,25 @@
 import type { EmojiStore } from "@emoji-components/core";
-import { addEffects, defineEffect, effectOf } from "@editor-components/core";
+import { addEffects, defineEffect, defineFacet, effectsIn, facetValue, onEffect } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import type { EmojiCompletionsOptions } from "./completions";
 
-/** The editor's emoji data: the store `defineEmoji` was given, else one supplied since; and how the `:` list offers it. */
-interface Slot {
-  own: EmojiStore | null;
-  supplied: EmojiStore | null;
-  /** Whether its data waits to load until a `:` query asks for it. */
+/** What `defineEmoji` was given: its store, and whether the data waits to load until a `:` query asks for it. */
+export interface EmojiConfig {
+  store: EmojiStore | null;
   lazy: boolean;
-  /** How the `:` list offers emoji, over `emojiCompletions`' own options: `configureEmojiCompletions`'. */
+}
+
+/** The editor's emoji configuration, fixed for its life: the first `defineEmoji`'s. */
+export const emojiConfig = defineFacet<EmojiConfig, EmojiConfig>({
+  static: true,
+  name: "emojiConfig",
+  combine: (inputs) => inputs[0] ?? { store: null, lazy: false },
+});
+
+/** What changes while the editor runs: a store supplied since it was made, and how the `:` list offers emoji. */
+interface Slot {
+  supplied: EmojiStore | null;
+  /** Over `emojiCompletions`' own options: `configureEmojiCompletions`'. */
   completions: EmojiCompletionsOptions;
 }
 
@@ -18,14 +28,13 @@ const key = new PluginKey<Slot>("emoji");
 const supply = defineEffect<EmojiStore>({ set: true });
 /** How the `:` list offers emoji from now on. */
 const configured = defineEffect<EmojiCompletionsOptions>({ set: true });
+/** An emoji, by its unified code in the skin tone it went in with, put in by the `:shortcode:` rule. */
+export const typedEmoji = defineEffect<string>();
 
 const noOptions: EmojiCompletionsOptions = {};
 
 /** The emoji data the editor's `:shortcode:` rule reads: the store `defineEmoji` was given, else one supplied since. */
-export const emojiStoreOf = (state: EditorState): EmojiStore | null => {
-  const slot = key.getState(state);
-  return slot?.own ?? slot?.supplied ?? null;
-};
+export const emojiStoreOf = (state: EditorState): EmojiStore | null => facetValue(state, emojiConfig).store ?? key.getState(state)?.supplied ?? null;
 
 /** How the `:` list offers emoji, as `configureEmojiCompletions` last said. */
 export const configuredCompletionsOf = (state: EditorState): EmojiCompletionsOptions => key.getState(state)?.completions ?? noOptions;
@@ -39,9 +48,10 @@ export const supplyEmojiStore =
   (store: EmojiStore): Command =>
   (state, dispatch) => {
     const slot = key.getState(state);
-    if (!slot || slot.own || slot.supplied === store) return false;
+    const config = facetValue(state, emojiConfig);
+    if (!slot || config.store || slot.supplied === store) return false;
     if (dispatch) {
-      if (!slot.lazy) store.load().catch(() => {});
+      if (!config.lazy) store.load().catch(() => {});
       dispatch(addEffects(state.tr, supply.of(store)).setMeta("addToHistory", false));
     }
     return true;
@@ -49,7 +59,7 @@ export const supplyEmojiStore =
 
 /**
  * Say how the `:` list offers emoji while the editor runs: how many, after how many characters, and
- * matched how. Each option given wins over the one `emojiCompletions` was made with, and one left out
+ * matched how. Each option given wins over the one `defineEmojiCompletions` was given, and one left out
  * is that one again. `useEmojiCompletions(options)` runs it. Not an edit; fails when nothing changes.
  */
 export const configureEmojiCompletions =
@@ -63,20 +73,28 @@ export const configureEmojiCompletions =
     return true;
   };
 
-/** Holds the store and, unless `lazy`, starts loading its data once the editor is on the page. */
-export const emojiStorePlugin = (own: EmojiStore | null, lazy = false) =>
-  new Plugin<Slot>({
-    key,
-    state: {
-      init: () => ({ own, supplied: null, lazy, completions: noOptions }),
-      apply: (tr, slot) => {
-        const supplied = effectOf(tr, supply);
-        const completions = effectOf(tr, configured);
-        return supplied || completions ? { ...slot, supplied: supplied ?? slot.supplied, completions: completions ?? slot.completions } : slot;
-      },
+/** Holds what changes while the editor runs and, unless `lazy`, starts loading the data once the editor is on the page. */
+export const emojiPlugin = new Plugin<Slot>({
+  key,
+  state: {
+    init: () => ({ supplied: null, completions: noOptions }),
+    apply: (tr, slot) => {
+      let next = slot;
+      for (const effect of effectsIn(tr)) {
+        if (effect.is(supply)) next = { ...next, supplied: effect.value };
+        else if (effect.is(configured)) next = { ...next, completions: effect.value };
+      }
+      return next;
     },
-    view() {
-      if (!lazy) own?.load().catch(() => {});
-      return {};
-    },
-  });
+  },
+  view(view) {
+    const { store, lazy } = facetValue(view.state, emojiConfig);
+    if (!lazy) store?.load().catch(() => {});
+    return {};
+  },
+});
+
+/** Each emoji the `:shortcode:` rule puts in counts as a use, as one picked from a list does. */
+export const recordTypedEmoji = onEffect(typedEmoji, (unified, { state }) => {
+  emojiStoreOf(state)?.select(unified);
+});

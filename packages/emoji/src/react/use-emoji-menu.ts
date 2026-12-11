@@ -45,12 +45,12 @@ export interface UseEmojiMenu extends UseEmojiSuggestionsReturnValue {}
 /**
  * The `:` list as emoji-components' suggestion menus take it (`EmojiSuggestions`, or a menu of your
  * own over `useEmojiSuggestions`' return value), read from the editor's autocomplete: the emoji
- * `emojiCompletions` offers, the highlighted one, and an anchor at the `:`. Highlighting, picking and
+ * the `:` list offers, the highlighted one, and an anchor at the `:`. Highlighting, picking and
  * dismissing go to the autocomplete, and its keys stay in the text: `onKeyDown` takes none. A grid
  * that navigates itself takes them instead, with `ownKeys`.
  *
  * Inside `Editor.Root`, call `useEmojiCompletions()` beside it to offer the emoji. For a view you
- * own, under `Editor.Provider`, put `defineEmoji()` and `defineAutocomplete({ sources: [emojiCompletions()] })`
+ * own, under `Editor.Provider`, put `defineEmoji()` and `defineEmojiCompletions()`
  * in its state.
  */
 export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): UseEmojiMenu {

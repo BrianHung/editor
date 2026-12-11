@@ -1,8 +1,8 @@
-import { autocompleteOf, defineAutocomplete } from "@editor-components/autocomplete";
+import { autocompleteOf } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { configureEmojiCompletions, defineEmoji, emojiCompletions, searchEmoji } from "../src";
+import { configureEmojiCompletions, defineEmoji, defineEmojiCompletions, searchEmoji } from "../src";
 import { createEmojiStore } from "@emoji-components/core";
 import data from "@emoji-components/data/en/iamcal.json";
 import { emojiStore } from "./data";
@@ -17,8 +17,7 @@ beforeEach(() => {
   store = emojiStore();
 });
 afterEach(() => current?.destroy());
-const editor = (content?: string) =>
-  (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [emojiCompletions({ limit: 3 })] }), defineEmoji({ store })), content));
+const editor = (content?: string) => (current = setup(union(defineBasicExtension(), defineEmojiCompletions({ limit: 3 }), defineEmoji({ store })), content));
 
 test("search puts the exact shortcode first, then longer shortcodes, then keywords; what you pick most rises, in your skin tone", () => {
   expect(searchEmoji(store, "smile").map((m) => m.emoji)[0]).toBe("😄");
@@ -60,7 +59,7 @@ test("matchBy: by shortcode, the shortcodes the query starts, marked; by search,
   expect(searchEmoji(store, "party", { limit: 3 })).toEqual(by("party", "shortcode"));
 });
 
-test("emojiCompletions by search offers names and keywords, and waits for a search engine that answers later; searchEmoji gives nothing from one", async () => {
+test("defineEmojiCompletions by search offers names and keywords, and waits for a search engine that answers later; searchEmoji gives nothing from one", async () => {
   const shortcodes = editor();
   shortcodes.type(":party");
   await settle();
@@ -76,9 +75,7 @@ test("emojiCompletions by search offers names and keywords, and waits for a sear
   });
   await store.load();
   expect(searchEmoji(store, "party", { matchBy: "search" })).toEqual([]);
-  const { type, view, press } = (current = setup(
-    union(defineBasicExtension(), defineAutocomplete({ sources: [emojiCompletions({ matchBy: "search" })] }), defineEmoji({ store })),
-  ));
+  const { type, view, press } = (current = setup(union(defineBasicExtension(), defineEmojiCompletions({ matchBy: "search" }), defineEmoji({ store }))));
   type("hi :pa");
   await settle();
   type("rty");
@@ -91,9 +88,7 @@ test("emojiCompletions by search offers names and keywords, and waits for a sear
 
 test("a lazy editor loads its data on the first `:` query, not when it mounts", async () => {
   store = createEmojiStore({ data: () => Promise.resolve(data), defaultFrequents: {}, deferStorage: true });
-  const { type, view } = (current = setup(
-    union(defineBasicExtension(), defineAutocomplete({ sources: [emojiCompletions()] }), defineEmoji({ store, lazy: true })),
-  ));
+  const { type, view } = (current = setup(union(defineBasicExtension(), defineEmojiCompletions(), defineEmoji({ store, lazy: true }))));
   type("hi :");
   expect(store.status()).toBe("idle");
   type("sm");
@@ -129,7 +124,7 @@ test("configureEmojiCompletions sets how the : list offers emoji over the source
   await settle();
   expect(labels()).toHaveLength(2);
   press("Escape");
-  // Left out, an option is the source's own again: three, from `emojiCompletions({ limit: 3 })`.
+  // Left out, an option is the source's own again: three, from `defineEmojiCompletions({ limit: 3 })`.
   configureEmojiCompletions({ minQuery: 1 })(view.state, view.dispatch);
   type(" :s");
   await settle();
@@ -142,8 +137,11 @@ test(":smile: becomes 😄 on its closing colon and closes the : list; Backspace
   type("hi :smile");
   await settle();
   expect(autocompleteOf(view.state)).not.toBeNull();
+  expect(store.frequents.score("1f604")).toBe(0);
   type(":");
   expect(doc()).toBe('doc(paragraph("hi 😄"))');
+  // The rule's transaction says what went in; the listener counts it as a use.
+  expect(store.frequents.score("1f604")).toBeGreaterThan(0);
   await settle();
   expect(autocompleteOf(view.state)).toBeNull();
   press("Backspace");

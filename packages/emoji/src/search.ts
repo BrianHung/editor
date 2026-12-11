@@ -68,7 +68,7 @@ function matches(store: EmojiStore, found: readonly { record: EmojiRecord; short
  * ranked by relevance and by how often you pick them; by search, emoji whose names or keywords
  * match, in the store's search engine's order. Colons around the query are ignored. Returns
  * nothing until the store's data has loaded, for an empty query, and, by search, from a search
- * engine that answers later (a custom `search` returning a promise; `emojiCompletions` waits for it).
+ * engine that answers later (a custom `search` returning a promise; the `:` list waits for it).
  */
 export function searchEmoji(store: EmojiStore, query: string, options: SearchEmojiOptions = {}): EmojiMatch[] {
   const controller = new AbortController();
