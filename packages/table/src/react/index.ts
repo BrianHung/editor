@@ -5,6 +5,7 @@ export {
   type TableAnchor,
   type TableDragProps,
   type TableMenuChange,
+  type TableMove,
   tableAnchor,
   type UseTableControls,
   useTableControls,

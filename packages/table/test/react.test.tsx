@@ -126,3 +126,53 @@ test("dragging the row bar previews rows in this editor alone, then adds them in
   expect(rows()).toBe(2);
   expect(changes()).toBe(kept);
 });
+
+test("dragging a row's grip moves the row where it's dropped, in one undo step; a press that doesn't move still opens the menu", async () => {
+  // Laid out by hand: rows 20px tall, one under another, as wide as the table.
+  const box = (el: Element) => {
+    const row = el.closest("tr");
+    const top = row ? row.rowIndex * 20 : 0;
+    return new DOMRect(0, top, 100, row ? 20 : 60);
+  };
+  const original = Element.prototype.getBoundingClientRect;
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    return this.closest("table") ? box(this) : original.call(this);
+  };
+  try {
+    render(
+      <Editor.Root extension={extension} defaultContent="<table><tr><td>a</td></tr><tr><td>b</td></tr><tr><td>c</td></tr></table>">
+        <Probe />
+        <Editor.Content />
+        <Controls />
+      </Editor.Root>,
+    );
+    await act(async () => {});
+    const text = () => view.state.doc.firstChild!.textContent;
+    await pointer(window, "pointermove", 10);
+    const grip = screen.getByRole("button", { name: "Row 1 options" });
+    await pointer(grip, "pointerdown", 10);
+    await pointer(grip, "pointermove", 50);
+    expect(controls.moving).toMatchObject({ axis: "row", from: 0, to: 2 });
+    // The line it drops on is the far edge of the row it's over.
+    expect(controls.moving?.anchor.getBoundingClientRect().top).toBe(60);
+    await pointer(grip, "pointerup", 50);
+    expect(controls.moving).toBeNull();
+    expect(text()).toBe("bca");
+    // The release's click doesn't open the menu.
+    await act(async () => void fireEvent.click(grip));
+    expect(controls.menu).toBeNull();
+    undo(view.state, view.dispatch);
+    expect(text()).toBe("abc");
+
+    // A press that doesn't move is a click.
+    await pointer(window, "pointermove", 10);
+    const again = screen.getByRole("button", { name: "Row 1 options" });
+    await pointer(again, "pointerdown", 10);
+    await pointer(again, "pointerup", 10);
+    await act(async () => void fireEvent.click(again));
+    expect(controls.menu?.line).toEqual({ axis: "row", index: 0 });
+    expect(text()).toBe("abc");
+  } finally {
+    Element.prototype.getBoundingClientRect = original;
+  }
+});

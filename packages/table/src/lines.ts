@@ -146,7 +146,8 @@ export const moveTableLine =
     if (!table || index === to) return false;
     if ((index === 0 || to === 0) && hasHeader(table, axis)) return false;
     const move = axis === "row" ? moveTableRow : moveTableColumn;
-    return move({ from: index, to, pos: tablePos + 1 })(state, dispatch);
+    // Its own undo step, as the line's other actions are, not part of the typing before it.
+    return move({ from: index, to, pos: tablePos + 1 })(state, dispatch && ((tr) => dispatch(closeHistory(tr))));
   };
 
 /**

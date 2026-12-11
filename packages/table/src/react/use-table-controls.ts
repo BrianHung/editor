@@ -12,6 +12,7 @@ import {
 } from "react";
 import {
   appendTableLine,
+  moveTableLine,
   previewTableResize,
   resizeTable,
   selectTableLine,
@@ -251,6 +252,14 @@ export interface UseTableControls {
   append: (axis: TableAxis) => void;
   /** Which lines a drag on a "+" bar or the corner is adding or removing, while one is. */
   dragging: readonly TableAxis[] | null;
+  /** The row or column a grip is dragging to a new place, once the pointer has moved it. */
+  moving: TableMove | null;
+  /**
+   * Pointer handlers that make a grip a drag handle for its line, as Notion's are: dragged along the
+   * table, the row (or column) goes where it's dropped (`moveTableLine`, one undo step), never before
+   * a header. A press that doesn't move stays a click, which opens the menu; Escape drops the move.
+   */
+  getMoveProps: (axis: TableAxis) => TableDragProps;
   /**
    * Pointer handlers that make a part a drag handle for lines of these axes: dragging out shows the
    * rows (or columns) it adds as it goes, dragging back in hides the empty ones at the end it removes,
@@ -271,6 +280,17 @@ export interface TableDragProps {
   onClickCapture: (e: ReactMouseEvent<Element>) => void;
 }
 
+/** A row or column on its way to a new place. */
+export interface TableMove {
+  axis: TableAxis;
+  /** Its index now. */
+  from: number;
+  /** Its index once dropped: `from` while the pointer is where it can't go. */
+  to: number;
+  /** Where it lands, between two lines: a zero-height rect across the table (zero-width down it, for a column). */
+  anchor: TableAnchor;
+}
+
 type Lines = Record<TableAxis, number>;
 
 /** A drag on a "+" bar or the corner, from the press to the release. */
@@ -284,6 +304,38 @@ interface Drag {
   /** How far the pointer goes per line. */
   step: Lines;
   moved: boolean;
+}
+
+/** A grip's drag, from the press to the release. */
+interface Move {
+  pointerId: number;
+  x: number;
+  y: number;
+  table: HTMLTableElement;
+  axis: TableAxis;
+  from: number;
+  to: number;
+  moved: boolean;
+}
+
+/**
+ * Where a line moved to the pointer lands: the index of the line under it, and the edge between lines
+ * it goes to, the far one of that line when it moves down (or right).
+ */
+function moveTarget(table: HTMLTableElement, axis: TableAxis, from: number, x: number, y: number): TableMove | null {
+  const rows = rowsOf(table);
+  const lines = (axis === "row" ? rows : rows[0] ? cellsOf(rows[0]) : []).map((el) => el.getBoundingClientRect());
+  const end = axis === "row" ? "bottom" : "right";
+  const found = lines.findIndex((r) => (axis === "row" ? y : x) < r[end]);
+  const to = found === -1 ? lines.length - 1 : found;
+  const line = lines[to];
+  if (!line) return null;
+  const visible = visibleRect(table);
+  const box =
+    axis === "row"
+      ? new DOMRect(visible.left, to > from ? line.bottom : line.top, visible.width, 0)
+      : new DOMRect(to > from ? line.right : line.left, visible.top, 0, visible.height);
+  return { axis, from, to, anchor: { getBoundingClientRect: () => box } };
 }
 
 /**
@@ -328,6 +380,8 @@ export function useTableControls(): UseTableControls {
   // A drag just ended, so the click its release makes isn't one.
   const justDragged = useRef(false);
   const [dragging, setDragging] = useState<readonly TableAxis[] | null>(null);
+  const move = useRef<Move | null>(null);
+  const [moving, setMoving] = useState<TableMove | null>(null);
   // The document only while a table is hovered or dragged, so typing elsewhere renders nothing.
   const doc = useEditorState((state) => (hovered || dragging ? state.doc : null));
 
@@ -338,6 +392,8 @@ export function useTableControls(): UseTableControls {
    */
   const measure = useCallback(
     (known: boolean) => {
+      // A grip being dragged stays on its line, wherever the pointer takes it.
+      if (move.current) return;
       const p = pointer.current;
       if (!view || !p) return setHovered(null);
       let table = drag.current?.table ?? (known ? hoveredTable.current : null);
@@ -521,6 +577,80 @@ export function useTableControls(): UseTableControls {
     [view, hovered, preview, finish],
   );
 
+  /** End a grip's drag: move its line where it was dropped, or with `commit` false leave it. */
+  const finishMove = useCallback(
+    (commit: boolean) => {
+      const m = move.current;
+      if (!m) return;
+      move.current = null;
+      setMoving(null);
+      if (!m.moved) return;
+      justDragged.current = true;
+      if (!view || view.isDestroyed) return;
+      const pos = tablePos(view, m.table);
+      if (commit && pos >= 0) moveTableLine(pos, { axis: m.axis, index: m.from }, m.to)(view.state, view.dispatch);
+      view.focus();
+    },
+    [view],
+  );
+
+  const getMoveProps = useCallback(
+    (axis: TableAxis): TableDragProps => ({
+      onPointerDown: (e) => {
+        justDragged.current = false;
+        if (e.button !== 0 || e.pointerType === "touch" || move.current || !view?.editable || !hovered) return;
+        const table = tableElement(view, hovered.pos);
+        if (!table) return;
+        const from = hovered[axis].index;
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        move.current = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, table, axis, from, to: from, moved: false };
+      },
+      onPointerMove: (e) => {
+        const m = move.current;
+        if (!m || e.pointerId !== m.pointerId || !view) return;
+        if (!m.moved && Math.hypot(e.clientX - m.x, e.clientY - m.y) < DRAG_SLOP) return;
+        m.moved = true;
+        const pos = tablePos(view, m.table);
+        const target = moveTarget(m.table, axis, m.from, e.clientX, e.clientY);
+        // Where it can't go (before a header row), it stays where it is.
+        const fits = target && pos >= 0 && (target.to === m.from || moveTableLine(pos, { axis, index: m.from }, target.to)(view.state));
+        const next = fits ? target : moveTarget(m.table, axis, m.from, m.x, m.y);
+        if (!next) return;
+        m.to = next.to;
+        setMoving((prev) => (prev?.to === next.to ? prev : next));
+      },
+      onPointerUp: (e) => {
+        if (move.current?.pointerId === e.pointerId) finishMove(true);
+      },
+      onPointerCancel: (e) => {
+        if (move.current?.pointerId === e.pointerId) finishMove(false);
+      },
+      onLostPointerCapture: (e) => {
+        if (move.current?.pointerId === e.pointerId) finishMove(false);
+      },
+      onClickCapture: (e) => {
+        if (!justDragged.current) return;
+        justDragged.current = false;
+        e.preventDefault();
+        e.stopPropagation();
+      },
+    }),
+    [view, hovered, finishMove],
+  );
+
+  // Escape drops a grip's move, as it does a "+" bar's drag.
+  useEffect(() => {
+    if (!moving) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      finishMove(false);
+    };
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  }, [moving, finishMove]);
+
   // Escape drops the preview; unmounting mid-drag does too.
   useEffect(() => {
     if (!dragging) return;
@@ -533,13 +663,17 @@ export function useTableControls(): UseTableControls {
     window.addEventListener("keydown", key, true);
     return () => window.removeEventListener("keydown", key, true);
   }, [dragging, finish]);
-  const finishRef = useRef(finish);
-  finishRef.current = finish;
-  useEffect(() => () => finishRef.current(false), []);
+  const drop = () => {
+    finish(false);
+    finishMove(false);
+  };
+  const dropRef = useRef(drop);
+  dropRef.current = drop;
+  useEffect(() => () => dropRef.current(), []);
 
   const pos = view && menu && menuTable.current ? tablePos(view, menuTable.current) : (hovered?.pos ?? -1);
   const table = view && doc && pos >= 0 ? doc.nodeAt(pos) : null;
   const header = useMemo(() => (table?.type.spec.tableRole === "table" ? headersOf(table) : null), [table]);
 
-  return { hovered, header, menu, menuOpen: menu !== null, setMenuOpen, can, act, toggleHeader, append, dragging, getDragProps };
+  return { hovered, header, menu, menuOpen: menu !== null, setMenuOpen, can, act, toggleHeader, append, dragging, getDragProps, moving, getMoveProps };
 }

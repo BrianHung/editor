@@ -187,3 +187,44 @@ test("the Header row switch makes the first row header cells that nothing goes a
   expect(first.y).toBeGreaterThan(area.y + 100);
   expect(first.y).toBeGreaterThanOrEqual(-1);
 });
+
+test("dragging a row's grip moves the row, and a column's the column, with a line where it lands; one undo each puts it back", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("/table");
+  await page.keyboard.press("Enter");
+  const table = text.locator("table").last();
+  const rows = table.locator("tr");
+  await expect(rows).toHaveCount(3);
+  await page.keyboard.type("a");
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("b");
+  const cells = () => rows.evaluateAll((trs) => trs.map((tr) => [...tr.querySelectorAll("td, th")].map((td) => td.textContent)));
+
+  // The first row's grip, dragged to the last row: a line under it while held, the row there on release.
+  await rows.first().locator("td").first().hover();
+  const grip = await positioned(page.getByRole("button", { name: "Row 1 options" }));
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await page.mouse.down();
+  const last = (await rows.last().boundingBox())!;
+  await page.mouse.move(grip.x + grip.width / 2, last.y + last.height / 2, { steps: 5 });
+  const line = await positioned(page.locator("[data-slot=table-drop]"));
+  expect(Math.abs(line.y + line.height / 2 - (last.y + last.height))).toBeLessThan(2);
+  await page.mouse.up();
+  await expect(page.locator("[data-slot=table-drop]")).toHaveCount(0);
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  expect((await cells()).map((row) => row.join(""))).toEqual(["", "", "ab"]);
+  await page.keyboard.press("ControlOrMeta+z");
+  expect((await cells())[0]).toEqual(["a", "b", ""]);
+
+  // The first column's grip, dragged to the second column.
+  await rows.first().locator("td").first().hover();
+  const column = await positioned(page.getByRole("button", { name: "Column 1 options" }));
+  const second = (await rows.first().locator("td").nth(1).boundingBox())!;
+  await page.mouse.move(column.x + column.width / 2, column.y + column.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(second.x + second.width / 2, column.y + column.height / 2, { steps: 5 });
+  await page.mouse.up();
+  expect((await cells())[0]).toEqual(["b", "a", ""]);
+});

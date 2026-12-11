@@ -86,7 +86,7 @@ To let tables reach the page's edges with the first column still under the text,
 
 ## Controls
 
-`@editor-components/table/react` has headless controls for the table under the pointer: a grip on the hovered row and column, which selects the line and opens its menu, and "+" bars that add a row or column at the end.
+`@editor-components/table/react` has headless controls for the table under the pointer: a grip on the hovered row and column, which selects the line and opens its menu or, dragged, moves it, and "+" bars that add a row or column at the end.
 
 ```tsx
 import { TableControls, useTableControls } from "@editor-components/table/react";
@@ -100,12 +100,15 @@ function Controls() {
       <TableControls.Add axis="row" />
       <TableControls.Add axis="column" />
       <TableControls.Corner />
+      <TableControls.Drop />
     </TableControls.Root>
   );
 }
 ```
 
-The parts are unstyled: `[data-slot=table-grip]` with `data-axis`, and `data-active` while its menu is open; `[data-slot=table-add]` with `data-axis`, `data-near` and `data-dragging`; and `[data-slot=table-corner]`, which adds rows and columns at once when dragged. Dragging a bar or the corner out shows the lines it adds as it goes, and back in hides the empty ones it removes. Until the release this is a preview in this editor only, so other people editing the document see nothing; the release makes the change in one transaction and one undo step. Place each part at `tableAnchor(controls.hovered, part, axis, controls.dragging)` in a popover of your own, and hide it while that is `null`.
+The parts are unstyled: `[data-slot=table-grip]` with `data-axis`, `data-active` while its menu is open and `data-dragging` while it's dragged; `[data-slot=table-add]` with `data-axis`, `data-near` and `data-dragging`; and `[data-slot=table-corner]`, which adds rows and columns at once when dragged. Dragging a bar or the corner out shows the lines it adds as it goes, and back in hides the empty ones it removes. Until the release this is a preview in this editor only, so other people editing the document see nothing; the release makes the change in one transaction and one undo step. Place each part at `tableAnchor(controls.hovered, part, axis, controls.dragging)` in a popover of your own, and hide it while that is `null`.
+
+Dragging a grip along the table moves its row or column, as in Notion: `controls.moving` says which line, where it would land (`to`) and the edge between lines it lands on (`anchor`), where `[data-slot=table-drop]` goes; the release moves it with `moveTableLine`, in one undo step, and Escape leaves it. Nothing moves above a header row or column. A press that doesn't move is still a click, which opens the menu.
 
 The menu is yours to draw. Give `controls.menuOpen` and `controls.setMenuOpen` to a menu as its `open` and `onOpenChange`, and anchor it to `controls.menu.anchor`. `controls.header` says whether the table has a header row and a header column, for two switches that call `controls.toggleHeader(axis)`. Show the actions for which `controls.can(action)` is true, each calling `controls.act(action)`. The registry's `table-controls` does this with Base UI.
 

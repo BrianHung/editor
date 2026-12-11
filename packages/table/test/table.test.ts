@@ -157,6 +157,16 @@ test("row and column actions are each one undo step, and a duplicate beside merg
   expect(merged.view.state.doc.firstChild!.textContent).toBe("ababcdedf");
 });
 
+test("a moved line is its own undo step, apart from the typing just before it", () => {
+  const { view, press, type } = page(grid([["a"], ["b"]]));
+  view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 4)));
+  type("x");
+  moveTableLine(0, { axis: "row", index: 0 }, 1)(view.state, view.dispatch);
+  expect(cells(view)).toEqual([["b"], ["ax"]]);
+  press("Mod-z");
+  expect(cells(view)).toEqual([["ax"], ["b"]]);
+});
+
 test("resizeTable adds rows and columns in one undo step, and removes only empty lines from the end", () => {
   const { view, press } = page(
     grid([
