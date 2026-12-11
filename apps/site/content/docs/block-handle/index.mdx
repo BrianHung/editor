@@ -134,7 +134,7 @@ The menu's keys (⌘⌃L, ⌘⇧M, ⌘⇧⌥X) are `useBlockMenuKeys()`, which `
 
 ## Selecting several blocks
 
-With `defineBlockSelection` from `@editor-components/block-selection`, blocks can be selected as blocks rather than as their text. Each one gets `data-block-selected`, which `content.css` shades with `--editor-block-selection`. The handle of any selected block acts on all of them: dragging moves them together, and the menu's actions apply to each.
+With `defineBlockSelection` from `@editor-components/block-selection`, blocks can be selected as blocks rather than as their text. Each one gets `data-block-selected`, which `@editor-components/block-selection/styles.css` shades with `--editor-block-selection`. The handle of any selected block acts on all of them: dragging moves them together, and the menu's actions apply to each.
 
 ```tsx
 import { defineBlockSelection } from "@editor-components/block-selection";

@@ -9,16 +9,47 @@ Every part reads the `--editor-*` tokens, CSS custom properties with defaults fo
 
 <AttrTable head={["Stylesheet", "Contains", "Affects"]} rows={api.styleSheets} />
 
-## Plain CSS
+## Import only what you use
 
-Import the tokens and the document's typography:
+Import the tokens, the text's styles, and the stylesheet of each package you install that draws something:
 
 ```css title="app/globals.css"
 @import "@editor-components/react/tokens.css";
-@import "@editor-components/react/content.css";
+@import "@editor-components/react/base.css";
+@import "@editor-components/extensions/styles.css";
+@import "@editor-components/mentions/styles.css";
+@import "@editor-components/table/styles.css";
 ```
 
-`tokens.css` defines custom properties on `:where(:root)`, which has no specificity, so any rule of yours that sets a token wins, wherever it comes. `content.css` styles headings, lists, code and the rest only inside `:where([data-slot="editor-content"])`, the element `Editor.Content` renders, also with no specificity, so a class on the text overrides it.
+`base.css` styles paragraphs, headings, lists, quotes, code, dividers, links and the selection. Each of these packages ships its own `styles.css`, next to its code; packages that draw nothing (`core`, `markdown`, `find`, `toolbar` and others) ship none:
+
+<AttrTable head={["Stylesheet", "Styles"]} rows={api.packageStyleSheets} />
+
+`@editor-components/react/content.css` is all of them in one file, for an app that uses most packages, such as one with the page editor.
+
+`tokens.css` defines custom properties on `:where(:root)`, which has no specificity, so any rule of yours that sets a token wins. The other files style the editor only inside `:where([data-slot="editor-content"])`, the element `Editor.Content` renders, also with no specificity.
+
+## Layers and overrides
+
+Every rule is in a [cascade layer](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer) under `editor-components`, so any CSS of yours that isn't in a layer wins over the editor's, whatever its specificity and wherever it comes. Each file declares the layers' order before its rules, so they stack the same whichever you import first:
+
+<AttrTable head={["Layer", "Rules"]} rows={api.styleLayers} />
+
+To restyle a part, write a rule for its `data-node` or `data-slot`; no `!important` or doubled selectors:
+
+```css title="app/globals.css"
+[data-slot="editor-content"] blockquote {
+  border-inline-start-width: 2px;
+}
+
+[data-node="table"] th {
+  text-transform: uppercase;
+}
+```
+
+Prefer a token where there is one (`--editor-quote-padding`, `--editor-table-header-background`): it reaches every place the value is used. A layer of your own wins over the editor's only if it is declared after them, `@layer editor-components, app;`.
+
+A `::selection` rule of yours that isn't in a layer wins over the editor's too: over `--editor-selection-background`, and over hiding the text's highlight while an image or another node is selected. Put a page-wide one in a layer, such as Tailwind's `base`, to keep the editor's.
 
 Set tokens on `:root` to change every editor, or on any ancestor to change the editors inside it:
 
@@ -41,13 +72,14 @@ Text colors and backgrounds are your palette's, not tokens: a color named `red` 
 
 ## Tailwind CSS
 
-Import `theme.css` after Tailwind and the tokens:
+Import `theme.css` after Tailwind and the tokens, and the editor's stylesheets after `tailwindcss` too, so its layers come after Tailwind's and the text keeps its styles over Tailwind's preflight:
 
 ```css title="app/globals.css"
 @import "tailwindcss";
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/theme.css";
-@import "@editor-components/react/content.css";
+@import "@editor-components/react/base.css";
+@import "@editor-components/extensions/styles.css";
 ```
 
 It adds a utility for each token, such as `bg-editor-menu-background`, `rounded-editor-menu`, `shadow-editor-menu` and `font-editor`. It uses `@theme inline`, so it adds no CSS until a class is used.
@@ -68,7 +100,7 @@ It adds a utility for each token, such as `bg-editor-menu-background`, `rounded-
 @import "@editor-components/react/content.css";
 ```
 
-Like `tokens.css`, it sets only custom properties, on `:where(:root)`. Import it after `tokens.css`.
+Like `tokens.css`, it sets only custom properties, on `:where(:root)`, in the `editor-components.tokens` layer. Import it after `tokens.css`.
 
 The components in the [registry](/docs/registry/) install the same way shadcn/ui's do: the CLI copies their source, written with these utilities, into `components/ui`, where it is yours to change.
 

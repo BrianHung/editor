@@ -95,7 +95,7 @@ setCollaborators([{ id: "grace", name: "Grace", color: "#d44c47", anchor: 20, he
 
 ## Styling and accessibility
 
-A name fades a few seconds after its person stops moving or typing (`idleAfter`, 3000 ms by default) and shows again on hover. `content.css` draws the carets from `--editor-collab-*` tokens (`--editor-collab-caret-width`, `--editor-collab-label-font-size`, `--editor-collab-selection-mix` and others), with each person's color in `--editor-collab-color`. Carets are `aria-hidden` and nothing is announced when someone moves; say who is here as text, from `useCollaborators()`.
+A name fades a few seconds after its person stops moving or typing (`idleAfter`, 3000 ms by default) and shows again on hover. `@editor-components/collaboration/styles.css` draws the carets from `--editor-collab-*` tokens (`--editor-collab-caret-width`, `--editor-collab-label-font-size`, `--editor-collab-selection-mix` and others), with each person's color in `--editor-collab-color`. Carets are `aria-hidden` and nothing is announced when someone moves; say who is here as text, from `useCollaborators()`.
 
 ## Plugins that write
 

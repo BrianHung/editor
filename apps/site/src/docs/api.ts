@@ -40,7 +40,9 @@ export const entryPoints: string[][] = [
   ["`@editor-components/mermaid/react`", "`MermaidPreview`, `useMermaidDiagram`"],
   ["`@editor-components/autocomplete/react`", "`Autocomplete.*`, `useAutocomplete`"],
   ["`@editor-components/react/tokens.css`", "Design tokens (`--editor-*`), light and dark"],
-  ["`@editor-components/react/content.css`", "Typography for the document, at zero specificity"],
+  ["`@editor-components/react/base.css`", "The text: paragraphs, headings, lists, quotes, code, dividers, links and the selection, at zero specificity"],
+  ["`@editor-components/react/content.css`", "`base.css` and every package's `styles.css` in one file"],
+  ["`@editor-components/<package>/styles.css`", "What that package draws, in its own layer (see Styling)"],
   ["`@editor-components/react/theme.css`", "Tailwind v4 utilities for the tokens"],
   ["`@editor-components/react/shadcn.css`", "The tokens from a shadcn/ui theme"],
 ];
@@ -838,10 +840,38 @@ export const findCommands: [string, string][] = [
 
 export const styleSheets: string[][] = [
   ["`tokens.css`", "Only custom properties (`--editor-*`), on `:where(:root)`", "Nothing. Sets defaults any rule of yours overrides"],
-  ["`content.css`", 'Rules under `:where([data-slot="editor-content"])`', "Only the editor's text, at zero specificity"],
+  ["`base.css`, each package's `styles.css`", 'Rules under `:where([data-slot="editor-content"])`, in `editor-components.*` layers', "Only the editor's text, below any unlayered rule of yours"],
+  ["`content.css`", "`base.css` and every package's `styles.css`", "The same, for every package at once"],
   ["`theme.css`", "Tailwind v4 `@theme inline` entries", "Nothing until a class such as `bg-editor-menu-background` is used"],
   ["`shadcn.css`", "Only custom properties, on `:where(:root)`", "Nothing. Points the tokens at shadcn/ui's variables"],
   ["`tokens.stylex`", "`stylex.defineVars`, compiled by StyleX", "Nothing. Use in place of `tokens.css`"],
+];
+
+export const packageStyleSheets: string[][] = [
+  ["`@editor-components/react/base.css`", "The text: paragraphs, headings, lists, quotes, code, dividers, links, the selection"],
+  ["`@editor-components/extensions/styles.css`", "Flat lists, to-dos, toggles, callouts, highlights, the empty block's hint, the gap cursor, the drop indicator, focus mode, invisible characters"],
+  ["`@editor-components/code-block/styles.css`", "A code block's header, line numbers, caption and preview"],
+  ["`@editor-components/table/styles.css`", "Tables, header cells, the sticky header row, column resizing"],
+  ["`@editor-components/media/styles.css`", "Images, videos and files: frame, caption, resize handles, uploads, placeholder"],
+  ["`@editor-components/embed/styles.css`", "Embeds and bookmarks (with media's)"],
+  ["`@editor-components/math/styles.css`", "Equations (with `katex.css`, KaTeX's own)"],
+  ["`@editor-components/mentions/styles.css`", "Mentions"],
+  ["`@editor-components/columns/styles.css`", "Rows of columns"],
+  ["`@editor-components/page/styles.css`", "A page's grid, header, typeface and title"],
+  ["`@editor-components/toc/styles.css`", "A table of contents, and the heading it scrolls to"],
+  ["`@editor-components/mermaid/styles.css`", "A Mermaid diagram under its code block"],
+  ["`@editor-components/autocomplete/styles.css`", "The `/`, `@` or `:` being typed while its menu is open"],
+  ["`@editor-components/block-selection/styles.css`", "The tint over selected blocks"],
+  ["`@editor-components/collaboration/styles.css`", "Other people's cursors and selections"],
+  ["`@editor-components/comments/styles.css`", "Commented text"],
+  ["`@editor-components/review/styles.css`", "Suggested edits"],
+];
+
+export const styleLayers: string[][] = [
+  ["`editor-components.tokens`", "`tokens.css` and `shadcn.css`"],
+  ["`editor-components.base`", "`base.css`"],
+  ["`editor-components.<package>`", "That package's `styles.css`: `editor-components.table`, `editor-components.media`, `editor-components.extensions`, …"],
+  ["`editor-components.styles`", "The looks: `@editor-components/react/styles/<name>.css`"],
 ];
 
 export const packages: string[][] = [
