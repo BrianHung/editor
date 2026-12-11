@@ -4,7 +4,7 @@ import { defineMediaBlock, insertMedia } from "@editor-components/media";
 import { frameAttrs, pasteAs, resolveIn } from "./commands";
 import { type EmbedPaste, embedPlugins, type FetchBookmark, pasteEmbedLink } from "./plugin";
 import { type EmbedProvider, embedProviders, genericProvider } from "./providers";
-import { bookmark, embed, serializeEmbedsWith } from "./schema";
+import { bookmark, embed } from "./schema";
 
 export { convertEmbed, insertBookmark, insertEmbed, type PasteAs, pasteAs, resolveIn, setEmbedAttrs } from "./commands";
 export { type BookmarkMetadata, type EmbedPaste, type FetchBookmark, isBookmarkPending } from "./plugin";
@@ -18,7 +18,7 @@ export {
   type ResolvedEmbed,
   resolveEmbed,
 } from "./providers";
-export { type BookmarkAttrs, bookmark, bookmarkAttrsOf, type EmbedAttrs, embed, embedAttrsOf } from "./schema";
+export { type BookmarkAttrs, bookmark, bookmarkAttrsOf, type EmbedAttrs, embed, embedAttrsOf, embedSerializer } from "./schema";
 
 /** Options for `defineEmbed`. */
 export interface EmbedOptions {
@@ -91,11 +91,6 @@ export function defineEmbed({ providers: given = [], generic = false, paste = "m
       : []),
     // Last of all: any link the others don't take.
     ...(generic ? [withPriority(embedProviders.of(genericProvider), Priority.lowest)] : []),
-    // The HTML frames what this editor's providers make of each link, as its views do.
-    definePlugin((ctx) => {
-      serializeEmbedsWith(ctx.schema, ctx.facet(embedProviders));
-      return [];
-    }),
     withPriority(
       definePlugin(() => embedPlugins({ fetchBookmark })),
       Priority.high,

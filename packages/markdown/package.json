@@ -1,7 +1,7 @@
 {
   "name": "@editor-components/markdown",
   "version": "1.0.0-alpha.0",
-  "description": "Markdown in and out for @editor-components/core: toMarkdown and fromMarkdown over prosemirror-markdown and markdown-it, with each package's rules contributed through a facet, and Markdown on the clipboard.",
+  "description": "Markdown in and out for @editor-components/core: a Markdown serializer and parser built from each package's rules over prosemirror-markdown and markdown-it, with each package's rules contributed through a facet, and Markdown on the clipboard.",
   "keywords": [
     "prosemirror",
     "editor",

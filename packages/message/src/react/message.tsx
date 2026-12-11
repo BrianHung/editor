@@ -1,5 +1,5 @@
-import { type Extension, parseContent, resolve } from "@editor-components/core";
-import { fromMarkdown, type MarkdownStream, streamMarkdown } from "@editor-components/markdown";
+import { createState, type Extension, facetValue, parseContent } from "@editor-components/core";
+import { type Markdown, type MarkdownStream, markdownOf, markdownRules, streamMarkdown } from "@editor-components/markdown";
 import { copyOf } from "@editor-components/message";
 import { Editor } from "@editor-components/react";
 import { type WidgetViewComponentProps, widget } from "@handlewithcare/react-prosemirror";
@@ -30,18 +30,28 @@ export interface RootProps extends Omit<ComponentPropsWithoutRef<"div">, "conten
    * More of `markdown` is coming. The block being written reads as it will once finished (an open
    * `**` is closed, a lone `-` waits for its text), a caret (`[data-slot=message-caret]`) follows the
    * last character, and the root has `data-streaming`. Set it false when the text is complete: the
-   * message is read exactly, as `fromMarkdown` reads it.
+   * message is read exactly, as `Markdown.parse` reads it.
    */
   streaming?: boolean;
 }
 
-/** The schema each extension was first drawn with, so every message drawn with it shares one, and its Markdown parser. */
-const schemas = new WeakMap<Extension, Schema>();
+/** What an extension draws messages with: its schema, and its Markdown when it has rules. */
+interface Made {
+  schema: Schema;
+  markdown: Markdown | null;
+}
 
-function schemaFor(extension: Extension): Schema {
-  let schema = schemas.get(extension);
-  if (!schema) schemas.set(extension, (schema = resolve(extension).schema));
-  return schema;
+/** What each extension was first drawn with, so every message drawn with it shares one schema and one Markdown. */
+const made = new WeakMap<Extension, Made>();
+
+function madeFor(extension: Extension): Made {
+  let found = made.get(extension);
+  if (!found) {
+    const state = createState(extension);
+    found = { schema: state.schema, markdown: facetValue(state, markdownRules).length ? markdownOf(state) : null };
+    made.set(extension, found);
+  }
+  return found;
 }
 
 /** Markdown read so far: a stream while it comes, then the finished document. */
@@ -52,13 +62,13 @@ type Read = { text: string; stream: MarkdownStream | null; doc: Node };
  * grows from where it was; anything else is read afresh. Each render can call it again with the same
  * text and gets the same document, so a render React throws away costs nothing.
  */
-function readMarkdown(read: Read | null, schema: Schema, markdown: string, streaming: boolean): Read {
-  if (read?.text === markdown && (streaming ? read.stream : !read.stream)) return read;
-  const goesOn = read?.stream && markdown.startsWith(read.text);
-  if (!streaming && !goesOn) return { text: markdown, stream: null, doc: fromMarkdown(markdown, schema) };
-  const stream = goesOn && read.stream ? read.stream : streamMarkdown(schema);
-  if (markdown.length > stream.text.length) stream.push(markdown.slice(stream.text.length));
-  return streaming ? { text: markdown, stream, doc: stream.doc } : { text: markdown, stream: null, doc: stream.done() };
+function readMarkdown(read: Read | null, markdown: Markdown, text: string, streaming: boolean): Read {
+  if (read?.text === text && (streaming ? read.stream : !read.stream)) return read;
+  const goesOn = read?.stream && text.startsWith(read.text);
+  if (!streaming && !goesOn) return { text, stream: null, doc: markdown.parse(text) };
+  const stream = goesOn && read.stream ? read.stream : streamMarkdown(markdown);
+  if (text.length > stream.text.length) stream.push(text.slice(stream.text.length));
+  return streaming ? { text, stream, doc: stream.doc } : { text, stream: null, doc: stream.done() };
 }
 
 /** The caret while a message streams: an empty element after the last character, drawn by its styles. */
@@ -85,16 +95,17 @@ const caretAtEnd = (state: EditorState) =>
  * ```
  */
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ extension, content, markdown, streaming = false, children, ...props }, ref) {
-  const [schema] = useState(() => schemaFor(extension));
+  const [{ schema, markdown: md }] = useState(() => madeFor(extension));
   const read = useRef<Read | null>(null);
   const fromContent = useMemo(() => (content === undefined ? null : parseContent(schema, content)), [schema, content]);
   let doc = fromContent;
   if (markdown !== undefined) {
-    read.current = readMarkdown(read.current, schema, markdown, streaming);
+    if (!md) throw new Error("Message.Root: `markdown` needs Markdown rules in the extension (each package's define*Markdown()).");
+    read.current = readMarkdown(read.current, md, markdown, streaming);
     doc = read.current.doc;
   }
   if (!doc) throw new Error("Message.Root: give it the message, as `content` or `markdown`.");
-  const value = useMemo(() => ({ doc, streaming }), [doc, streaming]);
+  const value = useMemo(() => ({ doc, streaming, markdown: md }), [doc, streaming, md]);
   return (
     <div ref={ref} data-slot="message" data-streaming={streaming ? "" : undefined} {...props}>
       <Editor.Static extension={extension} schema={schema} content={doc} decorations={streaming ? caretAtEnd : undefined}>
@@ -114,12 +125,12 @@ export type ContentProps = ComponentProps<typeof Editor.Content>;
  * blocks Markdown, with the HTML for an editor to paste with its marks and mentions.
  */
 export function Content({ onCopy, ...props }: ContentProps) {
-  const { doc } = useMessage();
+  const { doc, markdown } = useMessage();
   const copy = (event: ClipboardEvent<HTMLDivElement>) => {
     onCopy?.(event);
     const selection = event.currentTarget.ownerDocument.getSelection();
     if (event.defaultPrevented || !selection?.rangeCount) return;
-    const copied = copyOf(selection.getRangeAt(0), event.currentTarget, doc.type.schema);
+    const copied = copyOf(selection.getRangeAt(0), event.currentTarget, doc.type.schema, markdown);
     if (!copied) return;
     event.clipboardData.setData("text/plain", copied.text);
     event.clipboardData.setData("text/html", copied.html);

@@ -44,7 +44,7 @@ export {
 };
 
 /**
- * Markdown for every node and mark in this package, for `toMarkdown` and `fromMarkdown` from
+ * Markdown for every node and mark in this package, for `markdownOf(state)` from
  * `@editor-components/markdown`. A rule for a node the editor doesn't have is left out, so this
  * goes beside any set of extensions. Each feature's rule is exported on its own too (`defineListMarkdown()`).
  */

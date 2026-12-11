@@ -1,5 +1,5 @@
 export { defineMarkdownCopy, defineMarkdownPaste, looksLikeMarkdown, type MarkdownPasteOptions } from "./clipboard";
-export { fromMarkdown, toMarkdown } from "./markdown";
+export { Markdown, markdownOf } from "./markdown";
 export {
   defineMarkdown,
   type FrontMatterRule,

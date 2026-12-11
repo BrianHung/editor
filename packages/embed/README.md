@@ -93,7 +93,7 @@ Every frame is built from the link by a provider you chose, each time it is draw
 - `referrerpolicy="strict-origin-when-cross-origin"` sends a provider only your origin, never the page's path.
 - `loading="lazy"` loads a frame only when it comes near the screen.
 
-The serialized HTML frames what the editor's providers make of each link, as its views do: `defineEmbed` gives the schema its editor's providers (`embedProviders`) as the editor is made, and `toDOM` reads them. The frame has the provider's `sandbox` without `allow-same-origin`, since the page that renders saved HTML may share the frame's origin, and the same `referrerpolicy` and `loading`. A link no provider takes is saved as its link, and parsing HTML keeps only the link, never the frame's address. Sanitize saved HTML before rendering it anyway.
+The schema's own `toDOM` writes an embed's link and box, with no frame, since a node alone can't know which providers an editor has. Saved HTML that frames what the editor's providers make of each link, as its views do, comes from a serializer built with them, as prosemirror-model builds a `DOMSerializer`: `getHTML(doc, { serializer: embedSerializer(state.schema, facetValue(state, embedProviders)) })`. The frame has the provider's `sandbox` without `allow-same-origin`, since the page that renders saved HTML may share the frame's origin, and the same `referrerpolicy` and `loading`. A link no provider takes is saved as its link, and parsing HTML keeps only the link, never the frame's address. Sanitize saved HTML before rendering it anyway.
 
 ## Bookmarks
 

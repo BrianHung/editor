@@ -1,7 +1,7 @@
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
 import { defineColumns } from "@editor-components/columns";
 import { defineColumnsMarkdown } from "@editor-components/columns/markdown";
-import { type Extension, resolve, union } from "@editor-components/core";
+import { createState, type Extension, union } from "@editor-components/core";
 import { defineEmbed } from "@editor-components/embed";
 import { defineEmbedMarkdown } from "@editor-components/embed/markdown";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
@@ -22,7 +22,7 @@ import { defineTableOfContents } from "@editor-components/toc";
 import { defineTableOfContentsMarkdown } from "@editor-components/toc/markdown";
 import type { Mark, Node, Schema } from "prosemirror-model";
 import { expect } from "vitest";
-import { fromMarkdown, toMarkdown } from "../src";
+import { type Markdown, markdownOf } from "../src";
 
 /** Every node and mark the packages define, and every package's Markdown rules. */
 export const everything = (): Extension =>
@@ -53,7 +53,11 @@ export const everything = (): Extension =>
 /** `everything`, as a page with a title and settings. */
 export const page = (): Extension => union(definePageTitle(), definePageAttrs(), definePageMarkdown(), everything());
 
-export const schema: Schema = resolve(everything()).schema;
+/** The Markdown of an editor made with `extension`. */
+export const markdownFor = (extension: Extension): Markdown => markdownOf(createState(extension));
+
+export const markdown = markdownFor(everything());
+export const schema: Schema = markdown.schema;
 
 type Child = Node | string;
 
@@ -72,9 +76,9 @@ export function builders(s: Schema = schema) {
 }
 
 /** `doc` written as Markdown and read back is `doc` again; returns the Markdown. */
-export function roundTrips(doc: Node, s: Schema = schema): string {
-  const markdown = toMarkdown(doc);
-  const back = fromMarkdown(markdown, s);
-  expect(back.toJSON(), `Markdown:\n${markdown}`).toEqual(doc.toJSON());
-  return markdown;
+export function roundTrips(doc: Node, m: Markdown = markdown): string {
+  const written = m.serialize(doc);
+  const back = m.parse(written);
+  expect(back.toJSON(), `Markdown:\n${written}`).toEqual(doc.toJSON());
+  return written;
 }

@@ -1,7 +1,7 @@
-import { defineFacet, definePlugin, type Extension } from "@editor-components/core";
+import { defineFacet, type Extension } from "@editor-components/core";
 import type { MarkdownIt } from "markdown-it";
 import type { MarkdownSerializer, MarkdownSerializerState, ParseSpec } from "prosemirror-markdown";
-import type { Node, Schema } from "prosemirror-model";
+import type { Node } from "prosemirror-model";
 
 /** How a node is written: prosemirror-markdown's node serializer. */
 export type NodeSerializer = (state: MarkdownSerializerState, node: Node, parent: Node, index: number) => void;
@@ -41,26 +41,8 @@ export interface MarkdownRule {
   frontMatter?: FrontMatterRule;
 }
 
-/** The rules each schema was resolved with, for `toMarkdown(doc)` and `fromMarkdown(text, schema)`. */
-const bySchema = new WeakMap<Schema, readonly MarkdownRule[]>();
-
 /** Markdown rules, highest priority first. The first rule for a node, mark or token is the one used. */
-export const markdownRules = defineFacet<MarkdownRule>({
-  static: true,
-  name: "markdownRules",
-  // Read once the schema is known, so a document finds its rules through its schema.
-  enables: definePlugin((ctx) => {
-    bySchema.set(ctx.schema, ctx.facet(markdownRules));
-    return [];
-  }),
-});
+export const markdownRules = defineFacet<MarkdownRule>({ static: true, name: "markdownRules" });
 
 /** An extension that adds a Markdown rule: `defineMarkdown({ nodes: { callout: … }, tokens: { … } })`. */
 export const defineMarkdown = (rule: MarkdownRule): Extension<never, never> => markdownRules.of(rule);
-
-/** The rules `schema` was resolved with. */
-export function rulesOf(schema: Schema): readonly MarkdownRule[] {
-  const rules = bySchema.get(schema);
-  if (!rules) throw new Error("This schema has no Markdown rules. Add each package's define*Markdown() to the extension the editor is made with.");
-  return rules;
-}

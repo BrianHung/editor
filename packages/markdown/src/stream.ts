@@ -1,8 +1,9 @@
-import type { Token } from "markdown-it";
-import { Fragment, type Node, type Schema } from "prosemirror-model";
-import { compiledFor, fromMarkdown } from "./markdown";
+import MarkdownIt, { type Token } from "markdown-it";
+import { MarkdownParser } from "prosemirror-markdown";
+import { Fragment, type Node } from "prosemirror-model";
+import { contentRead, type Markdown } from "./markdown";
 
-/** Markdown read as it arrives: `streamMarkdown(schema)`. */
+/** Markdown read as it arrives: `streamMarkdown(markdown)`. */
 export interface MarkdownStream {
   /** Everything pushed so far. */
   readonly text: string;
@@ -16,7 +17,7 @@ export interface MarkdownStream {
    * only a list's, quote's or heading's marker waits for its text.
    */
   push(chunk: string): Node;
-  /** The text is complete: the document exactly as `fromMarkdown` reads it, finished blocks still the same nodes. */
+  /** The text is complete: the document exactly as `Markdown.parse` reads it, finished blocks still the same nodes. */
   done(): Node;
 }
 
@@ -155,6 +156,25 @@ function finishing(text: string): string {
   return [...lines.slice(0, start), closeInline(paragraph)].join("\n");
 }
 
+/**
+ * A parser by `parser`'s token specs over a tokenizer that hands back the tokens it is given, so
+ * tokens already made (a stream's blocks, one at a time) become nodes by the same specs.
+ */
+function replaying(parser: MarkdownParser): (tokens: Token[]) => Node {
+  let given: Token[] = [];
+  const replay = MarkdownIt();
+  replay.parse = () => given;
+  const replayed = new MarkdownParser(parser.schema, replay, parser.tokens);
+  return (tokens) => {
+    given = tokens;
+    try {
+      return replayed.parse("");
+    } finally {
+      given = [];
+    }
+  };
+}
+
 class Stream implements MarkdownStream {
   text = "";
   doc: Node;
@@ -164,12 +184,12 @@ class Stream implements MarkdownStream {
   /** Where the blocks still being written start in `source`. */
   private from = 0;
   /** The blocks before `from`, which nothing after can change. */
-  private readonly settled: Node[] = [];
-  private readonly compiled: ReturnType<typeof compiledFor>;
+  private settled = Fragment.empty;
+  private readonly fromTokens: (tokens: Token[]) => Node;
 
-  constructor(private readonly schema: Schema) {
-    this.compiled = compiledFor(schema);
-    this.doc = this.make([]);
+  constructor(private readonly markdown: Markdown) {
+    this.fromTokens = replaying(markdown.parser);
+    this.doc = this.make(Fragment.empty);
   }
 
   push(chunk: string): Node {
@@ -178,25 +198,24 @@ class Stream implements MarkdownStream {
     this.carriage = more.endsWith("\r");
     if (this.carriage) more = more.slice(0, -1);
     this.source += more.replace(/\r\n?/g, "\n");
-    const { md, fromTokens } = this.compiled;
     const tail = this.source.slice(this.from);
-    let blocks = blocksOf(md.parse(finishing(tail), { schema: this.schema }));
+    let blocks = blocksOf(this.markdown.parser.tokenizer.parse(finishing(tail), { schema: this.markdown.schema }));
     // Every block but the last is finished: the text after it started another. Only the last is
     // parsed again as more comes.
     const last = blocks[blocks.length - 1];
     if (last && blocks.length > 1 && last.line !== null && last.line > 0) {
-      for (const block of blocks.slice(0, -1)) this.settled.push(...childrenOf(fromTokens(block.tokens)));
+      for (const block of blocks.slice(0, -1)) this.settled = this.settled.append(contentRead(this.fromTokens(block.tokens)));
       this.from += lineStart(tail, last.line);
       blocks = [last];
     }
-    this.doc = this.make(blocks.flatMap((block) => childrenOf(fromTokens(block.tokens))));
+    this.doc = this.make(blocks.reduce((open, block) => open.append(contentRead(this.fromTokens(block.tokens))), Fragment.empty));
     return this.doc;
   }
 
   done(): Node {
-    // Read whole, as fromMarkdown does: what the stream read a block at a time can't differ from it
+    // Read whole, as Markdown.parse does: what the stream read a block at a time can't differ from it
     // (a reference defined after the link that uses it). Blocks that read the same stay the nodes they were.
-    const whole = fromMarkdown(this.text, this.schema);
+    const whole = this.markdown.parse(this.text);
     const kept: Node[] = [];
     whole.forEach((node, _, i) => {
       const before = this.doc.maybeChild(i);
@@ -206,28 +225,20 @@ class Stream implements MarkdownStream {
     return this.doc;
   }
 
-  private make(open: readonly Node[]): Node {
-    const content = Fragment.fromArray([...this.settled, ...open]);
-    return this.schema.topNodeType.createAndFill(null, content) ?? this.schema.topNodeType.create(null, content);
+  /** The document of the settled blocks and `open`, filled as the schema needs; read whole where they don't make one. */
+  private make(open: Fragment): Node {
+    const top = this.markdown.schema.topNodeType;
+    return top.createAndFill(null, this.settled.append(open)) ?? this.markdown.parse(this.text);
   }
 }
 
-/** A document's top-level blocks. */
-const childrenOf = (doc: Node): Node[] => {
-  const children: Node[] = [];
-  doc.forEach((child) => {
-    children.push(child);
-  });
-  return children;
-};
-
 /**
- * Read Markdown as it arrives, a model's reply token by token, by the schema's rules (the same as
- * `fromMarkdown`'s): `const stream = streamMarkdown(schema); stream.push(token)` gives the document
- * so far, and `stream.done()` the finished one. Each push parses only the blocks still being
- * written, so a long reply costs no more per token than a short one, and the blocks before them
- * stay the same nodes.
+ * Read Markdown as it arrives, a model's reply token by token, by `markdown`'s rules:
+ * `const stream = streamMarkdown(markdownOf(state)); stream.push(token)` gives the document so far,
+ * and `stream.done()` the finished one, exactly as `markdown.parse` reads it. Each push parses only
+ * the blocks still being written, so a long reply costs no more per token than a short one, and the
+ * blocks before them stay the same nodes.
  */
-export function streamMarkdown(schema: Schema): MarkdownStream {
-  return new Stream(schema);
+export function streamMarkdown(markdown: Markdown): MarkdownStream {
+  return new Stream(markdown);
 }

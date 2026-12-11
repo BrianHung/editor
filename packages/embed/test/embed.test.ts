@@ -2,7 +2,7 @@ import { getHTML, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { pasteLinkAs, pasteLinkChoicesOf, pastedLinkOf } from "@editor-components/extensions/link";
 import { DOMParser, Slice } from "prosemirror-model";
-import { NodeSelection } from "prosemirror-state";
+import { type EditorState, NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { defineVideo, insertMedia, setMediaLink } from "@editor-components/media";
@@ -13,6 +13,7 @@ import {
   type EmbedProvider,
   embedFrameAttrs,
   embedProviders,
+  embedSerializer,
   insertBookmark,
   insertEmbed,
   isBookmarkPending,
@@ -20,7 +21,7 @@ import {
   resolveEmbed,
   setEmbedAttrs,
 } from "../src";
-import { createState, resolve } from "@editor-components/core";
+import { createState, facetValue, resolve } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 
 /** An app's own provider, as the package has none: `https://video.example/v/<id>` plays from `https://player.example/<id>`. */
@@ -54,6 +55,9 @@ function pasteHTML(view: EditorView, html: string) {
   view.dispatch(view.state.tr.replaceSelection(DOMParser.fromSchema(view.state.schema).parseSlice(div)));
 }
 
+/** The state's HTML, its embeds framed by its providers, as saved HTML is. */
+const savedHTML = (state: EditorState) => getHTML(state.doc, { serializer: embedSerializer(state.schema, facetValue(state, embedProviders)) });
+
 test("with no providers nothing embeds: a pasted link is offered as a bookmark or a link, and saved as its link", () => {
   const { view, doc, run } = (current = setup(union(defineBasicExtension(), defineEmbed()), "<p></p>"));
   expect(resolveEmbed(VIDEO, [])).toBeNull();
@@ -71,18 +75,23 @@ test("with no providers nothing embeds: a pasted link is offered as a bookmark o
 test("an app's provider embeds its links, and its frame round-trips through HTML, from the link", () => {
   const { view, run } = page("<p></p>");
   expect(run(insertEmbed(VIDEO))).toBe(true);
-  const html = getHTML(view.state.doc);
+  const html = savedHTML(view.state);
   expect(html).toContain('data-provider="player"');
   expect(html).toContain('<iframe src="https://player.example/abc" sandbox="allow-scripts allow-popups"');
   // Parsed back: the link and box, never the frame's address.
   const again = page(html);
   expect(again.view.state.doc.firstChild?.attrs).toMatchObject({ url: VIDEO, aspectRatio: 16 / 9 });
-  expect(getHTML(again.view.state.doc)).toBe(html);
+  expect(savedHTML(again.view.state)).toBe(html);
   // A provider added from elsewhere frames its links in HTML too.
   const extra = createState(union(defineBasicExtension(), defineEmbed(), embedProviders.of(player)), { content: html });
-  expect(getHTML(extra.doc)).toBe(html);
-  // A schema made for an editor without it frames nothing.
-  expect(getHTML(createState(union(defineBasicExtension(), defineEmbed()), { content: html }).doc)).not.toContain("<iframe");
+  expect(savedHTML(extra)).toBe(html);
+  // An editor without it frames nothing, and the schema's own HTML frames nothing: a node can't know the providers.
+  expect(savedHTML(createState(union(defineBasicExtension(), defineEmbed()), { content: html }))).not.toContain("<iframe");
+  expect(getHTML(view.state.doc)).not.toContain("<iframe");
+  // Two editors on one schema each frame with their own providers, in either order.
+  const shared = createState(union(defineBasicExtension(), defineEmbed()), { schema: view.state.schema, content: html });
+  expect(savedHTML(shared)).not.toContain("<iframe");
+  expect(savedHTML(view.state)).toBe(html);
 });
 
 test("a provider's unsafe frame is refused, and its sandbox and allow are cut to what an embed may have", () => {
@@ -121,13 +130,13 @@ test("the generic provider stays opt-in, after the app's, and the paste menu nev
   expect(page("<p></p>").run(insertEmbed("https://example.com/page"))).toBe(false);
   const { view, run } = page("<p></p>", { generic: true });
   expect(run(insertEmbed("https://example.com/page"))).toBe(true);
-  expect(getHTML(view.state.doc)).toContain('data-provider="iframe"');
+  expect(savedHTML(view.state)).toContain('data-provider="iframe"');
   const choices = page("<p></p>", { generic: true });
   pasteText(choices.view, "https://example.com/page");
   expect(pasteLinkChoicesOf(choices.view.state)).toEqual(["bookmark", "link"]);
   // The app's provider still takes its links first.
   run(insertEmbed(VIDEO));
-  expect(getHTML(view.state.doc)).toContain('data-provider="player"');
+  expect(savedHTML(view.state)).toContain('data-provider="player"');
 });
 
 test("only https links embed; script, data, http and credentials never do", () => {
@@ -145,7 +154,7 @@ test("an embed stores only its link and box; its frame is what a provider makes 
   const embeds = view.state.doc.children.filter((n) => n.type.name === "embed");
   expect(embeds.map((n) => n.attrs.url)).toEqual(["https://evil.example/x", "https://video.example/v/xyz", VIDEO]);
   expect(embeds[2]!.attrs).toEqual({ url: VIDEO, width: null, align: "center", aspectRatio: null, layout: null, height: null });
-  const html = getHTML(view.state.doc);
+  const html = savedHTML(view.state);
   expect(html).not.toContain('<iframe src="https://evil.example');
   expect(html).not.toContain("allow-same-origin");
   expect(html).toContain('<iframe src="https://player.example/xyz"');

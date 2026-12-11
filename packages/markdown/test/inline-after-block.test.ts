@@ -1,7 +1,6 @@
 import type { Node } from "prosemirror-model";
 import { describe, expect, test } from "vitest";
-import { toMarkdown } from "../src";
-import { builders, roundTrips } from "./setup";
+import { builders, markdown, roundTrips } from "./setup";
 
 const { n, doc, p } = builders();
 
@@ -38,9 +37,9 @@ describe("an inline node right after a block stays in its paragraph", () => {
     for (const [inline, makeInline] of Object.entries(inlines)) {
       test(`${inline} after ${block}`, () => {
         const first = roundTrips(doc(makeBlock(), p(makeInline(), " due")));
-        expect(lastParagraph(first)).toBe(toMarkdown(doc(p(makeInline(), " due"))).trimEnd());
+        expect(lastParagraph(first)).toBe(markdown.serialize(doc(p(makeInline(), " due"))).trimEnd());
         const after = roundTrips(doc(makeBlock(), p("Due ", makeInline())));
-        expect(lastParagraph(after)).toBe(toMarkdown(doc(p("Due ", makeInline()))).trimEnd());
+        expect(lastParagraph(after)).toBe(markdown.serialize(doc(p("Due ", makeInline()))).trimEnd());
       });
     }
 

@@ -1,7 +1,7 @@
 import { defineCodeBlock } from "@editor-components/code-block";
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
 import { defineCodeBlockViews } from "@editor-components/code-block/react";
-import { resolve, union } from "@editor-components/core";
+import { createState, resolve, union } from "@editor-components/core";
 import { defineBold } from "@editor-components/extensions/bold";
 import { defineCode } from "@editor-components/extensions/code";
 import { defineDoc } from "@editor-components/extensions/doc";
@@ -12,7 +12,7 @@ import { defineList } from "@editor-components/extensions/list";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { defineParagraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
-import { fromMarkdown } from "@editor-components/markdown";
+import { markdownOf } from "@editor-components/markdown";
 import { defineMentions } from "@editor-components/mentions";
 import { defineMentionsMarkdown } from "@editor-components/mentions/markdown";
 import { defineMentionViews } from "@editor-components/mentions/react";
@@ -20,7 +20,7 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, test, vi } from "vitest";
 import { copyOf } from "../src";
-import { Message } from "../src/react";
+import { Message, useMessage } from "../src/react";
 
 afterEach(cleanup);
 
@@ -73,7 +73,7 @@ const content = (container: HTMLElement) => {
 };
 
 test("a document, its JSON and its Markdown draw the same message, with the composer's node views", () => {
-  const doc = fromMarkdown(REPLY, docSchema());
+  const doc = markdownOf(createState(extension)).parse(REPLY);
   cleanup();
   const fromMarkdownText = content(show({ extension, markdown: REPLY }).container).innerHTML;
   cleanup();
@@ -258,3 +258,20 @@ test("streaming 5,000 tokens: React redraws only the block being written", () =>
   expect(content(container).childElementCount).toBeGreaterThan(300);
   expect(perToken).toBeLessThan(10);
 }, 60_000);
+
+/** The message as its extension's Markdown writes it, for a test to read. */
+function Written({ into }: { into: { text: string } }) {
+  const { doc, markdown } = useMessage();
+  into.text = markdown?.serialize(doc) ?? "";
+  return null;
+}
+
+test("useMessage gives the extension's Markdown, which writes the message back as it came", () => {
+  const written = { text: "" };
+  render(
+    <Message.Root extension={extension} markdown={"One **two**\n\n- three\n"}>
+      <Written into={written} />
+    </Message.Root>,
+  );
+  expect(written.text).toBe("One **two**\n\n- three\n");
+});

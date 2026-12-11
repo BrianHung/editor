@@ -1,23 +1,12 @@
 import { alert } from "@mdit/plugin-alert";
 import { tasklist } from "@mdit/plugin-tasklist";
+import { facetValue } from "@editor-components/core";
 import MarkdownIt, { type StateCore, type Token } from "markdown-it";
 import { MarkdownParser, MarkdownSerializer, type ParseSpec } from "prosemirror-markdown";
-import type { Node, Schema } from "prosemirror-model";
+import type { Fragment, Node, Schema } from "prosemirror-model";
+import type { EditorState } from "prosemirror-state";
 import { noteWriters } from "./syntax";
-import { type FrontMatterRule, type MarkdownItPlugin, type MarkdownRule, type MarkSerializerSpec, type NodeSerializer, rulesOf } from "./rules";
-
-/** A schema's rules made into a serializer and a parser, once. */
-interface Compiled {
-  serializer: MarkdownSerializer;
-  parser: MarkdownParser;
-  frontMatter: readonly FrontMatterRule[];
-  /** markdown-it with the rules' plugins: the parser's own tokenizer. */
-  md: ReturnType<typeof MarkdownIt>;
-  /** The parser's token specs over a tokenizer that hands back the tokens it is given: tokens already made into nodes. */
-  fromTokens: (tokens: Token[]) => Node;
-}
-
-const compiled = new WeakMap<readonly MarkdownRule[], Compiled>();
+import { type FrontMatterRule, type MarkdownItPlugin, type MarkdownRule, type MarkSerializerSpec, markdownRules, type NodeSerializer } from "./rules";
 
 /** Whether a parse spec's node or mark is in the schema. */
 const inSchema = (schema: Schema, spec: ParseSpec) =>
@@ -89,57 +78,18 @@ function escapes(rules: readonly MarkdownRule[]): RegExp {
   return new RegExp(sources.map((s) => `(?:${s})`).join("|"), "g");
 }
 
-function compile(schema: Schema, rules: readonly MarkdownRule[]): Compiled {
-  let done = compiled.get(rules);
-  if (done) return done;
-  const nodes: Record<string, NodeSerializer> = {};
-  const marks: Record<string, MarkSerializerSpec> = {};
-  const tokens: Record<string, ParseSpec> = {};
-  const plugins: MarkdownItPlugin[] = [];
-  // Highest priority first: the first rule for a name is the one kept.
-  for (const rule of rules) {
-    for (const [name, write] of Object.entries(rule.nodes ?? {})) if (schema.nodes[name]) nodes[name] ??= write;
-    for (const [name, spec] of Object.entries(rule.marks ?? {})) if (schema.marks[name]) marks[name] ??= spec;
-    for (const [type, spec] of Object.entries(rule.tokens ?? {})) if (inSchema(schema, spec)) tokens[type] ??= spec;
-    for (const plugin of rule.plugins ?? []) if (!plugins.includes(plugin)) plugins.push(plugin);
+/**
+ * What a parsed document's text read as: its content, less the nodes the schema puts in front of any
+ * content (a page's empty title), which belong to the document, not to what was read.
+ */
+export function contentRead(doc: Node): Fragment {
+  // The longest run of leading children that is only what the schema fills in before the rest.
+  for (let i = doc.childCount - 1, offset = doc.content.size; i > 0; i--) {
+    offset -= doc.child(i).nodeSize;
+    const rest = doc.content.cut(offset);
+    if (doc.type.contentMatch.fillBefore(rest)?.eq(doc.content.cut(0, offset))) return rest;
   }
-  // GitHub's Markdown: tables, strikethrough, autolinks, task lists and alerts, and inline HTML.
-  const md = MarkdownIt({ html: true, linkify: true }).use(tasklist, { label: false }).use(alert);
-  for (const plugin of plugins) md.use(plugin);
-  md.use(unknownTokens(schema, tokens));
-  const serializer: MarkdownSerializer = new MarkdownSerializer(
-    noteWriters(nodes, () => serializer),
-    marks,
-    { escapeExtraCharacters: escapes(rules), strict: false },
-  );
-  // A second markdown-it whose parse is the tokens handed to it, so tokens already made (a stream's
-  // blocks, one at a time) become nodes by the same specs.
-  let given: Token[] = [];
-  const replay = MarkdownIt();
-  replay.parse = () => given;
-  const replayed = new MarkdownParser(schema, replay, tokens);
-  const fromTokens = (list: Token[]) => {
-    given = list;
-    try {
-      return replayed.parse("");
-    } finally {
-      given = [];
-    }
-  };
-  done = {
-    serializer,
-    parser: new MarkdownParser(schema, md, tokens),
-    frontMatter: rules.flatMap((r) => (r.frontMatter ? [r.frontMatter] : [])),
-    md,
-    fromTokens,
-  };
-  compiled.set(rules, done);
-  return done;
-}
-
-/** @internal The markdown-it and token conversion `schema`'s rules make, for `streamMarkdown`. */
-export function compiledFor(schema: Schema): Pick<Compiled, "md" | "fromTokens"> {
-  return compile(schema, rulesOf(schema));
+  return doc.content;
 }
 
 const FRONT_MATTER = /^---[ \t]*\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/;
@@ -160,30 +110,82 @@ function readFrontMatter(text: string): Record<string, unknown> {
 }
 
 /**
- * `doc` as Markdown, written by the rules the editor's extension added (each package's
- * `define*Markdown()`). GitHub's Markdown where it has the syntax; containers (`:::callout`) and
- * inline HTML (`<u>`) where it has none. Attributes no rule writes are left out.
+ * A schema's Markdown: prosemirror-markdown's `MarkdownSerializer` and `MarkdownParser`, built from
+ * Markdown rules, highest priority first, with the front matter they read and write. GitHub's
+ * Markdown where it has the syntax; containers (`:::callout`) and inline HTML (`<u>`) where it has
+ * none. An editor's is `markdownOf(state)`, from the rules its extension added (each package's
+ * `define*Markdown()`); `new Markdown(schema, rules)` builds one from rules of your own.
  */
-export function toMarkdown(doc: Node): string {
-  const { serializer, frontMatter } = compile(doc.type.schema, rulesOf(doc.type.schema));
-  const data: Record<string, unknown> = Object.assign({}, ...frontMatter.map((r) => r.write?.(doc) ?? {}));
-  const keys = Object.entries(data).filter(([, value]) => value !== undefined);
-  const head = keys.length ? `---\n${keys.map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join("\n")}\n---\n\n` : "";
-  const body = serializer.serialize(doc, { tightLists: true });
-  return head + body + (body ? "\n" : "");
+export class Markdown {
+  /** Writes documents, by the rules' `nodes` and `marks`. Attributes no rule writes are left out. */
+  readonly serializer: MarkdownSerializer;
+  /** Reads documents, by the rules' `tokens`, over markdown-it with the rules' `plugins`. */
+  readonly parser: MarkdownParser;
+  private readonly frontMatter: readonly FrontMatterRule[];
+
+  constructor(
+    readonly schema: Schema,
+    rules: readonly MarkdownRule[],
+  ) {
+    const nodes: Record<string, NodeSerializer> = {};
+    const marks: Record<string, MarkSerializerSpec> = {};
+    const tokens: Record<string, ParseSpec> = {};
+    const plugins: MarkdownItPlugin[] = [];
+    // Highest priority first: the first rule for a name is the one kept.
+    for (const rule of rules) {
+      for (const [name, write] of Object.entries(rule.nodes ?? {})) if (schema.nodes[name]) nodes[name] ??= write;
+      for (const [name, spec] of Object.entries(rule.marks ?? {})) if (schema.marks[name]) marks[name] ??= spec;
+      for (const [type, spec] of Object.entries(rule.tokens ?? {})) if (inSchema(schema, spec)) tokens[type] ??= spec;
+      for (const plugin of rule.plugins ?? []) if (!plugins.includes(plugin)) plugins.push(plugin);
+    }
+    // GitHub's Markdown: tables, strikethrough, autolinks, task lists and alerts, and inline HTML.
+    const md = MarkdownIt({ html: true, linkify: true }).use(tasklist, { label: false }).use(alert);
+    for (const plugin of plugins) md.use(plugin);
+    md.use(unknownTokens(schema, tokens));
+    const serializer: MarkdownSerializer = new MarkdownSerializer(
+      noteWriters(nodes, () => serializer),
+      marks,
+      { escapeExtraCharacters: escapes(rules), strict: false },
+    );
+    this.serializer = serializer;
+    this.parser = new MarkdownParser(schema, md, tokens);
+    this.frontMatter = rules.flatMap((r) => (r.frontMatter ? [r.frontMatter] : []));
+  }
+
+  /** `doc` as Markdown, front matter first when a rule writes some. */
+  serialize(doc: Node): string {
+    const data: Record<string, unknown> = Object.assign({}, ...this.frontMatter.map((r) => r.write?.(doc) ?? {}));
+    const keys = Object.entries(data).filter(([, value]) => value !== undefined);
+    const head = keys.length ? `---\n${keys.map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join("\n")}\n---\n\n` : "";
+    const body = this.serializer.serialize(doc, { tightLists: true });
+    return head + body + (body ? "\n" : "");
+  }
+
+  /**
+   * Markdown as a document. Anything no rule reads is kept as text: an unknown block of HTML as a
+   * code block, inline HTML as its text. Front matter goes to the rules that read it and is dropped
+   * otherwise.
+   */
+  parse(text: string): Node {
+    const head = FRONT_MATTER.exec(text);
+    // A core rule can read the schema from `state.env.schema`.
+    let doc = this.parser.parse(head ? text.slice(head[0].length) : text, { schema: this.schema });
+    const data = readFrontMatter(head?.[1] ?? "");
+    for (const rule of this.frontMatter) if (rule.read) doc = rule.read(doc, data);
+    return doc;
+  }
 }
 
+const built = new WeakMap<readonly MarkdownRule[], Markdown>();
+
 /**
- * Markdown as a document in `schema`, read by the rules the editor's extension added. Anything no
- * rule reads is kept as text: an unknown block of HTML as a code block, inline HTML as its text.
- * Front matter goes to the rules that read it and is dropped otherwise.
+ * The editor's Markdown, from the rules its extension added (`markdownRules`), built once for its
+ * configuration: `markdownOf(view.state).serialize(view.state.doc)`.
  */
-export function fromMarkdown(text: string, schema: Schema): Node {
-  const { parser, frontMatter } = compile(schema, rulesOf(schema));
-  const head = FRONT_MATTER.exec(text);
-  // A core rule can read the schema from `state.env.schema`.
-  let doc = parser.parse(head ? text.slice(head[0].length) : text, { schema });
-  const data = readFrontMatter(head?.[1] ?? "");
-  for (const rule of frontMatter) if (rule.read) doc = rule.read(doc, data);
-  return doc;
+export function markdownOf(state: EditorState): Markdown {
+  const rules = facetValue(state, markdownRules);
+  if (!rules.length) throw new Error("This editor has no Markdown rules. Add each package's define*Markdown() to its extension.");
+  let markdown = built.get(rules);
+  if (!markdown || markdown.schema !== state.schema) built.set(rules, (markdown = new Markdown(state.schema, rules)));
+  return markdown;
 }

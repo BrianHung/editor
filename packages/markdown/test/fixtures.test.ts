@@ -1,10 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { resolve } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { describe, expect, test } from "vitest";
-import { fromMarkdown, toMarkdown } from "../src";
-import { page, schema } from "./setup";
+import { markdown, markdownFor, page } from "./setup";
 
 const fixture = (name: string) => readFileSync(join(process.cwd(), "test/fixtures", name), "utf8");
 
@@ -12,7 +10,7 @@ const fixture = (name: string) => readFileSync(join(process.cwd(), "test/fixture
 const names = (doc: Node) => doc.content.content.map((n) => n.type.name);
 
 describe("a GitHub README", () => {
-  const doc = fromMarkdown(fixture("readme.md"), schema);
+  const doc = markdown.parse(fixture("readme.md"));
 
   test("reads as blocks, with HTML kept as code and comments dropped", () => {
     expect(names(doc)).toEqual([
@@ -75,14 +73,14 @@ describe("a GitHub README", () => {
   });
 
   test("written out and read again, it is the same document", () => {
-    const again = fromMarkdown(toMarkdown(doc), schema);
+    const again = markdown.parse(markdown.serialize(doc));
     expect(again.toJSON()).toEqual(doc.toJSON());
   });
 });
 
 describe("notes with what Markdown has no syntax for", () => {
-  const pageSchema = resolve(page()).schema;
-  const doc = fromMarkdown(fixture("notes.md"), pageSchema);
+  const pageMarkdown = markdownFor(page());
+  const doc = pageMarkdown.parse(fixture("notes.md"));
 
   test("front matter is the page's title and settings", () => {
     expect(doc.firstChild!.type.name).toBe("title");
@@ -104,6 +102,6 @@ describe("notes with what Markdown has no syntax for", () => {
   });
 
   test("written out, it is the file again", () => {
-    expect(toMarkdown(doc)).toBe(fixture("notes.md").replace('icon: "🗒️"\nfullWidth: true', 'fullWidth: true\nicon: "🗒️"'));
+    expect(pageMarkdown.serialize(doc)).toBe(fixture("notes.md").replace('icon: "🗒️"\nfullWidth: true', 'fullWidth: true\nicon: "🗒️"'));
   });
 });

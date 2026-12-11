@@ -8,8 +8,8 @@ import {
   parseSize,
   parseWidth,
 } from "@editor-components/media";
-import type { DOMOutputSpec, Node, NodeSpec, Schema } from "prosemirror-model";
-import { EMBED_REFERRER_POLICY, type EmbedProvider, frameSandbox, isSafeEmbedSrc, parseEmbedURL, resolveEmbed } from "./providers";
+import { type DOMOutputSpec, DOMSerializer, type Node, type NodeSpec, type Schema } from "prosemirror-model";
+import { EMBED_REFERRER_POLICY, type EmbedProvider, frameSandbox, isSafeEmbedSrc, parseEmbedURL, type ResolvedEmbed, resolveEmbed } from "./providers";
 
 /**
  * An embed's attributes, as they are in its JSON: the link, and its box. What the frame loads, and
@@ -66,20 +66,6 @@ export const bookmarkAttrsOf = (node: Node): BookmarkAttrs => ({
 const safe = (value: string | null): string | null => (value && isSafeEmbedSrc(value) ? value : null);
 
 /**
- * The providers of the editor each schema was made for. `toDOM` sees only the node, so `defineEmbed`
- * notes its editor's providers (`embedProviders`) against the schema as the editor is made, and the
- * HTML frames what they make of each link. A schema no editor noted, made by hand from these specs,
- * frames nothing. Two editors that share one schema serialize with the providers of the last made.
- */
-const configured = new WeakMap<Schema, readonly EmbedProvider[]>();
-
-/** Serialize embeds in `schema` with `providers`: what `defineEmbed` does as its editor is made. */
-export const serializeEmbedsWith = (schema: Schema, providers: readonly EmbedProvider[]) => void configured.set(schema, providers);
-
-/** The frame a link gets in HTML: what one of the editor's providers makes of it, never a stored address. */
-const htmlFrame = (schema: Schema, url: string) => resolveEmbed(url, configured.get(schema) ?? []);
-
-/**
  * A page from another site in a frame, with an optional caption: `<figure data-node="embed"><iframe>
  * <figcaption>…</figcaption></figure>`. The caption is the node's inline content. A bare `https:`
  * `<iframe>` reads as one too; the editor keeps its frame only when a provider takes its address.
@@ -121,31 +107,44 @@ export const embed: NodeSpec = {
       },
     },
   ],
-  toDOM: (node): DOMOutputSpec => {
-    const attrs = embedAttrsOf(node);
-    const { url, width, height } = attrs;
-    // Framed by what the editor's providers make of the link, never by an address the document holds.
-    const resolved = htmlFrame(node.type.schema, url);
-    const figure: Record<string, string> = { "data-node": "embed", "data-url": url, ...mediaFigureAttrs(attrs) };
-    if (resolved) figure["data-provider"] = resolved.provider.name;
-    if (width) figure["data-width"] = String(width);
-    if (height) figure["data-height"] = String(height);
-    const frame: DOMOutputSpec | null = resolved
-      ? [
-          "iframe",
-          {
-            src: resolved.src,
-            // The page that shows saved HTML may be on the frame's origin, so never `allow-same-origin`.
-            sandbox: frameSandbox(resolved.provider, { sameOrigin: true }),
-            referrerpolicy: EMBED_REFERRER_POLICY,
-            loading: "lazy",
-            title: resolved.provider.title,
-          },
-        ]
-      : null;
-    return frame ? ["figure", figure, frame, ["figcaption", 0]] : ["figure", figure, ["figcaption", 0]];
-  },
+  // The link and its box: a frame needs the editor's providers, which `embedSerializer` is given.
+  toDOM: (node) => embedDOM(node, null),
 };
+
+/** An embed as HTML: framed as `resolved` says, never by an address the document holds; without it, its link alone. */
+function embedDOM(node: Node, resolved: ResolvedEmbed | null): DOMOutputSpec {
+  const attrs = embedAttrsOf(node);
+  const { url, width, height } = attrs;
+  const figure: Record<string, string> = { "data-node": "embed", "data-url": url, ...mediaFigureAttrs(attrs) };
+  if (resolved) figure["data-provider"] = resolved.provider.name;
+  if (width) figure["data-width"] = String(width);
+  if (height) figure["data-height"] = String(height);
+  const frame: DOMOutputSpec | null = resolved
+    ? [
+        "iframe",
+        {
+          src: resolved.src,
+          // The page that shows saved HTML may be on the frame's origin, so never `allow-same-origin`.
+          sandbox: frameSandbox(resolved.provider, { sameOrigin: true }),
+          referrerpolicy: EMBED_REFERRER_POLICY,
+          loading: "lazy",
+          title: resolved.provider.title,
+        },
+      ]
+    : null;
+  return frame ? ["figure", figure, frame, ["figcaption", 0]] : ["figure", figure, ["figcaption", 0]];
+}
+
+/**
+ * A serializer whose embeds are framed by what `providers` make of each link, as the editor's views
+ * frame them, for saved HTML: `getHTML(doc, { serializer: embedSerializer(state.schema,
+ * facetValue(state, embedProviders)) })`. The schema's own `toDOM` writes an embed's link and box,
+ * with no frame, since a node alone can't know which providers an editor has.
+ */
+export function embedSerializer(schema: Schema, providers: readonly EmbedProvider[]): DOMSerializer {
+  const base = DOMSerializer.fromSchema(schema);
+  return new DOMSerializer({ ...base.nodes, embed: (node) => embedDOM(node, resolveEmbed(embedAttrsOf(node).url, providers)) }, base.marks);
+}
 
 /**
  * A link as a card, with an optional caption: `<figure data-node="bookmark"><a href>…</a><figcaption>`.

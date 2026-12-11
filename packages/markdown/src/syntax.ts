@@ -221,7 +221,7 @@ export function noteWriters(nodes: Readonly<Record<string, NodeSerializer>>, ser
  */
 export function renderToString(state: MarkdownSerializerState, node: Node, write: (state: MarkdownSerializerState) => void): string {
   const serializer = writers.get(state);
-  if (!serializer) throw new Error("renderToString takes a state that toMarkdown is writing into.");
+  if (!serializer) throw new Error("renderToString takes a state that a Markdown serializer is writing into.");
   const own = serializer.nodes[node.type.name];
   const alone = new MarkdownSerializer(
     {

@@ -38,7 +38,7 @@ function Conversation({ turns }: { turns: Turn[] }) {
   - Only the block being written is read again. The blocks before it are the same nodes, so React keeps their elements: nothing finished flashes or mounts again.
   - The block being written reads as it will once finished. An open `**`, `*`, `_`, `~~` or `` ` `` is closed, and a link's text shows before its URL arrives. A line that is only a marker so far (`-`, `1.`, `#`, `>`, a fence's first backticks) waits for its text. An open code fence shows its code as it comes.
   - The root has `data-streaming`, and a caret, `[data-slot=message-caret]`, follows the last character.
-  - When `streaming` turns false, the message is read exactly as `fromMarkdown` reads it, and the blocks that read the same keep their elements.
+  - When `streaming` turns false, the message is read exactly as `Markdown.parse` reads it, and the blocks that read the same keep their elements.
 
 `Message.Root` is `[data-slot=message]`. Put `Message.Content` inside for the text, and anything of yours around it: a name, a time, actions. `useMessage()` gives any part inside the message's `doc` and `streaming`.
 

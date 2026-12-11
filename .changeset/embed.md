@@ -9,3 +9,5 @@ Breaking: removed `isSafeEmbedSrc`; a frame's address is checked by `parseEmbedU
 `defineEmbed()` adds the `"embed"` block type to core's `blockTypes`, for `/` menus.
 
 Breaking: `insertEmbed(url)` needs its link. An empty embed waiting for one, its picker open, is media's `insertMedia("embed")`, what the `/` menu's Embed runs.
+
+Breaking: no providers kept against the schema. The schema's `toDOM` writes an embed's link and box with no frame, and `embedSerializer(schema, providers)` builds the `DOMSerializer` that frames each link as the given providers make it, for saved HTML: `getHTML(doc, { serializer: embedSerializer(state.schema, facetValue(state, embedProviders)) })`. Two editors on one schema each frame with their own providers.

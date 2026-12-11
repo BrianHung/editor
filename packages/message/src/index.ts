@@ -1,5 +1,5 @@
 import { leafText } from "@editor-components/core";
-import { toMarkdown } from "@editor-components/markdown";
+import type { Markdown } from "@editor-components/markdown";
 import { DOMParser, DOMSerializer, Fragment, type Node, type Schema, type Slice } from "prosemirror-model";
 
 /** What copying puts on the clipboard: `copyOf`. */
@@ -29,15 +29,12 @@ function asText(content: Fragment): Fragment {
 }
 
 /** The plain text for `content`: see `Copied.text`. */
-function plainText(content: Fragment, schema: Schema): string {
+function plainText(content: Fragment, schema: Schema, markdown: Markdown | null): string {
   const block = onlyTextblock(content);
   if (block) return block.textBetween(0, block.content.size, "\n", leafText);
-  try {
-    return toMarkdown(schema.topNodeType.create(null, asText(content))).replace(/\n$/, "");
-  } catch {
-    // No Markdown rules for this schema, or nodes that don't make a document.
-    return content.textBetween(0, content.size, "\n\n", leafText);
-  }
+  const doc = markdown && schema.topNodeType.createAndFill(null, asText(content));
+  // Without Markdown, or with nodes that don't make a document, the blocks' text.
+  return doc ? markdown.serialize(doc).replace(/\n$/, "") : content.textBetween(0, content.size, "\n\n", leafText);
 }
 
 /**
@@ -72,13 +69,13 @@ function sliceOf(range: Range, root: Element, schema: Schema): Slice | null {
 /**
  * What copying `range` of a document drawn in `root` puts on the clipboard, or null when `range`
  * isn't inside it (a selection across several messages copies as the page's). Within one block the
- * plain text is its text, a code block's code exactly; across blocks it is Markdown by the schema's
- * rules (`@editor-components/markdown`), or the blocks' text a blank line apart without any.
+ * plain text is its text, a code block's code exactly; across blocks it is written by `markdown`
+ * (`@editor-components/markdown`'s `markdownOf`), or is the blocks' text a blank line apart without it.
  */
-export function copyOf(range: Range, root: Element, schema: Schema): Copied | null {
+export function copyOf(range: Range, root: Element, schema: Schema, markdown: Markdown | null = null): Copied | null {
   const slice = sliceOf(range, root, schema);
   if (!slice?.content.size) return null;
   const holder = root.ownerDocument.createElement("div");
   holder.appendChild(DOMSerializer.fromSchema(schema).serializeFragment(slice.content, { document: root.ownerDocument }));
-  return { text: plainText(slice.content, schema), html: holder.innerHTML };
+  return { text: plainText(slice.content, schema, markdown), html: holder.innerHTML };
 }

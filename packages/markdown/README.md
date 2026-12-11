@@ -1,6 +1,6 @@
 # @editor-components/markdown
 
-Markdown in and out for `@editor-components/core`: `toMarkdown(doc)` and `fromMarkdown(text, schema)`, pasting Markdown, and copying as Markdown. It is built on [prosemirror-markdown](https://github.com/ProseMirror/prosemirror-markdown) and [markdown-it](https://github.com/markdown-it/markdown-it). Each package adds the rules for its own nodes through a facet, and a node of your own adds its rule the same way.
+Markdown in and out for `@editor-components/core`: a `Markdown` that serializes and parses documents, built from each package's rules, pasting Markdown, and copying as Markdown. It is built on [prosemirror-markdown](https://github.com/ProseMirror/prosemirror-markdown) and [markdown-it](https://github.com/markdown-it/markdown-it). Each package adds the rules for its own nodes through a facet, and a node of your own adds its rule the same way.
 
 ## Installation
 
@@ -19,16 +19,17 @@ import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
 import { defineTable } from "@editor-components/table";
 import { defineTableMarkdown } from "@editor-components/table/markdown";
-import { fromMarkdown, toMarkdown } from "@editor-components/markdown";
+import { markdownOf } from "@editor-components/markdown";
 
 const extension = union(defineBasicExtension(), defineTable(), defineExtensionsMarkdown(), defineCodeBlockMarkdown(), defineTableMarkdown());
 const state = createState(extension);
 
-const markdown = toMarkdown(state.doc);
-const doc = fromMarkdown("# Plan\n\n- [ ] Ship", state.schema);
+const markdown = markdownOf(state);
+const text = markdown.serialize(state.doc);
+const doc = markdown.parse("# Plan\n\n- [ ] Ship");
 ```
 
-A rule for a node the schema doesn't have is skipped, so `defineExtensionsMarkdown()` can go beside any set of extensions.
+`markdownOf(state)` is the editor's `Markdown`, built once for its configuration from the rules its extension added (the `markdownRules` facet). It is prosemirror-markdown's own pieces, made the way prosemirror-markdown makes its default ones: `markdown.serializer` is a `MarkdownSerializer` of the rules' node and mark writers, and `markdown.parser` a `MarkdownParser` of their token specs. `new Markdown(schema, rules)` builds one from rules you hold, with no editor. A rule for a node the schema doesn't have is skipped, so `defineExtensionsMarkdown()` can go beside any set of extensions.
 
 | Entry | Rules for |
 |---|---|
@@ -45,16 +46,16 @@ A rule for a node the schema doesn't have is skipped, so `defineExtensionsMarkdo
 
 ## Reading and writing
 
-`toMarkdown(doc)` writes GitHub's Markdown where it has the syntax. Where it has none, there are two fallbacks:
+`markdown.serialize(doc)` writes GitHub's Markdown where it has the syntax. Where it has none, there are two fallbacks:
 
 - A block is a container, the generic directive syntax that remark-directive and markdown-it's containers read: `:::callout{icon="💡" color="gray"}`, its blocks, then `:::`. A container holding another has a longer fence, so they nest.
 - Inline content is the HTML the node already writes: `<u>`, `<sub>`, `<span data-color="red">`, a mention's `<span data-node="mention">`. GitHub shows it as HTML.
 
-`fromMarkdown(text, schema)` reads GitHub's Markdown (tables, task lists, strikethrough, alerts, bare links), inline HTML, containers and front matter. What no rule reads is kept as text, not refused: a block of HTML becomes a code block in `html` (a paragraph if there are no code blocks), inline HTML no rule knows, such as `<kbd>`, stays as its text, and inline syntax whose node the schema lacks stays as its source, delimiters and all (`$x^2$` with block equations only). HTML comments are dropped. Front matter goes to the rules that read it and is dropped otherwise.
+`markdown.parse(text)` reads GitHub's Markdown (tables, task lists, strikethrough, alerts, bare links), inline HTML, containers and front matter. What no rule reads is kept as text, not refused: a block of HTML becomes a code block in `html` (a paragraph if there are no code blocks), inline HTML no rule knows, such as `<kbd>`, stays as its text, and inline syntax whose node the schema lacks stays as its source, delimiters and all (`$x^2$` with block equations only). HTML comments are dropped. Front matter goes to the rules that read it and is dropped otherwise.
 
 ### Per node
 
-Lossless means `fromMarkdown(toMarkdown(doc))` gives `doc` back.
+Lossless means `markdown.parse(markdown.serialize(doc))` gives `doc` back.
 
 | Node or mark | Markdown | Lost |
 |---|---|---|
@@ -85,14 +86,14 @@ Block ids are left out: a document read from Markdown is new content, and `defin
 ## Streaming
 
 ```ts
-import { streamMarkdown } from "@editor-components/markdown";
+import { markdownOf, streamMarkdown } from "@editor-components/markdown";
 
-const stream = streamMarkdown(schema);
+const stream = streamMarkdown(markdownOf(state));
 for await (const chunk of reply) render(stream.push(chunk));
 render(stream.done());
 ```
 
-`streamMarkdown(schema)` reads Markdown as it arrives, for an AI reply. `push(chunk)` adds text and gives the document so far. Only the blocks still being written are parsed again, so each push costs about as much as the last block, and the blocks before it are the same nodes as before. The block being written reads as it will once finished: an open `**`, `` ` `` or link is closed, and a line that is only a marker (`-`, `1.`, `#`) waits for its text. `done()` gives the document exactly as `fromMarkdown` reads the whole text, keeping the nodes that read the same. `@editor-components/message` draws it.
+`streamMarkdown(markdown)` reads Markdown as it arrives, for an AI reply. `push(chunk)` adds text and gives the document so far. Only the blocks still being written are parsed again, so each push costs about as much as the last block, and the blocks before it are the same nodes as before. The block being written reads as it will once finished: an open `**`, `` ` `` or link is closed, and a line that is only a marker (`-`, `1.`, `#`) waits for its text. `done()` gives the document exactly as `markdown.parse` reads the whole text, keeping the nodes that read the same. `@editor-components/message` draws it.
 
 ## The clipboard
 

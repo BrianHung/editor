@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { fromMarkdown, toMarkdown } from "../src";
-import { builders, roundTrips, schema } from "./setup";
+import { builders, markdown, roundTrips } from "./setup";
 
 const { n, m, text, doc, p } = builders();
 
@@ -27,9 +26,7 @@ describe("text blocks", () => {
 
   test("hard breaks", () => {
     expect(roundTrips(doc(p("one", n("hard_break"), "two")))).toBe("one\\\ntwo\n");
-    expect(fromMarkdown("one<br>two\n\nthree  \nfour", schema).toJSON()).toEqual(
-      doc(p("one", n("hard_break"), "two"), p("three", n("hard_break"), "four")).toJSON(),
-    );
+    expect(markdown.parse("one<br>two\n\nthree  \nfour").toJSON()).toEqual(doc(p("one", n("hard_break"), "two"), p("three", n("hard_break"), "four")).toJSON());
   });
 });
 
@@ -63,7 +60,7 @@ describe("lists", () => {
   });
 
   test("a task list mixed with items, and nested tasks, come out of their list as to-dos", () => {
-    const read = fromMarkdown("- a\n- [ ] task\n  - [x] nested\n- b", schema);
+    const read = markdown.parse("- a\n- [ ] task\n  - [x] nested\n- b");
     expect(read.toJSON()).toEqual(
       doc(
         n("bullet_list", n("list_item", p("a"))),
@@ -89,7 +86,7 @@ describe("blocks with attributes", () => {
   test("callouts keep their icon and color, and GitHub's alerts read as callouts", () => {
     const md = roundTrips(doc(n("callout", { icon: "🔥", color: "red" }, p("Hot"), n("bullet_list", n("list_item", p("x"))))));
     expect(md).toBe(':::callout{icon="🔥" color="red"}\nHot\n\n- x\n:::\n');
-    expect(fromMarkdown("> [!WARNING]\n> Careful", schema).toJSON()).toEqual(doc(n("callout", { icon: "⚠️", color: "yellow" }, p("Careful"))).toJSON());
+    expect(markdown.parse("> [!WARNING]\n> Careful").toJSON()).toEqual(doc(n("callout", { icon: "⚠️", color: "yellow" }, p("Careful"))).toJSON());
   });
 
   test("code blocks keep their language, wrap and caption (a figure, written in the fence's attributes), and a fence longer than the code's", () => {
@@ -103,7 +100,7 @@ describe("blocks with attributes", () => {
     expect(md).toContain("```typescript\nconst a = 1;\n\nconst b = 2;\n```");
     expect(md).toContain('````{wrap caption="A &quot;caption&quot;"}\n```\nnested\n```\n````');
     expect(md).toContain('```{caption=""}\nplain\n```');
-    expect(fromMarkdown("```ts\nx\n```\n\n    indented", schema).toJSON()).toEqual(
+    expect(markdown.parse("```ts\nx\n```\n\n    indented").toJSON()).toEqual(
       doc(n("code_block", { language: "typescript" }, "x"), n("code_block", "indented")).toJSON(),
     );
   });
@@ -153,7 +150,7 @@ describe("tables", () => {
 
   test("what GitHub's tables can't hold is lost: a first row of plain cells becomes the header", () => {
     const table = doc(n("table", n("table_row", n("table_cell", "a")), n("table_row", n("table_cell", "b"))));
-    expect(fromMarkdown(toMarkdown(table), schema).firstChild!.firstChild!.firstChild!.type.name).toBe("table_header");
+    expect(markdown.parse(markdown.serialize(table)).firstChild!.firstChild!.firstChild!.type.name).toBe("table_header");
   });
 });
 
@@ -252,17 +249,17 @@ describe("marks", () => {
     expect(md).toBe(
       '<u>u</u> H<sub>2</sub>O x<sup>2</sup> <span data-color="red">red</span> <mark data-background="yellow">lit</mark> <mark data-color="blue" data-background="#fffbcc">both</mark>\n',
     );
-    expect(fromMarkdown("<mark>hi</mark>", schema).toJSON()).toEqual(doc(p(text("hi", m("color", { background: "yellow" })))).toJSON());
+    expect(markdown.parse("<mark>hi</mark>").toJSON()).toEqual(doc(p(text("hi", m("color", { background: "yellow" })))).toJSON());
   });
 });
 
 describe("what is lost", () => {
   test("block ids, alignment, block colors, layout and an image's aspect ratio are left out", () => {
-    const written = toMarkdown(doc(n("image", { src: "a.png", aspectRatio: 1.5 }), p("x")));
+    const written = markdown.serialize(doc(n("image", { src: "a.png", aspectRatio: 1.5 }), p("x")));
     expect(written).toBe("![](a.png)\n\nx\n");
   });
 
   test("empty paragraphs have no Markdown", () => {
-    expect(fromMarkdown(toMarkdown(doc(p("a"), p(), p("b"))), schema).toJSON()).toEqual(doc(p("a"), p("b")).toJSON());
+    expect(markdown.parse(markdown.serialize(doc(p("a"), p(), p("b")))).toJSON()).toEqual(doc(p("a"), p("b")).toJSON());
   });
 });
