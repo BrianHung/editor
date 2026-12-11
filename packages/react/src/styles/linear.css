@@ -62,6 +62,8 @@
   --editor-menu-max-height: 495px;
   --editor-menu-description-display: none;
   --editor-menu-shortcut-display: flex;
+  /* Linear's menus show the keys, not the Markdown. */
+  --editor-menu-markdown-display: none;
   --editor-menu-shortcut-gap: 3px;
   --editor-avatar-background: #5e6ad2;
   --editor-avatar-foreground: #fff;

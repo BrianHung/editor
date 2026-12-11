@@ -8,7 +8,6 @@ import { enter, insertParagraph, parseContent, Priority, resolve, union, withPri
 import { isImageIcon, pageTitleOf } from "@editor-components/page";
 import { usePageAttrs } from "@editor-components/page/react";
 import { useEditorState } from "@editor-components/react";
-import { defineCallout } from "@editor-components/extensions";
 import type { Command } from "prosemirror-state";
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -16,7 +15,7 @@ import { definePage, PageEditor } from "@/components/page-editor";
 import { PageHeader } from "@/components/ui/page-header";
 import type { LinkSuggestion } from "@/components/ui/link-popover";
 import { PageOutline } from "@/components/ui/page-outline";
-import { basicBlocks, blockItems } from "@/components/ui/slash-menu";
+import { basicBlocks } from "@/components/ui/slash-menu";
 import { ld, SceneFrame } from "../kit";
 import { palette } from "./palette";
 import { people } from "../people";
@@ -61,16 +60,15 @@ const page = union(
     blockKeys: { tabNests: true },
     palette,
   }),
-  defineCallout(),
 );
-
-const toggle = blockItems("Toggle list", { group: "Basic blocks", description: "Toggles can hide and show content inside.", keywords: "collapse expand fold" });
 
 const COLUMNS = ["2 columns", "3 columns", "4 columns", "5 columns"];
 const GROUP: Record<string, string> = {
   Image: "Media",
+  Video: "Media",
   Code: "Media",
   File: "Media",
+  Embed: "Media",
   "Table of contents": "Advanced blocks",
   "Block equation": "Advanced blocks",
   ...Object.fromEntries(COLUMNS.map((label) => [label, "Advanced blocks"])),
@@ -83,6 +81,7 @@ const ORDER = [
   "Heading 1",
   "Heading 2",
   "Heading 3",
+  "Heading 4",
   "Bulleted list",
   "Numbered list",
   "To-do list",
@@ -95,8 +94,10 @@ const ORDER = [
   "Table",
   "Divider",
   "Image",
+  "Video",
   "Code",
   "File",
+  "Embed",
   "Table of contents",
   "Block equation",
   ...COLUMNS,
@@ -105,7 +106,7 @@ const ORDER = [
 ];
 
 /** Notion's `/` menu: its blocks in its order and groups. */
-const blocks = [...basicBlocks, ...toggle]
+const blocks = basicBlocks
   .map((item) => ({ ...item, group: GROUP[item.label] ?? "Basic blocks" }))
   .sort((a, b) => ORDER.indexOf(a.label) - ORDER.indexOf(b.label));
 

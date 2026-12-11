@@ -103,8 +103,8 @@ export function LinearKeys() {
   return null;
 }
 
-/** Text and headings in Linear's words and keys, with no icons. */
-const TEXT = restyle(TEXT_BLOCKS, [
+/** Text and headings 1 to 3, Linear's, in its words and keys, with no icons. */
+const TEXT = restyle(TEXT_BLOCKS.slice(0, 4), [
   { label: "Regular text", shortcut: "⌘⌥0", icon: undefined },
   ...[1, 2, 3].map((level) => ({
     content: <span className={`font-semibold leading-5 ${["", "text-[15px]", "text-[14px]", "text-[13px]"][level]}`}>{`Heading ${level}`}</span>,

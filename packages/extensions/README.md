@@ -27,7 +27,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 
 | Extension | What it adds |
 |---|---|
-| `defineHeading` | Levels 1–6, each with its own size; `#`–`###` then space (up to `levels`, at most 6); ⌘⌥1–⌘⌥3 |
+| `defineHeading` | Levels 1–6, each with its own size; `#`–`####` then space (up to `levels`, 4 by default as in Notion, at most 6); ⌘⌥1–⌘⌥4 |
 | `defineParagraph` | The default block; ⌘⌥0 |
 | `defineList` | `-`, `*`, `1.` then space; ⌘⇧8, ⌘⇧7; Tab and Shift+Tab nest (`indentListItem()`, `outdentListItem()`) |
 | `defineChecklist` | `[]` then space; ⌘Enter or a click on the box ticks, in an editable editor |

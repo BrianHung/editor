@@ -677,7 +677,8 @@
         "mermaid",
         "@editor-components/markdown@1.0.0-alpha.0",
         "@editor-components/toc@1.0.0-alpha.0",
-        "@editor-components/page@1.0.0-alpha.0"
+        "@editor-components/page@1.0.0-alpha.0",
+        "@editor-components/embed@1.0.0-alpha.0"
       ],
       "registryDependencies": [
         "utils",
@@ -687,6 +688,8 @@
         "https://editor-components.brianhung.me/r/find-bar.json",
         "https://editor-components.brianhung.me/r/formatting-toolbar.json",
         "https://editor-components.brianhung.me/r/image-controls.json",
+        "https://editor-components.brianhung.me/r/video-controls.json",
+        "https://editor-components.brianhung.me/r/embed-controls.json",
         "https://editor-components.brianhung.me/r/link-popover.json",
         "https://editor-components.brianhung.me/r/math-editor.json",
         "https://editor-components.brianhung.me/r/date-picker.json",

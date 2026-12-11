@@ -260,6 +260,7 @@ export const tokens = stylex.defineVars({
   "--editor-menu-enter-background": "light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08))",
   "--editor-menu-description-display": "block",
   "--editor-menu-shortcut-display": "none",
+  "--editor-menu-markdown-display": "block",
   "--editor-menu-separator-display": "block",
   "--editor-menu-item-spacing": "0px",
   "--editor-autocomplete-query-background": "transparent",

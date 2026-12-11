@@ -677,7 +677,8 @@
         "mermaid",
         "@editor-components/markdown@1.0.0-alpha.0",
         "@editor-components/toc@1.0.0-alpha.0",
-        "@editor-components/page@1.0.0-alpha.0"
+        "@editor-components/page@1.0.0-alpha.0",
+        "@editor-components/embed@1.0.0-alpha.0"
       ],
       "registryDependencies": [
         "utils",
@@ -687,6 +688,8 @@
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/find-bar.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/formatting-toolbar.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/image-controls.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/video-controls.json",
+        "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/embed-controls.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/link-popover.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/math-editor.json",
         "https://cdn.jsdelivr.net/npm/@editor-components/react@1.0.0-alpha.0/r/date-picker.json",

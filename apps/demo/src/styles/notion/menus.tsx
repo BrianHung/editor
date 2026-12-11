@@ -140,24 +140,6 @@ const SAMPLES: Record<string, [ReactNode, string]> = {
   ],
 };
 
-/** What Notion shows after each block's name: the Markdown that makes it. */
-const MARKDOWN: Record<string, string> = {
-  "Heading 1": "#",
-  "Heading 2": "##",
-  "Heading 3": "###",
-  "Bulleted list": "-",
-  "Numbered list": "1.",
-  "To-do list": "[]",
-  "Toggle list": ">",
-  "Toggle heading 1": "# >",
-  "Toggle heading 2": "## >",
-  "Toggle heading 3": "### >",
-  Quote: '"',
-  Divider: "---",
-  Code: "```",
-  "Block equation": "$$",
-};
-
 const SECTIONS: Record<string, { name: string; rank: number }> = {
   Suggested: { name: "Suggested", rank: 0 },
   "Basic blocks": { name: "Basic blocks", rank: 1 },
@@ -173,7 +155,8 @@ function toBlock(item: SlashItem, section: string, badge?: string): Block {
   return blockCompletion(item, {
     section: SECTIONS[section],
     icon: <item.icon className="size-5" />,
-    shortcut: MARKDOWN[item.label],
+    // Notion shows the Markdown that makes a block where other menus show keys.
+    shortcut: item.markdown,
     badge,
     preview: sample && <Preview caption={caption}>{sample}</Preview>,
   });

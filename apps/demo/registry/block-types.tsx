@@ -74,12 +74,12 @@ export const TOGGLE_HEADINGS: Choice[] = [1, 2, 3].map((level) => ({
   command: wraps("toggle_heading", setToggleHeading({ level })),
 }));
 
-/** Text and headings of levels 1 to 3. */
+/** Text and headings of levels 1 to 4, as Notion offers. */
 export const TEXT_BLOCKS: Choice[] = [
   { label: "Text", icon: EditorIcons.text, node: "paragraph", command: turnInto(setParagraph()) },
-  ...[1, 2, 3].map((level) => ({
+  ...[1, 2, 3, 4].map((level) => ({
     label: `Heading ${level}`,
-    icon: [EditorIcons.heading1, EditorIcons.heading2, EditorIcons.heading3][level - 1],
+    icon: [EditorIcons.heading1, EditorIcons.heading2, EditorIcons.heading3, EditorIcons.heading4][level - 1],
     node: "heading",
     attrs: { level },
     command: turnInto(setHeading({ level })),

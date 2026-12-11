@@ -248,9 +248,9 @@ test("`/` opens the block menu at the cursor; typing filters, the arrows and Ent
   await expect(text).not.toHaveAttribute("aria-haspopup");
   await expect(menu.getByRole("group", { name: "Basic blocks" })).toBeVisible();
   await page.keyboard.type("head");
-  // Headings 1 to 3, then toggle headings 1 to 3.
-  await expect(menu.getByRole("option")).toHaveCount(6);
-  await expect(said).toHaveText(["Blocks, 6 results"]);
+  // Headings 1 to 4, then toggle headings 1 to 3.
+  await expect(menu.getByRole("option")).toHaveCount(7);
+  await expect(said).toHaveText(["Blocks, 7 results"]);
   await page.keyboard.press("ArrowDown");
   const highlighted = menu.locator("[role=option][data-highlighted]");
   await expect(highlighted).toHaveText(/Heading 2/);
@@ -259,7 +259,7 @@ test("`/` opens the block menu at the cursor; typing filters, the arrows and Ent
   // Focus stays in the text, which points a screen reader at the highlighted option, and the region says it.
   await expect(text).toBeFocused();
   await expect(text).toHaveAttribute("aria-activedescendant", (await highlighted.getAttribute("id"))!);
-  await expect(said).toHaveText(["Heading 2, 2 of 6"]);
+  await expect(said).toHaveText(["Heading 2, 2 of 7"]);
   await page.keyboard.press("Enter");
   await expect(menu).toHaveCount(0);
   await page.keyboard.type("Notes");

@@ -87,3 +87,27 @@ test("typing over a selected block does nothing, as in Notion; Backspace still d
   await page.keyboard.press("Backspace");
   await expect(text.getByText("select text for the toolbar")).toHaveCount(0);
 });
+
+/** Put the cursor on the page's empty last line. */
+async function atEnd(page: Page) {
+  const text = textOf(page);
+  await text.locator(":scope > p").last().click();
+  return text;
+}
+
+test("the / menu offers Notion's blocks with the Markdown that makes each, and closes on no match", async ({ page }) => {
+  const text = await atEnd(page);
+  const menu = page.getByRole("listbox", { name: "Blocks" });
+  await page.keyboard.type("/");
+  for (const name of ["Heading 4", "Toggle list", "Callout", "Video", "Embed"]) await expect(menu.getByRole("option", { name })).toHaveCount(1);
+  await expect(menu.getByRole("option", { name: "Heading 1" }).locator("[data-slot=markdown]")).toHaveText("#");
+  await expect(menu.getByRole("option", { name: "Heading 1" }).locator("[data-slot=markdown]")).toBeVisible();
+  await expect(menu.getByRole("option", { name: "To-do list" }).locator("[data-slot=markdown]")).toHaveText("[]");
+
+  // "No results" for two characters past the last match, then the menu goes and the text stays.
+  await page.keyboard.type("h1zz");
+  await expect(menu.getByText("No results")).toBeVisible();
+  await page.keyboard.type("q");
+  await expect(menu).toHaveCount(0);
+  await expect(text.locator(":scope > p").last()).toHaveText("/h1zzq");
+});

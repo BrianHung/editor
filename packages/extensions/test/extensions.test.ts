@@ -112,7 +112,21 @@ describe("Markdown as you type", () => {
     expect(view.state.doc.firstChild!.attrs.level).toBe(2);
   });
 
-  test("headings keep levels 4 to 6 from HTML, past the three offered by #s and keys", () => {
+  test("#### and ⌘⌥4 make a level-4 heading, as in Notion; #####, past the four offered, stays text", () => {
+    const { type, press, view, destroy } = page();
+    type("#### Detail");
+    expect(view.state.doc.firstChild!.attrs.level).toBe(4);
+    press("Mod-Alt-4");
+    expect(view.state.doc.firstChild!.type.name).toBe("paragraph");
+    press("Mod-Alt-4");
+    expect(view.state.doc.firstChild!.attrs.level).toBe(4);
+    destroy();
+    const five = page();
+    five.type("##### x");
+    expect(five.view.state.doc.firstChild!.type.name).toBe("paragraph");
+  });
+
+  test("headings keep levels 5 and 6 from HTML, past the four offered by #s and keys", () => {
     const { view } = page("<h4>a</h4><h6>b</h6>");
     expect([view.state.doc.child(0).attrs.level, view.state.doc.child(1).attrs.level]).toEqual([4, 6]);
     expect(getHTML(view.state.doc)).toBe("<h4>a</h4><h6>b</h6>");

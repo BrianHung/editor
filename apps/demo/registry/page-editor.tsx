@@ -8,11 +8,12 @@ import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code
 import { defineColumns } from "@editor-components/columns";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
 import { type Content, type EditorMode, type Extension, union } from "@editor-components/core";
-import { type BlockKeysOptions, definePlaceholder, defineTypography, matchPalette } from "@editor-components/extensions";
+import { type BlockKeysOptions, defineCallout, definePlaceholder, defineTypography, matchPalette } from "@editor-components/extensions";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { defineMarkdownCopy, defineMarkdownPaste } from "@editor-components/markdown";
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
+import { defineEmbedMarkdown } from "@editor-components/embed/markdown";
 import { defineColumnsMarkdown } from "@editor-components/columns/markdown";
 import { defineMathMarkdown } from "@editor-components/math/markdown";
 import { defineMediaMarkdown } from "@editor-components/media/markdown";
@@ -22,14 +23,16 @@ import { defineTableMarkdown } from "@editor-components/table/markdown";
 import { defineTableOfContentsMarkdown } from "@editor-components/toc/markdown";
 import type { Palette } from "@editor-components/extensions/color";
 import { openLinkEditor } from "@editor-components/link-popover";
+import { defineEmbed } from "@editor-components/embed";
+import { defineEmbedViews } from "@editor-components/embed/react";
 import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
 import { type CodePreview, codePreviewOf, defineMermaid, setCodePreview } from "@editor-components/mermaid";
 import { MermaidPreview } from "@editor-components/mermaid/react";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { defineFind } from "@editor-components/find";
-import { defineFile, defineImage, type MediaFileOptions } from "@editor-components/media";
-import { defineImageViews } from "@editor-components/media/react";
+import { defineFile, defineImage, defineVideo, type MediaFileOptions } from "@editor-components/media";
+import { defineImageViews, defineVideoViews } from "@editor-components/media/react";
 import { Editor, useEditorView } from "@editor-components/react";
 import { defineMath } from "@editor-components/math";
 import { definePageAttrs, definePageTitle } from "@editor-components/page";
@@ -45,6 +48,7 @@ import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioIte
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { CodeHeaderCopy, CodeHeaderLanguage, CodeHeaderWrap, CodeLanguageMenu, codeHeaderButton } from "@/components/ui/code-language-menu";
 import { DiagramActions } from "@/components/ui/diagram-viewer";
+import { EmbedControls } from "@/components/ui/embed-controls";
 import { defineLastColorKey } from "@/components/ui/color-menu";
 import { palette as defaultPalette } from "@/components/ui/color-palette";
 import { ColumnControls } from "@/components/ui/column-controls";
@@ -60,6 +64,7 @@ import { MathEditor } from "@/components/ui/math-editor";
 import { type SlashItem, SlashMenu } from "@/components/ui/slash-menu";
 import { defineTableOfContentsBlock } from "@/components/ui/table-of-contents";
 import { TableControls } from "@/components/ui/table-controls";
+import { VideoControls } from "@/components/ui/video-controls";
 
 export interface PageOptions {
   placeholder?: string;
@@ -67,6 +72,8 @@ export interface PageOptions {
   mentions?: MentionsOptions;
   /** Options for `defineImage`: where pasted, dropped and chosen image files are uploaded. */
   images?: MediaFileOptions;
+  /** Options for `defineVideo`: where pasted, dropped and chosen video files are uploaded. */
+  videos?: MediaFileOptions;
   /** Ids on every block, for links to a block (Copy link). Default true; false gives only headings ids, for the table of contents. */
   blockIds?: boolean;
   /** Blocks selected as blocks: Escape, Shift-↑ and ↓, and a box dragged from the margin. Default true. */
@@ -152,14 +159,15 @@ function CodeHeader() {
 }
 
 /**
- * A page's extensions: copy and paste with other apps, a page's layout and settings (full width, cover, icon, font), a title with `title`, every block, blocks selected as blocks, highlighted code with a language menu and Mermaid diagrams, Markdown pasted in and copied out, arrows as you type, tables, equations,
- * images, files, columns, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder;
+ * A page's extensions: copy and paste with other apps, a page's layout and settings (full width, cover, icon, font), a title with `title`, every block, blocks selected as blocks, highlighted code with a language menu and Mermaid diagrams, Markdown pasted in and copied out, arrows as you type, tables, equations, callouts,
+ * images, videos, files, embeds (a pasted link offers one), columns, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder;
  * ⌘⇧H applies the color picked last. The `/`, `@` and `:` menus add their own completions.
  */
 export function definePage({
   placeholder = "Write, or type '/' for commands…",
   mentions,
   images,
+  videos,
   blockIds = true,
   blockSelection = true,
   title,
@@ -181,6 +189,7 @@ export function definePage({
     }),
     // The page's grid, which a style's --editor-page-* tokens size, and its settings on the doc.
     definePageAttrs(),
+    defineCallout(),
     title === undefined ? union() : definePageTitle({ placeholder: title }),
     defineLastColorKey(),
     blockSelection ? defineBlockSelection() : union(),
@@ -190,6 +199,7 @@ export function definePage({
     defineTableMarkdown(),
     defineMathMarkdown(),
     defineMediaMarkdown(),
+    defineEmbedMarkdown(),
     defineColumnsMarkdown(),
     defineMentionsMarkdown({ kinds: mentions?.kinds }),
     defineTableOfContentsMarkdown(),
@@ -210,9 +220,14 @@ export function definePage({
     defineMathViews(),
     defineImage(images),
     defineImageViews(),
+    defineVideo(videos),
+    defineVideoViews(),
     // Any other file pasted or dropped is a file block, after images.
     defineFile(),
     defineFileBlock(),
+    // A link given to a video's picker, or pasted on its own line, can become an embed.
+    defineEmbed(),
+    defineEmbedViews(),
     defineColumns(),
     defineEmoji(),
     defineMentions(mentions),
@@ -262,7 +277,7 @@ export interface PageEditorProps {
   palette?: Palette;
   /** Pages offered under the link field (⌘K), "Recents"; none when unset. */
   linkSuggestions?: LinkSuggestion[];
-  /** An image's placements include Wide and Full width, past the text column (its `layout`). Default true. */
+  /** An image's, video's and embed's placements include Wide and Full width, past the text column (its `layout`). Default true. */
   mediaBreakout?: boolean;
   /** What goes just before the text, inside the editor: a `<PageHeader />`. */
   header?: ReactNode;
@@ -303,6 +318,8 @@ export function PageEditor({
       <MathEditor />
       <DatePicker />
       <ImageControls breakout={mediaBreakout} />
+      <VideoControls breakout={mediaBreakout} />
+      <EmbedControls breakout={mediaBreakout} />
       <FilePicker />
       <ColumnControls />
       <CodeLanguageMenu />

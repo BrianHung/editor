@@ -24,6 +24,8 @@ export interface SlashItem {
   description?: string;
   /** The keys that do the same, as ProseMirror writes them (`Mod-Alt-1`); shown as ⌘⌥1 where a style shows shortcuts. */
   shortcut?: string;
+  /** What typed at a line's start makes it (`##`, `-`, `[]`), shown at the row's end as Notion does, to teach it. */
+  markdown?: string;
   /** An icon from `EditorIcons`, or any component that takes a `className`. */
   icon: EditorIcon;
   /** Other words it is found by. */
@@ -38,7 +40,7 @@ export interface SlashItem {
  * A kind of block from `BLOCKS`, as / menu items: its command, icon and node, with how the menu lists
  * it. One item for each block of the label (a list's nested and flat kinds), the schema's showing.
  */
-export const blockItems = (label: string, item: Pick<SlashItem, "group" | "shortcut" | "description" | "keywords">): SlashItem[] => {
+export const blockItems = (label: string, item: Pick<SlashItem, "group" | "shortcut" | "markdown" | "description" | "keywords">): SlashItem[] => {
   const blocks = BLOCKS.filter((c) => c.label === label);
   if (!blocks.length) throw new Error(`"${label}" isn't a block in BLOCKS.`);
   return blocks.map(({ icon, command, node }) => {
@@ -47,24 +49,59 @@ export const blockItems = (label: string, item: Pick<SlashItem, "group" | "short
   });
 };
 
-/** The basic blocks: text, headings and toggle headings, lists, to-dos, quote, code, callout, divider, equations, a date, a table, an image, a video, a file, an embed, columns and a table of contents. */
+/**
+ * The basic blocks, as Notion's `/` menu has them: text, headings and toggle headings, lists, to-dos and
+ * toggle lists, quote, code, callout, divider, equations, a date, a table, an image, a video, a file, an
+ * embed, columns and a table of contents. Each block Markdown makes shows that Markdown, for a page
+ * whose quotes are typed `" ` (the default) and toggle lists `> `.
+ */
 export const basicBlocks: SlashItem[] = [
   ...blockItems("Text", { group: "Headings", shortcut: "Mod-Alt-0", description: "Just start writing with plain text.", keywords: "paragraph" }),
-  ...blockItems("Heading 1", { group: "Headings", shortcut: "Mod-Alt-1", description: "Big section heading.", keywords: "h1 title" }),
-  ...blockItems("Heading 2", { group: "Headings", shortcut: "Mod-Alt-2", description: "Medium section heading.", keywords: "h2 subtitle" }),
-  ...blockItems("Heading 3", { group: "Headings", shortcut: "Mod-Alt-3", description: "Small section heading.", keywords: "h3" }),
-  ...blockItems("Toggle heading 1", { group: "Headings", description: "Hide content inside a large heading.", keywords: "h1 collapse expand fold" }),
-  ...blockItems("Toggle heading 2", { group: "Headings", description: "Hide content inside a medium heading.", keywords: "h2 collapse expand fold" }),
-  ...blockItems("Toggle heading 3", { group: "Headings", description: "Hide content inside a small heading.", keywords: "h3 collapse expand fold" }),
-  ...blockItems("Bulleted list", { group: "Lists", shortcut: "Mod-Shift-8", description: "Create a simple bulleted list.", keywords: "ul unordered" }),
-  ...blockItems("Numbered list", { group: "Lists", shortcut: "Mod-Shift-7", description: "Create a list with numbering.", keywords: "ol ordered" }),
-  ...blockItems("To-do list", { group: "Lists", description: "Track tasks with a to-do list.", keywords: "todo checkbox task" }),
-  ...blockItems("Quote", { group: "Blocks", shortcut: "Mod-Shift-9", description: "Capture a quote.", keywords: "blockquote" }),
-  ...blockItems("Code", { group: "Blocks", shortcut: "Mod-Alt-c", description: "Capture a code snippet.", keywords: "codeblock pre" }),
+  ...blockItems("Heading 1", { group: "Headings", shortcut: "Mod-Alt-1", markdown: "#", description: "Big section heading.", keywords: "h1 title" }),
+  ...blockItems("Heading 2", { group: "Headings", shortcut: "Mod-Alt-2", markdown: "##", description: "Medium section heading.", keywords: "h2 subtitle" }),
+  ...blockItems("Heading 3", { group: "Headings", shortcut: "Mod-Alt-3", markdown: "###", description: "Small section heading.", keywords: "h3" }),
+  ...blockItems("Heading 4", { group: "Headings", shortcut: "Mod-Alt-4", markdown: "####", description: "The smallest section heading.", keywords: "h4" }),
+  ...blockItems("Toggle heading 1", {
+    group: "Headings",
+    markdown: "# >",
+    description: "Hide content inside a large heading.",
+    keywords: "h1 collapse expand fold",
+  }),
+  ...blockItems("Toggle heading 2", {
+    group: "Headings",
+    markdown: "## >",
+    description: "Hide content inside a medium heading.",
+    keywords: "h2 collapse expand fold",
+  }),
+  ...blockItems("Toggle heading 3", {
+    group: "Headings",
+    markdown: "### >",
+    description: "Hide content inside a small heading.",
+    keywords: "h3 collapse expand fold",
+  }),
+  ...blockItems("Bulleted list", {
+    group: "Lists",
+    shortcut: "Mod-Shift-8",
+    markdown: "-",
+    description: "Create a simple bulleted list.",
+    keywords: "ul unordered",
+  }),
+  ...blockItems("Numbered list", {
+    group: "Lists",
+    shortcut: "Mod-Shift-7",
+    markdown: "1.",
+    description: "Create a list with numbering.",
+    keywords: "ol ordered",
+  }),
+  ...blockItems("To-do list", { group: "Lists", markdown: "[]", description: "Track tasks with a to-do list.", keywords: "todo checkbox task" }),
+  ...blockItems("Toggle list", { group: "Lists", markdown: ">", description: "Toggles can hide and show content inside.", keywords: "collapse expand fold" }),
+  ...blockItems("Quote", { group: "Blocks", shortcut: "Mod-Shift-9", markdown: '"', description: "Capture a quote.", keywords: "blockquote" }),
+  ...blockItems("Code", { group: "Blocks", shortcut: "Mod-Alt-c", markdown: "```", description: "Capture a code snippet.", keywords: "codeblock pre" }),
   ...blockItems("Callout", { group: "Blocks", description: "Make writing stand out.", keywords: "note aside" }),
   {
     label: "Divider",
     group: "Blocks",
+    markdown: "---",
     description: "Visually divide blocks.",
     icon: EditorIcons.divider,
     keywords: "hr rule line",
@@ -74,6 +111,7 @@ export const basicBlocks: SlashItem[] = [
   {
     label: "Block equation",
     group: "Math",
+    markdown: "$$",
     description: "Display a standalone equation.",
     icon: EditorIcons.mathBlock,
     keywords: "math tex latex katex",
@@ -176,6 +214,8 @@ export interface BlockCompletion extends MenuCompletion {
   node?: string;
   /** What the description, under or after the label, says. */
   description?: string;
+  /** The Markdown that makes the block, at the row's end. */
+  markdown?: string;
 }
 
 /** Removes the `/query`, then runs the block's command. */
@@ -193,6 +233,7 @@ export function blockCompletion(item: SlashItem, completion: Partial<BlockComple
     icon: <item.icon className="size-(--editor-menu-icon-glyph-size)" />,
     shortcut: item.shortcut && keysOf(item.shortcut),
     description: item.description,
+    markdown: item.markdown,
     node: item.node,
     apply: runBlock(item.command),
     ...completion,
@@ -239,9 +280,9 @@ export function slashCompletions(
   };
 }
 
-/** A block's row: its icon on a tile, its label and description, and its keys. */
+/** A block's row: its icon on a tile, its label and description, and its Markdown and keys. */
 function BlockRow({ option }: { option: Option<BlockCompletion> }) {
-  const { icon, description, shortcut } = option.completion;
+  const { icon, description, shortcut, markdown } = option.completion;
   return (
     <>
       <span className="flex size-(--editor-menu-icon-size) flex-none items-center justify-center rounded-editor-menu-icon border border-editor-menu-icon-border bg-editor-menu-icon-background text-editor-menu-icon-foreground">
@@ -257,14 +298,28 @@ function BlockRow({ option }: { option: Option<BlockCompletion> }) {
           </>
         )}
       </span>
-      {shortcut && (
-        <kbd
-          aria-hidden
-          data-slot="shortcut"
-          className="ml-auto flex-none font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted tracking-[0.2em] [display:var(--editor-menu-shortcut-display)]"
-        >
-          {typeof shortcut === "string" ? shortcut : shortcut.join("")}
-        </kbd>
+      {(markdown || shortcut) && (
+        <span className="ml-auto flex flex-none items-center gap-2">
+          {/* The Markdown shows unless a style sets --editor-menu-markdown-display: none; the keys only where it shows shortcuts. */}
+          {markdown && (
+            <kbd
+              aria-hidden
+              data-slot="markdown"
+              className="font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted [display:var(--editor-menu-markdown-display)]"
+            >
+              {markdown}
+            </kbd>
+          )}
+          {shortcut && (
+            <kbd
+              aria-hidden
+              data-slot="shortcut"
+              className="font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted tracking-[0.2em] [display:var(--editor-menu-shortcut-display)]"
+            >
+              {typeof shortcut === "string" ? shortcut : shortcut.join("")}
+            </kbd>
+          )}
+        </span>
       )}
     </>
   );
@@ -280,11 +335,12 @@ export function SlashMenu({
   className,
 }: {
   items?: SlashItem[];
-  /** What shows when nothing matches; Enter then closes the menu and keeps the text. */
+  /** What shows when nothing matches, for two characters past the last match; Enter then closes the menu and keeps the text. */
   empty?: ReactNode;
   className?: string;
 }) {
-  useExtension(useMemo(() => completionSources.of(slashCompletions(items, { keepEmpty: true })), [items]));
+  // With nothing matching, "No results" stays for two more characters, then the menu closes and the text stays, as in Notion.
+  useExtension(useMemo(() => completionSources.of(slashCompletions(items, { keepEmpty: 2 })), [items]));
   return (
     <AutocompleteMenu<BlockCompletion> aria-label="Blocks" trigger="/" menu="blocks" empty={empty} className={className}>
       {(option) => <BlockRow option={option} />}

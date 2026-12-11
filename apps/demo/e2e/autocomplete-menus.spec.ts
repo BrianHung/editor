@@ -32,7 +32,8 @@ test("Notion's / menu: Suggested, then Basic blocks in Notion's order, each with
   const basic = menu.getByRole("group", { name: "Basic blocks" }).getByRole("option");
   await expect(basic.nth(0)).toHaveText("Text");
   await expect(basic.nth(1)).toHaveText("Heading 1#");
-  await expect(basic.nth(4)).toHaveText("Bulleted list-");
+  await expect(basic.nth(4)).toHaveText("Heading 4####");
+  await expect(basic.nth(5)).toHaveText("Bulleted list-");
   // Typing leaves Suggested out.
   await page.keyboard.type("head");
   await expect.poll(() => groups(page, "Blocks")).toEqual(["Basic blocks"]);
