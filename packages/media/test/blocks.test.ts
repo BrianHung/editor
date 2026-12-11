@@ -1,10 +1,10 @@
-import { deleteBackward, enter, getHTML, union } from "@editor-components/core";
+import { defineKeymap, deleteBackward, enter, getHTML, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { defineFile, defineImage, defineVideo, insertMedia } from "../src";
+import { defineFile, defineImage, defineVideo, insertMedia, toggleMediaCaption } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string) => (current = setup(union(defineBasicExtension(), defineImage(), defineVideo(), defineFile()), content));
@@ -93,4 +93,18 @@ test("Enter and Backspace around a media block are core's enter and deleteBackwa
   // On the selected block, Enter starts a line below it.
   expect(run(enter)).toBe(true);
   expect(doc()).toBe('doc(image("Hills"), paragraph, paragraph("Next"))');
+});
+
+test("a media block's keys are core keys: an app can unbind or rebind them", () => {
+  current = setup(
+    union(withPriority(defineKeymap({ "Mod-Alt-m": null, "Mod-Alt-c": toggleMediaCaption() }), Priority.highest), defineBasicExtension(), defineImage()),
+    "<p></p>",
+  );
+  const { view, run, press, select } = current;
+  select(1);
+  run(insertMedia("image"));
+  expect(press("Mod-Alt-m")).toBe(false);
+  expect(view.state.selection).toBeInstanceOf(NodeSelection);
+  expect(press("Mod-Alt-c")).toBe(true);
+  expect(view.state.selection).not.toBeInstanceOf(NodeSelection);
 });

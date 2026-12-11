@@ -1,10 +1,8 @@
 import { addEffects, allowDocChange, changedMapping, changedRanges, effectOf, effectsOf, facetValue, isRemoteTransaction } from "@editor-components/core";
-import { keymap } from "prosemirror-keymap";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { isMedia, type MediaBlockSpec, mediaSpec } from "./blocks";
-import { mediaKeys } from "./keymap";
 import { isCopiedImage, pastedURL, pasteURL } from "./paste";
 import { type UploadPresenceStatus, uploadPresence } from "./presence";
 import { optionalTextAttr } from "./schema";
@@ -167,9 +165,8 @@ const sameUploads = (a: ReadonlyMap<string, UploadPresenceStatus> | null | undef
 const droppedFrom = (before: MediaState, now: MediaState) =>
   [...before.stopped.values()].filter((u) => !now.stopped.has(u.id) && !now.uploads.some((n) => n.id === u.id));
 
-/** The shared plugins of media blocks: uploads, links pasted, the picker's state, measuring, and the keys. */
-export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
-  const names = new Set(specs.map((spec) => spec.name));
+/** The shared plugin of media blocks: uploads, links pasted, the picker's state and measuring. */
+export function mediaPlugin(): Plugin<MediaState> {
   const plugin: Plugin<MediaState> = new Plugin<MediaState>({
     key: mediaKey,
     state: {
@@ -280,5 +277,5 @@ export function mediaPlugins(specs: readonly MediaBlockSpec[]): Plugin[] {
       },
     },
   });
-  return [plugin, keymap(mediaKeys((node) => names.has(node.type.name)).keys)];
+  return plugin;
 }

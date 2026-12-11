@@ -3,6 +3,7 @@ import {
   defineFacet,
   defineFileDropHandler,
   defineFilePasteHandler,
+  defineKeymap,
   definePlugin,
   enter,
   type Extension,
@@ -14,11 +15,11 @@ import {
   withPriority,
 } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
-import type { Command, EditorState, Plugin } from "prosemirror-state";
+import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { mediaKeys } from "./keymap";
 import { isCopiedImage } from "./paste";
-import { mediaPlugins } from "./plugin";
+import { mediaPlugin } from "./plugin";
 import { textAttr } from "./schema";
 import { type MediaUpload, specFor, uploadMedia } from "./upload";
 
@@ -129,7 +130,11 @@ export const mediaBlocks: Facet<MediaBlockSpec> = defineFacet<MediaBlockSpec>({
   // Above the base keys, so Enter in a caption and the arrows around a block come here first.
   enables: withPriority(
     union(
-      definePlugin((ctx): Plugin[] => mediaPlugins(ctx.facet(mediaBlocks))),
+      definePlugin(() => mediaPlugin()),
+      defineKeymap((ctx) => {
+        const names = new Set(ctx.facet(mediaBlocks).map((spec) => spec.name));
+        return mediaKeys((node) => names.has(node.type.name)).keys;
+      }),
       mediaFiles,
       enter.handler((state, dispatch, view) => keysIn(state).enter(state, dispatch, view)),
       deleteBackward.handler((state, dispatch, view) => keysIn(state).backspace(state, dispatch, view)),
