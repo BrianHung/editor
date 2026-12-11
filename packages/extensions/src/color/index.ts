@@ -18,7 +18,7 @@ export type ColorResolver = (value: string, kind: ColorKind) => string | undefin
 const SAFE = /^[\w\s#(),.%/+-]+$/;
 
 /** Whether `value` is a CSS color written out (a hex, or a function such as `rgb()` or `var()`), rather than a palette's name. */
-export const isCSSColor = (value: string): boolean =>
+const isCSSColor = (value: string): boolean =>
   SAFE.test(value) &&
   !/url\(/i.test(value) &&
   (/^#[0-9a-f]{3,8}$/i.test(value) || /^[a-z-]+\(.*\)$/i.test(value) || /^(transparent|currentcolor)$/i.test(value));
@@ -366,7 +366,7 @@ export function paletteCSS(palette: Palette, selector = ":where(:root)"): string
 }
 
 /** A resolver that writes out `palette`'s colors for one scheme, for HTML read without the palette's CSS. CSS colors pass through. */
-export const paletteResolver =
+const paletteResolver =
   (palette: Palette, scheme: "light" | "dark"): ColorResolver =>
   (value, kind) => {
     if (isCSSColor(value)) return value;

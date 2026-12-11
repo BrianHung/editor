@@ -2,22 +2,16 @@
 
 import { setCodeBlock } from "@editor-components/code-block";
 import { isActive } from "@editor-components/core";
-import {
-  isToggleHeading,
-  type ListKind,
-  listKindOf,
-  setChecklist,
-  setHeading,
-  setParagraph,
-  setToggleHeading,
-  toggleBlockquote,
-  toggleBulletList,
-  toggleOrderedList,
-  toggleCallout,
-  toggleList,
-  toggleToggleList,
-  turnInto,
-} from "@editor-components/extensions";
+import { toggleBlockquote } from "@editor-components/extensions/blockquote";
+import { toggleCallout } from "@editor-components/extensions/callout";
+import { setChecklist } from "@editor-components/extensions/checklist";
+import { type ListKind, listKindOf, toggleList } from "@editor-components/extensions/flat-list";
+import { setHeading } from "@editor-components/extensions/heading";
+import { toggleBulletList, toggleOrderedList } from "@editor-components/extensions/list";
+import { setParagraph } from "@editor-components/extensions/paragraph";
+import { isToggleHeading, setToggleHeading } from "@editor-components/extensions/toggle-heading";
+import { toggleToggleList } from "@editor-components/extensions/toggle-list";
+import { turnInto } from "@editor-components/extensions/turn-into";
 import type { Command, EditorState } from "prosemirror-state";
 import type { ReactNode } from "react";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";

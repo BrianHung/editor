@@ -14,14 +14,20 @@ npm i @editor-components/extensions @editor-components/core
 
 ```ts
 import { union } from "@editor-components/core";
-import { defineBold, defineDoc, defineHistory, defineLink, defineList, defineParagraph, defineText, toggleBold } from "@editor-components/extensions";
+import { defineBold, toggleBold } from "@editor-components/extensions/bold";
+import { defineDoc } from "@editor-components/extensions/doc";
+import { defineHistory } from "@editor-components/extensions/history";
+import { defineLink } from "@editor-components/extensions/link";
+import { defineList } from "@editor-components/extensions/list";
+import { defineParagraph } from "@editor-components/extensions/paragraph";
+import { defineText } from "@editor-components/extensions/text";
 
 const extension = union(defineDoc(), defineText(), defineParagraph(), defineList(), defineBold(), defineLink(), defineHistory());
 
 toggleBold()(view.state, view.dispatch);
 ```
 
-`defineBasicExtension()` (from `@editor-components/extensions/basic`) includes every block and mark in this package except callouts, code blocks from [`@editor-components/code-block`](../code-block/README.md), the block keys and actions, the gap cursor, the drop indicator and a click below the last block. Callouts, alignment, a trailing paragraph, placeholders, focus mode, typography and Markdown paste are opt-in. Each extension is also its own entry point: `@editor-components/extensions/bold`, `/list`, `/link`. Commands are creators that return a ProseMirror `Command`: `toggleBold()`, `setHeading({ level: 2 })`. Tables are in [`@editor-components/table`](../table/README.md).
+`defineBasicExtension()` (from `@editor-components/extensions/basic`) includes every block and mark in this package except callouts, code blocks from [`@editor-components/code-block`](../code-block/README.md), the block keys and actions, the gap cursor, the drop indicator and a click below the last block. Callouts, alignment, a trailing paragraph, placeholders, focus mode, typography and Markdown paste are opt-in. Each extension is imported from its own entry point, `@editor-components/extensions/bold`, `/list`, `/link`; the package has no root entry, so importing one feature never loads the others. Commands are creators that return a ProseMirror `Command`: `toggleBold()`, `setHeading({ level: 2 })`. Tables are in [`@editor-components/table`](../table/README.md).
 
 Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists and toggle lists hold `list_item` nodes of `paragraph`s, so use toggle lists with `defineParagraph()` and `defineList()`. A to-do is a `checklist_item` block of its own. `defineBasicExtension({ lists: "flat" })` uses flat lists instead: one `list` node per item, of any kind, holding any blocks ([prosemirror-flat-list](https://github.com/ocavue/prosemirror-flat-list)).
 

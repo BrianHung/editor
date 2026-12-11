@@ -8,7 +8,11 @@ import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code
 import { defineColumns } from "@editor-components/columns";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
 import { type Content, type EditorMode, type Extension, union } from "@editor-components/core";
-import { type BlockKeysOptions, defineCallout, definePlaceholder, defineTypography, matchPalette } from "@editor-components/extensions";
+import type { BlockKeysOptions } from "@editor-components/extensions/block-keys";
+import { defineCallout } from "@editor-components/extensions/callout";
+import { matchPalette } from "@editor-components/extensions/color";
+import { definePlaceholder } from "@editor-components/extensions/placeholder";
+import { defineTypography } from "@editor-components/extensions/typography";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { defineMarkdownCopy, defineMarkdownPaste } from "@editor-components/markdown";

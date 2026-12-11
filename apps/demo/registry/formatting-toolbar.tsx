@@ -2,7 +2,7 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { clearFormatting, isActive } from "@editor-components/core";
-import { toggleBlockquote } from "@editor-components/extensions";
+import { toggleBlockquote } from "@editor-components/extensions/blockquote";
 import type { Palette } from "@editor-components/extensions/color";
 import { insertMathInline } from "@editor-components/math";
 import { scrollerOf, useEditorState, useEditorView, useExtension, useMode, usePortalContainer } from "@editor-components/react";

@@ -2,14 +2,10 @@ import { Menu } from "@base-ui/react/menu";
 import { defineAutocomplete, openCompletion } from "@editor-components/autocomplete";
 import { continueListOnSend, defineComposer, editLastOnArrowUp, newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
 import { defineKeymap, isActive, Priority, union, withPriority } from "@editor-components/core";
-import {
-  defineHeading,
-  defineHorizontalRule,
-  insertHorizontalRule,
-  toggleBlockquote,
-  toggleBulletList,
-  toggleOrderedList,
-} from "@editor-components/extensions";
+import { toggleBlockquote } from "@editor-components/extensions/blockquote";
+import { defineHeading } from "@editor-components/extensions/heading";
+import { defineHorizontalRule, insertHorizontalRule } from "@editor-components/extensions/horizontal-rule";
+import { toggleBulletList, toggleOrderedList } from "@editor-components/extensions/list";
 import { openLinkEditor } from "@editor-components/link-popover";
 import { defaultMentionKinds, mentionBeforeToText } from "@editor-components/mentions";
 import { Editor, shallowEqual, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";

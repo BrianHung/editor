@@ -12,7 +12,10 @@ import {
   union,
   withPriority,
 } from "@editor-components/core";
-import { defineDoc, defineParagraph, defineText, toggleBold } from "@editor-components/extensions";
+import { toggleBold } from "@editor-components/extensions/bold";
+import { defineDoc } from "@editor-components/extensions/doc";
+import { defineParagraph } from "@editor-components/extensions/paragraph";
+import { defineText } from "@editor-components/extensions/text";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { StrictMode, startTransition, useState } from "react";
 import { flushSync } from "react-dom";

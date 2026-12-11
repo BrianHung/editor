@@ -2,7 +2,7 @@ import { createState, type Extension, union } from "@editor-components/core";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { backgroundOf, toggleHighlight } from "../src";
+import { backgroundOf, toggleHighlight } from "../src/color";
 import { defineBasicExtension } from "../src/basic";
 
 /** Press a key as ProseMirror names it (`Mod-Shift-h`; Mod is Ctrl here); whether a binding took it. */

@@ -1,5 +1,5 @@
 import { createState, defineNodeAttr, parseContent, union } from "@editor-components/core";
-import { undo } from "@editor-components/extensions";
+import { undo } from "@editor-components/extensions/history";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { Decoration } from "prosemirror-view";

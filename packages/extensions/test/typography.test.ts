@@ -1,7 +1,11 @@
 import { union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";
-import { type TypographyOptions, defineDoc, defineParagraph, defineText, defineTypography, insertHardBreak } from "../src";
+import { defineDoc } from "../src/doc";
+import { insertHardBreak } from "../src/hard-break";
+import { defineParagraph } from "../src/paragraph";
+import { defineText } from "../src/text";
+import { type TypographyOptions, defineTypography } from "../src/typography";
 import { defineBasicExtension } from "../src/basic";
 
 let current: ReturnType<typeof setup> | undefined;

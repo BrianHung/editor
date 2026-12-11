@@ -14,7 +14,9 @@ npm i @editor-components/code-block
 
 ```ts
 import { union } from "@editor-components/core";
-import { defineDoc, defineParagraph, defineText } from "@editor-components/extensions";
+import { defineDoc } from "@editor-components/extensions/doc";
+import { defineParagraph } from "@editor-components/extensions/paragraph";
+import { defineText } from "@editor-components/extensions/text";
 import { defineCodeBlock } from "@editor-components/code-block";
 
 const extension = union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ defaultLanguage: "typescript" }));

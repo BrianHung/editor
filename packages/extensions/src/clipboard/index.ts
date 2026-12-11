@@ -6,9 +6,6 @@ import { clipboardSerializer, clipboardText } from "./copy";
 import { NOTION_BLOCKS, notionBlocksToHTML } from "./notion";
 import { normalizePastedHTML } from "./paste";
 
-export { clipboardText } from "./copy";
-export { type NormalizeOptions, normalizePastedHTML } from "./paste";
-
 /** Which lists a schema has: flat ones when it has a node of prosemirror-flat-list's group. */
 const listsOf = (schema: Schema) => (Object.values(schema.nodes).some((type) => type.isInGroup("flatList")) ? "flat" : "nested");
 

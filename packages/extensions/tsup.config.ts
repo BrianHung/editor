@@ -6,7 +6,8 @@ import { defineConfig } from "tsup";
 const features = readdirSync("src", { withFileTypes: true })
   .filter((d) => d.isDirectory() && d.name !== "utils")
   .map((d) => d.name);
-const entries = ["index", ...features.map((f) => `${f}/index`)];
+// No root entry: each feature is imported from its own, and only from there.
+const entries = features.map((f) => `${f}/index`);
 
 // Declarations come from tsc first, then are bundled per entry from those `.d.ts` files. Bundling
 // them straight from the sources needs about 5 GB for this many entries, more than Node's default

@@ -1,6 +1,12 @@
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";
-import { setHeading, setParagraph, setToggleHeading, toggleBlockquote, toggleBulletList, toggleOrderedList, turnInto, undo } from "../src";
+import { toggleBlockquote } from "../src/blockquote";
+import { setHeading } from "../src/heading";
+import { undo } from "../src/history";
+import { toggleBulletList, toggleOrderedList } from "../src/list";
+import { setParagraph } from "../src/paragraph";
+import { setToggleHeading } from "../src/toggle-heading";
+import { turnInto } from "../src/turn-into";
 import { defineBasicExtension } from "../src/basic";
 
 let current: ReturnType<typeof setup> | undefined;

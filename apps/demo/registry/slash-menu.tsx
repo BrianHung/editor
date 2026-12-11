@@ -1,6 +1,6 @@
 "use client";
 
-import { insertHorizontalRule } from "@editor-components/extensions";
+import { insertHorizontalRule } from "@editor-components/extensions/horizontal-rule";
 import { type CompletionResult, type CompletionSource, completionSources, type Option } from "@editor-components/autocomplete";
 import { useExtension } from "@editor-components/react";
 import { insertEmbed } from "@editor-components/embed";

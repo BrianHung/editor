@@ -1,5 +1,6 @@
 import { union } from "@editor-components/core";
-import { definePlaceholder, defineTypography } from "@editor-components/extensions";
+import { definePlaceholder } from "@editor-components/extensions/placeholder";
+import { defineTypography } from "@editor-components/extensions/typography";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { Editor } from "@editor-components/react";
 

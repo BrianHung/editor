@@ -2,26 +2,12 @@ import { getHTML, union } from "@editor-components/core";
 import { defineTable } from "@editor-components/table";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
-import {
-  addBlock,
-  blockRangeAt,
-  defineDoc,
-  defineParagraph,
-  defineText,
-  defineTextAlign,
-  deleteBlock,
-  backgroundOf,
-  colorOf,
-  colorSerializer,
-  defineColor,
-  moveBlock,
-  paletteCSS,
-  selectBlock,
-  setBackground,
-  setBlockColor,
-  setColor,
-  setTextAlign,
-} from "../src";
+import { addBlock, blockRangeAt, deleteBlock, moveBlock, selectBlock } from "../src/block-actions";
+import { backgroundOf, colorOf, colorSerializer, defineColor, paletteCSS, setBackground, setBlockColor, setColor } from "../src/color";
+import { defineDoc } from "../src/doc";
+import { defineParagraph } from "../src/paragraph";
+import { defineText } from "../src/text";
+import { defineTextAlign, setTextAlign } from "../src/text-align";
 import { defineBasicExtension } from "../src/basic";
 import { setup } from "@editor-components/test-utils";
 

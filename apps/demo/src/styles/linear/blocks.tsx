@@ -1,14 +1,11 @@
 import { Priority, defineKeymap, withPriority } from "@editor-components/core";
 import { setCodeBlock } from "@editor-components/code-block";
-import {
-  insertHorizontalRule,
-  setChecklist,
-  setHeading,
-  toggleBlockquote,
-  toggleBulletList,
-  toggleCallout,
-  toggleOrderedList,
-} from "@editor-components/extensions";
+import { toggleBlockquote } from "@editor-components/extensions/blockquote";
+import { toggleCallout } from "@editor-components/extensions/callout";
+import { setChecklist } from "@editor-components/extensions/checklist";
+import { setHeading } from "@editor-components/extensions/heading";
+import { insertHorizontalRule } from "@editor-components/extensions/horizontal-rule";
+import { toggleBulletList, toggleOrderedList } from "@editor-components/extensions/list";
 import { insertMathBlock } from "@editor-components/math";
 import { useExtension } from "@editor-components/react";
 import { insertTable } from "@editor-components/table";

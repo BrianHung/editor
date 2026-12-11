@@ -3,14 +3,14 @@ import { setup } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
+import { insertHardBreak } from "../src/hard-break";
 import {
   defineInvisibleCharacters,
-  insertHardBreak,
   type InvisibleCharactersOptions,
   isInvisibleCharacters,
   setInvisibleCharacters,
   toggleInvisibleCharacters,
-} from "../src";
+} from "../src/invisible-characters";
 import { defineBasicExtension } from "../src/basic";
 
 let current: ReturnType<typeof setup> | undefined;

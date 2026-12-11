@@ -3,24 +3,22 @@
 import { defineCodeBlock } from "@editor-components/code-block";
 import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
 import { union } from "@editor-components/core";
-import {
-  defineBaseKeymap,
-  defineBlockquote,
-  defineBold,
-  defineCode,
-  defineDoc,
-  defineGapCursor,
-  defineHardBreak,
-  defineHistory,
-  defineItalic,
-  defineLink,
-  defineList,
-  defineParagraph,
-  defineSelectionSync,
-  defineStrike,
-  defineText,
-  defineUnderline,
-} from "@editor-components/extensions";
+import { defineBaseKeymap } from "@editor-components/extensions/base-keymap";
+import { defineBlockquote } from "@editor-components/extensions/blockquote";
+import { defineBold } from "@editor-components/extensions/bold";
+import { defineCode } from "@editor-components/extensions/code";
+import { defineDoc } from "@editor-components/extensions/doc";
+import { defineGapCursor } from "@editor-components/extensions/gap-cursor";
+import { defineHardBreak } from "@editor-components/extensions/hard-break";
+import { defineHistory } from "@editor-components/extensions/history";
+import { defineItalic } from "@editor-components/extensions/italic";
+import { defineLink } from "@editor-components/extensions/link";
+import { defineList } from "@editor-components/extensions/list";
+import { defineParagraph } from "@editor-components/extensions/paragraph";
+import { defineSelectionSync } from "@editor-components/extensions/selection-sync";
+import { defineStrike } from "@editor-components/extensions/strike";
+import { defineText } from "@editor-components/extensions/text";
+import { defineUnderline } from "@editor-components/extensions/underline";
 import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";

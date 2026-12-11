@@ -23,14 +23,7 @@
   "files": [
     "dist"
   ],
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "exports": {
-    ".": {
-      "@editor-components/source": "./src/index.ts",
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    },
     "./base-keymap": {
       "@editor-components/source": "./src/base-keymap/index.ts",
       "types": "./dist/base-keymap/index.d.ts",

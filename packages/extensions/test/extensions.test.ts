@@ -4,23 +4,15 @@ import { Slice } from "prosemirror-model";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
 import { collabPeers, setup } from "@editor-components/test-utils";
-import {
-  defineCallout,
-  defineFocusMode,
-  definePlaceholder,
-  defineTrailingNode,
-  defineTypography,
-  linkAt,
-  normalizeHref,
-  removeLink,
-  setFocusMode,
-  setLink,
-  setToggleHeading,
-  continueList,
-  toggleBlockquote,
-  toggleFocusMode,
-  toggleOrderedList,
-} from "../src";
+import { toggleBlockquote } from "../src/blockquote";
+import { defineCallout } from "../src/callout";
+import { defineFocusMode, setFocusMode, toggleFocusMode } from "../src/focus-mode";
+import { linkAt, normalizeHref, removeLink, setLink } from "../src/link";
+import { continueList, toggleOrderedList } from "../src/list";
+import { definePlaceholder } from "../src/placeholder";
+import { setToggleHeading } from "../src/toggle-heading";
+import { defineTrailingNode } from "../src/trailing-node";
+import { defineTypography } from "../src/typography";
 import { defineBasicExtension } from "../src/basic";
 
 let current: ReturnType<typeof setup> | undefined;

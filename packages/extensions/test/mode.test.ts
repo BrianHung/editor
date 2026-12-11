@@ -3,7 +3,8 @@ import { collabPeers, setup } from "@editor-components/test-utils";
 import { Fragment, Slice } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { isFolded, toggleChecked, toggleFold } from "../src";
+import { toggleChecked } from "../src/checklist";
+import { isFolded, toggleFold } from "../src/toggle-list";
 import { defineBasicExtension } from "../src/basic";
 
 let current: ReturnType<typeof setup> | undefined;

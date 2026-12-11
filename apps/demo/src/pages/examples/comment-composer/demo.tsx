@@ -4,7 +4,7 @@ import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
 import { openCompletion } from "@editor-components/autocomplete";
 import { defineComposer, newLineOnEnter, newLineOnShiftEnter, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { type Extension, union } from "@editor-components/core";
-import { toggleCode } from "@editor-components/extensions";
+import { toggleCode } from "@editor-components/extensions/code";
 import { CommentComposer } from "@/components/comment-composer";
 import { defineMessage } from "@/components/message-composer";
 import { EditorIcons } from "@/components/ui/editor-icons";

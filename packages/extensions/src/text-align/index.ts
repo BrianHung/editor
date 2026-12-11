@@ -2,7 +2,7 @@ import { defineKeymap, defineNodeAttr, union } from "@editor-components/core";
 import type { NodeType } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
 
-export const ALIGNMENTS = ["left", "center", "right", "justify"] as const;
+const ALIGNMENTS = ["left", "center", "right", "justify"] as const;
 export type Alignment = (typeof ALIGNMENTS)[number];
 
 const isAlignment = (value: unknown): value is Alignment => ALIGNMENTS.some((alignment) => alignment === value);

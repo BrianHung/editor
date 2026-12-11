@@ -1,5 +1,5 @@
 import { union } from "@editor-components/core";
-import { definePlaceholder } from "@editor-components/extensions";
+import { definePlaceholder } from "@editor-components/extensions/placeholder";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { type DateValue, dateMention, defineMentions, toISODate } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";

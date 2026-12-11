@@ -75,7 +75,9 @@ try {
     for (const [subpath, entry] of Object.entries(manifest.exports ?? {})) {
       if (typeof entry === "object" && entry.default?.endsWith(".js") && !entry.types) problem(`export ${subpath} has no types`);
     }
-    for (const field of ["main", "types"]) {
+    // A package with a root entry names it for tools that predate `exports`; one without (extensions,
+    // which is imported a feature at a time) has nothing to name.
+    for (const field of manifest.exports?.["."] ? ["main", "types"] : []) {
       if (!manifest[field]) problem(`has no ${field}`);
       else if (!shipped(manifest[field])) problem(`${field} names ${manifest[field]}, which isn't in the tarball`);
     }

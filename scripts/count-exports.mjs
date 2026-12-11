@@ -128,7 +128,7 @@ if (flags.has("--json")) {
             {
               exports: p.names.length,
               entryExports: p.entryExports,
-              entries: Object.fromEntries(p.entries.map((e) => [e.subpath, e.names.length])),
+              entries: Object.fromEntries(p.entries.map((e) => [e.subpath, e.names])),
               ...(p.unused ? { unused: p.unused } : {}),
             },
           ]),
