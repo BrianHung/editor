@@ -397,6 +397,26 @@ function marquee(view: EditorView, margin: number) {
   };
 }
 
+/**
+ * Text to type into, for input the keys don't see: an IME composition, or a change Android's
+ * keyboard makes to the DOM itself. Either would rewrite the hidden text under the selected blocks
+ * (prosemirror-view reads a change across blocks as a plain replace, without `handleTextInput`). So
+ * the selection becomes a cursor first: with `typingReplaces`, in an empty block in place of the
+ * selected ones; else at the end of the last, where the text goes after them.
+ */
+function cursorForInput(view: EditorView, replace: boolean) {
+  const { state } = view;
+  const { selection } = state;
+  if (!isBlockSelection(selection)) return;
+  const tr = state.tr;
+  const type = selection.$from.parent.contentMatchAt(selection.$from.index()).defaultType;
+  if (replace && type?.isTextblock) {
+    tr.replaceWith(selection.from, selection.to, type.create());
+    tr.setSelection(TextSelection.create(tr.doc, selection.from + 1));
+  } else tr.setSelection(Selection.near(selection.$to, -1));
+  view.dispatch(tr.scrollIntoView());
+}
+
 /** Shift-click on a block while blocks are selected selects up to it. */
 function shiftClick(view: EditorView, event: MouseEvent): boolean {
   const { selection } = view.state;
@@ -451,7 +471,35 @@ export function defineBlockSelection({ marquee: box = true, margin = 120, typing
               selection.blocks.map(({ node, pos }) => Decoration.node(pos, pos + node.nodeSize, { "data-block-selected": "" })),
             );
           },
-          handleDOMEvents: { mousedown: shiftClick },
+          handleDOMEvents: {
+            mousedown: shiftClick,
+            // Before a composition starts on the hidden text (its keydown, on most platforms, already did this).
+            compositionstart(view) {
+              cursorForInput(view, typingReplaces);
+              return false;
+            },
+            // Android types and deletes through the DOM, its keydown telling nothing: a key typed does
+            // nothing, as below, or replaces the blocks; a deletion deletes them.
+            beforeinput(view, event) {
+              if (!isBlockSelection(view.state.selection) || event.isComposing) return false;
+              if (event.inputType.startsWith("delete") && event.inputType !== "deleteByCut" && event.inputType !== "deleteByDrag") {
+                event.preventDefault();
+                return deleteBlockSelection()(view.state, view.dispatch);
+              }
+              if (!event.inputType.startsWith("insert")) return false;
+              if (!typingReplaces) {
+                event.preventDefault();
+                return true;
+              }
+              cursorForInput(view, true);
+              return false;
+            },
+          },
+          // An IME's keydown comes before its composition: the cursor goes where the text can go.
+          handleKeyDown(view, event) {
+            if (event.isComposing || event.keyCode === 229) cursorForInput(view, typingReplaces);
+            return false;
+          },
           // A key typed over selected blocks is handled by doing nothing, so it can't erase them.
           handleTextInput: (view) => !typingReplaces && isBlockSelection(view.state.selection),
         },

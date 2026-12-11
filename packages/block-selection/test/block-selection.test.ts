@@ -125,3 +125,58 @@ test("typing over selected blocks does nothing, as in Notion; with typingReplace
   current.type("x");
   expect(blocks(current.view)).toEqual(["one", "x"]);
 });
+
+/**
+ * An IME composition as a browser makes it: compositionstart, then the composed text written over
+ * the DOM selection, then compositionend, which prosemirror-view reads back as a change.
+ */
+async function compose(view: ReturnType<typeof setup>["view"], text: string) {
+  view.dom.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+  const selection = document.getSelection();
+  const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+  if (!selection || !range) throw new Error("No DOM selection to compose over");
+  range.deleteContents();
+  const node = document.createTextNode(text);
+  range.insertNode(node);
+  selection.collapse(node, text.length);
+  view.dom.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: text }));
+  // prosemirror-view reads the change a moment after the composition ends.
+  await new Promise((resolve) => setTimeout(resolve, 50));
+}
+
+test("an IME composition over selected blocks can't erase their text: it goes after them, or in their place with typingReplaces", async () => {
+  // jsdom's ranges have no rects; scrolling the cursor into view asks for them.
+  Range.prototype.getClientRects = () => document.createElement("div").getClientRects();
+  Range.prototype.getBoundingClientRect = () => new DOMRect();
+  const { view, press, select, destroy } = page("<p>one</p><p>two</p><p>three</p>");
+  view.focus();
+  select(6); // in "two"
+  press("Escape");
+  press("Shift-ArrowDown");
+  await compose(view, "か");
+  expect(blocks(view)).toEqual(["one", "two", "threeか"]);
+  destroy();
+
+  current = setup(union(defineBasicExtension(), defineBlockSelection({ marquee: false, typingReplaces: true })), "<p>one</p><p>two</p><p>three</p>");
+  current.view.focus();
+  current.select(6);
+  current.press("Escape");
+  current.press("Shift-ArrowDown");
+  await compose(current.view, "か");
+  expect(blocks(current.view)).toEqual(["one", "か"]);
+});
+
+test("Android's typing and deleting through the DOM over selected blocks: a key does nothing, a deletion deletes them", () => {
+  const { view, press, select } = page("<p>one</p><p>two</p>");
+  select(6);
+  press("Escape");
+  const input = (inputType: string) => {
+    const event = new InputEvent("beforeinput", { inputType, data: inputType === "insertText" ? "x" : null, bubbles: true, cancelable: true });
+    view.dom.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  expect(input("insertText")).toBe(true);
+  expect(blocks(view)).toEqual(["one", "two"]);
+  expect(input("deleteContentBackward")).toBe(true);
+  expect(blocks(view)).toEqual(["one"]);
+});

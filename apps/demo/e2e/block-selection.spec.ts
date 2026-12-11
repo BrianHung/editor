@@ -65,3 +65,20 @@ test("a box held near the bottom of the page scrolls it, taking in the blocks it
   expect(await selected.count()).toBeGreaterThan(10);
   await expect(selected.first()).toHaveText((await text.locator(":scope > :not([data-node=title])").first().textContent())!);
 });
+
+test("an IME composition over selected blocks goes after them, and their text stays", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  const blocks = text.locator(":scope > :not([data-node=title])");
+  const texts = () => blocks.evaluateAll((els) => els.map((el) => el.textContent ?? ""));
+  const [, , first, second] = await texts();
+  await text.getByText(first!).click();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect(text.locator("[data-block-selected]")).toHaveText([first!, second!]);
+  // As a Japanese IME types: a composition over the hidden text, then committed.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.imeSetComposition", { text: "か", selectionStart: 1, selectionEnd: 1 });
+  await cdp.send("Input.insertText", { text: "か" });
+  await expect.poll(async () => (await texts()).slice(2, 4)).toEqual([first, `${second}か`]);
+});
