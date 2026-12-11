@@ -34,3 +34,21 @@ export function MathInPlaceDemo() {
     </Editor.Root>
   );
 }
+
+const blocksOnly = union(defineBasicExtension(), defineMath({ inline: false }), defineMathViews());
+
+/** Block equations only, for a document that can't hold an inline node with text of its own. */
+export function MathBlockDemo() {
+  return (
+    <Editor.Root
+      extension={blocksOnly}
+      defaultContent={`
+        <div data-node="math_block">e^{i\\pi} + 1 = 0</div>
+        <p>Type <code>$$</code> on an empty line for an equation. <code>$x^2$</code> in a line stays text.</p>
+      `}
+    >
+      <Editor.Content aria-label="Math demo, block equations only" className="w-full max-w-xl" />
+      <MathEditor />
+    </Editor.Root>
+  );
+}

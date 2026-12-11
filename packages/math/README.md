@@ -59,6 +59,12 @@ export function Page() {
 - `"popover"` (the default): in a field anchored to the equation, the equation previewing as you type. The `/react` entry's `MathEditor` parts go in a popover of your own, as above.
 - `"in-place"`: in the line itself. The source stands where the equation was while the cursor is in it, and a block equation previews under its source. No popover is needed.
 
+`defineMath({ inline: false })` has block equations only: no `math_inline` node, no `$x^2$` rules, no ⌘⌥E and no "Inline equation" in `/` menus. It is for a host whose documents can't hold an inline node with text of its own (a CRDT that stores a line as text with marks). Dollars in a line stay text, pasted inline math comes in as its TeX, and with the Markdown rules `$x^2$` reads back as that text, dollars and all. The equations are one feature with one editing state, so it is an option of `defineMath` rather than a second extension; `defineMathViews()` draws whichever nodes the schema has.
+
+```ts
+const extension = union(defineBasicExtension(), defineMath({ inline: false }), defineMathViews());
+```
+
 | Input | Result |
 |---|---|
 | `$x^2$` or `$$x^2$$`, closed in a line | Inline equation |

@@ -31,9 +31,9 @@ function Popover() {
   );
 }
 
-async function mount(content: string, edit: MathEditMode = "popover") {
+async function mount(content: string, edit: MathEditMode = "popover", inline = true) {
   render(
-    <Editor.Root extension={union(defineBasicExtension(), defineMath({ edit }), defineMathViews())} defaultContent={content}>
+    <Editor.Root extension={union(defineBasicExtension(), defineMath({ edit, inline }), defineMathViews())} defaultContent={content}>
       <Probe />
       <Editor.Content />
       <Popover />
@@ -72,6 +72,15 @@ test("equations show their source until KaTeX loads, then render with MathML for
   expect(part(emptyBlock, "render").textContent).toBe("Add a TeX equation");
   expect(part(invalidBlock, "render").textContent).toMatch(/^KaTeX parse error/);
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("with block equations only, the views draw them and an inline equation's HTML is text", async () => {
+  await mount("<p>a <span data-node='math_inline'>x</span></p><div data-node='math_block'>x^2</div>", "popover", false);
+  expect(document.querySelector("[data-node=math_inline]")).toBeNull();
+  const block = document.querySelector("[data-node=math_block]")!;
+  expect(part(block, "render").querySelector(".katex-mathml annotation")?.textContent).toBe("x^2");
+  await run(openMath(view.state.doc.firstChild!.nodeSize));
+  expect(screen.getByRole("dialog", { name: "Block equation" })).toBeTruthy();
 });
 
 test("in a popover, typing edits the source and previews it; invalid TeX says so; Enter closes with the cursor after", async () => {

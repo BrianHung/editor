@@ -1,6 +1,8 @@
 import { defineNodes, resolve, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
+import { defineMath } from "@editor-components/math";
+import { defineMathMarkdown } from "@editor-components/math/markdown";
 import { describe, expect, test } from "vitest";
 import { container, defineMarkdown, fromMarkdown, tokenAttrs, toMarkdown, writeContainer } from "../src";
 import { builders } from "./setup";
@@ -41,6 +43,13 @@ describe("rules through the facet", () => {
     const { schema } = resolve(union(defineBasicExtension(), defineExtensionsMarkdown()));
     const read = fromMarkdown("Costs $5 or $x$.\n\n<div>raw</div>\n\n:::unknown\nbody\n:::", schema);
     expect(read.toString()).toBe('doc(paragraph("Costs $5 or $x$."), paragraph("<div>raw</div>"), paragraph(":::unknown body :::"))');
+  });
+
+  test("inline syntax whose node the schema lacks stays text, delimiters and all: math with block equations only", () => {
+    const { schema } = resolve(union(defineBasicExtension(), defineExtensionsMarkdown(), defineMath({ inline: false }), defineMathMarkdown()));
+    const read = fromMarkdown("Euler: $e^{i\\pi}$ and `code`\n\n$$\nx^2\n$$", schema);
+    expect(read.toString()).toBe('doc(paragraph("Euler: $e^{i\\\\pi}$ and ", code("code")), math_block("x^2"))');
+    expect(fromMarkdown(toMarkdown(read), schema).eq(read)).toBe(true);
   });
 
   test("a schema made without any Markdown rules says so", () => {

@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { docEnd, lineEnd, lineStart } from "./keys";
 
-// The math page's two demos: equations edited in a popover, and in place.
+// The math page's demos: equations edited in a popover, in place, and block equations only.
 const modes = { popover: "Math demo", "in-place": "Math demo, edited in place" } as const;
 type Mode = keyof typeof modes;
 
@@ -253,4 +253,19 @@ test("clicking the block while the inline equation is open closes the inline one
   await expect(dialogs(page)).toHaveCount(1);
   await expect(dialogs(page)).toHaveAccessibleName("Block equation");
   await expect(editor.locator("[data-editing]")).toHaveCount(1);
+});
+
+test("with block equations only, dollars in a line stay text, ⌘⌥E does nothing, and $$ on an empty line makes an equation", async ({ page }) => {
+  await page.goto("/examples/math/");
+  const editor = page.getByLabel("Math demo, block equations only", { exact: true });
+  await expect(editor.locator("[data-node=math_block] .katex")).toHaveCount(1);
+  const line = await newLine(page, editor);
+  await page.keyboard.type("a $x^2$ b");
+  await page.keyboard.press("ControlOrMeta+Alt+e");
+  await expect(line).toHaveText("a $x^2$ b");
+  await expect(editor.locator("[data-node=math_inline]")).toHaveCount(0);
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("$$");
+  await page.keyboard.press("Enter");
+  await expect(editor.locator("[data-node=math_block]")).toHaveCount(2);
 });

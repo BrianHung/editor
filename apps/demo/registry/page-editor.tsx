@@ -39,7 +39,7 @@ import { defineFind } from "@editor-components/find";
 import { defineFile, defineImage, defineVideo, type MediaFileOptions } from "@editor-components/media";
 import { defineImageViews, defineVideoViews } from "@editor-components/media/react";
 import { Editor, useEditorView } from "@editor-components/react";
-import { defineMath } from "@editor-components/math";
+import { defineMath, type MathOptions } from "@editor-components/math";
 import { definePageAttrs, definePageTitle } from "@editor-components/page";
 import { defineMathViews } from "@editor-components/math/react";
 import { defineTable } from "@editor-components/table";
@@ -101,6 +101,8 @@ export interface PageOptions {
   lists?: "nested" | "flat";
   /** Options for code blocks (`defineCodeBlock`): `leaveOnBlankLines` for Enter on two blank lines at the end to leave one. */
   codeBlock?: CodeBlockOptions;
+  /** Options for equations (`defineMath`): `edit` for where their TeX is edited, `inline: false` for block equations only. */
+  math?: MathOptions;
   /** Options for the page's keys (`defineBlockKeys`): `keepFirstHeading` for Backspace to leave the first block's heading one, `tabNests` for Tab to nest a block in the one above. */
   blockKeys?: BlockKeysOptions;
   /** The colors pasted ones become the nearest of, and copied ones are written as. Default `palette` from color-palette. */
@@ -191,6 +193,7 @@ export function definePage({
   lists,
   codeBlock,
   blockKeys,
+  math,
   palette = defaultPalette,
 }: PageOptions = {}) {
   return union(
@@ -232,7 +235,7 @@ export function definePage({
     defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage: pierreLanguage, options: { theme: cssVariablesTheme } }),
     defineTable(),
     defineFind(),
-    defineMath(),
+    defineMath(math),
     defineMathViews(),
     defineImage(images),
     defineImageViews(),

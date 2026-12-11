@@ -8,4 +8,6 @@ Breaking: removed `mathClipboardText`; copying an equation as plain text is buil
 
 `defineMath()` adds the `"math-block"` and `"math-inline"` block types to core's `blockTypes`, for `/` menus.
 
+`defineMath({ inline: false })` has block equations only: no `math_inline` node, `$x^2$` rules, ⌘⌥E or "Inline equation" block type, for a host that can't store an inline node with text (a CRDT that keeps a line as marked text).
+
 Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `insertMathBlock`, `insertMathInline` are now `Command` values, so write `insertMathBlock(state, dispatch)` and bind `insertMathBlock` in a keymap, not `insertMathBlock()`.

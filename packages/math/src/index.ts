@@ -51,6 +51,13 @@ export interface MathOptions {
    * is in it.
    */
   edit?: MathEditMode;
+  /**
+   * Whether there are inline equations, `math_inline`, as well as block ones. Default true. False
+   * leaves out the node, the `$x^2$` rules, ⌘⌥E (`makeInlineMath`) and the "Inline equation" block
+   * type, for a host that can't store an inline node with text of its own: an equation is then
+   * always a block.
+   */
+  inline?: boolean;
 }
 
 /**
@@ -67,13 +74,15 @@ export const makeInlineMath = defineCommand({ name: "makeInlineMath", keys: ["Mo
  * for editing (`mathEditingOf`), in a popover or in place (`edit`); Enter, Escape or an arrow key off
  * either end of its source closes it.
  *
+ * `{ inline: false }` defines block equations only.
+ *
  * The nodes render as their source. For rendered equations and the popover's field, add
  * `defineMathViews()` from `@editor-components/math/react`.
  */
-export function defineMath({ edit = "popover" }: MathOptions = {}) {
+export function defineMath({ edit = "popover", inline = true }: MathOptions = {}) {
   return union(
-    defineNodes({ math_inline: mathInline, math_block: mathBlock }),
-    defineInputRule(({ schema }) => [...inlineMathRules(schema), blockMathRule()]),
+    defineNodes({ math_block: mathBlock }),
+    defineInputRule(() => [blockMathRule()]),
     withPriority(deleteBackward.handler(undoMathRule), Priority.highest),
     // Below the history's Backspace, which takes a conversion back first.
     deleteBackward.handler(mathDelete(false)),
@@ -83,7 +92,6 @@ export function defineMath({ edit = "popover" }: MathOptions = {}) {
     // Above the base handlers, so Enter on a selected equation opens it rather than replacing it.
     withPriority(enter.handler(mathEnter), Priority.high),
     withPriority(enter.handler(blockMathOnEnter), Priority.high),
-    makeInlineMath.keymap,
     withPriority(
       union(
         definePlugin(mathEditingPlugin(edit)),
@@ -110,6 +118,16 @@ export function defineMath({ edit = "popover" }: MathOptions = {}) {
       node: "math_block",
       insert: insertMathBlock,
     }),
+    inline ? defineInlineMath() : union(),
+  );
+}
+
+/** Inline equations: the node, its rules, ⌘⌥E and its block type. */
+const defineInlineMath = () =>
+  union(
+    defineNodes({ math_inline: mathInline }),
+    defineInputRule(({ schema }) => inlineMathRules(schema)),
+    makeInlineMath.keymap,
     blockTypes.of({
       id: "math-inline",
       title: "Inline equation",
@@ -122,4 +140,3 @@ export function defineMath({ edit = "popover" }: MathOptions = {}) {
       insert: insertMathInline,
     }),
   );
-}

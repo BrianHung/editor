@@ -37,7 +37,8 @@ function handledTypes(tokens: Readonly<Record<string, ParseSpec>>): Set<string> 
 /**
  * What no rule reads is kept as text rather than refused: an element no rule knows is unwrapped,
  * its content kept; a block of HTML or other source becomes a code block (or a paragraph, with no
- * code blocks); inline HTML and other inline source become their text. HTML comments are dropped.
+ * code blocks); inline HTML and other inline source become their text, delimiters and all (`$x$`
+ * in a schema with no inline math). HTML comments are dropped.
  * Inline content left where a block must be is put in a paragraph.
  */
 function unknownTokens(schema: Schema, tokens: Readonly<Record<string, ParseSpec>>): MarkdownItPlugin {
@@ -55,7 +56,7 @@ function unknownTokens(schema: Schema, tokens: Readonly<Record<string, ParseSpec
   const text = (state: StateCore, content: string) => make(state, "text", "", 0, content);
   const paragraph = (state: StateCore, inline: Token) => [make(state, "paragraph_open", "p", 1), inline, make(state, "paragraph_close", "p", -1)];
   const inlineChildren = (state: StateCore, children: Token[]) =>
-    children.flatMap((t) => (handled.has(t.type) ? [t] : t.nesting === 0 && t.content ? [text(state, t.content)] : []));
+    children.flatMap((t) => (handled.has(t.type) ? [t] : t.nesting === 0 && t.content ? [text(state, t.markup + t.content + t.markup)] : []));
   return (md) => {
     md.core.ruler.push("unknown_tokens", (state) => {
       const out: Token[] = [];

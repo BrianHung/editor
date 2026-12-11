@@ -1,4 +1,4 @@
-import { union } from "@editor-components/core";
+import { blockTypesOf, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection } from "prosemirror-state";
@@ -171,4 +171,37 @@ test("pasted KaTeX, MathML and Wikipedia math come in as their TeX; HTML out hol
   expect(doc()).toBe(
     'doc(paragraph("k ", math_inline("a+b")), math_block("\\\\int f"), paragraph("w ", math_inline("{\\\\displaystyle n}")), math_block("E"))',
   );
+});
+
+describe("block equations only", () => {
+  const blocksOnly = (content?: string) => (current = setup(union(defineBasicExtension(), defineMath({ inline: false })), content));
+
+  test("there is no inline node: dollars in a line stay text, ⌘⌥E passes, and the block type is the only one", () => {
+    const { view, type, press, doc } = blocksOnly("<p></p>");
+    expect(view.state.schema.nodes.math_inline).toBeUndefined();
+    type("a $x$ and $$y$$");
+    expect(doc()).toBe('doc(paragraph("a $x$ and $$y$$"))');
+    expect(press("Mod-Alt-e")).toBe(false);
+    expect(
+      blockTypesOf(view.state)
+        .filter((t) => t.group === "math")
+        .map((t) => t.id),
+    ).toEqual(["math-block"]);
+  });
+
+  test("block equations work as ever: $$ and Enter makes one, open, and Escape closes it", () => {
+    const { view, type, press, run, doc } = blocksOnly("<p></p>");
+    type("$$");
+    press("Enter");
+    expect(mathEditingOf(view.state)).toMatchObject({ pos: 0, block: true });
+    run(setMathSource("x^2"));
+    press("Escape");
+    expect(mathEditingOf(view.state)).toBeNull();
+    expect(doc()).toBe('doc(math_block("x^2"))');
+  });
+
+  test("an inline equation's HTML comes in as its source, in the line", () => {
+    const { doc } = blocksOnly("<p>a <span data-node='math_inline'>x</span> b</p><div data-node='math_block'>y</div>");
+    expect(doc()).toBe('doc(paragraph("a x b"), math_block("y"))');
+  });
 });
