@@ -74,3 +74,16 @@ test("a toolbar row whose menu opens beside it opens on hover, as a submenu does
   await heading.click();
   await expect(text.locator("h2")).toHaveText(/^Type/);
 });
+
+test("typing over a selected block does nothing, as in Notion; Backspace still deletes it", async ({ page }) => {
+  const text = textOf(page);
+  const line = text.locator(":scope > p").first();
+  await line.getByText("blocks").click();
+  await page.keyboard.press("Escape");
+  await expect(line).toHaveAttribute("data-block-selected", "");
+  await page.keyboard.type("[[x");
+  await expect(line).toHaveText("Type / for blocks, or select text for the toolbar.");
+  await expect(line).toHaveAttribute("data-block-selected", "");
+  await page.keyboard.press("Backspace");
+  await expect(text.getByText("select text for the toolbar")).toHaveCount(0);
+});

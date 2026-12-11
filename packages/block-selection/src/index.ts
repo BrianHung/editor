@@ -22,7 +22,7 @@ const bounds = ($anchor: ResolvedPos, $head: ResolvedPos) => $anchor.pos !== $he
 
 /**
  * A run of whole sibling blocks, selected as blocks rather than as their text: what Escape, a drag
- * across the margin and Shift-click make. Copy, cut, Delete and typing act on the blocks, the block
+ * across the margin and Shift-click make. Copy, cut and Delete act on the blocks, the block
  * actions (⌘D, ⌘⇧↑, ⌘⇧↓) move them, and `data-block-selected` marks each one.
  *
  * Its anchor and head sit between blocks: before the first and after the last when it grew
@@ -279,6 +279,12 @@ export interface BlockSelectionOptions {
   /** How far beside the text a press still starts a box, in px. Default 120. */
   margin?: number;
   /**
+   * Whether typing a character replaces the selected blocks with it. Default false: the key does
+   * nothing, as in Notion, where Escape out of a menu selects the block and a stray key would
+   * otherwise erase it.
+   */
+  typingReplaces?: boolean;
+  /**
    * What a screen reader hears as blocks are selected, since the text's own selection is hidden:
    * "3 blocks selected" by default. False says nothing.
    */
@@ -528,12 +534,12 @@ function shiftClick(view: EditorView, event: MouseEvent): boolean {
  * - Pressing in the margin and dragging selects the blocks the box crosses (`marquee`), scrolling
  *   the page while it is held near the top or bottom.
  *
- * Delete and Backspace delete the blocks, typing replaces them, copy and cut take them whole, and
- * `defineBlockActions`' keys move and duplicate them. Each selected block gets `data-block-selected`,
- * which `content.css` shades with `--editor-block-selection`, and a live region says how many are
- * selected (`announce`).
+ * Delete and Backspace delete the blocks, typing does nothing (`typingReplaces` makes it replace
+ * them), copy and cut take them whole, and `defineBlockActions`' keys move and duplicate them. Each
+ * selected block gets `data-block-selected`, which `content.css` shades with
+ * `--editor-block-selection`, and a live region says how many are selected (`announce`).
  */
-export function defineBlockSelection({ marquee: box = true, margin = 120, announce = defaultAnnounce }: BlockSelectionOptions = {}) {
+export function defineBlockSelection({ marquee: box = true, margin = 120, typingReplaces = false, announce = defaultAnnounce }: BlockSelectionOptions = {}) {
   return union(
     definePlugin(
       new Plugin<SelectionBookmark | null>({
@@ -555,6 +561,8 @@ export function defineBlockSelection({ marquee: box = true, margin = 120, announ
             );
           },
           handleDOMEvents: { mousedown: shiftClick },
+          // A key typed over selected blocks is handled by doing nothing, so it can't erase them.
+          handleTextInput: (view) => !typingReplaces && isBlockSelection(view.state.selection),
         },
         view(view) {
           const drag = box ? marquee(view, margin) : null;

@@ -106,3 +106,21 @@ test("a margin drag starts a box in an editor inside a dialog", () => {
   expect(doc.querySelector("[data-block-selection-band]")).not.toBeNull();
   doc.dispatchEvent(new MouseEvent("mouseup", { clientX: 0, clientY: 10, bubbles: true }));
 });
+
+test("typing over selected blocks does nothing, as in Notion; with typingReplaces it replaces them", () => {
+  const { view, press, select, type, destroy } = page("<p>one</p><p>two</p>");
+  select(7); // in "two"
+  press("Escape");
+  type("x");
+  expect(blocks(view)).toEqual(["one", "two"]);
+  expect(texts(view.state.selection)).toEqual(["two"]);
+  press("Backspace");
+  expect(blocks(view)).not.toContain("two");
+  destroy();
+
+  current = setup(union(defineBasicExtension(), defineBlockSelection({ marquee: false, typingReplaces: true })), "<p>one</p><p>two</p>");
+  current.select(7);
+  current.press("Escape");
+  current.type("x");
+  expect(blocks(current.view)).toEqual(["one", "x"]);
+});
