@@ -18,7 +18,7 @@ function click(node: Node, offset: number) {
 
 const key = (target: HTMLElement, key: string) => target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
 
-test("a key pressed the moment after a click acts where the click put the cursor", () => {
+test("a key pressed the moment after a click acts where the click put the cursor, as prosemirror-view flushes it on keydown", () => {
   current = setup(defineBasicExtension(), "<p>one</p><p>two</p>");
   const { view, select, doc } = current;
   view.focus();

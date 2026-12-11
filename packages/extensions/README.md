@@ -52,7 +52,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `defineBlockKeys` | Tab stays in the page, Backspace at the start of a block makes it text before it joins, ⌘A selects the block and then everything; `keepFirstHeading` and `tabNests` |
 | `defineBlockActions` | ⌘⇧↑ and ⌘⇧↓ (or ⌥⇧↑ and ⌥⇧↓) move the blocks the selection is in; ⌘D duplicates them |
 | `defineBaseKeymap` | ProseMirror's own keys, after every extension's: Enter splits, Backspace joins |
-| `defineSelectionSync` | A key or other input (`beforeinput`, as Android types) right after a click acts where you clicked |
+| `defineSelectionSync` | Input right after a click (`beforeinput`, as Android types) acts where you clicked; keys already do |
 | `defineImeSpan` | In Safari, keeps an input method from deleting an empty block with `position: relative` (a toggle's first line, a table cell) when its composition ends ([prosemirror-safari-ime-span](https://github.com/ocavue/prosemirror-safari-ime-span)) |
 | `defineInactiveSelection` | Selected text stays shaded while focus is in a popover or menu |
 | `defineDropIndicator` | Shows where a drag will drop. Dragged blocks get a line between blocks ([prosemirror-drop-indicator](https://github.com/prosekit/prosemirror-drop-indicator)), placed at any depth and only where they fit; text and files get ProseMirror's drop cursor. Drawn as `[data-slot="editor-drop-indicator"]` and `.editor-drop-cursor` with the `--editor-drop-indicator-*` tokens |
