@@ -30,3 +30,4 @@ Asked without `dispatch`, leaving an empty list item (`continueOrLeaveList`) onl
 Breaking: `bullet_list` and `ordered_list` have a `tight` attribute, true by default, which Markdown reads and writes.
 - Toggle folds in one transaction apply in order: two of one toggle leave it as it was.
 - Dry runs build no transaction: `setBlockColor`, `setTextAlign` and `setToggleHeading` answer from the document, and the list's Enter on an empty item lifts with prosemirror-transform's `liftTarget`, a level at a time, rather than a copy of it. The flat list's `toggleList`, `indentList` and `outdentList` answer false in an editor without `defineFlatList`, where prosemirror-flat-list's throw.
+- The color extension is split into modules of one concern each (commands, paste matching, palette CSS, the serializer); `@editor-components/extensions/color` exports the same names.
