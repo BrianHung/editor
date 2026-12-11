@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { positioned } from "./position";
 
 // The default page editor behaves as Notion's page does; its look stays the neutral one.
 
@@ -42,4 +43,19 @@ test("Escape leaves the toolbar's menu for the text, and the next one closes the
   await page.keyboard.press("Escape");
   await expect(toolbar).toHaveCount(0);
   await expect(line).toHaveAttribute("data-block-selected", "");
+});
+
+test("the toolbar opens 16px below and right of where the selection ends, not over the line above", async ({ page }) => {
+  await selectWord(page);
+  const toolbar = page.locator("[data-slot=bubble-menu]");
+  await expect(toolbar).toBeVisible();
+  const end = await page.evaluate(() => {
+    const rects = getSelection()?.getRangeAt(0).getClientRects() ?? [];
+    const last = rects[rects.length - 1];
+    return { right: last?.right ?? 0, bottom: last?.bottom ?? 0 };
+  });
+  const box = await positioned(toolbar);
+  // The line's box and the selected text's differ by a pixel or two of leading.
+  expect(Math.abs(box.x - (end.right + 16))).toBeLessThan(3);
+  expect(Math.abs(box.y - (end.bottom + 16))).toBeLessThan(3);
 });

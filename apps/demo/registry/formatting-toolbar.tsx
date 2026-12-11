@@ -188,9 +188,12 @@ function ChoiceItems({ items }: { items: Choice[] }) {
 
 export interface BubbleToolbarProps {
   className?: string;
-  /** Centered over the selection (the default), or after it: below where it ends, `offset` from its end on both axes. */
-  placement?: "above" | "after";
-  /** How far from the selection, in pixels. Default 8 above, 16 after. */
+  /**
+   * After the selection (the default): below where it ends, `offset` from its end on both axes, where
+   * Notion opens its toolbar, so it never covers the line above. Or centered over the selection.
+   */
+  placement?: "after" | "above";
+  /** How far from the selection, in pixels. Default 16 after, 8 above. */
   offset?: number;
   /** The marks to offer, in order; those the schema lacks are left out. */
   marks?: string[];
@@ -232,7 +235,7 @@ export function LinkButton({ onLink }: { onLink: (view: EditorView) => void }) {
 const bubbleMenu = defineBubbleMenu();
 
 /**
- * A toolbar over selected text, in a Base UI popover: "Turn into", the marks, a link, color,
+ * A toolbar for selected text, in a Base UI popover after the selection: "Turn into", the marks, a link, color,
  * quote and code block, a list menu, and your actions. It offers only what the editor's schema
  * has. In the comment mode it shows only your actions. From the text, Alt+F10 moves focus into it,
  * the arrows move along it, and Escape goes back. Adds `defineBubbleMenu` while mounted.
@@ -243,7 +246,7 @@ export function BubbleToolbar(props: BubbleToolbarProps) {
   return ready ? <Bubble {...props} /> : null;
 }
 
-function Bubble({ className, placement = "above", offset, marks, onLink, actions, palette, children }: BubbleToolbarProps) {
+function Bubble({ className, placement = "after", offset, marks, onLink, actions, palette, children }: BubbleToolbarProps) {
   const { open: shown, anchor, endAnchor, popupProps, partProps } = useBubbleMenu();
   // In the comment mode only your actions (Comment) show, as formatting would edit; with none, nothing does.
   const commenting = useMode() === "comment";

@@ -127,12 +127,12 @@ const DROPDOWN =
   "w-[200px] min-w-0 [--editor-menu-radius:8px] [--editor-menu-item-height:28px] [--editor-menu-item-padding-x:8px] [--editor-menu-item-radius:4px] [--editor-menu-font-weight:500] [--editor-menu-shortcut-gap:4px] [&_[data-slot=shortcut]_kbd]:flex [&_[data-slot=shortcut]_kbd]:size-[20px] [&_[data-slot=shortcut]_kbd]:items-center [&_[data-slot=shortcut]_kbd]:justify-center [&_[data-slot=shortcut]_kbd]:rounded-[4px] [&_[data-slot=shortcut]_kbd]:border-[0.5px] [&_[data-slot=shortcut]_kbd]:border-editor-menu-border";
 
 /**
- * The toolbar over selected text, in Linear's order: text style, bold, italic, strikethrough,
+ * The toolbar centred over selected text, as Linear's is, in Linear's order: text style, bold, italic, strikethrough,
  * underline, link, quote, inline code, code block and lists, with no lines between them.
  */
 export function LinearToolbar() {
   return (
-    <BubbleToolbar>
+    <BubbleToolbar placement="above">
       <BlockMenu label="Text style" choices={TEXT} contentClassName={DROPDOWN} trigger={() => <span className="px-0.5 text-[13px]">Aa</span>} />
       <MarkButtons marks={["strong", "em", "strike", "underline"]} />
       <LinkButton onLink={openLink} />

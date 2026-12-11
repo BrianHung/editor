@@ -250,7 +250,7 @@ function EquationButton() {
  */
 export function NotionToolbar() {
   return (
-    <BubbleToolbar placement="after" className="w-[192px] flex-col items-stretch gap-0">
+    <BubbleToolbar className="w-[192px] flex-col items-stretch gap-0">
       <BlockMenu
         label="Turn into"
         choices={BLOCKS}
