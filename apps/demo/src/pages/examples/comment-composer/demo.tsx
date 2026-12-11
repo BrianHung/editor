@@ -1,11 +1,11 @@
 import type { Node } from "prosemirror-model";
 import * as React from "react";
 import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
-import { openEmojiMenu, openMentionMenu } from "@editor-components/composer";
-import { union } from "@editor-components/core";
+import { newLineOnEnter, newLineOnShiftEnter, openEmojiMenu, openMentionMenu, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { type Extension, union } from "@editor-components/core";
 import { toggleCode } from "@editor-components/extensions";
 import { CommentComposer } from "@/components/comment-composer";
-import { messagePresets } from "@/components/message-composer";
+import { defineMessage } from "@/components/message-composer";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { type Mentionable, MentionMenu, personMention } from "@/components/ui/mention-menu";
 import { type SlashItem, SlashMenu } from "@/components/ui/slash-menu";
@@ -19,14 +19,20 @@ const mentionable: Mentionable[] = [
 ];
 
 /**
- * Notion's `/` in a comment: what a comment holds, not a page's blocks (its preset has none, so the
- * block list would be empty). A mention, an emoji, inline code.
+ * Notion's `/` in a comment: what a comment holds, not a page's blocks (it takes none, so the block
+ * list would be empty). A mention, an emoji, inline code.
  */
 const notionCommentCommands: SlashItem[] = [
   { label: "Mention a person or page", group: "Insert", icon: EditorIcons.at, keywords: "@ people user page", command: openMentionMenu() },
   { label: "Emoji", group: "Insert", icon: EditorIcons.emoji, keywords: "smiley", command: openEmojiMenu() },
   { label: "Inline code", group: "Style", icon: EditorIcons.code, shortcut: "Mod-e", keywords: "code", command: toggleCode() },
 ];
+
+/** Linear's issue comment: ⌘Enter sends, and Enter (or Shift+Enter) starts a line; lists, quotes and code. */
+const linearComment = () => union(sendOnModEnter(), newLineOnEnter(), defineMessage());
+
+/** Notion's comment: Enter sends, Shift+Enter starts a line; text, mentions and inline marks, no blocks. */
+const notionComment = () => union(sendOnEnter(), newLineOnShiftEnter(), defineMessage({ blocks: [] }));
 
 interface Comment {
   id: number;
@@ -39,9 +45,9 @@ interface Comment {
 const plain = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
 
 /** A thread: its comments, each of which can be edited in place, and a box for the next. */
-function Thread({ styleId, preset, placeholder }: { styleId: "linear" | "notion"; preset: "linearComment" | "notionComment"; placeholder: string }) {
-  // One host's keys and blocks: a plain array of extensions, made once for each box.
-  const extension = () => union(...messagePresets[preset]);
+function Thread({ styleId, keys, placeholder }: { styleId: "linear" | "notion"; keys: () => Extension; placeholder: string }) {
+  // One host's keys and blocks, made once for each box.
+  const extension = keys;
   const [comments, setComments] = React.useState<Comment[]>([{ id: 1, text: "Can we ship this on Friday?" }]);
   const [editing, setEditing] = React.useState<number | null>(null);
   return (
@@ -81,7 +87,7 @@ function Thread({ styleId, preset, placeholder }: { styleId: "linear" | "notion"
           }
         >
           <MentionMenu entities={mentionable} />
-          {preset === "notionComment" && <SlashMenu items={notionCommentCommands} />}
+          {styleId === "notion" && <SlashMenu items={notionCommentCommands} />}
         </CommentComposer>
       </StylePortal>
     </div>
@@ -90,10 +96,10 @@ function Thread({ styleId, preset, placeholder }: { styleId: "linear" | "notion"
 
 /** Linear's issue comment: ⌘Enter sends, Enter starts a line. */
 export function LinearCommentDemo() {
-  return <Thread styleId="linear" preset="linearComment" placeholder="Leave a comment…" />;
+  return <Thread styleId="linear" keys={linearComment} placeholder="Leave a comment…" />;
 }
 
 /** Notion's page and block comments: Enter sends, @ mentions a person or a page. */
 export function NotionCommentDemo() {
-  return <Thread styleId="notion" preset="notionComment" placeholder="Add a comment…" />;
+  return <Thread styleId="notion" keys={notionComment} placeholder="Add a comment…" />;
 }

@@ -2,6 +2,7 @@ import { Popover } from "@base-ui/react/popover";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { type Completion, type CompletionSource, defineAutocomplete, type Option } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
+import { newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
 import { Priority, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds, defineMentions, insertMention } from "@editor-components/mentions";
 import { defineNodeComponents, type NodeViewComponentProps, useEditorState, usePortalContainer } from "@editor-components/react";
@@ -60,7 +61,7 @@ import {
   EditorSubmenu,
   EditorSubmenuTrigger,
 } from "@/components/ui/editor-menu";
-import { MessageComposer, messagePresets, useComposer } from "@/components/message-composer";
+import { defineMessage, MessageComposer, useComposer } from "@/components/message-composer";
 import { cn } from "@/lib/utils";
 import { useFilePicker } from "@/lib/file-picker";
 import { demoUpload } from "@/lib/upload";
@@ -200,7 +201,9 @@ const claudeMessage = () =>
     withPriority(defineNodeComponents({ mention: ClaudeMention }), Priority.high),
     // `/` and `@` are the completion sources above; `:` is text. Claude's keys and blocks: Enter
     // sends, Shift+Enter is a new line; lists and code, no quotes.
-    ...messagePresets.chat,
+    sendOnEnter(),
+    newLineOnShiftEnter(),
+    defineMessage({ blocks: ["list", "code"] }),
   );
 
 /** A button's name under it, near-black in both modes, after 300ms; then the key that does the same, dimmed. */

@@ -1,0 +1,5 @@
+---
+"@editor-components/composer": major
+---
+
+Key behaviours in place of product presets. `composerPresets` (`chat`, `slack`, `linearComment`, `notionComment`), the `ComposerPreset` type, and `sendKey` (the `defineComposer` option, the `Composer.Root` prop and the `SendKey` type) are gone. Which key runs which of the box's named commands is now a small extension of its own, composed with `union`: `sendOnEnter()`, `sendOnModEnter()`, `newLineOnShiftEnter()`, `newLineOnEnter()`, `cancelOnEscape()`, `editLastOnArrowUp()` and `continueListOnSend()` (in a list, the send and new-line keys start the next item, and on an empty one leave the list). With none, Enter sends (⌘Enter too), Shift+Enter starts a line, and Escape cancels an edit, as before. A box that sends on ⌘Enter is `union(sendOnModEnter(), newLineOnEnter(), …)`; one that continues lists and edits your last message on ↑ adds `continueListOnSend()` and `editLastOnArrowUp()`. The registry's `messagePresets` is gone too: narrow a message's blocks with `defineMessage({ blocks })`, and `CommentComposer` composes `sendOnModEnter()` and `newLineOnEnter()` by default.

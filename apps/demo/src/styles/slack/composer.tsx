@@ -1,6 +1,6 @@
 import { Menu } from "@base-ui/react/menu";
 import { defineAutocomplete, openCompletion } from "@editor-components/autocomplete";
-import { composerPresets, openMentionMenu, openSlashMenu } from "@editor-components/composer";
+import { continueListOnSend, editLastOnArrowUp, newLineOnShiftEnter, openMentionMenu, openSlashMenu, sendOnEnter } from "@editor-components/composer";
 import { defineKeymap, isActive, Priority, union, withPriority } from "@editor-components/core";
 import {
   defineHeading,
@@ -40,7 +40,12 @@ const DIVIDER_LINE = "h-5 w-px flex-none bg-editor-toolbar-border";
  */
 export function slackMessage() {
   return union(
-    ...composerPresets.slack,
+    // Slack's keys: Enter sends and Shift+Enter starts a line, but in a list both start the next
+    // item, and on an empty one leave the list; ↑ in an empty box edits your last message.
+    sendOnEnter(),
+    newLineOnShiftEnter(),
+    continueListOnSend(),
+    editLastOnArrowUp(),
     // `@` and `#` are lists that load: the members and channels, as a server would answer; `/` is Slack's shortcuts.
     defineAutocomplete({ sources: [slackSource] }),
     // Backspace after a mention turns it back into its text, less a letter, and opens the list on it.

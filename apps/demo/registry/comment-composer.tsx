@@ -1,9 +1,10 @@
 "use client";
 
+import { newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { ComposerLabels } from "@editor-components/composer/react";
 import { union } from "@editor-components/core";
 import { type ReactNode, useContext, useState } from "react";
-import { MessageComposer, type MessageComposerProps, messagePresets, useComposer } from "@/components/message-composer";
+import { defineMessage, MessageComposer, type MessageComposerProps, useComposer } from "@/components/message-composer";
 
 export interface CommentComposerProps extends MessageComposerProps {
   /** Files attached, above the text. */
@@ -27,12 +28,12 @@ function CommentSend() {
 
 /**
  * A comment box for an issue or a page, composed from `MessageComposer`'s parts: the text, then its
- * actions, Cancel and send at the end. Its keys are Linear's (⌘Enter sends; pass
- * `extension={union(...messagePresets.notionComment)}` for Notion's Enter), menus open below the
- * line, and with `editing` it starts with the comment, has Cancel and Save, and Escape cancels.
+ * actions, Cancel and send at the end. ⌘Enter sends and Enter starts a line (pass
+ * `extension={defineMessage()}` for Enter to send), menus open below the line, and with `editing` it
+ * starts with the comment, has Cancel and Save, and Escape cancels.
  */
 export function CommentComposer({ extension, menuSide = "bottom", attached, actions, children, ...props }: CommentComposerProps) {
-  const [made] = useState(() => extension ?? union(...messagePresets.linearComment));
+  const [made] = useState(() => extension ?? union(sendOnModEnter(), newLineOnEnter(), defineMessage()));
   return (
     <MessageComposer extension={made} menuSide={menuSide} {...props}>
       {attached && <MessageComposer.Header>{attached}</MessageComposer.Header>}

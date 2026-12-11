@@ -2,7 +2,6 @@
 
 import { defineCodeBlock } from "@editor-components/code-block";
 import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
-import { type ComposerPreset, composerPresets } from "@editor-components/composer";
 import { type Extension, union } from "@editor-components/core";
 import {
   defineBaseKeymap,
@@ -50,8 +49,9 @@ export interface MessageOptions {
 
 /**
  * A message's text: the page's blocks, fewer of them (no headings, tables or to-dos), with mentions
- * and `:shortcode:` emoji. The `@`, `/` and `:` menus add their own completions; the keys that send
- * are the composer's, and a preset's (`messagePresets`).
+ * and `:shortcode:` emoji. The `@`, `/` and `:` menus add their own completions. The keys that send
+ * are the composer's: Enter sends and Shift+Enter starts a line, unless a key behaviour beside it
+ * moves them: `union(sendOnModEnter(), newLineOnEnter(), defineMessage())`.
  */
 export function defineMessage({ mentions, blocks = ["list", "quote", "code"] }: MessageOptions = {}) {
   return union(
@@ -79,25 +79,8 @@ export function defineMessage({ mentions, blocks = ["list", "quote", "code"] }: 
   );
 }
 
-/**
- * Each host's message input as a plain array of extensions: its keys (`composerPresets`) and the
- * blocks it takes. Spread one into `extension`, and add to it or override a key above it:
- * `union(...messagePresets.linearComment, withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high))`.
- * One with mentions of its own composes the same parts: `union(...composerPresets.slack, defineMessage({ mentions }))`.
- */
-export const messagePresets = {
-  /** ChatGPT and Claude: Enter sends, Shift+Enter is a new line; lists and code, no quotes. */
-  chat: [...composerPresets.chat, defineMessage({ blocks: ["list", "code"] })],
-  /** Slack: Enter sends, but in a list starts the next item; ↑ edits your last message. */
-  slack: [...composerPresets.slack, defineMessage()],
-  /** Linear's issue comments: ⌘Enter sends, Enter is a new line. */
-  linearComment: [...composerPresets.linearComment, defineMessage()],
-  /** Notion's comments: Enter sends, Shift+Enter is a new line; text, mentions and inline marks, no blocks. */
-  notionComment: [...composerPresets.notionComment, defineMessage({ blocks: [] })],
-} satisfies Record<ComposerPreset, readonly Extension[]>;
-
 export interface MessageComposerProps extends Omit<ComponentProps<typeof ComposerPrimitive.Root>, "extension"> {
-  /** The text's extensions, in place of `defineMessage()`. Read once. */
+  /** The text's extensions and key behaviours, in place of `defineMessage()`. Read once. */
   extension?: Extension;
   /** Which side menus open on: above the box (`top`), for one at the bottom of its window, or below the line (`bottom`). */
   menuSide?: "top" | "bottom";

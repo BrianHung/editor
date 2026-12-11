@@ -23,9 +23,6 @@ import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
-/** Which key sends: Enter (Shift+Enter is then a page's Enter), or ⌘Enter (Ctrl+Enter), leaving Enter to the text. */
-export type SendKey = "enter" | "mod-enter";
-
 /**
  * A file going out with the message: in the box's tray, not in its text. It is the box's state, so
  * it is never an edit, and other peers of a shared draft don't see it.
@@ -97,11 +94,6 @@ export interface AttachmentOptions {
 /** Options for `defineComposer`. */
 export interface ComposerOptions {
   /**
-   * Which key sends: Enter (the default; ⌘Enter sends too), or ⌘Enter alone. Shorthand for
-   * `sendMessage.bind(["Mod-Enter"])`, which a preset's own bind overrides.
-   */
-  sendKey?: SendKey;
-  /**
    * Called with the message. Return a promise to hold the box pending until it settles: send is off
    * while it is. A message that fails comes back into the box, if nothing has been typed since.
    */
@@ -114,8 +106,8 @@ export interface ComposerOptions {
   /** Called by `cancel()`, which Escape runs while editing: leave without saving. */
   onCancel?: () => void;
   /**
-   * Called by `editLast()`, which ↑ runs in an empty box where a preset binds it (Slack's): open your
-   * last message to edit. Without it, ↑ moves the caret as ever.
+   * Called by `editLast()`, which ↑ runs in an empty box with `editLastOnArrowUp()`: open your last
+   * message to edit. Without it, ↑ moves the caret as ever.
    */
   onEditLast?: () => void;
   /** Shown while the box is empty, and its `aria-placeholder`. */
@@ -472,11 +464,12 @@ function composerPlugin(options: ComposerOptions) {
 }
 
 /*
- * The box's keys, as named commands: a preset or an app moves one to other keys with `bind`
- * (`sendMessage.bind(["Mod-Enter"])`), takes it off them with `bind([])`, or claims its key first
- * with a handler (`sendMessage.handler(continueList())`, Enter in a list). They are bound at high
- * priority, above the text's own Enter, Escape and arrows, and below a menu's (highest), so an open
- * `@` menu takes Enter and Escape first.
+ * The box's keys, as named commands: a key runs one, so a key, a button and a phone's return key do
+ * the same. The behaviours below bind them (`sendOnEnter()`), and an app moves one with `bind`
+ * (`sendMessage.bind(["Mod-Enter"])`), takes it off its keys with `bind([])`, or claims its key first
+ * with a handler (`sendMessage.handler(continueList())`). They are bound at high priority, above the
+ * text's own Enter, Escape and arrows, and below a menu's (highest), so an open `@` menu takes Enter
+ * and Escape first.
  */
 
 /** Send the message (`send()`). With nothing to send, the key still does nothing else, as in every chat box; while an IME composes, it is the IME's. */
@@ -493,30 +486,66 @@ export const newLine = defineCommand({ name: "newLine", keys: ["Shift-Enter"], p
 /** Leave the edit without saving (`cancel()`), while editing. */
 export const cancelEdit = defineCommand({ name: "cancelEdit", keys: ["Escape"], priority: Priority.high, fallback: cancel() });
 
-/** Open your last message to edit (`editLast()`), from an empty box. Not bound unless a preset adds `editLastMessage.keymap`. */
+/** Open your last message to edit (`editLast()`), from an empty box. Bound only by `editLastOnArrowUp()`. */
 export const editLastMessage = defineCommand({ name: "editLastMessage", keys: ["ArrowUp"], priority: Priority.high, fallback: editLast() });
 
+/*
+ * Key behaviours: which key runs which of the box's commands, each a plain extension to `union` into
+ * the box's. Each binds one command (`command.bind(keys)`), so pick one per command; a bind placed
+ * above another, at a higher priority, wins. With none, the box sends on Enter, starts a line on
+ * Shift+Enter and cancels an edit on Escape: `sendOnEnter()`, `newLineOnShiftEnter()` and
+ * `cancelOnEscape()`.
+ *
+ *   union(sendOnModEnter(), newLineOnEnter())        // ⌘Enter sends, Enter starts a line
+ *   union(continueListOnSend(), editLastOnArrowUp())  // in a list Enter adds an item; ↑ edits your last
+ *   union(sendOnModEnter(), withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high))  // and Alt+Enter
+ */
+
+/** Enter sends, and ⌘Enter (Ctrl+Enter) too. The default. */
+export const sendOnEnter = (): Extension => sendMessage.bind(["Enter", "Mod-Enter"]);
+
+/** ⌘Enter (Ctrl+Enter) sends, and Enter is the text's: pair it with `newLineOnEnter()`. */
+export const sendOnModEnter = (): Extension => sendMessage.bind(["Mod-Enter"]);
+
+/** Shift+Enter starts a line: the next list item, a line in code, else a new paragraph. The default. */
+export const newLineOnShiftEnter = (): Extension => newLine.bind(["Shift-Enter"]);
+
+/** Enter starts a line, and Shift+Enter too, for a box that sends on ⌘Enter (`sendOnModEnter()`). */
+export const newLineOnEnter = (): Extension => newLine.bind(["Enter", "Shift-Enter"]);
+
+/** Escape leaves an edit without saving (`onCancel`), and is the editor's own otherwise. The default. */
+export const cancelOnEscape = (): Extension => cancelEdit.bind(["Escape"]);
+
+/** ↑ in an empty box opens your last message to edit (`onEditLast`); with text, or without `onEditLast`, it moves the caret. */
+export const editLastOnArrowUp = (): Extension => editLastMessage.bind(["ArrowUp"]);
+
 /**
- * A message box's behaviour, for any schema: its keys (`sendMessage`, `newLine`, `cancelEdit`, and
- * a preset's), a pending send while `onSend`'s promise settles, an edit mode whose Escape cancels,
- * the placeholder, a tray of files that upload as they go in (`attachments`), and files pasted or
+ * In a list, the keys that send and start a line both start the next item, and on an empty item
+ * leave the whole list; out of a list, they send and start a line as ever.
+ */
+export const continueListOnSend = (): Extension =>
+  union(sendMessage.handler(continueList({ leave: "list" })), newLine.handler(continueList({ leave: "list" })));
+
+/**
+ * A message box's behaviour, for any schema: its keys (Enter sends, Shift+Enter starts a line, Escape
+ * cancels an edit; a key behaviour such as `sendOnModEnter()` moves one), a pending send while
+ * `onSend`'s promise settles, an edit mode, the placeholder, a tray of files that upload as they go in (`attachments`), and files pasted or
  * dropped going to `onFiles`, else to the tray. Read `composerOf`, `isEmpty`, `isPending` and
  * `attachmentsOf`; run `send()`, `cancel()`, `editLast()`, `addAttachments(files)`,
  * `removeAttachment(id)`, `retryAttachment(id)`, and `openSlashMenu()` and the like for a button
  * that opens a menu.
  */
 export function defineComposer(options: ComposerOptions = {}): Extension {
-  const { sendKey = "enter", placeholder, onFiles, attachments } = options;
+  const { placeholder, onFiles, attachments } = options;
   const files =
     (onFiles || attachments) &&
     ((files: File[], view: EditorView) => (!!onFiles && onFiles(files) !== false) || (!!attachments && addAttachments(files)(view.state, view.dispatch)));
   return union(
     definePlugin(composerPlugin(options)),
+    // The defaults' keys, with no bind: a key behaviour anywhere in the editor moves them.
     sendMessage.keymap,
     newLine.keymap,
     cancelEdit.keymap,
-    // ⌘Enter alone sends, and Enter is the text's: `sendMessage.bind(["Mod-Enter"])` under any preset's bind.
-    sendKey === "mod-enter" ? withPriority(sendMessage.bind(["Mod-Enter"]), Priority.lowest) : union(),
     placeholder ? definePlaceholder({ text: placeholder, strategy: "doc" }) : union(),
     // Before a media block's handlers: in a message box, files are the message's, not its text's.
     files
@@ -530,39 +559,3 @@ export function defineComposer(options: ComposerOptions = {}): Extension {
       : union(),
   );
 }
-
-/*
- * Each host's keys in a message box, as plain arrays of extensions: spread one into the composer's
- * extension and add to it, or override a key above it. They bind the composer's named commands, so a
- * preset says where `sendMessage` and `newLine` sit, not what they do. A menu's Enter and Escape are
- * bound higher than any of these, so an open menu takes them first; an IME's Enter never sends.
- *
- *   [...composerPresets.linearComment, sendMessage.bind(["Mod-Enter", "Alt-Enter"])]  // one more key
- *   [...composerPresets.chat, newLine.bind([])]                                        // Shift+Enter does nothing
- */
-
-/** ChatGPT and Claude: Enter sends (⌘Enter too), Shift+Enter is a new line. */
-const chat: readonly Extension[] = [sendMessage.bind(["Enter", "Mod-Enter"]), newLine.bind(["Shift-Enter"])];
-
-/**
- * Slack: Enter sends and Shift+Enter is a new line, but in a list both start the next item, and on
- * an empty one leave the whole list; ↑ in an empty box edits your last message (`onEditLast`).
- */
-const slack: readonly Extension[] = [
-  ...chat,
-  sendMessage.handler(continueList({ leave: "list" })),
-  newLine.handler(continueList({ leave: "list" })),
-  editLastMessage.keymap,
-];
-
-/** Linear's issue comments: ⌘Enter sends, and Enter is the text's (a new line, the next item). */
-const linearComment: readonly Extension[] = [sendMessage.bind(["Mod-Enter"]), newLine.bind(["Shift-Enter"])];
-
-/** Notion's comments: Enter sends, Shift+Enter is a new line. */
-const notionComment: readonly Extension[] = chat;
-
-/** The keys of each host's message box: `union(...composerPresets.slack, defineMessage())`. */
-export const composerPresets = { chat, slack, linearComment, notionComment } as const;
-
-/** A host whose keys `composerPresets` has. */
-export type ComposerPreset = keyof typeof composerPresets;

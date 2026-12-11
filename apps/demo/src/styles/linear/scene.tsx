@@ -1,3 +1,4 @@
+import { newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { type ReactNode, useState } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
@@ -8,7 +9,7 @@ import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 import { CommentComposer } from "@/components/comment-composer";
-import { messagePresets } from "@/components/message-composer";
+import { defineMessage } from "@/components/message-composer";
 import { definePage, PageEditor } from "@/components/page-editor";
 import { Avatar, ld, SceneFrame } from "../kit";
 import type { StyleComposerProps } from "../style";
@@ -25,8 +26,8 @@ const page = union(
 
 const PLACEHOLDER = "Leave a comment…";
 
-// Linear's comment keys: ⌘Enter sends, Enter is a new line.
-const commentExtension = union(linearMentions, ...messagePresets.linearComment);
+// Linear's comment keys: ⌘Enter sends, Enter (and Shift+Enter) starts a line.
+const commentExtension = union(linearMentions, sendOnModEnter(), newLineOnEnter(), defineMessage());
 
 const C = {
   panel: ld("lch(97.94 0.5 282)", "lch(5.52 0.4 272)"),

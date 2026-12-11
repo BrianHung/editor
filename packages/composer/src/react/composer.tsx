@@ -1,5 +1,5 @@
 import { type Content as ContentValue, type Extension, getText, union } from "@editor-components/core";
-import { attachmentsOf, defineComposer, isEmpty, isPending, type Message, type SendKey } from "@editor-components/composer";
+import { attachmentsOf, defineComposer, isEmpty, isPending, type Message } from "@editor-components/composer";
 import type { MediaUpload } from "@editor-components/media";
 import { Editor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useEditorEffect } from "@handlewithcare/react-prosemirror";
@@ -43,18 +43,16 @@ export type MenuAnchor = "caret" | "box" | Element | VirtualAnchor;
 
 /** Props for `Composer.Root`. */
 export interface RootProps extends ComponentPropsWithoutRef<"div"> {
-  /** The text's nodes, marks and menus: `defineMessage()`. Read once. */
+  /**
+   * The text's nodes, marks and menus, and its key behaviours: `union(sendOnModEnter(),
+   * newLineOnEnter(), defineMessage())`. Without one, Enter sends and Shift+Enter starts a line. Read once.
+   */
   extension: Extension;
   /**
    * Gets the message. Return a promise to hold the box pending until it settles (`data-pending`,
    * send off); a message that fails comes back into the box, if nothing was typed since.
    */
   onSend?: (message: Message) => unknown;
-  /**
-   * Which key sends: `"enter"` (Shift+Enter starts a line) or `"mod-enter"` (Enter does). Default
-   * `"enter"`. A preset in `extension` (`composerPresets.linearComment`) sets it as well. Read once.
-   */
-  sendKey?: SendKey;
   /** Shown while the box is empty, and the text's name. Read once. */
   placeholder?: string;
   /** What the box starts with: a message being edited. Read once. */
@@ -63,7 +61,7 @@ export interface RootProps extends ComponentPropsWithoutRef<"div"> {
   editing?: boolean;
   /** Leave the edit without saving: `Composer.Cancel`, and Escape. */
   onCancel?: () => void;
-  /** Open your last message to edit: ↑ in an empty box, where a preset binds it (`composerPresets.slack`). On if given at first. */
+  /** Open your last message to edit: ↑ in an empty box, with `editLastOnArrowUp()` in `extension`. On if given at first. */
   onEditLast?: () => void;
   /** Files pasted or dropped in the box, for files the app keeps itself. Unset, they go to the tray, or to the editor. */
   onFiles?: (files: File[]) => void;
@@ -203,14 +201,15 @@ const Box = forwardRef<HTMLDivElement, BoxProps>(function Box(
 });
 
 /**
- * A message box: an editor whose key sends (`sendKey`), with the parts inside laid out by you. Its
- * state is on it for a layout to select: `data-empty`, `data-multiline` (the text runs past a line,
- * until the box is emptied), `data-focused` (the text has focus), `data-disabled`, `data-editing`,
- * `data-pending`, `data-attachments` (how many files are in the tray), and `data-menu-anchor`.
+ * A message box: an editor whose key sends (Enter, unless a key behaviour in `extension` moves it),
+ * with the parts inside laid out by you. Its state is on it for a layout to select: `data-empty`,
+ * `data-multiline` (the text runs past a line, until the box is emptied), `data-focused` (the text
+ * has focus), `data-disabled`, `data-editing`, `data-pending`, `data-attachments` (how many files are
+ * in the tray), and `data-menu-anchor`.
  * Menus (`@`, `/`, `:`) take Enter and Escape before the box does, and open against `menuAnchor`.
  */
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
-  { extension, onSend, sendKey, placeholder, defaultContent, editing, onCancel, onEditLast, onFiles, attachments, upload, disabled, ...props },
+  { extension, onSend, placeholder, defaultContent, editing, onCancel, onEditLast, onFiles, attachments, upload, disabled, ...props },
   ref,
 ) {
   // The extension is made once; its callbacks reach the latest props.
@@ -221,7 +220,6 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   const [made] = useState(() =>
     union(
       defineComposer({
-        sendKey,
         editing,
         placeholder,
         onSend: (message) => latest.current.onSend?.(message),

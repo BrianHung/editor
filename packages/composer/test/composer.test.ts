@@ -8,10 +8,12 @@ import {
   addAttachments,
   attachmentsOf,
   type ComposerOptions,
+  cancelOnEscape,
   composerOf,
-  composerPresets,
+  continueListOnSend,
   defineComposer,
   editLast,
+  editLastOnArrowUp,
   isEmpty,
   isPending,
   type Message,
@@ -19,8 +21,12 @@ import {
   removeAttachment,
   retryAttachment,
   newLine,
+  newLineOnEnter,
+  newLineOnShiftEnter,
   send,
   sendMessage,
+  sendOnEnter,
+  sendOnModEnter,
   uploadProgressOf,
 } from "../src";
 
@@ -59,17 +65,31 @@ test("Enter sends the text and empties the box; Shift+Enter starts a line; Enter
   expect(view.state.doc.textContent).toBe("");
 });
 
-test("⌘Enter sends with either send key; with mod-enter, Enter starts a line", async () => {
+test("⌘Enter sends too by default", async () => {
   const onSend = sender();
-  const { view, type, press } = box({ onSend, sendKey: "mod-enter" });
+  const { type, press } = box({ onSend });
   type("one");
-  press("Enter");
-  type("two");
-  expect(view.state.doc.childCount).toBe(2);
-  expect(onSend).not.toHaveBeenCalled();
   press("Mod-Enter");
   await settle();
-  expect(texts(onSend)).toEqual(["one\ntwo"]);
+  expect(texts(onSend)).toEqual(["one"]);
+});
+
+test("Enter while an IME composes never sends: the key is the IME's", async () => {
+  const onSend = sender();
+  const { view, type, press } = box({ onSend });
+  type("にほん");
+  view.dom.dispatchEvent(new CompositionEvent("compositionstart", { data: "" }));
+  expect(view.composing).toBe(true);
+  press("Enter");
+  press("Mod-Enter");
+  await settle();
+  expect(onSend).not.toHaveBeenCalled();
+  expect(view.state.doc.textContent).toBe("にほん");
+  view.dom.dispatchEvent(new CompositionEvent("compositionend", { data: "" }));
+  expect(view.composing).toBe(false);
+  press("Enter");
+  await settle();
+  expect(texts(onSend)).toEqual(["にほん"]);
 });
 
 test("a send whose promise is unsettled is pending: nothing else sends until it lands", async () => {
@@ -277,68 +297,128 @@ test("openSlashMenu types the trigger, after a space past a word, and opens its 
   expect(autocompleteOf(view.state)?.options.map((o) => o.completion.label)).toEqual(["Code"]);
 });
 
-test("Linear's comment preset: ⌘Enter sends, Enter and Shift+Enter are the text's", async () => {
+test("sendOnEnter: Enter and ⌘Enter send, as with no behaviour", async () => {
   const onSend = sender();
-  const { view, type, press } = box({ onSend }, ...composerPresets.linearComment);
+  const { type, press } = box({ onSend }, sendOnEnter());
+  type("a");
+  press("Enter");
+  await settle();
+  type("b");
+  press("Mod-Enter");
+  await settle();
+  expect(texts(onSend)).toEqual(["a", "b"]);
+});
+
+test("sendOnModEnter: ⌘Enter sends, and Enter is the text's", async () => {
+  const onSend = sender();
+  const { view, type, press } = box({ onSend }, sendOnModEnter());
   type("one");
   press("Enter");
   type("two");
-  press("Shift-Enter");
-  expect(view.state.doc.childCount).toBe(3);
+  expect(view.state.doc.childCount).toBe(2);
   expect(onSend).not.toHaveBeenCalled();
   press("Mod-Enter");
   await settle();
   expect(texts(onSend)).toEqual(["one\ntwo"]);
 });
 
-test("Slack's preset: Enter in a list starts the next item and leaves the list from an empty one; ↑ in an empty box edits the last message", async () => {
+test("newLineOnShiftEnter: Shift+Enter starts a line, and in a list the next item", () => {
   const onSend = sender();
-  const onEditLast = vi.fn();
-  const { view, type, press } = box({ onSend, onEditLast }, ...composerPresets.slack);
+  const { view, type, press } = box({ onSend }, newLineOnShiftEnter());
+  type("a");
+  press("Shift-Enter");
+  expect(view.state.doc.childCount).toBe(2);
+  type("- one");
+  press("Shift-Enter");
+  type("two");
+  expect(view.state.doc.lastChild?.type.name).toBe("bullet_list");
+  expect(view.state.doc.lastChild?.childCount).toBe(2);
+  expect(onSend).not.toHaveBeenCalled();
+});
+
+test("sendOnModEnter with newLineOnEnter: Enter and Shift+Enter start a line, in a list the next item", async () => {
+  const onSend = sender();
+  const { view, type, press } = box({ onSend }, sendOnModEnter(), newLineOnEnter());
+  type("one");
+  press("Enter");
+  type("two");
+  press("Shift-Enter");
+  expect(view.state.doc.childCount).toBe(3);
+  type("- x");
+  press("Enter");
+  type("y");
+  expect(view.state.doc.lastChild?.type.name).toBe("bullet_list");
+  expect(view.state.doc.lastChild?.childCount).toBe(2);
+  expect(onSend).not.toHaveBeenCalled();
+  press("Mod-Enter");
+  await settle();
+  expect(texts(onSend)).toEqual(["one\ntwo\nx\ny"]);
+});
+
+test("cancelOnEscape: Escape cancels an edit", () => {
+  const onCancel = vi.fn();
+  const { press } = box({ onCancel, editing: true }, cancelOnEscape());
+  expect(press("Escape")).toBe(true);
+  expect(onCancel).toHaveBeenCalledTimes(1);
+});
+
+test("continueListOnSend: in a list Enter starts the next item and leaves the list from an empty one; out of one it sends", async () => {
+  const onSend = sender();
+  const { view, type, press } = box({ onSend }, continueListOnSend());
   type("- one");
   press("Enter");
   type("two");
-  press("Enter");
+  press("Shift-Enter");
   press("Enter");
   expect(view.state.doc.child(0).childCount).toBe(2);
   expect(view.state.doc.lastChild?.type.name).toBe("paragraph");
   expect(onSend).not.toHaveBeenCalled();
   type("after");
-  // With text in the box, ↑ is the caret's.
-  expect(editLast()(view.state)).toBe(false);
   press("Enter");
   await settle();
   expect(texts(onSend)).toEqual(["one\ntwo\nafter"]);
+});
+
+test("editLastOnArrowUp: ↑ in an empty box edits the last message; with text it is the caret's", async () => {
+  const onEditLast = vi.fn();
+  const { view, type, press } = box({ onEditLast }, editLastOnArrowUp());
+  type("draft");
+  // With text, editLast doesn't apply, so ↑ goes on to the caret.
+  expect(editLast()(view.state)).toBe(false);
+  view.dispatch(view.state.tr.delete(0, view.state.doc.content.size));
   expect(press("ArrowUp")).toBe(true);
   await settle();
   expect(onEditLast).toHaveBeenCalledTimes(1);
 });
 
-test("without onEditLast, Slack's ↑ is the caret's", () => {
-  const { press } = box({}, ...composerPresets.slack);
+test("without editLastOnArrowUp, or without onEditLast, ↑ is the caret's", () => {
+  const plain = box({ onEditLast: vi.fn() });
+  expect(plain.press("ArrowUp")).toBe(false);
+  plain.destroy();
+  const { press } = box({}, editLastOnArrowUp());
   expect(press("ArrowUp")).toBe(false);
 });
 
-test("a preset's key is moved with bind above it, unbound with bind([]), or taken with a null key", async () => {
+test("a behaviour's key is moved with bind above it, unbound with bind([]), or taken with a null key", async () => {
   const onSend = sender();
-  // ⌘Enter alone sends: Enter is the text's again.
-  const moved = box({ onSend }, ...composerPresets.chat, withPriority(sendMessage.bind(["Mod-Enter"]), Priority.high));
+  // ⌘Enter and Alt+Enter send: a bind above sendOnModEnter's wins.
+  const moved = box({ onSend }, sendOnModEnter(), withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high));
   moved.type("a");
   moved.press("Enter");
   expect(moved.view.state.doc.childCount).toBe(2);
-  moved.press("Mod-Enter");
+  moved.press("Alt-Enter");
   await settle();
   expect(texts(onSend)).toEqual(["a"]);
   moved.destroy();
   // Shift+Enter is no new line: the hard break below it gets the key.
-  const off = box({}, ...composerPresets.chat, withPriority(newLine.bind([]), Priority.high));
+  const off = box({}, newLineOnShiftEnter(), withPriority(newLine.bind([]), Priority.high));
   off.type("a");
   off.press("Shift-Enter");
   expect(off.view.state.doc.childCount).toBe(1);
   expect(off.view.state.doc.firstChild?.lastChild?.type.name).toBe("hard_break");
   off.destroy();
   // Null takes Enter from everything below: neither send nor a new paragraph.
-  const taken = box({ onSend }, ...composerPresets.chat, withPriority(defineKeymap({ Enter: null }), Priority.highest));
+  const taken = box({ onSend }, withPriority(defineKeymap({ Enter: null }), Priority.highest));
   taken.type("b");
   expect(taken.press("Enter")).toBe(false);
   await settle();

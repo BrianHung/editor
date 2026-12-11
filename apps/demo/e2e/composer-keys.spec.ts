@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-// Each host's message keys, from its preset (`composerPresets`): what sends, what starts a line,
+// Each host's message keys, as its demo composes them from key behaviours (`sendOnEnter()`,
+// `newLineOnEnter()`, `continueListOnSend()`): what sends, what starts a line,
 // what Enter does in a list, that an open menu takes Escape before the box, and that Enter while an
 // IME composes never sends.
 

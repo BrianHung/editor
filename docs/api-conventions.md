@@ -90,9 +90,15 @@ A key a higher keymap handles never reaches a lower one.
   box's named commands at `high`, an extension's own keys at `default`, and a named command's keys
   by default at `low`, under anything bound to the same key. That is why an open `@` menu's Enter
   picks rather than sends: it is above the send.
-- A **preset** is a plain array of extensions: the keys (binds, handlers, `null`s) and the narrowing
-  (which blocks and marks) of one host. Spread it and add to it, or override a key above it:
-  `union(...composerPresets.linearComment, withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high))`.
+- A **key behaviour** is a small extension that binds one named command, named
+  `<command>On<Key>()` for what it does: `sendOnModEnter()`, `newLineOnEnter()`,
+  `editLastOnArrowUp()`, or for the handler it adds (`continueListOnSend()`). It is not a `define*`,
+  because it adds no feature, only says which key runs one. Compose them with `union`, one per
+  command, and override one with a bind above it:
+  `union(sendOnModEnter(), withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high))`.
+  Which blocks and marks a box takes is its schema's (`defineMessage({ blocks })`), not its keys'.
+- Nothing in a package's API is named for a product it imitates: no `slack` preset, no `linear`
+  option. Product names stay in demos, styles (looks) and their parity tests.
 - A component's own shortcut, while it is mounted, is `useKeymap(keys, { priority })` in React:
   `useExtension(withPriority(defineKeymap(keys), priority))` whose commands are the latest render's.
 
