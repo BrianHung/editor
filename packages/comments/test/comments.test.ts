@@ -39,6 +39,7 @@ test("anchors map through edits with typing at either edge outside, and deleted 
   run(removeComment("a"));
   expect(onChange).toHaveBeenLastCalledWith([]);
   expect(run(addComment("empty", { from: 3, to: 3 }))).toBe(false);
+  expect(() => run(addComment("past", { from: 3, to: view.state.doc.content.size + 1 }))).toThrow(RangeError);
 });
 
 test("undoing the delete puts an orphaned comment back on its text; redoing orphans it again", () => {
