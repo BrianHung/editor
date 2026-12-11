@@ -4,7 +4,7 @@ import { defineCompartment } from "./compartment";
 import type { Extension } from "./extension";
 import { addEffects, defineEffect, hasEffect } from "./effect";
 import { defineFacet, facetValue } from "./facet";
-import { isRemoteTransaction } from "./state";
+import { isRemoteTransaction } from "./remote";
 
 /**
  * What a person may do with the document, as a shared document's access levels:

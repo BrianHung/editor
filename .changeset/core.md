@@ -31,3 +31,7 @@ Breaking: a listener's update is one per dispatch, with `transactions` in place 
 `rebaseTransaction(tr, applied, state)`: a transaction made from a document the editor has moved past, as one on the newest state, its steps mapped over what was applied since as prosemirror-collab's `rebaseSteps` does, its selection and effects with them, and ProseMirror's own meta (`addToHistory`, `composition`, `paste`, `pointer`, `uiEvent`). Null when it carries a plugin's own meta (an undo's history), which is that plugin's state for the older document.
 
 Breaking: `sequence` carries ProseMirror's own meta and the meta of the state's plugins into the one transaction it dispatches, no longer every key: a command's meta under a string of its own (`tr.setMeta("mine", …)`) is left out; carry it as an effect.
+
+Breaking: `rebaseTransaction` and `logTransactions` are in `@editor-components/core/binding`, for a view whose state is kept outside it (`Editor.Root`, or your own); a plain `EditorView` with core's `dispatchTransaction` needs neither. Core's state helpers are split by concern (`content`, `state`, `dispatch`, `transaction`, `changes`, `remote`); the main entry's other names are unchanged.
+
+A plugin is made once per schema and shared by every editor from the extension, as before; `resolve` now says so, and what changes per editor belongs in plugin state or the plugin's `view()`.

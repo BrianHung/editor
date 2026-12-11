@@ -31,6 +31,11 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./binding": {
+      "@editor-components/source": "./src/binding.ts",
+      "types": "./dist/binding.d.ts",
+      "default": "./dist/binding.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

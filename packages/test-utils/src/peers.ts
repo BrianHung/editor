@@ -1,4 +1,5 @@
-import { addEffects, changedMapping, createState, definePlugin, type Extension, filterDispatch, logTransactions, remote, union } from "@editor-components/core";
+import { addEffects, changedMapping, createState, definePlugin, type Extension, filterDispatch, remote, union } from "@editor-components/core";
+import { logTransactions } from "@editor-components/core/binding";
 import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirror-collab";
 import { EditorState, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";

@@ -1,5 +1,6 @@
 import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
-import { addTransactionListener, defineKeymap, effectsOf, type Extension, logTransactions, Priority, union, withPriority } from "@editor-components/core";
+import { addTransactionListener, defineKeymap, effectsOf, type Extension, Priority, union, withPriority } from "@editor-components/core";
+import { logTransactions } from "@editor-components/core/binding";
 import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";

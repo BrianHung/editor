@@ -40,7 +40,6 @@ import {
   getText,
   isActive,
   mapEffects,
-  rebaseTransaction,
   resolve,
   sequence,
   setBlockType,
@@ -48,6 +47,7 @@ import {
   union,
   withPriority,
 } from "../src";
+import { rebaseTransaction } from "../src/binding";
 
 const doc = () => defineNodes({ doc: { content: "block+" } });
 const text = () => defineNodes({ text: { group: "inline" } });

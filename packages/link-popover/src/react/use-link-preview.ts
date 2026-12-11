@@ -110,8 +110,8 @@ export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreview
 
   // The pointer.
   useEffect(() => {
-    const dom = view?.dom;
-    if (!dom?.ownerDocument.defaultView?.matchMedia?.("(hover: hover)").matches) return;
+    if (!view?.dom.ownerDocument.defaultView?.matchMedia?.("(hover: hover)").matches) return;
+    const { dom } = view;
     const over = (event: PointerEvent) => {
       const element = event.target instanceof Element ? event.target.closest("a[href], [data-node=mention]") : null;
       if (!element || !dom.contains(element) || !previewTargetAt(view, element)) return leave();

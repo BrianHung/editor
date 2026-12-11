@@ -27,3 +27,5 @@ Breaking: the React package is reshaped since `1.0.0-alpha.0`.
 Breaking: `scrollerOf` moved to `@editor-components/core`, which the non-React packages share it from. New `useCopy(duration?)`: `copy(text)` and `copied`, which the code block's and the link popover's Copy use.
 
 Breaking: `useCommandEffect(make, deps)` takes a function that makes the command, memoised on `deps` as `useMemo`'s factory is, and runs it after each commit that changes `deps`: write `useCommandEffect(() => setPeople(people), [people])`. Its deps are no longer spread into an effect's, so Biome's exhaustive-deps rule can check them (configure it with `{ name: "useCommandEffect", closureIndex: 0, dependenciesIndex: 1 }`).
+
+`Editor.Root` imports `rebaseTransaction` and `logTransactions` from `@editor-components/core/binding`.

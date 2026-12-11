@@ -12,13 +12,13 @@ import {
   definePlugin,
   dispatchTransaction,
   type Extension,
-  logTransactions,
   onEffect,
   remote,
   type TransactionUpdate,
   transactionListeners,
   union,
 } from "../src";
+import { logTransactions } from "../src/binding";
 
 const nodes = defineNodes({
   doc: { content: "paragraph+" },

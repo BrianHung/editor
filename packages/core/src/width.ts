@@ -4,7 +4,7 @@ import { Decoration, DecorationSet } from "prosemirror-view";
 import { defineNodeAttr, definePlugin } from "./builtins";
 import { type Extension, union } from "./extension";
 import { defineFacet, type Facet } from "./facet";
-import { changedMapping, changedRanges } from "./state";
+import { changedMapping, changedRanges } from "./changes";
 
 /**
  * How wide a block sits on a page, past its text column: `"wide"`, a little wider than the text, or

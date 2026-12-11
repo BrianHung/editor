@@ -8,12 +8,11 @@ import {
   defineCompartment,
   defineMode,
   filterDispatch,
-  logTransactions,
   parseContent,
-  rebaseTransaction,
   resolve,
   union,
 } from "@editor-components/core";
+import { logTransactions, rebaseTransaction } from "@editor-components/core/binding";
 import { ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import { EditorState, type Transaction } from "prosemirror-state";
