@@ -33,12 +33,13 @@ export const MenuSide = createContext<"top" | "bottom">("bottom");
 export const MenuBoundary = createContext<Element | null>(null);
 
 /**
- * What menus open against, instead of the query's chip: the whole message box. The offsets move the
- * menu from that element's edge (negative overlaps it). With `followChip`, only the side comes from
- * the element: along the line the menu stays at the chip.
+ * What menus open against, instead of the query's chip: the whole message box, or an element or
+ * anchor of the app's. The offsets move the menu from its edge (negative overlaps it). With
+ * `followChip`, only the side comes from it: along the line the menu stays at the chip.
+ * `MessageComposer` sets it from its `menuAnchor`.
  */
 export const MenuAnchor = createContext<{
-  element: Element | null;
+  element: Element | VirtualAnchor | null;
   sideOffset?: number;
   alignOffset?: number;
   followChip?: boolean;
@@ -52,9 +53,9 @@ export const MenuAnchor = createContext<{
 export const MenuClearance = createContext<Element | null>(null);
 
 /** The chip's left and width, with `box`'s top and height: a menu on it opens at the chip, clear of the box. */
-function clearOf(chip: VirtualAnchor, box: Element): VirtualAnchor {
+function clearOf(chip: VirtualAnchor, box: Element | VirtualAnchor): VirtualAnchor {
   return {
-    contextElement: chip.contextElement ?? box,
+    contextElement: chip.contextElement ?? (box instanceof Element ? box : box.contextElement),
     getBoundingClientRect() {
       const c = chip.getBoundingClientRect();
       const b = box.getBoundingClientRect();

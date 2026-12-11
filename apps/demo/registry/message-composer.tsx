@@ -24,8 +24,8 @@ import {
 import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
-import { type ComponentProps, type ReactNode, useState } from "react";
-import { MenuClearance, MenuSide } from "@/components/ui/autocomplete-menu";
+import { type ComponentProps, type ReactNode, useContext, useMemo, useState } from "react";
+import { MenuAnchor, MenuClearance, MenuSide } from "@/components/ui/autocomplete-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { LinkPopover } from "@/components/ui/link-popover";
@@ -74,6 +74,11 @@ export interface MessageComposerProps extends Omit<ComponentProps<typeof Compose
   extension?: Extension;
   /** Which side menus open on: above the box (`top`), for one at the bottom of its window, or below the line (`bottom`). */
   menuSide?: "top" | "bottom";
+  /**
+   * What the `/`, `@` and `:` menus open against: `"caret"` (the default), at the query, clear of the
+   * box; `"box"`, at the box's edge, as Slack's and Claude's do; or an element or anchor of yours.
+   */
+  menuAnchor?: ComponentProps<typeof ComposerPrimitive.Root>["menuAnchor"];
   /** Whether `:` offers emoji. Default true. */
   emoji?: boolean;
 }
@@ -84,7 +89,8 @@ export interface MessageComposerProps extends Omit<ComponentProps<typeof Compose
  * is yours: `MessageComposer.Content` for the text, `MessageComposer.Send`, and any control of your
  * own, which reaches the editor through `useComposer`, `useEditorState` and `useCommand`. Its state
  * is on it (`data-empty`, `data-multiline`, `data-focused`, `data-editing`, `data-pending`) for a
- * layout to select. The link popover and the `:` emoji menu are built in.
+ * layout to select. The link popover and the `:` emoji menu are built in, and every menu inside opens
+ * against `menuAnchor`.
  */
 function Root({ extension, className, menuSide = "top", emoji = true, children, ...props }: MessageComposerProps) {
   const [made] = useState(() => extension ?? defineMessage());
@@ -103,13 +109,23 @@ function Root({ extension, className, menuSide = "top", emoji = true, children, 
     >
       <MenuSide.Provider value={menuSide}>
         <MenuClearance.Provider value={menuSide === "top" ? box : null}>
-          {children}
-          <LinkPopover />
-          {emoji && <EmojiMenu />}
+          <ComposerMenuAnchor>
+            {children}
+            <LinkPopover />
+            {emoji && <EmojiMenu />}
+          </ComposerMenuAnchor>
         </MenuClearance.Provider>
       </MenuSide.Provider>
     </ComposerPrimitive.Root>
   );
+}
+
+/** Menus inside open against the box's `menuAnchor`; at the caret, against what an outer `MenuAnchor` says. */
+function ComposerMenuAnchor({ children }: { children: ReactNode }) {
+  const outer = useContext(MenuAnchor);
+  const { menuAnchor } = useComposer();
+  const value = useMemo(() => (menuAnchor ? { element: menuAnchor } : outer), [menuAnchor, outer]);
+  return <MenuAnchor.Provider value={value}>{children}</MenuAnchor.Provider>;
 }
 
 /** The text, scrolling past --editor-composer-max-height. */

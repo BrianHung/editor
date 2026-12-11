@@ -1,13 +1,30 @@
 import { type Content as ContentValue, type Extension, getText, union } from "@editor-components/core";
 import { defineComposer, isEmpty, isPending, type Message, type SendKey, setAttachments } from "@editor-components/composer";
-import { Editor, useEditorState, useEditorView } from "@editor-components/react";
+import { Editor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
 import { Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentProps, type ComponentPropsWithoutRef, forwardRef, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ComponentPropsWithoutRef,
+  forwardRef,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ComposerLabels } from "./labels";
 import { ComposerContext, useComposer } from "./use-composer";
+
+/**
+ * What the `/`, `@` and `:` menus open against: `"caret"`, each menu at its query, or `"box"`, the
+ * whole box (Slack's and Claude's open above it, at its edge), or an element or anchor of the app's.
+ */
+export type MenuAnchor = "caret" | "box" | Element | VirtualAnchor;
 
 /** Props for `Composer.Root`. */
 export interface RootProps extends ComponentPropsWithoutRef<"div"> {
@@ -36,6 +53,11 @@ export interface RootProps extends ComponentPropsWithoutRef<"div"> {
   disabled?: boolean;
   /** Focus the text as the box mounts, the caret at its end. */
   autoFocus?: boolean;
+  /**
+   * What the box's menus open against, given to them by `useComposer().menuAnchor`: `"caret"` (the
+   * default), `"box"`, or an element or anchor of yours. On the box as `data-menu-anchor`.
+   */
+  menuAnchor?: MenuAnchor;
 }
 
 /**
@@ -94,11 +116,24 @@ function useTextFocus(view: EditorView | null): boolean {
   return focused;
 }
 
-type BoxProps = ComponentPropsWithoutRef<"div"> & Pick<RootProps, "placeholder" | "editing" | "disabled" | "autoFocus" | "attachments">;
+type BoxProps = ComponentPropsWithoutRef<"div"> & Pick<RootProps, "placeholder" | "editing" | "disabled" | "autoFocus" | "attachments" | "menuAnchor">;
 
 /** The box's element, inside the editor: its state as `data-*` attributes, for a layout to select. */
-const Box = forwardRef<HTMLDivElement, BoxProps>(function Box({ placeholder, editing = false, disabled = false, autoFocus, attachments = 0, ...props }, ref) {
+const Box = forwardRef<HTMLDivElement, BoxProps>(function Box(
+  { placeholder, editing = false, disabled = false, autoFocus, attachments = 0, menuAnchor = "caret", ...props },
+  ref,
+) {
   const view = useEditorView();
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
+  const boxRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setBox(node);
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
+  const anchor = menuAnchor === "caret" ? null : menuAnchor === "box" ? box : menuAnchor;
   const multiline = useMultiline(view);
   const focused = useTextFocus(view);
   const empty = useEditorState(isEmpty);
@@ -121,7 +156,10 @@ const Box = forwardRef<HTMLDivElement, BoxProps>(function Box({ placeholder, edi
     },
     [attachments],
   );
-  const context = useMemo(() => ({ placeholder, editing, disabled, multiline, focused }), [placeholder, editing, disabled, multiline, focused]);
+  const context = useMemo(
+    () => ({ placeholder, editing, disabled, multiline, focused, menuAnchor: anchor }),
+    [placeholder, editing, disabled, multiline, focused, anchor],
+  );
   return (
     <ComposerContext.Provider value={context}>
       <div
@@ -132,8 +170,9 @@ const Box = forwardRef<HTMLDivElement, BoxProps>(function Box({ placeholder, edi
         data-disabled={disabled || undefined}
         data-editing={editing || undefined}
         data-pending={pending || undefined}
+        data-menu-anchor={typeof menuAnchor === "string" ? menuAnchor : "element"}
         {...props}
-        ref={ref}
+        ref={boxRef}
       />
     </ComposerContext.Provider>
   );
@@ -143,7 +182,8 @@ const Box = forwardRef<HTMLDivElement, BoxProps>(function Box({ placeholder, edi
  * A message box: an editor whose key sends (`sendKey`), with the parts inside laid out by you. Its
  * state is on it for a layout to select: `data-empty`, `data-multiline` (the text runs past a line,
  * until the box is emptied), `data-focused` (the text has focus), `data-disabled`, `data-editing`,
- * `data-pending`. Menus (`@`, `/`, `:`) take Enter and Escape before the box does.
+ * `data-pending`, and `data-menu-anchor`. Menus (`@`, `/`, `:`) take Enter and Escape before the
+ * box does, and open against `menuAnchor`.
  */
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   { extension, onSend, sendKey, placeholder, defaultContent, editing, onCancel, onFiles, disabled, ...props },

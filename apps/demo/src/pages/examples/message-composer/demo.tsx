@@ -1,3 +1,5 @@
+import { Toggle } from "@base-ui/react/toggle";
+import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { openSlashMenu } from "@editor-components/composer";
 import { useCommand, useEditorState } from "@editor-components/react";
 import * as React from "react";
@@ -92,6 +94,52 @@ export function CustomControlsDemo() {
           </MessageComposer.End>
         </MessageComposer.Footer>
         <SlashMenu />
+      </MessageComposer>
+    </div>
+  );
+}
+
+const ANCHORS = [
+  { value: "caret", label: "Caret" },
+  { value: "box", label: "Box" },
+  { value: "element", label: "Element" },
+] as const;
+type Anchor = (typeof ANCHORS)[number]["value"];
+
+/**
+ * Where the `/` and `@` menus open: at the caret, above the whole box at its edge (as Slack's and
+ * Claude's do), or against an element of the app's, here the strip above the box.
+ */
+export function MenuAnchorDemo() {
+  const [anchor, setAnchor] = React.useState<Anchor>("caret");
+  const [strip, setStrip] = React.useState<HTMLDivElement | null>(null);
+  return (
+    <div className="flex w-full max-w-xl flex-col gap-3 pt-40">
+      <div ref={setStrip} data-testid="anchor-element" className="flex items-center justify-between gap-2 self-end rounded-lg border border-dashed px-2 py-1">
+        <span className="text-muted-foreground text-xs">Menus open against</span>
+        <ToggleGroup
+          aria-label="Menus open against"
+          value={[anchor]}
+          onValueChange={(value) => value[0] && setAnchor(value[0] as Anchor)}
+          className="flex gap-0.5"
+        >
+          {ANCHORS.map((a) => (
+            <Toggle key={a.value} value={a.value} className="rounded-md px-2 py-0.5 text-xs data-pressed:bg-muted">
+              {a.label}
+            </Toggle>
+          ))}
+        </ToggleGroup>
+      </div>
+      <MessageComposer placeholder="Type / or @" menuAnchor={anchor === "element" ? (strip ?? "caret") : anchor}>
+        <MessageComposer.Content />
+        <MessageComposer.Footer>
+          <MessageComposer.Start />
+          <MessageComposer.End>
+            <MessageComposer.Send />
+          </MessageComposer.End>
+        </MessageComposer.Footer>
+        <SlashMenu />
+        <MentionMenu people={people} />
       </MessageComposer>
     </div>
   );

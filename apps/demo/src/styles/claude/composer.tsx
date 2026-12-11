@@ -4,7 +4,7 @@ import { type Completion, type CompletionSource, defineAutocomplete, type Option
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { Priority, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds, defineMentions, insertMention } from "@editor-components/mentions";
-import { defineNodeComponents, type NodeViewComponentProps, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
+import { defineNodeComponents, type NodeViewComponentProps, useEditorState, usePortalContainer } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentType, type CSSProperties, forwardRef, type ReactElement, type ReactNode, useEffect, useState } from "react";
@@ -267,7 +267,6 @@ function Row({ option }: { option: Option<Entry | Artifact> }) {
  * beside it; artifacts under their heading over the caret's line.
  */
 function ClaudeCompletions() {
-  const view = useEditorView();
   const list = useAutocomplete<Entry | Artifact>();
   const first = list.options[0]?.completion;
   const slash = first?.kind === "command";
@@ -276,8 +275,8 @@ function ClaudeCompletions() {
     <>
       <AutocompleteMenu<Entry | Artifact>
         aria-label={slash ? "Commands and skills" : "Mention suggestions"}
-        // `/` over the whole box; `@` at its glyph, a pixel above the line rather than clear of the box.
-        anchor={slash ? view?.dom.closest("[data-slot='message-composer']") : list.anchor}
+        // `/` over the whole box (the box's `menuAnchor`); `@` at its glyph, a pixel above the line rather than clear of the box.
+        anchor={slash ? undefined : list.anchor}
         sideOffset={slash ? -2 : 1}
         className={slash ? "w-60" : "w-[min(420px,var(--available-width))]"}
       >
@@ -561,6 +560,7 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
         onSend={onSend}
         extension={extension}
         emoji={false}
+        menuAnchor="box"
         className="w-full flex-row items-end border-0 [--editor-composer-gap:0px] [--editor-send-disabled-background:transparent] [--editor-send-disabled-display:inline-flex]"
       >
         <MessageComposer.Content className="px-1.5 py-[3.5px]" />
@@ -572,7 +572,7 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
       </MessageComposer>
     );
   return (
-    <MessageComposer placeholder={placeholder} onSend={onSend} extension={extension} emoji={false} className="min-h-[103px] w-full border-0">
+    <MessageComposer placeholder={placeholder} onSend={onSend} extension={extension} emoji={false} menuAnchor="box" className="min-h-[103px] w-full border-0">
       <MessageComposer.Content className="pt-[3.3px]" />
       <MessageComposer.Footer>
         <MessageComposer.Start className="gap-2" style={{ color: TEXT }}>
