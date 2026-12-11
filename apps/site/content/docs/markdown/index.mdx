@@ -21,7 +21,7 @@ Each package has its Markdown rules in a `/markdown` entry. Add the rules for th
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { defineMarkdownCopy, defineMarkdownPaste, markdownOf } from "@editor-components/markdown";
 import { defineTable } from "@editor-components/table";
@@ -78,7 +78,7 @@ import { container, defineMarkdown, tokenAttrs, writeContainer } from "@editor-c
 
 defineMarkdown({
   nodes: {
-    spoiler: (state, node) => writeContainer(state, node, "spoiler", { reason: node.attrs.reason }, (inner) => inner.renderContent(node)),
+    spoiler: (state, node, _parent, _index, serializer) => writeContainer(state, serializer, node, "spoiler", { reason: node.attrs.reason }, (inner) => inner.renderContent(node)),
   },
   tokens: {
     container_spoiler: { block: "spoiler", getAttrs: (token) => ({ reason: tokenAttrs(token).reason ?? "" }) },

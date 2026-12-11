@@ -89,7 +89,7 @@ const files: Record<string, string> = {
 \`\`\`tsx
 "use client";
 
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 
 const extension = defineBasicExtension();

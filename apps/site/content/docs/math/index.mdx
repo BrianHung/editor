@@ -66,7 +66,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/), with `@i
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineMath } from "@editor-components/math";
 import { defineMathViews } from "@editor-components/math/react";
 import { MathEditor } from "@/components/ui/math-editor";
@@ -132,7 +132,7 @@ function EquationPopover() {
   return (
     <>
       <MathEditor.Input />
-      <MathEditor.Error />
+      <MathEditor.ErrorMessage />
       <MathEditor.Done />
     </>
   );

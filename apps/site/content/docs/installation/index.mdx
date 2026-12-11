@@ -41,12 +41,12 @@ export default function Page() {
 
 Without Tailwind or shadcn/ui, install the packages and compose the parts yourself. They render no styles; their state is in ARIA and `data-*` attributes.
 
-<PackageManagers install="-E @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/code-block@alpha" />
+<PackageManagers install="-E @editor-components/react@alpha @editor-components/core@alpha @editor-components/basic@alpha @editor-components/extensions@alpha @editor-components/code-block@alpha" />
 
 ```tsx title="app/page.tsx"
 "use client";
 
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import "@editor-components/react/tokens.css";
 import "@editor-components/react/base.css";

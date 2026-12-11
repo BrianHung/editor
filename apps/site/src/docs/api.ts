@@ -1116,11 +1116,12 @@ export const markdownFunctions: [string, string][] = [
   ["container(name)", "A markdown-it plugin reading `:::name{attrs}` as `container_<name>_open` and `_close` tokens."],
   ["leafContainer(name, { caption? })", "The same for a block whose content is a caption, or none."],
   ["htmlElement(name, match, { atom? })", "Reads inline HTML elements as tokens."],
-  ["writeContainer(state, node, name, attrs, body?)", "Writes a container, with a fence longer than any inside it."],
+  ["writeContainer(state, serializer, node, name, attrs, body?)", "Writes a container, with a fence longer than any inside it."],
+  ["renderToString(state, serializer, node, write)", "What `write` writes for `node`, as a string: `node` alone, written by `serializer`."],
 ];
 
 export const markdownRule: [string, string][] = [
-  ["nodes, marks", "How each is written: prosemirror-markdown's `(state, node, parent, index)` and `{ open, close }`."],
+  ["nodes, marks", "How each is written: prosemirror-markdown's `(state, node, parent, index)`, given the serializer as a fifth argument, and `{ open, close }`."],
   ["tokens", "How each markdown-it token is read: prosemirror-markdown's `ParseSpec`."],
   ["plugins", "markdown-it plugins the tokens need. A core rule reads the schema from `state.env.schema`."],
   ["escape", "Characters to escape in text so they aren't read back as syntax."],
