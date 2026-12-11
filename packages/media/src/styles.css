@@ -1,0 +1,405 @@
+/*
+ * @editor-components/media's styles: images, videos and files: the frame, caption, resize handles,
+ * upload progress and placeholder, from the tokens in @editor-components/react/tokens.css. Every
+ * rule is in the `editor-components.media` layer, so any CSS of yours wins. Import it with
+ * tokens.css and @editor-components/react/base.css, in any order (after tailwindcss, with
+ * Tailwind).
+ */
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.styles;
+
+@layer editor-components.media {
+  /* Media blocks (images, videos, embeds, bookmarks), from @editor-components/media's parts */
+  :where([data-slot="editor-content"]) :where([data-slot="media-block"]) {
+    display: grid;
+    /* One column as wide as the block, so the caption under it is too. */
+    grid-template-columns: minmax(0, var(--editor-media-width, max-content));
+    justify-content: center;
+    margin-block: 0.25rem;
+  }
+  /* A player or a page is as wide as the column until it is given a width. */
+  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-fill]) {
+    grid-template-columns: minmax(0, var(--editor-media-width, 100%));
+  }
+  /* Narrower than its column: centered (`data-align="center"`, as above), or at its start or end
+     (logical sides, mirrored right to left). */
+  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-align="start"]) {
+    justify-content: start;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-align="end"]) {
+    justify-content: end;
+  }
+  /* Past the text column on a page (`layout`), or empty: as wide as the space it has. `width: 100%` fills the column through --editor-media-width. */
+  :where([data-slot="editor-content"]) :where([data-slot="media-block"]):where([data-layout], [data-empty]) {
+    grid-template-columns: 100%;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-frame"]) {
+    position: relative;
+    min-width: 0;
+    cursor: default;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-frame"]) > :where(img, video) {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* Its shape, kept before the file loads, so nothing below it moves when it does. */
+    aspect-ratio: var(--editor-media-aspect, auto);
+    border-radius: var(--editor-media-radius);
+  }
+  /* Without the views, as the HTML has it. */
+  :where([data-slot="editor-content"]) :where([data-node="image"] > img, [data-node="video"] > video) {
+    display: block;
+    max-width: 100%;
+    margin-inline: auto;
+    border-radius: var(--editor-media-radius);
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-frame"]) > :where(video) {
+    background: var(--editor-media-background);
+    object-fit: contain;
+  }
+  /* Selected whole: a tint over it, reaching a little past its edges. */
+  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-selected]:not([data-empty])) :where([data-slot="media-frame"])::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: -6px;
+    border-radius: 4px;
+    background: var(--editor-media-selected-overlay);
+    pointer-events: none;
+  }
+  :where([data-slot="editor-content"]) [data-slot="media-block"][data-selected] ::selection,
+  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-selected] [data-inactive-selection]) {
+    /* Selected whole, the block shows it; its caption's text isn't highlighted too. */
+    background: transparent;
+  }
+  /* A caption: muted, as wide as the block, and gone while it is empty and the cursor is elsewhere. */
+  :where([data-slot="editor-content"]) :where([data-slot="media-block"] figcaption) {
+    width: 0;
+    min-width: 100%;
+    padding: 6px 0 6px 2px;
+    color: var(--editor-media-caption-foreground);
+    font-size: var(--editor-media-caption-size);
+    line-height: 1.4;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-caption="hidden"] figcaption) {
+    display: none;
+  }
+  /* Over a player or a page until the block is selected, so a click selects it and a drop lands in the text. */
+  :where([data-slot="editor-content"]) :where([data-slot="media-shield"]) {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    cursor: default;
+  }
+  /* The handles: a zone along each side, with a pill that shows while the pointer is on the block. */
+  :where([data-slot="editor-content"]) :where([data-slot="media-resize"]) {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-resize"]):where([data-side="left"], [data-side="right"]) {
+    inset-block: 0;
+    width: 15px;
+    cursor: col-resize;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-resize"][data-side="left"]) {
+    left: 0;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-resize"][data-side="right"]) {
+    right: 0;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-resize"][data-side="bottom"]) {
+    inset-inline: 0;
+    bottom: 0;
+    height: 15px;
+    cursor: row-resize;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-resize"])::after {
+    content: "";
+    width: 6px;
+    height: 48px;
+    max-height: 50%;
+    border: 1px solid var(--editor-media-handle-border);
+    border-radius: 20px;
+    background: var(--editor-media-handle-background);
+    opacity: 0;
+    transition: opacity 0.2s ease-in-out;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-resize"][data-side="bottom"])::after {
+    width: 48px;
+    max-width: 50%;
+    height: 6px;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-block"]:where([data-selected], [data-resizing]) [data-slot="media-resize"])::after,
+  :where([data-slot="editor-content"]) :where([data-slot="media-resize"]:focus-visible)::after {
+    opacity: 1;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-resize"]:focus-visible) {
+    outline: none;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-resize"]:focus-visible)::after {
+    outline: 2px solid var(--editor-accent);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where([data-slot="editor-content"]) :where([data-slot="media-frame"]:hover [data-slot="media-resize"])::after {
+      opacity: 1;
+    }
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-resizing]) {
+    user-select: none;
+  }
+  /* Uploading: the file itself, dimmed, here; where another peer uploads it, or did and left (stale), a box of its shape. */
+  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-status="uploading"]) :where([data-slot="media-frame"]) > :where(img, video) {
+    opacity: 0.5;
+  }
+  /* With nothing to show yet: its width, else the column's. */
+  :where([data-slot="editor-content"])
+    :where([data-slot="media-block"]:not([data-node="file"]):where([data-status="uploading"], [data-status="failed"], [data-status="stale"])):not(
+      :has([data-slot="media-frame"] > :is(img, video))
+    ) {
+    grid-template-columns: minmax(0, var(--editor-media-width, 100%));
+  }
+  :where([data-slot="editor-content"])
+    :where([data-slot="media-block"]:not([data-node="file"]):where([data-status="uploading"], [data-status="failed"], [data-status="stale"]))
+    :where([data-slot="media-frame"]):not(:has(> img, > video)) {
+    display: grid;
+    place-items: center;
+    min-height: 4rem;
+    aspect-ratio: var(--editor-media-aspect, 16 / 9);
+    border-radius: var(--editor-media-radius);
+    background: var(--editor-media-placeholder-background);
+  }
+  /* How far it has got, over the file; when it failed, why, and Retry. */
+  :where([data-slot="editor-content"]) :where([data-slot="media-status"]) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--editor-media-placeholder-foreground);
+    font-size: 0.875rem;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-frame"]:has(> img, > video)) > :where([data-slot="media-status"]) {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 8px;
+    justify-content: center;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-status"]) progress {
+    width: 96px;
+    height: 4px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 2px;
+    appearance: none;
+    background: var(--editor-file-progress-track);
+    color: var(--editor-file-progress-fill, var(--editor-accent));
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-status"]) progress::-webkit-progress-bar {
+    background: transparent;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-status"]) progress::-webkit-progress-value {
+    background: var(--editor-file-progress-fill, var(--editor-accent));
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-status"]) progress::-moz-progress-bar {
+    background: var(--editor-file-progress-fill, var(--editor-accent));
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-upload-name"]) {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--editor-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-status"]:is([data-state="failed"], [data-state="stale"])) {
+    color: var(--editor-file-error-foreground);
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-retry"], [data-slot="media-remove"]) {
+    padding: 0 4px;
+    border: 0;
+    border-radius: var(--editor-file-radius);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-retry"], [data-slot="media-remove"]):focus-visible {
+    outline: 2px solid var(--editor-accent);
+  }
+  /* No source yet: a wide button, with the kind's icon, that opens the picker. */
+  :where([data-slot="editor-content"]) :where([data-slot="media-placeholder"]) {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 12px 36px 12px 12px;
+    border: 0;
+    border-radius: var(--editor-media-placeholder-radius);
+    background: var(--editor-media-placeholder-background);
+    color: var(--editor-media-placeholder-foreground);
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-align: start;
+    cursor: pointer;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-placeholder"]):where(:hover, [aria-expanded="true"]) {
+    background: var(--editor-media-placeholder-hover-background);
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-placeholder"]):focus-visible {
+    outline: 2px solid var(--editor-accent);
+    outline-offset: 2px;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-placeholder"])::before {
+    content: "";
+    flex: none;
+    width: 25px;
+    height: 25px;
+    margin-inline-end: 12px;
+    background: var(--editor-media-placeholder-icon, currentColor);
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2' ry='2'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+  :where([data-slot="editor-content"]) :where([data-node="video"] [data-slot="media-placeholder"])::before {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2'/%3E%3Cpath d='m10 8.5 5 3.5-5 3.5z'/%3E%3C/svg%3E");
+  }
+  /* Files: a row with the file's icon, name and size, that downloads it on click. */
+  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-node="file"]) {
+    margin-block: 1px;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="media-block"][data-node="file"]:not([data-empty])) {
+    padding: var(--editor-file-padding);
+  }
+  :where([data-slot="editor-content"]) :where([data-node="file"] [data-slot="media-placeholder"])::before {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M12 12v6'/%3E%3Cpath d='m15 15-3-3-3 3'/%3E%3C/svg%3E");
+  }
+  :where([data-slot="editor-content"]) :where([data-node="file"]) :where([data-slot="media-frame"]) {
+    display: flex;
+    align-items: center;
+    border-radius: var(--editor-file-radius);
+    transition: background-color 20ms ease-in;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where([data-slot="editor-content"]) :where([data-node="file"]:not([data-empty])) :where([data-slot="media-frame"]):hover {
+      background: var(--editor-file-hover-background);
+    }
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="file-link"]) {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--editor-file-gap);
+    min-width: 0;
+    min-height: var(--editor-file-row-height);
+    padding: 2px;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="file-link"])::before {
+    content: "";
+    flex: none;
+    width: var(--editor-file-icon-size);
+    height: var(--editor-file-icon-size);
+    background: var(--editor-file-icon, currentColor);
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M12 12v6'/%3E%3Cpath d='m15 15-3-3-3 3'/%3E%3C/svg%3E")
+      center / 80% no-repeat;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="file-name"]) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: pre;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="file-size"]) {
+    flex: none;
+    margin-inline-start: 3px;
+    color: var(--editor-file-size-foreground);
+    font-size: var(--editor-file-size-font-size);
+    line-height: 16px;
+    white-space: pre;
+  }
+  /* Uploading: the name, dimmed, and how far it has got. */
+  :where([data-slot="editor-content"]) :where([data-node="file"][data-status="uploading"]) :where([data-slot="file-link"]) {
+    cursor: default;
+  }
+  :where([data-slot="editor-content"]) :where([data-node="file"][data-status="uploading"]) :where([data-slot="file-name"]) {
+    opacity: 0.6;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="file-progress"]) {
+    flex: none;
+    width: 64px;
+    height: 4px;
+    margin-inline-start: 6px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 2px;
+    appearance: none;
+    background: var(--editor-file-progress-track);
+    color: var(--editor-file-progress-fill, var(--editor-accent));
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="file-progress"])::-webkit-progress-bar {
+    background: transparent;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="file-progress"])::-webkit-progress-value {
+    background: var(--editor-file-progress-fill, var(--editor-accent));
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="file-progress"])::-moz-progress-bar {
+    background: var(--editor-file-progress-fill, var(--editor-accent));
+  }
+  /* Failed or unfinished: says so, with Retry or Remove. */
+  :where([data-slot="editor-content"]) :where([data-slot="file-error"]) {
+    flex: none;
+    margin-inline-start: 6px;
+    color: var(--editor-file-error-foreground);
+    font-size: var(--editor-file-size-font-size);
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="file-retry"], [data-slot="file-remove"]) {
+    flex: none;
+    margin-inline-start: 4px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: var(--editor-file-radius);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--editor-file-size-font-size);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="file-retry"], [data-slot="file-remove"]):focus-visible {
+    outline: 2px solid var(--editor-accent);
+  }
+  /* In a line: as tall as the text. */
+  :where([data-slot="editor-content"]) :where(img[data-node="image_inline"]) {
+    display: inline;
+    height: 1.2em;
+    width: auto;
+    vertical-align: -0.2em;
+    border-radius: 2px;
+  }
+  :where([data-slot="editor-content"]) :where(img[data-node="image_inline"].ProseMirror-selectednode) {
+    outline: 2px solid var(--editor-accent);
+  }
+}

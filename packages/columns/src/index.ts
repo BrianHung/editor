@@ -22,7 +22,7 @@ export { type ColumnDrop, previewColumnWidths } from "./plugin";
  * goes, and a row left with one column gives way to its blocks. Arrows go through columns in
  * reading order, and Backspace at a column's start joins it to the column before.
  *
- * The nodes render as plain `<div>`s; `@editor-components/react/content.css` lays them out. For
+ * The nodes render as plain `<div>`s; `@editor-components/columns/styles.css` lays them out. For
  * the handle that resizes columns, add `useColumnResize` from `@editor-components/columns/react`.
  * On a page, a row can sit wider than the text column (`setBlockWidth("wide" | "full", pos)`).
  */

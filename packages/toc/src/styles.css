@@ -1,0 +1,43 @@
+/*
+ * @editor-components/toc's styles: a table of contents, and the heading it scrolls to, from the
+ * tokens in @editor-components/react/tokens.css. Every rule is in the `editor-components.toc`
+ * layer, so any CSS of yours wins. Import it with tokens.css and @editor-components/react/base.css,
+ * in any order (after tailwindcss, with Tailwind).
+ */
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.styles;
+
+@layer editor-components.toc {
+  /* A heading lands this far below the top when scrolled to (`scrollToHeading`), and is marked until the next edit or selection. */
+  :where([data-slot="editor-content"]) :where(h1, h2, h3, h4, h5, h6, [data-toc-target]) {
+    scroll-margin-top: var(--editor-heading-scroll-margin);
+  }
+  :where([data-slot="editor-content"]) :where([data-toc-target]) {
+    border-radius: 4px;
+    background: var(--editor-toc-target-background);
+  }
+
+  /* A table of contents (@editor-components/toc): its links are drawn by its view, not as the text's. */
+  :where([data-slot="editor-content"]) :where([data-node="table_of_contents"]) :where(a) {
+    color: inherit;
+    opacity: 1;
+    text-decoration: none;
+  }
+}

@@ -90,8 +90,11 @@ Adding to any of them is a minor.
   changing its fallback so that setting it no longer reaches where it did. Changing a token's
   default value is a visible change, not a breaking one: a minor, said in the changeset. A new token
   is a minor.
-- **CSS entries and selectors.** The CSS files' export paths (`@editor-components/react/content.css`),
-  `.style-<name>` classes, and any layer name.
+- **CSS entries and selectors.** The CSS files' export paths (`@editor-components/react/base.css`,
+  `@editor-components/table/styles.css`), `.style-<name>` classes, any layer name
+  (`editor-components.table`), and the layers' order. The layers are in `scripts/css.mjs`; a package
+  that starts drawing something adds its `src/styles.css` and its layer there, and
+  `npm run build:css` writes `content.css` from the parts.
 - **`data-*` attributes.** A part's `data-slot` value, a state attribute (`data-open`,
   `data-empty`), and the values a state attribute takes. Styles select on them, so renaming one or
   dropping a value is breaking; adding one is a minor.

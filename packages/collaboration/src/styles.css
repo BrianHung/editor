@@ -1,0 +1,75 @@
+/*
+ * @editor-components/collaboration's styles: other people's cursors, names and selections, from the
+ * tokens in @editor-components/react/tokens.css. Every rule is in the
+ * `editor-components.collaboration` layer, so any CSS of yours wins. Import it with tokens.css and
+ * @editor-components/react/base.css, in any order (after tailwindcss, with Tailwind).
+ */
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.styles;
+
+@layer editor-components.collaboration {
+  /*
+   * Other people's cursors (@editor-components/collaboration): a line in their color with their name
+   * above it. The name fades once they stop moving (data-idle) and shows on hover; the caret takes the
+   * pointer only in a narrow band around its line.
+   */
+  :where([data-slot="editor-content"]) :where([data-slot="collaborator-caret"]) {
+    position: relative;
+    margin-inline: calc(var(--editor-collab-caret-width) / -2);
+    border-inline-start: var(--editor-collab-caret-width) solid var(--editor-collab-color);
+    word-break: normal;
+    pointer-events: none;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="collaborator-caret"])::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline: -4px;
+    pointer-events: auto;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="collaborator-label"]) {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: calc(var(--editor-collab-caret-width) * -1);
+    padding: var(--editor-collab-label-padding);
+    border-radius: var(--editor-collab-label-radius);
+    background: var(--editor-collab-color);
+    color: var(--editor-collab-label-foreground);
+    font-family: var(--editor-font);
+    font-size: var(--editor-collab-label-font-size);
+    font-style: normal;
+    font-weight: var(--editor-collab-label-font-weight);
+    line-height: var(--editor-collab-label-line-height);
+    white-space: nowrap;
+    user-select: none;
+    transition: var(--editor-collab-label-transition);
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="collaborator-caret"][data-idle]:not(:hover)) :where([data-slot="collaborator-label"]) {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-slot="editor-content"]) :where([data-slot="collaborator-label"]) {
+      transition: none;
+    }
+  }
+  :where([data-slot="editor-content"]) :where([data-collaborator-selection]) {
+    background: color-mix(in srgb, var(--editor-collab-color) var(--editor-collab-selection-mix), transparent);
+  }
+}

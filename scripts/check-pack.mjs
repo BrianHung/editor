@@ -4,14 +4,16 @@
 // - an export, a `#internal` import, `main` or `types` naming a file the tarball lacks, or a JavaScript export without types;
 // - a manifest without its license, repository, engines, files or the right `sideEffects`, or with an
 //   exact version as a peer range;
+// - a CSS export that isn't layered as scripts/css.mjs says (its tarball's copy, linted);
 // - anything publint reports as an error or a warning.
 // It prints each tarball's size. `--json <file>` also writes the sizes and file lists there.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { publint } from "publint";
 import { formatMessage } from "publint/utils";
+import { cssExports, lintStylesheet, stylesheets } from "./css.mjs";
 import { publicPackages, publishedManifest, SOURCE_CONDITION } from "./manifest.mjs";
 
 const args = process.argv.slice(2);
@@ -34,6 +36,8 @@ function targets(value, path = []) {
   if (value === null || typeof value !== "object") return [];
   return Object.entries(value).flatMap(([key, entry]) => targets(entry, [...path, key]));
 }
+
+const sheets = new Map(stylesheets().map((sheet) => [sheet.path, sheet]));
 
 const staging = mkdtempSync(join(tmpdir(), "editor-pack-"));
 const problems = [];
@@ -84,6 +88,14 @@ try {
     for (const field of manifest.exports?.["."] ? ["main", "types"] : []) {
       if (!manifest[field]) problem(`has no ${field}`);
       else if (!shipped(manifest[field])) problem(`${field} names ${manifest[field]}, which isn't in the tarball`);
+    }
+
+    // Each stylesheet, as it ships, is layered (theme.css is Tailwind's `@theme`; katex.css is KaTeX's).
+    for (const [subpath, target] of cssExports(manifest)) {
+      const sheet = sheets.get(join(dir, target));
+      if (!sheet) {
+        if (!/(^|\/)(theme|katex)\.css$/.test(target)) problem(`export ${subpath} is a stylesheet scripts/css.mjs doesn't list`);
+      } else if (shipped(target)) for (const text of lintStylesheet(readFileSync(join(pkg, target), "utf8"), sheet)) problem(`${subpath} ${text}`);
     }
 
     // The manifest's own fields.

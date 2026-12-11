@@ -1,0 +1,80 @@
+/*
+ * @editor-components/columns's styles: rows of columns, and where a dragged block will land beside
+ * one, from the tokens in @editor-components/react/tokens.css. Every rule is in the
+ * `editor-components.columns` layer, so any CSS of yours wins. Import it with tokens.css and
+ * @editor-components/react/base.css, in any order (after tailwindcss, with Tailwind).
+ */
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.styles;
+
+@layer editor-components.columns {
+  /* Columns, from @editor-components/columns: shares of the row in --editor-column-width, the gaps between. */
+  :where([data-slot="editor-content"]) :where([data-node="column_list"]) {
+    display: flex;
+    gap: var(--editor-column-gap);
+  }
+  :where([data-slot="editor-content"]) :where([data-node="column"]) {
+    flex: var(--editor-column-width, 1) 1 0;
+    min-width: 0;
+    padding-block: var(--editor-column-padding-block);
+  }
+  :where([data-slot="editor-content"]) :where([data-node="column"]) > :where(* + *) {
+    margin-block-start: var(--editor-block-gap);
+  }
+  /* Narrow, the columns stand one under another. */
+  @media (max-width: 40rem) {
+    :where([data-slot="editor-content"]) :where([data-node="column_list"]) {
+      flex-direction: column;
+      gap: 0;
+    }
+    :where([data-slot="editor-content"]) :where([data-node="column"]) {
+      flex: none;
+      padding-block: 0;
+    }
+    :where([data-slot="editor-content"]) :where([data-node="column"] + [data-node="column"]) {
+      margin-block-start: var(--editor-block-gap);
+    }
+  }
+  /* Where a dragged block will go beside another: a line down that side. */
+  :where([data-slot="editor-content"]) :where([data-column-drop]) {
+    position: relative;
+  }
+  :where([data-slot="editor-content"]) :where([data-column-drop])::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    width: var(--editor-column-drop-width);
+    background: var(--editor-column-drop-color, var(--editor-accent));
+    pointer-events: none;
+  }
+  :where([data-slot="editor-content"]) :where([data-column-drop="left"])::after {
+    inset-inline-start: calc(-2 * var(--editor-column-drop-width));
+  }
+  :where([data-slot="editor-content"]) :where([data-column-drop="right"])::after {
+    inset-inline-end: calc(-2 * var(--editor-column-drop-width));
+  }
+  /* Beside a column, in the middle of the gap. */
+  :where([data-slot="editor-content"]) :where([data-node="column"][data-column-drop="left"])::after {
+    inset-inline-start: calc((var(--editor-column-gap) + var(--editor-column-drop-width)) / -2);
+  }
+  :where([data-slot="editor-content"]) :where([data-node="column"][data-column-drop="right"])::after {
+    inset-inline-end: calc((var(--editor-column-gap) + var(--editor-column-drop-width)) / -2);
+  }
+}

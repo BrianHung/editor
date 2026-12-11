@@ -20,7 +20,9 @@ npm i -E @editor-components/react@alpha @editor-components/core@alpha @editor-co
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { Editor } from "@editor-components/react";
 import "@editor-components/react/tokens.css";
-import "@editor-components/react/content.css";
+import "@editor-components/react/base.css";
+import "@editor-components/extensions/styles.css";
+import "@editor-components/code-block/styles.css";
 
 const extension = defineBasicExtension();
 
@@ -33,7 +35,7 @@ export default function Page() {
 }
 ```
 
-The state and view are ProseMirror's own, and commands are ProseMirror commands. For menus, toolbars and styling, see [`@editor-components/react`](packages/react/README.md).
+Each package that draws something ships its own `styles.css`; import the ones you install, or `@editor-components/react/content.css` for every package's. The state and view are ProseMirror's own, and commands are ProseMirror commands. For menus, toolbars and styling, see [`@editor-components/react`](packages/react/README.md).
 
 ## Packages
 

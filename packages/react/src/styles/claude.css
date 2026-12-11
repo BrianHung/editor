@@ -1,225 +1,247 @@
 /*
  * Claude's prompt box, as measured: tokens and rules under `.style-claude`, so the look applies
- * only inside an element with that class. Import after tokens.css and content.css, and put the
- * class on an ancestor of the editor and on the portal its menus render in
- * (`PortalContainerProvider`). Light and dark follow `color-scheme`; a `.dark` ancestor takes the
- * shadows measured in dark.
+ * only inside an element with that class. Its rules are in the `editor-components.styles` layer,
+ * above the content's in whatever order the files are imported. Put the class on an ancestor of the
+ * editor and on the portal its menus render in (`PortalContainerProvider`). Light and dark follow
+ * `color-scheme`; a `.dark` ancestor takes the shadows measured in dark.
  */
-.style-claude {
-  /* Motion, measured in Claude: its menus, `/` and +, open and close at once; the box's shadow deepens
-   * over 200ms as it takes focus. */
-  --editor-menu-duration: 0ms;
-  --editor-menu-exit-duration: 0ms;
-  /* A long menu's edges fade over 28px where there's more to scroll, eased. */
-  --editor-menu-scroll-fade: 28px;
-  --editor-menu-scroll-fade-curve: ease;
-  --editor-composer-duration: 200ms;
-  --editor-composer-easing: ease;
-  --claude-hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
-  --claude-faint: light-dark(rgb(0 0 0 / 0.467), rgb(255 255 255 / 0.4));
-  --claude-tooltip-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(0 0 0 / 0.08);
-  /* A toolbar button's hover and open fill */
-  --claude-button-hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.075));
-  --claude-button-active: light-dark(rgb(0 0 0 / 0.145), rgb(255 255 255 / 0.144));
-  /* A button's tooltip: near-black in both modes */
-  --claude-tip-background: #0b0b0b;
-  --claude-tip-shadow: 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(11 11 11 / 0.08);
-  /* The keys' command described beside the `/` list: a tooltip in light, a raised card in dark */
-  --claude-note-background: light-dark(#0b0b0b, #303030);
-  --claude-note-foreground: light-dark(#fff, rgb(255 255 255 / 0.93));
-  --claude-note-shadow: var(--claude-tip-shadow);
-  /* What a command makes, by its color: a doc, slides, a design, a dashboard, a sheet */
-  --claude-tint-blue: light-dark(#1757ac, #6aabf1);
-  --claude-tint-orange: light-dark(#90370f, #f18a59);
-  --claude-tint-violet: light-dark(#5437b8, #a89af0);
-  --claude-tint-red: light-dark(#a42528, #f17778);
-  --claude-tint-green: light-dark(#006c10, #53c556);
-  --claude-amber: #e49c06;
-  --claude-amber-background: rgb(251 179 21 / 0.08);
-  --claude-pill-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.05));
-  --editor-font: Figtree, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --editor-foreground: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
-  --editor-font-size: 15px;
-  --editor-line-height: 21px;
-  --editor-muted: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
-  --editor-code-caption-foreground: light-dark(#737373, #a3a3a3);
-  --editor-mention-identifier-color: light-dark(#737373, #a3a3a3);
-  --editor-placeholder: var(--claude-faint);
-  --editor-code-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.075));
-  --editor-math-hover-background: light-dark(#f5f5f5, #262626);
-  --editor-code-foreground: inherit;
-  --editor-accent: #257de0;
-  --editor-drop-indicator-color: light-dark(#2563eb, #60a5fa);
-  --editor-checklist-checked-background: light-dark(#2563eb, #60a5fa);
-  --editor-file-progress-fill: light-dark(#2563eb, #60a5fa);
-  --editor-table-resize-color: light-dark(#2563eb, #60a5fa);
-  --editor-column-drop-color: light-dark(#2563eb, #60a5fa);
-  --editor-switch-checked-background: light-dark(#2563eb, #60a5fa);
-  --editor-link: light-dark(#1757ac, #6aabf1);
-  /* Skills and artifacts in the text: link-colored, no fill until selected */
-  --editor-mention-background: transparent;
-  --editor-mention-foreground: var(--editor-link);
-  --editor-mention-radius: 6px;
-  --editor-mention-padding: 0 2px;
-  --editor-mention-font-weight: 400;
-  --editor-mention-prefix-opacity: 0.5;
-  --editor-mention-selected-background: rgb(37 125 224 / 0.12);
-  --editor-border: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
-  --editor-code-separator: light-dark(#e5e5e5, #2e2e2e);
-  --editor-table-header-stuck-shadow: 0 1px 0 light-dark(#e5e5e5, #2e2e2e);
-  --editor-switch-background: light-dark(#e5e5e5, #2e2e2e);
-  --editor-menu-background: light-dark(#fff, #303030);
-  --editor-menu-border: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
-  --editor-menu-border-width: 0px;
-  --editor-menu-separator-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
-  --editor-menu-separator-height: 1px;
-  --editor-menu-foreground: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
-  --editor-menu-muted: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
-  --editor-menu-enter-foreground: light-dark(#737373, #a3a3a3);
-  --editor-menu-radius: 14px;
-  --editor-menu-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
-  --editor-toolbar-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
-  /* The keys' highlight is a blue fill; the pointer's a gray one, the row's text keeping its color.
-   * currentColor, not inherit: a custom property set to inherit takes its parent's value of itself. */
-  --editor-menu-highlight: #2476d6;
-  --editor-language-search-background: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
-  --editor-menu-highlight-foreground: #fff;
-  --editor-menu-highlight-muted: #fff;
-  --editor-menu-hover: var(--claude-hover);
-  --editor-menu-hover-foreground: currentColor;
-  --editor-menu-match-weight: 600;
-  --editor-menu-item-radius: 8px;
-  --editor-language-search-radius: 6px;
-  --editor-menu-padding-block: 6px;
-  --editor-menu-padding-inline: 6px;
-  --editor-language-search-margin: 0.25rem 0.25rem 0;
-  --editor-block-menu-search-margin: 0 0 0.25rem;
-  --editor-toolbar-padding: 0.25rem;
-  --editor-menu-font-size: 14px;
-  --editor-menu-line-height: 20px;
-  --editor-menu-width: 26.25rem;
-  --editor-menu-icon-size: 20px;
-  --editor-menu-item-icon-size: 20px;
-  --editor-menu-icon-foreground: currentColor;
-  --editor-menu-icon-background: transparent;
-  --editor-menu-icon-border: transparent;
-  --editor-menu-description-display: none;
-  --editor-toolbar-background: light-dark(#fff, #303030);
-  --editor-toolbar-border: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
-  --editor-toolbar-radius: 14px;
-  --editor-toolbar-button-size: 28px;
-  --editor-toolbar-button-radius: 8px;
-  --editor-link-input-radius: 4px;
-  --editor-toolbar-foreground: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
-  --editor-toolbar-hover: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
-  --editor-toolbar-active: light-dark(rgb(0 0 0 / 0.9), #fff);
-  --editor-toolbar-active-background: transparent;
-  --editor-composer-background: light-dark(#fff, #303030);
-  --editor-composer-border: transparent;
-  --editor-composer-focus-border: transparent;
-  --editor-composer-radius: 14px;
-  --editor-composer-shadow: 0 4px 20px rgb(0 0 0 / 0.035), 0 0 0 1px rgb(0 0 0 / 0.12);
-  --editor-composer-focus-shadow: 0 4px 20px rgb(0 0 0 / 0.075), 0 0 0 1px rgb(0 0 0 / 0.12);
-  --editor-composer-padding: 8px;
-  --editor-composer-gap: 6px;
-  --editor-composer-text-inset: 8px;
-  /* The box grows with its text to 430px, then scrolls */
-  --editor-composer-max-height: 380px;
-  --editor-send-background: #c6613f;
-  --editor-send-foreground: #fff;
-  --editor-send-radius: 8px;
-  --editor-send-size: 28px;
-  --editor-send-width: 28px;
-  /* An empty box has voice mode where send goes; a conversation's box shows Enter's key, faint */
-  --editor-send-disabled-display: none;
-  --editor-send-disabled-background: transparent;
-  --editor-send-disabled-foreground: var(--claude-faint);
-  --editor-menu-item-height: 28px;
-  --editor-menu-item-padding-x: 10px;
-  --editor-block-menu-footer-padding: 0.25rem 0.5rem;
-  --editor-menu-item-gap: 8px;
-  --editor-menu-font-weight: 435;
-  --editor-menu-icon-glyph-size: 16px;
-  --editor-menu-shortcut-size: 13px;
-  --editor-menu-separator-margin: 4px;
-  --editor-menu-max-height: 24rem;
-  --editor-menu-group-label-display: block;
-  --editor-menu-group-label-size: 13px;
-  --editor-menu-group-label-weight: 435;
-  --editor-menu-group-label-padding-top: 4px;
-  --editor-menu-group-label-line-height: 17px;
-}
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.styles;
 
-/* Lists, measured in Claude: each level 2.5em in, items 0.25em apart; bullets a disc, a circle,
- * then a square from there on; numbers 1., a., then i. from there on. */
-.style-claude [data-slot="editor-content"] {
-  --editor-list-indent: 2.5em;
-  --editor-list-item-gap: 0.25em;
-  --editor-list-bullet-4: square;
-  --editor-list-bullet-5: square;
-  --editor-list-bullet-6: square;
-  --editor-list-number-4: lower-roman;
-  --editor-list-number-5: lower-roman;
-  --editor-list-number-6: lower-roman;
-}
+@layer editor-components.styles {
+  .style-claude {
+    /* Motion, measured in Claude: its menus, `/` and +, open and close at once; the box's shadow deepens
+     * over 200ms as it takes focus. */
+    --editor-menu-duration: 0ms;
+    --editor-menu-exit-duration: 0ms;
+    /* A long menu's edges fade over 28px where there's more to scroll, eased. */
+    --editor-menu-scroll-fade: 28px;
+    --editor-menu-scroll-fade-curve: ease;
+    --editor-composer-duration: 200ms;
+    --editor-composer-easing: ease;
+    --claude-hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+    --claude-faint: light-dark(rgb(0 0 0 / 0.467), rgb(255 255 255 / 0.4));
+    --claude-tooltip-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(0 0 0 / 0.08);
+    /* A toolbar button's hover and open fill */
+    --claude-button-hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.075));
+    --claude-button-active: light-dark(rgb(0 0 0 / 0.145), rgb(255 255 255 / 0.144));
+    /* A button's tooltip: near-black in both modes */
+    --claude-tip-background: #0b0b0b;
+    --claude-tip-shadow: 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(11 11 11 / 0.08);
+    /* The keys' command described beside the `/` list: a tooltip in light, a raised card in dark */
+    --claude-note-background: light-dark(#0b0b0b, #303030);
+    --claude-note-foreground: light-dark(#fff, rgb(255 255 255 / 0.93));
+    --claude-note-shadow: var(--claude-tip-shadow);
+    /* What a command makes, by its color: a doc, slides, a design, a dashboard, a sheet */
+    --claude-tint-blue: light-dark(#1757ac, #6aabf1);
+    --claude-tint-orange: light-dark(#90370f, #f18a59);
+    --claude-tint-violet: light-dark(#5437b8, #a89af0);
+    --claude-tint-red: light-dark(#a42528, #f17778);
+    --claude-tint-green: light-dark(#006c10, #53c556);
+    --claude-amber: #e49c06;
+    --claude-amber-background: rgb(251 179 21 / 0.08);
+    --claude-pill-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.05));
+    --editor-font: Figtree, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --editor-foreground: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+    --editor-font-size: 15px;
+    --editor-line-height: 21px;
+    --editor-muted: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+    --editor-code-caption-foreground: light-dark(#737373, #a3a3a3);
+    --editor-mention-identifier-color: light-dark(#737373, #a3a3a3);
+    --editor-placeholder: var(--claude-faint);
+    --editor-code-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.075));
+    --editor-math-hover-background: light-dark(#f5f5f5, #262626);
+    --editor-code-foreground: inherit;
+    --editor-accent: #257de0;
+    --editor-drop-indicator-color: light-dark(#2563eb, #60a5fa);
+    --editor-checklist-checked-background: light-dark(#2563eb, #60a5fa);
+    --editor-file-progress-fill: light-dark(#2563eb, #60a5fa);
+    --editor-table-resize-color: light-dark(#2563eb, #60a5fa);
+    --editor-column-drop-color: light-dark(#2563eb, #60a5fa);
+    --editor-switch-checked-background: light-dark(#2563eb, #60a5fa);
+    --editor-link: light-dark(#1757ac, #6aabf1);
+    /* Skills and artifacts in the text: link-colored, no fill until selected */
+    --editor-mention-background: transparent;
+    --editor-mention-foreground: var(--editor-link);
+    --editor-mention-radius: 6px;
+    --editor-mention-padding: 0 2px;
+    --editor-mention-font-weight: 400;
+    --editor-mention-prefix-opacity: 0.5;
+    --editor-mention-selected-background: rgb(37 125 224 / 0.12);
+    --editor-border: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
+    --editor-code-separator: light-dark(#e5e5e5, #2e2e2e);
+    --editor-table-header-stuck-shadow: 0 1px 0 light-dark(#e5e5e5, #2e2e2e);
+    --editor-switch-background: light-dark(#e5e5e5, #2e2e2e);
+    --editor-menu-background: light-dark(#fff, #303030);
+    --editor-menu-border: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    --editor-menu-border-width: 0px;
+    --editor-menu-separator-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
+    --editor-menu-separator-height: 1px;
+    --editor-menu-foreground: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+    --editor-menu-muted: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+    --editor-menu-enter-foreground: light-dark(#737373, #a3a3a3);
+    --editor-menu-radius: 14px;
+    --editor-menu-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+    --editor-toolbar-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
+    /* The keys' highlight is a blue fill; the pointer's a gray one, the row's text keeping its color.
+     * currentColor, not inherit: a custom property set to inherit takes its parent's value of itself. */
+    --editor-menu-highlight: #2476d6;
+    --editor-language-search-background: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
+    --editor-menu-highlight-foreground: #fff;
+    --editor-menu-highlight-muted: #fff;
+    --editor-menu-hover: var(--claude-hover);
+    --editor-menu-hover-foreground: currentColor;
+    --editor-menu-match-weight: 600;
+    --editor-menu-item-radius: 8px;
+    --editor-language-search-radius: 6px;
+    --editor-menu-padding-block: 6px;
+    --editor-menu-padding-inline: 6px;
+    --editor-language-search-margin: 0.25rem 0.25rem 0;
+    --editor-block-menu-search-margin: 0 0 0.25rem;
+    --editor-toolbar-padding: 0.25rem;
+    --editor-menu-font-size: 14px;
+    --editor-menu-line-height: 20px;
+    --editor-menu-width: 26.25rem;
+    --editor-menu-icon-size: 20px;
+    --editor-menu-item-icon-size: 20px;
+    --editor-menu-icon-foreground: currentColor;
+    --editor-menu-icon-background: transparent;
+    --editor-menu-icon-border: transparent;
+    --editor-menu-description-display: none;
+    --editor-toolbar-background: light-dark(#fff, #303030);
+    --editor-toolbar-border: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    --editor-toolbar-radius: 14px;
+    --editor-toolbar-button-size: 28px;
+    --editor-toolbar-button-radius: 8px;
+    --editor-link-input-radius: 4px;
+    --editor-toolbar-foreground: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+    --editor-toolbar-hover: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));
+    --editor-toolbar-active: light-dark(rgb(0 0 0 / 0.9), #fff);
+    --editor-toolbar-active-background: transparent;
+    --editor-composer-background: light-dark(#fff, #303030);
+    --editor-composer-border: transparent;
+    --editor-composer-focus-border: transparent;
+    --editor-composer-radius: 14px;
+    --editor-composer-shadow: 0 4px 20px rgb(0 0 0 / 0.035), 0 0 0 1px rgb(0 0 0 / 0.12);
+    --editor-composer-focus-shadow: 0 4px 20px rgb(0 0 0 / 0.075), 0 0 0 1px rgb(0 0 0 / 0.12);
+    --editor-composer-padding: 8px;
+    --editor-composer-gap: 6px;
+    --editor-composer-text-inset: 8px;
+    /* The box grows with its text to 430px, then scrolls */
+    --editor-composer-max-height: 380px;
+    --editor-send-background: #c6613f;
+    --editor-send-foreground: #fff;
+    --editor-send-radius: 8px;
+    --editor-send-size: 28px;
+    --editor-send-width: 28px;
+    /* An empty box has voice mode where send goes; a conversation's box shows Enter's key, faint */
+    --editor-send-disabled-display: none;
+    --editor-send-disabled-background: transparent;
+    --editor-send-disabled-foreground: var(--claude-faint);
+    --editor-menu-item-height: 28px;
+    --editor-menu-item-padding-x: 10px;
+    --editor-block-menu-footer-padding: 0.25rem 0.5rem;
+    --editor-menu-item-gap: 8px;
+    --editor-menu-font-weight: 435;
+    --editor-menu-icon-glyph-size: 16px;
+    --editor-menu-shortcut-size: 13px;
+    --editor-menu-separator-margin: 4px;
+    --editor-menu-max-height: 24rem;
+    --editor-menu-group-label-display: block;
+    --editor-menu-group-label-size: 13px;
+    --editor-menu-group-label-weight: 435;
+    --editor-menu-group-label-padding-top: 4px;
+    --editor-menu-group-label-line-height: 17px;
+  }
 
-/* A list or a to-do after another is the next item, 0.25em on, as a flat list's are. */
-.style-claude [data-slot="editor-content"] > :is(ul, ol, [data-node="checklist_item"]) + :is(ul, ol, [data-node="checklist_item"]) {
-  margin-block-start: var(--editor-list-item-gap);
-}
+  /* Lists, measured in Claude: each level 2.5em in, items 0.25em apart; bullets a disc, a circle,
+   * then a square from there on; numbers 1., a., then i. from there on. */
+  .style-claude [data-slot="editor-content"] {
+    --editor-list-indent: 2.5em;
+    --editor-list-item-gap: 0.25em;
+    --editor-list-bullet-4: square;
+    --editor-list-bullet-5: square;
+    --editor-list-bullet-6: square;
+    --editor-list-number-4: lower-roman;
+    --editor-list-number-5: lower-roman;
+    --editor-list-number-6: lower-roman;
+  }
 
-.dark .style-claude {
-  --claude-tooltip-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(0 0 0 / 0.24);
-  --claude-note-shadow: var(--claude-tooltip-shadow);
-  --editor-menu-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
-  --editor-composer-shadow: 0 4px 20px rgb(0 0 0 / 0.035), inset 0 0 0 1px rgb(255 255 255 / 0.08);
-  --editor-composer-focus-shadow: 0 4px 20px rgb(0 0 0 / 0.075), inset 0 0 0 1px rgb(255 255 255 / 0.08);
-}
+  /* A list or a to-do after another is the next item, 0.25em on, as a flat list's are. */
+  .style-claude [data-slot="editor-content"] > :is(ul, ol, [data-node="checklist_item"]) + :is(ul, ol, [data-node="checklist_item"]) {
+    margin-block-start: var(--editor-list-item-gap);
+  }
 
-/*
- * A chip's selected fill reaches 2px past its text: a skill takes no room of its own, an artifact
- * stands 2px apart from the words around it.
- */
-.style-claude [data-slot="editor-content"] [data-node="mention"] {
-  margin: 0 -2px;
-}
-.style-claude [data-slot="editor-content"] [data-node="mention"][data-kind="page"] {
-  margin: 0;
-}
+  .dark .style-claude {
+    --claude-tooltip-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(0 0 0 / 0.24);
+    --claude-note-shadow: var(--claude-tooltip-shadow);
+    --editor-menu-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+    --editor-composer-shadow: 0 4px 20px rgb(0 0 0 / 0.035), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+    --editor-composer-focus-shadow: 0 4px 20px rgb(0 0 0 / 0.075), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  }
 
-/* In dark, the keys' row has a 1px ring inside its fill, in the link blue; in light, none */
-.style-claude [data-slot="autocomplete-item"][data-highlighted][data-focus-visible] {
-  outline: 1px solid light-dark(transparent, var(--claude-tint-blue));
-  outline-offset: -1px;
-}
+  /*
+   * A chip's selected fill reaches 2px past its text: a skill takes no room of its own, an artifact
+   * stands 2px apart from the words around it.
+   */
+  .style-claude [data-slot="editor-content"] [data-node="mention"] {
+    margin: 0 -2px;
+  }
+  .style-claude [data-slot="editor-content"] [data-node="mention"][data-kind="page"] {
+    margin: 0;
+  }
 
-/* "Type to filter", after a lone `/` */
-.style-claude [data-slot="editor-content"] .autocomplete-placeholder {
-  color: var(--editor-placeholder);
-  pointer-events: none;
-}
+  /* In dark, the keys' row has a 1px ring inside its fill, in the link blue; in light, none */
+  .style-claude [data-slot="autocomplete-item"][data-highlighted][data-focus-visible] {
+    outline: 1px solid light-dark(transparent, var(--claude-tint-blue));
+    outline-offset: -1px;
+  }
 
-/* To-dos, measured in Claude's replies: the browser's 13px box, 0.625em past the text's edge and 0.5em
- * before the text, which is 2em in (a bullet's is 2.5em); checked, in Claude's blue with a white check,
- * the text struck through and muted. */
-.style-claude [data-slot="editor-content"] [data-node="checklist_item"] {
-  gap: 0.5em;
-  padding-inline-start: 0.625em;
-}
+  /* "Type to filter", after a lone `/` */
+  .style-claude [data-slot="editor-content"] .autocomplete-placeholder {
+    color: var(--editor-placeholder);
+    pointer-events: none;
+  }
 
-.style-claude [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="task"] {
-  padding-inline-start: 2em;
-}
+  /* To-dos, measured in Claude's replies: the browser's 13px box, 0.625em past the text's edge and 0.5em
+   * before the text, which is 2em in (a bullet's is 2.5em); checked, in Claude's blue with a white check,
+   * the text struck through and muted. */
+  .style-claude [data-slot="editor-content"] [data-node="checklist_item"] {
+    gap: 0.5em;
+    padding-inline-start: 0.625em;
+  }
 
-.style-claude [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="task"] > .list-marker {
-  inset-inline-start: 0.625em;
-}
+  .style-claude [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="task"] {
+    padding-inline-start: 2em;
+  }
 
-.style-claude [data-slot="editor-content"] [data-slot="checklist-box"] {
-  box-sizing: border-box;
-  width: 13px;
-  height: 13px;
-  margin-block-start: calc((1lh - 13px) / 2);
-  border: 1px solid var(--editor-muted);
-  border-radius: 2px;
+  .style-claude [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="task"] > .list-marker {
+    inset-inline-start: 0.625em;
+  }
+
+  .style-claude [data-slot="editor-content"] [data-slot="checklist-box"] {
+    box-sizing: border-box;
+    width: 13px;
+    height: 13px;
+    margin-block-start: calc((1lh - 13px) / 2);
+    border: 1px solid var(--editor-muted);
+    border-radius: 2px;
+  }
 }

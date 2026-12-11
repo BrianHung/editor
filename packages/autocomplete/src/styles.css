@@ -1,0 +1,54 @@
+/*
+ * @editor-components/autocomplete's styles: the `/`, `@` or `:` being typed while its menu is open,
+ * from the tokens in @editor-components/react/tokens.css. Every rule is in the
+ * `editor-components.autocomplete` layer, so any CSS of yours wins. Import it with tokens.css and
+ * @editor-components/react/base.css, in any order (after tailwindcss, with Tailwind).
+ */
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.styles;
+
+@layer editor-components.autocomplete {
+  /* The `/`, `@` or `:` being typed while its menu is open, and the hint after a lone one: one chip,
+     reaching past the text by its padding. Padding on inline text doesn't move the line, and the
+     negative margins keep the text where it was. */
+  :where([data-slot="editor-content"]) :where([data-autocomplete-query], .autocomplete-placeholder) {
+    margin-inline: calc(-1 * var(--editor-autocomplete-query-padding));
+    padding: var(--editor-autocomplete-query-padding);
+    border-radius: var(--editor-autocomplete-query-radius);
+    background: var(--editor-autocomplete-query-background);
+    box-decoration-break: clone;
+  }
+  :where([data-slot="editor-content"]) :where([data-autocomplete-query]:has(+ .autocomplete-placeholder)) {
+    margin-inline-end: 0;
+    padding-inline-end: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  :where([data-slot="editor-content"]) :where([data-autocomplete-query] + .autocomplete-placeholder) {
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  :where([data-slot="editor-content"]) :where(.autocomplete-placeholder) {
+    color: var(--editor-autocomplete-placeholder-color, inherit);
+    pointer-events: none;
+  }
+}

@@ -116,7 +116,7 @@ function Icon({ d }: { d: string }) {
 
 /**
  * The header's default: the language at the start, which opens the language menu, and Copy and Wrap
- * grouped at the end (`[data-slot=code-actions]`). Unstyled but for `content.css`: compose the
+ * grouped at the end (`[data-slot=code-actions]`). Unstyled but for this package's `styles.css`: compose the
  * parts, `CodeBlockLanguageButton`, `CodeBlockCopyButton` and `CodeBlockWrapButton`, for your own.
  */
 export function CodeBlockHeader() {

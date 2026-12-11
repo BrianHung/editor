@@ -56,7 +56,7 @@ export function FileRow({ children }: { children?: ReactNode }) {
 }
 
 /**
- * A file block, on `MediaBlock`'s parts: its `FileRow` in a frame. Unstyled (`content.css` draws the
+ * A file block, on `MediaBlock`'s parts: its `FileRow` in a frame. Unstyled (`@editor-components/media/styles.css` draws the
  * icon before the name); `[data-slot=media-block][data-node=file]` has the `MediaBlock.Root` attributes.
  */
 export const FileView = forwardRef<HTMLElement, NodeViewComponentProps>(function FileView({ nodeProps: _, children: __, ...props }, ref) {

@@ -38,7 +38,7 @@ pageAttrsOf(view.state).font; // "serif"
 
 Each setting is one attribute, so two people changing different settings at once keep both changes.
 
-The editor's element gets `data-font` and `data-small-text`, which `content.css` reads: the typefaces are `--editor-page-font-serif` and `--editor-page-font-mono`, and small text is `--editor-page-small-font-size`.
+The editor's element gets `data-font` and `data-small-text`, which `@editor-components/page/styles.css` reads: the typefaces are `--editor-page-font-serif` and `--editor-page-font-mono`, and small text is `--editor-page-small-font-size`.
 
 ## Title
 
@@ -83,11 +83,11 @@ function Header() {
 | `usePageAttrs()`     | The settings and `set`, anywhere in `Editor.Root`: for a settings menu.                                               |
 | `PageHeaderLabels`   | The cover slider's name and value text, for another language: a context, `defaultPageHeaderLabels` in English.       |
 
-Saving a new position is one undoable step, however long the drag. The parts are unstyled but for what they need to work: `content.css` gives the cover (`[data-slot=page-cover]`) and an image icon `object-fit: cover`.
+Saving a new position is one undoable step, however long the drag. The parts are unstyled but for what they need to work: `styles.css` gives the cover (`[data-slot=page-cover]`) and an image icon `object-fit: cover`.
 
 ## Layout
 
-The editor's element gets `data-page`, and `data-full-width` while `fullWidth` is on. `@editor-components/react/content.css` lays a page out on a grid with named lines:
+The editor's element gets `data-page`, and `data-full-width` while `fullWidth` is on. `@editor-components/page/styles.css` lays a page out on a grid with named lines:
 
 ```
 [full-start] gutter [wide-start] … [content-start] text [content-end] … [wide-end] gutter [full-end]

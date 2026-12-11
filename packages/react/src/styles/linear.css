@@ -1,548 +1,570 @@
 /*
  * Linear's issue editor, as measured: tokens and rules under `.style-linear`, so the look applies
- * only inside an element with that class. Import after tokens.css and content.css, and put the
- * class on an ancestor of the editor and on the portal its menus render in
- * (`PortalContainerProvider`). Light and dark follow `color-scheme`; a `.dark` ancestor takes the
- * shadows measured in dark.
+ * only inside an element with that class. Its rules are in the `editor-components.styles` layer,
+ * above the content's in whatever order the files are imported. Put the class on an ancestor of the
+ * editor and on the portal its menus render in (`PortalContainerProvider`). Light and dark follow
+ * `color-scheme`; a `.dark` ancestor takes the shadows measured in dark.
  */
-.style-linear {
-  /* Motion, measured in Linear: its menus, the selection's toolbar and tooltips come and go at once. */
-  --editor-menu-duration: 0ms;
-  --editor-menu-exit-duration: 0ms;
-  --editor-font: "Inter Variable", Inter, "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --editor-foreground: light-dark(lch(19.588 1.25 282), lch(90.451 1.2 272));
-  --editor-font-mono: "Berkeley Mono", "SFMono Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
-  --editor-page-font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  --editor-font-size: 15px;
-  --editor-font-weight: 450;
-  --editor-letter-spacing: -0.1px;
-  --editor-line-height: 24px;
-  --editor-block-gap: 16px;
-  --editor-h1-size: 22px;
-  --editor-h2-size: 19px;
-  --editor-h3-size: 17px;
-  --editor-heading-weight: 600;
-  --editor-muted: light-dark(lch(64.64 1.25 282), lch(39.452 1.425 272));
-  --editor-code-caption-foreground: light-dark(#737373, #a3a3a3);
-  --editor-mention-identifier-color: light-dark(#737373, #a3a3a3);
-  --editor-placeholder: light-dark(lch(66 1 282), lch(39.452 1.425 272));
-  --editor-code-background: light-dark(lch(94.854 0.5 282), lch(14.006 0.593 272));
-  --editor-math-hover-background: light-dark(#f5f5f5, #262626);
-  --editor-code-foreground: inherit;
-  --editor-accent: lch(52.418 61.103 288.421);
-  --editor-drop-indicator-color: light-dark(#2563eb, #60a5fa);
-  --editor-file-progress-fill: light-dark(#2563eb, #60a5fa);
-  --editor-table-resize-color: light-dark(#2563eb, #60a5fa);
-  --editor-column-drop-color: light-dark(#2563eb, #60a5fa);
-  --editor-switch-checked-background: light-dark(#2563eb, #60a5fa);
-  --editor-link: light-dark(lch(52.418 61.103 288.421), lch(80 80 288.43));
-  --editor-radius: 6px;
-  --editor-border: light-dark(lch(89.84 0 282), lch(18.48 1.48 272));
-  --editor-table-header-stuck-shadow: 0 1px 0 light-dark(#e5e5e5, #2e2e2e);
-  --editor-switch-background: light-dark(#e5e5e5, #2e2e2e);
-  --editor-menu-background: light-dark(lch(100 0 282), lch(12.72 0.85 272));
-  --editor-menu-border: light-dark(lch(91.9 0 282), lch(25.68 1.93 272));
-  --editor-menu-radius: 10px;
-  /* Light; dark's is under .dark */
-  --editor-menu-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
-  --editor-menu-highlight: light-dark(lch(95 0 282), lch(20.82 1.3 272));
-  --editor-language-search-background: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
-  --editor-menu-foreground: light-dark(lch(10 0 282), lch(100 0 272));
-  --editor-menu-muted: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-  --editor-menu-enter-foreground: light-dark(#737373, #a3a3a3);
-  --editor-menu-padding-block: 4px;
-  --editor-menu-padding-inline: 4px;
-  --editor-menu-icon-size: 20px;
-  --editor-menu-icon-border: transparent;
-  --editor-menu-icon-background: transparent;
-  --editor-menu-item-radius: 6px;
-  --editor-menu-font-size: 13px;
-  --editor-language-search-font-size: 0.875rem;
-  --editor-menu-width: 240px;
-  --editor-menu-max-height: 495px;
-  --editor-menu-description-display: none;
-  --editor-menu-shortcut-display: flex;
-  /* Linear's menus show the keys, not the Markdown. */
-  --editor-menu-markdown-display: none;
-  --editor-menu-shortcut-gap: 3px;
-  --editor-avatar-background: #5e6ad2;
-  --editor-avatar-foreground: #fff;
-  --editor-avatar-radius: 9999px;
-  --editor-mention-background: transparent;
-  --editor-mention-foreground: light-dark(lch(9.794 0 282), lch(100 0 272));
-  --editor-mention-radius: 0;
-  --editor-mention-padding: 0;
-  --editor-mention-font-weight: 500;
-  --editor-toolbar-background: light-dark(lch(100 0 282), lch(12.72 0.85 272));
-  --editor-toolbar-border: light-dark(lch(86.5 0 282), lch(34.32 1.93 272));
-  --editor-toolbar-radius: 8px;
-  --editor-toolbar-border-width: 0.5px;
-  /* In light, measured on Linear's comment toolbar: its tooltips' softer, two-layer shadow. */
-  --editor-toolbar-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
-  --editor-toolbar-padding: 4px;
-  --editor-toolbar-gap: 6px;
-  --editor-toolbar-button-size: 26px;
-  --editor-toolbar-button-radius: 4px;
-  --editor-toolbar-icon-size: 16px;
-  --editor-toolbar-foreground: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-  --editor-toolbar-hover: light-dark(lch(93 0 282), lch(15.42 1.75 272));
-  --editor-toolbar-hover-foreground: light-dark(lch(20 1 282), lch(91.178 1.425 272));
-  --editor-toolbar-active-background: light-dark(lch(94.854 0.5 282), lch(18.233 1.75 272));
-  --editor-toolbar-active: light-dark(lch(9.794 0 282), lch(91.178 1.425 272));
-  --editor-composer-background: light-dark(lch(100 0 282), lch(9.232 0.85 272));
-  --editor-composer-radius: 8px;
-  --editor-composer-border: light-dark(lch(91.9 0 282), lch(16.793 1.93 272));
-  --editor-composer-border-width: 0.5px;
-  /* Focused, its border lightens over 150ms (dark). */
-  --editor-composer-duration: 150ms;
-  --editor-composer-easing: ease-in-out;
-  --editor-composer-focus-border: light-dark(lch(91.9 0 282), lch(22.193 1.93 272));
-  --editor-composer-shadow: 0 3px 6px -2px lch(0 0 0 / 0.02), 0 1px 1px lch(0 0 0 / 0.04);
-  --editor-composer-padding: 0.75rem 1rem;
-  --editor-composer-gap: 0.5rem;
-  --editor-composer-text-inset: 0;
-  --editor-composer-footer-padding: 0 2px 2px 0;
-  --editor-send-background: lch(47.918 59.303 288.421);
-  --editor-send-foreground: lch(100 5 288.421);
-  /* Empty, the button is only its arrow, in the text's color. */
-  --editor-send-disabled-background: transparent;
-  --editor-send-disabled-foreground: light-dark(lch(20 1 282), lch(63.304 1.425 272));
-  --editor-send-radius: 9999px;
-  --editor-send-size: 24px;
-  --editor-send-width: 24px;
-  --editor-send-icon-size: 14px;
-  --editor-menu-border-width: 0.5px;
-  --editor-menu-item-height: 34px;
-  --editor-menu-item-padding-x: 10px;
-  --editor-block-menu-footer-padding: 0.25rem 0.5rem;
-  --editor-menu-item-gap: 8px;
-  --editor-menu-icon-glyph-size: 16px;
-  --editor-menu-item-icon-size: 20px;
-  --editor-menu-icon-foreground: var(--editor-menu-muted);
-  --editor-menu-emoji-size: 15px;
-  --editor-menu-font-weight: 450;
-  --editor-menu-avatar-size: 18px;
-  --editor-mention-weight: 450;
-  --editor-menu-group-label-display: none;
-  --editor-menu-group-label-size: 12px;
-  --editor-menu-group-label-weight: 500;
-  --editor-menu-separator-margin: 5px;
-  --editor-menu-shortcut-size: 11px;
-  --editor-menu-shortcut-weight: 500;
-  /* Tooltips: above the button, drawn like a menu, the keys each in a box. */
-  --editor-tooltip-delay: 450ms;
-  --editor-tooltip-side: top;
-  --editor-tooltip-offset: 8px;
-  --editor-tooltip-background: var(--editor-menu-background);
-  --editor-tooltip-foreground: light-dark(lch(20 1 282), lch(91.178 1.425 272));
-  --editor-tooltip-border: var(--editor-menu-border);
-  --editor-tooltip-border-width: 0.5px;
-  --editor-tooltip-radius: 8px;
-  /* In light, measured on Linear's own tooltips: a softer, two-layer shadow. */
-  --editor-tooltip-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
-  --editor-tooltip-padding-x: 8px;
-  --editor-tooltip-padding-y: 5px;
-  --editor-tooltip-font-size: 11px;
-  --editor-tooltip-font-weight: 450;
-  --editor-tooltip-key-height: 21px;
-  --editor-tooltip-key-gap: 3px;
-  --editor-tooltip-key-padding: 4px;
-  --editor-tooltip-key-radius: 3px;
-  --editor-tooltip-key-border: light-dark(lch(91.9 0 282), lch(20.28 1.93 272));
-  --editor-tooltip-key-foreground: light-dark(lch(40 1 282), lch(64.714 1.425 272));
-  /* The code block's language menu: narrow, 32px rows, and a search you type into without seeing. */
-  --editor-language-menu-width: 176.5px;
-  --editor-language-menu-offset: 4px;
-  --editor-language-menu-max-height: 20rem;
-  --editor-language-item-height: 32px;
-  --editor-language-item-padding-x: 10px;
-}
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.styles;
 
-/* Linear filters its language list as you type, with no field to show for it. */
-.style-linear [data-slot="language-search"] {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
+@layer editor-components.styles {
+  .style-linear {
+    /* Motion, measured in Linear: its menus, the selection's toolbar and tooltips come and go at once. */
+    --editor-menu-duration: 0ms;
+    --editor-menu-exit-duration: 0ms;
+    --editor-font: "Inter Variable", Inter, "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --editor-foreground: light-dark(lch(19.588 1.25 282), lch(90.451 1.2 272));
+    --editor-font-mono: "Berkeley Mono", "SFMono Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    --editor-page-font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    --editor-font-size: 15px;
+    --editor-font-weight: 450;
+    --editor-letter-spacing: -0.1px;
+    --editor-line-height: 24px;
+    --editor-block-gap: 16px;
+    --editor-h1-size: 22px;
+    --editor-h2-size: 19px;
+    --editor-h3-size: 17px;
+    --editor-heading-weight: 600;
+    --editor-muted: light-dark(lch(64.64 1.25 282), lch(39.452 1.425 272));
+    --editor-code-caption-foreground: light-dark(#737373, #a3a3a3);
+    --editor-mention-identifier-color: light-dark(#737373, #a3a3a3);
+    --editor-placeholder: light-dark(lch(66 1 282), lch(39.452 1.425 272));
+    --editor-code-background: light-dark(lch(94.854 0.5 282), lch(14.006 0.593 272));
+    --editor-math-hover-background: light-dark(#f5f5f5, #262626);
+    --editor-code-foreground: inherit;
+    --editor-accent: lch(52.418 61.103 288.421);
+    --editor-drop-indicator-color: light-dark(#2563eb, #60a5fa);
+    --editor-file-progress-fill: light-dark(#2563eb, #60a5fa);
+    --editor-table-resize-color: light-dark(#2563eb, #60a5fa);
+    --editor-column-drop-color: light-dark(#2563eb, #60a5fa);
+    --editor-switch-checked-background: light-dark(#2563eb, #60a5fa);
+    --editor-link: light-dark(lch(52.418 61.103 288.421), lch(80 80 288.43));
+    --editor-radius: 6px;
+    --editor-border: light-dark(lch(89.84 0 282), lch(18.48 1.48 272));
+    --editor-table-header-stuck-shadow: 0 1px 0 light-dark(#e5e5e5, #2e2e2e);
+    --editor-switch-background: light-dark(#e5e5e5, #2e2e2e);
+    --editor-menu-background: light-dark(lch(100 0 282), lch(12.72 0.85 272));
+    --editor-menu-border: light-dark(lch(91.9 0 282), lch(25.68 1.93 272));
+    --editor-menu-radius: 10px;
+    /* Light; dark's is under .dark */
+    --editor-menu-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
+    --editor-menu-highlight: light-dark(lch(95 0 282), lch(20.82 1.3 272));
+    --editor-language-search-background: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
+    --editor-menu-foreground: light-dark(lch(10 0 282), lch(100 0 272));
+    --editor-menu-muted: light-dark(lch(40 1 282), lch(64.714 1.425 272));
+    --editor-menu-enter-foreground: light-dark(#737373, #a3a3a3);
+    --editor-menu-padding-block: 4px;
+    --editor-menu-padding-inline: 4px;
+    --editor-menu-icon-size: 20px;
+    --editor-menu-icon-border: transparent;
+    --editor-menu-icon-background: transparent;
+    --editor-menu-item-radius: 6px;
+    --editor-menu-font-size: 13px;
+    --editor-language-search-font-size: 0.875rem;
+    --editor-menu-width: 240px;
+    --editor-menu-max-height: 495px;
+    --editor-menu-description-display: none;
+    --editor-menu-shortcut-display: flex;
+    /* Linear's menus show the keys, not the Markdown. */
+    --editor-menu-markdown-display: none;
+    --editor-menu-shortcut-gap: 3px;
+    --editor-avatar-background: #5e6ad2;
+    --editor-avatar-foreground: #fff;
+    --editor-avatar-radius: 9999px;
+    --editor-mention-background: transparent;
+    --editor-mention-foreground: light-dark(lch(9.794 0 282), lch(100 0 272));
+    --editor-mention-radius: 0;
+    --editor-mention-padding: 0;
+    --editor-mention-font-weight: 500;
+    --editor-toolbar-background: light-dark(lch(100 0 282), lch(12.72 0.85 272));
+    --editor-toolbar-border: light-dark(lch(86.5 0 282), lch(34.32 1.93 272));
+    --editor-toolbar-radius: 8px;
+    --editor-toolbar-border-width: 0.5px;
+    /* In light, measured on Linear's comment toolbar: its tooltips' softer, two-layer shadow. */
+    --editor-toolbar-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
+    --editor-toolbar-padding: 4px;
+    --editor-toolbar-gap: 6px;
+    --editor-toolbar-button-size: 26px;
+    --editor-toolbar-button-radius: 4px;
+    --editor-toolbar-icon-size: 16px;
+    --editor-toolbar-foreground: light-dark(lch(40 1 282), lch(64.714 1.425 272));
+    --editor-toolbar-hover: light-dark(lch(93 0 282), lch(15.42 1.75 272));
+    --editor-toolbar-hover-foreground: light-dark(lch(20 1 282), lch(91.178 1.425 272));
+    --editor-toolbar-active-background: light-dark(lch(94.854 0.5 282), lch(18.233 1.75 272));
+    --editor-toolbar-active: light-dark(lch(9.794 0 282), lch(91.178 1.425 272));
+    --editor-composer-background: light-dark(lch(100 0 282), lch(9.232 0.85 272));
+    --editor-composer-radius: 8px;
+    --editor-composer-border: light-dark(lch(91.9 0 282), lch(16.793 1.93 272));
+    --editor-composer-border-width: 0.5px;
+    /* Focused, its border lightens over 150ms (dark). */
+    --editor-composer-duration: 150ms;
+    --editor-composer-easing: ease-in-out;
+    --editor-composer-focus-border: light-dark(lch(91.9 0 282), lch(22.193 1.93 272));
+    --editor-composer-shadow: 0 3px 6px -2px lch(0 0 0 / 0.02), 0 1px 1px lch(0 0 0 / 0.04);
+    --editor-composer-padding: 0.75rem 1rem;
+    --editor-composer-gap: 0.5rem;
+    --editor-composer-text-inset: 0;
+    --editor-composer-footer-padding: 0 2px 2px 0;
+    --editor-send-background: lch(47.918 59.303 288.421);
+    --editor-send-foreground: lch(100 5 288.421);
+    /* Empty, the button is only its arrow, in the text's color. */
+    --editor-send-disabled-background: transparent;
+    --editor-send-disabled-foreground: light-dark(lch(20 1 282), lch(63.304 1.425 272));
+    --editor-send-radius: 9999px;
+    --editor-send-size: 24px;
+    --editor-send-width: 24px;
+    --editor-send-icon-size: 14px;
+    --editor-menu-border-width: 0.5px;
+    --editor-menu-item-height: 34px;
+    --editor-menu-item-padding-x: 10px;
+    --editor-block-menu-footer-padding: 0.25rem 0.5rem;
+    --editor-menu-item-gap: 8px;
+    --editor-menu-icon-glyph-size: 16px;
+    --editor-menu-item-icon-size: 20px;
+    --editor-menu-icon-foreground: var(--editor-menu-muted);
+    --editor-menu-emoji-size: 15px;
+    --editor-menu-font-weight: 450;
+    --editor-menu-avatar-size: 18px;
+    --editor-mention-weight: 450;
+    --editor-menu-group-label-display: none;
+    --editor-menu-group-label-size: 12px;
+    --editor-menu-group-label-weight: 500;
+    --editor-menu-separator-margin: 5px;
+    --editor-menu-shortcut-size: 11px;
+    --editor-menu-shortcut-weight: 500;
+    /* Tooltips: above the button, drawn like a menu, the keys each in a box. */
+    --editor-tooltip-delay: 450ms;
+    --editor-tooltip-side: top;
+    --editor-tooltip-offset: 8px;
+    --editor-tooltip-background: var(--editor-menu-background);
+    --editor-tooltip-foreground: light-dark(lch(20 1 282), lch(91.178 1.425 272));
+    --editor-tooltip-border: var(--editor-menu-border);
+    --editor-tooltip-border-width: 0.5px;
+    --editor-tooltip-radius: 8px;
+    /* In light, measured on Linear's own tooltips: a softer, two-layer shadow. */
+    --editor-tooltip-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
+    --editor-tooltip-padding-x: 8px;
+    --editor-tooltip-padding-y: 5px;
+    --editor-tooltip-font-size: 11px;
+    --editor-tooltip-font-weight: 450;
+    --editor-tooltip-key-height: 21px;
+    --editor-tooltip-key-gap: 3px;
+    --editor-tooltip-key-padding: 4px;
+    --editor-tooltip-key-radius: 3px;
+    --editor-tooltip-key-border: light-dark(lch(91.9 0 282), lch(20.28 1.93 272));
+    --editor-tooltip-key-foreground: light-dark(lch(40 1 282), lch(64.714 1.425 272));
+    /* The code block's language menu: narrow, 32px rows, and a search you type into without seeing. */
+    --editor-language-menu-width: 176.5px;
+    --editor-language-menu-offset: 4px;
+    --editor-language-menu-max-height: 20rem;
+    --editor-language-item-height: 32px;
+    --editor-language-item-padding-x: 10px;
+  }
 
-/* The `@` menu: wider, with its sections' headings. */
-.style-linear [data-menu="people"] {
-  --editor-menu-width: 350px;
-  --editor-menu-group-label-display: block;
-  --editor-menu-group-label-padding: 9px 10px 4.6px;
-}
+  /* Linear filters its language list as you type, with no field to show for it. */
+  .style-linear [data-slot="language-search"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 
-/* Code colors, read with code-highlights' cssVariablesTheme: muted hues on the page's grays. Names stay the text's color. */
-.style-linear {
-  --editor-code-comment: light-dark(#8a8f98, #6b6f76);
-  --editor-code-keyword: light-dark(#8e4ec6, #c49bff);
-  --editor-code-operator: light-dark(#6f7480, #9ea3ad);
-  --editor-code-punctuation: light-dark(#6f7480, #9ea3ad);
-  --editor-code-string: light-dark(#2f8a4e, #7fd19b);
-  --editor-code-regex: light-dark(#c2581a, #f2a55c);
-  --editor-code-number: light-dark(#c2581a, #f2a55c);
-  --editor-code-constant: light-dark(#c2581a, #f2a55c);
-  --editor-code-function: light-dark(#3164d4, #8ab4ff);
-  --editor-code-type: light-dark(#b0730a, #f0c46c);
-  --editor-code-variable: currentColor;
-  --editor-code-property: light-dark(#0e7c86, #6fd3d9);
-  --editor-code-attribute: light-dark(#0e7c86, #6fd3d9);
-  --editor-code-tag: light-dark(#c93c5b, #ff8fa3);
-}
+  /* The `@` menu: wider, with its sections' headings. */
+  .style-linear [data-menu="people"] {
+    --editor-menu-width: 350px;
+    --editor-menu-group-label-display: block;
+    --editor-menu-group-label-padding: 9px 10px 4.6px;
+  }
 
-.dark .style-linear {
-  --editor-toolbar-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
-  --editor-menu-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
-  --editor-composer-shadow: 0 0.5px 1px 1px lch(0 0 0 / 0.3);
-  --editor-tooltip-shadow: var(--editor-toolbar-shadow);
-}
+  /* Code colors, read with code-highlights' cssVariablesTheme: muted hues on the page's grays. Names stay the text's color. */
+  .style-linear {
+    --editor-code-comment: light-dark(#8a8f98, #6b6f76);
+    --editor-code-keyword: light-dark(#8e4ec6, #c49bff);
+    --editor-code-operator: light-dark(#6f7480, #9ea3ad);
+    --editor-code-punctuation: light-dark(#6f7480, #9ea3ad);
+    --editor-code-string: light-dark(#2f8a4e, #7fd19b);
+    --editor-code-regex: light-dark(#c2581a, #f2a55c);
+    --editor-code-number: light-dark(#c2581a, #f2a55c);
+    --editor-code-constant: light-dark(#c2581a, #f2a55c);
+    --editor-code-function: light-dark(#3164d4, #8ab4ff);
+    --editor-code-type: light-dark(#b0730a, #f0c46c);
+    --editor-code-variable: currentColor;
+    --editor-code-property: light-dark(#0e7c86, #6fd3d9);
+    --editor-code-attribute: light-dark(#0e7c86, #6fd3d9);
+    --editor-code-tag: light-dark(#c93c5b, #ff8fa3);
+  }
 
-/* Lists, measured in Linear: items 6px apart, each level 24px in; bullets a disc and a circle by
- * turns, numbers 1., a., then i. from there on, in tabular figures; to-dos 6px apart too. */
-.style-linear [data-slot="editor-content"] {
-  --editor-list-indent: 24px;
-  --editor-list-item-gap: 6px;
-  --editor-list-bullet-3: disc;
-  --editor-list-bullet-4: circle;
-  --editor-list-bullet-5: disc;
-  --editor-list-bullet-6: circle;
-  --editor-list-number-4: lower-roman;
-  --editor-list-number-5: lower-roman;
-  --editor-list-number-6: lower-roman;
-  --editor-list-number-variant: tabular-nums;
-}
+  .dark .style-linear {
+    --editor-toolbar-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
+    --editor-menu-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
+    --editor-composer-shadow: 0 0.5px 1px 1px lch(0 0 0 / 0.3);
+    --editor-tooltip-shadow: var(--editor-toolbar-shadow);
+  }
 
-.style-linear [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="task"] {
-  padding-inline-start: var(--editor-list-indent);
-}
+  /* Lists, measured in Linear: items 6px apart, each level 24px in; bullets a disc and a circle by
+   * turns, numbers 1., a., then i. from there on, in tabular figures; to-dos 6px apart too. */
+  .style-linear [data-slot="editor-content"] {
+    --editor-list-indent: 24px;
+    --editor-list-item-gap: 6px;
+    --editor-list-bullet-3: disc;
+    --editor-list-bullet-4: circle;
+    --editor-list-bullet-5: disc;
+    --editor-list-bullet-6: circle;
+    --editor-list-number-4: lower-roman;
+    --editor-list-number-5: lower-roman;
+    --editor-list-number-6: lower-roman;
+    --editor-list-number-variant: tabular-nums;
+  }
 
-.style-linear [data-slot="editor-content"] > [data-node="checklist_item"] + [data-node="checklist_item"] {
-  margin-block-start: 6px;
-}
+  .style-linear [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="task"] {
+    padding-inline-start: var(--editor-list-indent);
+  }
 
-/* Spacing, measured in Linear: 16px between blocks of text; a list 6px under the text it follows;
- * 22px around a quote, a code block or a rule; headings 48, 32 and 24px under what's before them,
- * and 16, 16 and 6px over what follows (16px over a block after a third-level heading). */
-.style-linear [data-slot="editor-content"] > p + :is(ul, ol, [data-node="checklist_item"], .prosemirror-flat-list) {
-  margin-block-start: 6px;
-}
+  .style-linear [data-slot="editor-content"] > [data-node="checklist_item"] + [data-node="checklist_item"] {
+    margin-block-start: 6px;
+  }
 
-/* Lists of different kinds side by side are separate blocks in Linear, 16px apart; flat items of
- * another kind start a new one. */
-.style-linear [data-slot="editor-content"] > .prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"],
-.style-linear [data-slot="editor-content"] > .prosemirror-flat-list:not([data-list-kind="ordered"]) + [data-list-kind="ordered"],
-.style-linear [data-slot="editor-content"] > .prosemirror-flat-list:not([data-list-kind="task"]) + [data-list-kind="task"],
-.style-linear [data-slot="editor-content"] > .prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"] {
-  margin-block-start: 16px;
-}
+  /* Spacing, measured in Linear: 16px between blocks of text; a list 6px under the text it follows;
+   * 22px around a quote, a code block or a rule; headings 48, 32 and 24px under what's before them,
+   * and 16, 16 and 6px over what follows (16px over a block after a third-level heading). */
+  .style-linear [data-slot="editor-content"] > p + :is(ul, ol, [data-node="checklist_item"], .prosemirror-flat-list) {
+    margin-block-start: 6px;
+  }
 
-.style-linear [data-slot="editor-content"] > :is(h1, h2) + * {
-  margin-block-start: 16px;
-}
+  /* Lists of different kinds side by side are separate blocks in Linear, 16px apart; flat items of
+   * another kind start a new one. */
+  .style-linear [data-slot="editor-content"] > .prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"],
+  .style-linear [data-slot="editor-content"] > .prosemirror-flat-list:not([data-list-kind="ordered"]) + [data-list-kind="ordered"],
+  .style-linear [data-slot="editor-content"] > .prosemirror-flat-list:not([data-list-kind="task"]) + [data-list-kind="task"],
+  .style-linear [data-slot="editor-content"] > .prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"] {
+    margin-block-start: 16px;
+  }
 
-.style-linear [data-slot="editor-content"] > h3 + * {
-  margin-block-start: 6px;
-}
+  .style-linear [data-slot="editor-content"] > :is(h1, h2) + * {
+    margin-block-start: 16px;
+  }
 
-.style-linear [data-slot="editor-content"] > :is(pre, blockquote, hr) + *,
-.style-linear [data-slot="editor-content"] > * + :is(pre, blockquote, hr) {
-  margin-block-start: 22px;
-}
+  .style-linear [data-slot="editor-content"] > h3 + * {
+    margin-block-start: 6px;
+  }
 
-.style-linear [data-slot="editor-content"] > h3 + :is(pre, blockquote, hr) {
-  margin-block-start: 16px;
-}
+  .style-linear [data-slot="editor-content"] > :is(pre, blockquote, hr) + *,
+  .style-linear [data-slot="editor-content"] > * + :is(pre, blockquote, hr) {
+    margin-block-start: 22px;
+  }
 
-.style-linear [data-slot="editor-content"] > * + h1 {
-  margin-block-start: 48px;
-}
+  .style-linear [data-slot="editor-content"] > h3 + :is(pre, blockquote, hr) {
+    margin-block-start: 16px;
+  }
 
-.style-linear [data-slot="editor-content"] > * + h2 {
-  margin-block-start: 32px;
-}
+  .style-linear [data-slot="editor-content"] > * + h1 {
+    margin-block-start: 48px;
+  }
 
-.style-linear [data-slot="editor-content"] > * + h3 {
-  margin-block-start: 24px;
-}
+  .style-linear [data-slot="editor-content"] > * + h2 {
+    margin-block-start: 32px;
+  }
 
-/* Headings in the brightest text color: 22, 19 and 17px. */
-.style-linear [data-slot="editor-content"] :where(h1, h2, h3) {
-  color: light-dark(lch(9.794 0 282), lch(100 0 272));
-}
+  .style-linear [data-slot="editor-content"] > * + h3 {
+    margin-block-start: 24px;
+  }
 
-.style-linear [data-slot="editor-content"] :where(h1) {
-  line-height: 29.6px;
-  letter-spacing: -0.07px;
-}
+  /* Headings in the brightest text color: 22, 19 and 17px. */
+  .style-linear [data-slot="editor-content"] :where(h1, h2, h3) {
+    color: light-dark(lch(9.794 0 282), lch(100 0 272));
+  }
 
-.style-linear [data-slot="editor-content"] :where(h2) {
-  line-height: 28px;
-  letter-spacing: 0.05px;
-}
+  .style-linear [data-slot="editor-content"] :where(h1) {
+    line-height: 29.6px;
+    letter-spacing: -0.07px;
+  }
 
-.style-linear [data-slot="editor-content"] :where(h3) {
-  line-height: 24px;
-  letter-spacing: 0.1px;
-}
+  .style-linear [data-slot="editor-content"] :where(h2) {
+    line-height: 28px;
+    letter-spacing: 0.05px;
+  }
 
-/* A quote: a 4px rounded bar, 16px before the text. */
-.style-linear [data-slot="editor-content"] :where(blockquote) {
-  position: relative;
-  border: 0;
-  padding-inline-start: 16px;
-}
+  .style-linear [data-slot="editor-content"] :where(h3) {
+    line-height: 24px;
+    letter-spacing: 0.1px;
+  }
 
-.style-linear [data-slot="editor-content"] :where(blockquote)::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: 4px;
-  border-radius: 2px;
-  background: light-dark(lch(84.44 0 282), lch(16.32 1.48 272));
-}
+  /* A quote: a 4px rounded bar, 16px before the text. */
+  .style-linear [data-slot="editor-content"] :where(blockquote) {
+    position: relative;
+    border: 0;
+    padding-inline-start: 16px;
+  }
 
-/* Inline code: 15/16 of the text, a faint fill and a hairline ring. */
-.style-linear [data-slot="editor-content"] :where(:not(pre) > code) {
-  padding: 0.5px 0.25em;
-  border-radius: 0.2em;
-  background: light-dark(lch(20 50 286.91 / 0.05), rgb(255 255 255 / 0.075));
-  box-shadow: inset 0 0 0 0.5px light-dark(lch(84.44 0 282), lch(27.12 1.48 272));
-  font-size: 0.9375em;
-  line-height: 1.3;
-  box-decoration-break: clone;
-}
+  .style-linear [data-slot="editor-content"] :where(blockquote)::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 4px;
+    border-radius: 2px;
+    background: light-dark(lch(84.44 0 282), lch(16.32 1.48 272));
+  }
 
-/* Selected text, while the text has focus: the accent at 40%. */
-.style-linear [data-slot="editor-content"] ::selection {
-  background: light-dark(lch(53 52.26 286.91 / 0.4), lch(47.918 59.303 288.421 / 0.4));
-}
+  /* Inline code: 15/16 of the text, a faint fill and a hairline ring. */
+  .style-linear [data-slot="editor-content"] :where(:not(pre) > code) {
+    padding: 0.5px 0.25em;
+    border-radius: 0.2em;
+    background: light-dark(lch(20 50 286.91 / 0.05), rgb(255 255 255 / 0.075));
+    box-shadow: inset 0 0 0 0.5px light-dark(lch(84.44 0 282), lch(27.12 1.48 272));
+    font-size: 0.9375em;
+    line-height: 1.3;
+    box-decoration-break: clone;
+  }
 
-.style-linear [data-slot="editor-content"] :where(a) {
-  text-decoration: none;
-}
+  /* Selected text, while the text has focus: the accent at 40%. */
+  .style-linear [data-slot="editor-content"] ::selection {
+    background: light-dark(lch(53 52.26 286.91 / 0.4), lch(47.918 59.303 288.421 / 0.4));
+  }
 
-.style-linear [data-slot="editor-content"] :where(strong) {
-  font-weight: 600;
-}
+  .style-linear [data-slot="editor-content"] :where(a) {
+    text-decoration: none;
+  }
 
-.style-linear [data-slot="editor-content"] :where([data-node="checklist_item"]) {
-  gap: 10px;
-}
+  .style-linear [data-slot="editor-content"] :where(strong) {
+    font-weight: 600;
+  }
 
-.style-linear [data-slot="editor-content"] :where([data-slot="checklist-box"]) {
-  box-sizing: border-box;
-  margin-block-start: 5px;
-  width: 14px;
-  height: 14px;
-  border: 1px solid var(--editor-muted);
-  border-radius: 3px;
-  cursor: default;
-}
+  .style-linear [data-slot="editor-content"] :where([data-node="checklist_item"]) {
+    gap: 10px;
+  }
 
-/* A checked box, measured in Linear: filled with the text's color, its check (Linear's own) in the
- * page's, 1px from its start and 2px from its top; the text at 65% opacity, not struck through. */
-.style-linear [data-slot="editor-content"] {
-  --editor-checklist-checked-background: var(--editor-foreground);
-  --editor-checklist-check: light-dark(#fff, lch(5.52 0.4 272));
-}
+  .style-linear [data-slot="editor-content"] :where([data-slot="checklist-box"]) {
+    box-sizing: border-box;
+    margin-block-start: 5px;
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--editor-muted);
+    border-radius: 3px;
+    cursor: default;
+  }
 
-.style-linear
-  [data-slot="editor-content"]
-  :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
-  mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M3.47 5.708 1.884 4.122a.576.576 0 0 0-.815.815l1.996 1.994a.576.576 0 0 0 .815 0L8.931 1.883a.576.576 0 0 0-.815-.814z'/%3E%3C/svg%3E")
-    1px 2px / 10px 9px no-repeat;
-}
+  /* A checked box, measured in Linear: filled with the text's color, its check (Linear's own) in the
+   * page's, 1px from its start and 2px from its top; the text at 65% opacity, not struck through. */
+  .style-linear [data-slot="editor-content"] {
+    --editor-checklist-checked-background: var(--editor-foreground);
+    --editor-checklist-check: light-dark(#fff, lch(5.52 0.4 272));
+  }
 
-.style-linear
-  [data-slot="editor-content"]
-  :where([data-checked="true"] [data-slot="checklist-text"], .prosemirror-flat-list[data-list-checked] > .list-content > :first-child) {
-  color: inherit;
-  text-decoration: none;
-  opacity: 0.65;
-}
+  .style-linear
+    [data-slot="editor-content"]
+    :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M3.47 5.708 1.884 4.122a.576.576 0 0 0-.815.815l1.996 1.994a.576.576 0 0 0 .815 0L8.931 1.883a.576.576 0 0 0-.815-.814z'/%3E%3C/svg%3E")
+      1px 2px / 10px 9px no-repeat;
+  }
 
-/* Bullets, measured in Linear: centred in a 7.5px box 3.75px past the text's edge, with the text 24px
- * in, as a to-do's is past its 14px box. Numbers are the browser's, right-aligned against the text. */
-.style-linear [data-slot="editor-content"] ul:not([data-node="toggle_list"]) > li {
-  position: relative;
-  list-style: none;
-}
+  .style-linear
+    [data-slot="editor-content"]
+    :where([data-checked="true"] [data-slot="checklist-text"], .prosemirror-flat-list[data-list-checked] > .list-content > :first-child) {
+    color: inherit;
+    text-decoration: none;
+    opacity: 0.65;
+  }
 
-.style-linear [data-slot="editor-content"] ul:not([data-node="toggle_list"]) > li::before,
-.style-linear [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker::before {
-  content: counter(linear-list, var(--editor-list-bullet-1));
-  position: absolute;
-  inset-inline-start: calc(3.75px - var(--editor-list-indent));
-  width: 7.5px;
-  text-align: center;
-}
+  /* Bullets, measured in Linear: centred in a 7.5px box 3.75px past the text's edge, with the text 24px
+   * in, as a to-do's is past its 14px box. Numbers are the browser's, right-aligned against the text. */
+  .style-linear [data-slot="editor-content"] ul:not([data-node="toggle_list"]) > li {
+    position: relative;
+    list-style: none;
+  }
 
-.style-linear [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker {
-  display: block;
-  inset-inline-start: 0;
-  width: var(--editor-list-indent);
-  list-style: none;
-}
+  .style-linear [data-slot="editor-content"] ul:not([data-node="toggle_list"]) > li::before,
+  .style-linear [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker::before {
+    content: counter(linear-list, var(--editor-list-bullet-1));
+    position: absolute;
+    inset-inline-start: calc(3.75px - var(--editor-list-indent));
+    width: 7.5px;
+    text-align: center;
+  }
 
-.style-linear [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker::before {
-  inset-inline-start: 3.75px;
-}
+  .style-linear [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker {
+    display: block;
+    inset-inline-start: 0;
+    width: var(--editor-list-indent);
+    list-style: none;
+  }
 
-.style-linear [data-slot="editor-content"] ul ul:not([data-node="toggle_list"]) > li::before,
-.style-linear [data-slot="editor-content"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker::before {
-  content: counter(linear-list, var(--editor-list-bullet-2));
-}
+  .style-linear [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker::before {
+    inset-inline-start: 3.75px;
+  }
 
-.style-linear [data-slot="editor-content"] ul ul ul:not([data-node="toggle_list"]) > li::before,
-.style-linear
-  [data-slot="editor-content"]
-  [data-list-kind="bullet"]
-  [data-list-kind="bullet"]
-  .prosemirror-flat-list[data-list-kind="bullet"]
-  > .list-marker::before {
-  content: counter(linear-list, var(--editor-list-bullet-3));
-}
+  .style-linear [data-slot="editor-content"] ul ul:not([data-node="toggle_list"]) > li::before,
+  .style-linear [data-slot="editor-content"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker::before {
+    content: counter(linear-list, var(--editor-list-bullet-2));
+  }
 
-.style-linear [data-slot="editor-content"] ul ul ul ul:not([data-node="toggle_list"]) > li::before,
-.style-linear
-  [data-slot="editor-content"]
-  [data-list-kind="bullet"]
-  [data-list-kind="bullet"]
-  [data-list-kind="bullet"]
-  .prosemirror-flat-list[data-list-kind="bullet"]
-  > .list-marker::before {
-  content: counter(linear-list, var(--editor-list-bullet-4));
-}
+  .style-linear [data-slot="editor-content"] ul ul ul:not([data-node="toggle_list"]) > li::before,
+  .style-linear
+    [data-slot="editor-content"]
+    [data-list-kind="bullet"]
+    [data-list-kind="bullet"]
+    .prosemirror-flat-list[data-list-kind="bullet"]
+    > .list-marker::before {
+    content: counter(linear-list, var(--editor-list-bullet-3));
+  }
 
-/* The `/` or `:` being typed, while its menu is open, as a chip; `@` and its query stay plain text. */
-.style-linear [data-slot="editor-content"] :where([data-autocomplete-query]:not([data-autocomplete-query="@"])) {
-  margin: -2px -6px -2px -4px;
-  padding: 2px 6px 2px 4px;
-  border: 1px solid light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.035));
-  border-radius: 4px;
-  background: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.035));
-}
+  .style-linear [data-slot="editor-content"] ul ul ul ul:not([data-node="toggle_list"]) > li::before,
+  .style-linear
+    [data-slot="editor-content"]
+    [data-list-kind="bullet"]
+    [data-list-kind="bullet"]
+    [data-list-kind="bullet"]
+    .prosemirror-flat-list[data-list-kind="bullet"]
+    > .list-marker::before {
+    content: counter(linear-list, var(--editor-list-bullet-4));
+  }
 
-.style-linear [data-slot="editor-content"] :where(pre) {
-  border: 0.5px solid light-dark(lch(91.9 0 282), lch(16.793 1.93 272));
-  border-radius: 6px;
-  background: light-dark(lch(100 0 282), lch(9.232 0.85 272));
-  padding-inline: 16px;
-  padding-block-end: 12px;
-  font-size: 12px;
-  line-height: 20px;
-}
+  /* The `/` or `:` being typed, while its menu is open, as a chip; `@` and its query stay plain text. */
+  .style-linear [data-slot="editor-content"] :where([data-autocomplete-query]:not([data-autocomplete-query="@"])) {
+    margin: -2px -6px -2px -4px;
+    padding: 2px 6px 2px 4px;
+    border: 1px solid light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.035));
+    border-radius: 4px;
+    background: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.035));
+  }
 
-/* A code block's header, measured in Linear: not a row of its own but a pill over the block's top
- * right, 6.5px down and 10.5px in, in the block's own fill and border, shown while the block is
- * hovered: the language (12px) and round 26px buttons. */
-.style-linear [data-slot="editor-content"] {
-  /* Line numbers, measured in Linear: a gutter 20px from the code, right-aligned, in its quaternary text. */
-  --editor-code-line-numbers-display: block;
-  --editor-code-line-number-foreground: light-dark(lch(64.64 1.25 282), lch(36.975 1.2 272));
-  --editor-code-gutter-gap: 20px;
-  --editor-code-header-height: 26px;
-  --editor-code-header-hover: light-dark(lch(0 0 0 / 0.147), lch(11.933 1.75 272));
-}
+  .style-linear [data-slot="editor-content"] :where(pre) {
+    border: 0.5px solid light-dark(lch(91.9 0 282), lch(16.793 1.93 272));
+    border-radius: 6px;
+    background: light-dark(lch(100 0 282), lch(9.232 0.85 272));
+    padding-inline: 16px;
+    padding-block-end: 12px;
+    font-size: 12px;
+    line-height: 20px;
+  }
 
-.style-linear [data-slot="editor-content"] :where(pre) {
-  padding-block-start: 12px;
-}
+  /* A code block's header, measured in Linear: not a row of its own but a pill over the block's top
+   * right, 6.5px down and 10.5px in, in the block's own fill and border, shown while the block is
+   * hovered: the language (12px) and round 26px buttons. */
+  .style-linear [data-slot="editor-content"] {
+    /* Line numbers, measured in Linear: a gutter 20px from the code, right-aligned, in its quaternary text. */
+    --editor-code-line-numbers-display: block;
+    --editor-code-line-number-foreground: light-dark(lch(64.64 1.25 282), lch(36.975 1.2 272));
+    --editor-code-gutter-gap: 20px;
+    --editor-code-header-height: 26px;
+    --editor-code-header-hover: light-dark(lch(0 0 0 / 0.147), lch(11.933 1.75 272));
+  }
 
-/* The line numbers stay put while long lines scroll, measured in Linear: the code scrolls, not the
- * block, so the block's room is its gutter's and its code's: 12px above and below, the gutter 16px
- * in, and the code 16px from the right edge (16px from the left while lines wrap and the gutter hides). */
-.style-linear [data-slot="editor-content"] :where(pre[data-line-numbers]) {
-  padding: 0;
-  overflow-x: visible;
-}
-.style-linear [data-slot="editor-content"] :where(pre[data-line-numbers]) > [data-slot="code-gutter"] {
-  padding-block: 12px;
-  padding-inline-start: 16px;
-}
-.style-linear [data-slot="editor-content"] :where(pre[data-line-numbers]) > code {
-  width: auto;
-  min-width: 0;
-  overflow-x: auto;
-  padding: 12px 16px;
-  padding-inline-start: 0;
-}
-.style-linear [data-slot="editor-content"] :where(pre[data-line-numbers][data-wrap]) > code {
-  padding-inline-start: 16px;
-}
-.style-linear [data-slot="editor-content"] :where(pre[data-line-numbers]) > [data-slot="code-preview"] {
-  padding: 0 16px 12px;
-}
+  .style-linear [data-slot="editor-content"] :where(pre) {
+    padding-block-start: 12px;
+  }
 
-.style-linear [data-slot="editor-content"] [data-slot="code-header"] {
-  inset: 6px 10px auto auto;
-  justify-content: flex-end;
-  padding: 2px;
-  border: inherit;
-  border-radius: 9999px;
-  background: inherit;
-  line-height: 16px;
-  opacity: 0;
-  transition: opacity 120ms cubic-bezier(0.23, 1, 0.32, 1);
-}
+  /* The line numbers stay put while long lines scroll, measured in Linear: the code scrolls, not the
+   * block, so the block's room is its gutter's and its code's: 12px above and below, the gutter 16px
+   * in, and the code 16px from the right edge (16px from the left while lines wrap and the gutter hides). */
+  .style-linear [data-slot="editor-content"] :where(pre[data-line-numbers]) {
+    padding: 0;
+    overflow-x: visible;
+  }
+  .style-linear [data-slot="editor-content"] :where(pre[data-line-numbers]) > [data-slot="code-gutter"] {
+    padding-block: 12px;
+    padding-inline-start: 16px;
+  }
+  .style-linear [data-slot="editor-content"] :where(pre[data-line-numbers]) > code {
+    width: auto;
+    min-width: 0;
+    overflow-x: auto;
+    padding: 12px 16px;
+    padding-inline-start: 0;
+  }
+  .style-linear [data-slot="editor-content"] :where(pre[data-line-numbers][data-wrap]) > code {
+    padding-inline-start: 16px;
+  }
+  .style-linear [data-slot="editor-content"] :where(pre[data-line-numbers]) > [data-slot="code-preview"] {
+    padding: 0 16px 12px;
+  }
 
-.style-linear [data-slot="editor-content"] :is(pre:hover, pre:focus-within, pre[data-menu-open]) > [data-slot="code-header"] {
-  opacity: 1;
-}
-
-@media (hover: none) {
   .style-linear [data-slot="editor-content"] [data-slot="code-header"] {
+    inset: 6px 10px auto auto;
+    justify-content: flex-end;
+    padding: 2px;
+    border: inherit;
+    border-radius: 9999px;
+    background: inherit;
+    line-height: 16px;
+    opacity: 0;
+    transition: opacity 120ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .style-linear [data-slot="editor-content"] :is(pre:hover, pre:focus-within, pre[data-menu-open]) > [data-slot="code-header"] {
     opacity: 1;
   }
-}
 
-.style-linear [data-slot="editor-content"] [data-slot="code-header"] button {
-  border-radius: 9999px;
-  color: light-dark(lch(19.588 1.25 282), lch(90.451 1.2 272));
-}
+  @media (hover: none) {
+    .style-linear [data-slot="editor-content"] [data-slot="code-header"] {
+      opacity: 1;
+    }
+  }
 
-.style-linear [data-slot="editor-content"] [data-slot="code-header"] [data-slot="code-language"] {
-  padding-inline: 8px;
-  color: light-dark(lch(40 1 282), lch(63.304 1.425 272));
-}
+  .style-linear [data-slot="editor-content"] [data-slot="code-header"] button {
+    border-radius: 9999px;
+    color: light-dark(lch(19.588 1.25 282), lch(90.451 1.2 272));
+  }
 
-.style-linear [data-slot="editor-content"] [data-slot="code-actions"] button {
-  width: 26px;
-  padding: 0;
-}
+  .style-linear [data-slot="editor-content"] [data-slot="code-header"] [data-slot="code-language"] {
+    padding-inline: 8px;
+    color: light-dark(lch(40 1 282), lch(63.304 1.425 272));
+  }
 
-/* Its icons are muted until hovered, and Delete ends the row after a 1×16px rule, 2px either side
- * (dark lch(17.873 1.93 272), measured; light a step past the block's border). */
-.style-linear [data-slot="editor-content"] {
-  --editor-code-delete-display: flex;
-  --editor-code-separator: light-dark(lch(89 0 282), lch(17.873 1.93 272));
-}
+  .style-linear [data-slot="editor-content"] [data-slot="code-actions"] button {
+    width: 26px;
+    padding: 0;
+  }
 
-.style-linear [data-slot="editor-content"] [data-slot="code-actions"] button {
-  color: light-dark(lch(40 1 282), lch(63.304 1.425 272));
-}
+  /* Its icons are muted until hovered, and Delete ends the row after a 1×16px rule, 2px either side
+   * (dark lch(17.873 1.93 272), measured; light a step past the block's border). */
+  .style-linear [data-slot="editor-content"] {
+    --editor-code-delete-display: flex;
+    --editor-code-separator: light-dark(lch(89 0 282), lch(17.873 1.93 272));
+  }
 
-.style-linear [data-slot="editor-content"] [data-slot="code-actions"] button:hover {
-  color: light-dark(lch(19.588 1.25 282), lch(90.826 1.425 272));
-}
+  .style-linear [data-slot="editor-content"] [data-slot="code-actions"] button {
+    color: light-dark(lch(40 1 282), lch(63.304 1.425 272));
+  }
 
-/* An issue mention: a grey pill of its status, its identifier (muted) and its title. */
-.style-linear [data-slot="editor-content"] [data-node="mention"][data-kind="issue"] {
-  --editor-mention-icon-size: 15px;
-  --editor-mention-icon-gap: 4px;
-  --editor-mention-identifier-color: light-dark(lch(40 1 282), lch(62 1.2 272));
-  border-radius: 4px;
-  padding: 1.5px 4.5px 1.5px 3px;
-  background: light-dark(lch(93 0 282), lch(16 1.3 272));
-  color: light-dark(lch(20 1 282), lch(90 1.2 272));
-  font-weight: 450;
-}
-.style-linear [data-slot="editor-content"] [data-node="mention"][data-kind="issue"] [data-slot="mention-icon"] svg {
-  width: 15px;
-  height: 15px;
+  .style-linear [data-slot="editor-content"] [data-slot="code-actions"] button:hover {
+    color: light-dark(lch(19.588 1.25 282), lch(90.826 1.425 272));
+  }
+
+  /* An issue mention: a grey pill of its status, its identifier (muted) and its title. */
+  .style-linear [data-slot="editor-content"] [data-node="mention"][data-kind="issue"] {
+    --editor-mention-icon-size: 15px;
+    --editor-mention-icon-gap: 4px;
+    --editor-mention-identifier-color: light-dark(lch(40 1 282), lch(62 1.2 272));
+    border-radius: 4px;
+    padding: 1.5px 4.5px 1.5px 3px;
+    background: light-dark(lch(93 0 282), lch(16 1.3 272));
+    color: light-dark(lch(20 1 282), lch(90 1.2 272));
+    font-weight: 450;
+  }
+  .style-linear [data-slot="editor-content"] [data-node="mention"][data-kind="issue"] [data-slot="mention-icon"] svg {
+    width: 15px;
+    height: 15px;
+  }
 }

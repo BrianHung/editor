@@ -37,9 +37,11 @@ CSS tokens for the style, and components you copy into your project and own.
      portal bolted onto ProseMirror's DOM.
 5. **Unstyled parts, tokens, copied styles.** As emoji-components does it:
    - The React package ships behaviour, ARIA and `data-*` state, with no classes.
-   - The style is CSS variables: `tokens.css` sets each with a light and dark default, `content.css`
-     styles the text from them with no specificity, `theme.css` makes them Tailwind utilities, and
-     `shadcn.css` takes them from a shadcn theme. A style is a dozen tokens.
+   - The style is CSS variables: `tokens.css` sets each with a light and dark default, `base.css`
+     styles the text from them with no specificity and each package's `styles.css` what it draws,
+     `theme.css` makes them Tailwind utilities, and `shadcn.css` takes them from a shadcn theme. A
+     style is a dozen tokens. Every rule is in a cascade layer under `editor-components`, so an
+     app's own CSS wins without fighting specificity or import order.
    - Components are in a shadcn registry, written with the token utilities. You copy them into your
      app and change them freely, as with shadcn/ui.
    - We don't position, dismiss or trap focus ourselves. What floats is a hook with `open` and an
@@ -172,8 +174,8 @@ The layers, from the bottom up. The [README](README.md) lists every package.
 |---|---|---|
 | `@editor-components/core` | `union`, facets, priority, `resolve`, `createState`, command creators and helpers over a state or view | any JS, ProseMirror only |
 | `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/list`, `/link`), and `defineBasicExtension()` in `/basic`, the one entry that needs `code-block` | any JS |
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, anchors for popovers (`VirtualAnchor`), and `tokens.css`, `content.css`, `theme.css`, `shadcn.css` | React |
-| Feature packages | One package per feature that needs its own dependencies or UI: `code-block`, `table`, `math`, `media`, `autocomplete`, `toolbar`, `link-popover`, `block-handle` and more. Each has a root entry in plain TypeScript and, where it draws UI, a `/react` entry | any JS, React for `/react` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, anchors for popovers (`VirtualAnchor`), and `tokens.css`, `base.css`, `content.css` (every package's styles), `theme.css`, `shadcn.css` | React |
+| Feature packages | One package per feature that needs its own dependencies or UI: `code-block`, `table`, `math`, `media`, `autocomplete`, `toolbar`, `link-popover`, `block-handle` and more. Each has a root entry in plain TypeScript and, where it draws UI, a `/react` entry and a `styles.css` | any JS, React for `/react` |
 | `apps/demo/registry` | Components for the shadcn CLI, written with the token utilities and Base UI: a page editor, a message box, toolbars and menus | your app |
 
 ## ProseMirror internals we depend on

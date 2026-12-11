@@ -9,7 +9,7 @@ const setFocused = defineEffect<boolean>();
 /**
  * Keeps selected text visible while focus is elsewhere: in a link field, a color menu, a comment.
  * While the text doesn't have focus, a selection is drawn as `data-inactive-selection` spans, which
- * `content.css` shades with `--editor-inactive-selection`.
+ * `@editor-components/extensions/styles.css` shades with `--editor-inactive-selection`.
  */
 export function defineInactiveSelection() {
   return definePlugin(

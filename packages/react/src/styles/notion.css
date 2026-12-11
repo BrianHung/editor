@@ -1,550 +1,573 @@
 /*
  * Notion's page, as measured: tokens and rules under `.style-notion`, so the look applies only
- * inside an element with that class. Import after tokens.css and content.css, and put the class on
- * an ancestor of the editor and on the portal its menus render in (`PortalContainerProvider`).
- * Light and dark follow `color-scheme`; a `.dark` ancestor takes the shadows measured in dark.
+ * inside an element with that class. Its rules are in the `editor-components.styles` layer, above
+ * the content's in whatever order the files are imported. Put the class on an ancestor of the
+ * editor and on the portal its menus render in (`PortalContainerProvider`). Light and dark follow
+ * `color-scheme`; a `.dark` ancestor takes the shadows measured in dark.
  */
-.style-notion {
-  --editor-font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, Arial, sans-serif;
-  --editor-foreground: light-dark(#2c2c2b, #f0efed);
-  --editor-font-size: 16px;
-  --editor-line-height: 1.5;
-  --editor-h1-size: 1.875em;
-  --editor-h2-size: 1.5em;
-  --editor-h3-size: 1.25em;
-  --editor-heading-weight: 600;
-  /* A page's title, Small text, and the Serif and Mono faces (see the page, below). */
-  --editor-page-font-serif: Lyon-Text, Georgia, ui-serif, serif;
-  --editor-page-font-mono: iawriter-mono, Nitti, Menlo, Courier, monospace;
-  --editor-page-small-font-size: 14px;
-  --editor-page-title-size: 40px;
-  --editor-page-title-weight: 700;
-  /* The page's header: see "The page" below. */
-  --editor-page-cover-height: min(30vh, 280px);
-  --editor-page-icon-size: 78px;
-  --editor-page-icon-overlap: 42px;
-  --editor-page-header-padding: 80px;
-  --editor-page-icon-padding: 96px;
-  --editor-muted: light-dark(rgb(55 53 47 / 0.5), rgb(255 255 255 / 0.28));
-  --editor-mention-identifier-color: light-dark(#737373, #a3a3a3);
-  --editor-font-mono: SFMono-Regular, Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace;
-  --editor-code-background: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-  --editor-math-hover-background: light-dark(#f5f5f5, #262626);
-  /* Notion's #cf5148, a step darker in light and lighter in dark, for 4.5:1 on the code's fill */
-  --editor-code-foreground: light-dark(#bc4a41, #d66961);
-  --editor-accent: #2383e2;
-  --editor-drop-indicator-color: light-dark(#2563eb, #60a5fa);
-  --editor-checklist-checked-background: light-dark(#2563eb, #60a5fa);
-  --editor-file-progress-fill: light-dark(#2563eb, #60a5fa);
-  --editor-column-drop-color: light-dark(#2563eb, #60a5fa);
-  --editor-link: inherit;
-  --editor-radius: 4px;
-  /* Light, measured in Notion: a table's rules (--c-borPri) and an empty block's placeholder (--ca-texDisTra).
-   * Dark rules are #383836, a cell's computed border in coauthor's docs/parity/notion-page.notion.json
-   * (2026-12-03), the ring around Notion's menus too. */
-  --editor-border: light-dark(#e6e5e3, #383836);
-  --editor-code-separator: light-dark(#e5e5e5, #2e2e2e);
-  --editor-table-header-stuck-shadow: 0 1px 0 light-dark(#e5e5e5, #2e2e2e);
-  --editor-placeholder: light-dark(rgb(21 14 0 / 0.286), rgb(255 252 235 / 0.306));
-  /* The menus, measured in Notion: rows 32px tall 1px apart, a 20px icon, 14px labels, 12px
-   * shortcuts and headings, a ring and two shadows for a border. */
-  /* A table's "+" bars, measured in Notion (dark): 16px thick, 8px from the table, a 4px radius and
-   * a 1px rule, a 12px "+", the menus' hover; light measured too. */
-  --editor-table-add-size: 16px;
-  --editor-table-add-offset: 8px;
-  --editor-table-add-radius: 4px;
-  --editor-table-add-border: light-dark(#e6e5e3, #383836);
-  --editor-table-add-hover: var(--editor-menu-highlight);
-  --editor-table-add-foreground: light-dark(#8e8b86, #ada9a3);
-  --editor-table-add-icon-size: 12px;
-  /* The page and its tables: see "The page" and "Tables" below. */
-  --editor-page-content-width: 708px;
-  --editor-page-wide-width: 708px;
-  --editor-table-width: 0px;
-  --editor-table-column-width: 120px;
-  --editor-table-cell-padding: 7px 9px;
-  --editor-table-resize-width: 3px;
-  --editor-table-resize-color: #2383e2;
-  --editor-table-scrollbar-color: rgb(125 122 117 / 0.5) transparent;
-  /* A header row or column: a light fill under text of the same weight. */
-  --editor-table-header-background: light-dark(#f7f6f3, #202020);
-  --editor-table-header-font-weight: 500;
-  /* The table of contents and the outline at the page's right edge, measured in Notion: 14px
-   * rows 30px tall, 24px a level, a 1px underline; scrolled to, a heading lands 64px down. The outline:
-   * lines 2px tall, 16/12/8px wide by level, the one being read lit (with a glow in dark); its list a
-   * 232px card, 13px rows 12px a level. */
-  --editor-toc-foreground: #7d7a75;
-  --editor-toc-font-size: 14px;
-  --editor-toc-indent: 24px;
-  --editor-toc-underline: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
-  --editor-toc-hover: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-  --editor-toc-target-background: rgb(35 131 226 / 0.14);
-  --editor-heading-scroll-margin: 64px;
-  --editor-outline-line: light-dark(rgb(28 19 1 / 0.11), rgb(255 252 235 / 0.306));
-  --editor-outline-line-active: light-dark(#32302c, #d3d3d3);
-  --editor-outline-line-glow: 0 0 3px light-dark(transparent, #d3d3d3);
-  --editor-outline-background: light-dark(#fff, #191919);
-  --editor-outline-radius: 14px;
-  --editor-outline-foreground: light-dark(#7d7a75, #ada9a3);
-  --editor-outline-hover-foreground: light-dark(#2c2c2b, #f0efed);
-  --editor-outline-hover-background: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
-  --editor-outline-active-foreground: #2783de;
-  --editor-menu-background: light-dark(#fff, #252525);
-  --editor-menu-border: transparent;
-  --editor-menu-border-width: 0px;
-  --editor-menu-radius: 10px;
-  --editor-menu-highlight: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-  --editor-menu-foreground: light-dark(#2c2c2b, #f0efed);
-  /* Notion's #a19e99 and #7d7a75, moved to 4.5:1 on the menu and its highlight */
-  --editor-menu-muted: light-dark(#716f6b, #999793);
-  --editor-menu-enter-foreground: light-dark(#737373, #a3a3a3);
-  --editor-menu-padding-block: 4px;
-  --editor-menu-padding-inline: 4px;
-  --editor-menu-font-size: 14px;
-  --editor-menu-line-height: 1.2;
-  --editor-menu-icon-size: 2.875rem;
-  --editor-menu-icon-radius: 4px;
-  --editor-menu-icon-border: light-dark(rgb(55 53 47 / 0.09), rgb(255 255 255 / 0.094));
-  --editor-menu-icon-background: light-dark(#fff, #191919);
-  --editor-menu-icon-foreground: light-dark(#383836, #e6e5e3);
-  --editor-menu-item-icon-size: 20px;
-  --editor-menu-item-height: 32px;
-  --editor-menu-item-spacing: 1px;
-  --editor-menu-item-padding-x: 8px;
-  --editor-menu-item-gap: 8px;
-  --editor-menu-item-radius: 6px;
-  --editor-menu-width: 324px;
-  --editor-menu-max-height: 448px;
-  --editor-menu-trigger-gap: 6.5px;
-  --editor-menu-trigger-shift: -1px;
-  --editor-menu-group-label-size: 12px;
-  --editor-menu-group-label-weight: 500;
-  --editor-menu-group-label-color: light-dark(#797671, #ada9a3);
-  --editor-menu-group-label-padding: 6px 8px 8px;
-  --editor-menu-label-padding: 6px 8px 8px;
-  /* Each color swatch has a 1px inner ring tinted by its color; the colors themselves are palette.ts */
-  --editor-swatch-ring: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
-  --editor-swatch-ring-gray: var(--editor-swatch-ring);
-  --editor-swatch-ring-brown: light-dark(rgb(127 51 0 / 0.157), rgb(255 177 129 / 0.192));
-  --editor-swatch-ring-orange: light-dark(rgb(196 88 0 / 0.204), rgb(255 147 75 / 0.28));
-  --editor-swatch-ring-yellow: light-dark(rgb(209 156 0 / 0.282), rgb(255 205 75 / 0.24));
-  --editor-swatch-ring-green: light-dark(rgb(0 96 38 / 0.157), rgb(108 255 172 / 0.157));
-  --editor-swatch-ring-blue: light-dark(rgb(0 118 217 / 0.204), rgb(67 155 255 / 0.24));
-  --editor-swatch-ring-purple: light-dark(rgb(92 0 163 / 0.14), rgb(200 125 255 / 0.2));
-  --editor-swatch-ring-pink: light-dark(rgb(183 0 78 / 0.153), rgb(255 103 177 / 0.23));
-  --editor-swatch-ring-red: light-dark(rgb(206 24 0 / 0.165), rgb(255 104 92 / 0.24));
-  --editor-swatch-checked-ring: light-dark(rgb(44 44 43), rgb(95 94 89));
-  --editor-menu-separator-color: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
-  --editor-menu-separator-height: 1px;
-  --editor-menu-separator-inset: 8px;
-  --editor-menu-separator-margin: 9px;
-  --editor-menu-separator-margin-after: 7px;
-  --editor-menu-shortcut-display: flex;
-  --editor-menu-shortcut-size: 12px;
-  --editor-menu-detail-size: 12px;
-  --editor-menu-badge-background: light-dark(rgb(0 124 215 / 0.094), rgb(67 155 255 / 0.24));
-  --editor-menu-badge-foreground: #2783de;
-  --editor-menu-skeleton: light-dark(rgb(55 53 47 / 0.06), rgb(255 255 255 / 0.055));
-  --editor-menu-skeleton-height: 35px;
-  /* The highlighted block's preview: a dark card in both modes, over the menu's right edge. */
-  --editor-menu-preview-display: block;
-  --editor-menu-preview-gap: -13px;
-  --editor-menu-preview-width: 156px;
-  --editor-menu-preview-radius: 6px;
-  --editor-menu-preview-border-width: 0px;
-  --editor-menu-preview-padding: 9px 8px;
-  --editor-menu-preview-background: #2c2c2b;
-  --editor-menu-preview-foreground: #f0efed;
-  --editor-menu-preview-shadow: rgb(0 0 0 / 0.08) 0 4px 12px -2px, rgb(255 255 255 / 0.05) 0 0 0 1px inset;
-  /* A phone has no room beside the menu, and no pointer to show a preview for. */
-  @media (max-width: 639px) {
-    --editor-menu-preview-display: none;
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.styles;
+
+@layer editor-components.styles {
+  .style-notion {
+    --editor-font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, Arial, sans-serif;
+    --editor-foreground: light-dark(#2c2c2b, #f0efed);
+    --editor-font-size: 16px;
+    --editor-line-height: 1.5;
+    --editor-h1-size: 1.875em;
+    --editor-h2-size: 1.5em;
+    --editor-h3-size: 1.25em;
+    --editor-heading-weight: 600;
+    /* A page's title, Small text, and the Serif and Mono faces (see the page, below). */
+    --editor-page-font-serif: Lyon-Text, Georgia, ui-serif, serif;
+    --editor-page-font-mono: iawriter-mono, Nitti, Menlo, Courier, monospace;
+    --editor-page-small-font-size: 14px;
+    --editor-page-title-size: 40px;
+    --editor-page-title-weight: 700;
+    /* The page's header: see "The page" below. */
+    --editor-page-cover-height: min(30vh, 280px);
+    --editor-page-icon-size: 78px;
+    --editor-page-icon-overlap: 42px;
+    --editor-page-header-padding: 80px;
+    --editor-page-icon-padding: 96px;
+    --editor-muted: light-dark(rgb(55 53 47 / 0.5), rgb(255 255 255 / 0.28));
+    --editor-mention-identifier-color: light-dark(#737373, #a3a3a3);
+    --editor-font-mono: SFMono-Regular, Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace;
+    --editor-code-background: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+    --editor-math-hover-background: light-dark(#f5f5f5, #262626);
+    /* Notion's #cf5148, a step darker in light and lighter in dark, for 4.5:1 on the code's fill */
+    --editor-code-foreground: light-dark(#bc4a41, #d66961);
+    --editor-accent: #2383e2;
+    --editor-drop-indicator-color: light-dark(#2563eb, #60a5fa);
+    --editor-checklist-checked-background: light-dark(#2563eb, #60a5fa);
+    --editor-file-progress-fill: light-dark(#2563eb, #60a5fa);
+    --editor-column-drop-color: light-dark(#2563eb, #60a5fa);
+    --editor-link: inherit;
+    --editor-radius: 4px;
+    /* Light, measured in Notion: a table's rules (--c-borPri) and an empty block's placeholder (--ca-texDisTra).
+     * Dark rules are #383836, a cell's computed border in coauthor's docs/parity/notion-page.notion.json
+     * (2026-12-03), the ring around Notion's menus too. */
+    --editor-border: light-dark(#e6e5e3, #383836);
+    --editor-code-separator: light-dark(#e5e5e5, #2e2e2e);
+    --editor-table-header-stuck-shadow: 0 1px 0 light-dark(#e5e5e5, #2e2e2e);
+    --editor-placeholder: light-dark(rgb(21 14 0 / 0.286), rgb(255 252 235 / 0.306));
+    /* The menus, measured in Notion: rows 32px tall 1px apart, a 20px icon, 14px labels, 12px
+     * shortcuts and headings, a ring and two shadows for a border. */
+    /* A table's "+" bars, measured in Notion (dark): 16px thick, 8px from the table, a 4px radius and
+     * a 1px rule, a 12px "+", the menus' hover; light measured too. */
+    --editor-table-add-size: 16px;
+    --editor-table-add-offset: 8px;
+    --editor-table-add-radius: 4px;
+    --editor-table-add-border: light-dark(#e6e5e3, #383836);
+    --editor-table-add-hover: var(--editor-menu-highlight);
+    --editor-table-add-foreground: light-dark(#8e8b86, #ada9a3);
+    --editor-table-add-icon-size: 12px;
+    /* The page and its tables: see "The page" and "Tables" below. */
+    --editor-page-content-width: 708px;
+    --editor-page-wide-width: 708px;
+    --editor-table-width: 0px;
+    --editor-table-column-width: 120px;
+    --editor-table-cell-padding: 7px 9px;
+    --editor-table-resize-width: 3px;
+    --editor-table-resize-color: #2383e2;
+    --editor-table-scrollbar-color: rgb(125 122 117 / 0.5) transparent;
+    /* A header row or column: a light fill under text of the same weight. */
+    --editor-table-header-background: light-dark(#f7f6f3, #202020);
+    --editor-table-header-font-weight: 500;
+    /* The table of contents and the outline at the page's right edge, measured in Notion: 14px
+     * rows 30px tall, 24px a level, a 1px underline; scrolled to, a heading lands 64px down. The outline:
+     * lines 2px tall, 16/12/8px wide by level, the one being read lit (with a glow in dark); its list a
+     * 232px card, 13px rows 12px a level. */
+    --editor-toc-foreground: #7d7a75;
+    --editor-toc-font-size: 14px;
+    --editor-toc-indent: 24px;
+    --editor-toc-underline: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
+    --editor-toc-hover: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
+    --editor-toc-target-background: rgb(35 131 226 / 0.14);
+    --editor-heading-scroll-margin: 64px;
+    --editor-outline-line: light-dark(rgb(28 19 1 / 0.11), rgb(255 252 235 / 0.306));
+    --editor-outline-line-active: light-dark(#32302c, #d3d3d3);
+    --editor-outline-line-glow: 0 0 3px light-dark(transparent, #d3d3d3);
+    --editor-outline-background: light-dark(#fff, #191919);
+    --editor-outline-radius: 14px;
+    --editor-outline-foreground: light-dark(#7d7a75, #ada9a3);
+    --editor-outline-hover-foreground: light-dark(#2c2c2b, #f0efed);
+    --editor-outline-hover-background: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
+    --editor-outline-active-foreground: #2783de;
+    --editor-menu-background: light-dark(#fff, #252525);
+    --editor-menu-border: transparent;
+    --editor-menu-border-width: 0px;
+    --editor-menu-radius: 10px;
+    --editor-menu-highlight: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
+    --editor-menu-foreground: light-dark(#2c2c2b, #f0efed);
+    /* Notion's #a19e99 and #7d7a75, moved to 4.5:1 on the menu and its highlight */
+    --editor-menu-muted: light-dark(#716f6b, #999793);
+    --editor-menu-enter-foreground: light-dark(#737373, #a3a3a3);
+    --editor-menu-padding-block: 4px;
+    --editor-menu-padding-inline: 4px;
+    --editor-menu-font-size: 14px;
+    --editor-menu-line-height: 1.2;
+    --editor-menu-icon-size: 2.875rem;
+    --editor-menu-icon-radius: 4px;
+    --editor-menu-icon-border: light-dark(rgb(55 53 47 / 0.09), rgb(255 255 255 / 0.094));
+    --editor-menu-icon-background: light-dark(#fff, #191919);
+    --editor-menu-icon-foreground: light-dark(#383836, #e6e5e3);
+    --editor-menu-item-icon-size: 20px;
+    --editor-menu-item-height: 32px;
+    --editor-menu-item-spacing: 1px;
+    --editor-menu-item-padding-x: 8px;
+    --editor-menu-item-gap: 8px;
+    --editor-menu-item-radius: 6px;
+    --editor-menu-width: 324px;
+    --editor-menu-max-height: 448px;
+    --editor-menu-trigger-gap: 6.5px;
+    --editor-menu-trigger-shift: -1px;
+    --editor-menu-group-label-size: 12px;
+    --editor-menu-group-label-weight: 500;
+    --editor-menu-group-label-color: light-dark(#797671, #ada9a3);
+    --editor-menu-group-label-padding: 6px 8px 8px;
+    --editor-menu-label-padding: 6px 8px 8px;
+    /* Each color swatch has a 1px inner ring tinted by its color; the colors themselves are palette.ts */
+    --editor-swatch-ring: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
+    --editor-swatch-ring-gray: var(--editor-swatch-ring);
+    --editor-swatch-ring-brown: light-dark(rgb(127 51 0 / 0.157), rgb(255 177 129 / 0.192));
+    --editor-swatch-ring-orange: light-dark(rgb(196 88 0 / 0.204), rgb(255 147 75 / 0.28));
+    --editor-swatch-ring-yellow: light-dark(rgb(209 156 0 / 0.282), rgb(255 205 75 / 0.24));
+    --editor-swatch-ring-green: light-dark(rgb(0 96 38 / 0.157), rgb(108 255 172 / 0.157));
+    --editor-swatch-ring-blue: light-dark(rgb(0 118 217 / 0.204), rgb(67 155 255 / 0.24));
+    --editor-swatch-ring-purple: light-dark(rgb(92 0 163 / 0.14), rgb(200 125 255 / 0.2));
+    --editor-swatch-ring-pink: light-dark(rgb(183 0 78 / 0.153), rgb(255 103 177 / 0.23));
+    --editor-swatch-ring-red: light-dark(rgb(206 24 0 / 0.165), rgb(255 104 92 / 0.24));
+    --editor-swatch-checked-ring: light-dark(rgb(44 44 43), rgb(95 94 89));
+    --editor-menu-separator-color: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
+    --editor-menu-separator-height: 1px;
+    --editor-menu-separator-inset: 8px;
+    --editor-menu-separator-margin: 9px;
+    --editor-menu-separator-margin-after: 7px;
+    --editor-menu-shortcut-display: flex;
+    --editor-menu-shortcut-size: 12px;
+    --editor-menu-detail-size: 12px;
+    --editor-menu-badge-background: light-dark(rgb(0 124 215 / 0.094), rgb(67 155 255 / 0.24));
+    --editor-menu-badge-foreground: #2783de;
+    --editor-menu-skeleton: light-dark(rgb(55 53 47 / 0.06), rgb(255 255 255 / 0.055));
+    --editor-menu-skeleton-height: 35px;
+    /* The highlighted block's preview: a dark card in both modes, over the menu's right edge. */
+    --editor-menu-preview-display: block;
+    --editor-menu-preview-gap: -13px;
+    --editor-menu-preview-width: 156px;
+    --editor-menu-preview-radius: 6px;
+    --editor-menu-preview-border-width: 0px;
+    --editor-menu-preview-padding: 9px 8px;
+    --editor-menu-preview-background: #2c2c2b;
+    --editor-menu-preview-foreground: #f0efed;
+    --editor-menu-preview-shadow: rgb(0 0 0 / 0.08) 0 4px 12px -2px, rgb(255 255 255 / 0.05) 0 0 0 1px inset;
+    /* A phone has no room beside the menu, and no pointer to show a preview for. */
+    @media (max-width: 639px) {
+      --editor-menu-preview-display: none;
+    }
+    /* Tooltips: a dark card in both modes, under the button, after a third of a second. */
+    --editor-tooltip-delay: 330ms;
+    --editor-tooltip-side: bottom;
+    --editor-tooltip-offset: 6px;
+    --editor-tooltip-background: #2c2c2b;
+    --editor-tooltip-foreground: #f0efed;
+    --editor-tooltip-muted: #ada9a3;
+    --editor-tooltip-radius: 6px;
+    --editor-tooltip-padding-x: 8px;
+    --editor-tooltip-padding-y: 5px;
+    --editor-tooltip-shadow: rgb(0 0 0 / 0.08) 0 4px 12px -2px, rgb(255 255 255 / 0.05) 0 0 0 1px inset;
+    /* The block handle: + 24px wide, ⋮⋮ 18px, both 24px tall, in --c-icoTer. */
+    --editor-handle-height: 24px;
+    --editor-handle-add-width: 24px;
+    --editor-handle-drag-width: 18px;
+    --editor-handle-icon-size: 18px;
+    --editor-handle-foreground: light-dark(#ada9a3, #7d7a75);
+    --editor-handle-offset: 16px;
+    /* Measured ink: a 12.8px "+", and ⋮⋮ 7.5 by 14.5 (dots 2.5 across, 5 apart across, 6 along); a 4px radius. */
+    --editor-handle-radius: 4px;
+    --editor-handle-add-icon-size: 15.25px;
+    --editor-handle-drag-icon-size: 24px;
+    /* The link popover, measured in Notion (dark): 330px, centred 8px under the link, a 28px field
+     * 12px in from the sides and 14px from the top, drawn like the language menu's search. */
+    --editor-link-popover-width: 330px;
+    --editor-link-popover-padding: 14px 12px;
+    --editor-link-popover-align: center;
+    --editor-link-popover-offset: 8px;
+    --editor-link-input-radius: 6px;
+    --editor-link-input-background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
+    --editor-link-input-focus-shadow: #2383e2 0 0 0 1px inset, #2383e2 0 0 0 1px;
+    /* Its "Recents" under the field: an 18px page icon in Notion's icon grey. */
+    --editor-link-suggestion-icon: light-dark(rgb(142 139 134), rgb(173 169 163));
+    /* The block menu's switch (Wrap code): 30 by 18, a 14px knob 2px in, blue when on. */
+    --editor-switch-width: 30px;
+    --editor-switch-height: 18px;
+    --editor-switch-padding: 2px;
+    --editor-switch-background: light-dark(rgb(135 131 120 / 0.3), rgb(202 204 206 / 0.3));
+    --editor-switch-checked-background: #2783de;
+    /* The code block's language menu: 240px, 8px from its button, a 28px search field in a 48px header. */
+    --editor-language-menu-width: 240px;
+    --editor-language-menu-offset: 8px;
+    --editor-language-menu-max-height: 20rem;
+    --editor-language-search-margin: 12px 12px 8px;
+    --editor-language-search-height: 28px;
+    --editor-language-search-radius: 6px;
+    --editor-language-search-background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
+    --editor-language-search-padding-x: 6px;
+    --editor-language-search-font-size: 14px;
+    /* Notion's is 37.5% of the text; these are the least for 4.5:1 */
+    --editor-language-search-placeholder: light-dark(color-mix(in srgb, currentColor 66%, transparent), color-mix(in srgb, currentColor 53%, transparent));
+    --editor-language-search-focus-shadow: #2383e2 0 0 0 1px inset, #2383e2 0 0 0 1px;
+    --editor-language-item-height: 28px;
+    --editor-language-item-padding-x: 8px;
+    --editor-language-check-size: 20px;
+    /* The selection's panel: 192px, padding 8, radius 14, the menus' surface and shadow, hairlines between its rows. */
+    --editor-toolbar-background: light-dark(#fff, #252525);
+    --editor-toolbar-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
+    --editor-toolbar-radius: 14px;
+    --editor-toolbar-padding: 8px;
+    --editor-toolbar-border-width: 0px;
+    --editor-toolbar-border: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
+    --editor-toolbar-button-radius: 6px;
+    --editor-toolbar-foreground: light-dark(#383836, #e6e5e3);
+    --editor-toolbar-hover: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
+    --editor-toolbar-active: #2783de;
+    --editor-toolbar-active-background: transparent;
+    --notion-toolbar-muted: light-dark(#8e8b86, #ada9a3);
+    /* An empty image, video or embed and its picker, measured in Notion: a 49px bar (12px in, a 25px
+     * icon 12px from 14px text) with no hover change; under it a 540px card, centred and flush, with
+     * 28px tabs in a 40px row over a hairline, the active one underlined 2px under its text; Upload a
+     * 32px outlined button 16px in, Link a 28px field 8px in, a 300px blue button and a 12px note,
+     * 12px apart. The card is the menus' surface, radius and shadow. */
+    --editor-media-placeholder-background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
+    --editor-media-placeholder-hover-background: var(--editor-media-placeholder-background);
+    --editor-media-placeholder-foreground: light-dark(#7d7a75, #ada9a3);
+    --editor-media-placeholder-icon: light-dark(#8e8b86, #ada9a3);
+    --editor-media-picker-padding: 12px 8px 8px;
+    --editor-media-picker-gap: 12px;
+    --editor-media-tabs-gap: 0px;
+    --editor-media-tabs-border: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
+    --editor-media-tab-foreground: #8e8b86;
+    --editor-media-tab-indicator-inset: 8px;
+    --editor-media-button-radius: 6px;
+    --editor-media-field-background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
+    --editor-media-field-shadow: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1)) 0 0 0 1px;
+    --editor-media-field-focus-shadow: #2383e2 0 0 0 1px inset, #2383e2 0 0 0 1px;
+    --editor-media-field-placeholder: color-mix(in srgb, currentColor 37.5%, transparent);
+    --editor-media-upload-margin: 4px 8px;
+    --editor-media-upload-border: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
+    --editor-media-primary-width: 300px;
+    --editor-media-primary-background: #2783de;
+    --editor-media-primary-hover-background: #1f76cc;
+    --editor-media-primary-foreground: #f3f9fd;
+    --editor-media-hint-foreground: light-dark(#7d7a75, #ada9a3);
+    --editor-math-selected-background: rgb(35 131 226 / 0.14);
+    --editor-mention-background: transparent;
+    --editor-mention-foreground: light-dark(rgb(55 53 47 / 0.65), rgb(255 255 255 / 0.46));
+    --editor-mention-radius: 0;
+    --editor-mention-padding: 0;
+    --editor-mention-font-weight: 500;
+    --editor-mention-prefix-opacity: 0.6;
+    --editor-mention-selected-background: rgb(35 131 226 / 0.14);
+    --editor-menu-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
+    /* Motion, measured in Notion: menus (`/`, `@`, the block menu) fade in from 96% over 200ms and
+     * go at once; the selection's panel fades in from 98% over 100ms, 30ms after the selection, and
+     * goes at once; a tooltip fades in over 50ms; the handle fades in and out over 200ms. */
+    --editor-menu-duration: 200ms;
+    --editor-menu-easing: ease;
+    --editor-menu-scale: 0.96;
+    --editor-menu-exit-duration: 0ms;
+    --editor-toolbar-duration: 100ms;
+    --editor-toolbar-delay: 30ms;
+    --editor-toolbar-easing: ease;
+    --editor-toolbar-scale: 0.98;
+    --editor-tooltip-duration: 50ms;
+    --editor-tooltip-easing: ease-out;
+    --editor-handle-duration: 200ms;
+    --editor-handle-easing: ease-out;
+    /* A row the arrow keys reach: a 2px blue ring 2px out from it, measured in Notion (dark). */
+    --editor-menu-highlight-ring: light-dark(#fff, #191919) 0 0 0 2px, #2383e2 0 0 0 4px, light-dark(#fff, #191919) 0 0 0 6px;
+    /* Find (⌘F), measured in Notion: its bar 16px in from the page frame's top right, the scrollbar included. */
+    --editor-find-inset: 16px;
   }
-  /* Tooltips: a dark card in both modes, under the button, after a third of a second. */
-  --editor-tooltip-delay: 330ms;
-  --editor-tooltip-side: bottom;
-  --editor-tooltip-offset: 6px;
-  --editor-tooltip-background: #2c2c2b;
-  --editor-tooltip-foreground: #f0efed;
-  --editor-tooltip-muted: #ada9a3;
-  --editor-tooltip-radius: 6px;
-  --editor-tooltip-padding-x: 8px;
-  --editor-tooltip-padding-y: 5px;
-  --editor-tooltip-shadow: rgb(0 0 0 / 0.08) 0 4px 12px -2px, rgb(255 255 255 / 0.05) 0 0 0 1px inset;
-  /* The block handle: + 24px wide, ⋮⋮ 18px, both 24px tall, in --c-icoTer. */
-  --editor-handle-height: 24px;
-  --editor-handle-add-width: 24px;
-  --editor-handle-drag-width: 18px;
-  --editor-handle-icon-size: 18px;
-  --editor-handle-foreground: light-dark(#ada9a3, #7d7a75);
-  --editor-handle-offset: 16px;
-  /* Measured ink: a 12.8px "+", and ⋮⋮ 7.5 by 14.5 (dots 2.5 across, 5 apart across, 6 along); a 4px radius. */
-  --editor-handle-radius: 4px;
-  --editor-handle-add-icon-size: 15.25px;
-  --editor-handle-drag-icon-size: 24px;
-  /* The link popover, measured in Notion (dark): 330px, centred 8px under the link, a 28px field
-   * 12px in from the sides and 14px from the top, drawn like the language menu's search. */
-  --editor-link-popover-width: 330px;
-  --editor-link-popover-padding: 14px 12px;
-  --editor-link-popover-align: center;
-  --editor-link-popover-offset: 8px;
-  --editor-link-input-radius: 6px;
-  --editor-link-input-background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
-  --editor-link-input-focus-shadow: #2383e2 0 0 0 1px inset, #2383e2 0 0 0 1px;
-  /* Its "Recents" under the field: an 18px page icon in Notion's icon grey. */
-  --editor-link-suggestion-icon: light-dark(rgb(142 139 134), rgb(173 169 163));
-  /* The block menu's switch (Wrap code): 30 by 18, a 14px knob 2px in, blue when on. */
-  --editor-switch-width: 30px;
-  --editor-switch-height: 18px;
-  --editor-switch-padding: 2px;
-  --editor-switch-background: light-dark(rgb(135 131 120 / 0.3), rgb(202 204 206 / 0.3));
-  --editor-switch-checked-background: #2783de;
-  /* The code block's language menu: 240px, 8px from its button, a 28px search field in a 48px header. */
-  --editor-language-menu-width: 240px;
-  --editor-language-menu-offset: 8px;
-  --editor-language-menu-max-height: 20rem;
-  --editor-language-search-margin: 12px 12px 8px;
-  --editor-language-search-height: 28px;
-  --editor-language-search-radius: 6px;
-  --editor-language-search-background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
-  --editor-language-search-padding-x: 6px;
-  --editor-language-search-font-size: 14px;
-  /* Notion's is 37.5% of the text; these are the least for 4.5:1 */
-  --editor-language-search-placeholder: light-dark(color-mix(in srgb, currentColor 66%, transparent), color-mix(in srgb, currentColor 53%, transparent));
-  --editor-language-search-focus-shadow: #2383e2 0 0 0 1px inset, #2383e2 0 0 0 1px;
-  --editor-language-item-height: 28px;
-  --editor-language-item-padding-x: 8px;
-  --editor-language-check-size: 20px;
-  /* The selection's panel: 192px, padding 8, radius 14, the menus' surface and shadow, hairlines between its rows. */
-  --editor-toolbar-background: light-dark(#fff, #252525);
-  --editor-toolbar-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-  --editor-toolbar-radius: 14px;
-  --editor-toolbar-padding: 8px;
-  --editor-toolbar-border-width: 0px;
-  --editor-toolbar-border: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
-  --editor-toolbar-button-radius: 6px;
-  --editor-toolbar-foreground: light-dark(#383836, #e6e5e3);
-  --editor-toolbar-hover: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
-  --editor-toolbar-active: #2783de;
-  --editor-toolbar-active-background: transparent;
-  --notion-toolbar-muted: light-dark(#8e8b86, #ada9a3);
-  /* An empty image, video or embed and its picker, measured in Notion: a 49px bar (12px in, a 25px
-   * icon 12px from 14px text) with no hover change; under it a 540px card, centred and flush, with
-   * 28px tabs in a 40px row over a hairline, the active one underlined 2px under its text; Upload a
-   * 32px outlined button 16px in, Link a 28px field 8px in, a 300px blue button and a 12px note,
-   * 12px apart. The card is the menus' surface, radius and shadow. */
-  --editor-media-placeholder-background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
-  --editor-media-placeholder-hover-background: var(--editor-media-placeholder-background);
-  --editor-media-placeholder-foreground: light-dark(#7d7a75, #ada9a3);
-  --editor-media-placeholder-icon: light-dark(#8e8b86, #ada9a3);
-  --editor-media-picker-padding: 12px 8px 8px;
-  --editor-media-picker-gap: 12px;
-  --editor-media-tabs-gap: 0px;
-  --editor-media-tabs-border: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
-  --editor-media-tab-foreground: #8e8b86;
-  --editor-media-tab-indicator-inset: 8px;
-  --editor-media-button-radius: 6px;
-  --editor-media-field-background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
-  --editor-media-field-shadow: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1)) 0 0 0 1px;
-  --editor-media-field-focus-shadow: #2383e2 0 0 0 1px inset, #2383e2 0 0 0 1px;
-  --editor-media-field-placeholder: color-mix(in srgb, currentColor 37.5%, transparent);
-  --editor-media-upload-margin: 4px 8px;
-  --editor-media-upload-border: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
-  --editor-media-primary-width: 300px;
-  --editor-media-primary-background: #2783de;
-  --editor-media-primary-hover-background: #1f76cc;
-  --editor-media-primary-foreground: #f3f9fd;
-  --editor-media-hint-foreground: light-dark(#7d7a75, #ada9a3);
-  --editor-math-selected-background: rgb(35 131 226 / 0.14);
-  --editor-mention-background: transparent;
-  --editor-mention-foreground: light-dark(rgb(55 53 47 / 0.65), rgb(255 255 255 / 0.46));
-  --editor-mention-radius: 0;
-  --editor-mention-padding: 0;
-  --editor-mention-font-weight: 500;
-  --editor-mention-prefix-opacity: 0.6;
-  --editor-mention-selected-background: rgb(35 131 226 / 0.14);
-  --editor-menu-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
-  /* Motion, measured in Notion: menus (`/`, `@`, the block menu) fade in from 96% over 200ms and
-   * go at once; the selection's panel fades in from 98% over 100ms, 30ms after the selection, and
-   * goes at once; a tooltip fades in over 50ms; the handle fades in and out over 200ms. */
-  --editor-menu-duration: 200ms;
-  --editor-menu-easing: ease;
-  --editor-menu-scale: 0.96;
-  --editor-menu-exit-duration: 0ms;
-  --editor-toolbar-duration: 100ms;
-  --editor-toolbar-delay: 30ms;
-  --editor-toolbar-easing: ease;
-  --editor-toolbar-scale: 0.98;
-  --editor-tooltip-duration: 50ms;
-  --editor-tooltip-easing: ease-out;
-  --editor-handle-duration: 200ms;
-  --editor-handle-easing: ease-out;
-  /* A row the arrow keys reach: a 2px blue ring 2px out from it, measured in Notion (dark). */
-  --editor-menu-highlight-ring: light-dark(#fff, #191919) 0 0 0 2px, #2383e2 0 0 0 4px, light-dark(#fff, #191919) 0 0 0 6px;
-  /* Find (⌘F), measured in Notion: its bar 16px in from the page frame's top right, the scrollbar included. */
-  --editor-find-inset: 16px;
-}
 
-/* Code colors, read with code-highlights' cssVariablesTheme: Prism's default in light, Tomorrow Night in dark. Names stay the text's color. */
-.style-notion {
-  --editor-code-comment: light-dark(#708090, #999999);
-  --editor-code-keyword: light-dark(#0077aa, #cc99cd);
-  --editor-code-operator: light-dark(#9a6e3a, #67cdcc);
-  --editor-code-punctuation: light-dark(#999999, #cccccc);
-  --editor-code-string: light-dark(#669900, #7ec699);
-  --editor-code-regex: light-dark(#ee9900, #7ec699);
-  --editor-code-number: light-dark(#990055, #f08d49);
-  --editor-code-constant: light-dark(#990055, #f8c555);
-  --editor-code-function: light-dark(#dd4a68, #f08d49);
-  --editor-code-type: light-dark(#dd4a68, #f8c555);
-  --editor-code-variable: currentColor;
-  --editor-code-property: light-dark(#990055, #f8c555);
-  --editor-code-attribute: light-dark(#669900, #e2777a);
-  --editor-code-tag: light-dark(#990055, #e2777a);
-}
+  /* Code colors, read with code-highlights' cssVariablesTheme: Prism's default in light, Tomorrow Night in dark. Names stay the text's color. */
+  .style-notion {
+    --editor-code-comment: light-dark(#708090, #999999);
+    --editor-code-keyword: light-dark(#0077aa, #cc99cd);
+    --editor-code-operator: light-dark(#9a6e3a, #67cdcc);
+    --editor-code-punctuation: light-dark(#999999, #cccccc);
+    --editor-code-string: light-dark(#669900, #7ec699);
+    --editor-code-regex: light-dark(#ee9900, #7ec699);
+    --editor-code-number: light-dark(#990055, #f08d49);
+    --editor-code-constant: light-dark(#990055, #f8c555);
+    --editor-code-function: light-dark(#dd4a68, #f08d49);
+    --editor-code-type: light-dark(#dd4a68, #f8c555);
+    --editor-code-variable: currentColor;
+    --editor-code-property: light-dark(#990055, #f8c555);
+    --editor-code-attribute: light-dark(#669900, #e2777a);
+    --editor-code-tag: light-dark(#990055, #e2777a);
+  }
 
-.dark .style-notion {
-  --editor-menu-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-  --editor-toolbar-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-}
+  .dark .style-notion {
+    --editor-menu-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
+    --editor-toolbar-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
+  }
 
-/* The block menu, measured in Notion (dark): 265px, a 28px search field 12px in, 28px rows 1px
- * apart, a section heading per block type, rules with 4px either side; it grows from its middle. */
-.style-notion [data-menu="block"] {
-  --editor-menu-origin: center;
-  --editor-block-menu-width: 265px;
-  --editor-block-menu-search-margin: 8px 8px 4px;
-  --editor-block-menu-footer-padding: 8px;
-  --editor-menu-item-height: 28px;
-  --editor-menu-separator-margin: 3px;
-  --editor-menu-separator-margin-after: 3px;
-}
+  /* The block menu, measured in Notion (dark): 265px, a 28px search field 12px in, 28px rows 1px
+   * apart, a section heading per block type, rules with 4px either side; it grows from its middle. */
+  .style-notion [data-menu="block"] {
+    --editor-menu-origin: center;
+    --editor-block-menu-width: 265px;
+    --editor-block-menu-search-margin: 8px 8px 4px;
+    --editor-block-menu-footer-padding: 8px;
+    --editor-menu-item-height: 28px;
+    --editor-menu-separator-margin: 3px;
+    --editor-menu-separator-margin-after: 3px;
+  }
 
-/* The block menu's Color: 220px, 28px rows, a 26px swatch with 6px corners, the name 8px after it;
- * a heading's text 24px above its first row, a rule 9px under the last and 12px over the next heading. */
-.style-notion [data-menu="color"] {
-  --editor-color-menu-width: 220px;
-  --editor-menu-label-padding: 6px 8px 9.5px;
-  --editor-menu-separator-margin-after: 6px;
-  --editor-menu-item-height: 28px;
-  --editor-menu-item-icon-size: 26px;
-  --editor-menu-item-padding-y: 1px;
-  --editor-color-swatch-size: 26px;
-  --editor-color-swatch-radius: 6px;
-  --editor-color-swatch-font-size: 16px;
-}
+  /* The block menu's Color: 220px, 28px rows, a 26px swatch with 6px corners, the name 8px after it;
+   * a heading's text 24px above its first row, a rule 9px under the last and 12px over the next heading. */
+  .style-notion [data-menu="color"] {
+    --editor-color-menu-width: 220px;
+    --editor-menu-label-padding: 6px 8px 9.5px;
+    --editor-menu-separator-margin-after: 6px;
+    --editor-menu-item-height: 28px;
+    --editor-menu-item-icon-size: 26px;
+    --editor-menu-item-padding-y: 1px;
+    --editor-color-swatch-size: 26px;
+    --editor-color-swatch-radius: 6px;
+    --editor-color-swatch-font-size: 16px;
+  }
 
-/* The `@` menu: 330px wide, 28px rows. */
-.style-notion [data-menu="people"] {
-  --editor-menu-width: 330px;
-  --editor-menu-max-height: 493px;
-  --editor-menu-item-height: 28px;
-}
+  /* The `@` menu: 330px wide, 28px rows. */
+  .style-notion [data-menu="people"] {
+    --editor-menu-width: 330px;
+    --editor-menu-max-height: 493px;
+    --editor-menu-item-height: 28px;
+  }
 
-/*
- * The page's blocks, measured in Notion. Every block is 2px in from the text column's sides. A line
- * of text is 8px over and under its text, so lines are 40px apart; a heading has 32, 28 or 24px
- * above it, on lines 1.3 times its size. A box (code, a quote, a callout) stands where the text
- * would, 8px from the blocks around it.
- *
- * A list's lines are 3px over and under their text, so they are 30px apart at every level, and a run
- * of lists of any kind (bullets, numbers, to-dos, toggles) is one list, 8px from the blocks around
- * it. Each level's text is 32px in; a nested list is 2px in from its parent's text.
- *
- * A toggle's arrow, measured in Notion (dark): a 24px button with a 4px radius just before the text,
- * a 12.8px triangle that turns in 200ms, and the hover of its menus. An empty open toggle's line is
- * 16px text 8px from the blocks around it. A toggle heading's text is 28px in, the button before it.
- *
- * Code: inline, 0.2em 0.4em in a 4px radius on normal lines. A block, 22px in and 36px from its top
- * and bottom, its header in that room: 6px in from the top right, the language (12px) then, 9px on,
- * Copy, Wrap and ⋯, each 24px with a 4px radius, all #8e8b86. Its caption: 14px, in the text's
- * quietest grey, right under the box.
- *
- * A callout: 12px inside a 1px clear border, a 24px icon box 8px down holding a 21.6px glyph, and
- * its text 8px in. A divider: a 1px line, 6px over and under it. A link: the text's color, faded,
- * with a hairline underline.
- *
- * The `/`, `@` or `:` being typed, while its menu is open: a faint chip reaching 5.5px past the
- * text, and "Type to search" until there is a query. The menu's edge sits 1px left of the chip and
- * 6.5px below it.
- */
-.style-notion [data-slot="editor-content"] {
-  --notion-icon: light-dark(#383836, #e6e5e3);
-  --notion-h1-space: 32px;
-  --notion-h2-space: 28px;
-  --notion-h3-space: 24px;
-  --editor-block-gap: 0px;
-  --editor-block-padding-block: 8px;
-  --editor-block-padding-inline: 2px;
-  --editor-heading-line-height: 1.3;
-  --editor-h1-margin-start: 0px;
-  --editor-h2-margin-start: 0px;
-  --editor-h3-margin-start: 0px;
-  --editor-h1-padding-start: var(--notion-h1-space);
-  --editor-h2-padding-start: var(--notion-h2-space);
-  --editor-h3-padding-start: var(--notion-h3-space);
-  --editor-list-indent: 32px;
-  --editor-list-item-gap: 0px;
-  --editor-list-item-padding-block: 3px;
-  --editor-list-run-padding: 5px;
-  --editor-list-bullet-3: notion-square;
-  --editor-list-markers: boxed;
-  --editor-list-bullet-font: 24px / 1 Arial, sans-serif;
-  --editor-list-bullet-offset-y: -0.5px;
-  --editor-checklist-padding-block: 3px;
-  --editor-checklist-gap: 0px;
-  --editor-checklist-size: 16px;
-  --editor-checklist-border-width: 1.5px;
-  --editor-checklist-border: var(--notion-icon);
-  --editor-checklist-radius: 1.5px;
-  --editor-checklist-offset-y: 0px;
-  --editor-checklist-checked-background: #2783de;
-  --editor-checklist-check-size: 14px;
-  --editor-checklist-check-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.62 3.18a.876.876 0 0 1 1.5.9l-5.244 8.74a.876.876 0 0 1-1.414.12L2.966 8.86a.875.875 0 1 1 1.328-1.138L7 10.879z'/%3E%3C/svg%3E");
-  --editor-toggle-indent: 28px;
-  --editor-toggle-heading-indent: 6px;
-  --editor-toggle-size: 24px;
-  --editor-toggle-icon-size: 12.8px;
-  --editor-toggle-gap: 0px;
-  --editor-toggle-radius: 4px;
-  --editor-toggle-hover-background: var(--editor-toolbar-hover);
-  --editor-toggle-duration: 200ms;
-  --editor-toggle-easing: ease-out;
-  --editor-toggle-placeholder-padding: 8px;
-  --editor-code-inline-padding: 0.2em 0.4em;
-  --editor-code-inline-radius: 4px;
-  --editor-code-inline-line-height: normal;
-  --editor-code-block-padding-block: 36px;
-  --editor-code-block-padding-inline: 22px;
-  --editor-code-block-radius: 10px;
-  --editor-code-block-background: light-dark(#f7f6f3, rgb(255 255 255 / 0.03));
-  --editor-code-tab-size: 2;
-  --editor-code-header-height: 24px;
-  --editor-code-header-space: 0px;
-  --editor-code-header-inset: 6px 6px auto auto;
-  --editor-code-header-gap: 9px;
-  --editor-code-header-foreground: #8e8b86;
-  --editor-code-header-active-foreground: #8e8b86;
-  --editor-code-header-hover: var(--editor-toolbar-hover);
-  --editor-code-caption-padding: 0.375rem 0 0.375rem 2px;
-  --editor-code-caption-foreground: light-dark(#a19e99, #ada9a3);
-  --editor-quote-padding: 0 0 0 22px;
-  --editor-callout-padding: 12px;
-  --editor-callout-gap: 0px;
-  --editor-callout-border: 1px solid transparent;
-  --editor-callout-radius: 10px;
-  --editor-callout-background: light-dark(#f0efed, #383836);
-  --editor-callout-icon-size: 24px;
-  --editor-callout-icon-font-size: 21.6px;
-  --editor-callout-icon-offset-y: 8px;
-  --editor-callout-body-padding: 8px;
-  --editor-divider: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
-  --editor-divider-margin-block: 6px;
-  --editor-link-opacity: 0.7;
-  --editor-link-underline: light-dark(rgb(55 53 47 / 0.4), rgb(255 255 255 / 0.282));
-  --editor-link-underline-thickness: 0.05em;
-  --editor-link-underline-offset: 10%;
-  --editor-autocomplete-query-background: light-dark(rgb(55 53 47 / 0.03), rgb(252 252 252 / 0.03));
-  --editor-autocomplete-query-padding: 5.5px;
-  --editor-autocomplete-query-radius: 6px;
-  --editor-autocomplete-placeholder-color: light-dark(rgb(55 53 47 / 0.5), rgb(125 122 117));
-  /* Selected text, in Notion's blue: in the editor alone, so the page around it keeps its own. */
-  --editor-selection-background: rgb(35 131 226 / 0.28);
-}
+  /*
+   * The page's blocks, measured in Notion. Every block is 2px in from the text column's sides. A line
+   * of text is 8px over and under its text, so lines are 40px apart; a heading has 32, 28 or 24px
+   * above it, on lines 1.3 times its size. A box (code, a quote, a callout) stands where the text
+   * would, 8px from the blocks around it.
+   *
+   * A list's lines are 3px over and under their text, so they are 30px apart at every level, and a run
+   * of lists of any kind (bullets, numbers, to-dos, toggles) is one list, 8px from the blocks around
+   * it. Each level's text is 32px in; a nested list is 2px in from its parent's text.
+   *
+   * A toggle's arrow, measured in Notion (dark): a 24px button with a 4px radius just before the text,
+   * a 12.8px triangle that turns in 200ms, and the hover of its menus. An empty open toggle's line is
+   * 16px text 8px from the blocks around it. A toggle heading's text is 28px in, the button before it.
+   *
+   * Code: inline, 0.2em 0.4em in a 4px radius on normal lines. A block, 22px in and 36px from its top
+   * and bottom, its header in that room: 6px in from the top right, the language (12px) then, 9px on,
+   * Copy, Wrap and ⋯, each 24px with a 4px radius, all #8e8b86. Its caption: 14px, in the text's
+   * quietest grey, right under the box.
+   *
+   * A callout: 12px inside a 1px clear border, a 24px icon box 8px down holding a 21.6px glyph, and
+   * its text 8px in. A divider: a 1px line, 6px over and under it. A link: the text's color, faded,
+   * with a hairline underline.
+   *
+   * The `/`, `@` or `:` being typed, while its menu is open: a faint chip reaching 5.5px past the
+   * text, and "Type to search" until there is a query. The menu's edge sits 1px left of the chip and
+   * 6.5px below it.
+   */
+  .style-notion [data-slot="editor-content"] {
+    --notion-icon: light-dark(#383836, #e6e5e3);
+    --notion-h1-space: 32px;
+    --notion-h2-space: 28px;
+    --notion-h3-space: 24px;
+    --editor-block-gap: 0px;
+    --editor-block-padding-block: 8px;
+    --editor-block-padding-inline: 2px;
+    --editor-heading-line-height: 1.3;
+    --editor-h1-margin-start: 0px;
+    --editor-h2-margin-start: 0px;
+    --editor-h3-margin-start: 0px;
+    --editor-h1-padding-start: var(--notion-h1-space);
+    --editor-h2-padding-start: var(--notion-h2-space);
+    --editor-h3-padding-start: var(--notion-h3-space);
+    --editor-list-indent: 32px;
+    --editor-list-item-gap: 0px;
+    --editor-list-item-padding-block: 3px;
+    --editor-list-run-padding: 5px;
+    --editor-list-bullet-3: notion-square;
+    --editor-list-markers: boxed;
+    --editor-list-bullet-font: 24px / 1 Arial, sans-serif;
+    --editor-list-bullet-offset-y: -0.5px;
+    --editor-checklist-padding-block: 3px;
+    --editor-checklist-gap: 0px;
+    --editor-checklist-size: 16px;
+    --editor-checklist-border-width: 1.5px;
+    --editor-checklist-border: var(--notion-icon);
+    --editor-checklist-radius: 1.5px;
+    --editor-checklist-offset-y: 0px;
+    --editor-checklist-checked-background: #2783de;
+    --editor-checklist-check-size: 14px;
+    --editor-checklist-check-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.62 3.18a.876.876 0 0 1 1.5.9l-5.244 8.74a.876.876 0 0 1-1.414.12L2.966 8.86a.875.875 0 1 1 1.328-1.138L7 10.879z'/%3E%3C/svg%3E");
+    --editor-toggle-indent: 28px;
+    --editor-toggle-heading-indent: 6px;
+    --editor-toggle-size: 24px;
+    --editor-toggle-icon-size: 12.8px;
+    --editor-toggle-gap: 0px;
+    --editor-toggle-radius: 4px;
+    --editor-toggle-hover-background: var(--editor-toolbar-hover);
+    --editor-toggle-duration: 200ms;
+    --editor-toggle-easing: ease-out;
+    --editor-toggle-placeholder-padding: 8px;
+    --editor-code-inline-padding: 0.2em 0.4em;
+    --editor-code-inline-radius: 4px;
+    --editor-code-inline-line-height: normal;
+    --editor-code-block-padding-block: 36px;
+    --editor-code-block-padding-inline: 22px;
+    --editor-code-block-radius: 10px;
+    --editor-code-block-background: light-dark(#f7f6f3, rgb(255 255 255 / 0.03));
+    --editor-code-tab-size: 2;
+    --editor-code-header-height: 24px;
+    --editor-code-header-space: 0px;
+    --editor-code-header-inset: 6px 6px auto auto;
+    --editor-code-header-gap: 9px;
+    --editor-code-header-foreground: #8e8b86;
+    --editor-code-header-active-foreground: #8e8b86;
+    --editor-code-header-hover: var(--editor-toolbar-hover);
+    --editor-code-caption-padding: 0.375rem 0 0.375rem 2px;
+    --editor-code-caption-foreground: light-dark(#a19e99, #ada9a3);
+    --editor-quote-padding: 0 0 0 22px;
+    --editor-callout-padding: 12px;
+    --editor-callout-gap: 0px;
+    --editor-callout-border: 1px solid transparent;
+    --editor-callout-radius: 10px;
+    --editor-callout-background: light-dark(#f0efed, #383836);
+    --editor-callout-icon-size: 24px;
+    --editor-callout-icon-font-size: 21.6px;
+    --editor-callout-icon-offset-y: 8px;
+    --editor-callout-body-padding: 8px;
+    --editor-divider: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
+    --editor-divider-margin-block: 6px;
+    --editor-link-opacity: 0.7;
+    --editor-link-underline: light-dark(rgb(55 53 47 / 0.4), rgb(255 255 255 / 0.282));
+    --editor-link-underline-thickness: 0.05em;
+    --editor-link-underline-offset: 10%;
+    --editor-autocomplete-query-background: light-dark(rgb(55 53 47 / 0.03), rgb(252 252 252 / 0.03));
+    --editor-autocomplete-query-padding: 5.5px;
+    --editor-autocomplete-query-radius: 6px;
+    --editor-autocomplete-placeholder-color: light-dark(rgb(55 53 47 / 0.5), rgb(125 122 117));
+    /* Selected text, in Notion's blue: in the editor alone, so the page around it keeps its own. */
+    --editor-selection-background: rgb(35 131 226 / 0.28);
+  }
 
-/* A toggle heading's heading has its room above outside it, so the arrow inside stays on its line. */
-.style-notion [data-slot="editor-content"] [data-node="toggle_heading"] {
-  --editor-h1-margin-start: var(--notion-h1-space);
-  --editor-h2-margin-start: var(--notion-h2-space);
-  --editor-h3-margin-start: var(--notion-h3-space);
-}
+  /* A toggle heading's heading has its room above outside it, so the arrow inside stays on its line. */
+  .style-notion [data-slot="editor-content"] [data-node="toggle_heading"] {
+    --editor-h1-margin-start: var(--notion-h1-space);
+    --editor-h2-margin-start: var(--notion-h2-space);
+    --editor-h3-margin-start: var(--notion-h3-space);
+  }
 
-.style-notion [data-slot="editor-content"] [data-slot="toggle-placeholder"] {
-  padding-inline: 8px 2px;
-}
+  .style-notion [data-slot="editor-content"] [data-slot="toggle-placeholder"] {
+    padding-inline: 8px 2px;
+  }
 
-/*
- * Markers, measured in Notion: bullets •, ◦ and ▪ by how many bullets an item is under, in 24px
- * Arial (the square is U+25AA, where a browser's own square is larger), and numbers 1., a. and i.,
- * each set repeating; both centered in a 24px box 2px in from the list's edge, on the item's first
- * line (content.css's --editor-list-markers: boxed).
- */
-@counter-style notion-square {
-  system: cyclic;
-  symbols: "▪";
-  suffix: "";
-}
+  /*
+   * Markers, measured in Notion: bullets •, ◦ and ▪ by how many bullets an item is under, in 24px
+   * Arial (the square is U+25AA, where a browser's own square is larger), and numbers 1., a. and i.,
+   * each set repeating; both centered in a 24px box 2px in from the list's edge, on the item's first
+   * line (base.css's --editor-list-markers: boxed).
+   */
+  @counter-style notion-square {
+    system: cyclic;
+    symbols: "▪";
+    suffix: "";
+  }
 
-/* To-dos, as coauthor's docs/parity/notion-page.notion.json measures Notion's (dark, 2026-12-03): a
- * 16px box with a 1.5px border and corners, 12px in from Notion's 720px column (6px from the text
- * column, 6px narrower each side), its text 38px in (32px), 4px under the top of the line, and rows
- * 30px apart (the box in a marker's box, by the tokens above). The page's title text is 8px in (2px).
- * Done, the text fades rather than greys. */
-.style-notion [data-slot="editor-content"] [data-checked="true"] [data-slot="checklist-text"],
-.style-notion [data-slot="editor-content"] .prosemirror-flat-list[data-list-checked] > .list-content > :first-child {
-  color: inherit;
-  opacity: 0.7;
-  text-decoration: line-through color-mix(in srgb, currentColor 50%, transparent);
-}
+  /* To-dos, as coauthor's docs/parity/notion-page.notion.json measures Notion's (dark, 2026-12-03): a
+   * 16px box with a 1.5px border and corners, 12px in from Notion's 720px column (6px from the text
+   * column, 6px narrower each side), its text 38px in (32px), 4px under the top of the line, and rows
+   * 30px apart (the box in a marker's box, by the tokens above). The page's title text is 8px in (2px).
+   * Done, the text fades rather than greys. */
+  .style-notion [data-slot="editor-content"] [data-checked="true"] [data-slot="checklist-text"],
+  .style-notion [data-slot="editor-content"] .prosemirror-flat-list[data-list-checked] > .list-content > :first-child {
+    color: inherit;
+    opacity: 0.7;
+    text-decoration: line-through color-mix(in srgb, currentColor 50%, transparent);
+  }
 
-/* A page mention: its icon, then its title in the text's color, weight 500, underlined. */
-.style-notion [data-slot="editor-content"] [data-node="mention"][data-kind="page"] {
-  color: var(--editor-foreground);
-  --editor-mention-icon-size: 1.2em;
-  --editor-mention-icon-gap: 0.15em;
-}
-.style-notion [data-slot="editor-content"] [data-node="mention"][data-kind="page"] [data-slot="mention-label"] {
-  text-decoration: underline;
-  text-decoration-color: light-dark(rgb(55 53 47 / 0.25), rgb(55 55 55));
-  text-decoration-thickness: 0.8px;
-  text-underline-offset: 0.1em;
-}
+  /* A page mention: its icon, then its title in the text's color, weight 500, underlined. */
+  .style-notion [data-slot="editor-content"] [data-node="mention"][data-kind="page"] {
+    color: var(--editor-foreground);
+    --editor-mention-icon-size: 1.2em;
+    --editor-mention-icon-gap: 0.15em;
+  }
+  .style-notion [data-slot="editor-content"] [data-node="mention"][data-kind="page"] [data-slot="mention-label"] {
+    text-decoration: underline;
+    text-decoration-color: light-dark(rgb(55 53 47 / 0.25), rgb(55 55 55));
+    text-decoration-thickness: 0.8px;
+    text-underline-offset: 0.1em;
+  }
 
-/* A date mention, measured on a scratch page: "@Tomorrow" in the muted mention color at weight 400, its @ at 60%. */
-.style-notion [data-slot="editor-content"] [data-node="mention"][data-kind="date"] {
-  font-weight: 400;
-}
+  /* A date mention, measured on a scratch page: "@Tomorrow" in the muted mention color at weight 400, its @ at 60%. */
+  .style-notion [data-slot="editor-content"] [data-node="mention"][data-kind="date"] {
+    font-weight: 400;
+  }
 
-/*
- * The page, measured in Notion: a 708px text column (720 less its blocks' 6px sides); Full width
- * widens it to the gutters, which the scene sets (96px, 24px on a phone): a page editor alone in a
- * card has none. Notion has no "wide" blocks, so the wide lines are the column's. The header above
- * the title is on the same lines. The title is 40px bold on 48px lines, 8px above the text; Small
- * text is 14px; Serif and Mono are Notion's faces.
- *
- * Its header, measured in Notion: a cover 30vh tall, at most 280px; a 78px icon 42px over the cover's
- * edge, or 96px down without one; Add icon and Add cover 28px tall, 80px down with neither, 16px under
- * a cover, 8px under an icon, and 4px above the title (the tokens are with the page's, above).
- */
-/* The icon lines up with the title's text, and the buttons' labels 9px in from their edge before it. */
-.style-notion [data-slot="page-header"] [data-slot="page-header-icon"] {
-  margin-inline-start: 2px;
-}
-.style-notion [data-slot="page-header"] [data-slot="page-header-actions"] {
-  margin-inline-start: -7px;
-}
-/* Add icon and Add cover, measured in Notion: #a19e99 (#7d7a75 in dark), on a faint fill while hovered. */
-.style-notion [data-slot="page-header"] [data-slot="page-header-actions"] button {
-  color: light-dark(#a19e99, #7d7a75);
-}
-.style-notion [data-slot="page-header"] [data-slot="page-header-actions"] button:is(:hover, [data-popup-open]) {
-  background: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
-}
+  /*
+   * The page, measured in Notion: a 708px text column (720 less its blocks' 6px sides); Full width
+   * widens it to the gutters, which the scene sets (96px, 24px on a phone): a page editor alone in a
+   * card has none. Notion has no "wide" blocks, so the wide lines are the column's. The header above
+   * the title is on the same lines. The title is 40px bold on 48px lines, 8px above the text; Small
+   * text is 14px; Serif and Mono are Notion's faces.
+   *
+   * Its header, measured in Notion: a cover 30vh tall, at most 280px; a 78px icon 42px over the cover's
+   * edge, or 96px down without one; Add icon and Add cover 28px tall, 80px down with neither, 16px under
+   * a cover, 8px under an icon, and 4px above the title (the tokens are with the page's, above).
+   */
+  /* The icon lines up with the title's text, and the buttons' labels 9px in from their edge before it. */
+  .style-notion [data-slot="page-header"] [data-slot="page-header-icon"] {
+    margin-inline-start: 2px;
+  }
+  .style-notion [data-slot="page-header"] [data-slot="page-header-actions"] {
+    margin-inline-start: -7px;
+  }
+  /* Add icon and Add cover, measured in Notion: #a19e99 (#7d7a75 in dark), on a faint fill while hovered. */
+  .style-notion [data-slot="page-header"] [data-slot="page-header-actions"] button {
+    color: light-dark(#a19e99, #7d7a75);
+  }
+  .style-notion [data-slot="page-header"] [data-slot="page-header-actions"] button:is(:hover, [data-popup-open]) {
+    background: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
+  }
 
-/*
- * Tables, measured in Notion: columns 120px until dragged by their border (a 3px blue line), cells
- * 7px 9px of 14px text on 20px lines, and as wide as their columns. A table's scroll area spans the
- * page from edge to edge, its first column 8px in from the text and the page's gutter after its
- * last, so a table wider than the text reaches toward the page's right edge, and past it scrolls
- * under a thin grey bar (measured in dark). It is 8px from the blocks around it, as a paragraph is.
- */
-.style-notion [data-slot="editor-content"] :is([data-node="table"], :has(> [data-node="table"])) {
-  --editor-table-breakout-start: full-start;
-  --editor-table-breakout-end: full-end;
-  --editor-table-breakout-inset-start: calc(var(--editor-page-inset) + 8px);
-  --editor-table-breakout-inset-end: var(--editor-page-inset);
-}
-.style-notion [data-slot="editor-content"] :is(td, th) {
-  font-size: 14px;
-  line-height: 20px;
+  /*
+   * Tables, measured in Notion: columns 120px until dragged by their border (a 3px blue line), cells
+   * 7px 9px of 14px text on 20px lines, and as wide as their columns. A table's scroll area spans the
+   * page from edge to edge, its first column 8px in from the text and the page's gutter after its
+   * last, so a table wider than the text reaches toward the page's right edge, and past it scrolls
+   * under a thin grey bar (measured in dark). It is 8px from the blocks around it, as a paragraph is.
+   */
+  .style-notion [data-slot="editor-content"] :is([data-node="table"], :has(> [data-node="table"])) {
+    --editor-table-breakout-start: full-start;
+    --editor-table-breakout-end: full-end;
+    --editor-table-breakout-inset-start: calc(var(--editor-page-inset) + 8px);
+    --editor-table-breakout-inset-end: var(--editor-page-inset);
+  }
+  .style-notion [data-slot="editor-content"] :is(td, th) {
+    font-size: 14px;
+    line-height: 20px;
+  }
 }

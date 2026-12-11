@@ -49,7 +49,8 @@ For a view you own (a composer's or a field's, mounted by your own code), `<Edit
 |---|---|
 | `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `PortalContainerProvider`, `usePortalContainer`, `ModeLabels`, `defaultModeLabels`, `useBlockTypes`, `BlockTypeLabels`, `defaultBlockTypeLabels`, `shallowEqual` |
 | `/tokens.css` | Design tokens (`--editor-*`), light and dark |
-| `/content.css` | Typography for the document, at zero specificity |
+| `/base.css` | The text: paragraphs, headings, lists, quotes, code, dividers, links and the selection, at zero specificity |
+| `/content.css` | `base.css` and every package's `styles.css` in one file |
 | `/theme.css` | Tailwind v4 utilities for the tokens |
 | `/shadcn.css` | The tokens from a shadcn/ui theme |
 | `/styles/notion.css`, `/styles/linear.css`, `/styles/slack.css`, `/styles/claude.css`, `/styles/chatgpt.css` | A style measured from each app, under `.style-<name>` |
@@ -86,13 +87,47 @@ Every part reads the tokens in `tokens.css`, CSS variables named `--editor-*`, w
 }
 ```
 
-### Styles
+### Stylesheets
 
-The site's styles, each measured from the app it is named for, ship as stylesheets: tokens and rules under one class, so a style applies only inside an element with it. Import one after `tokens.css` and `content.css`, and put its class on an ancestor of the editor and on the element its menus portal into (`PortalContainerProvider`):
+Import only what you use: `tokens.css`, `base.css` for the text, and the `styles.css` of each package you install that draws something. Packages that draw nothing (`core`, `markdown`, `find`, `toolbar` and others) ship none.
 
 ```css
 @import "@editor-components/react/tokens.css";
-@import "@editor-components/react/content.css";
+@import "@editor-components/react/base.css";
+@import "@editor-components/extensions/styles.css";
+@import "@editor-components/mentions/styles.css";
+@import "@editor-components/table/styles.css";
+```
+
+`autocomplete`, `block-selection`, `code-block`, `collaboration`, `columns`, `comments`, `embed` (with `media`'s), `extensions`, `math` (with its `katex.css`), `media`, `mentions`, `mermaid`, `page`, `review`, `table` and `toc` each ship `styles.css`. `content.css` is all of them in one file, for an app that uses most.
+
+Every rule is in a cascade layer under `editor-components`, so CSS of yours that isn't in a layer wins over it at any specificity, in any order. Each file declares the layers' order first, so they stack the same whichever you import first:
+
+| Layer | What |
+|---|---|
+| `editor-components.tokens` | `tokens.css` and `shadcn.css` |
+| `editor-components.base` | `base.css` |
+| `editor-components.<package>` | That package's `styles.css`: `editor-components.table`, `editor-components.media`, … |
+| `editor-components.styles` | The styles below |
+
+To restyle a part, write a rule for its `data-node` or `data-slot`; no `!important` or extra selectors needed:
+
+```css
+[data-slot="editor-content"] blockquote {
+  border-inline-start-width: 2px;
+}
+```
+
+A layer of your own wins over the editor's only if it comes after them: `@layer editor-components, app;`. With Tailwind, import the editor's CSS after `tailwindcss`, so its layers come after Tailwind's and its base styles stay above Tailwind's preflight. A `::selection` rule of yours that isn't in a layer wins over the editor's selection rules too (`--editor-selection-background`, and hiding the selection while a node is selected); put a page-wide one in a layer, such as Tailwind's `base`.
+
+### Styles
+
+The site's styles, each measured from the app it is named for, ship as stylesheets: tokens and rules under one class, so a style applies only inside an element with it. Import one with `tokens.css` and the content's stylesheets, and put its class on an ancestor of the editor and on the element its menus portal into (`PortalContainerProvider`):
+
+```css
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/base.css";
+@import "@editor-components/extensions/styles.css";
 @import "@editor-components/react/styles/notion.css";
 ```
 

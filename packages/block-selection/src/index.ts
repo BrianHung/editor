@@ -426,7 +426,7 @@ function shiftClick(view: EditorView, event: MouseEvent): boolean {
  *
  * Delete and Backspace delete the blocks, typing does nothing (`typingReplaces` makes it replace
  * them), copy and cut take them whole, and `defineBlockActions`' keys move and duplicate them. Each
- * selected block gets `data-block-selected`, which `content.css` shades with
+ * selected block gets `data-block-selected`, which this package's `styles.css` shades with
  * `--editor-block-selection`, and a live region says how many are selected (`announce`).
  */
 export function defineBlockSelection({ marquee: box = true, margin = 120, typingReplaces = false, announce = defaultAnnounce }: BlockSelectionOptions = {}) {

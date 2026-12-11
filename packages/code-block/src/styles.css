@@ -1,0 +1,187 @@
+/*
+ * @editor-components/code-block's styles: a code block's header, line numbers, caption and preview,
+ * from the tokens in @editor-components/react/tokens.css. Every rule is in the
+ * `editor-components.code-block` layer, so any CSS of yours wins. Import it with tokens.css and
+ * @editor-components/react/base.css, in any order (after tailwindcss, with Tailwind).
+ */
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.styles;
+
+@layer editor-components.code-block {
+  /* A code block's line numbers (`data-line-numbers`): a gutter before the code, one number a line,
+     shown where a style sets --editor-code-line-numbers-display, and hidden while lines wrap. */
+  :where([data-slot="editor-content"]) :where(pre[data-line-numbers]) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  :where([data-slot="editor-content"]) :where(pre[data-line-numbers] > code) {
+    grid-area: 1 / 2;
+  }
+  :where([data-slot="editor-content"]) :where(pre[data-line-numbers] > [data-slot="code-preview"]) {
+    grid-column: 1 / -1;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="code-gutter"]) {
+    display: var(--editor-code-line-numbers-display);
+    grid-area: 1 / 1;
+    box-sizing: content-box;
+    min-width: 2ch;
+    padding-inline-end: var(--editor-code-gutter-gap);
+    color: var(--editor-code-line-number-foreground, var(--editor-muted));
+    text-align: end;
+    white-space: pre;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  :where([data-slot="editor-content"]) :where(pre[data-wrap] > [data-slot="code-gutter"]) {
+    display: none;
+  }
+  /* A code block's caption: a field under the block, in the text's font, lined up with its box. */
+  :where([data-slot="editor-content"]) :where([data-slot="code-caption"]) {
+    padding: var(--editor-code-caption-padding);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  :where([data-slot="editor-content"]) > :where(pre:has(+ [data-slot="code-caption"])) {
+    margin-block-end: 0;
+  }
+  :where([data-slot="editor-content"]) > :where([data-slot="code-caption"]) {
+    margin-inline: var(--editor-box-margin-inline, var(--editor-block-padding-inline));
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="code-caption"] textarea) {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--editor-code-caption-foreground, var(--editor-muted));
+    font-family: var(--editor-font);
+    font-size: var(--editor-code-caption-font-size);
+    line-height: var(--editor-code-caption-line-height);
+    field-sizing: content;
+    resize: none;
+    outline: none;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="code-caption"] textarea::placeholder) {
+    color: var(--editor-placeholder, var(--editor-muted));
+  }
+
+  /* What a code block draws under its code (`defineCodeBlockViews({ Preview })`): a Mermaid diagram, in
+     the text's font, staying in view as long lines scroll. Showing only the diagram hides the code. */
+  :where([data-slot="editor-content"]) :where([data-slot="code-preview"]) {
+    position: sticky;
+    inset-inline-start: 0;
+    font-family: var(--editor-font);
+    white-space: normal;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="code-preview"]:empty) {
+    display: none;
+  }
+  :where([data-slot="editor-content"]) :where(pre:has(> [data-slot="code-preview"] > [data-mode="preview"]) > code) {
+    display: none;
+  }
+
+  /* A code block's header, from @editor-components/code-block's view: the language at the start and
+     its actions (Copy, Wrap) grouped at the end as square icon buttons, quiet until the block is
+     hovered or focused, and always reachable by Tab. The block leaves room for it above the first
+     line. Unset, with fallbacks: --editor-code-header-foreground (to --editor-muted) and
+     --editor-code-header-radius (4px). */
+  :where([data-slot="editor-content"]) :where(pre:has(> [data-slot="code-header"])) {
+    position: relative;
+    padding-block-start: calc(var(--editor-code-block-padding-block) + var(--editor-code-header-space, var(--editor-code-header-height)));
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="code-header"]) {
+    position: absolute;
+    inset: var(--editor-code-header-inset);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--editor-code-header-gap);
+    pointer-events: none;
+    font-family: var(--editor-font);
+    font-size: 0.75rem;
+    line-height: var(--editor-code-header-height);
+    white-space: normal;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="code-actions"]) {
+    display: flex;
+    margin-inline-start: auto;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button) {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--editor-code-header-height);
+    padding: 0 0.375rem;
+    border: 0;
+    border-radius: var(--editor-code-header-radius, 4px);
+    background: transparent;
+    color: var(--editor-code-header-foreground, var(--editor-muted));
+    font: inherit;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 120ms cubic-bezier(0.23, 1, 0.32, 1);
+    touch-action: manipulation;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="code-actions"]) :where(button) {
+    width: var(--editor-code-header-height);
+    padding: 0;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button[aria-pressed="true"]) {
+    color: var(--editor-code-header-active-foreground, var(--editor-foreground));
+  }
+  :where([data-slot="editor-content"]) :where(pre:hover, pre:focus-within, pre[data-menu-open]) > :where([data-slot="code-header"]) :where(button),
+  :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button:focus-visible, [data-copied]) {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button) {
+      opacity: 1;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button:hover) {
+      background: var(--editor-code-header-hover);
+      color: var(--editor-code-header-active-foreground, var(--editor-foreground));
+    }
+  }
+  /* Delete, after a 1px rule, where a style shows it (--editor-code-delete-display). */
+  :where([data-slot="editor-content"]) :where([data-slot="code-delete"]) {
+    display: var(--editor-code-delete-display);
+    align-items: center;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="code-delete"])::before {
+    content: "";
+    width: 1px;
+    height: 1rem;
+    margin-inline: 2px;
+    background: var(--editor-code-separator, var(--editor-border));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button) {
+      transition: none;
+    }
+  }
+}

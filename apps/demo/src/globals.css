@@ -4,7 +4,24 @@
 @import "@editor-components/math/katex.css";
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/theme.css";
-@import "@editor-components/react/content.css";
+/* The text, then each package's styles: what an app that installs them all imports. */
+@import "@editor-components/react/base.css";
+@import "@editor-components/autocomplete/styles.css";
+@import "@editor-components/block-selection/styles.css";
+@import "@editor-components/code-block/styles.css";
+@import "@editor-components/collaboration/styles.css";
+@import "@editor-components/columns/styles.css";
+@import "@editor-components/comments/styles.css";
+@import "@editor-components/embed/styles.css";
+@import "@editor-components/extensions/styles.css";
+@import "@editor-components/math/styles.css";
+@import "@editor-components/media/styles.css";
+@import "@editor-components/mentions/styles.css";
+@import "@editor-components/mermaid/styles.css";
+@import "@editor-components/page/styles.css";
+@import "@editor-components/review/styles.css";
+@import "@editor-components/table/styles.css";
+@import "@editor-components/toc/styles.css";
 @import "@editor-components/react/styles/notion.css";
 @import "@editor-components/react/styles/linear.css";
 @import "@editor-components/react/styles/slack.css";
@@ -127,12 +144,18 @@ html,
 body {
   overflow-x: clip;
 }
-::selection {
-  background: color-mix(in oklab, var(--foreground) 15%, transparent);
-}
-/* A host's scene shows the system's highlight, as a page without its own does, unless its style sets one. */
-:where([class^="style-"], [class*=" style-"]) ::selection {
-  background: Highlight;
+/*
+ * The page's highlight, in Tailwind's base layer: under the editor's layers, so a style's
+ * --editor-selection-background shows in its editor. A host's scene shows the system's highlight, as
+ * a page without its own does, unless its style sets one.
+ */
+@layer base {
+  ::selection {
+    background: color-mix(in oklab, var(--foreground) 15%, transparent);
+  }
+  :where([class^="style-"], [class*=" style-"]) ::selection {
+    background: Highlight;
+  }
 }
 input,
 textarea,

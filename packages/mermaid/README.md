@@ -22,4 +22,4 @@ const extension = union(defineBasicExtension(), defineCodeBlockViews({ Preview: 
 - `downloadDiagram(svg, { name, type, scale, background })` saves a drawn diagram as an SVG, PNG or JPEG file. `zoomDiagram(zoom, dir)` steps a zoom by halves between `DIAGRAM_ZOOM.min` (50%) and `.max` (400%), for a viewer of the expanded diagram.
 - `useMermaidDiagram()`, in a code block's header, says whether the block draws a diagram and gives the one drawn, for Expand and Download buttons.
 
-The preview is unstyled: `[data-slot=mermaid]` holds `[data-slot=mermaid-diagram]` or `[data-slot=mermaid-error]`; `content.css` styles them. `MermaidPreview`'s `label` names the diagram for assistive technology (default "Diagram").
+The preview is unstyled: `[data-slot=mermaid]` holds `[data-slot=mermaid-diagram]` or `[data-slot=mermaid-error]`; `@editor-components/mermaid/styles.css` styles them. `MermaidPreview`'s `label` names the diagram for assistive technology (default "Diagram").

@@ -3,38 +3,60 @@
  * dark. Only custom properties, at zero specificity: import it after tokens.css, and any token you
  * set yourself, on :root or a closer ancestor, wins.
  */
-:where(:root) {
-  --editor-foreground: var(--foreground);
-  --editor-muted: var(--muted-foreground);
-  --editor-accent: var(--primary);
-  --editor-border: var(--border);
-  --editor-code-background: var(--muted);
-  --editor-radius: calc(var(--radius) - 2px);
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.styles;
 
-  --editor-menu-background: var(--popover);
-  --editor-menu-foreground: var(--popover-foreground);
-  --editor-menu-muted: var(--muted-foreground);
-  --editor-menu-border: var(--border);
-  --editor-menu-highlight: var(--accent);
-  --editor-menu-highlight-foreground: var(--accent-foreground);
-  --editor-menu-radius: var(--radius);
-  --editor-menu-item-radius: calc(var(--radius) - 4px);
-  --editor-menu-icon-background: var(--background);
-  --editor-menu-icon-border: var(--border);
-  --editor-menu-icon-radius: calc(var(--radius) - 4px);
+@layer editor-components.tokens {
+  :where(:root) {
+    --editor-foreground: var(--foreground);
+    --editor-muted: var(--muted-foreground);
+    --editor-accent: var(--primary);
+    --editor-border: var(--border);
+    --editor-code-background: var(--muted);
+    --editor-radius: calc(var(--radius) - 2px);
 
-  --editor-toolbar-hover: var(--accent);
-  --editor-toolbar-active: var(--accent-foreground);
+    --editor-menu-background: var(--popover);
+    --editor-menu-foreground: var(--popover-foreground);
+    --editor-menu-muted: var(--muted-foreground);
+    --editor-menu-border: var(--border);
+    --editor-menu-highlight: var(--accent);
+    --editor-menu-highlight-foreground: var(--accent-foreground);
+    --editor-menu-radius: var(--radius);
+    --editor-menu-item-radius: calc(var(--radius) - 4px);
+    --editor-menu-icon-background: var(--background);
+    --editor-menu-icon-border: var(--border);
+    --editor-menu-icon-radius: calc(var(--radius) - 4px);
 
-  --editor-composer-background: var(--background);
-  --editor-composer-border: var(--input);
-  --editor-composer-focus-border: var(--ring);
-  --editor-composer-radius: var(--radius);
-  --editor-send-background: var(--primary);
-  --editor-send-foreground: var(--primary-foreground);
-  --editor-send-disabled-background: var(--muted);
-  --editor-send-disabled-foreground: var(--muted-foreground);
+    --editor-toolbar-hover: var(--accent);
+    --editor-toolbar-active: var(--accent-foreground);
 
-  --editor-avatar-background: var(--muted);
-  --editor-avatar-foreground: var(--foreground);
+    --editor-composer-background: var(--background);
+    --editor-composer-border: var(--input);
+    --editor-composer-focus-border: var(--ring);
+    --editor-composer-radius: var(--radius);
+    --editor-send-background: var(--primary);
+    --editor-send-foreground: var(--primary-foreground);
+    --editor-send-disabled-background: var(--muted);
+    --editor-send-disabled-foreground: var(--muted-foreground);
+
+    --editor-avatar-background: var(--muted);
+    --editor-avatar-foreground: var(--foreground);
+  }
 }

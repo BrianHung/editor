@@ -16,12 +16,15 @@
     "url": "git+https://github.com/BrianHung/editor.git",
     "directory": "packages/extensions"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "engines": {
     "node": ">=20"
   },
   "files": [
-    "dist"
+    "dist",
+    "src/styles.css"
   ],
   "exports": {
     "./base-keymap": {
@@ -164,6 +167,7 @@
       "types": "./dist/markdown/index.d.ts",
       "default": "./dist/markdown/index.js"
     },
+    "./styles.css": "./src/styles.css",
     "./package.json": "./package.json",
     "./paragraph": {
       "@editor-components/source": "./src/paragraph/index.ts",

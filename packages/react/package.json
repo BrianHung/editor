@@ -39,6 +39,7 @@
     "./tokens.css": "./src/styles/tokens.css",
     "./theme.css": "./src/styles/theme.css",
     "./shadcn.css": "./src/styles/shadcn.css",
+    "./base.css": "./src/styles/base.css",
     "./content.css": "./src/styles/content.css",
     "./styles/notion.css": "./src/styles/notion.css",
     "./styles/linear.css": "./src/styles/linear.css",

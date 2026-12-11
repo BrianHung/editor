@@ -44,6 +44,15 @@ packages already do.
   there: `src/markdown/bold.ts`).
 - A hook is in `src/react/use-<name>.ts`, alone or with its family (`use-image.ts` has
   `useImageToolbar` and `useImagePicker`). Views and parts files hold components.
+- **`styles.css`**: a package that draws something ships its CSS as `src/styles.css`, exported as
+  `./styles.css`, listed in `files` and marked in `sideEffects` (`["**/*.css"]`). Its rules select
+  `data-node` and `data-slot` (below) inside `:where()`, read `--editor-*` tokens (a color is a
+  token's value or a `var()` fallback, never written in a rule), and sit in the package's layer,
+  `@layer editor-components.<package> { … }`. The file opens with the layers' order from
+  `scripts/css.mjs`. The text's own styles are `@editor-components/react/base.css`, and
+  `content.css` is every part in one file, written by `npm run build:css`. `npm run check` fails on
+  a rule outside its layer, a hard-coded color or a stale `content.css` (`scripts/check-css.mjs`),
+  and `check:exports` and `check:pack` on a stylesheet that isn't exported or isn't layered.
 
 ## Extensions: `define*`
 

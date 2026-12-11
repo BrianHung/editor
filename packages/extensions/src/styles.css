@@ -1,0 +1,569 @@
+/*
+ * @editor-components/extensions's styles: flat lists, to-dos, toggles, callouts, highlights, sub-
+ * and superscript, the empty block's hint, the inactive selection, the gap cursor, the drop
+ * indicator, focus mode and invisible characters, from the tokens in
+ * @editor-components/react/tokens.css. Every rule is in the `editor-components.extensions` layer,
+ * so any CSS of yours wins. Import it with tokens.css and @editor-components/react/base.css, in any
+ * order (after tailwindcss, with Tailwind).
+ */
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.styles;
+
+@layer editor-components.extensions {
+  /*
+   * Flat lists, from defineFlatList: an item is its marker and its blocks, its text as far in as a
+   * nested list's. A bullet or number is the browser's own marker, drawn where a nested list's is: a
+   * bullet in the style of its level, a number counting a run of numbered items from the first one's.
+   * A to-do is drawn as a to-do block: its box at the start, its text a box and a gap after it.
+   */
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list) {
+    position: relative;
+    padding-inline-start: var(--editor-list-indent);
+  }
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list + .prosemirror-flat-list, .list-content > .prosemirror-flat-list) {
+    margin-block-start: var(--editor-list-item-gap, var(--editor-block-gap));
+  }
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list) > :where(.list-marker) {
+    position: absolute;
+    inset-inline-start: 0;
+    display: flex;
+    justify-content: center;
+    width: var(--editor-list-indent);
+    user-select: none;
+  }
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="task"]) {
+    padding-inline-start: calc(var(--editor-checklist-size) + var(--editor-checklist-gap));
+  }
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="task"]) > :where(.list-marker) {
+    justify-content: flex-start;
+    width: auto;
+  }
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list:not([data-list-kind])) > :where(.list-marker),
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="toggle"]) > :where(.list-marker) {
+    display: none;
+  }
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"])) > :where(.list-marker) {
+    display: list-item;
+    inset-inline-start: var(--editor-list-indent);
+    width: 0;
+    list-style-position: outside;
+  }
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
+    list-style-type: var(--editor-list-bullet-1);
+  }
+  :where([data-slot="editor-content"]) :where([data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
+    list-style-type: var(--editor-list-bullet-2);
+  }
+  :where([data-slot="editor-content"])
+    :where([data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
+    > :where(.list-marker) {
+    list-style-type: var(--editor-list-bullet-3);
+  }
+  :where([data-slot="editor-content"])
+    :where([data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
+    > :where(.list-marker) {
+    list-style-type: var(--editor-list-bullet-4, var(--editor-list-bullet-1));
+  }
+  :where([data-slot="editor-content"])
+    :where(
+      [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]
+    )
+    > :where(.list-marker) {
+    list-style-type: var(--editor-list-bullet-5, var(--editor-list-bullet-2));
+  }
+  :where([data-slot="editor-content"])
+    :where(
+      [data-list-kind="bullet"]
+        [data-list-kind="bullet"]
+        [data-list-kind="bullet"]
+        [data-list-kind="bullet"]
+        [data-list-kind="bullet"]
+        .prosemirror-flat-list[data-list-kind="bullet"]
+    )
+    > :where(.list-marker) {
+    list-style-type: var(--editor-list-bullet-6, var(--editor-list-bullet-3));
+  }
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="ordered"]) {
+    counter-increment: editor-list;
+  }
+  :where([data-slot="editor-content"])
+    :where(
+      .prosemirror-flat-list[data-list-kind="ordered"]:first-child,
+      :not(.prosemirror-flat-list[data-list-kind="ordered"]) + .prosemirror-flat-list[data-list-kind="ordered"]
+    ) {
+    counter-reset: editor-list;
+  }
+  :where([data-slot="editor-content"])
+    :where(
+      :is(
+        .prosemirror-flat-list[data-list-kind="ordered"]:first-child,
+        :not(.prosemirror-flat-list[data-list-kind="ordered"]) + .prosemirror-flat-list[data-list-kind="ordered"]
+      )[data-list-order]
+    ) {
+    counter-set: editor-list var(--prosemirror-flat-list-order);
+  }
+  /* Each item's blocks count their own lists. */
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-content) {
+    contain: style;
+  }
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::marker {
+    content: counter(editor-list, var(--editor-list-number-1)) ". ";
+    font-variant-numeric: var(--editor-list-number-variant);
+  }
+  :where([data-slot="editor-content"]) :where([data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::marker {
+    content: counter(editor-list, var(--editor-list-number-2)) ". ";
+  }
+  :where([data-slot="editor-content"])
+    :where([data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
+    > :where(.list-marker)::marker {
+    content: counter(editor-list, var(--editor-list-number-3)) ". ";
+  }
+  :where([data-slot="editor-content"])
+    :where([data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
+    > :where(.list-marker)::marker {
+    content: counter(editor-list, var(--editor-list-number-4, var(--editor-list-number-1))) ". ";
+  }
+  :where([data-slot="editor-content"])
+    :where(
+      [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        .prosemirror-flat-list[data-list-kind="ordered"]
+    )
+    > :where(.list-marker)::marker {
+    content: counter(editor-list, var(--editor-list-number-5, var(--editor-list-number-2))) ". ";
+  }
+  :where([data-slot="editor-content"])
+    :where(
+      [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        .prosemirror-flat-list[data-list-kind="ordered"]
+    )
+    > :where(.list-marker)::marker {
+    content: counter(editor-list, var(--editor-list-number-6, var(--editor-list-number-3))) ". ";
+  }
+  /* A to-do's box and its ticked text, as a to-do block's; a toggle's arrow, as a toggle list's. */
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-checked]) > :where(.list-content) > :where(:first-child) {
+    color: var(--editor-muted);
+    text-decoration: line-through;
+  }
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="toggle"]) > :where(.list-content) > :where(:first-child) {
+    position: relative;
+  }
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-folded]) > :where(.list-content) > :where(:not(:first-child)) {
+    display: none;
+  }
+  /* A list item's lines, and a flat item's marker, pad above and below. */
+  :where([data-slot="editor-content"]) :where(li, .prosemirror-flat-list > .list-content) > :where(p, h1, h2, h3, h4, h5, h6),
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list) > :where(.list-marker) {
+    padding-block: var(--editor-list-item-padding-block);
+  }
+  :where([data-slot="editor-content"]) > :where([data-node="checklist_item"]) {
+    padding-block: var(--editor-checklist-padding-block, var(--editor-block-padding-block));
+  }
+  :where([data-slot="editor-content"])
+    > :where([data-node="checklist_item"]:first-child, :not(ul, ol, [data-node="checklist_item"]) + [data-node="checklist_item"]) {
+    padding-block-start: calc(var(--editor-checklist-padding-block, var(--editor-block-padding-block)) + var(--editor-list-run-padding));
+  }
+  :where([data-slot="editor-content"]) > :where([data-node="checklist_item"]:not(:has(+ :is(ul, ol, [data-node="checklist_item"])))) {
+    padding-block-end: calc(var(--editor-checklist-padding-block, var(--editor-block-padding-block)) + var(--editor-list-run-padding));
+  }
+  :where([data-slot="editor-content"]) > :where(.prosemirror-flat-list:not(.prosemirror-flat-list + *)) {
+    padding-block-start: var(--editor-list-run-padding);
+  }
+  :where([data-slot="editor-content"]) > :where(.prosemirror-flat-list:not(:has(+ .prosemirror-flat-list))) {
+    padding-block-end: var(--editor-list-run-padding);
+  }
+  :where([data-slot="editor-content"]) :where([data-node="toggle_list"]) {
+    list-style: none;
+  }
+  /* A toggle heading's blocks sit under its text, as a toggle list item's do; its heading pads below
+     its text as a line block does. */
+  :where([data-slot="editor-content"]) :where([data-node="toggle_heading"]) {
+    padding-inline-start: var(--editor-toggle-indent);
+  }
+  :where([data-slot="editor-content"]) :where([data-node="toggle_heading"]) > :where(:not(:first-child)) {
+    margin-inline-start: var(--editor-toggle-heading-indent);
+  }
+  :where([data-slot="editor-content"]) :where([data-node="toggle_heading"]) > :where(h1, h2, h3, h4, h5, h6) {
+    padding-block-end: var(--editor-block-padding-block);
+  }
+  :where([data-slot="editor-content"]) > :where([data-node="toggle_heading"]:first-child) > :where(:first-child) {
+    margin-block-start: 0;
+  }
+  /* The arrow sits just before the summary's text, centered on its first line. */
+  :where([data-slot="editor-content"]) :where([data-node="toggle_list"] > li, [data-node="toggle_heading"]) > :where(:first-child) {
+    position: relative;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="toggle-button"]) {
+    position: absolute;
+    inset-inline-end: calc(100% + var(--editor-toggle-gap));
+    top: calc((1lh - var(--editor-toggle-size)) / 2 + var(--editor-toggle-offset-y));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--editor-toggle-size);
+    height: var(--editor-toggle-size);
+    border-radius: var(--editor-toggle-radius);
+    color: var(--editor-toggle-foreground);
+    cursor: pointer;
+    user-select: none;
+    transition: background var(--editor-toggle-hover-duration) ease-in;
+  }
+  /* In a list, on its summary's line, past the line's padding. */
+  :where([data-slot="editor-content"])
+    :where([data-node="toggle_list"] > li, .prosemirror-flat-list > .list-content)
+    > :where(:first-child)
+    :where([data-slot="toggle-button"]) {
+    top: calc((1lh - var(--editor-toggle-size)) / 2 + var(--editor-toggle-offset-y) + var(--editor-list-item-padding-block));
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="toggle-button"]:hover) {
+    background: var(--editor-toggle-hover-background);
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="toggle-button"])::before {
+    content: "";
+    width: var(--editor-toggle-icon-size);
+    height: var(--editor-toggle-icon-size);
+    background: currentColor;
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 2.05v11.9L14 8z'/%3E%3C/svg%3E") center / contain
+      no-repeat;
+    rotate: 90deg;
+    transition: rotate var(--editor-toggle-duration) var(--editor-toggle-easing);
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="toggle-button"][aria-expanded="false"])::before {
+    rotate: 0deg;
+  }
+  :where([data-slot="editor-content"]) :where([data-folded]:not(.prosemirror-flat-list) > :not(:first-child)) {
+    display: none;
+  }
+  /* A widget may come wrapped in an inline span; the line is a block of its own. */
+  :where([data-slot="editor-content"]) :where(span:has(> [data-slot="toggle-placeholder"])) {
+    display: contents;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="toggle-placeholder"]) {
+    padding-block: var(--editor-toggle-placeholder-padding);
+    color: var(--editor-placeholder, var(--editor-muted));
+    cursor: pointer;
+    user-select: none;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="toggle-placeholder"])::before {
+    content: var(--editor-toggle-placeholder, "Empty toggle. Click or drop blocks inside.");
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-slot="editor-content"]) :where([data-slot="toggle-button"])::before {
+      transition: none;
+    }
+  }
+  /* Selected text while focus is elsewhere (`defineInactiveSelection`) */
+  :where([data-slot="editor-content"]) :where([data-inactive-selection]) {
+    background: var(--editor-inactive-selection);
+  }
+
+  /*
+   * The gap cursor (`defineGapCursor`, prosemirror-gapcursor): a blinking line where a block can start
+   * between blocks that hold no text, such as after a table or code block at the end. Hidden unless
+   * the text is focused.
+   */
+  :where([data-slot="editor-content"]) :where(.ProseMirror-gapcursor) {
+    display: none;
+    pointer-events: none;
+    position: absolute;
+  }
+  :where([data-slot="editor-content"].ProseMirror-focused) :where(.ProseMirror-gapcursor) {
+    display: block;
+  }
+  :where([data-slot="editor-content"]) :where(.ProseMirror-gapcursor)::after {
+    content: "";
+    display: block;
+    position: absolute;
+    top: calc(var(--editor-gap-cursor-thickness) * -2);
+    width: var(--editor-gap-cursor-width);
+    border-top: var(--editor-gap-cursor-thickness) solid var(--editor-gap-cursor-color, currentColor);
+    animation: editor-gap-cursor-blink 1.1s steps(2, start) infinite;
+  }
+  @keyframes editor-gap-cursor-blink {
+    to {
+      visibility: hidden;
+    }
+  }
+
+  /*
+   * Where a drag will drop (`defineDropIndicator`): a line between blocks for dragged blocks, from
+   * prosemirror-drop-indicator, and prosemirror-dropcursor's cursor for text and files. Both sit in
+   * the editor's offset parent; while the line shows, the drop cursor beside it hides.
+   */
+  :where([data-slot="editor-drop-indicator"]) {
+    position: absolute;
+    z-index: 50;
+    height: var(--editor-drop-indicator-width);
+    margin-top: calc(var(--editor-drop-indicator-width) / -2);
+    border-radius: var(--editor-drop-indicator-radius);
+    background: var(--editor-drop-indicator-color, var(--editor-accent));
+    pointer-events: none;
+  }
+  :where(.editor-drop-cursor) {
+    border-radius: var(--editor-drop-indicator-radius);
+    background: var(--editor-drop-indicator-color, var(--editor-accent));
+  }
+  :where(:has(> [data-slot="editor-drop-indicator"]) > .editor-drop-cursor) {
+    display: none;
+  }
+
+  /* Focus mode (`defineFocusMode`): every block but the one being written in fades. */
+  :where([data-slot="editor-content"][data-focus-mode]) > :where(:not([data-focused])) {
+    opacity: var(--editor-focus-mode-opacity);
+    transition: opacity 150ms ease;
+  }
+
+  /* Invisible characters (`defineInvisibleCharacters`): a space's ·, a line break's ¬ and a paragraph's ¶,
+     drawn by CSS so they are never text to select or copy */
+  :where([data-slot="editor-invisible-character"]) {
+    color: var(--editor-invisible-characters-color, var(--editor-placeholder, var(--editor-muted)));
+    pointer-events: none;
+    user-select: none;
+  }
+  :where([data-slot="editor-invisible-character"][data-kind="space"]) {
+    position: relative;
+  }
+  :where([data-slot="editor-invisible-character"][data-kind="space"])::before {
+    content: "·";
+    position: absolute;
+    inset: 0;
+    text-align: center;
+  }
+  :where([data-slot="editor-invisible-character"][data-kind="break"])::before {
+    content: "¬";
+  }
+  :where([data-slot="editor-invisible-character"][data-kind="paragraph"])::before {
+    content: "¶";
+  }
+
+  /* Text colors and backgrounds (`defineColor`) draw from their own inline style; a background's box, and sub- and superscript */
+  :where([data-slot="editor-content"]) :where(mark) {
+    color: inherit;
+    border-radius: var(--editor-highlight-radius);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  :where([data-slot="editor-content"]) :where(sub, sup) {
+    font-size: 0.75em;
+    line-height: 0;
+  }
+
+  /* The empty block's hint, from definePlaceholder */
+  :where([data-slot="editor-content"]) :where([data-placeholder])::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    pointer-events: none;
+    color: var(--editor-placeholder, var(--editor-muted));
+  }
+
+  /* To-dos, from defineChecklist */
+  :where([data-slot="editor-content"]) :where([data-node="checklist_item"]) {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--editor-checklist-gap);
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="checklist-box"]) {
+    position: relative;
+    flex: none;
+    margin-block-start: calc((1lh - var(--editor-checklist-size)) / 2 + var(--editor-checklist-offset-y));
+    width: var(--editor-checklist-size);
+    height: var(--editor-checklist-size);
+    border: var(--editor-checklist-border-width) solid var(--editor-checklist-border);
+    border-radius: var(--editor-checklist-radius);
+    cursor: pointer;
+  }
+  :where([data-slot="editor-content"])
+    :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
+    border-color: var(--editor-checklist-checked-background, var(--editor-accent));
+    background: var(--editor-checklist-checked-background, var(--editor-accent));
+  }
+  :where([data-slot="editor-content"])
+    :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
+    content: "";
+    display: var(--editor-checklist-check-display);
+    position: absolute;
+    inset: 0;
+    background: var(--editor-checklist-check);
+    mask:
+      var(
+        --editor-checklist-check-image,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M12.7 4.3a1 1 0 0 1 0 1.4l-5.5 5.5a1 1 0 0 1-1.4 0L3.3 8.7a1 1 0 0 1 1.4-1.4l1.8 1.8 4.8-4.8a1 1 0 0 1 1.4 0z'/%3E%3C/svg%3E")
+      )
+      center / var(--editor-checklist-check-size) no-repeat;
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="checklist-text"]) {
+    flex: 1;
+    min-width: 0;
+  }
+  :where([data-slot="editor-content"]) :where([data-checked="true"] [data-slot="checklist-text"]) {
+    color: var(--editor-muted);
+    text-decoration: line-through;
+  }
+  @container style(--editor-list-markers: boxed) {
+    :where([data-slot="editor-content"])
+      :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]))
+      > :where(.list-marker)::before {
+      display: block;
+      width: var(--editor-list-marker-width);
+      text-align: center;
+    }
+    :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
+      font: var(--editor-list-bullet-font, inherit);
+    }
+    :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
+      margin-block-start: var(--editor-list-bullet-offset-y, 0px);
+    }
+    :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
+      font-variant-numeric: var(--editor-list-number-variant);
+    }
+
+    /* A flat list's marker is the box, and its ::before the bullet or number in it. */
+    :where([data-slot="editor-content"]) :where(.prosemirror-flat-list) {
+      padding-inline-start: var(--editor-list-indent);
+    }
+    :where([data-slot="editor-content"]) :where(.prosemirror-flat-list) > :where(.list-marker) {
+      inset-inline-start: var(--editor-block-padding-inline);
+      justify-content: center;
+      width: var(--editor-list-marker-width);
+    }
+    :where([data-slot="editor-content"]) :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"])) > :where(.list-marker) {
+      display: block;
+      list-style: none;
+    }
+    :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
+      content: counter(list-item, var(--editor-list-bullet-1));
+    }
+    :where([data-slot="editor-content"]) :where([data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
+      content: counter(list-item, var(--editor-list-bullet-2));
+    }
+    :where([data-slot="editor-content"])
+      :where([data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
+      > :where(.list-marker)::before {
+      content: counter(list-item, var(--editor-list-bullet-3));
+    }
+    :where([data-slot="editor-content"])
+      :where([data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
+      > :where(.list-marker)::before {
+      content: counter(list-item, var(--editor-list-bullet-4, var(--editor-list-bullet-1)));
+    }
+    :where([data-slot="editor-content"])
+      :where(
+        [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]
+      )
+      > :where(.list-marker)::before {
+      content: counter(list-item, var(--editor-list-bullet-5, var(--editor-list-bullet-2)));
+    }
+    :where([data-slot="editor-content"])
+      :where(
+        [data-list-kind="bullet"]
+          [data-list-kind="bullet"]
+          [data-list-kind="bullet"]
+          [data-list-kind="bullet"]
+          [data-list-kind="bullet"]
+          .prosemirror-flat-list[data-list-kind="bullet"]
+      )
+      > :where(.list-marker)::before {
+      content: counter(list-item, var(--editor-list-bullet-6, var(--editor-list-bullet-3)));
+    }
+    :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
+      content: counter(editor-list, var(--editor-list-number-1)) ".";
+    }
+    :where([data-slot="editor-content"]) :where([data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
+      content: counter(editor-list, var(--editor-list-number-2)) ".";
+    }
+    :where([data-slot="editor-content"])
+      :where([data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
+      > :where(.list-marker)::before {
+      content: counter(editor-list, var(--editor-list-number-3)) ".";
+    }
+    :where([data-slot="editor-content"])
+      :where([data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
+      > :where(.list-marker)::before {
+      content: counter(editor-list, var(--editor-list-number-4, var(--editor-list-number-1))) ".";
+    }
+    :where([data-slot="editor-content"])
+      :where(
+        [data-list-kind="ordered"]
+          [data-list-kind="ordered"]
+          [data-list-kind="ordered"]
+          [data-list-kind="ordered"]
+          .prosemirror-flat-list[data-list-kind="ordered"]
+      )
+      > :where(.list-marker)::before {
+      content: counter(editor-list, var(--editor-list-number-5, var(--editor-list-number-2))) ".";
+    }
+    :where([data-slot="editor-content"])
+      :where(
+        [data-list-kind="ordered"]
+          [data-list-kind="ordered"]
+          [data-list-kind="ordered"]
+          [data-list-kind="ordered"]
+          [data-list-kind="ordered"]
+          .prosemirror-flat-list[data-list-kind="ordered"]
+      )
+      > :where(.list-marker)::before {
+      content: counter(editor-list, var(--editor-list-number-6, var(--editor-list-number-3))) ".";
+    }
+
+    /* A to-do block's box sits in a marker's box, its text where an item's is. */
+    :where([data-slot="editor-content"]) :where([data-node="checklist_item"]) {
+      gap: 0;
+    }
+    :where([data-slot="editor-content"]) :where([data-node="checklist_item"] > [data-slot="checklist-box"]) {
+      margin-inline: calc((var(--editor-list-marker-width) - var(--editor-checklist-size)) / 2)
+        calc(var(--editor-list-indent) - var(--editor-block-padding-inline) - (var(--editor-list-marker-width) + var(--editor-checklist-size)) / 2);
+    }
+  }
+
+  /* Callouts, from defineCallout: the icon at the top, its glyph centered in its box, then the text in
+     the rest of the row. */
+  :where([data-slot="editor-content"]) :where([data-node="callout"]) {
+    display: flex;
+    gap: var(--editor-callout-gap);
+    border: var(--editor-callout-border, none);
+    border-radius: var(--editor-callout-radius, var(--editor-radius));
+    background: var(--editor-callout-background, var(--editor-code-background));
+    padding: var(--editor-callout-padding);
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="callout-icon"]) {
+    display: flex;
+    flex: none;
+    align-self: flex-start;
+    align-items: center;
+    justify-content: center;
+    width: var(--editor-callout-icon-size);
+    height: var(--editor-callout-icon-size);
+    margin-block-start: var(--editor-callout-icon-offset-y);
+    font-size: var(--editor-callout-icon-font-size, inherit);
+  }
+  :where([data-slot="editor-content"]) :where([data-slot="callout-body"]) {
+    flex: 1;
+    min-width: 0;
+    padding: var(--editor-callout-body-padding);
+  }
+}

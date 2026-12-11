@@ -190,7 +190,7 @@ function followScreen(view: EditorView) {
 /**
  * Shows spaces as ·, line breaks as ¬ and the end of each paragraph as ¶, as decorations: the
  * document never changes. Each is a `[data-slot="editor-invisible-character"]` with a `data-kind`
- * of `space`, `break` or `paragraph`, which `content.css` draws in
+ * of `space`, `break` or `paragraph`, which `@editor-components/extensions/styles.css` draws in
  * `--editor-invisible-characters-color`. Show and hide them with `setInvisibleCharacters(visible)` or
  * `toggleInvisibleCharacters()`.
  *

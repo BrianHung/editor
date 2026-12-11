@@ -1,0 +1,33 @@
+/*
+ * @editor-components/block-selection's styles: the tint over blocks selected as blocks, from the
+ * tokens in @editor-components/react/tokens.css. Every rule is in the
+ * `editor-components.block-selection` layer, so any CSS of yours wins. Import it with tokens.css
+ * and @editor-components/react/base.css, in any order (after tailwindcss, with Tailwind).
+ */
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.styles;
+
+@layer editor-components.block-selection {
+  /* Blocks selected as blocks (`defineBlockSelection`): a tint over each, under its text, whatever its own background. */
+  :where([data-slot="editor-content"]) :where([data-block-selected]) {
+    border-radius: var(--editor-block-selection-radius);
+    box-shadow: inset 0 0 0 100vmax var(--editor-block-selection);
+  }
+}

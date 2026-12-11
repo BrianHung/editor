@@ -101,7 +101,7 @@ Every `define*` takes `idleAfter`: how long, in ms, a name stays after its perso
 
 ## Styling
 
-`@editor-components/react/content.css` styles the carets with these tokens, from `tokens.css`:
+`@editor-components/collaboration/styles.css` styles the carets with these tokens, from `tokens.css`:
 
 | Token | Default |
 |---|---|
