@@ -108,36 +108,25 @@ export const editBlockSelection: Command = (state, dispatch) => {
 export const deleteBlockSelection: Command = (state, dispatch) => isBlockSelection(state.selection) && deleteBlock(state, dispatch);
 
 /**
- * Run `command` on the selected blocks' text and keep the blocks selected after, for an action that
- * acts on a text selection: Turn into, Color. Runs as it is when blocks aren't selected.
- *
- * The command is given the state with the blocks' text selected, made without applying anything
- * (plugin state is as it was), and the transaction it dispatches is the one that goes out, its meta
- * and effects with it, with the blocks it moved selected again. Asked without `dispatch`, it only
- * asks the command.
+ * Run `command` on the selected blocks and keep them selected after, for an action on their text
+ * (Turn into, Color). The selection's range spans the blocks, so commands that work through
+ * `selection.ranges`, as prosemirror-commands' `setBlockType` and `toggleMark` do, run on it as it
+ * is; one that wraps or lifts the blocks leaves the ones it moved selected again. Runs as it is when
+ * blocks aren't selected.
  */
 export const keepBlockSelection =
   (command: Command): Command =>
   (state, dispatch, view) => {
     const before = state.selection;
-    if (!isBlockSelection(before)) return command(state, dispatch, view);
-    // The command runs on a state the view doesn't show, so it gets no view.
-    const onText = withSelection(state, TextSelection.between(before.$from, before.$to));
+    if (!isBlockSelection(before) || !dispatch) return command(state, dispatch, view);
     return command(
-      onText,
-      dispatch &&
-        ((tr) => {
-          const from = tr.mapping.map(before.from, 1);
-          const to = tr.mapping.map(before.to, -1);
-          const range = from < to ? blockRangeOf(state, TextSelection.between(tr.doc.resolve(from), tr.doc.resolve(to))) : null;
-          dispatch(range ? tr.setSelection(BlockSelection.fromRange(tr.doc, range)) : tr);
-        }),
+      state,
+      (tr) => {
+        const from = tr.mapping.map(before.from, 1);
+        const to = tr.mapping.map(before.to, -1);
+        const range = from < to ? blockRangeOf(state, TextSelection.between(tr.doc.resolve(from), tr.doc.resolve(to))) : null;
+        dispatch(range ? tr.setSelection(BlockSelection.fromRange(tr.doc, range)) : tr);
+      },
+      view,
     );
   };
-
-/**
- * `state` with another selection, and no stored marks: its transactions start from them. Nothing
- * is applied, so plugin state is `state`'s.
- */
-const withSelection = (state: EditorState, selection: Selection): EditorState =>
-  Object.create(state, { selection: { value: selection }, storedMarks: { value: null } });

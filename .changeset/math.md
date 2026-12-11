@@ -15,3 +15,5 @@ Breaking: commands that take no arguments are the command itself, as prosemirror
 Breaking: `closeMath` is a `Command` value (Escape), and `closeMathTo(exit)` closes with the cursor `"before"`, `"after"` or `"select"` (was `closeMath(exit?)`). `mathEscape`, which was the same command, is no longer exported.
 
 Breaking: `MathEditor.Error` is `MathEditor.ErrorMessage`, so the module no longer shadows `Error`.
+
+`setMathSource` asked without `dispatch` builds no transaction.

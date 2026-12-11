@@ -55,13 +55,14 @@ export const indentCode: Command = (state, dispatch) => {
 export const outdentCode: Command = (state, dispatch) => {
   const starts = lineStarts(state);
   if (!starts) return false;
-  const tr = state.tr;
-  for (const at of starts.reverse()) {
-    const spaces = /^ {1,2}/.exec(state.doc.textBetween(at, Math.min(at + INDENT.length, state.selection.$from.end())))?.[0].length ?? 0;
-    if (spaces) tr.delete(at, at + spaces);
-  }
+  const end = state.selection.$from.end();
+  const cuts = starts.map((at) => ({ at, spaces: /^ {1,2}/.exec(state.doc.textBetween(at, Math.min(at + INDENT.length, end)))?.[0].length ?? 0 }));
   // Shift+Tab is taken in code even with nothing to take off, so focus stays on the page.
-  if (tr.docChanged) dispatch?.(tr.scrollIntoView());
+  if (dispatch && cuts.some((cut) => cut.spaces)) {
+    const tr = state.tr;
+    for (const { at, spaces } of cuts.reverse()) if (spaces) tr.delete(at, at + spaces);
+    dispatch(tr.scrollIntoView());
+  }
   return true;
 };
 

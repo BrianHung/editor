@@ -1,7 +1,7 @@
 import { defineInputRule, defineNodes, deleteBackward, union } from "@editor-components/core";
 import { blockTypes, turnInto } from "../block-types";
 import { InputRule } from "prosemirror-inputrules";
-import { NodeRange } from "prosemirror-model";
+import { Fragment, type Node, NodeRange } from "prosemirror-model";
 import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { defineFolding, type ToggleLabels } from "../toggle-list/fold";
 
@@ -19,15 +19,11 @@ export const isToggleHeading = (state: EditorState, level?: number) => {
   return !!at && (level === undefined || at.heading.attrs.level === level);
 };
 
-/**
- * Make the textblock at `pos` a heading of `level` inside a toggle heading. A heading takes its
- * section in with it: the blocks after it, up to the next heading of `level` or higher. Blocks up to
- * `until` (the selection's end) go in too.
- */
-function wrapInToggleHeading(tr: Transaction, pos: number, level: number, until = pos): boolean {
-  const { heading, toggle_heading: toggle } = tr.doc.type.schema.nodes;
-  if (!heading || !toggle) return false;
-  const $pos = tr.doc.resolve(pos);
+/** Where a toggle heading of `level` would go at `pos` (`wrapInToggleHeading`), or null where it can't. */
+function toggleHeadingRange(doc: Node, pos: number, level: number, until = pos) {
+  const { heading, toggle_heading: toggle } = doc.type.schema.nodes;
+  if (!heading || !toggle) return null;
+  const $pos = doc.resolve(pos);
   const block = $pos.parent;
   const parent = $pos.node(-1);
   const index = $pos.index(-1);
@@ -39,15 +35,29 @@ function wrapInToggleHeading(tr: Transaction, pos: number, level: number, until 
       if (title?.type === heading && title.attrs.level <= level) break;
     }
   }
-  const $to = tr.doc.resolve(until);
+  const $to = doc.resolve(until);
   if ($to.depth >= $pos.depth && $to.node($pos.depth - 1) === parent) end = Math.max(end, $to.indexAfter($pos.depth - 1));
-  if (!parent.canReplaceWith(index, end, toggle)) return false;
-  const from = $pos.before();
-  const to = $pos.posAtIndex(end, -1);
+  if (!parent.canReplaceWith(index, end, toggle)) return null;
   // The same block, so attributes both types have (a block id) are kept.
   const kept = Object.fromEntries(Object.entries(block.attrs).filter(([name]) => name in (heading.spec.attrs ?? {})));
-  tr.setBlockType(from, from + block.nodeSize, heading, { ...kept, level });
-  if (!toggle.validContent(tr.doc.slice(from, to).content)) return false;
+  const attrs = { ...kept, level };
+  const blocks = [heading.create(attrs, block.content, block.marks)];
+  for (let i = index + 1; i < end; i++) blocks.push(parent.child(i));
+  if (!toggle.validContent(Fragment.from(blocks))) return null;
+  return { heading, toggle, attrs, block, $pos, to: $pos.posAtIndex(end, -1) };
+}
+
+/**
+ * Make the textblock at `pos` a heading of `level` inside a toggle heading. A heading takes its
+ * section in with it: the blocks after it, up to the next heading of `level` or higher. Blocks up to
+ * `until` (the selection's end) go in too.
+ */
+function wrapInToggleHeading(tr: Transaction, pos: number, level: number, until = pos): boolean {
+  const range = toggleHeadingRange(tr.doc, pos, level, until);
+  if (!range) return false;
+  const { heading, toggle, attrs, block, $pos, to } = range;
+  const from = $pos.before();
+  tr.setBlockType(from, from + block.nodeSize, heading, attrs);
   tr.wrap(new NodeRange(tr.doc.resolve(from), tr.doc.resolve(to), $pos.depth - 1), [{ type: toggle }]);
   return true;
 }
@@ -67,9 +77,12 @@ export const setToggleHeading =
     }
     const { $from } = state.selection;
     if (!$from.parent.isTextblock || $from.parent.type.spec.code || $from.depth < 1) return false;
-    const tr = state.tr;
-    if (!wrapInToggleHeading(tr, $from.pos, level, state.selection.to)) return false;
-    dispatch?.(tr.scrollIntoView());
+    if (!toggleHeadingRange(state.doc, $from.pos, level, state.selection.to)) return false;
+    if (dispatch) {
+      const tr = state.tr;
+      wrapInToggleHeading(tr, $from.pos, level, state.selection.to);
+      dispatch(tr.scrollIntoView());
+    }
     return true;
   };
 

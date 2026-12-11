@@ -114,19 +114,17 @@ export class BlockSelection extends Selection {
 // The browser's selection is hidden; `data-block-selected` draws it.
 BlockSelection.prototype.visible = false;
 
-try {
-  Selection.jsonID("block", BlockSelection);
-} catch {
-  // Registered by another copy of this module (a bundle with two, a hot reload): theirs serves.
-}
+Selection.jsonID("block", BlockSelection);
 
 class BlockBookmark implements SelectionBookmark {
   constructor(
     readonly anchor: number,
     readonly head: number,
   ) {}
+  /** Blocks inserted at either edge stay outside, as `BlockSelection.map` keeps them. */
   map(mapping: Mappable) {
-    return new BlockBookmark(mapping.map(this.anchor), mapping.map(this.head));
+    const down = this.anchor < this.head;
+    return new BlockBookmark(mapping.map(this.anchor, down ? 1 : -1), mapping.map(this.head, down ? -1 : 1));
   }
   resolve(doc: Node): Selection {
     const $anchor = doc.resolve(this.anchor);

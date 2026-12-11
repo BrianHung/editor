@@ -8,8 +8,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "prosemirror-collab": "^1.3.1"
@@ -21,34 +20,9 @@
     "prosemirror-view": "^1.44.3"
   },
   "devDependencies": {
-    "@editor-components/autocomplete": "^1.0.0-alpha.0",
-    "@editor-components/basic": "^1.0.0-alpha.0",
-    "@editor-components/block-handle": "^1.0.0-alpha.0",
-    "@editor-components/block-ids": "^1.0.0-alpha.0",
-    "@editor-components/block-selection": "^1.0.0-alpha.0",
-    "@editor-components/character-count": "^1.0.0-alpha.0",
-    "@editor-components/code-block": "^1.0.0-alpha.0",
-    "@editor-components/columns": "^1.0.0-alpha.0",
-    "@editor-components/comments": "^1.0.0-alpha.0",
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/embed": "^1.0.0-alpha.0",
-    "@editor-components/emoji": "^1.0.0-alpha.0",
-    "@editor-components/extensions": "^1.0.0-alpha.0",
-    "@editor-components/find": "^1.0.0-alpha.0",
-    "@editor-components/link-popover": "^1.0.0-alpha.0",
-    "@editor-components/math": "^1.0.0-alpha.0",
-    "@editor-components/mentions": "^1.0.0-alpha.0",
-    "@editor-components/mermaid": "^1.0.0-alpha.0",
-    "@editor-components/review": "^1.0.0-alpha.0",
-    "@editor-components/table": "^1.0.0-alpha.0",
-    "@editor-components/toc": "^1.0.0-alpha.0",
-    "@editor-components/toolbar": "^1.0.0-alpha.0",
-    "jsdom": "^26.1.0",
     "prosemirror-state": "^1.4.4",
-    "prosemirror-tables": "^1.8.5",
     "prosemirror-test-builder": "^1.1.1",
     "prosemirror-transform": "^1.12.8",
-    "prosemirror-view": "^1.44.3",
-    "vitest": "^3.2.4"
+    "prosemirror-view": "^1.44.3"
   }
 }

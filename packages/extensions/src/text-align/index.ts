@@ -18,18 +18,22 @@ export const setTextAlign =
   (align: Alignment | null): Command =>
   (state, dispatch) => {
     const { from, to } = state.selection;
-    const tr = state.tr;
     let applies = false;
+    const changed: number[] = [];
     state.doc.nodesBetween(from, to, (node, pos) => {
       if (!node.isTextblock) return true;
       if ("align" in node.attrs) {
         applies = true;
-        if (node.attrs.align !== align) tr.setNodeAttribute(pos, "align", align);
+        if (node.attrs.align !== align) changed.push(pos);
       }
       return false;
     });
     if (!applies) return false;
-    dispatch?.(tr);
+    if (dispatch) {
+      const tr = state.tr;
+      for (const pos of changed) tr.setNodeAttribute(pos, "align", align);
+      dispatch(tr);
+    }
     return true;
   };
 

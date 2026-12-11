@@ -1,5 +1,7 @@
 import { addEffects, defineEffect, effectsOf, remote, union } from "@editor-components/core";
+import { defineColor, setColor } from "@editor-components/extensions/color";
 import { setHeading } from "@editor-components/extensions/heading";
+import { toggleBulletList } from "@editor-components/extensions/list";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup, type Tagged, tagged } from "@editor-components/test-utils";
 import { EditorState, Selection, TextSelection } from "prosemirror-state";
@@ -130,6 +132,19 @@ test("an action on their text applies to each and leaves them selected", () => {
   run(keepBlockSelection(setHeading({ level: 2 })));
   expect(view.state.doc.content.content.map((b) => b.type.name)).toEqual(["heading", "heading", "paragraph"]);
   expect(texts(view.state.selection)).toEqual(["one", "two"]);
+});
+
+test("prosemirror-commands' range commands run on selected blocks as they are: a mark over their text, a list around them, still selected", () => {
+  const start = doc("<a>", p("one"), "<b>", p("two"), p("three"));
+  const { view, run } = page(start, union(extension, defineColor()));
+  view.dispatch(view.state.tr.setSelection(blocksTagged(start)));
+  expect(run(keepBlockSelection(setColor("red")))).toBe(true);
+  expect(view.state.doc.firstChild?.firstChild?.marks.map((m) => m.attrs.color)).toEqual(["red"]);
+  expect(texts(view.state.selection)).toEqual(["one", "two"]);
+  expect(run(keepBlockSelection(toggleBulletList))).toBe(true);
+  expect(view.state.doc.firstChild?.type.name).toBe("bullet_list");
+  // The list that now holds them is the block selected.
+  expect(texts(view.state.selection)).toEqual(["onetwo"]);
 });
 
 test("an action on their text goes out as its own transaction, meta and effects kept; asked, it only asks", () => {
@@ -351,4 +366,15 @@ test("in a padded editor, a margin drag measures the blocks inside the padding, 
   select(2);
   expect(drag([20, 5], [60, 30])).toBeNull();
   expect(drag([20, 140], [60, 165])).toBeNull();
+});
+
+test("a bookmark keeps blocks inserted at either edge outside, as the selection's own map does", () => {
+  const start = doc(p("one"), "<a>", p("two"), "<b>", p("three"));
+  const { view } = page(start);
+  const selection = BlockSelection.create(view.state.doc, start.tag.a ?? 0);
+  const paragraph = () => view.state.schema.nodes.paragraph!.create(null, view.state.schema.text("new"));
+  const tr = view.state.tr.setSelection(selection).insert(selection.to, paragraph()).insert(selection.from, paragraph());
+  const bookmarked = selection.getBookmark().map(tr.mapping).resolve(tr.doc);
+  expect(texts(bookmarked)).toEqual(["two"]);
+  expect(texts(tr.selection)).toEqual(["two"]);
 });

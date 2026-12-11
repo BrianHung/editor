@@ -2,7 +2,7 @@ import { defineInputRule, defineKeymap, defineNodes, deleteBackward, enter, inde
 import { blockTypes, turnInto } from "../block-types";
 import { chainCommands, joinTextblockBackward } from "prosemirror-commands";
 import { InputRule, wrappingInputRule } from "prosemirror-inputrules";
-import { type Attrs, Fragment, NodeRange, type NodeType } from "prosemirror-model";
+import { type Attrs, type Node, NodeRange, type NodeType } from "prosemirror-model";
 import { splitListItem as pmSplitListItem, sinkListItem } from "prosemirror-schema-list";
 import { type Command, type EditorState, TextSelection } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
@@ -18,40 +18,32 @@ const inEmptyItem = (state: EditorState) => {
 };
 /** An empty item's line lifted out a level: out of the list from a top-level item. */
 const liftEmpty: Command = (state, dispatch, view) => inEmptyItem(state) && liftItem(state, dispatch, view);
+/** The lines from the cursor's to its item's end, when the cursor is in a list item. */
+function itemRest(doc: Node, pos: number): NodeRange | null {
+  const $pos = doc.resolve(pos);
+  if ($pos.depth < 2 || $pos.node(-1).type !== doc.type.schema.nodes.list_item) return null;
+  return new NodeRange(doc.resolve($pos.before()), doc.resolve($pos.end(-1)), $pos.depth - 1);
+}
+
 /**
- * An empty item's lines lifted out of every list it is in, as one `lift`: the lists split around
- * them. prosemirror-transform's `liftTarget` finds the nearest depth a range fits; this one is the
- * outermost list's parent, checked the way `liftTarget` checks each depth it passes.
+ * An empty item's lines lifted out of every list it is in: each in turn to the nearest place
+ * prosemirror-transform's `liftTarget` finds, until they are in no list item.
  */
 const leaveEmpty: Command = (state, dispatch) => {
-  if (!inEmptyItem(state)) return false;
-  const { $from } = state.selection;
-  const item = state.schema.nodes.list_item;
-  let outer = $from.depth - 1;
-  for (let d = outer - 1; d > 0; d--) if ($from.node(d).type === item) outer = d;
-  const range = new NodeRange(state.doc.resolve($from.before()), state.doc.resolve($from.end(-1)), $from.depth - 1);
-  const target = outer - 2;
-  if (target < 0 || !canLift(range, target)) return false;
-  dispatch?.(state.tr.lift(range, target).scrollIntoView());
+  const first = inEmptyItem(state) && itemRest(state.doc, state.selection.from);
+  if (!first || liftTarget(first) == null) return false;
+  if (dispatch) {
+    const tr = state.tr;
+    for (let range: NodeRange | null = first; range; range = itemRest(tr.doc, tr.selection.from)) {
+      const target = liftTarget(range);
+      if (target == null) break;
+      tr.lift(range, target);
+    }
+    dispatch(tr.scrollIntoView());
+  }
   return true;
 };
 
-/** Whether `range` can be lifted to `target`: `liftTarget`'s test, at that depth. */
-function canLift(range: NodeRange, target: number): boolean {
-  const children = [];
-  for (let i = range.startIndex; i < range.endIndex; i++) children.push(range.parent.child(i));
-  const content = Fragment.fromArray(children);
-  for (let depth = range.depth, before = 0, after = 0; ; depth--) {
-    const node = range.$from.node(depth);
-    const index = range.$from.index(depth) + before;
-    const end = range.$to.indexAfter(depth) - after;
-    if (depth === target) return node.canReplace(index, end, content);
-    const cuts = (index === 0 || node.canReplace(index, node.childCount)) && (end === node.childCount || node.canReplace(0, end));
-    if (node.type.spec.isolating || !cuts) return false;
-    if (index) before = 1;
-    if (end < node.childCount) after = 1;
-  }
-}
 /** Whether the selection is in a line with text that is a later child of a list item: a toggle's body, a line under a bullet. */
 const inItemBody = (state: EditorState) => {
   const { $from } = state.selection;

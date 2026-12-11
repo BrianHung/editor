@@ -25,6 +25,12 @@ import { isTaskChecked, isTaskItem, toggleChecked } from "../utils/task";
 export { toggleChecked };
 export { isFolded, toggleFold } from "../toggle-list/fold";
 
+/** `command` in an editor with `defineFlatList`'s `list`, and false in one without, where prosemirror-flat-list's own throw. */
+const withFlatList =
+  (command: Command): Command =>
+  (state, dispatch, view) =>
+    !!state.schema.nodes.list && command(state, dispatch, view);
+
 /** The kinds of item a flat list has: prosemirror-flat-list's own. */
 export type ListKind = "bullet" | "ordered" | "task" | "toggle";
 
@@ -32,22 +38,22 @@ export type ListKind = "bullet" | "ordered" | "task" | "toggle";
  * Make the selected blocks items of this kind, turn the items they are into this kind, or, when
  * they already are, take them out of their list (⌘⇧8, ⌘⇧7).
  */
-export const toggleList = ({ kind }: { kind: ListKind }): Command => createToggleListCommand({ kind });
+export const toggleList = ({ kind }: { kind: ListKind }): Command => withFlatList(createToggleListCommand({ kind }));
 // Strict, as a page of blocks has it: an item is never more than one level under the line above.
 /** Nest the selected items one level deeper, under the item before them (Tab). */
-export const indentList: Command = createIndentListCommand({ strict: true });
-const dedent = createDedentListCommand({ strict: true });
+export const indentList: Command = withFlatList(createIndentListCommand({ strict: true }));
+const dedent = withFlatList(createDedentListCommand({ strict: true }));
 /**
  * Move the selected items one level out (Shift+Tab). An item at the top stays where it is: it leaves
  * its list by Backspace, or by Enter when empty.
  */
-export const outdentList: Command = (state, dispatch, view) => {
+export const outdentList: Command = withFlatList((state, dispatch, view) => {
   const { $from } = state.selection;
   let depth = $from.depth;
   while (depth > 0 && !isListNode($from.node(depth))) depth--;
   if (depth === 1 && $from.index(depth) === 0) return true;
   return dedent(state, dispatch, view);
-};
+});
 
 /** The kind of item whose first line holds the selection's start, or null outside a list. */
 export function listKindOf(state: EditorState): ListKind | null {

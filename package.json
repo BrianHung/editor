@@ -8,7 +8,8 @@
   "type": "module",
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/*",
+    "test"
   ],
   "scripts": {
     "dev": "npm run dev -w demo",

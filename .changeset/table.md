@@ -15,3 +15,4 @@ Breaking: `insertTable({ rows, columns, headerRow? })` needs `rows` and `columns
 Asked without `dispatch`, `actOnTableLine`, `toggleTableHeader` and `resizeTable` only answer, building no state.
 
 Markdown writes each cell in place, a `|` escaped and a line break as `<br>`.
+- Row and column actions, `resizeTable` and the resize preview build no state: `actOnTableLine` runs prosemirror-tables' `addRow`, `addColumn`, `removeRow` and `removeColumn` on one transaction with the line selected, `resizedBy` counts empty lines from the `TableMap`, and `toggleTableHeader` sets the first line's cells itself. Deleting a line whose merged cells span the whole table now answers false when asked, as it did when run.

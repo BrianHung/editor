@@ -7,7 +7,8 @@
 // one with none, or with only optional ones, is refused. Export the command for the default instead, and a creator
 // named for what it takes (`toggleCodeWrap` and `toggleCodeWrapAt(pos)`). A rest parameter counts as
 // given, as `chainCommands(...commands)`'s does.
-// With --list, prints every exported command and its shape instead.
+// With --list, prints every exported command and its shape instead; with --json, the same as JSON
+// (`{ kind, name, entry, where }`), which the repo's dry-run test runs.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -90,21 +91,28 @@ for (const entry of entries) {
     if (seen.has(where)) continue;
     seen.add(where);
     if (isCommand(type)) {
-      list.push(`value    ${symbol.getName()}  ${where}`);
+      list.push({ kind: "value", name: symbol.getName(), entry: entry.id, where });
       continue;
     }
     for (const signature of type.getCallSignatures()) {
       const returned = signature.getReturnType();
       if (!isCommand(returned)) continue;
       const parameters = signature.getParameters();
-      list.push(`creator  ${symbol.getName()}(${parameters.length ? "…" : ""})  ${where}`);
+      list.push({ kind: "creator", name: symbol.getName(), entry: entry.id, where });
       if (!parameters.some((p) => !isOptional(p))) bad.push(`${where}: ${entry.id} exports ${symbol.getName()}, a command creator that needs no arguments.`);
     }
   }
 }
 
-if (process.argv.includes("--list")) {
-  console.log(list.sort().join("\n"));
+if (process.argv.includes("--json")) {
+  console.log(JSON.stringify(list));
+} else if (process.argv.includes("--list")) {
+  console.log(
+    list
+      .map(({ kind, name, where }) => `${kind.padEnd(8)} ${name}${kind === "creator" ? "(…)" : ""}  ${where}`)
+      .sort()
+      .join("\n"),
+  );
 } else {
   for (const line of bad)
     console.error(

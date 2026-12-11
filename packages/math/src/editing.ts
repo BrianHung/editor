@@ -156,14 +156,12 @@ export const setMathSource =
     const node = open && state.doc.nodeAt(open.pos);
     if (!open || !isMath(node)) return false;
     const old = node.textContent;
-    if (old === latex) return true;
+    if (old === latex || !dispatch) return true;
     const { start, end } = sharedEnds(old, latex);
     const from = open.pos + 1 + start;
+    const to = open.pos + 1 + old.length - end;
     const inserted = latex.slice(start, latex.length - end);
-    const tr = state.tr;
-    if (inserted) tr.replaceWith(from, open.pos + 1 + old.length - end, state.schema.text(inserted));
-    else tr.delete(from, open.pos + 1 + old.length - end);
-    dispatch?.(tr);
+    dispatch(inserted ? state.tr.replaceWith(from, to, state.schema.text(inserted)) : state.tr.delete(from, to));
     return true;
   };
 

@@ -17,3 +17,5 @@ Breaking: a caption is a node, not an attribute. A captioned code block is a `co
 Breaking: a command creator always takes an argument, and a command whose only argument was the block is the command for the selection's block, with an `…At(pos)` creator for another: `toggleCodeWrap` and `toggleCodeWrapAt(pos)`, `toggleCodeCaption` and `toggleCodeCaptionAt(pos)`, `deleteCodeBlock` and `deleteCodeBlockAt(pos)`, `openCodeLanguageMenu` and `openCodeLanguageMenuAt(pos)`. `setCodeBlock` is a `Command` value with no language; set one with `setCodeLanguage(language)`.
 
 `defineCodeBlock({ captions: false })` leaves out the `code_figure` and `code_caption` nodes, ⌘⌥M and the caption's Enter, Backspace and Escape, for a schema without them; `defineCodeBlockMarkdown({ captions: false })` reads a fence's caption as the code alone. Captions stay on by default.
+
+`outdentCode` asked without `dispatch` builds no transaction.

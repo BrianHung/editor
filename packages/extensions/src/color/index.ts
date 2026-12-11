@@ -129,16 +129,21 @@ export const setBlockColor =
   (attrs: Partial<ColorAttrs>): Command =>
   (state, dispatch) => {
     const { from, to } = state.selection;
-    const tr = state.tr;
-    let applies = false;
+    const blocks: number[] = [];
     state.doc.nodesBetween(from, to, (node, pos) => {
       if (!("color" in node.attrs && "background" in node.attrs)) return true;
-      applies = true;
-      for (const kind of KINDS) if (kind in attrs && node.attrs[kind] !== attrs[kind]) tr.setNodeAttribute(pos, kind, attrs[kind] ?? null);
+      blocks.push(pos);
       return false;
     });
-    if (!applies) return false;
-    dispatch?.(tr);
+    if (!blocks.length) return false;
+    if (dispatch) {
+      const tr = state.tr;
+      for (const pos of blocks) {
+        const node = state.doc.nodeAt(pos);
+        for (const kind of KINDS) if (node && kind in attrs && node.attrs[kind] !== attrs[kind]) tr.setNodeAttribute(pos, kind, attrs[kind] ?? null);
+      }
+      dispatch(tr);
+    }
     return true;
   };
 

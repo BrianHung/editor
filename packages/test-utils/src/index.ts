@@ -54,4 +54,3 @@ export function setup(extension: Extension, content?: string | Tagged) {
 
 export { type CollabPeersOptions, collabPeers, type Peer } from "./peers";
 export { type Builder, selectionOf, stateOf, type Tagged, tagged } from "./builders";
-export { commandsIn, dryRunsThatApply } from "./dry-runs";

@@ -126,9 +126,9 @@ export const insertTable =
 const tabAddingRows: Command = (state, dispatch) => {
   if (goToNextCell(1)(state, dispatch)) return true;
   if (!isInTable(state)) return false;
+  if (!dispatch) return true;
   let added: Transaction | undefined;
   if (!addRowAfter(state, (tr) => (added = tr)) || !added) return false;
-  if (!dispatch) return true;
   // Into the added row's first cell, the first place after the cell the cursor is in. Found in the
   // step's own document: applying it to the state would run other plugins' appended changes too.
   const { $head } = state.selection;

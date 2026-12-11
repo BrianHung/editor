@@ -13,3 +13,7 @@ An IME over selected blocks acts only on a real composition start: a desktop IME
 `BlockSelection.between($anchor, $head)` selects the blocks two positions are in, wherever they are, as `TextSelection.between` makes a valid text selection: siblings in the nearest shared parent that holds blocks, the direction kept, null only when nothing lies between. `BlockSelection.create` still throws on positions that don't start sibling blocks, as `NodeSelection.create` does.
 
 Breaking: `keepBlockSelection(command)` dispatches the command's own transaction, its meta and effects kept, with the blocks selected again; asked without `dispatch`, it applies nothing.
+
+Breaking: `keepBlockSelection(command)` gives `command` the state as it is, the `BlockSelection` selected, rather than a stand-in state with the blocks' text selected. Commands that work through `selection.ranges` (prosemirror-commands' `setBlockType`, `toggleMark`, `wrapIn`, `lift`) run on it as they are; one that reads `selection.$from.parent` as a textblock no longer does.
+
+Breaking: `BlockSelection` registers its JSON id plainly, so a bundle with two copies of the package throws, as prosemirror-state means it to. Its bookmark maps as the selection does, keeping blocks inserted at either edge outside.

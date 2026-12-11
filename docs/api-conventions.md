@@ -115,9 +115,11 @@ acceptChange(id);
   `sequence(...commands)` has, counts as given.
 - Called without `dispatch`, a command only answers whether it applies, and changes nothing. That is
   how a toolbar disables a button. It answers from the state it is given, building no state of its
-  own (no `state.apply`, no `EditorState.create`), as prosemirror-commands' do. `dryRunsThatApply`
-  in `@editor-components/test-utils` runs every exported command on many selections with no
-  `dispatch` and fails on one that does.
+  own (no `state.apply`, no `EditorState.create`), as prosemirror-commands' do, and builds no
+  transaction unless its answer is whether that change can be made, as `splitBlock` works its
+  answer out on one. The repo's `test/dry-runs.test.ts` asks every command
+  `scripts/check-commands.mjs --list` finds, on many selections, with no `dispatch`, and fails on one
+  that throws, makes a state, or reads `state.tr` and isn't listed with its reason.
 - Commands of several steps compose with `sequence(a, b)`: each runs on the real state the one
   before it left, they go out as one transaction and one undo step, and if one fails none apply.
   Asked without `dispatch`, each is asked of the state as it is, and none runs. A step that only
