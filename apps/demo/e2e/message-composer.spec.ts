@@ -185,6 +185,8 @@ for (const phone of [true, false])
       await expect(high).toBeVisible({ visible: phone });
       if (!phone) return;
       await high.click();
+      // Picking an effort closes the menu, so + opens it again rather than toggling it shut.
+      await expect(high).toBeHidden();
       await region.getByRole("button", { name: "Add files and more" }).click();
       await expect(page.getByRole("menuitemradio", { name: /^High/ })).toHaveAttribute("aria-checked", "true");
     });

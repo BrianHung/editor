@@ -211,7 +211,9 @@ function PlusMenu({
           <EditorMenuLabel>Thinking effort</EditorMenuLabel>
           <EditorMenuRadioGroup value={effort} onValueChange={(value) => onEffortChange(value as number)}>
             {EFFORTS.map((e, i) => (
-              <EditorMenuRadioItem key={e.label} value={i} description={e.description}>
+              // A pick closes the menu, as every other row of + does; left open, a tap on + raced
+              // Base UI's outside press against the trigger's own toggle and could leave it either way.
+              <EditorMenuRadioItem key={e.label} value={i} description={e.description} closeOnClick>
                 {e.label}
               </EditorMenuRadioItem>
             ))}
