@@ -126,7 +126,7 @@ describe("invisible characters", () => {
         const top = -scrolled;
         return { x: 0, y: top, top, left: 0, width: 600, height: 15_000, right: 600, bottom: top + 15_000, toJSON: () => ({}) };
       };
-      view.posAtCoords = ({ top }) => ({ pos: Math.min(size, Math.round(scrolled + top)), inside: -1 });
+      view.posAtCoords = ({ top }) => ({ pos: Math.min(size, Math.round(scrolled + top)), inside: -1, affinity: 0 });
       const paragraphs = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
       // On screen are positions 1 to 499, inside the first 10,000 drawn before measuring: no redraw.
       await frame();

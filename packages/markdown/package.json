@@ -41,7 +41,7 @@
   "peerDependencies": {
     "@editor-components/core": "^1.0.0-alpha.0",
     "prosemirror-markdown": "^1.14.1",
-    "prosemirror-model": "^1.25.7",
+    "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4"
   },
   "dependencies": {
@@ -66,9 +66,9 @@
     "@editor-components/toc": "^1.0.0-alpha.0",
     "jsdom": "^26.1.0",
     "prosemirror-markdown": "^1.14.1",
-    "prosemirror-model": "^1.25.7",
+    "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",
-    "prosemirror-view": "^1.41.7",
+    "prosemirror-view": "^1.44.3",
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"

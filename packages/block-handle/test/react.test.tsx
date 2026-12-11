@@ -68,7 +68,7 @@ test("a drag ends even when the button that started it is gone, so the handle co
 test("the handle follows its block through another peer's edit, stays while the pointer moves onto it, and hides when you type", async () => {
   await mount();
   // The pointer over "three".
-  view.posAtCoords = () => ({ pos: 16, inside: -1 });
+  view.posAtCoords = () => ({ pos: 16, inside: -1, affinity: 0 });
   await act(async () => {
     view.dom.dispatchEvent(new MouseEvent("mousemove", { clientX: 1, clientY: 1 }));
     await new Promise((resolve) => requestAnimationFrame(resolve));

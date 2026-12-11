@@ -361,7 +361,7 @@ describe("file handlers", () => {
       ),
       "<p>hi</p>",
     );
-    view.posAtCoords = () => ({ pos: 2, inside: -1 });
+    view.posAtCoords = () => ({ pos: 2, inside: -1, affinity: 0 });
     let prevented = false;
     const drop = (moved: boolean) =>
       view.someProp("handleDrop", (f) =>

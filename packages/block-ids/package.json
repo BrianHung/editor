@@ -39,7 +39,7 @@
   },
   "peerDependencies": {
     "@editor-components/core": "^1.0.0-alpha.0",
-    "prosemirror-model": "^1.25.7",
+    "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4"
   },
   "devDependencies": {
@@ -47,9 +47,9 @@
     "@editor-components/extensions": "^1.0.0-alpha.0",
     "@editor-components/test-utils": "*",
     "jsdom": "^26.1.0",
-    "prosemirror-model": "^1.25.7",
+    "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",
-    "prosemirror-view": "^1.41.7",
+    "prosemirror-view": "^1.44.3",
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
