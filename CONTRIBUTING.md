@@ -59,6 +59,51 @@ from a separate repository that renders this one's examples, gallery and registr
 to contribute. A change to an example or a component here shows on the site once the site picks up
 the new commit. To suggest a change to the site's own pages, open an issue here.
 
+## Versions
+
+All `@editor-components/*` packages version together (changesets' `fixed` group): a release moves
+every package to the same version, so any two packages of one version work together. The last
+published version is `1.0.0-alpha.0`, of `core`, `extensions` and `react` only; the next release,
+`1.0.0-alpha.1`, is the first of the other 25.
+
+| Stage | Versions | What may change |
+|---|---|---|
+| Alpha | `1.0.0-alpha.N`, dist-tag `alpha` | Anything. The public surface is still being cut and the breaking design changes are landing. Each breaking change is called out in its changeset. |
+| Beta | `1.0.0-beta.N`, dist-tag `beta` | The surface is frozen: additions and fixes only. A breaking change needs a design error found in use, and its changeset says why. Beta starts once the surface is cut and the breaking changes have landed. |
+| 1.0 | `1.0.0`, then semver, dist-tag `latest` | After coauthor has run on a beta for a soak period. From here, anything in "What is API" below changes only in a major. |
+
+The maintainer moves between stages with `npx changeset pre enter beta` (after `pre exit` from
+alpha) and, for 1.0, `npx changeset pre exit`.
+
+### What is API
+
+From 1.0 a change to any of these is breaking (a major); during beta it needs the reason above.
+Adding to any of them is a minor.
+
+- **Exports.** An entry (`@editor-components/table/react`), an exported name, a function's
+  parameters or return type, an option, a default that changes behaviour, a part's props.
+- **The stored document.** Node and mark names, their attributes and attribute values, and the
+  HTML and Markdown they read and write: documents outlive versions.
+- **CSS tokens.** Removing or renaming a `--editor-*` token, changing what it applies to, or
+  changing its fallback so that setting it no longer reaches where it did. Changing a token's
+  default value is a visible change, not a breaking one: a minor, said in the changeset. A new token
+  is a minor.
+- **CSS entries and selectors.** The CSS files' export paths (`@editor-components/react/content.css`),
+  `.style-<name>` classes, and any layer name.
+- **`data-*` attributes.** A part's `data-slot` value, a state attribute (`data-open`,
+  `data-empty`), and the values a state attribute takes. Styles select on them, so renaming one or
+  dropping a value is breaking; adding one is a minor.
+- **Registry items.** An item is copied into the app, so changing it never breaks a copy already
+  installed. Its name, the props of the component it adds and the package APIs it imports are still
+  a contract: removing or renaming an item is breaking, and so is a change that only works with a
+  newer package than its `dependencies` name. The registry has no version of its own; its changes
+  are listed in `@editor-components/react`'s changelog.
+- **Peers and engines.** Narrowing a peer range, adding a required peer, or dropping a Node.js
+  version is breaking; widening a range is a patch.
+
+Not API: anything not exported, the DOM a part renders beyond its `data-*` attributes and ARIA, and
+the demo.
+
 ## Changesets
 
 The packages are versioned with [changesets](https://github.com/changesets/changesets). A pull
@@ -68,16 +113,25 @@ request that changes what a published package does adds one:
 npx changeset
 ```
 
-Pick the packages you changed and the kind of change, and write one or two sentences for the
-changelog, in the words of someone using the package. Tests, the demo, docs outside a package and
-CI need no changeset.
-
-All `@editor-components/*` packages version together: a release moves every package to the same
-version. While the packages are in prerelease, every release is the next `1.0.0-alpha.N`.
+- **One file per change**, naming each package whose behaviour changes. Every package moves to the
+  new version anyway; naming them is what puts the entry in each one's changelog.
+- **The kind.** Before 1.0: `patch` for a fix, `minor` for anything new or breaking, never
+  `major`, and a breaking change starts with "Breaking:" and says what to do instead. From 1.0:
+  semver's own.
+- **The words.** One or two sentences in the words of someone using the package: what it does now,
+  not how it was built. Name the API (`defineX`, `--editor-x`, `data-x`).
+- **Describe where things end up.** If your change alters something an unreleased changeset
+  describes, edit that changeset (or replace it) rather than adding one that undoes it: the
+  changelog should read as what the release contains, not as its history. Before each release the
+  maintainer reads `npx changeset status --verbose` and merges entries that overlap.
+- Tests, the demo, docs outside a package and CI need no changeset. A registry item's change gets
+  one on `@editor-components/react`.
 
 ## Releases
 
-Releases are made by the maintainer from GitHub Actions, never from a machine:
+Releases are made by the maintainer from GitHub Actions, never from a machine. The workflow is
+off until the npm side is set up; [docs/releasing.md](docs/releasing.md) has the steps for that,
+the first publish, and a local rehearsal.
 
 1. Run the **Release** workflow without `publish`. It opens a "Version packages" pull request that
    applies the changesets, and packs every package as a rehearsal.

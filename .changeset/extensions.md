@@ -1,0 +1,14 @@
+---
+"@editor-components/extensions": minor
+---
+
+Breaking: one extension per feature, each its own entry, since `1.0.0-alpha.0`.
+
+- `./code-block`, `./table` and `./trigger` moved to their own packages: `@editor-components/code-block`, `@editor-components/table` and `@editor-components/autocomplete`. `defineBasicExtension` is imported from `@editor-components/extensions/basic`, the one entry that needs `@editor-components/code-block` (an optional peer).
+- New entries: `block-actions` (`addBlock`), `click-below`, `clipboard`, `color`, `drop-indicator`, `flat-list`, `focus-mode`, `gap-cursor`, `ime-span`, `inactive-selection`, `invisible-characters`, `subscript`, `superscript`, `text-align`, `toggle-heading`, `trailing-node`, `turn-into`, `typography`, and `markdown` (each feature's rules for `@editor-components/markdown`).
+- Copy and paste with other apps (`defineClipboard`, part of the basic extension): lists, to-dos, tables, code and Notion's own clipboard data come through from Word, Google Docs, Notion and web pages; pasted colors are dropped unless `defineColor({ paste: matchPalette(palette) })` maps them.
+- A web address pasted over no selection offers a choice of how to insert it (`pasteLinkChoices`, `pastedLinkOf`, `pasteLinkAs`).
+- `defineTypography` does smart quotes, dashes, ellipses, arrows, fractions and symbols, each group switchable, plus opt-in guillemets, multiplication and superscripts; Backspace right after takes one back.
+- Lists: `continueList` (was `splitListItem`); Enter and Backspace in a list item's body behave as in Notion.
+- `@editor-components/link-popover` owns the link editor's state and ⌘K (`openLinkEditor` and the rest left this package).
+- Markdown: a line break in the paragraph right after a block stays in that paragraph.

@@ -1,0 +1,5 @@
+---
+"@editor-components/page": minor
+---
+
+First release. A page layout with room past the text column, the page's settings on the `doc` node (`pageAttrsOf`), a title as its first node (`pageTitleOf`), and for React a header with its cover and icon (`PageHeader`, `usePageHeader`). Markdown rules in `/markdown`.

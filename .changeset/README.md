@@ -8,5 +8,6 @@ All `@editor-components/*` packages version together, so a changeset to one pack
 package to the same new version. The packages are in prerelease (`alpha`), so a release gives
 versions such as `1.0.0-alpha.1`.
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md#changesets) for when a change needs one and how releases
-are made.
+If your change alters something an unreleased changeset here describes, edit that changeset rather
+than adding one that undoes it. See [CONTRIBUTING.md](../CONTRIBUTING.md#changesets) for the kinds,
+the wording, and what counts as breaking.

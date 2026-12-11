@@ -1,0 +1,15 @@
+---
+"@editor-components/core": minor
+---
+
+Breaking: core is reshaped since `1.0.0-alpha.0` around facets, named commands and one API convention (see `docs/api-conventions.md`).
+
+- Removed: `defineNodeView` (use `defineNodeViews({ name: view })`), `flatten`, `isMarkActive` and `isBlockActive` (use `isActive`), and the `ExtensionTyping` and `TypingOf` types (an `Extension<Nodes, Marks>` carries its node and mark names).
+- Facets: `defineFacet` with `of` and `derive`, and the built-in `facets` (`nodeComponents`, `markComponents`, `dispatchFilters`, `blockMarks` and others). Compartments (`defineCompartment`) and typed effects (`defineEffect`, `addEffects`, `effectOf`) in place of `setMeta`.
+- Named commands: `defineCommand({ name, keys, fallback, priority })`, rebound with `command.bind(keys)` (`bind([])` unbinds); a key bound to `null` in `defineKeymap` is taken from every keymap below it, and `defineKeymap` takes a function of the context. `deleteBackward`, `deleteForward`, `enter`, `indent`, `outdent`, `insertParagraph` and `clearFormatting` are named commands.
+- Modes: `defineMode("edit" | "suggest" | "comment" | "view")`, `setMode`, `modeOf`, `isEditable`; one filter keeps the document unchanged in comment and view while other peers' edits still arrive. `allowDocChange` and `isAllowedDocChange(tr)` mark a write every mode lets through.
+- Collaboration helpers: `isRemoteTransaction`, `remote`, `remoteTransactions`, `changedRanges`, and `changedMapping(tr)`, which narrows a step that replaces the whole document (as y-prosemirror makes) to where it differs.
+- `createState(extension, { schema })` takes a schema you give, so a CRDT binding's document and node types are the editor's own.
+- `defineInputRule` binds Backspace to undo the last input rule once, however many extensions add rules.
+- `defineFilePasteHandler` and `defineFileDropHandler` give pasted and dropped files to handlers in priority order; `isSafeURL`; `defineBlockWidth`.
+- Needs prosemirror-view `^1.44.3` and prosemirror-model `^1.25.13`.

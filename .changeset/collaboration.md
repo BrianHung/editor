@@ -1,0 +1,5 @@
+---
+"@editor-components/collaboration": minor
+---
+
+First release. Other people's cursors, selections and names, and who is in the document, drawn as decorations only. `defineCollaborationCursors` takes positions you give (`setCollaborators`, `collaboratorsOf`, `useCollaborators()` in `/react`); `/yjs`, `/loro` and `/automerge` adapt y-prosemirror, loro-prosemirror and automerge-repo's `Presence`. Styles are in `@editor-components/react`'s `content.css`, with `--editor-collab-*` tokens.

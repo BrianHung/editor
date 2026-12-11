@@ -1,0 +1,5 @@
+---
+"@editor-components/math": minor
+---
+
+First release. Inline and block equations in TeX, rendered with KaTeX. An equation's source is its text, so typing, undo and concurrent edits merge by character. `defineMath({ edit })` edits it in a popover (the default) or in place; `$x^2$` and `$$x^2$$` make equations as Markdown reads them, and Backspace right after takes one back. `./katex.css` is KaTeX's stylesheet; Markdown rules are in `/markdown`.

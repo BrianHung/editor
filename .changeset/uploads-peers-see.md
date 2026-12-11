@@ -1,8 +1,0 @@
----
-"@editor-components/core": minor
-"@editor-components/media": minor
-"@editor-components/react": patch
-"@editor-components/review": patch
----
-
-Uploads other peers can follow: a block filling in from a file keeps the file's name (`uploadName`) in the document beside its `upload` id, and nothing else. Whether the upload is still going is presence, not history: `defineUploadPresence({ publish, read, subscribe })` (the `uploadPresence` facet) carries each peer's uploads through the binding's awareness or automerge-repo's `Presence`, so the document isn't written while an upload runs. Every peer shows "Uploading…" with the name; a failed upload shows Retry on the uploader's peer and Remove on the others; and an upload no peer's presence lists (its uploader closed the page or dropped off) shows "Upload didn't finish", with Remove, as does one left by a page reloaded mid-upload. A peer that is offline itself keeps what it last knew. Progress from concurrent uploads lands in one transaction a frame; an aborted upload stops at once even if the app's upload ignores its signal; redo, local or the binding's own, brings a block back uploading its file again or with its address. The upload's own writes carry `allowDocChange`, so every mode lets them through, and core's new `isAllowedDocChange(tr)` lets the review package's suggest mode make them as they are rather than suggest them. `mediaUploadAt` gains `name` and the `stale` status, `MediaStatus` and `data-status` gain `stale`, `useMediaBlock()` gains `uploadName`, `canRetry` and `remove`, and `MediaLabels` gains `stale` and `remove`. Core adds `defineFilePasteHandler` and `defineFileDropHandler`, which give pasted and dropped files to handlers in priority order; media takes its files through them.
