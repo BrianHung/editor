@@ -148,7 +148,7 @@ export const measureMedia = transactionListeners.of(({ transactions, state, view
   blocksIn(state, ranges, (node, _pos, spec) => {
     const src = node.attrs[spec.source ?? "src"];
     if (!spec.measure || node.attrs.aspectRatio !== null || node.attrs.upload || typeof src !== "string" || !src) return;
-    spec.measure(src).then(
+    spec.measure(src, view.dom.ownerDocument).then(
       (size) => size && !view.isDestroyed && applySize(view, src, size),
       () => {},
     );

@@ -39,7 +39,7 @@ async function mount(content: string, edit: MathEditMode = "popover", inline = t
       <Popover />
     </Editor.Root>,
   );
-  await act(async () => void (await loadKatex()));
+  await act(async () => void (await loadKatex(document)));
 }
 
 const inline = () => document.querySelector("[data-node=math_inline]")!;

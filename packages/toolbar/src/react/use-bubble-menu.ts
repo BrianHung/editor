@@ -10,6 +10,9 @@ export interface UseBubbleMenuOptions {
   shouldShow?: (state: EditorState) => boolean;
 }
 
+/** Whether an event's target is a node, by its type, as `instanceof` can't tell for one from another window. */
+const isNode = (target: EventTarget | null): target is Node => !!target && "nodeType" in target;
+
 const textSelected = (state: EditorState) => {
   const { selection } = state;
   if (selection.empty || !(selection instanceof TextSelection)) return false;
@@ -126,7 +129,7 @@ export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOption
   const onKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLElement>) => {
       // Only from the toolbar itself: a popup it opened (a menu) closes on Escape first.
-      if (e.key !== "Escape" || e.defaultPrevented || !(e.target instanceof Node && e.currentTarget.contains(e.target))) return;
+      if (e.key !== "Escape" || e.defaultPrevented || !(isNode(e.target) && e.currentTarget.contains(e.target))) return;
       e.preventDefault();
       view?.focus();
     },

@@ -3,6 +3,9 @@ import type { Node } from "prosemirror-model";
 import type { Decoration, NodeView, ViewMutationRecord } from "prosemirror-view";
 import type { TablePreviewSpec } from "./preview";
 
+/** Whether an element is a `<col>`, by its name, as `instanceof` can't tell one made in another window (an editor in an iframe). */
+const isCol = (el: Element): el is HTMLTableColElement => el.nodeName === "COL";
+
 /**
  * Write a resized column's width onto its `<col>`, in pixels. Any other column is the stylesheet's
  * (`--editor-table-column-width`); with `table-layout: fixed` a table is at least as wide as its
@@ -11,7 +14,7 @@ import type { TablePreviewSpec } from "./preview";
 function writeColumns(node: Node, colgroup: HTMLTableColElement, table: HTMLTableElement, preview = 0) {
   const row = node.firstChild;
   if (!row) return;
-  const cols = [...colgroup.children].filter((el) => el instanceof HTMLTableColElement);
+  const cols = [...colgroup.children].filter(isCol);
   let width = 0;
   row.forEach((cell) => {
     const colspan: number = cell.attrs.colspan;

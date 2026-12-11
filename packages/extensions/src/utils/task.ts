@@ -5,6 +5,9 @@ import type { Command } from "prosemirror-state";
  * renderers, Notion, this editor's copied HTML), or `role="checkbox"` (Google Docs).
  */
 
+/** Whether a node is an element, by its type, as `instanceof` can't tell for one from another window. */
+const isElement = (node: Node): node is Element => node.nodeType === 1;
+
 /** The item's checkbox input: its first child, or first in its first paragraph or label. */
 const boxOf = (li: Element) => li.querySelector(":scope > input[type=checkbox], :scope > :is(p, label, span):first-child > input[type=checkbox]:first-child");
 
@@ -29,9 +32,9 @@ export function taskText(li: HTMLElement): HTMLElement {
   const line = li.querySelector(":scope > p, :scope > div") ?? li;
   const text = li.ownerDocument.createElement("span");
   for (const child of line.childNodes) {
-    if (child instanceof Element && (/^(UL|OL)$/.test(child.tagName) || child.matches("input[type=checkbox], img[aria-roledescription=checkbox]"))) continue;
-    if (child instanceof Element && child.matches(":is(p, label, span):first-child") && child.querySelector(":scope > input[type=checkbox]")) {
-      text.append(...[...child.childNodes].filter((n) => !(n instanceof Element && n.matches("input[type=checkbox]"))).map((n) => n.cloneNode(true)));
+    if (isElement(child) && (/^(UL|OL)$/.test(child.tagName) || child.matches("input[type=checkbox], img[aria-roledescription=checkbox]"))) continue;
+    if (isElement(child) && child.matches(":is(p, label, span):first-child") && child.querySelector(":scope > input[type=checkbox]")) {
+      text.append(...[...child.childNodes].filter((n) => !(isElement(n) && n.matches("input[type=checkbox]"))).map((n) => n.cloneNode(true)));
       continue;
     }
     text.append(child.cloneNode(true));

@@ -23,15 +23,13 @@ function load<E extends HTMLImageElement | HTMLVideoElement>(
   });
 }
 
-/** A picture's natural size in CSS pixels, or null when it doesn't load. */
-export function measureImage(src: string): Promise<MediaSize | null> {
-  if (typeof Image === "undefined") return Promise.resolve(null);
-  return load(new Image(), "load", (img) => ({ width: img.naturalWidth, height: img.naturalHeight }), src);
+/** A picture's natural size in CSS pixels, loaded in `document` (the editor's), or null when it doesn't load. */
+export function measureImage(src: string, document: Document): Promise<MediaSize | null> {
+  return load(document.createElement("img"), "load", (img) => ({ width: img.naturalWidth, height: img.naturalHeight }), src);
 }
 
-/** A video's frame size in CSS pixels, from its metadata, or null when that doesn't load. */
-export function measureVideo(src: string): Promise<MediaSize | null> {
-  if (typeof document === "undefined") return Promise.resolve(null);
+/** A video's frame size in CSS pixels, from its metadata loaded in `document`, or null when that doesn't load. */
+export function measureVideo(src: string, document: Document): Promise<MediaSize | null> {
   const video = document.createElement("video");
   video.preload = "metadata";
   video.muted = true;

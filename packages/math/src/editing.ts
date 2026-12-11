@@ -61,6 +61,9 @@ const setOpen = defineEffect<Omit<Open, "opened"> | null>({
 
 const key = new PluginKey<PluginState>("math-editing");
 
+/** Whether an event's target is a node, by its type, as `instanceof` can't tell for one from another window. */
+const isNode = (target: EventTarget | null): target is Node => !!target && "nodeType" in target;
+
 /** An equation node, inline or block. */
 export const isMath = (node: PMNode | null | undefined): node is PMNode => node?.type.name === "math_inline" || node?.type.name === "math_block";
 
@@ -300,7 +303,7 @@ export const mathEditingPlugin = (edit: MathEditMode) =>
       // and KaTeX's glyphs reach past the equation's own box, so a click on its edge can resolve to
       // the text around it.
       handleClick(view, _pos, event) {
-        if (!view.editable || !(event.target instanceof Node)) return false;
+        if (!view.editable || !isNode(event.target)) return false;
         const pos = view.posAtDOM(event.target, 0);
         const $pos = view.state.doc.resolve(pos);
         // In place, a click in an open equation's source puts the cursor there, as in any text.

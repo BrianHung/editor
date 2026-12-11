@@ -125,7 +125,8 @@ class Uploads {
       queueMicrotask(() => this.flush());
     } else if (!urgent && !this.frame) {
       this.frame = true;
-      if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => this.flush());
+      const win = this.view.dom.ownerDocument.defaultView;
+      if (win) win.requestAnimationFrame(() => this.flush());
       else queueMicrotask(() => this.flush());
     }
   }

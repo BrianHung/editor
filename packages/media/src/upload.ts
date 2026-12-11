@@ -61,7 +61,7 @@ export async function runUpload(view: EditorView, upload: Upload): Promise<void>
 
   // Its shape, from the file, so the block keeps its box before the source loads.
   let size: MediaSize | null = null;
-  const measuring = spec.measure?.(upload.preview).then(
+  const measuring = spec.measure?.(upload.preview, view.dom.ownerDocument).then(
     (measured) => {
       if (!measured || signal.aborted) return;
       size = measured;

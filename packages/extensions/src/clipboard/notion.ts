@@ -14,14 +14,18 @@ export function isNotion(doc: Document): boolean {
   return false;
 }
 
+// By node type, as `instanceof` can't tell for a node from another window (the editor's, in an iframe).
+const isText = (node: Node): node is Text => node.nodeType === 3;
+const isElement = (node: Node): node is Element => node.nodeType === 1;
+
 /** The first text in an element, outside nested lists. */
 function firstText(el: Element): Text | null {
   for (const child of el.childNodes) {
-    if (child instanceof Text) {
+    if (isText(child)) {
       if (child.textContent?.trim()) return child;
       continue;
     }
-    if (child instanceof Element && !/^(UL|OL)$/.test(child.tagName)) {
+    if (isElement(child) && !/^(UL|OL)$/.test(child.tagName)) {
       const text = firstText(child);
       if (text) return text;
     }

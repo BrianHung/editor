@@ -6,6 +6,9 @@ export function diagramSize(svg: SVGSVGElement): { width: number; height: number
   return { width: rect.width, height: rect.height };
 }
 
+/** Whether `node` is an `<svg>`, from any window, as `instanceof` can't tell for one in an iframe. */
+const isSVG = (node: Node): node is SVGSVGElement => node.nodeType === 1 && node.nodeName.toLowerCase() === "svg";
+
 /** Options for `diagramImage` and `downloadDiagram`. */
 export interface DiagramImageOptions {
   /** `"image/svg+xml"` (the default), `"image/png"` or `"image/jpeg"`. */
@@ -22,17 +25,18 @@ export interface DiagramImageOptions {
  */
 export async function diagramImage(svg: SVGSVGElement, { type = "image/svg+xml", scale = 2, background }: DiagramImageOptions = {}): Promise<Blob> {
   const { width, height } = diagramSize(svg);
+  const document = svg.ownerDocument;
   const copy = svg.cloneNode(true);
-  if (!(copy instanceof SVGSVGElement)) return new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" });
+  if (!isSVG(copy)) return new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" });
   copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   copy.setAttribute("width", String(width));
   copy.setAttribute("height", String(height));
-  copy.style.maxWidth = "";
+  copy.style.removeProperty("max-width");
   const text = new XMLSerializer().serializeToString(copy);
   const file = new Blob([text], { type: "image/svg+xml" });
   if (type === "image/svg+xml") return file;
   try {
-    const image = new Image();
+    const image = document.createElement("img");
     image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`;
     await image.decode();
     const canvas = document.createElement("canvas");
@@ -59,7 +63,7 @@ const EXTENSIONS: Record<string, string> = { "image/svg+xml": "svg", "image/png"
 export async function downloadDiagram(svg: SVGSVGElement, { name = "diagram", ...options }: DiagramImageOptions & { name?: string } = {}): Promise<void> {
   const blob = await diagramImage(svg, options);
   const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
+  const link = svg.ownerDocument.createElement("a");
   link.href = url;
   link.download = `${name}.${EXTENSIONS[blob.type] ?? "svg"}`;
   link.click();

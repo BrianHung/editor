@@ -37,7 +37,8 @@ export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER 
   };
   const cursors = LoroEphemeralCursorPlugin(store, {
     user,
-    createCursor: (peer) => activity.caret(identity(peer)),
+    // loro-prosemirror builds a caret with no view to hand, so in the page's document, as its own caret is.
+    createCursor: (peer) => activity.caret(identity(peer), document),
     createSelection: (peer) => selectionAttrs(identity(peer)),
   });
 

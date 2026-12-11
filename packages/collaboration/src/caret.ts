@@ -30,10 +30,7 @@ export const identify = (id: string, user: { name?: string; color?: string } | u
  * The label has `data-idle` while they haven't moved for a while; the styles hide it then, and show
  * it again on hover.
  */
-export function createCaret(
-  { id, name, color }: CollaboratorIdentity,
-  { idle = false, document = globalThis.document }: { idle?: boolean; document?: Document } = {},
-): HTMLElement {
+export function createCaret({ id, name, color }: CollaboratorIdentity, { idle = false, document }: { idle?: boolean; document: Document }): HTMLElement {
   const caret = document.createElement("span");
   caret.setAttribute("data-slot", "collaborator-caret");
   caret.setAttribute("data-collaborator", id);
@@ -89,7 +86,7 @@ export class Activity {
   }
 
   /** A caret for them (`createCaret`) in `document`, idle as they are now, which follows their activity from here on. */
-  caret(identity: CollaboratorIdentity, document?: Document): HTMLElement {
+  caret(identity: CollaboratorIdentity, document: Document): HTMLElement {
     const caret = createCaret(identity, { idle: this.isIdle(identity.id), document });
     let carets = this.#carets.get(identity.id);
     if (!carets) this.#carets.set(identity.id, (carets = new Set()));

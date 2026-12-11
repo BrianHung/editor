@@ -7,8 +7,7 @@ const MONOSPACE = /mono|courier|consolas|menlo|monaco|source code/i;
 
 /** Whether a text node is set in a monospace font by an element around it, up to `block`. */
 function isMonospace(text: Node, block: Element) {
-  for (let el = text.parentElement; el && el !== block.parentElement; el = el.parentElement)
-    if (el instanceof HTMLElement && MONOSPACE.test(el.style.fontFamily)) return true;
+  for (let el = text.parentElement; el && el !== block.parentElement; el = el.parentElement) if (MONOSPACE.test(el.style.fontFamily)) return true;
   return false;
 }
 

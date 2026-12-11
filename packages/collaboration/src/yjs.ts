@@ -35,9 +35,8 @@ export function defineYjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFT
   const activity = new Activity(idleAfter);
   const identity = (u: AwarenessUser | undefined, clientId: number) => identify(String(clientId), u, String(clientId));
   const cursors = yCursorPlugin(awareness, {
-    cursorBuilder: (u: AwarenessUser, clientId: number) => {
-      return activity.caret(identity(u, clientId));
-    },
+    // y-prosemirror builds a caret with no view to hand, so in the page's document, as its own caret is.
+    cursorBuilder: (u: AwarenessUser, clientId: number) => activity.caret(identity(u, clientId), document),
     selectionBuilder: (u: AwarenessUser, clientId: number) => selectionAttrs(identity(u, clientId)),
   });
 

@@ -14,3 +14,5 @@ The media keys (the arrows, Escape, ⌘⌥M) are a keymap in core's keymap facet
 Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `closeMediaPicker`, `toggleMediaCaption` are now `Command` values, so write `closeMediaPicker(state, dispatch)` and bind `closeMediaPicker` in a keymap, not `closeMediaPicker()`.
 
 Breaking: a command whose only argument was the block is the command for the selected block, with an `…At(pos)` creator for another: `removeMedia` and `removeMediaAt(pos)`, `editMediaCaption` and `editMediaCaptionAt(pos)`, `openMediaPicker` and `openMediaPickerAt(pos)`.
+
+Breaking: a media block's `measure(src, document)` gets the editor's document to load the source in, and `measureImage` and `measureVideo` take it too; uploads draw their progress by the editor's window's frames, and a file downloads from the editor's document, so an editor in an iframe works as one in the page.

@@ -28,7 +28,11 @@ Breaking: copied plain text no longer has list markers, quotes or tab-separated 
 Asked without `dispatch`, leaving an empty list item (`continueOrLeaveList`) only answers, building no state; leaving is one `lift`. The drop indicator keeps its line and prosemirror-drop-indicator's plugin per editor, so a drop lands where its own editor shows it. Glyphs, toggle buttons and other DOM are made in the editor's own document.
 - `/block-types` (`blockTypes`, `blockTypesOf`, `blockTypeOf`, `turnInto`), `/block-width` (`defineBlockWidth`, `setBlockWidth`, `blockWidthOf`), `/files` (`defineFilePasteHandler`, `defineFileDropHandler`, `formatFileSize`) and `/scroller` (`scrollerOf`) hold what core used to; `/link` exports `isSafeURL`.
 Breaking: `bullet_list` and `ordered_list` have a `tight` attribute, true by default, which Markdown reads and writes.
+<<<<<<< HEAD
 - Toggle folds in one transaction apply in order: two of one toggle leave it as it was.
 - Dry runs build no transaction: `setBlockColor`, `setTextAlign` and `setToggleHeading` answer from the document, and the list's Enter on an empty item lifts with prosemirror-transform's `liftTarget`, a level at a time, rather than a copy of it. The flat list's `toggleList`, `indentList` and `outdentList` answer false in an editor without `defineFlatList`, where prosemirror-flat-list's throw.
 - The color extension is split into modules of one concern each (commands, paste matching, palette CSS, the serializer); `@editor-components/extensions/color` exports the same names.
 - Breaking: `undo` and `redo` from `@editor-components/extensions/history` are core's named commands, which `defineHistory` gives prosemirror-history's as handlers, rather than prosemirror-history's own functions; with no history in the editor they answer false.
+=======
+Shift held for ⌘⇧V is kept per editor, so holding it in one of two editors from one extension no longer makes the other paste Notion's clipboard as plain HTML. Pasted HTML is read in the editor's own window.
+>>>>>>> 0d2d0787 (The view's own document and realm: node checks by type and name, documents passed in, Shift for ⌘⇧V per editor)

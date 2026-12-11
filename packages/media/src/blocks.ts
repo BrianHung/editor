@@ -48,9 +48,9 @@ export interface MediaBlockSpec {
    * How big a source is, loaded off the page: a file as it starts uploading, a link as it goes in.
    * The block stores the shape it gives as `aspectRatio` (and its width, when it has none, unless
    * `naturalWidth`), so it keeps its box before it loads. Only the peer that put the source in
-   * measures it.
+   * measures it, in the editor's own document.
    */
-  measure?: (src: string) => Promise<MediaSize | null>;
+  measure?: (src: string, document: Document) => Promise<MediaSize | null>;
   /**
    * Leave a block's `width` unset as its file goes in, so it shows at the file's own width, no wider
    * than its column, until someone resizes it. Off by default: the width the file measured at is

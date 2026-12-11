@@ -15,4 +15,8 @@ Breaking: `insertTable({ rows, columns, headerRow? })` needs `rows` and `columns
 Asked without `dispatch`, `actOnTableLine`, `toggleTableHeader` and `resizeTable` only answer, building no state.
 
 Markdown writes each cell in place, a `|` escaped and a line break as `<br>`.
+<<<<<<< HEAD
 - Row and column actions, `resizeTable` and the resize preview build no state: `actOnTableLine` runs prosemirror-tables' `addRow`, `addColumn`, `removeRow` and `removeColumn` on one transaction with the line selected, `resizedBy` counts empty lines from the `TableMap`, and `toggleTableHeader` sets the first line's cells itself. Deleting a line whose merged cells span the whole table now answers false when asked, as it did when run.
+=======
+An editor in an iframe keeps one `<col>` per column: its `<col>`s are found by name, not by `instanceof`, which is false for an element of another window, so each update no longer adds more.
+>>>>>>> 0d2d0787 (The view's own document and realm: node checks by type and name, documents passed in, Shift for ⌘⇧V per editor)

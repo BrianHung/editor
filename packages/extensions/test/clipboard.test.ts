@@ -42,16 +42,13 @@ const readIf = (path: string) => (existsSync(join(FIXTURES, path)) ? read(path) 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
-const editor = (content = "<p></p>") =>
-  (current = setup(
-    union(
-      defineBasicExtension({ color: { paste: matchPalette(palette) }, clipboard: { colors: { palette, scheme: "light" } } }),
-      defineCallout(),
-      defineTable(),
-      image,
-    ),
-    content,
-  ));
+const extension = union(
+  defineBasicExtension({ color: { paste: matchPalette(palette) }, clipboard: { colors: { palette, scheme: "light" } } }),
+  defineCallout(),
+  defineTable(),
+  image,
+);
+const editor = (content = "<p></p>") => (current = setup(extension, content));
 
 /** Paste clipboard data, as a paste event carries it. */
 function paste(view: ReturnType<typeof setup>["view"], data: Record<string, string | undefined>) {
@@ -265,6 +262,19 @@ describe("Notion", () => {
     paste(ed.view, { "text/html": read("notion/page.html"), "text/_notion-blocks-v3-production": read("notion/page.notion-blocks.json") });
     expect(blocks(ed.view.state.doc)).not.toContain('toggle_list(list_item(paragraph("Why now"), paragraph("Because the audit is Friday")))');
   });
+
+  test("Shift held in one editor leaves another from the same extension pasting Notion's blocks", () => {
+    const held = editor();
+    held.view.dom.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", shiftKey: true, bubbles: true }));
+    const other = setup(extension, "<p></p>");
+    // One clipboard plugin, made once for the schema, in both.
+    const pasting = (ed: typeof held) => ed.view.state.plugins.find((plugin) => plugin.props.handlePaste);
+    expect(pasting(other)).toBe(pasting(held));
+    other.select(1);
+    paste(other.view, { "text/html": read("notion/page.html"), "text/_notion-blocks-v3-production": read("notion/page.notion-blocks.json") });
+    expect(blocks(other.view.state.doc)).toContain('toggle_list(list_item(paragraph("Why now"), paragraph("Because the audit is Friday")))');
+    other.destroy();
+  });
 });
 
 describe("GitHub and web pages", () => {
@@ -282,7 +292,7 @@ describe("GitHub and web pages", () => {
   });
 
   test("<details> is a toggle list", () => {
-    expect(normalizePastedHTML("<details><summary>More</summary><p>Hidden</p></details>")).toBe(
+    expect(normalizePastedHTML("<details><summary>More</summary><p>Hidden</p></details>", document)).toBe(
       '<ul data-node="toggle_list"><li><p>More</p><p>Hidden</p></li></ul>',
     );
   });

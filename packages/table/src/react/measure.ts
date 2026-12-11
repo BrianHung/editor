@@ -39,11 +39,14 @@ export function tableAt(view: EditorView, x: number, y: number): HTMLTableElemen
   return null;
 }
 
+// By node type and name, as `instanceof` can't tell an element of another window (an editor in an iframe).
+const isElement = (node: Node): node is Element => node.nodeType === 1;
+const isTable = (element: Element): element is HTMLTableElement => element.nodeName === "TABLE";
+
 /** The table drawn for the node at `pos`. */
 export function tableElement(view: EditorView, pos: number): HTMLTableElement | null {
   const dom = view.nodeDOM(pos);
-  if (dom instanceof HTMLTableElement) return dom;
-  return dom instanceof HTMLElement ? dom.querySelector("table") : null;
+  return dom && isElement(dom) ? (isTable(dom) ? dom : dom.querySelector("table")) : null;
 }
 
 /**

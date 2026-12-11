@@ -48,10 +48,13 @@ function nearestBlock(view: EditorView, text: Box, y: number): number | null {
   return found ? topLevelAt(view.state.doc, found.inside >= 0 ? found.inside : found.pos) : null;
 }
 
+/** Whether a node is an element, by its type, as `instanceof` can't tell for one from another window. */
+const isElement = (node: Node | EventTarget | null): node is Element => !!node && "nodeType" in node && node.nodeType === 1;
+
 /** A top-level block's box on screen. */
 const boxOf = (view: EditorView, pos: number) => {
   const dom = view.nodeDOM(pos);
-  return dom instanceof HTMLElement ? dom.getBoundingClientRect() : null;
+  return isElement(dom) ? dom.getBoundingClientRect() : null;
 };
 
 /**
@@ -108,7 +111,7 @@ export function marquee(view: EditorView, margin: number) {
 
   const startsBox = (e: MouseEvent) => {
     if (e.button !== 0 || e.shiftKey || e.metaKey || e.ctrlKey || !view.editable) return false;
-    const target = e.target instanceof Element ? e.target : null;
+    const target = isElement(e.target) ? e.target : null;
     if (!target) return false;
     // The text's own padding, or the page around it: an element that holds the editor. A control, a
     // menu or the block handle beside the text doesn't hold it, so a press there never starts a box.

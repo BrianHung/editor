@@ -35,7 +35,7 @@ const audio = defineNodes({
     toDOM: () => ["figure", ["figcaption", 0]],
   },
 });
-const page = (upload: MediaUpload, measure?: (src: string) => Promise<MediaSize | null>) =>
+const page = (upload: MediaUpload, measure?: (src: string, document: Document) => Promise<MediaSize | null>) =>
   (current = setup(
     union(
       defineBasicExtension(),
@@ -74,7 +74,7 @@ test("a source given without its shape is measured, and keeps its box: its shape
   run(setMediaLink("https://cdn.example/a.mp3"));
   await vi.waitFor(() => expect(view.state.doc.firstChild!.attrs).toMatchObject({ aspectRatio: 1.7778, width: 640 }));
   expect(measure).toHaveBeenCalledTimes(1);
-  expect(measure).toHaveBeenCalledWith("https://cdn.example/a.mp3");
+  expect(measure).toHaveBeenCalledWith("https://cdn.example/a.mp3", document);
   // Another source is measured again; a width of its own stays.
   run(setMediaLink("https://cdn.example/b.mp3", { width: 200 }, 0));
   await vi.waitFor(() => expect(view.state.doc.firstChild!.attrs).toMatchObject({ aspectRatio: 1.7778, width: 200 }));

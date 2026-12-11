@@ -32,10 +32,10 @@ export interface UseFileBlock extends FileAttrs {
 }
 
 /**
- * Download a file by its address with `name`; one on another site opens in a new tab, as browsers
- * only name downloads from their own site.
+ * Download a file by its address with `name`, from `document` (the editor's); one on another site
+ * opens in a new tab, as browsers only name downloads from their own site.
  */
-export function downloadFile(src: string, name: string): void {
+function downloadFile(src: string, name: string, document: Document): void {
   if (!isSafeMediaSrc(src)) return;
   const link = document.createElement("a");
   link.href = src;
@@ -67,7 +67,7 @@ export function useFileBlock(): UseFileBlock {
     pickerOpen: block.pickerOpen,
     canRetry: block.canRetry,
     retry: block.retry,
-    download: useCallback(() => downloadFile(attrs.src, attrs.name), [attrs.src, attrs.name]),
+    download: useCallback(() => view && downloadFile(attrs.src, attrs.name, view.dom.ownerDocument), [view, attrs.src, attrs.name]),
     rename: useCallback((name: string) => run((view, pos) => setMediaAttrs({ name }, pos, "file")(view.state, view.dispatch)), [run]),
     // The picker takes focus, not the text.
     replace: useCallback(() => run((view, pos) => openMediaPickerAt(pos)(view.state, view.dispatch)), [run]),

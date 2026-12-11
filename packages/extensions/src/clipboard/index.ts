@@ -1,10 +1,16 @@
 import { definePlugin, Priority, union, withPriority } from "@editor-components/core";
 import type { Schema } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 import type { ColorResolver, Palette } from "../color";
 import { clipboardSerializer, clipboardText } from "./copy";
 import { NOTION_BLOCKS, notionBlocksToHTML } from "./notion";
 import { normalizePastedHTML } from "./paste";
+
+/** Whether Shift is held in a view, for ⌘⇧V, which pastes plain text: per view, as the view's own input state is. */
+const shiftHeld = new WeakMap<EditorView, boolean>();
+/** Notion's blocks handed back to the view as HTML, which comes back through `handlePaste` with the same event. */
+const pasting = new WeakSet<Event>();
 
 /** Which lists a schema has: flat ones when it has a node of prosemirror-flat-list's group. */
 const listsOf = (schema: Schema) => (Object.values(schema.nodes).some((type) => type.isInGroup("flatList")) ? "flat" : "nested");
@@ -37,34 +43,32 @@ export function defineClipboard({ colors }: ClipboardOptions = {}) {
     definePlugin(() => new Plugin({ props: { clipboardTextSerializer: (slice) => clipboardText(slice) } })),
     Priority.lowest,
   );
-  const html = definePlugin(({ schema }) => {
-    // Shift held for ⌘⇧V, which pastes plain text.
-    let shift = false;
-    const pasting = new WeakSet<Event>();
-    return new Plugin({
-      props: {
-        transformPastedHTML: (html, view) => normalizePastedHTML(html, { lists: listsOf(view.state.schema) }),
-        clipboardSerializer: clipboardSerializer(schema, colors),
-        handleDOMEvents: {
-          keydown: (_view, event) => {
-            shift = event.shiftKey;
-            return false;
+  const html = definePlugin(
+    ({ schema }) =>
+      new Plugin({
+        props: {
+          transformPastedHTML: (html, view) => normalizePastedHTML(html, view.dom.ownerDocument, { lists: listsOf(view.state.schema) }),
+          clipboardSerializer: clipboardSerializer(schema, colors),
+          handleDOMEvents: {
+            keydown: (view, event) => {
+              shiftHeld.set(view, event.shiftKey);
+              return false;
+            },
+            keyup: (view, event) => {
+              shiftHeld.set(view, event.shiftKey);
+              return false;
+            },
           },
-          keyup: (_view, event) => {
-            shift = event.shiftKey;
-            return false;
+          handlePaste(view, event) {
+            const json = event.clipboardData?.getData(NOTION_BLOCKS);
+            if (!json || shiftHeld.get(view) || pasting.has(event) || view.state.selection.$from.parent.type.spec.code) return false;
+            const html = notionBlocksToHTML(json, view.dom.ownerDocument, { lists: listsOf(view.state.schema) });
+            if (!html) return false;
+            pasting.add(event);
+            return view.pasteHTML(html, event);
           },
         },
-        handlePaste(view, event) {
-          const json = event.clipboardData?.getData(NOTION_BLOCKS);
-          if (!json || shift || pasting.has(event) || view.state.selection.$from.parent.type.spec.code) return false;
-          const html = notionBlocksToHTML(json, view.dom.ownerDocument, { lists: listsOf(view.state.schema) });
-          if (!html) return false;
-          pasting.add(event);
-          return view.pasteHTML(html, event);
-        },
-      },
-    });
-  });
+      }),
+  );
   return union(html, text);
 }

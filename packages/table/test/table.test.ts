@@ -221,3 +221,18 @@ test("a sticky header taken away and given back before a frame is drawn still fo
   rects.mockRestore();
   place.remove();
 });
+
+test("in an iframe, the table keeps one <col> per column through updates", () => {
+  const frame = document.body.appendChild(document.createElement("iframe"));
+  const doc = frame.contentDocument!;
+  const framed = new EditorView(doc.body.appendChild(doc.createElement("div")), {
+    state: createState(union(defineBasicExtension(), defineTable()), { content: grid([["a", "b"]]) }),
+  });
+  const cols = () => framed.dom.querySelectorAll("colgroup > col").length;
+  expect(cols()).toBe(2);
+  framed.dispatch(framed.state.tr.insertText("x", 3));
+  framed.dispatch(framed.state.tr.insertText("y", 3));
+  expect(cols()).toBe(2);
+  framed.destroy();
+  frame.remove();
+});
