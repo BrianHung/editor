@@ -18,7 +18,7 @@ packages already do.
   feature doesn't bring in the others.
 - An internal helper that nothing outside its package uses isn't exported.
 - **`#internal`** is how a package's own `/react` or `/markdown` entry reaches a helper of its root
-  entry that isn't API (code-block's `codeCaptionFocusOf`, page's `DEFAULT_PAGE_ATTRS`). The package
+  entry that isn't API (emoji's `isEmojiCompletions`, page's `DEFAULT_PAGE_ATTRS`). The package
   lists the helpers in `src/internal.ts` and maps it in package.json's
   [`imports`](https://nodejs.org/api/packages.html#subpath-imports), beside `exports`:
 
@@ -32,7 +32,7 @@ packages already do.
   }
   ```
 
-  The entry imports it as `import { codeCaptionFocusOf } from "#internal"`. Node and every bundler
+  The entry imports it as `import { DEFAULT_PAGE_ATTRS } from "#internal"`. Node and every bundler
   resolve `#` imports only inside the package that declares them, so no app can import it, and
   `count:exports` doesn't count it. tsup builds `src/internal.ts` in the same build as the root
   entry, with `splitting`, so what both use (a plugin key) is one shared chunk, and the other entries
