@@ -41,7 +41,8 @@ export const definePageMarkdown = () =>
           if (!(name in data) || !(name in doc.attrs)) continue;
           const next = { ...attrs, [name]: data[name] };
           try {
-            doc.type.create(next, doc.content).check();
+            // Checked on the smallest page with them, not the whole document.
+            (doc.type.createAndFill(next) ?? doc.type.create(next, doc.content)).check();
             attrs = next;
           } catch {
             // A value the page can't take is left at its default.

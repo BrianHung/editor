@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Node } from "prosemirror-model";
-import { describe, expect, test } from "vitest";
+import { Node } from "prosemirror-model";
+import { describe, expect, test, vi } from "vitest";
 import { markdown, markdownFor, page } from "./setup";
 
 const fixture = (name: string) => readFileSync(join(process.cwd(), "test/fixtures", name), "utf8");
@@ -99,6 +99,18 @@ describe("notes with what Markdown has no syntax for", () => {
     });
     expect(types).toContain("math_inline");
     expect(types).toContain("mention");
+  });
+
+  test("a setting the page can't take stays at its default, checked without walking the document", () => {
+    const body = Array.from({ length: 2000 }, (_, i) => `Line ${i}`).join("\n\n");
+    const check = vi.spyOn(Node.prototype, "check");
+    const read = pageMarkdown.parse(`---\ntitle: T\nfont: comic\nfullWidth: true\n---\n\n${body}\n`);
+    const checked = check.mock.calls.length;
+    check.mockRestore();
+    expect(read.attrs).toMatchObject({ font: "default", fullWidth: true });
+    expect(read.childCount).toBe(2001);
+    // Each setting is checked on a page of a title and a line, never the 2,000 lines.
+    expect(checked).toBeLessThan(100);
   });
 
   test("written out, it is the file again", () => {
