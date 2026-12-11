@@ -15,6 +15,9 @@ export const mentionAttrsOf = (node: Node): MentionAttrs => {
     status: read("status"),
     url: read("url"),
     date: read("date"),
+    end: read("end"),
+    timeZone: read("timeZone"),
+    format: read("format"),
   };
 };
 
@@ -35,8 +38,14 @@ export interface MentionAttrs {
   status?: string | null;
   /** Where the mentioned thing lives. */
   url?: string | null;
-  /** A date mention's day, as ISO 8601 (`2026-12-10`), which it shows relative to today. */
+  /** A date mention's day or time, as ISO 8601 (`2026-12-10`, `2026-12-10T15:00-08:00`), which it shows relative to today. */
   date?: string | null;
+  /** The end of a date mention's range, of the same kind as `date`. */
+  end?: string | null;
+  /** The time zone a date mention's times are shown in (`"Asia/Tokyo"`); null for the reader's. */
+  timeZone?: string | null;
+  /** How a date mention writes its days (`DateFormat`); null for relative to today. */
+  format?: string | null;
 }
 
 /** How a kind of mention reads as plain text: `prefix` comes before its label. */
@@ -55,8 +64,11 @@ export const defaultMentionKinds: Record<string, MentionKind> = {
   project: { prefix: "" },
 };
 
-/** The optional attributes, each written to HTML as `data-<name>` when set. */
-const OPTIONAL = ["icon", "identifier", "status", "url", "date"] as const;
+/** The optional attributes, each written to HTML as `data-<name>` when set, `timeZone` as `data-time-zone`. */
+const OPTIONAL = ["icon", "identifier", "status", "url", "date", "end", "timeZone", "format"] as const;
+
+/** The `data-*` attribute an optional attribute is written as: `timeZone` is `data-time-zone`. */
+const dataAttr = (name: string): string => `data-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 
 /**
  * A mention's plain text: its kind's prefix, its identifier if it has one, and its label
@@ -77,8 +89,8 @@ export interface MentionSpecOptions {
 
 /**
  * A mention: an inline atom with `id`, `kind`, `label`, and optionally `icon`, `identifier`,
- * `status`, `url` and a date's `date`. In HTML it is `<span data-mention data-kind data-id>@<span data-mention-label>label</span></span>`, with
- * `data-icon`, `data-identifier`, `data-status`, `data-url` and `data-date` when set; as plain text, `@label`.
+ * `status`, `url` and a date's `date`, `end`, `timeZone` and `format`. In HTML it is `<span data-mention data-kind data-id>@<span data-mention-label>label</span></span>`, with
+ * `data-icon`, `data-identifier`, `data-status`, `data-url`, `data-date`, `data-end`, `data-time-zone` and `data-format` when set; as plain text, `@label`.
  * The `@` is its kind's prefix.
  */
 export function mentionSpec({ kinds = defaultMentionKinds, selectable = true }: MentionSpecOptions = {}): NodeSpec {
@@ -101,7 +113,7 @@ export function mentionSpec({ kinds = defaultMentionKinds, selectable = true }: 
           const id = dom.getAttribute("data-id");
           if (id === null) return false;
           const kind = dom.getAttribute("data-kind") || "person";
-          const optional = Object.fromEntries(OPTIONAL.map((name) => [name, dom.getAttribute(`data-${name}`)]));
+          const optional = Object.fromEntries(OPTIONAL.map((name) => [name, dom.getAttribute(dataAttr(name))]));
           const before = `${kinds[kind]?.prefix ?? ""}${optional.identifier ? `${optional.identifier} ` : ""}`;
           const shown = dom.textContent ?? "";
           return { id, kind, label: before && shown.startsWith(before) ? shown.slice(before.length) : shown, ...optional };
@@ -110,7 +122,7 @@ export function mentionSpec({ kinds = defaultMentionKinds, selectable = true }: 
     ],
     toDOM: (node) => {
       const attrs: Record<string, string> = { "data-mention": "", "data-kind": node.attrs.kind, "data-id": node.attrs.id };
-      for (const name of OPTIONAL) if (node.attrs[name] != null) attrs[`data-${name}`] = node.attrs[name];
+      for (const name of OPTIONAL) if (node.attrs[name] != null) attrs[dataAttr(name)] = node.attrs[name];
       // The label in its own `[data-mention-label]`, as `MentionView` draws it, for a hover card to read without the prefix.
       const mention = mentionAttrsOf(node);
       const { label } = mention;

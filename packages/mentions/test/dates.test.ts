@@ -4,21 +4,28 @@ import { setup } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
 import { afterEach, describe, expect, test } from "vitest";
 import {
+  changeMentionDate,
   closeDatePicker,
   dateLabel,
   dateMention,
   datePickerOf,
   dateSuggestions,
+  dateValueOf,
+  dayAndTime,
   defineMentions,
   firstDayOfWeek,
   formatDate,
+  formatDateRange,
   formatLongDate,
   fromISODate,
+  fromISODateTime,
   insertDateMention,
+  normalizeDate,
   openDatePicker,
   parseDate,
   setMentionDate,
   toISODate,
+  toISODateTime,
 } from "../src";
 
 // A Wednesday.
@@ -110,6 +117,83 @@ describe("dates", () => {
   });
 });
 
+describe("times, ranges and formats", () => {
+  const LA = "America/Los_Angeles";
+
+  test("a time is to the minute with its offset from UTC, in a time zone's clock", () => {
+    expect(toISODateTime("2026-12-10", "15:00", { timeZone: LA })).toBe("2026-12-10T15:00-08:00");
+    expect(toISODateTime("2026-07-01", "15:00", { timeZone: LA })).toBe("2026-07-01T15:00-07:00");
+    expect(toISODateTime("2026-12-10", "15:00", { timeZone: "Asia/Kolkata" })).toBe("2026-12-10T15:00+05:30");
+    expect(toISODateTime("2026-12-10", "15:00", { timeZone: "UTC" })).toBe("2026-12-10T15:00Z");
+    // 2:30 doesn't happen in New York as daylight saving starts: the hour before it.
+    expect(toISODateTime("2026-03-08", "02:30", { timeZone: "America/New_York" })).toBe("2026-03-08T01:30-05:00");
+    expect([
+      toISODateTime("2026-12-10", "24:00"),
+      toISODateTime("2026-02-30", "10:00"),
+      toISODateTime("2026-12-10", "10:00", { timeZone: "Mars/Base" }),
+    ]).toEqual([null, null, null]);
+    expect(fromISODateTime("2026-12-10T15:00-08:00")?.toISOString()).toBe("2026-12-10T23:00:00.000Z");
+    // A time needs its offset, and is to the minute.
+    expect([fromISODateTime("2026-12-10T15:00"), fromISODateTime("2026-12-10T15:00:00Z"), fromISODateTime("2026-02-30T15:00Z")]).toEqual([null, null, null]);
+    // The day it is on depends on where it is read; a day is the same everywhere.
+    expect(dayAndTime("2026-12-10T23:30Z", "Asia/Tokyo")).toEqual({ day: "2026-12-11", time: "08:30" });
+    expect(dayAndTime("2026-12-10T23:30Z", LA)).toEqual({ day: "2026-12-10", time: "15:30" });
+    expect(dayAndTime("2026-12-10", "Asia/Tokyo")).toEqual({ day: "2026-12-10", time: null });
+  });
+
+  test("a value is checked and put in one form: an end of the same kind, after the start", () => {
+    expect(normalizeDate({ date: "2026-12-12", end: "2026-12-09" })).toEqual({ date: "2026-12-09", end: "2026-12-12", timeZone: null, format: null });
+    expect(normalizeDate({ date: "2026-12-09", format: "relative" })?.format).toBeNull();
+    // Times compare as moments: 4:00 in New York is 9:00 UTC, before 10:00 UTC.
+    expect(normalizeDate({ date: "2026-12-09T10:00Z", end: "2026-12-09T04:00-05:00" })).toMatchObject({
+      date: "2026-12-09T04:00-05:00",
+      end: "2026-12-09T10:00Z",
+    });
+    expect([
+      normalizeDate({ date: "2026-12-09", end: "2026-12-10T10:00Z" }),
+      normalizeDate({ date: "2026-12-09", timeZone: "Mars/Base" }),
+      normalizeDate({ date: "2026-12-09T25:00Z" }),
+    ]).toEqual([null, null, null]);
+  });
+
+  test("times and ranges shown relative to today, the zone named when it is the mention's", () => {
+    const show = (value: Parameters<typeof formatDate>[0], on = today) => formatDate(value, { today: on, locale: "en-US" });
+    expect(show({ date: "2026-12-09T15:00-08:00", timeZone: LA })).toBe("Today 3:00 PM PST");
+    expect(show({ date: "2026-12-09T15:00-08:00", end: "2026-12-12T17:00-08:00", timeZone: LA })).toBe("Today 3:00 PM → Dec 12 5:00 PM PST");
+    // An end on the same day shows its time alone.
+    expect(show({ date: "2026-12-09T15:00-08:00", end: "2026-12-09T16:00-08:00", timeZone: LA })).toBe("Today 3:00 PM → 4:00 PM PST");
+    expect(show({ date: "2026-12-09", end: "2026-12-12" })).toBe("Today → Dec 12");
+    expect(formatDateRange({ date: "2026-12-09", end: "2026-12-12" }, { today, locale: "en-US" })).toEqual({ start: "Today", end: "Dec 12" });
+    // Late on the 9th in Los Angeles is the 10th in Tokyo: which day it is depends on the zone.
+    const late = { date: "2026-12-09T23:30-08:00", timeZone: "Asia/Tokyo" };
+    expect([show(late, "2026-12-09"), show(late, "2026-12-10"), show(late, "2026-12-11")]).toEqual([
+      "Tomorrow 4:30 PM GMT+9",
+      "Today 4:30 PM GMT+9",
+      "Yesterday 4:30 PM GMT+9",
+    ]);
+    expect(show({ date: "2026-12-09T23:30-08:00", end: "2026-12-10T00:30-08:00", timeZone: LA })).toBe("Today 11:30 PM → Tomorrow 12:30 AM PST");
+    expect(formatDate({ date: "2026-12-10T15:00-08:00", timeZone: LA }, { today, locale: "fr" })).toBe("Demain 15:00 UTC−8");
+  });
+
+  test("formats write the days in full or as numbers in the order named", () => {
+    const show = (format: "full" | "month-day-year" | "day-month-year" | "year-month-day") =>
+      formatDate({ date: "2026-12-09", end: "2027-01-05", format }, { today, locale: "en-US" });
+    expect(show("full")).toBe("December 9, 2026 → January 5, 2027");
+    expect(show("month-day-year")).toBe("12/09/2026 → 01/05/2027");
+    expect(show("day-month-year")).toBe("09/12/2026 → 05/01/2027");
+    expect(show("year-month-day")).toBe("2026/12/09 → 2027/01/05");
+  });
+
+  test("the label, its plain text, is English and the same whoever writes it, at the offset it was written with", () => {
+    expect(dateLabel({ date: "2026-12-09T15:00-08:00", end: "2026-12-12T17:30-08:00" })).toBe(
+      "December 9, 2026 3:00 PM UTC-8 → December 12, 2026 5:30 PM UTC-8",
+    );
+    expect(dateLabel("2026-12-09T00:05+05:30")).toBe("December 9, 2026 12:05 AM UTC+5:30");
+    expect(dateLabel("2026-12-09T12:00Z")).toBe("December 9, 2026 12:00 PM UTC");
+    expect(dateLabel({ date: "2026-12-09", end: "2026-12-12" })).toBe("December 9, 2026 → December 12, 2026");
+  });
+});
+
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 const page = (content = "<p>Due</p>") => (current = setup(union(defineBasicExtension(), defineMentions()), content));
@@ -125,7 +209,15 @@ describe("date mentions", () => {
     expect(getText(view.state.doc)).toBe("Due@December 25, 2026 ");
     const back = page(html);
     expect(back.view.state.doc.child(0).child(1).attrs).toEqual(view.state.doc.child(0).child(1).attrs);
-    expect(dateMention("2026-12-25")).toEqual({ id: "2026-12-25", kind: "date", label: "December 25, 2026", date: "2026-12-25" });
+    expect(dateMention("2026-12-25")).toEqual({
+      id: "2026-12-25",
+      kind: "date",
+      label: "December 25, 2026",
+      date: "2026-12-25",
+      end: null,
+      timeZone: null,
+      format: null,
+    });
     expect(dateMention("2026-02-30")).toBeNull();
   });
 
@@ -133,13 +225,13 @@ describe("date mentions", () => {
     const { view, run, select } = page();
     select(4);
     run(insertDateMention({ date: "2026-12-09", open: true }));
-    expect(datePickerOf(view.state)).toEqual({ pos: 4, date: "2026-12-09" });
+    expect(datePickerOf(view.state)).toMatchObject({ pos: 4, date: "2026-12-09", end: null });
     // Not a day: nothing changes.
     expect(run(setMentionDate(4, "+010240-09-01"))).toBe(false);
     expect(run(insertDateMention({ date: "2026-13-01" }))).toBe(false);
     run(setMentionDate(4, "2026-12-18"));
     expect(view.state.doc.nodeAt(4)?.attrs).toMatchObject({ id: "2026-12-18", date: "2026-12-18", label: "December 18, 2026" });
-    expect(datePickerOf(view.state)).toEqual({ pos: 4, date: "2026-12-18" });
+    expect(datePickerOf(view.state)).toMatchObject({ pos: 4, date: "2026-12-18" });
     run(closeDatePicker());
     expect(datePickerOf(view.state)).toBeNull();
   });
@@ -186,13 +278,13 @@ describe("date mentions", () => {
     const replaceAll = (content: Fragment) => view.dispatch(addEffects(view.state.tr.replaceWith(0, view.state.doc.content.size, content), remote.of(true)));
     // "Now " before it.
     replaceAll(Fragment.from([first.copy(Fragment.from(schema.text("Now ")).append(first.content)), second]));
-    expect(datePickerOf(view.state)).toEqual({ pos: 8, date: "2026-12-09" });
+    expect(datePickerOf(view.state)).toMatchObject({ pos: 8, date: "2026-12-09" });
     // Edits on both sides of it, in one go: the documents differ across it, and it is found as the day's one mention.
     const [now, later] = [view.state.doc.child(0), view.state.doc.child(1)];
     replaceAll(
       Fragment.from([now.copy(Fragment.from(schema.text("So ")).append(now.content)), later.copy(later.content.append(Fragment.from(schema.text("!"))))]),
     );
-    expect(datePickerOf(view.state)).toEqual({ pos: 11, date: "2026-12-09" });
+    expect(datePickerOf(view.state)).toMatchObject({ pos: 11, date: "2026-12-09" });
   });
 
   test("Alt+ArrowDown beside a date opens its picker, mentions selectable or not", () => {
@@ -222,5 +314,59 @@ describe("date mentions", () => {
     view.someProp("handleClickOn", (f) => f(view, 5, node, 4, new MouseEvent("click"), true));
     expect(datePickerOf(view.state)?.pos).toBe(4);
     expect(view.state.selection.from).toBe(5);
+  });
+
+  test("a range, a time, a format and a time zone, as the picker changes them, in one form and through HTML", () => {
+    const { view, run, select } = page();
+    select(4);
+    run(insertDateMention({ date: "2026-12-09" }));
+    const value = () => dateValueOf(view.state.doc.nodeAt(4));
+    // A time on a mention of days isn't one.
+    expect(run(changeMentionDate(4, { time: "15:00" }))).toBe(false);
+    run(changeMentionDate(4, { includeEnd: true }));
+    expect(value()).toMatchObject({ date: "2026-12-09", end: "2026-12-09" });
+    run(changeMentionDate(4, { days: { from: "2026-12-12", to: "2026-12-10" } }));
+    expect(value()).toMatchObject({ date: "2026-12-10", end: "2026-12-12" });
+    run(changeMentionDate(4, { timeZone: "America/New_York" }));
+    run(changeMentionDate(4, { includeTime: true }));
+    expect(value()).toEqual({ date: "2026-12-10T09:00-05:00", end: "2026-12-12T10:00-05:00", timeZone: "America/New_York", format: null });
+    // A new start takes the end with it.
+    run(changeMentionDate(4, { time: "15:30" }));
+    expect(value()).toMatchObject({ date: "2026-12-10T15:30-05:00", end: "2026-12-12T16:30-05:00" });
+    run(changeMentionDate(4, { time: "18:00", of: "end" }));
+    expect(view.state.doc.nodeAt(4)?.attrs).toMatchObject({
+      id: "2026-12-10T15:30-05:00/2026-12-12T18:00-05:00",
+      label: "December 10, 2026 3:30 PM UTC-5 → December 12, 2026 6:00 PM UTC-5",
+    });
+    // Another zone keeps what the clock reads, at that zone's offset.
+    run(changeMentionDate(4, { timeZone: "Asia/Tokyo" }));
+    expect(value()).toMatchObject({ date: "2026-12-10T15:30+09:00", end: "2026-12-12T18:00+09:00" });
+    run(changeMentionDate(4, { format: "full" }));
+    const html = getHTML(view.state.doc);
+    expect(html).toContain('data-time-zone="Asia/Tokyo"');
+    expect(html).toContain('data-format="full"');
+    const back = page(html);
+    expect(dateValueOf(back.view.state.doc.nodeAt(4))).toEqual(value());
+    // Days alone again, each on the day it is on in its zone; then no end.
+    run(changeMentionDate(4, { includeTime: false }));
+    expect(value()).toMatchObject({ date: "2026-12-10", end: "2026-12-12" });
+    run(changeMentionDate(4, { includeEnd: false }));
+    expect(value()).toMatchObject({ date: "2026-12-10", end: null });
+  });
+
+  test("an end an hour on runs past midnight, and setMentionDate keeps what it isn't given", () => {
+    const { view, run, select } = page();
+    select(4);
+    run(insertDateMention({ date: { date: "2026-12-09T23:30-08:00", timeZone: "America/Los_Angeles" } }));
+    run(changeMentionDate(4, { includeEnd: true }));
+    expect(dateValueOf(view.state.doc.nodeAt(4))).toMatchObject({ date: "2026-12-09T23:30-08:00", end: "2026-12-10T00:30-08:00" });
+    run(setMentionDate(4, "2026-12-09T22:00-08:00"));
+    expect(dateValueOf(view.state.doc.nodeAt(4))).toMatchObject({
+      date: "2026-12-09T22:00-08:00",
+      end: "2026-12-10T00:30-08:00",
+      timeZone: "America/Los_Angeles",
+    });
+    // A day can't start a range of times.
+    expect(run(setMentionDate(4, "2026-12-09"))).toBe(false);
   });
 });

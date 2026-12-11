@@ -52,6 +52,9 @@ test("mentions of any kind round-trip through HTML with their attributes, and re
     status: "done",
     url: "/i/1",
     date: null,
+    end: null,
+    timeZone: null,
+    format: null,
   });
   expect(getText(view.state.doc)).toBe("ask @Ada about ENG-123 Menus open in #general");
 });

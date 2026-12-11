@@ -1,4 +1,4 @@
-import { dateLabel, datePickerOf, formatDate, mentionAttrsOf, mentionLocaleOf } from "@editor-components/mentions";
+import { type DateValue, dateLabel, datePickerOf, dateValueOf, formatDateRange, mentionLocaleOf } from "@editor-components/mentions";
 import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";
 import { useIsNodeSelected } from "@handlewithcare/react-prosemirror";
 import { forwardRef } from "react";
@@ -8,17 +8,29 @@ import { useToday } from "./use-today";
 const isPicture = (icon: string) => /^(https?:|data:|\/|\.)/.test(icon);
 
 /**
- * A date mention's day, relative to today, as a `<time>`: "Today", "Tomorrow", "Dec 12". On the
- * server and while the page hydrates, today isn't known (the server's time zone isn't the reader's),
- * so it is the day written out, as in plain text, until the next render.
+ * A date mention's day or time, relative to today, as a `<time>`: "Today", "Tomorrow 3:00 PM",
+ * "Dec 12"; a range as two, with an arrow between ("Today 3:00 PM → 4:00 PM"). On the server and
+ * while the page hydrates, today and the reader's time zone aren't known, so it is the date written
+ * out, as in plain text, until the next render.
  */
-function RelativeDate({ date }: { date: string }) {
+function RelativeDate({ value }: { value: Required<DateValue> }) {
   const today = useToday();
   const locale = useEditorState(mentionLocaleOf);
+  if (!today) return <span data-mention-label="">{dateLabel(value)}</span>;
+  const { start, end } = formatDateRange(value, { today, locale });
+  if (value.end === null || end === null) {
+    return (
+      <time data-mention-label="" dateTime={value.date}>
+        {start}
+      </time>
+    );
+  }
   return (
-    <time data-mention-label="" dateTime={date}>
-      {today ? formatDate(date, { today, locale }) : dateLabel(date)}
-    </time>
+    <span data-mention-label="">
+      <time dateTime={value.date}>{start}</time>
+      {" → "}
+      <time dateTime={value.end}>{end}</time>
+    </span>
   );
 }
 
@@ -28,7 +40,8 @@ function RelativeDate({ date }: { date: string }) {
  * `data-selected` while it is the selected node. Inside it, its prefix (`@`) is
  * `[data-mention-prefix]`, its icon `[data-mention-icon]` (an emoji, or an `<img>` for a URL), its
  * identifier `[data-mention-identifier]` and its label `[data-mention-label]`. A date mention's label
- * is a `<time>` with the day relative to today ("Today", "Tomorrow", "Dec 12"), in the locale
+ * is a `<time>` with the day relative to today ("Today", "Tomorrow 3:00 PM", "Dec 12"), a range two
+ * with an arrow between, in its format and the locale
  * `defineMentions({ locale })` was given, which changes as the day does; the mention is a button that
  * opens its picker, with `aria-haspopup="dialog"` and `aria-expanded`.
  */
@@ -36,7 +49,7 @@ export const MentionView = forwardRef<HTMLSpanElement, NodeViewComponentProps>(f
   const selected = useIsNodeSelected();
   const { node, getPos } = nodeProps;
   const { id, kind, label, icon, identifier, status } = node.attrs;
-  const date = kind === "date" ? mentionAttrsOf(node).date : null;
+  const date = kind === "date" ? dateValueOf(node) : null;
   // A date opens a picker: say so, and whether it is open, to assistive technology.
   const expanded = useEditorState((state) => !!date && datePickerOf(state)?.pos === getPos());
   const text: string = node.type.spec.leafText?.(node) ?? label;
@@ -61,7 +74,7 @@ export const MentionView = forwardRef<HTMLSpanElement, NodeViewComponentProps>(f
       )}
       {prefix && <span data-mention-prefix="">{prefix}</span>}
       {identifier && <span data-mention-identifier="">{identifier} </span>}
-      {date ? <RelativeDate date={date} /> : <span data-mention-label="">{label}</span>}
+      {date ? <RelativeDate value={date} /> : <span data-mention-label="">{label}</span>}
     </span>
   );
 });

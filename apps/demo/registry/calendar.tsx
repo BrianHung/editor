@@ -44,6 +44,9 @@ function Calendar({ className, classNames, showOutsideDays = true, locale, compo
         week: cn("flex w-full", defaults.week),
         day: cn("group/day relative size-(--cell-size) p-0 text-center select-none", defaults.day),
         today: cn("text-editor-accent", defaults.today),
+        range_start: cn("rounded-l-(--cell-radius) bg-editor-menu-hover", defaults.range_start),
+        range_middle: cn("bg-editor-menu-hover", defaults.range_middle),
+        range_end: cn("rounded-r-(--cell-radius) bg-editor-menu-hover", defaults.range_end),
         outside: cn("text-editor-menu-muted", defaults.outside),
         disabled: cn("text-editor-menu-muted opacity-50", defaults.disabled),
         hidden: cn("invisible", defaults.hidden),
@@ -64,7 +67,7 @@ function CalendarChevron({ className, orientation }: ComponentProps<CustomCompon
   return <Icon className={cn("size-3.5", className)} />;
 }
 
-/** A day of the `Calendar`: the picked one in the accent; focus follows the keyboard's day. */
+/** A day of the `Calendar`: the picked one, or a range's ends, in the accent, the days between on a band; focus follows the keyboard's day. */
 function CalendarDayButton({ className, day, modifiers, ...props }: ComponentProps<typeof DayButton>) {
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -75,11 +78,16 @@ function CalendarDayButton({ className, day, modifiers, ...props }: ComponentPro
       ref={ref}
       type="button"
       data-day={day.date.toLocaleDateString()}
-      data-selected-single={modifiers.selected || undefined}
+      data-selected-single={(modifiers.selected && !modifiers.range_start && !modifiers.range_end && !modifiers.range_middle) || undefined}
+      data-range-start={modifiers.range_start || undefined}
+      data-range-end={modifiers.range_end || undefined}
+      data-range-middle={modifiers.range_middle || undefined}
       className={cn(
         cellButton,
         "text-sm leading-none",
         "data-selected-single:bg-editor-accent data-selected-single:text-editor-menu-background data-selected-single:hover:bg-editor-accent data-selected-single:hover:text-editor-menu-background",
+        "data-range-start:bg-editor-accent data-range-start:text-editor-menu-background data-range-end:bg-editor-accent data-range-end:text-editor-menu-background",
+        "data-range-middle:rounded-none",
         className,
       )}
       {...props}

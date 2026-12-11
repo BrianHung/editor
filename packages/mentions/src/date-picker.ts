@@ -3,14 +3,12 @@ import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { insertMention } from "./commands";
-import { dateLabel, fromISODate, toISODate } from "./dates";
-import { type MentionAttrs, mentionAttrsOf } from "./schema";
+import { type DateFormat, type DateValue, dateLabel, dayAndTime, isDateFormat, normalizeDate, toISODate, toISODateTime } from "./dates";
+import type { MentionAttrs } from "./schema";
 
-/** The date mention whose picker is open: where it is and its day. */
-export interface DatePicker {
+/** The date mention whose picker is open: where it is, and what it holds. */
+export interface DatePicker extends Required<DateValue> {
   pos: number;
-  /** Its day, as ISO 8601. */
-  date: string;
 }
 
 /** Opens the picker on the date mention at a position, or with `null` closes it. */
@@ -22,12 +20,28 @@ const key = new PluginKey<number | null>("date-picker");
 export const isDateMention = (node: Node | null | undefined): node is Node =>
   node?.type.name === "mention" && node.attrs.kind === "date" && typeof node.attrs.date === "string";
 
+/** What a date mention holds, from its attributes; null for a node that isn't one, or holds no date. */
+export const dateValueOf = (node: Node | null | undefined): Required<DateValue> | null =>
+  isDateMention(node)
+    ? normalizeDate({
+        date: node.attrs.date,
+        end: typeof node.attrs.end === "string" ? node.attrs.end : null,
+        timeZone: typeof node.attrs.timeZone === "string" ? node.attrs.timeZone : null,
+        format: isDateFormat(node.attrs.format) ? node.attrs.format : null,
+      })
+    : null;
+
 /**
- * A mention of a day, given as ISO 8601: `kind: "date"`, the day as its `date` and id, and as its
- * label the day written out in English ("December 25, 2026", `dateLabel`), which is its plain text
- * whoever wrote it. Null when `date` isn't an ISO day.
+ * A mention of a day or a time, or a range of either, given as ISO 8601 (`normalizeDate`):
+ * `kind: "date"`, its `date`, `end`, `timeZone` and `format`; as its id the date, or a range as ISO
+ * 8601 writes one (`2026-12-10/2026-12-12`); and as its label the date written out in English
+ * ("December 25, 2026", `dateLabel`), which is its plain text whoever wrote it. Null when it isn't a date.
  */
-export const dateMention = (date: string): MentionAttrs | null => (fromISODate(date) ? { id: date, kind: "date", label: dateLabel(date), date } : null);
+export const dateMention = (value: string | DateValue): MentionAttrs | null => {
+  const date = normalizeDate(value);
+  if (!date) return null;
+  return { id: date.end === null ? date.date : `${date.date}/${date.end}`, kind: "date", label: dateLabel(date), ...date };
+};
 
 /** Whether the editor keeps a date picker's state: it has `defineMentions()`. */
 export const hasDatePicker = (state: EditorState): boolean => key.getState(state) !== undefined;
@@ -35,9 +49,8 @@ export const hasDatePicker = (state: EditorState): boolean => key.getState(state
 /** The date mention whose picker is open, if any. */
 export const datePickerOf = (state: EditorState): DatePicker | null => {
   const pos = key.getState(state);
-  const node = pos == null ? null : state.doc.nodeAt(pos);
-  const date = node && isDateMention(node) ? mentionAttrsOf(node).date : null;
-  return pos != null && date ? { pos, date } : null;
+  const value = pos == null ? null : dateValueOf(state.doc.nodeAt(pos));
+  return pos != null && value ? { pos, ...value } : null;
 };
 
 /** Open the date picker on the date mention at `pos`. */
@@ -56,21 +69,98 @@ export const closeDatePicker = (): Command => (state, dispatch) => {
   return true;
 };
 
-/** Point the date mention at `pos` at another day, given as ISO 8601. Doesn't apply to a day that isn't one. */
+/**
+ * Point the date mention at `pos` at another day or time, or range: an ISO string, or a `DateValue`,
+ * whose `end`, `timeZone` and `format` are kept when left out. Doesn't apply to a value that isn't a
+ * date (`normalizeDate`).
+ */
 export const setMentionDate =
-  (pos: number, date: string): Command =>
+  (pos: number, value: string | DateValue): Command =>
   (state, dispatch) => {
     const node = state.doc.nodeAt(pos);
-    const attrs = dateMention(date);
-    if (!isDateMention(node) || !attrs) return false;
+    const old = dateValueOf(node);
+    const attrs = old && dateMention(typeof value === "string" ? { ...old, date: value } : { ...old, ...value });
+    if (!node || !attrs) return false;
     dispatch?.(state.tr.setNodeMarkup(pos, null, { ...node.attrs, ...attrs }));
     return true;
   };
 
+/** A change a date picker makes to a date mention; see `changeMentionDate`. */
+export type DateChange =
+  /** The days picked on the calendar, as ISO days, keeping their times: `to` the end's, null for none, left out to keep it. */
+  | { days: { from: string; to?: string | null } }
+  /** A time, 24-hour (`"15:00"`), for the start (which takes the end with it) or the end, in the mention's time zone or the reader's. */
+  | { time: string; of?: "start" | "end" }
+  /** An end: on the start's day, an hour after it when it has a time; or none. */
+  | { includeEnd: boolean }
+  /** Times: 9:00 to the start, 10:00 to an end; or the days alone. */
+  | { includeTime: boolean }
+  /** How its days are written. */
+  | { format: DateFormat | null }
+  /** The time zone its times are in, keeping what the clock reads ("3:00 PM" stays 3:00 PM there); null for the reader's own. */
+  | { timeZone: string | null };
+
+const HOUR = 3_600_000;
+
+/** `value` with `change` made, in its time zone or where the code runs; null when the change makes no date. */
+function changed(value: Required<DateValue>, change: DateChange): DateValue | null {
+  const zone = value.timeZone ?? undefined;
+  const start = dayAndTime(value.date, zone);
+  const end = value.end === null ? null : dayAndTime(value.end, zone);
+  if (!start) return null;
+  /** A day, or a day at a time in the zone. */
+  const at = (day: string, time: string | null, timeZone = zone) => (time === null ? day : toISODateTime(day, time, { timeZone }));
+  /** `value` with a new start and end, unless one of them didn't make a date. */
+  const moved = (date: string | null, last: string | null | undefined) => (date === null || last === undefined ? null : { ...value, date, end: last });
+  /** A time `ms` on from another, as the zone's clock reads then, across midnight or a daylight-saving change. */
+  const later = (iso: string, ms: number) => {
+    const point = dayAndTime(`${new Date(Date.parse(iso) + ms).toISOString().slice(0, 16)}Z`, zone);
+    return (point && at(point.day, point.time)) ?? undefined;
+  };
+  if ("days" in change) {
+    const { from, to } = change.days;
+    const last = to === undefined ? value.end : to === null ? null : (at(to, end?.time ?? start.time) ?? undefined);
+    return moved(at(from, start.time), last);
+  }
+  if ("time" in change) {
+    if (start.time === null) return null;
+    if (change.of === "end") return end ? moved(value.date, at(end.day, change.time) ?? undefined) : null;
+    // A new start takes the end with it, as a calendar's event keeps its length.
+    const date = at(start.day, change.time);
+    return moved(date, date && value.end !== null ? later(value.end, Date.parse(date) - Date.parse(value.date)) : value.end);
+  }
+  if ("includeEnd" in change) {
+    if (!change.includeEnd || start.time === null) return { ...value, end: change.includeEnd ? value.date : null };
+    return moved(value.date, later(value.date, HOUR));
+  }
+  if ("includeTime" in change) {
+    const timed = (point: { day: string; time: string | null }, clock: string) => (change.includeTime ? at(point.day, point.time ?? clock) : point.day);
+    return moved(timed(start, "09:00"), end ? (timed(end, "10:00") ?? undefined) : null);
+  }
+  if ("format" in change) return { ...value, format: change.format };
+  // The same clock times, in the new zone.
+  const timeZone = change.timeZone ?? undefined;
+  const next = moved(at(start.day, start.time, timeZone), end ? (at(end.day, end.time, timeZone) ?? undefined) : null);
+  return next && { ...next, timeZone: change.timeZone };
+}
+
+/**
+ * Change the date mention at `pos` as its picker does (`DateChange`): pick days on the calendar, set
+ * a time, add or take off an end or times, pick a format or a time zone. Doesn't apply to what isn't
+ * a date mention, nor to a change that makes no date (a time for a mention of days).
+ */
+export const changeMentionDate =
+  (pos: number, change: DateChange): Command =>
+  (state, dispatch) => {
+    const value = dateValueOf(state.doc.nodeAt(pos));
+    const next = value && changed(value, change);
+    return !!next && setMentionDate(pos, next)(state, dispatch);
+  };
+
 /** Options for `insertDateMention`. */
 export interface InsertDateMentionOptions {
-  /** The day, as ISO 8601. Default: today. */
-  date?: string;
+  /** The day or time, or a range (`DateValue`), as ISO 8601. Default: today. */
+  date?: string | DateValue;
   /** What it replaces, as `insertMention` takes it: a completion's `@query`. Default: the selection. */
   range?: { from: number; to: number };
   /** Open the picker on it once it is in. Default false. */

@@ -287,9 +287,9 @@
       "name": "date-picker",
       "type": "registry:ui",
       "title": "Date Picker",
-      "description": "The picker for a date mention, under it when it is clicked, selected and Enter pressed, or put in with /date: the Calendar in a Base UI popover. Needs defineMentions and defineMentionViews.",
-      "dependencies": ["@base-ui/react", "@editor-components/mentions", "@editor-components/react"],
-      "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/calendar.json"],
+      "description": "The picker for a date mention, as Notion's, under it when it is clicked, selected and Enter pressed, or put in with /date: the Calendar (a range while it has an end), a time field while it has times, switches for End date and Include time, and selects for the format and time zone, in a Base UI popover. Needs defineMentions and defineMentionViews.",
+      "dependencies": ["@base-ui/react", "@editor-components/mentions", "@editor-components/react", "react-day-picker"],
+      "registryDependencies": ["utils", "https://editor-components.brianhung.me/r/calendar.json", "https://editor-components.brianhung.me/r/editor-icons.json"],
       "files": [
         {
           "path": "registry/date-picker.tsx",

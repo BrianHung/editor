@@ -7,10 +7,13 @@ import { defaultMentionKinds, type MentionKind, mentionSpec } from "./schema";
 
 export { deleteMentionBefore, insertMention, mentionBeforeToText, selectMentionBefore } from "./commands";
 export {
+  changeMentionDate,
   closeDatePicker,
+  type DateChange,
   type DatePicker,
   dateMention,
   datePickerOf,
+  dateValueOf,
   hasDatePicker,
   type InsertDateMentionOptions,
   insertDateMention,
@@ -19,16 +22,26 @@ export {
   setMentionDate,
 } from "./date-picker";
 export {
+  type DateFormat,
   type DateOptions,
   type DateSuggestion,
+  type DateValue,
+  dateFormats,
   dateLabel,
   dateSuggestions,
+  dayAndTime,
   firstDayOfWeek,
   formatDate,
+  formatDateRange,
   formatLongDate,
   fromISODate,
+  fromISODateTime,
+  isDateFormat,
+  isTimeZone,
+  normalizeDate,
   parseDate,
   toISODate,
+  toISODateTime,
   type Weekday,
 } from "./dates";
 export { mentionLocaleOf } from "./locale";
