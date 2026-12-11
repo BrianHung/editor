@@ -5,6 +5,9 @@ const port = Number(process.env.E2E_PORT ?? 5180);
 
 export default defineConfig({
   testDir: "e2e",
+  // Loads each page once before the tests, so a cold start's dependency optimizing isn't paid inside
+  // the first test of every worker.
+  globalSetup: "./e2e/warm-up.ts",
   // A trace of any failure, to open with `npx playwright show-trace`.
   // Menus and toolbars fade in where a style says; geometry is measured at rest, so motion is
   // reduced unless a test of the motion asks for it (`reducedMotion: "no-preference"`).
