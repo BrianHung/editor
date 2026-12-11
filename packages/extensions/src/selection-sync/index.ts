@@ -29,14 +29,18 @@ export function syncSelection(view: EditorView): void {
   view.dispatch(view.state.tr.setSelection(TextSelection.between($anchor, $head)));
 }
 
-/** Keys pressed the moment after a click act where you clicked. Runs before every other key handler. */
+/**
+ * Input the moment after a click acts where you clicked. A key needs nothing: prosemirror-view's
+ * keydown flushes the DOM selection first (`domObserver.forceFlush`, as of prosemirror-view 1.44).
+ * Its `beforeinput` doesn't, and Android's keyboard types through `beforeinput` with no telling
+ * keydown, so this reads the selection there, before every other handler.
+ */
 export const defineSelectionSync = () =>
   withPriority(
     definePlugin(
       new Plugin({
         props: {
           handleDOMEvents: {
-            keydown: (view) => (syncSelection(view), false),
             beforeinput: (view) => (syncSelection(view), false),
           },
         },
