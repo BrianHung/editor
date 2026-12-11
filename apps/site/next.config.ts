@@ -23,7 +23,8 @@ const src = path("./src/");
 function alias(request: string): string | undefined {
   const rest = request.slice(2);
   const part = /^components\/(?:ui\/)?([\w-]+)$/.exec(rest)?.[1];
-  if (part && existsSync(`${registry}${part}.tsx`)) return `${registry}${part}.tsx`;
+  const file = part && [`${registry}${part}.tsx`, `${registry}${part}.ts`].find((f) => existsSync(f));
+  if (file) return file;
   if (part && rest.startsWith("components/ui/")) return `${ui}${part}.tsx`;
   if (rest.startsWith("registry/")) return demo + rest;
   if (rest === "styles" || rest.startsWith("styles/") || rest.startsWith("pages/")) return `${demo}src/${rest}`;

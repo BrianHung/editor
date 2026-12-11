@@ -126,6 +126,7 @@ export const registry: [string, string][] = [
   ["video-controls", "A video's toolbar and the picker of an empty video block: Upload, or a link to a file or a video site."],
   ["file-block", "A file's row (icon, name, size) with a menu (Download, View original, Rename, Replace, Delete), and the picker of an empty file block."],
   ["embed-controls", "A link picker for an embed, its toolbar, and the Paste as menu for a pasted link."],
+  ["embed-providers", "Every embed provider recipe in one list, for `defineEmbed({ providers })`; or `embed-provider-<site>` for one site."],
   ["column-controls", "The handle between two columns, to share the row between them."],
   ["code-language-menu", "A code block's header, with Copy and Wrap as icon buttons, and a combobox for its language under its language button."],
   ["diagram-viewer", "Expand and Download for a diagram's code block: the diagram over the page, zoomed by a click or the bar near the bottom."],
@@ -201,6 +202,11 @@ export const definePageOptions: PropRow[] = [
   { name: "mentions", type: "MentionsOptions", description: "Options for `defineMentions`." },
   { name: "images", type: "MediaFileOptions", description: "Options for `defineImage`: `upload`, for pasted, dropped and chosen files." },
   { name: "videos", type: "MediaFileOptions", description: "Options for `defineVideo`, as `images` for `defineImage`." },
+  {
+    name: "embeds",
+    type: "EmbedOptions",
+    description: "Options for `defineEmbed`: `providers`, the sites whose links embed (none when unset), and `fetchBookmark`.",
+  },
   { name: "title", type: "string", description: "A title as the page's first node, with this placeholder. None when unset." },
 ];
 
@@ -589,14 +595,30 @@ export const embed: string[][] = [
 ];
 
 export const embedProviders: string[][] = [
-  ["YouTube", "`watch?v=`, `youtu.be/`, `shorts/`, `live/`; played from youtube-nocookie.com"],
-  ["Vimeo", "`vimeo.com/<id>`, unlisted `vimeo.com/<id>/<hash>`"],
-  ["Loom", "`loom.com/share/<id>`"],
-  ["Figma", "Design, prototype, FigJam and slides links"],
-  ["CodePen", "`codepen.io/<user>/pen/<id>`"],
-  ["Google Maps", "Places, searches and `@lat,lng` links, with no API key"],
-  ["Spotify", "Tracks, albums, playlists, episodes, shows and artists"],
-  ["X", "Posts (`x.com/<user>/status/<id>`), through X's embed page"],
+  ["`embed-provider-youtube`", "`youtube`", "`watch?v=`, `youtu.be/`, `shorts/`, `live/`; played from youtube-nocookie.com"],
+  ["`embed-provider-vimeo`", "`vimeo`", "`vimeo.com/<id>`, unlisted `vimeo.com/<id>/<hash>`; asked not to track"],
+  ["`embed-provider-loom`", "`loom`", "`loom.com/share/<id>`"],
+  ["`embed-provider-figma`", "`figma`", "Design, prototype, FigJam and slides links"],
+  ["`embed-provider-codepen`", "`codepen`", "`codepen.io/<user>/pen/<id>`, showing its result"],
+  ["`embed-provider-google-maps`", "`googleMaps`", "Places, searches and `@lat,lng` links, with no API key"],
+  ["`embed-provider-spotify`", "`spotify`", "Tracks, albums, playlists, episodes, shows and artists"],
+  ["`embed-provider-x`", "`x`", "Posts (`x.com/<user>/status/<id>`), through X's embed page"],
+];
+
+export const embedProviderFields: PropRow[] = [
+  { name: "name", type: "string", description: "A stable id, given as `data-provider`: `\"youtube\"`." },
+  { name: "title", type: "string", description: "Its name for people: \"View on YouTube\"." },
+  {
+    name: "match",
+    type: "(url: URL) => { src, aspectRatio?, height? } | null",
+    description: "The frame for an `https:` link it takes, or null. A `src` that isn't `https:` is refused.",
+  },
+  {
+    name: "sandbox",
+    type: "string[]",
+    description: "The frame's `sandbox` allowances. `allow-top-navigation`, `allow-modals` and `allow-downloads` are dropped.",
+  },
+  { name: "allow", type: "string[]", description: "Features the frame may use, by name (`fullscreen`), for its own origin only." },
 ];
 
 export const embedCommands: [string, string][] = [
@@ -632,7 +654,7 @@ export const videoOptions: PropRow[] = [
 export const videoInput: string[][] = [
   ["/ menu, Video", "An empty video block, its picker open: Upload or Link"],
   ["A link to a video file in the picker", "The file, in the browser's player"],
-  ["A YouTube, Vimeo or Loom link in the picker", "An embed, with `defineEmbed()`"],
+  ["A video site's link in the picker", "An embed, when a provider given to `defineEmbed({ providers })` takes it"],
   ["Pasting or dropping video files", "Each goes in at once, showing the file and its progress, and takes its address when the upload is done"],
   ["Pasting a video file's address on an empty line", "The video, as a block"],
   ["Click, or an arrow key from the line beside it", "Selects it; the player then takes the pointer"],
