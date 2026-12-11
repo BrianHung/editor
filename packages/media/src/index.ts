@@ -53,15 +53,7 @@ export {
 } from "./schema";
 export { defineUploadPresence, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus } from "./presence";
 export { mediaPickerOf } from "./state";
-export {
-  defineMediaUpload,
-  type MediaUpload,
-  type MediaUploadOptions,
-  type MediaUploadProgress,
-  type MediaUploadState,
-  mediaUploadAt,
-  replaceMedia,
-  retryMediaUpload,
-  uploadMedia,
-} from "./upload";
+export { type MediaUploadState, mediaUploadAt } from "./placeholder";
+export { replaceMedia, retryMediaUpload, uploadMedia } from "./upload";
+export { defineMediaUpload, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress } from "./uploader";
 export { defineVideo, type VideoAttrs, videoAttrsOf, videoNode } from "./video";

@@ -30,7 +30,8 @@ import {
   uploadRetried,
   uploadSettled,
 } from "./state";
-import { runUpload, SETTLED, sizeAttrs, uploadsOf } from "./upload";
+import { runUpload } from "./upload";
+import { SETTLED, sizeAttrs, uploadsOf } from "./uploads";
 
 /** The most uploads remembered for redo. */
 const FINISHED_LIMIT = 200;

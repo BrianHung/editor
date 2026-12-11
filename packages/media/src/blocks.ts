@@ -21,7 +21,8 @@ import { mediaKeys } from "./keymap";
 import { isCopiedImage } from "./paste";
 import { measureMedia, mediaPlugin } from "./plugin";
 import { textAttr } from "./schema";
-import { type MediaUpload, specFor, uploadMedia } from "./upload";
+import { specFor, uploadMedia } from "./upload";
+import type { MediaUpload } from "./uploader";
 
 /** A picture's or a player's size in CSS pixels, as it loads. */
 export interface MediaSize {
