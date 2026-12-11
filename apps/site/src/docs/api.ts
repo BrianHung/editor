@@ -28,9 +28,9 @@ export const math: string[][] = [
 export const entryPoints: string[][] = [
   [
     "`@editor-components/react`",
-    "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `shallowEqual`",
+    "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `useEffectListener`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `shallowEqual`",
   ],
-  ["`@editor-components/toolbar`", "`defineBubbleMenu`, `bubbleMenuOf`"],
+  ["`@editor-components/toolbar`", "`defineBubbleMenu`, `bubbleMenuOf`, `focusToolbar`, `toolbarFocusRequested`"],
   ["`@editor-components/toolbar/react`", "`Toolbar.*`, `useBubbleMenu`"],
   ["`@editor-components/link-popover`", "`defineLinkPopover`, `openLinkEditor`, `closeLinkEditor`, `isLinkEditorOpen`, `previewTargetAt`, `previewTargetOf`"],
   ["`@editor-components/link-popover/react`", "`LinkPopover.*`, `useLinkPopover`, `useLinkPreview`"],
@@ -59,6 +59,8 @@ export const extensionPoints: [string, string][] = [
   ["facetValue(state, facet)", "A facet's inputs, combined, in a state."],
   ["defineCommand({ name, keys, fallback })", "A ProseMirror `Command` whose handlers extensions add with `command.handler(fn)`; they run by priority."],
   ["enter, deleteBackward, deleteForward, indent, outdent", "Enter, Backspace, Delete, Tab and Shift+Tab, as named commands."],
+  ["transactionListeners", "Listeners told of each transaction a view applies, once, after it is drawn: `transactionListeners.of(({ tr, state, view }) => …)`."],
+  ["onEffect(effect, fn)", "A listener for one kind of effect: an event, which no state keeps."],
 ];
 
 export const helpers: [string, string][] = [

@@ -55,6 +55,22 @@ Functions that read take a state and are named for what they return.
 
 A plugin's state changes through effects, made with `defineEffect<T>()`, never through `tr.setMeta`.
 
+## Events
+
+Something that happens because of a transaction, such as a callback running or focus moving into a toolbar, is an event: an effect that no state keeps, heard by a listener. It is never a counter in plugin state for a hook to compare with the last one it saw.
+
+```ts
+// The command dispatches the effect; nothing stores it.
+dispatch(addEffects(state.tr, toolbarFocusRequested.of(null)));
+
+// Heard in an extension…
+onEffect(cancelled, (_, { view }) => onCancel(view));
+// …or in a component, with the latest render's closure.
+useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
+```
+
+`transactionListeners` is core's one listener facet, as `updateListener` is CodeMirror's: each listener hears every transaction a view applies, once, in order, after the view has drawn it, and never one a command was only asked about. A view shown several states at once (React draws only the newest of those dispatched in one task) still tells of each. `onEffect(effect, fn)` listens for one kind of effect, and `useEffectListener(effect, fn)` is the same in a component, under `Editor.Root` or `Editor.Provider`. An effect stays on the peer that dispatched it: another peer's edit arrives as a transaction of its own, without it.
+
 ## Hooks and parts
 
 A hook is `use<Feature>(options?)`. Its options type is `Use<Feature>Options`, and the object it returns is typed `Use<Feature>`.

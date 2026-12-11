@@ -165,7 +165,7 @@ A menu of your own reads it from `useComposer().menuAnchor` and gives it to its 
 
 ### Attachments
 
-With `defineComposer({ attachments: true })` and `upload`, files pasted, dropped or picked go to a tray above the text. Each uploads as it goes in, with a bar while it does, and the message goes out once they are all in. From the start of the text, ← goes into the tray, where Backspace removes a file.
+With `defineComposer({ attachments: true })` and `upload`, files pasted, dropped or picked go to a tray above the text. Each uploads as it goes in, with a bar while it does, and the message goes out once they are all in. From the start of the text, ← goes into the tray, where Backspace removes a file. The arrow asks with the event `trayFocusRequested`, which `Composer.Attachments` hears; a tray of your own listens with `useEffectListener(trayFocusRequested, …)`.
 
 <ComponentPreview code={demo}>
   <AttachmentsDemo />

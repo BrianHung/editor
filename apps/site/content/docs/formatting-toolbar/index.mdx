@@ -68,7 +68,7 @@ import { BubbleToolbar, FormattingToolbar } from "@/components/ui/formatting-too
 </Editor.Root>
 ```
 
-Both are a toolbar: the arrow keys move between buttons and Tab leaves. Alt+F10 in the text moves focus into the bubble toolbar (the named command `focusToolbar`, which `focusToolbar.bind(keys)` moves, and the editable's `aria-keyshortcuts` names); Escape returns it. Escape in one of its menus goes back to the text, so a second Escape selects the block, as in Notion. A button for a mark the schema lacks is left out.
+Both are a toolbar: the arrow keys move between buttons and Tab leaves. Alt+F10 in the text moves focus into the bubble toolbar (the named command `focusToolbar`, which `focusToolbar.bind(keys)` moves, and the editable's `aria-keyshortcuts` names); Escape returns it. The command asks with the event `toolbarFocusRequested`, which `useBubbleMenu` hears; a toolbar of your own listens with `useEffectListener(toolbarFocusRequested, …)`. Escape in one of its menus goes back to the text, so a second Escape selects the block, as in Notion. A button for a mark the schema lacks is left out.
 
 ## Examples
 
