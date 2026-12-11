@@ -18,6 +18,7 @@ import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { EditorContext, createEditorStore } from "../context";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
+import { rebase } from "./rebase";
 
 /** Props for `Editor.Root`. */
 export interface RootProps {
@@ -52,6 +53,8 @@ export interface RootProps {
 }
 
 const NONE: readonly Extension[] = [];
+/** How many of the last transactions a stale one can be rebased over. */
+const REBASE_LIMIT = 100;
 const NO_CONTENTS: ReadonlyMap<Compartment, Extension> = new Map();
 
 const subscribeNever = () => () => {};
@@ -101,7 +104,13 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   // while rendering: a render can run with an older state than the newest (React may render an
   // urgent update before a transition's), and must not take the editor back to it.
   const latest = useRef(state);
-  const update = useCallback((next: EditorState) => {
+  // The last transactions applied, oldest first: what one made from an older state (a key pressed
+  // again before React drew the last one, a plugin view dispatching from the view's state) is
+  // rebased over.
+  const applied = useRef<readonly Transaction[]>([]);
+  const update = useCallback((next: EditorState, transactions: readonly Transaction[] = []) => {
+    // A state made afresh (content in place of the empty document) has nothing to rebase over.
+    applied.current = transactions.length || next.doc === latest.current.doc ? [...applied.current, ...transactions].slice(-REBASE_LIMIT) : [];
     latest.current = next;
     setState(next);
   }, []);
@@ -124,12 +133,14 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
     (dispatched: Transaction) => {
       const prev = latest.current;
       // Made from a document the editor has moved past (a key pressed again before React drew the
-      // last one, a plugin view dispatching from the view's older state): its steps and positions are
-      // of text that is no longer there, so it is dropped rather than applied to the wrong text.
-      if (dispatched.before !== prev.doc && !dispatched.before.eq(prev.doc)) return;
+      // last one, a plugin view dispatching from the view's older state): its steps are mapped over
+      // what was applied since, as prosemirror-collab rebases a peer's. One made from a document
+      // older than the last `REBASE_LIMIT` transactions is dropped.
+      const current = dispatched.before === prev.doc || dispatched.before.eq(prev.doc) ? dispatched : rebase(dispatched, applied.current, prev);
+      if (!current) return;
       // What the extensions dispatch instead (an edit recorded as a suggestion), or nothing when one
       // drops it; then the state's own filter, which refuses what the mode doesn't allow.
-      const tr = filterDispatch(prev, dispatched);
+      const tr = filterDispatch(prev, current);
       if (!tr) return;
       // A transaction made from the view's state, which can be older than the newest (a plugin view
       // dispatching before a render reached it), carries that state's selection. One that leaves the
@@ -142,10 +153,10 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
           tr.setSelection(selection).setStoredMarks(marks);
         }
       }
-      const next = prev.apply(tr);
+      const { state: next, transactions } = prev.applyTransaction(tr);
       // Refused (by the mode, or another filter): nothing happened.
       if (next === prev) return;
-      update(next);
+      update(next, transactions);
       callbacks.current.onStateChange?.(next, tr);
       if (next.doc !== prev.doc) callbacks.current.onDocChange?.(next.doc, next);
     },

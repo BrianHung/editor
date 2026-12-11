@@ -15,6 +15,7 @@ import {
   withPriority,
 } from "@editor-components/core";
 import { toggleBold } from "@editor-components/extensions/bold";
+import { undo } from "@editor-components/extensions/history";
 import { defineDoc } from "@editor-components/extensions/doc";
 import { defineParagraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
@@ -389,18 +390,51 @@ test("a transaction made from the view's older state keeps the newest selection:
   expect(view.state.selection.from).toBe(3);
 });
 
-test("a change made from a document the editor has moved past is dropped, not applied to the wrong text", async () => {
+test("two keystrokes inside one React render both land, in order: the second is rebased over the first", async () => {
   const changes: string[] = [];
   render(<App onDocChange={(t) => changes.push(t)} />);
   await act(async () => {});
   await act(async () => {
-    // Enter pressed twice before React drew the first: both made from the same older state.
+    // Two keys pressed before React drew the first: both made from the same older state.
     const older = view.state;
     view.dispatch(older.tr.insertText("A", 1));
-    view.dispatch(older.tr.insertText("B", 1));
+    view.dispatch(older.tr.insertText("B", 1).setMeta("typed", "B"));
   });
-  expect(view.state.doc.textContent).toBe("Ahello world");
-  expect(changes).toEqual(["Ahello world"]);
+  expect(view.state.doc.textContent).toBe("ABhello world");
+  expect(changes).toEqual(["Ahello world", "ABhello world"]);
+  // Both are in the history, as one run of typing.
+  await act(async () => {
+    undo(view.state, view.dispatch);
+  });
+  expect(view.state.doc.textContent).toBe("hello world");
+});
+
+test("a stale change keeps its own selection, mapped, and its meta; one whose text went meanwhile is left out", async () => {
+  const seen: unknown[] = [];
+  render(
+    <Editor.Root extension={extension} defaultContent="<p>hello world</p>" onStateChange={(_state, tr) => seen.push(tr.getMeta("typed"))}>
+      <Probe />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  await act(async () => {
+    const older = view.state;
+    view.dispatch(older.tr.insertText("Oh, ", 1));
+    // Made before the first was drawn: types at "world" and puts the cursor after what it typed.
+    const typed = older.tr.insertText("big ", 7).setMeta("typed", "big");
+    view.dispatch(typed.setSelection(TextSelection.create(typed.doc, 11)));
+  });
+  expect(view.state.doc.textContent).toBe("Oh, hello big world");
+  expect(view.state.selection.from).toBe(15);
+  expect(seen).toEqual([undefined, "big"]);
+  await act(async () => {
+    const older = view.state;
+    view.dispatch(older.tr.delete(1, 5));
+    // Its text deleted by the one before: nothing of it is left to apply.
+    view.dispatch(older.tr.delete(2, 4));
+  });
+  expect(view.state.doc.textContent).toBe("hello big world");
 });
 
 test("a dispatch filter that returns null drops the transaction: nothing changes, nothing is reported", async () => {
