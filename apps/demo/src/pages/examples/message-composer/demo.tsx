@@ -6,7 +6,8 @@ import * as React from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
-import { MessageComposer } from "@/components/message-composer";
+import { MessageComposer, useComposer } from "@/components/message-composer";
+import { demoUpload } from "@/lib/upload";
 
 const people = [
   { id: "ada", name: "Ada Lovelace", detail: "Engineering" },
@@ -140,6 +141,72 @@ export function MenuAnchorDemo() {
         </MessageComposer.Footer>
         <SlashMenu />
         <MentionMenu people={people} />
+      </MessageComposer>
+    </div>
+  );
+}
+
+/** A button of the app's own that picks files for the tray, through `useComposer().addFiles`. */
+function AttachButton() {
+  const { addFiles } = useComposer();
+  const input = React.useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="Attach files"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => input.current?.click()}
+        className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+      >
+        <EditorIcons.plus className="size-4" />
+      </button>
+      <input
+        ref={input}
+        type="file"
+        multiple
+        hidden
+        onChange={(e) => {
+          addFiles(e.target.files ?? []);
+          e.target.value = "";
+        }}
+      />
+    </>
+  );
+}
+
+const upload = demoUpload();
+
+/**
+ * Files in a tray above the text: paste or drop them, or pick them with the button. Each uploads as
+ * it goes in, and the message goes out once they are all in. From the start of the text, ← goes
+ * into the tray and Backspace removes the file there. A file named `fail…` fails once, for Retry.
+ */
+export function AttachmentsDemo() {
+  const [sent, setSent] = React.useState<{ text: string; files: string[] }[]>([]);
+  return (
+    <div className="flex w-full max-w-xl flex-col gap-3">
+      {sent.map((message, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: messages only append
+        <p key={i} data-testid="sent" className="self-end rounded-2xl bg-muted px-3.5 py-2 text-sm whitespace-pre-wrap">
+          {[message.text, ...message.files.map((name) => `📎 ${name}`)].filter(Boolean).join("\n")}
+        </p>
+      ))}
+      <MessageComposer
+        placeholder="Message, or paste a file"
+        upload={upload}
+        onSend={({ text, attachments }) => setSent((s) => [...s, { text, files: attachments.map((a) => a.file.name) }])}
+      >
+        <MessageComposer.Attachments />
+        <MessageComposer.Content />
+        <MessageComposer.Footer>
+          <MessageComposer.Start>
+            <AttachButton />
+          </MessageComposer.Start>
+          <MessageComposer.End>
+            <MessageComposer.Send />
+          </MessageComposer.End>
+        </MessageComposer.Footer>
       </MessageComposer>
     </div>
   );

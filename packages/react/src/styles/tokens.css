@@ -554,6 +554,11 @@
   /* Unset, with a fallback: --editor-send-width (to its size) */
   --editor-send-size: 2rem;
   --editor-send-icon-size: 1.1rem;
+  /* The files going with a message, in its tray: an image's square, and a file's card as tall */
+  --editor-attachment-size: 3.5rem;
+  --editor-attachment-radius: 0.625rem;
+  --editor-attachment-background: light-dark(#f5f5f5, #262626);
+  --editor-attachment-border: light-dark(#e5e5e5, #2e2e2e);
 
   /* Mentions in the text, from @editor-components/mentions */
   --editor-mention-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.08));

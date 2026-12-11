@@ -61,3 +61,89 @@ test.describe("menu anchor", () => {
     expect(p.x).toBeCloseTo(at.x, 0);
   });
 });
+
+/** Files as a page's clipboard or a drag from the desktop carries them. */
+async function transfer(text: Locator, kind: "paste" | "drop", files: { name: string; type: string }[]) {
+  await text.evaluate(
+    (el, { kind, files }) => {
+      const data = new DataTransfer();
+      for (const f of files) data.items.add(new File(["x".repeat(2048)], f.name, { type: f.type }));
+      const box = el.getBoundingClientRect();
+      const event =
+        kind === "paste"
+          ? new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true })
+          : new DragEvent("drop", { dataTransfer: data, clientX: box.left + 10, clientY: box.top + 10, bubbles: true, cancelable: true });
+      el.dispatchEvent(event);
+    },
+    { kind, files },
+  );
+}
+
+async function trayExample(page: Page) {
+  await page.goto("/examples/message-composer/");
+  const text = page.getByRole("textbox", { name: "Message, or paste a file" });
+  await toMiddle(text);
+  const composer = composerOf(text);
+  return { text, composer, tray: composer.getByRole("list", { name: "Attachments" }) };
+}
+
+test.describe("attachment tray", () => {
+  test("a pasted file goes to the tray, not the text, uploads, and goes out with the message", async ({ page }) => {
+    const { text, composer, tray } = await trayExample(page);
+    await text.click();
+    await transfer(text, "paste", [{ name: "cat.png", type: "image/png" }]);
+    await expect(tray.getByRole("listitem", { name: "cat.png" })).toBeVisible();
+    await expect(text.locator("img")).toHaveCount(0);
+    await expect(composer).toHaveAttribute("data-attachments", "1");
+    // Sent with no text, once it is in.
+    await expect(composer.getByRole("button", { name: "Send" })).toBeEnabled();
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("sent").last()).toHaveText("📎 cat.png");
+    await expect(tray).toHaveCount(0);
+  });
+
+  test("dropped files go to the tray, each with its progress until it is in; Retry after a failure", async ({ page }) => {
+    const { text, tray } = await trayExample(page);
+    await transfer(text, "drop", [
+      { name: "notes.txt", type: "text/plain" },
+      { name: "fail-once.pdf", type: "application/pdf" },
+    ]);
+    const notes = tray.getByRole("listitem", { name: "notes.txt" });
+    await expect(notes).toBeVisible();
+    await expect(notes.getByRole("progressbar", { name: "Uploading notes.txt" })).toBeVisible();
+    await expect(notes).toHaveAttribute("data-status", "done");
+    await expect(notes.getByText("2 KB")).toBeVisible();
+    const failing = tray.getByRole("listitem", { name: "fail-once.pdf" });
+    await expect(failing).toHaveAttribute("data-status", "failed");
+    await expect(failing.getByRole("alert")).toHaveText("Upload failed");
+    await failing.getByRole("button", { name: "Retry fail-once.pdf" }).click();
+    await expect(failing).toHaveAttribute("data-status", "done");
+  });
+
+  test("from the start of the text, ← goes into the tray; Backspace removes the file there; → goes back", async ({ page }) => {
+    const { text, tray } = await trayExample(page);
+    await text.click();
+    await transfer(text, "paste", [
+      { name: "a.txt", type: "text/plain" },
+      { name: "b.txt", type: "text/plain" },
+    ]);
+    await expect(tray.getByRole("listitem")).toHaveCount(2);
+    await page.keyboard.type("hi");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await expect(text).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(tray.getByRole("listitem", { name: "b.txt" })).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(tray.getByRole("listitem", { name: "a.txt" })).toBeFocused();
+    await page.keyboard.press("Backspace");
+    await expect(tray.getByRole("listitem")).toHaveCount(1);
+    await expect(tray.getByRole("listitem", { name: "b.txt" })).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(text).toBeFocused();
+    // Back at the text's start: typing goes in before what was there.
+    await page.keyboard.type("Oh, ");
+    await expect(text).toHaveText("Oh, hi");
+    await expect(tray.getByRole("button", { name: "Remove b.txt" })).toBeAttached();
+  });
+});

@@ -46,6 +46,9 @@
   --radius-editor-composer: var(--editor-composer-radius);
   --shadow-editor-composer: var(--editor-composer-shadow);
   --shadow-editor-composer-focus: var(--editor-composer-focus-shadow, var(--editor-composer-shadow));
+  --color-editor-attachment-background: var(--editor-attachment-background);
+  --color-editor-attachment-border: var(--editor-attachment-border);
+  --radius-editor-attachment: var(--editor-attachment-radius);
   --color-editor-send-background: var(--editor-send-background);
   --color-editor-send-foreground: var(--editor-send-foreground);
   --color-editor-send-disabled-background: var(--editor-send-disabled-background);

@@ -1,8 +1,9 @@
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import type { Message } from "../src";
 import { Composer, ComposerLabels, defaultComposerLabels, useComposer } from "../src/react";
 
@@ -11,6 +12,10 @@ Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
 Range.prototype.getBoundingClientRect = () => new DOMRect();
 
 afterEach(cleanup);
+beforeAll(() => {
+  URL.createObjectURL = () => "blob:preview";
+  URL.revokeObjectURL = () => {};
+});
 
 const extension = defineBasicExtension();
 
@@ -29,10 +34,12 @@ function State() {
 
 const state = () => JSON.parse(screen.getByLabelText("state").textContent ?? "{}");
 
-function Box(props: Partial<Composer.RootProps>) {
+function Box({ children, ...props }: Partial<Composer.RootProps>) {
   return (
     <Composer.Root extension={extension} placeholder="Message" {...props}>
+      {children}
       <Probe />
+      <Composer.Attachments />
       <Composer.Content />
       <Composer.Footer>
         <Composer.Start>
@@ -118,11 +125,100 @@ test("Cancel is drawn only while editing; labels come from ComposerLabels", () =
   expect(screen.getByRole("button", { name: "Envoyer" })).toBeTruthy();
 });
 
-test("files attached make a message with no text; disabled, nothing sends", async () => {
-  const { rerender } = render(<Box attachments={1} />);
-  expect(root()?.dataset.empty).toBeUndefined();
+/** A part of the app's own: a picker's files into the tray. */
+function Picker({ files }: { files: File[] }) {
+  const { addFiles } = useComposer();
+  return (
+    <button type="button" onClick={() => addFiles(files)}>
+      Attach
+    </button>
+  );
+}
+
+const file = (name: string, type = "text/plain") => new File(["hello"], name, { type });
+
+test("the tray is a list of the files, each named, with its size, progress and a remove button", async () => {
+  const onSend = vi.fn();
+  let land = (_: string) => {};
+  const upload = vi.fn(() => new Promise<{ src: string }>((resolve) => (land = (src) => resolve({ src }))));
+  render(
+    <Box upload={upload} onSend={onSend}>
+      <Picker files={[file("notes.txt"), file("cat.png", "image/png")]} />
+    </Box>,
+  );
+  expect(screen.queryByRole("list")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Attach" }));
+  const tray = screen.getByRole("list", { name: "Attachments" });
+  expect(screen.getAllByRole("listitem").map((item) => item.getAttribute("aria-label"))).toEqual(["notes.txt", "cat.png"]);
+  expect(tray.querySelector("img")?.getAttribute("src")).toBe("blob:preview");
+  expect(screen.getAllByText("5 B")).toHaveLength(2);
+  expect(screen.getByRole("progressbar", { name: "Uploading notes.txt" })).toBeTruthy();
+  expect(root()?.dataset.attachments).toBe("2");
+  // Something to send, but not until the files are in.
+  expect(state()).toMatchObject({ isEmpty: false, canSend: false });
+  await settle();
+  await act(async () => land("https://files/cat"));
+  fireEvent.click(screen.getByRole("button", { name: "Remove notes.txt" }));
+  expect(screen.getAllByRole("listitem")).toHaveLength(1);
   expect(state().canSend).toBe(true);
-  rerender(<Box attachments={1} disabled />);
+  fireEvent.click(screen.getByRole("button", { name: "Send" }));
+  await settle();
+  expect(onSend.mock.calls[0]?.[0].attachments.map((a: { src: string }) => a.src)).toEqual(["https://files/cat"]);
+  expect(screen.queryByRole("list")).toBeNull();
+});
+
+test("a failed upload says so, and Retry uploads it again", async () => {
+  let fail = () => {};
+  const upload = vi.fn(() => new Promise<{ src: string }>((_, reject) => (fail = () => reject(new Error("offline")))));
+  render(
+    <Box upload={upload}>
+      <Picker files={[file("notes.txt")]} />
+    </Box>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Attach" }));
+  await settle();
+  await act(async () => fail());
+  expect(screen.getByRole("alert").textContent).toBe("Upload failed");
+  expect(screen.getByRole("listitem").dataset.status).toBe("failed");
+  fireEvent.click(screen.getByRole("button", { name: "Retry notes.txt" }));
+  await settle();
+  expect(upload).toHaveBeenCalledTimes(2);
+  expect(screen.getByRole("listitem").dataset.status).toBe("uploading");
+});
+
+test("from the start of the text, ← goes into the tray; Backspace removes the file there, → goes back", async () => {
+  render(
+    <Box attachments>
+      <Picker files={[file("a.txt"), file("b.txt"), file("c.txt")]} />
+    </Box>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Attach" }));
+  await settle();
+  type("hi");
+  // Past the start, ← is the text's.
+  act(() => view.focus());
+  fireEvent.keyDown(view.dom, { key: "ArrowLeft" });
+  expect(document.activeElement).toBe(view.dom);
+  act(() => view.dispatch(view.state.tr.setSelection(Selection.atStart(view.state.doc))));
+  fireEvent.keyDown(view.dom, { key: "ArrowLeft" });
+  const items = () => screen.queryAllByRole("listitem");
+  expect(document.activeElement).toBe(items()[2]);
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: "ArrowLeft" });
+  expect(document.activeElement).toBe(items()[1]);
+  act(() => {
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Backspace" });
+  });
+  expect(items().map((item) => item.getAttribute("aria-label"))).toEqual(["a.txt", "c.txt"]);
+  // The one before takes focus.
+  expect(document.activeElement).toBe(items()[0]);
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: "End" });
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: "ArrowRight" });
+  expect(document.activeElement).toBe(view.dom);
+  expect(view.state.selection.from).toBe(Selection.atStart(view.state.doc).from);
+});
+
+test("disabled, nothing sends", () => {
+  render(<Box disabled defaultContent="<p>hi</p>" />);
   expect(root()?.dataset.disabled).toBe("true");
   expect(state().canSend).toBe(false);
 });

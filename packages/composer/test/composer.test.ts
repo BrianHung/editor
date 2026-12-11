@@ -2,11 +2,32 @@ import { autocompleteOf, type CompletionSource, defineAutocomplete } from "@edit
 import { type Extension, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { setup } from "@editor-components/test-utils";
-import { afterEach, expect, test, vi } from "vitest";
-import { type ComposerOptions, composerOf, defineComposer, isEmpty, isPending, type Message, openSlashMenu, send, setAttachments } from "../src";
+import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import type { MediaUpload } from "@editor-components/media";
+import {
+  addAttachments,
+  attachmentsOf,
+  type ComposerOptions,
+  composerOf,
+  defineComposer,
+  isEmpty,
+  isPending,
+  type Message,
+  openSlashMenu,
+  removeAttachment,
+  retryAttachment,
+  send,
+} from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
+
+// jsdom has no object URLs: a preview is a name, and letting one go is counted.
+const revoked: string[] = [];
+beforeAll(() => {
+  URL.createObjectURL = (file: Blob) => `blob:${file instanceof File ? file.name : ""}`;
+  URL.revokeObjectURL = (url: string) => void revoked.push(url);
+});
 
 const box = (options: ComposerOptions = {}, ...more: Extension[]) =>
   (current = setup(union(defineComposer(options), defineBasicExtension(), ...more), options.editing ? "<p>first draft</p>" : undefined));
@@ -108,16 +129,113 @@ test("Escape is the editor's own outside an edit", () => {
   expect(onCancel).not.toHaveBeenCalled();
 });
 
-test("files attached are something to send with no text", async () => {
-  const onSend = sender();
-  const { view, run, press } = box({ onSend });
-  expect(isEmpty(view.state)).toBe(true);
-  run(setAttachments(2));
-  expect(composerOf(view.state)?.attachments).toBe(2);
+/** An upload the test drives: each call waits until `land` or `fail` settles it, and says its progress meanwhile. */
+function uploads() {
+  const calls: { file: File; signal: AbortSignal; progress: (loaded: number) => void; land: (src: string) => void; fail: () => void }[] = [];
+  const upload = vi.fn<MediaUpload>(
+    (file, { onProgress, signal }) =>
+      new Promise((resolve, reject) =>
+        calls.push({
+          file,
+          signal,
+          progress: (loaded) => onProgress({ loaded, total: 100 }),
+          land: (src) => resolve({ src }),
+          fail: () => reject(new Error("offline")),
+        }),
+      ),
+  );
+  return { upload, calls };
+}
+
+const file = (name: string, type = "text/plain") => new File(["hello"], name, { type });
+const statuses = (state: Parameters<typeof attachmentsOf>[0]) => attachmentsOf(state).map((a) => `${a.file.name} ${a.status}`);
+
+test("files go in the tray, not the text, and upload as they go: progress, then where they went", async () => {
+  const { upload, calls } = uploads();
+  const { view, run } = box({ attachments: { upload } });
+  expect(composerOf(view.state)?.attachments).toEqual([]);
+  expect(run(addAttachments([file("a.txt"), file("b.png", "image/png")]))).toBe(true);
+  expect(view.state.doc.textContent).toBe("");
+  expect(statuses(view.state)).toEqual(["a.txt uploading", "b.png uploading"]);
+  expect(attachmentsOf(view.state)[1]?.preview).toBe("blob:b.png");
+  // An image has a preview to show; another file doesn't.
+  expect(attachmentsOf(view.state)[0]?.preview).toBeNull();
   expect(isEmpty(view.state)).toBe(false);
+  await settle();
+  expect(calls.map((c) => c.file.name)).toEqual(["a.txt", "b.png"]);
+  calls[0]?.progress(42.4);
+  expect(attachmentsOf(view.state)[0]?.progress).toBe(0.42);
+  calls[0]?.land("https://files/a");
+  await settle();
+  expect(statuses(view.state)).toEqual(["a.txt done", "b.png uploading"]);
+  expect(attachmentsOf(view.state)[0]?.src).toBe("https://files/a");
+});
+
+test("send waits for every upload, then carries the files and empties the tray", async () => {
+  const { upload, calls } = uploads();
+  const onSend = sender();
+  const { view, run, press } = box({ onSend, attachments: { upload } });
+  run(addAttachments([file("notes.txt")]));
+  await settle();
+  // A file alone is a message, but not until it is in.
+  expect(send()(view.state)).toBe(false);
+  press("Enter");
+  expect(onSend).not.toHaveBeenCalled();
+  calls[0]?.land("https://files/notes");
+  await settle();
   press("Enter");
   await settle();
-  expect(texts(onSend)).toEqual([""]);
+  const message = onSend.mock.calls[0]?.[0];
+  expect(message?.text).toBe("");
+  expect(message?.attachments.map((a) => [a.file.name, a.src])).toEqual([["notes.txt", "https://files/notes"]]);
+  expect(attachmentsOf(view.state)).toEqual([]);
+  expect(isEmpty(view.state)).toBe(true);
+});
+
+test("a send that fails brings its files back with its text", async () => {
+  const onSend = sender().mockImplementation(() => Promise.reject(new Error("offline")));
+  const { view, run, type, press } = box({ onSend, attachments: {} });
+  run(addAttachments([file("a.txt")]));
+  await settle();
+  // With no upload, a file is ready as it goes in.
+  expect(statuses(view.state)).toEqual(["a.txt done"]);
+  type("see attached");
+  press("Enter");
+  expect(attachmentsOf(view.state)).toEqual([]);
+  await settle();
+  expect(view.state.doc.textContent).toBe("see attached");
+  expect(statuses(view.state)).toEqual(["a.txt done"]);
+});
+
+test("removing a file stops its upload; a failed one uploads again on retry", async () => {
+  const { upload, calls } = uploads();
+  const { view, run } = box({ attachments: { upload } });
+  run(addAttachments([file("a.png", "image/png"), file("b.txt")]));
+  await settle();
+  const [a, b] = attachmentsOf(view.state);
+  expect(run(removeAttachment(a?.id ?? ""))).toBe(true);
+  expect(calls[0]?.signal.aborted).toBe(true);
+  expect(revoked).toContain("blob:a.png");
+  expect(statuses(view.state)).toEqual(["b.txt uploading"]);
+  // Only a failed upload can be retried.
+  expect(retryAttachment(b?.id ?? "")(view.state)).toBe(false);
+  calls[1]?.fail();
+  await settle();
+  expect(statuses(view.state)).toEqual(["b.txt failed"]);
+  expect(send()(view.state)).toBe(false);
+  expect(run(retryAttachment(b?.id ?? ""))).toBe(true);
+  await settle();
+  expect(calls.length).toBe(3);
+  calls[2]?.land("https://files/b");
+  await settle();
+  expect(statuses(view.state)).toEqual(["b.txt done"]);
+  expect(removeAttachment("gone")(view.state)).toBe(false);
+});
+
+test("without a tray, files can't be attached", () => {
+  const { view, run } = box();
+  expect(run(addAttachments([file("a.txt")]))).toBe(false);
+  expect(attachmentsOf(view.state)).toEqual([]);
 });
 
 test("a menu takes Enter first: it picks, and nothing is sent", async () => {

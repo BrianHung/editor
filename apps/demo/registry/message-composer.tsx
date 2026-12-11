@@ -168,6 +168,59 @@ function End({ className, ...props }: ComponentProps<typeof ComposerPrimitive.En
   return <ComposerPrimitive.End data-slot="message-composer-end" className={cn("flex flex-none items-center", className)} {...props} />;
 }
 
+/**
+ * The files going with the message, in a row that scrolls sideways: put it above the text. Drawn
+ * only while there are any. From the start of the text, ← goes into it, and Backspace removes the
+ * file there.
+ */
+function Attachments({ className, children, ...props }: ComponentProps<typeof ComposerPrimitive.Attachments>) {
+  return (
+    <ComposerPrimitive.Attachments className={cn("-m-1 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none]", className)} {...props}>
+      {children ?? (() => <Attachment />)}
+    </ComposerPrimitive.Attachments>
+  );
+}
+
+/**
+ * One file in the tray: an image as its square thumbnail, any other file as a card with its name and
+ * size. While it uploads, a bar along its bottom; failed, a red edge and Retry. Remove, its × at the
+ * corner, shows on hover and focus, and always where there is no hover.
+ */
+function Attachment({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Attachment>) {
+  return (
+    <ComposerPrimitive.Attachment
+      className={cn(
+        "group/attachment relative flex h-(--editor-attachment-size) flex-none items-center gap-2 rounded-editor-attachment border border-editor-attachment-border bg-editor-attachment-background text-left outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "max-w-60 pr-3 pl-2 data-image:w-(--editor-attachment-size) data-image:max-w-none data-image:p-0",
+        "data-[status=failed]:border-(--editor-error)",
+        className,
+      )}
+      {...props}
+    >
+      <ComposerPrimitive.AttachmentPreview className="size-full rounded-[inherit] object-cover group-data-[status=uploading]/attachment:opacity-60">
+        <span
+          aria-hidden
+          className="flex size-9 flex-none items-center justify-center rounded-[calc(var(--editor-attachment-radius)-4px)] bg-(--editor-background) text-(--editor-muted)"
+        >
+          <EditorIcons.file className="size-4" />
+        </span>
+      </ComposerPrimitive.AttachmentPreview>
+      <span className="flex min-w-0 flex-col group-data-image/attachment:sr-only">
+        <ComposerPrimitive.AttachmentName className="truncate font-medium text-[13px] leading-[18px]" />
+        <span className="flex gap-1.5 text-(--editor-muted) text-[12px] leading-4">
+          <ComposerPrimitive.AttachmentSize className="group-data-[status=failed]/attachment:hidden" />
+          <ComposerPrimitive.AttachmentError className="text-(--editor-error)" />
+        </span>
+      </span>
+      <ComposerPrimitive.AttachmentProgress className="absolute inset-x-2 bottom-1.5 h-1 appearance-none overflow-hidden rounded-full bg-[light-dark(rgb(0_0_0/0.1),rgb(255_255_255/0.15))] [&::-moz-progress-bar]:bg-current [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-current" />
+      <ComposerPrimitive.AttachmentRetry className="ml-1 font-medium text-(--editor-error) text-[12px] group-data-image/attachment:absolute group-data-image/attachment:inset-0 group-data-image/attachment:ml-0 group-data-image/attachment:rounded-[inherit] group-data-image/attachment:bg-[light-dark(rgb(255_255_255/0.6),rgb(0_0_0/0.5))]" />
+      <ComposerPrimitive.AttachmentRemove className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-(--editor-foreground) text-(--editor-background) opacity-0 outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100">
+        <EditorIcons.close className="size-2.5" />
+      </ComposerPrimitive.AttachmentRemove>
+    </ComposerPrimitive.Attachment>
+  );
+}
+
 export interface MessageComposerSendProps extends ComponentProps<typeof ComposerPrimitive.Send> {
   /** In send's place while there is nothing to send: a voice button. */
   idle?: ReactNode;
@@ -203,5 +256,8 @@ function Cancel({ className, ...props }: ComponentProps<typeof ComposerPrimitive
   );
 }
 
-/** The box and its parts: `<MessageComposer onSend={send}><MessageComposer.Content /><MessageComposer.Send /></MessageComposer>`. */
-export const MessageComposer = Object.assign(Root, { Content, Header, Footer, Start, End, Send, Cancel });
+/**
+ * The box and its parts: `<MessageComposer onSend={send}><MessageComposer.Content /><MessageComposer.Send /></MessageComposer>`.
+ * With `upload` (or `attachments`), files pasted or dropped go to `MessageComposer.Attachments`.
+ */
+export const MessageComposer = Object.assign(Root, { Content, Header, Footer, Start, End, Send, Cancel, Attachments, Attachment });

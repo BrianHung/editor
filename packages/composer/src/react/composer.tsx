@@ -1,5 +1,6 @@
 import { type Content as ContentValue, type Extension, getText, union } from "@editor-components/core";
-import { defineComposer, isEmpty, isPending, type Message, type SendKey, setAttachments } from "@editor-components/composer";
+import { attachmentsOf, defineComposer, isEmpty, isPending, type Message, type SendKey } from "@editor-components/composer";
+import type { MediaUpload } from "@editor-components/media";
 import { Editor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
@@ -18,6 +19,20 @@ import {
   useState,
 } from "react";
 import { ComposerLabels } from "./labels";
+
+export {
+  Attachment,
+  AttachmentError,
+  AttachmentName,
+  AttachmentPreview,
+  AttachmentProgress,
+  type AttachmentProps,
+  AttachmentRemove,
+  AttachmentRetry,
+  AttachmentSize,
+  Attachments,
+  type AttachmentsProps,
+} from "./attachments";
 import { ComposerContext, useComposer } from "./use-composer";
 
 /**
@@ -45,10 +60,19 @@ export interface RootProps extends ComponentPropsWithoutRef<"div"> {
   editing?: boolean;
   /** Leave the edit without saving: `Composer.Cancel`, and Escape. */
   onCancel?: () => void;
-  /** Files pasted or dropped in the box, to attach. Unset, the editor handles them. */
+  /** Files pasted or dropped in the box, for files the app keeps itself. Unset, they go to the tray, or to the editor. */
   onFiles?: (files: File[]) => void;
-  /** How many files are attached, shown in a slot of yours: with any, the message can be sent with no text. */
-  attachments?: number;
+  /**
+   * A tray of files that go with the message (`Composer.Attachments`): files pasted or dropped go to
+   * it, and `useComposer().addFiles` adds them. `onSend` gets them, uploaded. On with `upload`. Read once.
+   */
+  attachments?: boolean;
+  /**
+   * Uploads each file put in the tray: call `onProgress`, stop when `signal` aborts, and give back
+   * where it went (`{ src }`), as `defineMediaUpload`'s upload does. Without it, files are ready as
+   * they go in, for `onSend` to upload.
+   */
+  upload?: MediaUpload;
   /** Nothing can be typed or sent. */
   disabled?: boolean;
   /** Focus the text as the box mounts, the caret at its end. */
@@ -116,11 +140,11 @@ function useTextFocus(view: EditorView | null): boolean {
   return focused;
 }
 
-type BoxProps = ComponentPropsWithoutRef<"div"> & Pick<RootProps, "placeholder" | "editing" | "disabled" | "autoFocus" | "attachments" | "menuAnchor">;
+type BoxProps = ComponentPropsWithoutRef<"div"> & Pick<RootProps, "placeholder" | "editing" | "disabled" | "autoFocus" | "menuAnchor">;
 
 /** The box's element, inside the editor: its state as `data-*` attributes, for a layout to select. */
 const Box = forwardRef<HTMLDivElement, BoxProps>(function Box(
-  { placeholder, editing = false, disabled = false, autoFocus, attachments = 0, menuAnchor = "caret", ...props },
+  { placeholder, editing = false, disabled = false, autoFocus, menuAnchor = "caret", ...props },
   ref,
 ) {
   const view = useEditorView();
@@ -138,6 +162,7 @@ const Box = forwardRef<HTMLDivElement, BoxProps>(function Box(
   const focused = useTextFocus(view);
   const empty = useEditorState(isEmpty);
   const pending = useEditorState(isPending);
+  const files = useEditorState((state) => attachmentsOf(state).length);
   // Read once, as the view mounts. The dispatches here are in react-prosemirror's editor effects,
   // which let a dispatch wait for React rather than flush in the middle of its commit.
   const [focusOnMount] = useState(autoFocus);
@@ -148,13 +173,6 @@ const Box = forwardRef<HTMLDivElement, BoxProps>(function Box(
       mounted.focus();
     },
     [focusOnMount],
-  );
-  // The files are the app's; their count is in the box's state, where `send()` and the keys read it.
-  useEditorEffect(
-    (mounted) => {
-      setAttachments(attachments)(mounted.state, mounted.dispatch);
-    },
-    [attachments],
   );
   const context = useMemo(
     () => ({ placeholder, editing, disabled, multiline, focused, menuAnchor: anchor }),
@@ -170,6 +188,7 @@ const Box = forwardRef<HTMLDivElement, BoxProps>(function Box(
         data-disabled={disabled || undefined}
         data-editing={editing || undefined}
         data-pending={pending || undefined}
+        data-attachments={files || undefined}
         data-menu-anchor={typeof menuAnchor === "string" ? menuAnchor : "element"}
         {...props}
         ref={boxRef}
@@ -182,17 +201,17 @@ const Box = forwardRef<HTMLDivElement, BoxProps>(function Box(
  * A message box: an editor whose key sends (`sendKey`), with the parts inside laid out by you. Its
  * state is on it for a layout to select: `data-empty`, `data-multiline` (the text runs past a line,
  * until the box is emptied), `data-focused` (the text has focus), `data-disabled`, `data-editing`,
- * `data-pending`, and `data-menu-anchor`. Menus (`@`, `/`, `:`) take Enter and Escape before the
- * box does, and open against `menuAnchor`.
+ * `data-pending`, `data-attachments` (how many files are in the tray), and `data-menu-anchor`.
+ * Menus (`@`, `/`, `:`) take Enter and Escape before the box does, and open against `menuAnchor`.
  */
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
-  { extension, onSend, sendKey, placeholder, defaultContent, editing, onCancel, onFiles, disabled, ...props },
+  { extension, onSend, sendKey, placeholder, defaultContent, editing, onCancel, onFiles, attachments, upload, disabled, ...props },
   ref,
 ) {
   // The extension is made once; its callbacks reach the latest props.
-  const latest = useRef({ onSend, onCancel, onFiles });
+  const latest = useRef({ onSend, onCancel, onFiles, upload });
   useLayoutEffect(() => {
-    latest.current = { onSend, onCancel, onFiles };
+    latest.current = { onSend, onCancel, onFiles, upload };
   });
   const [made] = useState(() =>
     union(
@@ -208,6 +227,8 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
           take(files);
           return true;
         },
+        // Whether there is an upload is read once, as the rest; which one, each time.
+        attachments: (attachments ?? !!upload) ? { upload: upload && ((file, options) => (latest.current.upload ?? upload)(file, options)) } : undefined,
       }),
       extension,
     ),
