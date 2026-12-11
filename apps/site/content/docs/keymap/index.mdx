@@ -1,0 +1,116 @@
+---
+title: Keymap
+description: Which key does what in a message box. Keys run named commands; small key behaviours move them, a null key unbinds one, and priority decides who gets a key first.
+---
+
+import * as api from "@/docs/api";
+
+A message box has one keymap model, the same one the page editor uses. A key runs a named command, so a key, a send button and a phone's return key all do the same thing. Changing a key means binding the command to another key, never writing a second send.
+
+## Keys run named commands
+
+The [message composer](/docs/message-composer/)'s keys run four commands from `@editor-components/composer`:
+
+<AttrTable head={["Command", "What it does"]} rows={api.composerNamedCommands} />
+
+Each is a plain ProseMirror `Command`, so `useCommand()(sendMessage)` or a button's `onClick` runs it as the key does.
+
+## Defaults
+
+With no options, Enter sends (⌘Enter too), Shift+Enter starts a line, and Escape cancels an edit. That is how ChatGPT, Claude, Slack and Notion's comments behave, so most boxes need nothing:
+
+```tsx
+<MessageComposer onSend={post}>
+  <MessageComposer.Content />
+</MessageComposer>
+```
+
+## Key behaviours
+
+Which key runs which command is a key behaviour: a small extension that binds one command. Put it in the box's `extension` with `union`, one per command.
+
+<AttrTable head={["Behaviour", "Keys"]} rows={api.keyBehaviours} />
+
+A box that sends on ⌘Enter, with Enter starting a line:
+
+```tsx
+import { newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { union } from "@editor-components/core";
+
+<MessageComposer extension={union(sendOnModEnter(), newLineOnEnter(), defineMessage())} onSend={post} />;
+```
+
+One where Enter in a list starts the next item, and ↑ in an empty box edits your last message:
+
+```tsx
+<MessageComposer extension={union(continueListOnSend(), editLastOnArrowUp(), defineMessage())} onEditLast={editLast} onSend={post} />
+```
+
+### The familiar boxes
+
+The same parts build each app's box. The app names are only examples; nothing in the API is named for one.
+
+<AttrTable head={["A box like", "Its keys", "Its blocks"]} rows={api.keymapRecipes} />
+
+Which blocks a box takes is its schema's, not its keys': `defineMessage({ blocks: ["list", "code"] })` leaves quotes out, and a block left out loses its Markdown shortcut and its `/` item with it.
+
+## Moving a command: `command.bind(keys)`
+
+`command.bind(keys)` binds a named command to other keys in place of its defaults. The highest `bind` wins, so put yours above the behaviour it replaces:
+
+```ts
+import { sendMessage, sendOnModEnter } from "@editor-components/composer";
+import { Priority, union, withPriority } from "@editor-components/core";
+
+// ⌘Enter and Alt+Enter both send.
+union(sendOnModEnter(), withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high), defineMessage());
+```
+
+`bind([])` takes the command off its keys, so they reach whatever is bound below. Here Shift+Enter falls through to a hard break:
+
+```ts
+union(withPriority(newLine.bind([]), Priority.high), defineMessage());
+```
+
+## Unbinding a key: `null`
+
+A key bound to `null` reaches no keymap below it, whatever the modifier order. The browser gets it instead: here Tab always moves focus out of the box.
+
+```ts
+import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
+
+union(withPriority(defineKeymap({ Tab: null }), Priority.highest), defineMessage());
+```
+
+## Priority
+
+Every keymap sits at a priority, and a key a higher keymap handles never reaches a lower one.
+
+<AttrTable head={["Priority", "Who binds there"]} rows={api.keyPriorities} />
+
+That is why an open `/` or `@` menu's Enter picks an item rather than sending: the menu's keys are `highest`, above the box's `high`. Once the menu closes, its keymap no longer handles Enter, and Enter sends again. Escape works the same way: it closes an open menu first, and only then cancels an edit.
+
+## Keys for a component you own
+
+`useKeymap(keys, { priority })` from `@editor-components/react` binds keys while a component is mounted. Each key runs the latest render's function, so `keys` can be a new object every render.
+
+```tsx
+import { useKeymap } from "@editor-components/react";
+
+function ModelSelect() {
+  const [open, setOpen] = useState(false);
+  // ⌘M opens the model menu while this is mounted.
+  useKeymap({ "Mod-m": () => (setOpen(true), true) });
+  // …
+}
+```
+
+It binds at `default`, below the box's commands. To take Enter from the box, while a popover of yours is open, give it `{ priority: Priority.highest }`.
+
+## IME
+
+Enter never sends while an input method is composing. In Japanese, Chinese or Korean, Enter confirms the text being composed, so `sendMessage` leaves the key to the IME, whichever key sends. The next Enter, once the text is confirmed, sends.
+
+## Underneath
+
+It is all plain ProseMirror keymaps. `defineKeymap(keys)` takes prosemirror-keymap's bindings (`"Mod-Enter"`, `"Shift-Tab"`), and a named command's keys are one more keymap at its priority. A key behaviour is a `bind`, `useKeymap` is `useExtension(withPriority(defineKeymap(keys), priority))`, and nothing replaces ProseMirror's own key handling. See [API conventions](/docs/api-conventions/) for how named commands work across the packages.

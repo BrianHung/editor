@@ -1,10 +1,10 @@
 ---
 title: Message Composer
-description: A message box from parts. The box owns the editor and the key that sends; the text, the send button and controls of your own go anywhere inside it.
+description: A message box from parts. The box owns the editor, its keys and its files; the text, the send button and controls of your own go anywhere inside it.
 ---
 
 import * as api from "@/docs/api";
-import { CustomControlsDemo, MessageComposerDemo } from "@/pages/examples/message-composer/demo";
+import { AttachmentsDemo, CustomControlsDemo, MenuAnchorDemo, MessageComposerDemo } from "@/pages/examples/message-composer/demo";
 import demo from "@/pages/examples/message-composer/demo.tsx?raw";
 import composer from "@/registry/message-composer.tsx?raw";
 import slack from "@/styles/slack/composer.tsx?raw";
@@ -57,7 +57,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 
-`MessageComposer` is the box. It owns the editor, the message schema and the key that sends, the way react-prosemirror's `ProseMirror` owns its state: the text, the send button, your controls and your menus go anywhere inside it.
+`MessageComposer` is the box, and a provider: it owns the editor, the message schema, the keys and the tray of files, the way react-prosemirror's `ProseMirror` owns its state. `MessageComposer.Content` is the text. Everything else, the send button, your controls and your menus, goes anywhere inside it, in the order you want.
 
 ```tsx
 import { MessageComposer } from "@/components/message-composer";
@@ -79,9 +79,23 @@ import { MessageComposer } from "@/components/message-composer";
 </MessageComposer>
 ```
 
-`onSend` gets the text, with line breaks as `\n`, and the document, and the box empties. Return a promise and the send stays pending until it settles; if it rejects, the text comes back. While a menu is open, Enter picks from it instead of sending.
+`onSend` gets the text, with line breaks as `\n`, the document and the files, and the box empties. Return a promise and the send stays pending until it settles; if it rejects, the text comes back. While a menu is open, Enter picks from it instead of sending.
 
-Inside the box, anything reaches the editor through hooks: `useComposer()` for the box, and `useEditorState`, `useCommand` and `useEditorView` from `@editor-components/react` for the editor under it.
+The children are yours: there is no model picker part, no toolbar part. A control of your own reaches the box through `useComposer()` (its state, and `send()`, `addFiles()`, `setContent()`), and the editor under it through `useEditorState`, `useCommand` and `useEditorView` from `@editor-components/react`.
+
+```tsx
+import { useComposer } from "@/components/message-composer";
+
+function ModelSelect({ value, onChange }: { value: string; onChange: (model: string) => void }) {
+  const { isPending } = useComposer();
+  return (
+    <select aria-label="Model" disabled={isPending} value={value} onChange={(e) => onChange(e.target.value)}>
+      <option>Fast</option>
+      <option>Thorough</option>
+    </select>
+  );
+}
+```
 
 ## Examples
 
@@ -109,13 +123,69 @@ function SlashButton() {
 
 `onMouseDown`'s `preventDefault` keeps the caret in the text, so the menu opens where it is.
 
-### ⌘Enter sends
+### Keys
+
+Enter sends, Shift+Enter starts a line, and Escape cancels an edit. To send with ⌘Enter, put key behaviours in `extension`:
 
 ```tsx
-<MessageComposer sendKey="mod-enter" onSend={post}>…</MessageComposer>
+import { newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { union } from "@editor-components/core";
+import { defineMessage, MessageComposer } from "@/components/message-composer";
+
+<MessageComposer extension={union(sendOnModEnter(), newLineOnEnter(), defineMessage())} onSend={post}>…</MessageComposer>;
 ```
 
-Enter then breaks the line. With the default, `"enter"`, Shift+Enter does.
+Enter then starts a line. Every key runs a named command, and [Keymap](/docs/keymap/) shows how to move one, unbind one, and build Slack's, ChatGPT's or Linear's keys from the same parts.
+
+### Menus
+
+The `/`, `@` and `:` menus open at the caret by default. `menuAnchor="box"` opens them against the whole box, at its edge, as Slack's and Claude's do; an element of yours works too:
+
+<ComponentPreview code={demo}>
+  <MenuAnchorDemo />
+</ComponentPreview>
+
+```tsx
+<MessageComposer menuAnchor="box">…</MessageComposer>
+```
+
+A menu of your own reads it from `useComposer().menuAnchor` and gives it to its positioner: `anchor={menuAnchor ?? useAutocomplete().anchor}`.
+
+### Attachments
+
+With `upload`, files pasted, dropped or picked go to a tray above the text. Each uploads as it goes in, with a bar while it does, and the message goes out once they are all in. From the start of the text, ← goes into the tray, where Backspace removes a file.
+
+<ComponentPreview code={demo}>
+  <AttachmentsDemo />
+</ComponentPreview>
+
+```tsx
+<MessageComposer upload={upload} onSend={({ text, attachments }) => post(text, attachments.map((a) => a.src))}>
+  <MessageComposer.Attachments />
+  <MessageComposer.Content />
+  <MessageComposer.Footer>
+    <MessageComposer.Start>
+      <AttachButton />
+    </MessageComposer.Start>
+    <MessageComposer.End>
+      <MessageComposer.Send />
+    </MessageComposer.End>
+  </MessageComposer.Footer>
+</MessageComposer>
+```
+
+`upload` is the same `MediaUpload` an image block takes: report `onProgress`, stop when `signal` aborts (the file was removed), and resolve with `{ src }`. A picker of yours adds files with `useComposer().addFiles(files)`.
+
+The tray's files are the box's state, not its text: they never become nodes, and undo doesn't touch them. How far each upload has got isn't in the editor's state either, so a progress tick never redraws the text. A bar of your own reads it with `useAttachmentProgress()`:
+
+```tsx
+import { useAttachmentProgress } from "@editor-components/composer/react";
+
+function UploadBar() {
+  const progress = useAttachmentProgress();
+  return <progress value={progress ?? undefined} />;
+}
+```
 
 ### Edit mode
 
@@ -147,7 +217,7 @@ The box has its state as `data-*` attributes and is a Tailwind group named `comp
 
 ### Hosts
 
-The gallery's Slack, ChatGPT and Claude boxes are each a composition of the same parts with the host's own buttons and menus. ChatGPT's model popover with its effort slider, and Claude's model menu with effort in a submenu, are plain Base UI `Popover`, `Slider` and `Menu` placed in the footer: a control of the host's own, not a part.
+The gallery's Slack, ChatGPT and Claude boxes are each a composition of the same parts with the host's own buttons and menus. ChatGPT's model popover with its effort slider, and Claude's model menu with effort in a submenu, are plain Base UI `Popover`, `Slider` and `Menu` placed in the footer: a control of the host's own, not a part. Each composes its own keys from the same [key behaviours](/docs/keymap/).
 
 <CodeTabs collapse={20}>
   <Code title="styles/slack/composer.tsx" label="Slack" code={slack} />
@@ -177,9 +247,15 @@ Each renders a `div` (`Send` and `Cancel` a `button`) and takes its props and `c
 
 <AttrTable head={["Field", "What it is"]} rows={api.useComposerFields} />
 
+### Attachment hooks
+
+From `@editor-components/composer/react`, inside a `MessageComposer.Attachment`:
+
+<AttrTable head={["Hook", "What it gives"]} rows={api.attachmentHooks} />
+
 ### Commands
 
-From `@editor-components/composer`, for `useCommand()`:
+From `@editor-components/composer`, for `useCommand()`. The keys' named commands and behaviours are in [Keymap](/docs/keymap/).
 
 <AttrTable head={["Command", "What it does"]} rows={api.composerCommands} />
 

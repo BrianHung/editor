@@ -43,6 +43,10 @@ Named commands are the exception. Core's `enter`, `deleteBackward`, `deleteForwa
 
 A command keeps a ProseMirror package's name only with that package's signature. `undo` and `redo` are prosemirror-history's, and `findNext` and `findPrev` are prosemirror-search's. A command of ours that does something else has a name of its own: `continueList`, `replaceMatch`, `acceptAllChanges`, `actOnTableLine`.
 
+## Keys
+
+Keys bind to named commands, not to functions, so a key, a button and a phone's return key run the same handlers. `command.bind(keys)` moves a command to other keys, a key bound to `null` reaches no keymap below it, and priority decides who gets a key first. A key behaviour, such as `sendOnModEnter()`, is a small extension that binds one command, named `<command>On<Key>()` for what it does. See [Keymap](/docs/keymap/).
+
 ## Reading state
 
 Functions that read take a state and are named for what they return.
@@ -73,4 +77,4 @@ Nothing in the packages positions itself, dismisses itself or traps focus. A hoo
 
 ## Options and names
 
-Options are objects, never positional booleans: `continueList({ leave: "list" })`. An option is named for what it does, not for the product it imitates. Node and mark names are ProseMirror's own where one exists, such as `paragraph`, `strong` and `code_block`, so documents stay portable.
+Options are objects, never positional booleans: `continueList({ leave: "list" })`. An option, an extension or a key behaviour is named for what it does, never for the product it imitates: `sendOnModEnter()`, not a Linear preset. Node and mark names are ProseMirror's own where one exists, such as `paragraph`, `strong` and `code_block`, so documents stay portable.

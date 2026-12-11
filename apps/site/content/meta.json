@@ -6,6 +6,7 @@
     "docs/installation",
     "docs/styling",
     "docs/extensions",
+    "docs/keymap",
     "docs/prosemirror",
     "docs/api-conventions",
     "docs/clipboard",

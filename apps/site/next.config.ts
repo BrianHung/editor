@@ -18,7 +18,7 @@ const src = path("./src/");
  * and `@/components/<name>` are the registry's file when there is one, else the docs' own part
  * (button, card, tooltip…, and `showcase`, the chrome the looks and the gallery are shown in);
  * `@/registry/`, `@/styles` and `@/pages/` (the examples, the looks and the gallery) are
- * editor-components' own; the rest is this site's `src/`.
+ * editor-components' own; `@/lib/` is this site's, else the demo's; the rest is this site's `src/`.
  */
 function alias(request: string): string | undefined {
   const rest = request.slice(2);
@@ -27,6 +27,8 @@ function alias(request: string): string | undefined {
   if (part && rest.startsWith("components/ui/")) return `${ui}${part}.tsx`;
   if (rest.startsWith("registry/")) return demo + rest;
   if (rest === "styles" || rest.startsWith("styles/") || rest.startsWith("pages/")) return `${demo}src/${rest}`;
+  // `@/lib/<name>` is this site's when it has one (utils), else the demo's (file-picker, upload).
+  if (rest.startsWith("lib/") && ![".ts", ".tsx"].some((ext) => existsSync(`${src}${rest}${ext}`))) return `${demo}src/${rest}`;
   return src + rest;
 }
 

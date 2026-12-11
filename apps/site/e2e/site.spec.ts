@@ -33,15 +33,15 @@ test("a demo's View Code is the example's file from editor-components", async ({
 test("the home page shows each look from editor-components, the chat apps mid-conversation", async ({ page }) => {
   await page.goto("/");
   for (const look of ["Notion", "Linear", "Slack", "Claude", "ChatGPT"]) {
-    await page.getByRole("tab", { name: look }).click();
+    await page.getByRole("tab", { name: look, exact: true }).click();
     await expect(page.getByRole("region", { name: look })).toBeVisible();
   }
   // A conversation, not the new chat (the gallery's): a message in the thread and the reply box under it.
-  await page.getByRole("tab", { name: "Claude" }).click();
+  await page.getByRole("tab", { name: "Claude", exact: true }).click();
   const claude = page.getByRole("region", { name: "Claude" });
   await expect(claude.getByLabel("Reply")).toBeVisible();
   await expect(claude.getByText("What can I help you with?")).toHaveCount(0);
-  await page.getByRole("tab", { name: "ChatGPT" }).click();
+  await page.getByRole("tab", { name: "ChatGPT", exact: true }).click();
   const chatgpt = page.getByRole("region", { name: "ChatGPT" });
   await expect(chatgpt.getByText("How do I rename a git branch?")).toBeVisible();
   await expect(chatgpt.getByText("What should we work on?")).toHaveCount(0);

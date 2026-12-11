@@ -52,6 +52,10 @@
       "@/pages/*": [
         "../../vendor/editor/apps/demo/src/pages/*"
       ],
+      "@/lib/*": [
+        "./src/lib/*",
+        "../../vendor/editor/apps/demo/src/lib/*"
+      ],
       "@/components/*": [
         "../../vendor/editor/apps/demo/registry/*",
         "./src/components/*"

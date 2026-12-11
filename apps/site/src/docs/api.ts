@@ -102,7 +102,7 @@ export const hooks: [string, string][] = [
 export const registry: [string, string][] = [
   ["page-editor", "A page: the text, a `/` menu, a toolbar over the selection, a handle beside each block, tables, equations, code and find."],
   ["page-header", "A page's cover, icon, and Add icon and Add cover above its title, and the typeface, Small text and Full width for a page menu."],
-  ["message-composer", "A message box from parts: the text, send and controls of your own anywhere inside. Enter or ⌘Enter sends, with `@`, `/` and `:` menus, an edit mode and a pending send."],
+  ["message-composer", "A message box from parts: the text, send and controls of your own anywhere inside. Enter sends, or any key you bind, with `@`, `/` and `:` menus, a tray of files, an edit mode and a pending send."],
   ["comment-composer", "A comment box from the message composer's parts, for an issue or a page: ⌘Enter or Enter sends, Cancel and Save while editing."],
   ["slash-menu", "The `/` menu of blocks. Offers only the blocks the editor's schema has."],
   [
@@ -207,46 +207,71 @@ export const definePageOptions: PropRow[] = [
 export const messageComposerProps: PropRow[] = [
   {
     name: "onSend",
-    type: "(message: { text: string; doc: Node }) => unknown",
-    description: "Called with the text, line breaks as `\\n`, and the document; the box then empties. Return a promise to keep the send pending (`data-pending`, send disabled) until it settles; if it rejects, the text comes back.",
+    type: "(message: { text: string; doc: Node; attachments: Attachment[] }) => unknown",
+    description:
+      "Called with the text, line breaks as `\\n`, the document and the files in the tray, each uploaded; the box then empties. Return a promise to keep the send pending (`data-pending`, send disabled) until it settles; if it rejects, the text and its files come back.",
   },
-  { name: "sendKey", type: '"enter" | "mod-enter"', default: '`"enter"`', description: "The key that sends. The other one (Shift+Enter, or Enter) breaks the line." },
   { name: "placeholder", type: "string", description: "Shown while the box is empty, and the text's accessible name." },
-  { name: "extension", type: "Extension", default: "`defineMessage()`", description: "The schema and extensions of your own. Read on mount." },
+  {
+    name: "extension",
+    type: "Extension",
+    default: "`defineMessage()`",
+    description: "The schema, extensions and [key behaviours](/docs/keymap/) of your own: `union(sendOnModEnter(), newLineOnEnter(), defineMessage())`. Read on mount.",
+  },
   { name: "editing", type: "boolean", description: "Edit mode: Send is named Save, `Cancel` shows, and Escape cancels. Send keeps the text." },
   { name: "onCancel", type: "() => void", description: "Called on Cancel or Escape while editing." },
+  { name: "onEditLast", type: "() => void", description: "Open your last message to edit: ↑ in an empty box, with `editLastOnArrowUp()` in `extension`." },
   { name: "defaultContent", type: "Content", description: "The text to start with, such as the comment being edited." },
   { name: "autoFocus", type: "boolean", description: "Puts the caret at the end on mount." },
   { name: "disabled", type: "boolean", description: "Read-only, and nothing sends." },
-  { name: "onFiles", type: "(files: File[]) => boolean | undefined", description: "Files pasted or dropped on the text. Return false to let the editor handle them." },
-  { name: "attachments", type: "number", description: "How many files are attached, so a box with only files can send." },
-  { name: "menuSide", type: '"top" | "bottom"', default: '`"top"`', description: "Which side the `@`, `/` and `:` menus open on." },
+  {
+    name: "upload",
+    type: "MediaUpload",
+    description: "Uploads each file put in the tray: report `onProgress`, stop when `signal` aborts, resolve with `{ src }`. Turns the tray on. Send waits until every file is in.",
+  },
+  { name: "attachments", type: "boolean", description: "The tray without an upload: files are ready as they go in, for `onSend` to upload. On with `upload`." },
+  { name: "onFiles", type: "(files: File[]) => void", description: "Files pasted or dropped on the text, for an app that keeps files itself. Unset, they go to the tray, or to the editor." },
+  {
+    name: "menuAnchor",
+    type: '"caret" | "box" | Element | VirtualAnchor',
+    default: '`"caret"`',
+    description: "What the `@`, `/` and `:` menus open against: each at its query, the whole box at its edge, or an element or anchor of yours.",
+  },
+  { name: "menuSide", type: '"top" | "bottom"', default: '`"top"`', description: "Which side the menus open on." },
   { name: "emoji", type: "boolean", default: "`true`", description: "The built-in `:` emoji menu." },
   { name: "children", type: "ReactNode", description: "The parts, controls of your own and menus, in any arrangement." },
 ];
 
 export const composerParts: string[][] = [
-  ["`MessageComposer`", "The box. Owns the editor and the key that sends; every part goes inside it."],
+  ["`MessageComposer`", "The box, a provider: it owns the editor and the key that sends, and every part and control of yours goes inside it."],
   ["`MessageComposer.Content`", "The text. Takes `aria-label`, named by the placeholder otherwise."],
-  ["`MessageComposer.Header`", "A row above the text, such as a formatting toolbar or an attachment."],
+  ["`MessageComposer.Header`", "A row above the text, such as a formatting toolbar."],
   ["`MessageComposer.Footer`", "The row under the text."],
   ["`MessageComposer.Start`, `.End`", "The footer's two ends: actions, and send."],
-  ["`MessageComposer.Send`", "Sends. Named Send, or Save while editing; disabled while empty, pending or disabled. `idle` is shown in its place while the box is empty, such as a voice button."],
+  ["`MessageComposer.Send`", "Sends. Named Send, or Save while editing; disabled while empty, pending, uploading or disabled. `idle` is shown in its place while the box is empty, such as a voice button."],
   ["`MessageComposer.Cancel`", "Shown only while editing; cancels."],
+  ["`MessageComposer.Attachments`", "The tray, drawn while it has files. Its children are a function of each file; a `MessageComposer.Attachment` by default."],
+  ["`MessageComposer.Attachment`", "One file: an image's thumbnail or a file's card, its upload bar, Retry when it failed, and Remove."],
 ];
 
 export const composerAttrs: string[][] = [
-  ["`data-empty`", "No text and no attachments."],
+  ["`data-empty`", "No text and no files."],
   ["`data-multiline`", "A line break, a second block, or text that has wrapped. It stays until the box is empty, so a layout doesn't flip back and forth as a line is edited."],
   ["`data-focused`", "The text has focus."],
   ["`data-disabled`", "`disabled` is set."],
   ["`data-editing`", "`editing` is set."],
   ["`data-pending`", "`onSend`'s promise hasn't settled. Also on `Send`."],
+  ["`data-attachments`", "How many files are in the tray."],
+  ["`data-menu-anchor`", "`caret`, `box` or `element`: what the menus open against."],
 ];
 
 export const useComposerFields: string[][] = [
   ["`isEmpty`, `isMultiline`, `isFocused`, `isDisabled`, `isEditing`, `isPending`", "The state the root's `data-*` attributes show."],
-  ["`canSend`", "Not empty, not pending, not disabled."],
+  ["`canSend`", "Something to send, every file uploaded, nothing pending, not disabled."],
+  ["`menuAnchor`", "What a menu opens against: an element or anchor, or null for the caret. Give it to the positioner: `anchor={menuAnchor ?? useAutocomplete().anchor}`."],
+  ["`attachments`", "The files in the tray, each with its `status`: `uploading`, `failed` or `done`."],
+  ["`addFiles(files)`", "Puts files in the tray, from a picker of yours; they start uploading."],
+  ["`removeAttachment(id)`, `retry(id)`", "Takes a file out, stopping its upload; uploads a failed one again."],
   ["`send()`", "Sends, as the key does."],
   ["`cancel()`", "Cancels an edit."],
   ["`clear()`", "Empties the box."],
@@ -254,15 +279,60 @@ export const useComposerFields: string[][] = [
   ["`setContent(content)`", "Replaces the text, such as with a draft."],
 ];
 
+export const attachmentHooks: string[][] = [
+  ["`useAttachment()`", "Inside a `MessageComposer.Attachment`: its file, name and size, and `remove()` and `retry()`, for a part of your own."],
+  [
+    "`useAttachmentProgress()`",
+    "How far the file's upload has got, 0 to 1, or null until it says. It reads a store outside the editor's state, so a tick redraws only the component that calls it, never the editor.",
+  ],
+];
+
 export const composerCommands: string[][] = [
   ["`openSlashMenu()`", "Types `/` and opens the `/` menu, as typing it would."],
   ["`openMentionMenu()`", "Types `@` and opens the `@` menu."],
   ["`openEmojiMenu()`", "Types `:` and opens the `:` menu."],
-  ["`send()`, `cancel()`", "Commands for a key or a menu of your own."],
+  ["`send()`, `cancel()`, `editLast()`", "Commands for a key or a menu of your own."],
+  ["`addAttachments(files)`, `removeAttachment(id)`, `retryAttachment(id)`", "The tray, without React."],
+];
+
+export const composerNamedCommands: string[][] = [
+  ["`sendMessage`", "Sends the message. With nothing to send, the key still does nothing else. Never while an IME composes."],
+  ["`newLine`", "What Enter is in a page: the next list item, a line in code, else a new paragraph."],
+  ["`cancelEdit`", "Leaves an edit without saving (`onCancel`). Only while editing; otherwise the key goes on."],
+  ["`editLastMessage`", "Opens your last message to edit (`onEditLast`). Only in an empty box; otherwise ↑ moves the caret."],
+];
+
+export const keyBehaviours: string[][] = [
+  ["`sendOnEnter()`", "Enter sends, and ⌘Enter too. The default."],
+  ["`sendOnModEnter()`", "⌘Enter sends; Enter is the text's."],
+  ["`newLineOnShiftEnter()`", "Shift+Enter starts a line. The default."],
+  ["`newLineOnEnter()`", "Enter starts a line, and Shift+Enter too. Pair it with `sendOnModEnter()`."],
+  ["`cancelOnEscape()`", "Escape leaves an edit. The default."],
+  ["`editLastOnArrowUp()`", "↑ in an empty box edits your last message; with text, it moves the caret."],
+  ["`continueListOnSend()`", "In a list, the send and new-line keys start the next item, and on an empty item leave the list."],
+];
+
+export const keymapRecipes: string[][] = [
+  ["ChatGPT, Claude", "The defaults", '`defineMessage({ blocks: ["list", "code"] })`'],
+  ["Slack", "`continueListOnSend()`, `editLastOnArrowUp()`", "`defineMessage()`"],
+  ["A Linear comment", "`sendOnModEnter()`, `newLineOnEnter()`", "`defineMessage()`"],
+  ["A Notion comment", "The defaults", "`defineMessage({ blocks: [] })`"],
+];
+
+export const keyPriorities: string[][] = [
+  ["`highest`", "An open menu's keys: `@`, `/` and `:`'s Enter, arrows and Escape."],
+  ["`high`", "The box's commands: `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`."],
+  ["`default`", "An extension's own keys, and `useKeymap` unless given a priority."],
+  ["`low`", "A named command's keys by default, such as the page's `enter`, under anything bound to the same key."],
 ];
 
 export const commentComposerProps: PropRow[] = [
-  { name: "sendKey", type: '"enter" | "mod-enter"', default: '`"mod-enter"`', description: "Linear sends with ⌘Enter; Notion with Enter." },
+  {
+    name: "extension",
+    type: "Extension",
+    default: "`union(sendOnModEnter(), newLineOnEnter(), defineMessage())`",
+    description: "Its keys and schema. By default ⌘Enter sends and Enter starts a line; `defineMessage()` alone sends on Enter.",
+  },
   { name: "menuSide", type: '"top" | "bottom"', default: '`"bottom"`', description: "A comment box sits in a page, so menus open under the line." },
   { name: "actions", type: "ReactNode", description: "Before Cancel and send, such as an attach button." },
   { name: "attached", type: "ReactNode", description: "Above the text, such as the files attached." },

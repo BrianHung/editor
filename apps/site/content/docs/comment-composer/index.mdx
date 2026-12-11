@@ -60,23 +60,25 @@ import { CommentComposer } from "@/components/comment-composer";
 </CommentComposer>
 ```
 
-It is `MessageComposer`'s parts in a comment's arrangement: the text, then your actions, Cancel while editing, and send. ⌘Enter sends and Enter breaks the line, as in Linear, and menus open under the line.
+It is `MessageComposer`'s parts in a comment's arrangement: the text, then your actions, Cancel while editing, and send. ⌘Enter sends and Enter starts a line, as in Linear (`sendOnModEnter()` and `newLineOnEnter()`), and menus open under the line.
 
 ## Examples
 
 ### Notion
 
-Notion's page and block comments send with Enter, and `@` mentions a person or a page:
+Notion's page and block comments send with Enter and hold no blocks, only text, marks and mentions. Its `extension` keeps the defaults' keys and narrows the schema:
 
 <ComponentPreview code={demo}>
   <NotionCommentDemo />
 </ComponentPreview>
 
 ```tsx
-<CommentComposer sendKey="enter" placeholder="Add a comment…" autoFocus onSend={reply}>
+<CommentComposer extension={defineMessage({ blocks: [] })} placeholder="Add a comment…" autoFocus onSend={reply}>
   <MentionMenu entities={[...people, ...pages]} />
 </CommentComposer>
 ```
+
+See [Keymap](/docs/keymap/) for the keys each behaviour binds.
 
 ### Editing a comment
 
