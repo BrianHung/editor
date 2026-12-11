@@ -1,5 +1,5 @@
 import { createState, definePlugin, filterDispatch, parseContent, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { EditorView } from "prosemirror-view";
 import { prosemirrorToYXmlFragment, ySyncPlugin } from "y-prosemirror";
 import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate } from "y-protocols/awareness";

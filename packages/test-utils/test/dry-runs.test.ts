@@ -35,7 +35,7 @@ import * as textAlign from "@editor-components/extensions/text-align";
 import * as toggleHeading from "@editor-components/extensions/toggle-heading";
 import * as toggleList from "@editor-components/extensions/toggle-list";
 import * as underline from "@editor-components/extensions/underline";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import * as find from "@editor-components/find";
 import * as linkPopover from "@editor-components/link-popover";
 import * as math from "@editor-components/math";

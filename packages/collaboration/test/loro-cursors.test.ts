@@ -1,5 +1,5 @@
 import { createState, definePlugin, filterDispatch, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { LoroDoc, LoroList, LoroMap, LoroText } from "loro-crdt";
 import { CursorEphemeralStore, type LoroDocType, LoroSyncPlugin } from "loro-prosemirror";
 import { EditorView } from "prosemirror-view";
