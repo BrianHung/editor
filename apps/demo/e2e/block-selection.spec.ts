@@ -106,8 +106,10 @@ test("in a padded editor, a box dragged in the padding selects the blocks beside
   await expect(selected).toHaveCount(2);
   await expect(selected).toHaveText([(await blocks.nth(0).textContent())!, (await blocks.nth(1).textContent())!]);
 
-  // Only in the padding above the title: no block.
-  await page.mouse.click(10, 10);
+  // Only in the padding above the title: no block. A box that crosses none keeps the selection from
+  // before it, so that is the cursor in the text.
+  await blocks.nth(1).click();
+  await expect(selected).toHaveCount(0);
   await page.mouse.move(editor.x + 20, editor.y + 4);
   await page.mouse.down();
   await page.mouse.move(editor.x + 60, editor.y + 40, { steps: 8 });
