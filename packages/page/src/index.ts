@@ -120,10 +120,10 @@ export function definePageAttrs() {
 const pressed = new WeakMap<EditorView, { x: number; y: number }>();
 
 /**
- * A press holds the page still until the pointer drags. ProseMirror sets the selection as the button
- * goes down and scrolls it into view, so with the page's margins a click on a line near the bottom
- * would scroll the page under the pointer, and the release would land on another block. Dragging
- * scrolls as before, so a selection dragged past an edge still brings the page with it.
+ * A press holds the page still until the pointer drags. prosemirror-view, since 1.43, sets the
+ * selection as the button goes down and scrolls it into view, so with the page's margins a click on
+ * a line near the bottom would scroll the page under the pointer, and the release would land on
+ * another block. Dragging scrolls as before, so a selection dragged past an edge brings the page.
  */
 const pressKeepsPageStill = () =>
   new Plugin({
@@ -138,15 +138,14 @@ const pressKeepsPageStill = () =>
         if (at && Math.max(Math.abs(e.clientX - at.x), Math.abs(e.clientY - at.y)) > 8) pressed.delete(view);
       };
       const up = () => pressed.delete(view);
-      const listeners: [string, (e: MouseEvent) => void][] = [
-        ["mousedown", down],
-        ["mousemove", move],
-        ["mouseup", up],
-      ];
-      for (const [type, listener] of listeners) win?.addEventListener(type, listener as EventListener, true);
+      win?.addEventListener("mousedown", down, true);
+      win?.addEventListener("mousemove", move, true);
+      win?.addEventListener("mouseup", up, true);
       return {
         destroy() {
-          for (const [type, listener] of listeners) win?.removeEventListener(type, listener as EventListener, true);
+          win?.removeEventListener("mousedown", down, true);
+          win?.removeEventListener("mousemove", move, true);
+          win?.removeEventListener("mouseup", up, true);
           pressed.delete(view);
         },
       };

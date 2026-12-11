@@ -97,8 +97,7 @@ export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOption
     };
   }, [view, onFocus, onBlur]);
 
-  // While the pointer drags out a selection. Kept here rather than in the editor's state: a
-  // transaction in the middle of a click puts the selection back where it was before the press.
+  // While the pointer drags out a selection, which the toolbar waits for the release of.
   const [dragging, setDragging] = useState(false);
   useEffect(() => {
     const dom = view?.dom;

@@ -10,8 +10,8 @@ import {
   union,
   withPriority,
 } from "@editor-components/core";
-import { type Command, Plugin, Selection, TextSelection, type Transaction } from "prosemirror-state";
-import { addRowAfter, CellSelection, columnResizing, goToNextCell, isInTable, nextCell, tableEditing, tableNodes } from "prosemirror-tables";
+import { type Command, Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { addRowAfter, columnResizing, goToNextCell, isInTable, nextCell, tableEditing, tableNodes } from "prosemirror-tables";
 import { previewPlugin } from "./preview";
 import { TableView } from "./view";
 
@@ -200,28 +200,6 @@ const arrowOut =
     return exitTable()(state, dispatch);
   };
 
-/**
- * A click while cells are selected puts the cursor where it lands, as the click ends.
- *
- * A cell selection hides the browser's own, so the browser's caret is somewhere the editor no longer
- * shows, and ProseMirror learns of a click only from the `selectionchange` that follows it, a task
- * later. Until then the cells stay selected: a key pressed in between acts on them, and a render that
- * writes the selection back to the page in between (any transaction does) puts the caret back where
- * the cells are, so the click never moves the selection at all. Setting it on the click itself
- * leaves nothing to race.
- */
-const clickLeavesCells = new Plugin({
-  props: {
-    handleClick(view, pos, event) {
-      if (!(view.state.selection instanceof CellSelection) || event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return false;
-      const $pos = view.state.doc.resolve(pos);
-      if (!$pos.parent.inlineContent) return false;
-      view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pos)).setMeta("pointer", true));
-      return true;
-    },
-  },
-});
-
 /** Options for `defineTable`. */
 export interface TableOptions {
   /** Columns can be resized by dragging the border at their right. Default true. */
@@ -264,7 +242,6 @@ export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeade
       union(
         resizable ? definePlugin(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),
         definePlugin(tableEditing()),
-        definePlugin(clickLeavesCells),
         definePlugin(previewPlugin),
         indent.handler(tabAddingRows),
         outdent.handler(goToNextCell(-1)),

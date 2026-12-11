@@ -163,7 +163,7 @@ the app's to keep. They render no classes, and no part takes `nodeProps`.
 - No `any`, no non-null `!` and no cast in a package's sources. Narrow instead: `instanceof`, a type
   guard, a check that throws with a message saying what is wrong.
 - Where the type system can't say what is true (a facet's output read from a map of many facets,
-  ProseMirror's private `domObserver`), the cast is in one small named helper with a comment saying
+  ProseMirror's private `input`), the cast is in one small named helper with a comment saying
   why, and `scripts/casts-allowed.json` lists it. Biome refuses `any` and `!`; `npm run check` runs
   `scripts/check-casts.mjs`, which refuses any other cast.
 

@@ -4,6 +4,7 @@ import { type DOMOutputSpec, type MarkSpec, type Node, type NodeSpec, Schema, ty
 import { Plugin, type PluginKey } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
 import type { NodeAttrSpec, NodeAttrTarget } from "./builtins";
+import { clickCount } from "./clicks";
 import {
   type AnyFacet,
   type CompartmentRef,
@@ -172,6 +173,7 @@ export function resolve<E extends Extension>(
       made.views = v = { from: views, plugin: new Plugin({ props: { nodeViews: views } }) };
     plugins.push(v.plugin);
   }
+  plugins.push(clickCount);
   // Last, so a derived input can read every other plugin's state.
   if (!made.facets || !sameItems(made.facets.from, parts) || made.facets.root !== extension || !sameMap(made.facets.contents, compartments))
     made.facets = { from: parts, root: extension, contents: compartments, built: facetsPlugin(groups, statics, extension, compartments) };

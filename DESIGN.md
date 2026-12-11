@@ -160,7 +160,7 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
 - **Names.** ProseMirror's and CodeMirror's nouns (node, mark, facet, effect, command, keymap,
   decoration), the same word for the same thing in every package, and no synonyms.
 - **Types.** No `any`, no `!`, no cast the compiler is told to trust. Where the type system can't say
-  what is true (a facet's output in a map of many facets, ProseMirror's private `domObserver`), the
+  what is true (a facet's output in a map of many facets, ProseMirror's private `input`), the
   cast is in one small named helper that says why, listed in `scripts/casts-allowed.json`;
   `npm run verify` fails on any other.
 
@@ -181,10 +181,11 @@ The layers, from the bottom up. The [README](README.md) lists every package.
 Everything else uses ProseMirror's public API. These two don't, because nothing public does the job. Each
 is in one helper, so an upgrade that changes it breaks in one place:
 
-- **`view.domObserver.flush()`** (prosemirror-view), in `flushDomSelection` in `block-handle`. A
-  selection the browser just made is read on a later `selectionchange`; a state written before then
-  puts the old selection back. The handle writes its hover state on pointer moves, so it reads any
-  pending selection first.
+- **`view.input.lastClick`** (prosemirror-view), in `lastClick` in `core`'s click count. The view
+  counts double and triple clicks by time and distance only, so a press soon after a double click
+  on the same word, with a click outside the editor between, counts as a triple click and selects
+  the paragraph. A press the browser counts as a first click (`detail` 1) starts the view's count
+  again.
 - **`plugin.spec.config.newGroupDelay`** (prosemirror-history), in `newGroupDelay` in `code-block`'s
   caption. The caption groups its keys into undo steps the way the text does, so it reads the
   history plugin's delay rather than guessing it. Without a history plugin it uses 500ms,
