@@ -30,10 +30,12 @@ export function syncSelection(view: EditorView): void {
 }
 
 /**
- * Input the moment after a click acts where you clicked. A key needs nothing: prosemirror-view's
- * keydown flushes the DOM selection first (`domObserver.forceFlush`, as of prosemirror-view 1.44).
- * Its `beforeinput` doesn't, and Android's keyboard types through `beforeinput` with no telling
- * keydown, so this reads the selection there, before every other handler.
+ * Input the moment after a click acts where you clicked. prosemirror-view's keydown flushes a DOM
+ * selection it has heard of (`domObserver.forceFlush`, as of prosemirror-view 1.44), but not one
+ * it hasn't: focus coming back from a menu (the block menu's Move up) leaves the browser's cursor
+ * where the state's selection isn't, and the key would replace the text the state still has
+ * selected (`block-menu.spec.ts`). Its `beforeinput`, which Android types through, flushes nothing.
+ * So this reads the selection on both, before every other handler.
  */
 export const defineSelectionSync = () =>
   withPriority(
@@ -41,6 +43,7 @@ export const defineSelectionSync = () =>
       new Plugin({
         props: {
           handleDOMEvents: {
+            keydown: (view) => (syncSelection(view), false),
             beforeinput: (view) => (syncSelection(view), false),
           },
         },

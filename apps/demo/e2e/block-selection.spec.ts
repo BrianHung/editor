@@ -76,8 +76,9 @@ test("an IME composition over selected blocks goes after them, and their text st
   await page.keyboard.press("Escape");
   await page.keyboard.press("Shift+ArrowDown");
   await expect(text.locator("[data-block-selected]")).toHaveText([first!, second!]);
-  // As a Japanese IME types: a composition over the hidden text, then committed.
+  // As a Japanese IME types in Chrome: the key it takes (229), a composition, then committed.
   const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", windowsVirtualKeyCode: 229, nativeVirtualKeyCode: 229, key: "Process" });
   await cdp.send("Input.imeSetComposition", { text: "か", selectionStart: 1, selectionEnd: 1 });
   await cdp.send("Input.insertText", { text: "か" });
   await expect.poll(async () => (await texts()).slice(2, 4)).toEqual([first, `${second}か`]);

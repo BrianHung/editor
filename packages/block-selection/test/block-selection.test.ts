@@ -127,10 +127,12 @@ test("typing over selected blocks does nothing, as in Notion; with typingReplace
 });
 
 /**
- * An IME composition as a browser makes it: compositionstart, then the composed text written over
+ * An IME composition as a browser makes it: its key, compositionstart, then the composed text written over
  * the DOM selection, then compositionend, which prosemirror-view reads back as a change.
  */
-async function compose(view: ReturnType<typeof setup>["view"], text: string) {
+async function compose(view: ReturnType<typeof setup>["view"], text: string, { keydown = true } = {}) {
+  // Chrome and Firefox send the IME's key (229) first; Safari starts the composition first.
+  if (keydown) view.dom.dispatchEvent(new KeyboardEvent("keydown", { key: "Process", keyCode: 229, bubbles: true, cancelable: true }));
   view.dom.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
   const selection = document.getSelection();
   const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
@@ -162,7 +164,7 @@ test("an IME composition over selected blocks can't erase their text: it goes af
   current.select(6);
   current.press("Escape");
   current.press("Shift-ArrowDown");
-  await compose(current.view, "か");
+  await compose(current.view, "か", { keydown: false });
   expect(blocks(current.view)).toEqual(["one", "か"]);
 });
 
