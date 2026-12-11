@@ -28,13 +28,13 @@ export const math: string[][] = [
 export const entryPoints: string[][] = [
   [
     "`@editor-components/react`",
-    "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useCommandEffect`, `useExtension`, `useEffectListener`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `shallowEqual`",
+    "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useCommandEffect`, `useExtension`, `useEffectListener`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `useCopy`, `shallowEqual`",
   ],
   ["`@editor-components/toolbar`", "`defineBubbleMenu`, `bubbleMenuOf`, `focusToolbar`, `toolbarFocusRequested`"],
   ["`@editor-components/toolbar/react`", "`Toolbar.*`, `useBubbleMenu`"],
   ["`@editor-components/link-popover`", "`defineLinkPopover`, `openLinkEditor`, `closeLinkEditor`, `isLinkEditorOpen`, `previewTargetAt`, `previewTargetOf`"],
   ["`@editor-components/link-popover/react`", "`LinkPopover.*`, `useLinkPopover`, `useLinkPreview`"],
-  ["`@editor-components/block-handle`", "`defineBlockHandle`, `blockHandleOf`, `openBlockMenu`, `closeBlockMenu`, `dragBlock`"],
+  ["`@editor-components/block-handle`", "`defineBlockHandle`, `blockHandleOf`, `blockHoverOf`, `openBlockMenu`, `closeBlockMenu`, `hideBlockHandle`, `dragBlock`"],
   ["`@editor-components/block-handle/react`", "`useBlockHandle`"],
   ["`@editor-components/block-selection/react`", "`useSelectedBlocks`"],
   ["`@editor-components/mermaid/react`", "`MermaidPreview`, `useMermaidDiagram`"],
@@ -96,7 +96,7 @@ export const hooks: [string, string][] = [
   ["useEditorState(select, equal?)", "A value derived from the state; re-renders only when it changes."],
   ["useEditorView()", "ProseMirror's `EditorView`, or null before it mounts."],
   ["useCommand()", "Runs a command on the view and returns focus to the text."],
-  ["useCommandEffect(command, deps)", "Runs a command as `useEffect` runs a function: after React commits, again when `deps` change, without taking focus. State that follows a prop: `useCommandEffect(setPeople(people), [people])`, no `useMemo`."],
+  ["useCommandEffect(make, deps)", "Runs a command as `useEffect` runs a function: made as `useMemo` makes a value, run after React commits and again when `deps` change, without taking focus. State that follows a prop: `useCommandEffect(() => setPeople(people), [people])`."],
   ["useMode()", 'The editor\'s mode: `"edit"`, `"suggest"`, `"comment"` or `"view"`.'],
   ["useEditable()", 'Whether the person can change the document (in `"edit"` or `"suggest"`).'],
   ["useExtension(extension)", "Adds plugins and keys while the component is mounted."],
@@ -303,7 +303,7 @@ export const composerCommands: string[][] = [
   ["`openCompletion({ trigger })`", "From `@editor-components/autocomplete`: types a trigger (`/`, `@`, `:`) and opens the menu its sources answer, as typing it would."],
   ["`sendMessage`", "The named command every send runs: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `refuseSend(rule)`; what a key means besides sending, `sendMessage.keyHandler(fn)`."],
   ["`refuseSend(rule)`", "Holds a message back: `rule(state)` gives the reason it can't go, or null. It only answers, so it can be asked any number of times; `onRefused` hears a refused send. `sendRefusalOf(state)` reads the reason."],
-  ["`send()`", "Sends now, past `sendMessage`'s handlers but not a `refuseSend` rule, for a command of your own."],
+  ["`send`", "Sends now, past `sendMessage`'s handlers but not a `refuseSend` rule, for a command of your own."],
   ["`connectComposer(view, handlers)`", "Gives a view `onSend`, `onRefused`, `onCancel`, `onEditLast`, `onFiles` and `upload`, without React; returns the disconnect."],
   ["`configureComposer({ editing, placeholder })`", "Sets the edit mode and the placeholder, without React."],
   ["`addAttachments(files)`, `removeAttachment(id)`, `retryAttachment(id)`", "The tray, without React."],
@@ -601,7 +601,7 @@ export const tableCommands: [string, string][] = [
     "moveTableLine(tablePos, line, to)",
     "Moves a row or column, with prosemirror-tables' `moveTableRow` or `moveTableColumn`. A header row or column stays first. What dropping a dragged grip does.",
   ],
-  ["exitTable()", "Leaves the table for the block after it, or a new paragraph when nothing follows."],
+  ["exitTable", "Leaves the table for the block after it, or a new paragraph when nothing follows."],
   [
     "resizeTable(tablePos, { row, column })",
     "Adds rows and columns at the end, or with negative counts removes up to that many trailing empty ones; one undo step. What dragging a + bar or the corner does when it ends.",
@@ -674,7 +674,7 @@ export const tableKeys: string[][] = [
 ];
 
 export const mathCommands: [string, string][] = [
-  ["insertMathInline(), insertMathBlock()", "Inserts an equation and opens it."],
+  ["insertMathInline, insertMathBlock", "Inserts an equation and opens it."],
   ["openMath(pos, select?)", "Opens the equation at a position, the cursor at its TeX's start or end, or all of it selected."],
   ["setMathSource(latex)", "Changes the open equation's TeX, only the characters that differ."],
   ["closeMath(exit?)", "Closes it, the cursor before or after it, or the equation selected."],
@@ -729,8 +729,8 @@ export const embedCommands: [string, string][] = [
 export const mediaCommands: [string, string][] = [
   ["setMediaLink(url, attrs?, pos?)", "Gives a block a link from its picker; a link another kind claims (a YouTube link to a video) turns it into that kind."],
   ["setMediaAttrs(attrs, pos?), setMediaAlign(align, pos?)", "Changes a block's width (pixels, or `\"100%\"` to fill the column), alignment (`start`, `center`, `end`) or other attributes; it stays selected. `setBlockWidth(pos, \"wide\" | \"full\" | null)` from core sets its `layout` past the text column."],
-  ["openMediaPicker(pos?), closeMediaPicker()", "Opens a block's picker, selecting it; closes it."],
-  ["editMediaCaption(pos?), toggleMediaCaption()", "Goes to the caption; ⌘⌥M, to it and back."],
+  ["openMediaPicker(pos?), closeMediaPicker", "Opens a block's picker, selecting it; closes it."],
+  ["editMediaCaption(pos?), toggleMediaCaption", "Goes to the caption; ⌘⌥M, to it and back."],
   ["removeMedia(pos?)", "Removes a block. Without `pos`, the selected one."],
   ["uploadMedia(view, files, options?), replaceMedia(view, file, pos?)", "Uploads files as the blocks that take them, each in at once, or as a block's new source in one undo step."],
   ["retryMediaUpload(view, pos?)", "Uploads a failed block's file again."],
@@ -831,14 +831,18 @@ export const codeKeys: string[][] = [
   ["Backspace at the start", "Turns the block into a paragraph, keeping its lines"],
   ["⌘Enter", "Leaves the block"],
   ["⌘⌥C", "Makes the block code"],
+  ["⌘⌥M", "Goes to the caption, starting one; from the caption, back to the code, taking an empty one away"],
+  ["Enter, Escape in a caption", "A new line after the block; back to the code"],
+  ["Backspace at the start of a caption", "Takes an empty caption away, or goes back to the code"],
 ];
 
 export const codeCommands: [string, string][] = [
   ["setCodeBlock({ language }?), setCodeLanguage(language, pos?)", "Makes the block code, or sets a block's language: the one at `pos`, or the cursor's."],
-  ["indentCode(), outdentCode(), newlineKeepingIndent()", "Tab, Shift+Tab and Enter inside a block."],
-  ["codeBlockToParagraph()", "Turns the block back into paragraphs."],
+  ["indentCode, outdentCode, newlineKeepingIndent", "Tab, Shift+Tab and Enter inside a block."],
+  ["codeBlockToParagraph", "Turns the block back into paragraphs."],
   ["deleteCodeBlock(pos?)", "Deletes a block, the cursor going to the one that takes its place."],
-  ["openCodeLanguageMenu(pos?), closeCodeLanguageMenu()", "Opens a block's language menu, or closes it."],
+  ["openCodeLanguageMenu(pos?), closeCodeLanguageMenu", "Opens a block's language menu, or closes it."],
+  ["setCodeCaption(caption, pos?), toggleCodeCaption(pos?)", "Sets a block's caption (`\"\"` for an empty one, `null` to take it away), or does what ⌘⌥M does. A caption is a node: a `code_figure` holds the `code_block` and its `code_caption`, written as `<figure>` with a `<figcaption>`, so its words undo and sync as text. `codeCaptionOf(doc, pos)` reads it."],
   ["CODE_LANGUAGES", "The languages a menu offers, each `{ id, label }`. A language is stored in lower case with its alias resolved (`ts` is `typescript`)."],
   ["normalizeLanguage(text), languageLabel(id)", "For a header of your own, without React: what to store for a typed or pasted language (`\" TS \"` is `\"typescript\"`), and its name (`\"TypeScript\"`)."],
   [
@@ -884,7 +888,7 @@ export const findCommands: [string, string][] = [
   ["setFindQuery(query, options?)", "Looks for `query`, with `{ caseSensitive, wholeWord, regex }`."],
   ["findNext, findPrev", "prosemirror-search's commands: select the next or previous match, wrapping around."],
   ["replaceMatch(text), replaceAllMatches(text)", "Replaces the selected match and selects the next, or replaces every match in one undo step."],
-  ["closeFind()", "Closes find, leaving the current match selected. The query is kept for next time."],
+  ["closeFind", "Closes find, leaving the current match selected. The query is kept for next time."],
   ["findOf(state)", "`{ open, query, options, matches, current, error }`."],
 ];
 
@@ -961,7 +965,7 @@ export const toggleHeadingCommands: [string, string][] = [
     "setToggleHeading({ level })",
     "Makes the block at the cursor a toggle heading. A heading brings its section: the blocks up to the next heading of its level or higher.",
   ],
-  ["unsetToggleHeading()", "Makes the toggle heading at the cursor a plain heading, followed by what was inside."],
+  ["unsetToggleHeading", "Makes the toggle heading at the cursor a plain heading, followed by what was inside."],
   ["isToggleHeading(state, level?)", "Whether the cursor is in a toggle heading's heading."],
   ["toggleFold(pos), isFolded(state, pos)", "Folds or unfolds a toggle, or reports whether it is folded. Toggle lists use the same two."],
 ];
@@ -1075,7 +1079,7 @@ export const markdownNodes: string[][] = [
   ["To-do", "`- [ ] `, `- [x] `", "Nothing; blocks nested under a to-do follow it"],
   ["Toggle list, toggle heading", "`:::toggle`", "Nothing"],
   ["Callout", "`:::callout{icon color}`; `> [!TIP]` reads as one", "Nothing"],
-  ["Code block, Mermaid", "A fence with its language, then `{wrap caption}`", "Nothing"],
+  ["Code block, Mermaid", "A fence with its language, then `{wrap caption}`; a caption reads as a `code_figure`", "Nothing"],
   ["Math", "`$x$`, `$$` blocks", "Spaces at either end"],
   ["Table", "GitHub's table, `<br>` for a line break", "Merged cells, widths, a header column, alignment"],
   ["Image", "`![alt](src)`; `:::figure{width align}` with a caption", "Aspect ratio"],
@@ -1132,7 +1136,8 @@ export const modeApi: string[][] = [
   ["`defineSuggestions({ generateId? })`", "Records edits in the suggest mode as suggestions."],
   ["`proposeEdit(command)`", "Runs a command with its edit recorded as a suggestion, in any mode: an agent's edit."],
   ["`changesOf(state)`, `currentChangeOf(state)`", "The changes, suggestions and a review's alike, `{ id, kind, from, to, source }`; the one moved to."],
-  ["`acceptChange(id | \"all\")`, `rejectChange(id | \"all\")`, `selectChange(id | 1 | -1)`", "Commands on changes, from either source."],
+  ["`acceptChange(id)`, `rejectChange(id)`, `selectChange(id | 1 | -1)`", "Commands on one change, from either source."],
+  ["`acceptAllChanges`, `rejectAllChanges`", "Every change at once, suggestions and a review's alike."],
 ];
 
 export const stateReaders: string[][] = [

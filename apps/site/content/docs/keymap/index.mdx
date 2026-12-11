@@ -112,6 +112,15 @@ Every keymap sits at a priority, and a key a higher keymap handles never reaches
 
 That is why an open `/` or `@` menu's Enter picks an item rather than sending: the menu's keys are `highest`, above the box's `high`. Once the menu closes, its keymap no longer handles Enter, and Enter sends again. Escape works the same way: it closes an open menu first, and only then cancels an edit.
 
+The menu's keys are named commands too, `completionKeys` from `@editor-components/autocomplete`, as CodeMirror's `completionKeymap` is: `start` (⌃Space), `next` and `previous` (↓ ↑), `nextPage` and `previousPage`, `pick` (Enter, Tab), `close` (Escape), `openSubmenu` and `closeSubmenu` (→ ←, with `submenuKeys`) and `keepCaret` (Home, End in a menu). Rebind one as any other:
+
+```ts
+import { completionKeys } from "@editor-components/autocomplete";
+
+// Tab picks; Enter goes on to the box, even with a menu open.
+union(defineComposer(), completionKeys.pick.bind(["Tab"]));
+```
+
 ## Keys for a component you own
 
 `useKeymap(keys, { priority })` from `@editor-components/react` binds keys while a component is mounted. Each key runs the latest render's function, so `keys` can be a new object every render.

@@ -56,7 +56,7 @@ It uses `editor-icons`; add it the same way.
 
 <PackageManagers install="-E @editor-components/link-popover@alpha" />
 
-`defineLinkPopover()` holds whether the link editor is open, with `openLinkEditor()`, `closeLinkEditor()` and `isLinkEditorOpen(state)`, and binds ⌘K to the named command `editLink`: `editLink.bind(["Mod-Shift-k"])` moves it and `editLink.bind([])` takes it off (see [Keymap](/docs/keymap/)). `@editor-components/link-popover/react` adds `useLinkPopover()` and the unstyled `LinkPopover.*` parts.
+`defineLinkPopover()` holds whether the link editor is open, with `openLinkEditor`, `closeLinkEditor` and `isLinkEditorOpen(state)`, and binds ⌘K to the named command `editLink`: `editLink.bind(["Mod-Shift-k"])` moves it and `editLink.bind([])` takes it off (see [Keymap](/docs/keymap/)). `@editor-components/link-popover/react` adds `useLinkPopover()` and the unstyled `LinkPopover.*` parts.
 
 </TabPanel>
 
@@ -79,7 +79,7 @@ import { LinkPopover } from "@/components/ui/link-popover";
 
 The popover shows while the cursor is in a link. ⌘K opens it to edit, or to add a link to the selected text. A URL pasted over selected text links it; only http, https, mailto, tel and relative links are kept.
 
-The popover adds `defineLinkPopover()` to the editor while it is mounted. To open the link editor from a button of your own, run `openLinkEditor()`. To build your own popover, `useLinkPopover()` from `@editor-components/link-popover/react` gives the link at the cursor, its mode, and submit, remove and close.
+The popover adds `defineLinkPopover()` to the editor while it is mounted. To open the link editor from a button of your own, run `openLinkEditor`. To build your own popover, `useLinkPopover()` from `@editor-components/link-popover/react` gives the link at the cursor, its mode, and submit, remove and close.
 
 ## Link preview
 

@@ -30,16 +30,18 @@ React node views come from `define<Feature>Views()` in the `/react` entry, plura
 
 ## Commands
 
-Every exported command is a command creator: call it, even with no arguments, to get a ProseMirror `Command`.
+Commands follow ProseMirror's own packages: a command with no arguments is a `Command` value, as `joinBackward` and `undo` are, and one with arguments is a creator that returns one. A command whose arguments are all optional is a creator called with none: `closeMath()`, `toggleCodeWrap()`.
 
 ```ts
-toggleBold()(view.state, view.dispatch);
+toggleBold(view.state, view.dispatch);
 setHeading({ level: 2 })(state, dispatch);
 ```
 
 Called without `dispatch`, a command only answers whether it applies. Several commands compose into one transaction and one undo step with `sequence(a, b)`: each runs on the state the one before left, and if one fails none apply. Asked without `dispatch`, each is asked of the state as it is, and none runs.
 
-Named commands are the exception. Core's `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent`, and those made with `defineCommand({ name, keys, fallback })`, are plain `Command`s that other extensions extend with `command.handler(fn)`.
+Named commands follow the same rule. Core's `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent`, and those made with `defineCommand({ name, keys, fallback })` (`toggleHighlight`, `editLink`, `sendMessage`, autocomplete's `completionKeys`), are `Command` values that other extensions extend with `command.handler(fn)`.
+
+A pair of commands shares one verb pair: review's are `accept` and `reject`, as `acceptChange(id)` and `rejectAllChanges`.
 
 A command keeps a ProseMirror package's name only with that package's signature. `undo` and `redo` are prosemirror-history's, and `findNext` and `findPrev` are prosemirror-search's. A command of ours that does something else has a name of its own: `continueList`, `replaceMatch`, `proposeEdit`, `actOnTableLine`.
 
@@ -73,7 +75,7 @@ useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
 
 Code outside the view, such as a controller that drives the editor from elsewhere on the page, listens through the extension it gives the editor (`transactionListeners.of(…)` or `onEffect(…)` in it), not through a view: every view made from the extension has the listener, so nothing is attached again when the editor remounts. `addTransactionListener(view, fn)` is for something that comes and goes while one view runs.
 
-A command that follows a prop runs from `useCommandEffect(command, deps)`, as `useEffect` runs a function: after React commits, again when `deps` change, and without taking focus. `useCommand()` is for event handlers: it gives the text its focus back, as a button does.
+A command that follows a prop runs from `useCommandEffect(() => command, deps)`, made as `useMemo` makes a value and run as `useEffect` runs a function: after React commits, again when `deps` change, and without taking focus. `useCommand()` is for event handlers: it gives the text its focus back, as a button does.
 
 ## Hooks and parts
 

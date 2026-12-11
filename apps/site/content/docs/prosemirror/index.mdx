@@ -21,7 +21,7 @@ const { schema, plugins } = resolve(union(defineBasicExtension(), defineTable())
 const view = new EditorView(document.querySelector("#editor"), { state: EditorState.create({ schema, plugins }) });
 
 insertTable({ rows: 2, columns: 2 })(view.state, view.dispatch);
-toggleBold()(view.state, view.dispatch);
+toggleBold(view.state, view.dispatch);
 ```
 
 `createState(extension, { content })` does the same and parses HTML or JSON content.
@@ -98,5 +98,5 @@ export const MathExtension = Extension.create({
 Commands run through Tiptap's `command`:
 
 ```ts
-editor.commands.command(({ state, dispatch }) => insertMathInline()(state, dispatch));
+editor.commands.command(({ state, dispatch }) => insertMathInline(state, dispatch));
 ```

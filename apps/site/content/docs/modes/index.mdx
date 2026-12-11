@@ -57,12 +57,12 @@ A `Toolbar.Button` asks whether its command would get through the mode, so forma
 `defineSuggestions()` from `@editor-components/review` records each edit in the suggest mode as a suggestion, on [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes): inserted content is marked `<ins>`, deleted content stays, marked `<del>`, and a change of format is a modification. The marks are in the document, so every peer sees them. Someone editing accepts or rejects them:
 
 ```ts
-import { acceptChange, changesOf, defineSuggestions, proposeEdit, rejectChange } from "@editor-components/review";
+import { acceptChange, changesOf, defineSuggestions, proposeEdit, rejectAllChanges } from "@editor-components/review";
 
 const extension = union(definePage(), defineSuggestions());
 changesOf(view.state); // [{ id, kind: "insert", from, to, source: "suggestion" }, …]
 acceptChange(id)(view.state, view.dispatch);
-rejectChange("all")(view.state, view.dispatch);
+rejectAllChanges(view.state, view.dispatch);
 // An agent's edit, as a suggestion, whatever the mode.
 proposeEdit(setHeading({ level: 2 }))(view.state, view.dispatch);
 ```
