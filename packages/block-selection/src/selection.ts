@@ -12,10 +12,12 @@ const bounds = ($anchor: ResolvedPos, $head: ResolvedPos) => $anchor.pos !== $he
  *
  * Its anchor and head sit between blocks: before the first and after the last when it grew
  * downward, the other way round when it grew upward, so `anchorBlock` is where it started. Made
- * from anything else, it throws a `RangeError`.
+ * from anything else, it throws a `RangeError`, as `NodeSelection.create` does; positions that may
+ * be anywhere (a peer's, a saved one) go through `between`, as `TextSelection.between` takes them.
  *
  * ```ts
  * view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, from, to)));
+ * const blocks = BlockSelection.between(doc.resolve(anchor), doc.resolve(head));
  * ```
  *
  * In JSON it is `{ type: "block", anchor, head }`, which `Selection.fromJSON` reads back.
@@ -35,6 +37,24 @@ export class BlockSelection extends Selection {
     const $head = doc.resolve(head);
     const size = (pos: number) => doc.nodeAt(pos)?.nodeSize ?? 0;
     return head >= anchor ? new BlockSelection($anchor, doc.resolve(head + size(head))) : new BlockSelection(doc.resolve(anchor + size(anchor)), $head);
+  }
+
+  /**
+   * The blocks from the one `$anchor` is in to the one `$head` is in, siblings in their nearest
+   * shared parent that holds blocks: two positions in one paragraph select it, in two list items
+   * the items. Like `TextSelection.between`, it takes positions anywhere and makes them valid, keeping
+   * the direction; it is null only when nothing lies between them (one position between blocks).
+   */
+  static between($anchor: ResolvedPos, $head: ResolvedPos): BlockSelection | null {
+    let depth = $anchor.sharedDepth($head.pos);
+    while (depth > 0 && $anchor.node(depth).inlineContent) depth--;
+    const forward = $head.pos >= $anchor.pos;
+    const [$first, $last] = forward ? [$anchor, $head] : [$head, $anchor];
+    const from = $first.depth > depth ? $first.before(depth + 1) : $first.pos;
+    const to = $last.depth > depth ? $last.after(depth + 1) : $last.pos;
+    if (from >= to) return null;
+    const doc = $anchor.doc;
+    return forward ? new BlockSelection(doc.resolve(from), doc.resolve(to)) : new BlockSelection(doc.resolve(to), doc.resolve(from));
   }
 
   /** The blocks of a `BlockRange` (from `blockRangeOf`), selected. */

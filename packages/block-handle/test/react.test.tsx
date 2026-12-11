@@ -5,6 +5,7 @@ import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
+import { BlockSelection, defineBlockSelection } from "@editor-components/block-selection";
 import { defineBlockHandle } from "../src";
 import { type UseBlockHandle, useBlockHandle } from "../src/react";
 
@@ -21,9 +22,9 @@ function Probe() {
   return null;
 }
 
-async function mount() {
+async function mount(ext = extension) {
   render(
-    <Editor.Root extension={extension} defaultContent="<p>one</p><ul><li><p>two</p></li><li><p>three</p></li></ul>">
+    <Editor.Root extension={ext} defaultContent="<p>one</p><ul><li><p>two</p></li><li><p>three</p></li></ul>">
       <Editor.Content />
       <Probe />
     </Editor.Root>,
@@ -98,4 +99,16 @@ test("the handle follows its block through another peer's edit, stays while the 
   expect(handle.open).toBe(true);
   await act(async () => void view.dispatch(view.state.tr.insertText("x")));
   expect(handle.open).toBe(false);
+});
+
+test("⌘/ with blocks selected opens the menu for all of them, keeping them selected", async () => {
+  await mount(union(defineBasicExtension(), defineBlockSelection(), defineBlockHandle()));
+  await act(async () => {
+    view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, 0, 5)));
+    view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "/", ctrlKey: true })));
+  });
+  expect([handle.open, handle.menuOpen, handle.openedFromKeyboard]).toEqual([true, true, true]);
+  expect(handle.block).toMatchObject({ from: 0, to: view.state.doc.content.size });
+  await act(async () => void handle.select());
+  expect(view.state.selection).toBeInstanceOf(BlockSelection);
 });

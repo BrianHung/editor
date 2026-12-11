@@ -72,6 +72,27 @@ test("BlockSelection refuses positions that don't bound blocks", () => {
   expect(() => Selection.fromJSON(doc, { type: "block", anchor: "0" })).toThrow(RangeError);
 });
 
+test("BlockSelection.between takes positions anywhere and selects the blocks they are in, keeping the direction", () => {
+  // one: 0–5, the list: 5–22 (its items 6–13 and 13–21), three: 22–29.
+  const { doc } = page("<p>one</p><ul><li><p>two</p></li><li><p>four</p></li></ul><p>three</p>").view.state;
+  const between = (anchor: number, head: number) => {
+    const sel = BlockSelection.between(doc.resolve(anchor), doc.resolve(head));
+    return sel && [sel.anchor, sel.head, texts(sel)];
+  };
+  // Inside one paragraph, or at one position in it: that paragraph.
+  expect(between(2, 2)).toEqual([0, 5, ["one"]]);
+  // From a paragraph into the list: the paragraph and the whole list, at the top level.
+  expect(between(2, 9)).toEqual([0, 22, ["one", "twofour"]]);
+  // Two list items: the items, not the list.
+  expect(between(9, 16)).toEqual([6, 21, ["two", "four"]]);
+  // Upward, the anchor stays after the block it started from.
+  expect(between(25, 2)).toEqual([29, 0, ["one", "twofour", "three"]]);
+  // Already between blocks, it is what create makes.
+  expect(BlockSelection.between(doc.resolve(0), doc.resolve(5))?.eq(BlockSelection.create(doc, 0))).toBe(true);
+  // One position between blocks has nothing between.
+  expect(between(5, 5)).toBeNull();
+});
+
 test("a list item is selected whole, grows among its siblings, then past the list", () => {
   const { view, press, select } = page("<ul><li><p>a</p></li><li><p>b</p></li></ul><p>c</p>");
   select(4); // in "a"
