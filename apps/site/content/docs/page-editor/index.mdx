@@ -1,6 +1,6 @@
 ---
 title: Page Editor
-description: A document editor with a slash menu, a toolbar over the selection, block handles, tables, equations and code.
+description: A document editor with a slash menu, an @ menu, a toolbar after the selection, block handles, tables, equations and code.
 ---
 
 import * as api from "@/docs/api";
@@ -111,12 +111,23 @@ const blocks = basicBlocks.filter((item) => item.group !== "Math");
 
 ### Mentions
 
-Pass a mention menu as a child:
+`@` opens a mention menu, as in Notion: days first (@today, @next friday), then the people and pages you pass as `mentions`, each section listed or searched for. `mentionMenu` puts your own menu in its place, or `null` none.
 
 ```tsx
-<PageEditor>
-  <MentionMenu people={people} />
-</PageEditor>
+<PageEditor
+  mentions={[
+    { name: "People", items: people.map(personMention) },
+    { name: "Pages", search: (query, signal) => searchPages(query, signal) },
+  ]}
+/>
+```
+
+### Comments
+
+`onComment` shows Comment in the toolbar and in each block's menu, and is called with the view, the text to comment on selected:
+
+```tsx
+<PageEditor onComment={(view) => openThread(view.state.selection)} />
 ```
 
 ## API Reference

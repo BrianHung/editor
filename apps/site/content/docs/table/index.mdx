@@ -86,7 +86,7 @@ Insert a table with a command, from a button or a slash menu item:
 insertTable({ rows: 3, columns: 3, headerRow: true })(view.state, view.dispatch);
 ```
 
-Point at a table for its controls. A grip on the hovered row or column selects it and opens its menu: insert above or below, duplicate, clear or delete. The + bars add a row or column at the end; drag one out to add several as you go, or back in to remove the empty ones at the end (never a line with something in it), and drag the corner for rows and columns at once. While you drag, the new rows and columns are a preview drawn in your editor alone; the table changes once, when you let go, so other people see one change and the whole drag is one undo step. `previewTableResize(tablePos, { row, column })` shows such a preview from your own controls, `tableResizePreviewOf(state)` reads it, and `resizeTable` makes it.
+Point at a table for its controls. A grip on the hovered row or column selects it and opens its menu: insert above or below, duplicate, clear or delete. Drag a grip to move its row or column, as in Notion: a line shows where it will land, and letting go moves it in one undo step (`moveTableLine`); Escape leaves it where it was. The + bars add a row or column at the end; drag one out to add several as you go, or back in to remove the empty ones at the end (never a line with something in it), and drag the corner for rows and columns at once. While you drag, the new rows and columns are a preview drawn in your editor alone; the table changes once, when you let go, so other people see one change and the whole drag is one undo step. `previewTableResize(tablePos, { row, column })` shows such a preview from your own controls, `tableResizePreviewOf(state)` reads it, and `resizeTable` makes it.
 
 <AttrTable head={["Keys", "Action"]} rows={api.tableKeys} />
 
@@ -119,7 +119,7 @@ On a [page](/docs/page-editor/), a table can reach the page's edges and keep its
 
 ### Your own controls
 
-`useTableControls()` and the `TableControls` parts from `@editor-components/table/react` are unstyled: `[data-slot=table-grip]`, `[data-slot=table-add]` and `[data-slot=table-corner]`, with `data-axis`, `data-active`, `data-near` (a + bar, while the pointer is in the last column or row) and `data-dragging`.
+`useTableControls()` and the `TableControls` parts from `@editor-components/table/react` are unstyled: `[data-slot=table-grip]`, `[data-slot=table-add]`, `[data-slot=table-corner]` and `[data-slot=table-drop]` (where a dragged grip's line lands, at `controls.moving.anchor`), with `data-axis`, `data-active`, `data-near` (a + bar, while the pointer is in the last column or row) and `data-dragging`.
 
 ```tsx
 import { TableControls, useTableControls } from "@editor-components/table/react";

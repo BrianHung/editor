@@ -168,14 +168,25 @@ export const pageEditorProps: PropRow[] = [
     description: "What the person may do; read-only modes hide the handle, the menus and the formatting. See [Modes](/docs/modes/).",
   },
   { name: "label", type: "string", default: '`"Page text"`', description: "The text's accessible name." },
-  { name: "toolbar", type: "ReactNode", description: "The toolbar over selected text, in place of `BubbleToolbar`'s default row." },
+  { name: "toolbar", type: "ReactNode", description: "The toolbar after selected text, in place of `BubbleToolbar`'s default row." },
+  {
+    name: "onComment",
+    type: "(view: EditorView) => void",
+    description: "Comment on the selection, as Notion's toolbar and block menu do: anchor a thread to it (`addComment`) and open your composer. Shows Comment in the toolbar and in each block's menu, where the block's text is selected first.",
+  },
   { name: "palette", type: "Palette", default: "`palette` from color-palette", description: "The colors the toolbar's and the block menu's Color offer." },
   { name: "slashMenu", type: "ReactNode", description: "Your own `/` menu; `null` for none." },
   { name: "slashItems", type: "SlashItem[]", default: "`basicBlocks`", description: "The blocks the default `/` menu offers." },
+  { name: "mentionMenu", type: "ReactNode", description: "Your own `@` menu; `null` for none." },
+  {
+    name: "mentions",
+    type: "MentionSection[]",
+    description: "The people and pages the default `@` menu offers after the days (@today, @next friday), each listed or searched for.",
+  },
   { name: "mediaBreakout", type: "boolean", default: "`true`", description: "Whether an image's align menu offers Wide and Full width, past the text column (its `layout`)." },
   { name: "header", type: "ReactNode", description: "Just before the text, inside the editor, such as a `PageHeader`." },
   { name: "className", type: "string", description: "Classes for the text." },
-  { name: "children", type: "ReactNode", description: "More parts inside the editor, such as a `MentionMenu`." },
+  { name: "children", type: "ReactNode", description: "More parts inside the editor, such as an `EmojiPickerButton` or a page outline." },
 ];
 
 export const definePageOptions: PropRow[] = [
@@ -188,6 +199,7 @@ export const definePageOptions: PropRow[] = [
   },
   { name: "mentions", type: "MentionsOptions", description: "Options for `defineMentions`." },
   { name: "images", type: "MediaFileOptions", description: "Options for `defineImage`: `upload`, for pasted, dropped and chosen files." },
+  { name: "videos", type: "MediaFileOptions", description: "Options for `defineVideo`, as `images` for `defineImage`." },
   { name: "title", type: "string", description: "A title as the page's first node, with this placeholder. None when unset." },
 ];
 
@@ -213,7 +225,7 @@ export const messageComposerProps: PropRow[] = [
 
 export const slashMenuProps: PropRow[] = [
   { name: "items", type: "SlashItem[]", default: "`basicBlocks`", description: "The blocks to offer. An item whose `node` the schema lacks is left out." },
-  { name: "empty", type: "ReactNode", default: '`"No results"`', description: "Shown when nothing matches; Enter then closes the menu and keeps the text." },
+  { name: "empty", type: "ReactNode", default: '`"No results"`', description: "Shown when nothing matches; Enter then closes the menu and keeps the text, as do two more characters, as in Notion." },
   { name: "className", type: "string", description: "Classes for the menu." },
 ];
 
@@ -224,6 +236,7 @@ export const slashItem: PropRow[] = [
   { name: "command", type: "Command", description: "What it does: any ProseMirror command." },
   { name: "description", type: "string", description: "A line under the label." },
   { name: "shortcut", type: "string", description: "The keys that do the same, as ProseMirror writes them, such as `Mod-Alt-1`." },
+  { name: "markdown", type: "string", description: "The Markdown that makes it as you type, such as `##` or `[]`, shown at the row's end as Notion shows it (`--editor-menu-markdown-display`)." },
   { name: "keywords", type: "string", description: "Other words it is found by." },
   { name: "node", type: "string", description: "The node it makes; the item shows only when the schema has it." },
 ];
@@ -289,8 +302,24 @@ export const bubbleToolbarProps: PropRow[] = [
     type: "(view: EditorView) => void",
     description: "Opens your link popover for the selection. The Link button shows when this is set and the schema has links.",
   },
-  { name: "actions", type: "ReactNode", description: "Your actions after the formatting, such as Comment." },
-  { name: "children", type: "ReactNode", description: "Your own buttons in place of the default row: `BlockMenu`, `MarkButtons`, `LinkButton`, in any order." },
+  {
+    name: "placement",
+    type: '"after" | "above"',
+    default: '`"after"`',
+    description: "Where it opens: `after`, a card below and right of where the selection ends, as Notion's; `above`, a bar centred over the selection, as Linear's.",
+  },
+  { name: "offset", type: "number", default: "`16` after, `8` above", description: "Its distance from the selection, in pixels." },
+  {
+    name: "onComment",
+    type: "(view: EditorView) => void",
+    description: "Comments on the selection: anchor a thread to it and open your composer. The Comment button shows when this is set, in the comment mode too.",
+  },
+  { name: "actions", type: "ReactNode", description: "Your actions after the formatting." },
+  {
+    name: "children",
+    type: "ReactNode",
+    description: "Your own buttons in place of the default row: `BlockMenu`, `MarkButtons`, `LinkButton`, `EquationButton`, `ClearFormattingButton`, in any order.",
+  },
   { name: "className", type: "string", description: "Classes for the toolbar." },
 ];
 
@@ -349,7 +378,10 @@ export const tableCommands: [string, string][] = [
     "Selects a whole row or column, or inserts before or after it, duplicates, clears or deletes it, as one undo step.",
   ],
   ["appendTableLine(tablePos, axis)", "Adds a row or column at the end."],
-  ["moveTableLine(tablePos, line, to)", "Moves a row or column, with prosemirror-tables' `moveTableRow` or `moveTableColumn`. A header row or column stays first."],
+  [
+    "moveTableLine(tablePos, line, to)",
+    "Moves a row or column, with prosemirror-tables' `moveTableRow` or `moveTableColumn`. A header row or column stays first. What dropping a dragged grip does.",
+  ],
   ["exitTable()", "Leaves the table for the block after it, or a new paragraph when nothing follows."],
   [
     "resizeTable(tablePos, { row, column })",
@@ -592,7 +624,8 @@ export const blockSelectionKeys: string[][] = [
   ["⌘A, twice", "Selects every block, once the block's text is all selected"],
   ["Drag from the margin", "Selects the blocks the box crosses"],
   ["Return", "Puts the cursor at the end of the last block"],
-  ["Delete, Backspace, typing", "Deletes the blocks, or replaces them with what you type"],
+  ["Delete, Backspace", "Deletes the blocks"],
+  ["Typing", "Does nothing, as in Notion; with `defineBlockSelection({ typingReplaces: true })`, replaces the blocks with what you type"],
   ["⌘C, ⌘X, ⌘D, ⌘⇧↑, ⌘⇧↓", "Copies, cuts, duplicates and moves them"],
 ];
 

@@ -58,7 +58,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 import { BubbleToolbar, FormattingToolbar } from "@/components/ui/formatting-toolbar";
 ```
 
-`FormattingToolbar` is a row of mark buttons. `BubbleToolbar` shows over selected text: turn into, the marks, color, link, quote, code block and lists.
+`FormattingToolbar` is a row of mark buttons. `BubbleToolbar` shows after selected text, a card below and right of where the selection ends, as Notion's does (`placement="above"` centres a bar over it, as Linear's): turn into, the marks, link, equation, color and clear formatting, then quote, code block, lists and, with `onComment`, Comment. Turn into and the other menus that open beside their row open on hover.
 
 ```tsx
 <Editor.Root extension={extension}>
@@ -68,7 +68,7 @@ import { BubbleToolbar, FormattingToolbar } from "@/components/ui/formatting-too
 </Editor.Root>
 ```
 
-Both are a toolbar: the arrow keys move between buttons and Tab leaves. Alt+F10 in the text moves focus into the bubble toolbar; Escape returns it. A button for a mark the schema lacks is left out.
+Both are a toolbar: the arrow keys move between buttons and Tab leaves. Alt+F10 in the text moves focus into the bubble toolbar; Escape returns it. Escape in one of its menus goes back to the text, so a second Escape selects the block, as in Notion. A button for a mark the schema lacks is left out.
 
 ## Examples
 
