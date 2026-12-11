@@ -48,13 +48,13 @@ interface Lost {
   length: number;
 }
 
-/** Replace every anchor with these. */
 /** An anchor moved through a mapping as the plugin moves the ones it keeps: its text gone, it collapses where it was. */
 const mapAnchor = (anchor: CommentAnchor, mapping: Mappable): CommentAnchor => ({
   ...anchor,
   from: mapping.map(anchor.from, 1),
   to: Math.max(mapping.map(anchor.from, 1), mapping.map(anchor.to, -1)),
 });
+/** Replace every anchor with these. */
 const setEffect = defineEffect<readonly CommentAnchor[]>({ map: (anchors, mapping) => anchors.map((a) => mapAnchor(a, mapping)) });
 /** Anchor a comment, or move one with the same id. */
 const addEffect = defineEffect<CommentAnchor>({ map: mapAnchor });

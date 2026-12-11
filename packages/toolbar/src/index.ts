@@ -44,6 +44,7 @@ export const dismissBubbleMenu: Command = (state, dispatch) => {
   return true;
 };
 
+// prosemirror-keymap's own test for what `Mod` means, which it doesn't export.
 const mac = typeof navigator !== "undefined" && /Mac|iP(hone|[oa]d)/.test(navigator.platform);
 const MODIFIERS: Record<string, string> = { Mod: mac ? "Meta" : "Control", Cmd: "Meta", Ctrl: "Control" };
 
