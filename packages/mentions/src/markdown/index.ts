@@ -1,16 +1,12 @@
 import { defineMarkdown, htmlElement, htmlTag } from "@editor-components/markdown";
 import { defaultMentionKinds, type MentionKind, mentionAttrsOf, mentionText } from "@editor-components/mentions";
+import { dataAttr, OPTIONAL } from "#internal";
 
 /** Options for `defineMentionsMarkdown`. */
 export interface MentionsMarkdownOptions {
   /** How each kind reads as text, as `defineMentions` was given. Default `defaultMentionKinds`. */
   kinds?: Record<string, MentionKind>;
 }
-
-const OPTIONAL = ["icon", "identifier", "status", "url", "date", "end", "timeZone", "format"] as const;
-
-/** The `data-*` attribute an optional attribute is written as, as the node's HTML has it: `timeZone` is `data-time-zone`. */
-const dataAttr = (name: string): string => `data-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 
 const element = htmlElement("html_mention", (tag, attrs) => tag === "span" && attrs["data-node"] === "mention", { atom: true });
 

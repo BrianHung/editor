@@ -127,10 +127,10 @@ export function defineLinkLookups(resolveLink: ResolveLink): Extension {
           },
         }),
     ),
-    // What this editor's own transactions wrote, never another peer's: a gap, whose changes are
-    // unknown, is looked up at the next local edit.
-    transactionListeners.of(({ view, transactions, state }) => {
-      const ranges = changedRanges(transactions, (tr) => !isRemoteTransaction(tr, state));
+    // What this editor's own transactions wrote, never another peer's. Across a gap, whose changes
+    // are unknown, every mention still without a title.
+    transactionListeners.of(({ view, transactions, state, gap }) => {
+      const ranges = gap ? [{ from: 0, to: state.doc.content.size }] : changedRanges(transactions, (tr) => !isRemoteTransaction(tr, state));
       if (ranges.length) for (const url of waiting(state.doc, ranges)) look(view, url);
     }),
   );

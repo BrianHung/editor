@@ -152,3 +152,13 @@ test("a mention another peer put in is theirs to look up: this peer gets its tit
   view.dispatch(view.state.tr.insert(1, mention.create(linkMention(URL))));
   expect(asked).toEqual([URL]);
 });
+
+test("across a gap in the log, whose changes are unknown, every mention still without a title is looked up", () => {
+  const { asked, resolveLink } = resolver();
+  const { view } = page(resolveLink);
+  const { mention } = view.state.schema.nodes;
+  if (!mention) throw new Error("No mention node.");
+  // A state the view is given without its transactions being recorded: a gap.
+  view.updateState(view.state.apply(view.state.tr.insert(4, mention.create(linkMention(URL)))));
+  expect(asked).toEqual([URL]);
+});

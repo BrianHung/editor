@@ -15,3 +15,5 @@ Breaking: commands that take no arguments are the command itself, as prosemirror
 Breaking: `insertDateMention(date, { range?, open? })` takes the date first and needs it (was `insertDateMention({ date?, range?, open? })`), and `insertToday` puts today in with its picker open, as `/date` does.
 
 A paste that brings many mentions of pages looks each one up, however many: lookups are heard of per transaction, as CodeMirror's `updateListener` hears them, rather than queued in plugin state, and the date picker follows its mention through a whole-document replace by core's `changedMapping`.
+
+A link mention pasted while the editor was behind its log (a gap, whose changes are unknown) is looked up: across a gap every mention still without a title is.

@@ -1,5 +1,6 @@
 import type { Node, NodeSpec, NodeType } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
+import { dataAttr, OPTIONAL } from "./attrs";
 
 /**
  * The mention node type, when a mention can take the place of `from`–`to`: both in one textblock
@@ -77,12 +78,6 @@ export const defaultMentionKinds: Record<string, MentionKind> = {
   project: { prefix: "" },
   link: { prefix: "" },
 };
-
-/** The optional attributes, each written to HTML as `data-<name>` when set, `timeZone` as `data-time-zone`. */
-const OPTIONAL = ["icon", "identifier", "status", "url", "date", "end", "timeZone", "format"] as const;
-
-/** The `data-*` attribute an optional attribute is written as: `timeZone` is `data-time-zone`. */
-const dataAttr = (name: string): string => `data-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 
 /** The words a mention shows: its label, or its `url` while it has none (a page's title not yet known). */
 export const mentionLabel = (attrs: MentionAttrs): string => attrs.label || attrs.url || "";
