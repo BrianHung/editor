@@ -64,7 +64,7 @@ export const extensionPoints: [string, string][] = [
   ["transactionListeners", "Listeners told of each dispatch a view applies, once, after it is drawn: `transactionListeners.of(({ transactions, startState, state, view }) => …)`. A state the view was given unrecorded is one update with `gap: true`."],
   ["onEffect(effect, fn)", "A listener for one kind of effect: an event, which no state keeps."],
   ["facets.dispatchFilters", "What a view dispatches in place of a transaction: the transaction, another, or `null` to drop it. `filterDispatch(state, tr)` runs them."],
-  ["dispatchTransaction", "A plain view's `dispatchTransaction`: `new EditorView(place, { state, dispatchTransaction })` runs the dispatch filters and records what the view applies for its listeners. `logTransactions(view, startState, applied)` records it in a view whose state you keep."],
+  ["dispatchTransaction", "A plain view's `dispatchTransaction`: `new EditorView(place, { state, dispatchTransaction })` runs the dispatch filters and records what the view applies for its listeners. `logTransactions(view, startState, applied)`, from `@editor-components/core/binding`, records it in a view whose state you keep."],
   ["defineEffect<T>({ map })", "A kind of effect; `map` moves one that holds a position through later changes, as CodeMirror's `StateEffect.define({ map })`."],
 ];
 
@@ -889,9 +889,10 @@ export const findCommands: [string, string][] = [
   ["openFind, openFindWith(query)", "Opens find, or find for `query`; a find bar's field takes focus."],
   ["setFindQuery(query, options?)", "Looks for `query`, with `{ caseSensitive, wholeWord, regex }`."],
   ["findNext, findPrev", "prosemirror-search's commands: select the next or previous match, wrapping around."],
-  ["replaceMatch(text), replaceAllMatches(text)", "Replaces the selected match and selects the next, or replaces every match in one undo step."],
+  ["setFindReplacement(text)", "Sets what a match is replaced with, kept in find's state."],
+  ["replaceMatch, replaceAllMatches", "Replace the selected match with it and select the next, or replace every match in one undo step."],
   ["closeFind", "Closes find, leaving the current match selected. The query is kept for next time."],
-  ["findOf(state)", "`{ open, query, options, matches, current, error }`."],
+  ["findOf(state)", "`{ open, query, replacement, options, matches, current, error }`."],
 ];
 
 export const styleSheets: string[][] = [

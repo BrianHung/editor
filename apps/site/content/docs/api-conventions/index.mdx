@@ -30,14 +30,14 @@ React node views come from `define<Feature>Views()` in the `/react` entry, plura
 
 ## Commands
 
-Commands follow ProseMirror's own packages: a command with no arguments is a `Command` value, as `joinBackward` and `undo` are, and one with arguments is a creator that returns one. A creator's caller always gives it something: a command whose arguments would all be optional is the value, acting on the selection or with its defaults, and the configured form is a creator of its own with the argument required. `…At(pos)` names one for an explicit target (`toggleCodeWrap` and `toggleCodeWrapAt(pos)`), and `…With` or `…To` one for a configured form (`openFind` and `openFindWith(query)`, `closeMath` and `closeMathTo(exit)`). A setter may keep an optional trailing position: `setCodeLanguage(language, pos?)`. `scripts/check-commands.mjs` holds every package to it.
+Commands follow ProseMirror's own packages: a command with no arguments is a `Command` value, as `joinBackward` and `undo` are, and one with arguments is a creator that returns one. A house rule goes further than prosemirror-commands, whose `splitBlockAs(splitNode?)` can be called with nothing: a creator's caller always gives it something, a command whose arguments would all be optional is the value, acting on the selection or with its defaults, and the configured form is a creator of its own with the argument required. `…At(pos)` names one for an explicit target (`toggleCodeWrap` and `toggleCodeWrapAt(pos)`), and `…With` or `…To` one for a configured form (`openFind` and `openFindWith(query)`, `closeMath` and `closeMathTo(exit)`). A setter may keep an optional trailing position: `setCodeLanguage(language, pos?)`. `scripts/check-commands.mjs` holds every package to it.
 
 ```ts
 toggleBold(view.state, view.dispatch);
 setHeading({ level: 2 })(state, dispatch);
 ```
 
-Called without `dispatch`, a command only answers whether it applies. Several commands compose into one transaction and one undo step with `sequence(a, b)`: each runs on the state the one before left, and if one fails none apply. Asked without `dispatch`, each is asked of the state as it is, and none runs.
+Called without `dispatch`, a command only answers whether it applies, from the state it is given, building no state of its own, as prosemirror-commands' commands do; a test runs every exported command so on many selections. Several commands compose into one transaction and one undo step with `sequence(a, b)`: each runs on the state the one before left, and if one fails none apply. Asked without `dispatch`, each is asked of the state as it is, and none runs.
 
 Named commands follow the same rule. Core's `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent`, and those made with `defineCommand({ name, keys, fallback })` (`toggleHighlight`, `editLink`, `sendMessage`, autocomplete's `completionKeys`), are `Command` values that other extensions extend with `command.handler(fn)`.
 
@@ -55,7 +55,11 @@ Functions that read take a state and are named for what they return.
 
 <AttrTable head={["Shape", "Returns", "Examples"]} rows={api.stateReaders} />
 
-A plugin's state changes through effects, made with `defineEffect<T>()`, never through `tr.setMeta`. Positions in an effect are in the document its transaction makes, and a kind that holds one has a `map` (`defineEffect({ map })`, as CodeMirror's `StateEffect.define({ map })`), so it follows its text when the transaction applies after other changes: in a `sequence`, or rebased by `Editor.Root`.
+A plugin's state changes through effects, made with `defineEffect<T>()`, never through `tr.setMeta`. A transaction can carry several of one kind (`sequence(addComment(a), addComment(b))`), so a state they change reads every one in order, as CodeMirror's `StateField.update` reads `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(add)) …`. Positions in an effect are in the document its transaction makes, and a kind that holds one has a `map` (`defineEffect({ map })`, as CodeMirror's `StateEffect.define({ map })`), so it follows its text when the transaction applies after other changes: in a `sequence`, or rebased by `Editor.Root`.
+
+## Per-editor state
+
+A plugin is made once per schema and shared by every editor made from the extension, so its closure holds nothing that changes per editor. What a state needs is plugin state; what a view needs (timers, listeners, elements, a parser it frees) is in the plugin's `view()` or a `WeakMap` keyed by the view, as ProseMirror's plugin views hold DOM and timers. DOM is made in the view's own document (`view.dom.ownerDocument` and its `defaultView`), so an editor works in an iframe.
 
 ## Events
 
@@ -71,7 +75,7 @@ onEffect(cancelled, (_, { view }) => onCancel(view));
 useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
 ```
 
-`transactionListeners` is core's one listener facet, as `updateListener` is CodeMirror's: each listener hears every dispatch a view applies (its `transactions`, `startState` and `state`), once, in order, after the view has drawn it, and never one a command was only asked about. A view shown several states at once (React draws only the newest of those dispatched in one task) still tells of each. The view records what it applies where it dispatches, never in a plugin's `apply`: `Editor.Root` does, a plain view takes core's `dispatchTransaction`, and a view whose state you keep calls `logTransactions`. A state given to the view any other way is heard of as one update with `gap: true`, not missed. `onEffect(effect, fn)` listens for one kind of effect, and `useEffectListener(effect, fn)` is the same in a component, under `Editor.Root` or `Editor.Provider`. An effect stays on the peer that dispatched it: another peer's edit arrives as a transaction of its own, without it.
+`transactionListeners` is core's one listener facet, as `updateListener` is CodeMirror's: each listener hears every dispatch a view applies (its `transactions`, `startState` and `state`), once, in order, after the view has drawn it, and never one a command was only asked about. A view shown several states at once (React draws only the newest of those dispatched in one task) still tells of each. The view records what it applies where it dispatches, never in a plugin's `apply`: `Editor.Root` does, a plain view takes core's `dispatchTransaction`, and a view whose state you keep calls `logTransactions` from `@editor-components/core/binding`. A state given to the view any other way is heard of as one update with `gap: true`, not missed. `onEffect(effect, fn)` listens for one kind of effect, and `useEffectListener(effect, fn)` is the same in a component, under `Editor.Root` or `Editor.Provider`. An effect stays on the peer that dispatched it: another peer's edit arrives as a transaction of its own, without it.
 
 Code outside the view, such as a controller that drives the editor from elsewhere on the page, listens through the extension it gives the editor (`transactionListeners.of(…)` or `onEffect(…)` in it), not through a view: every view made from the extension has the listener, so nothing is attached again when the editor remounts. `addTransactionListener(view, fn)` is for something that comes and goes while one view runs.
 
