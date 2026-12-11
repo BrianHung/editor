@@ -106,3 +106,61 @@ test("a binding that replaces the whole document on a remote keystroke (y-prosem
       .every((d) => kept.has(d.type)),
   ).toBe(true);
 });
+
+test("a state used twice, or left behind, highlights as one made from scratch: the tokenizers are a cache, never its state", () => {
+  const start = stateWith("const a = 1;\nlet b = 2;", "typescript");
+  const at = (state: EditorState, needle: string) => blockStart + state.doc.child(1).textContent.indexOf(needle);
+  const fresh = (state: EditorState) => tokens(stateWith(state.doc.child(1).textContent, "typescript"));
+  // The same edit to the same state twice (a dry run, then the real one).
+  const once = start.apply(start.tr.insertText("/* ", at(start, "let")));
+  const twice = start.apply(start.tr.insertText("/* ", at(start, "let")));
+  expect(tokens(once)).toEqual(fresh(once));
+  expect(tokens(twice)).toEqual(fresh(twice));
+  // Another edit to the state the first two left behind, and each branch edited on.
+  const other = start.apply(start.tr.insertText('"', at(start, "1")));
+  expect(tokens(other)).toEqual(fresh(other));
+  for (let state of [once, twice, other]) {
+    state = state.apply(state.tr.insertText(" */", at(state, "2")));
+    expect(tokens(state)).toEqual(fresh(state));
+  }
+});
+
+test("an edit re-tokenizes only the blocks it touched, and only the lines it changed", () => {
+  let made = 0;
+  let edits = 0;
+  let lines = 0;
+  class Counting extends highlights.LiveTokenizer {
+    constructor(options: ConstructorParameters<typeof highlights.LiveTokenizer>[0]) {
+      super(options);
+      made++;
+    }
+    applyEdits(...args: Parameters<highlights.LiveTokenizer["applyEdits"]>) {
+      edits++;
+      return super.applyEdits(...args);
+    }
+    getLineTokens(line: number) {
+      lines++;
+      return super.getLineTokens(line);
+    }
+  }
+  const counting = union(defineBasicExtension(), defineCodeHighlights({ highlights: { ...highlights, LiveTokenizer: Counting } }));
+  const code = Array.from({ length: 10 }, (_, i) => `const v${i} = ${i};`).join("\n");
+  const block = { type: "code_block", attrs: { language: "typescript" }, content: [{ type: "text", text: code }] };
+  let state = createState(counting, { content: { type: "doc", content: [block, { type: "paragraph" }, block, block] } });
+  expect(made).toBe(3);
+  made = lines = 0;
+  // In the second block's fourth line.
+  const at = state.doc.child(0).nodeSize + state.doc.child(1).nodeSize + 1 + code.indexOf("v3") + 2;
+  state = state.apply(state.tr.insertText("x", at));
+  expect([made, edits, lines]).toEqual([0, 1, 1]);
+  // Typing in the paragraph touches no code at all.
+  state = state.apply(state.tr.insertText("Hi", state.doc.child(0).nodeSize + 1));
+  expect([made, edits, lines]).toEqual([0, 1, 1]);
+});
+
+test("a whole-document replace that edits inside the code (y-prosemirror) redraws it as from scratch", () => {
+  const before = stateWith("const a = 1;\nlet b = 2;", "typescript");
+  const typed = before.apply(before.tr.insertText("/* ", blockStart + "const a = 1;\n".length)).doc;
+  const after = before.apply(before.tr.replaceWith(0, before.doc.content.size, typed.content));
+  expect(tokens(after)).toEqual(tokens(stateWith("const a = 1;\n/* let b = 2;", "typescript")));
+});

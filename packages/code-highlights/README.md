@@ -2,7 +2,7 @@
 
 Syntax highlighting for code blocks, with [`@pierre/highlights`](https://diffs.com/highlights): a WebAssembly highlighter with 190 languages and Shiki's themes.
 
-Each code block keeps a live tokenizer. An edit is sent to it as an edit, the tokenizer re-reads from the changed line until its state matches what it had before, and only those lines get new decorations. Typing in a long block costs about what it does in a short one.
+An edit re-tokenizes only the code blocks it touched; every other block's decorations are mapped through it, so typing costs the same in a page of a few code blocks as in one of hundreds. Each touched block's live tokenizer is sent the edit as an edit, re-reads from the changed line until its state matches what it had before, and only those lines get new decorations, so typing in a long block costs about what it does in a short one. The editor's state holds only decorations, as CodeMirror's holds only its syntax tree: the tokenizers are a cache beside it, each kept for the text it last saw, so a state used twice or left behind (a dry run, a transaction never shown) tokenizes its block again rather than reading a tokenizer out of step.
 
 ## Installation
 

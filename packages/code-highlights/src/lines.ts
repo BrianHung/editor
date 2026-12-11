@@ -67,20 +67,38 @@ export function editBetween(before: string, after: string): LiveTextEdit {
   return { range: { start: position(start), end: position(before.length - end) }, newText: after.slice(start, after.length - end) };
 }
 
-export const isTokenSpec = (spec: { highlights?: string }) => spec.highlights === "token";
+const isCode = (node: Node) => !!node.type.spec.code && node.isTextblock;
 
+/** Every code block in `doc`. */
 export function codeBlocks(doc: Node, each: (node: Node, pos: number) => void) {
   doc.descendants((node, pos) => {
-    if (node.type.spec.code && node.isTextblock) each(node, pos);
+    if (isCode(node)) each(node, pos);
     return !node.isTextblock;
   });
+}
+
+/**
+ * The code blocks that `ranges` (`changedRanges`, in `doc`) reach into, each once: the only ones an
+ * edit can have changed. A range left empty by a deletion still reaches the block it is inside.
+ */
+export function codeBlocksTouched(doc: Node, ranges: readonly [number, number][], each: (node: Node, pos: number) => void) {
+  const seen = new Set<number>();
+  for (const [from, to] of ranges) {
+    doc.nodesBetween(from, to, (node, pos) => {
+      if (isCode(node) && !seen.has(pos)) {
+        seen.add(pos);
+        each(node, pos);
+      }
+      return !node.isTextblock;
+    });
+  }
 }
 
 /**
  * The lines a replaced range covers. Mapping drops the decorations in a replaced range, so its
  * lines are drawn again even when the new text is the same as the old.
  */
-export function replacedLines(touched: [number, number][], start: number, starts: number[]): [number, number][] {
+export function replacedLines(touched: readonly [number, number][], start: number, starts: number[]): [number, number][] {
   const end = start + lineStart(starts, starts.length - 1) - 1;
   const lines: [number, number][] = [];
   for (const [from, to] of touched) {
