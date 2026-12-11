@@ -6,7 +6,18 @@ import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { defineVideo, insertMedia, setMediaLink } from "@editor-components/media";
-import { builtinProviders, defineEmbed, type EmbedOptions, embedFrameAttrs, parseEmbedURL, resolveEmbed, setEmbedAttrs } from "../src";
+import {
+  type BookmarkMetadata,
+  builtinProviders,
+  defineEmbed,
+  type EmbedOptions,
+  embedFrameAttrs,
+  insertBookmark,
+  isBookmarkPending,
+  parseEmbedURL,
+  resolveEmbed,
+  setEmbedAttrs,
+} from "../src";
 import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -123,4 +134,46 @@ test("a video site's link given to a video's picker makes an embed in its place,
   expect(run(setMediaLink("https://cdn.example/clip.mp4", {}, 0))).toBe(true);
   expect(doc()).toBe('doc(video("Demo"), paragraph)');
   expect(view.state.selection).toBeInstanceOf(NodeSelection);
+});
+
+test("a bookmark is pending only while fetchBookmark looks it up; one it found nothing for, or never asked about, shows its link", async () => {
+  const answers: ((meta: BookmarkMetadata | null) => void)[] = [];
+  const asked: string[] = [];
+  const { view } = page("<p></p>", {
+    fetchBookmark: (url) => {
+      asked.push(url);
+      return new Promise((resolve) => answers.push(resolve));
+    },
+  });
+  const url = "https://example.com/";
+  insertBookmark(url)(view.state, view.dispatch);
+  expect(isBookmarkPending(view.state, url)).toBe(true);
+  expect(asked).toEqual([url]);
+  answers[0]!(null);
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(isBookmarkPending(view.state, url)).toBe(false);
+  expect(view.state.doc.children.find((n) => n.type.name === "bookmark")?.attrs.title).toBeNull();
+  // Put in again, it isn't asked about twice, so it isn't loading.
+  insertBookmark(url)(view.state, view.dispatch);
+  expect(isBookmarkPending(view.state, url)).toBe(false);
+  expect(asked).toEqual([url]);
+
+  // A bookmark found in content nobody here put in, and an editor with no fetchBookmark, aren't loading.
+  const other = page('<figure data-bookmark><a href="https://prosemirror.net/"></a></figure>');
+  expect(isBookmarkPending(other.view.state, "https://prosemirror.net/")).toBe(false);
+});
+
+test("a lookup that finds a title fills in the card, outside the undo history, and is no longer pending", async () => {
+  let answer: (meta: BookmarkMetadata | null) => void = () => {};
+  const { view } = page("<p></p>", { fetchBookmark: () => new Promise((resolve) => (answer = resolve)) });
+  const url = "https://example.com/";
+  insertBookmark(url)(view.state, view.dispatch);
+  expect(isBookmarkPending(view.state, url)).toBe(true);
+  answer({ title: " Example ", description: "A page." });
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(isBookmarkPending(view.state, url)).toBe(false);
+  const bookmark = view.state.doc.children.find((n) => n.type.name === "bookmark")!;
+  expect(bookmark.attrs).toMatchObject({ title: "Example", description: "A page." });
 });

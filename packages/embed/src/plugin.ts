@@ -71,9 +71,25 @@ function nodesIn(doc: Node, ranges: { from: number; to: number }[], name: string
   return out;
 }
 
-/** Bookmarks put in here without a card, to look up; each with a running count. */
-type Lookups = readonly { serial: number; url: string }[];
+/**
+ * The bookmark links put in here without a card: every one ever asked about, and those still being
+ * looked up, each with a running count.
+ */
+interface Lookups {
+  readonly asked: ReadonlySet<string>;
+  readonly pending: readonly { serial: number; url: string }[];
+  readonly serial: number;
+}
 const bookmarkLookups = new PluginKey<Lookups>("embed-bookmarks");
+
+/**
+ * Whether `fetchBookmark` is still looking up `url` for a bookmark put in here. A bookmark with no
+ * title that nobody is looking up (none was asked for, it found nothing, or another peer put it in)
+ * isn't loading: it shows its link.
+ */
+export function isBookmarkPending(state: EditorState, url: string): boolean {
+  return bookmarkLookups.getState(state)?.pending.some((lookup) => lookup.url === url) ?? false;
+}
 
 /** Bookmark cards filled in by `fetchBookmark`. */
 export function embedPlugins({ fetchBookmark }: { fetchBookmark: FetchBookmark | undefined }): Plugin[] {
@@ -82,38 +98,48 @@ export function embedPlugins({ fetchBookmark }: { fetchBookmark: FetchBookmark |
 
 /**
  * Fills in the cards of bookmarks put in here without a title, asking `fetchBookmark` once per link.
- * Only the peer that put a bookmark in looks it up; the others get its card with the edit.
+ * Only the peer that put a bookmark in looks it up; the others get its card with the edit. A lookup
+ * is pending from the edit that asks for it to the one that says it settled (`meta` the link).
  */
 function bookmarkPlugin(fetchBookmark: FetchBookmark) {
   return new Plugin<Lookups>({
     key: bookmarkLookups,
     state: {
-      init: () => [],
+      init: () => ({ asked: new Set(), pending: [], serial: 0 }),
       apply(tr, lookups, _old, state) {
-        if (!tr.docChanged || isRemoteTransaction(tr, state)) return lookups;
-        let serial = lookups.at(-1)?.serial ?? 0;
-        const add = nodesIn(tr.doc, changedRanges([tr]), "bookmark")
-          .map(({ node }) => bookmarkAttrsOf(node))
-          .filter(({ url, title }) => url && title === null)
-          .map(({ url }) => ({ serial: ++serial, url }));
-        return add.length ? [...lookups, ...add].slice(-32) : lookups;
+        const settled: string | undefined = tr.getMeta(bookmarkLookups);
+        let { asked, pending, serial } = lookups;
+        if (settled !== undefined) pending = pending.filter((lookup) => lookup.url !== settled);
+        if (tr.docChanged && !isRemoteTransaction(tr, state)) {
+          const urls = new Set(
+            nodesIn(tr.doc, changedRanges([tr]), "bookmark")
+              .map(({ node }) => bookmarkAttrsOf(node))
+              .filter(({ url, title }) => url && title === null && !asked.has(url))
+              .map(({ url }) => url),
+          );
+          if (urls.size) {
+            asked = new Set([...asked, ...urls]);
+            pending = [...pending, ...[...urls].map((url) => ({ serial: ++serial, url }))];
+          }
+        }
+        return pending === lookups.pending ? lookups : { asked, pending, serial };
       },
     },
-    view(view) {
-      const asked = new Set<string>();
+    view() {
       const controller = new AbortController();
-      let seen = bookmarkLookups.getState(view.state)?.at(-1)?.serial ?? 0;
+      let seen = 0;
       return {
         update(view) {
-          for (const { serial, url } of bookmarkLookups.getState(view.state) ?? []) {
+          for (const { serial, url } of bookmarkLookups.getState(view.state)?.pending ?? []) {
             if (serial <= seen) continue;
             seen = serial;
-            if (asked.has(url)) continue;
-            asked.add(url);
-            fetchBookmark(url, controller.signal).then(
-              (meta) => meta && !view.isDestroyed && fill(view, url, meta),
-              () => {},
-            );
+            const settle = (meta: BookmarkMetadata | null) => {
+              if (view.isDestroyed) return;
+              const tr = view.state.tr;
+              if (meta) fill(tr, url, meta);
+              view.dispatch(tr.setMeta(bookmarkLookups, url).setMeta("addToHistory", false));
+            };
+            fetchBookmark(url, controller.signal).then(settle, () => settle(null));
           }
         },
         destroy: () => controller.abort(),
@@ -123,13 +149,12 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
 }
 
 /** Every bookmark of `url` still without a title gets what was found, outside the undo history. */
-function fill(view: EditorView, url: string, meta: BookmarkMetadata) {
-  const tr = view.state.tr;
+function fill(tr: Transaction, url: string, meta: BookmarkMetadata) {
   const clean = (value: unknown, link = false) => {
     if (typeof value !== "string" || !value.trim()) return null;
     return link ? (parseEmbedURL(value)?.href ?? null) : value.trim();
   };
-  view.state.doc.descendants((node, pos) => {
+  tr.doc.descendants((node, pos) => {
     if (node.type.name === "bookmark" && node.attrs.url === url && node.attrs.title === null) {
       tr.setNodeMarkup(pos, undefined, {
         ...node.attrs,
@@ -141,5 +166,4 @@ function fill(view: EditorView, url: string, meta: BookmarkMetadata) {
     }
     return node.isBlock && !node.isTextblock;
   });
-  if (tr.docChanged) view.dispatch(tr.setMeta("addToHistory", false));
 }

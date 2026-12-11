@@ -1801,7 +1801,7 @@
   height: var(--editor-media-height, auto);
   aspect-ratio: var(--editor-media-aspect, auto);
   border-radius: var(--editor-media-radius);
-  background: var(--editor-media-background);
+  background: var(--editor-embed-background, var(--editor-media-background));
 }
 :where([data-slot="editor-content"]) :where([data-embed][data-empty], [data-embed][data-unsupported]) :where([data-slot="media-frame"]) {
   height: auto;
@@ -1814,6 +1814,14 @@
   height: 100%;
   border: 0;
   border-radius: inherit;
+}
+/* A frame whose page names no color scheme, as most don't, is drawn on the browser's opaque white
+   when the editor's scheme is dark, until the page paints over it. In light, the schemes agree and
+   the frame stays clear over its background. A provider's page paints its own player or card, so it
+   stays light; any other page (the generic provider's) does only while it loads, then takes the
+   editor's scheme, so a page with no background of its own keeps the white under its dark text. */
+:where([data-slot="editor-content"]) :where([data-embed]:not([data-provider="iframe"]), [data-embed][data-loading]) :where(iframe) {
+  color-scheme: light;
 }
 /* Loading: a spinner in the middle of the frame until it has loaded. */
 :where([data-slot="editor-content"]) :where([data-embed][data-loading]) :where([data-slot="media-frame"])::before {
@@ -1886,8 +1894,9 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* While fetchBookmark looks it up, the host stands in for its title, muted. */
 :where([data-slot="editor-content"]) :where([data-bookmark][data-loading]) :where([data-slot="bookmark-title"]) {
-  color: var(--editor-muted);
+  color: var(--editor-bookmark-loading-foreground, var(--editor-muted));
 }
 :where([data-slot="editor-content"]) :where([data-slot="bookmark-description"]) {
   display: -webkit-box;

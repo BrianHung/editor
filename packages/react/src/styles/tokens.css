@@ -253,7 +253,10 @@
   --editor-file-progress-track: light-dark(rgb(55 53 47 / 0.09), rgb(255 255 255 / 0.09));
   /* Unset, with fallbacks: --editor-file-progress-fill (to --editor-accent) and --editor-file-icon,
      the row's icon (to its text's color) */
-  /* Bookmarks, from @editor-components/embed */
+  /* Embeds, from @editor-components/embed. Unset, with a fallback: --editor-embed-background, under
+     the frame until its page paints (to --editor-media-background) */
+  /* Bookmarks, from @editor-components/embed. Unset, with a fallback: --editor-bookmark-loading-foreground,
+     the title while fetchBookmark looks it up (to --editor-muted) */
   --editor-bookmark-border: light-dark(rgb(55 53 47 / 0.16), rgb(255 255 235 / 0.1));
   --editor-bookmark-radius: 10px;
   --editor-bookmark-hover-background: light-dark(rgb(55 53 47 / 0.03), rgb(255 255 255 / 0.03));

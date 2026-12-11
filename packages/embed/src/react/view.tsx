@@ -1,5 +1,5 @@
 import { facetValue } from "@editor-components/core";
-import { bookmarkAttrsOf, embedAttrsOf, embedFrameAttrs, embedProviders, parseEmbedURL, resolveEmbed } from "@editor-components/embed";
+import { bookmarkAttrsOf, embedAttrsOf, embedFrameAttrs, embedProviders, isBookmarkPending, parseEmbedURL, resolveEmbed } from "@editor-components/embed";
 import { MediaBlock, useMediaBlock } from "@editor-components/media/react";
 import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";
 import { type CSSProperties, createContext, forwardRef, useContext, useMemo, useState } from "react";
@@ -127,14 +127,16 @@ export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nod
  * A bookmark, on `MediaBlock`'s parts: its link as a card with the page's title, description, icon
  * and picture, as `fetchBookmark` found them, or the link alone. Pressing the card selects the
  * block; a click opens the page in a new tab. Unstyled: `[data-media][data-bookmark]` has
- * `data-selected`, `data-loading` (no title yet) and `data-caption="hidden"`; the card is
+ * `data-selected`, `data-loading` (while `fetchBookmark` looks it up) and `data-caption="hidden"`;
+ * with no title it shows its host. The card is
  * `a[data-slot=bookmark-card]` with `[data-slot=bookmark-title]`, `-description`, `-url`, `-icon`
  * and `-image`.
  */
 export const BookmarkView = forwardRef<HTMLElement, Props>(function BookmarkView({ nodeProps, children, ...props }, ref) {
-  const { title } = bookmarkAttrsOf(nodeProps.node);
+  const { url, title } = bookmarkAttrsOf(nodeProps.node);
+  const loading = useEditorState((state) => title === null && !!url && isBookmarkPending(state, url));
   return (
-    <MediaBlock.Root {...props} ref={ref} kind="data-bookmark" source="url" fill data-loading={title === null ? "" : undefined}>
+    <MediaBlock.Root {...props} ref={ref} kind="data-bookmark" source="url" fill data-loading={loading ? "" : undefined}>
       <MediaBlock.Frame>
         <Card />
       </MediaBlock.Frame>

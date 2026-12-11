@@ -7,7 +7,7 @@ import { builtinProviders, type EmbedProvider, embedProviders, genericProvider }
 import { bookmark, embed } from "./schema";
 
 export { convertEmbed, insertBookmark, insertEmbed, type PasteAs, pasteAs, resolveIn, setEmbedAttrs } from "./commands";
-export type { BookmarkMetadata, EmbedPaste, FetchBookmark } from "./plugin";
+export { type BookmarkMetadata, type EmbedPaste, type FetchBookmark, isBookmarkPending } from "./plugin";
 export {
   builtinProviders,
   type EmbedMatch,

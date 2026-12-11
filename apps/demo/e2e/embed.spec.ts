@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, type Route, test } from "@playwright/test";
 import { positioned } from "./position";
 
 /** Drag `block` by its handle to a point in `target`, with the pointer, as a person would. */
@@ -50,4 +50,54 @@ test("/embed takes a link and embeds it; its handle drags it, and drags it again
   // A second drag still works: the moved embed goes back below the first paragraph.
   await dragBlock(page, embeds.first(), editor.locator(":scope > p").first(), (box) => box.height - 4);
   await expect.poll(async () => (await order()).findIndex((b) => b?.includes("dQw4w9WgXcQ"))).toBeGreaterThan(0);
+});
+
+/** How bright a picture is, 0 (black) to 255 (white), on average: decoded in the page, as Node has no PNG decoder here. */
+async function brightness(page: Page, png: Buffer): Promise<number> {
+  return page.evaluate(async (data) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${data}`;
+    await img.decode();
+    const canvas = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height });
+    const context = canvas.getContext("2d")!;
+    context.drawImage(img, 0, 0);
+    const { data: pixels } = context.getImageData(0, 0, img.width, img.height);
+    let sum = 0;
+    for (let i = 0; i < pixels.length; i += 4) sum += (pixels[i]! + pixels[i + 1]! + pixels[i + 2]!) / 3;
+    return sum / (pixels.length / 4);
+  }, png.toString("base64"));
+}
+
+test.describe("dark", () => {
+  test.use({ colorScheme: "dark" });
+
+  test("a frame whose page hasn't painted shows the frame's background, not the browser's white", async ({ page }) => {
+    // The player's page names no color scheme and paints nothing until its picture comes, which never does.
+    const held: Route[] = [];
+    await page.route("https://www.youtube-nocookie.com/**", (route) => {
+      if (route.request().url().endsWith("/held.png")) return void held.push(route);
+      return route.fulfill({ contentType: "text/html", body: '<!doctype html><img src="https://www.youtube-nocookie.com/held.png" alt="">' });
+    });
+    // Not to the page's load, which waits for the frame's.
+    await page.goto("/examples/embed/", { waitUntil: "domcontentloaded" });
+    const embed = page.getByLabel("Embed demo").locator("[data-embed]").first();
+    const frame = embed.locator("iframe");
+    await frame.scrollIntoViewIfNeeded();
+    await expect(frame.contentFrame().locator("img")).toBeAttached();
+    await expect(embed).toHaveAttribute("data-loading", "");
+    expect(await frame.evaluate((el) => getComputedStyle(el).colorScheme)).toBe("light");
+    // Dark, like the page around it: the browser's white would be ~255.
+    expect(await brightness(page, await frame.screenshot())).toBeLessThan(64);
+    for (const route of held) await route.abort();
+  });
+
+  test("a bookmark nobody is looking up shows its host as its title, in the text's color", async ({ page }) => {
+    await page.goto("/examples/embed/");
+    const bookmark = page.getByLabel("Embed demo").locator("[data-bookmark]");
+    await expect(bookmark).not.toHaveAttribute("data-loading");
+    const title = bookmark.locator('[data-slot="bookmark-title"]');
+    await expect(title).toHaveText("prosemirror.net");
+    const color = (el: Element) => getComputedStyle(el).color;
+    expect(await title.evaluate(color)).toBe(await bookmark.locator('[data-slot="bookmark-card"]').evaluate(color));
+  });
 });
