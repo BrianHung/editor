@@ -89,7 +89,7 @@ While an equation is open, each change to its TeX is an edit of the document: th
 
 <AttrTable head={["Key", "Inline", "Block"]} rows={api.mathKeys} />
 
-The nodes are `math_inline` and `math_block`, and their text is the TeX, so two people editing one equation merge character by character. In HTML they are `<span data-math-inline>…</span>` and `<div data-math-block>…</div>` holding the TeX. Plain text on the clipboard has each equation in dollar signs. The rendered equation carries KaTeX's MathML, which names it for screen readers.
+The nodes are `math_inline` and `math_block`, and their text is the TeX, so two people editing one equation merge character by character. In HTML they are `<span data-node="math_inline">…</span>` and `<div data-node="math_block">…</div>` holding the TeX. Plain text on the clipboard has each equation in dollar signs. The rendered equation carries KaTeX's MathML, which names it for screen readers.
 
 ## Examples
 
@@ -125,7 +125,7 @@ function EquationPopover() {
 }
 ```
 
-The views are `[data-math-inline]` and `[data-math-block]`, with `data-empty`, `data-editing` (`"popover"` or `"in-place"`) and `data-invalid`. Inside, `[data-slot=math-render]` is the rendered equation and `[data-slot=math-source]` its TeX, shown only while edited in place.
+The views are `[data-node=math_inline]` and `[data-node=math_block]`, with `data-empty`, `data-editing` (`"popover"` or `"in-place"`) and `data-invalid`. Inside, `[data-slot=math-render]` is the rendered equation and `[data-slot=math-source]` its TeX, shown only while edited in place.
 
 ## API Reference
 

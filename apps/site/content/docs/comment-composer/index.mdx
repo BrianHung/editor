@@ -66,14 +66,14 @@ It is `MessageComposer`'s parts in a comment's arrangement: the text, then your 
 
 ### Notion
 
-Notion's page and block comments send with Enter and hold no blocks, only text, marks and mentions. Its `extension` keeps the defaults' keys and narrows the schema:
+Notion's page and block comments send with Enter and hold no blocks, only text, marks and mentions. Its `extension` sends with Enter and narrows the schema; an extension of your own starts with `defineComposer()`:
 
 <ComponentPreview code={demo}>
   <NotionCommentDemo />
 </ComponentPreview>
 
 ```tsx
-<CommentComposer extension={defineMessage({ blocks: [] })} placeholder="Add a comment…" autoFocus onSend={reply}>
+<CommentComposer extension={union(defineComposer(), sendOnEnter(), defineMessage({ blocks: [] }))} placeholder="Add a comment…" autoFocus onSend={reply}>
   <MentionMenu entities={[...people, ...pages]} />
 </CommentComposer>
 ```

@@ -9,7 +9,7 @@ A message box has one keymap model, the same one the page editor uses. A key run
 
 ## Keys run named commands
 
-The [message composer](/docs/message-composer/)'s keys run four commands from `@editor-components/composer`:
+The [message composer](/docs/message-composer/)'s keys run named commands from `@editor-components/composer`:
 
 <AttrTable head={["Command", "What it does"]} rows={api.composerNamedCommands} />
 
@@ -20,14 +20,16 @@ Each is a plain ProseMirror `Command`, so `useCommand()(sendMessage)` or a butto
 With no options, Enter sends (⌘Enter too), Shift+Enter starts a line, and Escape cancels an edit. That is how ChatGPT, Claude, Slack and Notion's comments behave, so most boxes need nothing:
 
 ```tsx
-<MessageComposer onSend={post}>
-  <MessageComposer.Content />
-</MessageComposer>
+<Editor.Root extension={union(defineComposer(), defineMessage())}>
+  <MessageComposer onSend={post}>
+    <MessageComposer.Content />
+  </MessageComposer>
+</Editor.Root>
 ```
 
 ## Key behaviours
 
-Which key runs which command is a key behaviour: a small extension that binds one command. Put it in the box's `extension` with `union`, one per command.
+Which key runs which command is a key behaviour: a small extension that binds one command. Put it in the editor's extension with `union`, one per command.
 
 <AttrTable head={["Behaviour", "Keys"]} rows={api.keyBehaviours} />
 
@@ -37,13 +39,17 @@ A box that sends on ⌘Enter, with Enter starting a line:
 import { newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 
-<MessageComposer extension={union(sendOnModEnter(), newLineOnEnter(), defineMessage())} onSend={post} />;
+<Editor.Root extension={union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage())}>
+  <MessageComposer onSend={post}>…</MessageComposer>
+</Editor.Root>;
 ```
 
 One where Enter in a list starts the next item, and ↑ in an empty box edits your last message:
 
 ```tsx
-<MessageComposer extension={union(continueListOnSend(), editLastOnArrowUp(), defineMessage())} onEditLast={editLast} onSend={post} />
+<Editor.Root extension={union(defineComposer(), continueListOnSend(), editLastOnArrowUp(), defineMessage())}>
+  <MessageComposer onEditLast={editLast} onSend={post}>…</MessageComposer>
+</Editor.Root>
 ```
 
 ### The familiar boxes
@@ -71,6 +77,22 @@ union(sendOnModEnter(), withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]
 ```ts
 union(withPriority(newLine.bind([]), Priority.high), defineMessage());
 ```
+
+### Every package's own shortcut
+
+The same `bind` moves any feature's shortcut, page or box: each is a named command, never a `key` option.
+
+<AttrTable head={["Command", "Package", "Default"]} rows={api.featureCommands} />
+
+```ts
+import { editLink } from "@editor-components/link-popover";
+import { focusToolbar } from "@editor-components/toolbar";
+
+// ⌘⇧K edits a link, ⌘K is left to the app, and no key moves into the toolbar.
+union(defineLinkPopover(), editLink.bind(["Mod-Shift-k"]), defineBubbleMenu(), focusToolbar.bind([]));
+```
+
+`keysOf(state, command)` from `@editor-components/core` reads the keys a command is bound to, for a hint or a tooltip that names the key the host chose. The toolbar's `aria-keyshortcuts` reads it.
 
 ## Unbinding a key: `null`
 

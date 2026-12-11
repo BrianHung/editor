@@ -95,7 +95,7 @@ Each row and mention follows its kind:
 | `issue` | Status, identifier, title | `ENG-123 Menus open at the caret` |
 | `date` | Icon, label | `@Today` |
 
-Any other string is a kind of your own, shown with its icon and label. A mention keeps `id`, `kind` and `label`, and an emoji `icon`, `identifier`, `status` and `url` when it has them. It is a `[data-mention]` span with `data-kind`, `data-id` and `data-status`; inside it, `[data-mention-icon]`, `[data-mention-identifier]` and `[data-mention-label]`. The `--editor-mention-*` tokens style it.
+Any other string is a kind of your own, shown with its icon and label. A mention keeps `id`, `kind` and `label`, and an emoji `icon`, `identifier`, `status` and `url` when it has them. It is a `[data-node=mention]` span with `data-kind`, `data-id` and `data-status`; inside it, `[data-slot=mention-icon]`, `[data-slot=mention-identifier]` and `[data-slot=mention-label]`. The `--editor-mention-*` tokens style it.
 
 ### Sources of your own
 

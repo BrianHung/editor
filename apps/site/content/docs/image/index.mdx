@@ -93,7 +93,7 @@ Without `upload`, files become `data:` URLs, so the document holds the image its
 
 An image has handles on its sides: drag one to resize it, keeping its shape. A centered image grows on both sides at once. The toolbar shows in its corner while the pointer is on it or it is selected; its alignment and size menu (Start, Center, End, Column width, and on a page Wide and Full width, then Small, Medium, Large and Original size) does the same as the handles from the keyboard.
 
-The nodes are `image` and `image_inline`. An image's caption is its inline content; its attributes are `src`, `alt`, `title`, `width` (CSS pixels, a percentage of the column such as `"100%"`, or `null` for its natural width), `align` (`start`, `center` or `end`), `aspectRatio`, `layout` (`null`, or on a page `wide` or `full`) and `upload`; see [Media blocks](/docs/video/#media-blocks). In HTML an image is `<figure data-image data-align="…" data-aspect-ratio="…"><img width="…" height="…"><figcaption>…</figcaption></figure>`, and an image in a line is `<img data-image-inline>`.
+The nodes are `image` and `image_inline`. An image's caption is its inline content; its attributes are `src`, `alt`, `title`, `width` (CSS pixels, a percentage of the column such as `"100%"`, or `null` for its natural width), `align` (`start`, `center` or `end`), `aspectRatio`, `layout` (`null`, or on a page `wide` or `full`) and `upload`; see [Media blocks](/docs/video/#media-blocks). In HTML an image is `<figure data-node="image" data-align="…" data-aspect-ratio="…"><img width="…" height="…"><figcaption>…</figcaption></figure>`, and an image in a line is `<img data-node="image_inline">`.
 
 `alt` is `null` until someone writes it, and `""` for a decorative image. Once an image is in, its toolbar's alt text button asks for one or the other, and marks an image that has neither.
 
@@ -114,7 +114,7 @@ function ImageToolbar() {
 }
 ```
 
-The view is `[data-media][data-image]`, built from `MediaBlock`'s parts, with `data-align`, `data-layout`, `data-selected`, `data-status` (`empty`, `uploading`, `failed` or `ready`), `data-caption="hidden"` and `data-resizing`, and `--editor-media-width` and `--editor-media-aspect` for its size. `content.css` draws it from the `--editor-media-*` tokens, shared with videos and embeds.
+The view is `[data-slot=media-block][data-node=image]`, built from `MediaBlock`'s parts, with `data-align`, `data-layout`, `data-selected`, `data-status` (`empty`, `uploading`, `failed` or `ready`), `data-caption="hidden"` and `data-resizing`, and `--editor-media-width` and `--editor-media-aspect` for its size. `content.css` draws it from the `--editor-media-*` tokens, shared with videos and embeds.
 
 ## API Reference
 

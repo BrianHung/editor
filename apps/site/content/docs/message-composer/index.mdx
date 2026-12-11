@@ -1,11 +1,13 @@
 ---
 title: Message Composer
-description: A message box from parts. The box owns the editor, its keys and its files; the text, the send button and controls of your own go anywhere inside it.
+description: A message box from parts, inside any editor. The editor holds the text, its keys and its files; the text, the send button and controls of your own go anywhere inside the box.
 ---
 
 import * as api from "@/docs/api";
 import { AttachmentsDemo, CustomControlsDemo, MenuAnchorDemo, MessageComposerDemo } from "@/pages/examples/message-composer/demo";
 import demo from "@/pages/examples/message-composer/demo.tsx?raw";
+import { OwnedViewDemo, OwnSchemaDemo } from "@/pages/examples/message-composer/own-editor";
+import ownEditor from "@/pages/examples/message-composer/own-editor.tsx?raw";
 import composer from "@/registry/message-composer.tsx?raw";
 import slack from "@/styles/slack/composer.tsx?raw";
 import chatgpt from "@/styles/chatgpt/composer.tsx?raw";
@@ -31,7 +33,7 @@ import claude from "@/styles/claude/composer.tsx?raw";
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/composer @editor-components/react @editor-components/core @editor-components/extensions @editor-components/mentions @editor-components/emoji emoji-components @base-ui/react sf-symbols-lib" />
+<PackageManagers install="@editor-components/composer @editor-components/autocomplete @editor-components/react @editor-components/core @editor-components/extensions @editor-components/mentions @editor-components/emoji emoji-components @base-ui/react sf-symbols-lib" />
 
 </Step>
 
@@ -57,15 +59,21 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 
-`MessageComposer` is the box, and a provider: it owns the editor, the message schema, the keys and the tray of files, the way react-prosemirror's `ProseMirror` owns its state. `MessageComposer.Content` is the text. Everything else, the send button, your controls and your menus, goes anywhere inside it, in the order you want.
+`MessageComposer` is the box, a part inside an editor. `Editor.Root` holds the text, and its extension says what the box is: `defineComposer()` the key that sends, the pending send, the edit mode and the tray of files, and `defineMessage()` a message's schema. `MessageComposer.Content` is the text. Everything else, the send button, your controls and your menus, goes anywhere inside the box, in the order you want.
 
 ```tsx
-import { MessageComposer } from "@/components/message-composer";
+import { defineComposer } from "@editor-components/composer";
+import { union } from "@editor-components/core";
+import { Editor } from "@editor-components/react";
+import { defineMessage, MessageComposer } from "@/components/message-composer";
+
+const message = union(defineComposer(), defineMessage());
 ```
 
 ```tsx
-<MessageComposer placeholder="Message" onSend={({ text }) => post(text)}>
-  <MessageComposer.Content />
+<Editor.Root extension={message}>
+  <MessageComposer placeholder="Message" onSend={({ text }) => post(text)}>
+    <MessageComposer.Content />
   <MessageComposer.Footer>
     <MessageComposer.Start>
       <SlashButton />
@@ -75,13 +83,14 @@ import { MessageComposer } from "@/components/message-composer";
       <MessageComposer.Send />
     </MessageComposer.End>
   </MessageComposer.Footer>
-  <MentionMenu people={people} />
-</MessageComposer>
+    <MentionMenu people={people} />
+  </MessageComposer>
+</Editor.Root>
 ```
 
-`onSend` gets the text, with line breaks as `\n`, the document and the files, and the box empties. Return a promise and the send stays pending until it settles; if it rejects, the text comes back. While a menu is open, Enter picks from it instead of sending.
+The box's props are live: a new `onSend`, `placeholder` or `editing` applies on the next render. `onSend` gets the text, with line breaks as `\n`, the document and the files, and the box empties. Return a promise and the send stays pending until it settles; if it rejects, the text comes back. While a menu is open, Enter picks from it instead of sending.
 
-The children are yours: there is no model picker part, no toolbar part. A control of your own reaches the box through `useComposer()` (its state, and `send()`, `addFiles()`, `setContent()`), and the editor under it through `useEditorState`, `useCommand` and `useEditorView` from `@editor-components/react`.
+The children are yours: there is no model picker part, no toolbar part. A control of your own reaches the box through `useComposer()` (its state, and `send()`, `addFiles()`, `setContent()`), anywhere under the editor, inside the box or not, and the editor through `useEditorState`, `useCommand` and `useEditorView` from `@editor-components/react`.
 
 ```tsx
 import { useComposer } from "@/components/message-composer";
@@ -101,20 +110,20 @@ function ModelSelect({ value, onChange }: { value: string; onChange: (model: str
 
 ### A control of your own
 
-A select that reads the text through `useEditorState`, and a button that opens the `/` menu with `openSlashMenu()`, as typing `/` would:
+A select that reads the text through `useEditorState`, and a button that opens the `/` menu with autocomplete's `openCompletion({ trigger: "/" })`, as typing `/` would. The box knows no menu and no trigger of its own: the menus, and the characters that open them, are the editor's completion sources.
 
 <ComponentPreview code={demo}>
   <CustomControlsDemo />
 </ComponentPreview>
 
 ```tsx
-import { openSlashMenu } from "@editor-components/composer";
+import { openCompletion } from "@editor-components/autocomplete";
 import { useCommand } from "@editor-components/react";
 
 function SlashButton() {
   const run = useCommand();
   return (
-    <button type="button" aria-label="Commands" onMouseDown={(e) => e.preventDefault()} onClick={() => run(openSlashMenu())}>
+    <button type="button" aria-label="Commands" onMouseDown={(e) => e.preventDefault()} onClick={() => run(openCompletion({ trigger: "/" }))}>
       /
     </button>
   );
@@ -125,14 +134,17 @@ function SlashButton() {
 
 ### Keys
 
-Enter sends, Shift+Enter starts a line, and Escape cancels an edit. To send with ⌘Enter, put key behaviours in `extension`:
+Enter sends, Shift+Enter starts a line, and Escape cancels an edit. To send with ⌘Enter, put key behaviours in the editor's extension:
 
 ```tsx
-import { newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { defineComposer, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { union } from "@editor-components/core";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
 
-<MessageComposer extension={union(sendOnModEnter(), newLineOnEnter(), defineMessage())} onSend={post}>…</MessageComposer>;
+const message = union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage());
+
+<Editor.Root extension={message}>
+  <MessageComposer onSend={post}>…</MessageComposer>
+</Editor.Root>;
 ```
 
 Enter then starts a line. Every key runs a named command, and [Keymap](/docs/keymap/) shows how to move one, unbind one, and build Slack's, ChatGPT's or Linear's keys from the same parts.
@@ -153,25 +165,27 @@ A menu of your own reads it from `useComposer().menuAnchor` and gives it to its 
 
 ### Attachments
 
-With `upload`, files pasted, dropped or picked go to a tray above the text. Each uploads as it goes in, with a bar while it does, and the message goes out once they are all in. From the start of the text, ← goes into the tray, where Backspace removes a file.
+With `defineComposer({ attachments: true })` and `upload`, files pasted, dropped or picked go to a tray above the text. Each uploads as it goes in, with a bar while it does, and the message goes out once they are all in. From the start of the text, ← goes into the tray, where Backspace removes a file.
 
 <ComponentPreview code={demo}>
   <AttachmentsDemo />
 </ComponentPreview>
 
 ```tsx
-<MessageComposer upload={upload} onSend={({ text, attachments }) => post(text, attachments.map((a) => a.src))}>
-  <MessageComposer.Attachments />
-  <MessageComposer.Content />
-  <MessageComposer.Footer>
-    <MessageComposer.Start>
-      <AttachButton />
-    </MessageComposer.Start>
-    <MessageComposer.End>
-      <MessageComposer.Send />
-    </MessageComposer.End>
-  </MessageComposer.Footer>
-</MessageComposer>
+<Editor.Root extension={union(defineComposer({ attachments: true }), defineMessage())}>
+  <MessageComposer upload={upload} onSend={({ text, attachments }) => post(text, attachments.map((a) => a.src))}>
+    <MessageComposer.Attachments />
+    <MessageComposer.Content />
+    <MessageComposer.Footer>
+      <MessageComposer.Start>
+        <AttachButton />
+      </MessageComposer.Start>
+      <MessageComposer.End>
+        <MessageComposer.Send />
+      </MessageComposer.End>
+    </MessageComposer.Footer>
+  </MessageComposer>
+</Editor.Root>
 ```
 
 `upload` is the same `MediaUpload` an image block takes: report `onProgress`, stop when `signal` aborts (the file was removed), and resolve with `{ src }`. A picker of yours adds files with `useComposer().addFiles(files)`.
@@ -190,18 +204,47 @@ function UploadBar() {
 ### Edit mode
 
 ```tsx
-<MessageComposer editing autoFocus defaultContent={message.doc} onSend={save} onCancel={stopEditing}>
-  <MessageComposer.Content />
-  <MessageComposer.Footer>
-    <MessageComposer.End>
-      <MessageComposer.Cancel />
-      <MessageComposer.Send>Save</MessageComposer.Send>
-    </MessageComposer.End>
-  </MessageComposer.Footer>
-</MessageComposer>
+<Editor.Root extension={message} defaultContent={original.doc}>
+  <MessageComposer editing autoFocus onSend={save} onCancel={stopEditing}>
+    <MessageComposer.Content />
+    <MessageComposer.Footer>
+      <MessageComposer.End>
+        <MessageComposer.Cancel />
+        <MessageComposer.Send>Save</MessageComposer.Send>
+      </MessageComposer.End>
+    </MessageComposer.Footer>
+  </MessageComposer>
+</Editor.Root>
 ```
 
 Escape cancels; the send key saves and leaves the text in place.
+
+### In an editor of yours
+
+The box is a part, so it works in any editor that has `defineComposer()` in its extension: one with a schema of the app's own (`Editor.Root schema`, as long as it has a message's nodes), or a ProseMirror view the app owns, under `Editor.Provider`. The headless parts from `@editor-components/composer/react` take the same props:
+
+<ComponentPreview code={ownEditor}>
+  <OwnedViewDemo />
+</ComponentPreview>
+
+<ComponentPreview code={ownEditor}>
+  <OwnSchemaDemo />
+</ComponentPreview>
+
+```tsx
+import { Composer } from "@editor-components/composer/react";
+import { Editor } from "@editor-components/react";
+
+// `view` is the app's own, its state made with `createState(union(defineComposer(), …))`.
+<Editor.Provider view={view} state={state}>
+  <Composer.Root placeholder="Describe the issue" onSend={({ doc }) => save(doc)}>
+    <Composer.Content />
+    <Composer.Send />
+  </Composer.Root>
+</Editor.Provider>
+```
+
+Without React, `connectComposer(view, { onSend, onCancel, onEditLast, upload })` gives a view its handlers and `configureComposer({ editing, placeholder })` sets the rest.
 
 ### Layouts from state
 

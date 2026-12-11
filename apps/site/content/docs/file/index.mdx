@@ -90,7 +90,7 @@ const extension = union(
 
 <AttrTable head={["Input", "Result"]} rows={api.fileInput} />
 
-The node is `file`, an atom with `src`, `name`, `size` (bytes), `mimeType` and `upload`. In HTML it is `<div data-file data-size="…" data-mime-type="…"><a href="…" download="…">name</a></div>`. Only `http(s)`, `blob:` and `data:` sources are kept. Its text is its name, so it counts and copies as that.
+The node is `file`, an atom with `src`, `name`, `size` (bytes), `mimeType` and `upload`. In HTML it is `<div data-node="file" data-size="…" data-mime-type="…"><a href="…" download="…">name</a></div>`. Only `http(s)`, `blob:` and `data:` sources are kept. Its text is its name, so it counts and copies as that.
 
 While a file uploads, the block is already in the document with its name and size, and its `upload` attribute says so, so a collaborator sees it uploading. The progress and a failure live beside the document, on the peer that uploads it.
 

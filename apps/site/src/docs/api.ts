@@ -21,7 +21,7 @@ export const math: string[][] = [
   ["`$x^2$` or `$$x^2$$`, closed in a line", "Inline equation"],
   ["`$$` and a space, or Enter, on an empty line", "Block equation, open for editing"],
   ["Backspace right after either", "The text back, as typed"],
-  ["⌘⌥E", "The selected text as an inline equation"],
+  ["⌘⌥E", "The selected text as an inline equation (`makeInlineMath`, which `makeInlineMath.bind(keys)` moves)"],
   ["Click, Enter on a selected equation, or an arrow key onto an inline one", "Opens it, the cursor at the end it came in from"],
 ];
 
@@ -212,24 +212,15 @@ export const messageComposerProps: PropRow[] = [
       "Called with the text, line breaks as `\\n`, the document and the files in the tray, each uploaded; the box then empties. Return a promise to keep the send pending (`data-pending`, send disabled) until it settles; if it rejects, the text and its files come back.",
   },
   { name: "placeholder", type: "string", description: "Shown while the box is empty, and the text's accessible name." },
-  {
-    name: "extension",
-    type: "Extension",
-    default: "`defineMessage()`",
-    description: "The schema, extensions and [key behaviours](/docs/keymap/) of your own: `union(sendOnModEnter(), newLineOnEnter(), defineMessage())`. Read on mount.",
-  },
   { name: "editing", type: "boolean", description: "Edit mode: Send is named Save, `Cancel` shows, and Escape cancels. Send keeps the text." },
   { name: "onCancel", type: "() => void", description: "Called on Cancel or Escape while editing." },
-  { name: "onEditLast", type: "() => void", description: "Open your last message to edit: ↑ in an empty box, with `editLastOnArrowUp()` in `extension`." },
-  { name: "defaultContent", type: "Content", description: "The text to start with, such as the comment being edited." },
+  { name: "onEditLast", type: "() => void", description: "Open your last message to edit: ↑ in an empty box, with `editLastOnArrowUp()` in the editor's extension." },
   { name: "autoFocus", type: "boolean", description: "Puts the caret at the end on mount." },
-  { name: "disabled", type: "boolean", description: "Read-only, and nothing sends." },
   {
     name: "upload",
     type: "MediaUpload",
-    description: "Uploads each file put in the tray: report `onProgress`, stop when `signal` aborts, resolve with `{ src }`. Turns the tray on. Send waits until every file is in.",
+    description: "Uploads each file put in the tray (`defineComposer({ attachments: true })`): report `onProgress`, stop when `signal` aborts, resolve with `{ src }`. Send waits until every file is in. Without it, files are ready as they go in, for `onSend` to upload.",
   },
-  { name: "attachments", type: "boolean", description: "The tray without an upload: files are ready as they go in, for `onSend` to upload. On with `upload`." },
   { name: "onFiles", type: "(files: File[]) => void", description: "Files pasted or dropped on the text, for an app that keeps files itself. Unset, they go to the tray, or to the editor." },
   {
     name: "menuAnchor",
@@ -243,7 +234,7 @@ export const messageComposerProps: PropRow[] = [
 ];
 
 export const composerParts: string[][] = [
-  ["`MessageComposer`", "The box, a provider: it owns the editor and the key that sends, and every part and control of yours goes inside it."],
+  ["`MessageComposer`", "The box, a part inside an editor whose extension has `defineComposer()`: `Editor.Root`, or `Editor.Provider` for a view you own. Every part and control of yours goes inside it."],
   ["`MessageComposer.Content`", "The text. Takes `aria-label`, named by the placeholder otherwise."],
   ["`MessageComposer.Header`", "A row above the text, such as a formatting toolbar."],
   ["`MessageComposer.Footer`", "The row under the text."],
@@ -258,7 +249,7 @@ export const composerAttrs: string[][] = [
   ["`data-empty`", "No text and no files."],
   ["`data-multiline`", "A line break, a second block, or text that has wrapped. It stays until the box is empty, so a layout doesn't flip back and forth as a line is edited."],
   ["`data-focused`", "The text has focus."],
-  ["`data-disabled`", "`disabled` is set."],
+  ["`data-disabled`", "The editor isn't editable (`mode` other than `edit`)."],
   ["`data-editing`", "`editing` is set."],
   ["`data-pending`", "`onSend`'s promise hasn't settled. Also on `Send`."],
   ["`data-attachments`", "How many files are in the tray."],
@@ -288,10 +279,10 @@ export const attachmentHooks: string[][] = [
 ];
 
 export const composerCommands: string[][] = [
-  ["`openSlashMenu()`", "Types `/` and opens the `/` menu, as typing it would."],
-  ["`openMentionMenu()`", "Types `@` and opens the `@` menu."],
-  ["`openEmojiMenu()`", "Types `:` and opens the `:` menu."],
-  ["`send()`, `cancel()`, `editLast()`", "Commands for a key or a menu of your own."],
+  ["`openCompletion({ trigger })`", "From `@editor-components/autocomplete`: types a trigger (`/`, `@`, `:`) and opens the menu its sources answer, as typing it would."],
+  ["`send()`", "Sends, as the key does, for a menu of your own."],
+  ["`connectComposer(view, handlers)`", "Gives a view `onSend`, `onCancel`, `onEditLast`, `onFiles` and `upload`, without React; returns the disconnect."],
+  ["`configureComposer({ editing, placeholder })`", "Sets the edit mode and the placeholder, without React."],
   ["`addAttachments(files)`, `removeAttachment(id)`, `retryAttachment(id)`", "The tray, without React."],
 ];
 
@@ -300,6 +291,7 @@ export const composerNamedCommands: string[][] = [
   ["`newLine`", "What Enter is in a page: the next list item, a line in code, else a new paragraph."],
   ["`cancelEdit`", "Leaves an edit without saving (`onCancel`). Only while editing; otherwise the key goes on."],
   ["`editLastMessage`", "Opens your last message to edit (`onEditLast`). Only in an empty box; otherwise ↑ moves the caret."],
+  ["`focusAttachments`", "From the start of the text, ← or ↑ goes into the tray of files. Only with files in it."],
 ];
 
 export const keyBehaviours: string[][] = [
@@ -310,6 +302,14 @@ export const keyBehaviours: string[][] = [
   ["`cancelOnEscape()`", "Escape leaves an edit. The default."],
   ["`editLastOnArrowUp()`", "↑ in an empty box edits your last message; with text, it moves the caret."],
   ["`continueListOnSend()`", "In a list, the send and new-line keys start the next item, and on an empty item leave the list."],
+];
+
+export const featureCommands: string[][] = [
+  ["`editLink`", "`@editor-components/link-popover`", "⌘K: the link field for the link at the cursor or the selected text"],
+  ["`showBlockMenu`", "`@editor-components/block-handle`", "⌘/: the menu of the block with the cursor"],
+  ["`makeInlineMath`", "`@editor-components/math`", "⌘⌥E: the selected text as an inline equation"],
+  ["`toggleHighlight`", "`@editor-components/extensions`", "⌘⇧H: a background, `defineColor`'s `highlight`"],
+  ["`focusToolbar`", "`@editor-components/toolbar`", "Alt+F10: into the toolbar over the selection"],
 ];
 
 export const keymapRecipes: string[][] = [
@@ -330,13 +330,14 @@ export const commentComposerProps: PropRow[] = [
   {
     name: "extension",
     type: "Extension",
-    default: "`union(sendOnModEnter(), newLineOnEnter(), defineMessage())`",
-    description: "Its keys and schema. By default ⌘Enter sends and Enter starts a line; `defineMessage()` alone sends on Enter.",
+    default: "`union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage())`",
+    description: "The editor's extension: the box (`defineComposer()`), its keys and its schema. By default ⌘Enter sends and Enter starts a line; `union(defineComposer(), defineMessage())` sends on Enter. Read on mount.",
   },
   { name: "menuSide", type: '"top" | "bottom"', default: '`"bottom"`', description: "A comment box sits in a page, so menus open under the line." },
   { name: "actions", type: "ReactNode", description: "Before Cancel and send, such as an attach button." },
   { name: "attached", type: "ReactNode", description: "Above the text, such as the files attached." },
-  { name: "…", type: "MessageComposerProps", description: "Everything `MessageComposer` takes: `editing`, `onCancel`, `defaultContent`, `autoFocus`." },
+  { name: "defaultContent", type: "Content", description: "The text to start with, such as the comment being edited. Read on mount." },
+  { name: "…", type: "MessageComposerProps", description: "Everything `MessageComposer` takes: `editing`, `onCancel`, `autoFocus`." },
 ];
 
 export const slashMenuProps: PropRow[] = [
@@ -881,7 +882,7 @@ export const fileInput: string[][] = [
 export const fileCommands: [string, string][] = [
   ["insertMedia(\"file\", attrs?)", "An empty file block, selected, with its picker open; with `attrs`, that file."],
   ["setMediaAttrs(attrs, pos?, \"file\")", "Changes a file block's attributes: `{ name }` renames it."],
-  ["formatFileSize(bytes)", "A size as people read it: `18 B`, `24.5 KB`."],
+  ["formatFileSize(bytes)", "From `@editor-components/core`: a size as people read it, `18 B`, `24.5 KB`."],
   ["fileAttrsFrom(file)", "A `File`'s attributes: its name, size and type."],
 ];
 
@@ -929,7 +930,7 @@ export const markdownNodes: string[][] = [
   ["Embed, bookmark", "`:::embed{url}`, `:::bookmark{url title}`", "An embed's aspect ratio"],
   ["Columns", "`::::columns` holding `:::column{width}`", "Nothing"],
   ["Table of contents", "`:::toc{color}`", "Nothing"],
-  ["Mention", "`<span data-mention data-id data-kind>`", "Nothing"],
+  ["Mention", "`<span data-node=\"mention\" data-id data-kind>`", "Nothing"],
   ["Page title and settings", "Front matter", "Nothing"],
   ["Bold, italic, strike, code, link, hard break", "`**`, `*`, `~~`, `` ` ``, `[text](href)`, `\\`", "Nothing"],
   ["Underline, subscript, superscript, color", "`<u>`, `<sub>`, `<sup>`, `<span data-color>`, `<mark data-background>`", "Nothing"],

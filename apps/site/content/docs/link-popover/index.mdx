@@ -56,7 +56,7 @@ It uses `editor-icons`; add it the same way.
 
 <PackageManagers install="@editor-components/link-popover" />
 
-`defineLinkPopover()` holds whether the link editor is open, with `openLinkEditor()`, `closeLinkEditor()` and `isLinkEditorOpen(state)`, and binds ⌘K (`defineLinkPopover({ key })` sets another). `@editor-components/link-popover/react` adds `useLinkPopover()` and the unstyled `LinkPopover.*` parts.
+`defineLinkPopover()` holds whether the link editor is open, with `openLinkEditor()`, `closeLinkEditor()` and `isLinkEditorOpen(state)`, and binds ⌘K to the named command `editLink`: `editLink.bind(["Mod-Shift-k"])` moves it and `editLink.bind([])` takes it off (see [Keymap](/docs/keymap/)). `@editor-components/link-popover/react` adds `useLinkPopover()` and the unstyled `LinkPopover.*` parts.
 
 </TabPanel>
 

@@ -45,7 +45,7 @@ A command keeps a ProseMirror package's name only with that package's signature.
 
 ## Keys
 
-Keys bind to named commands, not to functions, so a key, a button and a phone's return key run the same handlers. `command.bind(keys)` moves a command to other keys, a key bound to `null` reaches no keymap below it, and priority decides who gets a key first. A key behaviour, such as `sendOnModEnter()`, is a small extension that binds one command, named `<command>On<Key>()` for what it does. See [Keymap](/docs/keymap/).
+Keys bind to named commands, not to functions, so a key, a button and a phone's return key run the same handlers. `command.bind(keys)` moves a command to other keys, a key bound to `null` reaches no keymap below it, and priority decides who gets a key first. A key behaviour, such as `sendOnModEnter()`, is a small extension that binds one command, named `<command>On<Key>()` for what it does. See [Keymap](/docs/keymap/). A feature's own shortcut is a named command too, never a `key` option: ⌘K is `editLink`, ⌘/ `showBlockMenu`, ⌘⌥E `makeInlineMath`, ⌘⇧H `toggleHighlight`, Alt+F10 `focusToolbar`, each moved with `bind` and read back with `keysOf(state, command)`.
 
 ## Reading state
 
@@ -67,7 +67,13 @@ Headless parts are grouped under the feature's name, such as `Toolbar.Root` and 
 <TableControls.Root value={useTableControls()}>…</TableControls.Root>
 ```
 
-Parts render no classes. Each has `data-slot="<feature>-<part>"`, and state a style depends on is a `data-*` attribute, such as `data-highlighted`.
+Parts render no classes. One `data-*` convention covers parts, node views, `toDOM` and the stylesheets:
+
+- An element that draws a node has `data-node="<node name>"`, the ProseMirror name: `<aside data-node="callout">`, `[data-node="checklist_item"]`.
+- A part, inside a node or beside it, has `data-slot="<feature>-<part>"`: `checklist-box`, `mention-icon`, `media-block`, `autocomplete-item`.
+- Every other `data-*` is a state or a value, such as `data-highlighted`, `data-checked="true"` or `data-kind="person"`.
+
+`npm run check` in the editor's repository fails on a bare flag that isn't a known state.
 
 ## Popovers
 

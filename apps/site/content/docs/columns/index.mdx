@@ -84,7 +84,7 @@ Columns are made by dragging. With a [block handle](/docs/block-handle/), drag a
 
 <AttrTable head={["Key", "Result"]} rows={api.columnsKeys} />
 
-The nodes are `column_list`, a row of two or more columns, and `column`, which holds blocks. A column's `width` is its share of the row, between 0 and 1, or `null` for an equal share. Columns don't nest. In HTML a row is `<div data-column-list>` and a column `<div data-column data-width="0.5">`.
+The nodes are `column_list`, a row of two or more columns, and `column`, which holds blocks. A column's `width` is its share of the row, between 0 and 1, or `null` for an equal share. Columns don't nest. In HTML a row is `<div data-node="column_list">` and a column `<div data-node="column" data-width="0.5">`.
 
 `content.css` lays them out from the `--editor-column-*` tokens: the gap, the line shown where a dragged block will go (`[data-column-drop="left"]` or `"right"` on that block), and the resize handle. Below 40rem the columns stand one under another.
 

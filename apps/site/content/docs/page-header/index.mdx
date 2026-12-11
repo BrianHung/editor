@@ -74,7 +74,7 @@ const extension = definePage({ title: "Untitled" });
 ```
 
 ```tsx
-<PageEditor extension={extension} header={<PageHeader />} defaultContent="<h1 data-page-title>Field notes</h1><p></p>">
+<PageEditor extension={extension} header={<PageHeader />} defaultContent='<h1 data-node="title">Field notes</h1><p></p>'>
   <PageSettingsMenu />
 </PageEditor>
 ```
@@ -96,7 +96,7 @@ pageAttrsOf(view.state).font; // "serif"
 
 <AttrTable head={["Setting", "Default", "What it does"]} rows={api.pageAttrs} />
 
-The editor's element gets `data-font` and `data-small-text`, which the stylesheet reads. The title is a mark-free `<h1 data-page-title>`; HTML without one puts its first line of text in the title.
+The editor's element gets `data-font` and `data-small-text`, which the stylesheet reads. The title is a mark-free `<h1 data-node="title">`; HTML without one puts its first line of text in the title.
 
 <AttrTable head={["Token", "Default", "What it is"]} rows={api.pageHeaderTokens} />
 
