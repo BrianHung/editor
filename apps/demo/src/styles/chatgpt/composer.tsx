@@ -28,6 +28,8 @@ import {
   EditorMenuTrigger,
 } from "@/components/ui/editor-menu";
 import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { useFilePicker } from "@/lib/file-picker";
+import { demoUpload } from "@/lib/upload";
 import type { StyleComposerProps } from "../style";
 import { HOVER } from "./colors";
 import { ChatGPTMention, ChatGPTMenus, type Command, defineChatGPTMenus, EFFORTS, insertApp, SearchHint, TOOLS, type Tool } from "./menus";
@@ -38,6 +40,9 @@ const ICON = `inline-flex size-9 flex-none items-center justify-center rounded-f
 /** Send and voice: a filled circle, which doesn't shrink as it's pressed. */
 const SEND = `ml-1 size-(--editor-send-size) active:scale-100 ${RING} focus-visible:ring-offset-1 disabled:opacity-50`;
 const OPEN = "data-popup-open:bg-[light-dark(rgb(0_0_0/0.05),rgb(255_255_255/0.1))]";
+/** Where the box's files go: the demo's stand-in for ChatGPT's storage. */
+const upload = demoUpload();
+
 const MODELS = [
   { id: "gpt-6.2", label: "GPT-6.2" },
   { id: "gpt-6", label: "GPT-6" },
@@ -98,8 +103,11 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
           onSend={onSend}
           emoji={false}
           menuSide={menuSide}
+          upload={upload}
           className="flex-row flex-wrap items-center border-0"
         >
+          {/* Files above the row, as ChatGPT's: a row of their own. */}
+          <MessageComposer.Attachments className="order-first mx-[10px] mt-[7px] mb-1 basis-full" />
           <MessageComposer.Start className="contents">
             <PlusMenu anchor={box} side={menuSide} finalFocus={backToText} onTool={setTool} effort={effort} onEffortChange={setEffort} />
             {tool && <ToolPill tool={tool} onRemove={() => setTool(null)} />}
@@ -174,9 +182,11 @@ function PlusMenu({
   onEffortChange: (effort: number) => void;
 }) {
   const view = useEditorView();
+  const [pickFiles, picker] = useFilePicker();
   const pick = (picked: Tool) => {
     if (picked.kind === "tool") onTool(picked);
     else if (picked.kind === "app" && view) insertApp(picked, view);
+    else if (picked.id === "files") pickFiles();
   };
   return (
     <EditorMenu>
@@ -211,6 +221,7 @@ function PlusMenu({
         ))}
         <SearchHint />
       </EditorMenuContent>
+      {picker}
     </EditorMenu>
   );
 }

@@ -4,9 +4,11 @@ import { openSlashMenu } from "@editor-components/composer";
 import { useCommand, useEditorState } from "@editor-components/react";
 import * as React from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
-import { MessageComposer, useComposer } from "@/components/message-composer";
+import { MessageComposer } from "@/components/message-composer";
+import { useFilePicker } from "@/lib/file-picker";
 import { demoUpload } from "@/lib/upload";
 
 const people = [
@@ -15,7 +17,42 @@ const people = [
   { id: "alan", name: "Alan Turing", detail: "Research" },
 ];
 
+const MODELS = ["Fast", "Balanced", "Thorough"];
+
+/**
+ * The app's own model dropdown, placed in the box like any other child: a Base UI menu of the app's,
+ * not a part of the composer. Sending reads it.
+ */
+function ModelDropdown({ value, onChange }: { value: string; onChange: (model: string) => void }) {
+  return (
+    <EditorMenu>
+      <EditorMenuTrigger
+        aria-label={`Model: ${value}`}
+        className="inline-flex h-8 items-center gap-1 rounded-full px-3 text-muted-foreground text-sm hover:bg-muted"
+      >
+        {value}
+        <EditorIcons.chevronDown aria-hidden className="size-3" />
+      </EditorMenuTrigger>
+      <EditorMenuContent side="top" align="end" className="w-40">
+        <EditorMenuRadioGroup value={value} onValueChange={(model) => onChange(model as string)}>
+          {MODELS.map((model) => (
+            <EditorMenuRadioItem key={model} value={model}>
+              {model}
+            </EditorMenuRadioItem>
+          ))}
+        </EditorMenuRadioGroup>
+      </EditorMenuContent>
+    </EditorMenu>
+  );
+}
+
+/**
+ * The box is a provider: `MessageComposer` owns the editor and the key that sends, and everything
+ * inside is placed by you. Here the tray of files, the text, a button that picks files, one that
+ * opens the `/` menu, the app's own model dropdown, and send.
+ */
 export function MessageComposerDemo() {
+  const [model, setModel] = React.useState("Balanced");
   const [messages, setMessages] = React.useState<string[]>([]);
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
@@ -25,14 +62,26 @@ export function MessageComposerDemo() {
           {text}
         </p>
       ))}
-      <MessageComposer placeholder="Message" onSend={({ text }) => setMessages((m) => [...m, text])}>
+      <MessageComposer
+        placeholder="Message"
+        upload={upload}
+        onSend={({ text, attachments }) =>
+          setMessages((m) => [...m, [text, ...attachments.map((a) => `📎 ${a.file.name}`), `(${model})`].filter(Boolean).join("\n")])
+        }
+      >
+        <MessageComposer.Attachments />
         <MessageComposer.Content />
         <MessageComposer.Footer>
-          <MessageComposer.Start />
-          <MessageComposer.End>
+          <MessageComposer.Start>
+            <AttachButton />
+            <SlashButton />
+          </MessageComposer.Start>
+          <MessageComposer.End className="gap-1">
+            <ModelDropdown value={model} onChange={setModel} />
             <MessageComposer.Send />
           </MessageComposer.End>
         </MessageComposer.Footer>
+        <SlashMenu />
         <MentionMenu people={people} />
       </MessageComposer>
     </div>
@@ -148,29 +197,19 @@ export function MenuAnchorDemo() {
 
 /** A button of the app's own that picks files for the tray, through `useComposer().addFiles`. */
 function AttachButton() {
-  const { addFiles } = useComposer();
-  const input = React.useRef<HTMLInputElement>(null);
+  const [pick, input] = useFilePicker();
   return (
     <>
       <button
         type="button"
         aria-label="Attach files"
         onMouseDown={(e) => e.preventDefault()}
-        onClick={() => input.current?.click()}
+        onClick={pick}
         className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
       >
         <EditorIcons.plus className="size-4" />
       </button>
-      <input
-        ref={input}
-        type="file"
-        multiple
-        hidden
-        onChange={(e) => {
-          addFiles(e.target.files ?? []);
-          e.target.value = "";
-        }}
-      />
+      {input}
     </>
   );
 }

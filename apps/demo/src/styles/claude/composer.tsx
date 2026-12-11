@@ -62,6 +62,8 @@ import {
 } from "@/components/ui/editor-menu";
 import { defineMessage, MessageComposer, useComposer } from "@/components/message-composer";
 import { cn } from "@/lib/utils";
+import { useFilePicker } from "@/lib/file-picker";
+import { demoUpload } from "@/lib/upload";
 import type { StyleComposerProps } from "../style";
 import { HOVER, MUTED, TEXT } from "./colors";
 
@@ -302,7 +304,7 @@ function ClaudeCompletions() {
  * The `+` menu: files, Drive, then design systems, plugins and devices, then research. With `phone`,
  * on a phone it also has what the box's row leaves out there: Dictate.
  */
-function AddMenu({ trigger, side = "bottom", phone }: { trigger: string; side?: "top" | "bottom"; phone?: boolean }) {
+function AddMenu({ trigger, side = "bottom", phone, onUpload }: { trigger: string; side?: "top" | "bottom"; phone?: boolean; onUpload?: () => void }) {
   return (
     <EditorMenu>
       <Tip label="Add files, connectors, and more" keys="/">
@@ -312,7 +314,7 @@ function AddMenu({ trigger, side = "bottom", phone }: { trigger: string; side?: 
         </EditorMenuTrigger>
       </Tip>
       <EditorMenuContent side={side} className="w-[311px]">
-        <EditorMenuItem icon={<SFPaperclip size={16} />} shortcut="⌘U">
+        <EditorMenuItem icon={<SFPaperclip size={16} />} shortcut="⌘U" onClick={onUpload}>
           Upload or add files
         </EditorMenuItem>
         {/* Connect sits 8px from the row's end, inside the label, which clips what passes its edge. */}
@@ -377,6 +379,17 @@ function AddMenu({ trigger, side = "bottom", phone }: { trigger: string; side?: 
         )}
       </EditorMenuContent>
     </EditorMenu>
+  );
+}
+
+/** The `+` menu in the box, whose Upload picks files for its tray. */
+function UploadingAddMenu() {
+  const [pick, picker] = useFilePicker();
+  return (
+    <>
+      <AddMenu trigger={ICON} phone onUpload={pick} />
+      {picker}
+    </>
   );
 }
 
@@ -591,6 +604,9 @@ export interface ClaudeComposerProps extends StyleComposerProps {
   docked?: boolean;
 }
 
+/** Where the box's files go: the demo's stand-in for Claude's storage. */
+const upload = demoUpload();
+
 export function ClaudeComposer({ placeholder = "How can I help you today?", onSend, docked, children }: ClaudeComposerProps) {
   const [extension] = useState(claudeMessage);
   if (docked)
@@ -601,8 +617,11 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
         extension={extension}
         emoji={false}
         menuAnchor="box"
-        className="w-full flex-row items-end border-0 [--editor-composer-gap:0px] [--editor-send-disabled-background:transparent] [--editor-send-disabled-display:inline-flex]"
+        upload={upload}
+        className="w-full flex-row items-end border-0 data-attachments:flex-wrap [--editor-composer-gap:0px] [--editor-send-disabled-background:transparent] [--editor-send-disabled-display:inline-flex]"
       >
+        {/* Files above the line, on a row of their own while there are any. */}
+        <MessageComposer.Attachments className="order-first mx-1.5 mb-1 basis-full" />
         <MessageComposer.Content className="px-1.5 py-[3.5px]" />
         <MessageComposer.Send className="ml-2">
           <DockedSendIcon />
@@ -612,11 +631,20 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
       </MessageComposer>
     );
   return (
-    <MessageComposer placeholder={placeholder} onSend={onSend} extension={extension} emoji={false} menuAnchor="box" className="min-h-[103px] w-full border-0">
+    <MessageComposer
+      placeholder={placeholder}
+      onSend={onSend}
+      extension={extension}
+      emoji={false}
+      menuAnchor="box"
+      upload={upload}
+      className="min-h-[103px] w-full border-0"
+    >
+      <MessageComposer.Attachments className="mx-1" />
       <MessageComposer.Content className="pt-[3.3px]" />
       <MessageComposer.Footer>
         <MessageComposer.Start className="gap-2" style={{ color: TEXT }}>
-          <AddMenu trigger={ICON} phone />
+          <UploadingAddMenu />
           {/* On a phone, Dictate goes to the + menu, and the model comes into the row from under the box. */}
           <span className="ml-auto flex items-center gap-2 @max-[400px]/claude-box:hidden">
             <Dictate />

@@ -22,9 +22,14 @@ import { restyle, TEXT_BLOCKS } from "@/components/ui/block-types";
 import { FormattingToolbar, markTypes, toolbarButton } from "@/components/ui/formatting-toolbar";
 import { defineMessage, MessageComposer, useComposer } from "@/components/message-composer";
 import { MenuAnchor } from "@/components/ui/autocomplete-menu";
+import { useFilePicker } from "@/lib/file-picker";
+import { demoUpload } from "@/lib/upload";
 import type { StyleComposerProps } from "../style";
 import { loadDirectory, SlackMenus, slackSource } from "./menus";
 import { type Tip, Tips, WithTip } from "./tips";
+
+/** Where the box's files go: the demo's stand-in for Slack's storage. */
+const upload = demoUpload();
 
 /** A line between groups of buttons: 1px of --editor-toolbar-border, 20px tall. */
 const DIVIDER_LINE = "h-5 w-px flex-none bg-editor-toolbar-border";
@@ -71,9 +76,17 @@ export function SlackComposer({ placeholder = "Message #general", onSend, childr
       <Tips>
         {/* The hint under the box shows while it has focus; the room under the box is its. */}
         <div className="group/slack-input @container relative pb-5">
-          <MessageComposer placeholder={placeholder} onSend={onSend} extension={extension} className="focus-within:shadow-[0_1px_2px_rgb(0_0_0/0.047)]">
+          <MessageComposer
+            placeholder={placeholder}
+            onSend={onSend}
+            extension={extension}
+            upload={upload}
+            className="focus-within:shadow-[0_1px_2px_rgb(0_0_0/0.047)]"
+          >
             {formatting && <Formatting />}
             <MessageComposer.Content ref={setText} className="min-h-[38.5px] py-2" />
+            {/* Files pasted, dropped or attached sit under the text, as Slack's do. */}
+            <MessageComposer.Attachments className="mx-2" />
             <MessageComposer.Footer className="px-1.5 py-1.5">
               <MessageComposer.Start>
                 <Actions formatting={formatting} onFormatting={() => setFormatting((on) => !on)} />
@@ -268,6 +281,7 @@ const ICON =
 
 function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatting: () => void }) {
   const run = useCommand();
+  const [pick, picker] = useFilePicker();
   // A shortcut starts the message, so it's offered only while the box is empty.
   const empty = useEditorState((state) => !state.doc.textContent);
   return (
@@ -276,11 +290,14 @@ function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatti
         <button
           type="button"
           aria-label="Attach"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={pick}
           className={`${ICON} -mr-0.5 rounded-full bg-[light-dark(rgb(29_28_29/0.06),rgb(248_248_248/0.06))] hover:bg-[light-dark(rgb(29_28_29/0.06),rgb(248_248_248/0.06))] hover:[background-image:linear-gradient(light-dark(rgb(29_28_29/0.22),rgb(248_248_248/0.08)),light-dark(rgb(29_28_29/0.22),rgb(248_248_248/0.08)))]`}
         >
           <EditorIcons.plus className="size-[16px]" />
         </button>
       </WithTip>
+      {picker}
       <WithTip tip={{ label: formatting ? "Hide formatting" : "Show formatting" }}>
         <button
           type="button"

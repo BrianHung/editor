@@ -196,3 +196,21 @@ for (const phone of [true, false])
       await expect(page.getByRole("menuitem", { name: "Dictate" })).toBeVisible({ visible: phone });
     });
   });
+
+test("Slack, ChatGPT and Claude: a pasted file goes to the box's tray, and leaves with Remove", async ({ page }) => {
+  for (const [style, placeholder] of [
+    ["Slack", "Message #general"],
+    ["ChatGPT", "Ask ChatGPT"],
+    ["Claude", "How can I help you today?"],
+  ] as const) {
+    const { composer } = await scene(page, style);
+    const text = composer.getByRole("textbox", { name: placeholder });
+    await text.click();
+    await transfer(text, "paste", [{ name: "photo.png", type: "image/png" }]);
+    const tray = composer.getByRole("list", { name: "Attachments" });
+    await expect(tray.getByRole("listitem", { name: "photo.png" })).toBeVisible();
+    expect(await inside(tray, composer)).toBe(true);
+    await tray.getByRole("button", { name: "Remove photo.png" }).click();
+    await expect(tray).toHaveCount(0);
+  }
+});
