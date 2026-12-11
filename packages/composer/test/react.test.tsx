@@ -1,6 +1,7 @@
 import { defineBasicExtension } from "@editor-components/extensions/basic";
-import { useEditorView } from "@editor-components/react";
+import { useEditorState, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { Profiler } from "react";
 import { Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
@@ -165,6 +166,47 @@ test("the tray is a list of the files, each named, with its size, progress and a
   await settle();
   expect(onSend.mock.calls[0]?.[0].attachments.map((a: { src: string }) => a.src)).toEqual(["https://files/cat"]);
   expect(screen.queryByRole("list")).toBeNull();
+});
+
+/** Counts the editor's states it is drawn with: one more for each commit of the editor. */
+let editorRenders = 0;
+function EditorRenders() {
+  useEditorState((state) => state);
+  editorRenders++;
+  return null;
+}
+
+test("an upload's progress redraws its bar, not the editor: no transaction, no commit, no render of the text", async () => {
+  let report = (_: number) => {};
+  const upload = vi.fn(
+    (_: File, { onProgress }: { onProgress: (p: { loaded: number; total: number }) => void }) =>
+      new Promise<{ src: string }>(() => (report = (loaded) => onProgress({ loaded, total: 100 }))),
+  );
+  let content = 0;
+  let bar = 0;
+  render(
+    <Composer.Root extension={extension} placeholder="Message" upload={upload}>
+      <Probe />
+      <EditorRenders />
+      <Profiler id="tray" onRender={() => bar++}>
+        <Composer.Attachments />
+      </Profiler>
+      <Profiler id="content" onRender={() => content++}>
+        <Composer.Content />
+      </Profiler>
+      <Picker files={[file("notes.txt")]} />
+    </Composer.Root>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Attach" }));
+  await settle();
+  const [state, renders, contents, bars] = [view.state, editorRenders, content, bar];
+  for (const loaded of [10, 40, 70]) await act(async () => report(loaded));
+  expect(screen.getByRole("progressbar", { name: "Uploading notes.txt" }).getAttribute("value")).toBe("0.7");
+  // Three ticks: the bar drew each, and the editor none.
+  expect(bar - bars).toBe(3);
+  expect(view.state).toBe(state);
+  expect(editorRenders - renders).toBe(0);
+  expect(content - contents).toBe(0);
 });
 
 test("a failed upload says so, and Retry uploads it again", async () => {

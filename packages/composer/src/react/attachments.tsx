@@ -1,4 +1,4 @@
-import { type Attachment as AttachmentValue, attachmentsOf, removeAttachment, retryAttachment } from "@editor-components/composer";
+import { type Attachment as AttachmentValue, attachmentsOf, removeAttachment, retryAttachment, uploadProgressOf } from "@editor-components/composer";
 import { defineKeymap, Priority, withPriority } from "@editor-components/core";
 import { formatFileSize } from "@editor-components/media";
 import { useEditorState, useEditorView, useExtension } from "@editor-components/react";
@@ -15,6 +15,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { ComposerLabels } from "./labels";
 
@@ -238,20 +239,28 @@ export const AttachmentSize = forwardRef<HTMLSpanElement, ComponentPropsWithoutR
   );
 });
 
+/**
+ * How far this file's upload has got, 0 to 1, or null until it says. It reads the composer's
+ * progress store (`uploadProgressOf`), not the editor's state: a tick redraws only what calls this.
+ */
+export function useAttachmentProgress(): number | null {
+  const { attachment } = useAttachment();
+  const store = useEditorState(uploadProgressOf);
+  return useSyncExternalStore(
+    store.subscribe,
+    () => store.get(attachment.id),
+    () => null,
+  );
+}
+
 /** A `<progress>` while it uploads, indeterminate until the upload says how far it has got. */
 export const AttachmentProgress = forwardRef<HTMLProgressElement, ComponentPropsWithoutRef<"progress">>(function AttachmentProgress(props, ref) {
   const { attachment, name } = useAttachment();
+  const progress = useAttachmentProgress();
   const labels = useContext(ComposerLabels);
   if (attachment.status !== "uploading") return null;
   return (
-    <progress
-      data-slot="composer-attachment-progress"
-      aria-label={`${labels.uploading} ${name}`}
-      max={1}
-      value={attachment.progress ?? undefined}
-      {...props}
-      ref={ref}
-    />
+    <progress data-slot="composer-attachment-progress" aria-label={`${labels.uploading} ${name}`} max={1} value={progress ?? undefined} {...props} ref={ref} />
   );
 });
 

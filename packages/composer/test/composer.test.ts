@@ -21,6 +21,7 @@ import {
   newLine,
   send,
   sendMessage,
+  uploadProgressOf,
 } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -167,8 +168,11 @@ test("files go in the tray, not the text, and upload as they go: progress, then 
   expect(isEmpty(view.state)).toBe(false);
   await settle();
   expect(calls.map((c) => c.file.name)).toEqual(["a.txt", "b.png"]);
+  // Progress is not state: a tick makes no transaction, and the store has it.
+  const before = view.state;
   calls[0]?.progress(42.4);
-  expect(attachmentsOf(view.state)[0]?.progress).toBe(0.42);
+  expect(view.state).toBe(before);
+  expect(uploadProgressOf(view.state).get(attachmentsOf(view.state)[0]?.id ?? "")).toBe(0.42);
   calls[0]?.land("https://files/a");
   await settle();
   expect(statuses(view.state)).toEqual(["a.txt done", "b.png uploading"]);

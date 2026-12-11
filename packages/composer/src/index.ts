@@ -36,12 +36,42 @@ export interface Attachment {
   file: File;
   /** An object URL of an image, for its thumbnail; null for other files. The app's once sent. */
   preview: string | null;
-  /** `uploading` while the upload runs, `failed` when it rejected, `done` once in (at once, with no `upload`). */
+  /**
+   * `uploading` while the upload runs, `failed` when it rejected, `done` once in (at once, with no
+   * `upload`). How far an upload has got is not here: it changes too often to be state
+   * (`uploadProgressOf`).
+   */
   status: "uploading" | "failed" | "done";
-  /** The share uploaded, 0 to 1, once the upload has said. */
-  progress: number | null;
   /** Where the upload put the file; null with no `upload`, for the app to send the file itself. */
   src: string | null;
+}
+
+/**
+ * How far each upload in the tray has got, 0 to 1, or null until it says. Transient, like presence:
+ * not in the editor's state, so a tick never makes a transaction or redraws the editor. Subscribe to
+ * it (`useSyncExternalStore(progress.subscribe, () => progress.get(id))`) to draw a bar.
+ */
+export interface UploadProgress {
+  get(id: string): number | null;
+  /** Calls `listener` whenever any upload's progress changes; returns the unsubscribe. */
+  subscribe(listener: () => void): () => void;
+}
+
+/** The store behind `UploadProgress`, which the plugin view writes as uploads report. */
+class ProgressStore implements UploadProgress {
+  private values = new Map<string, number>();
+  private listeners = new Set<() => void>();
+  get = (id: string): number | null => this.values.get(id) ?? null;
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => void this.listeners.delete(listener);
+  };
+  set(id: string, value: number | null) {
+    if (this.get(id) === value) return;
+    if (value === null) this.values.delete(id);
+    else this.values.set(id, value);
+    for (const listener of this.listeners) listener();
+  }
 }
 
 /** What `onSend` is given. */
@@ -126,6 +156,8 @@ interface PluginState {
   /** Whether there is an `onEditLast`, and how many times `editLast()` ran. */
   editsLast: boolean;
   editLasts: number;
+  /** How far the uploads have got: the same store for the editor's life, written outside transactions. */
+  progress: ProgressStore;
 }
 
 const key = new PluginKey<PluginState>("composer");
@@ -143,7 +175,7 @@ const attached = defineEffect<readonly Attachment[]>();
 /** A file out of it. */
 const detached = defineEffect<string>();
 /** An upload's news: how far it has got, that it is in, that it failed, or that it starts again. */
-const uploaded = defineEffect<{ id: string } & Partial<Pick<Attachment, "status" | "progress" | "src">>>();
+const uploaded = defineEffect<{ id: string } & Partial<Pick<Attachment, "status" | "src">>>();
 
 /** A transaction that only changes the box's own state: not an edit, so not an undo step. */
 const ui = (tr: Transaction) => tr.setMeta("addToHistory", false);
@@ -155,6 +187,11 @@ export function composerOf(state: EditorState): ComposerState | null {
   const value = key.getState(state);
   return value ? { pending: !!value.pending, attachments: value.attachments ?? none, editing: value.editing } : null;
 }
+
+const noProgress: UploadProgress = { get: () => null, subscribe: () => () => {} };
+
+/** How far each upload in the tray has got: a store to subscribe to, the same one for the editor's life. */
+export const uploadProgressOf = (state: EditorState): UploadProgress => key.getState(state)?.progress ?? noProgress;
 
 /** The files in the tray: none without `defineComposer`'s `attachments`. */
 export const attachmentsOf = (state: EditorState): readonly Attachment[] => key.getState(state)?.attachments ?? none;
@@ -223,7 +260,6 @@ export const addAttachments =
           file,
           preview: file.type.startsWith("image/") ? URL.createObjectURL(file) : null,
           status: "uploading",
-          progress: null,
           src: null,
         }),
       );
@@ -246,7 +282,7 @@ export const retryAttachment =
   (id: string): Command =>
   (state, dispatch) => {
     if (!attachmentsOf(state).some((a) => a.id === id && a.status === "failed")) return false;
-    dispatch?.(ui(addEffects(state.tr, uploaded.of({ id, status: "uploading", progress: null }))));
+    dispatch?.(ui(addEffects(state.tr, uploaded.of({ id, status: "uploading" }))));
     return true;
   };
 
@@ -307,9 +343,17 @@ class ComposerView {
     for (const a of attachmentsOf(this.view.state)) if (a.preview) URL.revokeObjectURL(a.preview);
   }
 
+  /** How far the uploads have got: the store in the plugin's state, the same for the editor's life. */
+  private get progress() {
+    const value = key.getState(this.view.state);
+    if (!value) throw new Error("The composer's plugin view outlived its plugin.");
+    return value.progress;
+  }
+
   /** Start the uploads the tray wants, stop those it no longer has, and let go of removed previews. */
   private sync(before: readonly Attachment[], now: readonly Attachment[], sent?: Sent | null) {
     const ids = new Set(now.map((a) => a.id));
+    for (const a of before) if (!ids.has(a.id)) this.progress.set(a.id, null);
     for (const [id, controller] of this.running)
       if (!ids.has(id)) {
         controller.abort();
@@ -330,16 +374,20 @@ class ComposerView {
       view.dispatch(ui(addEffects(view.state.tr, uploaded.of({ id, ...news }))));
     };
     if (!upload) return report({ status: "done" });
+    const progress = this.progress;
+    // From nothing, on a retry too.
+    progress.set(id, null);
     const controller = new AbortController();
     const { signal } = controller;
     this.running.set(id, controller);
     let last = -1;
     const onProgress = ({ loaded, total }: MediaUploadProgress) => {
-      // Whole percents, as a media block's: a transaction per packet would be too many.
+      // Whole percents, as a media block's: a redraw per packet would be too many.
       const percent = Math.round((total > 0 ? Math.min(1, Math.max(0, loaded / total)) : 0) * 100);
       if (signal.aborted || percent === last) return;
       last = percent;
-      report({ progress: percent / 100 });
+      // Not a transaction: a tick redraws the bar that shows it, not the editor.
+      progress.set(id, percent / 100);
     };
     const settle = (news: Omit<Parameters<typeof uploaded.of>[0], "id">) => {
       if (signal.aborted) return;
@@ -349,8 +397,14 @@ class ComposerView {
     Promise.resolve()
       .then(() => upload(attachment.file, { onProgress, signal }))
       .then(
-        ({ src }) => settle({ status: "done", progress: 1, src }),
-        () => settle({ status: "failed", progress: null }),
+        ({ src }) => {
+          if (!signal.aborted) progress.set(id, 1);
+          settle({ status: "done", src });
+        },
+        () => {
+          if (!signal.aborted) progress.set(id, null);
+          settle({ status: "failed" });
+        },
       );
   }
 
@@ -401,6 +455,7 @@ function composerPlugin(options: ComposerOptions) {
         cancels: 0,
         editsLast: !!options.onEditLast,
         editLasts: 0,
+        progress: new ProgressStore(),
       }),
       apply(tr, value) {
         const sent = effectOf(tr, sending);

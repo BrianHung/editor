@@ -62,7 +62,7 @@ export function Prompt({ send, upload }: { send: (message: Message, model: strin
 | `Composer.Send` | `button` | Named Send, or Save while editing; disabled while empty, pending, uploading or disabled. Keeps focus in the text. |
 | `Composer.Cancel` | `button` | Rendered only while editing; runs `onCancel`. |
 | `Composer.Attachments` | `div role="list"` | The tray, drawn while it has files. Children: a function of each attachment; a `Composer.Attachment` by default. |
-| `Composer.Attachment` | `div role="listitem"` | One file, named by it, with `data-status` (`uploading`, `failed`, `done`) and `data-image`. Inside: `AttachmentPreview`, `AttachmentName`, `AttachmentSize`, `AttachmentProgress` (a `<progress>`), `AttachmentError` (an alert), `AttachmentRetry` and `AttachmentRemove` (named "Remove" and the file). `useAttachment()` reads it. |
+| `Composer.Attachment` | `div role="listitem"` | One file, named by it, with `data-status` (`uploading`, `failed`, `done`) and `data-image`. Inside: `AttachmentPreview`, `AttachmentName`, `AttachmentSize`, `AttachmentProgress` (a `<progress>`, from `useAttachmentProgress()`), `AttachmentError` (an alert), `AttachmentRetry` and `AttachmentRemove` (named "Remove" and the file). `useAttachment()` reads it. |
 
 `useComposer()` gives `isEmpty`, `isMultiline`, `isPending`, `isEditing`, `isFocused`, `isDisabled`, `canSend`, `menuAnchor`, `attachments`, and `send()`, `cancel()`, `clear()`, `focus()`, `setContent(content)`, `addFiles(files)`, `removeAttachment(id)` and `retry(id)`. `ComposerLabels` names the buttons and the tray in another language.
 
@@ -111,7 +111,7 @@ Menus that complete `@`, `/` and `:` bind Enter and Escape at a higher priority,
 
 Files are the box's state, not its text: they never become nodes, and undo doesn't touch them. With `upload` (or `attachments`), files pasted or dropped go to the tray, ahead of a media block's file handlers, and `addFiles` adds a picker's. Each uploads as it goes in, through the same `MediaUpload` an app gives `defineMediaUpload`: report `onProgress`, stop when `signal` aborts (the file was removed), resolve with `{ src }`. Send waits until every file is in; `onSend`'s message has `attachments`, and a send that fails brings them back with the text. ← or ↑ at the start of the text goes into the tray; there the arrows, Home and End move, Backspace or Delete removes a file, and → past the last, or Escape, goes back.
 
-Without React: `defineComposer({ attachments: { upload } })`, `addAttachments(files)`, `removeAttachment(id)`, `retryAttachment(id)` and `attachmentsOf(state)`.
+Without React: `defineComposer({ attachments: { upload } })`, `addAttachments(files)`, `removeAttachment(id)`, `retryAttachment(id)` and `attachmentsOf(state)`. How far each upload has got is not in the editor's state, so a tick never redraws the editor: `uploadProgressOf(state)` is a store to subscribe to (`get(id)`, `subscribe(listener)`).
 
 ### On a phone
 
@@ -121,8 +121,8 @@ No part checks the viewport. Put the controls in `Start` and `End`, and move the
 
 | Import | Contents |
 |---|---|
-| `@editor-components/composer` | `defineComposer`, `composerPresets`, `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`, `composerOf`, `isEmpty`, `isPending`, `attachmentsOf`, `send`, `cancel`, `editLast`, `addAttachments`, `removeAttachment`, `retryAttachment`, `openMenu`, `openSlashMenu`, `openMentionMenu`, `openEmojiMenu` |
-| `@editor-components/composer/react` | `Composer.*`, `useComposer`, `useAttachment`, `ComposerLabels` |
+| `@editor-components/composer` | `defineComposer`, `composerPresets`, `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`, `composerOf`, `isEmpty`, `isPending`, `attachmentsOf`, `uploadProgressOf`, `send`, `cancel`, `editLast`, `addAttachments`, `removeAttachment`, `retryAttachment`, `openMenu`, `openSlashMenu`, `openMentionMenu`, `openEmojiMenu` |
+| `@editor-components/composer/react` | `Composer.*`, `useComposer`, `useAttachment`, `useAttachmentProgress`, `ComposerLabels` |
 
 ## License
 
