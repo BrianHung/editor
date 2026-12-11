@@ -180,7 +180,7 @@ The layers, from the bottom up. The [README](README.md) lists every package.
 
 ## ProseMirror internals we depend on
 
-Everything else uses ProseMirror's public API. These two don't, because nothing public does the job. Each
+Everything else uses ProseMirror's public API. These three don't, because nothing public does the job. Each
 is in one helper, so an upgrade that changes it breaks in one place:
 
 - **`view.input.lastClick`** (prosemirror-view), in `lastClick` in `core`'s click count. The view
@@ -192,6 +192,12 @@ is in one helper, so an upgrade that changes it breaks in one place:
   caption. The caption groups its keys into undo steps the way the text does, so it reads the
   history plugin's delay rather than guessing it. Without a history plugin it uses 500ms,
   prosemirror-history's default.
+- **The side the view draws a cursor on** (prosemirror-view's `selectionToDOM`), in `math`'s
+  in-place editing. Beside an inline equation and at the near end of its source are one DOM
+  position with two sides, and the view always leans into the node before (`domFromPos(pos, -1)`)
+  with no way to ask for the other. So the plugin view's `update`, after the view has drawn the
+  selection, collapses the DOM selection onto the side the cursor belongs on, only when it isn't
+  there already; the view reads that back as the same position, so the state doesn't change.
 
 ## The docs
 

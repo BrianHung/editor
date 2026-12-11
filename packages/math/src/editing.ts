@@ -328,7 +328,9 @@ export const mathEditingPlugin = (edit: MathEditMode) =>
     },
     // In place, the browser's cursor beside an equation and at the near end of its source are the
     // same DOM position to ProseMirror, which then leaves it where it was: the cursor going in or
-    // out of an inline equation is put where it belongs, so typing lands on the right side.
+    // out of an inline equation is put where it belongs, so typing lands on the right side. The
+    // view draws a cursor leaning into the node before it, with no public way to pick the side,
+    // so this writes the DOM selection after the view has drawn it (DESIGN.md, internals).
     view: () => ({
       update(view, prev) {
         const { selection } = view.state;
