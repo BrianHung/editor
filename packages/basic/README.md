@@ -17,7 +17,7 @@ import { createState } from "@editor-components/core";
 const state = createState(defineBasicExtension());
 ```
 
-`defineBasicExtension()` has every block and mark in `@editor-components/extensions` except callouts, code blocks, the keys that move and duplicate blocks, the gap cursor, where a drag will drop, a click below the last block to keep writing, and copy and paste with Word, Google Docs and Notion. Callouts, alignment, a trailing paragraph, placeholders, focus mode, typography and Markdown paste are opt-in. For a smaller editor, pick extensions from `@editor-components/extensions` instead.
+`defineBasicExtension()` has every block and mark in `@editor-components/extensions` but callouts, and code blocks, the keys that move and duplicate blocks, the gap cursor, where a drag will drop, a click below the last block to keep writing, and copy and paste with Word, Google Docs and Notion. Callouts, alignment, a trailing paragraph, placeholders, focus mode, typography and Markdown paste are opt-in. For a smaller editor, pick extensions from `@editor-components/extensions` instead.
 
 Options:
 
