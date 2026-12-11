@@ -1,0 +1,124 @@
+import type { MediaUpload } from "@editor-components/media";
+import type { EditorState } from "prosemirror-state";
+import type { Node } from "prosemirror-model";
+
+/* The box's public types: what it holds, what it gives the app, and what the app gives it. */
+
+/**
+ * A file going out with the message: in the box's tray, not in its text. It is the box's state, so
+ * it is never an edit, and other peers of a shared draft don't see it.
+ */
+export interface Attachment {
+  /** Its own for as long as it is in the tray: a key, and what `removeAttachment` and `retryAttachment` take. */
+  id: string;
+  file: File;
+  /** An object URL of an image, for its thumbnail; null for other files. The app's once sent. */
+  preview: string | null;
+  /**
+   * `uploading` while the upload runs, `failed` when it rejected, `done` once in (at once, with no
+   * `upload`). How far an upload has got is not here: it changes too often to be state
+   * (`uploadProgressOf`).
+   */
+  status: "uploading" | "failed" | "done";
+  /** Where the upload put the file; null with no `upload`, for the app to send the file itself. */
+  src: string | null;
+}
+
+/**
+ * How far each upload in the tray has got, 0 to 1, or null until it says. Transient, like presence:
+ * not in the editor's state, so a tick never makes a transaction or redraws the editor. Subscribe to
+ * it (`useSyncExternalStore(progress.subscribe, () => progress.get(id))`) to draw a bar.
+ */
+export interface UploadProgress {
+  get(id: string): number | null;
+  /** Calls `listener` whenever any upload's progress changes; returns the unsubscribe. */
+  subscribe(listener: () => void): () => void;
+}
+
+/** What `onSend` is given. */
+export interface Message {
+  /** The text: a mention as its text, blocks and line breaks as newlines, trimmed. */
+  text: string;
+  /** The document, for showing the message with its marks and mentions. */
+  doc: Node;
+  /** The files in the tray, each uploaded. */
+  attachments: readonly Attachment[];
+}
+
+/** Options for `defineComposer`: what the box can do. What it calls is `connectComposer`'s. */
+export interface ComposerOptions {
+  /**
+   * A tray of files that go with the message: files pasted or dropped go to it, and
+   * `addAttachments(files)` adds them. The message can be sent with no text once each has uploaded.
+   */
+  attachments?: boolean;
+  /**
+   * Mark the empty box's block with the placeholder, as `data-placeholder`, for CSS to draw. On by
+   * default; off, the placeholder is only the text's `aria-placeholder` (and `Composer.Content`'s
+   * name), for a box that draws its own (`[data-slot=composer][data-empty]`).
+   */
+  placeholderDecoration?: boolean;
+}
+
+/**
+ * What the box calls, given by the app that shows it: `Composer.Root`'s props in React, or
+ * `connectComposer(view, handlers)` without. Each is read when it is needed, so a handler can change
+ * while the box runs.
+ */
+export interface ComposerHandlers {
+  /**
+   * Called with the message. Return a promise to hold the box pending until it settles: send is off
+   * while it is. A message that fails comes back into the box, if nothing has been typed since.
+   */
+  onSend?: (message: Message) => unknown;
+  /**
+   * Called with the reason when a send is refused (`refuseSend`): the send key, the Send button or
+   * `send()` was pressed with a message a rule holds back. Say why here (a toast); the rule itself
+   * only answers.
+   */
+  onRefused?: (reason: string) => void;
+  /** Called by `cancelEdit`, which Escape runs while editing: leave without saving. */
+  onCancel?: () => void;
+  /**
+   * Called by `editLastMessage`, which ↑ runs in an empty box with `editLastOnArrowUp()`: open your
+   * last message to edit. Without it, ↑ moves the caret as ever.
+   */
+  onEditLast?: () => void;
+  /** Takes the files pasted or dropped in the box, for an app that keeps files itself. Without it, they go to the tray, or to the editor. */
+  onFiles?: (files: File[]) => void;
+  /**
+   * Uploads each file put in the tray, as `defineMediaUpload`'s does a media block's: it calls
+   * `onProgress`, stops when `signal` aborts (the file was removed, or the box closed), and gives back
+   * where the file went. Without it, a file is ready as soon as it is attached.
+   */
+  upload?: MediaUpload;
+}
+
+/** What `composerOf` reads. */
+export interface ComposerState {
+  /** Sent, and its `onSend` hasn't settled. */
+  pending: boolean;
+  /** The files in the tray, in the order they were added. */
+  attachments: readonly Attachment[];
+  /** Editing a message already sent (`configureComposer({ editing })`). */
+  editing: boolean;
+  /** Shown while the box is empty (`configureComposer({ placeholder })`). */
+  placeholder: string | null;
+}
+
+/** What `configureComposer` sets: what the app shows the box as, which can change while it runs. */
+export interface ComposerConfig {
+  /**
+   * Editing a message already sent: sending saves it, and the text stays while the save lands, for
+   * the app to close the box; Escape cancels.
+   */
+  editing?: boolean;
+  /**
+   * Shown while the box is empty: its `aria-placeholder`, and `data-placeholder` on its block unless
+   * `defineComposer({ placeholderDecoration: false })`; null shows none.
+   */
+  placeholder?: string | null;
+}
+
+/** Why the message can't go, or null: a rule `refuseSend` adds. */
+export type SendRule = (state: EditorState) => string | null;

@@ -102,3 +102,6 @@ class BlockBookmark implements SelectionBookmark {
     return bounds($anchor, $head) ? new BlockSelection($anchor, $head) : Selection.near($head);
   }
 }
+
+/** Whether `selection` is a `BlockSelection`. */
+export const isBlockSelection = (selection: Selection): selection is BlockSelection => selection instanceof BlockSelection;

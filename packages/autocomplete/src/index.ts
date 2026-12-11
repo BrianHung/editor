@@ -1,6 +1,7 @@
 import { defineFacet, definePlugin, type Extension, facetValue, Priority, union, withPriority } from "@editor-components/core";
 import { defaultAnnouncements } from "./announce";
-import { type AutocompleteOptions, autocompletePlugin } from "./state";
+import type { AutocompleteOptions } from "./config";
+import { autocompletePlugin } from "./plugin";
 import type { CompletionSource } from "./types";
 
 export type { AnnouncedList, CompletionAnnouncements } from "./announce";
@@ -8,9 +9,6 @@ export { CompletionContext } from "./context";
 export { type Match, type MatchRanges, match } from "./match";
 export {
   acceptCompletion,
-  type AutocompleteOptions,
-  type AutocompleteState,
-  autocompleteOf,
   closeCompletion,
   type CompletionListOptions,
   completionOptionId,
@@ -18,7 +16,9 @@ export {
   openCompletion,
   type OpenCompletionOptions,
   setCompletionList,
-} from "./state";
+} from "./commands";
+export type { AutocompleteOptions } from "./config";
+export { type AutocompleteState, autocompleteOf } from "./state";
 export type { Completion, CompletionResult, CompletionSection, CompletionSource, Option } from "./types";
 
 type Config = Required<Omit<AutocompleteOptions, "sources">>;
