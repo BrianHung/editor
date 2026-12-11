@@ -15,7 +15,7 @@ export function useEditorEmojiStore(): EmojiStore {
   const view = useEditorView();
   const context = useEmojiStore();
   const store = useEditorState(emojiStoreOf) ?? context;
-  useCommandEffect(supplyEmojiStore(context), [context]);
+  useCommandEffect(() => supplyEmojiStore(context), [context]);
   useEffect(() => {
     if (!view) store.load().catch(() => {});
   }, [view, store]);

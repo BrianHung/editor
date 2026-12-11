@@ -466,7 +466,7 @@ const labelled = defineEffect<string>();
 /** Labels the editor with `text`, after each commit that changes it, and notes each label heard. */
 function Labelled({ text, heard }: { text: string; heard: string[] }) {
   useCommandEffect(
-    (state, dispatch) => {
+    () => (state, dispatch) => {
       dispatch?.(addEffects(state.tr, labelled.of(text)));
       return true;
     },
@@ -489,7 +489,7 @@ test("useCommandEffect runs the latest command after React commits, again when i
   );
   const { rerender } = render(box("one"));
   await act(async () => {});
-  // A render with the same deps runs nothing, though its command is a new function.
+  // A render with the same deps makes and runs nothing.
   rerender(box("one"));
   await act(async () => {});
   rerender(box("two"));
@@ -501,7 +501,7 @@ test("useCommandEffect runs the latest command after React commits, again when i
 
 /** Runs `run` when `on`, nothing otherwise. */
 function Runs({ on, run }: { on: boolean; run: () => boolean }) {
-  useCommandEffect(on ? run : null, [on]);
+  useCommandEffect(() => (on ? run : null), [on, run]);
   return null;
 }
 

@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import type { EditorView } from "prosemirror-view";
 import { undo } from "prosemirror-history";
 import { toggleCodeCaption } from "@editor-components/code-block";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, expect, test } from "vitest";
 import {
   CodeBlockCopyButton,
   CodeBlockLabels,

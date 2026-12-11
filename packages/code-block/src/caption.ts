@@ -130,7 +130,7 @@ export const toggleCodeCaption =
 /** The figure the cursor's caption is in, with the cursor. */
 function captionAtCursor(state: EditorState) {
   const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
-  if (!$cursor || $cursor.parent.type.name !== "code_caption" || !isFigure($cursor.node(-1))) return null;
+  if ($cursor?.parent.type.name !== "code_caption" || !isFigure($cursor.node(-1))) return null;
   return { $cursor, figure: $cursor.before(-1) };
 }
 

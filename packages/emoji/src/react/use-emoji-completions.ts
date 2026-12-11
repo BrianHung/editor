@@ -27,6 +27,6 @@ const ownedByEditor = (state: EditorState) => facetValue(state, completionSource
  */
 export function useEmojiCompletions({ limit, minQuery, matchBy }: UseEmojiCompletionsOptions = {}): void {
   useEditorEmojiStore();
-  useCommandEffect(configureEmojiCompletions({ limit, minQuery, matchBy }), [limit, minQuery, matchBy]);
+  useCommandEffect(() => configureEmojiCompletions({ limit, minQuery, matchBy }), [limit, minQuery, matchBy]);
   useExtension(useEditorState(ownedByEditor) ? null : addedCompletions);
 }

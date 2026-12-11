@@ -15,6 +15,13 @@
       "style": { "noNonNullAssertion": "error" },
       "suspicious": { "noAssignInExpressions": "off", "noExplicitAny": "error" },
       "complexity": { "noCommaOperator": "off" },
+      // `useCommandEffect(make, deps)` is `useMemo(make, deps)` and an effect: check its deps as React's.
+      "correctness": {
+        "useExhaustiveDependencies": {
+          "level": "error",
+          "options": { "hooks": [{ "name": "useCommandEffect", "closureIndex": 0, "dependenciesIndex": 1 }] }
+        }
+      },
       "a11y": { "useSemanticElements": "off", "useFocusableInteractive": "off", "useKeyWithClickEvents": "off" }
     }
   },

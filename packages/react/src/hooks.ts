@@ -98,34 +98,33 @@ export function useCommand(): (command: Command) => boolean {
 }
 
 /**
- * Run `command` on the view once React has committed, and again whenever `deps` change, without
- * taking focus: `useEffect` for a command, for state that follows a prop (a placeholder, the people
- * `@` offers). Each run is the latest render's command, so it can be made inline; null runs nothing.
+ * Run the command `make` makes on the view once React has committed, and again whenever `deps`
+ * change, without taking focus: `useEffect` for a command, for state that follows a prop (a
+ * placeholder, the people `@` offers). As `useMemo`, `make` runs when `deps` change; a null command
+ * runs nothing.
  *
  * ```tsx
- * useCommandEffect(setPeople(people), [people]);
+ * useCommandEffect(() => setPeople(people), [people]);
  * ```
  *
  * A dispatch from a layout effect would flush React in the middle of its commit, so it runs just
  * after, on a view that is still mounted, and before a key can reach it. For a command from an
  * event handler, use `useCommand`.
  */
-export function useCommandEffect(command: Command | null | undefined, deps: DependencyList): void {
+export function useCommandEffect(make: () => Command | null | undefined, deps: DependencyList): void {
   const { view } = useEditorContext("useCommandEffect");
-  const latest = useRef(command);
-  latest.current = command;
-  // `deps` stand for the command, which is read from `latest` as it runs.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `deps` are the caller's, for `make`, as useMemo's are.
+  const command = useMemo(make, deps);
   useIsomorphicLayoutEffect(() => {
-    if (!view) return;
+    if (!view || !command) return;
     let live = true;
     queueMicrotask(() => {
-      const run = latest.current;
-      if (live && run && !view.isDestroyed) run(view.state, view.dispatch, view);
+      if (live && !view.isDestroyed) command(view.state, view.dispatch, view);
     });
     return () => {
       live = false;
     };
-  }, [view, ...deps]);
+  }, [view, command]);
 }
 
 /**

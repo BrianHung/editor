@@ -10,18 +10,7 @@ import {
   toggleCodeWrap,
 } from "@editor-components/code-block";
 import { type NodeViewComponentProps, useCopy, useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
-import {
-  type ButtonHTMLAttributes,
-  type ComponentType,
-  forwardRef,
-  type MouseEvent,
-  type MouseEventHandler,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type ButtonHTMLAttributes, type ComponentType, forwardRef, type MouseEvent, type MouseEventHandler, useCallback, useContext } from "react";
 import { CodeBlockLabels } from "./labels";
 import { CodeBlockContext, type UseCodeBlock, useCodeBlock } from "./use-code-block";
 

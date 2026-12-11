@@ -219,8 +219,9 @@ useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
   `useTableOfContents(options?)`.
 - A hook reads the editor through `useEditorState(select, equal?)` with a selector, so a component
   re-renders only when what it selected changes.
-- A command that follows a prop runs from `useCommandEffect(command, deps)`, as `useEffect` runs a
-  function: after React commits, again when `deps` change, and without taking focus. Never from a
+- A command that follows a prop runs from `useCommandEffect(() => command, deps)`, as `useEffect` runs a
+  function: made as `useMemo` makes a value, run after React commits and again when `deps` change,
+  and without taking focus. Never from a
   layout effect, whose dispatch would flush React mid-commit, nor from a `queueMicrotask` of the
   hook's own. `useCommand()` is for event handlers: it gives the text its focus back, as a button does.
 - A hook adds keys with `useExtension(extension)` only for what it draws: Tab moving focus into the

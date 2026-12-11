@@ -159,7 +159,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
     () => (view ? connectComposer(view, { onSend, onRefused, onCancel, onEditLast, onFiles, upload }) : undefined),
     [view, onSend, onRefused, onCancel, onEditLast, onFiles, upload],
   );
-  useCommandEffect(configureComposer({ editing, placeholder: placeholder ?? null }), [editing, placeholder]);
+  useCommandEffect(() => configureComposer({ editing, placeholder: placeholder ?? null }), [editing, placeholder]);
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const boxRef = useCallback(
     (node: HTMLDivElement | null) => {

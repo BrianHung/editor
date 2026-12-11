@@ -1,4 +1,4 @@
-import { type ComponentPropsWithoutRef, createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { type ComponentPropsWithoutRef, createContext, type ReactNode, useContext, useEffect, useRef } from "react";
 import { isSafeURL } from "@editor-components/core";
 import { useCopy } from "@editor-components/react";
 import { normalizeHref } from "@editor-components/extensions/link";
