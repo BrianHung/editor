@@ -7,7 +7,8 @@ import { EditorView } from "prosemirror-view";
 import { expect, test } from "vitest";
 import { moveBlock } from "@editor-components/extensions/block-actions";
 import { TextSelection } from "prosemirror-state";
-import { definePageAttrs, definePageTitle, DEFAULT_PAGE_ATTRS, pageAttrsOf, pageTitleOf, setPageAttrs } from "../src";
+import { definePageAttrs, definePageTitle, pageAttrsOf, pageTitleOf, setPageAttrs } from "../src";
+import { DEFAULT_PAGE_ATTRS } from "#internal";
 
 const extension = union(defineBasicExtension(), definePageAttrs());
 

@@ -1,6 +1,7 @@
-// Fails when a package's exports name a file its build didn't write. tsup builds a package's
-// configs in parallel, so a stray `clean` in one of them can delete another's output; this
-// catches that, and any other missing entry, before a package can be published without it.
+// Fails when a package's exports, or its package-private `#internal` imports, name a file its build
+// didn't write. tsup builds a package's configs in parallel, so a stray `clean` in one of them can
+// delete another's output; this catches that, and any other missing entry, before a package can be
+// published without it.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,7 +21,7 @@ for (const dir of readdirSync(root)) {
   if (!existsSync(file)) continue;
   const manifest = JSON.parse(readFileSync(file, "utf8"));
   if (manifest.private || !manifest.exports) continue;
-  for (const target of targets(manifest.exports)) {
+  for (const target of [...targets(manifest.exports), ...targets(manifest.imports)]) {
     if (target.includes("*")) continue;
     if (!existsSync(join(root, dir, target))) missing.push(`${manifest.name}: ${target}`);
   }

@@ -25,7 +25,7 @@ pageAttrsOf(view.state).font; // "serif"
 
 ## Settings
 
-`PageAttrs` are the `doc` node's attributes, so they are in the document's JSON (`{ "type": "doc", "attrs": { "fullWidth": true }, … }`) and change like any edit. `setPageAttrs` changes any of them in one undoable step, and fails when nothing would change. `pageAttrsOf(state)` reads them, with the defaults (`DEFAULT_PAGE_ATTRS`) for an editor without `definePageAttrs()`.
+`PageAttrs` are the `doc` node's attributes, so they are in the document's JSON (`{ "type": "doc", "attrs": { "fullWidth": true }, … }`) and change like any edit. `setPageAttrs` changes any of them in one undoable step, and fails when nothing would change. `pageAttrsOf(state)` reads them, with the defaults (not full width, no cover, the cover centred at 50, no icon, the default font, normal-size text) for any the document doesn't have.
 
 | Setting         | Default     | What it does                                                         |
 | --------------- | ----------- | -------------------------------------------------------------------- |

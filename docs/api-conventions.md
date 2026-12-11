@@ -17,6 +17,28 @@ packages already do.
 - `@editor-components/extensions` has one entry per feature (`/bold`, `/list`), so importing one
   feature doesn't bring in the others.
 - An internal helper that nothing outside its package uses isn't exported.
+- **`#internal`** is how a package's own `/react` or `/markdown` entry reaches a helper of its root
+  entry that isn't API (code-block's `normalizeLanguage`, page's `DEFAULT_PAGE_ATTRS`). The package
+  lists the helpers in `src/internal.ts` and maps it in package.json's
+  [`imports`](https://nodejs.org/api/packages.html#subpath-imports), beside `exports`:
+
+  ```json
+  "imports": {
+    "#internal": {
+      "@editor-components/source": "./src/internal.ts",
+      "types": "./dist/internal.d.ts",
+      "default": "./dist/internal.js"
+    }
+  }
+  ```
+
+  The entry imports it as `import { normalizeLanguage } from "#internal"`. Node and every bundler
+  resolve `#` imports only inside the package that declares them, so no app can import it, and
+  `count:exports` doesn't count it. tsup builds `src/internal.ts` in the same build as the root
+  entry, with `splitting`, so what both use (a plugin key) is one shared chunk, and the other entries
+  list `#internal` in `external`. A relative import (`../options`) would bundle a second copy of the
+  module into the entry, with a second plugin key, which is why Biome refuses one in `src/react`.
+  Tests import `#internal` too.
 - An entry is a folder with an `index.ts`: `src/react/`, `src/markdown/`. All of a package's
   Markdown rules are in `src/markdown/` (in `@editor-components/extensions`, a file per feature
   there: `src/markdown/bold.ts`).

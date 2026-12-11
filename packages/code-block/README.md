@@ -48,7 +48,7 @@ Commands are creators that return a ProseMirror `Command`. Those that act on a b
 | `openCodeLanguageMenu(pos?)`, `closeCodeLanguageMenu()` | Opens or closes the language menu; `codeLanguageMenuOf(state)` is the open block's position |
 | `indentCode()`, `outdentCode()`, `newlineKeepingIndent()`, `leaveAfterBlankLines()`, `codeBlockToParagraph()` | What the keys above do |
 
-`CODE_LANGUAGES` (each a `CodeLanguage`, `{ id, label }`), `languageLabel` and `normalizeLanguage` describe the languages. The node is `code_block` (its spec, `codeBlock`, is exported for a schema of your own), with `attrs.language`, `attrs.wrap` (`data-wrap` in HTML) and `attrs.caption` (null for none; `data-caption`). The caption field groups its keys into undo steps as the text does, by history's `newGroupDelay`.
+`CODE_LANGUAGES` (each a `CodeLanguage`, `{ id, label }`) lists the languages a menu offers. A language is stored in lower case with its alias resolved (`TS` is `typescript`), and a header shows its label (`useCodeBlock().label`). The node is `code_block` (its spec, `codeBlock`, is exported for a schema of your own), with `attrs.language`, `attrs.wrap` (`data-wrap` in HTML) and `attrs.caption` (null for none; `data-caption`). The caption field groups its keys into undo steps as the text does, by history's `newGroupDelay`.
 
 ## Header and language menu
 

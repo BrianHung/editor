@@ -47,6 +47,13 @@
     },
     "./package.json": "./package.json"
   },
+  "imports": {
+    "#internal": {
+      "@editor-components/source": "./src/internal.ts",
+      "types": "./dist/internal.d.ts",
+      "default": "./dist/internal.js"
+    }
+  },
   "scripts": {
     "build": "rm -rf dist && tsup",
     "test": "vitest run",

@@ -43,7 +43,8 @@ browser: `npx playwright install chromium` in `apps/demo`.
   styles.
 - `packages/<feature>`: a package per feature with its own dependencies or UI. Its root entry is
   plain TypeScript; a `/react` entry, where there is one, adds React views and hooks and imports the
-  root entry by its package name.
+  root entry by its package name, and a helper of the root entry that isn't API from `#internal`
+  ([docs/api-conventions.md](docs/api-conventions.md#entries)).
 - `packages/test-utils`: the shared test setup (not published).
 - `apps/demo`: the demo app, the shadcn registry (`apps/demo/registry`), an example per component
   (`apps/demo/src/pages/examples/<id>/`), the gallery, and the end-to-end tests (`apps/demo/e2e`).

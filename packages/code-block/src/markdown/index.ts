@@ -1,5 +1,5 @@
-import { normalizeLanguage } from "@editor-components/code-block";
 import { defineMarkdown, formatAttrs, parseAttrs, type Token } from "@editor-components/markdown";
+import { normalizeLanguage } from "#internal";
 
 /** A fence longer than any run of backticks in the code, so the code can hold one. */
 const fenceFor = (code: string) => "`".repeat(Math.max(3, ...[...code.matchAll(/`{3,}/g)].map((m) => m[0].length + 1)));

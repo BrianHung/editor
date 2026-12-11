@@ -1,6 +1,7 @@
 // What a package's manifest says once published. Inside the repository, the `@editor-components/source`
 // export condition points TypeScript, Vitest and Vite at each package's sources; the tarballs don't
-// include `src` (bar CSS), so the condition is removed and every entry resolves to `dist`.
+// include `src` (bar CSS), so the condition is removed and every entry, and every `#internal` import,
+// resolves to `dist`.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,8 +19,12 @@ function strip(value) {
   );
 }
 
-/** The manifest as it is published: exports without the source condition. */
-export const publishedManifest = (manifest) => (manifest.exports ? { ...manifest, exports: strip(manifest.exports) } : manifest);
+/** The manifest as it is published: exports and package-private imports (`#internal`) without the source condition. */
+export const publishedManifest = (manifest) => ({
+  ...manifest,
+  ...(manifest.exports ? { exports: strip(manifest.exports) } : {}),
+  ...(manifest.imports ? { imports: strip(manifest.imports) } : {}),
+});
 
 /** Every package that is published: `{ dir, file, manifest }`, in folder order. */
 export function publicPackages() {

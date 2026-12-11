@@ -34,16 +34,9 @@ export {
   setCodeBlock,
   setCodeLanguage,
 } from "./commands";
-export { CODE_LANGUAGES, type CodeLanguage, languageLabel, normalizeLanguage } from "./languages";
+export { CODE_LANGUAGES, type CodeLanguage } from "./languages";
 export { closeCodeLanguageMenu, codeLanguageMenuOf, openCodeLanguageMenu } from "./menu";
-export {
-  clearCodeCaptionFocus,
-  codeCaptionFocusOf,
-  setCodeCaption,
-  setCodeWrap,
-  toggleCodeCaption,
-  toggleCodeWrap,
-} from "./options";
+export { setCodeCaption, setCodeWrap, toggleCodeCaption, toggleCodeWrap } from "./options";
 
 /**
  * The line becomes a code block. It stays the same block: attributes both types have (a block id,

@@ -26,14 +26,17 @@
       "linter": { "rules": { "style": { "noNonNullAssertion": "off" } } }
     },
     {
-      // A React entry is built on its own: a relative import of the root entry bundles a second copy of it, with a second plugin key.
-      "includes": ["packages/*/src/react/**"],
+      // A React or Markdown entry is built on its own: a relative import of the root entry's modules bundles a second copy of them,
+      // with a second plugin key. Import the root entry by its name, and a helper that isn't API from `#internal`.
+      "includes": ["packages/*/src/react/**", "packages/*/src/markdown/**"],
       "linter": {
         "rules": {
           "style": {
             "noRestrictedImports": {
               "level": "error",
-              "options": { "patterns": [{ "group": ["../*"], "message": "Import the package's root entry by its name." }] }
+              "options": {
+                "patterns": [{ "group": ["../*"], "message": "Import the package's root entry by its name, or a helper that isn't API from #internal." }]
+              }
             }
           }
         }

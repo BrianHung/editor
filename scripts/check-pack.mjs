@@ -1,7 +1,7 @@
 // Packs every published package as npm would (after `npm run build`), with the manifest it is
 // published with, and fails on what shouldn't ship or should and doesn't:
 // - a test, a TypeScript source (bar `.d.ts`), anything else under `src/` but CSS, config or scripts;
-// - an export, `main` or `types` naming a file the tarball lacks, or a JavaScript export without types;
+// - an export, a `#internal` import, `main` or `types` naming a file the tarball lacks, or a JavaScript export without types;
 // - a manifest without its license, repository, engines, files or the right `sideEffects`, or with an
 //   exact version as a peer range;
 // - anything publint reports as an error or a warning.
@@ -71,6 +71,10 @@ try {
     for (const { target, path } of targets(manifest.exports)) {
       if (path.includes(SOURCE_CONDITION)) problem(`export ${path.join(" > ")} keeps the source condition`);
       else if (!target.includes("*") && !shipped(target)) problem(`export ${path.join(" > ")} names ${target}, which isn't in the tarball`);
+    }
+    for (const { target, path } of targets(manifest.imports)) {
+      if (path.includes(SOURCE_CONDITION)) problem(`import ${path.join(" > ")} keeps the source condition`);
+      else if (!shipped(target)) problem(`import ${path.join(" > ")} names ${target}, which isn't in the tarball`);
     }
     for (const [subpath, entry] of Object.entries(manifest.exports ?? {})) {
       if (typeof entry === "object" && entry.default?.endsWith(".js") && !entry.types) problem(`export ${subpath} has no types`);

@@ -1,4 +1,5 @@
-import { clearCodeCaptionFocus, codeCaptionFocusOf, codeCaptionOf, setCodeCaption } from "@editor-components/code-block";
+import { codeCaptionOf, setCodeCaption } from "@editor-components/code-block";
+import { clearCodeCaptionFocus, codeCaptionFocusOf } from "#internal";
 import { definePlugin } from "@editor-components/core";
 import { useEditable, useEditorState, useEditorView } from "@editor-components/react";
 import { widget } from "@handlewithcare/react-prosemirror";

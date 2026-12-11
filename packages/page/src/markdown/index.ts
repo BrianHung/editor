@@ -1,6 +1,6 @@
 import { defineMarkdown } from "@editor-components/markdown";
-import { DEFAULT_PAGE_ATTRS, PAGE_ATTR_NAMES } from "@editor-components/page";
 import type { Node } from "prosemirror-model";
+import { DEFAULT_PAGE_ATTRS, PAGE_ATTR_NAMES } from "#internal";
 
 /** The document with `title` as its title's text, or the title it has when `title` is undefined. */
 function withTitle(doc: Node, title: string | undefined): Node {

@@ -8,7 +8,6 @@ import { Slice } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";
 import {
   closeCodeLanguageMenu,
-  codeCaptionFocusOf,
   codeLanguageMenuOf,
   defineCodeBlock,
   deleteCodeBlock,
@@ -17,6 +16,7 @@ import {
   toggleCodeCaption,
   toggleCodeWrap,
 } from "../src";
+import { codeCaptionFocusOf } from "#internal";
 
 let current: ReturnType<typeof setup> | undefined;
 // The basic set has code blocks, from this package.
