@@ -1,15 +1,11 @@
-import { addEffects, defineEffect, scrollerOf } from "@editor-components/core";
-import { PluginKey, Selection, type SelectionBookmark } from "prosemirror-state";
+import { addEffects, scrollerOf } from "@editor-components/core";
+import { Selection } from "prosemirror-state";
 import type { Node as ProseMirrorNode } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { BlockSelection, isBlockSelection } from "./selection";
+import { key, setBefore } from "./state";
 
 /* Selecting blocks with the pointer: a box dragged from the margin, and Shift-click. */
-
-/** The plugin's state: while a margin drag runs, the selection from before it, kept mapped. */
-export const key = new PluginKey<SelectionBookmark | null>("block-selection");
-/** Remember the selection from before a marquee drag (a bookmark), or forget it (null). */
-export const setBefore = defineEffect<SelectionBookmark | null>({ map: (bookmark, mapping) => bookmark?.map(mapping) ?? null });
 
 /** The start of the top-level block a position is in or beside, or null in an empty document. */
 function topLevelAt(doc: ProseMirrorNode, pos: number): number | null {

@@ -15,8 +15,9 @@ import { Decoration, DecorationSet } from "prosemirror-view";
 import { announcer, defaultAnnounce } from "./announce";
 import { deleteBlockSelection, editBlockSelection, extendBlockSelection, moveBlockSelection, selectAllBlocks, selectBlockAtCursor } from "./commands";
 import { cursorForInput, guardInput } from "./input";
-import { key, marquee, setBefore, shiftClick } from "./marquee";
+import { marquee, shiftClick } from "./marquee";
 import { isBlockSelection } from "./selection";
+import { key, setBefore } from "./state";
 
 export { keepBlockSelection, selectedBlocksOf } from "./commands";
 export { BlockSelection, isBlockSelection } from "./selection";
