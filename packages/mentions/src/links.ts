@@ -127,9 +127,11 @@ export function defineLinkLookups(resolveLink: ResolveLink): Extension {
           },
         }),
     ),
-    transactionListeners.of(({ view, tr, startState }) => {
-      if (!tr.docChanged || isRemoteTransaction(tr, startState)) return;
-      for (const url of waiting(tr.doc, changedRanges([tr]))) look(view, url);
+    // What this editor's own transactions wrote, never another peer's: a gap, whose changes are
+    // unknown, is looked up at the next local edit.
+    transactionListeners.of(({ view, transactions, state }) => {
+      const ranges = changedRanges(transactions, (tr) => !isRemoteTransaction(tr, state));
+      if (ranges.length) for (const url of waiting(state.doc, ranges)) look(view, url);
     }),
   );
 }
