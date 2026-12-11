@@ -207,6 +207,7 @@
         "@editor-components/core",
         "@editor-components/extensions",
         "@editor-components/react",
+        "prosemirror-model",
         "prosemirror-state",
         "prosemirror-view"
       ],
@@ -535,6 +536,7 @@
       "description": "Find and replace in a Base UI popover at the editor's top right, with options for case, whole words and regular expressions. Needs defineFind.",
       "dependencies": [
         "@base-ui/react",
+        "@editor-components/core",
         "@editor-components/find",
         "@editor-components/react",
         "@editor-components/toolbar",
