@@ -1,18 +1,20 @@
 # Releases every @editor-components package together, from the changesets on the branch it runs on.
 #
-# It runs only when started by hand (Actions → Release → Run workflow), never on a push.
+# It runs only when started by hand (Actions → Release → Run workflow), never on a push, and only
+# from v3 (the branch .changeset/config.json releases from).
 #
-# - Without `publish` (the default) it rehearses and publishes nothing. While there are changesets,
-#   it opens or updates a "Version packages" pull request that applies them (versions and
-#   changelogs). Then it builds every package and packs every tarball, as a publish would.
+# - Without `publish` (the default) it publishes nothing. One job opens or updates a "Version
+#   packages" pull request that applies the changesets (versions and changelogs). The other applies
+#   them in its own checkout, builds the 28 packages, checks every tarball (`check:pack`) and runs
+#   `npm publish --dry-run` for each, as the publish would.
 # - With `publish`, after the version pull request is merged, it publishes every version that isn't
-#   on npm yet, under the prerelease's dist-tag (`alpha`). That needs the repository variable
-#   `RELEASE_ENABLED` set to `true` and the `npm` environment's approval; otherwise the run stops
-#   before anything is published.
+#   on npm yet, under the prerelease's dist-tag (`alpha`), and pushes the release's git tags. That
+#   needs the repository variable `RELEASE_ENABLED` set to `true` and the `npm` environment's
+#   approval; otherwise the run stops before anything is published.
 #
 # Published versions carry npm provenance, linking each tarball to the run that built it. npm takes
-# either trusted publishing (configured per package on npmjs.com, no token) or an `NPM_TOKEN`
-# secret in the `npm` environment.
+# trusted publishing (configured per package on npmjs.com, no token) or an `NPM_TOKEN` secret in
+# the `npm` environment, which the first publish of a new package needs. See docs/releasing.md.
 
 name: Release
 
@@ -32,11 +34,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  rehearse:
-    name: Version pull request and dry run
-    if: ${{ !inputs.publish }}
+  version-pr:
+    name: Version pull request
+    if: ${{ !inputs.publish && github.ref_name == 'v3' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     permissions:
       contents: write # the version pull request's branch
       pull-requests: write # the version pull request
@@ -57,14 +59,31 @@ jobs:
           commit: Version packages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build
-        run: npm run build
+
+  dry-run:
+    name: Publish dry run
+    if: ${{ !inputs.publish }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Apply the changesets in this checkout only
+        run: npm run version-packages
+      - name: Build the packages
+        run: npm run build:packages
       - name: Every export has its built file
         run: npm run check:exports
-      - name: Pack every package, publishing nothing
+      - name: Every tarball holds what it should
+        run: npm run check:pack
+      - name: Publish nothing, as the publish would
         run: |
           npm run release:prepare
-          npm pack --dry-run --ignore-scripts --workspaces
+          npm run release:dry-run
 
   publish:
     name: Publish to npm
@@ -73,7 +92,7 @@ jobs:
     timeout-minutes: 30
     environment: npm
     permissions:
-      contents: read
+      contents: write # the release's git tags
       id-token: write # npm provenance and trusted publishing
     steps:
       - name: Refuse unless releases are turned on
@@ -81,15 +100,31 @@ jobs:
         run: |
           echo "::error::Publishing is turned off. Set the repository variable RELEASE_ENABLED to true to allow it."
           exit 1
+      - name: Refuse unless on the release branch
+        if: github.ref_name != 'v3'
+        run: |
+          echo "::error::Releases are made from v3 (.changeset/config.json's baseBranch), not ${{ github.ref_name }}."
+          exit 1
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
           registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install --global npm@^11.5.1
       - run: npm ci
+      - name: Who tags the release
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Publish the versions npm doesn't have yet
+        # The packages are built and checked by `release` first, so `npm publish` runs no package
+        # scripts: a package's `prepack` would rebuild it while its siblings read its dist.
         run: npm run release
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: "true"
+          NPM_CONFIG_IGNORE_SCRIPTS: "true"
+      - name: Push the release's tags
+        run: git push origin --tags

@@ -23,6 +23,7 @@ npm run typecheck   # TypeScript, every workspace
 npm test            # unit tests (Vitest)
 npm run build       # every package's dist, then the demo
 npm run test:e2e    # end-to-end tests in Chromium (Playwright)
+npm run check:pack  # after a build: what each package's tarball holds, its size, and publint
 npm run verify      # all of the above, plus the registry check: what CI runs
 ```
 
