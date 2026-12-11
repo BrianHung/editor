@@ -6,3 +6,5 @@ test-results
 playwright-report
 .wrangler/
 .types
+.work/
+*.bak.ts
