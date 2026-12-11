@@ -141,3 +141,21 @@ test("content.css's tokens restyle to-dos, line blocks, lists, toggles, code, qu
     item: "3px 0px",
   });
 });
+
+test("a long line of code stays in its column where the editor is sized by its content, and scrolls there", async ({ page }) => {
+  await page.goto("/examples/markdown/");
+  const widths = await page.evaluate(() => {
+    // A phone's column: the editor a grid item, stretched to the column, whose content would set its least width.
+    const column = document.createElement("div");
+    column.style.cssText = "display: grid; width: 358px";
+    column.innerHTML = `<div data-slot="editor-content"><p>Text</p><pre><code>const ${"aVeryLongIdentifier".repeat(8)} = 1;</code></pre></div>`;
+    document.body.prepend(column);
+    const pre = column.querySelector("pre")!;
+    return {
+      editor: column.firstElementChild!.getBoundingClientRect().width,
+      pre: pre.getBoundingClientRect().width,
+      scrolls: pre.scrollWidth > pre.clientWidth,
+    };
+  });
+  expect(widths).toEqual({ editor: 358, pre: 358, scrolls: true });
+});

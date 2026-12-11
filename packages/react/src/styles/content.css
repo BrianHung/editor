@@ -408,6 +408,10 @@
   font-family: var(--editor-font-mono);
   font-size: 0.85em;
   tab-size: var(--editor-code-tab-size, inherit);
+  /* Its lines don't size the column: where the editor is sized by its content (a flex or grid item, as
+     on a phone), a long line would widen the column past the screen. The block takes the column's
+     width and scrolls, or wraps, inside it. */
+  contain: inline-size;
 }
 :where([data-slot="editor-content"]) :where(pre code) {
   background: none;
