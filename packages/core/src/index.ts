@@ -43,6 +43,7 @@ export {
 } from "./state";
 export { type Components, resolve, type ResolveOptions, type Resolved } from "./resolve";
 export {
+  clearFormatting,
   type CommandOptions,
   defineCommand,
   deleteBackward,

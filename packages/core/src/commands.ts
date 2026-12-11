@@ -123,6 +123,24 @@ export const insertParagraph =
     return true;
   };
 
+/**
+ * Take the formatting off the selection, as a toolbar's Clear formatting does: every mark that typing
+ * carries on (bold, a color, code), and none that marks a range rather than a style, which ProseMirror
+ * spells `inclusive: false` (a link, a suggestion). Doesn't apply to an empty selection.
+ */
+export const clearFormatting = (): Command => (state, dispatch) => {
+  const { from, to, empty } = state.selection;
+  if (empty) return false;
+  const styles = Object.values(state.schema.marks).filter((type) => type.spec.inclusive !== false);
+  if (!styles.some((type) => state.doc.rangeHasMark(from, to, type))) return false;
+  if (dispatch) {
+    const tr = state.tr;
+    for (const type of styles) tr.removeMark(from, to, type);
+    dispatch(tr);
+  }
+  return true;
+};
+
 /** Put the cursor at a position. */
 export const setCursor =
   (pos: number): Command =>

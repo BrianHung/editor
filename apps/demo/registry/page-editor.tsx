@@ -39,7 +39,9 @@ import { definePageAttrs, definePageTitle } from "@editor-components/page";
 import { defineMathViews } from "@editor-components/math/react";
 import { defineTable } from "@editor-components/table";
 import { defineTableOfContents, isHeading } from "@editor-components/toc";
+import type { BlockRange } from "@editor-components/extensions/block-actions";
 import type { Node } from "prosemirror-model";
+import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import type { ReactNode } from "react";
 import { BlockActionsButton, BlockHandle, type BlockMenuOptions } from "@/components/ui/block-handle";
@@ -249,6 +251,13 @@ export function definePage({
 
 const page = definePage();
 
+/** A block menu's Comment from a selection's: the block's text selected, then commented on. */
+const commentOnBlock = (onComment: (view: EditorView) => void) => (block: BlockRange, view: EditorView) => {
+  const { doc } = view.state;
+  view.dispatch(view.state.tr.setSelection(TextSelection.between(doc.resolve(block.from), doc.resolve(block.to))));
+  onComment(view);
+};
+
 /** The link popover's field, for the selection: a toolbar's Link button. */
 export const openLink = (view: EditorView) => openLinkEditor()(view.state, view.dispatch, view);
 
@@ -279,7 +288,13 @@ export interface PageEditorProps {
    * searched for (`MentionSection`), as Notion's offers. Only days when unset.
    */
   mentions?: MentionSection[];
-  /** What the host adds to each block's menu: its comment, suggestion, last edit and own actions. */
+  /**
+   * Comment on the selection, as Notion's toolbar and block menu do: anchor a thread to it
+   * (`addComment` from `@editor-components/comments`) and open your composer. Shows Comment in the
+   * toolbar and in each block's menu, where the block's text is selected first.
+   */
+  onComment?: (view: EditorView) => void;
+  /** What the host adds to each block's menu: its suggestion, last edit and own actions. */
   blockMenu?: BlockMenuOptions;
   /** The colors the toolbar's and the block menu's Color offer. Default `palette` from color-palette. */
   palette?: Palette;
@@ -309,6 +324,7 @@ export function PageEditor({
   slashItems,
   mentionMenu,
   mentions,
+  onComment,
   blockMenu,
   palette,
   linkSuggestions,
@@ -323,9 +339,9 @@ export function PageEditor({
       {slashMenu === undefined ? <SlashMenu items={slashItems} /> : slashMenu}
       {/* Days first, then the people and pages given, as Notion's @ offers. */}
       {mentionMenu === undefined ? <MentionMenu sections={mentions} dates /> : mentionMenu}
-      <BlockHandle palette={palette} {...blockMenu} />
+      <BlockHandle palette={palette} onComment={onComment && commentOnBlock(onComment)} {...blockMenu} />
       <EmojiMenu />
-      {toolbar ?? <BubbleToolbar onLink={openLink} palette={palette} />}
+      {toolbar ?? <BubbleToolbar onLink={openLink} onComment={onComment} palette={palette} />}
       <LinkPopover suggestions={linkSuggestions} />
       <MathEditor />
       <DatePicker />

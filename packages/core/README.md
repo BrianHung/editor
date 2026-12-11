@@ -40,6 +40,7 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `toggleMark`, `setBlockType`, `wrapIn` | prosemirror-commands' own, with its arguments, taking a type's name as well as the type. |
 | `toggleBlockType`, `toggleWrap`, `insertNode` | Commands by type name. Each returns a ProseMirror `Command`. |
 | `setCursor`, `insertParagraph`, `setContent` | Commands that move the cursor, start a paragraph between blocks, or replace the document. |
+| `clearFormatting` | Takes the styles off the selection (bold, colors, code), keeping what marks a range rather than a style (`inclusive: false`: links, suggestions). |
 | `sequence` | Several commands as one transaction and one undo step. |
 | `isActive`, `isInside` | Read a state or a view. |
 | `getHTML`, `getText` | A document as HTML or text. `getHTML(doc, { serializer })` writes it with a `DOMSerializer` of your own. |

@@ -298,7 +298,7 @@ export interface BlockMenuOptions {
   /** Who last edited the block, for the menu's footer. */
   lastEdited?: (block: BlockRange) => LastEdited | null;
   /** Comment on the block (⌘⇧M): open the host's thread, say with `addComment` from @editor-components/comments. */
-  onComment?: (block: BlockRange) => void;
+  onComment?: (block: BlockRange, view: EditorView) => void;
   /** Suggest edits to the block (⌘⇧⌥X), as the host's review does them. */
   onSuggestEdits?: (block: BlockRange) => void;
   /** The address of a block, from its id (`defineBlockIds`): this page with `#id` by default. */
@@ -349,10 +349,10 @@ function useBlockLinks(options: BlockMenuOptions) {
           const block = blockAtSelection(state);
           return !!block && copyLink(state, block, latest.current.linkTo ?? defaultLink);
         },
-        "Mod-Shift-m": (state) => {
+        "Mod-Shift-m": (state, _, view) => {
           const block = blockAtSelection(state);
-          if (!block || !latest.current.onComment) return false;
-          latest.current.onComment(block);
+          if (!block || !view || !latest.current.onComment) return false;
+          latest.current.onComment(block, view);
           return true;
         },
         "Mod-Shift-Alt-x": (state) => {
@@ -585,7 +585,7 @@ export function BlockMenuItems({
         </EditorMenuItem>
         {(onComment || onSuggestEdits) && !searching && <EditorMenuSeparator />}
         {onComment && (
-          <EditorMenuItem icon={<EditorIcons.comment className="size-4" />} shortcut="⌘⇧M" onClick={() => onComment(block)}>
+          <EditorMenuItem icon={<EditorIcons.comment className="size-4" />} shortcut="⌘⇧M" onClick={() => view && onComment(block, view)}>
             Comment
           </EditorMenuItem>
         )}

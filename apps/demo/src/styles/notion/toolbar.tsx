@@ -1,4 +1,5 @@
 import { Menu } from "@base-ui/react/menu";
+import { clearFormatting } from "@editor-components/core";
 import { paletteLabel, resolveColor, setBackground, setColor } from "@editor-components/extensions/color";
 import { insertMathInline } from "@editor-components/math";
 import { useEditorState, useEditorView } from "@editor-components/react";
@@ -61,14 +62,6 @@ function MarkButton({ mark }: { mark: string }) {
     </Hint>
   );
 }
-
-/** Every mark off the selection: bold, links, colors. */
-const clearFormat: Command = (state, dispatch) => {
-  const { from, to, empty } = state.selection;
-  if (empty) return false;
-  if (dispatch) dispatch(state.tr.removeMark(from, to, null));
-  return true;
-};
 
 const DEFAULT = "default";
 const name = (color: string) => paletteLabel(palette, color);
@@ -256,7 +249,6 @@ export function NotionToolbar() {
         choices={BLOCKS}
         side="right"
         sideOffset={0}
-       
         tooltip={false}
         className="flex h-7 w-full items-center gap-2 rounded-[6px] pr-2 pl-1.5 text-[14px] text-editor-menu-foreground leading-[16.8px] outline-none transition-[background] duration-[20ms] ease-in hover:bg-editor-toolbar-hover focus-visible:shadow-[0_0_0_2px_#2383e2] data-popup-open:bg-editor-toolbar-hover"
         contentClassName="w-[220px] min-w-0 [--editor-menu-item-height:28px] [--editor-menu-item-padding-x:8px] [--editor-menu-item-radius:6px] [--editor-menu-item-gap:8px]"
@@ -277,7 +269,7 @@ export function NotionToolbar() {
         <MarkButton mark="em" />
         <MarkButton mark="underline" />
         <Hint label="Clear format">
-          <Toolbar.Button aria-label="Clear format" className={`${button} w-7`} command={clearFormat}>
+          <Toolbar.Button aria-label="Clear format" className={`${button} w-7`} command={clearFormatting()}>
             <span className={glyph}>
               <EditorIcons.clearFormatting className="size-[19px]" />
             </span>

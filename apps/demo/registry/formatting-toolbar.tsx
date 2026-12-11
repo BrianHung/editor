@@ -1,9 +1,10 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { isActive } from "@editor-components/core";
+import { clearFormatting, isActive } from "@editor-components/core";
 import { toggleBlockquote } from "@editor-components/extensions";
 import type { Palette } from "@editor-components/extensions/color";
+import { insertMathInline } from "@editor-components/math";
 import { scrollerOf, useEditorState, useEditorView, useExtension, useMode, usePortalContainer } from "@editor-components/react";
 import { bubbleMenuOf, defineBubbleMenu } from "@editor-components/toolbar";
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
@@ -203,6 +204,11 @@ export interface BubbleToolbarProps {
   marks?: string[];
   /** Opens your link popover for the selection (`openLinkEditor` from `@editor-components/link-popover`). The button shows when this is set and the schema has links. */
   onLink?: (view: EditorView) => void;
+  /**
+   * Comments on the selection: anchor a thread to it (`addComment` from `@editor-components/comments`)
+   * and open your composer. The Comment button shows when this is set, in the comment mode too.
+   */
+  onComment?: (view: EditorView) => void;
   /** Your actions after the formatting: comment, Ask AI. */
   actions?: ReactNode;
   /** The colors the color menu offers. Default `palette` from color-palette. */
@@ -250,11 +256,11 @@ export function BubbleToolbar(props: BubbleToolbarProps) {
   return ready ? <Bubble {...props} /> : null;
 }
 
-function Bubble({ className, placement = "after", offset, marks, onLink, actions, palette, children }: BubbleToolbarProps) {
+function Bubble({ className, placement = "after", offset, marks, onLink, onComment, actions, palette, children }: BubbleToolbarProps) {
   const { open: shown, anchor, endAnchor, popupProps, partProps } = useBubbleMenu();
-  // In the comment mode only your actions (Comment) show, as formatting would edit; with none, nothing does.
+  // In the comment mode only Comment and your actions show, as formatting would edit; with neither, nothing does.
   const commenting = useMode() === "comment";
-  const open = shown && (!commenting || !!actions);
+  const open = shown && (!commenting || !!actions || !!onComment);
   const container = usePortalContainer();
   const view = useEditorView();
   const after = placement === "after";
@@ -294,7 +300,14 @@ function Bubble({ className, placement = "after", offset, marks, onLink, actions
               )}
             >
               <BubblePart.Provider value={partProps}>
-                {commenting ? actions : (children ?? <DefaultButtons marks={marks} onLink={onLink} actions={actions} palette={palette} />)}
+                {commenting ? (
+                  <>
+                    {onComment && <CommentButton onComment={onComment} />}
+                    {actions}
+                  </>
+                ) : (
+                  (children ?? <DefaultButtons marks={marks} onLink={onLink} onComment={onComment} actions={actions} palette={palette} />)
+                )}
               </BubblePart.Provider>
             </Toolbar.Root>
           </Popover.Popup>
@@ -304,8 +317,11 @@ function Bubble({ className, placement = "after", offset, marks, onLink, actions
   );
 }
 
-/** The default row: "Turn into", the marks and a link, quote, code block and lists, then your actions. */
-function DefaultButtons({ marks, onLink, actions, palette }: Pick<BubbleToolbarProps, "marks" | "onLink" | "actions" | "palette">) {
+/**
+ * The default row, with what Notion's toolbar offers: "Turn into", the marks, a link, an equation,
+ * color and Clear formatting, then quote, code block and lists, then Comment and your actions.
+ */
+function DefaultButtons({ marks, onLink, onComment, actions, palette }: Pick<BubbleToolbarProps, "marks" | "onLink" | "onComment" | "actions" | "palette">) {
   const partProps = useContext(BubblePart);
   return (
     <>
@@ -318,7 +334,9 @@ function DefaultButtons({ marks, onLink, actions, palette }: Pick<BubbleToolbarP
       <Toolbar.Group aria-label="Text style" className="flex items-center gap-(--editor-toolbar-gap)">
         <MarkButtons marks={marks} />
         {onLink && <LinkButton onLink={onLink} />}
+        <EquationButton />
         <ColorMenu palette={palette} className={toolbarButton} partProps={partProps} />
+        <ClearFormattingButton />
       </Toolbar.Group>
       <Toolbar.Separator className={toolbarSeparator} />
       <Toolbar.Group aria-label="Blocks" className="flex items-center gap-(--editor-toolbar-gap)">
@@ -330,10 +348,11 @@ function DefaultButtons({ marks, onLink, actions, palette }: Pick<BubbleToolbarP
           trigger={(current) => (current?.icon ? <current.icon className={icon} /> : <EditorIcons.bulletList className={icon} />)}
         />
       </Toolbar.Group>
-      {actions && (
+      {(onComment || actions) && (
         <>
           <Toolbar.Separator className={toolbarSeparator} />
           <Toolbar.Group aria-label="Actions" className="flex items-center gap-(--editor-toolbar-gap)">
+            {onComment && <CommentButton onComment={onComment} />}
             {actions}
           </Toolbar.Group>
         </>
@@ -365,6 +384,54 @@ export function CodeBlockButton({ title = "Code block ⌘⌥C" }: { title?: stri
       <Toolbar.Block node="code_block" aria-label="Code block" className={toolbarButton}>
         <EditorIcons.codeBlock className={icon} />
       </Toolbar.Block>
+    </Hint>
+  );
+}
+
+/** Clear formatting: the styles off the selection, its links kept (`clearFormatting`). */
+export function ClearFormattingButton({ title = "Clear formatting" }: { title?: string }) {
+  return (
+    <Hint title={title}>
+      <Toolbar.Button aria-label="Clear formatting" className={toolbarButton} command={clearFormatting()}>
+        <EditorIcons.clearFormatting className={icon} />
+      </Toolbar.Button>
+    </Hint>
+  );
+}
+
+/** The selection as an inline equation, its text the TeX. Shown when the schema has equations. */
+export function EquationButton({ title = "Equation ⌘⌥E" }: { title?: string }) {
+  const has = useEditorState((state) => !!state.schema.nodes.math_inline);
+  if (!has) return null;
+  return (
+    <Hint title={title}>
+      <Toolbar.Button aria-label="Equation" className={toolbarButton} command={insertMathInline()}>
+        <EditorIcons.mathInline className={icon} />
+      </Toolbar.Button>
+    </Hint>
+  );
+}
+
+/** Comment: runs `onComment` for the selection, in the comment mode too. */
+function CommentButton({ onComment }: { onComment: (view: EditorView) => void }) {
+  const view = useEditorView();
+  const selected = useEditorState((state) => !state.selection.empty);
+  return (
+    <Hint title="Comment">
+      <Toolbar.Button
+        aria-label="Comment"
+        className={toolbarButton}
+        // The host's callback is what it does, so it isn't judged as an edit the comment mode refuses.
+        disabled={!selected}
+        command={(state) => !state.selection.empty}
+        onClick={(e) => {
+          // The host's composer may take focus, so the text doesn't take it back.
+          e.preventDefault();
+          if (view) onComment(view);
+        }}
+      >
+        <EditorIcons.comment className={icon} />
+      </Toolbar.Button>
     </Hint>
   );
 }
