@@ -34,6 +34,8 @@ const links = (container: HTMLElement) => [...container.querySelectorAll<HTMLEle
 test("the block lists the headings as links, indented by depth, and follows edits", async () => {
   const { container, getByRole } = await mount("<nav data-node='table_of_contents'></nav><h2>Goals</h2><h3>Detail</h3><p>Body</p>");
   expect(getByRole("navigation", { name: "Table of contents" })).toBeTruthy();
+  // Each link's words in a span of their own, which styles.css indents and underlines.
+  expect(links(container).map((a) => a.querySelector("[data-slot=toc-link-text]")?.textContent)).toEqual(["Goals", "Detail"]);
   expect(links(container).map((a) => [a.textContent, a.style.getPropertyValue("--editor-toc-depth")])).toEqual([
     ["Goals", "0"],
     ["Detail", "1"],

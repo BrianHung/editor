@@ -29,3 +29,54 @@ test("a table of contents link jumps to its heading; the outline lights it and o
   await expect(text.locator("[data-toc-target]")).toHaveCount(0);
   await expect(outline.getByRole("link", { name: "Our Goals" })).toBeAttached();
 });
+
+test("the package's table of contents is drawn by its styles.css from the --editor-toc-* tokens, with no CSS of the app's", async ({ page }) => {
+  await page.goto("/examples/markdown/");
+  // TableOfContentsView's markup, in an editor's content with no class of the registry's.
+  const measure = (tokens: Record<string, string>, color?: string) =>
+    page.evaluate(
+      ([tokens, color]) => {
+        const root = document.createElement("div");
+        root.dataset.slot = "editor-content";
+        root.style.cssText = "width: 400px; font-size: 16px";
+        for (const [name, value] of Object.entries(tokens)) root.style.setProperty(name, value);
+        root.innerHTML = `
+          <nav data-node="table_of_contents"${color ? ` style="color: ${color}"` : ""}>
+            <div data-slot="toc-list">
+              <a href="#a" data-slot="toc-link" data-level="1" style="--editor-toc-depth: 0"><span data-slot="toc-link-text">Plan</span></a>
+              <a href="#b" data-slot="toc-link" data-level="2" style="--editor-toc-depth: 1"><span data-slot="toc-link-text">Goals</span></a>
+            </div>
+          </nav>`;
+        document.body.prepend(root);
+        const nav = getComputedStyle(root.querySelector("nav")!);
+        const link = getComputedStyle(root.querySelector("[data-slot=toc-link]")!);
+        const [top, nested] = [...root.querySelectorAll("[data-slot=toc-link-text]")].map((el) => getComputedStyle(el));
+        const result = {
+          nav: `${nav.fontSize} ${nav.color} ${nav.paddingTop}`,
+          link: `${link.display} ${link.padding} ${link.textDecorationLine} ${link.whiteSpace} ${link.textOverflow}`,
+          indent: `${top!.marginLeft} ${nested!.marginLeft}`,
+          underline: `${nested!.backgroundSize} ${nested!.backgroundRepeat}`,
+          line: nested!.backgroundImage,
+        };
+        root.remove();
+        return result;
+      },
+      [tokens, color] as const,
+    );
+
+  expect(await measure({})).toMatchObject({
+    nav: "14px rgb(115, 115, 115) 4px",
+    link: "block 6px 2px none nowrap ellipsis",
+    indent: "0px 24px",
+    underline: "100% 1px repeat-x",
+  });
+  const set = await measure({
+    "--editor-toc-font-size": "12px",
+    "--editor-toc-foreground": "rgb(1, 2, 3)",
+    "--editor-toc-indent": "10px",
+    "--editor-toc-underline": "rgb(4, 5, 6)",
+  });
+  expect(set).toMatchObject({ nav: "12px rgb(1, 2, 3) 4px", indent: "0px 10px", line: "linear-gradient(rgb(4, 5, 6), rgb(4, 5, 6))" });
+  // A block's own color wins over the token.
+  expect((await measure({ "--editor-toc-foreground": "rgb(1, 2, 3)" }, "rgb(200, 0, 0)")).nav).toBe("14px rgb(200, 0, 0) 4px");
+});

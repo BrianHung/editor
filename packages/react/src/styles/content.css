@@ -414,11 +414,41 @@
     background: var(--editor-toc-target-background);
   }
 
-  /* A table of contents (@editor-components/toc): its links are drawn by its view, not as the text's. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where(a) {
+  /*
+   * The table of contents block (`TableOfContentsView`): a link to each heading, indented by its depth,
+   * its words underlined. Its text is --editor-toc-foreground, unless the block has a color of its own.
+   */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) {
+    margin-block: 4px;
+    border-radius: 4px;
+    padding-block: 4px;
+    font-size: var(--editor-toc-font-size);
+    line-height: 1.3;
+    color: var(--editor-toc-foreground, var(--editor-muted));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"].ProseMirror-selectednode) {
+    background: var(--editor-toc-target-background);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]) {
+    display: block;
+    overflow: hidden;
+    padding: 6px 2px;
     color: inherit;
     opacity: 1;
     text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]:hover) {
+    background: var(--editor-toc-hover, var(--editor-menu-highlight));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link-text"]) {
+    margin-inline-start: calc(var(--editor-toc-depth, 0) * var(--editor-toc-indent));
+    background: linear-gradient(var(--editor-toc-underline), var(--editor-toc-underline)) bottom / 100% 1px repeat-x;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-empty"]) {
+    padding: 3px 2px;
   }
 }
 

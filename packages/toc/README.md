@@ -41,7 +41,31 @@ A heading is `heading`, or any node with a `level` attribute in the `heading` gr
 
 `table_of_contents` is a block with no content of its own. It is drawn from the headings as they are, so it is always current. `insertTableOfContents()` puts one in place of an empty line, and `setTableOfContentsColor("blue", pos?)` gives it, or the selected one, a text color: a palette's name or a CSS color, as `defineColor` resolves them. In HTML it is `<nav data-node="table_of_contents">`. Its spec, `tableOfContents`, is exported for a schema of your own.
 
-`TableOfContentsView` draws a `<nav>` of links, one to each heading, each indented by `--editor-toc-depth`. Build a view of your own with `useTableOfContents`, and draw the block with it: `defineTableOfContentsViews({ component })`.
+`TableOfContentsView` draws a `<nav>` of links, one to each heading, each indented by `--editor-toc-depth`, its words in `[data-slot=toc-link-text]`. Build a view of your own with `useTableOfContents`, and draw the block with it: `defineTableOfContentsViews({ component })`.
+
+## Styles
+
+`@editor-components/toc/styles.css` draws the block and the heading it scrolls to, so `TableOfContentsView` needs no CSS of yours. Import it with `@editor-components/react/tokens.css` and `base.css`, or take every package's styles at once with `content.css`:
+
+```css
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/base.css";
+@import "@editor-components/toc/styles.css";
+```
+
+Each link is a line of its own, cut short with an ellipsis, shaded on hover; its words are underlined, and indented by its depth. Restyle it with the tokens:
+
+| Token | Default | What |
+|---|---|---|
+| `--editor-toc-font-size` | `0.875em` | The links' size |
+| `--editor-toc-foreground` | `--editor-muted` | Their color, unless the block has one (`setTableOfContentsColor`) |
+| `--editor-toc-indent` | `1.5rem` | How far in each level of depth goes |
+| `--editor-toc-underline` | a faint line | The line under each link's words |
+| `--editor-toc-hover` | `--editor-menu-highlight` | A link's background under the pointer |
+| `--editor-toc-target-background` | a faint blue | The selected block, and the heading a link scrolled to |
+| `--editor-heading-scroll-margin` | `4rem` | How far below the top a heading lands |
+
+Every rule is in the `editor-components.toc` layer, so CSS of your own wins. The registry's `table-of-contents` is the same block as a component to copy in, styled with Tailwind classes over the same tokens.
 
 ## The heading being read
 
