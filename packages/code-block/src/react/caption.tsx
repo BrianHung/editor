@@ -16,7 +16,7 @@ export const CodeCaptionView = forwardRef<HTMLElement, NodeViewComponentProps>(f
       if (typeof ref === "function") ref(el);
       else if (ref) ref.current = el;
       if (typeof contentDOMRef === "function") contentDOMRef(el);
-      else if (contentDOMRef) (contentDOMRef as { current: HTMLElement | null }).current = el;
+      else contentDOMRef.current = el;
     },
     [ref, contentDOMRef],
   );
