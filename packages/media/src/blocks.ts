@@ -19,7 +19,7 @@ import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { mediaKeys } from "./keymap";
 import { isCopiedImage } from "./paste";
-import { mediaPlugin } from "./plugin";
+import { measureMedia, mediaPlugin } from "./plugin";
 import { textAttr } from "./schema";
 import { type MediaUpload, specFor, uploadMedia } from "./upload";
 
@@ -131,6 +131,7 @@ export const mediaBlocks: Facet<MediaBlockSpec> = defineFacet<MediaBlockSpec>({
   enables: withPriority(
     union(
       definePlugin(() => mediaPlugin()),
+      measureMedia,
       defineKeymap((ctx) => {
         const names = new Set(ctx.facet(mediaBlocks).map((spec) => spec.name));
         return mediaKeys((node) => names.has(node.type.name)).keys;

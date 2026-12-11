@@ -1,4 +1,4 @@
-import { changedRanges, facetValue, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, changedRanges, defineEffect, effectsOf, facetValue, isRemoteTransaction } from "@editor-components/core";
 import type { PastedLink } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
@@ -71,16 +71,15 @@ function nodesIn(doc: Node, ranges: { from: number; to: number }[], name: string
   return out;
 }
 
-/**
- * The bookmark links put in here without a card: every one ever asked about, and those still being
- * looked up, each with a running count.
- */
+/** The bookmark links put in here without a card: every one ever asked about, and those still being looked up. */
 interface Lookups {
   readonly asked: ReadonlySet<string>;
-  readonly pending: readonly { serial: number; url: string }[];
-  readonly serial: number;
+  readonly pending: ReadonlySet<string>;
 }
 const bookmarkLookups = new PluginKey<Lookups>("embed-bookmarks");
+
+/** A link's lookup settled, with a card or without one. */
+const bookmarkSettled = defineEffect<string>();
 
 /**
  * Whether `fetchBookmark` is still looking up `url` for a bookmark put in here. A bookmark with no
@@ -88,7 +87,7 @@ const bookmarkLookups = new PluginKey<Lookups>("embed-bookmarks");
  * isn't loading: it shows its link.
  */
 export function isBookmarkPending(state: EditorState, url: string): boolean {
-  return bookmarkLookups.getState(state)?.pending.some((lookup) => lookup.url === url) ?? false;
+  return bookmarkLookups.getState(state)?.pending.has(url) ?? false;
 }
 
 /** Bookmark cards filled in by `fetchBookmark`. */
@@ -99,17 +98,18 @@ export function embedPlugins({ fetchBookmark }: { fetchBookmark: FetchBookmark |
 /**
  * Fills in the cards of bookmarks put in here without a title, asking `fetchBookmark` once per link.
  * Only the peer that put a bookmark in looks it up; the others get its card with the edit. A lookup
- * is pending from the edit that asks for it to the one that says it settled (`meta` the link).
+ * is pending from the edit that asks for it to the one that says it settled (`bookmarkSettled`), and
+ * the plugin's view starts one for each link that became pending.
  */
 function bookmarkPlugin(fetchBookmark: FetchBookmark) {
   return new Plugin<Lookups>({
     key: bookmarkLookups,
     state: {
-      init: () => ({ asked: new Set(), pending: [], serial: 0 }),
+      init: () => ({ asked: new Set(), pending: new Set() }),
       apply(tr, lookups, _old, state) {
-        const settled: string | undefined = tr.getMeta(bookmarkLookups);
-        let { asked, pending, serial } = lookups;
-        if (settled !== undefined) pending = pending.filter((lookup) => lookup.url !== settled);
+        let { asked, pending } = lookups;
+        const settled = effectsOf(tr, bookmarkSettled);
+        if (settled.length) pending = new Set([...pending].filter((url) => !settled.includes(url)));
         if (tr.docChanged && !isRemoteTransaction(tr, state)) {
           const urls = new Set(
             nodesIn(tr.doc, changedRanges([tr]), "bookmark")
@@ -119,25 +119,26 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
           );
           if (urls.size) {
             asked = new Set([...asked, ...urls]);
-            pending = [...pending, ...[...urls].map((url) => ({ serial: ++serial, url }))];
+            pending = new Set([...pending, ...urls]);
           }
         }
-        return pending === lookups.pending ? lookups : { asked, pending, serial };
+        return pending === lookups.pending ? lookups : { asked, pending };
       },
     },
     view() {
       const controller = new AbortController();
-      let seen = 0;
       return {
-        update(view) {
-          for (const { serial, url } of bookmarkLookups.getState(view.state)?.pending ?? []) {
-            if (serial <= seen) continue;
-            seen = serial;
+        update(view, prevState) {
+          const before = bookmarkLookups.getState(prevState)?.pending;
+          const now = bookmarkLookups.getState(view.state)?.pending;
+          if (!now || now === before) return;
+          for (const url of now) {
+            if (before?.has(url)) continue;
             const settle = (meta: BookmarkMetadata | null) => {
               if (view.isDestroyed) return;
               const tr = view.state.tr;
               if (meta) fill(tr, url, meta);
-              view.dispatch(tr.setMeta(bookmarkLookups, url).setMeta("addToHistory", false));
+              view.dispatch(addEffects(tr, bookmarkSettled.of(url)).setMeta("addToHistory", false));
             };
             fetchBookmark(url, controller.signal).then(settle, () => settle(null));
           }

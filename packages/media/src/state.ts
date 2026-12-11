@@ -53,8 +53,6 @@ export interface MediaState {
   finished: ReadonlyMap<string, Record<string, unknown>>;
   /** The block whose picker is open. */
   picker: number | null;
-  /** Sources this peer put in that have no `aspectRatio` yet, to measure; each with a running count. */
-  measure: readonly { serial: number; src: string; name: string }[];
   /** Other peers' uploads, from `uploadPresence`; null until it has said. */
   peers: ReadonlyMap<string, UploadPresenceStatus> | null;
 }

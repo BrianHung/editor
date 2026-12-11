@@ -166,6 +166,11 @@ describe("colors", () => {
     current.run(setBlockColor({ background: "gray" }));
     const { style } = current.view.dom.querySelector("p")!;
     expect([style.textAlign, style.backgroundColor]).toEqual(["center", "var(--editor-background-gray)"]);
+    // Written for outside the editor, the palette's color replaces the variable, and the alignment stays.
+    const palette = { gray: { color: "#787774", background: "#f1f1ef" } };
+    const html = getHTML(current.view.state.doc, { serializer: colorSerializer(current.view.state.schema, { palette, scheme: "light" }) });
+    expect(html).toMatch(/<p[^>]*style="text-align: center; background-color: (#f1f1ef|rgb\(241, 241, 239\));?"/);
+    expect(html).not.toContain("var(--editor-background-gray)");
   });
 
   test("a palette's HTML writes blocks' colors with its values, beside their other styles, and a mark inside one too", () => {

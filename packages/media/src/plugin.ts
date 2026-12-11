@@ -1,4 +1,14 @@
-import { addEffects, allowDocChange, changedMapping, changedRanges, effectOf, effectsOf, facetValue, isRemoteTransaction } from "@editor-components/core";
+import {
+  addEffects,
+  allowDocChange,
+  changedMapping,
+  changedRanges,
+  effectOf,
+  effectsOf,
+  facetValue,
+  isRemoteTransaction,
+  transactionListeners,
+} from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -22,8 +32,7 @@ import {
 } from "./state";
 import { runUpload, SETTLED, sizeAttrs, uploadsOf } from "./upload";
 
-/** The most sources waiting to be measured, and uploads remembered for redo. */
-const MEASURE_LIMIT = 32;
+/** The most uploads remembered for redo. */
 const FINISHED_LIMIT = 200;
 /** The most stopped uploads kept for redo: each keeps its file beside the view. */
 const STOPPED_LIMIT = 20;
@@ -71,7 +80,7 @@ function withEntry<V>(map: ReadonlyMap<string, V>, key: string, value: V, limit:
 }
 
 function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaState {
-  let { uploads, stopped, finished, picker, measure, peers } = prev;
+  let { uploads, stopped, finished, picker, peers } = prev;
   const update = (id: string, change: Partial<Upload>) => (uploads = uploads.map((u) => (u.id === id ? { ...u, ...change } : u)));
   // Before the blocks are looked for: the same step takes the id off a block whose upload ended.
   for (const id of effectsOf(tr, uploadFailed)) update(id, { failed: true, progress: null });
@@ -124,27 +133,25 @@ function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaStat
   }
   if (picker !== null && !isMedia(state, state.doc.nodeAt(picker))) picker = null;
 
-  // A source put in here (a link, pasted HTML) without its shape: measure it, here only.
-  if (tr.docChanged && !isRemoteTransaction(tr, state)) {
-    let serial = measure.at(-1)?.serial ?? 0;
-    const add: MediaState["measure"][number][] = [];
-    blocksIn(state, changedRanges([tr]), (node, _pos, spec) => {
-      const src = node.attrs[spec.source ?? "src"];
-      if (spec.measure && node.attrs.aspectRatio === null && !node.attrs.upload && typeof src === "string" && src)
-        add.push({ serial: ++serial, src, name: spec.name });
-    });
-    if (add.length) measure = [...measure, ...add].slice(-MEASURE_LIMIT);
-  }
-
-  const same =
-    uploads === prev.uploads &&
-    stopped === prev.stopped &&
-    finished === prev.finished &&
-    picker === prev.picker &&
-    measure === prev.measure &&
-    peers === prev.peers;
-  return same ? prev : { uploads, stopped, finished, picker, measure, peers };
+  const same = uploads === prev.uploads && stopped === prev.stopped && finished === prev.finished && picker === prev.picker && peers === prev.peers;
+  return same ? prev : { uploads, stopped, finished, picker, peers };
 }
+
+/**
+ * A source put in here (a link, pasted HTML) without its shape is measured, here only: an event
+ * each transaction that brings one in starts, not a queue in the plugin's state.
+ */
+export const measureMedia = transactionListeners.of(({ tr, state, view }) => {
+  if (!tr.docChanged || isRemoteTransaction(tr, state)) return;
+  blocksIn(state, changedRanges([tr]), (node, _pos, spec) => {
+    const src = node.attrs[spec.source ?? "src"];
+    if (!spec.measure || node.attrs.aspectRatio !== null || node.attrs.upload || typeof src !== "string" || !src) return;
+    spec.measure(src).then(
+      (size) => size && !view.isDestroyed && applySize(view, src, size),
+      () => {},
+    );
+  });
+});
 
 /** Give each block of `src` that has no shape the one it loaded at, outside the history. */
 function applySize(view: EditorView, src: string, size: { width: number; height: number }) {
@@ -165,12 +172,12 @@ const sameUploads = (a: ReadonlyMap<string, UploadPresenceStatus> | null | undef
 const droppedFrom = (before: MediaState, now: MediaState) =>
   [...before.stopped.values()].filter((u) => !now.stopped.has(u.id) && !now.uploads.some((n) => n.id === u.id));
 
-/** The shared plugin of media blocks: uploads, links pasted, the picker's state and measuring. */
+/** The shared plugin of media blocks: uploads, links pasted and the picker's state. */
 export function mediaPlugin(): Plugin<MediaState> {
   const plugin: Plugin<MediaState> = new Plugin<MediaState>({
     key: mediaKey,
     state: {
-      init: () => ({ uploads: [], stopped: new Map(), finished: new Map(), picker: null, measure: [], peers: null }),
+      init: () => ({ uploads: [], stopped: new Map(), finished: new Map(), picker: null, peers: null }),
       apply: (tr, prev, _old, state) => apply(tr, prev, state),
     },
     // A block this peer's upload put in, undone and then redone, comes back as it went in: still
@@ -192,7 +199,6 @@ export function mediaPlugin(): Plugin<MediaState> {
     view(view) {
       const uploads = uploadsOf(view);
       const presence = facetValue(view.state, uploadPresence);
-      let measured = mediaKey.getState(view.state)?.measure.at(-1)?.serial ?? 0;
       let gone = false;
 
       /** Start each upload the state has that isn't running: new, retried, or back with its block. */
@@ -242,16 +248,6 @@ export function mediaPlugin(): Plugin<MediaState> {
           // A file is kept while its upload is in the state, running, failed or stopped for redo.
           if (before.uploads !== now.uploads || before.stopped !== now.stopped)
             for (const id of uploads.files.keys()) if (!now.stopped.has(id) && !now.uploads.some((u) => u.id === id)) uploads.files.delete(id);
-          for (const { serial, src, name } of now.measure) {
-            if (serial <= measured) continue;
-            measured = serial;
-            mediaSpec(view.state, name)
-              ?.measure?.(src)
-              .then(
-                (size) => size && !view.isDestroyed && applySize(view, src, size),
-                () => {},
-              );
-          }
         },
         destroy() {
           gone = true;
