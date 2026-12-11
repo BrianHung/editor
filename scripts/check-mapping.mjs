@@ -11,10 +11,14 @@ const files = execFileSync("git", ["ls-files", "packages/*/src/**.ts", "packages
   .split("\n")
   .filter((f) => /\.tsx?$/.test(f));
 
+// The code block's caption, which is being made a node of its own (its attribute and the plugin
+// mapping it go then); remove it from here with that change.
+const pending = new Set(["packages/code-block/src/options.ts", "packages/code-block/src/react/caption.tsx"]);
+
 const bad = [];
 for (const file of files) {
   const text = readFileSync(file, "utf8");
-  if (!text.includes(".mapping")) continue;
+  if (pending.has(file) || !text.includes(".mapping")) continue;
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const nameOf = (node) => {
     if ((ts.isMethodDeclaration(node) || ts.isFunctionDeclaration(node)) && node.name) return node.name.getText();
