@@ -73,7 +73,7 @@ useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
 
 Code outside the view, such as a controller that drives the editor from elsewhere on the page, listens through the extension it gives the editor (`transactionListeners.of(…)` or `onEffect(…)` in it), not through a view: every view made from the extension has the listener, so nothing is attached again when the editor remounts. `addTransactionListener(view, fn)` is for something that comes and goes while one view runs.
 
-A command that follows a prop runs from `useCommandEffect(command)`, after React commits and without taking focus. `useCommand()` is for event handlers: it gives the text its focus back, as a button does.
+A command that follows a prop runs from `useCommandEffect(command, deps)`, as `useEffect` runs a function: after React commits, again when `deps` change, and without taking focus. `useCommand()` is for event handlers: it gives the text its focus back, as a button does.
 
 ## Hooks and parts
 

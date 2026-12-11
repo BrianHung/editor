@@ -205,8 +205,8 @@ function UploadBar() {
 
 ```tsx
 <Editor.Root extension={message} defaultContent={original.doc}>
-  <MessageComposer editing autoFocus onSend={save} onCancel={stopEditing}>
-    <MessageComposer.Content />
+  <MessageComposer editing onSend={save} onCancel={stopEditing}>
+    <MessageComposer.Content autoFocus />
     <MessageComposer.Footer>
       <MessageComposer.End>
         <MessageComposer.Cancel />
@@ -217,19 +217,22 @@ function UploadBar() {
 </Editor.Root>
 ```
 
-Escape cancels; the send key saves and leaves the text in place. `autoFocus` puts the caret at the end of the text, as an edit goes on from what was sent (`autoFocus="start"` puts it before), and in a popover that is still opening it tries again each frame until the text can take focus.
+Escape cancels; the send key saves and leaves the text in place. `autoFocus`, on the text as on an input, focuses it as it mounts (after the box too, as a reply field shown on demand), and puts the caret at the end of the text, as an edit goes on from what was sent (`autoFocus="start"` puts it before), and in a popover that is still opening it tries again each frame until the text can take focus.
 
 ### Rules about sending
 
-Every send runs the named command `sendMessage`: the key, `MessageComposer.Send` and `useComposer().send()`. So a rule about sending is a handler on it, and it holds a message back from all three:
+Every send runs the named command `sendMessage`: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `refuseSend(rule)`: the rule gives the reason the message can't go, or null, and `onRefused` says it when someone tries:
 
 ```tsx
-import { defineComposer, sendMessage } from "@editor-components/composer";
+import { defineComposer, refuseSend } from "@editor-components/composer";
 
-// Over 4,000 characters, nothing sends: the handler claims the command and says why.
-const overLimit: Command = (state, dispatch) => !!dispatch && state.doc.textContent.length > 4000 && (warn("Too long"), true);
-const message = union(defineComposer(), sendMessage.handler(overLimit), defineMessage());
+// Over 4,000 characters, nothing sends, and trying says why.
+const message = union(defineComposer(), refuseSend((state) => (state.doc.textContent.length > 4000 ? "Too long" : null)), defineMessage());
+
+<MessageComposer onSend={post} onRefused={(reason) => toast(reason)}>…</MessageComposer>;
 ```
+
+A rule only answers: whatever asks whether the box can send (`canSend`, the Send button drawing itself) asks it, often, and nothing sends; `onRefused` is called once, when a send is refused. It is ProseMirror's rule that a command called without `dispatch` only answers, made into the API, so a toast can't show on a dry run. While a rule refuses, `canSend` is false, `useComposer().refusal` has the reason for a hint by the box, and the box and Send have `data-refused`; Send stays enabled, so pressing it says why.
 
 What a key means besides sending is a key handler, `sendMessage.keyHandler(fn)`, which the button never runs: with `continueListOnSend()`, Enter in a list starts the next item, and Send still sends.
 
@@ -258,7 +261,7 @@ import { Editor } from "@editor-components/react";
 </Editor.Provider>
 ```
 
-Without React, `connectComposer(view, { onSend, onCancel, onEditLast, upload })` gives a view its handlers and `configureComposer({ editing, placeholder })` sets the rest.
+Without React, `connectComposer(view, { onSend, onRefused, onCancel, onEditLast, upload })` gives a view its handlers and `configureComposer({ editing, placeholder })` sets the rest.
 
 ### Layouts from state
 

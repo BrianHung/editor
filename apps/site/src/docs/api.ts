@@ -96,7 +96,7 @@ export const hooks: [string, string][] = [
   ["useEditorState(select, equal?)", "A value derived from the state; re-renders only when it changes."],
   ["useEditorView()", "ProseMirror's `EditorView`, or null before it mounts."],
   ["useCommand()", "Runs a command on the view and returns focus to the text."],
-  ["useCommandEffect(command)", "Runs a command after React commits, and again for each new one, without taking focus: state that follows a prop."],
+  ["useCommandEffect(command, deps)", "Runs a command as `useEffect` runs a function: after React commits, again when `deps` change, without taking focus. State that follows a prop: `useCommandEffect(setPeople(people), [people])`, no `useMemo`."],
   ["useMode()", 'The editor\'s mode: `"edit"`, `"suggest"`, `"comment"` or `"view"`.'],
   ["useEditable()", 'Whether the person can change the document (in `"edit"` or `"suggest"`).'],
   ["useExtension(extension)", "Adds plugins and keys while the component is mounted."],
@@ -234,11 +234,7 @@ export const messageComposerProps: PropRow[] = [
   { name: "editing", type: "boolean", description: "Edit mode: Send is named Save, `Cancel` shows, and Escape cancels. Send keeps the text." },
   { name: "onCancel", type: "() => void", description: "Called on Cancel or Escape while editing." },
   { name: "onEditLast", type: "() => void", description: "Open your last message to edit: ↑ in an empty box, with `editLastOnArrowUp()` in the editor's extension." },
-  {
-    name: "autoFocus",
-    type: 'boolean | "start" | "end"',
-    description: "Focuses the text on mount: `true` or `\"end\"` with the caret after the text, as an edit goes on, `\"start\"` before it. While the text can't take focus yet (a popover opening), it tries again each frame for half a second.",
-  },
+  { name: "onRefused", type: "(reason: string) => void", description: "Called with the reason when a send is refused by a `refuseSend` rule: the key, Send or `send()` pressed with a message the rule holds back. Never on a dry run." },
   {
     name: "upload",
     type: "MediaUpload",
@@ -258,11 +254,11 @@ export const messageComposerProps: PropRow[] = [
 
 export const composerParts: string[][] = [
   ["`MessageComposer`", "The box, a part inside an editor whose extension has `defineComposer()`: `Editor.Root`, or `Editor.Provider` for a view you own. Every part and control of yours goes inside it."],
-  ["`MessageComposer.Content`", "The text. Takes `aria-label`, named by the placeholder otherwise, and `unstyled`, which leaves the library's stylesheets off it."],
+  ["`MessageComposer.Content`", "The text. Takes `aria-label`, named by the placeholder otherwise; `unstyled`, which leaves the library's stylesheets off it; and `autoFocus`, read once as it mounts: `true` or `\"end\"` puts the caret after the text, as an edit goes on, `\"start\"` before it, and while the text can't take focus yet (a popover opening) it tries again each frame for half a second."],
   ["`MessageComposer.Header`", "A row above the text, such as a formatting toolbar."],
   ["`MessageComposer.Footer`", "The row under the text."],
   ["`MessageComposer.Start`, `.End`", "The footer's two ends: actions, and send."],
-  ["`MessageComposer.Send`", "Sends, by running `sendMessage` as the key does, so its handlers (a length limit) apply. Named Send, or Save while editing; disabled while empty, pending, uploading or disabled. `idle` is shown in its place while the box is empty, such as a voice button."],
+  ["`MessageComposer.Send`", "Sends, by running `sendMessage` as the key does, so its handlers (a length limit) apply. Named Send, or Save while editing; disabled while empty, pending, uploading or disabled, and enabled with `data-refused` while a `refuseSend` rule holds the message back, so pressing it calls `onRefused`. `idle` is shown in its place while the box is empty, such as a voice button."],
   ["`MessageComposer.Cancel`", "Shown only while editing; cancels."],
   ["`MessageComposer.Attachments`", "The tray, drawn while it has files. Its children are a function of each file; a `MessageComposer.Attachment` by default."],
   ["`MessageComposer.Attachment`", "One file: an image's thumbnail or a file's card, its upload bar, Retry when it failed, and Remove."],
@@ -275,18 +271,20 @@ export const composerAttrs: string[][] = [
   ["`data-disabled`", "The editor isn't editable (`mode` other than `edit`)."],
   ["`data-editing`", "`editing` is set."],
   ["`data-pending`", "`onSend`'s promise hasn't settled. Also on `Send`."],
+  ["`data-refused`", "A `refuseSend` rule holds the message back. Also on `Send`."],
   ["`data-attachments`", "How many files are in the tray."],
   ["`data-menu-anchor`", "`caret`, `box` or `element`: what the menus open against."],
 ];
 
 export const useComposerFields: string[][] = [
   ["`isEmpty`, `isMultiline`, `isFocused`, `isDisabled`, `isEditing`, `isPending`", "The state the root's `data-*` attributes show."],
-  ["`canSend`", "Something to send, every file uploaded, nothing pending, not disabled."],
+  ["`canSend`", "Something to send, every file uploaded, nothing pending, not disabled, and no `refuseSend` rule holding it back."],
+  ["`refusal`", "A `refuseSend` rule's reason the message can't go, or null: for a hint by the box."],
   ["`menuAnchor`", "What a menu opens against: an element or anchor, or null for the caret. Give it to the positioner: `anchor={menuAnchor ?? useAutocomplete().anchor}`."],
   ["`attachments`", "The files in the tray, each with its `status`: `uploading`, `failed` or `done`."],
   ["`addFiles(files)`", "Puts files in the tray, from a picker of yours; they start uploading."],
   ["`removeAttachment(id)`, `retry(id)`", "Takes a file out, stopping its upload; uploads a failed one again."],
-  ["`send()`", "Runs `sendMessage`, as the key and Send do; returns whether the message went."],
+  ["`send()`", "Runs `sendMessage`, as the key and Send do (a refused message calls `onRefused`); returns whether the message went."],
   ["`cancel()`", "Cancels an edit."],
   ["`clear()`", "Empties the box."],
   ["`focus()`", "Puts the caret in the text."],
@@ -303,9 +301,10 @@ export const attachmentHooks: string[][] = [
 
 export const composerCommands: string[][] = [
   ["`openCompletion({ trigger })`", "From `@editor-components/autocomplete`: types a trigger (`/`, `@`, `:`) and opens the menu its sources answer, as typing it would."],
-  ["`sendMessage`", "The named command every send runs: the key, `MessageComposer.Send` and `useComposer().send()`. A rule about sending is `sendMessage.handler(fn)`; what a key means besides sending, `sendMessage.keyHandler(fn)`."],
-  ["`send()`", "Sends now, past `sendMessage`'s handlers, for a command of your own."],
-  ["`connectComposer(view, handlers)`", "Gives a view `onSend`, `onCancel`, `onEditLast`, `onFiles` and `upload`, without React; returns the disconnect."],
+  ["`sendMessage`", "The named command every send runs: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `refuseSend(rule)`; what a key means besides sending, `sendMessage.keyHandler(fn)`."],
+  ["`refuseSend(rule)`", "Holds a message back: `rule(state)` gives the reason it can't go, or null. It only answers, so it can be asked any number of times; `onRefused` hears a refused send. `sendRefusalOf(state)` reads the reason."],
+  ["`send()`", "Sends now, past `sendMessage`'s handlers but not a `refuseSend` rule, for a command of your own."],
+  ["`connectComposer(view, handlers)`", "Gives a view `onSend`, `onRefused`, `onCancel`, `onEditLast`, `onFiles` and `upload`, without React; returns the disconnect."],
   ["`configureComposer({ editing, placeholder })`", "Sets the edit mode and the placeholder, without React."],
   ["`addAttachments(files)`, `removeAttachment(id)`, `retryAttachment(id)`", "The tray, without React."],
 ];
@@ -361,7 +360,8 @@ export const commentComposerProps: PropRow[] = [
   { name: "actions", type: "ReactNode", description: "Before Cancel and send, such as an attach button." },
   { name: "attached", type: "ReactNode", description: "Above the text, such as the files attached." },
   { name: "defaultContent", type: "Content", description: "The text to start with, such as the comment being edited. Read on mount." },
-  { name: "…", type: "MessageComposerProps", description: "Everything `MessageComposer` takes: `editing`, `onCancel`, `autoFocus`." },
+  { name: "autoFocus", type: 'boolean | "start" | "end"', description: "Focuses the text as it mounts (`MessageComposer.Content`'s): the caret at the end, as an edit goes on, or at the start. Read on mount." },
+  { name: "…", type: "MessageComposerProps", description: "Everything `MessageComposer` takes: `editing`, `onCancel`, `onRefused`." },
 ];
 
 export const messageProps: PropRow[] = [
