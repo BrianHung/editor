@@ -37,7 +37,7 @@ toggleBold()(view.state, view.dispatch);
 setHeading({ level: 2 })(state, dispatch);
 ```
 
-Called without `dispatch`, a command only answers whether it applies. Several commands compose into one transaction and one undo step with `sequence(a, b)`.
+Called without `dispatch`, a command only answers whether it applies. Several commands compose into one transaction and one undo step with `sequence(a, b)`: each runs on the state the one before left, and if one fails none apply. Asked without `dispatch`, each is asked of the state as it is, and none runs.
 
 Named commands are the exception. Core's `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent`, and those made with `defineCommand({ name, keys, fallback })`, are plain `Command`s that other extensions extend with `command.handler(fn)`.
 
