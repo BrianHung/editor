@@ -33,7 +33,7 @@ Adds `components/ui/embed-controls.tsx` and `media-controls.tsx`, the [provider 
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/embed @editor-components/media @editor-components/autocomplete @editor-components/toolbar @base-ui/react sf-symbols-lib" />
+<PackageManagers install="-E @editor-components/embed@alpha @editor-components/media@alpha @editor-components/autocomplete@alpha @editor-components/toolbar@alpha @base-ui/react sf-symbols-lib" />
 
 </Step>
 
@@ -60,7 +60,7 @@ See [Providers](#providers).
 
 <TabPanel label="Headless">
 
-<PackageManagers install="@editor-components/embed" />
+<PackageManagers install="-E @editor-components/embed@alpha" />
 
 The package alone is the `embed` and `bookmark` nodes, the provider mechanism (it names no site), the paste handling and the commands, with no React. `@editor-components/embed/react` adds the views and the `useEmbedPicker`, `useEmbedToolbar` and `usePastedLink` hooks.
 

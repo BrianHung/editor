@@ -33,7 +33,7 @@ import claude from "@/styles/claude/composer.tsx?raw";
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/composer @editor-components/autocomplete @editor-components/react @editor-components/core @editor-components/extensions @editor-components/mentions @editor-components/emoji emoji-components @base-ui/react sf-symbols-lib" />
+<PackageManagers install="-E @editor-components/composer@alpha @editor-components/autocomplete@alpha @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/mentions@alpha @editor-components/emoji@alpha emoji-components @base-ui/react sf-symbols-lib" />
 
 </Step>
 
@@ -74,15 +74,15 @@ const message = union(defineComposer(), defineMessage());
 <Editor.Root extension={message}>
   <MessageComposer placeholder="Message" onSend={({ text }) => post(text)}>
     <MessageComposer.Content />
-  <MessageComposer.Footer>
-    <MessageComposer.Start>
-      <SlashButton />
-    </MessageComposer.Start>
-    <MessageComposer.End>
-      <MyModelDropdown />
-      <MessageComposer.Send />
-    </MessageComposer.End>
-  </MessageComposer.Footer>
+    <MessageComposer.Footer>
+      <MessageComposer.Start>
+        <SlashButton />
+      </MessageComposer.Start>
+      <MessageComposer.End>
+        <MyModelDropdown />
+        <MessageComposer.Send />
+      </MessageComposer.End>
+    </MessageComposer.Footer>
     <MentionMenu people={people} />
   </MessageComposer>
 </Editor.Root>

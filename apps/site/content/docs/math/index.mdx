@@ -30,7 +30,7 @@ Adds `components/ui/math-editor.tsx` and installs the packages it uses.
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/math @base-ui/react sf-symbols-lib" />
+<PackageManagers install="-E @editor-components/math@alpha @base-ui/react sf-symbols-lib" />
 
 </Step>
 
@@ -52,7 +52,7 @@ It uses `editor-icons`; add it the same way.
 
 <TabPanel label="Headless">
 
-<PackageManagers install="@editor-components/math" />
+<PackageManagers install="-E @editor-components/math@alpha" />
 
 The package alone is the nodes, input rules and commands, with no React. `@editor-components/math/react` adds the KaTeX views and the unstyled `MathEditor` parts.
 

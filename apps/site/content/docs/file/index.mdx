@@ -31,7 +31,7 @@ Adds `components/ui/file-block.tsx` and `media-controls.tsx`, and installs the p
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/media @base-ui/react sf-symbols-lib" />
+<PackageManagers install="-E @editor-components/media@alpha @base-ui/react sf-symbols-lib" />
 
 </Step>
 
@@ -54,7 +54,7 @@ It uses `editor-menu` and `editor-icons`; add them the same way.
 
 <TabPanel label="Headless">
 
-<PackageManagers install="@editor-components/media" />
+<PackageManagers install="-E @editor-components/media@alpha" />
 
 The package alone is the image, video and file nodes, their uploads and commands, with no React. `@editor-components/media/react` adds their views, `FileRow` and `useFileBlock` for a view of your own, and `useFilePicker`.
 

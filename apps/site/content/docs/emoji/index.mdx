@@ -30,7 +30,7 @@ Adds `components/ui/emoji-menu.tsx` and `components/ui/emoji-picker.tsx`, and in
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/emoji @editor-components/autocomplete emoji-components" />
+<PackageManagers install="-E @editor-components/emoji@alpha @editor-components/autocomplete@alpha emoji-components" />
 
 </Step>
 
@@ -52,7 +52,7 @@ For the picker, add `emoji-picker` and `editor-icons` the same way, and install 
 
 <TabPanel label="Headless">
 
-<PackageManagers install="@editor-components/emoji @editor-components/autocomplete emoji-components" />
+<PackageManagers install="-E @editor-components/emoji@alpha @editor-components/autocomplete@alpha emoji-components" />
 
 `@editor-components/emoji/react` has `useEmojiCompletions()`, which adds shortcode completions to `@editor-components/autocomplete` for a menu of your own, and the unstyled `EmojiPicker` parts, from [emoji-components](https://emoji.brianhung.me).
 

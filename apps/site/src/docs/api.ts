@@ -30,7 +30,7 @@ export const entryPoints: string[][] = [
     "`@editor-components/react`",
     "`Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `shallowEqual`",
   ],
-  ["`@editor-components/toolbar`", "`defineBubbleMenu`, `bubbleMenuOf`, `focusBubbleMenu`"],
+  ["`@editor-components/toolbar`", "`defineBubbleMenu`, `bubbleMenuOf`"],
   ["`@editor-components/toolbar/react`", "`Toolbar.*`, `useBubbleMenu`"],
   ["`@editor-components/link-popover`", "`defineLinkPopover`, `openLinkEditor`, `closeLinkEditor`, `isLinkEditorOpen`, `previewTargetAt`, `previewTargetOf`"],
   ["`@editor-components/link-popover/react`", "`LinkPopover.*`, `useLinkPopover`, `useLinkPreview`"],
@@ -314,7 +314,7 @@ export const featureCommands: string[][] = [
   ["`editLink`", "`@editor-components/link-popover`", "⌘K: the link field for the link at the cursor or the selected text"],
   ["`showBlockMenu`", "`@editor-components/block-handle`", "⌘/: the menu of the block with the cursor"],
   ["`makeInlineMath`", "`@editor-components/math`", "⌘⌥E: the selected text as an inline equation"],
-  ["`toggleHighlight`", "`@editor-components/extensions`", "⌘⇧H: a background, `defineColor`'s `highlight`"],
+  ["`toggleHighlight`", "`@editor-components/extensions/color`", "⌘⇧H: a background, `defineColor`'s `highlight`"],
   ["`focusToolbar`", "`@editor-components/toolbar`", "Alt+F10: into the toolbar over the selection"],
 ];
 
@@ -743,8 +743,8 @@ export const codeCommands: [string, string][] = [
     'From `@editor-components/mermaid`: shows a diagram\'s code, its diagram or both (`"code"`, `"preview"`, `"split"`).',
   ],
   [
-    "diagramImage(svg, options), downloadDiagram(svg, options), zoomDiagram(zoom, dir)",
-    "From `@editor-components/mermaid`: a drawn diagram as an SVG, PNG or JPEG, saved; and its zoom, by halves from 50% to 400%.",
+    "downloadDiagram(svg, options), zoomDiagram(zoom, dir)",
+    "From `@editor-components/mermaid`: a drawn diagram saved as an SVG, PNG or JPEG; and its zoom, by halves from 50% to 400%.",
   ],
 ];
 
@@ -905,7 +905,6 @@ export const fileCommands: [string, string][] = [
   ["insertMedia(\"file\", attrs?)", "An empty file block, selected, with its picker open; with `attrs`, that file."],
   ["setMediaAttrs(attrs, pos?, \"file\")", "Changes a file block's attributes: `{ name }` renames it."],
   ["formatFileSize(bytes)", "From `@editor-components/core`: a size as people read it, `18 B`, `24.5 KB`."],
-  ["fileAttrsFrom(file)", "A `File`'s attributes: its name, size and type."],
 ];
 
 export const characterCountOptions: PropRow[] = [

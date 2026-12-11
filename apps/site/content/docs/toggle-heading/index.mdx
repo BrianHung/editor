@@ -13,7 +13,7 @@ import demo from "@/pages/examples/toggle-heading/demo.tsx?raw";
 
 ## Installation
 
-<PackageManagers install="@editor-components/extensions @editor-components/core @editor-components/code-block" />
+<PackageManagers install="-E @editor-components/extensions@alpha @editor-components/core@alpha @editor-components/code-block@alpha" />
 
 `defineBasicExtension()` includes toggle headings. To add them to an editor of your own, give it `defineToggleHeading()` with `defineHeading()`.
 
@@ -22,7 +22,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/). The arro
 ## Usage
 
 ```tsx
-import { setToggleHeading } from "@editor-components/extensions";
+import { setToggleHeading } from "@editor-components/extensions/toggle-heading";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 
 const extension = defineBasicExtension();

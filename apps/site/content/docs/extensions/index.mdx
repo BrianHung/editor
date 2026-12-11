@@ -7,7 +7,7 @@ import * as api from "@/docs/api";
 
 An extension is a value: nodes, marks, plugins and keys. `union` combines several into one. `@editor-components/core` builds them and has no UI; it works with any ProseMirror view.
 
-<PackageManagers install="@editor-components/core" />
+<PackageManagers install="-E @editor-components/core@alpha" />
 
 ```ts title="editor.ts"
 import { createState, defineMarks, defineNodes, definePlugin, isActive, union } from "@editor-components/core";
@@ -43,18 +43,24 @@ Helpers take a state or a view. Commands are ProseMirror `Command`s.
 
 `@editor-components/extensions` has one extension per feature. `defineBasicExtension()`, from `@editor-components/extensions/basic`, includes them all, and code blocks, so it also needs `@editor-components/code-block`.
 
-<PackageManagers install="@editor-components/extensions @editor-components/core" />
+<PackageManagers install="-E @editor-components/extensions@alpha @editor-components/core@alpha" />
 
 ```ts title="editor.ts"
 import { union } from "@editor-components/core";
-import { defineBold, defineDoc, defineHistory, defineLink, defineList, defineParagraph, defineText, toggleBold } from "@editor-components/extensions";
+import { defineBold, toggleBold } from "@editor-components/extensions/bold";
+import { defineDoc } from "@editor-components/extensions/doc";
+import { defineHistory } from "@editor-components/extensions/history";
+import { defineLink } from "@editor-components/extensions/link";
+import { defineList } from "@editor-components/extensions/list";
+import { defineParagraph } from "@editor-components/extensions/paragraph";
+import { defineText } from "@editor-components/extensions/text";
 
 const extension = union(defineDoc(), defineText(), defineParagraph(), defineList(), defineBold(), defineLink(), defineHistory());
 
 toggleBold()(view.state, view.dispatch);
 ```
 
-Each extension is also its own entry point: `@editor-components/extensions/bold`, `/list`, `/trigger`. Commands are creators that return a ProseMirror `Command`, such as `toggleBold()` and `setHeading({ level: 2 })`.
+Each extension is its own entry point, `@editor-components/extensions/<name>` (`/bold`, `/list`, `/heading`); the package has no root entry, so a bundle holds only the features you import. Commands are creators that return a ProseMirror `Command`, such as `toggleBold()` and `setHeading({ level: 2 })`.
 
 Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists, to-dos and toggle lists create `paragraph` and `list_item` nodes, so use them with `defineParagraph()` and `defineList()`.
 

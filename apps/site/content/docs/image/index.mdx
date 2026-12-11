@@ -31,7 +31,7 @@ Adds `components/ui/image-controls.tsx` and `media-controls.tsx`, and installs t
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/media @editor-components/toolbar @base-ui/react sf-symbols-lib" />
+<PackageManagers install="-E @editor-components/media@alpha @editor-components/toolbar@alpha @base-ui/react sf-symbols-lib react-aria" />
 
 </Step>
 
@@ -54,7 +54,7 @@ It uses `editor-menu`, `editor-tooltip` and `editor-icons`; add them the same wa
 
 <TabPanel label="Headless">
 
-<PackageManagers install="@editor-components/media" />
+<PackageManagers install="-E @editor-components/media@alpha" />
 
 The package alone is the image, video and file nodes, paste and drop, uploads and commands, with no React. `@editor-components/media/react` adds their views and the `useImageToolbar` and `useImagePicker` hooks.
 

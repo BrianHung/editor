@@ -5,7 +5,7 @@ description: Add the editor to a React app, with the shadcn/ui CLI or by hand.
 
 import * as api from "@/docs/api";
 
-The packages are in prerelease (`1.0.0-alpha`), and the API can change between alphas.
+**Alpha.** The packages are at `1.0.0-alpha`, and APIs may change between alphas. Pin exact versions: the commands here install the `alpha` tag with `-E`, so your `package.json` names the version you tested.
 
 ## Requirements
 
@@ -13,11 +13,11 @@ React 18 or 19. The styled components use Tailwind CSS v4 and shadcn/ui's conven
 
 ## Components
 
-Each component is a shadcn/ui registry item. The CLI copies its source into `components/ui` and installs the packages it uses. Run `npx shadcn@latest init` first if your project doesn't use shadcn/ui yet.
+Each component is a shadcn/ui registry item. The CLI copies its source into your project (the page editor and the composers into `components`, the parts they use into `components/ui`) and installs the packages it uses, pinned to the release it was built for. Run `npx shadcn@latest init` first if your project doesn't use shadcn/ui yet; it needs Tailwind CSS v4 and an `@/` import alias, which [shadcn/ui's installation guide](https://ui.shadcn.com/docs/installation) sets up for each framework (Next.js, Vite, React Router and more).
 
 <PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/page-editor.json" />
 
-Then add the tokens and the document's typography to your CSS, below shadcn/ui's own imports:
+Then add the tokens and the document's typography to your CSS (`app/globals.css` in Next.js, `src/index.css` in Vite), below shadcn/ui's own imports:
 
 ```css title="app/globals.css"
 @import "@editor-components/react/tokens.css";
@@ -41,7 +41,7 @@ export default function Page() {
 
 Without Tailwind or shadcn/ui, install the packages and compose the parts yourself. They render no styles; their state is in ARIA and `data-*` attributes.
 
-<PackageManagers install="@editor-components/react @editor-components/core @editor-components/extensions @editor-components/code-block" />
+<PackageManagers install="-E @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/code-block@alpha" />
 
 ```tsx title="app/page.tsx"
 "use client";

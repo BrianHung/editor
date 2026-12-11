@@ -31,7 +31,7 @@ Adds `components/ui/table-of-contents.tsx` and `components/ui/page-outline.tsx`,
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/toc @editor-components/block-ids" />
+<PackageManagers install="-E @editor-components/toc@alpha @editor-components/block-ids@alpha" />
 
 </Step>
 
@@ -52,7 +52,7 @@ Adds `components/ui/table-of-contents.tsx` and `components/ui/page-outline.tsx`,
 
 <TabPanel label="Headless">
 
-<PackageManagers install="@editor-components/toc" />
+<PackageManagers install="-E @editor-components/toc@alpha" />
 
 The package alone is the block, the headings and the commands, with no React. `@editor-components/toc/react` adds an unstyled view of the block and the `useTableOfContents`, `useHeadings` and `useActiveHeading` hooks.
 

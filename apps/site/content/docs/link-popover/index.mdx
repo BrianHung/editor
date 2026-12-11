@@ -32,7 +32,7 @@ import pagePreviewSource from "@/registry/page-preview.tsx?raw";
 
 <Step title="Install the packages.">
 
-<PackageManagers install="@editor-components/react @editor-components/core @editor-components/extensions @editor-components/link-popover @base-ui/react sf-symbols-lib" />
+<PackageManagers install="-E @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/link-popover@alpha @base-ui/react sf-symbols-lib react-aria" />
 
 </Step>
 
@@ -54,7 +54,7 @@ It uses `editor-icons`; add it the same way.
 
 <TabPanel label="Headless">
 
-<PackageManagers install="@editor-components/link-popover" />
+<PackageManagers install="-E @editor-components/link-popover@alpha" />
 
 `defineLinkPopover()` holds whether the link editor is open, with `openLinkEditor()`, `closeLinkEditor()` and `isLinkEditorOpen(state)`, and binds ⌘K to the named command `editLink`: `editLink.bind(["Mod-Shift-k"])` moves it and `editLink.bind([])` takes it off (see [Keymap](/docs/keymap/)). `@editor-components/link-popover/react` adds `useLinkPopover()` and the unstyled `LinkPopover.*` parts.
 

@@ -11,7 +11,7 @@ import * as api from "@/docs/api";
 
 Editor Components is a rich-text editor for React made of small parts: extensions that add nodes, marks and keys, headless React parts that render no styles, and styled components you copy into your project with the shadcn/ui CLI. The editor is ProseMirror's own state and view, so any ProseMirror command or plugin works with it.
 
-The packages are in prerelease (`1.0.0-alpha`), and the API can change between alphas.
+**Alpha.** The packages are at `1.0.0-alpha`, and APIs may change between alphas. Pin exact versions: the commands here install the `alpha` tag with `-E`, so your `package.json` names the version you tested.
 
 </Section>
 
@@ -19,11 +19,11 @@ The packages are in prerelease (`1.0.0-alpha`), and the API can change between a
 
 ## Get started
 
-Add the page editor with the shadcn/ui CLI:
+Add the page editor with the shadcn/ui CLI. In a project without shadcn/ui, set it up first with `npx shadcn@latest init`; it needs Tailwind CSS v4 and an `@/` import alias, which [shadcn/ui's installation guide](https://ui.shadcn.com/docs/installation) sets up for Next.js, Vite and the rest.
 
 <PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/page-editor.json" />
 
-Then import the stylesheets into your CSS:
+Then import the stylesheets into your CSS (`src/index.css` in Vite):
 
 ```css title="app/globals.css"
 @import "tailwindcss";
