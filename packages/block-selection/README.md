@@ -29,6 +29,6 @@ import { BlockSelection } from "@editor-components/block-selection";
 view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, from, to)));
 ```
 
-`isBlockSelection(selection)` tells a block selection apart, and narrows it to a `BlockSelection`, whose `blocks` lists the selected blocks and where each starts, and `anchorBlock` and `headBlock` where it started and where it grew to; `selectedBlocksOf(state)` gives them as a `BlockRange`, or null. `keepBlockSelection(command)` runs a command for selected text (a block type, a color) on each selected block and keeps them selected. The command gets no view, since it runs on a state the view doesn't show.
+`isBlockSelection(selection)` tells a block selection apart, and narrows it to a `BlockSelection`, whose `blocks` lists the selected blocks and where each starts, and `anchorBlock` and `headBlock` where it started and where it grew to; `selectedBlocksOf(state)` gives them as a `BlockRange`, or null. `keepBlockSelection(command)` runs a command for selected text (a block type, a color) on the selected blocks' text and keeps them selected: it dispatches the command's own transaction, meta and effects included, with the blocks selected again. The command gets no view, since it is asked of the state with its text selected, which the view doesn't show; asked without `dispatch`, it only answers.
 
 `@editor-components/block-selection/react` adds `useSelectedBlocks()`: the selected blocks and their count, or null.

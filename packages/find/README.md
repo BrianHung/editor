@@ -76,20 +76,21 @@ Matches stay within a block.
 
 ## State and commands
 
-`findOf(state)` returns `{ open, query, options, matches, current, error }`. `matches` lists `{ from, to }` positions in document order, `current` is the index of the selected match (-1 when the selection isn't one), and `error` describes a regular expression that doesn't compile.
+`findOf(state)` returns `{ open, query, replacement, options, matches, current, error }`. `matches` lists `{ from, to }` positions in document order, `current` is the index of the selected match (-1 when the selection isn't one), and `error` describes a regular expression that doesn't compile.
 
 - `openFind` opens find on the selected text, or else the last query, selects the first match from the selection on, and asks for the find field. `openFindWith(query)` opens it on `query`.
 - `setFindQuery(query, options?)` looks for `query`, with `{ caseSensitive, wholeWord, regex }` changed as given.
 - `findNext` and `findPrev`, prosemirror-search's own commands, select the next and previous match.
-- `replaceMatch(text)` replaces the selected match and selects the next.
-- `replaceAllMatches(text)` replaces every match in one change, which a single undo reverts.
+- `setFindReplacement(text)` sets what a match is replaced with.
+- `replaceMatch` replaces the selected match with it and selects the next.
+- `replaceAllMatches` replaces every match in one change, which a single undo reverts.
 - `closeFind` closes find.
 
 A replacement can refer to the match with `$&`, to groups of a regular expression with `$1`, and to a dollar sign with `$$`.
 
 ## React
 
-`useFind()` returns the find state with actions: `setQuery`, `setOption`, `next`, `previous`, `replace`, `replaceAll`, `show` (open find and focus its field), and `close({ focus })`, which by default gives the text its focus back. `anchor` positions a popover against the editor, and `inputRef` is the field `show` focuses: `Find.Input` attaches it, and so can a field of your own.
+`useFind()` returns the find state with actions: `setQuery`, `setOption`, `setReplacement`, `next`, `previous`, `replace`, `replaceAll`, `show` (open find and focus its field), and `close({ focus })`, which by default gives the text its focus back. `anchor` positions a popover against the editor, and `inputRef` is the field `show` focuses: `Find.Input` attaches it, and so can a field of your own.
 
 The `Find` parts are built on React Aria and render no classes. Style them by `data-slot` and their state attributes.
 

@@ -9,3 +9,5 @@ Breaking: commands that take no arguments are the command itself, as prosemirror
 Breaking: one verb pair, accept and reject, for every change: `acceptChange("all")` and `rejectChange("all")` are `acceptAllChanges` and `rejectAllChanges`, commands of their own, and `acceptChange(id)` and `rejectChange(id)` take an id only.
 
 An edit while a review is shown diffs again only the top-level blocks it wrote, mapping the rest through `changedMapping`, so a whole-document replace (y-prosemirror) keeps the review's decorations; suggestions are kept in a plugin field and found again only where an edit wrote; and `changesOf(state)` is worked out once per state, so `useReview` no longer walks the document twice per state.
+
+A transaction's review effects are all read, in order, so `sequence(showReview(base), selectChange(-1))` shows the review and moves to its last change.

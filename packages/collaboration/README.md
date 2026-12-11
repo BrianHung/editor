@@ -97,7 +97,7 @@ function Avatars() {
 
 ## Options
 
-Every `define*` takes `idleAfter`: how long, in ms, a name stays after its person last moved or typed. Default 3000. Each adapter counts typing too, though typing at a caret leaves the binding's cursor where it was: Yjs and Loro by who wrote what arrives, Automerge by sending the cursor again after each edit.
+Every `define*` takes `idleAfter`: how long, in ms, a name stays after its person last moved or typed. Default 3000. Each editor keeps its own timers, cleared when it is destroyed. Each adapter counts typing too, though typing at a caret leaves the binding's cursor where it was: Yjs and Loro by who wrote what arrives, Automerge by sending the cursor again after each edit.
 
 ## Styling
 

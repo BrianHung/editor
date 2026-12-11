@@ -24,3 +24,5 @@ Breaking: commands that take no arguments are the command itself, as prosemirror
 Breaking: a command creator always takes an argument. `continueList` is a `Command` value, and `continueOrLeaveList` takes an empty item out of every list (was `continueList({ leave: "list" })`; `ContinueListOptions` is gone). `toggleCallout` is a `Command` value. `setHeading`, `toggleHeading` and `setToggleHeading` need their `{ level }`, and `toggleBackground(color)` its color; ⌘⇧H's yellow is `toggleHighlight`.
 
 Breaking: copied plain text no longer has list markers, quotes or tab-separated table rows of its own: add `defineMarkdownCopy()` from `@editor-components/markdown` for Markdown on the clipboard.
+
+Asked without `dispatch`, leaving an empty list item (`continueOrLeaveList`) only answers, building no state; leaving is one `lift`. The drop indicator keeps its line and prosemirror-drop-indicator's plugin per editor, so a drop lands where its own editor shows it. Glyphs, toggle buttons and other DOM are made in the editor's own document.

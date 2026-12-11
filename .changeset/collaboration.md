@@ -9,3 +9,5 @@ Breaking: removed `createCaret` and `selectionAttrs`; the `/yjs`, `/loro` and `/
 A caret drawn only reads whether its person is idle; their timer starts where the adapter hears of them, and an idle mark goes to the carets drawn for them rather than a search of the editor.
 
 The Automerge adapter reads the text once per update of who is here, not twice per person. Every adapter names a person presence says nothing about the same way, `User <id>` in orange.
+
+Each editor has its own idle timers and carets, so destroying one of two editors made from one extension leaves the other's; an adapter's are shared by the editors on its awareness, and cleared when the last of them is destroyed.

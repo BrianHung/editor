@@ -11,3 +11,5 @@ Breaking: removed `defineTablePreviewViews` from `/react`; `useTableControls()` 
 Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `exitTable` is now `Command` values, so write `exitTable(state, dispatch)` and bind `exitTable` in a keymap, not `exitTable()`.
 
 Breaking: `insertTable({ rows, columns, headerRow? })` needs `rows` and `columns`.
+
+Asked without `dispatch`, `actOnTableLine`, `toggleTableHeader` and `resizeTable` only answer, building no state.

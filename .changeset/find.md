@@ -7,3 +7,5 @@ First release. Find and replace on prosemirror-search, with case, whole-word and
 Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `closeFind` is now `Command` values, so write `closeFind(state, dispatch)` and bind `closeFind` in a keymap, not `closeFind()`.
 
 Breaking: `openFind` is a `Command` value (⌘F), and `openFindWith(query)` opens find on a query (was `openFind(query?)`).
+
+Breaking: the replacement is find's state, set with `setFindReplacement(text)` (`findOf(state).replacement`), and `replaceMatch` and `replaceAllMatches` are `Command` values that replace with it (were `replaceMatch(text)` and `replaceAllMatches(text)`). A dry run of either only answers. `useFind()`'s `setReplacement(text)` sets it, and its `replace()` and `replaceAll()` take nothing.
