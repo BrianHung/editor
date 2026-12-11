@@ -9,8 +9,6 @@
   --editor-foreground: light-dark(#2c2c2b, #f0efed);
   --editor-font-size: 16px;
   --editor-line-height: 1.5;
-  --editor-block-gap: 1px;
-  --editor-list-item-gap: 0.125rem;
   --editor-h1-size: 1.875em;
   --editor-h2-size: 1.5em;
   --editor-h3-size: 1.25em;
@@ -285,7 +283,8 @@
   --editor-find-inset: 16px;
 }
 
-/* A row the arrow keys reach: a 2px blue ring 2px out from it, measured in Notion (dark). */
+/* A row the arrow keys reach: a 2px blue ring 2px out from it, measured in Notion (dark). The menus
+ * are the registry's, drawn with Tailwind utilities, so their rows read no token for this. */
 .style-notion [data-slot="autocomplete-item"][data-highlighted][data-focus-visible] {
   box-shadow:
     light-dark(#fff, #191919) 0 0 0 2px,
@@ -349,93 +348,56 @@
   --editor-menu-item-height: 28px;
 }
 
+/*
+ * The page's blocks, measured in Notion. Every block is 2px in from the text column's sides. A line
+ * of text is 8px over and under its text, so lines are 40px apart; a heading has 32, 28 or 24px
+ * above it, on lines 1.3 times its size. A box (code, a quote, a callout) stands where the text
+ * would, 8px from the blocks around it.
+ *
+ * A list's lines are 3px over and under their text, so they are 30px apart at every level, and a run
+ * of lists of any kind (bullets, numbers, to-dos, toggles) is one list, 8px from the blocks around
+ * it. Each level's text is 32px in; a nested list is 2px in from its parent's text.
+ *
+ * A toggle's arrow, measured in Notion (dark): a 24px button with a 4px radius just before the text,
+ * a 12.8px triangle that turns in 200ms, and the hover of its menus. An empty open toggle's line is
+ * 16px text 8px from the blocks around it. A toggle heading's text is 28px in, the button before it.
+ *
+ * Code: inline, 0.2em 0.4em in a 4px radius on normal lines. A block, 22px in and 36px from its top
+ * and bottom, its header in that room: 6px in from the top right, the language (12px) then, 9px on,
+ * Copy, Wrap and ⋯, each 24px with a 4px radius, all #8e8b86. Its caption: 14px, in the text's
+ * quietest grey, right under the box.
+ *
+ * A callout: 12px inside a 1px clear border, a 24px icon box 8px down holding a 21.6px glyph, and
+ * its text 8px in. A divider: a 1px line, 6px over and under it. A link: the text's color, faded,
+ * with a hairline underline.
+ *
+ * The `/`, `@` or `:` being typed, while its menu is open: a faint chip reaching 5.5px past the
+ * text, and "Type to search" until there is a query. The menu's edge sits 1px left of the chip and
+ * 6.5px below it.
+ */
 .style-notion [data-slot="editor-content"] {
   --notion-icon: light-dark(#383836, #e6e5e3);
-}
-
-.style-notion [data-slot="editor-content"] > * {
-  margin-block-start: 0;
-}
-/* A table's scroll area pads itself to the page (--editor-table-breakout-inset-*). In :where(), so
- * a block's own padding (code, quote) still outranks this one. */
-.style-notion [data-slot="editor-content"] > :where(:not([data-table], :has(> [data-table]))) {
-  padding-inline: 2px;
-}
-
-.style-notion [data-slot="editor-content"] > p {
-  padding-block: 8px;
-}
-
-.style-notion [data-slot="editor-content"] > :is(h1, h2, h3) {
-  padding-block-end: 8px;
-}
-
-.style-notion [data-slot="editor-content"] > h1 {
-  padding-block-start: 32px;
-  font-size: 30px;
-  line-height: 39px;
-}
-
-.style-notion [data-slot="editor-content"] > h2 {
-  padding-block-start: 28px;
-  font-size: 24px;
-  line-height: 31.2px;
-}
-
-.style-notion [data-slot="editor-content"] > h3 {
-  padding-block-start: 24px;
-  font-size: 20px;
-  line-height: 26px;
-}
-
-.style-notion [data-slot="editor-content"] :is(ul, ol) {
-  padding-inline-start: 0;
-  list-style: none;
-  counter-reset: notion-list;
-}
-
-/* On the page, a list is a block like any other, 2px in, so its text is 30px past a paragraph's;
- * a nested one is 2px in from its parent's text, so each level is 32px further in. */
-.style-notion [data-slot="editor-content"] > :is(ul, ol),
-.style-notion [data-slot="editor-content"] li > :is(ul, ol) {
-  padding-inline-start: 2px;
-}
-
-/* Each line is 3px over and under its text, an item's first as the blocks under it, so lines are
- * 30px apart at every level. */
-.style-notion [data-slot="editor-content"] :is(ul, ol) > li {
-  position: relative;
-  margin-block-start: 0;
-  padding-inline-start: 30px;
-  counter-increment: notion-list;
-}
-
-.style-notion [data-slot="editor-content"] li > :is(p, h1, h2, h3) {
-  padding-block: 3px;
-}
-
-/* A run of lists of any kind (bullets, numbers, to-dos, toggles) is one list: lines 6px apart, 8px
- * only at the run's ends. */
-.style-notion [data-slot="editor-content"] > :is(ul, ol):not(:is(ul, ol, [data-checklist]) + *) > li:first-child {
-  padding-block-start: 5px;
-}
-
-.style-notion [data-slot="editor-content"] > :is(ul, ol):not(:has(+ :is(ul, ol, [data-checklist]))) > li:last-child {
-  padding-block-end: 5px;
-}
-
-.style-notion [data-slot="editor-content"] :is(ul, ol) > li::before {
-  position: absolute;
-  left: 0;
-  width: 24px;
-  margin-block-start: 3px;
-  text-align: center;
-}
-
-/* A toggle's arrow, measured in Notion (dark): a 24px button with a 4px radius just before the text,
- * a 12.8px triangle that turns in 200ms, and the hover of its menus. An empty open toggle's line is
- * 16px text 8px from the blocks around it. */
-.style-notion [data-slot="editor-content"] {
+  --notion-h1-space: 32px;
+  --notion-h2-space: 28px;
+  --notion-h3-space: 24px;
+  --editor-block-gap: 0px;
+  --editor-block-padding-block: 8px;
+  --editor-block-padding-inline: 2px;
+  --editor-heading-line-height: 1.3;
+  --editor-h1-margin-start: 0px;
+  --editor-h2-margin-start: 0px;
+  --editor-h3-margin-start: 0px;
+  --editor-h1-padding-start: var(--notion-h1-space);
+  --editor-h2-padding-start: var(--notion-h2-space);
+  --editor-h3-padding-start: var(--notion-h3-space);
+  --editor-list-indent: 32px;
+  --editor-list-item-gap: 0px;
+  --editor-list-item-padding-block: 3px;
+  --editor-list-run-padding: 5px;
+  --editor-list-bullet-3: notion-square;
+  --editor-checklist-padding-block: 3px;
+  --editor-checklist-gap: 0px;
+  --editor-toggle-indent: 28px;
   --editor-toggle-size: 24px;
   --editor-toggle-icon-size: 12.8px;
   --editor-toggle-gap: 0px;
@@ -444,61 +406,98 @@
   --editor-toggle-duration: 200ms;
   --editor-toggle-easing: ease-out;
   --editor-toggle-placeholder-padding: 8px;
+  --editor-code-inline-padding: 0.2em 0.4em;
+  --editor-code-inline-radius: 4px;
+  --editor-code-inline-line-height: normal;
+  --editor-code-block-padding-block: 36px;
+  --editor-code-block-padding-inline: 22px;
+  --editor-code-block-radius: 10px;
+  --editor-code-block-background: light-dark(#f7f6f3, rgb(255 255 255 / 0.03));
+  --editor-code-tab-size: 2;
+  --editor-code-header-height: 24px;
+  --editor-code-header-space: 0px;
+  --editor-code-header-inset: 6px 6px auto auto;
+  --editor-code-header-gap: 9px;
+  --editor-code-header-foreground: #8e8b86;
+  --editor-code-header-active-foreground: #8e8b86;
+  --editor-code-header-hover: var(--editor-toolbar-hover);
+  --editor-code-caption-padding: 0.375rem 0 0.375rem 2px;
+  --editor-code-caption-foreground: light-dark(#a19e99, #ada9a3);
+  --editor-quote-padding: 0 0 0 22px;
+  --editor-callout-padding: 12px;
+  --editor-callout-gap: 0px;
+  --editor-callout-border: 1px solid transparent;
+  --editor-callout-radius: 10px;
+  --editor-callout-background: light-dark(#f0efed, #383836);
+  --editor-callout-icon-size: 24px;
+  --editor-callout-icon-font-size: 21.6px;
+  --editor-callout-icon-offset-y: 8px;
+  --editor-callout-body-padding: 8px;
+  --editor-divider: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1));
+  --editor-divider-margin-block: 6px;
+  --editor-link-opacity: 0.7;
+  --editor-link-underline: light-dark(rgb(55 53 47 / 0.4), rgb(255 255 255 / 0.282));
+  --editor-link-underline-thickness: 0.05em;
+  --editor-link-underline-offset: 10%;
+  --editor-autocomplete-query-background: light-dark(rgb(55 53 47 / 0.03), rgb(252 252 252 / 0.03));
+  --editor-autocomplete-query-padding: 5.5px;
+  --editor-autocomplete-query-radius: 6px;
+  --editor-autocomplete-placeholder-color: light-dark(rgb(55 53 47 / 0.5), rgb(125 122 117));
 }
 
-/* In a list, the arrow sits on its line, 3px under the top of the summary's padding. */
-.style-notion [data-slot="editor-content"] :is([data-toggle-list] > li, .prosemirror-flat-list > .list-content) > :first-child [data-toggle-button] {
-  top: 3px;
+/* A toggle heading's heading has its room above outside it, so the arrow inside stays on its line. */
+.style-notion [data-slot="editor-content"] [data-toggle-heading] {
+  --editor-h1-margin-start: var(--notion-h1-space);
+  --editor-h2-margin-start: var(--notion-h2-space);
+  --editor-h3-margin-start: var(--notion-h3-space);
 }
 
-.style-notion [data-slot="editor-content"] [data-toggle-placeholder] {
-  padding-inline: 8px 2px;
-  color: var(--editor-placeholder);
-}
-
-/* A toggle heading: its text 24px in, the button before it; what's inside lines up under the text. */
-.style-notion [data-slot="editor-content"] > [data-toggle-heading] {
-  padding-inline-start: 28px;
-}
-
+/* What's inside a toggle heading sits 6px past its heading's text. */
 .style-notion [data-slot="editor-content"] [data-toggle-heading] > :not(:first-child) {
   margin-inline-start: 6px;
 }
 
-.style-notion [data-slot="editor-content"] [data-toggle-heading] > :is(h1, h2, h3) {
-  padding-block-end: 8px;
+.style-notion [data-slot="editor-content"] [data-toggle-placeholder] {
+  padding-inline: 8px 2px;
 }
 
-.style-notion [data-slot="editor-content"] [data-toggle-heading] > h1 {
-  margin-block-start: 32px;
-  font-size: 30px;
-  line-height: 39px;
-}
-
-.style-notion [data-slot="editor-content"] [data-toggle-heading] > h2 {
-  margin-block-start: 28px;
-  font-size: 24px;
-  line-height: 31.2px;
-}
-
-.style-notion [data-slot="editor-content"] [data-toggle-heading] > h3 {
-  margin-block-start: 24px;
-  font-size: 20px;
-  line-height: 26px;
-}
-
-/* Markers, measured in Notion: bullets •, ◦ and ▪ by how many bullets an item is under, in 24px
+/*
+ * Markers, measured in Notion: bullets •, ◦ and ▪ by how many bullets an item is under, in 24px
  * Arial (the square is U+25AA, where a browser's own square is larger), and numbers 1., a. and i.,
- * each set repeating; both centered in a 24px box. */
+ * each set repeating; both centered in a 24px box 2px in from the list's edge, on the item's first
+ * line. A browser's ::marker can't be given a box or centered in one, so these are ::before, on the
+ * look's own counters, inside the item as a flat item's marker is: the item's box, which the block
+ * handle and a block's selection follow, starts at its marker, 2px in from the list's edge.
+ */
 @counter-style notion-square {
   system: cyclic;
   symbols: "▪";
   suffix: "";
 }
 
-.style-notion [data-slot="editor-content"] {
-  --editor-list-indent: 32px;
-  --editor-list-bullet-3: notion-square;
+.style-notion [data-slot="editor-content"] :is(ul, ol) {
+  padding-inline-start: 0;
+  list-style: none;
+  counter-reset: notion-list;
+}
+
+.style-notion [data-slot="editor-content"] > :is(ul, ol),
+.style-notion [data-slot="editor-content"] li > :is(ul, ol) {
+  padding-inline-start: var(--editor-block-padding-inline);
+}
+
+.style-notion [data-slot="editor-content"] :is(ul, ol) > li {
+  position: relative;
+  padding-inline-start: calc(var(--editor-list-indent) - var(--editor-block-padding-inline));
+  counter-increment: notion-list;
+}
+
+.style-notion [data-slot="editor-content"] :is(ul, ol) > li::before {
+  position: absolute;
+  inset-inline-start: 0;
+  width: 24px;
+  margin-block-start: var(--editor-list-item-padding-block);
+  text-align: center;
 }
 
 .style-notion [data-slot="editor-content"] ol > li::before {
@@ -537,38 +536,16 @@
   content: counter(notion-list, var(--editor-list-bullet-4, var(--editor-list-bullet-1)));
 }
 
-/* Flat lists drawn the same: each line 3px over and under its text, so lines are 30px apart; a run
- * of items 8px from the blocks around it; an item's marker in a 24px box 2px in, its text 32px in. */
-.style-notion [data-slot="editor-content"] .prosemirror-flat-list {
-  padding-inline: 32px 0;
-}
-
-.style-notion [data-slot="editor-content"] > .prosemirror-flat-list {
-  padding-inline-end: 2px;
+/* Flat lists drawn the same: a marker in a 24px box 2px in, and a to-do's box in it, so its text is
+ * as far in as a bullet's. */
+.style-notion [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="task"] {
+  padding-inline-start: var(--editor-list-indent);
 }
 
 .style-notion [data-slot="editor-content"] .prosemirror-flat-list > .list-marker {
-  inset-inline-start: 2px;
+  inset-inline-start: var(--editor-block-padding-inline);
   justify-content: center;
   width: 24px;
-}
-
-.style-notion [data-slot="editor-content"] .prosemirror-flat-list > .list-content > :is(p, h1, h2, h3),
-.style-notion [data-slot="editor-content"] .prosemirror-flat-list > .list-marker {
-  padding-block: 3px;
-}
-
-.style-notion [data-slot="editor-content"] .prosemirror-flat-list + .prosemirror-flat-list,
-.style-notion [data-slot="editor-content"] .list-content > .prosemirror-flat-list {
-  margin-block-start: 0;
-}
-
-.style-notion [data-slot="editor-content"] > .prosemirror-flat-list:not(.prosemirror-flat-list + *) {
-  padding-block-start: 5px;
-}
-
-.style-notion [data-slot="editor-content"] > .prosemirror-flat-list:not(:has(+ .prosemirror-flat-list)) {
-  padding-block-end: 5px;
 }
 
 .style-notion [data-slot="editor-content"] .prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]) > .list-marker {
@@ -636,151 +613,8 @@
   content: counter(editor-list, var(--editor-list-number-4, var(--editor-list-number-1))) ".";
 }
 
-.style-notion [data-slot="editor-content"] code {
-  padding: 0.2em 0.4em;
-  border-radius: 4px;
-  line-height: normal;
-}
-
-.style-notion [data-slot="editor-content"] > pre {
-  margin: 8px 2px;
-  padding: 36px 22px;
-  border-radius: 10px;
-  background: light-dark(#f7f6f3, rgb(255 255 255 / 0.03));
-  font-size: 13.6px;
-  line-height: 20.4px;
-  tab-size: 2;
-}
-
-.style-notion [data-slot="editor-content"] > pre code {
-  padding: 0;
-  line-height: inherit;
-}
-
-.style-notion [data-slot="editor-content"] > blockquote {
-  margin: 8px 2px;
-  padding: 0 0 0 22px;
-}
-
-.style-notion [data-slot="editor-content"] > hr {
-  box-sizing: content-box;
-  height: 1px;
-  margin: 0 2px;
-  padding: 6px 0;
-  border: 0;
-  background: light-dark(rgb(28 19 1 / 0.11), rgb(255 255 235 / 0.1)) content-box;
-}
-
-/* A code block's header, measured in Notion (dark): 6px in from the top right, the language (12px)
- * then, 9px on, Copy, Wrap and ⋯, each 24px with a 4px radius. Its caption: 14px, in the text's
- * quietest grey, right under the box. */
-.style-notion [data-slot="editor-content"] {
-  --editor-code-header-height: 24px;
-  --editor-code-header-hover: var(--editor-toolbar-hover);
-  --editor-code-caption-foreground: light-dark(#a19e99, #ada9a3);
-}
-
-.style-notion [data-slot="editor-content"] [data-slot="code-header"] {
-  inset: 6px 6px auto auto;
-  justify-content: flex-end;
-  gap: 9px;
-  line-height: 16px;
-}
-
-.style-notion [data-slot="editor-content"] [data-slot="code-header"] button {
-  color: #8e8b86;
-}
-
-.style-notion [data-slot="editor-content"] [data-slot="code-actions"] button {
-  width: 24px;
-  padding: 0;
-}
-
-.style-notion [data-slot="editor-content"] > pre:has(+ [data-slot="code-caption"]) {
-  margin-block-end: 0;
-}
-
-.style-notion [data-slot="editor-content"] > [data-slot="code-caption"] {
-  margin-inline: 2px;
-  padding-inline: 2px 0;
-}
-
-/* Boxed blocks keep their own 8px each side, so two in a row are 16px apart, not a collapsed 8. */
-.style-notion [data-slot="editor-content"] > :is(pre, blockquote, [data-callout]) + :is(pre, blockquote, [data-callout]) {
-  margin-block-start: 16px;
-}
-
-.style-notion [data-slot="editor-content"] > [data-callout] {
-  gap: 0;
-  margin: 8px 2px;
-  padding: 12px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: light-dark(#f0efed, #383836);
-}
-
-.style-notion [data-slot="editor-content"] [data-callout-icon] {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  margin-block-start: 8px;
-  font-size: 21.6px;
-  line-height: 1;
-}
-
-.style-notion [data-slot="editor-content"] [data-callout-body] {
-  flex: 1;
-  min-width: 0;
-  padding: 8px;
-}
-
-.style-notion [data-slot="editor-content"] a {
-  color: inherit;
-  opacity: 0.7;
-  text-decoration-color: light-dark(rgb(55 53 47 / 0.4), rgb(255 255 255 / 0.282));
-  text-decoration-thickness: 0.05em;
-  text-underline-offset: 10%;
-}
-
-/* A table of contents' links are its own color, not a faded link's. */
-.style-notion [data-slot="editor-content"] [data-table-of-contents] a {
-  opacity: 1;
-}
-
-/* The `/`, `@` or `:` being typed, while its menu is open: a faint chip reaching 5.5px past the
- * text, and "Type to search" until there is a query. The menu's edge sits 1px left of the chip and
- * 6.5px below it. Padding on inline text doesn't move the line, and the negative margins keep the
- * text where it was. Autocomplete's query and its placeholder are two spans, drawn as one chip. */
-.style-notion [data-slot="editor-content"] .autocomplete-placeholder {
-  color: light-dark(rgb(55 53 47 / 0.5), rgb(125 122 117));
-  pointer-events: none;
-}
-
-.style-notion [data-slot="editor-content"] :is([data-autocomplete-query], .autocomplete-placeholder) {
-  margin: 0 -5.5px;
-  padding: 5.5px;
-  border-radius: 6px;
-  background: light-dark(rgb(55 53 47 / 0.03), rgb(252 252 252 / 0.03));
-  box-decoration-break: clone;
-}
-
-.style-notion [data-slot="editor-content"] [data-autocomplete-query]:has(+ .autocomplete-placeholder) {
-  margin-inline-end: 0;
-  padding-inline-end: 0;
-  border-start-end-radius: 0;
-  border-end-end-radius: 0;
-}
-
-.style-notion [data-slot="editor-content"] [data-autocomplete-query] + .autocomplete-placeholder {
-  margin-inline-start: 0;
-  padding-inline-start: 0;
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
-}
-
+/* Selected text, in Notion's blue. Not a token: content.css leaves the selection to the page's own
+ * ::selection, and a default there would replace it. */
 .style-notion [data-slot="editor-content"] ::selection {
   background: rgb(35 131 226 / 0.28);
 }
@@ -789,20 +623,6 @@
  * 16px box with a 1.5px border and corners, 12px in from Notion's 720px column (6px from the text
  * column, 6px narrower each side), its text 38px in (32px), 4px under the top of the line, and rows
  * 30px apart. The page's title text is 8px in (2px). */
-.style-notion [data-slot="editor-content"] > [data-checklist] {
-  gap: 0;
-  padding-block: 3px;
-}
-
-.style-notion [data-slot="editor-content"] > [data-checklist]:first-child,
-.style-notion [data-slot="editor-content"] > :not(ul, ol, [data-checklist]) + [data-checklist] {
-  padding-block-start: 8px;
-}
-
-.style-notion [data-slot="editor-content"] > [data-checklist]:not(:has(+ :is(ul, ol, [data-checklist]))) {
-  padding-block-end: 8px;
-}
-
 .style-notion [data-slot="editor-content"] [data-checklist-box] {
   position: relative;
   width: 16px;
@@ -867,13 +687,6 @@
  * edge, or 96px down without one; Add icon and Add cover 28px tall, 80px down with neither, 16px under
  * a cover, 8px under an icon, and 4px above the title (the tokens are with the page's, above).
  */
-.style-notion [data-slot="editor-content"] > h1[data-page-title] {
-  padding-block: 0;
-  margin-block-end: 8px;
-  font-size: var(--editor-page-title-size);
-  font-weight: var(--editor-page-title-weight);
-  line-height: 1.2;
-}
 /* The icon lines up with the title's text, and the buttons' labels 9px in from their edge before it. */
 .style-notion [data-page-header] [data-slot="page-icon"] {
   margin-inline-start: 2px;
@@ -901,9 +714,6 @@
   --editor-table-breakout-end: full-end;
   --editor-table-breakout-inset-start: calc(var(--editor-page-inset) + 8px);
   --editor-table-breakout-inset-end: var(--editor-page-inset);
-}
-.style-notion [data-slot="editor-content"] > :is([data-table], :has(> [data-table])) {
-  padding-block: 8px;
 }
 .style-notion [data-slot="editor-content"] :is(td, th) {
   font-size: 14px;
