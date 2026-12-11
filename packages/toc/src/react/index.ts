@@ -24,4 +24,3 @@ export function defineTableOfContentsViews({ component, filter }: TableOfContent
   if (component && filter) throw new Error("defineTableOfContentsViews: a component of your own takes its filter through useTableOfContents.");
   return defineNodeComponents({ table_of_contents: component ?? (filter ? filteredTableOfContentsView(filter) : TableOfContentsView) });
 }
-

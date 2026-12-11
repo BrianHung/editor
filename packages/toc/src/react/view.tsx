@@ -51,6 +51,7 @@ export const TableOfContentsView = forwardRef<HTMLElement, TableOfContentsViewPr
 /** `TableOfContentsView` listing only the headings `filter` keeps, its options bound once so they stay the same object. */
 export function filteredTableOfContentsView(filter: (heading: Heading) => boolean) {
   const options = { filter };
+  // biome-ignore lint/correctness/noComponentHookFactories: made once, with the extension, never in a render.
   return forwardRef<HTMLElement, NodeViewComponentProps>(function FilteredTableOfContentsView(props, ref) {
     return <TableOfContentsView {...props} ref={ref} options={options} />;
   });

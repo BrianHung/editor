@@ -1,4 +1,15 @@
-import { addEffects, blockTypes, changedMapping, changedRanges, defineEffect, defineNodes, definePlugin, effectOf, scrollerOf, union } from "@editor-components/core";
+import {
+  addEffects,
+  blockTypes,
+  changedMapping,
+  changedRanges,
+  defineEffect,
+  defineNodes,
+  definePlugin,
+  effectOf,
+  scrollerOf,
+  union,
+} from "@editor-components/core";
 import { resolveColor } from "@editor-components/extensions/color";
 import type { Node, NodeSpec, NodeType } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
