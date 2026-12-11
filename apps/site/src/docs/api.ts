@@ -353,6 +353,38 @@ export const commentComposerProps: PropRow[] = [
   { name: "…", type: "MessageComposerProps", description: "Everything `MessageComposer` takes: `editing`, `onCancel`, `autoFocus`." },
 ];
 
+export const messageProps: PropRow[] = [
+  {
+    name: "variant",
+    type: '"plain" | "bubble"',
+    default: '`"plain"`',
+    description: "`plain`: text on the page, a reply or a channel's message. `bubble`: at the end of its row in a bubble, your own message in a conversation, by the `--editor-message-bubble-*` tokens.",
+  },
+  { name: "children", type: "ReactNode", default: "`<Message.Content />`", description: "What the message holds: its text, and a name, a time or actions around it." },
+  { name: "…", type: "Message.Root's props", description: "`extension`, `content`, `markdown` and `streaming`, below, and a `div`'s." },
+];
+
+export const messageRootProps: PropRow[] = [
+  {
+    name: "extension",
+    type: "Extension",
+    description: "What the message is drawn with: the composer's nodes and marks, the node views to draw, and for `markdown` each package's Markdown rules (`defineMessageView()`). Read on mount; messages given the same value share one schema, so make it once, outside the component.",
+  },
+  { name: "content", type: "Node | object", description: "The message as a document, such as the composer's `onSend` gives, or its JSON. A document of another schema with the same nodes is read into the message's." },
+  { name: "markdown", type: "string", description: "The message as Markdown. While streaming, the whole text so far, with more on the end each time." },
+  {
+    name: "streaming",
+    type: "boolean",
+    default: "`false`",
+    description: "More of `markdown` is coming: only the block being written is read again, it reads as it will once finished, a caret follows the text, and the root has `data-streaming`. Set it false when the text is complete.",
+  },
+];
+
+export const useMessageResult: PropRow[] = [
+  { name: "doc", type: "Node", description: "The document drawn: as given, or as the Markdown so far reads." },
+  { name: "streaming", type: "boolean", description: "Whether more is coming." },
+];
+
 export const slashMenuProps: PropRow[] = [
   { name: "filter", type: "(type: BlockType) => boolean", description: "Which of the editor's block types to offer; every one by default. Keep it the same between renders." },
   { name: "empty", type: "ReactNode", default: '`"No results"`', description: "Shown when nothing matches; Enter then closes the menu and keeps the text, as do two more characters, as in Notion." },
@@ -860,6 +892,7 @@ export const packageStyleSheets: string[][] = [
   ["`@editor-components/page/styles.css`", "A page's grid, header, typeface and title"],
   ["`@editor-components/toc/styles.css`", "A table of contents, and the heading it scrolls to"],
   ["`@editor-components/mermaid/styles.css`", "A Mermaid diagram under its code block"],
+  ["`@editor-components/message/styles.css`", "A message's text and the caret while it streams"],
   ["`@editor-components/autocomplete/styles.css`", "The `/`, `@` or `:` being typed while its menu is open"],
   ["`@editor-components/block-selection/styles.css`", "The tint over selected blocks"],
   ["`@editor-components/collaboration/styles.css`", "Other people's cursors and selections"],
@@ -1042,6 +1075,7 @@ export const markdownNodes: string[][] = [
 export const markdownFunctions: [string, string][] = [
   ["toMarkdown(doc)", "The document as Markdown, with front matter when a rule writes it."],
   ["fromMarkdown(text, schema)", "A document of `schema` read from Markdown. Throws when the schema has no Markdown rules."],
+  ["streamMarkdown(schema)", "Reads Markdown as it arrives: `push(chunk)` gives the document so far, reading only the blocks still being written, and `done()` the document as `fromMarkdown` reads it."],
   ["defineMarkdownPaste({ test? })", "Pasted plain text that `test` takes for Markdown (`looksLikeMarkdown` by default) becomes blocks."],
   ["defineMarkdownCopy()", "The clipboard's plain text is what was copied, as Markdown."],
   ["defineMarkdown(rule)", "Adds a rule for nodes and marks. The first rule for a name wins."],

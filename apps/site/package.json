@@ -35,6 +35,7 @@
     "@editor-components/media": "workspace:*",
     "@editor-components/mentions": "workspace:*",
     "@editor-components/mermaid": "workspace:*",
+    "@editor-components/message": "workspace:*",
     "@editor-components/react": "workspace:*",
     "@editor-components/table": "workspace:*",
     "@editor-components/toc": "workspace:*",

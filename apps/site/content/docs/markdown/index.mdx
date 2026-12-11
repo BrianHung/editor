@@ -54,6 +54,20 @@ A rule for a node the schema doesn't have is skipped.
 
 <AttrTable head={["Node or mark", "Markdown", "Lost"]} rows={api.markdownNodes} />
 
+## Streaming
+
+An AI reply comes as Markdown a few characters at a time. `streamMarkdown(schema)` reads it as it arrives: `push(chunk)` gives the document so far, reading only the blocks still being written, so the finished blocks stay the same nodes. The block being written reads as it will once finished: an open `**` or link is closed, and a line that is only `-` or `#` waits for its text. `done()` gives the document exactly as `fromMarkdown` reads the whole text.
+
+```ts
+import { streamMarkdown } from "@editor-components/markdown";
+
+const stream = streamMarkdown(schema);
+for await (const chunk of reply) show(stream.push(chunk));
+show(stream.done());
+```
+
+[Message](/docs/message/) draws it.
+
 ## A rule of your own
 
 `defineMarkdown(rule)` adds a rule for your own node. The first rule for a name wins, so a rule with a higher priority replaces a package's.

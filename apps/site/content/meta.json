@@ -19,6 +19,7 @@
     "docs/page-header",
     "docs/message-composer",
     "docs/comment-composer",
+    "docs/message",
     "docs/slash-menu",
     "docs/mention-menu",
     "docs/formatting-toolbar",
