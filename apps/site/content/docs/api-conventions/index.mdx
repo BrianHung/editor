@@ -9,7 +9,7 @@ Every `@editor-components/*` package follows the same rules. Once you know one p
 
 ## Entries
 
-A package's root entry is plain TypeScript over ProseMirror and never imports React. A `/react` entry adds node views, hooks and headless parts. A `/markdown` entry adds the package's Markdown rules. `@editor-components/extensions` has one entry per feature, such as `/bold` and `/list`.
+A package's root entry is plain TypeScript over ProseMirror and never imports React. A `/react` entry adds node views, hooks and headless parts. A `/markdown` entry adds the package's Markdown rules. `@editor-components/extensions` has one entry per feature, such as `/bold` and `/list`. A part some apps leave out is an entry of its own, so the others don't load it: date mentions are `@editor-components/mentions/dates`. What a package's entries share but isn't API stays private to it (`#internal`), so every name you can import is one you can use.
 
 ## Extensions
 

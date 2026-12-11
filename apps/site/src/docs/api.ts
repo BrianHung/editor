@@ -369,6 +369,11 @@ export const mentionMenuProps: PropRow[] = [
   { name: "entities", type: "Mentionable[]", description: "Things of any kind, grouped by kind under each kind's heading." },
   { name: "people", type: "Person[]", description: "People, under `group`'s heading if given." },
   { name: "group", type: "string", description: "A heading over `people`." },
+  {
+    name: "dates",
+    type: "boolean",
+    description: "Days first, under \"Date\": Today and Tomorrow, then what the query names (`tom`, `next fri`, `dec 25`). Needs `defineDateMentions()`.",
+  },
   { name: "empty", type: "ReactNode", default: '"No results"', description: "Shown when nothing matches." },
   { name: "className", type: "string", description: "Classes for the menu." },
 ];
@@ -737,7 +742,7 @@ export const codeCommands: [string, string][] = [
   ["codeBlockToParagraph()", "Turns the block back into paragraphs."],
   ["deleteCodeBlock(pos?)", "Deletes a block, the cursor going to the one that takes its place."],
   ["openCodeLanguageMenu(pos?), closeCodeLanguageMenu()", "Opens a block's language menu, or closes it."],
-  ["CODE_LANGUAGES, languageLabel(id), normalizeLanguage(name)", "The languages, their display names, and an alias such as `ts` resolved to `typescript`."],
+  ["CODE_LANGUAGES", "The languages a menu offers, each `{ id, label }`. A language is stored in lower case with its alias resolved (`ts` is `typescript`)."],
   [
     "setCodePreview(mode, pos?), codePreviewOf(node)",
     'From `@editor-components/mermaid`: shows a diagram\'s code, its diagram or both (`"code"`, `"preview"`, `"split"`).',
