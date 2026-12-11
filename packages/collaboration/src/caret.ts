@@ -49,25 +49,31 @@ export const DEFAULT_IDLE_AFTER = 3000;
 /**
  * When each collaborator last moved, and the `data-idle` attribute on their carets that follows it.
  * A caret drawn while they are active shows its name; `idleAfter` ms after their last move, every
- * caret of theirs in the editor gets `data-idle`.
+ * caret of theirs it drew gets `data-idle`. Drawing a caret only reads it: someone is first seen
+ * where the plugins hear of them (`seen`), never while a caret is drawn.
  */
 export class Activity {
   readonly #since = new Map<string, number>();
   readonly #timers = new Map<string, ReturnType<typeof setTimeout>>();
-  #root: HTMLElement | null = null;
+  /** The carets drawn for each person, so a change of theirs needs no search of the editor. */
+  readonly #carets = new Map<string, Set<HTMLElement>>();
 
   constructor(readonly idleAfter: number = DEFAULT_IDLE_AFTER) {}
-
-  /** The editor's element, where carets are found. */
-  attach(root: HTMLElement) {
-    this.#root = root;
-  }
 
   /** Stops every timer. */
   destroy() {
     for (const timer of this.#timers.values()) clearTimeout(timer);
     this.#timers.clear();
-    this.#root = null;
+    this.#carets.clear();
+  }
+
+  /** A caret for them (`createCaret`), idle as they are now, which follows their activity from here on. */
+  caret(identity: CollaboratorIdentity): HTMLElement {
+    const caret = createCaret(identity, { idle: this.isIdle(identity.id) });
+    let carets = this.#carets.get(identity.id);
+    if (!carets) this.#carets.set(identity.id, (carets = new Set()));
+    carets.add(caret);
+    return caret;
   }
 
   /** They moved: show their name, and hide it `idleAfter` ms from now. */
@@ -84,14 +90,15 @@ export class Activity {
     );
   }
 
-  /** Whether their name is hidden. Someone not seen before has just arrived, so they count as moving. */
+  /** They are here: someone not seen before has just arrived, so they count as moving. */
+  seen(id: string) {
+    if (!this.#since.has(id)) this.touch(id);
+  }
+
+  /** Whether their name is hidden. */
   isIdle(id: string): boolean {
     const since = this.#since.get(id);
-    if (since === undefined) {
-      this.touch(id);
-      return false;
-    }
-    return Date.now() - since >= this.idleAfter;
+    return since !== undefined && Date.now() - since >= this.idleAfter;
   }
 
   /** Someone left. */
@@ -99,12 +106,16 @@ export class Activity {
     this.#since.delete(id);
     clearTimeout(this.#timers.get(id));
     this.#timers.delete(id);
+    this.#carets.delete(id);
   }
 
   #mark(id: string, idle: boolean) {
-    if (!this.#root) return;
-    for (const caret of this.#root.querySelectorAll("[data-slot=collaborator-caret]")) {
-      if (caret.getAttribute("data-collaborator") === id) caret.toggleAttribute("data-idle", idle);
+    const carets = this.#carets.get(id);
+    if (!carets) return;
+    // A caret the editor has drawn again since is let go.
+    for (const caret of carets) {
+      if (caret.isConnected) caret.toggleAttribute("data-idle", idle);
+      else carets.delete(caret);
     }
   }
 }

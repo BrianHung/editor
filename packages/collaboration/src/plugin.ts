@@ -2,7 +2,7 @@ import { addEffects, changedMapping, defineEffect, definePlugin, effectOf, type 
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
-import { Activity, type CollaboratorIdentity, createCaret, DEFAULT_IDLE_AFTER, selectionAttrs } from "./caret";
+import { Activity, type CollaboratorIdentity, DEFAULT_IDLE_AFTER, selectionAttrs } from "./caret";
 
 /**
  * Another person in the document. `anchor` and `head` are positions in this editor's document,
@@ -47,7 +47,7 @@ function decorate(doc: Node, collaborators: readonly Collaborator[], activity: A
     const identity = { id: c.id, name: c.name, color: c.color };
     // A new key for each place, so the caret is drawn again where they moved and keeps its element otherwise.
     decorations.push(
-      Decoration.widget(c.head, () => createCaret(identity, { idle: activity.isIdle(c.id) }), {
+      Decoration.widget(c.head, () => activity.caret(identity), {
         key: `${c.id}:${c.name}:${c.color}:${c.head}`,
         side: 10,
         ignoreSelection: true,
@@ -102,7 +102,7 @@ export function collaborationPlugin(activity: Activity, initial: readonly Collab
       decorations: (state) => key.getState(state)?.decorations,
     },
     view(view: EditorView) {
-      activity.attach(view.dom);
+      for (const c of key.getState(view.state)?.collaborators ?? NONE) activity.seen(c.id);
       return {
         update(view, prevState) {
           const now = key.getState(view.state);

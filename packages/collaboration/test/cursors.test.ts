@@ -100,6 +100,21 @@ test("a name hides after its person stops moving, and shows again when they move
   expect(carets(view.dom)[0]!.idle).toBe(true);
 });
 
+test("drawing a caret only reads who is idle: the timers start where the plugin hears of a move, and marking searches nothing", () => {
+  const { view, run, type, select } = editor("<p>Hello world</p>", 1000);
+  run(setCollaborators([{ ...ada, anchor: 7, head: 7 }]));
+  expect(vi.getTimerCount()).toBe(1);
+  // Typing before the caret draws it again, as a new widget: no timer, no move.
+  select(1);
+  type("Oh ");
+  expect(vi.getTimerCount()).toBe(1);
+  const search = vi.spyOn(view.dom, "querySelectorAll");
+  vi.advanceTimersByTime(1000);
+  expect(search).not.toHaveBeenCalled();
+  search.mockRestore();
+  expect(carets(view.dom)[0]!.idle).toBe(true);
+});
+
 test("positions past the end are clamped, and a person who leaves takes their caret", () => {
   const { view, run } = editor("<p>Hi</p>");
   run(

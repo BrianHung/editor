@@ -1,7 +1,7 @@
 import { definePlugin, type Extension } from "@editor-components/core";
 import type { PeerID } from "loro-crdt";
 import { type CursorEphemeralStore, LoroEphemeralCursorPlugin, loroSyncPluginKey } from "loro-prosemirror";
-import { Activity, createCaret, DEFAULT_IDLE_AFTER, selectionAttrs } from "./caret";
+import { Activity, DEFAULT_IDLE_AFTER, selectionAttrs } from "./caret";
 import { type Collaborator, collaborationPlugin } from "./plugin";
 import { presencePlugin } from "./presence";
 
@@ -37,7 +37,7 @@ export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER 
   };
   const cursors = LoroEphemeralCursorPlugin(store, {
     user,
-    createCursor: (peer) => createCaret(identity(peer), { idle: activity.isIdle(peer) }),
+    createCursor: (peer) => activity.caret(identity(peer)),
     createSelection: (peer) => selectionAttrs(identity(peer)),
   });
 

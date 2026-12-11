@@ -31,10 +31,10 @@ export function presencePlugin(
           queued = false;
           if (gone || view.isDestroyed) return;
           const next = read(view);
+          for (const c of next) activity.seen(c.id);
           if (!same(next, collaboratorsOf(view.state) ?? [])) setCollaborators(next)(view.state, view.dispatch);
         });
       };
-      activity.attach(view.dom);
       const unsubscribe = subscribe(view, changed);
       changed();
       return {
